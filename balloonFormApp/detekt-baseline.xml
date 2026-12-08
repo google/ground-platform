@@ -1,10 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>LargeClass:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest</ID>
-    <ID>LongMethod:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest$@Test fun incompatiblePhotoAndGeometryFields_showTitleHintAndWarningInBalloon_andAllowSubmission()</ID>
-    <ID>LongMethod:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest$@Test fun tabTraversal_skipsQuestionAndSectionHeadingsAndAllowsHeaderClicks()</ID>
-    <ID>LongMethod:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest$@Test fun unansweredQuestions_showOneBasedNumberBadges_andAnsweredSwitchToCheckmark()</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

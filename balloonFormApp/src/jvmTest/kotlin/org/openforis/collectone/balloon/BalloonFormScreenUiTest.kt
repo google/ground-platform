@@ -38,76 +38,12 @@ import androidx.compose.ui.test.withKeyDown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
 import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PrimaryInstance
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordSchema
 import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
 
 class BalloonFormScreenUiTest {
-  private fun sampleFormEntry(
-    id: String,
-    title: String,
-    questionLabels: List<Pair<String, String>>,
-  ): BalloonFormEntry {
-    val formDef =
-      FormDef(
-        form_id = id,
-        title = title,
-        version = "1",
-        model =
-          ModelDef(
-            primary_instance =
-              PrimaryInstance(
-                record_schema =
-                  RecordSchema(
-                    name = "data",
-                    fields =
-                      questionLabels.map { (fieldName, _) ->
-                        FieldDefinition(name = fieldName, type = DataType.TYPE_STRING)
-                      },
-                  )
-              ),
-            bindings =
-              questionLabels.map { (fieldName, _) ->
-                FieldBinding(field_path = "/data/$fieldName", type = DataType.TYPE_STRING)
-              },
-          ),
-        view =
-          ViewDef(
-            components =
-              questionLabels.map { (fieldName, label) ->
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/$fieldName",
-                      type = ControlType.CONTROL_INPUT,
-                      label = LabelDef(text = label),
-                    )
-                )
-              }
-          ),
-      )
-    return BalloonFormEntry(
-      id = id,
-      title = title,
-      version = "1",
-      formDef = formDef,
-    )
-  }
-
   @Test
   fun singleForm_skipsChooser_andRendersFormQuestionsDirectly() = runComposeUiTest {
     val singleForm =
@@ -264,7 +200,7 @@ class BalloonFormScreenUiTest {
           ),
       )
     val draftBase64 = encodeDraftRecordBase64(draftRecord)
-    var savedDrafts = mutableListOf<Pair<String, String>>()
+    val savedDrafts = mutableListOf<Pair<String, String>>()
 
     val config =
       BalloonConfig(
@@ -306,87 +242,6 @@ class BalloonFormScreenUiTest {
   @Test
   fun incompatiblePhotoAndGeometryFields_showTitleHintAndWarningInBalloon_andAllowSubmission() =
     runComposeUiTest {
-      val formDef =
-        FormDef(
-          form_id = "form-earth-fallback",
-          title = "Plot Verification",
-          version = "1",
-          model =
-            ModelDef(
-              primary_instance =
-                PrimaryInstance(
-                  record_schema =
-                    RecordSchema(
-                      name = "data",
-                      fields =
-                        listOf(
-                          FieldDefinition(name = "land_cover", type = DataType.TYPE_STRING),
-                          FieldDefinition(name = "canopy_photo", type = DataType.TYPE_BINARY),
-                          FieldDefinition(name = "parcel_boundary", type = DataType.TYPE_GEOSHAPE),
-                        ),
-                    )
-                ),
-              bindings =
-                listOf(
-                  FieldBinding(
-                    field_path = "/data/land_cover",
-                    type = DataType.TYPE_STRING,
-                    required_expression = "true()",
-                  ),
-                  FieldBinding(
-                    field_path = "/data/canopy_photo",
-                    type = DataType.TYPE_BINARY,
-                    required_expression = "true()",
-                  ),
-                  FieldBinding(
-                    field_path = "/data/parcel_boundary",
-                    type = DataType.TYPE_GEOSHAPE,
-                    required_expression = "true()",
-                  ),
-                ),
-            ),
-          view =
-            ViewDef(
-              components =
-                listOf(
-                  ViewComponent(
-                    control =
-                      ControlDef(
-                        field_ref = "/data/land_cover",
-                        type = ControlType.CONTROL_INPUT,
-                        label = LabelDef(text = "Dominant land cover"),
-                      )
-                  ),
-                  ViewComponent(
-                    control =
-                      ControlDef(
-                        field_ref = "/data/canopy_photo",
-                        type = ControlType.CONTROL_UPLOAD,
-                        media_type = "image/*",
-                        label = LabelDef(text = "Canopy photo"),
-                        hint = LabelDef(text = "Face north from plot center"),
-                      )
-                  ),
-                  ViewComponent(
-                    control =
-                      ControlDef(
-                        field_ref = "/data/parcel_boundary",
-                        type = ControlType.CONTROL_INPUT,
-                        appearance = "placement-map",
-                        label = LabelDef(text = "Parcel boundary"),
-                        hint = LabelDef(text = "Trace the outer boundary"),
-                      )
-                  ),
-                )
-            ),
-        )
-      val entry =
-        BalloonFormEntry(
-          id = "form-earth-fallback",
-          title = "Plot Verification",
-          version = "1",
-          formDef = formDef,
-        )
       val config =
         BalloonConfig(
           surveyId = "survey-1",
@@ -394,7 +249,7 @@ class BalloonFormScreenUiTest {
           datasetName = "Sample Plots",
           entityId = "plot-1",
           entityName = "Plot 1",
-          forms = listOf(entry),
+          forms = listOf(incompatiblePhotoAndGeometryFormEntry()),
         )
       var submitted = false
 
@@ -511,65 +366,6 @@ class BalloonFormScreenUiTest {
   @Test
   fun unansweredQuestions_showOneBasedNumberBadges_andAnsweredSwitchToCheckmark() =
     runComposeUiTest {
-      val formDef =
-        FormDef(
-          form_id = "form-earth-numbers",
-          title = "Water Quality Check",
-          version = "1",
-          model =
-            ModelDef(
-              primary_instance =
-                PrimaryInstance(
-                  record_schema =
-                    RecordSchema(
-                      name = "data",
-                      fields =
-                        listOf(
-                          FieldDefinition(name = "entity_id", type = DataType.TYPE_STRING),
-                          FieldDefinition(name = "water_ph", type = DataType.TYPE_STRING),
-                          FieldDefinition(name = "turbidity", type = DataType.TYPE_STRING),
-                        ),
-                    )
-                ),
-              bindings =
-                listOf(
-                  FieldBinding(field_path = "/data/entity_id", type = DataType.TYPE_STRING),
-                  FieldBinding(field_path = "/data/water_ph", type = DataType.TYPE_STRING),
-                  FieldBinding(field_path = "/data/turbidity", type = DataType.TYPE_STRING),
-                ),
-            ),
-          view =
-            ViewDef(
-              components =
-                listOf(
-                  ViewComponent(
-                    control =
-                      ControlDef(
-                        field_ref = "/data/entity_id",
-                        type = ControlType.CONTROL_INPUT,
-                        appearance = "map-select",
-                        label = LabelDef(text = "Target station"),
-                      )
-                  ),
-                  ViewComponent(
-                    control =
-                      ControlDef(
-                        field_ref = "/data/water_ph",
-                        type = ControlType.CONTROL_INPUT,
-                        label = LabelDef(text = "Water pH reading"),
-                      )
-                  ),
-                  ViewComponent(
-                    control =
-                      ControlDef(
-                        field_ref = "/data/turbidity",
-                        type = ControlType.CONTROL_INPUT,
-                        label = LabelDef(text = "Turbidity (NTU)"),
-                      )
-                  ),
-                )
-            ),
-        )
       val config =
         BalloonConfig(
           surveyId = "survey-1",
@@ -577,15 +373,7 @@ class BalloonFormScreenUiTest {
           datasetName = "Cooperative Washing Stations",
           entityId = "ws-1",
           entityName = "Othaya Wet Mill",
-          forms =
-            listOf(
-              BalloonFormEntry(
-                id = "form-earth-numbers",
-                title = "Water Quality Check",
-                version = "1",
-                formDef = formDef,
-              )
-            ),
+          forms = listOf(waterQualityWithHiddenEntityRefFormEntry()),
         )
 
       setContent {
@@ -616,109 +404,6 @@ class BalloonFormScreenUiTest {
 
   @Test
   fun tabTraversal_skipsQuestionAndSectionHeadingsAndAllowsHeaderClicks() = runComposeUiTest {
-    val formDef =
-      FormDef(
-        form_id = "form-earth-tab",
-        title = "Plot Tab Order Check",
-        version = "1",
-        model =
-          ModelDef(
-            primary_instance =
-              PrimaryInstance(
-                record_schema =
-                  RecordSchema(
-                    name = "data",
-                    fields =
-                      listOf(
-                        FieldDefinition(name = "observer", type = DataType.TYPE_STRING),
-                        FieldDefinition(
-                          name = "site",
-                          type = DataType.TYPE_MESSAGE,
-                          fields =
-                            listOf(
-                              FieldDefinition(name = "canopy_pct", type = DataType.TYPE_INT32)
-                            ),
-                        ),
-                        FieldDefinition(name = "canopy_photo", type = DataType.TYPE_BINARY),
-                        FieldDefinition(name = "remarks", type = DataType.TYPE_STRING),
-                      ),
-                  )
-              ),
-            bindings =
-              listOf(
-                FieldBinding(
-                  field_path = "/data/observer",
-                  type = DataType.TYPE_STRING,
-                  required_expression = "true()",
-                ),
-                FieldBinding(
-                  field_path = "/data/site/canopy_pct",
-                  type = DataType.TYPE_INT32,
-                  required_expression = "true()",
-                ),
-                FieldBinding(
-                  field_path = "/data/canopy_photo",
-                  type = DataType.TYPE_BINARY,
-                  required_expression = "true()",
-                ),
-                FieldBinding(
-                  field_path = "/data/remarks",
-                  type = DataType.TYPE_STRING,
-                  required_expression = "true()",
-                ),
-              ),
-          ),
-        view =
-          ViewDef(
-            components =
-              listOf(
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/observer",
-                      type = ControlType.CONTROL_INPUT,
-                      label = LabelDef(text = "Observer name"),
-                    )
-                ),
-                ViewComponent(
-                  group =
-                    GroupDef(
-                      field_ref = "/data/site",
-                      appearance = "field-list",
-                      label = LabelDef(text = "Canopy metrics"),
-                      components =
-                        listOf(
-                          ViewComponent(
-                            control =
-                              ControlDef(
-                                field_ref = "/data/site/canopy_pct",
-                                type = ControlType.CONTROL_INPUT,
-                                label = LabelDef(text = "Canopy cover (%)"),
-                              )
-                          )
-                        ),
-                    )
-                ),
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/canopy_photo",
-                      type = ControlType.CONTROL_UPLOAD,
-                      media_type = "image/*",
-                      label = LabelDef(text = "Canopy photo"),
-                    )
-                ),
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/remarks",
-                      type = ControlType.CONTROL_INPUT,
-                      label = LabelDef(text = "Interpreter remarks"),
-                    )
-                ),
-              )
-          ),
-      )
     val config =
       BalloonConfig(
         surveyId = "survey-1",
@@ -726,15 +411,7 @@ class BalloonFormScreenUiTest {
         datasetName = "Sample Plots",
         entityId = "plot-1",
         entityName = "Plot 1",
-        forms =
-          listOf(
-            BalloonFormEntry(
-              id = "form-earth-tab",
-              title = "Plot Tab Order Check",
-              version = "1",
-              formDef = formDef,
-            )
-          ),
+        forms = listOf(tabTraversalFormEntry()),
       )
 
     setContent {
