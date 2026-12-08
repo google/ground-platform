@@ -22,7 +22,7 @@ This directory contains the Kotlin Multiplatform (KMP) and Compose Multiplatform
 for **Collect One**.
 
 > [!NOTE]
-> iOS is opt-in: `iosApp/` and the iOS targets build only with `-Pcollectone.ios=true`, and CI doesn't build them for now.
+> iOS is opt-in and **not yet runnable**: `iosApp/` and the iOS targets build only with `-Pcollectone.ios=true`, `iosApp.xcodeproj/project.pbxproj` still needs to be regenerated via `xcodegen generate` on macOS to include the bridge Swift sources, and CI doesn't build them for now.
 
 ## Directory Structure
 
@@ -42,7 +42,7 @@ for **Collect One**.
 │           ├── data/            # Reserved for mobile-only persistence (README only; storage lives in shared/app data/)
 │           └── services/        # Mobile-only host services (ConnectivityMonitor; sync lives in shared/app data/sync/)
 ├── androidApp/                  # Runnable Android app wrapper (APK/AAB) -> depends on shared/mobile
-├── iosApp/                      # Runnable iOS Xcode app wrapper (IPA)   -> embeds shared/mobile
+├── iosApp/                      # iOS Xcode app wrapper (not yet runnable; needs xcodegen on macOS) -> embeds shared/mobile
 ├── webApp/                      # Runnable Web Console app (Wasm)        -> depends on shared/web
 ├── mobileWebApp/                # Runnable mobile app for the browser (Wasm) -> depends on shared/mobile
 │   └── workbench/               # Simulated device, XForms editor & sample data tools around the mobile app
@@ -108,7 +108,8 @@ for **Collect One**.
 -   **[`androidApp/`](androidApp/)**: Thin Android application entry point that
     hosts `MobileApp()` from `shared/mobile`.
 -   **[`iosApp/`](iosApp/)**: Thin Xcode / SwiftUI application entry point that
-    embeds `AppMobile.framework` from `shared/mobile`.
+    embeds `AppMobile.framework` from `shared/mobile` (**not yet runnable**;
+    requires regenerating `iosApp.xcodeproj` via `xcodegen generate` on macOS).
 -   **[`shared/web/`](shared/web/)**: Web console module
     (`:shared:web`): the console's pages, `WebAppState`, and the
     `WebConsoleApp()` root, built on `shared/app`.

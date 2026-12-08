@@ -16,8 +16,19 @@
 
 # Collect One iOS Application (`iosApp`)
 
-This directory is the runnable iOS application entry point (`Xcode` project) for
-Collect One.
+> [!WARNING]
+> **Status: Not yet runnable.** The committed `iosApp.xcodeproj/project.pbxproj`
+> only references `iOSApp.swift` and `ContentView.swift`; it does **not** yet
+> include the bridge Swift sources (`AppMapboxView.swift`,
+> `IosFirebaseAuthBridge.swift`, `IosFirebaseCrashlyticsBridge.swift`,
+> `IosMapboxOfflineRegionBridge.swift`) or the Swift Package Manager dependencies
+> declared in `project.yml` (`MapboxMaps`, `Firebase`, `GoogleSignIn`). The Swift
+> host has not yet been compiled or run on macOS. Regenerate `iosApp.xcodeproj`
+> with `xcodegen generate` on macOS and verify the build in Xcode before relying
+> on `iosApp`.
+
+This directory is the iOS application entry point (`Xcode` project) for Collect
+One (not yet runnable; see status note above).
 
 ## Architecture
 
@@ -39,6 +50,12 @@ view (`ContentView.swift`).
 -   **`iosApp/IosFirebaseAuthBridge.swift`**: Google sign-in. Implements the
     Kotlin `IosAuthBridge` interface on Google Sign-In and Firebase
     Authentication; registered in `iOSApp.swift`.
+-   **`iosApp/IosFirebaseCrashlyticsBridge.swift`**: Crash and non-fatal error
+    reporting. Implements the Kotlin `IosCrashReporterBridge` interface on
+    Firebase Crashlytics; registered in `iOSApp.swift`.
+-   **`iosApp/IosMapboxOfflineRegionBridge.swift`**: Offline basemap tile-pack
+    downloads. Implements the Kotlin `IosOfflineRegionBridge` interface on the
+    Mapbox Maps SDK `TileStore`; registered in `iOSApp.swift`.
 -   **`iosApp/Info.plist`**: iOS bundle metadata, background modes
     (`remote-notification`, `fetch`), `BGTaskSchedulerPermittedIdentifiers`,
     `USER_DATA_SERVICE_URL`, the Mapbox access token (`MBXAccessToken`), and
