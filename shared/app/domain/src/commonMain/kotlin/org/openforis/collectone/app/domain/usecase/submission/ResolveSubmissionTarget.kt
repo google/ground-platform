@@ -180,7 +180,7 @@ internal class ResolveSubmissionTarget(
         )
 
     val entityRefFromForm = resolveEntityRefFromForm(request.formRunner)
-    val entityId = resolveEntityId(request, entityRefFromForm, entities)
+    val entityId = resolveEntityId(request, entityRefFromForm)
     val createEntityState = resolvedEntityStates.firstOrNull { it.shouldCreate }
     val mode =
       resolveMode(
@@ -238,26 +238,21 @@ internal class ResolveSubmissionTarget(
     forms: List<FormPreviewItem>,
     activeFormId: String?,
     selectedEntity: GeospatialEntityItem?,
-  ): FormPreviewItem? {
-    val formId =
-      activeFormId
-        ?: selectedEntity?.let { ent ->
-          forms.firstOrNull { it.targetDatasetId == ent.datasetId }?.id
-        }
-        ?: forms.firstOrNull()?.id
-        ?: return null
-    return forms.firstOrNull { it.id == formId } ?: forms.firstOrNull()
-  }
+  ): FormPreviewItem? =
+    when {
+      activeFormId != null -> forms.firstOrNull { it.id == activeFormId }
+      selectedEntity != null -> forms.firstOrNull { it.targetDatasetId == selectedEntity.datasetId }
+      else -> null
+    }
 
   private fun resolveEntityId(
     request: SubmissionRequest,
     entityRefFromForm: String?,
-    entities: List<GeospatialEntityItem>,
   ): String? {
     val explicitId = request.activeEntityId ?: entityRefFromForm
     if (explicitId != null) return explicitId
     if (request.wasFormLaunchedWithoutEntity) return null
-    return request.selectedEntityId ?: entities.firstOrNull()?.id
+    return request.selectedEntityId
   }
 
   private fun resolveMode(

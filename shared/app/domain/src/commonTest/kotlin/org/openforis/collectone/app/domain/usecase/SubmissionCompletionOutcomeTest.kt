@@ -155,7 +155,12 @@ class SubmissionCompletionOutcomeTest {
   fun requiredEntityMissing_returnsMissingRequiredEntity() {
     surveys.forms = listOf(form(id = "visit-form", targetDatasetId = "plots"))
 
-    val outcome = completeWithOutcome(launchedWithoutEntity = true, media = listOf(photo))
+    val outcome =
+      completeWithOutcome(
+        activeFormId = "visit-form",
+        launchedWithoutEntity = true,
+        media = listOf(photo),
+      )
 
     assertEquals(SubmissionCompletionOutcome.MissingRequiredEntity("visit-form"), outcome)
     assertNull(outcome.resultOrNull())
@@ -167,7 +172,12 @@ class SubmissionCompletionOutcomeTest {
   fun unknownTargetEntity_returnsTargetEntityNotFound() {
     surveys.forms = listOf(form(id = "visit-form", targetDatasetId = "plots"))
 
-    val outcome = completeWithOutcome(activeEntityId = "no-such-plot", media = listOf(photo))
+    val outcome =
+      completeWithOutcome(
+        activeFormId = "visit-form",
+        activeEntityId = "no-such-plot",
+        media = listOf(photo),
+      )
 
     assertEquals(SubmissionCompletionOutcome.TargetEntityNotFound("no-such-plot"), outcome)
     assertNull(outcome.resultOrNull())
@@ -179,7 +189,7 @@ class SubmissionCompletionOutcomeTest {
   fun validStandaloneSubmission_returnsCompletedInSingleTransactionAndSavesMedia() {
     surveys.forms = listOf(form(targetDatasetId = ""))
 
-    val outcome = completeWithOutcome(media = listOf(photo))
+    val outcome = completeWithOutcome(activeFormId = "form-1", media = listOf(photo))
 
     val completed = assertIs<SubmissionCompletionOutcome.Completed>(outcome)
     assertEquals(completed.result, outcome.resultOrNull())
@@ -200,7 +210,7 @@ class SubmissionCompletionOutcomeTest {
             entityStates = emptyList(),
             formRunner = null,
             customFormDef = formDef,
-            activeFormId = null,
+            activeFormId = "form-1",
             activeEntityId = null,
             selectedEntityId = null,
             wasFormLaunchedWithoutEntity = true,

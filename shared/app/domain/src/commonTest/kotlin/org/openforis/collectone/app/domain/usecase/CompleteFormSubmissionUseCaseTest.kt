@@ -125,7 +125,7 @@ class CompleteFormSubmissionUseCaseTest {
   private fun complete(
     recordInstance: RecordInstance = record("/data/land_use" to "Forest (closed)"),
     entityStates: List<EntityState> = emptyList(),
-    activeFormId: String? = null,
+    activeFormId: String? = surveys.forms.firstOrNull()?.id,
     activeEntityId: String? = null,
     selectedEntityId: String? = null,
     launchedWithoutEntity: Boolean = true,
@@ -198,7 +198,7 @@ class CompleteFormSubmissionUseCaseTest {
       entityStates = null,
       formRunner = formRunner,
       customFormDef = formDef,
-      activeFormId = null,
+      activeFormId = surveys.forms.firstOrNull()?.id,
       activeEntityId = null,
       selectedEntityId = null,
       wasFormLaunchedWithoutEntity = true,

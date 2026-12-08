@@ -105,7 +105,9 @@ class SubmissionCollaboratorsTest {
       ResolveSubmissionTarget(surveys, PlainAnswerDisplay, ResolveFormDefForLaunchUseCase())
 
     val resolution = runNow {
-      resolver.resolve(request(formRunner = runner, launchedWithoutEntity = true))
+      resolver.resolve(
+        request(formRunner = runner, activeFormId = "f", launchedWithoutEntity = true)
+      )
     }
 
     val resolved = assertIs<TargetResolution.Resolved>(resolution).target
@@ -134,7 +136,7 @@ class SubmissionCollaboratorsTest {
       }
     val successMode =
       assertIs<TargetResolution.Resolved>(
-          runNow { resolver.resolve(request(formRunner = successRunner)) }
+          runNow { resolver.resolve(request(formRunner = successRunner, activeFormId = "f")) }
         )
         .target
         .mode
@@ -152,7 +154,7 @@ class SubmissionCollaboratorsTest {
       }
     val failedMode =
       assertIs<TargetResolution.Resolved>(
-          runNow { resolver.resolve(request(formRunner = failedRunner)) }
+          runNow { resolver.resolve(request(formRunner = failedRunner, activeFormId = "f")) }
         )
         .target
         .mode
@@ -162,7 +164,7 @@ class SubmissionCollaboratorsTest {
   }
 
   @Test
-  fun resolveTarget_unknownActiveFormId_fallsBackToFirstFormWhenAvailable() {
+  fun resolveTarget_unknownActiveFormId_returnsFormNotFound() {
     val surveys =
       FakeSurveyRepository(forms = listOf(form(id = "first-form", targetDatasetId = "")))
     val resolver =
@@ -170,9 +172,8 @@ class SubmissionCollaboratorsTest {
 
     val resolution = runNow { resolver.resolve(request(activeFormId = "stale-id")) }
 
-    val resolved = assertIs<TargetResolution.Resolved>(resolution).target
-    assertEquals("first-form", resolved.form.id)
-    assertEquals(SubmissionTargetMode.Standalone, resolved.mode)
+    val failure = assertIs<TargetResolution.Failure>(resolution)
+    assertEquals(SubmissionCompletionOutcome.FormNotFound("stale-id"), failure.outcome)
   }
 
   @Test
@@ -181,7 +182,27 @@ class SubmissionCollaboratorsTest {
     val resolver =
       ResolveSubmissionTarget(surveys, PlainAnswerDisplay, ResolveFormDefForLaunchUseCase())
 
-    val resolution = runNow { resolver.resolve(request(launchedWithoutEntity = false)) }
+    val resolution = runNow {
+      resolver.resolve(request(activeFormId = "req", launchedWithoutEntity = false))
+    }
+
+    val failure = assertIs<TargetResolution.Failure>(resolution)
+    assertEquals(SubmissionCompletionOutcome.MissingRequiredEntity("req"), failure.outcome)
+  }
+
+  @Test
+  fun resolveTarget_missingSelectedEntity_doesNotFallBackToFirstFeature() {
+    val surveys =
+      FakeSurveyRepository(
+        forms = listOf(form(id = "req", targetDatasetId = "plots")),
+        entities = listOf(entity(id = "plot-1", datasetId = "plots")),
+      )
+    val resolver =
+      ResolveSubmissionTarget(surveys, PlainAnswerDisplay, ResolveFormDefForLaunchUseCase())
+
+    val resolution = runNow {
+      resolver.resolve(request(activeFormId = "req", launchedWithoutEntity = false))
+    }
 
     val failure = assertIs<TargetResolution.Failure>(resolution)
     assertEquals(SubmissionCompletionOutcome.MissingRequiredEntity("req"), failure.outcome)
