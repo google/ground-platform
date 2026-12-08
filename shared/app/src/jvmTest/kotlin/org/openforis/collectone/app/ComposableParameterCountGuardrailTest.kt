@@ -47,16 +47,29 @@ class ComposableParameterCountGuardrailTest {
     assertTrue(mainDirs.isNotEmpty(), "Expected at least one production Kotlin source directory")
 
     val violations =
-      Konsist.scopeFromDirectories(mainDirs)
-        .functions(includeNested = true, includeLocal = false)
-        .filter { fn -> fn.hasAnnotationWithName("Composable") }
-        .mapNotNull { fn ->
-          val requiredParams = fn.parameters.count { !it.hasDefaultValue() }
-          if (requiredParams > MAX_REQUIRED_PARAMETERS) {
-            val relPath = File(fn.path).relativeTo(root).path
-            "$relPath: ${fn.name} has $requiredParams non-default parameters (max $MAX_REQUIRED_PARAMETERS)"
+      mainDirs
+        .flatMap { relDir ->
+          val composableFiles =
+            File(root, relDir)
+              .walkTopDown()
+              .filter { it.isFile && it.extension == "kt" && "@Composable" in it.readText() }
+              .map { it.relativeTo(root).path }
+              .toList()
+          if (composableFiles.isEmpty()) {
+            emptyList()
           } else {
-            null
+            Konsist.scopeFromFiles(composableFiles)
+              .functions(includeNested = true, includeLocal = false)
+              .filter { fn -> fn.hasAnnotationWithName("Composable") }
+              .mapNotNull { fn ->
+                val requiredParams = fn.parameters.count { !it.hasDefaultValue() }
+                if (requiredParams > MAX_REQUIRED_PARAMETERS) {
+                  val relPath = File(fn.path).relativeTo(root).path
+                  "$relPath: ${fn.name} has $requiredParams non-default parameters (max $MAX_REQUIRED_PARAMETERS)"
+                } else {
+                  null
+                }
+              }
           }
         }
         .sorted()
