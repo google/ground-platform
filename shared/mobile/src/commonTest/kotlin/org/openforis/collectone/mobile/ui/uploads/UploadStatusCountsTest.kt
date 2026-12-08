@@ -76,4 +76,59 @@ class UploadStatusCountsTest {
 
     assertEquals(UploadStatusCounts(uploading = 3, synced = 2, failed = 1), counts)
   }
+
+  @Test
+  fun fromMutations_countsSubmissionAndEntityMutationsSharingSubmissionIdAsOneTransaction() {
+    fun mutation(
+      id: String,
+      kind: MutationOperationKind,
+      submissionId: String?,
+      state: MutationSyncState,
+    ) =
+      MutationLogItem(
+        id = id,
+        surveyId = "survey-1",
+        operationKind = kind,
+        title = "Form",
+        targetLabel = "Plot 1",
+        entityId = "entity-1",
+        submissionId = submissionId,
+        actorName = "Collector",
+        state = state,
+        stateDetail = "",
+        operationTimestamp = "2026-10-01 10:00:00 UTC",
+      )
+
+    val counts =
+      UploadStatusCounts.fromMutations(
+        listOf(
+          // Transaction 1: submission + entity update both uploading -> 1 uploading
+          mutation(
+            "m1",
+            MutationOperationKind.CREATE_SUBMISSION,
+            "sub-1",
+            MutationSyncState.UPLOADING,
+          ),
+          mutation("m2", MutationOperationKind.UPDATE_ENTITY, "sub-1", MutationSyncState.QUEUED),
+          // Transaction 2: submission + entity update both uploaded -> 1 synced
+          mutation(
+            "m3",
+            MutationOperationKind.CREATE_SUBMISSION,
+            "sub-2",
+            MutationSyncState.UPLOADED,
+          ),
+          mutation("m4", MutationOperationKind.UPDATE_ENTITY, "sub-2", MutationSyncState.UPLOADED),
+          // Transaction 3: one uploaded, one failed -> 1 failed
+          mutation(
+            "m5",
+            MutationOperationKind.CREATE_SUBMISSION,
+            "sub-3",
+            MutationSyncState.UPLOADED,
+          ),
+          mutation("m6", MutationOperationKind.UPDATE_ENTITY, "sub-3", MutationSyncState.FAILED),
+        )
+      )
+
+    assertEquals(UploadStatusCounts(uploading = 1, synced = 1, failed = 1), counts)
+  }
 }

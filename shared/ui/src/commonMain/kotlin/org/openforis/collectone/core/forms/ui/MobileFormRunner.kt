@@ -90,6 +90,7 @@ fun MobileFormRunner(
   modifier: Modifier = Modifier,
   onClose: (() -> Unit)? = null,
   onSubmitted: ((FinalizationResult.Success) -> Unit)? = null,
+  headerOverline: String? = null,
   headerContext: (@Composable () -> Unit)? = null,
   belowHeader: (@Composable () -> Unit)? = null,
 ) {
@@ -115,6 +116,7 @@ fun MobileFormRunner(
           MobileFormTopBar(
             title = formTitle,
             progress = progress,
+            overline = headerOverline,
             onClose = onClose,
             subtitle =
               headerContext

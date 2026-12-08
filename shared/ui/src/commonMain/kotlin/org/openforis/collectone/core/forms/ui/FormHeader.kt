@@ -56,18 +56,29 @@ internal fun FormHeaderTitle(
   }
 }
 
-/** [FormHeaderTitle] with the line under the title drawn by [subtitle]. */
+/** [FormHeaderTitle] with an optional [overline] above the title and [subtitle] under it. */
 @Composable
 internal fun FormHeaderTitle(
   title: String,
   titleColor: Color,
   modifier: Modifier = Modifier,
+  overline: String? = null,
+  overlineColor: Color = titleColor.copy(alpha = 0.80f),
   subtitle: @Composable () -> Unit,
 ) {
   val isCompact = LocalFormDensity.current == FormDensity.COMPACT
   val titleStyle =
     if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium
   Column(modifier = modifier) {
+    if (!overline.isNullOrBlank()) {
+      Text(
+        text = overline,
+        style = MaterialTheme.typography.labelSmall,
+        color = overlineColor,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
     Text(
       text = title,
       style = titleStyle.copy(fontWeight = FontWeight.Bold),

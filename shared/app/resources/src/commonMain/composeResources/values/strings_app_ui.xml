@@ -348,6 +348,19 @@
   <string name="app_sync_uploading_description">Uploading local changes to server</string>
   <!-- Sync status description. -->
   <string name="app_sync_synced_description">Synchronized with cloud server</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="one">%1$d failed to upload</item>
+    <item quantity="other">%1$d failed to upload</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="one">%1$d uploading</item>
+    <item quantity="other">%1$d uploading</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">All changes saved</string>
+  <string name="app_upload_status_summary">%1$d synced • %2$d uploading • %3$d failed</string>
+  <string name="app_upload_status_syncing_now">Syncing now…</string>
+  <string name="app_retry_failed_uploads">Retry failed uploads</string>
+  <string name="app_view_uploads">View uploads</string>
   <!-- Accessibility label of the basemap/layers button on the map. -->
   <string name="app_layers">Layers</string>
   <!-- Section heading in the basemap selector: basemap type (Satellite / Map). -->

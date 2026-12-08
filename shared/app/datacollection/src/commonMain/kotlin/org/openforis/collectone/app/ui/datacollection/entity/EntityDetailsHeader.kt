@@ -39,6 +39,7 @@ import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -68,6 +69,7 @@ fun EntityDetailsHeader(
   showStatusChip: Boolean = showStatus,
   largeTitle: Boolean = false,
   circularCloseButton: Boolean = false,
+  statusAccessoryWidth: TextUnit = 24.sp,
   statusAccessory: (@Composable () -> Unit)? = null,
   trailingActions: @Composable () -> Unit = {},
 ) {
@@ -84,6 +86,7 @@ fun EntityDetailsHeader(
       EntityDetailsTitle(
         title = entity.displayTitle,
         largeTitle = largeTitle,
+        statusAccessoryWidth = statusAccessoryWidth,
         statusAccessory = if (showStatus) statusAccessory else null,
       )
       if (showChip) {
@@ -109,6 +112,7 @@ fun EntityDetailsHeader(
 private fun EntityDetailsTitle(
   title: String,
   largeTitle: Boolean,
+  statusAccessoryWidth: TextUnit,
   statusAccessory: (@Composable () -> Unit)?,
 ) {
   val titleStyle =
@@ -131,7 +135,7 @@ private fun EntityDetailsTitle(
           STATUS_ACCESSORY_INLINE_ID to
             InlineTextContent(
               Placeholder(
-                width = 24.sp,
+                width = statusAccessoryWidth,
                 height = 20.sp,
                 placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
               )

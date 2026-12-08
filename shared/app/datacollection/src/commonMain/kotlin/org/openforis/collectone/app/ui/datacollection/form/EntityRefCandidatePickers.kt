@@ -17,18 +17,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -45,11 +37,11 @@ import org.openforis.collectone.app.resources.app_filter_dataset_placeholder
 import org.openforis.collectone.app.resources.app_no_dataset_items_yet
 import org.openforis.collectone.app.resources.app_no_matching_dataset
 import org.openforis.collectone.app.resources.app_search_map_features
+import org.openforis.collectone.app.ui.common.CompactSearchField
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /** Test tag of the `entityref` step's map ([EntityRefMapPicker]). */
@@ -102,43 +94,18 @@ internal fun EntityRefListPicker(
   filteredCandidates: List<GeospatialEntityItem>,
   distanceAndBearingToEntity: (entityId: String) -> StraightLineVector?,
 ) {
-  OutlinedTextField(
-    value = uiState.openForm.entityRefSearchQuery,
-    onValueChange = { actions.updateEntityRefSearchQuery(it) },
-    modifier = Modifier.fillMaxWidth(),
-    singleLine = true,
-    colors =
-      OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+  CompactSearchField(
+    query = uiState.openForm.entityRefSearchQuery,
+    onQueryChange = { actions.updateEntityRefSearchQuery(it) },
+    onClear = { actions.clearEntityRefSearchQuery() },
+    placeholder =
+      stringResource(
+        Res.string.app_filter_dataset_placeholder,
+        form.targetDatasetName.lowercase(),
       ),
-    leadingIcon = {
-      Icon(
-        imageVector = Icons.Outlined.Search,
-        contentDescription = stringResource(Res.string.app_search_map_features),
-        modifier = Modifier.size(18.dp),
-      )
-    },
-    trailingIcon = {
-      if (uiState.openForm.entityRefSearchQuery.isNotEmpty()) {
-        IconButton(onClick = { actions.clearEntityRefSearchQuery() }) {
-          Icon(
-            imageVector = Icons.Outlined.Close,
-            contentDescription = stringResource(Res.string.app_clear_search),
-            modifier = Modifier.size(16.dp),
-          )
-        }
-      }
-    },
-    placeholder = {
-      Text(
-        text =
-          stringResource(
-            Res.string.app_filter_dataset_placeholder,
-            form.targetDatasetName.lowercase(),
-          ),
-        style = MaterialTheme.typography.bodySmall,
-      )
-    },
+    searchContentDescription = stringResource(Res.string.app_search_map_features),
+    clearContentDescription = stringResource(Res.string.app_clear_search),
+    modifier = Modifier.fillMaxWidth(),
   )
 
   if (filteredCandidates.isEmpty()) {
@@ -158,7 +125,10 @@ internal fun EntityRefListPicker(
       modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
     )
   } else {
-    filteredCandidates.take(40).forEach { candidate ->
+    filteredCandidates.take(40).forEachIndexed { index, candidate ->
+      if (index > 0) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      }
       EntityRefCandidateOptionCard(
         isEligible = uiState.isFormButtonEnabled(candidate, form),
         wayfindingBadge = wayfindingBadge(distanceAndBearingToEntity(candidate.id)),

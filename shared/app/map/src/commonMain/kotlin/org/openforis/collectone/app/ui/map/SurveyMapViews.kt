@@ -194,6 +194,7 @@ fun SurveyAppMap(
   map: SurveyMap,
   camera: SurveyMapCameraController,
   modifier: Modifier,
+  panEnabled: Boolean = true,
   onHover: ((id: String?) -> Unit)? = null,
   onTap: (id: String?, at: LatLng?) -> Unit,
 ) {
@@ -209,6 +210,7 @@ fun SurveyAppMap(
       }
     },
     modifier = modifier,
+    panEnabled = panEnabled,
     onHover = onHover,
     markerContent = { marker -> map.markers[marker.id]?.let { SurveyMarkerView(it) } },
   )

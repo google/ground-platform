@@ -123,7 +123,8 @@ internal fun GeoPointInputWidget(
   val vertices = listOfNotNull(point)
   fun applyVertices(newVertices: List<GeoPoint>) = onPointChange(newVertices.lastOrNull())
 
-  val liveFix by LocalGeoLocationSource.current.currentFix.collectAsState()
+  val locationSource = LocalGeoLocationSource.current
+  val liveFix by locationSource.currentFix.collectAsState()
   val isPanned = editState.isPanned(panAllowed)
   val viewportState =
     buildGeoPointViewportState(
@@ -138,9 +139,9 @@ internal fun GeoPointInputWidget(
     if (isPanned) geoCapturePoint(liveFix, editState.panOffsetLat, editState.panOffsetLon)
     else geoCapturePoint(liveFix)
   val requiredAccuracy = accuracyThreshold.takeIf { !panAllowed }
+  val liveAccuracy = liveFix?.accuracyMeters
   val meetsAccuracy =
-    requiredAccuracy == null ||
-      (viewportState.accuracyMeters != null && viewportState.accuracyMeters <= requiredAccuracy)
+    requiredAccuracy == null || (liveAccuracy != null && liveAccuracy <= requiredAccuracy)
   val triggerLabel = stringResource(geoPointPrimaryTriggerLabel(isPanned))
 
   Column(
@@ -166,8 +167,11 @@ internal fun GeoPointInputWidget(
       vertices = vertices,
       point = point,
       isPanned = isPanned,
+      meetsAccuracy = meetsAccuracy,
+      requiredAccuracy = requiredAccuracy,
       triggerLabel = triggerLabel,
       capturePoint = capturePoint,
+      latestLiveFix = { locationSource.currentFix.value },
       editState = editState,
       onApplyVertices = ::applyVertices,
       onPointChange = onPointChange,
@@ -181,8 +185,11 @@ private fun GeoPointActionRow(
   vertices: List<GeoPoint>,
   point: GeoPoint?,
   isPanned: Boolean,
+  meetsAccuracy: Boolean,
+  requiredAccuracy: Double?,
   triggerLabel: String,
   capturePoint: GeoPoint?,
+  latestLiveFix: () -> org.openforis.collectone.core.forms.ui.GeoLocationFix?,
   editState: GeoEditState,
   onApplyVertices: (List<GeoPoint>) -> Unit,
   onPointChange: (GeoPoint?) -> Unit,
@@ -203,9 +210,20 @@ private fun GeoPointActionRow(
     GeoCaptureButton(
       label = triggerLabel,
       isPanned = isPanned,
-      enabled = capturePoint != null && point == null,
+      enabled = capturePoint != null && point == null && meetsAccuracy,
       onClick = {
-        val captured = capturePoint ?: return@GeoCaptureButton
+        val captured =
+          if (isPanned) {
+            capturePoint ?: return@GeoCaptureButton
+          } else {
+            val freshFix = latestLiveFix()
+            val freshPoint = geoCapturePoint(freshFix) ?: return@GeoCaptureButton
+            val accuracy = freshPoint.accuracy_meters
+            if (requiredAccuracy != null && (accuracy == null || accuracy > requiredAccuracy)) {
+              return@GeoCaptureButton
+            }
+            freshPoint
+          }
         editState.recordEdit(vertices)
         onPointChange(captured)
       },

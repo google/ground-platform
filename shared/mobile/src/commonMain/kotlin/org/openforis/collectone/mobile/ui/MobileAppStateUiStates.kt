@@ -121,6 +121,6 @@ internal fun MobileAppState.drawerUiState(
     isDarkTheme = settings.isDarkTheme,
     activeSurveyTitle = access.activeSurvey.title,
     downloadedSurveyCount = onboarding.downloadedSurveyCount,
-    pendingUploadCount = uploads.outboxMutationCount,
+    pendingUploadCount = UploadStatusCounts.fromMutations(uploads.mutations).pending,
     unitSystem = settings.unitSystem,
   )

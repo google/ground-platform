@@ -558,4 +558,17 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="one">No se pudo subir %1$d elemento</item>
+    <item quantity="other">No se pudieron subir %1$d elementos</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="one">Subiendo %1$d elemento</item>
+    <item quantity="other">Subiendo %1$d elementos</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">Todos los cambios guardados</string>
+  <string name="app_upload_status_summary">%1$d sincronizados • %2$d subiendo • %3$d con error</string>
+  <string name="app_upload_status_syncing_now">Sincronizando…</string>
+  <string name="app_retry_failed_uploads">Reintentar subidas con error</string>
+  <string name="app_view_uploads">Ver cargas</string>
 </resources>

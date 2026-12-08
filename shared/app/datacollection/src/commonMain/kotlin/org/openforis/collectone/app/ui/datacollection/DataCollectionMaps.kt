@@ -191,6 +191,7 @@ internal fun GeoPointFormMap(
         ),
       camera = camera,
       modifier = Modifier.fillMaxSize(),
+      panEnabled = viewportState.panAllowed,
     ) { _, _ ->
     }
     FormMapBasemapToggle(imagery = imagery, onToggle = onToggleBasemap)

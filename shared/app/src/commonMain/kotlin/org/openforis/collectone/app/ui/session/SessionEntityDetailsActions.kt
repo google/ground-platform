@@ -41,6 +41,8 @@ class SessionEntityDetailsActions(
   override fun openUploadsForEntity(entityId: String) =
     viewModels.uploads.openUploadsForEntity(entityId)
 
+  override fun retryFailedUploads() = viewModels.uploads.syncAllOutboxMutations()
+
   override fun showEntitySubmissions() = viewModels.dashboard.showEntitySubmissions()
 
   override fun showEntityProperties() = dataCollection.showEntityProperties()

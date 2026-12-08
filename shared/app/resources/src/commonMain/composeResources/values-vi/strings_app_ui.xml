@@ -553,4 +553,15 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="other">%1$d mục tải lên thất bại</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="other">Đang tải lên %1$d mục</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">Đã lưu tất cả thay đổi</string>
+  <string name="app_upload_status_summary">%1$d đã đồng bộ • %2$d đang tải lên • %3$d thất bại</string>
+  <string name="app_upload_status_syncing_now">Đang đồng bộ…</string>
+  <string name="app_retry_failed_uploads">Thử lại các mục tải lên thất bại</string>
+  <string name="app_view_uploads">Xem mục tải lên</string>
 </resources>

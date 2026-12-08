@@ -257,54 +257,53 @@ private fun DownloadedSurveyCardBody(
     if (isActive) MaterialTheme.colorScheme.onSecondaryContainer
     else MaterialTheme.colorScheme.onSurfaceVariant
 
-  Box(modifier = modifier) {
+  Column(
+    modifier = modifier.grayscale(survey.isClosed),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
     Row(
-      modifier = Modifier.fillMaxSize(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.Top,
     ) {
-      Column(
-        modifier = Modifier.weight(1f).padding(end = 32.dp).grayscale(survey.isClosed),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        Text(
-          text = survey.title,
-          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-          color = titleColor,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-          text =
-            pluralStringResource(
-              Res.plurals.mobile_survey_location_entity_count,
-              survey.entityCount,
-              survey.location,
-              survey.entityCount,
-            ),
-          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-          color = metaColor,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-          text = survey.description.ifBlank { " " },
-          style = MaterialTheme.typography.bodySmall,
-          color = descColor,
-          lineHeight = 16.sp,
-          minLines = 2,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
+      Text(
+        text = survey.title,
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        color = titleColor,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
+      SurveyVisibilityIcon(
+        survey = survey,
+        publicDataLabel = stringResource(Res.string.mobile_survey_badge_public_data),
+        privateSubmissionsLabel =
+          stringResource(Res.string.mobile_survey_badge_private_submissions),
+        showTooltip = false,
+        tint = iconTint,
+      )
     }
-    SurveyVisibilityIcon(
-      survey = survey,
-      publicDataLabel = stringResource(Res.string.mobile_survey_badge_public_data),
-      privateSubmissionsLabel = stringResource(Res.string.mobile_survey_badge_private_submissions),
-      showTooltip = false,
-      tint = iconTint,
-      modifier = Modifier.align(Alignment.TopEnd),
+    Text(
+      text =
+        pluralStringResource(
+          Res.plurals.mobile_survey_location_entity_count,
+          survey.entityCount,
+          survey.location,
+          survey.entityCount,
+        ),
+      style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+      color = metaColor,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+      text = survey.description.ifBlank { " " },
+      style = MaterialTheme.typography.bodySmall,
+      color = descColor,
+      lineHeight = 16.sp,
+      minLines = 2,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
     )
   }
 }

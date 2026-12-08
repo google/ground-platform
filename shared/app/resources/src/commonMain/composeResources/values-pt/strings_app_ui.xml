@@ -561,4 +561,19 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="one">Falha no envio de %1$d item</item>
+    <item quantity="many">Falha no envio de %1$d itens</item>
+    <item quantity="other">Falha no envio de %1$d itens</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="one">Enviando %1$d item</item>
+    <item quantity="many">Enviando %1$d itens</item>
+    <item quantity="other">Enviando %1$d itens</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">Todas as alterações foram salvas</string>
+  <string name="app_upload_status_summary">%1$d sincronizados • %2$d enviando • %3$d com falha</string>
+  <string name="app_upload_status_syncing_now">Sincronizando…</string>
+  <string name="app_retry_failed_uploads">Tentar novamente os envios com falha</string>
+  <string name="app_view_uploads">Ver envios</string>
 </resources>

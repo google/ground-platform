@@ -33,4 +33,10 @@ interface SurveyMapThumbnailRepository {
    * `null` when offline or unavailable.
    */
   suspend fun fetchTile(url: String): ByteArray?
+
+  /**
+   * Downloads and persists the satellite thumbnail image for [thumbnail] so it renders while
+   * offline. Returns `true` when the thumbnail bytes were obtained and cached.
+   */
+  suspend fun prefetchThumbnail(thumbnail: SurveyThumbnail): Boolean = false
 }

@@ -25,6 +25,7 @@ import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.app.domain.model.UploadStatusCounts
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 
 /**
@@ -86,6 +87,7 @@ data class EntityDetailsUiState(
   val isNavigating: Boolean = false,
   val wayfinding: StraightLineVector? = null,
   val pendingUploadCount: Int = 0,
+  val uploadStatusCounts: UploadStatusCounts = UploadStatusCounts(),
   val relatedRecords: Map<String, GeospatialEntityItem> = emptyMap(),
   val formDefs: List<FormDef> = emptyList(),
 )
@@ -142,6 +144,9 @@ interface EntityDetailsActions {
 
   /** Opens the `Uploads` screen filtered to the map feature with [entityId]. */
   fun openUploadsForEntity(entityId: String)
+
+  /** Retries failed uploads. */
+  fun retryFailedUploads() {}
 
   /** Shows the selected map feature's submissions in its details surface. */
   fun showEntitySubmissions()

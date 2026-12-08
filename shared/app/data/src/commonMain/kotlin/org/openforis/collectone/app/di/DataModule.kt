@@ -235,9 +235,19 @@ private fun Module.userDataServiceDefinitions(config: AppConfig) {
         isLazyLoadingEnabled = config.lazyLoadEntityProperties,
       )
     }
-    single<SurveyDirectoryRepository> { SurveyDirectoryRepositoryImpl(get(), get()) }
+    single<SurveyDirectoryRepository> {
+      SurveyDirectoryRepositoryImpl(get(), get(), thumbnailRepository = getOrNull())
+    }
     single<OverlayTileUrlRepository> { GrpcOverlayTileUrlRepository(get()) }
-    single<SurveyMapThumbnailRepository> { SurveyMapThumbnailRepositoryImpl() }
+    single<SurveyMapThumbnailRepository> {
+      SurveyMapThumbnailRepositoryImpl(
+        persistentStore =
+          getOrNull<LocalDatabaseConnection>()?.let {
+            org.openforis.collectone.app.data.datasource.local.persistence
+              .SqlDelightSurveyThumbnailTileStore(it, clock = get())
+          }
+      )
+    }
   }
   if (config.runsSyncEngine) {
     single {
@@ -277,7 +287,9 @@ private fun Module.userDataServiceDefinitions(config: AppConfig) {
 
 /** The Domain Repository implementations. */
 private fun Module.repositoryDefinitions(config: AppConfig) {
-  single<SurveyRepository> { SurveyRepositoryImpl(get(EditStore), get()) }
+  single<SurveyRepository> {
+    SurveyRepositoryImpl(get(EditStore), get(), thumbnailRepository = getOrNull())
+  }
   single<MutationRepository> { MutationRepositoryImpl(get(), trackOutbox = config.runsSyncEngine) }
   single<SettingsRepository> { SettingsRepositoryImpl(get()) }
   single<PlaceRepository> {

@@ -553,4 +553,15 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="other">ອັບໂຫຼດລົ້ມເຫຼວ %1$d ລາຍການ</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="other">ກຳລັງອັບໂຫຼດ %1$d ລາຍການ</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">ບັນທຶກການປ່ຽນແປງທັງໝົດແລ້ວ</string>
+  <string name="app_upload_status_summary">ຊິງແລ້ວ %1$d • ກຳລັງອັບໂຫຼດ %2$d • ລົ້ມເຫຼວ %3$d</string>
+  <string name="app_upload_status_syncing_now">ກຳລັງຊິງ…</string>
+  <string name="app_retry_failed_uploads">ລອງອັບໂຫຼດທີ່ລົ້ມເຫຼວໃໝ່</string>
+  <string name="app_view_uploads">ເບິ່ງການອັບໂຫຼດ</string>
 </resources>

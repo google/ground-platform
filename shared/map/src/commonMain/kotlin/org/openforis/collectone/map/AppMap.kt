@@ -74,6 +74,7 @@ fun AppMap(
   onEvent: (MapEvent) -> Unit,
   modifier: Modifier = Modifier,
   gesturesEnabled: Boolean = true,
+  panEnabled: Boolean = true,
   doubleTapZoomEnabled: Boolean = true,
   dragHandler: MapDragHandler? = null,
   onHover: ((id: String?) -> Unit)? = null,
@@ -86,9 +87,10 @@ fun AppMap(
   val tracksHover = onHover != null && gesturesEnabled
   val hover = remember { MapHoverState() }
   val gestures =
-    remember(gesturesEnabled, doubleTapZoomEnabled, hasDragHandler, tracksHover) {
+    remember(gesturesEnabled, panEnabled, doubleTapZoomEnabled, hasDragHandler, tracksHover) {
       MapGestureOptions(
         enabled = gesturesEnabled,
+        panEnabled = panEnabled,
         doubleTapZoom = doubleTapZoomEnabled,
         dragHandler =
           if (hasDragHandler) MapDragHandler { currentDragHandler?.onDragStart(it) } else null,

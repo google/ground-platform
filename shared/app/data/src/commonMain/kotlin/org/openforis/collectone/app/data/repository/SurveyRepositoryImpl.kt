@@ -38,6 +38,7 @@ import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.deriveEntitySyncStatus
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.repository.SurveyContent
+import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 
 /**
@@ -53,6 +54,7 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 class SurveyRepositoryImpl(
   private val store: LocalStore,
   private val activeSurveyStore: ActiveSurveyStore = InMemoryActiveSurveyStore(),
+  private val thumbnailRepository: SurveyMapThumbnailRepository? = null,
 ) : SurveyRepository {
   /** In memory only: a relaunch reopens a survey through [restoreActiveSurvey]. */
   private val openSurveyId = MutableStateFlow<String?>(null)
@@ -158,7 +160,11 @@ class SurveyRepositoryImpl(
       }
       updateSurvey(surveyId) { it.copy(isDownloaded = downloaded) }
     }
-    if (!downloaded) forgetActiveSurveyIfItIs(surveyId)
+    if (downloaded && survey != null) {
+      runCatching { thumbnailRepository?.prefetchThumbnail(survey.thumbnail) }
+    } else if (!downloaded) {
+      forgetActiveSurveyIfItIs(surveyId)
+    }
     return survey
   }
 

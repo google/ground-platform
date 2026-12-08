@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.app.ui.datacollection.form
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,23 +21,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_continue
 import org.openforis.collectone.app.resources.app_submission_saved_body
 import org.openforis.collectone.app.resources.app_submission_saved_title
+import org.openforis.collectone.app.resources.data_submitted
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
@@ -52,11 +53,11 @@ internal fun SubmissionSuccessScreen(onContinue: () -> Unit, modifier: Modifier 
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-      Icon(
-        imageVector = Icons.Outlined.CheckCircle,
+      Image(
+        painter = painterResource(Res.drawable.data_submitted),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(96.dp),
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.size(220.dp),
       )
       Text(
         text = stringResource(Res.string.app_submission_saved_title),

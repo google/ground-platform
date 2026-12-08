@@ -121,6 +121,42 @@ class GeoQuestionUiTest {
     showQuestion(geoForm("geopoint", attributes = """accuracyThreshold="2.0""""))
 
     onNodeWithText("Required ≤ 2.0 m").assertExists()
+    onNodeWithText("Capture location").assertIsNotEnabled()
+  }
+
+  @Test
+  fun lockedGeopoint_enablesCaptureOnlyWhenAccuracyMet_andRejectsDegradedFix() = runComposeUiTest {
+    val controller = geoForm("geopoint", attributes = """accuracyThreshold="5.0"""")
+    val liveSource =
+      object : GeoLocationSource {
+        val fix =
+          kotlinx.coroutines.flow.MutableStateFlow<GeoLocationFix?>(
+            PARIS_FIX.copy(accuracyMeters = 12.0)
+          )
+        override val currentFix: kotlinx.coroutines.flow.StateFlow<GeoLocationFix?> = fix
+      }
+    setContent {
+      val uiState by controller.uiState.collectAsState()
+      val control = (uiState.currentStep as FormWizardStep.QuestionStep).control
+      AppTheme {
+        CompositionLocalProvider(LocalGeoLocationSource provides liveSource) {
+          ControlWidget(control, controller)
+        }
+      }
+    }
+
+    // 12.0 m > 5.0 m threshold: button is disabled.
+    onNodeWithText("Capture location").assertIsNotEnabled()
+
+    // Improve accuracy to 3.0 m <= 5.0 m: button becomes enabled.
+    liveSource.fix.value = PARIS_FIX.copy(accuracyMeters = 3.0)
+    waitForIdle()
+    onNodeWithText("Capture location").assertIsEnabled()
+
+    // Degrade accuracy right before click without recomposing: click rejects the degraded value.
+    liveSource.fix.value = PARIS_FIX.copy(accuracyMeters = 9.0)
+    onNodeWithText("Capture location").performClick()
+    assertNull(controller.point())
   }
 
   @Test

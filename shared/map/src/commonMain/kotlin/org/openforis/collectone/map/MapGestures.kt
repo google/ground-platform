@@ -86,16 +86,17 @@ internal fun Modifier.mapGestures(
   if (!options.enabled) return this
   val hover = if (onHover != null && options.onFeatureHover != null) mouseHover(onHover) else this
   return hover
-    .panPinchAndDragGestures(cameraState, options.dragHandler)
-    .wheelZoomGestures(cameraState)
-    .tapAndDoubleTapGestures(cameraState, options.doubleTapZoom, onTap)
+    .panPinchAndDragGestures(cameraState, options.dragHandler, options.panEnabled)
+    .wheelZoomGestures(cameraState, options.panEnabled)
+    .tapAndDoubleTapGestures(cameraState, options.doubleTapZoom, options.panEnabled, onTap)
 }
 
 private fun Modifier.panPinchAndDragGestures(
   cameraState: MapCameraState,
   dragHandler: MapDragHandler?,
+  panEnabled: Boolean,
 ): Modifier =
-  pointerInput(cameraState, dragHandler) {
+  pointerInput(cameraState, dragHandler, panEnabled) {
     // A detectTransformGestures loop that can hand a one-finger drag to the app instead.
     awaitEachGesture {
       val down = awaitFirstDown(requireUnconsumed = false)
@@ -105,6 +106,7 @@ private fun Modifier.panPinchAndDragGestures(
           slop = viewConfiguration.touchSlop,
           cameraState = cameraState,
           dragHandler = dragHandler,
+          panEnabled = panEnabled,
         )
       var active = true
       while (active) {
@@ -119,6 +121,7 @@ private class TransformGestureTracker(
   private val slop: Float,
   private val cameraState: MapCameraState,
   private val dragHandler: MapDragHandler?,
+  private val panEnabled: Boolean,
 ) {
   private var claimed: MapDrag? = null
   private var pastSlop = false
@@ -184,21 +187,33 @@ private class TransformGestureTracker(
     density: Density,
   ) {
     val centroid = event.calculateCentroid(useCurrent = false)
-    if (centroid != Offset.Unspecified && (zoomChange != 1f || panChange != Offset.Zero)) {
-      density.transformCamera(cameraState, centroid.toDpOffset(density), panChange, zoomChange)
+    val effectivePan = if (panEnabled) panChange else Offset.Zero
+    if (centroid != Offset.Unspecified && (zoomChange != 1f || effectivePan != Offset.Zero)) {
+      density.transformCamera(
+        cameraState,
+        centroid.toDpOffset(density),
+        effectivePan,
+        zoomChange,
+        zoomAroundCentroid = panEnabled,
+      )
     }
-    event.changes.forEach { if (it.positionChanged()) it.consume() }
+    if (panEnabled || zoomChange != 1f) {
+      event.changes.forEach { if (it.positionChanged()) it.consume() }
+    }
   }
 }
 
-private fun Modifier.wheelZoomGestures(cameraState: MapCameraState): Modifier =
-  pointerInput(cameraState) {
+private fun Modifier.wheelZoomGestures(
+  cameraState: MapCameraState,
+  panEnabled: Boolean,
+): Modifier =
+  pointerInput(cameraState, panEnabled) {
     // Mouse wheel / trackpad scroll zoom for desktop and web, around the cursor.
     awaitPointerEventScope {
       while (true) {
         val event = awaitPointerEvent()
         if (event.type == PointerEventType.Scroll) {
-          handleWheelScroll(event, cameraState, this)
+          handleWheelScroll(event, cameraState, this, panEnabled)
         }
       }
     }
@@ -208,6 +223,7 @@ private fun handleWheelScroll(
   event: PointerEvent,
   cameraState: MapCameraState,
   density: Density,
+  panEnabled: Boolean,
 ) {
   val change = event.changes.firstOrNull() ?: return
   val dy = change.scrollDelta.y
@@ -216,19 +232,19 @@ private fun handleWheelScroll(
   val c = cameraState.position
   val notches = dy / SCROLL_DELTA_PER_WHEEL_NOTCH
   val zoomed = c.copy(zoom = (c.zoom - notches * WHEEL_ZOOM_STEP).coerceIn(MIN_ZOOM, MAX_ZOOM))
-  cameraState.updatePosition(
-    zoomAround(cameraState, zoomed, change.position.toDpOffset(density)),
-    byGesture = true,
-  )
+  val nextPosition =
+    if (panEnabled) zoomAround(cameraState, zoomed, change.position.toDpOffset(density)) else zoomed
+  cameraState.updatePosition(nextPosition, byGesture = true)
   event.changes.forEach { it.consume() }
 }
 
 private fun Modifier.tapAndDoubleTapGestures(
   cameraState: MapCameraState,
   doubleTapZoom: Boolean,
+  panEnabled: Boolean,
   onTap: (DpOffset) -> Unit,
 ): Modifier =
-  pointerInput(cameraState, doubleTapZoom) {
+  pointerInput(cameraState, doubleTapZoom, panEnabled) {
     coroutineScope {
       detectTapGestures(
         onDoubleTap =
@@ -238,7 +254,9 @@ private fun Modifier.tapAndDoubleTapGestures(
               val c = cameraState.position
               val zoomed =
                 c.copy(zoom = (c.zoom + DOUBLE_TAP_ZOOM_STEP).coerceIn(MIN_ZOOM, MAX_ZOOM))
-              val target = zoomAround(cameraState, zoomed, at.toDpOffset(this@pointerInput))
+              val target =
+                if (panEnabled) zoomAround(cameraState, zoomed, at.toDpOffset(this@pointerInput))
+                else zoomed
               launch { cameraState.animateByGesture(target, DOUBLE_TAP_ZOOM_MS) }
             }
           } else {
@@ -279,12 +297,17 @@ private fun Density.transformCamera(
   centroid: DpOffset,
   pan: Offset,
   zoom: Float,
+  zoomAroundCentroid: Boolean = true,
 ) {
   if (zoom <= 0f || !zoom.isFinite()) return
   cameraState.stopAnimation()
   val c = cameraState.position
   val zoomed = c.copy(zoom = (c.zoom + log2(zoom.toDouble())).coerceIn(MIN_ZOOM, MAX_ZOOM))
-  val panned = zoomAround(cameraState, zoomed, centroid)
+  val panned = if (zoomAroundCentroid) zoomAround(cameraState, zoomed, centroid) else zoomed
+  if (pan == Offset.Zero) {
+    cameraState.updatePosition(panned, byGesture = true)
+    return
+  }
   val viewportCenter =
     DpOffset(cameraState.viewportSize.width / 2, cameraState.viewportSize.height / 2)
   val newCenter =

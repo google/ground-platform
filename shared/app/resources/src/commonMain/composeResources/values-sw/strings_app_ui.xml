@@ -558,4 +558,17 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="one">%1$d kimeshindwa kupakiwa</item>
+    <item quantity="other">%1$d vimeshindwa kupakiwa</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="one">Inapakia kipengee %1$d</item>
+    <item quantity="other">Inapakia vipengee %1$d</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">Mabadiliko yote yamehifadhiwa</string>
+  <string name="app_upload_status_summary">%1$d vimesawazishwa • %2$d vinapakiwa • %3$d vimeshindwa</string>
+  <string name="app_upload_status_syncing_now">Inasawazisha sasa…</string>
+  <string name="app_retry_failed_uploads">Jaribu tena vilivyoshindwa kupakiwa</string>
+  <string name="app_view_uploads">Tazama upakiaji</string>
 </resources>

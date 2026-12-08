@@ -203,6 +203,62 @@ class SurveyMapThumbnailRepositoryImplTest {
     assertEquals(2, repo.cachedTileCount())
   }
 
+  @Test
+  fun prefetchThumbnail_persistsBytesAndServesOfflineAcrossCardDimensions() = runBlocking {
+    val persisted = mutableMapOf<String, ByteArray>()
+    val store =
+      object :
+        org.openforis.collectone.app.data.datasource.local.persistence.SurveyThumbnailTileStore {
+        override suspend fun get(cacheKey: String): ByteArray? = persisted[cacheKey]
+
+        override suspend fun put(cacheKey: String, bytes: ByteArray) {
+          persisted[cacheKey] = bytes
+        }
+
+        override suspend fun delete(cacheKey: String) {
+          persisted.remove(cacheKey)
+        }
+
+        override suspend fun clear() {
+          persisted.clear()
+        }
+      }
+    val expectedBytes = "cached-thumbnail-png".encodeToByteArray()
+    val onlineEngine = MockEngine {
+      respond(
+        content = expectedBytes,
+        status = HttpStatusCode.OK,
+        headers = headersOf(HttpHeaders.ContentType, ContentType.Image.PNG.toString()),
+      )
+    }
+    val thumb =
+      SurveyThumbnailGenerator.fromRuntime(
+        surveyId = "s1",
+        surveyArea = null,
+        mapLayers = listOf(samplePlotsLayer()),
+        entities = listOf(samplePlotEntity("p1", "Plot 1", "P-1", LatLng(-3.385, 36.682))),
+      )
+
+    val onlineRepo =
+      SurveyMapThumbnailRepositoryImpl(
+        httpClientProvider = { HttpClient(onlineEngine) },
+        tokenProvider = { "pk.test" },
+        persistentStore = store,
+      )
+    kotlin.test.assertTrue(onlineRepo.prefetchThumbnail(thumb))
+    assertEquals(1, persisted.size)
+
+    // New offline repository (no network client) serves the persisted thumbnail at any card height.
+    val offlineRepo =
+      SurveyMapThumbnailRepositoryImpl(
+        httpClientProvider = { null },
+        tokenProvider = { "pk.test" },
+        persistentStore = store,
+      )
+    val cardUrl = requireNotNull(offlineRepo.imageUrl(thumb, widthPx = 640, heightPx = 240))
+    assertContentEquals(expectedBytes, offlineRepo.fetchTile(cardUrl))
+  }
+
   private fun samplePlotsLayer(): MapLayerItem =
     MapLayerItem(
       id = "layer-plots",

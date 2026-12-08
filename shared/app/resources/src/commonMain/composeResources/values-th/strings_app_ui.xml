@@ -553,4 +553,15 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="other">อัปโหลดไม่สำเร็จ %1$d รายการ</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="other">กำลังอัปโหลด %1$d รายการ</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว</string>
+  <string name="app_upload_status_summary">ซิงค์แล้ว %1$d • กำลังอัปโหลด %2$d • ไม่สำเร็จ %3$d</string>
+  <string name="app_upload_status_syncing_now">กำลังซิงค์…</string>
+  <string name="app_retry_failed_uploads">ลองอัปโหลดที่ไม่สำเร็จอีกครั้ง</string>
+  <string name="app_view_uploads">ดูการอัปโหลด</string>
 </resources>

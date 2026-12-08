@@ -16,6 +16,7 @@ package org.openforis.collectone.app.ui.dashboard
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
+import org.openforis.collectone.app.domain.model.UploadStatusCounts
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 
 /**
@@ -62,10 +63,13 @@ data class UploadsUiState(
   /** Number of local mutations (any upload state) recorded for the entity with [entityId]. */
   fun uploadCountForEntity(entityId: String): Int = mutations.count { it.entityId == entityId }
 
-  /** Number of not-yet-uploaded mutations recorded for the entity with [entityId]. */
-  fun pendingUploadCountForEntity(entityId: String): Int = mutations.count {
-    it.entityId == entityId && it.isOutbox
-  }
+  /** Upload transaction counts (uploading, synced, failed) for the entity with [entityId]. */
+  fun uploadStatusCountsForEntity(entityId: String): UploadStatusCounts =
+    UploadStatusCounts.fromMutations(mutations.filter { it.entityId == entityId })
+
+  /** Number of not-yet-uploaded transactions recorded for the entity with [entityId]. */
+  fun pendingUploadCountForEntity(entityId: String): Int =
+    uploadStatusCountsForEntity(entityId).pending
 
   /**
    * True when [submission] is stored on this device, i.e. it was recorded locally and appears in

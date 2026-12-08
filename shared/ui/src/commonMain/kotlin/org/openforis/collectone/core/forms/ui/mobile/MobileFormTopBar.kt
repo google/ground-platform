@@ -68,6 +68,7 @@ fun MobileFormTopBar(
   title: String,
   progress: Float,
   modifier: Modifier = Modifier,
+  overline: String? = null,
   onClose: (() -> Unit)? = null,
   subtitle: @Composable () -> Unit = {},
   extraContent: @Composable () -> Unit = {},
@@ -90,7 +91,12 @@ fun MobileFormTopBar(
     Column(modifier = Modifier.fillMaxWidth()) {
       TopAppBar(
         title = {
-          FormHeaderTitle(title = title, titleColor = onAppBar) {
+          FormHeaderTitle(
+            title = title,
+            titleColor = onAppBar,
+            overline = overline,
+            overlineColor = onAppBarSecondary,
+          ) {
             CompositionLocalProvider(LocalContentColor provides onAppBarSecondary) {
               ProvideTextStyle(MaterialTheme.typography.labelSmall, subtitle)
             }

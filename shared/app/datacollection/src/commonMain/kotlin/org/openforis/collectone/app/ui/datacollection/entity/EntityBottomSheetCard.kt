@@ -23,16 +23,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
-import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndicatorBadge
+import org.openforis.collectone.app.ui.datacollection.submissions.FeatureUploadStatusButton
+import org.openforis.collectone.app.ui.datacollection.submissions.effectiveUploadCounts
 
 /**
  * Mobile details surface for the selected entity, replacing the bottom sheet's list:
- * - Header with the entity's label, a tappable sync status icon right after it, and at the end the
- *   Navigate and Share buttons and a Close button that returns to the list ([onReturnToList]; none
- *   when null).
+ * - Header with the entity's label, a tappable upload status icon (with pending/failed transaction
+ *   count and popup) right after it, and at the end the Navigate and Share buttons and a Close
+ *   button that returns to the list ([onReturnToList]; none when null).
  * - The properties pane, which starts with the entity's data collection buttons. The entity's
  *   history (its submissions) opens from the pane's History link and is shown by the host as a
  *   screen of its own, not in the sheet.
@@ -45,6 +47,8 @@ internal fun EntityBottomSheetCard(
   modifier: Modifier = Modifier,
 ) {
   val entity = uiState.entity
+  val effectiveCounts = effectiveUploadCounts(uiState.uploadStatusCounts, entity.syncStatus)
+  val hasCountBadge = effectiveCounts.failed > 0 || effectiveCounts.uploading > 0
 
   Column(
     modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -56,10 +60,13 @@ internal fun EntityBottomSheetCard(
       showStatusChip = false,
       largeTitle = true,
       circularCloseButton = true,
+      statusAccessoryWidth = if (hasCountBadge) 40.sp else 24.sp,
       statusAccessory = {
-        SyncStatusIndicatorBadge(
-          syncStatus = entity.syncStatus,
-          onClick = { actions.cycleEntitySyncStatus(entity.id) },
+        FeatureUploadStatusButton(
+          counts = uiState.uploadStatusCounts,
+          fallbackSyncStatus = entity.syncStatus,
+          onRetryFailedUploads = actions::retryFailedUploads,
+          onOpenUploads = { actions.openUploadsForEntity(entity.id) },
         )
       },
       trailingActions = {

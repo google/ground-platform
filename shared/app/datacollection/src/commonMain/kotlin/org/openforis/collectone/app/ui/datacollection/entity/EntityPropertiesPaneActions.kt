@@ -28,7 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.TableRows
 import androidx.compose.material3.ButtonColors
@@ -45,14 +44,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collect_data
 import org.openforis.collectone.app.resources.app_form_action_completed
 import org.openforis.collectone.app.resources.app_history_count
 import org.openforis.collectone.app.resources.app_no_submissions_yet
-import org.openforis.collectone.app.resources.app_pending_uploads
 import org.openforis.collectone.app.resources.app_show_in_table
 import org.openforis.collectone.app.resources.app_submissions_stored_offline
 import org.openforis.collectone.app.resources.app_view_submission_history
@@ -61,7 +58,6 @@ import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.FormLauncher
 import org.openforis.collectone.app.ui.text.typeText
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
@@ -107,15 +103,14 @@ fun EntityDetailsActionButton(
 
 /**
  * Row of mobile entity actions under the sheet header: the data collection buttons of the forms
- * available for the entity, and pending `Uploads`. The row scrolls horizontally when the buttons
- * don't fit. The Navigate and Share actions live in the sheet header next to the Close button.
+ * available for the entity. The row scrolls horizontally when the buttons don't fit. The Navigate,
+ * Share, and upload status actions live in the sheet header.
  */
 @Composable
 internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDetailsActions) {
   val entity = uiState.entity
-  val pendingCount = uiState.pendingUploadCount
   val launchers = uiState.formLaunchers
-  if (launchers.isEmpty() && pendingCount == 0) return
+  if (launchers.isEmpty()) return
   Row(
     modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -144,21 +139,6 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
           softWrap = false,
         )
       }
-    }
-    if (pendingCount > 0) {
-      AssistChip(
-        onClick = { actions.openUploadsForEntity(entity.id) },
-        label = {
-          Text(pluralStringResource(Res.plurals.app_pending_uploads, pendingCount, pendingCount))
-        },
-        leadingIcon = {
-          Icon(
-            imageVector = Icons.Outlined.CloudUpload,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-        },
-      )
     }
   }
 }

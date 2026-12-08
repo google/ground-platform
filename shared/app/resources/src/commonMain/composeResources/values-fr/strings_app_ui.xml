@@ -558,4 +558,17 @@
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>
   <string name="app_discard_collected_data_keep">Keep editing</string>
+  <plurals name="app_upload_status_failed">
+    <item quantity="one">Échec du téléversement : %1$d élément</item>
+    <item quantity="other">Échec du téléversement : %1$d éléments</item>
+  </plurals>
+  <plurals name="app_upload_status_uploading">
+    <item quantity="one">Téléversement de %1$d élément</item>
+    <item quantity="other">Téléversement de %1$d éléments</item>
+  </plurals>
+  <string name="app_upload_status_all_saved">Toutes les modifications ont été enregistrées</string>
+  <string name="app_upload_status_summary">%1$d synchronisés • %2$d en cours • %3$d en échec</string>
+  <string name="app_upload_status_syncing_now">Synchronisation en cours…</string>
+  <string name="app_retry_failed_uploads">Réessayer les téléversements échoués</string>
+  <string name="app_view_uploads">Voir les envois</string>
 </resources>

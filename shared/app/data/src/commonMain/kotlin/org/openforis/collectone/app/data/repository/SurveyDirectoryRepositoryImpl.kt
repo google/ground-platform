@@ -24,6 +24,7 @@ import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
+import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
 
 /**
  * [SurveyDirectoryRepository] backed by the user data service ([grpcClient]). Downloads are written
@@ -33,6 +34,7 @@ import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
 class SurveyDirectoryRepositoryImpl(
   private val store: LocalStore,
   private val grpcClient: CollectOneGrpcClient,
+  private val thumbnailRepository: SurveyMapThumbnailRepository? = null,
 ) : SurveyDirectoryRepository {
   override suspend fun searchPublicSurveys(query: String): DomainResult<List<SurveyPreviewItem>> =
     domainResultOf {
@@ -60,6 +62,7 @@ class SurveyDirectoryRepositoryImpl(
       if (survey(survey.id) == null) upsertSurvey(survey.copy(isDownloaded = true))
       else updateSurvey(survey.id) { it.copy(isDownloaded = true) }
     }
+    runCatching { thumbnailRepository?.prefetchThumbnail(survey.thumbnail) }
   }
 
   private fun preview(overview: SurveyOverview): SurveyPreviewItem =

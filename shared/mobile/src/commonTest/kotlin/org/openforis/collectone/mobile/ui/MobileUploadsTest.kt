@@ -22,7 +22,6 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.domain.model.SyncStatus
-import org.openforis.collectone.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.app.ui.session.ActiveSurveyAccess
 import org.openforis.collectone.app.ui.session.surveyRecordsUiStatesOf
 import org.openforis.collectone.mobile.ui.navigation.MainSurveyUiState
@@ -102,39 +101,24 @@ class MobileUploadsTest {
 
   @Test
   fun searchBarUploadStatusCounts_matchDrawerBadgeAndUploadsQueueAcrossTransitionsAndSurveys() {
-    // Initial active survey (Kenya Coffee): 1 pending + 2 in progress = 3 uploading, 5 synced, 1
-    // failed.
+    // Initial active survey (Kenya Coffee): 9 raw mutations grouped into 7 transactions
+    // (mutations sharing a submissionId count as one transaction): 3 uploading, 3 synced, 1 failed.
     val initial = state.currentMainSurveyUiState()
-    val initialUploads = state.viewModels.uploads.uiState.value
     val initialActiveSurveyId = state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
     assertEquals(
-      UploadStatusCounts(uploading = 3, synced = 5, failed = 1),
+      UploadStatusCounts(uploading = 3, synced = 3, failed = 1),
       initial.uploadStatusCounts,
     )
     assertEquals(
       initial.uploadStatusCounts.uploading + initial.uploadStatusCounts.failed,
       initial.drawer.pendingUploadCount,
     )
-    assertEquals(initialUploads.outboxMutationCount, initial.drawer.pendingUploadCount)
-    assertEquals(
-      initialUploads.uploadCountForFilter(UploadStatusFilter.PENDING) +
-        initialUploads.uploadCountForFilter(UploadStatusFilter.IN_PROGRESS),
-      initial.uploadStatusCounts.uploading,
-    )
-    assertEquals(
-      initialUploads.uploadCountForFilter(UploadStatusFilter.UPLOADED),
-      initial.uploadStatusCounts.synced,
-    )
-    assertEquals(
-      initialUploads.uploadCountForFilter(UploadStatusFilter.FAILED),
-      initial.uploadStatusCounts.failed,
-    )
 
     // Syncing the single failed mutation clears the failed count while keeping 3 uploading.
     state.viewModels.uploads.syncMutationNow("mut-outbox-01")
     val afterRetryOne = state.currentMainSurveyUiState()
     assertEquals(
-      UploadStatusCounts(uploading = 3, synced = 6, failed = 0),
+      UploadStatusCounts(uploading = 3, synced = 4, failed = 0),
       afterRetryOne.uploadStatusCounts,
     )
     assertEquals(3, afterRetryOne.drawer.pendingUploadCount)
@@ -144,7 +128,7 @@ class MobileUploadsTest {
     state.viewModels.uploads.syncAllOutboxMutations()
     val afterSyncAll = state.currentMainSurveyUiState()
     assertEquals(
-      UploadStatusCounts(uploading = 0, synced = 9, failed = 0),
+      UploadStatusCounts(uploading = 0, synced = 7, failed = 0),
       afterSyncAll.uploadStatusCounts,
     )
     assertEquals(0, afterSyncAll.drawer.pendingUploadCount)
@@ -201,7 +185,8 @@ class MobileUploadsTest {
       assertEquals(0, ui.drawer.pendingUploadCount)
       assertEquals(0, syncedState.viewModels.uploads.uiState.value.outboxMutationCount)
       assertEquals(
-        syncedState.viewModels.uploads.uiState.value.uploadedMutationCount,
+        UploadStatusCounts.fromMutations(syncedState.viewModels.uploads.uiState.value.mutations)
+          .synced,
         ui.uploadStatusCounts.synced,
       )
       assertTrue(

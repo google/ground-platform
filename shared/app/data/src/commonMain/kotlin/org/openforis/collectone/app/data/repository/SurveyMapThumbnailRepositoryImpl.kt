@@ -28,6 +28,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.app.client.places.createThumbnailHttpClient
 import org.openforis.collectone.app.client.places.resolveMapboxPublicToken
 import org.openforis.collectone.app.client.places.staticimages.MapboxStaticImages
+import org.openforis.collectone.app.data.datasource.local.persistence.SurveyThumbnailTileStore
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
 
@@ -37,12 +38,15 @@ import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailReposito
  * Cache keys are the normalized Mapbox Static Images request URLs, which encode the survey's framed
  * bounds/camera and GeoJSON map feature overlays. Any change to a survey's map features or area
  * produces a new URL and naturally invalidates the previous thumbnail while keeping prior snapshots
- * bounded by [maxCacheEntries].
+ * bounded by [maxCacheEntries]. When [persistentStore] is provided, prefetched thumbnails for
+ * downloaded surveys are persisted across sessions and served offline regardless of card
+ * dimensions.
  */
 class SurveyMapThumbnailRepositoryImpl(
   httpClientProvider: () -> HttpClient? = ::createThumbnailHttpClient,
   tokenProvider: () -> String? = ::resolveMapboxPublicToken,
   private val maxCacheEntries: Int = DEFAULT_MAX_CACHED_TILES,
+  private val persistentStore: SurveyThumbnailTileStore? = null,
 ) : SurveyMapThumbnailRepository {
   private val httpClient: HttpClient? by lazy(httpClientProvider)
   private val cacheMutex = Mutex()
@@ -65,9 +69,17 @@ class SurveyMapThumbnailRepositoryImpl(
         )
       }
 
+  override suspend fun prefetchThumbnail(thumbnail: SurveyThumbnail): Boolean {
+    val url = imageUrl(thumbnail) ?: return false
+    val bytes = fetchTile(url) ?: return false
+    val key = canonicalCacheKey(encodeUrlPathBrackets(url))
+    runCatching { persistentStore?.put(key, bytes) }
+    return true
+  }
+
   override suspend fun fetchTile(url: String): ByteArray? {
-    val client = httpClient ?: return null
     val requestUrl = encodeUrlPathBrackets(url)
+    val canonicalKey = canonicalCacheKey(requestUrl)
     val (deferred, isLeader) =
       cacheMutex.withLock {
         byteCache.remove(requestUrl)?.let { hit ->
@@ -87,7 +99,8 @@ class SurveyMapThumbnailRepositoryImpl(
       return deferred.await()
     }
     return try {
-      val fetched = fetchFromNetwork(client, requestUrl)
+      val persisted = runCatching { persistentStore?.get(canonicalKey) }.getOrNull()
+      val fetched = persisted ?: httpClient?.let { fetchFromNetwork(it, requestUrl) }
       cacheMutex.withLock {
         inFlight.remove(requestUrl)
         if (fetched != null) {
@@ -152,6 +165,17 @@ class SurveyMapThumbnailRepositoryImpl(
       if ('[' !in path && ']' !in path) return url
       val encodedPath = path.replace("[", "%5B").replace("]", "%5D")
       return if (queryIndex >= 0) encodedPath + url.substring(queryIndex) else encodedPath
+    }
+
+    private val STATIC_SIZE_SUFFIX = Regex("""/\d+x\d+(@2x)?$""")
+
+    /**
+     * Strips query parameters (such as access tokens) and the trailing `/{w}x{h}` dimension segment
+     * so a thumbnail prefetched when downloading a survey hits the offline cache at any card size.
+     */
+    internal fun canonicalCacheKey(requestUrl: String): String {
+      val withoutQuery = requestUrl.substringBefore('?')
+      return withoutQuery.replace(STATIC_SIZE_SUFFIX, "/canonical")
     }
   }
 }

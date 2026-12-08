@@ -14,42 +14,5 @@
  */
 package org.openforis.collectone.mobile.ui.uploads
 
-import org.openforis.collectone.app.domain.model.MutationLogItem
-import org.openforis.collectone.app.domain.model.MutationSyncState
-import org.openforis.collectone.app.domain.model.SyncStatus
-
-/**
- * How many upload queue items of the active survey are [uploading] (pending or in progress),
- * [synced] (uploaded), and [failed], as the search bar upload status button and popover summarize
- * them.
- */
-data class UploadStatusCounts(val uploading: Int = 0, val synced: Int = 0, val failed: Int = 0) {
-  companion object {
-    /** Counts the upload queue items in [mutations] by their live upload state. */
-    fun fromMutations(mutations: Iterable<MutationLogItem>): UploadStatusCounts {
-      var uploading = 0
-      var synced = 0
-      var failed = 0
-      for (item in mutations) {
-        when (item.state) {
-          MutationSyncState.UPLOADING,
-          MutationSyncState.QUEUED,
-          MutationSyncState.RETRYING -> uploading++
-          MutationSyncState.UPLOADED -> synced++
-          MutationSyncState.FAILED -> failed++
-        }
-      }
-      return UploadStatusCounts(uploading = uploading, synced = synced, failed = failed)
-    }
-
-    /** Counts the records whose upload states are [syncStatuses]. */
-    fun of(syncStatuses: Iterable<SyncStatus>): UploadStatusCounts {
-      val counts = syncStatuses.groupingBy { it }.eachCount()
-      return UploadStatusCounts(
-        uploading = counts[SyncStatus.UPLOADING] ?: 0,
-        synced = counts[SyncStatus.SYNCED] ?: 0,
-        failed = counts[SyncStatus.FAILED] ?: 0,
-      )
-    }
-  }
-}
+/** Alias to the domain [org.openforis.collectone.app.domain.model.UploadStatusCounts]. */
+typealias UploadStatusCounts = org.openforis.collectone.app.domain.model.UploadStatusCounts

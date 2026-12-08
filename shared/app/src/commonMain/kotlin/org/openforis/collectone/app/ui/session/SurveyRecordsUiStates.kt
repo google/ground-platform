@@ -146,6 +146,7 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
     isNavigating = map.isNavigatingToEntity(entity.id),
     wayfinding = badges.distanceAndBearingToEntity(entity.id),
     pendingUploadCount = uploads.pendingUploadCountForEntity(entity.id),
+    uploadStatusCounts = uploads.uploadStatusCountsForEntity(entity.id),
     relatedRecords =
       entity.displayProperties
         .mapNotNull { (_, value) ->

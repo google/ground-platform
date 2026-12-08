@@ -1,0 +1,34 @@
+-- Copyright 2026 The Collect One Authors.
+--
+-- Licensed under the Apache License, Version 2.0 (the "License");
+-- you may not use this file except in compliance with the License.
+-- You may obtain a copy of the License at
+--
+--     https://www.apache.org/licenses/LICENSE-2.0
+--
+-- Unless required by applicable law or agreed to in writing, software
+-- distributed under the License is distributed on an "AS IS" BASIS,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the License for the specific language governing permissions and
+-- limitations under the License.
+
+-- Cached satellite map thumbnail images for surveys downloaded for offline use.
+-- Keyed by the canonical (dimension- and token-free) thumbnail URL so any card size hits the cache.
+CREATE TABLE survey_thumbnail_tile (
+  cache_key TEXT NOT NULL PRIMARY KEY,
+  bytes BLOB NOT NULL,
+  saved_at INTEGER NOT NULL
+);
+
+selectTile:
+SELECT bytes FROM survey_thumbnail_tile WHERE cache_key = ?;
+
+upsertTile:
+INSERT OR REPLACE INTO survey_thumbnail_tile(cache_key, bytes, saved_at)
+VALUES (?, ?, ?);
+
+deleteTile:
+DELETE FROM survey_thumbnail_tile WHERE cache_key = ?;
+
+deleteAllTiles:
+DELETE FROM survey_thumbnail_tile;

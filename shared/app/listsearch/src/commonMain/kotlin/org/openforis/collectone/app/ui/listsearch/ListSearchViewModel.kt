@@ -185,10 +185,14 @@ class ListSearchViewModel(
     val content = data.content
     val datasetLayers = content.entities.entityDatasetLayersIn(content.mapLayers)
     val statusFilterChips =
-      content.entities.surveyStatusFilterChips(
-        configuredOptions = configuredStatusOptions(content),
-        selectedStatus = session.selectedStatus,
-      )
+      if (content.entities.isEmpty()) {
+        emptyList()
+      } else {
+        content.entities.surveyStatusFilterChips(
+          configuredOptions = configuredStatusOptions(content),
+          selectedStatus = session.selectedStatus,
+        )
+      }
     // No chip is selected in a survey that does not use status, so a status kept from another
     // survey filters nothing there.
     val selectedStatus = statusFilterChips.firstOrNull { it.isSelected }?.status

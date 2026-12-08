@@ -38,7 +38,6 @@ import org.openforis.collectone.app.resources.app_discard_collected_data_title
 import org.openforis.collectone.app.ui.common.PlatformMediaCaptureHandler
 import org.openforis.collectone.app.ui.common.PlatformMediaCaptureOverlays
 import org.openforis.collectone.app.ui.datacollection.form.EntityRefStepMapOrListSelector
-import org.openforis.collectone.app.ui.datacollection.form.FormTargetContext
 import org.openforis.collectone.app.ui.datacollection.form.PublicDataInFormBanner
 import org.openforis.collectone.app.ui.datacollection.form.SubmissionSuccessScreen
 import org.openforis.collectone.app.ui.map.SurveyMapActions
@@ -80,7 +79,6 @@ fun DataCollectionFormScreen(
   DataCollectionFormScreen(
     uiState = uiState,
     actions = actions,
-    userGpsCoordinatesLabel = mapUiState.camera.userGpsCoordinatesLabel,
     distanceAndBearingToEntity = distanceAndBearingToEntity,
     geoPointMap = { viewportState, modifier ->
       GeoPointFormMap(
@@ -111,14 +109,13 @@ fun DataCollectionFormScreen(
 
 /**
  * [DataCollectionFormScreen] over the data collection [uiState] and [actions]. The map pieces come
- * from the host: [userGpsCoordinatesLabel] and [distanceAndBearingToEntity] (device GPS), the
- * `geopoint` question's [geoPointMap], and the `entityref` step's [entityRefMap].
+ * from the host: [distanceAndBearingToEntity] (device GPS), the `geopoint` question's
+ * [geoPointMap], and the `entityref` step's [entityRefMap].
  */
 @Composable
 fun DataCollectionFormScreen(
   uiState: DataCollectionUiState,
   actions: DataCollectionActions,
-  userGpsCoordinatesLabel: String,
   distanceAndBearingToEntity: (entityId: String) -> StraightLineVector?,
   geoPointMap: @Composable (viewportState: GeoPointMapViewportState, modifier: Modifier) -> Unit,
   entityRefMap: @Composable (form: FormPreviewItem, modifier: Modifier) -> Unit,
@@ -129,20 +126,12 @@ fun DataCollectionFormScreen(
     SubmissionSuccessScreen(onContinue = { actions.dismissSubmissionConfirmation() })
     return
   }
-  val entity = uiState.activeDataCollectionEntity
   val form = uiState.activeDataCollectionForm
   val resolvedTitle =
     runnerUiState.formState.formDef.title.takeIf { it.isNotBlank() }
       ?: form?.title
       ?: stringResource(Res.string.app_data_collection_form_fallback_title)
-  // What the form collects data for, shown under the title in the form's banner.
-  val formTargetContext: @Composable () -> Unit = {
-    FormTargetContext(
-      entity = entity,
-      form = form,
-      userGpsCoordinatesLabel = userGpsCoordinatesLabel,
-    )
-  }
+  val surveyTitle = uiState.survey.activeSurveyTitle.takeIf { it.isNotBlank() }
 
   val requestClose = {
     if (controller.hasUnsavedChanges() && !uiState.openForm.isSubmissionConfirmationShown) {
@@ -158,8 +147,8 @@ fun DataCollectionFormScreen(
       MobileFormTopBar(
         title = resolvedTitle,
         progress = (controller.currentStepIndex + 1f) / controller.totalSteps.coerceAtLeast(1),
+        overline = surveyTitle,
         onClose = requestClose,
-        subtitle = formTargetContext,
       )
       if (uiState.survey.isActiveSurveyPublicData) {
         PublicDataInFormBanner()
@@ -179,7 +168,7 @@ fun DataCollectionFormScreen(
         actions = actions,
         controller = controller,
         geoPointMap = geoPointMap,
-        formTargetContext = formTargetContext,
+        surveyTitle = surveyTitle,
         onClose = requestClose,
         modifier = Modifier.weight(1f).fillMaxWidth(),
       )
@@ -200,7 +189,7 @@ private fun DataCollectionFormRunnerContent(
   actions: DataCollectionActions,
   controller: FormRunnerViewModel,
   geoPointMap: @Composable (GeoPointMapViewportState, Modifier) -> Unit,
-  formTargetContext: @Composable () -> Unit,
+  surveyTitle: String?,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -223,7 +212,8 @@ private fun DataCollectionFormRunnerContent(
             showConfirmation = true,
           )
         },
-        headerContext = formTargetContext,
+        headerOverline = surveyTitle,
+        headerContext = {},
         belowHeader =
           if (uiState.survey.isActiveSurveyPublicData) {
             { PublicDataInFormBanner() }
