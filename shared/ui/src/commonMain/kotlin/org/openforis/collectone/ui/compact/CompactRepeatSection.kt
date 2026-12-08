@@ -39,6 +39,7 @@ import org.openforis.collectone.ui.RepeatEntryStatus
 import org.openforis.collectone.ui.RepeatEntryStatusIcon
 import org.openforis.collectone.ui.RepeatSectionHeader
 import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.isDenseDensity
 import org.openforis.collectone.ui.repeatEntryStatusText
 
 /**
@@ -57,6 +58,7 @@ internal fun CompactRepeatSection(
   entryContent: @Composable (CompactRepeatEntry) -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   val group = section.hub?.repeatGroup
   Surface(
     modifier = Modifier.fillMaxWidth(),
@@ -66,8 +68,8 @@ internal fun CompactRepeatSection(
     border = BorderStroke(1.dp, colors.outlineVariant),
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(10.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.fillMaxWidth().padding(if (dense) 8.dp else 10.dp),
+      verticalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 8.dp),
     ) {
       RepeatSectionHeader(
         label = section.label,
@@ -107,6 +109,7 @@ private fun CompactRepeatEntryPanel(
   content: @Composable () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   val status = entry.status
   Surface(
     modifier = Modifier.fillMaxWidth(),
@@ -116,15 +119,15 @@ private fun CompactRepeatEntryPanel(
       if (status == RepeatEntryStatus.NEEDS_ATTENTION) BorderStroke(1.dp, colors.error) else null,
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.fillMaxWidth().padding(if (dense) 6.dp else 8.dp),
+      verticalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 8.dp),
     ) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(start = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        RepeatEntryStatusIcon(status = status, size = 18.dp)
+        RepeatEntryStatusIcon(status = status, size = if (dense) 16.dp else 18.dp)
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = entry.title,
@@ -147,8 +150,8 @@ private fun CompactRepeatEntryPanel(
             entryTitle = entry.title,
             answeredCount = entry.summary?.answeredCount ?: 0,
             onDelete = onRemove,
-            buttonSize = 32.dp,
-            iconSize = 18.dp,
+            buttonSize = if (dense) 26.dp else 32.dp,
+            iconSize = if (dense) 16.dp else 18.dp,
           )
         }
       }

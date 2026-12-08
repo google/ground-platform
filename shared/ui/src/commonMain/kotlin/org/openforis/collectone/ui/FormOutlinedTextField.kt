@@ -39,6 +39,13 @@ internal val COMPACT_TEXT_FIELD_MIN_HEIGHT: Dp = 48.dp
 internal val COMPACT_TEXT_FIELD_CONTENT_PADDING: PaddingValues =
   PaddingValues(horizontal = 14.dp, vertical = 12.dp)
 
+/** Minimum height of a [FormOutlinedTextField] under [FormDensity.DENSE] (Google Earth UI). */
+internal val DENSE_TEXT_FIELD_MIN_HEIGHT: Dp = 36.dp
+
+/** Inner padding of a [FormOutlinedTextField] under [FormDensity.DENSE] (Google Earth UI). */
+internal val DENSE_TEXT_FIELD_CONTENT_PADDING: PaddingValues =
+  PaddingValues(horizontal = 10.dp, vertical = 7.dp)
+
 /**
  * The free-text field of the form widgets (string, integer, decimal, date, time inputs).
  *
@@ -80,6 +87,10 @@ internal fun FormOutlinedTextField(
     return
   }
 
+  val dense = isDenseDensity()
+  val minHeight = if (dense) DENSE_TEXT_FIELD_MIN_HEIGHT else COMPACT_TEXT_FIELD_MIN_HEIGHT
+  val fieldPadding =
+    if (dense) DENSE_TEXT_FIELD_CONTENT_PADDING else COMPACT_TEXT_FIELD_CONTENT_PADDING
   val interactionSource = remember { MutableInteractionSource() }
   val focused by interactionSource.collectIsFocusedAsState()
   val colors = OutlinedTextFieldDefaults.colors()
@@ -96,7 +107,7 @@ internal fun FormOutlinedTextField(
     modifier =
       modifier.defaultMinSize(
         minWidth = OutlinedTextFieldDefaults.MinWidth,
-        minHeight = COMPACT_TEXT_FIELD_MIN_HEIGHT,
+        minHeight = minHeight,
       ),
     textStyle = MaterialTheme.typography.bodyMedium.copy(color = textColor),
     cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
@@ -118,7 +129,7 @@ internal fun FormOutlinedTextField(
         placeholder = placeholder,
         trailingIcon = trailingIcon,
         colors = colors,
-        contentPadding = COMPACT_TEXT_FIELD_CONTENT_PADDING,
+        contentPadding = fieldPadding,
       )
     },
   )

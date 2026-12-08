@@ -40,6 +40,7 @@ class TimeInputTest {
   fun showsTimePickerDial_onlyWhereTheDialFits() {
     assertTrue(showsTimePickerDial(FormDensity.COMFORTABLE, maxWidth = 360.dp, maxHeight = 640.dp))
     assertFalse(showsTimePickerDial(FormDensity.COMPACT, maxWidth = 360.dp, maxHeight = 640.dp))
+    assertFalse(showsTimePickerDial(FormDensity.DENSE, maxWidth = 360.dp, maxHeight = 640.dp))
     assertFalse(showsTimePickerDial(FormDensity.COMFORTABLE, maxWidth = 360.dp, maxHeight = 420.dp))
     assertFalse(showsTimePickerDial(FormDensity.COMFORTABLE, maxWidth = 300.dp, maxHeight = 640.dp))
   }

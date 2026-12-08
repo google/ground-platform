@@ -141,13 +141,17 @@ fun CompactFormRunner(
     )
   val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form)
 
+  val formDensity =
+    if (variant == FormVariant.GOOGLE_EARTH) FormDensity.DENSE else FormDensity.COMPACT
+  val itemSpacing = if (formDensity == FormDensity.DENSE) 6.dp else 8.dp
+
   CompositionLocalProvider(
-    LocalFormDensity provides FormDensity.COMPACT,
+    LocalFormDensity provides formDensity,
     LocalFormVariant provides variant,
   ) {
     Column(
       modifier = modifier.padding(contentPadding),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
       if (showHeader) {
         CompactFormHeader(
@@ -444,7 +448,8 @@ private fun CompactBlocks(
             },
             readOnly = readOnly,
           ) { entry ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val entrySpacing = if (isDenseDensity()) 6.dp else 8.dp
+            Column(verticalArrangement = Arrangement.spacedBy(entrySpacing)) {
               CompactBlocks(entry.blocks, controller, layoutState, readOnly, renderItem)
             }
           }
@@ -469,8 +474,12 @@ internal fun breadcrumbsWithinEntry(
 @Composable
 private fun CompactSectionHeading(text: String, breadcrumbs: List<String>) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   Column(
-    modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false }.padding(top = 6.dp)
+    modifier =
+      Modifier.fillMaxWidth()
+        .focusProperties { canFocus = false }
+        .padding(top = if (dense) 2.dp else 6.dp)
   ) {
     if (breadcrumbs.isNotEmpty()) {
       Text(
@@ -485,6 +494,9 @@ private fun CompactSectionHeading(text: String, breadcrumbs: List<String>) {
       color = colors.primary,
       modifier = Modifier.semantics { heading() },
     )
-    HorizontalDivider(color = colors.outlineVariant, modifier = Modifier.padding(top = 4.dp))
+    HorizontalDivider(
+      color = colors.outlineVariant,
+      modifier = Modifier.padding(top = if (dense) 2.dp else 4.dp),
+    )
   }
 }

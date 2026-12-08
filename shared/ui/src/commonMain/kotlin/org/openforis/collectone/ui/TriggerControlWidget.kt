@@ -13,12 +13,15 @@
  */
 package org.openforis.collectone.ui
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,14 +45,23 @@ internal fun TriggerControlWidget(
   controller: FormRunnerViewModel,
 ) {
   val path = control.canonicalPath
+  val dense = isDenseDensity()
   val isAcknowledged = control.fieldState.value?.scalar_value?.string_value == "OK"
+  val buttonModifier =
+    if (dense) Modifier.fillMaxWidth().heightIn(min = 32.dp) else Modifier.fillMaxWidth()
+  val buttonPadding =
+    if (dense) PaddingValues(horizontal = 12.dp, vertical = 4.dp) else ButtonDefaults.ContentPadding
 
   if (isAcknowledged) {
-    Button(onClick = { controller.clearField(path) }, modifier = Modifier.fillMaxWidth()) {
+    Button(
+      onClick = { controller.clearField(path) },
+      modifier = buttonModifier,
+      contentPadding = buttonPadding,
+    ) {
       Icon(
         imageVector = Icons.Default.Check,
         contentDescription = null,
-        modifier = Modifier.size(18.dp),
+        modifier = Modifier.size(if (dense) 16.dp else 18.dp),
       )
       Spacer(modifier = Modifier.width(6.dp))
       Text(
@@ -62,7 +74,8 @@ internal fun TriggerControlWidget(
   } else {
     FilledTonalButton(
       onClick = { controller.updateString(path, "OK") },
-      modifier = Modifier.fillMaxWidth(),
+      modifier = buttonModifier,
+      contentPadding = buttonPadding,
     ) {
       Text(
         stringResource(Res.string.forms_trigger_acknowledge),

@@ -101,7 +101,7 @@ internal fun FormDatePickerDialog(
       val metrics =
         computeDatePickerMetrics(
           isCompact =
-            LocalFormDensity.current == FormDensity.COMPACT ||
+            LocalFormDensity.current != FormDensity.COMFORTABLE ||
               maxHeight < 480.dp ||
               maxWidth < 360.dp,
           maxHeight = maxHeight,

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -43,6 +44,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.ValidationStatus
@@ -65,6 +67,7 @@ import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.ui.fieldValueDisplayText
 import org.openforis.collectone.ui.hintTextForVariant
 import org.openforis.collectone.ui.incompatibleQuestionTypeForVariant
+import org.openforis.collectone.ui.isDenseDensity
 import org.openforis.collectone.ui.mapDrawingKindOf
 import org.openforis.collectone.ui.questionLabel
 import org.openforis.collectone.ui.resources.Res
@@ -152,6 +155,38 @@ fun CompactQuestionCard(
   }
 }
 
+private data class QuestionHeaderMetrics(
+  val startPadding: Dp,
+  val endPadding: Dp,
+  val verticalPadding: Dp,
+  val spacing: Dp,
+  val statusIconSize: Dp,
+  val toggleButtonSize: Dp,
+  val toggleIconSize: Dp,
+)
+
+private val DefaultQuestionHeaderMetrics =
+  QuestionHeaderMetrics(
+    startPadding = 10.dp,
+    endPadding = 4.dp,
+    verticalPadding = 8.dp,
+    spacing = 8.dp,
+    statusIconSize = 20.dp,
+    toggleButtonSize = 32.dp,
+    toggleIconSize = 20.dp,
+  )
+
+private val DenseQuestionHeaderMetrics =
+  QuestionHeaderMetrics(
+    startPadding = 8.dp,
+    endPadding = 2.dp,
+    verticalPadding = 5.dp,
+    spacing = 6.dp,
+    statusIconSize = 18.dp,
+    toggleButtonSize = 26.dp,
+    toggleIconSize = 18.dp,
+  )
+
 @Composable
 private fun CompactQuestionHeader(
   step: FormWizardStep.QuestionStep,
@@ -163,6 +198,7 @@ private fun CompactQuestionHeader(
   onToggle: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val metrics = if (isDenseDensity()) DenseQuestionHeaderMetrics else DefaultQuestionHeaderMetrics
   val fieldState = step.control.fieldState
   // Skip the question card heading row (and its collapse/expand chevron below) during Tab /
   // Shift+Tab keyboard traversal so collectors move directly between answer inputs. Pointer clicks,
@@ -172,11 +208,20 @@ private fun CompactQuestionHeader(
       Modifier.fillMaxWidth()
         .focusProperties { canFocus = false }
         .clickable(onClick = onHeaderClick)
-        .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        .padding(
+          start = metrics.startPadding,
+          end = metrics.endPadding,
+          top = metrics.verticalPadding,
+          bottom = metrics.verticalPadding,
+        ),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(metrics.spacing),
   ) {
-    CompactStatusIcon(status = status, questionNumber = questionNumber)
+    CompactStatusIcon(
+      status = status,
+      size = metrics.statusIconSize,
+      questionNumber = questionNumber,
+    )
     Column(modifier = Modifier.weight(1f)) {
       // Inside a repeat entry the entry's frame names it, so only a group within the entry (if any)
       // is worth repeating on the card.
@@ -208,7 +253,7 @@ private fun CompactQuestionHeader(
     }
     IconButton(
       onClick = onToggle,
-      modifier = Modifier.size(32.dp).focusProperties { canFocus = false },
+      modifier = Modifier.size(metrics.toggleButtonSize).focusProperties { canFocus = false },
     ) {
       Icon(
         imageVector =
@@ -218,7 +263,7 @@ private fun CompactQuestionHeader(
             if (expanded) Res.string.forms_collapse_question else Res.string.forms_expand_question
           ),
         tint = colors.onSurfaceVariant,
-        modifier = Modifier.size(20.dp),
+        modifier = Modifier.size(metrics.toggleIconSize),
       )
     }
   }
@@ -282,9 +327,11 @@ private fun CompactQuestionBody(
   variant: FormVariant,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
+  val bodyPad = if (dense) 8.dp else 12.dp
   Column(
-    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    modifier = Modifier.fillMaxWidth().padding(start = bodyPad, end = bodyPad, bottom = bodyPad),
+    verticalArrangement = Arrangement.spacedBy(if (dense) 5.dp else 8.dp),
   ) {
     if (hintText != null) {
       Text(
@@ -337,7 +384,13 @@ private fun CompactQuestionBody(
     }
     if (onSkip != null) {
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        TextButton(onClick = onSkip, contentPadding = PaddingValues(horizontal = 10.dp)) {
+        TextButton(
+          onClick = onSkip,
+          modifier = if (dense) Modifier.heightIn(min = 26.dp) else Modifier,
+          contentPadding =
+            if (dense) PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+            else PaddingValues(horizontal = 10.dp),
+        ) {
           Text(
             stringResource(Res.string.forms_skip),
             style = MaterialTheme.typography.labelMedium,

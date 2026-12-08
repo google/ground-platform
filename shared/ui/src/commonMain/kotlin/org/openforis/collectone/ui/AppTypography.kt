@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font as UiFont
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.google_sans_code
@@ -110,6 +111,26 @@ fun appTypography(fontFamily: FontFamily = appFontFamily()): Typography {
     labelLarge = baseline.labelLarge.copy(fontFamily = fontFamily),
     labelMedium = baseline.labelMedium.copy(fontFamily = fontFamily),
     labelSmall = baseline.labelSmall.copy(fontFamily = fontFamily),
+  )
+}
+
+/**
+ * Denser desktop-inspector [Typography] scale for Google Earth KML balloons ([GoogleEarthTheme]),
+ * tightening title, body, and label roles to match Google Earth's Terrarium inspector panel.
+ */
+@Composable
+fun earthTypography(fontFamily: FontFamily = appFontFamily()): Typography {
+  val baseline = appTypography(fontFamily)
+  return baseline.copy(
+    titleLarge = baseline.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp),
+    titleMedium = baseline.titleMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    titleSmall = baseline.titleSmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+    bodyLarge = baseline.bodyLarge.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    bodyMedium = baseline.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+    bodySmall = baseline.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+    labelLarge = baseline.labelLarge.copy(fontSize = 13.sp, lineHeight = 18.sp),
+    labelMedium = baseline.labelMedium.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
+    labelSmall = baseline.labelSmall.copy(fontSize = 10.5.sp, lineHeight = 14.sp),
   )
 }
 

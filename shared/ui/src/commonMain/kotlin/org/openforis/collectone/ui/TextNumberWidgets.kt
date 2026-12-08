@@ -15,9 +15,11 @@ package org.openforis.collectone.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,7 +75,8 @@ internal fun StringInputWidget(
   val limit = textLengthLimit(fieldState.binding?.constraint_expression, isMultiline)
   val length = xpathStringLength(text)
 
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+  val dense = isDenseDensity()
+  Column(verticalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 6.dp)) {
     FormOutlinedTextField(
       value = text,
       onValueChange = { typed ->
@@ -84,7 +87,10 @@ internal fun StringInputWidget(
           controller.updateString(path, newText)
         }
       },
-      modifier = Modifier.fillMaxWidth().let { if (isMultiline) it.height(120.dp) else it },
+      modifier =
+        Modifier.fillMaxWidth().let {
+          if (isMultiline) it.height(if (dense) 84.dp else 120.dp) else it
+        },
       singleLine = !isMultiline,
       placeholder = { Text(stringResource(Res.string.forms_text_placeholder)) },
     )
@@ -104,7 +110,11 @@ internal fun StringInputWidget(
           onClick = {
             text = ""
             controller.clearField(path)
-          }
+          },
+          modifier = if (dense) Modifier.heightIn(min = 24.dp) else Modifier,
+          contentPadding =
+            if (dense) PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+            else androidx.compose.material3.ButtonDefaults.TextButtonContentPadding,
         ) {
           Text(stringResource(Res.string.forms_clear), style = MaterialTheme.typography.labelSmall)
         }
@@ -134,8 +144,9 @@ private fun NumberField(
   onIncrement: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   val steppers = showNumericSteppers(LocalFormDensity.current)
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp)) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.spacedBy(8.dp),

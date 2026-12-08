@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.ui.BadgeTone
@@ -48,6 +49,33 @@ import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.isDenseDensity
+
+private data class ChoiceRowMetrics(
+  val horizontalPadding: Dp,
+  val verticalPadding: Dp,
+  val spacing: Dp,
+  val swatchSize: Dp,
+  val swatchCorner: Dp,
+)
+
+private val DefaultChoiceRowMetrics =
+  ChoiceRowMetrics(
+    horizontalPadding = 14.dp,
+    verticalPadding = 12.dp,
+    spacing = 10.dp,
+    swatchSize = 24.dp,
+    swatchCorner = 7.dp,
+  )
+
+private val DenseChoiceRowMetrics =
+  ChoiceRowMetrics(
+    horizontalPadding = 10.dp,
+    verticalPadding = 6.dp,
+    spacing = 8.dp,
+    swatchSize = 18.dp,
+    swatchCorner = 5.dp,
+  )
 
 @Composable
 internal fun ChoiceCardRow(
@@ -57,6 +85,7 @@ internal fun ChoiceCardRow(
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val metrics = if (isDenseDensity()) DenseChoiceRowMetrics else DefaultChoiceRowMetrics
   val colorStyle = rememberChoiceOptionColorStyle(option, isSelected)
   val choiceBitmap =
     ChoiceImageRegistry.rememberChoiceImageBitmap(
@@ -93,17 +122,20 @@ internal fun ChoiceCardRow(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
-        modifier = Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier =
+          Modifier.weight(1f)
+            .padding(horizontal = metrics.horizontalPadding, vertical = metrics.verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(metrics.spacing),
       ) {
         if (choiceBitmap != null) {
           ChoiceThumbnailImage(choiceBitmap, option.label.text)
         }
         if (colorStyle != null) {
           Surface(
-            modifier = Modifier.size(24.dp).testTag("choice-color-swatch-${option.value}"),
-            shape = RoundedCornerShape(7.dp),
+            modifier =
+              Modifier.size(metrics.swatchSize).testTag("choice-color-swatch-${option.value}"),
+            shape = RoundedCornerShape(metrics.swatchCorner),
             color = colorStyle.swatchColor,
             contentColor = colorStyle.onSwatchColor,
             border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
@@ -143,14 +175,16 @@ internal fun ChoiceThumbnailImage(
   bitmap: androidx.compose.ui.graphics.ImageBitmap,
   contentDescription: String,
 ) {
+  val dense = isDenseDensity()
+  val thumbShape = RoundedCornerShape(if (dense) 6.dp else 8.dp)
   Image(
     bitmap = bitmap,
     contentDescription = contentDescription,
     contentScale = ContentScale.Crop,
     modifier =
-      Modifier.size(40.dp)
-        .clip(RoundedCornerShape(8.dp))
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
+      Modifier.size(if (dense) 32.dp else 40.dp)
+        .clip(thumbShape)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, thumbShape),
   )
 }
 
@@ -163,7 +197,11 @@ private fun ChoiceCardTextColumn(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+  val dense = isDenseDensity()
+  Column(
+    modifier = modifier,
+    verticalArrangement = Arrangement.spacedBy(if (dense) 2.dp else 4.dp),
+  ) {
     Text(
       text = option.label.text,
       style =
@@ -228,10 +266,11 @@ internal const val SELECTED_CHOICE_CHECK_TAG = "choice-selected-check"
  */
 @Composable
 internal fun SelectedChoiceCheckMark() {
+  val dense = isDenseDensity()
   Icon(
     imageVector = Icons.Default.Check,
     contentDescription = null,
     tint = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.size(20.dp).testTag(SELECTED_CHOICE_CHECK_TAG),
+    modifier = Modifier.size(if (dense) 16.dp else 20.dp).testTag(SELECTED_CHOICE_CHECK_TAG),
   )
 }

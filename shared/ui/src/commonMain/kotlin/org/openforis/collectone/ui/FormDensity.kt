@@ -26,14 +26,18 @@ import androidx.compose.runtime.compositionLocalOf
  *   panel and a pointer is the usual input. Numeric and range questions drop their stepper buttons
  *   ([showNumericSteppers]) and free-text fields are slightly shorter ([FormOutlinedTextField]);
  *   everything else renders exactly as on mobile.
+ * - [DENSE]: embedded KML balloon forms inside Google Earth's narrow inspector panel
+ *   (`FormVariant.GOOGLE_EARTH`), matching Google Earth's Terrarium desktop inspector density with
+ *   tighter card/option padding, shorter text fields, and smaller vertical gaps.
  *
- * The density is read through [LocalFormDensity], so the same widgets serve both layouts without
+ * The density is read through [LocalFormDensity], so the same widgets serve all layouts without
  * extra parameters; the Form designer's web preview inherits the compact density from
  * [CompactFormRunner] and so matches the live web form.
  */
 enum class FormDensity {
   COMFORTABLE,
   COMPACT,
+  DENSE,
 }
 
 /** The [FormDensity] of the enclosing form layout. Defaults to [FormDensity.COMFORTABLE]. */
@@ -48,10 +52,21 @@ val LocalFormDensity: ProvidableCompositionLocal<FormDensity> = compositionLocal
  */
 @Suppress("UnusedParameter") fun showNumericSteppers(density: FormDensity): Boolean = false
 
-/** Returns [compact] under [FormDensity.COMPACT], otherwise [comfortable]. */
+/** Returns [compact] under [FormDensity.COMPACT] or [FormDensity.DENSE], else [comfortable]. */
 fun <T> FormDensity.select(compact: T, comfortable: T): T =
-  if (this == FormDensity.COMPACT) compact else comfortable
+  if (this == FormDensity.COMFORTABLE) comfortable else compact
 
-/** Whether the enclosing layout is [FormDensity.COMPACT]. */
+/** Returns [dense], [compact], or [comfortable] according to this [FormDensity]. */
+fun <T> FormDensity.select(dense: T, compact: T, comfortable: T): T =
+  when (this) {
+    FormDensity.DENSE -> dense
+    FormDensity.COMPACT -> compact
+    FormDensity.COMFORTABLE -> comfortable
+  }
+
+/** Whether the enclosing layout is [FormDensity.COMPACT] or [FormDensity.DENSE]. */
 @Composable
-internal fun isCompactDensity(): Boolean = LocalFormDensity.current == FormDensity.COMPACT
+internal fun isCompactDensity(): Boolean = LocalFormDensity.current != FormDensity.COMFORTABLE
+
+/** Whether the enclosing layout is [FormDensity.DENSE] (Google Earth KML balloon density). */
+@Composable internal fun isDenseDensity(): Boolean = LocalFormDensity.current == FormDensity.DENSE

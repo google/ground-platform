@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -189,7 +190,7 @@ private fun BalloonBusyIndicator(isSubmitting: Boolean) {
       text = "Syncing submission to Collect One…",
       style = MaterialTheme.typography.labelSmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
     )
   }
 }
@@ -261,11 +262,11 @@ private fun BalloonActiveFormRunner(
   val activeController = uiState.formController ?: return
   Column(
     modifier =
-      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp)
+      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp)
   ) {
     if (uiState.showDraftRestoredBanner && uiState.restoredDraftFormId == activeForm.id) {
       BalloonDraftRestoredBanner(onDiscardDraft = { actions.discardRestoredDraft() })
-      Spacer(Modifier.height(8.dp))
+      Spacer(Modifier.height(6.dp))
     }
     key(
       uiState.config.surveyId,
@@ -296,7 +297,7 @@ private fun BalloonDraftRestoredBanner(
     modifier = modifier.fillMaxWidth().testTag("balloon_draft_restored_banner"),
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -307,8 +308,8 @@ private fun BalloonDraftRestoredBanner(
       )
       TextButton(
         onClick = onDiscardDraft,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-        modifier = Modifier.testTag("balloon_discard_draft_button"),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+        modifier = Modifier.heightIn(min = 26.dp).testTag("balloon_discard_draft_button"),
       ) {
         Text(
           text = "Discard",

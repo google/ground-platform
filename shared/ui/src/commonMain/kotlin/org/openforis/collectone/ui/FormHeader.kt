@@ -66,7 +66,7 @@ internal fun FormHeaderTitle(
   overlineColor: Color = titleColor.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY),
   subtitle: @Composable () -> Unit,
 ) {
-  val isCompact = LocalFormDensity.current == FormDensity.COMPACT
+  val isCompact = LocalFormDensity.current != FormDensity.COMFORTABLE
   val titleStyle =
     if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium
   Column(modifier = modifier) {

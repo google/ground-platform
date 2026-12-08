@@ -79,6 +79,7 @@ import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.interactivePointerIcon
+import org.openforis.collectone.ui.isDenseDensity
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_number_badge
 import org.openforis.collectone.ui.resources.forms_rank_drag_to_reorder
@@ -88,18 +89,21 @@ import org.openforis.collectone.ui.resources.forms_rank_move_up
 import org.openforis.collectone.ui.resources.forms_select_parent_first
 
 private val RankItemSpacing = 8.dp
+private val DenseRankItemSpacing = 4.dp
 
 /** Lines of label text every rank row has room for; longer labels end in an ellipsis. */
 internal const val RANK_LABEL_MAX_LINES = 2
 
 /** Vertical padding above and below a rank row's content. */
 private val RankItemVerticalPadding = 12.dp
+private val DenseRankItemVerticalPadding = 6.dp
 
 /**
  * Height of a rank row before it is measured: [RANK_LABEL_MAX_LINES] lines of `bodyMedium` (20.sp
  * line height at the default font scale) plus [RankItemVerticalPadding] twice and the card border.
  */
 private val DefaultRankItemHeight = 66.dp
+private val DenseDefaultRankItemHeight = 50.dp
 
 /** Test tag prefix of a rank row; the choice value follows it. */
 internal const val RANK_ITEM_TAG_PREFIX = "rank-item-"
@@ -114,6 +118,7 @@ internal fun RankControlWidget(
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   val density = LocalDensity.current
   val path = control.canonicalPath
   // A cascading rank question only ranks the choices its parent's answer allows.
@@ -139,8 +144,10 @@ internal fun RankControlWidget(
       if (labelStyle.lineHeight.isSp) (labelStyle.lineHeight * RANK_LABEL_MAX_LINES).toDp()
       else 40.dp
     }
-  val defaultHeightPx = with(density) { DefaultRankItemHeight.toPx() }
-  val spacingPx = with(density) { RankItemSpacing.toPx() }
+  val itemSpacing = if (dense) DenseRankItemSpacing else RankItemSpacing
+  val defaultHeightPx =
+    with(density) { (if (dense) DenseDefaultRankItemHeight else DefaultRankItemHeight).toPx() }
+  val spacingPx = with(density) { itemSpacing.toPx() }
   var itemHeightPx by remember { mutableFloatStateOf(defaultHeightPx) }
   val pitchPx = (itemHeightPx + spacingPx).coerceAtLeast(1f)
 
@@ -156,7 +163,7 @@ internal fun RankControlWidget(
   val moveUpLabel = stringResource(Res.string.forms_rank_move_up)
   val moveDownLabel = stringResource(Res.string.forms_rank_move_down)
 
-  Column(verticalArrangement = Arrangement.spacedBy(RankItemSpacing)) {
+  Column(verticalArrangement = Arrangement.spacedBy(itemSpacing)) {
     Text(
       text = stringResource(Res.string.forms_rank_instructions),
       style = MaterialTheme.typography.labelMedium.copy(color = colors.onSurfaceVariant),
@@ -333,6 +340,7 @@ private fun RankOptionCardContent(
   labelAreaHeight: androidx.compose.ui.unit.Dp,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   Row(
     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
     verticalAlignment = Alignment.CenterVertically,
@@ -340,17 +348,20 @@ private fun RankOptionCardContent(
     Row(
       modifier =
         Modifier.weight(1f)
-          .padding(horizontal = 12.dp, vertical = RankItemVerticalPadding)
+          .padding(
+            horizontal = if (dense) 10.dp else 12.dp,
+            vertical = if (dense) DenseRankItemVerticalPadding else RankItemVerticalPadding,
+          )
           .height(labelAreaHeight),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      horizontalArrangement = Arrangement.spacedBy(if (dense) 8.dp else 10.dp),
     ) {
       Icon(
         imageVector = RankDragHandleIcon,
         contentDescription = stringResource(Res.string.forms_rank_drag_to_reorder),
         tint =
           colorStyle?.contentColor ?: if (isDragged) colors.primary else colors.onSurfaceVariant,
-        modifier = Modifier.size(20.dp),
+        modifier = Modifier.size(if (dense) 16.dp else 20.dp),
       )
       TonalBadge(
         text = stringResource(Res.string.forms_number_badge, displayIndex + 1),
@@ -358,8 +369,8 @@ private fun RankOptionCardContent(
       )
       if (colorStyle != null) {
         Surface(
-          modifier = Modifier.size(20.dp),
-          shape = RoundedCornerShape(6.dp),
+          modifier = Modifier.size(if (dense) 16.dp else 20.dp),
+          shape = RoundedCornerShape(if (dense) 5.dp else 6.dp),
           color = colorStyle.swatchColor,
           border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
         ) {}

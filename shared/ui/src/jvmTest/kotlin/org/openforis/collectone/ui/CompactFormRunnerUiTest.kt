@@ -13,10 +13,13 @@
  */
 package org.openforis.collectone.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -35,12 +38,14 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.ui.compact.CompactQuestionStatus
 import org.openforis.collectone.ui.compact.CompactStatusIcon
 
@@ -618,4 +623,74 @@ class CompactFormRunnerUiTest {
     onNodeWithContentDescription("Skipped", useUnmergedTree = true).assertIsDisplayed()
     onNodeWithContentDescription("Needs attention", useUnmergedTree = true).assertIsDisplayed()
   }
+
+  @Test
+  fun googleEarthVariant_rendersMoreDenselyThanStandardWebCompact() =
+    runDesktopComposeUiTest(width = 800, height = 1600) {
+      val formDef =
+        XFormsXmlSerializer.deserializeFormDef(
+          """
+          <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+            <h:head>
+              <h:title>Plot check</h:title>
+              <model>
+                <instance><data id="plot_check"><notes/><cover/><ok/></data></instance>
+                <bind nodeset="/data/notes" type="string"/>
+                <bind nodeset="/data/cover" type="select1"/>
+                <bind nodeset="/data/ok" type="boolean"/>
+              </model>
+            </h:head>
+            <h:body>
+              <input ref="/data/notes"><label>Plot notes</label></input>
+              <select1 ref="/data/cover">
+                <label>Land cover</label>
+                <item><label>Forest</label><value>forest</value></item>
+                <item><label>Cropland</label><value>cropland</value></item>
+                <item><label>Grassland</label><value>grassland</value></item>
+              </select1>
+              <input ref="/data/ok"><label>Verified</label></input>
+            </h:body>
+          </h:html>
+          """
+            .trimIndent()
+        )
+      val webController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.WEB)
+      val earthController =
+        FormRunnerViewModel(formDef = formDef, variant = FormVariant.GOOGLE_EARTH)
+      var webHeight = 0
+      var earthHeight = 0
+
+      setContent {
+        Row {
+          Box(modifier = Modifier.width(360.dp)) {
+            AppTheme {
+              CompactFormRunner(
+                controller = webController,
+                showHeader = false,
+                variant = FormVariant.WEB,
+                modifier = Modifier.onGloballyPositioned { webHeight = it.size.height },
+              )
+            }
+          }
+          Box(modifier = Modifier.width(360.dp)) {
+            GoogleEarthTheme {
+              CompactFormRunner(
+                controller = earthController,
+                showHeader = false,
+                variant = FormVariant.GOOGLE_EARTH,
+                modifier = Modifier.onGloballyPositioned { earthHeight = it.size.height },
+              )
+            }
+          }
+        }
+      }
+
+      waitForIdle()
+      assertTrue(webHeight > 0, "Expected web compact form to have positive height")
+      assertTrue(earthHeight > 0, "Expected Google Earth dense form to have positive height")
+      assertTrue(
+        earthHeight < webHeight * 0.85,
+        "Expected Google Earth balloon form ($earthHeight px) to be at least 15% denser than web compact ($webHeight px)",
+      )
+    }
 }

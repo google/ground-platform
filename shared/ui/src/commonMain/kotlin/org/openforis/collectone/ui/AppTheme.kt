@@ -15,6 +15,7 @@
 package org.openforis.collectone.ui
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
@@ -56,6 +57,19 @@ val AppShapes =
     large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(28.dp),
   )
+
+/** Tighter desktop-inspector shape scale matching Google Earth's Terrarium UI panels. */
+val EarthShapes =
+  Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(12.dp),
+    extraLarge = RoundedCornerShape(20.dp),
+  )
+
+/** Pointer-sized minimum interactive target for Google Earth KML balloon controls. */
+private val EarthMinInteractiveSize = 32.dp
 
 /**
  * Shared Collect One Material 3 theme for Mobile and Web surfaces unified on **Google Sans Flex**
@@ -103,16 +117,21 @@ fun AppTheme(
     }
   val fixedColors =
     AppFixedColors.forScheme(darkTheme = darkTheme, contrast = contrast, palette = palette)
-  val typography = appTypography(fontFamily)
+  val isEarth = palette == AppThemePalette.GOOGLE_EARTH
+  val typography = if (isEarth) earthTypography(fontFamily) else appTypography(fontFamily)
+  val shapes = if (isEarth) EarthShapes else AppShapes
+  val minInteractiveSize =
+    if (isEarth) EarthMinInteractiveSize else LocalMinimumInteractiveComponentSize.current
   CompositionLocalProvider(
     LocalAppBrandFontFamily provides fontFamily,
     LocalAppMonospaceFontFamily provides monospaceFontFamily,
     LocalAppFixedColors provides fixedColors,
     LocalInteractivePointerIcon provides interactivePointerIcon,
+    LocalMinimumInteractiveComponentSize provides minInteractiveSize,
   ) {
     MaterialTheme(
       colorScheme = colorScheme,
-      shapes = AppShapes,
+      shapes = shapes,
       typography = typography,
       content = content,
     )

@@ -16,10 +16,12 @@ package org.openforis.collectone.balloon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,8 +64,8 @@ internal fun BalloonSubmissionReceipt(
 
   Column(
     modifier =
-      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 10.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     ReceiptConfirmationBanner(config = config, submission = submission, outcome = outcome)
     ReceiptResponsesCard(submission = submission)
@@ -92,14 +94,14 @@ private fun ReceiptConfirmationBanner(
     modifier = Modifier.fillMaxWidth(),
   ) {
     Row(
-      modifier = Modifier.padding(12.dp),
+      modifier = Modifier.padding(10.dp),
       verticalAlignment = Alignment.Top,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Icon(
         imageVector = Icons.Outlined.CloudDone,
         contentDescription = null,
-        modifier = Modifier.size(22.dp),
+        modifier = Modifier.size(18.dp),
       )
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
@@ -131,8 +133,8 @@ private fun ReceiptResponsesCard(submission: CompletedBalloonSubmission) {
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.fillMaxWidth().padding(10.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       Text(
         text = "Captured responses (${submission.entries.size})",
@@ -185,24 +187,32 @@ private fun ReceiptActionsRow(
 ) {
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    OutlinedButton(onClick = onCopyClick, modifier = Modifier.weight(1f)) {
+    OutlinedButton(
+      onClick = onCopyClick,
+      modifier = Modifier.weight(1f).heightIn(min = 32.dp),
+      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+    ) {
       Icon(
         imageVector = Icons.Outlined.ContentCopy,
         contentDescription = null,
-        modifier = Modifier.size(16.dp),
+        modifier = Modifier.size(14.dp),
       )
-      Spacer(Modifier.width(6.dp))
+      Spacer(Modifier.width(5.dp))
       Text(if (copied) "Copied JSON" else "Copy JSON")
     }
-    Button(onClick = onStartAnother, modifier = Modifier.weight(1f)) {
+    Button(
+      onClick = onStartAnother,
+      modifier = Modifier.weight(1f).heightIn(min = 32.dp),
+      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+    ) {
       Icon(
         imageVector = Icons.Outlined.Refresh,
         contentDescription = null,
-        modifier = Modifier.size(16.dp),
+        modifier = Modifier.size(14.dp),
       )
-      Spacer(Modifier.width(6.dp))
+      Spacer(Modifier.width(5.dp))
       Text("New entry")
     }
   }

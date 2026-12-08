@@ -15,9 +15,11 @@ package org.openforis.collectone.balloon
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,60 +59,36 @@ internal fun BalloonUploadErrorCard(
       modifier
         .testTag("balloon_upload_error_card")
         .verticalScroll(rememberScrollState())
-        .padding(horizontal = 14.dp, vertical = 14.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+        .padding(horizontal = 10.dp, vertical = 10.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    Surface(
-      shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.errorContainer,
-      contentColor = MaterialTheme.colorScheme.onErrorContainer,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Row(
-        modifier = Modifier.padding(12.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.CloudOff,
-          contentDescription = null,
-          modifier = Modifier.size(22.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(
-            text = "Couldn't sync submission to Collect One",
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-          )
-          Text(
-            text = failed.message,
-            style = MaterialTheme.typography.bodySmall,
-          )
-        }
-      }
-    }
+    BalloonUploadErrorBanner(message = failed.message)
 
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       OutlinedButton(
         onClick = onBackToForm,
         enabled = !isSubmitting,
-        modifier = Modifier.weight(1f).testTag("balloon_back_to_form_button"),
+        modifier = Modifier.weight(1f).heightIn(min = 32.dp).testTag("balloon_back_to_form_button"),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
       ) {
         Text("Back to form")
       }
       Button(
         onClick = onRetry,
         enabled = !isSubmitting,
-        modifier = Modifier.weight(1.3f).testTag("balloon_retry_upload_button"),
+        modifier =
+          Modifier.weight(1.3f).heightIn(min = 32.dp).testTag("balloon_retry_upload_button"),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
       ) {
         Icon(
           imageVector = Icons.Outlined.Refresh,
           contentDescription = null,
-          modifier = Modifier.size(16.dp),
+          modifier = Modifier.size(14.dp),
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(5.dp))
         Text("Retry upload")
       }
     }
@@ -119,15 +97,46 @@ internal fun BalloonUploadErrorCard(
       OutlinedButton(
         onClick = onSwitchAccount,
         enabled = !isSubmitting,
-        modifier = Modifier.fillMaxWidth().testTag("balloon_switch_account_button"),
+        modifier =
+          Modifier.fillMaxWidth().heightIn(min = 32.dp).testTag("balloon_switch_account_button"),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
       ) {
         Icon(
           imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
           contentDescription = null,
-          modifier = Modifier.size(16.dp),
+          modifier = Modifier.size(14.dp),
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(5.dp))
         Text("Sign in with a different Collect One account")
+      }
+    }
+  }
+}
+
+@Composable
+private fun BalloonUploadErrorBanner(message: String) {
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.errorContainer,
+    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.padding(10.dp),
+      verticalAlignment = Alignment.Top,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.CloudOff,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(
+          text = "Couldn't sync submission to Collect One",
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        )
+        Text(text = message, style = MaterialTheme.typography.bodySmall)
       }
     }
   }

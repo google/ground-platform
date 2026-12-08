@@ -15,9 +15,11 @@ package org.openforis.collectone.ui.choice
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +56,7 @@ import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.SegmentedButton
 import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.isDenseDensity
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_add
 import org.openforis.collectone.ui.resources.forms_add_new
@@ -75,6 +78,7 @@ internal fun BooleanInputWidget(
   controller: FormRunnerViewModel,
 ) {
   val currentBool = fieldState.value?.scalar_value?.bool_value
+  val dense = isDenseDensity()
   val options = BooleanInputOptions
   SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
     options.forEachIndexed { index, (boolVal, label) ->
@@ -82,6 +86,10 @@ internal fun BooleanInputWidget(
         selected = currentBool == boolVal,
         onClick = { controller.updateBoolean(path, boolVal) },
         shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+        modifier = if (dense) Modifier.heightIn(min = 34.dp) else Modifier,
+        contentPadding =
+          if (dense) PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+          else SegmentedButtonDefaults.ContentPadding,
         label = {
           Text(
             stringResource(label),
@@ -134,7 +142,8 @@ internal fun SelectOneWidget(
     return
   }
 
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  val optionSpacing = if (isDenseDensity()) 4.dp else 8.dp
+  Column(verticalArrangement = Arrangement.spacedBy(optionSpacing)) {
     if (candidateOptions.isEmpty()) {
       Text(
         text = stringResource(Res.string.forms_no_matching_options),
@@ -215,7 +224,8 @@ internal fun SelectMultipleWidget(
     return
   }
 
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  val optionSpacing = if (isDenseDensity()) 4.dp else 8.dp
+  Column(verticalArrangement = Arrangement.spacedBy(optionSpacing)) {
     if (candidateOptions.isEmpty()) {
       Text(
         text = stringResource(Res.string.forms_no_matching_options),

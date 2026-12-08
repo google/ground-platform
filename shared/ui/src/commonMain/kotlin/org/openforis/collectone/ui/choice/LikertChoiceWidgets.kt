@@ -39,10 +39,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.isDenseDensity
 
 /**
  * Strips a redundant leading 1-based ordinal prefix (such as `"1 - "`, `"1: "`, `"1. "`, `"1) "`,
@@ -86,6 +88,7 @@ internal fun LikertScaleColumn(
   onSelect: (String) -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   Column(modifier = Modifier.fillMaxWidth()) {
     options.forEachIndexed { index, option ->
       val stepNumber = index + 1
@@ -97,13 +100,12 @@ internal fun LikertScaleColumn(
         onClick = { onSelect(option.value) },
       )
       if (index < options.lastIndex) {
-        // Center of the 28.dp badge inside a card with 1.dp border + 12.dp start padding is at
-        // 27.dp; a 2.dp connector line starting at 26.dp aligns directly with the badge center.
+        // Align the 2.dp connector with the badge center (1.dp border + start pad + half badge).
         Box(
           modifier =
-            Modifier.padding(start = 26.dp)
+            Modifier.padding(start = if (dense) 21.dp else 26.dp)
               .width(2.dp)
-              .height(6.dp)
+              .height(if (dense) 4.dp else 6.dp)
               .background(colors.outlineVariant)
         )
       }
@@ -177,6 +179,29 @@ internal fun likertOptionColors(
       )
   }
 
+private data class LikertRowMetrics(
+  val horizontalPadding: Dp,
+  val verticalPadding: Dp,
+  val itemSpacing: Dp,
+  val textSpacing: Dp,
+)
+
+private val DefaultLikertRowMetrics =
+  LikertRowMetrics(
+    horizontalPadding = 12.dp,
+    verticalPadding = 9.dp,
+    itemSpacing = 10.dp,
+    textSpacing = 4.dp,
+  )
+
+private val DenseLikertRowMetrics =
+  LikertRowMetrics(
+    horizontalPadding = 10.dp,
+    verticalPadding = 6.dp,
+    itemSpacing = 8.dp,
+    textSpacing = 2.dp,
+  )
+
 @Composable
 private fun LikertChoiceCardRow(
   stepNumber: Int,
@@ -185,6 +210,7 @@ private fun LikertChoiceCardRow(
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
+  val metrics = if (isDenseDensity()) DenseLikertRowMetrics else DefaultLikertRowMetrics
   val colorStyle = rememberChoiceOptionColorStyle(option, isSelected)
   val choiceBitmap =
     ChoiceImageRegistry.rememberChoiceImageBitmap(
@@ -220,9 +246,11 @@ private fun LikertChoiceCardRow(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
-        modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 9.dp),
+        modifier =
+          Modifier.weight(1f)
+            .padding(horizontal = metrics.horizontalPadding, vertical = metrics.verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(metrics.itemSpacing),
       ) {
         LikertStepBadge(
           stepNumber = stepNumber,
@@ -233,31 +261,49 @@ private fun LikertChoiceCardRow(
         if (choiceBitmap != null) {
           ChoiceThumbnailImage(choiceBitmap, displayLabel)
         }
-        Column(
+        LikertOptionTextColumn(
+          displayLabel = displayLabel,
+          option = option,
+          isSelected = isSelected,
+          optionColors = optionColors,
+          hasBitmap = choiceBitmap != null,
+          spacing = metrics.textSpacing,
           modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Text(
-            text = displayLabel,
-            style =
-              MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                color = optionColors.label,
-              ),
-          )
-          if (!option.label.guidanceText.isNullOrBlank()) {
-            Text(
-              text = option.label.guidanceText.orEmpty(),
-              style = MaterialTheme.typography.bodySmall,
-              color = optionColors.supporting,
-            )
-          }
-          option.label.media?.let { media ->
-            ChoiceMediaBadges(media = media, hasBitmap = choiceBitmap != null)
-          }
-        }
+        )
         if (isSelected) SelectedChoiceCheckMark()
       }
+    }
+  }
+}
+
+@Composable
+private fun LikertOptionTextColumn(
+  displayLabel: String,
+  option: ResolvedChoiceOption,
+  isSelected: Boolean,
+  optionColors: LikertOptionColors,
+  hasBitmap: Boolean,
+  spacing: Dp,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing)) {
+    Text(
+      text = displayLabel,
+      style =
+        MaterialTheme.typography.bodyMedium.copy(
+          fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+          color = optionColors.label,
+        ),
+    )
+    if (!option.label.guidanceText.isNullOrBlank()) {
+      Text(
+        text = option.label.guidanceText.orEmpty(),
+        style = MaterialTheme.typography.bodySmall,
+        color = optionColors.supporting,
+      )
+    }
+    option.label.media?.let { media ->
+      ChoiceMediaBadges(media = media, hasBitmap = hasBitmap)
     }
   }
 }
@@ -269,9 +315,10 @@ private fun LikertStepBadge(
   optionColors: LikertOptionColors,
   hasColorStyle: Boolean,
 ) {
+  val dense = isDenseDensity()
   Surface(
     modifier =
-      Modifier.size(28.dp)
+      Modifier.size(if (dense) 22.dp else 28.dp)
         .then(
           if (hasColorStyle) Modifier.testTag("choice-color-swatch-$optionValue") else Modifier
         ),

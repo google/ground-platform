@@ -16,6 +16,7 @@ package org.openforis.collectone.ui.datetime
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -48,6 +50,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.temporal.formatIsoInstant
 import org.openforis.collectone.ui.COMPACT_TEXT_FIELD_MIN_HEIGHT
+import org.openforis.collectone.ui.DENSE_TEXT_FIELD_MIN_HEIGHT
 import org.openforis.collectone.ui.DateInput
 import org.openforis.collectone.ui.FormOutlinedTextField
 import org.openforis.collectone.ui.FormRunnerViewModel
@@ -60,6 +63,7 @@ import org.openforis.collectone.ui.daysInMonth
 import org.openforis.collectone.ui.formatIsoDate
 import org.openforis.collectone.ui.formatTimeOfDay
 import org.openforis.collectone.ui.isCompactDensity
+import org.openforis.collectone.ui.isDenseDensity
 import org.openforis.collectone.ui.parseDateInput
 import org.openforis.collectone.ui.resolve
 import org.openforis.collectone.ui.resources.Res
@@ -107,7 +111,8 @@ internal fun DateInputWidget(
     }
   }
 
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  val dense = isDenseDensity()
+  Column(verticalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp)) {
     FormOutlinedTextField(
       value = text,
       onValueChange = { raw ->
@@ -188,19 +193,24 @@ private fun DateTrailingIcons(
   onClear: () -> Unit,
   onOpenPicker: () -> Unit,
 ) {
+  val dense = isDenseDensity()
+  val iconButtonModifier = if (dense) Modifier.size(30.dp) else Modifier
+  val iconModifier = if (dense) Modifier.size(18.dp) else Modifier
   Row(verticalAlignment = Alignment.CenterVertically) {
     if (hasText) {
-      IconButton(onClick = onClear) {
+      IconButton(onClick = onClear, modifier = iconButtonModifier) {
         Icon(
           imageVector = Icons.Default.Close,
           contentDescription = stringResource(Res.string.forms_clear_date),
+          modifier = iconModifier,
         )
       }
     }
-    IconButton(onClick = onOpenPicker) {
+    IconButton(onClick = onOpenPicker, modifier = iconButtonModifier) {
       Icon(
         imageVector = Icons.Default.DateRange,
         contentDescription = stringResource(Res.string.forms_select_date),
+        modifier = iconModifier,
       )
     }
   }
@@ -225,9 +235,10 @@ internal fun TimeInputWidget(
   val formatted = timeProto?.let { formatTimeOfDay(it.hours, it.minutes, it.seconds) }
   var showTimePicker by remember(path) { mutableStateOf(false) }
 
+  val dense = isDenseDensity()
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     TimeFieldCard(
@@ -242,7 +253,11 @@ internal fun TimeInputWidget(
         val localSeconds = controller.session.environment.localClockEpochMillis().floorDiv(1000L)
         val (hours, minutes) = hourAndMinuteOfDay(localSeconds)
         controller.updateTime(path, hours, minutes)
-      }
+      },
+      modifier = if (dense) Modifier.heightIn(min = 34.dp) else Modifier,
+      contentPadding =
+        if (dense) PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+        else ButtonDefaults.ContentPadding,
     ) {
       Text(
         stringResource(Res.string.forms_now),
@@ -276,6 +291,13 @@ private fun TimeFieldCard(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
+  val minFieldHeight =
+    when {
+      dense -> DENSE_TEXT_FIELD_MIN_HEIGHT
+      isCompactDensity() -> COMPACT_TEXT_FIELD_MIN_HEIGHT
+      else -> 56.dp
+    }
   val selectTimeLabel = stringResource(Res.string.forms_select_time)
   OutlinedCard(
     onClick = onOpenPicker,
@@ -287,8 +309,8 @@ private fun TimeFieldCard(
     Row(
       modifier =
         Modifier.fillMaxWidth()
-          .heightIn(min = if (isCompactDensity()) COMPACT_TEXT_FIELD_MIN_HEIGHT else 56.dp)
-          .padding(start = 16.dp, end = 4.dp),
+          .heightIn(min = minFieldHeight)
+          .padding(start = if (dense) 10.dp else 16.dp, end = if (dense) 2.dp else 4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
@@ -302,10 +324,11 @@ private fun TimeFieldCard(
         modifier = Modifier.weight(1f),
       )
       if (formatted != null) {
-        IconButton(onClick = onClear) {
+        IconButton(onClick = onClear, modifier = if (dense) Modifier.size(30.dp) else Modifier) {
           Icon(
             imageVector = Icons.Default.Close,
             contentDescription = stringResource(Res.string.forms_clear_time),
+            modifier = if (dense) Modifier.size(18.dp) else Modifier,
           )
         }
       }
@@ -314,7 +337,9 @@ private fun TimeFieldCard(
         // With an answer the field's text is the time, so the icon names the action.
         contentDescription = if (formatted != null) selectTimeLabel else null,
         tint = colors.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
+        modifier =
+          Modifier.padding(horizontal = if (dense) 8.dp else 12.dp)
+            .size(if (dense) 18.dp else 24.dp),
       )
     }
   }
@@ -336,6 +361,7 @@ internal fun TimestampInputWidget(
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   val ts = fieldState.value?.scalar_value?.timestamp_value
   Row(
     modifier = Modifier.fillMaxWidth(),
@@ -354,7 +380,11 @@ internal fun TimestampInputWidget(
       onClick = {
         val epochSeconds = controller.session.environment.clockEpochMillis() / 1000L
         controller.updateTimestamp(path, epochSeconds)
-      }
+      },
+      modifier = if (dense) Modifier.heightIn(min = 32.dp) else Modifier,
+      contentPadding =
+        if (dense) PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+        else ButtonDefaults.ContentPadding,
     ) {
       Text(
         stringResource(Res.string.forms_capture_timestamp),

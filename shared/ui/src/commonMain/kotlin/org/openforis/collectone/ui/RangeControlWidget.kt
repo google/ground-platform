@@ -84,10 +84,11 @@ internal fun RangeControlWidget(
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dense = isDenseDensity()
   val spec = resolveRangeSpec(control)
   val currentVal = currentRangeValue(control, spec.min)
 
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp)) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,

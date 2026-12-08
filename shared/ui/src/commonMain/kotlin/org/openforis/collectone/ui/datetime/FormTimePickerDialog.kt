@@ -70,7 +70,7 @@ private val TimePickerDialMinWidth: Dp = 328.dp
  * viewports get the fields.
  */
 internal fun showsTimePickerDial(density: FormDensity, maxWidth: Dp, maxHeight: Dp): Boolean =
-  density != FormDensity.COMPACT &&
+  density == FormDensity.COMFORTABLE &&
     maxWidth >= TimePickerDialMinWidth &&
     maxHeight >= TimePickerDialMinHeight
 

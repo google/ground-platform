@@ -27,13 +27,21 @@ class FormDensityTest {
     // directly without extra -1/+1 or -0.5/+0.5 stepper buttons.
     assertFalse(showNumericSteppers(FormDensity.COMFORTABLE))
     assertFalse(showNumericSteppers(FormDensity.COMPACT))
+    assertFalse(showNumericSteppers(FormDensity.DENSE))
   }
 
   @Test
   fun select_picksTheValueForTheDensity() {
     assertEquals(6.dp, FormDensity.COMPACT.select(compact = 6.dp, comfortable = 8.dp))
+    assertEquals(6.dp, FormDensity.DENSE.select(compact = 6.dp, comfortable = 8.dp))
     assertEquals(8.dp, FormDensity.COMFORTABLE.select(compact = 6.dp, comfortable = 8.dp))
     assertEquals("dense", FormDensity.COMPACT.select(compact = "dense", comfortable = "roomy"))
+    assertEquals(4.dp, FormDensity.DENSE.select(dense = 4.dp, compact = 6.dp, comfortable = 8.dp))
+    assertEquals(6.dp, FormDensity.COMPACT.select(dense = 4.dp, compact = 6.dp, comfortable = 8.dp))
+    assertEquals(
+      8.dp,
+      FormDensity.COMFORTABLE.select(dense = 4.dp, compact = 6.dp, comfortable = 8.dp),
+    )
   }
 
   @Test
@@ -42,5 +50,12 @@ class FormDensityTest {
     assertEquals(48.dp, COMPACT_TEXT_FIELD_MIN_HEIGHT)
     assertTrue(COMPACT_TEXT_FIELD_MIN_HEIGHT < 56.dp)
     assertTrue(COMPACT_TEXT_FIELD_MIN_HEIGHT >= 40.dp)
+  }
+
+  @Test
+  fun denseTextField_isShorterThanCompactForGoogleEarthBalloons() {
+    assertEquals(36.dp, DENSE_TEXT_FIELD_MIN_HEIGHT)
+    assertTrue(DENSE_TEXT_FIELD_MIN_HEIGHT < COMPACT_TEXT_FIELD_MIN_HEIGHT)
+    assertTrue(DENSE_TEXT_FIELD_MIN_HEIGHT >= 32.dp)
   }
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -65,8 +66,8 @@ internal fun BalloonFormChooser(
       modifier
         .testTag("balloon_form_chooser")
         .verticalScroll(rememberScrollState())
-        .padding(horizontal = 14.dp, vertical = 14.dp),
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+        .padding(horizontal = 10.dp, vertical = 10.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
       if (contextParts.isNotEmpty()) {
@@ -115,27 +116,27 @@ private fun BalloonFormOptionCard(form: BalloonFormEntry, onClick: () -> Unit) {
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.size(36.dp),
+        modifier = Modifier.size(28.dp),
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
             imageVector = Icons.Outlined.Description,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
           )
         }
       }
       Column(
         modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
       ) {
         Text(
           text = form.title,
@@ -152,7 +153,7 @@ private fun BalloonFormOptionCard(form: BalloonFormEntry, onClick: () -> Unit) {
         imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(18.dp),
+        modifier = Modifier.size(16.dp),
       )
     }
   }
@@ -164,21 +165,21 @@ internal fun BalloonSelectedFormHeader(
   onBackToChooser: () -> Unit,
 ) {
   Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     TextButton(
       onClick = onBackToChooser,
-      contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-      modifier = Modifier.testTag("balloon_change_form_button"),
+      contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+      modifier = Modifier.heightIn(min = 28.dp).testTag("balloon_change_form_button"),
     ) {
       Icon(
         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
         contentDescription = null,
-        modifier = Modifier.size(16.dp),
+        modifier = Modifier.size(14.dp),
       )
-      Spacer(Modifier.width(4.dp))
+      Spacer(Modifier.width(3.dp))
       Text(
         text = "Change form",
         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -190,7 +191,7 @@ internal fun BalloonSelectedFormHeader(
       color = MaterialTheme.colorScheme.onSurface,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.weight(1f).padding(end = 6.dp).semantics { heading() },
+      modifier = Modifier.weight(1f).padding(end = 4.dp).semantics { heading() },
     )
   }
 }
@@ -201,8 +202,8 @@ internal fun BalloonNoFormsAvailableCard(
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier = modifier.padding(horizontal = 14.dp, vertical = 14.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    modifier = modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     OutlinedCard(
       modifier = Modifier.fillMaxWidth().testTag("balloon_no_forms_card"),
@@ -210,8 +211,8 @@ internal fun BalloonNoFormsAvailableCard(
       border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
       Column(
-        modifier = Modifier.fillMaxWidth().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
       ) {
         Text(
           text = "No Google Earth forms available",
