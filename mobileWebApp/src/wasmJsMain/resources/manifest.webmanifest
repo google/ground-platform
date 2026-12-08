@@ -3,8 +3,8 @@
   "short_name": "Collect One",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#1259B8",
-  "theme_color": "#1259B8",
+  "background_color": "#1A4728",
+  "theme_color": "#1A4728",
   "icons": [
     {
       "src": "icon-512-maskable.png",
