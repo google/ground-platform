@@ -111,6 +111,23 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
   val entity = uiState.entity
   val launchers = uiState.formLaunchers
   if (launchers.isEmpty()) return
+  DataCollectionLaunchersRow(
+    entityId = entity.id,
+    launchers = launchers,
+    onLaunchForm = actions::launchFormForEntity,
+  )
+}
+
+/**
+ * Horizontally scrollable row of rounded chip data collection buttons, shared by the mobile and web
+ * feature sheets.
+ */
+@Composable
+private fun DataCollectionLaunchersRow(
+  entityId: String,
+  launchers: List<FormLauncher>,
+  onLaunchForm: (entityId: String, formId: String) -> Unit,
+) {
   Row(
     modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -118,7 +135,7 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
   ) {
     launchers.forEach { (form, isEnabled) ->
       FilledTonalButton(
-        onClick = { actions.launchFormForEntity(entity.id, form.id) },
+        onClick = { onLaunchForm(entityId, form.id) },
         enabled = isEnabled,
         colors = dataCollectionButtonColors(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -171,31 +188,11 @@ internal fun EntityDataCollectionLaunchers(
   if (launchers.isEmpty()) return
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     DetailsSectionHeading(stringResource(Res.string.app_collect_data))
-    Row(
-      modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      launchers.forEach { (form, isEnabled) ->
-        FilledTonalButton(
-          onClick = { onLaunchForm(entityId, form.id) },
-          enabled = isEnabled,
-          shape = MaterialTheme.shapes.small,
-          colors = dataCollectionButtonColors(),
-        ) {
-          Icon(
-            // Filled check marks the completed state; outlined form icon marks actionable.
-            imageVector = if (isEnabled) Icons.Outlined.Description else Icons.Filled.CheckCircle,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-          Spacer(modifier = Modifier.width(6.dp))
-          Text(
-            if (isEnabled) form.ctaLabel
-            else stringResource(Res.string.app_form_action_completed, form.ctaLabel)
-          )
-        }
-      }
-    }
+    DataCollectionLaunchersRow(
+      entityId = entityId,
+      launchers = launchers,
+      onLaunchForm = onLaunchForm,
+    )
     notice?.let {
       Text(
         text = it,
