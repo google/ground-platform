@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 The Collect One Authors.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+  ~ in compliance with the License. You may obtain a copy of the License at
+  ~
+  ~     https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software distributed under the License
+  ~ is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+  ~ or implied. See the License for the specific language governing permissions and limitations under
+  ~ the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:aapt="http://schemas.android.com/aapt"
+  android:width="240dp"
+  android:height="84dp"
+  android:viewportWidth="240"
+  android:viewportHeight="84">
+  <!-- Forest terrain gradient backdrop -->
+  <path android:pathData="M0,0 H240 V84 H0 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+        android:endX="0"
+        android:endY="84"
+        android:startX="0"
+        android:startY="0"
+        android:type="linear">
+        <item android:color="#FF2E6B47" android:offset="0" />
+        <item android:color="#FF1E4631" android:offset="1" />
+      </gradient>
+    </aapt:attr>
+  </path>
+
+  <!-- Walked GPS polygon fill and dashed perimeter -->
+  <path
+    android:fillColor="#4766BB6A"
+    android:pathData="M43.20,23.52 L115.20,18.48 L129.60,57.12 L52.80,62.16 Z" />
+  <path
+    android:pathData="M43.20,23.52 L48.19,23.17 M51.68,22.93 L56.67,22.58 M60.16,22.33 L65.15,21.98 M68.64,21.74 L73.63,21.39 M77.12,21.15 L82.10,20.80 M85.60,20.55 L90.58,20.20 M94.08,19.96 L99.06,19.61 M102.55,19.37 L107.54,19.02 M111.03,18.77 L115.20,18.48 M115.20,18.48 L116.95,23.17 M118.17,26.44 L119.91,31.13 M121.14,34.41 L122.88,39.09 M124.10,42.37 L125.85,47.06 M127.07,50.34 L128.82,55.02 M129.60,57.12 L124.61,57.45 M121.12,57.68 L116.13,58.00 M112.64,58.23 L107.65,58.56 M104.15,58.79 L99.17,59.12 M95.67,59.35 L90.68,59.67 M87.19,59.90 L82.20,60.23 M78.71,60.46 L73.72,60.79 M70.23,61.02 L65.24,61.34 M61.75,61.57 L56.76,61.90 M53.26,62.13 L52.80,62.16 M52.80,62.16 L51.59,57.31 M50.75,53.91 L49.54,49.06 M48.70,45.66 L47.50,40.81 M46.65,37.41 L45.45,32.56 M44.60,29.16 L43.40,24.31"
+    android:strokeColor="#FFA7F3D0"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:strokeWidth="1.8" />
+
+  <!-- Polygon vertices -->
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M40.60,23.52 A2.60,2.60 0 1,0 45.80,23.52 A2.60,2.60 0 1,0 40.60,23.52 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M112.60,18.48 A2.60,2.60 0 1,0 117.80,18.48 A2.60,2.60 0 1,0 112.60,18.48 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M127.00,57.12 A2.60,2.60 0 1,0 132.20,57.12 A2.60,2.60 0 1,0 127.00,57.12 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M50.20,62.16 A2.60,2.60 0 1,0 55.40,62.16 A2.60,2.60 0 1,0 50.20,62.16 Z" />
+
+  <!-- Checked green field pin inside polygon -->
+  <path
+    android:fillColor="#38000000"
+    android:pathData="M82.15,45.32 A4.25,1.49 0 1,0 90.65,45.32 A4.25,1.49 0 1,0 82.15,45.32 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M83.00,40.54 L86.40,45.36 L89.80,40.54 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M83.85,26.24 H88.95 A5.10,5.10 0 0,1 94.05,31.34 V36.44 A5.10,5.10 0 0,1 88.95,41.54 H83.85 A5.10,5.10 0 0,1 78.75,36.44 V31.34 A5.10,5.10 0 0,1 83.85,26.24 Z" />
+  <path
+    android:fillColor="#FF2E7D32"
+    android:pathData="M84.53,27.60 H88.27 A4.42,4.42 0 0,1 92.69,32.02 V35.75 A4.42,4.42 0 0,1 88.27,40.17 H84.53 A4.42,4.42 0 0,1 80.11,35.75 V32.02 A4.42,4.42 0 0,1 84.53,27.60 Z" />
+  <path
+    android:pathData="M83.34,34.06 L85.55,36.27 L89.63,31.85"
+    android:strokeColor="#FFFFFFFF"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:strokeWidth="1.53" />
+
+  <!-- Blue point-of-interest pin on the right -->
+  <path
+    android:fillColor="#38000000"
+    android:pathData="M178.15,53.72 A4.25,1.49 0 1,0 186.65,53.72 A4.25,1.49 0 1,0 178.15,53.72 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M179.00,48.93 L182.40,53.76 L185.80,48.93 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M179.85,34.63 H184.95 A5.10,5.10 0 0,1 190.05,39.73 V44.83 A5.10,5.10 0 0,1 184.95,49.93 H179.85 A5.10,5.10 0 0,1 174.75,44.83 V39.73 A5.10,5.10 0 0,1 179.85,34.63 Z" />
+  <path
+    android:fillColor="#FF0284C7"
+    android:pathData="M180.53,35.99 H184.27 A4.42,4.42 0 0,1 188.69,40.41 V44.15 A4.42,4.42 0 0,1 184.27,48.57 H180.53 A4.42,4.42 0 0,1 176.11,44.15 V40.41 A4.42,4.42 0 0,1 180.53,35.99 Z" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M180.19,42.28 A2.21,2.21 0 1,0 184.61,42.28 A2.21,2.21 0 1,0 180.19,42.28 Z" />
+</vector>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 The Collect One Authors.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+  ~ in compliance with the License. You may obtain a copy of the License at
+  ~
+  ~     https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software distributed under the License
+  ~ is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+  ~ or implied. See the License for the specific language governing permissions and limitations under
+  ~ the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:aapt="http://schemas.android.com/aapt"
+  android:width="240dp"
+  android:height="84dp"
+  android:viewportWidth="240"
+  android:viewportHeight="84">
+  <!-- Deep forest-teal gradient backdrop -->
+  <path android:pathData="M0,0 H240 V84 H0 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+        android:endX="240"
+        android:endY="84"
+        android:startX="0"
+        android:startY="0"
+        android:type="linear">
+        <item android:color="#FF1A382C" android:offset="0" />
+        <item android:color="#FF24493C" android:offset="1" />
+      </gradient>
+    </aapt:attr>
+  </path>
+
+  <!-- Dashed survey area boundary -->
+  <path
+    android:pathData="M33.60,11.76 L38.60,11.76 M42.10,11.76 L47.10,11.76 M50.60,11.76 L55.60,11.76 M59.10,11.76 L64.10,11.76 M67.60,11.76 L72.60,11.76 M76.10,11.76 L81.10,11.76 M84.60,11.76 L89.60,11.76 M93.10,11.76 L98.10,11.76 M101.60,11.76 L106.60,11.76 M110.10,11.76 L115.10,11.76 M118.60,11.76 L123.60,11.76 M127.10,11.76 L132.10,11.76 M135.60,11.76 L140.60,11.76 M144.10,11.76 L149.10,11.76 M152.60,11.76 L157.60,11.76 M161.10,11.76 L166.10,11.76 M169.60,11.76 L174.60,11.76 M178.10,11.76 L183.10,11.76 M186.60,11.76 L191.60,11.76 M195.10,11.76 L200.10,11.76 M203.60,11.76 L206.40,11.76 M206.40,11.76 L206.40,16.76 M206.40,20.26 L206.40,25.26 M206.40,28.76 L206.40,33.76 M206.40,37.26 L206.40,42.26 M206.40,45.76 L206.40,50.76 M206.40,54.26 L206.40,59.26 M206.40,62.76 L206.40,67.76 M206.40,71.26 L206.40,72.24 M206.40,72.24 L201.40,72.24 M197.90,72.24 L192.90,72.24 M189.40,72.24 L184.40,72.24 M180.90,72.24 L175.90,72.24 M172.40,72.24 L167.40,72.24 M163.90,72.24 L158.90,72.24 M155.40,72.24 L150.40,72.24 M146.90,72.24 L141.90,72.24 M138.40,72.24 L133.40,72.24 M129.90,72.24 L124.90,72.24 M121.40,72.24 L116.40,72.24 M112.90,72.24 L107.90,72.24 M104.40,72.24 L99.40,72.24 M95.90,72.24 L90.90,72.24 M87.40,72.24 L82.40,72.24 M78.90,72.24 L73.90,72.24 M70.40,72.24 L65.40,72.24 M61.90,72.24 L56.90,72.24 M53.40,72.24 L48.40,72.24 M44.90,72.24 L39.90,72.24 M36.40,72.24 L33.60,72.24 M33.60,72.24 L33.60,67.24 M33.60,63.74 L33.60,58.74 M33.60,55.24 L33.60,50.24 M33.60,46.74 L33.60,41.74 M33.60,38.24 L33.60,33.24 M33.60,29.74 L33.60,24.74 M33.60,21.24 L33.60,16.24 M33.60,12.74 L33.60,11.76"
+    android:strokeColor="#80A7F3D0"
+    android:strokeLineCap="round"
+    android:strokeWidth="1.5" />
+
+  <!-- 2x3 grid of sample plots inside AOI -->
+  <path
+    android:fillColor="#3DF9A825"
+    android:pathData="M61.70,22.24 H72.70 A2.50,2.50 0 0,1 75.20,24.74 V35.74 A2.50,2.50 0 0,1 72.70,38.24 H61.70 A2.50,2.50 0 0,1 59.20,35.74 V24.74 A2.50,2.50 0 0,1 61.70,22.24 Z"
+    android:strokeColor="#FFFFCA28"
+    android:strokeWidth="1.5" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M65.20,30.24 A2.00,2.00 0 1,0 69.20,30.24 A2.00,2.00 0 1,0 65.20,30.24 Z" />
+
+  <path
+    android:fillColor="#3DF9A825"
+    android:pathData="M114.50,22.24 H125.50 A2.50,2.50 0 0,1 128.00,24.74 V35.74 A2.50,2.50 0 0,1 125.50,38.24 H114.50 A2.50,2.50 0 0,1 112.00,35.74 V24.74 A2.50,2.50 0 0,1 114.50,22.24 Z"
+    android:strokeColor="#FFFFCA28"
+    android:strokeWidth="1.5" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M118.00,30.24 A2.00,2.00 0 1,0 122.00,30.24 A2.00,2.00 0 1,0 118.00,30.24 Z" />
+
+  <path
+    android:fillColor="#3DF9A825"
+    android:pathData="M167.30,22.24 H178.30 A2.50,2.50 0 0,1 180.80,24.74 V35.74 A2.50,2.50 0 0,1 178.30,38.24 H167.30 A2.50,2.50 0 0,1 164.80,35.74 V24.74 A2.50,2.50 0 0,1 167.30,22.24 Z"
+    android:strokeColor="#FFFFCA28"
+    android:strokeWidth="1.5" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M170.80,30.24 A2.00,2.00 0 1,0 174.80,30.24 A2.00,2.00 0 1,0 170.80,30.24 Z" />
+
+  <path
+    android:fillColor="#3DF9A825"
+    android:pathData="M61.70,47.44 H72.70 A2.50,2.50 0 0,1 75.20,49.94 V60.94 A2.50,2.50 0 0,1 72.70,63.44 H61.70 A2.50,2.50 0 0,1 59.20,60.94 V49.94 A2.50,2.50 0 0,1 61.70,47.44 Z"
+    android:strokeColor="#FFFFCA28"
+    android:strokeWidth="1.5" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M65.20,55.44 A2.00,2.00 0 1,0 69.20,55.44 A2.00,2.00 0 1,0 65.20,55.44 Z" />
+
+  <path
+    android:fillColor="#3DF9A825"
+    android:pathData="M114.50,47.44 H125.50 A2.50,2.50 0 0,1 128.00,49.94 V60.94 A2.50,2.50 0 0,1 125.50,63.44 H114.50 A2.50,2.50 0 0,1 112.00,60.94 V49.94 A2.50,2.50 0 0,1 114.50,47.44 Z"
+    android:strokeColor="#FFFFCA28"
+    android:strokeWidth="1.5" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M118.00,55.44 A2.00,2.00 0 1,0 122.00,55.44 A2.00,2.00 0 1,0 118.00,55.44 Z" />
+
+  <path
+    android:fillColor="#3DF9A825"
+    android:pathData="M167.30,47.44 H178.30 A2.50,2.50 0 0,1 180.80,49.94 V60.94 A2.50,2.50 0 0,1 178.30,63.44 H167.30 A2.50,2.50 0 0,1 164.80,60.94 V49.94 A2.50,2.50 0 0,1 167.30,47.44 Z"
+    android:strokeColor="#FFFFCA28"
+    android:strokeWidth="1.5" />
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M170.80,55.44 A2.00,2.00 0 1,0 174.80,55.44 A2.00,2.00 0 1,0 170.80,55.44 Z" />
+</vector>

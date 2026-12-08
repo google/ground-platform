@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 The Collect One Authors.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+  ~ in compliance with the License. You may obtain a copy of the License at
+  ~
+  ~     https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software distributed under the License
+  ~ is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+  ~ or implied. See the License for the specific language governing permissions and limitations under
+  ~ the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:aapt="http://schemas.android.com/aapt"
+  android:width="240dp"
+  android:height="84dp"
+  android:viewportWidth="240"
+  android:viewportHeight="84">
+  <!-- Slate-to-forest gradient backdrop -->
+  <path android:pathData="M0,0 H240 V84 H0 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+        android:endX="240"
+        android:endY="84"
+        android:startX="0"
+        android:startY="0"
+        android:type="linear">
+        <item android:color="#FF1E3A4C" android:offset="0" />
+        <item android:color="#FF284B3C" android:offset="1" />
+      </gradient>
+    </aapt:attr>
+  </path>
+
+  <!-- Pre-defined parcel polygons on the left -->
+  <path
+    android:fillColor="#4238BDF8"
+    android:pathData="M33.60,18.48 L91.20,15.12 L100.80,42.00 L38.40,43.68 Z"
+    android:strokeColor="#FF7DD3FC"
+    android:strokeWidth="1.8" />
+  <path
+    android:fillColor="#4266BB6A"
+    android:pathData="M43.20,47.04 L105.60,45.36 L115.20,68.88 L48.00,70.56 Z"
+    android:strokeColor="#FFA7F3D0"
+    android:strokeWidth="1.8" />
+
+  <!-- File card badge on the right -->
+  <path
+    android:fillColor="#FFFFFDF9"
+    android:pathData="M158.60,20.00 H184.60 A5.00,5.00 0 0,1 189.60,25.00 V59.00 A5.00,5.00 0 0,1 184.60,64.00 H158.60 A5.00,5.00 0 0,1 153.60,59.00 V25.00 A5.00,5.00 0 0,1 158.60,20.00 Z" />
+  <path
+    android:fillColor="#FF0284C7"
+    android:pathData="M161.60,28.00 H181.60 A2.00,2.00 0 0,1 183.60,30.00 V32.00 A2.00,2.00 0 0,1 181.60,34.00 H161.60 A2.00,2.00 0 0,1 159.60,32.00 V30.00 A2.00,2.00 0 0,1 161.60,28.00 Z" />
+  <path
+    android:fillColor="#FF94A3B8"
+    android:pathData="M161.60,39.00 H181.60 A2.00,2.00 0 0,1 183.60,41.00 V41.00 A2.00,2.00 0 0,1 181.60,43.00 H161.60 A2.00,2.00 0 0,1 159.60,41.00 V41.00 A2.00,2.00 0 0,1 161.60,39.00 Z" />
+  <path
+    android:fillColor="#FF94A3B8"
+    android:pathData="M161.60,47.00 H177.60 A2.00,2.00 0 0,1 179.60,49.00 V49.00 A2.00,2.00 0 0,1 177.60,51.00 H161.60 A2.00,2.00 0 0,1 159.60,49.00 V49.00 A2.00,2.00 0 0,1 161.60,47.00 Z" />
+</vector>
