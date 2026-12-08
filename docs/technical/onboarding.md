@@ -274,6 +274,45 @@ Collect One is a **single root Gradle build**—always invoke `./gradlew` from t
 
 The [Testing Guide](testing.md) covers running and writing tests (JVM unit tests, Compose Desktop and Playwright golden-screenshot tests, and the server's Spanner tests), test coverage, and what CI ([`.github/workflows/check.yml`](../../.github/workflows/check.yml) and [`goldens.yml`](../../.github/workflows/goldens.yml)) runs. CI also enforces architectural invariants through [guardrail tests](testing.md#guardrail-tests) (module and layer boundaries, theme color tokens, 9-locale completeness, and client logging) and through `license-check.sh`, which requires Apache 2.0 headers on all source files. Never check credentials or proprietary endpoints into the repository (see [`GEMINI.md`](../../GEMINI.md)).
 
+## Next Steps
+
+Once you have read through the architecture above, complete these two hands-on milestones to verify your development environment and stand up your own cloud staging deployment.
+
+### Get a Local Build Up and Running
+
+1. **Verify prerequisites and run the unit test suite**: Confirm you have a working `java` on `PATH` (Gradle provisions JDK 21 automatically) and Node.js 22+, then run `./gradlew jvmTest :server:test` from the repository root. If you are working on the backend only without an Android SDK, pass `-Pcollectone.serverOnly=true` (for example, `./gradlew -Pcollectone.serverOnly=true :server:test`).
+2. **Start the local full stack**: Launch the Spanner emulator, server, Web Console, and Mobile Workbench together with `bash devTools/launchpad.sh --start-all` (see [Start the Full Stack with the Dev Launchpad](#start-the-full-stack-with-the-dev-launchpad)) and open `http://localhost:8099`. Confirm `curl -fsS http://localhost:8080/health` returns `200` and both `http://localhost:8092` and `http://localhost:8093` load.
+3. **Exercise an end-to-end sync loop**: Sign in using the local development sign-in dialog, create or edit a survey in the Web Console, download it and submit a record in the Mobile Workbench, and inspect the live gRPC-Web calls and Spanner rows at `http://localhost:8080/debug` and `http://localhost:8080/debug/spanner`.
+4. **Add optional local configuration and mobile builds**: Add `MAPBOX_ACCESS_TOKEN` to a gitignored root `local.properties` to enable live Mapbox basemaps and Places search (see [`README.md`](../../README.md#local-configuration--api-keys)). If you are targeting native mobile, build the Android debug APK (`./gradlew :androidApp:assembleDebug`; see [`androidApp/README.md`](../../androidApp/README.md)) or, on macOS, the iOS Simulator framework (`./gradlew -Pcollectone.ios=true :shared:mobile:linkDebugFrameworkIosSimulatorArm64`; see [`iosApp/README.md`](../../iosApp/README.md)).
+5. **Run contributor checks**: Confirm formatting, license headers, and static analysis pass locally before opening your first pull request:
+
+```bash
+bash buildLogic/scripts/ktfmt.sh --check
+bash buildLogic/scripts/license-check.sh --check
+./gradlew detekt
+```
+
+### Set Up a Staging Environment in Firebase and Google Cloud
+
+To test changes with real Firebase Authentication, Cloud Spanner, Cloud Run, and shareable HTTPS URLs, stand up an isolated staging environment in your own Google Cloud and Firebase project:
+
+1. **Create a Google Cloud and Firebase project**: Create a dedicated GCP project (for example, `<your-staging-project>`), enable billing, and add Firebase to it in the Firebase Console. Enable the **Cloud Spanner**, **Cloud Run**, **Artifact Registry**, **Identity Toolkit (Firebase Authentication)**, **Firebase Hosting**, and **Firebase Cloud Messaging** APIs.
+2. **Provision Cloud Spanner and Artifact Registry**:
+   - Create a Cloud Spanner instance and an empty database (for example, instance `c1-staging-spanner`, database `user-data`). You do not need to apply DDL manually: `c1-server` applies [`server/src/main/resources/spanner/schema.sql`](../../server/src/main/resources/spanner/schema.sql) and loads the initial sample seed automatically when it connects to an empty database.
+   - Create a Docker repository in Artifact Registry in your target region for `c1-server` container images.
+3. **Configure Firebase Authentication, Hosting, and IAM**:
+   - In **Firebase Authentication**, enable the **Google** sign-in provider and add your Firebase Hosting domain(s) under **Authorized domains**.
+   - Register Firebase **Web** apps for the Web Console and Mobile Web app to obtain each app's `FIREBASE_WEB_CONFIG` JSON object (and optionally register Android/iOS apps for `google-services.json` and `GoogleService-Info.plist`).
+   - Grant the Cloud Run runtime service account **Cloud Spanner Database User** (`roles/spanner.databaseUser`) on the staging database and **Firebase Cloud Messaging API Admin** (`roles/cloudmessaging.messages.create`) on the project so mobile clients receive survey sync tickles.
+4. **Deploy `c1-server` to Cloud Run**:
+   - Build and push `server/Dockerfile` to Artifact Registry and deploy it to Cloud Run with `--use-http2`, `--max-instances 1`, and `--allow-unauthenticated` (see [`server/README.md`](../../server/README.md#deploying-to-cloud-run) for the exact command and scaling notes).
+   - Set `SPANNER_PROJECT_ID`, `SPANNER_INSTANCE_ID`, `SPANNER_DATABASE_ID`, `FIREBASE_PROJECT_ID`, `AUTH_MODE=firebase`, `ADMIN_EMAILS`, optional `PASSLIST`, and `DEBUG_UI_ENABLED=false` (never enable the unauthenticated debug UI on real data). Add optional integration variables (`EE_SERVICE_ACCOUNT_FILE` / `EE_PROJECT_ID`, `BREVO_API_KEY`, `WHISP_API_KEY`, `AGSTACK_*`) as needed; see [`README.md`](../../README.md#reference-of-configuration-keys).
+   - Verify the service is healthy with `curl -fsS https://<your-cloud-run-url>/health`.
+5. **Deploy the Web Console and Mobile Web App to Firebase Hosting**:
+   - Configure your gitignored root `local.properties` (or pass Gradle `-P` properties / environment variables) with `USER_DATA_SERVICE_URL=https://<your-cloud-run-url>`, `FIREBASE_WEB_CONFIG`, `MAPBOX_ACCESS_TOKEN`, `FIREBASE_PROJECT_ID`, `FIREBASE_SA_EMAIL`, `APP_ENV=staging`, and (optionally) `MOBILE_WEB_URL`.
+   - Deploy to Firebase Hosting preview channels using [`webApp/scripts/deploy-preview.sh`](../../webApp/README.md#deploying-to-a-firebase-hosting-preview-channel) (pass `--skip-apk` if you do not have an Android SDK installed) and [`mobileWebApp/scripts/deploy-preview.sh`](../../mobileWebApp/README.md#deploying-to-a-firebase-hosting-preview-channel), or deploy to dedicated Hosting sites using `webApp/firebase.json` and `mobileWebApp/firebase.json`.
+   - Open the deployed Web Console and Mobile Web URLs, sign in with Google, and verify survey editing, map rendering, and mobile-to-web sync against your Cloud Run service and Spanner database.
+
 ## Where to Read Next
 
 Pick the deep-dive specification that matches the area you are working on:

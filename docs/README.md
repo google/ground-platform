@@ -34,8 +34,8 @@ open-source platform.
 -   **[`technical/onboarding.md`](technical/onboarding.md)**: **Engineering
     Onboarding Guide** — End-to-end walkthrough of Collect One's goals,
     user-facing functionality, Entity-first XForms mental model, Kotlin
-    Multiplatform & Cloud Spanner architecture, and local Dev Launchpad
-    quickstart.
+    Multiplatform & Cloud Spanner architecture, local Dev Launchpad
+    quickstart, and Firebase / Google Cloud staging setup.
 -   **[`technical/testing.md`](technical/testing.md)**: **Testing Guide** — How
     to run and write tests, golden screenshots, guardrail tests, test coverage,
     and continuous integration.
