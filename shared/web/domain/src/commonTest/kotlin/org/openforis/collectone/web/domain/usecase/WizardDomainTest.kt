@@ -203,7 +203,6 @@ class WizardDomainTest {
     val finishedWithArea =
       WizardDraftEdits.finishedSurveyPreview(
         preview = surveyPreview,
-        surveyId = surveyPreview.id,
         title = "Final title",
         description = "Final desc",
         organizationId = kfs,
@@ -223,7 +222,6 @@ class WizardDomainTest {
     val finishedWithOrgCountry =
       WizardDraftEdits.finishedSurveyPreview(
         preview = surveyPreview,
-        surveyId = surveyPreview.id,
         title = "Final title",
         description = "Final desc",
         organizationId = kfs,
@@ -235,7 +233,6 @@ class WizardDomainTest {
     val finishedWithoutLocation =
       WizardDraftEdits.finishedSurveyPreview(
         preview = surveyPreview,
-        surveyId = surveyPreview.id,
         title = "Final title",
         description = "Final desc",
         organizationId = null,

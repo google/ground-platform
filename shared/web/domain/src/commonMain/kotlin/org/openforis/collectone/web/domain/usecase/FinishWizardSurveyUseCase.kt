@@ -56,7 +56,6 @@ class FinishWizardSurveyUseCase(
     surveyRepository.updateSurvey(surveyId) { preview ->
       WizardDraftEdits.finishedSurveyPreview(
         preview = preview,
-        surveyId = surveyId,
         title = title,
         description = draft.details.description.trim(),
         organizationId = draft.details.organizationId,

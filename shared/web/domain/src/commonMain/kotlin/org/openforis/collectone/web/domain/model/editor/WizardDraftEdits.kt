@@ -197,7 +197,6 @@ object WizardDraftEdits {
    */
   fun finishedSurveyPreview(
     preview: SurveyPreviewItem,
-    surveyId: String,
     title: String,
     description: String,
     organizationId: String?,
