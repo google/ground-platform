@@ -100,6 +100,7 @@ fun CompactStatusIcon(
 private fun QuestionNumberBadge(number: Int, size: Dp, description: String) {
   val colors = MaterialTheme.colorScheme
   val label = number.toString()
+  // Intentional micro-badge sizing: 1–3 digit numbers must stay centered inside a 20dp circle.
   val fontSize =
     when {
       label.length >= 3 -> 8.5.sp

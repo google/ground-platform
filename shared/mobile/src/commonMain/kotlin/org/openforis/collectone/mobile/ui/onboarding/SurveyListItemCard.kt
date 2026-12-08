@@ -56,7 +56,6 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.ui.common.ClosedSurveyThumbnailScrim
@@ -256,7 +255,6 @@ private fun SurveyCardDetailsBlock(survey: SurveyPreviewItem, organizationName: 
       text = survey.description.ifBlank { " " },
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      lineHeight = 16.sp,
       minLines = 2,
       maxLines = 2,
       overflow = TextOverflow.Ellipsis,

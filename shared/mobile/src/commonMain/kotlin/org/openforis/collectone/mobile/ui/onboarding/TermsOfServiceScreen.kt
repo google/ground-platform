@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.VerticalScrollBar
 import org.openforis.collectone.app.ui.common.rememberHasScrolledToBottom
@@ -259,7 +258,6 @@ private fun TermsOfServiceCard(scrollState: ScrollState, modifier: Modifier = Mo
             text = paragraph,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            lineHeight = 18.sp,
           )
         }
       }

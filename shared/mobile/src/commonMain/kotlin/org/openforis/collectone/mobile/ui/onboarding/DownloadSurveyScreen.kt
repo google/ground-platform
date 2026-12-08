@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.ui.common.UserAvatarButton
@@ -326,7 +325,6 @@ private fun DownloadSurveySectionSummaryRow(
         MaterialTheme.typography.labelSmall.copy(
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          letterSpacing = 0.6.sp,
         ),
     )
     if (searchQuery.isNotBlank()) {

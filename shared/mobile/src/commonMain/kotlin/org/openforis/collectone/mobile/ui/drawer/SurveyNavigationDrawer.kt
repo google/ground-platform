@@ -59,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -209,13 +208,7 @@ private fun DrawerBrandHeader(isDarkTheme: Boolean) {
           Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Text(
               text = organizationName.uppercase(),
-              style =
-                MaterialTheme.typography.labelSmall.copy(
-                  fontSize = 9.sp,
-                  lineHeight = 10.sp,
-                  fontWeight = FontWeight.Bold,
-                  letterSpacing = 1.1.sp,
-                ),
+              style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
               color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
             )
             Text(
@@ -224,8 +217,6 @@ private fun DrawerBrandHeader(isDarkTheme: Boolean) {
                 MaterialTheme.typography.titleLarge.copy(
                   fontFamily = brandFont,
                   fontWeight = FontWeight.ExtraBold,
-                  letterSpacing = 0.5.sp,
-                  lineHeight = 22.sp,
                 ),
               color = MaterialTheme.colorScheme.onPrimaryContainer,
             )

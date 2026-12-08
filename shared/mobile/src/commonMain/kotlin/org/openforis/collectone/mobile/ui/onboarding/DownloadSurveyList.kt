@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.UserDataSyncState
@@ -356,7 +355,6 @@ private fun DownloadSurveyDirectoryHeader(resultCount: Int) {
       MaterialTheme.typography.labelSmall.copy(
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        letterSpacing = 0.6.sp,
       ),
     modifier = Modifier.padding(start = 2.dp, top = 8.dp),
   )

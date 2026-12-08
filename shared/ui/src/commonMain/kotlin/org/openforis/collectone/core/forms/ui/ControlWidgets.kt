@@ -41,7 +41,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import openforis.collectone.v1.forms.ControlType
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.GeoPoint
@@ -160,7 +159,6 @@ private fun QuestionPromptHeader(
         MaterialTheme.typography.titleMedium.copy(
           fontWeight = FontWeight.Bold,
           color = colors.onSurface,
-          lineHeight = 22.sp,
         ),
       modifier = Modifier.weight(1f),
     )
@@ -169,11 +167,7 @@ private fun QuestionPromptHeader(
   if (hintText != null) {
     Text(
       text = hintText,
-      style =
-        MaterialTheme.typography.bodyMedium.copy(
-          color = colors.onSurfaceVariant,
-          lineHeight = 20.sp,
-        ),
+      style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant),
     )
   }
 
