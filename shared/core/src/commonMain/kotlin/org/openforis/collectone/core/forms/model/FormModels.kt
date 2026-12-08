@@ -19,6 +19,7 @@ import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.SecondaryInstance
 import openforis.collectone.v1.forms.TypedValue
+import org.openforis.collectone.core.model.FormId
 
 /**
  * Core domain model wrapping a [FormDef] Protocol Buffer message.
@@ -29,6 +30,10 @@ import openforis.collectone.v1.forms.TypedValue
 public data class FormDefinition(val proto: FormDef) {
   val id: String
     get() = proto.form_id
+
+  /** Strongly typed form identifier wrapping [id]. */
+  public val formId: FormId
+    get() = FormId(proto.form_id)
 
   val title: String
     get() = proto.title
