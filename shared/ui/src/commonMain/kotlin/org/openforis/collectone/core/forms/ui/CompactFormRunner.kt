@@ -160,6 +160,17 @@ fun CompactFormRunner(
           onCollapseAll = { layoutState.collapseAll(derived.questionPaths) },
         )
       }
+      val itemPresentation =
+        CompactItemPresentation(
+          selectedPath = selectedPath,
+          onSelectQuestion = onSelectQuestion,
+          readOnly = readOnly,
+          submitAttempted = submitAttempted,
+          cardGeometryInput = cardGeometryInput,
+          focusRequest = focusRequest,
+          heldBackByDrawing = heldBackByDrawing,
+          variant = variant,
+        )
       CompactBlocks(
         blocks = derived.blocks,
         controller = controller,
@@ -172,14 +183,7 @@ fun CompactFormRunner(
             layoutState = layoutState,
             drawingHost = drawingHost,
             questionNumbers = derived.questionNumbers,
-            selectedPath = selectedPath,
-            onSelectQuestion = onSelectQuestion,
-            readOnly = readOnly,
-            submitAttempted = submitAttempted,
-            cardGeometryInput = cardGeometryInput,
-            focusRequest = focusRequest,
-            heldBackByDrawing = heldBackByDrawing,
-            variant = variant,
+            presentation = itemPresentation,
           )
         },
       )
@@ -249,6 +253,17 @@ private fun rememberCompactFormData(
   )
 }
 
+private data class CompactItemPresentation(
+  val selectedPath: String?,
+  val onSelectQuestion: ((String) -> Unit)?,
+  val readOnly: Boolean,
+  val submitAttempted: Boolean,
+  val cardGeometryInput: CompactGeometryInput,
+  val focusRequest: CompactFocusRequest?,
+  val heldBackByDrawing: CompactFocusRequest?,
+  val variant: FormVariant,
+)
+
 @Composable
 private fun CompactFormItemRenderer(
   item: CompactFormItem,
@@ -256,14 +271,7 @@ private fun CompactFormItemRenderer(
   layoutState: CompactFormLayoutState,
   drawingHost: CompactMapDrawingHost?,
   questionNumbers: Map<String, Int>,
-  selectedPath: String?,
-  onSelectQuestion: ((String) -> Unit)?,
-  readOnly: Boolean,
-  submitAttempted: Boolean,
-  cardGeometryInput: CompactGeometryInput,
-  focusRequest: CompactFocusRequest?,
-  heldBackByDrawing: CompactFocusRequest?,
-  variant: FormVariant,
+  presentation: CompactItemPresentation,
 ) {
   when (item) {
     is CompactFormItem.GroupHeading ->
@@ -280,14 +288,7 @@ private fun CompactFormItemRenderer(
         layoutState = layoutState,
         drawingHost = drawingHost,
         questionNumber = questionNumbers[item.step.stepKey],
-        selectedPath = selectedPath,
-        onSelectQuestion = onSelectQuestion,
-        readOnly = readOnly,
-        submitAttempted = submitAttempted,
-        cardGeometryInput = cardGeometryInput,
-        focusRequest = focusRequest,
-        heldBackByDrawing = heldBackByDrawing,
-        variant = variant,
+        presentation = presentation,
       )
   }
 }
@@ -300,19 +301,12 @@ private fun CompactQuestionItem(
   layoutState: CompactFormLayoutState,
   drawingHost: CompactMapDrawingHost?,
   questionNumber: Int?,
-  selectedPath: String?,
-  onSelectQuestion: ((String) -> Unit)?,
-  readOnly: Boolean,
-  submitAttempted: Boolean,
-  cardGeometryInput: CompactGeometryInput,
-  focusRequest: CompactFocusRequest?,
-  heldBackByDrawing: CompactFocusRequest?,
-  variant: FormVariant,
+  presentation: CompactItemPresentation,
 ) {
   val path = step.stepKey
   val control = step.control
-  val status = compactQuestionStatus(control, layoutState.isSkipped(path), variant)
-  val isIncompatible = incompatibleQuestionTypeForVariant(control, variant) != null
+  val status = compactQuestionStatus(control, layoutState.isSkipped(path), presentation.variant)
+  val isIncompatible = incompatibleQuestionTypeForVariant(control, presentation.variant) != null
   key(path) {
     var hasFocus by remember { mutableStateOf(false) }
     var hasBlurred by remember { mutableStateOf(false) }
@@ -326,10 +320,10 @@ private fun CompactQuestionItem(
         path = path,
         layoutState = layoutState,
         bringIntoView = bringIntoView,
-        focusRequest = focusRequest,
-        heldBackByDrawing = heldBackByDrawing,
+        focusRequest = presentation.focusRequest,
+        heldBackByDrawing = presentation.heldBackByDrawing,
       )
-    val canSkip = !readOnly && !isIncompatible && isStepOptional(step)
+    val canSkip = !presentation.readOnly && !isIncompatible && isStepOptional(step)
     val onSkip: (() -> Unit)? =
       if (canSkip && control.fieldState.isEmpty) {
         { layoutState.skip(path) }
@@ -351,15 +345,16 @@ private fun CompactQuestionItem(
           .focusGroup(),
       questionNumber = questionNumber,
       onHeaderClick = {
-        if (onSelectQuestion != null) onSelectQuestion(path) else layoutState.toggle(path)
+        val select = presentation.onSelectQuestion
+        if (select != null) select(path) else layoutState.toggle(path)
       },
       onSkip = onSkip,
-      readOnly = readOnly,
-      isSelected = selectedPath == path || isFlashing,
+      readOnly = presentation.readOnly,
+      isSelected = presentation.selectedPath == path || isFlashing,
       showValidationErrors =
-        submitAttempted || (hasBlurred && !hasFocus && !control.fieldState.isEmpty),
-      geometryInput = cardGeometryInput,
-      variant = variant,
+        presentation.submitAttempted || (hasBlurred && !hasFocus && !control.fieldState.isEmpty),
+      geometryInput = presentation.cardGeometryInput,
+      variant = presentation.variant,
     )
   }
 }

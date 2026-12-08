@@ -116,19 +116,24 @@ internal fun FormDatePickerDialog(
         today = today,
         weeks = weeks,
         showYearPicker = showYearPicker,
-        onToggleYearPicker = { showYearPicker = !showYearPicker },
-        onShiftMonth = { delta ->
-          val (y, m) = shiftYearMonth(displayedYear, displayedMonth, delta)
-          displayedYear = y
-          displayedMonth = m
-        },
-        onYearSelected = { year ->
-          displayedYear = year
-          showYearPicker = false
-        },
-        onDayClick = { day -> selectedDate = DateInput.Valid(displayedYear, displayedMonth, day) },
-        onDismissRequest = onDismissRequest,
-        onConfirm = { selectedDate?.let(onDateSelected) },
+        callbacks =
+          DatePickerDialogCallbacks(
+            onToggleYearPicker = { showYearPicker = !showYearPicker },
+            onShiftMonth = { delta ->
+              val (y, m) = shiftYearMonth(displayedYear, displayedMonth, delta)
+              displayedYear = y
+              displayedMonth = m
+            },
+            onYearSelected = { year ->
+              displayedYear = year
+              showYearPicker = false
+            },
+            onDayClick = { day ->
+              selectedDate = DateInput.Valid(displayedYear, displayedMonth, day)
+            },
+            onDismissRequest = onDismissRequest,
+            onConfirm = { selectedDate?.let(onDateSelected) },
+          ),
       )
     }
   }
@@ -162,6 +167,15 @@ private fun computeDatePickerMetrics(
   )
 }
 
+private data class DatePickerDialogCallbacks(
+  val onToggleYearPicker: () -> Unit,
+  val onShiftMonth: (Int) -> Unit,
+  val onYearSelected: (Int) -> Unit,
+  val onDayClick: (Int) -> Unit,
+  val onDismissRequest: () -> Unit,
+  val onConfirm: () -> Unit,
+)
+
 @Composable
 private fun DatePickerDialogSurface(
   metrics: DatePickerMetrics,
@@ -172,12 +186,7 @@ private fun DatePickerDialogSurface(
   today: DateInput.Valid,
   weeks: List<List<Int?>>,
   showYearPicker: Boolean,
-  onToggleYearPicker: () -> Unit,
-  onShiftMonth: (Int) -> Unit,
-  onYearSelected: (Int) -> Unit,
-  onDayClick: (Int) -> Unit,
-  onDismissRequest: () -> Unit,
-  onConfirm: () -> Unit,
+  callbacks: DatePickerDialogCallbacks,
 ) {
   val colors = MaterialTheme.colorScheme
   val isCompact = metrics.isCompact
@@ -207,15 +216,15 @@ private fun DatePickerDialogSurface(
           showYearPicker = showYearPicker,
           isCompact = isCompact,
           height = metrics.navHeight,
-          onToggleYearPicker = onToggleYearPicker,
-          onShiftMonth = onShiftMonth,
+          onToggleYearPicker = callbacks.onToggleYearPicker,
+          onShiftMonth = callbacks.onShiftMonth,
         )
         if (showYearPicker) {
           DatePickerYearGrid(
             displayedYear = displayedYear,
             isCompact = isCompact,
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-            onYearSelected = onYearSelected,
+            onYearSelected = callbacks.onYearSelected,
           )
         } else {
           DatePickerWeekdayHeaderRow(isCompact = isCompact, weekdayHeight = metrics.weekdayHeight)
@@ -228,15 +237,15 @@ private fun DatePickerDialogSurface(
             isCompact = isCompact,
             rowHeight = metrics.rowHeight,
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-            onDayClick = onDayClick,
+            onDayClick = callbacks.onDayClick,
           )
         }
         DatePickerFooter(
           isCompact = isCompact,
           footerHeight = metrics.footerHeight,
           canConfirm = selectedDate != null,
-          onDismissRequest = onDismissRequest,
-          onConfirm = onConfirm,
+          onDismissRequest = callbacks.onDismissRequest,
+          onConfirm = callbacks.onConfirm,
         )
       }
     }
