@@ -63,6 +63,8 @@ function linearRingPbToModel(pb: Pb.ILinearRing): LinearRing {
 }
 
 export function coordinatesPbToModel(pb: Pb.ICoordinates): Coordinate {
-  if (!pb.longitude || !pb.latitude) throw new Error('Incomplete coordinate');
+  // 0 is a valid coordinate (the equator or the prime meridian).
+  if (pb.longitude == null || pb.latitude == null)
+    throw new Error('Incomplete coordinate');
   return new Coordinate(pb.longitude, pb.latitude);
 }
