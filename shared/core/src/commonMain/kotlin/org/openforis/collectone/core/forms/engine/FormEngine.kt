@@ -25,6 +25,7 @@ import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.XPathException
 
 /**
@@ -180,6 +181,17 @@ public object FormEngine {
    */
   public fun updateFieldValue(
     state: FormState,
+    canonicalPath: NodePath,
+    newValue: FieldValue?,
+    environment: FormEnvironment = FormEnvironment.DEFAULT,
+  ): FormState = updateFieldValue(state, canonicalPath.value, newValue, environment)
+
+  /**
+   * Updates the value of the field at [canonicalPath], triggers any bound `EVENT_VALUE_CHANGED`
+   * actions, and recalculates the resulting [FormState].
+   */
+  public fun updateFieldValue(
+    state: FormState,
     canonicalPath: String,
     newValue: FieldValue?,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
@@ -221,7 +233,9 @@ public object FormEngine {
     // Trigger EVENT_VALUE_CHANGED actions bound to this control/field
     val watchedActions = compiled.valueChangedActionsBySourcePath[relPath] ?: emptyList()
     if (watchedActions.isNotEmpty()) {
-      val parentContextPath = resolvedPath.substringBeforeLast('/', "/${compiled.rootName}")
+      val parentContextPath =
+        RecordPaths.parentCanonicalPath(NodePath(resolvedPath), NodePath.of(compiled.rootName))
+          .value
       val afterActions =
         ActionExecutor(pass)
           .execute(
@@ -243,6 +257,16 @@ public object FormEngine {
       rawRecordNode = updatedRawNode,
     )
   }
+
+  /**
+   * Appends a new repeat instance to the repeat group at [repeatPath], initializes its schema
+   * defaults, fires `EVENT_REPEAT_INSERT` (`odk-new-repeat`) actions, and recalculates [FormState].
+   */
+  public fun addRepeatInstance(
+    state: FormState,
+    repeatPath: NodePath,
+    environment: FormEnvironment = FormEnvironment.DEFAULT,
+  ): FormState = addRepeatInstance(state, repeatPath.value, environment)
 
   /**
    * Appends a new repeat instance to the repeat group at [repeatPath], initializes its schema
@@ -288,6 +312,17 @@ public object FormEngine {
       rawRecordNode = updatedRawNode,
     )
   }
+
+  /**
+   * Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath] and
+   * recalculates [FormState].
+   */
+  public fun removeRepeatInstance(
+    state: FormState,
+    repeatPath: NodePath,
+    repeatIndex: Int,
+    environment: FormEnvironment = FormEnvironment.DEFAULT,
+  ): FormState = removeRepeatInstance(state, repeatPath.value, repeatIndex, environment)
 
   /**
    * Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath] and
@@ -361,7 +396,11 @@ public object FormEngine {
     val contextSchema = compiled.schemaByRelativePath[relContext]
     val containerCanonicalPath =
       if (contextSchema != null && contextSchema.type != DataType.TYPE_MESSAGE) {
-        contextCanonicalPath.substringBeforeLast('/', "/${compiled.rootName}")
+        RecordPaths.parentCanonicalPath(
+            NodePath(contextCanonicalPath),
+            NodePath.of(compiled.rootName),
+          )
+          .value
       } else {
         contextCanonicalPath
       }

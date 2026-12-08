@@ -18,6 +18,7 @@ import openforis.collectone.v1.forms.RangeConfig
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.core.forms.model.FieldState
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.ValidationError
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
 import org.openforis.collectone.core.forms.model.ValidationStatus
@@ -60,15 +61,17 @@ internal class FieldStateEvaluator(
     val allErrors = mutableListOf<ValidationError>()
     val readOnlyMap = linkedMapOf(pass.rootCanonicalPath to false)
 
+    val rootCanonical = NodePath(pass.rootCanonicalPath)
     val allRelativePaths =
       (compiled.schemaByRelativePath.keys + compiled.bindingsByRelativePath.keys)
         .filter { it.isNotEmpty() }
         .distinct()
-        .sortedBy { it.count { ch -> ch == '/' } }
+        .sortedBy { NodePath(it).depth }
 
     for (relPath in allRelativePaths) {
       for (canonicalPath in pass.concretePaths(rawNode, relPath)) {
-        val parentCanonical = canonicalPath.substringBeforeLast('/', pass.rootCanonicalPath)
+        val parentCanonical =
+          RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonical).value
         val state = evaluateField(canonicalPath, relPath, readOnlyMap[parentCanonical] ?: false)
         readOnlyMap.putWithFirstInstanceAlias(canonicalPath, state.isReadOnly)
         (state.validationStatus as? ValidationStatus.Invalid)?.let { allErrors.addAll(it.errors) }

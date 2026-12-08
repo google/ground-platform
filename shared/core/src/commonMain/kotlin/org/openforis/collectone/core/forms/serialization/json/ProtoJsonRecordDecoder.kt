@@ -29,6 +29,7 @@ import openforis.collectone.v1.forms.RecordNodeList
 import openforis.collectone.v1.forms.RecordSchema
 import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.forms.TypedValueList
+import org.openforis.collectone.core.forms.model.NodePath
 
 /**
  * Decodes the JSON of a record instance into record nodes, field values, and typed values, guided
@@ -43,7 +44,7 @@ internal object ProtoJsonRecordDecoder {
     schema?.fields?.forEach { result[it.name] = it }
     formDef?.model?.bindings?.forEach { binding ->
       if (binding.type != DataType.DATA_TYPE_UNSPECIFIED) {
-        val leafName = binding.field_path.trim('/').substringAfterLast('/')
+        val leafName = NodePath(binding.field_path).leafName
         if (leafName.isNotEmpty() && !result.containsKey(leafName)) {
           result[leafName] = FieldDefinition(name = leafName, type = binding.type)
         }

@@ -22,6 +22,7 @@ import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.FieldDefinition
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RepeatDef
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.walkComponents
 import org.openforis.collectone.core.forms.model.walkComponentsWithContext
 import org.openforis.collectone.core.forms.xpath.CompiledXPathExpression
@@ -111,16 +112,16 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
 
   private fun buildSchemaIndex(): Map<String, FieldDefinition> {
     val map = linkedMapOf<String, FieldDefinition>()
-    fun visit(fields: List<FieldDefinition>, prefix: String) {
+    fun visit(fields: List<FieldDefinition>, prefix: NodePath) {
       for (f in fields) {
-        val path = if (prefix.isEmpty()) f.name else "$prefix/${f.name}"
-        map[path] = f
+        val path = prefix.child(f.name)
+        map[path.value] = f
         if (f.fields.isNotEmpty()) {
           visit(f.fields, path)
         }
       }
     }
-    visit(formDef.model?.primary_instance?.record_schema?.fields ?: emptyList(), "")
+    visit(formDef.model?.primary_instance?.record_schema?.fields ?: emptyList(), NodePath.EMPTY)
     return map
   }
 
@@ -168,9 +169,9 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
   ) {
     val targetPath = compiled.relativePath
     // 1. Enclosing parent group/repeat bindings should evaluate before child bindings
-    val parentSlash = targetPath.lastIndexOf('/')
-    if (parentSlash > 0) {
-      val parentIdx = indexByPath[targetPath.substring(0, parentSlash)]
+    val parentPath = NodePath(targetPath).parent
+    if (parentPath != null) {
+      val parentIdx = indexByPath[parentPath.value]
       addDependencyEdge(parentIdx, targetIdx, adj, inDegree)
     }
 
@@ -297,10 +298,10 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
   private fun collectModelRepeatInsertActions(map: MutableMap<String, MutableList<ActionDef>>) {
     for (action in formDef.model?.actions ?: emptyList()) {
       if (EventType.EVENT_REPEAT_INSERT in action.events) {
-        val targetRel = RecordPaths.normalizeSchemaPath(action.target_field, rootAliases)
+        val targetRel = NodePath(RecordPaths.normalizeSchemaPath(action.target_field, rootAliases))
         val matchingRepeat =
           repeatDefsByRelativePath.keys
-            .filter { targetRel == it || targetRel.startsWith("$it/") }
+            .filter { targetRel.startsWith(NodePath(it)) }
             .maxByOrNull { it.length } ?: ""
         map.getOrPut(matchingRepeat) { mutableListOf() }.add(action)
       }

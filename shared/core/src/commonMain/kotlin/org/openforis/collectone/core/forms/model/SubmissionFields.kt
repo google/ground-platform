@@ -39,4 +39,4 @@ public val FieldState.isAnsweredQuestion: Boolean
  * path with underscores as spaces (`"/data/tree_height"` → `"tree height"`).
  */
 public val FieldState.fallbackQuestionLabel: String
-  get() = canonicalPath.substringAfterLast('/').replace('_', ' ')
+  get() = path.leafName.replace('_', ' ')

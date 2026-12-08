@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.xpath.functions
 
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ItemsetDef
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
@@ -86,9 +87,9 @@ internal object LookupFunctions {
     // and reversed (node_target, choice_val), and falls back to choiceVal instead of "".
     val controls = context.formDef?.allControls().orEmpty()
     val (choiceVal, fieldPath) = resolveChoiceNameArgs(arg0, arg1, controls)
-    val targetFieldName = fieldPath.substringAfterLast('/')
+    val targetFieldName = NodePath(fieldPath).leafName
     val matchingControl = controls.find {
-      it.field_ref == fieldPath || it.field_ref.substringAfterLast('/') == targetFieldName
+      it.field_ref == fieldPath || NodePath(it.field_ref).leafName == targetFieldName
     }
     val resolved = matchingControl?.let { control ->
       resolveStaticChoiceLabel(control, choiceVal, context)
@@ -124,7 +125,7 @@ internal object LookupFunctions {
     value.startsWith("/") || value.startsWith(".") || value.contains("/")
 
   private fun matchesControlRef(control: ControlDef, candidate: String): Boolean =
-    control.field_ref == candidate || control.field_ref.substringAfterLast('/') == candidate
+    control.field_ref == candidate || NodePath(control.field_ref).leafName == candidate
 
   private fun resolveStaticChoiceLabel(
     control: ControlDef,

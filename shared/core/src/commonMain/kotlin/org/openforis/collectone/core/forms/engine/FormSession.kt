@@ -26,6 +26,7 @@ import org.openforis.collectone.core.forms.media.MediaAttachmentRejectedExceptio
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.core.forms.model.NodePath
 
 /**
  * Stateful controller managing an active form entry session over [FormEngine].
@@ -88,11 +89,19 @@ internal constructor(
   }
 
   /** Updates a field at [path] with a raw [FieldValue] (or `null` to clear). */
+  public fun updateField(path: NodePath, value: FieldValue?): FormState =
+    updateField(path.value, value)
+
+  /** Updates a field at [path] with a raw [FieldValue] (or `null` to clear). */
   public fun updateField(path: String, value: FieldValue?): FormState {
     val next = FormEngine.updateFieldValue(compiledForm, state, path, value, environment)
     publish(next)
     return next
   }
+
+  /** Updates a field at [path] with a string answer. */
+  public fun updateString(path: NodePath, value: String): FormState =
+    updateString(path.value, value)
 
   /** Updates a field at [path] with a string answer. */
   public fun updateString(path: String, value: String): FormState =
@@ -146,6 +155,9 @@ internal constructor(
           )
       ),
     )
+
+  /** Clears the answer of the field at [path]. */
+  public fun clearField(path: NodePath): FormState = clearField(path.value)
 
   /** Clears the answer of the field at [path]. */
   public fun clearField(path: String): FormState = updateField(path, null)
@@ -249,11 +261,19 @@ internal constructor(
   }
 
   /** Appends a new repeat instance to the repeat group at [repeatPath]. */
+  public fun addRepeatInstance(repeatPath: NodePath): FormState =
+    addRepeatInstance(repeatPath.value)
+
+  /** Appends a new repeat instance to the repeat group at [repeatPath]. */
   public fun addRepeatInstance(repeatPath: String): FormState {
     val next = FormEngine.addRepeatInstance(compiledForm, state, repeatPath, environment)
     publish(next)
     return next
   }
+
+  /** Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath]. */
+  public fun removeRepeatInstance(repeatPath: NodePath, repeatIndex: Int): FormState =
+    removeRepeatInstance(repeatPath.value, repeatIndex)
 
   /** Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath]. */
   public fun removeRepeatInstance(repeatPath: String, repeatIndex: Int): FormState {

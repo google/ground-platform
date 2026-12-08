@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.engine
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
+import org.openforis.collectone.core.forms.model.NodePath
 
 /**
  * Evaluates `relevant` expressions top-down, so a node is relevant only when its parent is (XForms
@@ -37,8 +38,8 @@ internal class RelevanceEvaluator(private val pass: EvaluationPass) {
   ): LinkedHashMap<String, Boolean> {
     val compiled = pass.compiled
     val relevancyMap = linkedMapOf<String, Boolean>()
-    val rootCanonical = "/${compiled.rootName}"
-    relevancyMap[rootCanonical] = true
+    val rootCanonicalPath = NodePath.of(compiled.rootName)
+    relevancyMap[rootCanonicalPath.value] = true
 
     val tempRecord = baseRecord.copy(metadata = metadata, data_ = currentPrunedNode)
     val baseEvalCtx = pass.evaluationContext(tempRecord)
@@ -48,7 +49,7 @@ internal class RelevanceEvaluator(private val pass: EvaluationPass) {
       (compiled.schemaByRelativePath.keys + compiled.bindingsByRelativePath.keys)
         .filter { it.isNotEmpty() }
         .distinct()
-        .sortedBy { it.count { ch -> ch == '/' } }
+        .sortedBy { NodePath(it).depth }
 
     for (relPath in allRelativePaths) {
       val concretePaths =
@@ -59,7 +60,8 @@ internal class RelevanceEvaluator(private val pass: EvaluationPass) {
         )
       val compiledBinding = compiled.bindingsByRelativePath[relPath]
       for (canonicalPath in concretePaths) {
-        val parentCanonical = canonicalPath.substringBeforeLast('/', rootCanonical)
+        val parentCanonical =
+          RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonicalPath).value
         val parentRelevant = relevancyMap[parentCanonical] ?: true
         val isRel =
           if (!parentRelevant) {

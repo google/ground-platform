@@ -14,6 +14,7 @@
 package org.openforis.collectone.core.forms.engine
 
 import openforis.collectone.v1.forms.FormDef
+import org.openforis.collectone.core.forms.model.NodePath
 
 /**
  * Paths into a record: root names and aliases, schema paths, canonical paths of relative
@@ -63,12 +64,7 @@ internal object RecordPaths {
   fun normalizeSchemaPath(rawPath: String, rootAliases: Set<String>): String {
     val trimmed = rawPath.trim()
     if (trimmed.isEmpty() || trimmed == "/" || trimmed == ".") return ""
-    val rawSegments =
-      trimmed
-        .trimStart('/')
-        .split('/')
-        .filter { it.isNotEmpty() && it != "." }
-        .map { stripPredicate(it) }
+    val rawSegments = NodePath(trimmed).withoutPredicates().segments.filter { it != "." }
     if (rawSegments.isEmpty()) return ""
     val withoutRoot =
       if (rawSegments.first() in rootAliases) {
@@ -78,6 +74,13 @@ internal object RecordPaths {
       }
     return withoutRoot.map { seg -> if (seg == "orx:meta") "meta" else seg }.joinToString("/")
   }
+
+  /**
+   * Returns the parent of [canonicalPath], falling back to [rootCanonical] when [canonicalPath] is
+   * already at the root element or has no enclosing parent.
+   */
+  fun parentCanonicalPath(canonicalPath: NodePath, rootCanonical: NodePath): NodePath =
+    canonicalPath.parent?.takeUnless { it == NodePath.ROOT } ?: rootCanonical
 
   /**
    * Resolves [rawPath] against [contextCanonicalPath] to produce a canonical path rooted at
@@ -96,8 +99,8 @@ internal object RecordPaths {
     if (trimmed.isEmpty() || trimmed == ".") return contextCanonicalPath
     if (trimmed == "/") return "/$rootName"
 
-    val contextSegments = parseSegments(contextCanonicalPath.trimStart('/'))
-    val rawParts = trimmed.split('/').filter { it.isNotEmpty() }
+    val contextSegments = parseSegments(NodePath(contextCanonicalPath).toRelative().value)
+    val rawParts = NodePath(trimmed).segments
     val (resolvedSegments, tailParts) =
       initialResolutionState(trimmed, rawParts, rootName, rootAliases, contextSegments)
 
@@ -191,7 +194,7 @@ internal object RecordPaths {
   }
 
   fun parseSegments(path: String): List<PathSegment> =
-    path.trim('/').split('/').filter { it.isNotEmpty() }.map { parseSingleSegment(it) }
+    NodePath(path).segments.map { parseSingleSegment(it) }
 
   fun parseSingleSegment(segment: String): PathSegment {
     val bracketStart = segment.indexOf('[')

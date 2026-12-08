@@ -80,14 +80,17 @@ public data class FormState(
     get() = validationErrors.isEmpty()
 
   /** Looks up a [FieldState] by either canonical path (`/data/foo`) or relative path (`foo`). */
+  public fun findFieldState(path: NodePath): FieldState? = findFieldState(path.value)
+
+  /** Looks up a [FieldState] by either canonical path (`/data/foo`) or relative path (`foo`). */
   public fun findFieldState(path: String): FieldState? {
-    val trimmed = path.trimStart('/')
+    val trimmed = NodePath(path).toRelative().value
     val rootName =
       formDef.model?.primary_instance?.record_schema?.name?.takeIf { it.isNotEmpty() }
         ?: formDef.form_id.takeIf { it.isNotEmpty() }
         ?: "data"
-    val rootCandidate = "/$rootName/$trimmed"
-    val dataCandidate = "/data/$trimmed"
+    val rootCandidate = NodePath.of(rootName, trimmed).value
+    val dataCandidate = NodePath.of("data", trimmed).value
     val candidates = setOf(path, rootCandidate, dataCandidate)
     return fieldStates[path]
       ?: fieldStates[rootCandidate]
@@ -129,7 +132,11 @@ public data class FieldState(
   val isCalculated: Boolean,
   /** Validation status (`Valid` or `Invalid` with localized error messages). */
   val validationStatus: ValidationStatus,
-)
+) {
+  /** Strongly typed view of [canonicalPath]. */
+  public val path: NodePath
+    get() = NodePath(canonicalPath)
+}
 
 /** Validation status of a single field instance. */
 public sealed interface ValidationStatus {
@@ -163,7 +170,11 @@ public data class ValidationError(
   val kind: ValidationErrorKind,
   /** Localized and `<output>`-interpolated human-readable error message. */
   val message: String,
-)
+) {
+  /** Strongly typed view of [fieldPath]. */
+  public val path: NodePath
+    get() = NodePath(fieldPath)
+}
 
 /**
  * Materialized UI component node within the dynamic form view tree.
@@ -176,6 +187,10 @@ public data class ValidationError(
 public sealed interface ComponentState {
   /** Canonical instance path associated with this component (or synthetic path if unbound). */
   public val canonicalPath: String
+
+  /** Strongly typed view of [canonicalPath]. */
+  public val path: NodePath
+    get() = NodePath(canonicalPath)
 
   /** True if this component and all of its enclosing ancestors are relevant (visible). */
   public val isRelevant: Boolean
@@ -258,7 +273,11 @@ public data class RepeatInstanceState(
   val isRelevant: Boolean,
   /** Child components rendered inside this repeat instance. */
   val children: List<ComponentState>,
-)
+) {
+  /** Strongly typed view of [canonicalPath]. */
+  public val path: NodePath
+    get() = NodePath(canonicalPath)
+}
 
 /**
  * Localized and `<output>`-interpolated text and multi-modal media for a prompt label, hint, or

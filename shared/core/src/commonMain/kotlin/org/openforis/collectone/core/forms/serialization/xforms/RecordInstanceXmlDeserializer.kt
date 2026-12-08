@@ -23,6 +23,7 @@ import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.RecordNodeList
 import openforis.collectone.v1.forms.RecordSchema
 import openforis.collectone.v1.forms.TypedValueList
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlParser
 
@@ -164,7 +165,7 @@ internal object RecordInstanceXmlDeserializer {
     formDef?.model?.bindings?.forEach { binding ->
       if (binding.type != DataType.DATA_TYPE_UNSPECIFIED) {
         put(binding.field_path, binding.type)
-        put(binding.field_path.substringAfterLast('/'), binding.type)
+        put(NodePath(binding.field_path).leafName, binding.type)
       }
     }
   }

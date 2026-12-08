@@ -15,6 +15,7 @@ package org.openforis.collectone.core.forms.engine
 
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordNode
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 
@@ -64,34 +65,36 @@ internal fun expandConcretePathsForRelativePath(
   rootName: String,
   relativePath: String,
 ): List<String> {
-  if (relativePath.isEmpty()) return listOf("/$rootName")
-  val segments = relativePath.split('/').filter { it.isNotEmpty() }
+  val rootPath = NodePath.of(rootName)
+  if (relativePath.isEmpty()) return listOf(rootPath.value)
+  val segments = NodePath(relativePath).segments
   val results = mutableListOf<String>()
 
-  fun expand(currentNode: RecordNode?, currentPrefix: String, segIndex: Int) {
+  fun expand(currentNode: RecordNode?, currentPrefix: NodePath, segIndex: Int) {
     if (segIndex >= segments.size) {
-      results.add(currentPrefix)
+      results.add(currentPrefix.value)
       return
     }
     val segName = segments[segIndex]
+    val childPath = currentPrefix.child(segName)
     val fv = currentNode?.fields?.get(segName)
     when {
       fv?.repeat_value != null -> {
         val nodes = fv.repeat_value.nodes
         for ((idx, itemNode) in nodes.withIndex()) {
           val idx1 = idx + 1
-          expand(itemNode, "$currentPrefix/$segName[$idx1]", segIndex + 1)
+          expand(itemNode, childPath.indexed(idx1), segIndex + 1)
         }
       }
       fv?.node_value != null -> {
-        expand(fv.node_value, "$currentPrefix/$segName", segIndex + 1)
+        expand(fv.node_value, childPath, segIndex + 1)
       }
       else -> {
-        expand(null, "$currentPrefix/$segName", segIndex + 1)
+        expand(null, childPath, segIndex + 1)
       }
     }
   }
 
-  expand(rootNode, "/$rootName", 0)
+  expand(rootNode, rootPath, 0)
   return results
 }

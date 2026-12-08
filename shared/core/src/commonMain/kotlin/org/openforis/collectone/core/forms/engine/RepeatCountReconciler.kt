@@ -18,6 +18,7 @@ import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.CompiledXPathExpression
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 
@@ -56,8 +57,9 @@ internal class RepeatCountReconciler(private val pass: EvaluationPass) {
     for ((relRepeatPath, repeatDef) in compiled.repeatDefsByRelativePath) {
       val countExpr = compiled.compileExpression(repeatDef.count_expression) ?: continue
       // Expand parent paths if this repeat is nested inside another repeat.
-      val parentRelPath = relRepeatPath.substringBeforeLast('/', "")
-      val repeatName = relRepeatPath.substringAfterLast('/')
+      val relRepeatNodePath = NodePath(relRepeatPath)
+      val parentRelPath = relRepeatNodePath.parent?.value.orEmpty()
+      val repeatName = relRepeatNodePath.leafName
       val parentCanonicalPaths =
         expandConcretePathsForRelativePath(
           rootNode = currentRaw,
@@ -66,7 +68,7 @@ internal class RepeatCountReconciler(private val pass: EvaluationPass) {
         )
 
       for (parentCanonical in parentCanonicalPaths) {
-        val repeatCanonicalPath = "$parentCanonical/$repeatName"
+        val repeatCanonicalPath = NodePath(parentCanonical).child(repeatName).value
         val targetCount =
           evaluateTargetCount(
             countExpr = countExpr,
@@ -206,7 +208,7 @@ internal fun appendRepeatInstances(
           actions = repeatActions,
           rawNode = currentRaw,
           metadata = currentMeta,
-          contextCanonicalPath = "$repeatCanonicalPath[$newIdx]",
+          contextCanonicalPath = NodePath(repeatCanonicalPath).indexed(newIdx).value,
         )
       currentRaw = afterActions.node
       currentMeta = afterActions.metadata ?: currentMeta
