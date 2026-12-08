@@ -14,9 +14,14 @@
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
 // The domain layer of shared/app (see docs/technical/client/modules.md): models, repository
@@ -63,10 +68,90 @@ val generateAppBuildConfig by
     outputDir.set(layout.buildDirectory.dir("generated/source/appBuildConfig"))
   }
 
+@CacheableTask
+abstract class GenerateCountriesTask : DefaultTask() {
+  @get:InputFile
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val tsvFile: RegularFileProperty
+
+  @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+  @TaskAction
+  fun generate() {
+    val root = outputDir.get().asFile
+    root.deleteRecursively()
+
+    val countries = mutableListOf<Pair<String, String>>()
+    val bounds = mutableListOf<Pair<String, List<Double>>>()
+
+    tsvFile.get().asFile.readLines(Charsets.UTF_8).forEachIndexed { index, rawLine ->
+      val line = rawLine.trimEnd('\r')
+      if (line.isBlank() || line.startsWith("#")) return@forEachIndexed
+      val cols = line.split('\t')
+      if (countries.isEmpty() && cols.firstOrNull() == "code") return@forEachIndexed
+      require(cols.size >= 2) {
+        "countries.tsv:${index + 1}: expected at least 2 columns, got ${cols.size}"
+      }
+      val code = cols[0]
+      val name = cols[1]
+      countries.add(code to name)
+      val rawBounds = cols.drop(2).take(4)
+      if (rawBounds.any { it.isNotEmpty() }) {
+        require(rawBounds.size == 4 && rawBounds.all { it.isNotEmpty() }) {
+          "countries.tsv:${index + 1}: incomplete bounding box for $code"
+        }
+        bounds.add(code to rawBounds.map { it.toDouble() })
+      }
+    }
+
+    fun String.escapeKt(): String = replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+
+    val outFile = root.resolve("org/openforis/collectone/app/domain/model/CountriesData.kt")
+    outFile.parentFile.mkdirs()
+    outFile.writeText(
+      buildString {
+        appendLine("// Generated from countries.tsv by Gradle; do not edit.")
+        appendLine("package org.openforis.collectone.app.domain.model")
+        appendLine()
+        appendLine("internal data class CountryBounds(")
+        appendLine("  val minLat: Double,")
+        appendLine("  val minLng: Double,")
+        appendLine("  val maxLat: Double,")
+        appendLine("  val maxLng: Double,")
+        appendLine(")")
+        appendLine()
+        appendLine("internal val COUNTRY_ENTRIES: List<Country> =")
+        appendLine("  listOf(")
+        for ((code, name) in countries) {
+          appendLine("    Country(\"${code.escapeKt()}\", \"${name.escapeKt()}\"),")
+        }
+        appendLine("  )")
+        appendLine()
+        appendLine("internal val COUNTRY_BOUNDS_BY_CODE: Map<String, CountryBounds> =")
+        appendLine("  mapOf(")
+        for ((code, b) in bounds) {
+          appendLine(
+            "    \"${code.escapeKt()}\" to CountryBounds(${b[0]}, ${b[1]}, ${b[2]}, ${b[3]}),"
+          )
+        }
+        appendLine("  )")
+      },
+      Charsets.UTF_8,
+    )
+  }
+}
+
+val generateCountries by
+  tasks.registering(GenerateCountriesTask::class) {
+    tsvFile.set(layout.projectDirectory.file("src/commonMain/data/countries.tsv"))
+    outputDir.set(layout.buildDirectory.dir("generated/source/countries/commonMain/kotlin"))
+  }
+
 kotlin {
   sourceSets {
     val commonMain by getting {
       kotlin.srcDir(generateAppBuildConfig.flatMap { it.outputDir })
+      kotlin.srcDir(generateCountries.flatMap { it.outputDir })
       dependencies {
         api(projects.shared.core)
         // The map's geometry types (LatLng, LngLatBounds, Geometry), without Compose.

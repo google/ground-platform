@@ -1,0 +1,252 @@
+# ISO 3166-1 alpha-2 countries and optional default bounding boxes.
+# Columns: code, name, min_lat, min_lng, max_lat, max_lng
+code	name	min_lat	min_lng	max_lat	max_lng
+AF	Afghanistan	29.38	60.52	38.49	74.89
+AX	Åland Islands				
+AL	Albania				
+DZ	Algeria	18.97	-8.67	37.09	11.98
+AS	American Samoa				
+AD	Andorra				
+AO	Angola	-18.04	11.68	-4.38	24.08
+AI	Anguilla				
+AQ	Antarctica				
+AG	Antigua and Barbuda				
+AR	Argentina	-55.06	-73.56	-21.78	-53.64
+AM	Armenia				
+AW	Aruba				
+AU	Australia	-43.63	113.34	-10.67	153.64
+AT	Austria				
+AZ	Azerbaijan				
+BS	Bahamas				
+BH	Bahrain				
+BD	Bangladesh	20.67	88.01	26.63	92.67
+BB	Barbados				
+BY	Belarus				
+BE	Belgium				
+BZ	Belize	15.89	-89.22	18.49	-87.49
+BJ	Benin	6.23	0.77	12.42	3.85
+BM	Bermuda				
+BT	Bhutan	26.70	88.75	28.25	92.13
+BO	Bolivia	-22.90	-69.64	-9.68	-57.45
+BA	Bosnia and Herzegovina				
+BW	Botswana	-26.91	19.99	-17.78	29.36
+BV	Bouvet Island				
+BR	Brazil	-33.75	-73.98	5.27	-34.79
+IO	British Indian Ocean Territory				
+VG	British Virgin Islands				
+BN	Brunei				
+BG	Bulgaria				
+BF	Burkina Faso	9.40	-5.52	15.08	2.41
+BI	Burundi	-4.47	29.00	-2.31	30.85
+CV	Cabo Verde				
+KH	Cambodia	10.41	102.33	14.69	107.63
+CM	Cameroon	1.65	8.49	13.08	16.19
+CA	Canada	41.68	-141.00	70.00	-52.62
+BQ	Caribbean Netherlands				
+KY	Cayman Islands				
+CF	Central African Republic	2.22	14.42	11.01	27.46
+TD	Chad	7.44	13.47	23.45	24.00
+CL	Chile	-55.98	-75.64	-17.50	-66.42
+CN	China	18.16	73.50	53.56	134.77
+CX	Christmas Island				
+CC	Cocos (Keeling) Islands				
+CO	Colombia	-4.23	-79.00	12.46	-66.87
+KM	Comoros				
+CK	Cook Islands				
+CR	Costa Rica	8.03	-85.95	11.22	-82.55
+CI	Côte d'Ivoire	4.36	-8.60	10.74	-2.49
+HR	Croatia				
+CU	Cuba	19.83	-84.95	23.27	-74.13
+CW	Curaçao				
+CY	Cyprus				
+CZ	Czechia				
+CD	Democratic Republic of the Congo	-13.46	12.20	5.39	31.31
+DK	Denmark				
+DJ	Djibouti				
+DM	Dominica				
+DO	Dominican Republic	17.47	-72.00	19.93	-68.32
+EC	Ecuador	-5.01	-81.08	1.48	-75.19
+EG	Egypt	22.00	24.70	31.67	36.90
+SV	El Salvador	13.15	-90.13	14.45	-87.69
+GQ	Equatorial Guinea	-1.47	5.62	3.79	11.34
+ER	Eritrea	12.36	36.44	18.00	43.14
+EE	Estonia				
+SZ	Eswatini	-27.32	30.79	-25.72	32.14
+ET	Ethiopia	3.40	32.99	14.89	47.99
+FK	Falkland Islands				
+FO	Faroe Islands				
+FJ	Fiji	-20.67	177.00	-16.00	180.00
+FI	Finland	59.81	20.55	70.09	31.59
+FR	France	41.33	-5.14	51.09	9.56
+GF	French Guiana	2.11	-54.60	5.75	-51.63
+PF	French Polynesia				
+TF	French Southern Territories				
+GA	Gabon	-3.98	8.70	2.32	14.50
+GM	Gambia	13.06	-16.82	13.83	-13.80
+GE	Georgia				
+DE	Germany	47.27	5.87	55.06	15.04
+GH	Ghana	4.74	-3.26	11.17	1.20
+GI	Gibraltar				
+GR	Greece				
+GL	Greenland				
+GD	Grenada				
+GP	Guadeloupe				
+GU	Guam				
+GT	Guatemala	13.74	-92.23	17.82	-88.22
+GG	Guernsey				
+GN	Guinea	7.19	-15.08	12.68	-7.64
+GW	Guinea-Bissau	10.87	-16.72	12.69	-13.63
+GY	Guyana	1.17	-61.40	8.56	-56.48
+HT	Haiti	18.02	-74.48	20.09	-71.62
+HM	Heard Island and McDonald Islands				
+HN	Honduras	12.98	-89.35	16.51	-83.13
+HK	Hong Kong				
+HU	Hungary				
+IS	Iceland				
+IN	India	6.75	68.16	35.50	97.40
+ID	Indonesia	-11.01	95.01	5.91	141.02
+IR	Iran				
+IQ	Iraq				
+IE	Ireland				
+IM	Isle of Man				
+IL	Israel				
+IT	Italy	36.65	6.63	47.09	18.52
+JM	Jamaica	17.70	-78.37	18.52	-76.18
+JP	Japan	24.25	122.93	45.52	145.82
+JE	Jersey				
+JO	Jordan				
+KZ	Kazakhstan				
+KE	Kenya	-4.6780	33.9098	5.5060	41.8995
+KI	Kiribati				
+KW	Kuwait				
+KG	Kyrgyzstan				
+LA	Laos	13.91	100.08	22.50	107.64
+LV	Latvia				
+LB	Lebanon				
+LS	Lesotho	-30.67	27.01	-28.57	29.46
+LR	Liberia	4.35	-11.49	8.55	-7.37
+LY	Libya				
+LI	Liechtenstein				
+LT	Lithuania				
+LU	Luxembourg				
+MO	Macao				
+MG	Madagascar	-25.61	43.22	-11.95	50.48
+MW	Malawi	-17.13	32.67	-9.37	35.92
+MY	Malaysia	0.85	99.64	7.36	119.27
+MV	Maldives				
+ML	Mali	10.16	-12.24	25.00	4.24
+MT	Malta				
+MH	Marshall Islands				
+MQ	Martinique				
+MR	Mauritania	14.72	-17.07	27.30	-4.83
+MU	Mauritius				
+YT	Mayotte				
+MX	Mexico	14.53	-117.12	32.72	-86.71
+FM	Micronesia				
+MD	Moldova				
+MC	Monaco				
+MN	Mongolia	41.58	87.73	52.15	119.93
+ME	Montenegro				
+MS	Montserrat				
+MA	Morocco	27.67	-13.17	35.92	-0.99
+MZ	Mozambique	-26.87	30.22	-10.47	40.84
+MM	Myanmar	9.78	92.19	28.54	101.18
+NA	Namibia	-28.97	11.73	-16.96	25.26
+NR	Nauru				
+NP	Nepal	26.35	80.06	30.45	88.20
+NL	Netherlands				
+NC	New Caledonia				
+NZ	New Zealand	-47.29	166.43	-34.39	178.55
+NI	Nicaragua	10.71	-87.69	15.03	-83.15
+NE	Niger	11.69	0.17	23.52	15.99
+NG	Nigeria	4.27	2.67	13.89	14.68
+NU	Niue				
+NF	Norfolk Island				
+KP	North Korea				
+MK	North Macedonia				
+MP	Northern Mariana Islands				
+NO	Norway	57.96	4.65	71.19	31.17
+OM	Oman				
+PK	Pakistan	23.69	60.87	37.08	77.84
+PW	Palau				
+PS	Palestine				
+PA	Panama	7.20	-83.05	9.65	-77.17
+PG	Papua New Guinea	-11.66	140.84	-1.32	155.96
+PY	Paraguay	-27.61	-62.64	-19.29	-54.26
+PE	Peru	-18.35	-81.33	-0.04	-68.65
+PH	Philippines	4.59	116.93	21.12	126.60
+PN	Pitcairn Islands				
+PL	Poland	49.00	14.12	54.84	24.15
+PT	Portugal				
+PR	Puerto Rico				
+QA	Qatar				
+CG	Republic of the Congo	-5.03	11.15	3.70	18.65
+RE	Réunion				
+RO	Romania	43.62	20.26	48.27	29.69
+RU	Russia	41.19	27.32	68.00	80.00
+RW	Rwanda	-2.84	28.86	-1.05	30.90
+BL	Saint Barthélemy				
+SH	Saint Helena				
+KN	Saint Kitts and Nevis				
+LC	Saint Lucia				
+MF	Saint Martin				
+PM	Saint Pierre and Miquelon				
+VC	Saint Vincent and the Grenadines				
+WS	Samoa				
+SM	San Marino				
+ST	São Tomé and Príncipe				
+SA	Saudi Arabia				
+SN	Senegal	12.31	-17.54	16.69	-11.35
+RS	Serbia				
+SC	Seychelles				
+SL	Sierra Leone	6.93	-13.30	10.00	-10.27
+SG	Singapore				
+SX	Sint Maarten				
+SK	Slovakia				
+SI	Slovenia				
+SB	Solomon Islands	-11.85	155.51	-6.59	167.00
+SO	Somalia	-1.66	40.99	11.99	51.41
+ZA	South Africa	-34.84	16.45	-22.13	32.89
+GS	South Georgia and South Sandwich Islands				
+KR	South Korea	33.11	126.10	38.61	129.58
+SS	South Sudan	3.49	24.15	12.24	35.95
+ES	Spain	36.00	-9.30	43.79	3.33
+LK	Sri Lanka	5.92	79.65	9.84	81.88
+SD	Sudan	8.68	21.81	22.23	38.58
+SR	Suriname	1.83	-58.09	6.00	-53.98
+SJ	Svalbard and Jan Mayen				
+SE	Sweden	55.34	11.11	69.06	24.17
+CH	Switzerland	45.82	5.96	47.81	10.49
+SY	Syria				
+TW	Taiwan				
+TJ	Tajikistan				
+TZ	Tanzania	-11.75	29.33	-0.99	40.44
+TH	Thailand	5.61	97.34	20.46	105.64
+TL	Timor-Leste	-9.50	124.04	-8.13	127.34
+TG	Togo	6.10	-0.15	11.14	1.81
+TK	Tokelau				
+TO	Tonga				
+TT	Trinidad and Tobago				
+TN	Tunisia				
+TR	Türkiye	35.82	25.67	42.11	44.82
+TM	Turkmenistan				
+TC	Turks and Caicos Islands				
+TV	Tuvalu				
+VI	U.S. Virgin Islands				
+UG	Uganda	-1.48	29.57	4.23	35.00
+UA	Ukraine	44.39	22.14	52.38	40.23
+AE	United Arab Emirates				
+GB	United Kingdom	49.96	-8.65	60.86	1.76
+US	United States	24.52	-124.77	49.38	-66.95
+UM	United States Minor Outlying Islands				
+UY	Uruguay	-34.97	-58.44	-30.09	-53.07
+UZ	Uzbekistan				
+VU	Vanuatu	-20.25	166.52	-13.07	170.24
+VA	Vatican City				
+VE	Venezuela	0.65	-73.35	12.20	-59.80
+VN	Vietnam	8.56	102.14	23.39	109.46
+WF	Wallis and Futuna				
+EH	Western Sahara				
+YE	Yemen				
+ZM	Zambia	-18.08	21.99	-8.22	33.71
+ZW	Zimbabwe	-22.42	25.24	-15.61	33.06

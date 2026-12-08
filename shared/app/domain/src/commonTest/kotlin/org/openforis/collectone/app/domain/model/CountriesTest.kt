@@ -80,4 +80,23 @@ class CountriesTest {
     assertEquals(united.sortedBy { it.lowercase() }, united)
     assertEquals("United Arab Emirates", united.first())
   }
+
+  @Test
+  fun generatedBounds_preserveExactCountAndSampleBoundingBoxes() {
+    assertEquals(113, COUNTRY_BOUNDS_BY_CODE.size)
+    val kenyaArea = Countries.surveyArea("KE")
+    assertEquals("Kenya", kenyaArea?.name)
+    val kenyaRing = kenyaArea?.parts?.singleOrNull()
+    assertEquals(4, kenyaRing?.size)
+    assertEquals(5.5060, kenyaRing?.first()?.latitude)
+    assertEquals(33.9098, kenyaRing?.first()?.longitude)
+    assertEquals(-4.6780, kenyaRing?.get(2)?.latitude)
+    assertEquals(41.8995, kenyaRing?.get(2)?.longitude)
+
+    // Countries without custom bounds fall back to the default +/-5 degree box.
+    val andorraRing = Countries.surveyArea("AD")?.parts?.singleOrNull()
+    assertEquals(5.0, andorraRing?.first()?.latitude)
+    assertEquals(-5.0, andorraRing?.first()?.longitude)
+    assertNull(Countries.surveyArea("ZZ"))
+  }
 }
