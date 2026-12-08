@@ -735,13 +735,20 @@ export class DataStoreService {
     if (survey instanceof Error) return '';
 
     const auditInfo = this.newAuditInfo();
+    const organizers = survey.acl.filter(
+      role => role === Role.SURVEY_ORGANIZER
+    );
     const newSurvey = surveyToDocument(
       newSurveyId,
       {
         ...survey,
         id: newSurveyId,
         title: 'Copy of ' + survey.title,
-        acl: survey.acl.filter(role => role === Role.SURVEY_ORGANIZER),
+        // Whoever makes the copy owns and organizes it, as with a new survey.
+        acl: auditInfo.emailAddress
+          ? organizers.set(auditInfo.emailAddress, Role.SURVEY_ORGANIZER)
+          : organizers,
+        ownerId: auditInfo.userId,
       },
       { created: auditInfo, lastModified: auditInfo }
     );
@@ -755,25 +762,28 @@ export class DataStoreService {
 
     const qs = await getDocs(jobsCollectionRef);
 
-    qs.forEach(async (jobDoc: QueryDocumentSnapshot<DocumentData>) => {
-      const newJobId = this.generateId();
+    // Wait for every job so callers don't open the copy before its jobs exist.
+    await Promise.all(
+      qs.docs.map((jobDoc: QueryDocumentSnapshot<DocumentData>) => {
+        const newJobId = this.generateId();
 
-      const job = jobDocToModel(jobDoc.data());
+        const job = jobDocToModel(jobDoc.data());
 
-      const newJob = jobToDocument({
-        ...job,
-        id: newJobId,
-      } as Job);
+        const newJob = jobToDocument({
+          ...job,
+          id: newJobId,
+        } as Job);
 
-      await setDoc(
-        doc(
-          this.db,
-          `${SURVEYS_COLLECTION_NAME}/${newSurveyId}/${JOBS_COLLECTION_NAME}`,
-          newJobId
-        ),
-        newJob
-      );
-    });
+        return setDoc(
+          doc(
+            this.db,
+            `${SURVEYS_COLLECTION_NAME}/${newSurveyId}/${JOBS_COLLECTION_NAME}`,
+            newJobId
+          ),
+          newJob
+        );
+      })
+    );
 
     return newSurveyId;
   }
