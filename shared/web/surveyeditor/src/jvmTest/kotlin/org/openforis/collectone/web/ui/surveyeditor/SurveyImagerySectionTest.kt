@@ -16,11 +16,14 @@ package org.openforis.collectone.web.ui.surveyeditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
@@ -73,6 +76,26 @@ class SurveyImagerySectionTest {
     waitForIdle()
 
     assertEquals(listOf("img-org"), toggled)
+  }
+
+  @Test
+  fun imageryOptionList_spacesItemsApart() = runComposeUiTest {
+    setContent {
+      AppTheme {
+        SurveyImageryOptionList(
+          allUsersImagerySources = listOf(globalSource),
+          organizationImagerySources = listOf(orgSource),
+          organizationName = "Kenya Forest Service",
+          selectedSourceIds = emptyList(),
+          onToggle = {},
+        )
+      }
+    }
+
+    val first = onNodeWithText("OpenTopoMap Contours").getUnclippedBoundsInRoot()
+    val second = onNodeWithText("Kenya Forest Hillshade").getUnclippedBoundsInRoot()
+    val gap = second.top - first.bottom
+    assertTrue(gap >= 12.dp, "expected >= 12.dp gap between items, was $gap")
   }
 
   @Test

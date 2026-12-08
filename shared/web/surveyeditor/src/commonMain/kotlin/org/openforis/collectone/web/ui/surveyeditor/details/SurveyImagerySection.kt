@@ -14,19 +14,29 @@
 package org.openforis.collectone.web.ui.surveyeditor.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.ui.map.ImageryOption
-import org.openforis.collectone.app.ui.map.ImageryOptionList
+import org.openforis.collectone.app.ui.map.CompactImageryRow
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.controls.Switch
+import org.openforis.collectone.core.forms.ui.controls.toggleable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_imagery_added_by
 import org.openforis.collectone.web.resources.wizard_imagery_built_in
@@ -81,25 +91,48 @@ fun SurveyImageryOptionList(
     remember(organizationImagerySources) { organizationImagerySources.map { it.id }.toSet() }
   val selectedSet = remember(selectedSourceIds) { selectedSourceIds.toSet() }
 
-  ImageryOptionList(
-    options =
-      allSources.map { source ->
-        val isOrgSource = source.id in orgSourceIds
-        val addedBy = if (isOrgSource) addedByOrganization else builtIn
-        val offlineNote = if (source.allowOfflineDownload) offlineAvailable else onlineOnly
-        ImageryOption(
-          key = source.id,
-          title = source.name,
-          supportingText = "$addedBy · $offlineNote",
-          isChecked = source.id in selectedSet,
-          badge = if (isOrgSource) organizationBadge else allUsersBadge,
-          badgeTone = if (isOrgSource) BadgeTone.TERTIARY else BadgeTone.NEUTRAL,
-          enabled = enabled,
-        )
+  Column(
+    modifier =
+      modifier.fillMaxWidth().semantics {
+        collectionInfo = CollectionInfo(rowCount = allSources.size, columnCount = 1)
       },
-    onToggle = onToggle,
-    modifier = modifier,
-  )
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    allSources.forEachIndexed { index, source ->
+      val isOrgSource = source.id in orgSourceIds
+      val addedBy = if (isOrgSource) addedByOrganization else builtIn
+      val offlineNote = if (source.allowOfflineDownload) offlineAvailable else onlineOnly
+      val isChecked = source.id in selectedSet
+      key(source.id) {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth().semantics {
+              collectionItemInfo =
+                CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
+            }
+        ) {
+          CompactImageryRow(
+            title = source.name,
+            supportingText = "$addedBy · $offlineNote",
+            modifier =
+              Modifier.toggleable(
+                value = isChecked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = { onToggle(source.id) },
+              ),
+            badge = if (isOrgSource) organizationBadge else allUsersBadge,
+            badgeTone = if (isOrgSource) BadgeTone.TERTIARY else BadgeTone.NEUTRAL,
+            contentPadding = PaddingValues(vertical = 4.dp),
+          ) {
+            // The row handles the click, so the switch has no touch target of its own to pad the
+            // row.
+            Switch(checked = isChecked, onCheckedChange = null, enabled = enabled)
+          }
+        }
+      }
+    }
+  }
 }
 
 /** Basemap & reference imagery section on the Survey editor's Details pane. */

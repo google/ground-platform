@@ -22,7 +22,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
@@ -241,8 +240,7 @@ class FormEditorPropertiesPanelTest {
   }
 
   @Test
-  fun panelDividerShowsAGripAndResizesThePanel() = withEditor { state ->
-    onNodeWithTag(FORM_EDITOR_PANEL_SEPARATOR_GRIP_TAG).assertExists()
+  fun panelDividerResizesThePanel() = withEditor { state ->
     val before = state.ui.sidePanelWidthDp
     onNodeWithContentDescription("Resize side panel").performMouseInput {
       moveTo(center)

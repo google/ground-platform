@@ -70,7 +70,7 @@ import org.openforis.collectone.web.resources.web_survey_location_count
 
 internal val SurveyCardWidth = 320.dp
 
-private val SurveyCardHeroHeight = 140.dp
+internal val SurveyCardHeroHeight = 140.dp
 
 /**
  * Opacity of a closed survey's map thumbnail, so the card reads as inactive but stays clickable.

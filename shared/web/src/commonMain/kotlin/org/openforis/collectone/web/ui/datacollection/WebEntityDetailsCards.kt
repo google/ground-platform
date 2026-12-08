@@ -26,7 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CollapseContent
-import androidx.compose.material.icons.outlined.QrCode
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.geometryType
 import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.domain.model.whisp.WhispAnalysis
@@ -70,7 +69,6 @@ import org.openforis.collectone.app.ui.datacollection.entity.downloadPdfMenuActi
 import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFullDetailsCard
 import org.openforis.collectone.app.ui.datacollection.whisp.WhispRiskAnalysisPane
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
-import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.Tab
@@ -81,23 +79,9 @@ import org.openforis.collectone.web.resources.web_collapse_details
 import org.openforis.collectone.web.resources.web_entity_tab_data
 import org.openforis.collectone.web.resources.web_entity_tab_history
 import org.openforis.collectone.web.resources.web_entity_tab_risk_analysis
-import org.openforis.collectone.web.resources.web_more_entity_actions
 import org.openforis.collectone.web.resources.web_more_submission_actions
 import org.openforis.collectone.web.resources.web_qr_code
 import org.openforis.collectone.web.resources.web_time_series_open
-
-/** Secondary entity actions shown in the web header's overflow menu, sent to [actions]. */
-@Composable
-private fun entityOverflowActions(
-  entity: GeospatialEntityItem,
-  actions: RecordShareActions,
-): List<DetailsMenuAction> =
-  listOf(
-    DetailsMenuAction(stringResource(Res.string.web_qr_code), Icons.Outlined.QrCode) {
-      actions.openEntityQrCode(entity.id)
-    },
-    downloadPdfMenuAction { actions.downloadEntityPdf(entity.id) },
-  )
 
 @Composable
 private fun rememberHydratedEntityDetails(
@@ -180,14 +164,17 @@ internal fun WebEntityDetailsCard(
         // Status is shown as a field in the `Data` tab body instead.
         showStatus = false,
         trailingActions = {
-          DetailsOverflowMenu(
-            actions = entityOverflowActions(entity, recordSharing),
-            contentDescription =
-              stringResource(
-                Res.string.web_more_entity_actions,
-                entity.typeText.resolve().lowercase(),
-              ),
-          )
+          IconButton(
+            onClick = { recordSharing.openEntityQrCode(entity.id) },
+            modifier = Modifier.size(32.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.Share,
+              contentDescription = stringResource(Res.string.web_qr_code),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+          }
         },
         modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
       )

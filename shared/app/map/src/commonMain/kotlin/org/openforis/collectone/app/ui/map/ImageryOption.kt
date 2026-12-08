@@ -17,6 +17,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -153,6 +154,7 @@ fun CompactImageryRow(
   secondarySupportingText: String? = null,
   badge: String? = null,
   badgeTone: BadgeTone = BadgeTone.NEUTRAL,
+  contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
   Row(
@@ -162,7 +164,7 @@ fun CompactImageryRow(
         // A badge is taller than the title, so the padding is kept small for rows with one, and the
         // minimum height keeps rows without one a comfortable touch target.
         .heightIn(min = CompactImageryRowMinHeight)
-        .padding(horizontal = 12.dp, vertical = 4.dp),
+        .padding(contentPadding),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
