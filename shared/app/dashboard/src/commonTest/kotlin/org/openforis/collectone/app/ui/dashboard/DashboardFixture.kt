@@ -13,15 +13,27 @@
  */
 package org.openforis.collectone.app.ui.dashboard
 
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
+import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
+import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
+import org.openforis.collectone.app.di.dashboardModule
+import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.ImpactEventRepository
+import org.openforis.collectone.app.domain.repository.LibraryRepository
+import org.openforis.collectone.app.domain.repository.MutationRepository
+import org.openforis.collectone.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
+import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
@@ -29,8 +41,8 @@ import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.app.testing.FakeOutboxSyncRepository
 
 /**
- * The dashboard's three ViewModels over one seeded store, as a session has them. The active survey
- * has no editor draft and there are no organization libraries.
+ * The dashboard's ViewModels over one seeded store, resolved through [dashboardModule] as a session
+ * wires them.
  *
  * Fixtures are built outside [runNow] on purpose: the view models' `Dispatchers.Unconfined` scope
  * only runs nested coroutines after the current one yields, so a fixture built inside an Unconfined
@@ -42,38 +54,42 @@ internal class DashboardFixture {
   val mutationRepository = MutationRepositoryImpl(store)
   val surveyEditorRepository = SurveyEditorRepositoryImpl(store)
   val transactionRunner = LocalStoreTransactionRunner(store)
-  val viewModel = DashboardViewModel(surveyRepository = surveyRepository)
-  val surveys =
-    DashboardSurveysViewModel(
-      surveyRepository = surveyRepository,
-      organizationRepository = OrganizationRepositoryImpl(store),
-      authRepository = AuthRepositoryImpl(),
-      createSurveyUseCase =
-        CreateSurveyUseCase(surveyRepository, surveyEditorRepository, transactionRunner),
-      resolveLibraryUseCase = ResolveLibraryUseCase(),
+  private val koin = koinApplication {
+    modules(
+      module {
+        single<SurveyRepository> { surveyRepository }
+        single<MutationRepository> { mutationRepository }
+        single<SurveyEditorRepository> { surveyEditorRepository }
+        single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
+        single<AuthRepository> { AuthRepositoryImpl() }
+        single<LibraryRepository> { LibraryRepositoryImpl(store) }
+        single<ImpactEventRepository> { ImpactEventRepositoryImpl(store) }
+        factory {
+          CreateSurveyUseCase(surveyRepository, surveyEditorRepository, transactionRunner)
+        }
+        factory { ResolveLibraryUseCase() }
+        factory { ExportSurveyDataUseCase() }
+        factory {
+          SyncMutationsUseCase(
+            mutationRepository = mutationRepository,
+            connectivityRepository = ConnectivityRepository(),
+            outboxSyncRepository =
+              FakeOutboxSyncRepository(
+                mutationRepository = mutationRepository,
+                surveyRepository = surveyRepository,
+                transactionRunner = transactionRunner,
+              ),
+          )
+        }
+      },
+      dashboardModule,
     )
-  val exports =
-    DashboardExportsViewModel(
-      surveyRepository = surveyRepository,
-      resolveLibraryUseCase = ResolveLibraryUseCase(),
-      exportSurveyData = ExportSurveyDataUseCase(),
-    )
-  val uploads =
-    UploadsViewModel(
-      surveyRepository = surveyRepository,
-      mutationRepository = mutationRepository,
-      syncMutationsUseCase =
-        SyncMutationsUseCase(
-          mutationRepository = mutationRepository,
-          connectivityRepository = ConnectivityRepository(),
-          outboxSyncRepository =
-            FakeOutboxSyncRepository(
-              mutationRepository = mutationRepository,
-              surveyRepository = surveyRepository,
-              transactionRunner = transactionRunner,
-            ),
-        ),
-    )
+  }
+    .koin
+  val viewModel: DashboardViewModel = koin.get()
+  val surveys: DashboardSurveysViewModel = koin.get()
+  val exports: DashboardExportsViewModel = koin.get()
+  val uploads: UploadsViewModel = koin.get()
 
   val uiState
     get() = viewModel.uiState.value

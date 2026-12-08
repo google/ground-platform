@@ -13,8 +13,9 @@
  */
 package org.openforis.collectone.app.ui.map
 
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
@@ -25,12 +26,19 @@ import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
+import org.openforis.collectone.app.di.mapModule
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.LocationRepository
+import org.openforis.collectone.app.domain.repository.NavigationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
+import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
+import org.openforis.collectone.app.domain.repository.PlaceRepository
+import org.openforis.collectone.app.domain.repository.SelectionRepository
+import org.openforis.collectone.app.domain.repository.SettingsRepository
+import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
-import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 
 /** A map feature of the seeded sample survey, on the `layer-coffee-parcels` layer. */
 internal const val SEEDED_ENTITY_ID = "00000007-640e-5ed7-9874-4d6b6717f21d"
@@ -62,8 +70,8 @@ internal fun seededImageryData(store: InMemoryLocalStore = seededStore()): Surve
   }
 
 /**
- * A [SurveyMapViewModel] and a [SurveyMapImageryViewModel] on the sample data, with the
- * repositories the tests inspect.
+ * A [SurveyMapViewModel], [SurveyMapWayfindingViewModel], and [SurveyMapImageryViewModel] on the
+ * sample data, resolved through [mapModule], with the repositories the tests inspect.
  *
  * Built outside `runNow` on purpose: the ViewModel's immediate dispatcher runs nested coroutines
  * only after the current one yields, so a fixture built inside one would not see its own updates.
@@ -71,47 +79,39 @@ internal fun seededImageryData(store: InMemoryLocalStore = seededStore()): Surve
 internal class MapViewModelFixture(
   offlineMapRepository: OfflineMapRepository? = null,
   overlayTileUrls: OverlayTileUrlRepository? = null,
-  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
 ) {
   val store = seededStore()
   val surveyRepository = SurveyRepositoryImpl(store)
   val locationRepository = LocationRepositoryImpl()
   val selectionRepository = InMemorySelectionRepository()
   val navigationRepository = InMemoryNavigationRepository()
-  private val settingsRepository = SettingsRepositoryImpl(store)
-  private val computeWayfinding = ComputeWayfindingNavigationUseCase()
-  val viewModel =
-    SurveyMapViewModel(
-      surveyRepository = surveyRepository,
-      organizationRepository = OrganizationRepositoryImpl(store),
-      settingsRepository = settingsRepository,
-      locationRepository = locationRepository,
-      placeRepository = PlaceRepositoryImpl(store),
-      dispatcher = dispatcher,
-      connectivityRepository = ConnectivityRepository(),
-      clusterMapFeatures = ClusterMapFeaturesUseCase(),
-      computeWayfindingNavigation = computeWayfinding,
-      selectionRepository = selectionRepository,
-      navigationRepository = navigationRepository,
-      offlineMapRepository = offlineMapRepository,
+  private val koin = koinApplication {
+    modules(
+      module {
+        single<SurveyRepository> { surveyRepository }
+        single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
+        single<SettingsRepository> { SettingsRepositoryImpl(store) }
+        single<LocationRepository> { locationRepository }
+        single<PlaceRepository> { PlaceRepositoryImpl(store) }
+        single<ConnectivityRepository> { ConnectivityRepository() }
+        single<SelectionRepository> { selectionRepository }
+        single<NavigationRepository> { navigationRepository }
+        if (offlineMapRepository != null) {
+          single<OfflineMapRepository> { offlineMapRepository }
+        }
+        if (overlayTileUrls != null) {
+          single<OverlayTileUrlRepository> { overlayTileUrls }
+        }
+        factory { ClusterMapFeaturesUseCase() }
+        factory { ComputeWayfindingNavigationUseCase() }
+      },
+      mapModule,
     )
-  val wayfinding =
-    SurveyMapWayfindingViewModel(
-      surveyRepository = surveyRepository,
-      settingsRepository = settingsRepository,
-      locationRepository = locationRepository,
-      selectionRepository = selectionRepository,
-      navigationRepository = navigationRepository,
-      computeWayfindingNavigation = computeWayfinding,
-      dispatcher = dispatcher,
-    )
-  val imagery =
-    SurveyMapImageryViewModel(
-      surveyRepository = surveyRepository,
-      organizationRepository = OrganizationRepositoryImpl(store),
-      dispatcher = dispatcher,
-      overlayTileUrls = overlayTileUrls,
-    )
+  }
+    .koin
+  val viewModel: SurveyMapViewModel = koin.get()
+  val wayfinding: SurveyMapWayfindingViewModel = koin.get()
+  val imagery: SurveyMapImageryViewModel = koin.get()
 
   val uiState: SurveyMapUiState
     get() = viewModel.uiState.value

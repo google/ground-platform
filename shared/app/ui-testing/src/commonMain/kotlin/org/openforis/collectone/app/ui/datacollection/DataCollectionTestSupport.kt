@@ -13,9 +13,14 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import org.koin.core.parameter.parametersOf
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.openforis.collectone.app.client.auth.FakeAuthClient
 import org.openforis.collectone.app.client.pdf.PdfExportClient
 import org.openforis.collectone.app.client.pdf.PdfExportResult
@@ -33,8 +38,15 @@ import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.backend.SampleFallbackForms
+import org.openforis.collectone.app.di.dataCollectionModule
+import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.LocationRepository
+import org.openforis.collectone.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.app.domain.repository.SelectionRepository
+import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
+import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
@@ -114,41 +126,43 @@ class DataCollectionFixture(
 
   /** The device clock new submissions record as their `clientUpdatedAt`. */
   val submissionClock = FakeClock(Instant.parse("2026-10-01T09:30:00Z"))
-  val viewModel =
-    DataCollectionViewModel(
-      surveyRepository = surveyRepository,
-      settingsRepository = SettingsRepositoryImpl(store),
-      authRepository = authRepository,
-      locationRepository = locationRepository,
-      completeFormSubmission =
-        CompleteFormSubmissionUseCase(
-          surveyRepository = surveyRepository,
-          mutationRepository = MutationRepositoryImpl(store),
-          transactionRunner = LocalStoreTransactionRunner(store),
-          answerDisplay = WizardAnswerDisplay,
-          clock = submissionClock,
-          resolveFormDefForLaunchUseCase = resolveFormDef,
-          attachmentRepository = submissionAttachments,
-        ),
-      launchForm = LaunchFormUseCase(resolveFormDef),
-      clock = FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)),
-      selectionRepository = selectionRepository,
-      organizationRepository = OrganizationRepositoryImpl(store),
+  private val koin = koinApplication {
+    modules(
+      module {
+        single<SurveyRepository> { surveyRepository }
+        single<SettingsRepository> { SettingsRepositoryImpl(store) }
+        single<AuthRepository> { authRepository }
+        single<LocationRepository> { locationRepository }
+        single<ConnectivityRepository> { connectivity }
+        single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
+        single<SelectionRepository> { selectionRepository }
+        single<PdfExportClient> { pdfExportClient }
+        single<Clock> { FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)) }
+        factory { recordImpactEvent }
+        factory { resolveFormDef }
+        factory { LaunchFormUseCase(get()) }
+        factory {
+          CompleteFormSubmissionUseCase(
+            surveyRepository = get(),
+            mutationRepository = MutationRepositoryImpl(store),
+            transactionRunner = LocalStoreTransactionRunner(store),
+            answerDisplay = WizardAnswerDisplay,
+            clock = submissionClock,
+            resolveFormDefForLaunchUseCase = get(),
+            attachmentRepository = submissionAttachments,
+          )
+        }
+      },
+      dataCollectionModule,
     )
+  }
+    .koin
+  val viewModel: DataCollectionViewModel = koin.get { parametersOf(SavedStateHandle()) }
   val uiState
     get() = viewModel.uiState.value
 
   /** Record sharing over the same store, with [pdfExportClient] and [recordImpactEvent]. */
-  val sharing =
-    RecordSharingViewModel(
-      surveyRepository = surveyRepository,
-      settingsRepository = SettingsRepositoryImpl(store),
-      authRepository = authRepository,
-      connectivityRepository = connectivity,
-      pdfExportClient = pdfExportClient,
-      clock = FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)),
-      recordImpactEvent = recordImpactEvent,
-    )
+  val sharing: RecordSharingViewModel = koin.get()
   val sharingUiState
     get() = sharing.uiState.value
 }

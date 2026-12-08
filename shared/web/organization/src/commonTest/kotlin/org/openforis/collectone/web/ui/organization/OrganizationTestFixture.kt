@@ -17,6 +17,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
@@ -24,9 +26,14 @@ import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.repository.AuthRepository
+import org.openforis.collectone.app.domain.repository.LibraryRepository
+import org.openforis.collectone.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.core.ids.RecordIds
-import org.openforis.collectone.web.data.repository.InMemoryOpenOrganizationRepository
+import org.openforis.collectone.web.di.organizationModule
+import org.openforis.collectone.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.web.domain.usecase.ListOrganizationLibraryUseCase
@@ -37,8 +44,9 @@ import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.web.domain.usecase.UpdateOrganizationUseCase
 
 /**
- * The organization pages' ViewModels over one seeded store, signed in, as a console session wires
- * them: they share the store's repositories and one [InMemoryOpenOrganizationRepository].
+ * The organization pages' ViewModels over one seeded store, signed in, resolved through
+ * [organizationModule] as a console session wires them: they share the store's repositories and one
+ * [OpenOrganizationRepository].
  *
  * See `OnboardingViewModelTest` (shared/app) for why fixtures are built outside `runNow`.
  */
@@ -48,40 +56,32 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
   val organizationRepository = OrganizationRepositoryImpl(store)
   val libraryRepository = LibraryRepositoryImpl(store)
   val authRepository = AuthRepositoryImpl()
-  val openOrganizationRepository = InMemoryOpenOrganizationRepository()
-  val viewModel =
-    OrganizationViewModel(
-      organizationRepository = organizationRepository,
-      surveyRepository = SurveyRepositoryImpl(store),
-      authRepository = authRepository,
-      openOrganizationRepository = openOrganizationRepository,
-      createOrganizationUseCase =
-        CreateOrganizationUseCase(organizationRepository, newOrganizationId),
-      updateOrganizationUseCase = UpdateOrganizationUseCase(organizationRepository),
+  private val koin = koinApplication {
+    modules(
+      module {
+        single<OrganizationRepository> { organizationRepository }
+        single<SurveyRepository> { SurveyRepositoryImpl(store) }
+        single<LibraryRepository> { libraryRepository }
+        single<AuthRepository> { authRepository }
+        factory { CreateOrganizationUseCase(get(), newOrganizationId) }
+        factory { UpdateOrganizationUseCase(get()) }
+        factory { ManageOrganizationMembersUseCase(get()) }
+        factory { InviteOrganizationMemberUseCase(get()) }
+        factory { ManageImagerySourcesUseCase(get()) }
+        factory { ManageLibraryUseCase(get()) }
+        factory {
+          ListOrganizationLibraryUseCase(ResolveLibraryUseCase(), SearchConceptsUseCase())
+        }
+      },
+      organizationModule,
     )
-  val membersViewModel =
-    OrganizationMembersViewModel(
-      organizationRepository = organizationRepository,
-      authRepository = authRepository,
-      openOrganizationRepository = openOrganizationRepository,
-      manageMembersUseCase = ManageOrganizationMembersUseCase(organizationRepository),
-      inviteMemberUseCase = InviteOrganizationMemberUseCase(organizationRepository),
-    )
-  val imageryViewModel =
-    OrganizationImageryViewModel(
-      organizationRepository = organizationRepository,
-      manageImagerySourcesUseCase = ManageImagerySourcesUseCase(organizationRepository),
-    )
-  val libraryViewModel =
-    OrganizationLibraryViewModel(
-      organizationRepository = organizationRepository,
-      authRepository = authRepository,
-      libraryRepository = libraryRepository,
-      openOrganizationRepository = openOrganizationRepository,
-      manageLibraryUseCase = ManageLibraryUseCase(libraryRepository),
-      listLibraryUseCase =
-        ListOrganizationLibraryUseCase(ResolveLibraryUseCase(), SearchConceptsUseCase()),
-    )
+  }
+    .koin
+  val openOrganizationRepository: OpenOrganizationRepository = koin.get()
+  val viewModel: OrganizationViewModel = koin.get()
+  val membersViewModel: OrganizationMembersViewModel = koin.get()
+  val imageryViewModel: OrganizationImageryViewModel = koin.get()
+  val libraryViewModel: OrganizationLibraryViewModel = koin.get()
 
   init {
     // The organization pages are only reachable once signed in.

@@ -39,7 +39,7 @@ val mapModule: Module = module {
       computeWayfindingNavigation = get(),
       selectionRepository = params.getOrNull<SelectionRepository>() ?: get(),
       navigationRepository = params.getOrNull<NavigationRepository>() ?: get(),
-      offlineMapRepository = get(),
+      offlineMapRepository = getOrNull(),
     )
   }
   viewModel { params ->
