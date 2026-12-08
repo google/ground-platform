@@ -21,10 +21,10 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import openforis.collectone.v1.common.Geometry
+import openforis.collectone.v1.common.Position
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.MutateDataResponse
-import openforis.collectone.v1.data.Position
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
