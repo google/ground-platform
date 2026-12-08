@@ -32,8 +32,8 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.repository.SurveyDirectoryRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleDataSeeder
 import org.openforis.collectone.app.data.seed.SampleSurveysData
+import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.domain.error.DomainResult
@@ -52,10 +52,10 @@ class DownloadedSurveySyncTest {
   private val kenyaId = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID
 
   private fun seed() = runDirect {
-    sync.seedStoreFromGrpc(
+    sync.pullInitialSync(
       store = store,
       defaultActiveSurveyId = kenyaId,
-      seedVersion = SampleDataSeeder.SEED_VERSION,
+      initialSyncVersion = InitialSyncLoader.INITIAL_SYNC_VERSION,
     )
   }
 

@@ -34,7 +34,7 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 
 /**
  * [UserDataSynchronizer] with the sync engine: it starts the engine after the initial sync and
@@ -42,15 +42,15 @@ import org.openforis.collectone.app.domain.repository.SampleDataRepository
  * seed service, so each sync completes before the call that triggered it returns.
  */
 class UserDataSyncEngineTest {
-  private class CountingSampleData : SampleDataRepository {
+  private class CountingSampleData : InitialSyncRepository {
     var seeds = 0
       private set
 
-    override suspend fun seedIfNeeded() {
+    override suspend fun syncIfNeeded() {
       seeds++
     }
 
-    override suspend fun resetToSampleData() = Unit
+    override suspend fun resetLocalStore() = Unit
   }
 
   private val store = InMemoryLocalStore()
@@ -76,7 +76,7 @@ class UserDataSyncEngineTest {
       syncDataSource = syncDataSource,
       authClient = authClient,
       localStore = store,
-      sampleDataRepository = sampleData,
+      initialSyncRepository = sampleData,
       surveyRepository = SurveyRepositoryImpl(store),
       syncEngine =
         UserDataSynchronizer.SyncEngine(

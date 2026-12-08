@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.data.seed
+package org.openforis.collectone.app.data.sync
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -19,31 +19,31 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 
 /**
- * Fills a [LocalStore] with the initial state of the user data service via [GrpcSyncDataSource].
+ * Fills a [LocalStore] with the initial state of the remote service via [GrpcSyncDataSource].
  *
  * When no service is configured ([syncDataSource] is null), the store is left as is: the app starts
- * empty, and tests seed stores directly from the fixtures in `app-testing`.
+ * empty, and tests populate stores directly from the fixtures in `app-testing`.
  *
- * Concurrent [seedIfNeeded] and [reset] calls are serialized behind [seedMutex] so overlapping
- * callers do not issue duplicate full seed pulls.
+ * Concurrent [syncIfNeeded] and [reset] calls are serialized behind [syncMutex] so overlapping
+ * callers do not issue duplicate full initial sync pulls.
  */
-class SampleDataSeeder(
+class InitialSyncLoader(
   private val store: LocalStore,
   private val syncDataSource: GrpcSyncDataSource?,
   private val defaultActiveSurveyId: String = "",
 ) {
-  private val seedMutex = Mutex()
+  private val syncMutex = Mutex()
 
-  /** Pulls the initial state unless the store already holds the current seed version. */
-  suspend fun seedIfNeeded() {
+  /** Pulls the initial state unless the store already holds the current initial sync version. */
+  suspend fun syncIfNeeded() {
     val syncDataSource = syncDataSource ?: return
-    seedMutex.withLock {
-      val currentVersion = store.transaction { preferences().seedVersion }
-      if (currentVersion != SEED_VERSION) {
-        syncDataSource.seedStoreFromGrpc(
+    syncMutex.withLock {
+      val currentVersion = store.transaction { preferences().initialSyncVersion }
+      if (currentVersion != INITIAL_SYNC_VERSION) {
+        syncDataSource.pullInitialSync(
           store = store,
           defaultActiveSurveyId = defaultActiveSurveyId,
-          seedVersion = SEED_VERSION,
+          initialSyncVersion = INITIAL_SYNC_VERSION,
         )
       }
     }
@@ -51,21 +51,21 @@ class SampleDataSeeder(
 
   /** Deletes everything in the store, then pulls the initial state again if a service is set. */
   suspend fun reset() {
-    seedMutex.withLock {
+    syncMutex.withLock {
       val previousActiveSurveyId = store.transaction { preferences().activeSurveyId }
       store.clear()
       val syncDataSource = syncDataSource ?: return
       syncDataSource.resetSyncTokens()
-      syncDataSource.seedStoreFromGrpc(
+      syncDataSource.pullInitialSync(
         store = store,
         defaultActiveSurveyId = defaultActiveSurveyId.ifBlank { previousActiveSurveyId },
-        seedVersion = SEED_VERSION,
+        initialSyncVersion = INITIAL_SYNC_VERSION,
       )
     }
   }
 
   companion object {
-    /** Bump when the seed data changes shape, so existing stores are reseeded. */
-    const val SEED_VERSION: Int = 23
+    /** Bump when the initial sync snapshot shape changes so existing stores re-pull. */
+    const val INITIAL_SYNC_VERSION: Int = 23
   }
 }

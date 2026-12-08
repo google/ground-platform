@@ -64,6 +64,7 @@ import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ClientVersionRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
@@ -73,7 +74,6 @@ import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.app.domain.repository.PlaceRepository
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
@@ -176,7 +176,7 @@ class AppDataHolder(
   val locationRepository: LocationRepository = koin.get()
   val authRepository: AuthRepository = koin.get()
   val clientVersionRepository: ClientVersionRepository = koin.get()
-  val sampleDataRepository: SampleDataRepository = koin.get()
+  val initialSyncRepository: InitialSyncRepository = koin.get()
   val surveyEditorRepository: SurveyEditorRepository = koin.get()
   val transactionRunner: TransactionRunner = koin.get()
   val impactEventRepository: ImpactEventRepository = koin.get()

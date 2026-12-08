@@ -50,7 +50,7 @@ UI live in [`../web/`](../web/) and mobile-only state in
 when only the mobile workbench uses it), so each app's build includes only
 what it uses. The exceptions are the data layer (one local store shared by
 both apps, which only this module may import) and the small hooks the
-workbench sets on any session (`SampleDataRepository`, `SyncStatusSimulator`).
+workbench sets on any session (`InitialSyncRepository`, `SyncStatusSimulator`).
 
 ## Package Structure (`org.openforis.collectone.app`)
 

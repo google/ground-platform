@@ -26,7 +26,8 @@ import openforis.collectone.v1.userdata.UserDataSeed
  * identical to the seed built from the Kotlin fixtures by [UserDataSeedGenerator].
  *
  * Run `./gradlew jvmTest -PregenerateUserDataSeed` to rewrite the snapshot after changing the
- * fixtures (and bump `SampleDataSeeder.SEED_VERSION` when the change should reach existing stores).
+ * fixtures (and bump `InitialSyncLoader.INITIAL_SYNC_VERSION` when the change should reach existing
+ * stores).
  */
 class UserDataSeedSnapshotTest {
   private val snapshot = File("../../../server/src/main/resources/seed/user_data_seed.json")

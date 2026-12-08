@@ -25,7 +25,7 @@ The Data layer is responsible for persisting, retrieving, synchronizing, and see
 - `datasource/`: Encapsulates storage engines (`LocalStore` / `InMemoryLocalStore`), device data providers (`DeviceLocationDataSource`, `AuthDataSource`), and remote API data sources (`MapboxPlacesDataSource`).
 - `mapper/`: Bidirectional mappers between Wire-generated Protocol Buffer messages and domain models, one per aggregate: `ProtoSurveyMapper`, `SurveyOverviewMapper`, and `SurveyEditorDraftMapper` in `mapper/survey/` (surveys, forms, map layers, sharing), `ProtoRecordMapper` (entities, submissions, places, mutation logs, impact events) and `ProtoOrganizationMapper` (organizations, members, imagery sources, quotas, libraries).
 - `repository/`: Concrete `*RepositoryImpl` implementations of `domain/repository/` interfaces and `LocalStoreTransactionRunner`.
-- `seed/`: Initial sample datasets (`Sample*Data`, `SurveyEditorSampleData`) and `SampleDataSeeder`, which populates `LocalStore` on initial startup or when the workbench resets to sample data.
+- `sync/`: Initial sync loader (`InitialSyncLoader`), sync coordinator (`SyncCoordinator`), outbox draining, and `UserDataSynchronizer`, which populates `LocalStore` on initial startup or when the workbench resets local data.
 
 ## Role in the Overall Architecture
 

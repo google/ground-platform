@@ -100,8 +100,8 @@ class SyncCoordinator(
   private val scheduleState = MutableStateFlow(ScheduleState())
   private val mediaUploads = MutableStateFlow<Job?>(null)
 
-  /** Active initial seed deferred shared by concurrent [runInitialSeed] callers. */
-  private val inFlightSeed = MutableStateFlow<CompletableDeferred<Unit>?>(null)
+  /** Active initial sync deferred shared by concurrent [runInitialSync] callers. */
+  private val inFlightInitialSync = MutableStateFlow<CompletableDeferred<Unit>?>(null)
 
   /** Current sync activity. */
   val activity: StateFlow<SyncActivity> = mutableActivity.asStateFlow()
@@ -277,22 +277,22 @@ class SyncCoordinator(
   }
 
   /**
-   * Runs the initial seed sync serialized against all coordinator syncs behind [mutex]
-   * (single-flight). Concurrent callers invoked while a seed is already in flight wait for and
-   * share the active seed's outcome instead of issuing duplicate seed pulls.
+   * Runs the initial sync serialized against all coordinator syncs behind [mutex] (single-flight).
+   * Concurrent callers invoked while an initial sync is already in flight wait for and share the
+   * active sync's outcome instead of issuing duplicate initial pulls.
    */
-  suspend fun runInitialSeed(seed: suspend () -> Unit) {
+  suspend fun runInitialSync(initialSync: suspend () -> Unit) {
     val mine = CompletableDeferred<Unit>()
-    val existing = inFlightSeed.getAndUpdate { current -> current ?: mine }
+    val existing = inFlightInitialSync.getAndUpdate { current -> current ?: mine }
     if (existing != null) {
       existing.await()
       return
     }
     val result =
       try {
-        runCatching { mutex.withLock { seed() } }
+        runCatching { mutex.withLock { initialSync() } }
       } finally {
-        inFlightSeed.compareAndSet(mine, null)
+        inFlightInitialSync.compareAndSet(mine, null)
       }
     val failure = result.exceptionOrNull()
     if (failure != null) {

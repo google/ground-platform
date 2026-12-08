@@ -387,7 +387,7 @@ class SyncCoordinatorTest {
       )
     connectivity.setOnline(true)
     runNow {
-      mobileDataSource.seedStoreFromGrpc(store, defaultActiveSurveyId = "", seedVersion = 1)
+      mobileDataSource.pullInitialSync(store, defaultActiveSurveyId = "", initialSyncVersion = 1)
     }
     val downloadedId = runNow { store.transaction { syncState().downloadedSurveyIds.first() } }
     val storedVersion = runNow {
@@ -471,7 +471,7 @@ class SyncCoordinatorTest {
 
   private fun seedTrackingStore(): List<String> {
     runNow {
-      trackingDataSource.seedStoreFromGrpc(store, defaultActiveSurveyId = "", seedVersion = 1)
+      trackingDataSource.pullInitialSync(store, defaultActiveSurveyId = "", initialSyncVersion = 1)
     }
     listEntitiesSurveyIds.clear()
     listSubmissionsSurveyIds.clear()
@@ -555,7 +555,7 @@ class SyncCoordinatorTest {
       }
     val mobileDataSource = GrpcSyncDataSource(client, downloadedSurveysOnly = true)
     runNow {
-      mobileDataSource.seedStoreFromGrpc(store, defaultActiveSurveyId = "", seedVersion = 1)
+      mobileDataSource.pullInitialSync(store, defaultActiveSurveyId = "", initialSyncVersion = 1)
     }
     val downloadedIds = runNow { store.transaction { syncState().downloadedSurveyIds } }
     assertTrue(downloadedIds.isNotEmpty())

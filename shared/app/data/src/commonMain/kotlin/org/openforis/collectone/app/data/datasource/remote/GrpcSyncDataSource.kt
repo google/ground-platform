@@ -71,8 +71,9 @@ internal typealias PageApplier<T> = suspend (List<T>) -> (LocalStoreTransaction.
  *
  * This class orchestrates the scopes and owns the sync tokens. The `List*` and `GetSurvey` paging
  * lives in [SyncPageFetcher], the survey list and downloaded set in [DownloadedSurveyCatalog], and
- * the seed's store write in [applySeedSnapshot]. Calls must not overlap: the in-memory tokens and
- * caches assume one sync at a time (`SyncCoordinator` serializes catch-ups behind a lock).
+ * the initial sync's store write in [applyInitialSyncSnapshot]. Calls must not overlap: the
+ * in-memory tokens and caches assume one sync at a time (`SyncCoordinator` serializes catch-ups
+ * behind a lock).
  */
 class GrpcSyncDataSource(
   val grpcClient: CollectOneGrpcClient,
@@ -80,7 +81,7 @@ class GrpcSyncDataSource(
   val downloadedSurveysOnly: Boolean = false,
   /**
    * Whether the sync engine's outbox owns local upload statuses: when true, records fetched during
-   * initial seed start as `SYNCED` (rebased onto any pending outbox mutations) rather than keeping
+   * initial sync start as `SYNCED` (rebased onto any pending outbox mutations) rather than keeping
    * static sample sync statuses.
    */
   private val trackOutbox: Boolean = false,
@@ -92,7 +93,7 @@ class GrpcSyncDataSource(
    */
   internal val lazyLoadEntityProperties: Boolean = false,
   /**
-   * Fallback dispatcher used by [fetchSeed] when the caller's coroutine context has no
+   * Fallback dispatcher used by [fetchInitialSync] when the caller's coroutine context has no
    * [kotlin.coroutines.ContinuationInterceptor] (for example bare `startCoroutine` tests).
    */
   internal val fallbackDispatcher: CoroutineDispatcher = DefaultAppDispatcher,
@@ -103,7 +104,10 @@ class GrpcSyncDataSource(
   private val catalog = DownloadedSurveyCatalog(grpcClient, pages)
   internal val entityFieldMasksBySurvey = mutableMapOf<String, List<String>>()
 
-  /** When the last seed or unscoped [pullIncrementalCatchUp] finished; null before the first. */
+  /**
+   * When the last initial sync or unscoped [pullIncrementalCatchUp] finished; null before the
+   * first.
+   */
   private var lastFullPull: ComparableTimeMark? = null
 
   /**
@@ -119,8 +123,8 @@ class GrpcSyncDataSource(
   fun currentSyncTokens(): SyncTokens = syncTokens
 
   /**
-   * Time since the last seed ([seedStoreFromGrpc]) or unscoped [pullIncrementalCatchUp] finished,
-   * or null if neither has finished since the tokens were last reset.
+   * Time since the last initial sync ([pullInitialSync]) or unscoped [pullIncrementalCatchUp]
+   * finished, or null if neither has finished since the tokens were last reset.
    */
   fun timeSinceLastFullPull(): Duration? = lastFullPull?.let { timeSource.markNow() - it }
 
@@ -142,34 +146,39 @@ class GrpcSyncDataSource(
    * (`SurveyOverview.is_downloaded`). With [downloadedSurveysOnly], only those surveys' definitions
    * and data are fetched; the others are listed from their overviews.
    */
-  suspend fun seedStoreFromGrpc(
+  suspend fun pullInitialSync(
     store: LocalStore,
     defaultActiveSurveyId: String,
-    seedVersion: Int,
+    initialSyncVersion: Int,
   ) {
     resetSyncTokens()
-    val seed = fetchSeed(store)
-    val live = seed.overviews.records.filter { it.state != SurveyState.DELETED }
+    val snapshot = fetchInitialSync(store)
+    val live = snapshot.overviews.records.filter { it.state != SurveyState.DELETED }
     val downloaded = live.filter { it.is_downloaded }.map { it.survey_id }.toSet()
     val catalogOnly =
       if (downloadedSurveysOnly) live.filter { it.survey_id !in downloaded } else emptyList()
 
-    val seeded =
+    val syncedTokens =
       SyncTokens(
-        organizations = seed.organizations.syncToken,
-        libraries = seed.libraries.syncToken,
-        surveys = if (downloadedSurveysOnly) "" else seed.overviews.syncToken,
-        entitiesBySurvey = seed.entities.mapValues { it.value.syncToken },
-        submissionsBySurvey = seed.submissions.mapValues { it.value.syncToken },
+        organizations = snapshot.organizations.syncToken,
+        libraries = snapshot.libraries.syncToken,
+        surveys = if (downloadedSurveysOnly) "" else snapshot.overviews.syncToken,
+        entitiesBySurvey = snapshot.entities.mapValues { it.value.syncToken },
+        submissionsBySurvey = snapshot.submissions.mapValues { it.value.syncToken },
       )
     store.transaction {
-      updateSyncState { it.copy(syncTokens = seeded, downloadedSurveyIds = downloaded) }
-      applySeedSnapshot(seed, defaultActiveSurveyId, seedVersion, trackOutbox = trackOutbox)
+      updateSyncState { it.copy(syncTokens = syncedTokens, downloadedSurveyIds = downloaded) }
+      applyInitialSyncSnapshot(
+        snapshot,
+        defaultActiveSurveyId,
+        initialSyncVersion,
+        trackOutbox = trackOutbox,
+      )
       catalogOnly.forEach { upsertSurvey(catalogPreview(it)) }
     }
-    syncTokens = seeded
+    syncTokens = syncedTokens
     if (downloadedSurveysOnly) {
-      catalog.onSeeded(seed.overviews.syncToken, live.map { it.survey_id }.toSet())
+      catalog.onInitialSync(snapshot.overviews.syncToken, live.map { it.survey_id }.toSet())
     }
     lastFullPull = timeSource.markNow()
   }

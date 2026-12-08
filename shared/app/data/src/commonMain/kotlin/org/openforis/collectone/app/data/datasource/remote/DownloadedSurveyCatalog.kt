@@ -66,8 +66,8 @@ internal class DownloadedSurveyCatalog(
     catalogIds = null
   }
 
-  /** Records the list a seed's full `ListSurveyOverviews` query returned. */
-  fun onSeeded(syncToken: String, listedIds: Set<String>) {
+  /** Records the list an initial sync's full `ListSurveyOverviews` query returned. */
+  fun onInitialSync(syncToken: String, listedIds: Set<String>) {
     catalogToken = syncToken
     catalogIds = listedIds
   }

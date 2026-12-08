@@ -36,8 +36,8 @@ import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UserSettings
 
-/** Everything [GrpcSyncDataSource.seedStoreFromGrpc] fetched, before it's written. */
-internal class SeedSnapshot(
+/** Everything [GrpcSyncDataSource.pullInitialSync] fetched, before it's written. */
+internal class InitialSyncSnapshot(
   val organizations: FullList<Organization>,
   val libraries: FullList<OrganizationLibraryRecord>,
   val overviews: FullList<SurveyOverview>,
@@ -49,7 +49,7 @@ internal class SeedSnapshot(
 )
 
 /**
- * Writes an initial full sync ([GrpcSyncDataSource.seedStoreFromGrpc]) into the store inside the
+ * Writes an initial full sync ([GrpcSyncDataSource.pullInitialSync]) into the store inside the
  * caller's transaction: every record becomes its scope's server base, and the domain projections
  * the screens read (survey previews, forms, map layers, map features, submissions, survey configs,
  * and editor drafts) are rebuilt from those bases. The caller stores the sync tokens in the same
@@ -57,32 +57,32 @@ internal class SeedSnapshot(
  *
  * Nothing is rebased onto the outbox here: the projections are written straight from the bases. A
  * survey whose saved revision is missing (`GetSurveyResponse.survey` unset) is skipped. The
- * preferences are reset to the seed's defaults, with [defaultActiveSurveyId] active.
+ * preferences are reset to defaults, with [defaultActiveSurveyId] active.
  */
-internal fun LocalStoreTransaction.applySeedSnapshot(
-  seed: SeedSnapshot,
+internal fun LocalStoreTransaction.applyInitialSyncSnapshot(
+  snapshot: InitialSyncSnapshot,
   defaultActiveSurveyId: String,
-  seedVersion: Int,
+  initialSyncVersion: Int,
   trackOutbox: Boolean = false,
 ) {
   // With the sync engine (`trackOutbox`), records fetched from the server are already committed:
   // normalize their presentation sync status to SYNCED before storing bases and projecting domain
   // items, then rebase any pending outbox mutations on top.
   val entityDeltas =
-    seed.entities.values.flatMap { list ->
+    snapshot.entities.values.flatMap { list ->
       if (trackOutbox) list.records.map { it.copy(sync_status_key = SyncStatus.SYNCED.name) }
       else list.records
     }
   val submissionDeltas =
-    seed.submissions.values.flatMap { list ->
+    snapshot.submissions.values.flatMap { list ->
       if (trackOutbox) list.records.map { it.copy(sync_status_key = SyncStatus.SYNCED.name) }
       else list.records
     }
-  seed.organizations.records.forEach {
+  snapshot.organizations.records.forEach {
     putOrganizationBase(it.organization_id, it)
     upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
   }
-  seed.libraries.records.forEach {
+  snapshot.libraries.records.forEach {
     putLibraryBase(it.organization_id, it)
     putLibrary(ProtoOrganizationMapper.libraryFromProto(it))
   }
@@ -91,10 +91,10 @@ internal fun LocalStoreTransaction.applySeedSnapshot(
 
   val entitiesBySurvey = entityDeltas.groupBy { it.survey_id }
   val submissionsBySurvey = submissionDeltas.groupBy { it.survey_id }
-  for (fullSurvey in seed.fullSurveys) {
+  for (fullSurvey in snapshot.fullSurveys) {
     val surveyDef = fullSurvey.saved.survey ?: continue
     val surveyId = surveyDef.survey_id
-    putSeededSurvey(
+    putSyncedSurvey(
       surveyDef,
       fullSurvey,
       entitiesBySurvey[surveyId].orEmpty(),
@@ -106,11 +106,11 @@ internal fun LocalStoreTransaction.applySeedSnapshot(
     if (pending.isNotEmpty()) rebaseRecords(pending)
   }
 
-  putMutations(seed.mutationLogs.records.map(ProtoRecordMapper::mutationLogFromProto))
-  putPlaces(seed.placesResponse.places.map(ProtoRecordMapper::placeFromProto))
+  putMutations(snapshot.mutationLogs.records.map(ProtoRecordMapper::mutationLogFromProto))
+  putPlaces(snapshot.placesResponse.places.map(ProtoRecordMapper::placeFromProto))
   putPreferences(
     StoredPreferences(
-      activeSurveyId = resolveDefaultActiveSurveyId(seed, defaultActiveSurveyId),
+      activeSurveyId = resolveDefaultActiveSurveyId(snapshot, defaultActiveSurveyId),
       userSettings =
         UserSettings(
           language = "en",
@@ -119,36 +119,39 @@ internal fun LocalStoreTransaction.applySeedSnapshot(
         ),
       uploadedMediaCacheSizeLabel = "0 MB",
       uploadedMediaFileCount = 0,
-      seedVersion = seedVersion,
+      initialSyncVersion = initialSyncVersion,
     )
   )
 }
 
 private fun resolveDefaultActiveSurveyId(
-  seed: SeedSnapshot,
+  snapshot: InitialSyncSnapshot,
   defaultActiveSurveyId: String,
 ): String {
   val liveIds =
-    seed.overviews.records.filter { it.state != SurveyState.DELETED }.map { it.survey_id }.toSet()
-  val seededIds = seed.fullSurveys.mapNotNull { it.saved.survey?.survey_id }.toSet()
-  if (defaultActiveSurveyId.isNotBlank() && defaultActiveSurveyId in (liveIds + seededIds)) {
+    snapshot.overviews.records
+      .filter { it.state != SurveyState.DELETED }
+      .map { it.survey_id }
+      .toSet()
+  val syncedIds = snapshot.fullSurveys.mapNotNull { it.saved.survey?.survey_id }.toSet()
+  if (defaultActiveSurveyId.isNotBlank() && defaultActiveSurveyId in (liveIds + syncedIds)) {
     return defaultActiveSurveyId
   }
-  return seed.fullSurveys
+  return snapshot.fullSurveys
     .firstOrNull { it.saved.survey?.is_downloaded == true }
     ?.saved
     ?.survey
     ?.survey_id
-    ?: seed.fullSurveys.firstOrNull()?.saved?.survey?.survey_id
-    ?: seed.overviews.records.firstOrNull { it.state != SurveyState.DELETED }?.survey_id
+    ?: snapshot.fullSurveys.firstOrNull()?.saved?.survey?.survey_id
+    ?: snapshot.overviews.records.firstOrNull { it.state != SurveyState.DELETED }?.survey_id
     ?: defaultActiveSurveyId
 }
 
 /**
- * Stores the base and projections of one seeded survey, [surveyDef] being its saved revision.
+ * Stores the base and projections of one synced survey, [surveyDef] being its saved revision.
  * Submissions linked to a map feature (`entity_id`) are nested under it; the rest are standalone.
  */
-private fun LocalStoreTransaction.putSeededSurvey(
+private fun LocalStoreTransaction.putSyncedSurvey(
   surveyDef: SurveyDef,
   fullSurvey: SurveyRevisions,
   surveyEntities: List<EntityRecord>,
@@ -213,7 +216,7 @@ private fun LocalStoreTransaction.putSeededSurvey(
       ),
     )
   }
-  putSeededWorkingCopyDraft(surveyId, surveyDef, fullSurvey, entities)
+  putSyncedWorkingCopyDraft(surveyId, surveyDef, fullSurvey, entities)
 }
 
 private fun effectiveDefForPreview(surveyDef: SurveyDef, workingCopy: SurveyDef?): SurveyDef =
@@ -227,7 +230,7 @@ private fun effectiveDefForPreview(surveyDef: SurveyDef, workingCopy: SurveyDef?
     surveyDef
   }
 
-private fun LocalStoreTransaction.putSeededWorkingCopyDraft(
+private fun LocalStoreTransaction.putSyncedWorkingCopyDraft(
   surveyId: String,
   surveyDef: SurveyDef,
   fullSurvey: SurveyRevisions,

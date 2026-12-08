@@ -16,6 +16,7 @@ package org.openforis.collectone.app.data.seed
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.StoredPreferences
 import org.openforis.collectone.app.data.seed.backend.BackendStaticTemplateSurveysData
+import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.UserSettings
@@ -23,7 +24,7 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
 
 /**
- * Writes all sample data fixtures inside an existing transaction, matching what [SampleDataSeeder]
+ * Writes all sample data fixtures inside an existing transaction, matching what [InitialSyncLoader]
  * pulls from a user data service loaded with [UserDataSeedGenerator]'s seed.
  */
 fun LocalStoreTransaction.writeSampleData() {
@@ -81,7 +82,7 @@ fun LocalStoreTransaction.writeSampleData() {
         ),
       uploadedMediaCacheSizeLabel = "38.4 MB",
       uploadedMediaFileCount = 27,
-      seedVersion = SampleDataSeeder.SEED_VERSION,
+      initialSyncVersion = InitialSyncLoader.INITIAL_SYNC_VERSION,
     )
   )
 }

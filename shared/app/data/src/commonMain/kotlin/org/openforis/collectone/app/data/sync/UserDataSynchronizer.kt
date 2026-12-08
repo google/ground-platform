@@ -48,7 +48,7 @@ import org.openforis.collectone.app.data.error.toDomainError
 import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.UserDataSyncState
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.repository.UserDataSyncRepository
 
@@ -70,8 +70,8 @@ private val log = Logger.withTag("UserDataSync")
  * - Relays which views are on screen ([setCollaborativeView], [setSurveyListOpen]) to the sync
  *   engine, which polls more often for them.
  *
- * Without a [syncDataSource] (tests and fixtures), it seeds the sample data once and reports
- * [UserDataSyncState.NotConfigured].
+ * Without a [syncDataSource] (tests and fixtures), it runs [InitialSyncRepository.syncIfNeeded]
+ * once and reports [UserDataSyncState.NotConfigured].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserDataSynchronizer(
@@ -80,7 +80,7 @@ class UserDataSynchronizer(
   private val syncDataSource: GrpcSyncDataSource?,
   private val authClient: AuthClient,
   private val localStore: LocalStore,
-  private val sampleDataRepository: SampleDataRepository,
+  private val initialSyncRepository: InitialSyncRepository,
   private val surveyRepository: SurveyRepository,
   /** The sync engine, when connected to the user data service with it turned on. */
   syncEngine: SyncEngine?,
@@ -267,8 +267,8 @@ class UserDataSynchronizer(
 
   private suspend fun syncFromUserDataService() {
     if (syncDataSource == null) {
-      // The sample data is seeded locally, so it is part of the device's data.
-      sampleDataRepository.seedIfNeeded()
+      // Without a remote service, any local initial-sync hook runs once before reporting ready.
+      initialSyncRepository.syncIfNeeded()
       restoreActiveSurvey()
       mutableHasLoadedLocalData.value = true
       mutableHasCompletedInitialSync.value = true
@@ -297,7 +297,7 @@ class UserDataSynchronizer(
     // Nothing is stored on the device for this user: the initial download below fills the store.
     mutableHasLoadedLocalData.value = true
     try {
-      seedInitialData()
+      runInitialSync()
       restoreActiveSurvey()
       syncStatePersistence?.start(account)
       syncCoordinator?.let(::startSyncEngine)
@@ -312,7 +312,7 @@ class UserDataSynchronizer(
         UserDataSyncState.Failed(serviceUrl = serviceUrl, error = e.toDomainError())
       syncStatePersistence?.start(account)
       syncCoordinator?.let(::startSyncEngine)
-      retrySeedWithBackoff()
+      retryInitialSyncWithBackoff()
     }
   }
 
@@ -332,29 +332,29 @@ class UserDataSynchronizer(
   private fun syncStateAccount(): String =
     if (authClient.usesRealAccounts) authClient.currentUser.value?.email.orEmpty() else ""
 
-  private suspend fun retrySeedWithBackoff() {
-    var delayMillis = INITIAL_SEED_RETRY_DELAY_MS
-    repeat(MAX_SEED_RETRY_ATTEMPTS) {
+  private suspend fun retryInitialSyncWithBackoff() {
+    var delayMillis = INITIAL_SYNC_RETRY_DELAY_MS
+    repeat(MAX_INITIAL_SYNC_RETRY_ATTEMPTS) {
       retryDelay(delayMillis)
       if (isSignedOut()) return
       try {
-        seedInitialData()
+        runInitialSync()
         mutableState.value = UserDataSyncState.Synced
         return
       } catch (e: CancellationException) {
         throw e
       } catch (_: Exception) {
-        delayMillis = (delayMillis * 2).coerceAtMost(MAX_SEED_RETRY_DELAY_MS)
+        delayMillis = (delayMillis * 2).coerceAtMost(MAX_INITIAL_SYNC_RETRY_DELAY_MS)
       }
     }
   }
 
-  private suspend fun seedInitialData() {
+  private suspend fun runInitialSync() {
     val coordinator = syncCoordinator
     if (coordinator != null) {
-      coordinator.runInitialSeed { sampleDataRepository.seedIfNeeded() }
+      coordinator.runInitialSync { initialSyncRepository.syncIfNeeded() }
     } else {
-      sampleDataRepository.seedIfNeeded()
+      initialSyncRepository.syncIfNeeded()
     }
   }
 
@@ -406,9 +406,9 @@ class UserDataSynchronizer(
   }
 
   companion object {
-    internal const val INITIAL_SEED_RETRY_DELAY_MS = 2_000L
-    internal const val MAX_SEED_RETRY_DELAY_MS = 16_000L
-    internal const val MAX_SEED_RETRY_ATTEMPTS = 4
+    internal const val INITIAL_SYNC_RETRY_DELAY_MS = 2_000L
+    internal const val MAX_INITIAL_SYNC_RETRY_DELAY_MS = 16_000L
+    internal const val MAX_INITIAL_SYNC_RETRY_ATTEMPTS = 4
   }
 }
 

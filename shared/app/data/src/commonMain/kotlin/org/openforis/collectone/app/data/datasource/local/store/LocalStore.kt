@@ -349,6 +349,6 @@ data class StoredPreferences(
   val userSettings: UserSettings = UserSettings(),
   val uploadedMediaCacheSizeLabel: String = "0 MB",
   val uploadedMediaFileCount: Int = 0,
-  /** Version of the sample data written by the seeder, or 0 if the store was never seeded. */
-  val seedVersion: Int = 0,
+  /** Version of the initial sync snapshot stored locally, or 0 if never synced. */
+  val initialSyncVersion: Int = 0,
 )

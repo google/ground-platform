@@ -45,7 +45,7 @@ private constructor(
     viewModel =
       WorkbenchViewModel(
         surveyRepository = mobile.dataHolder.surveyRepository,
-        sampleDataRepository = mobile.dataHolder.sampleDataRepository,
+        initialSyncRepository = mobile.dataHolder.initialSyncRepository,
         connectivityRepository = mobile.dataHolder.connectivityRepository,
       ),
   )

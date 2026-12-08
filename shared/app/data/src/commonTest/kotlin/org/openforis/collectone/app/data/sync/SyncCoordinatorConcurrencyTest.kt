@@ -40,10 +40,9 @@ import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalSto
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleDataSeeder
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncCoordinatorConcurrencyTest {
@@ -75,7 +74,7 @@ class SyncCoordinatorConcurrencyTest {
   }
 
   @Test
-  fun runInitialSeed_concurrentCallersShareSingleInFlightSeed() = runTest {
+  fun runInitialSync_concurrentCallersShareSingleInFlightSeed() = runTest {
     val coordinator = newCoordinator()
     val gate = CompletableDeferred<Unit>()
     var executions = 0
@@ -83,7 +82,7 @@ class SyncCoordinatorConcurrencyTest {
     val callers =
       List(3) {
         async {
-          coordinator.runInitialSeed {
+          coordinator.runInitialSync {
             executions++
             gate.await()
           }
@@ -99,19 +98,19 @@ class SyncCoordinatorConcurrencyTest {
     assertEquals(1, executions)
 
     // After completion, a subsequent call may run again.
-    coordinator.runInitialSeed { executions++ }
+    coordinator.runInitialSync { executions++ }
     assertEquals(2, executions)
   }
 
   @Test
-  fun runInitialSeed_concurrentCallersShareFailure_andAllowRetryAfter() = runTest {
+  fun runInitialSync_concurrentCallersShareFailure_andAllowRetryAfter() = runTest {
     val coordinator = newCoordinator()
     val gate = CompletableDeferred<Unit>()
     var attempts = 0
 
     val first = async {
       assertFailsWith<IllegalStateException> {
-        coordinator.runInitialSeed {
+        coordinator.runInitialSync {
           attempts++
           gate.await()
           error("boom")
@@ -120,7 +119,7 @@ class SyncCoordinatorConcurrencyTest {
     }
     val second = async {
       assertFailsWith<IllegalStateException> {
-        coordinator.runInitialSeed {
+        coordinator.runInitialSync {
           attempts++
           error("should not run")
         }
@@ -135,12 +134,12 @@ class SyncCoordinatorConcurrencyTest {
     assertEquals(1, attempts)
 
     // Subsequent retry runs cleanly once the failed in-flight seed is cleared.
-    coordinator.runInitialSeed { attempts++ }
+    coordinator.runInitialSync { attempts++ }
     assertEquals(2, attempts)
   }
 
   @Test
-  fun runInitialSeed_andSyncNow_doNotOverlap() = runTest {
+  fun runInitialSync_andSyncNow_doNotOverlap() = runTest {
     val events = mutableListOf<String>()
     val seedStarted = CompletableDeferred<Unit>()
     val releaseSeed = CompletableDeferred<Unit>()
@@ -152,7 +151,7 @@ class SyncCoordinatorConcurrencyTest {
       )
 
     val seedJob = launch {
-      coordinator.runInitialSeed {
+      coordinator.runInitialSync {
         events += "seed-start"
         seedStarted.complete(Unit)
         releaseSeed.await()
@@ -189,7 +188,7 @@ class SyncCoordinatorConcurrencyTest {
     val pullJob = launch { coordinator.syncNow() }
     pullStarted.await()
 
-    val seedJob = launch { coordinator.runInitialSeed { events += "seed" } }
+    val seedJob = launch { coordinator.runInitialSync { events += "seed" } }
     runCurrent()
     assertEquals(listOf("pull-start"), events)
 
@@ -263,16 +262,19 @@ class SyncCoordinatorConcurrencyTest {
         }
       }
     val client = CollectOneGrpcClient(surveyService, seed, seed, seed)
-    val seeder = SampleDataSeeder(store, GrpcSyncDataSource(client))
+    val seeder = InitialSyncLoader(store, GrpcSyncDataSource(client))
 
-    val jobs = List(3) { async { seeder.seedIfNeeded() } }
+    val jobs = List(3) { async { seeder.syncIfNeeded() } }
     runCurrent()
     assertEquals(1, overviewCalls)
 
     gate.complete(Unit)
     jobs.awaitAll()
     assertEquals(1, overviewCalls)
-    assertEquals(SampleDataSeeder.SEED_VERSION, store.transaction { preferences().seedVersion })
+    assertEquals(
+      InitialSyncLoader.INITIAL_SYNC_VERSION,
+      store.transaction { preferences().initialSyncVersion },
+    )
   }
 
   @Test
@@ -283,13 +285,13 @@ class SyncCoordinatorConcurrencyTest {
     val gate = CompletableDeferred<Unit>()
     var seeds = 0
     val sampleData =
-      object : SampleDataRepository {
-        override suspend fun seedIfNeeded() {
+      object : InitialSyncRepository {
+        override suspend fun syncIfNeeded() {
           seeds++
           gate.await()
         }
 
-        override suspend fun resetToSampleData() = Unit
+        override suspend fun resetLocalStore() = Unit
       }
     val coordinator =
       SyncCoordinator(
@@ -305,7 +307,7 @@ class SyncCoordinatorConcurrencyTest {
         syncDataSource = syncDataSource,
         authClient = FakeAuthClient(),
         localStore = store,
-        sampleDataRepository = sampleData,
+        initialSyncRepository = sampleData,
         surveyRepository = SurveyRepositoryImpl(store),
         syncEngine =
           UserDataSynchronizer.SyncEngine(

@@ -32,21 +32,21 @@ import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.UserDataSyncState
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 
 /** [UserDataSynchronizer] runs and retries the initial sync. */
 class UserDataSynchronizerTest {
   /** Fails the first [failures] downloads, as if the service were unreachable. */
-  private class FlakySampleData(private val failures: Int) : SampleDataRepository {
+  private class FlakySampleData(private val failures: Int) : InitialSyncRepository {
     var attempts = 0
       private set
 
-    override suspend fun seedIfNeeded() {
+    override suspend fun syncIfNeeded() {
       attempts++
       if (attempts <= failures) error("connection refused")
     }
 
-    override suspend fun resetToSampleData() = Unit
+    override suspend fun resetLocalStore() = Unit
   }
 
   private val store = InMemoryLocalStore()
@@ -63,7 +63,7 @@ class UserDataSynchronizerTest {
     )
 
   private fun controller(
-    sampleData: SampleDataRepository,
+    sampleData: InitialSyncRepository,
     syncDataSource: GrpcSyncDataSource? = this.syncDataSource,
     authClient: AuthClient = FakeAuthClient(),
   ) =
@@ -72,7 +72,7 @@ class UserDataSynchronizerTest {
       syncDataSource = syncDataSource,
       authClient = authClient,
       localStore = store,
-      sampleDataRepository = sampleData,
+      initialSyncRepository = sampleData,
       surveyRepository = SurveyRepositoryImpl(store),
       syncEngine = null,
       scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
@@ -127,7 +127,7 @@ class UserDataSynchronizerTest {
 
     val controller = controller(sampleData).apply { start() }
 
-    assertEquals(1 + UserDataSynchronizer.MAX_SEED_RETRY_ATTEMPTS, sampleData.attempts)
+    assertEquals(1 + UserDataSynchronizer.MAX_INITIAL_SYNC_RETRY_ATTEMPTS, sampleData.attempts)
     assertIs<UserDataSyncState.Failed>(controller.state.value)
   }
 
@@ -141,7 +141,8 @@ class UserDataSynchronizerTest {
 
   @Test
   fun manualRetry_afterTheAutomaticRetriesGaveUp_syncs() {
-    val sampleData = FlakySampleData(failures = 1 + UserDataSynchronizer.MAX_SEED_RETRY_ATTEMPTS)
+    val sampleData =
+      FlakySampleData(failures = 1 + UserDataSynchronizer.MAX_INITIAL_SYNC_RETRY_ATTEMPTS)
     val controller = controller(sampleData).apply { start() }
 
     controller.retry()

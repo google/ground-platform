@@ -33,7 +33,7 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleSyncDataSo
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.writeSampleData
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 
 /**
  * [UserDataSynchronizer] reopens the survey the user had open once the initial sync has put the
@@ -43,13 +43,13 @@ class UserDataSyncActiveSurveyTest {
   /**
    * Downloads the sample data, as the initial sync does, once [pendingDownload] (if any) is done.
    */
-  private inner class SampleDownload : SampleDataRepository {
-    override suspend fun seedIfNeeded() {
+  private inner class SampleDownload : InitialSyncRepository {
+    override suspend fun syncIfNeeded() {
       pendingDownload?.await()
       store.transaction { writeSampleData() }
     }
 
-    override suspend fun resetToSampleData() = Unit
+    override suspend fun resetLocalStore() = Unit
   }
 
   private val store = InMemoryLocalStore()
@@ -71,7 +71,7 @@ class UserDataSyncActiveSurveyTest {
         syncDataSource = sampleSyncDataSource(),
         authClient = authClient,
         localStore = store,
-        sampleDataRepository = SampleDownload(),
+        initialSyncRepository = SampleDownload(),
         surveyRepository = surveyRepository,
         syncEngine = null,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),

@@ -37,7 +37,7 @@ import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -137,12 +137,12 @@ interface WorkbenchActions {
  * - Preview device form factor (`Mobile` vs `Tablet`) and orientation (`Portrait` vs `Landscape`).
  * - XForms `<h:html>` parse validation and swappable example survey presets.
  * - Simulation helpers (cycling entity/submission sync status, toggling survey downloaded state,
- *   and resetting to the sample data via [SampleDataRepository]).
+ *   and resetting local data via [InitialSyncRepository]).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkbenchViewModel(
   private val surveyRepository: SurveyRepository,
-  private val sampleDataRepository: SampleDataRepository,
+  private val initialSyncRepository: InitialSyncRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   private val connectivityRepository: ConnectivityRepository = ConnectivityRepository(),
 ) : ViewModel(viewModelScopeOn(dispatcher)), WorkbenchActions {
@@ -423,7 +423,7 @@ class WorkbenchViewModel(
   override fun resetSampleData() {
     connectivityRepository.reset()
     emit(WorkbenchEvent.SampleDataReset)
-    viewModelScope.launch { sampleDataRepository.resetToSampleData() }
+    viewModelScope.launch { initialSyncRepository.resetLocalStore() }
     session.update { it.copy(dataResetCount = it.dataResetCount + 1) }
     resetDefaultXFormsXml()
   }

@@ -23,15 +23,16 @@ import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 
-// The initial seed of a GrpcSyncDataSource: a full list of every scope, fetched concurrently.
+// The initial sync of a GrpcSyncDataSource: a full list of every scope, fetched concurrently.
 
 /**
- * Fetches everything a seed stores, concurrently: every scope in query mode, the full revisions of
- * the synced surveys, places, and the mutation log. Only organizations and libraries are written as
- * they arrive (see below); the rest waits for [applySeedSnapshot]. Runs on the caller's dispatcher
- * (falling back to [GrpcSyncDataSource.fallbackDispatcher] when it has none).
+ * Fetches everything an initial sync stores, concurrently: every scope in query mode, the full
+ * revisions of the synced surveys, places, and the mutation log. Only organizations and libraries
+ * are written as they arrive (see below); the rest waits for [applyInitialSyncSnapshot]. Runs on
+ * the caller's dispatcher (falling back to [GrpcSyncDataSource.fallbackDispatcher] when it has
+ * none).
  */
-internal suspend fun GrpcSyncDataSource.fetchSeed(store: LocalStore): SeedSnapshot {
+internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): InitialSyncSnapshot {
   val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: fallbackDispatcher
   return withContext(dispatcher) {
     // Organizations and libraries are small and independent of survey data, so they're stored
@@ -94,7 +95,7 @@ internal suspend fun GrpcSyncDataSource.fetchSeed(store: LocalStore): SeedSnapsh
       sid to async { pages.fullList { pages.entitiesPage(sid, "", it, fieldMask = mask) } }
     }
 
-    SeedSnapshot(
+    InitialSyncSnapshot(
       organizations = organizationsDeferred.await(),
       libraries = librariesDeferred.await(),
       overviews = overviewsResult,

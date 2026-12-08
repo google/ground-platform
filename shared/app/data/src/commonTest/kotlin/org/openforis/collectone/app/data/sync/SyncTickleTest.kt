@@ -120,7 +120,9 @@ class SyncTickleTest {
   }
 
   private fun seededSurveyId(): String {
-    runNow { syncDataSource.seedStoreFromGrpc(store, defaultActiveSurveyId = "", seedVersion = 1) }
+    runNow {
+      syncDataSource.pullInitialSync(store, defaultActiveSurveyId = "", initialSyncVersion = 1)
+    }
     return runNow { store.transaction { surveys().first().id } }
   }
 

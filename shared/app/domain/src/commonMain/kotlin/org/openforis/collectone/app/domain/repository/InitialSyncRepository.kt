@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.app.domain.repository
 
-/** Loads the sample data into the local data store. */
-interface SampleDataRepository {
-  /** Writes the sample data unless the store already holds it. */
-  suspend fun seedIfNeeded()
+/** Loads the initial server state into the local data store and handles full resets. */
+interface InitialSyncRepository {
+  /** Pulls initial state from the server unless the store already holds the current version. */
+  suspend fun syncIfNeeded()
 
-  /** Replaces everything in the store with fresh sample data. */
-  suspend fun resetToSampleData()
+  /** Clears the local store and re-pulls the initial state from the server. */
+  suspend fun resetLocalStore()
 }

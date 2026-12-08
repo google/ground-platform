@@ -27,7 +27,6 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
-import org.openforis.collectone.app.data.seed.SampleDataSeeder
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 
 private val log = Logger.withTag("SyncStatePersistence")
@@ -78,7 +77,7 @@ class SyncStatePersistence(
       // The restored data replaces the initial download.
       updatePreferences { prefs ->
         prefs.copy(
-          seedVersion = SampleDataSeeder.SEED_VERSION,
+          initialSyncVersion = InitialSyncLoader.INITIAL_SYNC_VERSION,
           activeSurveyId =
             prefs.activeSurveyId.takeIf { id -> surveys().any { it.id == id } }
               ?: surveys().firstOrNull()?.id.orEmpty(),

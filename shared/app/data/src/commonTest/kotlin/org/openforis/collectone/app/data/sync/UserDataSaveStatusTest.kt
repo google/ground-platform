@@ -53,7 +53,7 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 
 /**
  * [UserDataSynchronizer.saveStatus], behind the web console header's "Saving…" indicator: it
@@ -140,11 +140,11 @@ class UserDataSaveStatusTest {
       syncDataSource = GrpcSyncDataSource(client),
       authClient = FakeAuthClient(),
       localStore = store,
-      sampleDataRepository =
-        object : SampleDataRepository {
-          override suspend fun seedIfNeeded() = Unit
+      initialSyncRepository =
+        object : InitialSyncRepository {
+          override suspend fun syncIfNeeded() = Unit
 
-          override suspend fun resetToSampleData() = Unit
+          override suspend fun resetLocalStore() = Unit
         },
       surveyRepository = SurveyRepositoryImpl(store),
       syncEngine =

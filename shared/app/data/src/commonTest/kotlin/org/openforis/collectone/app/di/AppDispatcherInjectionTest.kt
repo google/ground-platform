@@ -78,7 +78,7 @@ class AppDispatcherInjectionTest {
       )
     var completion: Result<Unit>? = null
     val block: suspend () -> Unit = {
-      syncDataSource.seedStoreFromGrpc(store, defaultActiveSurveyId = "", seedVersion = 1)
+      syncDataSource.pullInitialSync(store, defaultActiveSurveyId = "", initialSyncVersion = 1)
     }
     block.startCoroutine(Continuation(EmptyCoroutineContext) { completion = it })
 

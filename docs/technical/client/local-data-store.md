@@ -32,9 +32,9 @@ schema.
     ([Sync State on the Device](#sync-state-on-the-device)).
 -   Map features and their submissions are stored separately and joined on
     read, as a relational backend would store them.
--   `SampleDataSeeder` fills the store when its `seedVersion` differs from
-    `SampleDataSeeder.SEED_VERSION`, and again on **Reset**. It is the only code
-    that reads the hardcoded sample datasets.
+-   `InitialSyncLoader` fills the store from the remote service when its
+    `initialSyncVersion` differs from `InitialSyncLoader.INITIAL_SYNC_VERSION`,
+    and again on **Reset**.
 -   The collections the UI observes hold domain models (`SurveyPreviewItem`,
     `GeospatialEntityItem`, `SurveyEditorDraft`, `Organization`, …). The sync
     engine also keeps the last server copy of each synced record as a proto
@@ -330,10 +330,10 @@ doesn't pass a database and keeps its outbox in memory by design
 
 ## Versioning and Migrations
 
--   **Seed version** (`StoredPreferences.seedVersion`): bump
-    `SampleDataSeeder.SEED_VERSION` when the sample data changes. Stores with an
-    older version are reseeded, which replaces local edits. This only applies
-    while the store holds sample data.
+-   **Initial sync version** (`StoredPreferences.initialSyncVersion`): bump
+    `InitialSyncLoader.INITIAL_SYNC_VERSION` when the initial sync snapshot
+    shape changes. Stores with an older version re-pull from the server, which
+    replaces local edits.
 -   **Schema version**: SQLite's `user_version`. A new database gets the current
     schema. To change the schema, edit the `.sq` files and add a migration
     `<version>.sqm` next to them (SQLDelight numbers versions from 1, so the
@@ -402,10 +402,10 @@ sync state behind it is kept on the device
     functions inside `LocalStore.transaction`, which is atomic and can be
     nested. Use cases that touch several repositories run in one transaction via
     `TransactionRunner`.
--   **Sample data**: `data/seed/SampleDataSeeder` is the only code that reads the
-    hardcoded sample datasets (`Sample*Data`, `SurveyEditorSamples`,
-    `FormEditorSamples`). It fills the store on first launch and again on
-    **Reset**. `SampleDataGuardrailTest` keeps other code from reading them.
+-   **Initial sync**: `data/sync/InitialSyncLoader` fills the store from the
+    remote service on first launch and again on **Reset**. Sample datasets live
+    only in `shared/app/testing`; `SampleDataGuardrailTest` keeps production
+    code from referencing them.
 -   **Layering**: `LayerDependencyArchitectureTest` checks imports against
     `docs/technical/client/architecture.md`: `domain/` depends on nothing
     outside the domain and shared core, `data/` never imports `di/` or
@@ -518,7 +518,7 @@ sync state behind it is kept on the device
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
     switcher, and debug/simulation tools such as cycling sync status and
     resetting to the sample data) observes surveys and survey content through
-    `SurveyRepository` and reseeds via `SampleDataRepository`; cross-feature
+    `SurveyRepository` and resets via `InitialSyncRepository`; cross-feature
     outcomes are published as `WorkbenchEvent`s that the shell applies.
 -   **Survey switching**: Every survey's data is in the store, so switching
     surveys keeps edits. Use **Reset** to go back to the sample data.

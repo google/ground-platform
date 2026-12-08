@@ -24,7 +24,7 @@ import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.sampleSyncDataSource
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.SampleDataRepositoryImpl
+import org.openforis.collectone.app.data.repository.InitialSyncRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
@@ -39,11 +39,11 @@ class WorkbenchViewModelTest {
   private class Fixture {
     val store = seededStore()
     val surveyRepository = SurveyRepositoryImpl(store)
-    val sampleDataRepository = SampleDataRepositoryImpl(store, sampleSyncDataSource())
+    val initialSyncRepository = InitialSyncRepositoryImpl(store, sampleSyncDataSource())
     val viewModel =
       WorkbenchViewModel(
         surveyRepository = surveyRepository,
-        sampleDataRepository = sampleDataRepository,
+        initialSyncRepository = initialSyncRepository,
       )
 
     /** Appends [count] map features (copies of the first, without submissions) to the store. */

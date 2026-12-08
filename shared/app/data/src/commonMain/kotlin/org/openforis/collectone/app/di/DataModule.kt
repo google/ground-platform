@@ -62,6 +62,7 @@ import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemoryNoticeRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
+import org.openforis.collectone.app.data.repository.InitialSyncRepositoryImpl
 import org.openforis.collectone.app.data.repository.InviteRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
@@ -72,7 +73,6 @@ import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OutboxSyncRepositoryImpl
 import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.ProfileImageLoaderImpl
-import org.openforis.collectone.app.data.repository.SampleDataRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyDirectoryRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
@@ -95,6 +95,7 @@ import org.openforis.collectone.app.domain.repository.DebugRepository
 import org.openforis.collectone.app.domain.repository.DeviceStorageRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
+import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
@@ -107,7 +108,6 @@ import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.ProfileImageLoader
-import org.openforis.collectone.app.domain.repository.SampleDataRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
@@ -314,7 +314,7 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
         },
     )
   }
-  single<SampleDataRepository> { SampleDataRepositoryImpl(get(), getOrNull()) }
+  single<InitialSyncRepository> { InitialSyncRepositoryImpl(get(), getOrNull()) }
   single<SurveyEditorRepository> {
     SurveyEditorRepositoryImpl(
       store = get(EditStore),
@@ -362,7 +362,7 @@ private fun Module.syncControllerDefinitions(config: AppConfig) {
       syncDataSource = getOrNull(),
       authClient = get(),
       localStore = localStore,
-      sampleDataRepository = get(),
+      initialSyncRepository = get(),
       surveyRepository = get(),
       syncEngine =
         getOrNull<SyncCoordinator>()?.let { coordinator ->

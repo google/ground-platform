@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.app.data.seed.backend
 
-import org.openforis.collectone.app.data.seed.SampleDataSeeder
+import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.editor.Collaborator
@@ -37,7 +37,7 @@ import org.openforis.collectone.map.LatLng
  *
  * Forms and Map layers are derived from the seeded Forms, Map layers, and map features by
  * `SurveyEditorDerivation`; these extras are merged on top of that derived draft by
- * [SampleDataSeeder].
+ * [InitialSyncLoader].
  */
 object BackendStaticSurveyEditorData {
   /** ID of the sample survey shared with everyone in its organization. */

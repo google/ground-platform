@@ -99,7 +99,7 @@ class WebLocalStoreTest {
     val reopened = surveyEditorViewModel(state.dataHolder.appData.value.editorDraft)
     assertEquals(editor.ui.draft, reopened.ui.draft)
 
-    runNow { state.dataHolder.sampleDataRepository.resetToSampleData() }
+    runNow { state.dataHolder.initialSyncRepository.resetLocalStore() }
     assertEquals(initial.datasets, state.dataHolder.appData.value.editorDraft.datasets)
   }
 

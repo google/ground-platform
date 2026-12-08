@@ -36,12 +36,12 @@ import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.Organization as OrganizationProto
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
-import org.openforis.collectone.app.data.seed.SampleDataSeeder
 import org.openforis.collectone.app.data.seed.SampleEntitiesData
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSubmissionsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
+import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
@@ -61,7 +61,7 @@ abstract class LocalStoreContractTest {
   /** Returns a new store filled with the sample data. */
   private fun seededStore(): LocalStore =
     createStore().also { store ->
-      runDirect { SampleDataSeeder(store, sampleSyncDataSource()).seedIfNeeded() }
+      runDirect { InitialSyncLoader(store, sampleSyncDataSource()).syncIfNeeded() }
     }
 
   @Test
@@ -82,7 +82,7 @@ abstract class LocalStoreContractTest {
           assertNotNull(surveyConfig(survey.id)!!.primaryForm)
         }
         assertEquals(surveys.first { it.isDownloaded }.id, preferences().activeSurveyId)
-        assertEquals(SampleDataSeeder.SEED_VERSION, preferences().seedVersion)
+        assertEquals(InitialSyncLoader.INITIAL_SYNC_VERSION, preferences().initialSyncVersion)
         val kenyaDraft = surveyEditorDraft(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID)!!
         assertEquals(
           forms(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID).map { it.id },
@@ -150,7 +150,7 @@ abstract class LocalStoreContractTest {
   fun seedIfNeeded_doesNotOverwriteExistingData() {
     val store = seededStore()
     runNow { store.transaction { putMutations(emptyList()) } }
-    runNow { SampleDataSeeder(store, sampleSyncDataSource()).seedIfNeeded() }
+    runNow { InitialSyncLoader(store, sampleSyncDataSource()).syncIfNeeded() }
     assertTrue(runNow { store.transaction { mutations() } }.isEmpty())
   }
 
@@ -158,7 +158,7 @@ abstract class LocalStoreContractTest {
   fun reset_restoresSampleData() {
     val store = seededStore()
     runNow { store.transaction { putMutations(emptyList()) } }
-    runNow { SampleDataSeeder(store, sampleSyncDataSource()).reset() }
+    runNow { InitialSyncLoader(store, sampleSyncDataSource()).reset() }
     assertTrue(runNow { store.transaction { mutations() } }.isNotEmpty())
   }
 
@@ -240,10 +240,12 @@ abstract class LocalStoreContractTest {
     runNow {
       store.transaction {
         putMutations(emptyList())
-        updatePreferences { it.copy(seedVersion = SampleDataSeeder.SEED_VERSION - 1) }
+        updatePreferences {
+          it.copy(initialSyncVersion = InitialSyncLoader.INITIAL_SYNC_VERSION - 1)
+        }
       }
     }
-    runNow { SampleDataSeeder(store, sampleSyncDataSource()).seedIfNeeded() }
+    runNow { InitialSyncLoader(store, sampleSyncDataSource()).syncIfNeeded() }
     assertTrue(runNow { store.transaction { mutations() } }.isNotEmpty())
   }
 

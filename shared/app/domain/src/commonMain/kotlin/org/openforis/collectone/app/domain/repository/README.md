@@ -32,7 +32,7 @@ Following the Dependency Inversion Principle, repository contracts are owned by 
 - `SettingsRepository`: Observe and update user preferences, units, theme, and offline basemap settings.
 - `LocationRepository`: Query and update device GNSS/GPS location state.
 - `PlaceRepository`: Search geocoded places for map navigation and survey area selection.
-- `SampleDataRepository`: Seed the local data store with sample data, or reset it to them.
+- `InitialSyncRepository`: Load initial remote state into the local data store, or clear and re-pull it.
 - `OfflineMapRepository`: The map areas saved on the device for offline use: estimate, name, save, cancel, resume, and remove them, and observe their layers' download progress.
 - `DeviceStorageRepository`: The device's measured free and total storage.
 - `UserDataSyncRepository`: Progress of the initial sync with the user data service, whether the user's changes are saved, and when the device last synced.

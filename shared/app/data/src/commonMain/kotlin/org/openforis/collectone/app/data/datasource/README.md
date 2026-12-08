@@ -43,5 +43,5 @@ Repositories never invoke `client/` APIs directly; instead, they coordinate one 
 
 ## Dependency Rules
 
-- **Inbound access**: Consumed by `data/repository/*`, `data/seed/SampleDataSeeder`, and wired in `di/AppDataHolder`.
+- **Inbound access**: Consumed by `data/repository/*`, `data/sync/InitialSyncLoader`, and wired in `di/AppDataHolder`.
 - **Outbound dependencies**: May import `domain/model/` and `client/*`. Enforced by `LayerDependencyArchitectureTest`, `data/datasource/` **never** imports `di/` or `ui/`.
