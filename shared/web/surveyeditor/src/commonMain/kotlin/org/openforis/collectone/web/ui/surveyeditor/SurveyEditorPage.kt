@@ -45,6 +45,37 @@ import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingPane
 import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCard
 
+/** Aggregated UI state collected from the split Survey editor ViewModels. */
+data class SurveyEditorPageState(
+  val editor: SurveyEditorUiState,
+  val details: SurveyDetailsUiState,
+  val sharing: SurveySharingUiState,
+  val datasets: SurveyDatasetsUiState,
+)
+
+/** Survey-level navigation, lifecycle, and outcome actions. */
+data class SurveyEditorShellActions(
+  val navigation: SurveyNavigationActions,
+  val lifecycle: SurveyLifecycleActions,
+  val outcome: SurveyOutcomeActions,
+)
+
+/** Actions for editing survey details, purpose, and sharing settings. */
+data class SurveyEditorMetadataActions(
+  val details: SurveyDetailsActions,
+  val purpose: PurposeActions,
+  val sharing: SharingActions,
+)
+
+/** Actions for editing survey datasets, sample plots, plot reviews, and forms. */
+data class SurveyEditorContentActions(
+  val dataset: DatasetActions,
+  val samplePlot: SamplePlotActions,
+  val plotReview: PlotReviewActions,
+  val formCatalog: FormCatalogActions,
+  val formDatasetLink: FormDatasetLinkActions,
+)
+
 /** Convenience entry point collecting all 5 split Survey editor ViewModels. */
 @Composable
 fun SurveyEditorPage(
@@ -65,21 +96,33 @@ fun SurveyEditorPage(
   val sharingUiState by viewModels.sharing.uiState.collectAsState()
   val datasetsUiState by viewModels.datasets.uiState.collectAsState()
   SurveyEditorPage(
-    uiState = uiState,
-    detailsUiState = detailsUiState,
-    sharingUiState = sharingUiState,
-    datasetsUiState = datasetsUiState,
-    navigationActions = viewModels.editor,
-    lifecycleActions = viewModels.editor,
-    outcomeActions = viewModels.editor,
-    detailsActions = viewModels.details,
-    purposeActions = viewModels.details,
-    sharingActions = viewModels.sharing,
-    datasetActions = viewModels.datasets,
-    samplePlotActions = viewModels.datasets,
-    plotReviewActions = viewModels.datasets,
-    formCatalogActions = viewModels.forms,
-    formDatasetLinkActions = viewModels.forms,
+    state =
+      SurveyEditorPageState(
+        editor = uiState,
+        details = detailsUiState,
+        sharing = sharingUiState,
+        datasets = datasetsUiState,
+      ),
+    shellActions =
+      SurveyEditorShellActions(
+        navigation = viewModels.editor,
+        lifecycle = viewModels.editor,
+        outcome = viewModels.editor,
+      ),
+    metadataActions =
+      SurveyEditorMetadataActions(
+        details = viewModels.details,
+        purpose = viewModels.details,
+        sharing = viewModels.sharing,
+      ),
+    contentActions =
+      SurveyEditorContentActions(
+        dataset = viewModels.datasets,
+        samplePlot = viewModels.datasets,
+        plotReview = viewModels.datasets,
+        formCatalog = viewModels.forms,
+        formDatasetLink = viewModels.forms,
+      ),
     isDarkTheme = isDarkTheme,
     modifier = modifier,
     isLoading = isLoading,
@@ -94,21 +137,10 @@ fun SurveyEditorPage(
  */
 @Composable
 fun SurveyEditorPage(
-  uiState: SurveyEditorUiState,
-  detailsUiState: SurveyDetailsUiState,
-  sharingUiState: SurveySharingUiState,
-  datasetsUiState: SurveyDatasetsUiState,
-  navigationActions: SurveyNavigationActions,
-  lifecycleActions: SurveyLifecycleActions,
-  outcomeActions: SurveyOutcomeActions,
-  detailsActions: SurveyDetailsActions,
-  purposeActions: PurposeActions,
-  sharingActions: SharingActions,
-  datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
-  plotReviewActions: PlotReviewActions,
-  formCatalogActions: FormCatalogActions,
-  formDatasetLinkActions: FormDatasetLinkActions,
+  state: SurveyEditorPageState,
+  shellActions: SurveyEditorShellActions,
+  metadataActions: SurveyEditorMetadataActions,
+  contentActions: SurveyEditorContentActions,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
   isLoading: Boolean = false,
@@ -120,31 +152,32 @@ fun SurveyEditorPage(
       headerActions: @Composable () -> Unit,
     ) -> Unit,
 ) {
+  val uiState = state.editor
   Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
     Column(modifier = Modifier.fillMaxSize()) {
-      SurveyEditorTopBar(uiState, lifecycleActions, header)
+      SurveyEditorTopBar(uiState, shellActions.lifecycle, header)
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       uiState.readOnlyMessage?.let { message ->
-        ReadOnlyBanner(stringResource(message), uiState, lifecycleActions)
+        ReadOnlyBanner(stringResource(message), uiState, shellActions.lifecycle)
       }
       uiState.outcomeCard?.let { card ->
         SurveyOutcomeCard(
           card = card,
-          actions = outcomeActions,
+          actions = shellActions.outcome,
           modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 760.dp),
         )
       }
       val choiceDatasetCreation = rememberChoiceDatasetCreationState()
       ChoiceDatasetCreationDialogs(
         state = choiceDatasetCreation,
-        uiState = datasetsUiState,
+        uiState = state.datasets,
         library = uiState.library,
-        datasetActions = datasetActions,
-        samplePlotActions = samplePlotActions,
-        plotReviewActions = plotReviewActions,
-        formCatalogActions = formCatalogActions,
-        formDatasetLinkActions = formDatasetLinkActions,
-        navigationActions = navigationActions,
+        datasetActions = contentActions.dataset,
+        samplePlotActions = contentActions.samplePlot,
+        plotReviewActions = contentActions.plotReview,
+        formCatalogActions = contentActions.formCatalog,
+        formDatasetLinkActions = contentActions.formDatasetLink,
+        navigationActions = shellActions.navigation,
       )
 
       if (isLoading && uiState.surveyId.isBlank()) {
@@ -155,15 +188,15 @@ fun SurveyEditorPage(
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
           SurveyNavigation(
             uiState = uiState,
-            navigationActions = navigationActions,
-            formCatalogActions = formCatalogActions,
-            datasetActions = datasetActions,
-            samplePlotActions = samplePlotActions,
+            navigationActions = shellActions.navigation,
+            formCatalogActions = contentActions.formCatalog,
+            datasetActions = contentActions.dataset,
+            samplePlotActions = contentActions.samplePlot,
             modifier = Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
           )
           SidePanelSeparator(
             widthDp = uiState.sidePanelWidthDp,
-            onWidthChange = navigationActions::updateSidePanelWidth,
+            onWidthChange = shellActions.navigation::updateSidePanelWidth,
             modifier = Modifier.width(SidePanelSeparatorWidth).fillMaxHeight(),
           )
           Surface(
@@ -171,20 +204,10 @@ fun SurveyEditorPage(
             color = MaterialTheme.colorScheme.surface,
           ) {
             SurveyEditorSectionContent(
-              uiState = uiState,
-              detailsUiState = detailsUiState,
-              sharingUiState = sharingUiState,
-              datasetsUiState = datasetsUiState,
-              navigationActions = navigationActions,
-              lifecycleActions = lifecycleActions,
-              detailsActions = detailsActions,
-              purposeActions = purposeActions,
-              sharingActions = sharingActions,
-              datasetActions = datasetActions,
-              samplePlotActions = samplePlotActions,
-              plotReviewActions = plotReviewActions,
-              formCatalogActions = formCatalogActions,
-              formDatasetLinkActions = formDatasetLinkActions,
+              state = state,
+              shellActions = shellActions,
+              metadataActions = metadataActions,
+              contentActions = contentActions,
               choiceDatasetCreation = choiceDatasetCreation,
               isDarkTheme = isDarkTheme,
             )
@@ -197,42 +220,33 @@ fun SurveyEditorPage(
 
 @Composable
 private fun SurveyEditorSectionContent(
-  uiState: SurveyEditorUiState,
-  detailsUiState: SurveyDetailsUiState,
-  sharingUiState: SurveySharingUiState,
-  datasetsUiState: SurveyDatasetsUiState,
-  navigationActions: SurveyNavigationActions,
-  lifecycleActions: SurveyLifecycleActions,
-  detailsActions: SurveyDetailsActions,
-  purposeActions: PurposeActions,
-  sharingActions: SharingActions,
-  datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
-  plotReviewActions: PlotReviewActions,
-  formCatalogActions: FormCatalogActions,
-  formDatasetLinkActions: FormDatasetLinkActions,
+  state: SurveyEditorPageState,
+  shellActions: SurveyEditorShellActions,
+  metadataActions: SurveyEditorMetadataActions,
+  contentActions: SurveyEditorContentActions,
   choiceDatasetCreation: ChoiceDatasetCreationState,
   isDarkTheme: Boolean,
 ) {
+  val uiState = state.editor
   when (val section = uiState.section) {
     SurveyEditorSection.Details ->
       SurveyDetailsPane(
-        uiState = detailsUiState,
+        uiState = state.details,
         issueCount = uiState.issueCount,
-        detailsActions = detailsActions,
-        purposeActions = purposeActions,
-        lifecycleActions = lifecycleActions,
-        navigationActions = navigationActions,
+        detailsActions = metadataActions.details,
+        purposeActions = metadataActions.purpose,
+        lifecycleActions = shellActions.lifecycle,
+        navigationActions = shellActions.navigation,
       )
-    SurveyEditorSection.Sharing -> SharingPane(sharingUiState, sharingActions)
+    SurveyEditorSection.Sharing -> SharingPane(state.sharing, metadataActions.sharing)
     is SurveyEditorSection.Form ->
       uiState.selectedForm?.let { entry ->
         SurveyFormSectionContent(
           entryKey = entry.key,
           uiState = uiState,
-          navigationActions = navigationActions,
-          formCatalogActions = formCatalogActions,
-          formDatasetLinkActions = formDatasetLinkActions,
+          navigationActions = shellActions.navigation,
+          formCatalogActions = contentActions.formCatalog,
+          formDatasetLinkActions = contentActions.formDatasetLink,
           choiceDatasetCreation = choiceDatasetCreation,
           isDarkTheme = isDarkTheme,
         )
@@ -241,13 +255,13 @@ private fun SurveyEditorSectionContent(
       uiState.selectedDataset?.let { dataset ->
         key(section.key) {
           EntityDatasetEditor(
-            uiState = datasetsUiState,
+            uiState = state.datasets,
             dataset = dataset,
-            datasetActions = datasetActions,
-            samplePlotActions = samplePlotActions,
-            plotReviewActions = plotReviewActions,
-            formDatasetLinkActions = formDatasetLinkActions,
-            navigationActions = navigationActions,
+            datasetActions = contentActions.dataset,
+            samplePlotActions = contentActions.samplePlot,
+            plotReviewActions = contentActions.plotReview,
+            formDatasetLinkActions = contentActions.formDatasetLink,
+            navigationActions = shellActions.navigation,
           )
         }
       }

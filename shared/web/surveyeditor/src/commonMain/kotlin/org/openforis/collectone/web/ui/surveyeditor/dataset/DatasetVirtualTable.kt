@@ -92,28 +92,42 @@ internal fun ScrollToExpandedDatasetGroupEffect(
   }
 }
 
+internal data class DatasetTableData(
+  val uiState: SurveyDatasetsUiState,
+  val actions: DatasetActions,
+  val dataset: EntityDataset,
+  val isMap: Boolean,
+  val tableCache: PagedEntityTableCache?,
+  val cacheRevision: Int,
+)
+
+internal data class DatasetTableLayout(
+  val displaySlots: List<GroupedTableColumn<DatasetTableColumn>>,
+  val columnWidths: List<Dp>,
+  val listState: LazyListState,
+  val horizontalScroll: ScrollState,
+  val rowIssues: Set<String>,
+  val rowEntityIds: List<String>,
+)
+
+internal data class DatasetTableInteraction(
+  val selectedRow: String?,
+  val editingCell: Pair<String, String>?,
+  val onEditingCellChange: (Pair<String, String>?) -> Unit,
+  val onToggleGroup: (String) -> Unit,
+  val onSelectRow: (String?) -> Unit,
+  val onViewportChanged: (IntRange, IntRange) -> Unit,
+)
+
 @Composable
 internal fun DatasetVirtualTable(
-  uiState: SurveyDatasetsUiState,
-  actions: DatasetActions,
-  dataset: EntityDataset,
-  isMap: Boolean,
-  displaySlots: List<GroupedTableColumn<DatasetTableColumn>>,
-  columnWidths: List<Dp>,
-  listState: LazyListState,
-  horizontalScroll: ScrollState,
-  selectedRow: String?,
-  rowIssues: Set<String>,
-  rowEntityIds: List<String>,
-  tableCache: PagedEntityTableCache?,
-  cacheRevision: Int,
-  editingCell: Pair<String, String>?,
-  onEditingCellChange: (Pair<String, String>?) -> Unit,
-  onToggleGroup: (String) -> Unit,
-  onSelectRow: (String?) -> Unit,
-  onViewportChanged: (IntRange, IntRange) -> Unit,
+  data: DatasetTableData,
+  layout: DatasetTableLayout,
+  interaction: DatasetTableInteraction,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dataset = data.dataset
+  val selectedRow = interaction.selectedRow
   val selectedIndex =
     remember(dataset.rows, selectedRow) {
       if (selectedRow == null) -1 else dataset.rows.indexOfFirst { it.key == selectedRow }
@@ -121,20 +135,25 @@ internal fun DatasetVirtualTable(
   VirtualDataTable(
     rowCount = dataset.rows.size,
     rowKey = { dataset.rows[it].key },
-    columnWidths = columnWidths,
-    listState = listState,
-    horizontalScroll = horizontalScroll,
+    columnWidths = layout.columnWidths,
+    listState = layout.listState,
+    horizontalScroll = layout.horizontalScroll,
     leadingWidth = IndexCellWidth,
-    trailingWidth = (if (isMap) GeometryCellWidth else 0.dp) + IndexCellWidth,
+    trailingWidth = (if (data.isMap) GeometryCellWidth else 0.dp) + IndexCellWidth,
     scrollToRowIndex = selectedIndex,
-    onVisibleWindowChanged = if (tableCache != null) onViewportChanged else null,
+    onVisibleWindowChanged = if (data.tableCache != null) interaction.onViewportChanged else null,
     modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-    emptyContent = { DatasetTableEmptyState(dataset, isMap) },
+    emptyContent = { DatasetTableEmptyState(dataset, data.isMap) },
     leadingHeader = { HeaderCell("#", IndexCellWidth) },
     headerCell = { colIndex, width ->
-      DatasetTableHeaderSlot(dataset, displaySlots[colIndex], width, onToggleGroup)
+      DatasetTableHeaderSlot(
+        dataset,
+        layout.displaySlots[colIndex],
+        width,
+        interaction.onToggleGroup,
+      )
     },
-    trailingHeader = { DatasetTableTrailingHeader(isMap) },
+    trailingHeader = { DatasetTableTrailingHeader(data.isMap) },
     rowModifier = { rowIndex ->
       val selected = dataset.rows[rowIndex].key == selectedRow
       Modifier.background(if (selected) colors.secondaryContainer else Color.Transparent)
@@ -145,40 +164,32 @@ internal fun DatasetVirtualTable(
       RowIndexCell(
         index = rowIndex,
         selected = selected,
-        hasIssue = row.key in rowIssues,
-        onClick = { onSelectRow(if (selected) null else row.key) },
+        hasIssue = row.key in layout.rowIssues,
+        onClick = { interaction.onSelectRow(if (selected) null else row.key) },
       )
     },
     cell = { rowIndex, colIndex, width ->
       DatasetTableCellSlot(
-        uiState = uiState,
-        actions = actions,
-        dataset = dataset,
+        data = data,
+        interaction = interaction,
         rowIndex = rowIndex,
         colIndex = colIndex,
-        slot = displaySlots[colIndex],
-        entityId = rowEntityIds[rowIndex],
+        slot = layout.displaySlots[colIndex],
+        entityId = layout.rowEntityIds[rowIndex],
         width = width,
-        selectedRow = selectedRow,
-        editingCell = editingCell,
-        onEditingCellChange = onEditingCellChange,
-        onSelectRow = onSelectRow,
-        tableCache = tableCache,
-        cacheRevision = cacheRevision,
-        onToggleGroup = onToggleGroup,
       )
     },
     trailingCell = { rowIndex ->
       DatasetTableTrailingSlot(
         dataset = dataset,
         row = dataset.rows[rowIndex],
-        isMap = isMap,
-        isReadOnly = uiState.isReadOnly,
+        isMap = data.isMap,
+        isReadOnly = data.uiState.isReadOnly,
         selectedRow = selectedRow,
-        editingCell = editingCell,
-        onEditingCellChange = onEditingCellChange,
-        onSelectRow = onSelectRow,
-        actions = actions,
+        editingCell = interaction.editingCell,
+        onEditingCellChange = interaction.onEditingCellChange,
+        onSelectRow = interaction.onSelectRow,
+        actions = data.actions,
       )
     },
   )

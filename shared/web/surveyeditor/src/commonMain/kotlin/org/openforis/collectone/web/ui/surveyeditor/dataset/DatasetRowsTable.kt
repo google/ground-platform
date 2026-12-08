@@ -150,32 +150,41 @@ internal fun RowsTableCard(
         Spacer(Modifier.height(8.dp))
       }
       DatasetVirtualTable(
-        uiState = uiState,
-        actions = actions,
-        dataset = dataset,
-        isMap = isMap,
-        displaySlots = displaySlots,
-        columnWidths = columnWidths,
-        listState = listState,
-        horizontalScroll = horizontalScroll,
-        selectedRow = selectedRow,
-        rowIssues = rowIssues,
-        rowEntityIds = rowEntityIds,
-        tableCache = tableCache,
-        cacheRevision = cacheRevision,
-        editingCell = editingCell,
-        onEditingCellChange = { editingCell = it },
-        onToggleGroup = { groupId -> groupState.toggle(groupId, false) },
-        onSelectRow = onSelectRow,
-        onViewportChanged = { rowRange, colRange ->
-          tableCache?.onViewportChanged(
-            scope = scope,
-            rowRange = rowRange,
-            colRange = colRange,
+        data =
+          DatasetTableData(
+            uiState = uiState,
+            actions = actions,
+            dataset = dataset,
+            isMap = isMap,
+            tableCache = tableCache,
+            cacheRevision = cacheRevision,
+          ),
+        layout =
+          DatasetTableLayout(
+            displaySlots = displaySlots,
+            columnWidths = columnWidths,
+            listState = listState,
+            horizontalScroll = horizontalScroll,
+            rowIssues = rowIssues,
             rowEntityIds = rowEntityIds,
-            columnKeys = slotRuntimeKeys,
-          )
-        },
+          ),
+        interaction =
+          DatasetTableInteraction(
+            selectedRow = selectedRow,
+            editingCell = editingCell,
+            onEditingCellChange = { editingCell = it },
+            onToggleGroup = { groupId -> groupState.toggle(groupId, false) },
+            onSelectRow = onSelectRow,
+            onViewportChanged = { rowRange, colRange ->
+              tableCache?.onViewportChanged(
+                scope = scope,
+                rowRange = rowRange,
+                colRange = colRange,
+                rowEntityIds = rowEntityIds,
+                columnKeys = slotRuntimeKeys,
+              )
+            },
+          ),
       )
     }
   }

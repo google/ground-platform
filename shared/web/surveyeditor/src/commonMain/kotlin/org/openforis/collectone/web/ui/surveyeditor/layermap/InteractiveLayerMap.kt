@@ -145,39 +145,59 @@ fun InteractiveLayerMapCard(
   InteractiveLayerMapCardContent(
     dataset = dataset,
     selectedRow = selectedRow,
-    geometryEditable = geometryEditable,
-    featureNoun = featureNoun,
-    showLabels = showLabels,
-    emptyCamera = emptyCamera,
-    showAddButtonInHeader = showAddButtonInHeader,
-    backdropPolygons = backdropPolygons,
-    isExamplePreview = isExamplePreview,
-    cameraState = cameraState,
-    stateMachine = stateMachine,
-    interactionState = interactionState,
-    onBasemapChange = { basemap ->
-      persistedBasemap = basemap
-      stateMachine.setBasemap(basemap)
-    },
+    config =
+      LayerMapDisplayConfig(
+        geometryEditable = geometryEditable,
+        featureNoun = featureNoun,
+        showLabels = showLabels,
+        emptyCamera = emptyCamera,
+        showAddButtonInHeader = showAddButtonInHeader,
+        backdropPolygons = backdropPolygons,
+        isExamplePreview = isExamplePreview,
+      ),
+    controller =
+      LayerMapController(
+        cameraState = cameraState,
+        stateMachine = stateMachine,
+        interactionState = interactionState,
+        onBasemapChange = { basemap ->
+          persistedBasemap = basemap
+          stateMachine.setBasemap(basemap)
+        },
+      ),
     modifier = modifier,
   )
 }
+
+private data class LayerMapDisplayConfig(
+  val geometryEditable: Boolean,
+  val featureNoun: MapFeatureNoun?,
+  val showLabels: Boolean,
+  val emptyCamera: CameraPosition,
+  val showAddButtonInHeader: Boolean,
+  val backdropPolygons: List<List<LatLng>>,
+  val isExamplePreview: Boolean,
+)
+
+private data class LayerMapController(
+  val cameraState: MapCameraState,
+  val stateMachine: LayerMapStateMachine,
+  val interactionState: LayerMapInteractionState,
+  val onBasemapChange: (EditorBasemap) -> Unit,
+)
+
+private data class LayerMapViewportActions(
+  val onZoomIn: () -> Unit,
+  val onZoomOut: () -> Unit,
+  val onFit: () -> Unit,
+)
 
 @Composable
 private fun InteractiveLayerMapCardContent(
   dataset: EntityDataset,
   selectedRow: String?,
-  geometryEditable: Boolean,
-  featureNoun: MapFeatureNoun?,
-  showLabels: Boolean,
-  emptyCamera: CameraPosition,
-  showAddButtonInHeader: Boolean,
-  backdropPolygons: List<List<LatLng>>,
-  isExamplePreview: Boolean,
-  cameraState: MapCameraState,
-  stateMachine: LayerMapStateMachine,
-  interactionState: LayerMapInteractionState,
-  onBasemapChange: (EditorBasemap) -> Unit,
+  config: LayerMapDisplayConfig,
+  controller: LayerMapController,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -190,9 +210,9 @@ private fun InteractiveLayerMapCardContent(
       dataset = dataset,
       selectedRow = selectedRow,
       layerColor = layerColor,
-      basemap = interactionState.basemap,
-      backdropPolygons = backdropPolygons,
-      isExamplePreview = isExamplePreview,
+      basemap = controller.interactionState.basemap,
+      backdropPolygons = config.backdropPolygons,
+      isExamplePreview = config.isExamplePreview,
     )
 
   ElevatedCard(
@@ -202,42 +222,48 @@ private fun InteractiveLayerMapCardContent(
     Column(modifier = Modifier.fillMaxSize()) {
       MapToolbar(
         dataset = dataset,
-        editable = geometryEditable,
-        isExamplePreview = isExamplePreview,
-        featureNoun = featureNoun,
-        showAddButtonInHeader = showAddButtonInHeader,
-        tool = interactionState.tool,
-        draftSize = interactionState.draftVertexCount,
-        onStartDrawing = stateMachine::startDrawing,
-        onUndo = stateMachine::undoVertex,
-        onFinish = { stateMachine.finishDraft() },
-        onCancel = stateMachine::cancelDrawing,
+        editable = config.geometryEditable,
+        isExamplePreview = config.isExamplePreview,
+        featureNoun = config.featureNoun,
+        showAddButtonInHeader = config.showAddButtonInHeader,
+        tool = controller.interactionState.tool,
+        draftSize = controller.interactionState.draftVertexCount,
+        onStartDrawing = controller.stateMachine::startDrawing,
+        onUndo = controller.stateMachine::undoVertex,
+        onFinish = { controller.stateMachine.finishDraft() },
+        onCancel = controller.stateMachine::cancelDrawing,
       )
       LayerMapViewport(
         content = content,
-        cameraState = cameraState,
         dataset = dataset,
         selectedRow = selectedRow,
-        geometryEditable = geometryEditable,
-        showLabels = showLabels,
         layerColor = layerColor,
-        interactionState = interactionState,
-        onBasemap = onBasemapChange,
-        isExamplePreview = isExamplePreview,
-        stateMachine = stateMachine,
-        onZoomIn = {
-          scope.launch {
-            val focus =
-              zoomInFocusPoint(currentDataset, currentSelected, cameraState.position.center)
-            cameraState.zoomBy(1.0, focus)
-          }
-        },
-        onZoomOut = { scope.launch { cameraState.zoomBy(-1.0) } },
-        onFit = {
-          scope.launch {
-            cameraState.fitLayerFeatures(currentDataset, backdropPolygons, emptyCamera)
-          }
-        },
+        config = config,
+        controller = controller,
+        viewportActions =
+          LayerMapViewportActions(
+            onZoomIn = {
+              scope.launch {
+                val focus =
+                  zoomInFocusPoint(
+                    currentDataset,
+                    currentSelected,
+                    controller.cameraState.position.center,
+                  )
+                controller.cameraState.zoomBy(1.0, focus)
+              }
+            },
+            onZoomOut = { scope.launch { controller.cameraState.zoomBy(-1.0) } },
+            onFit = {
+              scope.launch {
+                controller.cameraState.fitLayerFeatures(
+                  currentDataset,
+                  config.backdropPolygons,
+                  config.emptyCamera,
+                )
+              }
+            },
+          ),
       )
     }
   }
@@ -357,27 +383,23 @@ private fun rememberLayerMapContent(
 @Composable
 private fun LayerMapViewport(
   content: MapContent,
-  cameraState: MapCameraState,
   dataset: EntityDataset,
   selectedRow: String?,
-  geometryEditable: Boolean,
-  showLabels: Boolean,
   layerColor: Color,
-  interactionState: LayerMapInteractionState,
-  onBasemap: (EditorBasemap) -> Unit,
-  isExamplePreview: Boolean,
-  stateMachine: LayerMapStateMachine,
-  onZoomIn: () -> Unit,
-  onZoomOut: () -> Unit,
-  onFit: () -> Unit,
+  config: LayerMapDisplayConfig,
+  controller: LayerMapController,
+  viewportActions: LayerMapViewportActions,
 ) {
   val density = LocalDensity.current.density
+  val interactionState = controller.interactionState
+  val stateMachine = controller.stateMachine
+  val cameraState = controller.cameraState
   val hint =
     interactionState.deriveHint(
       geometryType = dataset.geometryType,
       hasSelection = selectedRow != null,
-      geometryEditable = geometryEditable,
-      isExamplePreview = isExamplePreview,
+      geometryEditable = config.geometryEditable,
+      isExamplePreview = config.isExamplePreview,
     )
   Box(
     modifier =
@@ -431,23 +453,23 @@ private fun LayerMapViewport(
       cameraState = cameraState,
       dataset = dataset,
       selectedRow = selectedRow,
-      geometryEditable = geometryEditable,
-      showLabels = showLabels,
+      geometryEditable = config.geometryEditable,
+      showLabels = config.showLabels,
       layerColor = layerColor,
       tool = interactionState.tool,
       draft = interactionState.draft,
       hover = interactionState.hover,
-      isExamplePreview = isExamplePreview,
+      isExamplePreview = config.isExamplePreview,
     )
     MapOverlays(
       camera = cameraState.position,
       basemap = interactionState.basemap,
-      onBasemap = onBasemap,
+      onBasemap = controller.onBasemapChange,
       hoverLatLng = stateMachine.hoverLatLng(),
       hint = stringResource(hint.toStringResource()),
-      onZoomIn = onZoomIn,
-      onZoomOut = onZoomOut,
-      onFit = onFit,
+      onZoomIn = viewportActions.onZoomIn,
+      onZoomOut = viewportActions.onZoomOut,
+      onFit = viewportActions.onFit,
     )
   }
 }

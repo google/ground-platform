@@ -214,37 +214,51 @@ fun EntityDatasetEditor(
     )
     DatasetEditorBody(
       uiState = uiState,
-      datasetActions = datasetActions,
-      samplePlotActions = samplePlotActions,
-      plotReviewActions = plotReviewActions,
-      formDatasetLinkActions = formDatasetLinkActions,
-      navigationActions = navigationActions,
-      dataset = dataset,
-      isMap = isMap,
-      tableColumns = tableColumns,
-      extraRemoteColumns = extraRemoteColumns,
-      tableCache = tableCache,
-      issues = issues,
+      actions =
+        DatasetEditorActions(
+          dataset = datasetActions,
+          samplePlot = samplePlotActions,
+          plotReview = plotReviewActions,
+          formDatasetLink = formDatasetLinkActions,
+          navigation = navigationActions,
+        ),
+      content =
+        DatasetEditorContent(
+          dataset = dataset,
+          isMap = isMap,
+          tableColumns = tableColumns,
+          extraRemoteColumns = extraRemoteColumns,
+          tableCache = tableCache,
+          issues = issues,
+        ),
       selectedRow = selectedRow,
       onSelectRow = { selectedRow = it },
     )
   }
 }
 
+private data class DatasetEditorActions(
+  val dataset: DatasetActions,
+  val samplePlot: SamplePlotActions,
+  val plotReview: PlotReviewActions,
+  val formDatasetLink: FormDatasetLinkActions,
+  val navigation: SurveyNavigationActions,
+)
+
+private data class DatasetEditorContent(
+  val dataset: EntityDataset,
+  val isMap: Boolean,
+  val tableColumns: List<DatasetTableColumn>,
+  val extraRemoteColumns: List<EntityProperty>,
+  val tableCache: PagedEntityTableCache?,
+  val issues: List<DatasetIssueText>,
+)
+
 @Composable
 private fun DatasetEditorBody(
   uiState: SurveyDatasetsUiState,
-  datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
-  plotReviewActions: PlotReviewActions,
-  formDatasetLinkActions: FormDatasetLinkActions,
-  navigationActions: SurveyNavigationActions,
-  dataset: EntityDataset,
-  isMap: Boolean,
-  tableColumns: List<DatasetTableColumn>,
-  extraRemoteColumns: List<EntityProperty>,
-  tableCache: PagedEntityTableCache?,
-  issues: List<DatasetIssueText>,
+  actions: DatasetEditorActions,
+  content: DatasetEditorContent,
   selectedRow: String?,
   onSelectRow: (String?) -> Unit,
 ) {
@@ -256,24 +270,24 @@ private fun DatasetEditorBody(
       modifier = Modifier.weight(1f).fillMaxHeight(),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      if (isMap) {
+      if (content.isMap) {
         InteractiveLayerMapCard(
-          editor = datasetActions,
-          dataset = dataset,
+          editor = actions.dataset,
+          dataset = content.dataset,
           selectedRow = selectedRow,
           onSelectRow = onSelectRow,
           modifier = Modifier.fillMaxWidth().weight(1.4f),
           backdropPolygons = uiState.details.surveyArea?.parts.orEmpty(),
-          geometryEditable = !dataset.isGenerated && !uiState.isReadOnly,
+          geometryEditable = !content.dataset.isGenerated && !uiState.isReadOnly,
         )
       }
       RowsTableCard(
         uiState = uiState,
-        actions = datasetActions,
-        dataset = dataset,
-        tableColumns = tableColumns,
-        tableCache = tableCache,
-        issues = issues,
+        actions = actions.dataset,
+        dataset = content.dataset,
+        tableColumns = content.tableColumns,
+        tableCache = content.tableCache,
+        issues = content.issues,
         selectedRow = selectedRow,
         onSelectRow = onSelectRow,
         modifier = Modifier.fillMaxWidth().weight(1f),
@@ -281,13 +295,13 @@ private fun DatasetEditorBody(
     }
     DatasetSettingsPanel(
       uiState = uiState,
-      datasetActions = datasetActions,
-      samplePlotActions = samplePlotActions,
-      plotReviewActions = plotReviewActions,
-      formDatasetLinkActions = formDatasetLinkActions,
-      navigationActions = navigationActions,
-      dataset = dataset,
-      extraRemoteProperties = extraRemoteColumns,
+      datasetActions = actions.dataset,
+      samplePlotActions = actions.samplePlot,
+      plotReviewActions = actions.plotReview,
+      formDatasetLinkActions = actions.formDatasetLink,
+      navigationActions = actions.navigation,
+      dataset = content.dataset,
+      extraRemoteProperties = content.extraRemoteColumns,
       modifier = Modifier.width(380.dp).fillMaxHeight(),
     )
   }

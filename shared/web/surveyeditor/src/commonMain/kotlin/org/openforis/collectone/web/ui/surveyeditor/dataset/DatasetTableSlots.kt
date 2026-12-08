@@ -59,7 +59,6 @@ import org.openforis.collectone.web.ui.common.table.ExpandedGroupAccentStrip
 import org.openforis.collectone.web.ui.common.table.ExpandedGroupCollapseButton
 import org.openforis.collectone.web.ui.common.table.VirtualTableLoadingCell
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
-import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 
 private const val GEOMETRY_COLUMN_KEY = "__geometry__"
 
@@ -132,59 +131,45 @@ internal fun DatasetTableHeaderSlot(
 
 @Composable
 internal fun DatasetTableCellSlot(
-  uiState: SurveyDatasetsUiState,
-  actions: DatasetActions,
-  dataset: EntityDataset,
+  data: DatasetTableData,
+  interaction: DatasetTableInteraction,
   rowIndex: Int,
   colIndex: Int,
   slot: GroupedTableColumn<DatasetTableColumn>,
   entityId: String,
   width: Dp,
-  selectedRow: String?,
-  editingCell: Pair<String, String>?,
-  onEditingCellChange: (Pair<String, String>?) -> Unit,
-  onSelectRow: (String?) -> Unit,
-  tableCache: PagedEntityTableCache?,
-  cacheRevision: Int,
-  onToggleGroup: (String) -> Unit,
 ) {
   when (slot) {
     is GroupedTableColumn.CollapsedGroup ->
       CollapsedColumnGroupBodyCell(
         width = width,
         height = CellHeight,
-        onExpand = { onToggleGroup(slot.group.id) },
+        onExpand = { interaction.onToggleGroup(slot.group.id) },
       )
     is GroupedTableColumn.Single -> {
       // Read cacheRevision before resolving loadState so tile loads invalidate visible
       // cells and pass immutable TableCellLoadState directly into DatasetTableBodyCell.
-      val row = dataset.rows[rowIndex]
+      val row = data.dataset.rows[rowIndex]
       val col = slot.item
       val loadState =
         resolveEditorCellLoadState(
-          dataset = dataset,
+          dataset = data.dataset,
           row = row,
           column = col,
           entityId = entityId,
           rowIndex = rowIndex,
           colIndex = colIndex,
-          tableCache = tableCache,
-          cacheRevision = cacheRevision,
+          tableCache = data.tableCache,
+          cacheRevision = data.cacheRevision,
         )
       DatasetTableBodyCell(
-        uiState = uiState,
-        actions = actions,
-        dataset = dataset,
+        data = data,
+        interaction = interaction,
         row = row,
         column = col,
         entityId = entityId,
         loadState = loadState,
         width = width,
-        selected = row.key == selectedRow,
-        editingCell = editingCell,
-        onEditingCellChange = onEditingCellChange,
-        onSelectRow = onSelectRow,
-        tableCache = tableCache,
       )
     }
   }
@@ -244,44 +229,40 @@ private fun DatasetTableHeaderCell(
 
 @Composable
 private fun DatasetTableBodyCell(
-  uiState: SurveyDatasetsUiState,
-  actions: DatasetActions,
-  dataset: EntityDataset,
+  data: DatasetTableData,
+  interaction: DatasetTableInteraction,
   row: EntityRow,
   column: DatasetTableColumn,
   entityId: String,
   loadState: TableCellLoadState,
   width: Dp,
-  selected: Boolean,
-  editingCell: Pair<String, String>?,
-  onEditingCellChange: (Pair<String, String>?) -> Unit,
-  onSelectRow: (String?) -> Unit,
-  tableCache: PagedEntityTableCache?,
 ) {
   val colors = MaterialTheme.colorScheme
+  val selected = row.key == interaction.selectedRow
   val cellTextColor = if (selected) colors.onSecondaryContainer else colors.onSurface
+  val editingCell = interaction.editingCell
   when (loadState) {
     TableCellLoadState.Loading -> VirtualTableLoadingCell(width = width, height = CellHeight)
     is TableCellLoadState.Loaded ->
       DatasetPropertyCell(
-        dataset = dataset,
+        dataset = data.dataset,
         property = column.property,
         value = loadState.value,
         width = width,
-        isReadOnly = uiState.isReadOnly || column.isRemoteOnly,
+        isReadOnly = data.uiState.isReadOnly || column.isRemoteOnly,
         editing = !column.isRemoteOnly && editingCell == row.key to column.property.name,
         textColor = cellTextColor,
-        onSelectRow = { onSelectRow(row.key) },
+        onSelectRow = { interaction.onSelectRow(row.key) },
         onStartEditing = {
-          onSelectRow(row.key)
-          onEditingCellChange(row.key to column.property.name)
+          interaction.onSelectRow(row.key)
+          interaction.onEditingCellChange(row.key to column.property.name)
         },
         onStopEditing = {
-          if (editingCell == row.key to column.property.name) onEditingCellChange(null)
+          if (editingCell == row.key to column.property.name) interaction.onEditingCellChange(null)
         },
         onValueChange = { newValue ->
-          tableCache?.putLocalValue(entityId, column.runtimeKey, newValue)
-          actions.updateCell(dataset.key, row.key, column.property.name, newValue)
+          data.tableCache?.putLocalValue(entityId, column.runtimeKey, newValue)
+          data.actions.updateCell(data.dataset.key, row.key, column.property.name, newValue)
         },
       )
   }
