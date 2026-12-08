@@ -22,6 +22,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.forms.DataType
@@ -490,5 +491,38 @@ class DataCollectionViewModelActionsTest {
     assertFalse(f.uiState.isDataCollectionFormOpen)
     f.viewModel.reset()
     assertEquals(customDef, f.uiState.openForm.customFormDef)
+  }
+
+  @Test
+  fun updateCustomFormDef_doesNotFallBackToFirstFormWhenOpenFormMissing() {
+    val f = DataCollectionFixture()
+    val surveyId = f.uiState.survey.activeSurveyId
+    val forms = f.uiState.survey.forms
+    assertTrue(forms.size >= 2, "Expected at least two forms in sample survey")
+    val targetForm = forms.last()
+
+    f.viewModel.launchFormFromFab(targetForm.id)
+    val controllerBefore = assertNotNull(f.viewModel.activeFormRunner.value)
+
+    val editorRepo =
+      org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl(f.store)
+    runNow {
+      val draft = editorRepo.getDraft(surveyId)
+      editorRepo.saveDraft(
+        surveyId,
+        draft.copy(
+          forms =
+            draft.forms.filterNot { it.key == targetForm.id || it.form.formId == targetForm.id }
+        ),
+      )
+    }
+    assertNull(f.uiState.activeDataCollectionForm)
+
+    val customDef =
+      XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
+    f.viewModel.updateCustomFormDef(customDef, isPreset = true)
+
+    assertEquals(customDef, f.uiState.openForm.customFormDef)
+    assertSame(controllerBefore, f.viewModel.activeFormRunner.value)
   }
 }

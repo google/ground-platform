@@ -587,7 +587,7 @@ class DataCollectionViewModel(
     session.update { it.copy(customFormDef = formDef) }
     val current = ui
     if (!relaunchOpenForm || !current.isDataCollectionFormOpen) return
-    val form = current.activeDataCollectionForm ?: current.survey.forms.firstOrNull() ?: return
+    val form = current.activeDataCollectionForm ?: return
     setController(
       formWizardFor(
         launchForm.relaunch(
