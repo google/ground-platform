@@ -13069,6 +13069,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "land_use",
@@ -13376,6 +13377,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "land_use",
@@ -14190,6 +14192,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "sample_plots",
@@ -14811,6 +14814,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "sample_plots",
@@ -16266,6 +16270,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "commodity_type",
@@ -16756,6 +16761,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "commodity_type",
@@ -20149,6 +20155,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "shade_species",
@@ -23984,6 +23991,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "shade_species",
@@ -28609,6 +28617,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "interpretation_plots",
@@ -29296,6 +29305,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "interpretation_plots",
@@ -30859,6 +30869,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "shade_species",
@@ -34236,6 +34247,7 @@
                   }
                 ]
               },
+              "entitiesVersion": "2024.1.0",
               "secondaryInstances": [
                 {
                   "id": "shade_species",
