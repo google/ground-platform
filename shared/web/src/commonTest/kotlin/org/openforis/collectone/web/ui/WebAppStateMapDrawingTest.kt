@@ -26,7 +26,6 @@ import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
 import org.openforis.collectone.app.ui.map.SurveyMarker
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
-import org.openforis.collectone.app.ui.map.mainSurveyMap
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
@@ -49,15 +48,28 @@ class WebAppStateMapDrawingTest {
   private fun SurveyMap.overlayIds() =
     content.sources.first { it.id == SurveyMapContent.OVERLAY_SOURCE }.features.map { it.id }
 
+  private fun WebAppState.mainSurveyMap(showNavigation: Boolean): SurveyMap =
+    SurveyMapContent.main(
+      uiState = viewModels.surveyMap.uiState.value,
+      imagery = viewModels.surveyMapImagery.uiState.value,
+      pendingIds = viewModels.uploads.uiState.value.pendingUploadEntityIds,
+      showNavigation = showNavigation,
+      draftGeometry = formMap.draftGeometry,
+      formGeometries =
+        formMap.formGeometries(
+          viewModels.dataCollection.uiState.value.openForm.formGeometryOverlays
+        ),
+    )
+
   @Test
   fun webMapDrawing_pointIsPlacedByOneClick_andDrawingStopsWithTheForm() {
     val state = webAppWithWorkbenchForms()
-    val host = state.viewModels.dataCollection.webMapDrawing
+    val host = state.formMap.drawingHost
     assertFalse(host.isDrawing)
 
     // Clicks do nothing until a question asks to be drawn.
-    state.viewModels.dataCollection.addWebMapDrawingVertex(LatLng(-1.29, 36.82))
-    assertNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
+    state.formMap.addDrawingVertex(LatLng(-1.29, 36.82))
+    assertNull(state.formMap.draftGeometry)
 
     state.viewModels.dataCollection.launchFormForEntity(
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
@@ -71,12 +83,9 @@ class WebAppStateMapDrawingTest {
     assertTrue(host.isDrawing)
     assertEquals(path, host.activeDrawingPath)
     assertEquals(MapDrawingKind.POINT, host.activeDrawingKind)
-    assertEquals(
-      MapDrawingKind.POINT,
-      state.viewModels.dataCollection.uiState.value.webMapDraftGeometry?.kind,
-    )
+    assertEquals(MapDrawingKind.POINT, state.formMap.draftGeometry?.kind)
 
-    state.viewModels.dataCollection.addWebMapDrawingVertex(LatLng(-1.29, 36.82))
+    state.formMap.addDrawingVertex(LatLng(-1.29, 36.82))
     val placed =
       mapDrawingVertices(controller.formState.fieldStates.getValue(path), MapDrawingKind.POINT)
     assertEquals(1, placed.size)
@@ -84,25 +93,26 @@ class WebAppStateMapDrawingTest {
     assertEquals(36.82, placed.single().longitude)
     // One click places a point and ends the drawing.
     assertFalse(host.isDrawing)
-    assertNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
+    assertNull(state.formMap.draftGeometry)
 
     // Closing the form while a line is being drawn cancels the drawing.
     host.startDrawing("/data/riparian_transect", MapDrawingKind.LINE)
     assertTrue(host.isDrawing)
     state.viewModels.dataCollection.closeActiveFormRunner()
     assertFalse(host.isDrawing)
-    assertNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
+    assertNull(state.formMap.draftGeometry)
   }
 
   @Test
   fun webMapDrawing_anUnfinishedDrawing_keepsTheSubmissionFromBeingRecorded() {
     val drawing = PolygonDrawing()
     val dataCollection = drawing.dataCollection
+    val webActions = drawing.state.dataCollectionActions
     val corners = listOf(LatLng(-1.29, 36.82), LatLng(-1.29, 36.83), LatLng(-1.30, 36.83))
-    corners.forEach(dataCollection::addWebMapDrawingVertex)
+    corners.forEach(drawing.state.formMap::addDrawingVertex)
     assertTrue(drawing.host.isDrawingUnfinished)
 
-    dataCollection.completeActiveFormSubmission(drawing.controller.formState.recordInstance)
+    webActions.completeActiveFormSubmission(drawing.controller.formState.recordInstance)
 
     val heldBack = dataCollection.uiState.value
     assertTrue(heldBack.isDataCollectionFormOpen)
@@ -118,9 +128,9 @@ class WebAppStateMapDrawingTest {
     )
 
     // Once the ring is closed the drawing is finished and the submission is recorded.
-    dataCollection.addWebMapDrawingVertex(corners.first())
+    drawing.state.formMap.addDrawingVertex(corners.first())
     assertFalse(drawing.host.isDrawingUnfinished)
-    dataCollection.completeActiveFormSubmission(drawing.controller.formState.recordInstance)
+    webActions.completeActiveFormSubmission(drawing.controller.formState.recordInstance)
 
     val recorded = dataCollection.uiState.value
     assertTrue(
@@ -136,7 +146,7 @@ class WebAppStateMapDrawingTest {
     val state = webAppWithWorkbenchForms()
     val dataCollection = state.viewModels.dataCollection
     val path = "/data/plot_boundary"
-    val host = dataCollection.webMapDrawing
+    val host = state.formMap.drawingHost
 
     init {
       dataCollection.launchFormForEntity(
@@ -162,12 +172,12 @@ class WebAppStateMapDrawingTest {
     fun answer() =
       mapDrawingVertices(controller.formState.fieldStates.getValue(path), MapDrawingKind.POLYGON)
 
-    fun draft() = dataCollection.uiState.value.webMapDraftGeometry
+    fun draft() = state.formMap.draftGeometry
 
     fun click(latitude: Double, longitude: Double) =
-      dataCollection.addWebMapDrawingVertex(LatLng(latitude, longitude))
+      state.formMap.addDrawingVertex(LatLng(latitude, longitude))
 
-    fun overlayIds() = state.viewModels.mainSurveyMap(showNavigation = false).overlayIds()
+    fun overlayIds() = state.mainSurveyMap(showNavigation = false).overlayIds()
   }
 
   private fun kindOf(features: List<MapFeature>, id: String) =
@@ -276,7 +286,11 @@ class WebAppStateMapDrawingTest {
   @Test
   fun webFormGeometries_followTheOpenForm_andSkipTheOneBeingDrawn() {
     val state = webAppWithWorkbenchForms()
-    assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
+    fun webFormGeometries() =
+      state.formMap.formGeometries(
+        state.viewModels.dataCollection.uiState.value.openForm.formGeometryOverlays
+      )
+    assertTrue(webFormGeometries().isEmpty())
 
     // Launching a new form starts with empty geometry answers until populated.
     state.viewModels.dataCollection.launchFormForEntity(
@@ -284,13 +298,12 @@ class WebAppStateMapDrawingTest {
       formId = "form-shade-canopy-audit",
     )
     val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
-    assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
+    assertTrue(webFormGeometries().isEmpty())
 
     // Populate a point, a line, and a polygon.
     populateSampleFormGeometries(controller)
 
-    val byPath =
-      state.viewModels.dataCollection.uiState.value.webFormGeometries.associateBy { it.path }
+    val byPath = webFormGeometries().associateBy { it.path }
     val point = assertNotNull(byPath["/data/plot_center_gps"])
     val line = assertNotNull(byPath["/data/riparian_transect"])
     val polygon = assertNotNull(byPath["/data/plot_boundary"])
@@ -308,29 +321,23 @@ class WebAppStateMapDrawingTest {
     controller.setMapDrawingVertices("/data/riparian_transect", MapDrawingKind.LINE, emptyList())
     assertEquals(
       setOf("/data/plot_center_gps", "/data/plot_boundary"),
-      state.viewModels.dataCollection.uiState.value.webFormGeometries.map { it.path }.toSet(),
+      webFormGeometries().map { it.path }.toSet(),
     )
 
     // The question being drawn is left to the draft overlay, and comes back after Done.
-    state.viewModels.dataCollection.webMapDrawing.startDrawing(
-      "/data/plot_boundary",
-      MapDrawingKind.POLYGON,
-    )
-    assertEquals(
-      listOf("/data/plot_center_gps"),
-      state.viewModels.dataCollection.uiState.value.webFormGeometries.map { it.path },
-    )
-    state.viewModels.dataCollection.webMapDrawing.stopDrawing()
+    state.formMap.drawingHost.startDrawing("/data/plot_boundary", MapDrawingKind.POLYGON)
+    assertEquals(listOf("/data/plot_center_gps"), webFormGeometries().map { it.path })
+    state.formMap.drawingHost.stopDrawing()
     assertEquals(
       setOf("/data/plot_center_gps", "/data/plot_boundary"),
-      state.viewModels.dataCollection.uiState.value.webFormGeometries.map { it.path }.toSet(),
+      webFormGeometries().map { it.path }.toSet(),
     )
 
     assertFormGeometriesOnMainMap(state, polygon.title)
 
     // Closing the form clears the overlay.
     state.viewModels.dataCollection.closeActiveFormRunner()
-    assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
+    assertTrue(webFormGeometries().isEmpty())
   }
 
   private fun populateSampleFormGeometries(
@@ -362,7 +369,7 @@ class WebAppStateMapDrawingTest {
 
   private fun assertFormGeometriesOnMainMap(state: WebAppState, polygonTitle: String) {
     // The main map shows them as form-geometry features (above entities) with a title label.
-    val map = state.viewModels.mainSurveyMap(showNavigation = false)
+    val map = state.mainSurveyMap(showNavigation = false)
     val overlay =
       map.content.sources
         .first { it.id == SurveyMapContent.OVERLAY_SOURCE }
@@ -389,13 +396,13 @@ class WebAppStateMapDrawingTest {
   @Test
   fun frameGeometry_requestsBoundsContainingEveryVertex_withIncreasingTokens() {
     val state = webAppWithWorkbenchForms()
-    val host = state.viewModels.dataCollection.webMapDrawing
+    val host = state.formMap.drawingHost
     assertTrue(host.canFrameGeometry)
-    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
+    assertNull(state.formMap.uiState.value.framingRequest)
 
     // No form open: nothing to frame.
     host.frameGeometry("/data/plot_boundary", MapDrawingKind.POLYGON)
-    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
+    assertNull(state.formMap.uiState.value.framingRequest)
 
     state.viewModels.dataCollection.launchFormForEntity(
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
@@ -424,8 +431,7 @@ class WebAppStateMapDrawingTest {
     assertTrue(polygonVertices.size >= 3)
 
     host.frameGeometry("/data/plot_boundary", MapDrawingKind.POLYGON)
-    val polygonRequest =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
+    val polygonRequest = assertNotNull(state.formMap.uiState.value.framingRequest)
     polygonVertices.forEach { vertex ->
       assertTrue(LatLng(vertex.latitude, vertex.longitude) in polygonRequest.bounds, "$vertex")
     }
@@ -434,22 +440,20 @@ class WebAppStateMapDrawingTest {
 
     // A point frames as zero-size bounds at the point, zoomed in less far.
     host.frameGeometry("/data/plot_center_gps", MapDrawingKind.POINT)
-    val pointRequest =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
+    val pointRequest = assertNotNull(state.formMap.uiState.value.framingRequest)
     assertTrue(pointRequest.token > polygonRequest.token)
     assertEquals(LatLng(-1.292066, 36.821946), pointRequest.bounds.center)
     assertEquals(16.0, pointRequest.maxZoom)
 
     // Framing the same geometry again re-fires with a new token.
     host.frameGeometry("/data/plot_center_gps", MapDrawingKind.POINT)
-    val again =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
+    val again = assertNotNull(state.formMap.uiState.value.framingRequest)
     assertTrue(again.token > pointRequest.token)
     assertEquals(pointRequest.bounds, again.bounds)
 
     // An empty answer has nothing to frame and leaves the last request alone.
     controller.setMapDrawingVertices("/data/riparian_transect", MapDrawingKind.LINE, emptyList())
     host.frameGeometry("/data/riparian_transect", MapDrawingKind.LINE)
-    assertEquals(again, state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
+    assertEquals(again, state.formMap.uiState.value.framingRequest)
   }
 }

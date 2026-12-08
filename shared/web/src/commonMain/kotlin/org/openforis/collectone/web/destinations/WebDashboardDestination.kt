@@ -111,6 +111,7 @@ internal fun WebDashboardDestination(
   WebDashboardPage(
     uiState = uiState,
     actions = guarded.actions,
+    drawingHost = web.formMap.drawingHost,
     onOpenInGoogleEarth =
       if (hasGoogleEarthForms) ({ openSurveyInGoogleEarth(viewModels.dashboardExports) }) else null,
     toolbar = {
@@ -162,6 +163,7 @@ private fun collectWebDashboardUiState(
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
   val recordSharingUiState by viewModels.recordSharing.uiState.collectAsState()
+  val formMapUiState by web.formMap.uiState.collectAsState()
   return WebDashboardUiState(
     dashboard = records.dashboard,
     exports = exportsUiState,
@@ -171,6 +173,7 @@ private fun collectWebDashboardUiState(
     map = records.map,
     mapImagery = viewModels.surveyMapImagery.uiState.collectAsState().value,
     timeSeries = timeSeriesUiState,
+    formMap = formMapUiState,
     impactMessage = impactUiState.message,
     hasCompletedInitialSync = hasCompletedInitialSync,
     canCollectData = canCollectData,
@@ -191,6 +194,8 @@ private fun DashboardDataCollectionCard(
   WebDataCollectionCard(
     uiState = uiState.dataCollection,
     formRunner = activeRunner,
+    drawingHost = web.formMap.drawingHost,
+    focusRequest = uiState.formMap.focusRequest,
     actions = actions.dataCollection,
     userGpsCoordinatesLabel = uiState.map.camera.userGpsCoordinatesLabel,
     onCollapse = onCollapse,
@@ -274,11 +279,12 @@ private fun rememberGuardedDashboardControllers(
       WebDashboardActions(
         dashboard = viewModels.dashboard,
         exports = viewModels.dashboardExports,
-        dataCollection = viewModels.dataCollection,
+        dataCollection = web.dataCollectionActions,
         recordSharing = viewModels.recordSharing,
         map = GuardedSurveyMapActions(viewModels.surveyMap, exitGuard),
         mapImagery = viewModels.surveyMapImagery,
         timeSeries = timeSeries,
+        formMap = web.formMap,
         dismissImpactMessage = impact::dismissMessage,
         requestCloseForm = exitGuard::requestCloseForm,
         onManageForms = onManageForms,

@@ -61,6 +61,8 @@ import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.web.ui.common.WebFormPanelWidth
 import org.openforis.collectone.web.ui.datacollection.WebCollectDataMenuButton
+import org.openforis.collectone.web.ui.datacollection.WebMapDrawingHost
+import org.openforis.collectone.web.ui.datacollection.snappedToFirstDraftVertex
 import org.openforis.collectone.web.ui.datacollection.webDataCollectionFormTitle
 import org.openforis.collectone.web.ui.timeseries.PinnedSceneBanner
 
@@ -85,6 +87,7 @@ private val DashboardBasemapPreviewSize = 64.dp
 internal fun DashboardMapArea(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
+  drawingHost: WebMapDrawingHost,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
   dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
@@ -120,6 +123,7 @@ internal fun DashboardMapArea(
   DashboardMapStage(
     uiState = uiState,
     actions = actions,
+    drawingHost = drawingHost,
     cards =
       DashboardStageCards(
         entityDetailsCard = entityDetailsCard,
@@ -163,6 +167,7 @@ private data class DashboardStagePanels(
 private fun DashboardMapStage(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
+  drawingHost: WebMapDrawingHost,
   cards: DashboardStageCards,
   mapCamera: SurveyMapCameraController,
   panels: DashboardStagePanels,
@@ -197,14 +202,31 @@ private fun DashboardMapStage(
       uiState = uiState.map,
       imagery = uiState.mapImagery,
       actions = actions.map,
-      dataCollection = uiState.dataCollection,
-      formMap = actions.dataCollection,
       pendingIds = uiState.uploads.pendingUploadEntityIds,
       camera = mapCamera,
       modifier = Modifier.fillMaxSize(),
       collapseSheetOnBackgroundTap = false,
       showNavigationOverlay = false,
       followsMousePointer = true,
+      draftGeometry = drawingHost.draftGeometry,
+      formGeometries =
+        drawingHost.settledFormGeometries(uiState.dataCollection.openForm.formGeometryOverlays),
+      onDrawingTap =
+        if (drawingHost.isDrawing) {
+          { at, draftVertexIndex ->
+            actions.formMap.addDrawingVertex(
+              snappedToFirstDraftVertex(drawingHost.draftGeometry, at, draftVertexIndex)
+            )
+          }
+        } else {
+          null
+        },
+      onFormGeometryTap =
+        if (uiState.dataCollection.isDataCollectionFormOpen) {
+          { path -> actions.formMap.focusFormQuestion(path) }
+        } else {
+          null
+        },
     )
 
     DashboardMapLeftOverlays(
@@ -368,7 +390,7 @@ private fun DashboardMapFramingEffects(
 
   // Zoom to fit from a geometry question card: centre the geometry in the part of the map not
   // covered by the form panel or the bottom sheet, the way a selected feature is framed.
-  val framingRequest = dataCollectionUiState.webMap.webMapFramingRequest
+  val framingRequest = uiState.formMap.framingRequest
   LaunchedEffect(framingRequest) {
     val request = framingRequest ?: return@LaunchedEffect
     val rightPanel =

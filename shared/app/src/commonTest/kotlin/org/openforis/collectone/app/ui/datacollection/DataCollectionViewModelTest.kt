@@ -23,7 +23,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.forms.DataType
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -37,7 +36,6 @@ import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
 
 /**
@@ -474,59 +472,6 @@ class DataCollectionViewModelTest {
     // While the workbench XML is invalid the open form is left alone.
     f.viewModel.updateCustomFormDef(null, isPreset = false, relaunchOpenForm = false)
     assertTrue(after === f.viewModel.activeFormRunner.value)
-  }
-
-  @Test
-  fun webFormFocusAndFraming_carryFreshTokens() {
-    val f = DataCollectionFixture()
-    f.viewModel.focusWebFormQuestion("/data/a")
-    val first = assertNotNull(f.uiState.webMap.webFormFocusRequest)
-    f.viewModel.focusWebFormQuestion("/data/a")
-    val second = assertNotNull(f.uiState.webMap.webFormFocusRequest)
-    assertEquals("/data/a", second.path)
-    assertTrue(second.token > first.token)
-    f.viewModel.consumeWebFormFocusRequest()
-    assertNull(f.uiState.webMap.webFormFocusRequest)
-
-    val bounds = org.openforis.collectone.map.LngLatBounds(36.0, -1.0, 37.0, 0.0)
-    f.viewModel.requestWebMapFraming(bounds, 14.0)
-    val framing = assertNotNull(f.uiState.webMap.webMapFramingRequest)
-    assertEquals(bounds, framing.bounds)
-    assertEquals(14.0, framing.maxZoom)
-    f.viewModel.requestWebMapFraming(bounds, 14.0)
-    assertTrue(assertNotNull(f.uiState.webMap.webMapFramingRequest).token > framing.token)
-  }
-
-  @Test
-  fun closingTheForm_stopsWebMapDrawing_andDropsFocusRequest() {
-    val f = DataCollectionFixture()
-    f.viewModel.launchFormFromFab("form-pest-disease-sighting")
-    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
-    val geometryField =
-      controller.formState.fieldStates.values.firstOrNull { field ->
-        field.dataType == DataType.TYPE_GEOPOINT ||
-          field.dataType == DataType.TYPE_GEOSHAPE ||
-          field.dataType == DataType.TYPE_GEOTRACE
-      }
-    if (geometryField != null) {
-      f.viewModel.webMapDrawing.startDrawing(
-        geometryField.canonicalPath,
-        kind =
-          when (geometryField.dataType) {
-            DataType.TYPE_GEOPOINT -> MapDrawingKind.POINT
-            DataType.TYPE_GEOTRACE -> MapDrawingKind.LINE
-            else -> MapDrawingKind.POLYGON
-          },
-      )
-      assertTrue(f.uiState.isWebMapDrawing)
-    }
-    f.viewModel.focusWebFormQuestion("/data/x")
-
-    f.viewModel.closeActiveFormRunner()
-
-    assertFalse(f.uiState.isWebMapDrawing)
-    assertNull(f.uiState.webMap.webFormFocusRequest)
-    assertTrue(f.uiState.webFormGeometries.isEmpty())
   }
 }
 

@@ -42,8 +42,7 @@ import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
-import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.core.forms.ui.addMapDrawingVertex
 
 /**
  * Multiplatform unit tests for [DataCollectionViewModel], [DataCollectionUiState], and the QR code
@@ -445,20 +444,8 @@ class DataCollectionViewModelActionsTest {
       ctrl.formState.fieldStates.values
         .first { it.dataType == DataType.TYPE_GEOPOINT }
         .canonicalPath
-    f.viewModel.webMapDrawing.startDrawing(geoPath, MapDrawingKind.POINT)
-    assertTrue(f.uiState.isWebMapDrawing)
-    f.viewModel.addWebMapDrawingVertex(LatLng(-0.41, 36.95))
-    assertFalse(f.uiState.isWebMapDrawing)
-    assertTrue(f.uiState.webFormGeometries.any { it.path == geoPath })
-
-    f.viewModel.focusWebFormQuestion(geoPath)
-    assertEquals(geoPath, f.uiState.webMap.webFormFocusRequest?.path)
-    f.viewModel.consumeWebFormFocusRequest()
-    assertNull(f.uiState.webMap.webFormFocusRequest)
-
-    val bounds = LngLatBounds(36.0, -1.0, 37.0, 0.0)
-    f.viewModel.requestWebMapFraming(bounds, 15.0)
-    assertEquals(bounds, f.uiState.webMap.webMapFramingRequest?.bounds)
+    ctrl.addMapDrawingVertex(geoPath, MapDrawingKind.POINT, -0.41, 36.95)
+    assertTrue(f.uiState.openForm.formGeometryOverlays.any { it.path == geoPath })
 
     f.sharing.openEntityQrCode(target.id)
     assertEquals(target.id, f.sharingUiState.activeQrCodeEntity?.id)

@@ -79,14 +79,6 @@ internal data class DataCollectionSession(
   val entityRefSearchQuery: String = "",
   val entityRefFramingEpoch: Long = 0L,
   val customFormDef: FormDef? = null,
-  val webMapFramingRequest: MapFramingRequest? = null,
-  val webFormFocusRequest: FormFocusRequest? = null,
-  /**
-   * The tokens of the last framing and focus requests. Each request takes the next one, so asking
-   * for the same target twice makes two distinct requests; they keep counting across resets.
-   */
-  val webMapFramingToken: Long = 0L,
-  val webFormFocusToken: Long = 0L,
   /** Survey IDs for which the user has accepted informed consent in this session. */
   val consentedSurveyIds: Set<String> = emptySet(),
   /** Pending form launch paused while the informed consent dialog is displayed. */

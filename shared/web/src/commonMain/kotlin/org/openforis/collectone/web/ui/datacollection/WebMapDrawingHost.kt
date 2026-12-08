@@ -11,14 +11,17 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.web.ui.datacollection
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import openforis.collectone.v1.forms.GeoPoint
+import openforis.collectone.v1.forms.RecordInstance
+import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
+import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.ui.CompactMapDrawingHost
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
@@ -26,7 +29,6 @@ import org.openforis.collectone.core.forms.ui.addMapDrawingVertex
 import org.openforis.collectone.core.forms.ui.closesMapDrawingRing
 import org.openforis.collectone.core.forms.ui.distinctMapDrawingVertexCount
 import org.openforis.collectone.core.forms.ui.isMapDrawingComplete
-import org.openforis.collectone.core.forms.ui.mapDrawingKindOf
 import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
 import org.openforis.collectone.core.forms.ui.undoMapDrawingVertex
@@ -46,28 +48,6 @@ data class FormFocusRequest(val path: String, val token: Long)
 data class MapFramingRequest(val bounds: LngLatBounds, val maxZoom: Double, val token: Long)
 
 /**
- * The geometry answers held by [controller]'s form, in field order: every `geopoint` / `geotrace` /
- * `geoshape` field with at least one vertex, except [excludePath] (the question being drawn, which
- * the draft overlay shows instead).
- */
-fun formGeometryOverlays(
-  controller: FormRunnerViewModel,
-  excludePath: String? = null,
-): List<FormGeometryOverlay> =
-  controller.formState.fieldStates.mapNotNull { (path, fieldState) ->
-    if (path == excludePath) return@mapNotNull null
-    val kind = mapDrawingKindOf(fieldState.dataType) ?: return@mapNotNull null
-    val vertices = mapDrawingVertices(fieldState, kind)
-    if (vertices.isEmpty()) return@mapNotNull null
-    FormGeometryOverlay(
-      path = path,
-      title = controller.questionTitleOrNull(path).orEmpty(),
-      kind = kind,
-      vertices = vertices.map { LatLng(it.latitude, it.longitude) },
-    )
-  }
-
-/**
  * How far in the map may zoom when framing a form geometry of this kind: a point has no extent and
  * a small line or polygon shouldn't fill the screen (matches the entity framing zooms).
  */
@@ -85,6 +65,35 @@ fun formGeometryBounds(vertices: List<GeoPoint>): LngLatBounds? =
   else LngLatBounds.of(vertices.map { LatLng(it.latitude, it.longitude) })
 
 /**
+ * Where a map click at [at] puts a vertex of [draft]: exactly on the draft's first vertex when the
+ * click hit it ([draftVertexIndex] is 0), which is how the collector closes a polygon, and at the
+ * clicked position otherwise.
+ */
+internal fun snappedToFirstDraftVertex(
+  draft: DraftGeometry?,
+  at: LatLng,
+  draftVertexIndex: Int?,
+): LatLng = draft?.vertices?.firstOrNull()?.takeIf { draftVertexIndex == 0 } ?: at
+
+/**
+ * Wraps [DataCollectionActions] for the web dashboard so submitting is held back while a geometry
+ * is still being drawn on the map ([WebMapDrawingHost.isDrawingUnfinished]).
+ */
+internal class WebDataCollectionActions(
+  private val delegate: DataCollectionActions,
+  private val isDrawingUnfinished: () -> Boolean,
+) : DataCollectionActions by delegate {
+  override fun completeActiveFormSubmission(
+    recordInstance: RecordInstance?,
+    entityStates: List<EntityState>?,
+    showConfirmation: Boolean,
+  ) {
+    if (isDrawingUnfinished()) return
+    delegate.completeActiveFormSubmission(recordInstance, entityStates, showConfirmation)
+  }
+}
+
+/**
  * The web dashboard's "draw on the map" host ([CompactMapDrawingHost]) for the compact form
  * runner's geometry questions: a browser has no field GPS, so every `geopoint`, `geotrace`, and
  * `geoshape` question is answered by clicking the dashboard's main map.
@@ -98,11 +107,9 @@ fun formGeometryBounds(vertices: List<GeoPoint>): LngLatBounds? =
  * for the map overlay. **Zoom to fit** ([frameGeometry]) asks the main map to frame a question's
  * geometry through [onFrame].
  *
- * This is UI infrastructure from `shared/ui` held in the data collection UI state: its drawing
- * fields are Compose snapshot state so the shared runner's cards and the map overlay recompose as
- * drawing starts, stops, and a ring closes. The vertices themselves live in the form, whose changes
- * `DataCollectionViewModel` projects into `OpenFormState.formGeometryOverlays`.
- * `DataCollectionViewModel` owns one instance for the open form.
+ * Owned by [WebDataCollectionMapController] in `shared/web` (never stored in a `*UiState` data
+ * class): its drawing fields are Compose snapshot state so the shared runner's cards and the map
+ * overlay recompose as drawing starts, stops, and a ring closes.
  */
 class WebMapDrawingHost(
   private val controller: () -> FormRunnerViewModel?,
@@ -283,4 +290,13 @@ class WebMapDrawingHost(
       val vertices = mapDrawingVertices(fieldState, kind).map { LatLng(it.latitude, it.longitude) }
       return DraftGeometry(kind, vertices, isRingClosed = isRingClosed)
     }
+
+  /**
+   * Filters [overlays] (every geometry answer held by the open form) to omit the question currently
+   * being drawn, which the draft overlay shows instead.
+   */
+  fun settledFormGeometries(overlays: List<FormGeometryOverlay>): List<FormGeometryOverlay> {
+    val activePath = activeDrawingPath
+    return if (activePath == null) overlays else overlays.filter { it.path != activePath }
+  }
 }

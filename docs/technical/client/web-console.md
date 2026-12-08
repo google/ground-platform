@@ -345,9 +345,10 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     searchable list; the questions then appear and the target step is left out
     of the stack. There is no field GPS in a browser, so every geometry question
     (`geopoint`, `geotrace`, `geoshape`, "GPS only" or not) is answered by
-    drawing on the main map (`shared/app`'s `ui/datacollection/WebMapDrawingHost.kt`): **Draw on map**
+    drawing on the main map (`shared/web`'s `ui/datacollection/WebMapDrawingHost.kt`
+    and `WebDataCollectionMapController.kt`): **Draw on map**
     in the question's card routes map clicks to it
-    (`DataCollectionViewModel.webMapDrawing`, the `CompactMapDrawingHost`), the
+    (`WebDataCollectionMapController.drawingHost`, the `CompactMapDrawingHost`), the
     card shows the instruction and the progress with **Done**, **Undo**, and
     **Cancel** (which puts back what the question held before), the map shows a
     crosshair cursor, and the in-progress vertices, line, or polygon are drawn above
@@ -359,15 +360,15 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     finish or cancel the drawing (`unfinishedMapDrawing` in `shared/ui`); a
     finished drawing is submitted as if **Done** had been clicked. While drawing, clicks on features add vertices instead of
     selecting them. Every geometry answer the open form already holds stays on
-    the map in a settled "in-flow" style (`DataCollectionUiState.webFormGeometries`:
+    the map in a settled "in-flow" style (`WebDataCollectionMapController.formGeometries`:
     same amber hue as the draft but solid outlines, light fill, white vertex
     discs, and a chip with the question title); clicking one of them, or its
     chip, scrolls the panel to that question and highlights its card for a
-    moment (`DataCollectionActions.focusWebFormQuestion` → the runner's
+    moment (`WebFormMapActions.focusFormQuestion` → the runner's
     `focusRequest`). Each geometry card also has a **Zoom to fit** button (any
     kind: point, line, or polygon) that centres that question's geometry in the
     visible part of the map, clear of the form panel and the table
-    (`DataCollectionUiState.webMapFramingRequest`).
+    (`WebFormMapUiState.framingRequest`).
 -   **Media capture on web** (`ui/common/MediaCapture.kt`,
     `src/commonMain/resources/media-capture-bridge.js`): Photo, video, and
     audio questions use the shared `MediaCaptureWidget` with

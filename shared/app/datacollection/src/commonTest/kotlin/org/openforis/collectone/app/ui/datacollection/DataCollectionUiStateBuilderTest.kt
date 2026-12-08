@@ -20,7 +20,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.AuthProfile
-import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
@@ -95,18 +94,6 @@ class DataCollectionUiStateBuilderTest {
       isFieldCreated = isFieldCreated,
     )
 
-  private fun form(id: String, targetDatasetId: String? = null) =
-    FormPreviewItem(
-      id = id,
-      title = "Form $id",
-      description = "",
-      version = "1",
-      targetDatasetId = targetDatasetId.orEmpty(),
-      targetDatasetName = targetDatasetId.orEmpty(),
-      questionCount = 1,
-      ctaLabel = "",
-    )
-
   // --- canCollectData ---
 
   @Test
@@ -155,9 +142,8 @@ class DataCollectionUiStateBuilderTest {
   @Test
   fun uiState_promptsForConsentOnlyWhileALaunchIsPending() {
     val data = DataCollectionData(surveys = listOf(survey()), activeSurveyId = "survey-1")
-    val drawing = WebMapDrawingHost(controller = { null }, onFrame = { _, _ -> })
     fun build(session: DataCollectionSession) =
-      buildDataCollectionUiState(data, session, SelectionState(), drawing)
+      buildDataCollectionUiState(data, session, SelectionState())
 
     assertNull(build(DataCollectionSession()).survey.pendingCollectorConsent)
     val prompt =
@@ -171,9 +157,8 @@ class DataCollectionUiStateBuilderTest {
   @Test
   fun uiState_fallsBackToTheFirstSurvey_whenTheActiveIdIsUnknown() {
     val data = DataCollectionData(surveys = listOf(survey("a"), survey("b")), activeSurveyId = "x")
-    val drawing = WebMapDrawingHost(controller = { null }, onFrame = { _, _ -> })
 
-    val ui = buildDataCollectionUiState(data, DataCollectionSession(), SelectionState(), drawing)
+    val ui = buildDataCollectionUiState(data, DataCollectionSession(), SelectionState())
     val sharing =
       buildRecordSharingUiState(
         data.content.entities,
@@ -254,77 +239,5 @@ class DataCollectionUiStateBuilderTest {
     // A form opened on a feature, or one whose target was picked, adds no new feature.
     assertEquals(QuotaCheckResult.Allowed, checkSubmissionQuota(data(2), null, false))
     assertEquals(QuotaCheckResult.Allowed, checkSubmissionQuota(data(2), "mine", true))
-  }
-
-  // --- chooseTestingFormLaunch ---
-
-  private fun ui(
-    entities: List<GeospatialEntityItem>,
-    forms: List<FormPreviewItem>,
-    selectedEntityId: String? = null,
-  ) =
-    DataCollectionUiState(
-      survey = DataCollectionSurveyState(entities = entities, forms = forms),
-      selection = RecordSelectionState(selectedEntityId = selectedEntityId),
-    )
-
-  @Test
-  fun testingLaunch_withoutForms_opensNothing() {
-    assertNull(chooseTestingFormLaunch(ui(emptyList(), emptyList())))
-    assertNull(chooseTestingFormLaunch(ui(listOf(entity("a")), emptyList())))
-  }
-
-  @Test
-  fun testingLaunch_withoutFeatures_prefersAStandaloneForm() {
-    val forms = listOf(form("on-plots", "plots"), form("standalone"))
-
-    assertEquals(
-      TestingFormLaunch.FromFab("standalone"),
-      chooseTestingFormLaunch(ui(emptyList(), forms)),
-    )
-    assertEquals(
-      TestingFormLaunch.FromFab("on-plots"),
-      chooseTestingFormLaunch(ui(emptyList(), listOf(form("on-plots", "plots")))),
-    )
-  }
-
-  @Test
-  fun testingLaunch_prefersTheSelectedFeature_thenTheWorkbenchDefault_thenAnyFeature() {
-    val forms = listOf(form("plot-form", "plots"))
-    val first = entity("first")
-    val default = entity("default-feature")
-    val selected = entity("selected")
-    val entities = listOf(first, default, selected)
-
-    assertEquals(
-      TestingFormLaunch.ForEntity("selected", "plot-form"),
-      chooseTestingFormLaunch(
-        ui(entities, forms, selectedEntityId = "selected"),
-        defaultEntityId = default.id,
-      ),
-    )
-    assertEquals(
-      TestingFormLaunch.ForEntity(default.id, "plot-form"),
-      chooseTestingFormLaunch(ui(entities, forms), defaultEntityId = default.id),
-    )
-    assertEquals(
-      TestingFormLaunch.ForEntity("first", "plot-form"),
-      chooseTestingFormLaunch(ui(listOf(first, selected), forms), defaultEntityId = default.id),
-    )
-  }
-
-  @Test
-  fun testingLaunch_fallsBackToAFeatureWithAForm_thenToTheFirstForm() {
-    val trees = entity("tree", datasetId = "trees")
-    val plot = entity("plot")
-
-    assertEquals(
-      TestingFormLaunch.ForEntity("plot", "plot-form"),
-      chooseTestingFormLaunch(ui(listOf(trees, plot), listOf(form("plot-form", "plots")))),
-    )
-    assertEquals(
-      TestingFormLaunch.FromFab("standalone"),
-      chooseTestingFormLaunch(ui(listOf(trees), listOf(form("standalone")))),
-    )
   }
 }

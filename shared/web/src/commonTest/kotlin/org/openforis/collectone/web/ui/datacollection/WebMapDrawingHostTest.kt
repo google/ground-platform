@@ -11,14 +11,16 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.web.ui.datacollection
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.app.ui.datacollection.formGeometryOverlays
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
@@ -321,5 +323,24 @@ class WebMapDrawingHostTest {
     assertTrue(closed.isDrawing)
     assertNull(closed.draftGeometry)
     assertNull(formGeometryBounds(emptyList()))
+  }
+
+  @Test
+  fun formGeometryBounds_coverAllVertices_andAreNullWhenEmpty() {
+    assertNull(formGeometryBounds(emptyList()))
+    val bounds =
+      assertNotNull(
+        formGeometryBounds(
+          listOf(
+            GeoPoint(latitude = 1.0, longitude = 10.0),
+            GeoPoint(latitude = -2.0, longitude = 12.0),
+            GeoPoint(latitude = 0.5, longitude = 8.0),
+          )
+        )
+      )
+    assertEquals(LngLatBounds(west = 8.0, south = -2.0, east = 12.0, north = 1.0), bounds)
+    assertEquals(16.0, MapDrawingKind.POINT.maxFramingZoom)
+    assertEquals(17.0, MapDrawingKind.LINE.maxFramingZoom)
+    assertEquals(17.0, MapDrawingKind.POLYGON.maxFramingZoom)
   }
 }

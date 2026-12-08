@@ -17,29 +17,6 @@ import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.core.forms.model.EntityState
-import org.openforis.collectone.map.LatLng as MapLatLng
-import org.openforis.collectone.map.LngLatBounds
-
-/**
- * The web dashboard map's hooks into the open form: the subset of [DataCollectionActions] the main
- * map and its overlays need, so they don't take the whole data collection surface.
- */
-interface FormMapInteraction {
-  /**
-   * Adds a main-map click at [latLng] to the geometry question being drawn (no-op when nothing is
-   * being drawn). A `geopoint` is placed by its first click, which also stops the drawing.
-   */
-  fun addWebMapDrawingVertex(latLng: MapLatLng)
-
-  /** Asks the web form panel to bring the question at [path] into view and highlight it. */
-  fun focusWebFormQuestion(path: String)
-
-  /** Clears [DataCollectionUiState.webFormFocusRequest] once the form panel has handled it. */
-  fun consumeWebFormFocusRequest()
-
-  /** Asks the main map to centre [bounds] in its visible area, zooming in at most to [maxZoom]. */
-  fun requestWebMapFraming(bounds: LngLatBounds, maxZoom: Double)
-}
 
 /** The selected map feature and submission. */
 interface DataCollectionRecordActions {
@@ -86,13 +63,6 @@ interface DataCollectionFormActions {
 
   /** Opens [formId] on map feature [entityId] (a form button in the feature's details). */
   fun launchFormForEntity(entityId: String, formId: String)
-
-  /**
-   * Workbench shortcut (`▶ Test / Launch Form Now`): opens the first form enabled on the selected
-   * feature (or [defaultEntityId] if present, or a fallback feature), or a standalone form when the
-   * survey has no features.
-   */
-  fun launchActiveOrDefaultFormForTesting(defaultEntityId: String? = null)
 
   /** Closes the open form without recording anything. */
   fun closeActiveFormRunner()
@@ -157,10 +127,7 @@ interface DataCollectionEntityRefActions {
 
 /** User intents of data collection. Implemented by [DataCollectionViewModel]. */
 interface DataCollectionActions :
-  FormMapInteraction,
-  DataCollectionRecordActions,
-  DataCollectionFormActions,
-  DataCollectionEntityRefActions
+  DataCollectionRecordActions, DataCollectionFormActions, DataCollectionEntityRefActions
 
 /** Sharing records: the GeoID QR code and PDF reports. Implemented by [RecordSharingViewModel]. */
 interface RecordShareActions {

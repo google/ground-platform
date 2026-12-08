@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.web.ui.datacollection
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.collectAsState
@@ -34,13 +34,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.app.ui.datacollection.SurveyMainMap
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
-import org.openforis.collectone.app.ui.session.TestAppSession
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
 import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
+import org.openforis.collectone.web.ui.WebAppState
 
 /**
  * Drawing a form's polygon on the main map with the mouse, the way the web dashboard hosts it: the
@@ -53,9 +54,9 @@ class WebMapDrawingOnMapUiTest {
   private val crosshair =
     Modifier.pointerHoverIcon(PointerIcon.Crosshair, overrideDescendants = true)
 
-  /** A session with the all-field-types example form open on a seeded map feature. */
-  private fun sessionWithOpenForm(): TestAppSession =
-    TestAppSession(sampleDataHolder()).also { state ->
+  /** A web session with the all-field-types example form open on a seeded map feature. */
+  private fun sessionWithOpenForm(): WebAppState =
+    WebAppState(dataHolder = sampleDataHolder()).also { state ->
       state.viewModels.dataCollection.updateCustomFormDef(
         XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml),
         isPreset = true,
@@ -66,22 +67,40 @@ class WebMapDrawingOnMapUiTest {
       )
     }
 
-  private fun DesktopComposeUiTest.showMainMap(state: TestAppSession) {
+  private fun DesktopComposeUiTest.showMainMap(state: WebAppState) {
     setContent {
       val uiState by state.viewModels.surveyMap.uiState.collectAsState()
       val dataCollection by state.viewModels.dataCollection.uiState.collectAsState()
+      val drawingHost = state.formMap.drawingHost
       SurveyMainMap(
         uiState = uiState,
         imagery = state.viewModels.surveyMapImagery.uiState.value,
         actions = state.viewModels.surveyMap,
-        dataCollection = dataCollection,
-        formMap = state.viewModels.dataCollection,
         pendingIds = emptySet(),
         camera = rememberSurveyMapCamera(uiState = uiState, actions = state.viewModels.surveyMap),
         modifier = Modifier.size(MAP_SIZE.dp).testTag(MAP_TAG),
         collapseSheetOnBackgroundTap = false,
         showNavigationOverlay = false,
         followsMousePointer = true,
+        draftGeometry = drawingHost.draftGeometry,
+        formGeometries =
+          drawingHost.settledFormGeometries(dataCollection.openForm.formGeometryOverlays),
+        onDrawingTap =
+          if (drawingHost.isDrawing) {
+            { at, draftVertexIndex ->
+              state.formMap.addDrawingVertex(
+                snappedToFirstDraftVertex(drawingHost.draftGeometry, at, draftVertexIndex)
+              )
+            }
+          } else {
+            null
+          },
+        onFormGeometryTap =
+          if (dataCollection.isDataCollectionFormOpen) {
+            { path -> state.formMap.focusFormQuestion(path) }
+          } else {
+            null
+          },
       )
     }
     waitForIdle()
@@ -101,7 +120,7 @@ class WebMapDrawingOnMapUiTest {
   fun drawing_showsTheCrosshairCursor_andRevertsItAfterwards() =
     runDesktopComposeUiTest(width = MAP_SIZE, height = MAP_SIZE) {
       val state = sessionWithOpenForm()
-      val host = state.viewModels.dataCollection.webMapDrawing
+      val host = state.formMap.drawingHost
       showMainMap(state)
       assertFalse(crosshair in mapModifiers(), "no crosshair before drawing")
 
@@ -118,7 +137,7 @@ class WebMapDrawingOnMapUiTest {
   fun eachClickedVertex_reachesTheMap_soClickingTheFirstOneClosesThePolygon() =
     runDesktopComposeUiTest(width = MAP_SIZE, height = MAP_SIZE) {
       val state = sessionWithOpenForm()
-      val host = state.viewModels.dataCollection.webMapDrawing
+      val host = state.formMap.drawingHost
       val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
       fun vertices() =
         mapDrawingVertices(

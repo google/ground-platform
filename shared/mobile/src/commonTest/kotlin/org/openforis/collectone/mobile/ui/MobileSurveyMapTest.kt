@@ -20,7 +20,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.LocationLockState
@@ -31,12 +30,9 @@ import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.geometryType
 import org.openforis.collectone.app.domain.model.groupClusterFeaturesByMarkerSymbol
-import org.openforis.collectone.app.domain.model.maxFramingZoom
 import org.openforis.collectone.app.domain.model.toClusterFeatures
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_map_features_count
-import org.openforis.collectone.app.ui.datacollection.formGeometryBounds
-import org.openforis.collectone.app.ui.datacollection.maxFramingZoom
 import org.openforis.collectone.app.ui.map.EntityGeometry
 import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
@@ -45,7 +41,6 @@ import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.mainSurveyMap
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.wayfindingBadgeText
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
@@ -597,24 +592,5 @@ class MobileSurveyMapTest {
     assertNull(SurveyMapIds.formGeometryPathOf(SurveyMapIds.cluster("c1")))
     assertNull(SurveyMapIds.formGeometryPathOf(SurveyMapContent.DRAFT_SHAPE_ID))
     assertNull(SurveyMapIds.formGeometryPathOf(SurveyMapIds.USER))
-  }
-
-  @Test
-  fun formGeometryBounds_coverAllVertices_andAreNullWhenEmpty() {
-    assertNull(formGeometryBounds(emptyList()))
-    val bounds =
-      assertNotNull(
-        formGeometryBounds(
-          listOf(
-            GeoPoint(latitude = 1.0, longitude = 10.0),
-            GeoPoint(latitude = -2.0, longitude = 12.0),
-            GeoPoint(latitude = 0.5, longitude = 8.0),
-          )
-        )
-      )
-    assertEquals(LngLatBounds(west = 8.0, south = -2.0, east = 12.0, north = 1.0), bounds)
-    assertEquals(16.0, MapDrawingKind.POINT.maxFramingZoom)
-    assertEquals(17.0, MapDrawingKind.LINE.maxFramingZoom)
-    assertEquals(17.0, MapDrawingKind.POLYGON.maxFramingZoom)
   }
 }

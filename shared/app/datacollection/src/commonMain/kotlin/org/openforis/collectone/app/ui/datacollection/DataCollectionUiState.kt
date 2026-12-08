@@ -22,7 +22,6 @@ import org.openforis.collectone.app.domain.model.accepts
 import org.openforis.collectone.app.domain.model.recordingDataAbout
 import org.openforis.collectone.app.domain.model.selectableEntities
 import org.openforis.collectone.app.domain.model.targetEntities
-import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
@@ -71,13 +70,11 @@ sealed interface DataCollectionEvent {
 
 /**
  * Screen state of data collection: the selected record (map feature and / or submission) shown in
- * the entity bottom sheet and the dashboard's details card, the open form (its step flags, geometry
- * overlays, target feature, and `entityref` picker), and the web dashboard's draw-on-map session.
+ * the entity bottom sheet and the dashboard's details card, and the open form (its step flags,
+ * geometry overlays, target feature, and `entityref` picker).
  *
- * [WebFormMapState.webMapDrawing] is UI infrastructure from `shared/ui`: the drawing host writes
- * map clicks into the active form runner owned by [DataCollectionViewModel]. The form's geometry
- * overlays and step flags are projected as immutable values on [OpenFormState] whenever the active
- * form runner emits a new state.
+ * The form's geometry overlays and step flags are projected as immutable values on [OpenFormState]
+ * whenever the active form runner emits a new state.
  */
 data class DataCollectionUiState(
   /**
@@ -89,10 +86,6 @@ data class DataCollectionUiState(
   val selection: RecordSelectionState = RecordSelectionState(),
   /** The Form being filled in, and how it was opened. */
   val openForm: OpenFormState = OpenFormState(),
-  /**
-   * The web dashboard's main map and form panel while a Form is open: drawing, framing, and focus.
-   */
-  val webMap: WebFormMapState = WebFormMapState(),
 ) {
   /** Forms collectors can start from the mobile app's entry points. */
   val mobileForms: List<FormPreviewItem>
@@ -196,29 +189,6 @@ data class DataCollectionUiState(
   /** True when the open form's current step holds a geometry question. */
   val isCurrentFormStepGeoPoint: Boolean
     get() = openForm.isCurrentStepGeometry
-
-  /** True while the dashboard's main map is turning clicks into a geometry answer. */
-  val isWebMapDrawing: Boolean
-    get() = webMap.webMapDrawing?.isDrawing == true
-
-  /** The geometry being drawn on the main map, for its overlay, or `null` when not drawing. */
-  val webMapDraftGeometry: DraftGeometry?
-    get() = webMap.webMapDrawing?.draftGeometry
-
-  /**
-   * Every geometry answer held by the open form (web dashboard), for the main map's in-flow
-   * overlay: each `geopoint` / `geotrace` / `geoshape` field with a value, except the one being
-   * drawn right now (the draft overlay shows that one). Empty when no form is open.
-   */
-  val webFormGeometries: List<FormGeometryOverlay>
-    get() {
-      val activePath = webMap.webMapDrawing?.activeDrawingPath
-      return if (activePath == null) {
-        openForm.formGeometryOverlays
-      } else {
-        openForm.formGeometryOverlays.filter { it.path != activePath }
-      }
-    }
 }
 
 /**
@@ -303,18 +273,6 @@ data class OpenFormState(
    * form opens (`null` runs the built-in one).
    */
   val customFormDef: FormDef? = null,
-)
-
-/**
- * The web dashboard's main map and form panel while a Form is open: drawing, framing, and focus.
- */
-data class WebFormMapState(
-  /** Draw-on-map host for the open form's geometry questions (web dashboard). */
-  val webMapDrawing: WebMapDrawingHost? = null,
-  /** Bounds the dashboard's main map should frame next (**Zoom to fit**), or `null`. */
-  val webMapFramingRequest: MapFramingRequest? = null,
-  /** The question the web form panel should scroll to and highlight, or `null`. */
-  val webFormFocusRequest: FormFocusRequest? = null,
 )
 
 /**

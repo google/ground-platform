@@ -49,6 +49,7 @@ import org.openforis.collectone.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.web.ui.datacollection.WebDataCollectionCard
 import org.openforis.collectone.web.ui.datacollection.WebEntityDetailsCard
+import org.openforis.collectone.web.ui.datacollection.WebMapDrawingHost
 
 /** Wide enough for the consent dialog's two buttons to share a row, within Material 3's limit. */
 private val WebConsentDialogMaxWidth = 480.dp
@@ -82,6 +83,7 @@ internal const val DASHBOARD_RIGHT_CARD_TAG = "dashboard-right-card"
 internal fun WebDashboardPage(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
+  drawingHost: WebMapDrawingHost,
   toolbar: @Composable () -> Unit,
   featureList: @Composable (Modifier) -> Unit,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
@@ -130,6 +132,7 @@ internal fun WebDashboardPage(
           DashboardMapArea(
             uiState = uiState,
             actions = actions,
+            drawingHost = drawingHost,
             entityDetailsCard = entityDetailsCard,
             submissionDetailsCard = submissionDetailsCard,
             dataCollectionCard = dataCollectionCard,

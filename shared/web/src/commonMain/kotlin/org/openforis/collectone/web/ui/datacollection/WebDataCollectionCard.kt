@@ -66,11 +66,10 @@ import org.openforis.collectone.web.ui.common.WebFormPanelChrome
  *   away, so the picker is skipped.
  * - Forms opened from a map feature's card (**Collect data** buttons) go straight to the questions.
  * - Geometry questions (`geopoint`, `geotrace`, `geoshape`) are drawn on the main map through
- *   [DataCollectionUiState.webMapDrawing] instead of captured from a device GPS: **Draw on map**
- *   routes map clicks to the question until the point is placed or the collector clicks **Done**.
- *   All of the form's geometry answers stay on the map in the in-flow style
- *   ([DataCollectionUiState.webFormGeometries]); clicking one scrolls to and highlights its card
- *   ([DataCollectionUiState.webFormFocusRequest]).
+ *   [WebMapDrawingHost] instead of captured from a device GPS: **Draw on map** routes map clicks to
+ *   the question until the point is placed or the collector clicks **Done**. All of the form's
+ *   geometry answers stay on the map in the in-flow style; clicking one scrolls to and highlights
+ *   its card ([FormFocusRequest]).
  *
  * Submitting runs the same [DataCollectionActions.completeActiveFormSubmission] as mobile, which
  * adds the submission to the feature's history and closes the panel.
@@ -91,6 +90,8 @@ internal fun webDataCollectionFormTitle(uiState: DataCollectionUiState): String 
 internal fun WebDataCollectionCard(
   uiState: DataCollectionUiState,
   formRunner: FormRunnerViewModel,
+  drawingHost: WebMapDrawingHost,
+  focusRequest: FormFocusRequest?,
   actions: DataCollectionActions,
   userGpsCoordinatesLabel: String,
   modifier: Modifier = Modifier,
@@ -173,11 +174,10 @@ internal fun WebDataCollectionCard(
             // The target feature is picked on the map or in the lists, not in a card.
             questionFilter = { step -> !isWizardStepEntityRef(step) },
             // No field GPS in a browser: every geometry question is drawn on the main map.
-            geometryInput = CompactGeometryInput.MapDrawing(host = uiState.webMap.webMapDrawing),
+            geometryInput = CompactGeometryInput.MapDrawing(host = drawingHost),
             // Clicking one of the form's geometries on the map jumps to its question. The request
             // keeps its token, so the runner handles each click once without it being consumed.
-            focusRequest =
-              uiState.webMap.webFormFocusRequest?.let { CompactFocusRequest(it.path, it.token) },
+            focusRequest = focusRequest?.let { CompactFocusRequest(it.path, it.token) },
           )
         }
       }

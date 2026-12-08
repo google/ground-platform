@@ -15,18 +15,16 @@
 package org.openforis.collectone.app.ui.map
 
 import org.openforis.collectone.app.ui.AppViewModels
-import org.openforis.collectone.app.ui.datacollection.main
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 
 /**
  * The main survey map as the mobile map view and web dashboard draw it from [this] session's map,
- * imagery, data collection, and pending uploads state.
+ * imagery, and pending uploads state.
  */
 fun AppViewModels.mainSurveyMap(showNavigation: Boolean): SurveyMap =
   SurveyMapContent.main(
     uiState = surveyMap.uiState.value,
     imagery = surveyMapImagery.uiState.value,
-    dataCollection = dataCollection.uiState.value,
     pendingIds = uploads.uiState.value.pendingUploadEntityIds,
     showNavigation = showNavigation,
   )

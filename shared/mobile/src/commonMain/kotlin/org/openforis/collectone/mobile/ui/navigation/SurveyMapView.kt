@@ -468,8 +468,6 @@ private fun SurveyMapScaffoldBody(
       uiState = uiState.map,
       imagery = uiState.mapImagery,
       actions = actions.map,
-      dataCollection = uiState.dataCollection,
-      formMap = actions.dataCollection,
       pendingIds = uiState.main.pendingUploadEntityIds,
       camera = mapCamera,
       modifier = Modifier.fillMaxSize(),

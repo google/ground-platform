@@ -63,13 +63,11 @@ import org.openforis.collectone.app.ui.viewmodel.saveInto
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.map.LatLng as MapLatLng
-import org.openforis.collectone.map.LngLatBounds
 
 /**
  * ViewModel of data collection: the selected map feature and submission, and the form being filled
- * in, from the available-forms sheet and the collector's consent through its `entityref` step and
- * its work with the web map to the recorded submission ([DataCollectionUiState]).
+ * in, from the available-forms sheet and the collector's consent through its `entityref` step to
+ * the recorded submission ([DataCollectionUiState]).
  *
  * It observes the surveys, the active survey's content, the measurement units, the signed-in
  * collector, and the organizations, and holds everything else in one [DataCollectionSession], so an
@@ -136,30 +134,14 @@ class DataCollectionViewModel(
   /** Outcomes of data collection actions that the app shell applies outside this slice. */
   val events: Flow<DataCollectionEvent> = mutableEvents.asSharedFlow()
 
-  /**
-   * The web dashboard's draw-on-map host for the open form's geometry questions. Mobile never
-   * starts drawing (its widgets capture the device GPS), so [WebMapDrawingHost.isDrawing] stays
-   * `false` there.
-   */
-  val webMapDrawing =
-    WebMapDrawingHost(
-      controller = { mutableActiveFormRunner.value },
-      onFrame = { bounds, maxZoom -> requestWebMapFraming(bounds, maxZoom) },
-    )
-
   val uiState: StateFlow<DataCollectionUiState> =
     combine(data, session, selectionRepository.selection) { data, session, selection ->
-        buildDataCollectionUiState(data, session, selection, webMapDrawing)
+        buildDataCollectionUiState(data, session, selection)
       }
       .stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
-        buildDataCollectionUiState(
-          DataCollectionData(),
-          DataCollectionSession(),
-          SelectionState(),
-          webMapDrawing,
-        ),
+        buildDataCollectionUiState(DataCollectionData(), DataCollectionSession(), SelectionState()),
       )
 
   private val ui: DataCollectionUiState
@@ -185,9 +167,8 @@ class DataCollectionViewModel(
   }
 
   /**
-   * Sets the open form's controller. Opening, replacing, or closing a form ends any map drawing
-   * started for the previous one, drops a pending jump to one of its questions, and deletes the
-   * media it captured but didn't submit.
+   * Sets the open form's controller. Opening, replacing, or closing a form deletes the media it
+   * captured but didn't submit.
    */
   private fun setController(controller: FormRunnerViewModel?) {
     val previous = mutableActiveFormRunner.value
@@ -195,10 +176,9 @@ class DataCollectionViewModel(
       runnerObserverJob?.cancel()
       runnerObserverJob = null
       previous?.discardAttachments()
-      webMapDrawing.stopDrawing()
       mutableActiveFormRunner.value = controller
       val initialSnapshot = controller?.let(::snapshotOf)
-      session.update { it.copy(runnerSnapshot = initialSnapshot, webFormFocusRequest = null) }
+      session.update { it.copy(runnerSnapshot = initialSnapshot) }
       if (controller != null) {
         runnerObserverJob = viewModelScope.launch {
           controller.uiState.drop(1).collect {
@@ -225,13 +205,7 @@ class DataCollectionViewModel(
   fun reset() {
     setController(null)
     selectionRepository.clear()
-    session.update {
-      DataCollectionSession(
-        customFormDef = it.customFormDef,
-        webMapFramingToken = it.webMapFramingToken,
-        webFormFocusToken = it.webFormFocusToken,
-      )
-    }
+    session.update { DataCollectionSession(customFormDef = it.customFormDef) }
   }
 
   /**
@@ -467,14 +441,6 @@ class DataCollectionViewModel(
     }
   }
 
-  override fun launchActiveOrDefaultFormForTesting(defaultEntityId: String?) {
-    when (val launch = chooseTestingFormLaunch(ui, defaultEntityId)) {
-      is TestingFormLaunch.ForEntity -> launchFormForEntity(launch.entityId, launch.formId)
-      is TestingFormLaunch.FromFab -> launchFormFromFab(launch.formId)
-      null -> Unit
-    }
-  }
-
   override fun setConfirmingDiscard(confirming: Boolean) {
     session.update { it.copy(isConfirmingDiscard = confirming) }
   }
@@ -503,9 +469,6 @@ class DataCollectionViewModel(
     val current = ui
     // The submission is recorded once: its confirmation is already showing.
     if (!current.survey.canCollectData || current.openForm.isSubmissionConfirmationShown) return
-    // A shape still being drawn on the web map isn't an answer yet: the form runner holds back
-    // Submit until it is finished or cancelled, and nothing else may record the submission either.
-    if (webMapDrawing.isDrawingUnfinished) return
     val controller = mutableActiveFormRunner.value
     val location = locationRepository.getLocationSnapshot()
     val profile = data.value.profile
@@ -632,31 +595,6 @@ class DataCollectionViewModel(
     mutableActiveFormRunner.value?.let { ctrl ->
       ctrl.updateString(LaunchFormUseCase.ENTITY_REF_FIELD_PATH, entity.id)
       prepopulateEntityReference(ctrl, entity.id)
-    }
-  }
-
-  // --- Web dashboard: draw on map, framing, focus ---
-
-  override fun addWebMapDrawingVertex(latLng: MapLatLng) = webMapDrawing.addVertex(latLng)
-
-  override fun focusWebFormQuestion(path: String) {
-    session.update {
-      val token = it.webFormFocusToken + 1
-      it.copy(webFormFocusToken = token, webFormFocusRequest = FormFocusRequest(path, token))
-    }
-  }
-
-  override fun consumeWebFormFocusRequest() {
-    session.update { it.copy(webFormFocusRequest = null) }
-  }
-
-  override fun requestWebMapFraming(bounds: LngLatBounds, maxZoom: Double) {
-    session.update {
-      val token = it.webMapFramingToken + 1
-      it.copy(
-        webMapFramingToken = token,
-        webMapFramingRequest = MapFramingRequest(bounds, maxZoom, token),
-      )
     }
   }
 }

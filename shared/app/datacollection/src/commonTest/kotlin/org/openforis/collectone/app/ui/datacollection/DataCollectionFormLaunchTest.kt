@@ -38,26 +38,6 @@ class DataCollectionFormLaunchTest {
   }
 
   @Test
-  fun launchActiveOrDefaultFormForTesting_opensTheFormTheWorkbenchChooses() {
-    val f = DataCollectionFixture()
-    val expected = assertNotNull(chooseTestingFormLaunch(f.uiState))
-
-    f.viewModel.launchActiveOrDefaultFormForTesting()
-
-    assertTrue(f.uiState.isDataCollectionFormOpen)
-    when (expected) {
-      is TestingFormLaunch.ForEntity -> {
-        assertEquals(expected.formId, f.uiState.openForm.activeDataCollectionFormId)
-        assertEquals(expected.entityId, f.uiState.openForm.activeDataCollectionEntityId)
-      }
-      is TestingFormLaunch.FromFab -> {
-        assertEquals(expected.formId, f.uiState.openForm.activeDataCollectionFormId)
-        assertNull(f.uiState.openForm.activeDataCollectionEntityId)
-      }
-    }
-  }
-
-  @Test
   fun launchedForms_startOnTheViewModelsClock() {
     val f = DataCollectionFixture()
     // The fixture's ViewModel clock: 2023-11-14T22:13:20Z, not the engine's fixed 2026-09-17.

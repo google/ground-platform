@@ -33,7 +33,6 @@ import org.openforis.collectone.core.forms.engine.FormEnvironment
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.Geometry
@@ -258,8 +257,6 @@ class FormWizardAndMapsTest {
     val t1 = entity("t1", datasetId = "trees")
     val form = formPreview(requiresEntity = true)
     val controller = FormRunnerViewModel(formDef = parseFormDef())
-    val drawing = WebMapDrawingHost(controller = { controller })
-    drawing.startDrawing("/data/location", MapDrawingKind.POINT)
 
     val mapUi =
       SurveyMapUiState(
@@ -275,17 +272,8 @@ class FormWizardAndMapsTest {
             activeDataCollectionEntityId = "p1",
             activeDataCollectionFormId = form.id,
           ),
-        webMap = WebFormMapState(webMapDrawing = drawing),
       )
 
-    val mainMap =
-      SurveyMapContent.main(
-        uiState = mapUi,
-        imagery = SurveyMapImageryUiState(),
-        dataCollection = dcUi,
-        pendingIds = setOf("p1"),
-        showNavigation = false,
-      )
     val entityRefMap =
       SurveyMapContent.entityRefForm(
         uiState = mapUi,
@@ -303,7 +291,6 @@ class FormWizardAndMapsTest {
         isFollowingUser = true,
       )
 
-    assertTrue(mainMap.content.sources.isNotEmpty())
     assertTrue(entityRefMap.content.sources.isNotEmpty())
     assertTrue(geoPointMap.content.sources.isNotEmpty())
   }

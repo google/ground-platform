@@ -52,34 +52,38 @@ import org.openforis.collectone.map.LatLng
 
 /**
  * The main survey map (mobile map view and web dashboard): the visible map features, clusters,
- * navigation, GPS location, a place picked from search, and (web dashboard) the open form's
- * geometry answers and the geometry being drawn, from [dataCollection].
+ * navigation, GPS location, a place picked from search, and optional form geometry overlays and
+ * in-progress drawing ([draftGeometry], [formGeometries]).
  *
  * [camera] is hoisted so screens can frame selections with it. When [collapseSheetOnBackgroundTap]
  * is `true` (mobile bottom sheet host), tapping the empty map first collapses an expanded sheet
  * before clearing the selection. Hosts without a bottom sheet (the web dashboard) pass `false` so a
  * background tap clears the selection immediately.
  *
- * @param formMap the open form's hooks: map clicks become vertices while drawing, and tapping a
- *   geometry answer focuses its question.
  * @param pendingIds entities with pending uploads, drawn in the pending style.
  * @param followsMousePointer whether map features react to the mouse pointer (web dashboard): the
  *   one under it is drawn slightly emphasized and click targets show the pointing-hand cursor.
  *   Touch hosts keep the default `false`, which leaves the map exactly as it is without it.
+ * @param draftGeometry optional in-progress geometry being drawn on the map.
+ * @param formGeometries optional settled geometry answers of an open form.
+ * @param onDrawingTap optional callback when drawing is active and the map is tapped.
+ * @param onFormGeometryTap optional callback when a form geometry overlay is tapped.
  */
 @Composable
 fun SurveyMainMap(
   uiState: SurveyMapUiState,
   imagery: SurveyMapImageryUiState,
   actions: SurveyMapActions,
-  dataCollection: DataCollectionUiState,
-  formMap: FormMapInteraction,
   pendingIds: Set<String>,
   camera: SurveyMapCameraController,
   modifier: Modifier = Modifier,
   collapseSheetOnBackgroundTap: Boolean = true,
   showNavigationOverlay: Boolean = true,
   followsMousePointer: Boolean = false,
+  draftGeometry: DraftGeometry? = null,
+  formGeometries: List<FormGeometryOverlay> = emptyList(),
+  onDrawingTap: ((LatLng, Int?) -> Unit)? = null,
+  onFormGeometryTap: ((String) -> Unit)? = null,
 ) {
   var hoveredEntityId by remember { mutableStateOf<String?>(null) }
   SurveyMainMap(
@@ -89,47 +93,23 @@ fun SurveyMainMap(
       SurveyMapContent.main(
         uiState = uiState,
         imagery = imagery,
-        dataCollection = dataCollection,
         pendingIds = pendingIds,
         showNavigation = showNavigationOverlay,
+        draftGeometry = draftGeometry,
+        formGeometries = formGeometries,
         hoveredEntityId = hoveredEntityId.takeIf { followsMousePointer },
       ),
     camera = camera,
     modifier = modifier,
     collapseSheetOnBackgroundTap = collapseSheetOnBackgroundTap,
-    onDrawingTap =
-      if (dataCollection.isWebMapDrawing) {
-        { at, draftVertexIndex ->
-          formMap.addWebMapDrawingVertex(
-            snappedToFirstDraftVertex(dataCollection.webMapDraftGeometry, at, draftVertexIndex)
-          )
-        }
-      } else {
-        null
-      },
-    onFormGeometryTap =
-      if (dataCollection.isDataCollectionFormOpen) {
-        { path -> formMap.focusWebFormQuestion(path) }
-      } else {
-        null
-      },
+    onDrawingTap = onDrawingTap,
+    onFormGeometryTap = onFormGeometryTap,
     onEntityHover =
       if (followsMousePointer) {
         { hoveredEntityId = it }
       } else null,
   )
 }
-
-/**
- * Where a map click at [at] puts a vertex of [draft]: exactly on the draft's first vertex when the
- * click hit it ([draftVertexIndex] is 0), which is how the collector closes a polygon, and at the
- * clicked position otherwise.
- */
-internal fun snappedToFirstDraftVertex(
-  draft: DraftGeometry?,
-  at: LatLng,
-  draftVertexIndex: Int?,
-): LatLng = draft?.vertices?.firstOrNull()?.takeIf { draftVertexIndex == 0 } ?: at
 
 /**
  * The map behind a form's GeoPoint question, following the question's pan and zoom. The camera

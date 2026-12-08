@@ -24,32 +24,6 @@ import org.openforis.collectone.map.LatLng
 // The survey maps of SurveyMapContent built from the open form's data collection state.
 
 /**
- * The main survey map (mobile and web dashboard) from the map viewport's [uiState] and the open
- * form's [dataCollection] state: the geometry being drawn and the form's geometry answers (web
- * dashboard).
- *
- * @param pendingIds entities with pending uploads, drawn in the pending style.
- * @param hoveredEntityId the map feature under the mouse pointer, if any (web dashboard).
- */
-fun SurveyMapContent.main(
-  uiState: SurveyMapUiState,
-  imagery: SurveyMapImageryUiState,
-  dataCollection: DataCollectionUiState,
-  pendingIds: Set<String>,
-  showNavigation: Boolean,
-  hoveredEntityId: String? = null,
-): SurveyMap =
-  main(
-    uiState = uiState,
-    imagery = imagery,
-    pendingIds = pendingIds,
-    showNavigation = showNavigation,
-    draftGeometry = dataCollection.webMapDraftGeometry,
-    formGeometries = dataCollection.webFormGeometries,
-    hoveredEntityId = hoveredEntityId,
-  )
-
-/**
  * The map in a form's `entityref` step, listing [form]'s candidate map features from the open
  * form's [dataCollection] state and highlighting its target feature.
  *

@@ -71,26 +71,24 @@ class WebAppStateTest {
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
-    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
+    assertNull(state.formMap.uiState.value.focusRequest)
 
-    state.viewModels.dataCollection.focusWebFormQuestion("/data/plot_boundary")
-    val first =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
+    state.formMap.focusFormQuestion("/data/plot_boundary")
+    val first = assertNotNull(state.formMap.uiState.value.focusRequest)
     assertEquals("/data/plot_boundary", first.path)
 
     // Clicking the same geometry again re-fires with a new token.
-    state.viewModels.dataCollection.focusWebFormQuestion("/data/plot_boundary")
-    val second =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
+    state.formMap.focusFormQuestion("/data/plot_boundary")
+    val second = assertNotNull(state.formMap.uiState.value.focusRequest)
     assertEquals(first.path, second.path)
     assertTrue(second.token > first.token)
 
-    state.viewModels.dataCollection.consumeWebFormFocusRequest()
-    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
+    state.formMap.consumeFormFocusRequest()
+    assertNull(state.formMap.uiState.value.focusRequest)
 
-    state.viewModels.dataCollection.focusWebFormQuestion("/data/plot_center_gps")
-    assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
+    state.formMap.focusFormQuestion("/data/plot_center_gps")
+    assertNotNull(state.formMap.uiState.value.focusRequest)
     state.viewModels.dataCollection.closeActiveFormRunner()
-    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
+    assertNull(state.formMap.uiState.value.focusRequest)
   }
 }

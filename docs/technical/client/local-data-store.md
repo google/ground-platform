@@ -501,10 +501,11 @@ sync state behind it is kept on the device
     `CompleteFormSubmissionUseCase`. It is the one owner of record selection
     (`selectedEntityId` / `selectedSubmissionId`): `SurveyMapViewModel` keeps
     only the highlighted feature, updated from `DataCollectionEvent`s, and
-    selections made on the map flow back through the shell. Two pieces of UI
-    infrastructure are allowed in its state by exception: the shared
-    `FormRunnerViewModel` (`StateFlow<FormRunnerUiState>`) and the
-    `WebMapDrawingHost` (`ui/datacollection/`) that edits it while drawing.
+    selections made on the map flow back through the shell. Its
+    `DataCollectionUiState` holds only plain immutable values; the active
+    `FormRunnerViewModel` is exposed directly on `DataCollectionViewModel`
+    (`activeFormRunner`), and the web console's `WebMapDrawingHost` lives in
+    `shared/web` (`ui/datacollection/`, owned by `WebDataCollectionMapController`).
     `RecordSharingViewModel` (sharing records: the GeoID QR code dialog, the
     Share PDF sheet, and the PDF export message) observes survey content
     through `SurveyRepository`, the collector through `AuthRepository`, and

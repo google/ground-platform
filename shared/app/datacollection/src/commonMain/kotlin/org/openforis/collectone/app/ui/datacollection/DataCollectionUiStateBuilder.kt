@@ -13,25 +13,23 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.QuotaAndCostEnforcer
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.repository.SelectionState
 
-// Pure functions behind DataCollectionViewModel: its screen state, who may collect data, the
-// submission quota check, and the workbench's form choice. They read only their arguments, so the
-// ViewModel stays a thin state holder and tests call them with plain values.
+// Pure functions behind DataCollectionViewModel: its screen state and the submission quota check.
+// They read only their arguments, so the ViewModel stays a thin state holder and tests call them
+// with plain values.
 
 /**
- * The screen state of data collection, built from the local data store's [data] and the [session].
- * [webMapDrawing] is passed through unchanged.
+ * The screen state of data collection, built from the local data store's [data], the [session], and
+ * the shared [selection].
  */
 internal fun buildDataCollectionUiState(
   data: DataCollectionData,
   session: DataCollectionSession,
   selection: SelectionState,
-  webMapDrawing: WebMapDrawingHost,
 ): DataCollectionUiState {
   val activeSurvey = data.activeSurvey
   return DataCollectionUiState(
@@ -89,53 +87,7 @@ internal fun buildDataCollectionUiState(
         entityRefFramingEpoch = session.entityRefFramingEpoch,
         customFormDef = session.customFormDef,
       ),
-    webMap =
-      WebFormMapState(
-        webMapDrawing = webMapDrawing,
-        webMapFramingRequest = session.webMapFramingRequest,
-        webFormFocusRequest = session.webFormFocusRequest,
-      ),
   )
-}
-
-/** The form the workbench's `▶ Test / Launch Form Now` opens; see [chooseTestingFormLaunch]. */
-internal sealed interface TestingFormLaunch {
-  /** Opens [formId] with no target feature, as from the FAB (map picker). */
-  data class FromFab(val formId: String) : TestingFormLaunch
-
-  /** Opens [formId] on the map feature [entityId]. */
-  data class ForEntity(val entityId: String, val formId: String) : TestingFormLaunch
-}
-
-/**
- * The form the workbench's shortcut opens in [ui], or `null` when the survey has no forms. In order
- * of preference: the first enabled form on the selected feature (or [defaultEntityId], or the first
- * feature); the first enabled form on any feature; a standalone form. A survey without features
- * opens its first form that needs no target, or else its first form.
- */
-internal fun chooseTestingFormLaunch(
-  ui: DataCollectionUiState,
-  defaultEntityId: String? = null,
-): TestingFormLaunch? {
-  val entities = ui.survey.entities
-  val forms = ui.survey.forms
-  if (entities.isEmpty()) {
-    val standaloneForm = forms.firstOrNull { !it.requiresEntity } ?: forms.firstOrNull()
-    return standaloneForm?.let { TestingFormLaunch.FromFab(it.id) }
-  }
-  fun enabledLaunchOn(entity: GeospatialEntityItem?): TestingFormLaunch? = entity?.let { e ->
-    ui
-      .formsForEntity(e)
-      .firstOrNull { ui.isFormButtonEnabled(e, it) }
-      ?.let { TestingFormLaunch.ForEntity(e.id, it.id) }
-  }
-  val currentEntity =
-    ui.selectedEntity
-      ?: defaultEntityId?.let { id -> entities.firstOrNull { it.id == id } }
-      ?: entities.firstOrNull()
-  return enabledLaunchOn(currentEntity)
-    ?: entities.firstNotNullOfOrNull { enabledLaunchOn(it) }
-    ?: forms.firstOrNull()?.let { TestingFormLaunch.FromFab(it.id) }
 }
 
 /**

@@ -25,8 +25,9 @@ import kotlin.test.assertTrue
  * `shared/app`, `shared/web`, and `shared/mobile`:
  * - **State types are immutable.** A `…UiState` class is a data class, and the constructor
  *   properties of `…UiState`, `…Session`, and `…Data` data classes are `val`s of read-only types.
- * - **UI state holds no ViewModels.** A `…UiState` class (and any `…State` data class it composes)
- *   has no constructor parameter or property typed as a `*ViewModel`.
+ * - **UI state holds no ViewModels or UI hosts.** A `…UiState` class (and any `…State` data class
+ *   it composes) has no constructor parameter or property typed as a `*ViewModel` or
+ *   `*DrawingHost`.
  * - **Mutable flows stay private.** A `MutableStateFlow` or `MutableSharedFlow` is a private
  *   property of the class that owns it; others read a `StateFlow` and ask the owner to change it.
  * - **ViewModels hold no Compose state.** A `…ViewModel.kt` file publishes `StateFlow`s, not
@@ -166,7 +167,7 @@ class StateOwnershipArchitectureTest {
     assertNoneBeyond(
       uiStateViewModelAllowlist,
       uiStateViewModelViolations(),
-      "UI state must hold plain immutable values, not ViewModel instances",
+      "UI state must hold plain immutable values, not ViewModel or drawing-host instances",
     )
   }
 
@@ -313,6 +314,6 @@ class StateOwnershipArchitectureTest {
 
     val DOMAIN_DEPENDENCY = Regex("""\b\w+(Repository|UseCase)\b""")
 
-    val VIEW_MODEL_TYPE = Regex("""\b\w*ViewModels?\b""")
+    val VIEW_MODEL_TYPE = Regex("""\b\w*(ViewModels?|DrawingHost)\b""")
   }
 }
