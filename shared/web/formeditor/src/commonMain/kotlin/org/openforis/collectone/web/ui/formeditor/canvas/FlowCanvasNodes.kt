@@ -155,13 +155,13 @@ internal fun LaunchButtonNode(
     modifier.width(StartButtonWidth).height(StartButtonHeight).semantics {
       contentDescription = startDescription
     }
-  val border = if (isSelected) BorderStroke(2.dp, colors.onPrimaryContainer) else null
+  val border = if (isSelected) BorderStroke(2.dp, colors.primary) else null
   Surface(
     onClick = onClick,
     modifier = sized,
-    shape = MaterialTheme.shapes.small,
-    color = colors.primary,
-    contentColor = colors.onPrimary,
+    shape = RoundedCornerShape(50),
+    color = colors.primaryContainer,
+    contentColor = colors.onPrimaryContainer,
     border = border,
   ) {
     Row(
