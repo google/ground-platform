@@ -35,10 +35,13 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
-import org.openforis.collectone.app.ui.onboarding.TermsOfServiceParagraphs
+import org.openforis.collectone.app.ui.onboarding.TermsOfServiceBodyRes
+import org.openforis.collectone.app.ui.onboarding.splitTermsOfServiceParagraphs
 import org.openforis.collectone.core.forms.ui.AppLightColorScheme
 import org.openforis.collectone.core.forms.ui.AppTheme
 
@@ -252,7 +255,10 @@ class MobileTermsOfServiceTest {
       }
       waitForIdle()
 
-      onNodeWithText(TermsOfServiceParagraphs.first()).assertIsDisplayed()
+      val firstParagraph = runBlocking {
+        splitTermsOfServiceParagraphs(getString(TermsOfServiceBodyRes)).first()
+      }
+      onNodeWithText(firstParagraph).assertIsDisplayed()
       onNodeWithContentDescription(checkbox).assertDoesNotExist()
       onNodeWithContentDescription(declineButton).assertDoesNotExist()
       onNodeWithContentDescription(continueButton).assertDoesNotExist()
@@ -284,7 +290,10 @@ class MobileTermsOfServiceTest {
       }
       waitForIdle()
 
-      onNodeWithText(TermsOfServiceParagraphs.first()).assertIsDisplayed()
+      val firstParagraph = runBlocking {
+        splitTermsOfServiceParagraphs(getString(TermsOfServiceBodyRes)).first()
+      }
+      onNodeWithText(firstParagraph).assertIsDisplayed()
       onNodeWithContentDescription(checkbox).assertDoesNotExist()
       onNodeWithContentDescription(declineButton).assertDoesNotExist()
       onNodeWithContentDescription(continueButton).assertDoesNotExist()

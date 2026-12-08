@@ -43,7 +43,7 @@ import org.openforis.collectone.app.ui.common.VerticalScrollBar
 import org.openforis.collectone.app.ui.common.rememberHasScrolledToBottom
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
-import org.openforis.collectone.app.ui.onboarding.TermsOfServiceParagraphs
+import org.openforis.collectone.app.ui.onboarding.termsOfServiceParagraphs
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.Checkbox
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
@@ -176,7 +176,7 @@ private fun TermsOfServiceText(scrollState: ScrollState) {
             .padding(start = 16.dp, top = 16.dp, end = 22.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        TermsOfServiceParagraphs.forEach { paragraph ->
+        termsOfServiceParagraphs().forEach { paragraph ->
           Text(
             text = paragraph,
             style = MaterialTheme.typography.bodySmall,
