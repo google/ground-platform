@@ -51,6 +51,7 @@ import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
 import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.core.forms.ui.LocalContainOverlaysInBounds
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
@@ -120,7 +121,10 @@ fun DeviceFrame(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
           val topInsetForContent = if (isTopInsetTransparent) statusBarHeight else 0.dp
           val contentTopPadding = if (isTopInsetTransparent) 0.dp else statusBarHeight
-          CompositionLocalProvider(LocalMobileTopInset provides topInsetForContent) {
+          CompositionLocalProvider(
+            LocalMobileTopInset provides topInsetForContent,
+            LocalContainOverlaysInBounds provides true,
+          ) {
             Box(modifier = Modifier.fillMaxSize().padding(top = contentTopPadding)) { content() }
           }
 

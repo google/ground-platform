@@ -21,8 +21,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.core.forms.ui.LocalContainOverlaysInBounds
 
 @OptIn(ExperimentalTestApi::class)
 class DeviceFrameTest {
@@ -121,5 +123,21 @@ class DeviceFrameTest {
       assertEquals(1, themeToggles)
       assertEquals(1, airplaneToggles)
       assertEquals(1, walkCloserClicks)
+    }
+
+  @Test
+  fun deviceFrame_providesContainedOverlaysInBounds() =
+    runDesktopComposeUiTest(width = 900, height = 900) {
+      var containOverlays = false
+      setContent {
+        AppTheme {
+          DevicePreviewFrame(deviceTitle = "Form Preview", isDarkTheme = false) {
+            containOverlays = LocalContainOverlaysInBounds.current
+            Text("Screen")
+          }
+        }
+      }
+      waitForIdle()
+      assertTrue(containOverlays)
     }
 }
