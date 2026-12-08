@@ -251,6 +251,9 @@
       <button id="signInBtn" class="btn-primary" style="display:none" type="button">
         Sign in with Google
       </button>
+      <button id="continueBtn" class="btn-primary" style="display:none" type="button">
+        Continue
+      </button>
       <button id="closeBtn" class="btn-primary" style="display:none" type="button">
         Return to Google Earth
       </button>
@@ -308,11 +311,14 @@
       }
 
       const params = parseParams();
-      const defaultSvc =
-        typeof window.COLLECT_ONE_USER_DATA_SERVICE_URL === 'string'
+      // The backend is the one this site was built for, never one named by the link: this page
+      // sends the signed-in user's ID token to it.
+      const configuredSvc =
+        typeof window.COLLECT_ONE_USER_DATA_SERVICE_URL === 'string' &&
+        window.COLLECT_ONE_USER_DATA_SERVICE_URL
           ? window.COLLECT_ONE_USER_DATA_SERVICE_URL
           : window.location.origin;
-      const serviceUrl = (params.get('serviceUrl') || defaultSvc || '').replace(/\/+$/, '');
+      const serviceUrl = (configuredSvc || '').replace(/\/+$/, '');
       const mode = params.get('mode') || 'balloon-auth';
       const sessionId = (params.get('session') || '').trim();
       const codeChallenge = (params.get('challenge') || '').trim();
@@ -326,6 +332,7 @@
       const contextEl = document.getElementById('contextPill');
       const statusEl = document.getElementById('statusBox');
       const signInBtn = document.getElementById('signInBtn');
+      const continueBtn = document.getElementById('continueBtn');
       const closeBtn = document.getElementById('closeBtn');
       const switchBtn = document.getElementById('switchBtn');
 
@@ -402,6 +409,30 @@
         }, 750);
       }
 
+      // Opening a link is not consent: the account is connected only once its owner presses
+      // Continue, after seeing which account it is.
+      function confirmThenDispatch(profileJson) {
+        let parsed = {};
+        try { parsed = JSON.parse(profileJson || '{}') || {}; } catch (e) {}
+        const who = parsed.email || parsed.displayName || 'your Collect One account';
+        titleEl.textContent = 'Connect Google Earth to Collect One?';
+        subtitleEl.textContent =
+          'Google Earth will submit forms as ' + who +
+          '. Continue only if you started this from a survey in Google Earth.';
+        statusEl.className = 'status-box';
+        signInBtn.style.display = 'none';
+        continueBtn.textContent = 'Continue as ' + who;
+        continueBtn.style.display = 'block';
+        continueBtn.disabled = false;
+        switchBtn.style.display = 'block';
+        continueBtn.onclick = function () {
+          continueBtn.disabled = true;
+          continueBtn.style.display = 'none';
+          switchBtn.style.display = 'none';
+          dispatchWithFirebaseSession(profileJson);
+        };
+      }
+
       function dispatchWithFirebaseSession(profileJson) {
         let parsed = {};
         try { parsed = JSON.parse(profileJson || '{}') || {}; } catch (e) {}
@@ -453,7 +484,7 @@
             return;
           }
           completedOnce = true;
-          dispatchWithFirebaseSession(profileJson);
+          confirmThenDispatch(profileJson);
         });
       }
 
@@ -465,7 +496,7 @@
           if (completedOnce) return;
           if (profileJson) {
             completedOnce = true;
-            dispatchWithFirebaseSession(profileJson);
+            confirmThenDispatch(profileJson);
           } else {
             titleEl.textContent = 'Sign in to Collect One';
             subtitleEl.textContent =
