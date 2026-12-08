@@ -48,8 +48,20 @@ async function recordObservation(page: Page): Promise<void> {
   await tap(page, page.getByRole('button', { name: 'Collect data' }));
   const understood = page.getByRole('button', { name: 'I understand, continue', exact: true });
   await expect(understood).toBeVisible();
-  // Lets the dialog finish appearing, so the tap lands on the button.
-  await page.waitForTimeout(1_000);
+  // Wait for the dialog enter animation to settle so the tap lands on the button.
+  let previousBox: string | null = null;
+  await expect
+    .poll(
+      async () => {
+        const box = await understood.boundingBox();
+        const serialized = box ? JSON.stringify(box) : null;
+        const settled = serialized !== null && serialized === previousBox;
+        previousBox = serialized;
+        return settled;
+      },
+      { intervals: [150], timeout: 5_000 },
+    )
+    .toBe(true);
   await tap(page, understood);
   await tap(page, page.getByRole('button', { name: 'Capture location' }));
   await expect(page.getByText(/Location captured/)).toBeVisible();
@@ -71,6 +83,19 @@ function nextUpload(page: Page) {
   );
 }
 
+/** Tracks failed `MutateData` requests on [page] until stopped. */
+function countFailedUploads(page: Page): { count: () => number; stop: () => void } {
+  let failed = 0;
+  const onFailed = (request: { url(): string }) => {
+    if (request.url().includes('/MutateData')) failed++;
+  };
+  page.on('requestfailed', onFailed);
+  return {
+    count: () => failed,
+    stop: () => page.off('requestfailed', onFailed),
+  };
+}
+
 /** Makes every call to the server fail, as if it were unreachable, until the returned function. */
 async function blockServer(page: Page): Promise<() => Promise<void>> {
   const pattern = `${SERVER_URL}/**`;
@@ -84,30 +109,47 @@ test('sends a backed-off edit within seconds of reconnecting', async ({ page, co
 
   // The edit fails to upload long enough to back off for more than the drain timeout, then the
   // device goes offline.
+  const failedUploads = countFailedUploads(page);
   const unblock = await blockServer(page);
-  await recordObservation(page);
-  await page.waitForTimeout(20_000);
+  try {
+    await recordObservation(page);
+    // RetryBackoff doubles from 2s with up to 20% jitter; after 4 failures the next retry waits
+    // 12.8-16s, well beyond DRAIN_TIMEOUT_MS.
+    await expect.poll(() => failedUploads.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(4);
+  } finally {
+    failedUploads.stop();
+  }
   await context.setOffline(true);
+  await page.waitForFunction(() => !navigator.onLine);
   await unblock();
-  await page.waitForTimeout(1_000);
   await expect(allChangesSaved(page)).toBeHidden();
 
-  const upload = nextUpload(page);
-  const reconnectedAt = Date.now();
-  await context.setOffline(false);
-  await upload;
-
-  expect(Date.now() - reconnectedAt).toBeLessThan(DRAIN_TIMEOUT_MS);
+  let uploaded = false;
+  const onResponse = (response: { url(): string; ok(): boolean }) => {
+    if (response.url().includes('/MutateData') && response.ok()) uploaded = true;
+  };
+  page.on('response', onResponse);
+  try {
+    await context.setOffline(false);
+    await expect.poll(() => uploaded, { timeout: DRAIN_TIMEOUT_MS }).toBe(true);
+  } finally {
+    page.off('response', onResponse);
+  }
   await expect(allChangesSaved(page)).toBeVisible();
 });
 
 test('sends an edit soon after an unreachable server is back', async ({ page }) => {
   await openSurvey(page);
 
+  const failedUploads = countFailedUploads(page);
   const unblock = await blockServer(page);
-  await recordObservation(page);
-  // A few failed attempts, with the browser still reporting it is online.
-  await page.waitForTimeout(6_000);
+  try {
+    await recordObservation(page);
+    // Wait for a couple of failed attempts while the browser still reports it is online.
+    await expect.poll(() => failedUploads.count(), { timeout: 20_000 }).toBeGreaterThanOrEqual(2);
+  } finally {
+    failedUploads.stop();
+  }
   await expect(allChangesSaved(page)).toBeHidden();
 
   const upload = nextUpload(page);

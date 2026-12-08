@@ -91,11 +91,16 @@ export async function acceptTermsOfService(page: Page): Promise<void> {
   const box = await termsStart.boundingBox();
   if (!box) throw new Error('Terms of Service text has no bounds');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  for (let attempt = 0; attempt < 10; attempt++) {
-    if (await checkbox.isEnabled()) break;
-    await page.mouse.wheel(0, 1_500);
-    await page.waitForTimeout(100);
-  }
+  await expect
+    .poll(
+      async () => {
+        if (await checkbox.isEnabled()) return true;
+        await page.mouse.wheel(0, 1_500);
+        return checkbox.isEnabled();
+      },
+      { intervals: [100], timeout: 10_000 },
+    )
+    .toBe(true);
   await expect(checkbox).toBeEnabled();
   await tap(page, checkbox);
   await expect(continueButton).toBeEnabled();
@@ -127,17 +132,20 @@ export async function waitForServiceIdle(page: Page): Promise<void> {
  */
 export async function expectScreen(page: Page, name: string): Promise<void> {
   await waitForServiceIdle(page);
-  const deadline = Date.now() + SCREEN_TIMEOUT_MS;
-  for (;;) {
+  let missingGoldenError: unknown;
+  await expect(async () => {
     try {
       await expect(page).toHaveScreenshot(name, { timeout: 5_000 });
-      return;
     } catch (error) {
       // A missing golden won't appear by waiting.
-      if (Date.now() >= deadline || String(error).includes("doesn't exist")) throw error;
-      await page.waitForTimeout(500);
+      if (String(error).includes("doesn't exist")) {
+        missingGoldenError = error;
+        return;
+      }
+      throw error;
     }
-  }
+  }).toPass({ intervals: [500], timeout: SCREEN_TIMEOUT_MS });
+  if (missingGoldenError) throw missingGoldenError;
 }
 
 export { expect };
