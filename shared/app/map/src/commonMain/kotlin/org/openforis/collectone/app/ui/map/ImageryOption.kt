@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.TonalBadge
@@ -61,10 +62,9 @@ data class ImageryOption(
 )
 
 /**
- * Compact list of imagery layers: one outlined container holding a dense row per option (title,
- * supporting text, and a switch), separated by dividers, instead of a card per option. The whole
- * row toggles its option. Shared by the basemap selector of the mobile app and the web dashboard
- * ([LayersSelectorContent]) and the web console's create-survey wizard.
+ * Dense flat list of imagery layers: a borderless column of compact rows (title, supporting text,
+ * and a switch) without an outer card container. The whole row toggles its option. Shared by the
+ * basemap selector of the mobile app and the web dashboard ([LayersSelectorContent]).
  */
 @Composable
 fun ImageryOptionList(
@@ -72,22 +72,42 @@ fun ImageryOptionList(
   onToggle: (key: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  CompactImageryList(items = options, modifier = modifier) { option ->
-    CompactImageryRow(
-      title = option.title,
-      supportingText = option.supportingText,
-      modifier =
-        Modifier.toggleable(
-          value = option.isChecked,
-          enabled = option.enabled,
-          role = Role.Switch,
-          onValueChange = { onToggle(option.key) },
-        ),
-      badge = option.badge,
-      badgeTone = option.badgeTone,
-    ) {
-      // The row handles the click, so the switch has no touch target of its own to pad the row.
-      Switch(checked = option.isChecked, onCheckedChange = null, enabled = option.enabled)
+  Column(
+    modifier =
+      modifier.fillMaxWidth().semantics {
+        collectionInfo = CollectionInfo(rowCount = options.size, columnCount = 1)
+      }
+  ) {
+    options.forEachIndexed { index, option ->
+      key(option.key) {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth().semantics {
+              collectionItemInfo =
+                CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
+            }
+        ) {
+          CompactImageryRow(
+            title = option.title,
+            supportingText = option.supportingText,
+            modifier =
+              Modifier.toggleable(
+                value = option.isChecked,
+                enabled = option.enabled,
+                role = Role.Switch,
+                onValueChange = { onToggle(option.key) },
+              ),
+            badge = option.badge,
+            badgeTone = option.badgeTone,
+            minHeight = DenseImageryRowMinHeight,
+            contentPadding = PaddingValues(vertical = 2.dp),
+          ) {
+            // The row handles the click, so the switch has no touch target of its own to pad the
+            // row.
+            Switch(checked = option.isChecked, onCheckedChange = null, enabled = option.enabled)
+          }
+        }
+      }
     }
   }
 }
@@ -138,10 +158,11 @@ fun <T> CompactImageryList(
 }
 
 private val CompactImageryRowMinHeight = 48.dp
+private val DenseImageryRowMinHeight = 40.dp
 
 /**
- * A dense row of a [CompactImageryList]: a title with an optional badge, supporting text below it,
- * and [trailing] content (a switch, actions) at the end.
+ * A dense row of a [CompactImageryList] or [ImageryOptionList]: a title with an optional badge,
+ * supporting text below it, and [trailing] content (a switch, actions) at the end.
  *
  * @param modifier applied to the whole row, inside its padding (e.g. to make the row clickable).
  * @param secondarySupportingText a second line of supporting text, or `null` for none.
@@ -154,6 +175,7 @@ fun CompactImageryRow(
   secondarySupportingText: String? = null,
   badge: String? = null,
   badgeTone: BadgeTone = BadgeTone.NEUTRAL,
+  minHeight: Dp = CompactImageryRowMinHeight,
   contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -163,7 +185,7 @@ fun CompactImageryRow(
         .then(modifier)
         // A badge is taller than the title, so the padding is kept small for rows with one, and the
         // minimum height keeps rows without one a comfortable touch target.
-        .heightIn(min = CompactImageryRowMinHeight)
+        .heightIn(min = minHeight)
         .padding(contentPadding),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -85,8 +85,7 @@ class ImageryOptionListUiTest {
 
     val first = onNodeWithText("Planet NICFI").getUnclippedBoundsInRoot()
     val second = onNodeWithText("Sentinel-2").getUnclippedBoundsInRoot()
-    assertTrue(first.bottom - first.top <= 48.dp, "row height ${first.bottom - first.top}")
-    // Only the divider separates two rows: they share one container instead of a card each.
+    assertTrue(first.bottom - first.top <= 42.dp, "row height ${first.bottom - first.top}")
     assertTrue(second.top - first.bottom <= 1.dp, "gap between rows ${second.top - first.bottom}")
   }
 
@@ -105,7 +104,7 @@ class ImageryOptionListUiTest {
     val row = onNodeWithText("Planet NICFI").getUnclippedBoundsInRoot()
     val height = row.bottom - row.top
     // The badge is taller than the title, but must not make the row much taller than a plain one.
-    assertTrue(height >= 48.dp && height <= 50.dp, "row height $height")
+    assertTrue(height >= 40.dp && height <= 44.dp, "row height $height")
   }
 
   private fun option(key: String, title: String, isChecked: Boolean, enabled: Boolean = true) =

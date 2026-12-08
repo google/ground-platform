@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -203,11 +204,16 @@ class MainSurveyOverlaysInteractionTest {
       test.runOnIdle { state.viewModels.surveyMap.updateLayersSheetOpen(true) }
       test.waitForIdle()
 
+      val screenBounds = test.onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
       val sheetBounds = test.onNodeWithTag(LAYERS_CONTROL_SHEET_TAG).getUnclippedBoundsInRoot()
       val sheetHeight = sheetBounds.bottom - sheetBounds.top
       assertTrue(
         sheetHeight <= LayersControlSheetMaxHeight + 1.dp,
         "layers sheet height ($sheetHeight) should not exceed $LayersControlSheetMaxHeight",
+      )
+      assertTrue(
+        sheetBounds.bottom >= screenBounds.bottom - 1.dp,
+        "layers sheet ($sheetBounds) should be docked to the bottom of the screen ($screenBounds)",
       )
 
       val lastImagery =

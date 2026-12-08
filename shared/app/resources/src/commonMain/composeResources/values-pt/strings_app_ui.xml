@@ -347,13 +347,13 @@
   <!-- Section heading in the basemap selector: basemap type (Satellite / Map). -->
   <string name="app_basemap_type_heading">Tipo</string>
   <!-- Section heading in the basemap selector listing custom imagery layers. -->
-  <string name="app_imagery_heading">Imagens</string>
+  <string name="app_imagery_heading">Mapas base ao vivo (somente online)</string>
   <!-- Imagery layer subtitle. -->
   <string name="app_offline_download_permitted">Download offline permitido</string>
   <!-- Imagery layer subtitle. -->
   <string name="app_online_only_offline_disabled">Somente online · download offline desativado</string>
   <!-- Section heading in the layers sheet: the map areas saved on the device for offline use. -->
-  <string name="app_downloaded_imagery_heading">Imagens baixadas</string>
+  <string name="app_downloaded_imagery_heading">Mapas base baixados</string>
   <!-- Switch in the layers sheet that shows the satellite imagery saved for offline use. -->
   <string name="app_downloaded_satellite">Satélite baixado</string>
   <!-- Switch in the layers sheet that shows the terrain map saved for offline use. -->

@@ -148,9 +148,15 @@ fun ModalBottomSheetOverlay(
   }
 
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val contentMaxHeight =
+    if (showDragHandle) {
+      (maxHeight - CompactSheetDragHandleHeight).coerceAtLeast(0.dp)
+    } else {
+      maxHeight
+    }
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
-    modifier = modifier.then(sheetModifier).heightIn(max = maxHeight),
+    modifier = modifier,
     sheetState = sheetState,
     shape = BottomSheetDefaults.ExpandedShape,
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -159,10 +165,16 @@ fun ModalBottomSheetOverlay(
     scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = SurfaceAlphas.SCRIM),
     dragHandle = if (showDragHandle) ({ CompactSheetDragHandle() }) else null,
   ) {
-    if (!showDragHandle) {
-      Spacer(modifier = Modifier.height(12.dp))
+    // Cap height inside the sheet content rather than on ModalBottomSheet's modifier: Material 3
+    // computes bottom-docked anchors from the incoming maxHeight constraint, so clamping
+    // ModalBottomSheet's own modifier shrinks fullHeight to maxHeight and docks the sheet to the
+    // top of the screen instead of the bottom.
+    Column(modifier = sheetModifier.fillMaxWidth().heightIn(max = contentMaxHeight)) {
+      if (!showDragHandle) {
+        Spacer(modifier = Modifier.height(12.dp))
+      }
+      content()
     }
-    content()
   }
 }
 

@@ -341,13 +341,13 @@
   <!-- Section heading in the basemap selector: basemap type (Satellite / Map). -->
   <string name="app_basemap_type_heading">ប្រភេទ</string>
   <!-- Section heading in the basemap selector listing custom imagery layers. -->
-  <string name="app_imagery_heading">រូបភាព</string>
+  <string name="app_imagery_heading">ផែនទីមូលដ្ឋានផ្ទាល់ (លើបណ្ដាញតែប៉ុណ្ណោះ)</string>
   <!-- Imagery layer subtitle. -->
   <string name="app_offline_download_permitted">អនុញ្ញាតការទាញយកសម្រាប់ក្រៅបណ្ដាញ</string>
   <!-- Imagery layer subtitle. -->
   <string name="app_online_only_offline_disabled">លើបណ្ដាញតែប៉ុណ្ណោះ · ការទាញយកសម្រាប់ក្រៅបណ្ដាញត្រូវបានបិទ</string>
   <!-- Section heading in the layers sheet: the map areas saved on the device for offline use. -->
-  <string name="app_downloaded_imagery_heading">រូបភាពដែលបានទាញយក</string>
+  <string name="app_downloaded_imagery_heading">ផែនទីមូលដ្ឋានដែលបានទាញយក</string>
   <!-- Switch in the layers sheet that shows the satellite imagery saved for offline use. -->
   <string name="app_downloaded_satellite">ផ្កាយរណបដែលបានទាញយក</string>
   <!-- Switch in the layers sheet that shows the terrain map saved for offline use. -->

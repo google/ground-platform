@@ -108,7 +108,7 @@ fun LayersSelectorContent(
     }
 
     if (imagerySources.isNotEmpty()) {
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         BasemapSectionHeading(text = stringResource(Res.string.app_imagery_heading))
         ImageryOptionList(
           options =
@@ -142,7 +142,7 @@ fun DownloadedImageryLayersSection(
   onSaveArea: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
     BasemapSectionHeading(text = stringResource(Res.string.app_downloaded_imagery_heading))
     ImageryOptionList(
       options =

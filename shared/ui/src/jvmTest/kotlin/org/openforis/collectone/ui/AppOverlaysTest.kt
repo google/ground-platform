@@ -158,6 +158,14 @@ class AppOverlaysTest {
         sheetHeight <= cappedHeight + 1.dp,
         "sheet height ($sheetHeight) should not exceed $cappedHeight",
       )
+      assertTrue(
+        sheetBounds.bottom >= 720.dp - 1.dp,
+        "sheet ($sheetBounds) should be docked to the bottom of the 720.dp viewport",
+      )
+      assertTrue(
+        sheetBounds.top >= 720.dp - cappedHeight - 1.dp,
+        "sheet ($sheetBounds) should not be docked to the top of the viewport",
+      )
 
       onNodeWithContentDescription("Close sheet").performClick()
       mainClock.advanceTimeBy(1_000L)

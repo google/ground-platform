@@ -341,13 +341,13 @@
   <!-- Section heading in the basemap selector: basemap type (Satellite / Map). -->
   <string name="app_basemap_type_heading">Loại</string>
   <!-- Section heading in the basemap selector listing custom imagery layers. -->
-  <string name="app_imagery_heading">Hình ảnh</string>
+  <string name="app_imagery_heading">Bản đồ nền trực tiếp (chỉ trực tuyến)</string>
   <!-- Imagery layer subtitle. -->
   <string name="app_offline_download_permitted">Cho phép tải xuống để dùng ngoại tuyến</string>
   <!-- Imagery layer subtitle. -->
   <string name="app_online_only_offline_disabled">Chỉ trực tuyến · đã tắt tải xuống ngoại tuyến</string>
   <!-- Section heading in the layers sheet: the map areas saved on the device for offline use. -->
-  <string name="app_downloaded_imagery_heading">Hình ảnh đã tải xuống</string>
+  <string name="app_downloaded_imagery_heading">Bản đồ nền đã tải xuống</string>
   <!-- Switch in the layers sheet that shows the satellite imagery saved for offline use. -->
   <string name="app_downloaded_satellite">Vệ tinh đã tải xuống</string>
   <!-- Switch in the layers sheet that shows the terrain map saved for offline use. -->
