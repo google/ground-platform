@@ -159,7 +159,7 @@ export class LocationOfInterestPanelComponent {
         if (!result) return;
         this.isDeleting.set(true);
         try {
-          await this.loiService.deleteLocationOfInterest(survey.id, loi.id);
+          await this.loiService.deleteLocationOfInterest(survey, loi.id);
           this.navigationService.clearLocationOfInterestId();
         } catch (e) {
           console.error('Error deleting location', e);

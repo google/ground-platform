@@ -444,11 +444,17 @@ export class DataStoreService {
     );
   }
 
+  /**
+   * Deletes an LOI and its submissions. Pass `ownerId` when the user can only
+   * delete their own submissions, so the query stays within what the rules let
+   * them read.
+   */
   async deleteLocationOfInterest(
     surveyId: string,
-    loiId: string
+    loiId: string,
+    ownerId?: string
   ): Promise<void> {
-    await this.deleteSubmissionsByLoiId(surveyId, loiId);
+    await this.deleteSubmissionsByLoiId(surveyId, loiId, ownerId);
 
     return await runInInjectionContext(this.injector, () =>
       deleteDoc(doc(this.db, SURVEYS_COLLECTION_NAME, surveyId, 'lois', loiId))
