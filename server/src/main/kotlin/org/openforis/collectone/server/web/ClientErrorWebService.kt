@@ -164,24 +164,24 @@ object ClientErrorWebService {
   }
 
   private fun logReport(logger: Logger, report: ClientErrorReport) {
-    val client = sanitizeField(report.client, 64).ifEmpty { "unknown" }
-    val environment = sanitizeField(report.environment, 64)
-    val appVersion = sanitizeField(report.appVersion, 64)
-    val kind = sanitizeField(report.kind, 64).ifEmpty { "error" }
-    val typeName = sanitizeField(report.typeName, 128)
+    val client = sanitizeLine(report.client, 64).ifEmpty { "unknown" }
+    val environment = sanitizeLine(report.environment, 64)
+    val appVersion = sanitizeLine(report.appVersion, 64)
+    val kind = sanitizeLine(report.kind, 64).ifEmpty { "error" }
+    val typeName = sanitizeLine(report.typeName, 128)
     val message = sanitizeField(report.message, MAX_MESSAGE_CHARS)
     val stackTrace = sanitizeField(report.stackTrace, MAX_STACK_CHARS)
-    val url = sanitizeField(report.url, 512)
+    val url = sanitizeLine(report.url, 512)
     val breadcrumbs =
       report.breadcrumbs
         .takeLast(MAX_BREADCRUMBS)
-        .map { sanitizeField(it, 256) }
+        .map { sanitizeLine(it, 256) }
         .filter {
           it.isNotEmpty()
         }
     val customKeys =
       report.customKeys.entries.take(16).joinToString(", ") { (k, v) ->
-        "${sanitizeField(k, 64)}=${sanitizeField(v, 128)}"
+        "${sanitizeLine(k, 64)}=${sanitizeLine(v, 128)}"
       }
 
     val summary = buildString {
@@ -207,6 +207,12 @@ object ClientErrorWebService {
 
   private fun sanitizeField(value: String, maxChars: Int): String =
     redactSecrets(value.trim()).take(maxChars)
+
+  /** [sanitizeField] for a field of the summary line: line breaks become spaces. */
+  private fun sanitizeLine(value: String, maxChars: Int): String =
+    sanitizeField(value.replace(LINE_BREAKS, " "), maxChars)
+
+  private val LINE_BREAKS = Regex("""[\r\n\u0085\u2028\u2029]+""")
 
   private class PerIpRateLimiter(private val clock: Clock, private val limitPerMinute: Int) {
     private val windows = ConcurrentHashMap<String, Window>()

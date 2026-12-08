@@ -108,9 +108,12 @@ internal fun collectReadOnlyPropertyKeys(
         )
         .keys
     }
-    .filter { key -> key.isNotBlank() && '$' !in key && '[' !in key && ']' !in key }
+    // The key is written into the balloon's HTML as `$[key]`, so one with markup is left out.
+    .filter { key -> key.isNotBlank() && key.none { it in UNSAFE_PROPERTY_KEY_CHARS } }
     .distinct()
     .sorted()
+
+private const val UNSAFE_PROPERTY_KEY_CHARS = "$[]<>&\"'"
 
 private fun StringBuilder.appendExtendedData(indent: String, name: String, value: String) {
   appendLine(

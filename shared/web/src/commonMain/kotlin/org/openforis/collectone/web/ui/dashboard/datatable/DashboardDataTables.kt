@@ -281,13 +281,23 @@ internal fun buildDashboardTableCsv(table: DashboardDataTable): String {
 
 private val CSV_SPECIAL_CHARS = charArrayOf(',', '"', '\r', '\n')
 
-/** Quotes [field] for CSV when required by RFC 4180 (section 2, rules 6 and 7). */
-private fun escapeCsvField(field: String): String =
-  if (field.any { it in CSV_SPECIAL_CHARS }) {
-    "\"" + field.replace("\"", "\"\"") + "\""
+private const val CSV_FORMULA_PREFIXES = "=+-@\t\r"
+
+/**
+ * Quotes [field] for CSV when required by RFC 4180 (section 2, rules 6 and 7). Text a spreadsheet
+ * would run as a formula (it starts with `=`, `+`, `-`, `@`, tab, or CR, and isn't a number) gets a
+ * leading apostrophe, which spreadsheets show as plain text.
+ */
+private fun escapeCsvField(field: String): String {
+  val isFormulaLike =
+    field.isNotEmpty() && field[0] in CSV_FORMULA_PREFIXES && field.toDoubleOrNull() == null
+  val text = if (isFormulaLike) "'$field" else field
+  return if (text.any { it in CSV_SPECIAL_CHARS }) {
+    "\"" + text.replace("\"", "\"\"") + "\""
   } else {
-    field
+    text
   }
+}
 
 /**
  * File name for downloading [table] as CSV: its title with characters that are invalid in file

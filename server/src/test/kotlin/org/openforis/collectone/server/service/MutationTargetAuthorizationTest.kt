@@ -29,8 +29,8 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.library.GetLibraryRequest
-import openforis.collectone.v1.library.MutateLibraryRequest
 import openforis.collectone.v1.library.LibraryMutation
+import openforis.collectone.v1.library.MutateLibraryRequest
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
 import openforis.collectone.v1.survey.GetOrganizationRequest
@@ -343,8 +343,7 @@ class MutationTargetAuthorizationTest {
     assertTrue(asOutsider.organizations.isNotEmpty())
     assertTrue(asOutsider.organizations.all { it.members.isEmpty() })
 
-    val asMember =
-      asCaller(COLLECTOR) { backend.SearchOrganizations(SearchOrganizationsRequest()) }
+    val asMember = asCaller(COLLECTOR) { backend.SearchOrganizations(SearchOrganizationsRequest()) }
     val kfs = asMember.organizations.single { it.organization_id == KENYA_FOREST_SERVICE }
     assertTrue(kfs.members.any { it.email == COLLECTOR.email })
   }

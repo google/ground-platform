@@ -107,7 +107,9 @@ class BalloonDraftStore(private val clockMillis: () -> Long = System::currentTim
 
   companion object {
     const val DRAFT_TTL_MILLIS: Long = 2 * 60 * 60 * 1000L
-    private const val MAX_DRAFTS = 4096
+    // The endpoint is unauthenticated and drafts live in memory: with [MAX_DRAFT_BASE64_LENGTH]
+    // this bounds them to about 64 MB.
+    private const val MAX_DRAFTS = 256
     private const val MAX_ID_LENGTH = 128
     private const val MAX_DRAFT_BASE64_LENGTH = 262_144
   }

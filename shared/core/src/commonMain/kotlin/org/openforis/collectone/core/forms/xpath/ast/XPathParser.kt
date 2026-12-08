@@ -31,8 +31,15 @@ import org.openforis.collectone.core.forms.xpath.XPathSyntaxException
  */
 public class XPathParser(private val tokens: List<XPathToken>) {
   private var pos = 0
+  private var depth = 0
 
   public companion object {
+    /**
+     * The deepest nesting of parentheses, function calls, predicates, and unary minuses accepted.
+     * Each level recurses, so an expression nested without limit would overflow the stack.
+     */
+    public const val MAX_NESTING_DEPTH: Int = 100
+
     public fun parse(expression: String): XPathExpr {
       val trimmed = expression.trim()
       if (trimmed.isEmpty()) {
@@ -81,7 +88,18 @@ public class XPathParser(private val tokens: List<XPathToken>) {
     return advance()
   }
 
-  public fun parseExpr(): XPathExpr = parseOrExpr()
+  public fun parseExpr(): XPathExpr = nested { parseOrExpr() }
+
+  private inline fun <T> nested(parse: () -> T): T {
+    if (++depth > MAX_NESTING_DEPTH) {
+      throw XPathSyntaxException("Expression is nested too deeply", peek().position)
+    }
+    try {
+      return parse()
+    } finally {
+      depth--
+    }
+  }
 
   private fun parseOrExpr(): XPathExpr {
     var left = parseAndExpr()
@@ -170,7 +188,7 @@ public class XPathParser(private val tokens: List<XPathToken>) {
 
   private fun parseUnaryExpr(): XPathExpr {
     if (match(TokenType.MINUS)) {
-      return XPathExpr.UnaryMinusExpr(parseUnaryExpr())
+      return nested { XPathExpr.UnaryMinusExpr(parseUnaryExpr()) }
     }
     return parseUnionExpr()
   }

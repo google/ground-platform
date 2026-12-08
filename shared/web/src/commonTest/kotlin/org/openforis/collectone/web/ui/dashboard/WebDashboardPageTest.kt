@@ -408,6 +408,32 @@ class WebDashboardPageTest {
   }
 
   @Test
+  fun buildDashboardTableCsv_marksFormulaLikeTextAsPlainText_butKeepsNumbers() {
+    val table =
+      DashboardDataTable(
+        id = "dataset:test",
+        datasetId = "test",
+        title = "Test",
+        kind = DashboardDataTableKind.DATA_TABLE,
+        columns = listOf("Label", "Value"),
+        rows =
+          listOf(
+            DashboardDataTableRow(id = "1", cells = listOf("=HYPERLINK(\"x\",\"y\")", "-12.5")),
+            DashboardDataTableRow(id = "2", cells = listOf("@SUM(A1)", "+3")),
+            DashboardDataTableRow(id = "3", cells = listOf("-cmd|x", "a=b")),
+          ),
+      )
+
+    assertEquals(
+      "Label,Value\r\n" +
+        "\"'=HYPERLINK(\"\"x\"\",\"\"y\"\")\",-12.5\r\n" +
+        "'@SUM(A1),+3\r\n" +
+        "'-cmd|x,a=b\r\n",
+      buildDashboardTableCsv(table),
+    )
+  }
+
+  @Test
   fun buildDashboardTableCsv_includesHeaderAndEveryRow() {
     val table = layerTable()
     val lines = buildDashboardTableCsv(table).split("\r\n").filter { it.isNotEmpty() }

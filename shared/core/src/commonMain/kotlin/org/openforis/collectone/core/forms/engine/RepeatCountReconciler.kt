@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import kotlin.math.max
 import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
@@ -29,6 +28,9 @@ internal data class RepeatReconciliationResult(
   /** Target instance count keyed by the repeat's canonical path. */
   val evaluatedCounts: Map<String, Int>,
 )
+
+/** The most instances a count-controlled repeat (`jr:count`) is grown to. */
+internal const val MAX_REPEAT_COUNT = 1_000
 
 /**
  * Keeps count-controlled repeats (`jr:count`, [openforis.collectone.v1.forms.RepeatDef]
@@ -118,7 +120,8 @@ internal class RepeatCountReconciler(private val pass: EvaluationPass) {
     val evalCtx =
       parentCtx.copy(contextNode = repeatContextNode, currentQuestionNode = repeatContextNode)
     val countDouble = countExpr.evaluateNumber(evalCtx)
-    return if (countDouble.isNaN()) 0 else max(0, countDouble.roundToInt())
+    // Capped: a form whose count is huge would otherwise run the device out of memory.
+    return if (countDouble.isNaN()) 0 else countDouble.roundToInt().coerceIn(0, MAX_REPEAT_COUNT)
   }
 
   private fun resizeRepeat(

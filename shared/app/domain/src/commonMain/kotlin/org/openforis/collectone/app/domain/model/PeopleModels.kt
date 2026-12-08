@@ -13,6 +13,9 @@
  */
 package org.openforis.collectone.app.domain.model
 
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
 /**
  * Identity primitives shared by survey ACLs (`Collaborator`) and organization memberships
  * (`OrganizationMember`): invitation state, cached account profiles, and invite links.
@@ -43,11 +46,19 @@ object InviteLinks {
 
   fun url(token: String) = BASE_URL + token
 
-  /** A fresh random invite token such as `k7q2-mx4p` (no ambiguous characters). */
+  /**
+   * A fresh random invite token such as `k7q2-mx4p-9tgh-w3nd` (no ambiguous characters). Whoever
+   * holds it can accept the invitation, so it comes from the platform's secure random source
+   * (through [Uuid.random]) and is long enough not to be guessed.
+   */
+  @OptIn(ExperimentalUuidApi::class)
   fun newToken(): String {
     val alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
-    fun chunk() = (1..4).map { alphabet[kotlin.random.Random.nextInt(alphabet.length)] }
-    return "${chunk().joinToString("")}-${chunk().joinToString("")}"
+    return Uuid.random()
+      .toByteArray()
+      .map { alphabet[(it.toInt() and 0xFF) % alphabet.length] }
+      .chunked(4) { it.joinToString("") }
+      .joinToString("-")
   }
 
   /** Guesses a display name from an email local part, e.g. `grace.njeri@…` → "Grace Njeri". */
