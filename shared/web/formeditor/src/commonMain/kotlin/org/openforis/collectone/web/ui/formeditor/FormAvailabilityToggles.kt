@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.core.forms.ui.controls.TextButton
@@ -325,7 +326,7 @@ private fun AvailabilityToggleRow(
       tint =
         when {
           checked -> colors.primary
-          !enabled -> colors.onSurfaceVariant.copy(alpha = 0.38f)
+          !enabled -> colors.onSurfaceVariant.copy(alpha = SurfaceAlphas.DISABLED)
           else -> colors.onSurfaceVariant
         },
       modifier = Modifier.size(20.dp),

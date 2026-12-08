@@ -156,7 +156,7 @@ fun ModalBottomSheetOverlay(
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     contentColor = MaterialTheme.colorScheme.onSurface,
     tonalElevation = BottomSheetDefaults.Elevation,
-    scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f),
+    scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = SurfaceAlphas.SCRIM),
     dragHandle = if (showDragHandle) ({ CompactSheetDragHandle() }) else null,
   ) {
     if (!showDragHandle) {
@@ -181,7 +181,7 @@ private fun ContainedModalBottomSheetOverlay(
     Box(
       modifier =
         Modifier.fillMaxSize()
-          .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+          .background(MaterialTheme.colorScheme.scrim.copy(alpha = SurfaceAlphas.SCRIM))
           .backdropClickable(onClick = onDismissRequest)
     )
     // M3 Bottom Sheet Container
@@ -288,7 +288,7 @@ private fun ContainedAlertDialogOverlay(
     Box(
       modifier =
         Modifier.fillMaxSize()
-          .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+          .background(MaterialTheme.colorScheme.scrim.copy(alpha = SurfaceAlphas.SCRIM))
           .backdropClickable(onClick = onDismissRequest)
     )
     AlertDialogSurface(

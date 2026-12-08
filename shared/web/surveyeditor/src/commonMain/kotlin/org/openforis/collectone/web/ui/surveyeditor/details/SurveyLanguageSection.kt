@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.InputChip
@@ -399,7 +400,9 @@ private fun LanguageSearchResultsSurface(
               }
             }
           }
-          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+          HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SurfaceAlphas.SOFT)
+          )
         }
       }
     }

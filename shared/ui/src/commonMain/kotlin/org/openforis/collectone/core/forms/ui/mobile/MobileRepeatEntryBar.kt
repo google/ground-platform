@@ -42,6 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.RepeatEntryDeleteButton
 import org.openforis.collectone.core.forms.ui.RepeatStepContext
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.breadcrumbsWithinEntry
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -101,7 +102,8 @@ internal fun RepeatEntryBar(
             Text(
               text = above.joinToString(" › "),
               style = MaterialTheme.typography.labelSmall,
-              color = colors.onSecondaryContainer.copy(alpha = 0.8f),
+              color =
+                colors.onSecondaryContainer.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY),
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
@@ -191,7 +193,7 @@ private fun RepeatEntryStepperRow(
             ) + within)
             .joinToString(" • "),
         style = MaterialTheme.typography.labelSmall,
-        color = colors.onSecondaryContainer.copy(alpha = 0.85f),
+        color = colors.onSecondaryContainer.copy(alpha = SurfaceAlphas.STRONG),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )

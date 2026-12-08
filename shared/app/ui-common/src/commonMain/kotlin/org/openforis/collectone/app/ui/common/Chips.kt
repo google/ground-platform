@@ -202,7 +202,6 @@ fun CompactFilterChip(
           text = label,
           style =
             MaterialTheme.typography.labelSmall.copy(
-              fontSize = 11.sp,
               lineHeight = 14.sp,
               fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),

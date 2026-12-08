@@ -54,6 +54,7 @@ import org.openforis.collectone.app.resources.app_upload_status_summary
 import org.openforis.collectone.app.resources.app_upload_status_syncing_now
 import org.openforis.collectone.app.resources.app_upload_status_uploading
 import org.openforis.collectone.app.resources.app_view_uploads
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
@@ -99,7 +100,7 @@ internal fun FeatureUploadStatusButton(
       else ->
         Triple(
           Icons.Outlined.CloudDone,
-          MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+          MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SurfaceAlphas.HIGH),
           stringResource(Res.string.app_upload_status_all_saved),
         )
     }

@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 
 private const val DEFAULT_SCROLL_BOTTOM_TOLERANCE_PX = 2
 private const val MIN_THUMB_HEIGHT_FRACTION = 0.12f
@@ -98,7 +99,7 @@ fun VerticalScrollBar(scrollState: ScrollState, modifier: Modifier = Modifier) {
         Modifier.width(6.dp)
           .fillMaxHeight()
           .clip(CircleShape)
-          .background(colors.surfaceContainerHighest.copy(alpha = 0.5f))
+          .background(colors.surfaceContainerHighest.copy(alpha = SurfaceAlphas.SOFT))
     )
     Box(
       modifier =

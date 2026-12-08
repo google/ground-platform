@@ -104,7 +104,7 @@ fun MobileFormRunner(
   val colors = MaterialTheme.colorScheme
   // Everything drawn on the banner is tinted from `onPrimary` (see [MobileFormTopBar]).
   val onAppBar = colors.onPrimary
-  val onAppBarSecondary = colors.onPrimary.copy(alpha = 0.80f)
+  val onAppBarSecondary = colors.onPrimary.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
   val appBarTonalContainer = colors.onPrimary.copy(alpha = 0.16f)
 
   Box(modifier = modifier.fillMaxSize()) {
@@ -195,7 +195,7 @@ private fun MobileLanguageChipBar(
 ) {
   val colors = MaterialTheme.colorScheme
   val onAppBar = colors.onPrimary
-  val onAppBarSecondary = colors.onPrimary.copy(alpha = 0.80f)
+  val onAppBarSecondary = colors.onPrimary.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
   val appBarTonalContainer = colors.onPrimary.copy(alpha = 0.16f)
   Row(
     modifier =

@@ -69,6 +69,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
@@ -319,11 +320,11 @@ private fun PurposeSelectionCard(
         containerColor = if (selected) colors.secondaryContainer else colors.surface,
         contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
         disabledContainerColor =
-          if (selected) colors.secondaryContainer.copy(alpha = 0.6f)
-          else colors.surface.copy(alpha = 0.6f),
+          if (selected) colors.secondaryContainer.copy(alpha = SurfaceAlphas.MEDIUM)
+          else colors.surface.copy(alpha = SurfaceAlphas.MEDIUM),
         disabledContentColor =
           if (selected) colors.onSecondaryContainer.copy(alpha = 0.7f)
-          else colors.onSurface.copy(alpha = 0.6f),
+          else colors.onSurface.copy(alpha = SurfaceAlphas.MEDIUM),
       ),
     border =
       BorderStroke(

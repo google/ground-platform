@@ -69,6 +69,7 @@ import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.app.ui.text.nameRes
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.NavigationDrawerItem
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -209,7 +210,10 @@ private fun DrawerBrandHeader(isDarkTheme: Boolean) {
             Text(
               text = organizationName.uppercase(),
               style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-              color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+              color =
+                MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                  alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY
+                ),
             )
             Text(
               text = productName,
@@ -351,7 +355,7 @@ internal fun DrawerMenuItem(
             style = MaterialTheme.typography.labelSmall,
             color =
               if (isDestructive) {
-                MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
+                MaterialTheme.colorScheme.error.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
               } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
               },

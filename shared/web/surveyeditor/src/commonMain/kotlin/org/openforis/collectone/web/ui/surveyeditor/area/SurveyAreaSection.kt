@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.web.resources.Res
@@ -234,7 +235,7 @@ private fun SurveyAreaEmptyCard(isReadOnly: Boolean, isError: Boolean, onSetArea
         Icon(
           Icons.Outlined.Map,
           contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SurfaceAlphas.MEDIUM),
           modifier = Modifier.size(36.dp),
         )
       }

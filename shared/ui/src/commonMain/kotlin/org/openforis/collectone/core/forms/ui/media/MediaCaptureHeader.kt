@@ -110,11 +110,8 @@ private fun CaptureOnlyBadge() {
       )
       Text(
         text = stringResource(Res.string.forms_media_capture_only),
-        style =
-          MaterialTheme.typography.labelSmall.copy(
-            color = colors.onTertiaryContainer,
-            fontWeight = FontWeight.Medium,
-          ),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.onTertiaryContainer,
         maxLines = 1,
       )
     }

@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.path
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -319,11 +318,8 @@ private fun GeoPointStatusHint(point: GeoPoint?, isPanned: Boolean, triggerLabel
           formatGeoPointAccuracy(point.accuracy_meters),
           stringResource(Res.string.forms_add_point),
         ),
-      style =
-        MaterialTheme.typography.labelSmall.copy(
-          color = colors.primary,
-          fontWeight = FontWeight.Medium,
-        ),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.primary,
     )
   } else if (point != null) {
     Text(
@@ -334,11 +330,8 @@ private fun GeoPointStatusHint(point: GeoPoint?, isPanned: Boolean, triggerLabel
           point.longitude.toString(),
           formatGeoPointAccuracy(point.accuracy_meters),
         ),
-      style =
-        MaterialTheme.typography.labelSmall.copy(
-          color = colors.primary,
-          fontWeight = FontWeight.Medium,
-        ),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.primary,
     )
   } else {
     Text(

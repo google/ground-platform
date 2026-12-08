@@ -54,6 +54,7 @@ import org.openforis.collectone.app.domain.model.editor.formatFixed
 import org.openforis.collectone.app.domain.model.parsePlaceCoordinates
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -269,7 +270,9 @@ private fun PlaceSearchResultsSurface(
             isSelected = isSelected,
             onSelect = { onSelect(place) },
           )
-          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+          HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SurfaceAlphas.SOFT)
+          )
         }
       }
     }
@@ -324,7 +327,10 @@ private fun PlaceSearchResultRow(
       Text(
         text = coordinatesText(place.position).resolve(),
         style = MaterialTheme.typography.labelSmall.copy(fontFamily = appMonospaceFontFamily()),
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+        color =
+          MaterialTheme.colorScheme.onSurfaceVariant.copy(
+            alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY
+          ),
       )
     }
     if (isSelected) {

@@ -48,6 +48,7 @@ import org.openforis.collectone.app.resources.app_sync_synced_description
 import org.openforis.collectone.app.resources.app_sync_upload_failed_retry
 import org.openforis.collectone.app.resources.app_sync_uploading_changes
 import org.openforis.collectone.app.resources.app_sync_uploading_description
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
@@ -134,7 +135,7 @@ private fun syncStatusVisuals(syncStatus: SyncStatus): SyncStatusVisuals =
     SyncStatus.SYNCED ->
       SyncStatusVisuals(
         icon = Icons.Outlined.CloudDone,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SurfaceAlphas.HIGH),
         title = stringResource(Res.string.app_sync_all_changes_saved),
       )
     SyncStatus.FAILED ->

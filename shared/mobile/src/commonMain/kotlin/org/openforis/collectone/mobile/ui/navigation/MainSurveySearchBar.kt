@@ -63,6 +63,7 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.searchablelist.OfflineSearchBanner
 import org.openforis.collectone.app.ui.datacollection.searchablelist.SearchableListResultsBody
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -376,7 +377,7 @@ internal fun MobileUploadStatusButton(
       else ->
         Triple(
           Icons.Outlined.CloudDone,
-          MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+          MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SurfaceAlphas.HIGH),
           stringResource(Res.string.mobile_upload_status_all_saved),
         )
     }

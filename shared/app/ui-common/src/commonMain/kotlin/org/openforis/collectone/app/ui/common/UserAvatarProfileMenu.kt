@@ -76,6 +76,7 @@ import org.openforis.collectone.app.resources.app_close_account_menu
 import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.resources.app_sign_out
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
@@ -94,7 +95,7 @@ fun UserAvatarButton(
   avatarSize: Dp = 32.dp,
   containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
   contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-  borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+  borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = SurfaceAlphas.SOFT),
 ) {
   val displayInitials = userInitials.ifBlank { "U" }
   val avatarBitmap = rememberProfileImageBitmap(userPhotoUrl)
@@ -149,7 +150,7 @@ fun UserAvatarProfileMenu(
   dropdownWidth: Dp = 300.dp,
   containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
   contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-  borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+  borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = SurfaceAlphas.SOFT),
   onOpenOrganizations: (() -> Unit)? = null,
   onOpenAdminPanel: (() -> Unit)? = null,
   onOpenAbout: (() -> Unit)? = null,
@@ -403,7 +404,11 @@ private fun ProfileCardHeader(
         Modifier.size(48.dp)
           .clip(CircleShape)
           .background(MaterialTheme.colorScheme.primaryContainer)
-          .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), CircleShape),
+          .border(
+            1.5.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = SurfaceAlphas.MEDIUM),
+            CircleShape,
+          ),
       contentAlignment = Alignment.Center,
     ) {
       if (avatarBitmap != null) {

@@ -59,6 +59,7 @@ import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.ui.text.labelRes
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.Checkbox
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
@@ -291,7 +292,7 @@ private fun CompactDeclaredPropertyRow(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
       )
     }
-    HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
+    HorizontalDivider(color = colors.outlineVariant.copy(alpha = SurfaceAlphas.SOFT))
   }
 }
 

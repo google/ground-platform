@@ -69,6 +69,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.validation.EditorIssue
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_duration_estimate
@@ -249,7 +250,7 @@ internal fun FlowHorizontalScrollBar(scrollState: ScrollState, modifier: Modifie
       modifier
         .height(10.dp)
         .clip(CircleShape)
-        .background(colors.surfaceContainerHighest.copy(alpha = 0.5f))
+        .background(colors.surfaceContainerHighest.copy(alpha = SurfaceAlphas.SOFT))
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       val trackWidthPx = with(LocalDensity.current) { maxWidth.toPx() }

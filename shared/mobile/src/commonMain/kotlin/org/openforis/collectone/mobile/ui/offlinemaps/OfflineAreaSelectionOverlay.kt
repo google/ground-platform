@@ -71,6 +71,7 @@ import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -205,7 +206,7 @@ private fun MapCameraState.boundsOf(frame: FrameRect): LngLatBounds {
  */
 @Composable
 private fun FrameScrim(frame: FrameRect, isTooLarge: Boolean) {
-  val scrim = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
+  val scrim = MaterialTheme.colorScheme.scrim.copy(alpha = SurfaceAlphas.SCRIM)
   val outline =
     if (isTooLarge) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
   Canvas(modifier = Modifier.fillMaxSize()) {

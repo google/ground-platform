@@ -51,6 +51,7 @@ import org.openforis.collectone.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.app.ui.common.grayscale
 import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -250,7 +251,7 @@ private fun DownloadedSurveyCardBody(
     if (isActive) MaterialTheme.colorScheme.onSecondaryContainer
     else MaterialTheme.colorScheme.primary
   val descColor =
-    if (isActive) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+    if (isActive) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = SurfaceAlphas.STRONG)
     else MaterialTheme.colorScheme.onSurfaceVariant
   val iconTint =
     if (isActive) MaterialTheme.colorScheme.onSecondaryContainer

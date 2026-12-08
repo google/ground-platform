@@ -61,6 +61,7 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.map.pluralText
 import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
@@ -305,7 +306,7 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
 fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun, modifier: Modifier = Modifier) {
   Surface(
     shape = MaterialTheme.shapes.small,
-    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
+    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = SurfaceAlphas.STRONG),
     contentColor = MaterialTheme.colorScheme.onErrorContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
     modifier = modifier.fillMaxWidth(),

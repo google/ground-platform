@@ -54,6 +54,7 @@ import org.openforis.collectone.app.ui.text.nameText
 import org.openforis.collectone.app.ui.text.regionText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalIconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
@@ -159,7 +160,7 @@ private fun PlaceTitleRow(
   val isSelectedPlace = item.isSelected
   val supportingColor =
     if (isSelectedPlace) {
-      MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+      MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = SurfaceAlphas.STRONG)
     } else {
       MaterialTheme.colorScheme.onSurfaceVariant
     }

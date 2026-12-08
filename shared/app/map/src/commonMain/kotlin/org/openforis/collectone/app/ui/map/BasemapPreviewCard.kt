@@ -47,6 +47,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_basemap
 import org.openforis.collectone.app.resources.app_layers
 import org.openforis.collectone.app.ui.common.displayLabel
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.selectable
 
@@ -148,7 +149,7 @@ internal fun BasemapOptionRow(
         .clip(MaterialTheme.shapes.medium)
         .background(
           if (isSelected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+            MaterialTheme.colorScheme.primary.copy(alpha = SurfaceAlphas.SUBTLE)
           } else {
             Color.Transparent
           }

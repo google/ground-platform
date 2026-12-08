@@ -63,7 +63,7 @@ internal fun FormHeaderTitle(
   titleColor: Color,
   modifier: Modifier = Modifier,
   overline: String? = null,
-  overlineColor: Color = titleColor.copy(alpha = 0.80f),
+  overlineColor: Color = titleColor.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY),
   subtitle: @Composable () -> Unit,
 ) {
   val isCompact = LocalFormDensity.current == FormDensity.COMPACT

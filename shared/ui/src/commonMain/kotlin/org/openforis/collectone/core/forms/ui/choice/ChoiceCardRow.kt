@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -185,7 +186,8 @@ private fun ChoiceCardTextColumn(
           MaterialTheme.typography.bodySmall.copy(
             color =
               colorStyle?.secondaryContentColor
-                ?: if (isSelected) colors.onPrimaryContainer.copy(alpha = 0.8f)
+                ?: if (isSelected)
+                  colors.onPrimaryContainer.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
                 else colors.onSurfaceVariant
           ),
       )

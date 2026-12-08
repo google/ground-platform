@@ -48,6 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.domain.model.editor.surveyUrl
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.Button
@@ -220,7 +221,7 @@ private fun SurveyQrCodeDialog(
         )
         Surface(
           shape = RoundedCornerShape(6.dp),
-          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SurfaceAlphas.MEDIUM),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text(

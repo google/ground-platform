@@ -40,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.structure.sectionAnchorIndex
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
@@ -123,7 +124,7 @@ private fun FlowSectionFrame(
     shape = RoundedCornerShape(20.dp),
     color =
       if (isSectionHovered) colors.primaryContainer.copy(alpha = 0.28f)
-      else if (isSectionSelected) colors.primaryContainer.copy(alpha = 0.12f)
+      else if (isSectionSelected) colors.primaryContainer.copy(alpha = SurfaceAlphas.MUTED)
       else colors.surfaceContainerLow.copy(alpha = 0.45f),
     border =
       BorderStroke(
@@ -131,8 +132,8 @@ private fun FlowSectionFrame(
         if (isSectionHovered) colors.primary
         else if (isSectionSelected) colors.primary
         else if (hasSectionIssues) colors.error
-        else if (section.repeatable) colors.primary.copy(alpha = 0.6f)
-        else colors.outlineVariant.copy(alpha = 0.8f),
+        else if (section.repeatable) colors.primary.copy(alpha = SurfaceAlphas.MEDIUM)
+        else colors.outlineVariant.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY),
       ),
   ) {
     Box(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {

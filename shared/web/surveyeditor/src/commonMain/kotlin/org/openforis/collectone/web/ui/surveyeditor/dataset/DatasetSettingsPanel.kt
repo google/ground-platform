@@ -52,6 +52,7 @@ import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
@@ -342,7 +343,9 @@ private fun DatasetAdvancedSettingsSection(
   // Nothing to show: the ID is internal and a read-only survey has no Delete button.
   if (!showsIdField && isReadOnly) return
   Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    HorizontalDivider(
+      color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SurfaceAlphas.SOFT)
+    )
     Row(
       modifier = Modifier.fillMaxWidth().clickable(onClick = onToggleAdvanced),
       horizontalArrangement = Arrangement.SpaceBetween,
@@ -377,7 +380,8 @@ private fun DatasetAdvancedSettingsSection(
           onClick = onRequestDelete,
           colors =
             ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+          border =
+            BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = SurfaceAlphas.SOFT)),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))

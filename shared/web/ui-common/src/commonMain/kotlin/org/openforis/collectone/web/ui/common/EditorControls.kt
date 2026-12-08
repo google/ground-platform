@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 
 @Composable
@@ -125,7 +126,7 @@ private fun DropdownOptionIcon(icon: ImageVector, enabled: Boolean) {
       if (enabled) {
         MaterialTheme.colorScheme.primary
       } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        MaterialTheme.colorScheme.onSurface.copy(alpha = SurfaceAlphas.DISABLED)
       },
   )
 }

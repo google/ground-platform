@@ -45,6 +45,7 @@ import org.openforis.collectone.app.ui.common.geoIdLabelAffixes
 import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndicatorBadge
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
@@ -160,7 +161,7 @@ private fun EntityRefCandidateDetails(
       style = MaterialTheme.typography.labelSmall,
       color =
         if (isSelected) {
-          MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+          MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = SurfaceAlphas.STRONG)
         } else {
           MaterialTheme.colorScheme.onSurfaceVariant
         },

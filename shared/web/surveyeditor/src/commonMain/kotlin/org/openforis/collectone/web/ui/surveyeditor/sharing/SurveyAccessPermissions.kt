@@ -59,6 +59,7 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_anyone
@@ -291,7 +292,9 @@ private fun OpenDirectoryVisibilitySection(
   enabled: Boolean,
   onUpdateSharing: ((SharingSettings) -> SharingSettings) -> Unit,
 ) {
-  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+  HorizontalDivider(
+    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SurfaceAlphas.SOFT)
+  )
   val directoryOptions = listOf(SharingPolicy.PUBLIC, SharingPolicy.ANYONE_WITH_LINK)
   val unlistedLabel = stringResource(Res.string.surveyeditor_access_unlisted_option)
   val publicLabel = stringResource(Res.string.surveyeditor_access_public_option)

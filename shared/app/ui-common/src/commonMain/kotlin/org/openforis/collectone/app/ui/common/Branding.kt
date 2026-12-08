@@ -246,7 +246,6 @@ fun DevToolsFooterBar(
             MaterialTheme.typography.labelSmall.copy(
               fontSize = 10.sp,
               lineHeight = 12.sp,
-              fontWeight = FontWeight.Medium,
             ),
           color = tint,
           maxLines = 1,

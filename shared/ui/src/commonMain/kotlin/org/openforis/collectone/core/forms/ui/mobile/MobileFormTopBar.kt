@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.AppFixedColorScheme
 import org.openforis.collectone.core.forms.ui.FormHeaderTitle
 import org.openforis.collectone.core.forms.ui.LocalAppFixedColors
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -79,7 +80,7 @@ fun MobileFormTopBar(
   // naming more palette entries) keeps the title / subtitle hierarchy intact under both the light
   // and dark schemes.
   val onAppBar = colors.onPrimary
-  val onAppBarSecondary = colors.onPrimary.copy(alpha = 0.80f)
+  val onAppBarSecondary = colors.onPrimary.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
   val appBarTrack =
     appBarProgressTrackColor(indicator = onAppBar, fixed = LocalAppFixedColors.current)
   Surface(

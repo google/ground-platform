@@ -46,6 +46,7 @@ import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.ValidationStatus
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.choice.ChoiceColorPillsRow
 import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
@@ -277,7 +278,7 @@ private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerVi
           style =
             MaterialTheme.typography.labelSmall.copy(
               color =
-                if (isInvalid) colors.onErrorContainer.copy(alpha = 0.85f)
+                if (isInvalid) colors.onErrorContainer.copy(alpha = SurfaceAlphas.STRONG)
                 else colors.onSurfaceVariant
             ),
         )
@@ -338,7 +339,7 @@ private fun ReviewQuestionAnswerValue(
         MaterialTheme.typography.bodySmall.copy(
           color =
             when {
-              isInvalid -> colors.onErrorContainer.copy(alpha = 0.85f)
+              isInvalid -> colors.onErrorContainer.copy(alpha = SurfaceAlphas.STRONG)
               fieldState.isEmpty -> colors.onSurfaceVariant
               else -> colors.primary
             }

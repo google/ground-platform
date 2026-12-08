@@ -48,6 +48,7 @@ import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.text.toUiText
+import org.openforis.collectone.core.forms.ui.SurfaceAlphas
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_arrived
@@ -102,7 +103,9 @@ internal fun StraightLineNavigationHudBanner(
       // Bottom accent bar matching the active navigation target kind
       Box(
         modifier =
-          Modifier.fillMaxWidth().height(2.5.dp).background(accentColor.copy(alpha = 0.85f))
+          Modifier.fillMaxWidth()
+            .height(2.5.dp)
+            .background(accentColor.copy(alpha = SurfaceAlphas.STRONG))
       )
     }
   }
@@ -152,7 +155,7 @@ private fun NavigationCompassRow(
       Text(
         text = navState.targetSubtitle,
         style = MaterialTheme.typography.labelSmall,
-        color = contentColor.copy(alpha = 0.85f),
+        color = contentColor.copy(alpha = SurfaceAlphas.STRONG),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
@@ -204,7 +207,7 @@ private fun NavigationMetricsColumn(
           )
         },
       style = MaterialTheme.typography.labelSmall,
-      color = contentColor.copy(alpha = 0.85f),
+      color = contentColor.copy(alpha = SurfaceAlphas.STRONG),
       fontWeight = FontWeight.SemiBold,
       maxLines = 1,
       softWrap = false,
@@ -226,7 +229,7 @@ private fun NavigationControlStrip(
     Text(
       text = stringResource(Res.string.mobile_wayfinding_subtitle),
       style = MaterialTheme.typography.labelSmall,
-      color = contentColor.copy(alpha = 0.85f),
+      color = contentColor.copy(alpha = SurfaceAlphas.STRONG),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
       modifier = Modifier.weight(1f),

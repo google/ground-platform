@@ -310,11 +310,8 @@ private fun GeoGeometryRequirementHint(
           vertexCount,
           vertexCount,
         ),
-      style =
-        MaterialTheme.typography.labelSmall.copy(
-          color = colors.primary,
-          fontWeight = FontWeight.Medium,
-        ),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.primary,
     )
   } else {
     val needed = minVerticesRequired - vertexCount
