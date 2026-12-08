@@ -52,9 +52,10 @@ const val ABOUT_CONTENT_TAG = "about_content"
 fun AboutContent(
   modifier: Modifier = Modifier,
   appVersion: String = AppBuildConfig.APP_VERSION,
+  appBuildNumber: String = AppBuildConfig.APP_BUILD_NUMBER,
   onVersionClick: (() -> Unit)? = null,
 ) {
-  val version = appVersion.trim()
+  val version = formatAppVersionWithBuild(appVersion, appBuildNumber)
   Column(
     modifier = modifier.testTag(ABOUT_CONTENT_TAG),
     verticalArrangement = Arrangement.spacedBy(16.dp),

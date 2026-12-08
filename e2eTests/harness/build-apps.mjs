@@ -23,11 +23,11 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { GRADLE_TASKS, GRADLE_WRAPPER, REPO_ROOT } from './config.mjs';
 
-console.log(`> ./${GRADLE_WRAPPER} ${GRADLE_TASKS.join(' ')}`);
-const result = spawnSync(
-  path.join(REPO_ROOT, GRADLE_WRAPPER),
-  [...GRADLE_TASKS, '--console=plain', '--quiet'],
-  {
+// Omit the build number so golden screenshots stay deterministic across commits and CI runs.
+const GRADLE_ARGS = [...GRADLE_TASKS, '-PAPP_BUILD_NUMBER=', '--console=plain', '--quiet'];
+
+console.log(`> ./${GRADLE_WRAPPER} ${GRADLE_ARGS.join(' ')}`);
+const result = spawnSync(path.join(REPO_ROOT, GRADLE_WRAPPER), GRADLE_ARGS, {
     cwd: REPO_ROOT,
     stdio: 'inherit',
     // gradlew.bat needs a shell on Windows.

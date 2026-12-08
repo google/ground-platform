@@ -47,7 +47,8 @@ import org.openforis.collectone.web.ui.WebAppState
 
 @OptIn(ExperimentalTestApi::class)
 class WebDevToolsFooterTest {
-  private val expectedVersionLabel = formatAppVersionBadge(AppBuildConfig.APP_VERSION)
+  private val expectedVersionLabel =
+    formatAppVersionBadge(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
 
   @AfterTest
   fun tearDown() {

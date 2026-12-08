@@ -13,6 +13,7 @@
  */
 // Placeholder Android application build script wrapping `:shared:mobile`.
 import java.util.Properties
+import org.openforis.collectone.buildlogic.appBuildNumber
 
 plugins {
   id("collectone.android.app")
@@ -126,6 +127,8 @@ val appVersionName =
       ?: project.version.toString())
     .trim()
 
+val appBuildNumberValue = appBuildNumber()
+
 val crashlyticsEnabled =
   (providers.gradleProperty("CRASHLYTICS_ENABLED").orNull
       ?: providers.environmentVariable("CRASHLYTICS_ENABLED").orNull
@@ -137,7 +140,7 @@ android {
   namespace = "org.openforis.collectone.android"
   defaultConfig {
     applicationId = "org.openforis.collectone.android"
-    versionCode = 1
+    versionCode = appBuildNumberValue.toIntOrNull()?.takeIf { it > 0 } ?: 1
     versionName = appVersionName
     resValue("string", "mapbox_access_token", mapboxAccessToken)
     resValue("string", "user_data_service_url", userDataServiceUrl)

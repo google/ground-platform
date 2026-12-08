@@ -27,6 +27,7 @@ import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.ui.common.ABOUT_CONTENT_TAG
 import org.openforis.collectone.app.ui.common.DEMO_ATTRIBUTION_FOOTER_TEXT
 import org.openforis.collectone.app.ui.common.LocalAppEnvironment
+import org.openforis.collectone.app.ui.common.formatAppVersionWithBuild
 import org.openforis.collectone.web.WebConsoleApp
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState
@@ -64,10 +65,12 @@ class WebAboutDialogTest {
       onNodeWithText("About").performClick()
       waitForIdle()
 
+      val expectedVersion =
+        formatAppVersionWithBuild(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
       onNodeWithTag(WEB_ABOUT_DIALOG_TAG).assertExists()
       onNodeWithTag(ABOUT_CONTENT_TAG).assertExists()
       onNodeWithText("Open Foris Collect One").assertExists()
-      onNodeWithText("Version ${AppBuildConfig.APP_VERSION.trim()}").assertExists()
+      onNodeWithText("Version $expectedVersion").assertExists()
       onNodeWithText("Collect One is an open-source tool", substring = true).assertExists()
       onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertExists()
 

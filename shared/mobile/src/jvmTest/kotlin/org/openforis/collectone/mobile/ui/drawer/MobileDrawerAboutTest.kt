@@ -33,6 +33,7 @@ import org.openforis.collectone.app.ui.common.ABOUT_CONTENT_TAG
 import org.openforis.collectone.app.ui.common.DEMO_ATTRIBUTION_FOOTER_TEXT
 import org.openforis.collectone.app.ui.common.DEV_TOOLS_FOOTER_BUTTON_TAG
 import org.openforis.collectone.app.ui.common.LocalAppEnvironment
+import org.openforis.collectone.app.ui.common.formatAppVersionWithBuild
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
 import org.openforis.collectone.mobile.mobileSampleDataHolder
@@ -113,8 +114,10 @@ class MobileDrawerAboutTest {
     it.runOnIdle { state.drawerOpenAbout() }
     it.waitForIdle()
 
+    val expectedVersion =
+      formatAppVersionWithBuild(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
     it.onNodeWithText("Open Foris Collect One").assertIsDisplayed()
-    it.onNodeWithText("Version ${AppBuildConfig.APP_VERSION.trim()}").assertIsDisplayed()
+    it.onNodeWithText("Version $expectedVersion").assertIsDisplayed()
     it.onNodeWithText("Collect One is an open-source tool", substring = true).assertIsDisplayed()
     it.onNodeWithText("Our mission is", substring = true).assertIsDisplayed()
     it.onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertIsDisplayed()

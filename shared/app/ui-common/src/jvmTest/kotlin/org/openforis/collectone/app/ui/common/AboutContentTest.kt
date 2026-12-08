@@ -24,20 +24,28 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class AboutContentTest {
   @Test
-  fun showsTheProductNameTheVersionThePurposeAndTheContributors() = runDesktopComposeUiTest {
-    setContent { MaterialTheme { AboutContent(appVersion = " 2.1.0 ") } }
+  fun showsTheProductNameTheVersionWithBuildNumberThePurposeAndTheContributors() =
+    runDesktopComposeUiTest {
+      setContent { MaterialTheme { AboutContent(appVersion = " 2.1.0 ", appBuildNumber = " 42 ") } }
 
-    onNodeWithTag(ABOUT_CONTENT_TAG).assertExists()
-    onNodeWithText("Open Foris Collect One").assertExists()
+      onNodeWithTag(ABOUT_CONTENT_TAG).assertExists()
+      onNodeWithText("Open Foris Collect One").assertExists()
+      onNodeWithText("Version 2.1.0 (42)").assertExists()
+      onNodeWithText("Collect One is an open-source tool", substring = true).assertExists()
+      onNodeWithText("Our mission is", substring = true).assertExists()
+      onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertExists()
+    }
+
+  @Test
+  fun omitsTheBuildNumberWhenItIsBlank() = runDesktopComposeUiTest {
+    setContent { MaterialTheme { AboutContent(appVersion = " 2.1.0 ", appBuildNumber = "  ") } }
+
     onNodeWithText("Version 2.1.0").assertExists()
-    onNodeWithText("Collect One is an open-source tool", substring = true).assertExists()
-    onNodeWithText("Our mission is", substring = true).assertExists()
-    onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertExists()
   }
 
   @Test
   fun hidesTheVersionWhenItIsBlank() = runDesktopComposeUiTest {
-    setContent { MaterialTheme { AboutContent(appVersion = "  ") } }
+    setContent { MaterialTheme { AboutContent(appVersion = "  ", appBuildNumber = "42") } }
 
     onNodeWithText("Open Foris Collect One").assertExists()
     onNodeWithText("Version", substring = true).assertDoesNotExist()

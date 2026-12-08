@@ -320,8 +320,10 @@ class AppEnvironmentTest {
   }
 
   @Test
-  fun appBuildConfigExposesNonBlankGradleVersion() {
+  fun appBuildConfigExposesNonBlankGradleVersionAndBuildNumber() {
     assertTrue(AppBuildConfig.APP_VERSION.isNotBlank())
     assertFalse(AppBuildConfig.APP_VERSION.equals("unspecified", ignoreCase = true))
+    assertTrue(AppBuildConfig.APP_BUILD_NUMBER.isNotBlank())
+    assertTrue(AppBuildConfig.APP_BUILD_NUMBER.all(Char::isDigit))
   }
 }

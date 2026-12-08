@@ -56,6 +56,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.painterResource
+import org.openforis.collectone.app.domain.model.AppBuildConfig
 import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_logo
@@ -90,13 +91,25 @@ const val DEV_TOOLS_FOOTER_LABEL = "Debugging tools"
 const val DEV_TOOLS_FOOTER_BUTTON_TAG = "dev_tools_footer_button"
 
 /**
- * Formats an app [version] string for compact display as a badge (e.g., `"2.0.0-SNAPSHOT"` →
- * `"v2.0.0-SNAPSHOT"`), preserving an existing `v`/`V` prefix.
+ * Formats an app [version] with an optional [buildNumber] appended in parentheses (e.g., `"2.0.0"`
+ * and `"42"` → `"2.0.0 (42)"`). Returns `""` when [version] is blank, and omits the parentheses
+ * when [buildNumber] is blank.
  */
-fun formatAppVersionBadge(version: String): String {
-  val trimmed = version.trim()
-  if (trimmed.isEmpty()) return ""
-  return if (trimmed.first().equals('v', ignoreCase = true)) trimmed else "v$trimmed"
+fun formatAppVersionWithBuild(version: String, buildNumber: String = ""): String {
+  val trimmedVersion = version.trim()
+  if (trimmedVersion.isEmpty()) return ""
+  val trimmedBuild = buildNumber.trim()
+  return if (trimmedBuild.isEmpty()) trimmedVersion else "$trimmedVersion ($trimmedBuild)"
+}
+
+/**
+ * Formats an app [version] (and optional [buildNumber]) for compact display as a badge (e.g.,
+ * `"2.0.0-SNAPSHOT"` and `"42"` → `"v2.0.0-SNAPSHOT (42)"`), preserving an existing `v`/`V` prefix.
+ */
+fun formatAppVersionBadge(version: String, buildNumber: String = ""): String {
+  val formatted = formatAppVersionWithBuild(version, buildNumber)
+  if (formatted.isEmpty()) return ""
+  return if (formatted.first().equals('v', ignoreCase = true)) formatted else "v$formatted"
 }
 
 /**
@@ -194,12 +207,14 @@ fun DevToolsFooterBar(
   onOpenDevTools: () -> Unit,
   modifier: Modifier = Modifier,
   environment: AppEnvironment = currentAppEnvironment(),
-  appVersion: String = org.openforis.collectone.app.domain.model.AppBuildConfig.APP_VERSION,
+  appVersion: String = AppBuildConfig.APP_VERSION,
+  appBuildNumber: String = AppBuildConfig.APP_BUILD_NUMBER,
   extraActions: @Composable RowScope.() -> Unit = {},
 ) {
   if (!environment.isNonProduction) return
   val tint = MaterialTheme.colorScheme.primary
-  val versionLabel = formatAppVersionBadge(appVersion).ifEmpty { DEV_TOOLS_FOOTER_LABEL }
+  val versionLabel =
+    formatAppVersionBadge(appVersion, appBuildNumber).ifEmpty { DEV_TOOLS_FOOTER_LABEL }
   Surface(
     modifier = modifier.fillMaxWidth(),
     color = MaterialTheme.colorScheme.surfaceContainer,

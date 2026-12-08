@@ -50,3 +50,43 @@ fun Project.isServerOnly(): Boolean = LocalSettings(this).get("collectone.server
  * `iosSimulatorArm64`) on mobile KMP modules.
  */
 fun Project.isIosEnabled(): Boolean = providers.gradleProperty("collectone.ios").orNull == "true"
+
+/**
+ * Build number for client apps (mobile and web): read from `-PAPP_BUILD_NUMBER` / `-PBUILD_NUMBER`,
+ * the corresponding environment variables, `GITHUB_RUN_NUMBER`, or the current git commit count
+ * (`git rev-list --count HEAD`), falling back to `"1"` outside a git checkout.
+ *
+ * Passing an explicitly empty property (e.g. `-PAPP_BUILD_NUMBER=`) returns `""` so deterministic
+ * screenshot builds can omit the build number.
+ */
+fun Project.appBuildNumber(): String {
+  providers.gradleProperty("APP_BUILD_NUMBER").orNull?.let {
+    return it.trim()
+  }
+  providers.gradleProperty("BUILD_NUMBER").orNull?.let {
+    return it.trim()
+  }
+  providers.environmentVariable("APP_BUILD_NUMBER").orNull?.let {
+    return it.trim()
+  }
+  providers.environmentVariable("BUILD_NUMBER").orNull?.let {
+    return it.trim()
+  }
+  providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.let {
+    return it.trim()
+  }
+  val gitCount = runCatching {
+    providers
+      .exec {
+        workingDir = layout.settingsDirectory.asFile
+        commandLine("git", "rev-list", "--count", "HEAD")
+        isIgnoreExitValue = true
+      }
+      .standardOutput
+      .asText
+      .orNull
+      ?.trim()
+  }
+    .getOrNull()
+  return gitCount?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) } ?: "1"
+}

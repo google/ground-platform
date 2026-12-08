@@ -31,13 +31,25 @@ import org.openforis.collectone.app.domain.model.AppEnvironment
 @OptIn(ExperimentalTestApi::class)
 class DemoBrandingTest {
   @Test
+  fun formatAppVersionWithBuildAppendsBuildNumberWhenPresent() {
+    assertEquals("2.0.0 (42)", formatAppVersionWithBuild("2.0.0", "42"))
+    assertEquals("2.0.0 (42)", formatAppVersionWithBuild("  2.0.0  ", "  42  "))
+    assertEquals("2.0.0", formatAppVersionWithBuild("2.0.0", ""))
+    assertEquals("2.0.0", formatAppVersionWithBuild("2.0.0", "   "))
+    assertEquals("", formatAppVersionWithBuild("", "42"))
+    assertEquals("", formatAppVersionWithBuild("   ", "42"))
+  }
+
+  @Test
   fun formatAppVersionBadgeAddsSinglePrefixAndTrimsBlank() {
     assertEquals("v2.0.0-SNAPSHOT", formatAppVersionBadge("2.0.0-SNAPSHOT"))
     assertEquals("v2.0.0-SNAPSHOT", formatAppVersionBadge("  2.0.0-SNAPSHOT  "))
+    assertEquals("v2.0.0-SNAPSHOT (42)", formatAppVersionBadge("2.0.0-SNAPSHOT", "42"))
+    assertEquals("v2.1.0 (42)", formatAppVersionBadge("v2.1.0", " 42 "))
     assertEquals("v2.1.0", formatAppVersionBadge("v2.1.0"))
     assertEquals("V2.1.0", formatAppVersionBadge("V2.1.0"))
     assertEquals("", formatAppVersionBadge(""))
-    assertEquals("", formatAppVersionBadge("   "))
+    assertEquals("", formatAppVersionBadge("   ", "42"))
   }
 
   @Test
@@ -72,7 +84,10 @@ class DemoBrandingTest {
     onNodeWithContentDescription("Admin only").assertExists()
     onNodeWithText("Dev tools").assertDoesNotExist()
     onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
-    onNodeWithText(formatAppVersionBadge(AppBuildConfig.APP_VERSION)).assertExists()
+    onNodeWithText(
+        formatAppVersionBadge(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
+      )
+      .assertExists()
     onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).assertExists().performClick()
     assertEquals(1, devToolsClicks)
   }
@@ -80,7 +95,7 @@ class DemoBrandingTest {
   /** The debug footer shows the client version badge next to the bug icon, not the attribution. */
   @Test
   fun devToolsFooterShowsVersionAndNoAttribution() = runDesktopComposeUiTest {
-    val version = formatAppVersionBadge(AppBuildConfig.APP_VERSION)
+    val version = formatAppVersionBadge(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
     setContent {
       MaterialTheme { DevToolsFooterBar(onOpenDevTools = {}, environment = AppEnvironment.DEV) }
     }
@@ -93,7 +108,7 @@ class DemoBrandingTest {
 
   @Test
   fun devToolsFooterIsHiddenInProdEnvironment() = runDesktopComposeUiTest {
-    val version = formatAppVersionBadge(AppBuildConfig.APP_VERSION)
+    val version = formatAppVersionBadge(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
     setContent {
       CompositionLocalProvider(LocalAppEnvironment provides AppEnvironment.PROD) {
         MaterialTheme {
