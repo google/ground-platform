@@ -46,6 +46,7 @@ import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
+import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -251,7 +252,7 @@ class ConfigureWizardSurveyDraftUseCase {
   ): EntityDataset {
     val layerTitle =
       when (state.mapFeatureSource) {
-        WizardMapFeatureSource.SAMPLE_PLOTS -> "Sample plots"
+        WizardMapFeatureSource.SAMPLE_PLOTS -> WizardDraftEdits.DEFAULT_SAMPLE_PLOTS_LAYER_NAME
         else -> state.current.details.title.ifBlank { "" }
       }
     val layerKey = state.newKey("d")
@@ -287,7 +288,12 @@ class ConfigureWizardSurveyDraftUseCase {
       isSamplePlots && !existing.isGenerated -> {
         val design = SampleDesignConfig(subPlot = defaultSubPlot)
         existing.copy(
-          displayName = existing.displayName.ifBlank { "Sample plots" },
+          displayName =
+            if (existing.displayName.isBlank() || existing.displayName == existing.id) {
+              WizardDraftEdits.DEFAULT_SAMPLE_PLOTS_LAYER_NAME
+            } else {
+              existing.displayName
+            },
           description = "Sample plots generated from a statistical sample design.",
           geometryType = design.geometryType,
           keyProperty = SamplePlotProperties.PLOT_ID,

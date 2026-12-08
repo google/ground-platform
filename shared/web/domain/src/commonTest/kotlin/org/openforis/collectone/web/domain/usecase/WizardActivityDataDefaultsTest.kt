@@ -143,4 +143,62 @@ class WizardActivityDataDefaultsTest {
         assertEquals(dataTable, synced.draft.datasets.last())
       }
     }
+
+  @Test
+  fun synchronizePrimaryLayerAndForms_preservesExistingDataTablesAcrossSourceAndPurposeChanges() =
+    runNow {
+      val store = seededStore()
+      val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
+      val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
+      val useCase = ConfigureWizardSurveyDraftUseCase()
+      val dataTable =
+        EntityDataset(
+          key = "d-table-1",
+          id = "species_list",
+          displayName = "Species list",
+          kind = DatasetKind.DATA_TABLE,
+          keyProperty = "id",
+          labelProperty = "id",
+          properties = emptyList(),
+        )
+      val initial =
+        SurveyEditorDraft.blank(surveyId = "s-tables-update")
+          .copy(
+            details =
+              SurveyEditorDraft.blank(surveyId = "s-tables-update")
+                .details
+                .copy(purposeIds = listOf("deforestation_activity_data")),
+            datasets = listOf(dataTable),
+          )
+
+      val firstSync =
+        useCase.synchronizePrimaryLayerAndForms(
+          current = initial,
+          library = library,
+          startMethod = WizardStartMethod.FROM_SCRATCH,
+          effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
+          mapFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
+          hasPurposeSelectionChanged = true,
+        )
+      assertTrue(firstSync.draft.datasets.any { it.key == dataTable.key })
+
+      val switchedSync =
+        useCase.synchronizePrimaryLayerAndForms(
+          current =
+            firstSync.draft.copy(
+              details = firstSync.draft.details.copy(purposeIds = listOf("lulc_training_data"))
+            ),
+          library = library,
+          startMethod = WizardStartMethod.FROM_SCRATCH,
+          effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
+          mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
+          hasPurposeSelectionChanged = true,
+          previousSeededFormKeys = firstSync.seededFormKeys,
+        )
+      assertEquals(
+        dataTable,
+        switchedSync.draft.datasets.firstOrNull { it.key == dataTable.key },
+        "Expected existing DATA_TABLE to survive switching source and purpose packs",
+      )
+    }
 }
