@@ -137,15 +137,28 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
     AccessControl.belongsToOrganization(organization, accessCaller)
 
   /**
-   * [organization] as the caller may see it: complete for administrators and active members,
-   * otherwise with only the caller's own membership. When the authenticator marks a non-default
-   * caller as an administrator ([Caller.isAdmin]), the view includes them as an active manager so
-   * the client UI reflects their administrative access.
+   * [organization] as the caller may see it:
+   * - Managers and administrators see it complete, with the invite tokens of pending invites.
+   * - Other active members see every member, without the invite tokens of anyone else: a token lets
+   *   its holder accept the invite, so only those who manage invites see it.
+   * - Everyone else (invited, requested, or not a member) sees only their own membership, with
+   *   their own invite token.
+   *
+   * When the authenticator marks a non-default caller as an administrator ([Caller.isAdmin]), the
+   * view includes them as an active manager so the client UI reflects their administrative access.
    */
   fun viewOf(organization: Organization): Organization {
     if (!isAdmin && membership(organization)?.status != MembershipStatus.ACTIVE) {
       return organization.copy(
         members = organization.members.filter { isCaller(it.user_id, it.email) }
+      )
+    }
+    if (!manages(organization)) {
+      return organization.copy(
+        members =
+          organization.members.map {
+            if (isCaller(it.user_id, it.email)) it else it.copy(invite_token = "")
+          }
       )
     }
     val c = syntheticAdminCaller() ?: return organization

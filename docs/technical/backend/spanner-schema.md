@@ -370,6 +370,12 @@ Quotas (5 or 100 surveys per user) keep it small.
   An entry that is already accepted stays as stored. The survey's record
   version increases, and its `_def` topic is notified, only when an entry is
   accepted.
+- **Invite tokens are for those who manage invites:** `GetOrganization`,
+  `ListOrganizations`, `SearchOrganizations`, and `JoinOrganization` return an
+  organization as the caller may see it. Managers and administrators get every
+  member with the `invite_token` of pending invites. Other active members get
+  every member with the `invite_token` of everyone else blanked. Everyone else
+  gets only their own membership, including their own `invite_token`.
 - **Signed-in accounts required:** Every RPC requires a non-anonymous Firebase
   user (`firebase.sign_in_provider != "anonymous"`); otherwise it returns
   `UNAUTHENTICATED`. This includes `PUBLIC` and `ANYONE_WITH_LINK` surveys, so

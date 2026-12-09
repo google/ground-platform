@@ -303,10 +303,8 @@ internal class OrganizationServiceImpl(
       // Return only what the caller may see (see Access.viewOf): a pending requester gets their
       // own membership, not the organization's member list, and only Managers get the invite
       // tokens of other members.
-      val access = Access(tx, authenticated)
-      val view = access.viewOf(written)
       JoinOutcome(
-        organization = if (access.manages(written)) view else view.withoutOtherInvites(joiner),
+        organization = Access(tx, authenticated).viewOf(written),
         member = newMember ?: existing.firstOrNull(),
         changed = newMember != null,
       )
@@ -394,10 +392,6 @@ internal class OrganizationServiceImpl(
     val member: OrganizationMember?,
     val changed: Boolean,
   )
-
-  /** This organization without the invite tokens of members other than [joiner]. */
-  private fun Organization.withoutOtherInvites(joiner: Joiner): Organization =
-    copy(members = members.map { if (joiner.matches(it)) it else it.copy(invite_token = "") })
 
   /** Whether this is a pending invite sent to [joiner]'s email. */
   private fun OrganizationMember.isInviteFor(joiner: Joiner): Boolean =
