@@ -202,6 +202,19 @@ class ServerConfigTest {
   }
 
   @Test
+  fun balloonAppOrigins_areEmptyByDefault_andReadFromACommaSeparatedList() {
+    assertEquals(emptyList(), config().balloonAppOrigins)
+    assertEquals(
+      listOf("https://a.example.org", "https://b.example.org:8443"),
+      config("BALLOON_APP_ORIGINS" to " https://a.example.org, ,https://b.example.org:8443 ")
+        .balloonAppOrigins,
+    )
+    assertFailsWith<IllegalArgumentException> {
+      config("BALLOON_APP_ORIGINS" to "https://a.example.org,b.example.org")
+    }
+  }
+
+  @Test
   fun aBrevoKey_selectsBrevo_unlessTheModeSaysOtherwise() {
     assertEquals(EmailMode.BREVO, config("BREVO_API_KEY" to "xkeysib-test").email.mode)
     assertEquals(

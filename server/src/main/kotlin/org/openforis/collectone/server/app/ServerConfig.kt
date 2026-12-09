@@ -56,6 +56,12 @@ internal data class ServerConfig(
    * sign-in page uses, or empty when it can't sign anyone in.
    */
   val firebaseWebConfig: String = "",
+  /**
+   * `BALLOON_APP_ORIGINS`: origins, besides that of `PUBLIC_WEB_URL`, whose balloon form app the
+   * KML endpoint may embed (comma-separated `https://host[:port]` URLs), such as a second hosting
+   * site of the same web app.
+   */
+  val balloonAppOrigins: List<String> = emptyList(),
 ) {
   companion object {
     /**
@@ -139,6 +145,7 @@ internal data class ServerConfig(
             publicServerUrl = env("PUBLIC_SERVER_URL")?.trim()?.trimEnd('/').orEmpty(),
           ),
         firebaseWebConfig = env("FIREBASE_WEB_CONFIG")?.trim().orEmpty(),
+        balloonAppOrigins = balloonAppOrigins(env),
       )
     }
 

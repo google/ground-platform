@@ -368,6 +368,24 @@ follow-up transaction (bumping `revision`), and publishes an entity change
 notification on `survey_<survey_id>_entities`. Enriched `whisp_*` properties
 automatically appear in CSV, GeoJSON, and KML exports.
 
+## Google Earth KML Links
+
+`GET /kml/surveys/<surveyId>.kml` serves a survey as KML for Google Earth. The
+document names the web app whose form its balloons load and the service the
+form reports to, and the server writes only this deployment's own URLs there:
+
+| Setting | Effect |
+| :--- | :--- |
+| `PUBLIC_WEB_URL` | The web console's URL. The balloon form app defaults to `<PUBLIC_WEB_URL>/balloon/balloon-form.html`, and a `balloonUrl` query parameter is accepted only on this origin (scheme, host and port). |
+| `BALLOON_APP_ORIGINS` | Optional comma-separated list of further origins (`https://host[:port]`) a `balloonUrl` may be on, for example a second hosting site or a preview channel of the same web app. Empty by default; an entry that isn't such a URL stops the server at startup. |
+| `PUBLIC_SERVER_URL` | The URL clients reach this server at. When set, it is the service URL written into every KML document. When unset, the server uses the host the request was addressed to (`Host`, and `X-Forwarded-Proto` for the scheme), so set it in production unless the proxy in front of the server only forwards requests for its own host names. |
+
+With `AUTH_MODE=dev`, a `balloonUrl` on `http://localhost` or
+`http://127.0.0.1` (any port) is also accepted, so a locally served web console
+works without configuration. A `serviceUrl` query parameter can't select another
+service: any value other than the server's own origin is refused. Refused
+requests get `400`.
+
 ## Deploying to Cloud Run
 
 Build the image from the repository root, push it to Artifact Registry, and
@@ -414,6 +432,9 @@ gcloud run deploy c1-server \
     `DEBUG_UI_ENABLED=false` turns that off. `POST /debug/reset` stays off on
     Cloud Run unless `DEBUG_RESET_ENABLED=true`; set it only on a demo service
     whose data may be wiped by anyone who can reach it.
+-   Set `PUBLIC_WEB_URL` to the web console's URL and `PUBLIC_SERVER_URL` to
+    the service's URL, so the KML documents for Google Earth name them (see
+    [Google Earth KML Links](#google-earth-kml-links)).
 -   Clients poll with short unary `List*` calls (delta mode, with sync tokens)
     rather than holding connections open, so the default concurrency and request
     timeout are fine (see "Why Polling Instead of Open Streams" in the sync

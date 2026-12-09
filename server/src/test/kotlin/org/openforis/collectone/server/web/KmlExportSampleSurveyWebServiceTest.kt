@@ -64,7 +64,12 @@ class KmlExportSampleSurveyWebServiceTest {
   @BeforeTest
   fun start() {
     backend = sampleBackend()
-    server = CollectOneServer.create(backend, port = 0)
+    server =
+      CollectOneServer.create(
+        backend,
+        port = 0,
+        kmlUrls = KmlUrlPolicy(balloonAppUrls = listOf("https://example.org")),
+      )
     server.start().join()
   }
 

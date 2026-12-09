@@ -42,7 +42,12 @@ class KmlExportWebServiceTest {
   @BeforeTest
   fun start() {
     backend = sampleBackend()
-    server = CollectOneServer.create(backend, port = 0)
+    server =
+      CollectOneServer.create(
+        backend,
+        port = 0,
+        kmlUrls = KmlUrlPolicy(balloonAppUrls = listOf("https://example.org")),
+      )
     server.start().join()
   }
 
@@ -117,7 +122,7 @@ class KmlExportWebServiceTest {
         sampleBackend(),
         port = 0,
         authenticator = Authenticator.firebase("test-project"),
-        publicWebUrl = "https://collectone.example.org",
+        kmlUrls = KmlUrlPolicy(balloonAppUrls = listOf("https://collectone.example.org")),
       )
     fbServer.start().join()
     try {

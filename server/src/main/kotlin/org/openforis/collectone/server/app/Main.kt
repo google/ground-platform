@@ -64,7 +64,11 @@ import org.openforis.collectone.server.service.CollectOneBackend
  * - `EMAIL_FROM`: sender email address (default `noreply@example.org`).
  * - `EMAIL_FROM_NAME`: sender display name (default `Collect One`).
  * - `PUBLIC_WEB_URL`: base URL of the Collect One web console used in invitation deep links
- *   (default `https://collectone.example.org`).
+ *   (default `https://collectone.example.org`). The KML endpoint embeds only a balloon form app of
+ *   this origin, of one in `BALLOON_APP_ORIGINS` (comma-separated origins, none by default), or, in
+ *   `dev` mode, of `http://localhost` / `http://127.0.0.1`.
+ * - `PUBLIC_SERVER_URL`: the URL clients reach this server at. The KML endpoint names it as the
+ *   service in the documents it serves; unset, it names the host the request was addressed to.
  * - `WHISP_API_KEY`: Open Foris Whisp API key (`X-API-KEY`) for asynchronous geospatial entity
  *   enrichment (`WHISP_API_URL` and `WHISP_PREFIX` override the default endpoint and `whisp_`
  *   property prefix).

@@ -51,6 +51,7 @@ import org.openforis.collectone.server.web.BalloonDraftStore
 import org.openforis.collectone.server.web.BalloonStateWebService
 import org.openforis.collectone.server.web.ClientErrorWebService
 import org.openforis.collectone.server.web.KmlExportWebService
+import org.openforis.collectone.server.web.KmlUrlPolicy
 
 /** How many RPC handlers run at once in one instance by default (`RPC_PARALLELISM`). */
 const val DEFAULT_RPC_PARALLELISM = 8
@@ -96,7 +97,7 @@ object CollectOneServer {
     authenticator: Authenticator = Authenticator.dev(),
     dataResetEnabled: Boolean = false,
     rpcParallelism: Int = DEFAULT_RPC_PARALLELISM,
-    publicWebUrl: String = "",
+    kmlUrls: KmlUrlPolicy = KmlUrlPolicy(),
     localMediaStore: LocalMediaStore? = null,
     debugAdministrator: suspend (Caller) -> Boolean = { it.isDefault },
     firebaseWebConfig: String = "",
@@ -169,7 +170,7 @@ object CollectOneServer {
         .service("/health", HealthCheckService.of())
         .service("/client-errors", ClientErrorWebService.decoratedService())
         .serverListener(ServerListener.builder().whenStopped { scope.cancel() }.build())
-    registerBalloonServices(server, backend, authenticator, scope, publicWebUrl)
+    registerBalloonServices(server, backend, authenticator, scope, kmlUrls)
     localMediaStore?.let { registerLocalMediaStore(server, it) }
     if (debugUiEnabled) {
       val debugAccess = DebugAccess(authenticator, debugAdministrator, firebaseWebConfig)
@@ -219,24 +220,16 @@ object CollectOneServer {
     backend: CollectOneBackend,
     authenticator: Authenticator,
     scope: CoroutineScope,
-    publicWebUrl: String,
+    kmlUrls: KmlUrlPolicy,
   ) {
     val authStore = BalloonAuthStore()
     val draftStore = BalloonDraftStore()
     val kmlCors = kmlCorsDecorator()
     val balloonJsonCors = balloonCorsDecorator()
-    val defaultBalloonUrl =
-      publicWebUrl
-        .trim()
-        .trimEnd('/')
-        .takeIf { it.isNotEmpty() }
-        ?.let {
-          "$it/balloon/balloon-form.html"
-        } ?: ""
     server
       .service(
         "/kml/surveys/:surveyId",
-        KmlExportWebService.service(backend, scope, defaultBalloonUrl).decorate(kmlCors),
+        KmlExportWebService.service(backend, scope, kmlUrls).decorate(kmlCors),
       )
       .service(
         "/balloon/auth/complete",

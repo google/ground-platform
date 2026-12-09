@@ -24,6 +24,7 @@ import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.media.MediaStoreSelfCheck
 import org.openforis.collectone.server.service.CollectOneBackend
+import org.openforis.collectone.server.web.KmlUrlPolicy
 import org.slf4j.LoggerFactory
 
 private val logger = LoggerFactory.getLogger(ServerApplication::class.java)
@@ -72,7 +73,12 @@ constructor(
       authenticator = collaborators.authenticator,
       dataResetEnabled = config.debugResetEnabled,
       rpcParallelism = config.rpcParallelism,
-      publicWebUrl = config.email.publicWebUrl,
+      kmlUrls =
+        KmlUrlPolicy(
+          balloonAppUrls = listOf(config.email.publicWebUrl) + config.balloonAppOrigins,
+          publicServerUrl = config.media.publicServerUrl,
+          allowLoopbackBalloonApp = config.authMode == AuthMode.DEV,
+        ),
       localMediaStore = collaborators.mediaStore as? LocalMediaStore,
       debugAdministrator = ::isDebugAdministrator,
       firebaseWebConfig = config.firebaseWebConfig,

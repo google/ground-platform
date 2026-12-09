@@ -45,7 +45,7 @@ object KmlExportWebService {
   fun service(
     backend: CollectOneBackend,
     scope: CoroutineScope,
-    defaultBalloonUrl: String = "",
+    urls: KmlUrlPolicy = KmlUrlPolicy(),
   ): HttpService = HttpService { ctx, req ->
     if (req.method() != HttpMethod.GET && req.method() != HttpMethod.HEAD) {
       return@HttpService HttpResponse.of(HttpStatus.METHOD_NOT_ALLOWED)
@@ -56,16 +56,14 @@ object KmlExportWebService {
     }
 
     val params = QueryParams.fromQueryString(ctx.query())
-    val balloonUrl =
-      sanitizeBalloonUrl(params.get("balloonUrl"))?.ifBlank { defaultBalloonUrl.trim() }
+    val balloonUrl = urls.balloonUrl(params.get("balloonUrl"))
     if (balloonUrl == null) {
-      return@HttpService textError(
-        HttpStatus.BAD_REQUEST,
-        "Invalid balloonUrl: must be an https://, http://localhost, or root-relative URL",
-      )
+      return@HttpService textError(HttpStatus.BAD_REQUEST, "balloonUrl is not allowed")
     }
-
-    val serviceUrl = resolveServiceUrl(ctx, req, params.get("serviceUrl"))
+    val serviceUrl = urls.serviceUrl(params.get("serviceUrl"), requestOrigin(ctx, req))
+    if (serviceUrl == null) {
+      return@HttpService textError(HttpStatus.BAD_REQUEST, "serviceUrl is not allowed")
+    }
     val isNetworkLinkMode = params.get("mode")?.trim()?.lowercase() == "networklink"
     val isNetworkLinkTarget = params.get("source")?.trim()?.lowercase() == "networklink"
     val refreshIntervalSeconds =
@@ -162,36 +160,15 @@ object KmlExportWebService {
   }
 
   /**
-   * Allows blank (uses default path), `/...`, `https://...`, or local dev `http://localhost...`.
+   * The origin this request was addressed to, from its `Host` (`:authority`) and, behind a proxy
+   * that terminates TLS, `X-Forwarded-Proto`. The caller chooses both for its own request only.
    */
-  internal fun sanitizeBalloonUrl(raw: String?): String? {
-    val trimmed = raw?.trim().orEmpty()
-    if (trimmed.isEmpty()) return ""
-    val lower = trimmed.lowercase()
-    val allowed =
-      lower.startsWith("https://") ||
-        lower.startsWith("http://localhost:") ||
-        lower.startsWith("http://localhost/") ||
-        lower == "http://localhost" ||
-        lower.startsWith("http://127.0.0.1:") ||
-        lower.startsWith("http://127.0.0.1/") ||
-        (trimmed.startsWith("/") && !trimmed.startsWith("//"))
-    return if (allowed) trimmed else null
-  }
-
-  private fun resolveServiceUrl(
-    ctx: ServiceRequestContext,
-    req: HttpRequest,
-    explicitServiceUrl: String?,
-  ): String {
-    val explicit = explicitServiceUrl?.trim().orEmpty()
-    if (explicit.startsWith("https://") || explicit.startsWith("http://")) {
-      return explicit.trimEnd('/')
-    }
-    val forwardedProto = req.headers().get("x-forwarded-proto")?.substringBefore(',')?.trim()
+  private fun requestOrigin(ctx: ServiceRequestContext, req: HttpRequest): String {
+    val forwardedProto =
+      req.headers().get("x-forwarded-proto")?.substringBefore(',')?.trim()?.lowercase()
     val scheme =
       when {
-        !forwardedProto.isNullOrEmpty() -> forwardedProto
+        forwardedProto == "https" || forwardedProto == "http" -> forwardedProto
         ctx.sessionProtocol().isTls -> "https"
         else -> "http"
       }

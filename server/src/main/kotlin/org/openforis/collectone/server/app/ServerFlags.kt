@@ -13,6 +13,8 @@
  */
 package org.openforis.collectone.server.app
 
+import org.openforis.collectone.server.web.KmlUrlPolicy
+
 /**
  * Whether to serve `POST /debug/reset`, which anyone who can reach the service may call to replace
  * all data with the seed: `DEBUG_RESET_ENABLED` from [env] when it's `true` or `false`, otherwise
@@ -40,3 +42,20 @@ internal fun rpcParallelism(env: (String) -> String?): Int =
  */
 internal fun isSeedAreaBackfillEnabled(env: (String) -> String?): Boolean =
   env("SEED_AREA_BACKFILL_ENABLED")?.trim()?.lowercase()?.toBooleanStrictOrNull() ?: true
+
+/**
+ * `BALLOON_APP_ORIGINS` from [env]: the comma-separated origins, besides that of `PUBLIC_WEB_URL`,
+ * whose balloon form app the KML endpoint may embed. An entry that isn't an `http(s)://host[:port]`
+ * URL fails the read, so a mistyped origin is noticed at startup rather than as refused links.
+ */
+internal fun balloonAppOrigins(env: (String) -> String?): List<String> =
+  env("BALLOON_APP_ORIGINS")
+    .orEmpty()
+    .split(',')
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+    .onEach {
+      require(KmlUrlPolicy.isWebUrl(it)) {
+        "BALLOON_APP_ORIGINS entries must be http(s)://host[:port] URLs"
+      }
+    }
