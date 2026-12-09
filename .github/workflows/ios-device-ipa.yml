@@ -56,6 +56,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Validate backend URL configuration
+        env:
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.COLLECT_ONE_USER_DATA_SERVICE_URL || '' }}
+        run: |
+          if [[ -z "${USER_DATA_SERVICE_URL}" ]]; then
+            echo "::error::USER_DATA_SERVICE_URL is required (otherwise the iOS app refuses to start). Set repository variable COLLECT_ONE_USER_DATA_SERVICE_URL or pass the user_data_service_url input."
+            exit 1
+          fi
+
       - name: Set up JDK
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
@@ -89,8 +98,8 @@ jobs:
       - name: Build unsigned device .ipa (iphoneos / arm64)
         env:
           IOS_CONFIG: ${{ inputs.configuration || 'Release' }}
-          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || '' }}
-          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token || '' }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.COLLECT_ONE_USER_DATA_SERVICE_URL || '' }}
+          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token || secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN || vars.COLLECT_ONE_MAPBOX_ACCESS_TOKEN || '' }}
         run: |
           OUT_DIR="${GITHUB_WORKSPACE}/iosApp/build/outputs/ipa"
           ARGS=(
