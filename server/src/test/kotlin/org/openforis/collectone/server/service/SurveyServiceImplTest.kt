@@ -338,6 +338,7 @@ open class SurveyServiceImplTest {
             survey_id = invited,
             invite_token = "invite-token",
             user_id = userId,
+            email = email,
           )
         )
       }

@@ -41,6 +41,7 @@ import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreReader
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
@@ -209,6 +210,17 @@ internal class SurveyServiceImpl(
       ?: response.copy(commit_timestamp = store.watermark())
   }
 
+  /**
+   * Accepts the pending invitation to survey [AcceptSurveyInviteRequest.survey_id] that has the
+   * request's invite token.
+   *
+   * The invitee is the authenticated caller, whose verified email must be the one the invitation
+   * was sent to; the request's `user_id` and `email` apply only where no user is authenticated (the
+   * development fallback user and calls outside an RPC). A token that matches no invitation is
+   * refused, except for administrators. The survey is written, and its subscribers notified, only
+   * when an invitation is accepted: an entry that is already accepted stays as stored. The response
+   * is the caller's view of what is stored.
+   */
   override suspend fun AcceptSurveyInvite(
     request: AcceptSurveyInviteRequest
   ): AcceptSurveyInviteResponse {
@@ -216,60 +228,106 @@ internal class SurveyServiceImpl(
       throw invalidArgument("invite_token must not be blank")
     }
     val authenticated = currentCaller()
-    val caller = authenticated?.takeUnless { it.isDefault }
-    val userId = callerUserId(request.user_id)
-    val committed = store.write { tx ->
-      val targetSurvey = tx.survey(request.survey_id)
-      checkNotClosed(targetSurvey, ClosedSurveyRefusal.EDITS)
-      val acl = tx.acl(request.survey_id) ?: SurveyAcl(survey_id = request.survey_id)
-      val matchedEntry =
-        acl.entries.firstOrNull {
-          it.invite_token.isNotBlank() && it.invite_token == request.invite_token
-        }
-      if (matchedEntry == null && !Access(tx, authenticated).isAdmin) {
-        throw Access.denied("invite to survey ${request.survey_id}")
-      }
-      if (
-        matchedEntry != null && matchedEntry.invitation_status != AclEntry.InvitationStatus.ACCEPTED
-      ) {
-        tx.checkSurveyMembershipQuota(
-          targetSurveyId = request.survey_id,
-          targetSurvey = targetSurvey,
-          matchedEntry = matchedEntry,
-          userId = userId,
-          caller = caller,
-        )
-      }
-      val updatedEntries =
-        acl.entries.map { entry ->
-          if (entry.invite_token.isNotBlank() && entry.invite_token == request.invite_token) {
-            entry.copy(
-              invitation_status = AclEntry.InvitationStatus.ACCEPTED,
-              invite_token = "",
-              user_id = userId.ifBlank { entry.user_id },
-              profile = request.profile ?: entry.profile,
-            )
-          } else {
-            entry
-          }
-        }
-      val access = AccessChanges()
-      val written =
-        tx.putAclWithRecordVersion(request.survey_id, acl.copy(entries = updatedEntries), access)
-      tx.applyAccessChanges(access)
-      // As in GetSurvey: collaborators and their invite tokens are for organizers only.
-      val callerAccess = Access(tx, caller)
-      val role = callerAccess.surveyRole(written.first ?: targetSurvey, written.second)
-      written.first to callerAccess.viewOf(written.second, role)
+    val committed = store.write { tx -> tx.acceptInvite(request, authenticated) }
+    val outcome = committed.value
+    if (!outcome.changed) {
+      // An unchanged survey keeps the commit timestamps of its last writes.
+      return AcceptSurveyInviteResponse(
+        survey = outcome.survey,
+        acl = outcome.acl,
+        commit_timestamp = outcome.acl.commit_timestamp ?: store.watermark(),
+      )
     }
     val ts = committed.commitTimestamp
-    topicNotifier.notifySurveyDefChanged(request.survey_id, committed.value.second.record_version)
+    topicNotifier.notifySurveyDefChanged(request.survey_id, outcome.acl.record_version)
     return AcceptSurveyInviteResponse(
-      survey = committed.value.first?.copy(commit_timestamp = ts),
-      acl = committed.value.second.copy(commit_timestamp = ts),
+      survey = outcome.survey?.copy(commit_timestamp = ts),
+      acl = outcome.acl.copy(commit_timestamp = ts),
       commit_timestamp = ts,
     )
   }
+
+  /**
+   * Accepts the pending invitation with [request]'s token for [authenticated], when there is one to
+   * accept, and returns the caller's view of what is stored.
+   */
+  private fun CollectOneStoreWriter.acceptInvite(
+    request: AcceptSurveyInviteRequest,
+    authenticated: Caller?,
+  ): AcceptedInvite {
+    val surveyId = request.survey_id
+    val caller = authenticated?.takeUnless { it.isDefault }
+    val invitee = inviteeOf(caller, request)
+    val targetSurvey = survey(surveyId)
+    checkNotClosed(targetSurvey, ClosedSurveyRefusal.EDITS)
+    val acl = acl(surveyId) ?: SurveyAcl(survey_id = surveyId)
+    val access = Access(this, authenticated)
+    val matchedEntry =
+      acl.entries.firstOrNull {
+        it.invite_token.isNotBlank() && it.invite_token == request.invite_token
+      }
+    // An invitation is for the person it was sent to: holding its token isn't enough.
+    val refused = if (matchedEntry == null) !access.isAdmin else !invitee.wasSent(matchedEntry)
+    if (refused) throw Access.denied("invite to survey $surveyId")
+    val pending = matchedEntry?.takeIf {
+      it.invitation_status != AclEntry.InvitationStatus.ACCEPTED
+    }
+    // Without an invitation to accept, nothing is written.
+    val written = pending?.let {
+      checkSurveyMembershipQuota(
+        targetSurveyId = surveyId,
+        targetSurvey = targetSurvey,
+        matchedEntry = pending,
+        userId = invitee.userId,
+        caller = caller,
+      )
+      val accepted =
+        pending.copy(
+          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+          invite_token = "",
+          user_id = invitee.userId.ifBlank { pending.user_id },
+          profile = request.profile ?: pending.profile,
+        )
+      val changes = AccessChanges()
+      val entries = acl.entries.map { entry -> if (entry === pending) accepted else entry }
+      putAclWithRecordVersion(surveyId, acl.copy(entries = entries), changes).also {
+        applyAccessChanges(changes)
+      }
+    }
+    val survey = if (written == null) targetSurvey else written.first
+    val storedAcl = written?.second ?: acl
+    // As in GetSurvey: collaborators and their invite tokens are for organizers only.
+    val role = access.surveyRole(survey, storedAcl)
+    return AcceptedInvite(survey, access.viewOf(storedAcl, role), changed = written != null)
+  }
+
+  /** Who is accepting an invitation: the authenticated [caller], identified by a verified email. */
+  private fun inviteeOf(caller: Caller?, request: AcceptSurveyInviteRequest): Invitee =
+    if (caller == null) {
+      // No user is authenticated (see Caller.isDefault), so the request names the invitee.
+      Invitee(userId = request.user_id, email = request.email.trim().lowercase())
+    } else {
+      // Invitations are sent to an email, so accepting one needs an email the identity provider
+      // verified.
+      Invitee(
+        userId = caller.userId,
+        email = if (caller.emailVerified) caller.normalizedEmail else "",
+      )
+    }
+
+  /** The user accepting a survey invitation; [email] is normalized, and empty when unverified. */
+  private data class Invitee(val userId: String, val email: String) {
+    /** Whether [entry] is addressed to this user's email. */
+    fun wasSent(entry: AclEntry): Boolean =
+      email.isNotEmpty() && entry.email.trim().lowercase() == email
+  }
+
+  /** What `AcceptSurveyInvite` reports: the caller's view, and whether the survey changed. */
+  private data class AcceptedInvite(
+    val survey: SurveyDef?,
+    val acl: SurveyAcl,
+    val changed: Boolean,
+  )
 
   private fun CollectOneStoreReader.checkSurveyMembershipQuota(
     targetSurveyId: String,

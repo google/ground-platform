@@ -17,6 +17,7 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -33,6 +34,7 @@ import openforis.collectone.v1.library.MutateLibraryRequest
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.library.OrganizationLibrarySettings
 import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
+import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
 import openforis.collectone.v1.survey.GetOrganizationRequest
 import openforis.collectone.v1.survey.GetSurveyRequest
@@ -42,9 +44,11 @@ import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.OrganizationMutation
+import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
+import org.openforis.collectone.server.auth.CallerElement
 
 /**
  * Every write to a synced record strictly increases its version (`docs/technical/sync-engine.md`,
@@ -309,9 +313,16 @@ open class RecordVersionTest {
     )
     assertEquals(startVersion + 4, overview().record_version, "discard")
 
-    backend.AcceptSurveyInvite(AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = "none"))
+    val invitee = AuthorizationTest.caller("uid-version-invitee", "version.invitee@example.org")
+    withContext(CallerElement(AuthorizationTest.FIELD_LEAD)) {
+      backend.MutateSurvey(inviteRequest(invitee.email, token = "tok"))
+    }
     assertEquals(startVersion + 5, saved().acl!!.record_version, "invite")
-    assertEquals(startVersion + 5, overview().record_version)
+    withContext(CallerElement(invitee)) {
+      backend.AcceptSurveyInvite(AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = "tok"))
+    }
+    assertEquals(startVersion + 6, saved().acl!!.record_version, "accepted invite")
+    assertEquals(startVersion + 6, overview().record_version)
 
     backend.MutateSurvey(
       MutateSurveyRequest(
@@ -325,9 +336,32 @@ open class RecordVersionTest {
         .results
         .single()
         .overview!!
-    assertEquals(startVersion + 6, trashed.record_version, "trash")
+    assertEquals(startVersion + 7, trashed.record_version, "trash")
     assertEquals(start.survey!!.saved_revision_number + 1, trashed.saved_revision_number)
   }
+
+  /** An organizer's request inviting [email] to the survey as a data collector. */
+  private fun inviteRequest(email: String, token: String) =
+    MutateSurveyRequest(
+      survey_id = KENYA,
+      mutations =
+        listOf(
+          SurveyMutation(
+            acl_upsert =
+              SurveyAcl(
+                entries =
+                  listOf(
+                    AclEntry(
+                      email = email,
+                      role = Role.DATA_COLLECTOR,
+                      invitation_status = AclEntry.InvitationStatus.PENDING,
+                      invite_token = token,
+                    )
+                  )
+              )
+          )
+        ),
+    )
 
   companion object {
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
