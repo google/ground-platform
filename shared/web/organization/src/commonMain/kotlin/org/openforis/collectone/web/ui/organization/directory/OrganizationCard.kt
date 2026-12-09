@@ -18,8 +18,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,6 +63,7 @@ import org.openforis.collectone.web.ui.organization.OrganizationUiState
 import org.openforis.collectone.web.ui.text.labelRes
 
 internal val OrganizationCardWidth = 320.dp
+internal val OrganizationCardHeight = 172.dp
 
 /**
  * The summary of an organization's counts, such as `3 members · 2 surveys · 1 imagery`: its
@@ -123,6 +127,7 @@ internal fun OrganizationSection(
           surveyCount = uiState.surveyCountInOrganization(organization.id),
           onOpen = { actions.openOrganization(organization.id) },
           onRequestToJoin = { membershipActions.requestToJoin(organization.id) },
+          modifier = Modifier.fillMaxRowHeight(),
         )
       }
     }
@@ -136,18 +141,16 @@ private fun OrganizationCard(
   surveyCount: Int,
   onOpen: () -> Unit,
   onRequestToJoin: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val isMember = relation == OrganizationRelation.MANAGER || relation == OrganizationRelation.MEMBER
   Card(
     onClick = onOpen,
-    modifier = Modifier.width(OrganizationCardWidth),
+    modifier = modifier.width(OrganizationCardWidth).heightIn(min = OrganizationCardHeight),
     shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
   ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         OrganizationAvatar(
           name = organization.name,
@@ -172,6 +175,8 @@ private fun OrganizationCard(
           )
         }
       }
+      Spacer(modifier = Modifier.height(12.dp))
+      Spacer(modifier = Modifier.weight(1f))
       OrganizationCardFooter(
         organization = organization,
         relation = relation,
