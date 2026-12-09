@@ -265,70 +265,141 @@ internal class OrganizationServiceImpl(
     )
   }
 
+  /**
+   * Requests to join an organization, or accepts an invite to it when the request has an invite
+   * token.
+   *
+   * The joiner is the authenticated caller, whose email must be verified; the request's `user_id`
+   * and `email` apply only where no user is authenticated (the development fallback user and calls
+   * outside an RPC). A join request never changes a membership the joiner already has: an invited,
+   * requested, or active entry is left as stored, and the call succeeds with the caller's view of
+   * the organization, so repeating it is harmless and reveals nothing new. Only a pending invite
+   * with the request's token, sent to the joiner's email, activates a membership.
+   */
   override suspend fun JoinOrganization(
     request: JoinOrganizationRequest
   ): JoinOrganizationResponse {
-    if (store.read { it.organization(request.organization_id) } == null) {
-      return JoinOrganizationResponse(organization = null, commit_timestamp = store.watermark())
-    }
+    val orgId = request.organization_id
     val authenticated = currentCaller()
-    val caller = authenticated?.takeUnless { it.isDefault }
-    val email = caller?.email?.takeIf { it.isNotBlank() } ?: request.email
-    require(email.isNotBlank()) { "email is required" }
-    val userId = caller?.userId ?: request.user_id
-    val token = request.invite_token
-    // Invites are bound to the invited email, so accepting one needs a verified email.
-    if (token.isNotBlank() && caller != null && !caller.emailVerified) {
-      throw Access.denied("invite to organization ${request.organization_id}")
-    }
+    val joiner = joinerOf(authenticated, request)
     val committed = store.write { tx ->
-      val current = checkNotNull(tx.organization(request.organization_id))
-      val existing = current.members.firstOrNull { it.email.equals(email, ignoreCase = true) }
-      val newMember =
-        when {
-          // Joining again never downgrades an active membership.
-          existing?.status == MembershipStatus.ACTIVE -> null
-          token.isNotBlank() -> {
-            // Only a pending invite with this exact token, sent to this email, grants membership,
-            // and it grants the role the Manager invited them with.
-            val invite =
-              existing?.takeIf {
-                it.status == MembershipStatus.INVITED &&
-                  it.invite_token.isNotBlank() &&
-                  it.invite_token == token
-              } ?: throw Access.denied("invite to organization ${request.organization_id}")
-            invite.copy(user_id = userId, status = MembershipStatus.ACTIVE, invite_token = "")
-          }
-          else ->
-            OrganizationMember(
-              user_id = userId,
-              email = email,
-              role = OrganizationRole.MEMBER,
-              status = MembershipStatus.REQUESTED,
-            )
-        }
+      // The membership is read and replaced in one transaction, so a concurrent invite or approval
+      // is never overwritten.
+      val current = tx.organization(orgId) ?: return@write null
+      val existing = current.members.filter(joiner::matches)
+      val newMember = joinedMember(orgId, joiner, existing, request.invite_token)
       val written =
         if (newMember == null) {
           current
         } else {
           val updated =
             current.copy(
-              members =
-                current.members.filterNot { it.email.equals(email, ignoreCase = true) } + newMember,
+              members = current.members.filterNot(joiner::matches) + newMember,
               version = current.version + 1L,
             )
           val access = AccessChanges()
           tx.putOrganizationTracked(updated, access).also { tx.applyAccessChanges(access) }
         }
       // Return only what the caller may see (see Access.viewOf): a pending requester gets their
-      // own membership, not the organization's member list.
-      Access(tx, authenticated).viewOf(written) to (newMember ?: existing)
+      // own membership, not the organization's member list, and only Managers get the invite
+      // tokens of other members.
+      val access = Access(tx, authenticated)
+      val view = access.viewOf(written)
+      JoinOutcome(
+        organization = if (access.manages(written)) view else view.withoutOtherInvites(joiner),
+        member = newMember ?: existing.firstOrNull(),
+        changed = newMember != null,
+      )
     }
-    val (organization, member) = committed.value
+    val outcome =
+      committed.value
+        ?: return JoinOrganizationResponse(
+          organization = null,
+          commit_timestamp = store.watermark(),
+        )
+    // An unchanged organization keeps the commit timestamp of its last write.
+    val commitTimestamp =
+      if (outcome.changed) committed.commitTimestamp
+      else outcome.organization.commit_timestamp ?: store.watermark()
     return JoinOrganizationResponse(
-      organization = organization.copy(commit_timestamp = committed.commitTimestamp),
-      member = member,
-      commit_timestamp = committed.commitTimestamp,
+      organization = outcome.organization.copy(commit_timestamp = commitTimestamp),
+      member = outcome.member,
+      commit_timestamp = commitTimestamp,
     )
   }
+
+  /** Who is joining: the authenticated caller, identified by a verified email. */
+  private fun joinerOf(authenticated: Caller?, request: JoinOrganizationRequest): Joiner {
+    val caller = authenticated?.takeUnless { it.isDefault }
+    if (caller == null) {
+      // No user is authenticated (see Caller.isDefault), so the request names the joiner.
+      val email = request.email.trim()
+      if (email.isEmpty()) throw invalidArgument("email is required")
+      return Joiner(userId = request.user_id, email = email)
+    }
+    // Memberships are keyed by email, so joining needs an email the identity provider verified.
+    val email = caller.email.trim()
+    if (!caller.emailVerified || email.isEmpty()) {
+      throw permissionDenied(
+        "Joining organization ${request.organization_id} requires a verified email"
+      )
+    }
+    return Joiner(userId = caller.userId, email = email)
+  }
+
+  /**
+   * The membership to store for [joiner], or null to leave the organization as it is. [existing]
+   * holds the joiner's stored memberships.
+   */
+  private fun joinedMember(
+    orgId: String,
+    joiner: Joiner,
+    existing: List<OrganizationMember>,
+    token: String,
+  ): OrganizationMember? =
+    when {
+      // Joining again never downgrades an active membership.
+      existing.any { it.status == MembershipStatus.ACTIVE } -> null
+      token.isNotBlank() -> {
+        // Only a pending invite with this exact token, sent to this email, grants membership,
+        // and it grants the role the Manager invited them with.
+        val invite =
+          existing.firstOrNull { it.isInviteFor(joiner) && it.invite_token == token }
+            ?: throw Access.denied("invite to organization $orgId")
+        invite.copy(user_id = joiner.userId, status = MembershipStatus.ACTIVE, invite_token = "")
+      }
+      // A pending invite or an earlier request stays as stored.
+      existing.isNotEmpty() -> null
+      else ->
+        OrganizationMember(
+          user_id = joiner.userId,
+          email = joiner.email,
+          role = OrganizationRole.MEMBER,
+          status = MembershipStatus.REQUESTED,
+        )
+    }
+
+  /** The user joining an organization. */
+  private data class Joiner(val userId: String, val email: String) {
+    fun hasEmail(other: String): Boolean = other.trim().equals(email, ignoreCase = true)
+
+    /** Whether [member] is this user's membership, by user ID or email. */
+    fun matches(member: OrganizationMember): Boolean =
+      (userId.isNotBlank() && member.user_id == userId) || hasEmail(member.email)
+  }
+
+  /** What `JoinOrganization` reports: the caller's view, and whether the organization changed. */
+  private data class JoinOutcome(
+    val organization: Organization,
+    val member: OrganizationMember?,
+    val changed: Boolean,
+  )
+
+  /** This organization without the invite tokens of members other than [joiner]. */
+  private fun Organization.withoutOtherInvites(joiner: Joiner): Organization =
+    copy(members = members.map { if (joiner.matches(it)) it else it.copy(invite_token = "") })
+
+  /** Whether this is a pending invite sent to [joiner]'s email. */
+  private fun OrganizationMember.isInviteFor(joiner: Joiner): Boolean =
+    status == MembershipStatus.INVITED && invite_token.isNotBlank() && joiner.hasEmail(email)
 }

@@ -351,6 +351,11 @@ Quotas (5 or 100 surveys per user) keep it small.
 - **Verified emails only:** Invites bind only when the token has
   `email_verified = true`. Otherwise anyone could claim an invite by registering
   the invitee's address with an unverified provider.
+  `JoinOrganization` requires a verified email too, with or without an invite
+  token, and takes the joiner's email and user ID from the token rather than
+  the request. A join request never replaces a membership the caller already
+  has (`INVITED`, `REQUESTED`, or `ACTIVE`): the row stays as stored and the
+  call returns the caller's view of the organization.
 - **Signed-in accounts required:** Every RPC requires a non-anonymous Firebase
   user (`firebase.sign_in_provider != "anonymous"`); otherwise it returns
   `UNAUTHENTICATED`. This includes `PUBLIC` and `ANYONE_WITH_LINK` surveys, so
