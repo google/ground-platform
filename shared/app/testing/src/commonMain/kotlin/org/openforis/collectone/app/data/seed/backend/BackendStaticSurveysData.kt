@@ -99,14 +99,27 @@ object BackendStaticSurveysData {
         ),
         SurveyPreviewItem(
           id = "00000033-6b50-51cd-ac94-baea2ea06d65",
-          title = "All Form Field Types Showcase (Kenya Coffee)",
+          title = "Kenya Coffee Traceability & Shade-Tree Survey",
           description =
-            "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and all 20+ XForms field types showcase for cooperative coffee growers.",
+            "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
           location = "Nyeri County, Kenya",
           surveyArea = BackendStaticSurveyEditorData.kenyaSurveyArea(),
           isDownloaded = true,
           thumbnailTheme = MapThumbnailTheme.HIGHLAND_AGRI,
           entityCount = 5,
+        ),
+        SurveyPreviewItem(
+          id = AllQuestionTypesShowcaseData.SURVEY_ID,
+          title = "All Question Types & Validation Showcase",
+          description =
+            "Two-form test survey: one form with every supported question type (all optional and skippable, with no GPS accuracy or distance blocks) and a second form demonstrating diverse validation checks (excluding GPS accuracy and required).",
+          location = "Geneva, Switzerland",
+          surveyArea = AllQuestionTypesShowcaseData.surveyArea(),
+          isDownloaded = true,
+          thumbnailTheme = MapThumbnailTheme.HIGHLAND_AGRI,
+          entityCount = 0,
+          sharingPolicy = SharingPolicy.PUBLIC,
+          peerDataVisibility = PeerDataVisibility.ALL,
         ),
         SurveyPreviewItem(
           id = BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID,
@@ -199,6 +212,7 @@ object BackendStaticSurveysData {
       surveyId == "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
       surveyId == "00000032-8d62-5717-8074-f4917e0cd76d" -> 6
       surveyId == BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> 5
+      surveyId == AllQuestionTypesShowcaseData.SURVEY_ID -> 0
       else -> 5
     }
 
@@ -211,6 +225,7 @@ object BackendStaticSurveysData {
       surveyId == "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
       surveyId == "00000032-8d62-5717-8074-f4917e0cd76d" -> 4
       surveyId == BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> 3
+      surveyId == AllQuestionTypesShowcaseData.SURVEY_ID -> 0
       else -> 9
     }
 
@@ -308,6 +323,7 @@ object BackendStaticSurveysData {
             openInGoogleEarth = true,
           )
         )
+      AllQuestionTypesShowcaseData.SURVEY_ID -> AllQuestionTypesShowcaseData.forms()
       else -> defaultForms()
     }
   }

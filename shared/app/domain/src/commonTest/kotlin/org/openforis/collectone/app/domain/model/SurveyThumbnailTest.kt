@@ -45,7 +45,7 @@ class SurveyThumbnailTest {
       SampleSurveysData.defaultSampleSurveys().filterNot {
         BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
       }
-    assertEquals(7, surveys.size)
+    assertEquals(8, surveys.size)
 
     val expectedCentersById =
       mapOf(
@@ -59,6 +59,8 @@ class SurveyThumbnailTest {
         "00000032-8d62-5717-8074-f4917e0cd76d" to LatLng(0.2800, 34.7500),
         // Nyeri County, Kenya
         "00000033-6b50-51cd-ac94-baea2ea06d65" to LatLng(-0.4190, 36.9500),
+        // Geneva, Switzerland (All Question Types & Validation Showcase)
+        "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01" to LatLng(46.2260, 6.1470),
         // Central Kalimantan, Indonesia (Google Earth sample-plot interpretation)
         "00000037-7e4a-5b2c-9d18-3f8a61c4e902" to LatLng(-2.2136, 113.9213),
         // Mekong Delta, Vietnam

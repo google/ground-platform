@@ -57,8 +57,8 @@ class MobileOnboardingTest {
 
   @Test
   fun sampleSurveysAreListedAtStart() {
-    assertEquals(17, state.viewModels.dashboardSurveys.uiState.value.surveys.size)
-    assertEquals(17, onboardingUiState.filteredSurveys.size)
+    assertEquals(18, state.viewModels.dashboardSurveys.uiState.value.surveys.size)
+    assertEquals(18, onboardingUiState.filteredSurveys.size)
     assertTrue(onboardingUiState.downloadedSurveyCount >= 1)
   }
 
@@ -131,7 +131,7 @@ class MobileOnboardingTest {
 
     onboarding.clearSearchQuery()
 
-    assertEquals(17, onboardingUiState.filteredSurveys.size)
+    assertEquals(18, onboardingUiState.filteredSurveys.size)
   }
 
   // --- Opening a survey ---

@@ -16,6 +16,7 @@ package org.openforis.collectone.app.data.seed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.openforis.collectone.app.data.seed.backend.AllQuestionTypesShowcaseData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticEntitiesData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSubmissionsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveyEditorData
@@ -78,7 +79,8 @@ class MekongDeltaSampleDataTest {
   fun allSampleSurveys_haveMapFeaturesInsideTheirSurveyAreasAndPopulatedThumbnails() {
     for (survey in
       BackendStaticSurveysData.defaultSampleSurveys().filterNot {
-        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
+        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id) ||
+          it.id == AllQuestionTypesShowcaseData.SURVEY_ID
       }) {
       val surveyArea = checkNotNull(survey.surveyArea) { "Missing surveyArea on ${survey.id}" }
       val bounds = LngLatBounds.of(surveyArea.parts.flatten())

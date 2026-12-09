@@ -256,7 +256,10 @@ class KmlExportWebServiceTest {
       nlTargetBody,
     )
     assertTrue("<Folder id=" in nlTargetBody, nlTargetBody)
-    assertFalse("All Form Field Types Showcase (Kenya Coffee)</name>" in nlTargetBody, nlTargetBody)
+    assertFalse(
+      "Kenya Coffee Traceability & Shade-Tree Survey</name>" in nlTargetBody,
+      nlTargetBody,
+    )
 
     val firstPoll = get("/kml/surveys/$KENYA.kml?$balloonParam")
     assertEquals(200, firstPoll.statusCode())

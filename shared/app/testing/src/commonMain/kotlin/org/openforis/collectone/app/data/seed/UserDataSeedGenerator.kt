@@ -22,6 +22,7 @@ import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
+import org.openforis.collectone.app.data.seed.backend.AllQuestionTypesShowcaseData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticEntitiesData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticLibraryData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMapLayersData
@@ -80,8 +81,13 @@ object UserDataSeedGenerator {
         val config =
           SurveyConfig(
             primaryForm =
-              BackendStaticTemplateSurveysData.primaryFormForSurvey(surveyId)
-                ?: BackendStaticSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
+              when (surveyId) {
+                AllQuestionTypesShowcaseData.SURVEY_ID ->
+                  AllQuestionTypesShowcaseData.allQuestionTypesFormDefinition
+                else ->
+                  BackendStaticTemplateSurveysData.primaryFormForSurvey(surveyId)
+                    ?: BackendStaticSurveysData.exampleFormForSurveyId(surveyId).formDefinition
+              },
             formsById = formsById,
           )
         val baseDerivedDraft =

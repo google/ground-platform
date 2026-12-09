@@ -82,7 +82,7 @@ class CollectOneServerTest {
     assertEquals(KENYA, survey.survey?.survey_id)
 
     val overviews = listOverviews(ListSurveyOverviewsRequest())
-    assertEquals(17, overviews.overviews.size)
+    assertEquals(18, overviews.overviews.size)
     val delta = listOverviews(ListSurveyOverviewsRequest(sync_token = overviews.next_sync_token))
     assertTrue(delta.overviews.isEmpty())
     assertTrue(delta.next_sync_token.isNotEmpty())

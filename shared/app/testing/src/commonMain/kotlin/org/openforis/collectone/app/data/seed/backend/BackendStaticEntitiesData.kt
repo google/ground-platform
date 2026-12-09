@@ -53,6 +53,7 @@ object BackendStaticEntitiesData {
           targetArea = BackendStaticSurveyEditorData.kakamegaSurveyArea(),
         )
       GOOGLE_EARTH_SURVEY_ID -> googleEarthInterpretationPlots()
+      AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
       BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
         MekongDeltaSampleData.entities()
       else -> defaultGeospatialEntities()

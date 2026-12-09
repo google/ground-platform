@@ -99,7 +99,7 @@ class UserDataSyncLifecycleTest {
 
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
     assertTrue(holder.hasCompletedInitialSync.value)
-    assertEquals(17, surveyCount())
+    assertEquals(18, surveyCount())
   }
 
   @Test

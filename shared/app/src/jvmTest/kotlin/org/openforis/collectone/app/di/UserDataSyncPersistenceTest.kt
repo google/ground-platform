@@ -118,18 +118,18 @@ class UserDataSyncPersistenceTest {
 
   @Test
   fun realAccount_opensOfflineWithItsLastSyncedData() {
-    assertEquals(17, launch(realAccount(COLLECTOR)).surveyCount())
+    assertEquals(18, launch(realAccount(COLLECTOR)).surveyCount())
     organizations.isDown = true
 
     val relaunched = launch(realAccount(COLLECTOR))
 
     assertEquals(UserDataSyncState.Synced, relaunched.userDataSyncState.value)
-    assertEquals(17, relaunched.surveyCount())
+    assertEquals(18, relaunched.surveyCount())
   }
 
   @Test
   fun anotherRealAccount_doesNotSeeTheStoredData() {
-    assertEquals(17, launch(realAccount(COLLECTOR)).surveyCount())
+    assertEquals(18, launch(realAccount(COLLECTOR)).surveyCount())
     organizations.isDown = true
 
     val other = launch(realAccount("other@example.org"))
@@ -140,13 +140,13 @@ class UserDataSyncPersistenceTest {
 
   @Test
   fun sampleAccount_opensOfflineWithTheLastSyncedData() {
-    assertEquals(17, launch(sampleAccount()).surveyCount())
+    assertEquals(18, launch(sampleAccount()).surveyCount())
     organizations.isDown = true
 
     val relaunched = launch(sampleAccount())
 
     assertEquals(UserDataSyncState.Synced, relaunched.userDataSyncState.value)
-    assertEquals(17, relaunched.surveyCount())
+    assertEquals(18, relaunched.surveyCount())
   }
 
   @Test
@@ -167,13 +167,13 @@ class UserDataSyncPersistenceTest {
 
   @Test
   fun relaunch_loadsTheStoredDataWithoutWaitingForTheNetwork() {
-    assertEquals(17, launch(realAccount(COLLECTOR)).surveyCount())
+    assertEquals(18, launch(realAccount(COLLECTOR)).surveyCount())
     organizations.isUnresponsive = true
 
     val relaunched = launch(realAccount(COLLECTOR))
 
     assertTrue(relaunched.userDataSync.hasLoadedLocalData.value)
-    assertEquals(17, relaunched.surveyCount())
+    assertEquals(18, relaunched.surveyCount())
   }
 
   private fun realAccount(email: String) = SignedInAuthClient(email, usesRealAccounts = true)

@@ -32,6 +32,7 @@ object BackendStaticSubmissionsData {
       "00000034-c088-5ab9-8b98-e6bccb3dca71" -> emptyList()
       "00000032-8d62-5717-8074-f4917e0cd76d" -> emptyList()
       BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> emptyList()
+      AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
       BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
         MekongDeltaSampleData.standaloneSubmissions()
       else -> defaultStandaloneSubmissions()
@@ -67,6 +68,7 @@ object BackendStaticSubmissionsData {
           targetArea = BackendStaticSurveyEditorData.kakamegaSurveyArea(),
         )
       BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> emptyList()
+      AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
       BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
         MekongDeltaSampleData.submissionGeometries()
       else -> defaultSubmissionGeometries()

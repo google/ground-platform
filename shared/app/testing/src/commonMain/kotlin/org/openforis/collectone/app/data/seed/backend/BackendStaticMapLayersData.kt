@@ -100,6 +100,7 @@ object BackendStaticMapLayersData {
             iconName = "forest",
           )
         )
+      AllQuestionTypesShowcaseData.SURVEY_ID -> emptyList()
       else -> defaultMapLayers()
     }
   }

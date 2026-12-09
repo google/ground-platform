@@ -19833,8 +19833,8 @@
     {
       "survey": {
         "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-        "title": "All Form Field Types Showcase (Kenya Coffee)",
-        "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and all 20+ XForms field types showcase for cooperative coffee growers.",
+        "title": "Kenya Coffee Traceability & Shade-Tree Survey",
+        "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
         "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
         "ownerId": "organizer@example.org",
         "state": "PUBLISHED",
@@ -23669,8 +23669,8 @@
       },
       "workingCopy": {
         "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-        "title": "All Form Field Types Showcase (Kenya Coffee)",
-        "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and all 20+ XForms field types showcase for cooperative coffee growers.",
+        "title": "Kenya Coffee Traceability & Shade-Tree Survey",
+        "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
         "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
         "ownerId": "organizer@example.org",
         "state": "PUBLISHED",
@@ -28443,6 +28443,2880 @@
     },
     {
       "survey": {
+        "surveyId": "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01",
+        "title": "All Question Types & Validation Showcase",
+        "description": "Two-form test survey: one form with every supported question type (all optional and skippable, with no GPS accuracy or distance blocks) and a second form demonstrating diverse validation checks (excluding GPS accuracy and required).",
+        "ownerId": "maya.lin@collect-one.example.org",
+        "state": "PUBLISHED",
+        "version": "2026120901",
+        "mapConfig": {
+          "initialZoom": 13.0,
+          "surveyArea": {
+            "name": "Geneva Botanical Test Area, Switzerland",
+            "zoom": 13.0,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": 6.122,
+                            "latitude": 46.245
+                          },
+                          {
+                            "longitude": 6.172,
+                            "latitude": 46.245
+                          },
+                          {
+                            "longitude": 6.172,
+                            "latitude": 46.207
+                          },
+                          {
+                            "longitude": 6.122,
+                            "latitude": 46.207
+                          },
+                          {
+                            "longitude": 6.122,
+                            "latitude": 46.245
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": 6.147,
+              "latitude": 46.226
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": 6.147,
+            "latitude": 46.226
+          },
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
+          ]
+        },
+        "defaultLanguage": "en",
+        "commitTimestamp": "2026-02-02T02:40:57Z",
+        "savedRevisionNumber": "1",
+        "locationLabel": "Geneva, Switzerland",
+        "isDownloaded": true,
+        "thumbnailTheme": "HIGHLAND_AGRI",
+        "primaryFormId": "all_question_types_skippable",
+        "recordVersion": "1",
+        "quotaLimits": {},
+        "forms": [
+          {
+            "formId": "__primary_form__",
+            "title": "All Question Types (Skippable)",
+            "version": "2026120901",
+            "model": {
+              "primaryInstance": {
+                "recordSchema": {
+                  "name": "data",
+                  "title": "All Question Types (Skippable)",
+                  "fields": [
+                    {
+                      "name": "intro_note",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "short_text",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "long_text",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "integer_count",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "decimal_measurement",
+                      "type": "TYPE_DOUBLE"
+                    },
+                    {
+                      "name": "range_slider",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "boolean_toggle",
+                      "type": "TYPE_BOOLEAN"
+                    },
+                    {
+                      "name": "calendar_date",
+                      "type": "TYPE_DATE"
+                    },
+                    {
+                      "name": "local_time",
+                      "type": "TYPE_TIME"
+                    },
+                    {
+                      "name": "date_and_time",
+                      "type": "TYPE_DATETIME"
+                    },
+                    {
+                      "name": "single_select_radio",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "single_select_dropdown",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "likert_rating",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "multi_select_checkboxes",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "ordered_rank",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "location_point",
+                      "type": "TYPE_GEOPOINT"
+                    },
+                    {
+                      "name": "trace_line",
+                      "type": "TYPE_GEOTRACE"
+                    },
+                    {
+                      "name": "area_polygon",
+                      "type": "TYPE_GEOSHAPE"
+                    },
+                    {
+                      "name": "photo_upload",
+                      "type": "TYPE_BINARY"
+                    },
+                    {
+                      "name": "video_upload",
+                      "type": "TYPE_BINARY"
+                    },
+                    {
+                      "name": "audio_upload",
+                      "type": "TYPE_BINARY"
+                    },
+                    {
+                      "name": "ack_trigger",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "calculated_summary",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "field_list_group",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "group_choice",
+                          "type": "TYPE_SELECT_ONE"
+                        },
+                        {
+                          "name": "group_notes",
+                          "type": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repeat_items",
+                      "type": "TYPE_MESSAGE",
+                      "isRepeated": true,
+                      "fields": [
+                        {
+                          "name": "item_label",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "item_value",
+                          "type": "TYPE_DOUBLE"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "cascading_taxonomy",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "taxon_genus",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_genus_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_species",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "secondaryInstances": [
+                {
+                  "id": "shade_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "erythrina_poeppigiana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Erythrina poeppigiana (Mountain Immortelle)"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "inga_edulis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Inga edulis (Ice-cream-bean)"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "cordia_alliodora"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Cordia alliodora (Spanish Elm)"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "gliricidia_sepium"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Gliricidia sepium (Mother of Cocoa)"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "likert_options",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "very_poor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "1 - Very Poor"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#C62828"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "poor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "2 - Poor"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#EF6C00"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "moderate"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "3 - Moderate"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#F9A825"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "good"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "4 - Good"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#558B2F"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "excellent"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "5 - Excellent"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#1B5E20"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "multi_options",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "rainforest_alliance"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Rainforest Alliance"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "organic_eu"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Organic Certified"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "fairtrade"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Fairtrade International"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "carbon_verified"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Verified Carbon Standard"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_genus",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "coffea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Coffea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "grevillea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Grevillea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "coffea_arabica"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Coffea arabica"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "coffea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "coffea_canephora"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Coffea canephora"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "coffea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "grevillea_robusta"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Grevillea robusta"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "grevillea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": ""
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "bindings": [
+                {
+                  "fieldPath": "intro_note",
+                  "type": "TYPE_STRING",
+                  "readOnly": true
+                },
+                {
+                  "fieldPath": "short_text",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "long_text",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "integer_count",
+                  "type": "TYPE_INT32"
+                },
+                {
+                  "fieldPath": "decimal_measurement",
+                  "type": "TYPE_DOUBLE"
+                },
+                {
+                  "fieldPath": "range_slider",
+                  "type": "TYPE_INT32"
+                },
+                {
+                  "fieldPath": "boolean_toggle",
+                  "type": "TYPE_BOOLEAN"
+                },
+                {
+                  "fieldPath": "calendar_date",
+                  "type": "TYPE_DATE"
+                },
+                {
+                  "fieldPath": "local_time",
+                  "type": "TYPE_TIME"
+                },
+                {
+                  "fieldPath": "date_and_time",
+                  "type": "TYPE_DATETIME"
+                },
+                {
+                  "fieldPath": "single_select_radio",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "single_select_dropdown",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "likert_rating",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "multi_select_checkboxes",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "ordered_rank",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "location_point",
+                  "type": "TYPE_GEOPOINT"
+                },
+                {
+                  "fieldPath": "trace_line",
+                  "type": "TYPE_GEOTRACE"
+                },
+                {
+                  "fieldPath": "area_polygon",
+                  "type": "TYPE_GEOSHAPE"
+                },
+                {
+                  "fieldPath": "photo_upload",
+                  "type": "TYPE_BINARY",
+                  "maxPixels": 1600
+                },
+                {
+                  "fieldPath": "video_upload",
+                  "type": "TYPE_BINARY"
+                },
+                {
+                  "fieldPath": "audio_upload",
+                  "type": "TYPE_BINARY"
+                },
+                {
+                  "fieldPath": "ack_trigger",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "calculated_summary",
+                  "type": "TYPE_STRING",
+                  "readOnly": true,
+                  "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
+                },
+                {
+                  "fieldPath": "field_list_group/group_choice",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "field_list_group/group_notes",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "repeat_items/item_label",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "repeat_items/item_value",
+                  "type": "TYPE_DOUBLE"
+                },
+                {
+                  "fieldPath": "cascading_taxonomy/taxon_genus",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "cascading_taxonomy/taxon_genus_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/cascading_taxonomy/taxon_genus, 'other')"
+                },
+                {
+                  "fieldPath": "cascading_taxonomy/taxon_species",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/cascading_taxonomy/taxon_genus) > 0"
+                }
+              ]
+            },
+            "view": {
+              "components": [
+                {
+                  "control": {
+                    "fieldRef": "intro_note",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "All Question Types (Read-Only Note)"
+                    },
+                    "hint": {
+                      "text": "Every field in this form is optional and has no GPS accuracy or distance blocks — you can skip any or all fields."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "short_text",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Short Text (String Input)"
+                    },
+                    "hint": {
+                      "text": "Single-line text input (`string`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "long_text",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Long Text (Multiline Textarea)"
+                    },
+                    "hint": {
+                      "text": "Multi-line text input (`appearance=\"multiline\"`)."
+                    },
+                    "appearance": "multiline"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "integer_count",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Whole Number (Integer Input)"
+                    },
+                    "hint": {
+                      "text": "Integer numeric input (`int`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "decimal_measurement",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Decimal Number (Decimal Input)"
+                    },
+                    "hint": {
+                      "text": "Floating-point numeric input (`decimal`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "range_slider",
+                    "type": "CONTROL_RANGE",
+                    "label": {
+                      "text": "Percentage Slider (Range Control)"
+                    },
+                    "hint": {
+                      "text": "Interactive slider from 0 to 100 in steps of 5 (`range`)."
+                    },
+                    "rangeConfig": {
+                      "end": 100.0,
+                      "step": 5.0
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "boolean_toggle",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Yes / No Switch (Boolean Toggle)"
+                    },
+                    "hint": {
+                      "text": "Boolean true/false toggle (`boolean`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "calendar_date",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Calendar Date (Date Picker)"
+                    },
+                    "hint": {
+                      "text": "ISO-8601 date (`date`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "local_time",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Time of Day (Time Picker)"
+                    },
+                    "hint": {
+                      "text": "Local time input (`time`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "date_and_time",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Date & Time (Timestamp Picker)"
+                    },
+                    "hint": {
+                      "text": "Combined date and time input (`dateTime`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "single_select_radio",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Single Choice (Radio List)"
+                    },
+                    "hint": {
+                      "text": "Standard single-choice list (`select1`)."
+                    },
+                    "choices": [
+                      {
+                        "value": "forest",
+                        "label": {
+                          "text": "Forest"
+                        }
+                      },
+                      {
+                        "value": "agroforestry",
+                        "label": {
+                          "text": "Agroforestry"
+                        }
+                      },
+                      {
+                        "value": "cropland",
+                        "label": {
+                          "text": "Cropland"
+                        }
+                      },
+                      {
+                        "value": "wetland",
+                        "label": {
+                          "text": "Wetland"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "single_select_dropdown",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Single Choice Dropdown (Select1 Minimal)"
+                    },
+                    "hint": {
+                      "text": "Dropdown backed by a secondary instance (`appearance=\"minimal\"`)."
+                    },
+                    "appearance": "minimal",
+                    "itemset": {
+                      "instanceId": "shade_species",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "likert_rating",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Likert Scale (Select1 Likert)"
+                    },
+                    "hint": {
+                      "text": "5-point Likert rating scale (`appearance=\"likert\"`)."
+                    },
+                    "appearance": "likert",
+                    "itemset": {
+                      "instanceId": "likert_options",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "multi_select_checkboxes",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Multiple Choice (Checkboxes)"
+                    },
+                    "hint": {
+                      "text": "Select any number of options (`select`)."
+                    },
+                    "itemset": {
+                      "instanceId": "multi_options",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "ordered_rank",
+                    "type": "CONTROL_RANK",
+                    "label": {
+                      "text": "Priority Ranking (Ordered Rank Control)"
+                    },
+                    "hint": {
+                      "text": "Reorder items from highest to lowest priority (`rank`)."
+                    },
+                    "choices": [
+                      {
+                        "value": "biodiversity",
+                        "label": {
+                          "text": "Biodiversity Protection"
+                        }
+                      },
+                      {
+                        "value": "watershed",
+                        "label": {
+                          "text": "Watershed Restoration"
+                        }
+                      },
+                      {
+                        "value": "soil_carbon",
+                        "label": {
+                          "text": "Soil Carbon Retention"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "location_point",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Point Location (GeoPoint — Map Pan Allowed, No GPS Block)"
+                    },
+                    "hint": {
+                      "text": "Tap the map or use GPS with no accuracy threshold (`geopoint`)."
+                    },
+                    "appearance": "placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "trace_line",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Line / Path (GeoTrace — Draw or Walk, No GPS Block)"
+                    },
+                    "hint": {
+                      "text": "Draw or walk a polyline with no accuracy threshold (`geotrace`)."
+                    },
+                    "appearance": "walk-or-draw placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "area_polygon",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Area / Boundary (GeoShape — Draw or Walk, No GPS Block)"
+                    },
+                    "hint": {
+                      "text": "Draw or walk a polygon with no accuracy threshold (`geoshape`)."
+                    },
+                    "appearance": "walk-or-draw placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "photo_upload",
+                    "type": "CONTROL_UPLOAD",
+                    "label": {
+                      "text": "Photo Capture / Upload (Image)"
+                    },
+                    "hint": {
+                      "text": "Take or choose a photo (`mediatype=\"image/*\"`)."
+                    },
+                    "mediaType": "image/*"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "video_upload",
+                    "type": "CONTROL_UPLOAD",
+                    "label": {
+                      "text": "Video Capture / Upload (Video)"
+                    },
+                    "hint": {
+                      "text": "Record or choose a video (`mediatype=\"video/*\"`)."
+                    },
+                    "mediaType": "video/*"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "audio_upload",
+                    "type": "CONTROL_UPLOAD",
+                    "label": {
+                      "text": "Audio Recording / Upload (Audio)"
+                    },
+                    "hint": {
+                      "text": "Record or choose an audio clip (`mediatype=\"audio/*\"`)."
+                    },
+                    "mediaType": "audio/*"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "ack_trigger",
+                    "type": "CONTROL_TRIGGER",
+                    "label": {
+                      "text": "Acknowledgement Button (Trigger Control)"
+                    },
+                    "hint": {
+                      "text": "Optional tap-to-acknowledge control (`trigger`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "calculated_summary",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Calculated Summary (Read-Only Calculate)"
+                    },
+                    "hint": {
+                      "text": "Automatically updates from Short Text, Whole Number, and Slider (`calculate`)."
+                    }
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "field_list_group",
+                    "label": {
+                      "text": "Grouped Fields (Field-List Group)"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "group_choice",
+                          "type": "CONTROL_SELECT_ONE",
+                          "label": {
+                            "text": "Moisture Regime"
+                          },
+                          "choices": [
+                            {
+                              "value": "dry",
+                              "label": {
+                                "text": "Dry"
+                              }
+                            },
+                            {
+                              "value": "moist",
+                              "label": {
+                                "text": "Moist"
+                              }
+                            },
+                            {
+                              "value": "saturated",
+                              "label": {
+                                "text": "Saturated"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "group_notes",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Group Notes"
+                          },
+                          "appearance": "multiline"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "repeat": {
+                    "fieldRef": "repeat_items",
+                    "label": {
+                      "text": "Repeating Measurements (Repeat Group)"
+                    },
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "item_label",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Item Tag"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "item_value",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Measured Value"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "cascading_taxonomy",
+                    "label": {
+                      "text": "Cascading Multi-Select with Other"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Genus"
+                          },
+                          "hint": {
+                            "text": "Select one or more genera, or Other to type a custom name."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_genus",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other Genus"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Species"
+                          },
+                          "hint": {
+                            "text": "Filtered by the selected genus."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_species",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/cascading_taxonomy/taxon_genus, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "formId": "form-all-question-types",
+            "title": "All Question Types (Skippable)",
+            "version": "2026120901",
+            "model": {
+              "primaryInstance": {
+                "recordSchema": {
+                  "name": "data",
+                  "title": "All Question Types (Skippable)",
+                  "fields": [
+                    {
+                      "name": "intro_note",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "short_text",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "long_text",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "integer_count",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "decimal_measurement",
+                      "type": "TYPE_DOUBLE"
+                    },
+                    {
+                      "name": "range_slider",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "boolean_toggle",
+                      "type": "TYPE_BOOLEAN"
+                    },
+                    {
+                      "name": "calendar_date",
+                      "type": "TYPE_DATE"
+                    },
+                    {
+                      "name": "local_time",
+                      "type": "TYPE_TIME"
+                    },
+                    {
+                      "name": "date_and_time",
+                      "type": "TYPE_DATETIME"
+                    },
+                    {
+                      "name": "single_select_radio",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "single_select_dropdown",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "likert_rating",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "multi_select_checkboxes",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "ordered_rank",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "location_point",
+                      "type": "TYPE_GEOPOINT"
+                    },
+                    {
+                      "name": "trace_line",
+                      "type": "TYPE_GEOTRACE"
+                    },
+                    {
+                      "name": "area_polygon",
+                      "type": "TYPE_GEOSHAPE"
+                    },
+                    {
+                      "name": "photo_upload",
+                      "type": "TYPE_BINARY"
+                    },
+                    {
+                      "name": "video_upload",
+                      "type": "TYPE_BINARY"
+                    },
+                    {
+                      "name": "audio_upload",
+                      "type": "TYPE_BINARY"
+                    },
+                    {
+                      "name": "ack_trigger",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "calculated_summary",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "field_list_group",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "group_choice",
+                          "type": "TYPE_SELECT_ONE"
+                        },
+                        {
+                          "name": "group_notes",
+                          "type": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repeat_items",
+                      "type": "TYPE_MESSAGE",
+                      "isRepeated": true,
+                      "fields": [
+                        {
+                          "name": "item_label",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "item_value",
+                          "type": "TYPE_DOUBLE"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "cascading_taxonomy",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "taxon_genus",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_genus_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_species",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "secondaryInstances": [
+                {
+                  "id": "shade_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "erythrina_poeppigiana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Erythrina poeppigiana (Mountain Immortelle)"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "inga_edulis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Inga edulis (Ice-cream-bean)"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "cordia_alliodora"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Cordia alliodora (Spanish Elm)"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "gliricidia_sepium"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Gliricidia sepium (Mother of Cocoa)"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "likert_options",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "very_poor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "1 - Very Poor"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#C62828"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "poor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "2 - Poor"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#EF6C00"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "moderate"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "3 - Moderate"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#F9A825"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "good"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "4 - Good"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#558B2F"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "excellent"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "5 - Excellent"
+                          }
+                        },
+                        "color": {
+                          "scalarValue": {
+                            "stringValue": "#1B5E20"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "multi_options",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "rainforest_alliance"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Rainforest Alliance"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "organic_eu"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Organic Certified"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "fairtrade"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Fairtrade International"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "carbon_verified"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Verified Carbon Standard"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_genus",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "coffea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Coffea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "grevillea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Grevillea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "coffea_arabica"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Coffea arabica"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "coffea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "coffea_canephora"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Coffea canephora"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "coffea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "grevillea_robusta"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Grevillea robusta"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "grevillea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": ""
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "bindings": [
+                {
+                  "fieldPath": "intro_note",
+                  "type": "TYPE_STRING",
+                  "readOnly": true
+                },
+                {
+                  "fieldPath": "short_text",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "long_text",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "integer_count",
+                  "type": "TYPE_INT32"
+                },
+                {
+                  "fieldPath": "decimal_measurement",
+                  "type": "TYPE_DOUBLE"
+                },
+                {
+                  "fieldPath": "range_slider",
+                  "type": "TYPE_INT32"
+                },
+                {
+                  "fieldPath": "boolean_toggle",
+                  "type": "TYPE_BOOLEAN"
+                },
+                {
+                  "fieldPath": "calendar_date",
+                  "type": "TYPE_DATE"
+                },
+                {
+                  "fieldPath": "local_time",
+                  "type": "TYPE_TIME"
+                },
+                {
+                  "fieldPath": "date_and_time",
+                  "type": "TYPE_DATETIME"
+                },
+                {
+                  "fieldPath": "single_select_radio",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "single_select_dropdown",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "likert_rating",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "multi_select_checkboxes",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "ordered_rank",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "location_point",
+                  "type": "TYPE_GEOPOINT"
+                },
+                {
+                  "fieldPath": "trace_line",
+                  "type": "TYPE_GEOTRACE"
+                },
+                {
+                  "fieldPath": "area_polygon",
+                  "type": "TYPE_GEOSHAPE"
+                },
+                {
+                  "fieldPath": "photo_upload",
+                  "type": "TYPE_BINARY",
+                  "maxPixels": 1600
+                },
+                {
+                  "fieldPath": "video_upload",
+                  "type": "TYPE_BINARY"
+                },
+                {
+                  "fieldPath": "audio_upload",
+                  "type": "TYPE_BINARY"
+                },
+                {
+                  "fieldPath": "ack_trigger",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "calculated_summary",
+                  "type": "TYPE_STRING",
+                  "readOnly": true,
+                  "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
+                },
+                {
+                  "fieldPath": "field_list_group/group_choice",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "field_list_group/group_notes",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "repeat_items/item_label",
+                  "type": "TYPE_STRING"
+                },
+                {
+                  "fieldPath": "repeat_items/item_value",
+                  "type": "TYPE_DOUBLE"
+                },
+                {
+                  "fieldPath": "cascading_taxonomy/taxon_genus",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "cascading_taxonomy/taxon_genus_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/cascading_taxonomy/taxon_genus, 'other')"
+                },
+                {
+                  "fieldPath": "cascading_taxonomy/taxon_species",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/cascading_taxonomy/taxon_genus) > 0"
+                }
+              ]
+            },
+            "view": {
+              "components": [
+                {
+                  "control": {
+                    "fieldRef": "intro_note",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "All Question Types (Read-Only Note)"
+                    },
+                    "hint": {
+                      "text": "Every field in this form is optional and has no GPS accuracy or distance blocks — you can skip any or all fields."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "short_text",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Short Text (String Input)"
+                    },
+                    "hint": {
+                      "text": "Single-line text input (`string`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "long_text",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Long Text (Multiline Textarea)"
+                    },
+                    "hint": {
+                      "text": "Multi-line text input (`appearance=\"multiline\"`)."
+                    },
+                    "appearance": "multiline"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "integer_count",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Whole Number (Integer Input)"
+                    },
+                    "hint": {
+                      "text": "Integer numeric input (`int`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "decimal_measurement",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Decimal Number (Decimal Input)"
+                    },
+                    "hint": {
+                      "text": "Floating-point numeric input (`decimal`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "range_slider",
+                    "type": "CONTROL_RANGE",
+                    "label": {
+                      "text": "Percentage Slider (Range Control)"
+                    },
+                    "hint": {
+                      "text": "Interactive slider from 0 to 100 in steps of 5 (`range`)."
+                    },
+                    "rangeConfig": {
+                      "end": 100.0,
+                      "step": 5.0
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "boolean_toggle",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Yes / No Switch (Boolean Toggle)"
+                    },
+                    "hint": {
+                      "text": "Boolean true/false toggle (`boolean`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "calendar_date",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Calendar Date (Date Picker)"
+                    },
+                    "hint": {
+                      "text": "ISO-8601 date (`date`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "local_time",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Time of Day (Time Picker)"
+                    },
+                    "hint": {
+                      "text": "Local time input (`time`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "date_and_time",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Date & Time (Timestamp Picker)"
+                    },
+                    "hint": {
+                      "text": "Combined date and time input (`dateTime`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "single_select_radio",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Single Choice (Radio List)"
+                    },
+                    "hint": {
+                      "text": "Standard single-choice list (`select1`)."
+                    },
+                    "choices": [
+                      {
+                        "value": "forest",
+                        "label": {
+                          "text": "Forest"
+                        }
+                      },
+                      {
+                        "value": "agroforestry",
+                        "label": {
+                          "text": "Agroforestry"
+                        }
+                      },
+                      {
+                        "value": "cropland",
+                        "label": {
+                          "text": "Cropland"
+                        }
+                      },
+                      {
+                        "value": "wetland",
+                        "label": {
+                          "text": "Wetland"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "single_select_dropdown",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Single Choice Dropdown (Select1 Minimal)"
+                    },
+                    "hint": {
+                      "text": "Dropdown backed by a secondary instance (`appearance=\"minimal\"`)."
+                    },
+                    "appearance": "minimal",
+                    "itemset": {
+                      "instanceId": "shade_species",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "likert_rating",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Likert Scale (Select1 Likert)"
+                    },
+                    "hint": {
+                      "text": "5-point Likert rating scale (`appearance=\"likert\"`)."
+                    },
+                    "appearance": "likert",
+                    "itemset": {
+                      "instanceId": "likert_options",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "multi_select_checkboxes",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Multiple Choice (Checkboxes)"
+                    },
+                    "hint": {
+                      "text": "Select any number of options (`select`)."
+                    },
+                    "itemset": {
+                      "instanceId": "multi_options",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "ordered_rank",
+                    "type": "CONTROL_RANK",
+                    "label": {
+                      "text": "Priority Ranking (Ordered Rank Control)"
+                    },
+                    "hint": {
+                      "text": "Reorder items from highest to lowest priority (`rank`)."
+                    },
+                    "choices": [
+                      {
+                        "value": "biodiversity",
+                        "label": {
+                          "text": "Biodiversity Protection"
+                        }
+                      },
+                      {
+                        "value": "watershed",
+                        "label": {
+                          "text": "Watershed Restoration"
+                        }
+                      },
+                      {
+                        "value": "soil_carbon",
+                        "label": {
+                          "text": "Soil Carbon Retention"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "location_point",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Point Location (GeoPoint — Map Pan Allowed, No GPS Block)"
+                    },
+                    "hint": {
+                      "text": "Tap the map or use GPS with no accuracy threshold (`geopoint`)."
+                    },
+                    "appearance": "placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "trace_line",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Line / Path (GeoTrace — Draw or Walk, No GPS Block)"
+                    },
+                    "hint": {
+                      "text": "Draw or walk a polyline with no accuracy threshold (`geotrace`)."
+                    },
+                    "appearance": "walk-or-draw placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "area_polygon",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Area / Boundary (GeoShape — Draw or Walk, No GPS Block)"
+                    },
+                    "hint": {
+                      "text": "Draw or walk a polygon with no accuracy threshold (`geoshape`)."
+                    },
+                    "appearance": "walk-or-draw placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "photo_upload",
+                    "type": "CONTROL_UPLOAD",
+                    "label": {
+                      "text": "Photo Capture / Upload (Image)"
+                    },
+                    "hint": {
+                      "text": "Take or choose a photo (`mediatype=\"image/*\"`)."
+                    },
+                    "mediaType": "image/*"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "video_upload",
+                    "type": "CONTROL_UPLOAD",
+                    "label": {
+                      "text": "Video Capture / Upload (Video)"
+                    },
+                    "hint": {
+                      "text": "Record or choose a video (`mediatype=\"video/*\"`)."
+                    },
+                    "mediaType": "video/*"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "audio_upload",
+                    "type": "CONTROL_UPLOAD",
+                    "label": {
+                      "text": "Audio Recording / Upload (Audio)"
+                    },
+                    "hint": {
+                      "text": "Record or choose an audio clip (`mediatype=\"audio/*\"`)."
+                    },
+                    "mediaType": "audio/*"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "ack_trigger",
+                    "type": "CONTROL_TRIGGER",
+                    "label": {
+                      "text": "Acknowledgement Button (Trigger Control)"
+                    },
+                    "hint": {
+                      "text": "Optional tap-to-acknowledge control (`trigger`)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "calculated_summary",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Calculated Summary (Read-Only Calculate)"
+                    },
+                    "hint": {
+                      "text": "Automatically updates from Short Text, Whole Number, and Slider (`calculate`)."
+                    }
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "field_list_group",
+                    "label": {
+                      "text": "Grouped Fields (Field-List Group)"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "group_choice",
+                          "type": "CONTROL_SELECT_ONE",
+                          "label": {
+                            "text": "Moisture Regime"
+                          },
+                          "choices": [
+                            {
+                              "value": "dry",
+                              "label": {
+                                "text": "Dry"
+                              }
+                            },
+                            {
+                              "value": "moist",
+                              "label": {
+                                "text": "Moist"
+                              }
+                            },
+                            {
+                              "value": "saturated",
+                              "label": {
+                                "text": "Saturated"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "group_notes",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Group Notes"
+                          },
+                          "appearance": "multiline"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "repeat": {
+                    "fieldRef": "repeat_items",
+                    "label": {
+                      "text": "Repeating Measurements (Repeat Group)"
+                    },
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "item_label",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Item Tag"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "item_value",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Measured Value"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "cascading_taxonomy",
+                    "label": {
+                      "text": "Cascading Multi-Select with Other"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Genus"
+                          },
+                          "hint": {
+                            "text": "Select one or more genera, or Other to type a custom name."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_genus",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other Genus"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Species"
+                          },
+                          "hint": {
+                            "text": "Filtered by the selected genus."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_species",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/cascading_taxonomy/taxon_genus, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "formId": "form-validation-checks",
+            "title": "Validation Checks Showcase",
+            "version": "2026120901",
+            "model": {
+              "primaryInstance": {
+                "recordSchema": {
+                  "name": "data",
+                  "title": "Validation Checks Showcase",
+                  "fields": [
+                    {
+                      "name": "intro_note",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "site_code",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "plot_tag",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "contact_email",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "tree_count",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "soil_ph",
+                      "type": "TYPE_DOUBLE"
+                    },
+                    {
+                      "name": "canopy_cover_pct",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "min_height_m",
+                      "type": "TYPE_DOUBLE"
+                    },
+                    {
+                      "name": "max_height_m",
+                      "type": "TYPE_DOUBLE"
+                    },
+                    {
+                      "name": "forest_share_pct",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "cropland_share_pct",
+                      "type": "TYPE_INT32"
+                    },
+                    {
+                      "name": "start_date",
+                      "type": "TYPE_DATE"
+                    },
+                    {
+                      "name": "end_date",
+                      "type": "TYPE_DATE"
+                    },
+                    {
+                      "name": "observed_threats",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "disturbance_flags",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "parcel_polygon",
+                      "type": "TYPE_GEOSHAPE"
+                    },
+                    {
+                      "name": "transect_line",
+                      "type": "TYPE_GEOTRACE"
+                    },
+                    {
+                      "name": "has_permit",
+                      "type": "TYPE_SELECT_ONE"
+                    },
+                    {
+                      "name": "permit_number",
+                      "type": "TYPE_STRING"
+                    }
+                  ]
+                }
+              },
+              "bindings": [
+                {
+                  "fieldPath": "intro_note",
+                  "type": "TYPE_STRING",
+                  "readOnly": true
+                },
+                {
+                  "fieldPath": "site_code",
+                  "type": "TYPE_STRING",
+                  "constraintExpression": "string-length(.) >= 3 and string-length(.) <= 12",
+                  "constraintMessage": "Site code must be between 3 and 12 characters long."
+                },
+                {
+                  "fieldPath": "plot_tag",
+                  "type": "TYPE_STRING",
+                  "constraintExpression": "regex(., '^[A-Z]{2,3}-[0-9]{3,4}$')",
+                  "constraintMessage": "Plot tag must match 2–3 uppercase letters, a hyphen, and 3–4 digits (e.g., KE-1042)."
+                },
+                {
+                  "fieldPath": "contact_email",
+                  "type": "TYPE_STRING",
+                  "constraintExpression": "regex(., '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')",
+                  "constraintMessage": "Enter a valid email address (e.g., collector@example.org)."
+                },
+                {
+                  "fieldPath": "tree_count",
+                  "type": "TYPE_INT32",
+                  "constraintExpression": ". >= 1 and . <= 500",
+                  "constraintMessage": "Tree count must be between 1 and 500."
+                },
+                {
+                  "fieldPath": "soil_ph",
+                  "type": "TYPE_DOUBLE",
+                  "constraintExpression": ". >= 3.5 and . <= 9.5",
+                  "constraintMessage": "Soil pH must be between 3.5 and 9.5."
+                },
+                {
+                  "fieldPath": "canopy_cover_pct",
+                  "type": "TYPE_INT32",
+                  "constraintExpression": ". >= 10 and . <= 90",
+                  "constraintMessage": "Canopy cover must be between 10% and 90%."
+                },
+                {
+                  "fieldPath": "min_height_m",
+                  "type": "TYPE_DOUBLE",
+                  "constraintExpression": ". > 0",
+                  "constraintMessage": "Minimum height must be greater than 0 m."
+                },
+                {
+                  "fieldPath": "max_height_m",
+                  "type": "TYPE_DOUBLE",
+                  "constraintExpression": "string-length(/data/min_height_m) = 0 or . >= /data/min_height_m",
+                  "constraintMessage": "Maximum height must be greater than or equal to minimum height."
+                },
+                {
+                  "fieldPath": "forest_share_pct",
+                  "type": "TYPE_INT32",
+                  "constraintExpression": ". >= 0 and . <= 100",
+                  "constraintMessage": "Forest share must be between 0% and 100%."
+                },
+                {
+                  "fieldPath": "cropland_share_pct",
+                  "type": "TYPE_INT32",
+                  "constraintExpression": ". >= 0 and . <= 100 and (string-length(/data/forest_share_pct) = 0 or . + /data/forest_share_pct <= 100)",
+                  "constraintMessage": "Cropland share must be 0–100% and Forest % + Cropland % cannot exceed 100%."
+                },
+                {
+                  "fieldPath": "start_date",
+                  "type": "TYPE_DATE",
+                  "constraintExpression": ". <= today()",
+                  "constraintMessage": "Start date cannot be in the future."
+                },
+                {
+                  "fieldPath": "end_date",
+                  "type": "TYPE_DATE",
+                  "constraintExpression": "string-length(/data/start_date) = 0 or . >= /data/start_date",
+                  "constraintMessage": "End date must be on or after the start date."
+                },
+                {
+                  "fieldPath": "observed_threats",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "constraintExpression": "count-selected(.) >= 2 and count-selected(.) <= 3",
+                  "constraintMessage": "Select between 2 and 3 threats."
+                },
+                {
+                  "fieldPath": "disturbance_flags",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "constraintExpression": "not(selected(., 'none')) or count-selected(.) = 1",
+                  "constraintMessage": "'None observed' cannot be combined with other disturbance types."
+                },
+                {
+                  "fieldPath": "parcel_polygon",
+                  "type": "TYPE_GEOSHAPE",
+                  "constraintExpression": "not(intersects(.)) and area(.) >= 100 and area(.) <= 10000000",
+                  "constraintMessage": "Polygon must not self-intersect and must have an area between 100 m² and 1,000 ha."
+                },
+                {
+                  "fieldPath": "transect_line",
+                  "type": "TYPE_GEOTRACE",
+                  "constraintExpression": "distance(.) >= 10",
+                  "constraintMessage": "Transect line must be at least 10 meters long."
+                },
+                {
+                  "fieldPath": "has_permit",
+                  "type": "TYPE_SELECT_ONE"
+                },
+                {
+                  "fieldPath": "permit_number",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "/data/has_permit = 'yes'",
+                  "constraintExpression": "regex(., '^PRM-[0-9]{4}$')",
+                  "constraintMessage": "Permit number must match PRM-1234."
+                }
+              ]
+            },
+            "view": {
+              "components": [
+                {
+                  "control": {
+                    "fieldRef": "intro_note",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Validation Checks Showcase"
+                    },
+                    "hint": {
+                      "text": "No field is required and no GPS accuracy rule is enforced. Leave fields blank to skip, or enter out-of-bounds values to trigger each validation check."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "site_code",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Site Code (Text Length: 3–12 chars)"
+                    },
+                    "hint": {
+                      "text": "Try 'AB' (too short) vs 'SITE-01' (valid)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "plot_tag",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Plot Tag (Regex: XX-0000)"
+                    },
+                    "hint": {
+                      "text": "Must match 2–3 uppercase letters, a hyphen, and 3–4 digits (e.g., KE-1042)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "contact_email",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Contact Email (Email Regex)"
+                    },
+                    "hint": {
+                      "text": "Must look like collector@example.org."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "tree_count",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Tree Count (Integer Range: 1–500)"
+                    },
+                    "hint": {
+                      "text": "Try `0` or `501` to trigger the constraint."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "soil_ph",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Soil pH (Decimal Range: 3.5–9.5)"
+                    },
+                    "hint": {
+                      "text": "Try `2.0` or `11.5` to trigger the constraint."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "canopy_cover_pct",
+                    "type": "CONTROL_RANGE",
+                    "label": {
+                      "text": "Canopy Cover % (Slider Range + 10–90% Constraint)"
+                    },
+                    "hint": {
+                      "text": "Slider spans 0–100%, but values below 10% or above 90% fail validation."
+                    },
+                    "rangeConfig": {
+                      "end": 100.0,
+                      "step": 5.0
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "min_height_m",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Minimum Tree Height in m (Must be > 0)"
+                    },
+                    "hint": {
+                      "text": "Cross-checked against Maximum Tree Height below."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "max_height_m",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Maximum Tree Height in m (Cross-Field: >= Min Height)"
+                    },
+                    "hint": {
+                      "text": "Enter a value smaller than Minimum Tree Height to trigger the cross-field check."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "forest_share_pct",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Forest Cover Share % (0–100%)"
+                    },
+                    "hint": {
+                      "text": "Combined with Cropland Share % below (total must be <= 100%)."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "cropland_share_pct",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Cropland Share % (Cross-Field Sum <= 100%)"
+                    },
+                    "hint": {
+                      "text": "Try values where Forest % + Cropland % exceeds 100%."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "start_date",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Survey Start Date (Not in Future: <= today)"
+                    },
+                    "hint": {
+                      "text": "Pick a future date to trigger the date bound check."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "end_date",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Survey End Date (Cross-Field: >= Start Date)"
+                    },
+                    "hint": {
+                      "text": "Pick a date earlier than Start Date to trigger the cross-field date check."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "observed_threats",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Observed Threats (Multi-Select Count: 2–3 selections)"
+                    },
+                    "hint": {
+                      "text": "Select 1 or 4 options to trigger `count-selected(.)` validation."
+                    },
+                    "choices": [
+                      {
+                        "value": "logging",
+                        "label": {
+                          "text": "Illegal Logging"
+                        }
+                      },
+                      {
+                        "value": "wildfire",
+                        "label": {
+                          "text": "Wildfire"
+                        }
+                      },
+                      {
+                        "value": "encroachment",
+                        "label": {
+                          "text": "Agricultural Encroachment"
+                        }
+                      },
+                      {
+                        "value": "invasive",
+                        "label": {
+                          "text": "Invasive Species"
+                        }
+                      },
+                      {
+                        "value": "erosion",
+                        "label": {
+                          "text": "Erosion"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "disturbance_flags",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Disturbance Flags (Mutually Exclusive 'None')"
+                    },
+                    "hint": {
+                      "text": "Selecting 'None observed' together with another option fails validation."
+                    },
+                    "choices": [
+                      {
+                        "value": "none",
+                        "label": {
+                          "text": "None observed"
+                        }
+                      },
+                      {
+                        "value": "fire",
+                        "label": {
+                          "text": "Fire scars"
+                        }
+                      },
+                      {
+                        "value": "logging",
+                        "label": {
+                          "text": "Selective logging"
+                        }
+                      },
+                      {
+                        "value": "grazing",
+                        "label": {
+                          "text": "Livestock grazing"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "parcel_polygon",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Parcel Polygon (Area 100 m²–1,000 ha & No Self-Intersection)"
+                    },
+                    "hint": {
+                      "text": "Map drawing allowed with no GPS accuracy check. Validates `not(intersects(.))` and `area(.)`."
+                    },
+                    "appearance": "walk-or-draw placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "transect_line",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Transect Line (Minimum Length >= 10 m)"
+                    },
+                    "hint": {
+                      "text": "Map drawing allowed with no GPS accuracy check. Validates `distance(.) >= 10`."
+                    },
+                    "appearance": "walk-or-draw placement-map"
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "has_permit",
+                    "type": "CONTROL_SELECT_ONE",
+                    "label": {
+                      "text": "Does this site have a harvesting permit? (Conditional Reveal)"
+                    },
+                    "hint": {
+                      "text": "Select 'Yes' to reveal the Permit Number field with pattern validation."
+                    },
+                    "choices": [
+                      {
+                        "value": "yes",
+                        "label": {
+                          "text": "Yes"
+                        }
+                      },
+                      {
+                        "value": "no",
+                        "label": {
+                          "text": "No"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "permit_number",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Permit Number (Conditional Regex: PRM-0000)"
+                    },
+                    "hint": {
+                      "text": "Shown only when 'Yes' is selected above; must match PRM- followed by 4 digits (e.g., PRM-1234)."
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "supportedLanguages": [
+          "en"
+        ],
+        "formLaunchConfigs": [
+          {
+            "formId": "form-all-question-types",
+            "ctaLabel": {
+              "text": "Test All Question Types"
+            },
+            "title": "All Question Types (Skippable)",
+            "description": "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, video, audio, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+            "version": "2026120901",
+            "questionCount": 26
+          },
+          {
+            "formId": "form-validation-checks",
+            "ctaLabel": {
+              "text": "Test Validation Checks"
+            },
+            "title": "Validation Checks Showcase",
+            "description": "Demonstrates diverse validation constraints (text length, regex pattern, email format, numeric bounds, slider range, cross-field comparisons, sum cap, date bounds, multi-select counts, mutual exclusion, polygon area/self-intersection, line length, and conditional validation) with no required fields and no GPS accuracy rules.",
+            "version": "2026120901",
+            "questionCount": 17
+          }
+        ]
+      },
+      "acl": {
+        "surveyId": "00000038-8f2a-5c1d-a4e0-7b9c3d5e6f01",
+        "sharingPolicy": "PUBLIC",
+        "peerDataVisibility": "ALL",
+        "ownerId": "maya.lin@collect-one.example.org",
+        "commitTimestamp": "2026-02-02T02:40:57Z",
+        "recordVersion": "1",
+        "defaultRole": "DATA_COLLECTOR"
+      }
+    },
+    {
+      "survey": {
         "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
         "title": "Peatland & Canopy Change Interpretation (Google Earth)",
         "description": "Visual interpretation of predefined permanent sample plots (PLT-GE-01 to PLT-GE-05) in Google Earth 3D & historical imagery: land-use transition, canopy stratum, crown cover %, disturbance drivers, and EUDR deforestation-free status (`save_to` updates `marker-symbol` ○ → ◐ → ✓).",
@@ -28527,7 +31401,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:57Z",
+        "commitTimestamp": "2026-02-02T02:40:58Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Central Kalimantan, Indonesia",
         "isDownloaded": true,
@@ -29940,7 +32814,7 @@
         "sharingPolicy": "PUBLIC",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:57Z",
+        "commitTimestamp": "2026-02-02T02:40:58Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -29951,7 +32825,7 @@
           "revision": "1",
           "label": "PLT-GE-01 • Sebangau North Dome",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:40:58Z",
+          "commitTimestamp": "2026-02-02T02:40:59Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "d67c0cc5273764e5b46eb4e6773654fdc1863f383ecb0ea711a9d65bbafcd71b",
@@ -30042,7 +32916,7 @@
           "revision": "1",
           "label": "PLT-GE-02 • Kahayan Canal Block",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:00Z",
+          "commitTimestamp": "2026-02-02T02:41:01Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "56af30405c994cc1dd089787f69a6afa5f841409b1997e2f7ec0db39f98acd5a",
@@ -30133,7 +33007,7 @@
           "revision": "1",
           "label": "PLT-GE-03 • Central Peat Core",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:02Z",
+          "commitTimestamp": "2026-02-02T02:41:03Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "81eb57e5d4948cafc34062107a709edfb11271593a6422c1f70373be43177d57",
@@ -30224,7 +33098,7 @@
           "revision": "1",
           "label": "PLT-GE-04 • West Blackwater Buffer",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:04Z",
+          "commitTimestamp": "2026-02-02T02:41:05Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "8d21cd9c8b0f17d04833de6afd406c045514309d9f3624355208f2fda5f6ea33",
@@ -30294,7 +33168,7 @@
           "revision": "1",
           "label": "PLT-GE-05 • South Drainage Margin",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:05Z",
+          "commitTimestamp": "2026-02-02T02:41:06Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "4081eb2f12daebd85858f1d15a1521ef3269ec534ff57ffe9370e1f07d9e3c56",
@@ -30370,7 +33244,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:59Z",
+          "commitTimestamp": "2026-02-02T02:41:00Z",
           "entityLabel": "PLT-GE-01 • Sebangau North Dome",
           "formTitle": "Peatland & Canopy Change Interpretation (Google Earth)",
           "collectorName": "Maya Lin",
@@ -30431,7 +33305,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:01Z",
+          "commitTimestamp": "2026-02-02T02:41:02Z",
           "entityLabel": "PLT-GE-02 • Kahayan Canal Block",
           "formTitle": "Peatland & Canopy Change Interpretation (Google Earth)",
           "collectorName": "Maya Lin",
@@ -30492,7 +33366,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:03Z",
+          "commitTimestamp": "2026-02-02T02:41:04Z",
           "entityLabel": "PLT-GE-03 • Central Peat Core",
           "formTitle": "Peatland & Canopy Change Interpretation (Google Earth)",
           "collectorName": "Maya Lin",
@@ -30659,7 +33533,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:06Z",
+        "commitTimestamp": "2026-02-02T02:41:07Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Cần Thơ, Vietnam",
         "thumbnailTheme": "PEATLAND",
@@ -33920,7 +36794,7 @@
           "avatarUrl": "avatar:6",
           "cachedOn": "2026-02-11T00:00:00Z"
         },
-        "commitTimestamp": "2026-02-02T02:41:06Z",
+        "commitTimestamp": "2026-02-02T02:41:07Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -34037,7 +36911,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:06Z",
+        "commitTimestamp": "2026-02-02T02:41:07Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Cần Thơ, Vietnam",
         "thumbnailTheme": "PEATLAND",
@@ -37295,7 +40169,7 @@
           "revision": "1",
           "label": "Plot NYR-104 • Kamau Family Parcel",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:07Z",
+          "commitTimestamp": "2026-02-02T02:41:08Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a89e2f",
@@ -37386,7 +40260,7 @@
           "revision": "1",
           "label": "Transect SHD-201 • Chinga North Agroforestry",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:09Z",
+          "commitTimestamp": "2026-02-02T02:41:10Z",
           "datasetName": "Shade Tree Monitoring Plots",
           "layerId": "layer-shade-transects",
           "geoId": "S2-10c4b12d9a",
@@ -37449,7 +40323,7 @@
           "revision": "1",
           "label": "Plot NYR-108 • Njeri Cooperative Block B",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:13Z",
+          "commitTimestamp": "2026-02-02T02:41:14Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a91c04",
@@ -37540,7 +40414,7 @@
           "revision": "1",
           "label": "Plot NYR-112 • Kariuki Hillside Parcel",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:15Z",
+          "commitTimestamp": "2026-02-02T02:41:16Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a98e7b",
@@ -37631,7 +40505,7 @@
           "revision": "1",
           "label": "Station WSH-01 • Gura River Wet Mill",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:16Z",
+          "commitTimestamp": "2026-02-02T02:41:17Z",
           "datasetName": "Cooperative Washing Stations",
           "layerId": "layer-water-points",
           "geoId": "S2-10c4a77f11",
@@ -37686,7 +40560,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:08Z",
+          "commitTimestamp": "2026-02-02T02:41:09Z",
           "entityLabel": "Plot NYR-104 • Kamau Family Parcel",
           "formTitle": "EUDR Parcel Baseline Registration",
           "collectorName": "Maya Lin",
@@ -37786,7 +40660,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:10Z",
+          "commitTimestamp": "2026-02-02T02:41:11Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Maya Lin",
@@ -37881,7 +40755,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:11Z",
+          "commitTimestamp": "2026-02-02T02:41:12Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Samuel Kariuki",
@@ -37918,7 +40792,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:12Z",
+          "commitTimestamp": "2026-02-02T02:41:13Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "GLAD Canopy Disturbance Alert Verification",
           "collectorName": "Grace Wanjiku",
@@ -37950,7 +40824,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:14Z",
+          "commitTimestamp": "2026-02-02T02:41:15Z",
           "entityLabel": "Plot NYR-108 • Njeri Cooperative Block B",
           "formTitle": "Smallholder Household Socio-Economic Survey",
           "collectorName": "Samuel Kariuki",
@@ -38040,7 +40914,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:17Z",
+          "commitTimestamp": "2026-02-02T02:41:18Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Maya Lin",
@@ -38125,7 +40999,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:18Z",
+          "commitTimestamp": "2026-02-02T02:41:19Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Grace Wanjiku",
@@ -38156,7 +41030,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:19Z",
+          "commitTimestamp": "2026-02-02T02:41:20Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
@@ -38251,7 +41125,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:20Z",
+          "commitTimestamp": "2026-02-02T02:41:21Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
@@ -38320,7 +41194,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:21Z",
+        "commitTimestamp": "2026-02-02T02:41:22Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -39560,7 +42434,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:21Z",
+        "commitTimestamp": "2026-02-02T02:41:22Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -39598,7 +42472,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:22Z",
+        "commitTimestamp": "2026-02-02T02:41:23Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -41114,7 +43988,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:22Z",
+        "commitTimestamp": "2026-02-02T02:41:23Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -41152,7 +44026,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:23Z",
+        "commitTimestamp": "2026-02-02T02:41:24Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -42288,7 +45162,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:23Z",
+        "commitTimestamp": "2026-02-02T02:41:24Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -42326,7 +45200,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:24Z",
+        "commitTimestamp": "2026-02-02T02:41:25Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -43982,7 +46856,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:24Z",
+        "commitTimestamp": "2026-02-02T02:41:25Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -44020,7 +46894,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:25Z",
+        "commitTimestamp": "2026-02-02T02:41:26Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -45894,7 +48768,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:25Z",
+        "commitTimestamp": "2026-02-02T02:41:26Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -45932,7 +48806,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:26Z",
+        "commitTimestamp": "2026-02-02T02:41:27Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -47682,7 +50556,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:26Z",
+        "commitTimestamp": "2026-02-02T02:41:27Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -47720,7 +50594,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:27Z",
+        "commitTimestamp": "2026-02-02T02:41:28Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -49528,7 +52402,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:27Z",
+        "commitTimestamp": "2026-02-02T02:41:28Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -49566,7 +52440,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:28Z",
+        "commitTimestamp": "2026-02-02T02:41:29Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -52016,7 +54890,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:28Z",
+        "commitTimestamp": "2026-02-02T02:41:29Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -52054,7 +54928,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:29Z",
+        "commitTimestamp": "2026-02-02T02:41:30Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -53828,7 +56702,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:29Z",
+        "commitTimestamp": "2026-02-02T02:41:30Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -53866,7 +56740,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:30Z",
+        "commitTimestamp": "2026-02-02T02:41:31Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Template sandbox",
         "isDownloaded": true,
@@ -54640,7 +57514,7 @@
         "sharingPolicy": "ORGANIZATION",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:41:30Z",
+        "commitTimestamp": "2026-02-02T02:41:31Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -54845,7 +57719,7 @@
       "operationTimestamp": "2026-09-19 09:40:18 UTC",
       "startedTimestamp": "2026-09-19 09:40:22 UTC",
       "payloadSummary": "5 responses",
-      "commitTimestamp": "2026-02-02T02:41:31Z"
+      "commitTimestamp": "2026-02-02T02:41:32Z"
     },
     {
       "id": "mut-outbox-03",
@@ -54860,7 +57734,7 @@
       "operationTimestamp": "2026-09-19 09:34:05 UTC",
       "startedTimestamp": "2026-09-19 09:34:12 UTC",
       "payloadSummary": "Updated household interview",
-      "commitTimestamp": "2026-02-02T02:41:32Z"
+      "commitTimestamp": "2026-02-02T02:41:33Z"
     },
     {
       "id": "mut-outbox-02",
@@ -54875,7 +57749,7 @@
       "operationTimestamp": "2026-09-19 09:21:40 UTC",
       "startedTimestamp": "2026-09-19 09:21:44 UTC",
       "payloadSummary": "Coffee Parcel status updated",
-      "commitTimestamp": "2026-02-02T02:41:33Z"
+      "commitTimestamp": "2026-02-02T02:41:34Z"
     },
     {
       "id": "mut-outbox-01",
@@ -54890,7 +57764,7 @@
       "operationTimestamp": "2026-09-19 08:55:10 UTC",
       "startedTimestamp": "2026-09-19 08:55:15 UTC",
       "payloadSummary": "Deleted draft submission",
-      "commitTimestamp": "2026-02-02T02:41:34Z"
+      "commitTimestamp": "2026-02-02T02:41:35Z"
     },
     {
       "id": "mut-uploaded-05",
@@ -54907,7 +57781,7 @@
       "startedTimestamp": "2026-09-18 17:30:11 UTC",
       "completedTimestamp": "2026-09-18 17:30:15 UTC",
       "payloadSummary": "3 responses",
-      "commitTimestamp": "2026-02-02T02:41:35Z"
+      "commitTimestamp": "2026-02-02T02:41:36Z"
     },
     {
       "id": "mut-uploaded-04",
@@ -54924,7 +57798,7 @@
       "startedTimestamp": "2026-09-18 10:14:25 UTC",
       "completedTimestamp": "2026-09-18 10:14:27 UTC",
       "payloadSummary": "Coffee Parcel status updated",
-      "commitTimestamp": "2026-02-02T02:41:36Z"
+      "commitTimestamp": "2026-02-02T02:41:37Z"
     },
     {
       "id": "mut-uploaded-03",
@@ -54941,7 +57815,7 @@
       "startedTimestamp": "2026-09-18 10:14:15 UTC",
       "completedTimestamp": "2026-09-18 10:14:24 UTC",
       "payloadSummary": "4 responses",
-      "commitTimestamp": "2026-02-02T02:41:37Z"
+      "commitTimestamp": "2026-02-02T02:41:38Z"
     },
     {
       "id": "mut-uploaded-02",
@@ -54957,7 +57831,7 @@
       "startedTimestamp": "2026-09-17 16:05:00 UTC",
       "completedTimestamp": "2026-09-17 16:05:08 UTC",
       "payloadSummary": "4 responses",
-      "commitTimestamp": "2026-02-02T02:41:38Z"
+      "commitTimestamp": "2026-02-02T02:41:39Z"
     },
     {
       "id": "mut-uploaded-01",
@@ -54974,7 +57848,7 @@
       "startedTimestamp": "2026-06-14 14:22:30 UTC",
       "completedTimestamp": "2026-06-14 14:22:36 UTC",
       "payloadSummary": "3 responses",
-      "commitTimestamp": "2026-02-02T02:41:39Z"
+      "commitTimestamp": "2026-02-02T02:41:40Z"
     }
   ]
 }
