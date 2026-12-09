@@ -79,6 +79,24 @@ class MainSurveyOverlaysInteractionTest {
   }
 
   @Test
+  fun formsSheet_leftAlignsDataCollectionButtonWithFormTitle() = runMobileNavigationTest { test ->
+    val state = show()
+    test.runOnIdle { state.viewModels.dataCollection.openAvailableFormsSheet() }
+    test.waitForIdle()
+    val form =
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.mobileForms.firstOrNull {
+          it.ctaLabel.isNotBlank()
+        },
+        "the sample survey has a form with a CTA label",
+      )
+
+    val titleBounds = test.onNodeWithText(form.title).getUnclippedBoundsInRoot()
+    val ctaBounds = test.onNodeWithText(form.ctaLabel).getUnclippedBoundsInRoot()
+    assertEquals(titleBounds.left, ctaBounds.left)
+  }
+
+  @Test
   fun tappingAFormThatCanStart_startsItFromTheSheet() = runMobileNavigationTest { test ->
     val state = show()
     test.runOnIdle { state.viewModels.dataCollection.openAvailableFormsSheet() }

@@ -207,7 +207,6 @@ private fun AvailableFormRow(
           containerColor = MaterialTheme.colorScheme.primaryContainer,
           contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-      modifier = Modifier.align(Alignment.End),
     ) {
       Icon(
         imageVector = Icons.Outlined.Description,
