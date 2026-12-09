@@ -77,12 +77,12 @@ import org.openforis.collectone.web.resources.surveyeditor_nav_add_data_table
 import org.openforis.collectone.web.resources.surveyeditor_nav_add_form
 import org.openforis.collectone.web.resources.surveyeditor_nav_add_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_nav_forms
+import org.openforis.collectone.web.resources.surveyeditor_nav_imagery_sources
 import org.openforis.collectone.web.resources.surveyeditor_nav_move_down
 import org.openforis.collectone.web.resources.surveyeditor_nav_move_up
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_data_tables
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_forms
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_map_layers
-import org.openforis.collectone.web.resources.surveyeditor_nav_imagery_sources
 import org.openforis.collectone.web.resources.surveyeditor_nav_purposes
 import org.openforis.collectone.web.resources.surveyeditor_nav_sharing
 import org.openforis.collectone.web.resources.surveyeditor_nav_survey_details
