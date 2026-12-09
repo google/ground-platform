@@ -106,6 +106,19 @@ jobs:
             --no-daemon \
             --console=plain
 
+      - name: Stage GoogleService-Info.plist (if configured)
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.COLLECT_ONE_IOS_GOOGLE_SERVICE_INFO_PLIST_B64 || '' }}
+        run: |
+          if [[ -n "${GOOGLE_SERVICE_INFO_PLIST_B64}" ]]; then
+            python3 - <<'PY'
+          import base64, os, pathlib
+          data = base64.b64decode(os.environ["GOOGLE_SERVICE_INFO_PLIST_B64"])
+          pathlib.Path("iosApp/iosApp/GoogleService-Info.plist").write_bytes(data)
+          PY
+            echo "Staged iosApp/iosApp/GoogleService-Info.plist"
+          fi
+
       - name: Build iosApp for iphonesimulator (arm64) and package .ipa
         env:
           IOS_CONFIG: ${{ inputs.configuration || 'Debug' }}
@@ -144,6 +157,13 @@ jobs:
           fi
           if [[ -n "${MAPBOX_ACCESS_TOKEN}" ]]; then
             XCODE_ARGS+=("MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}")
+          fi
+          GOOGLE_SERVICE_PLIST="${GITHUB_WORKSPACE}/iosApp/iosApp/GoogleService-Info.plist"
+          if [[ -f "${GOOGLE_SERVICE_PLIST}" ]]; then
+            REVERSED_CLIENT_ID="$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" "${GOOGLE_SERVICE_PLIST}" 2>/dev/null || true)"
+            if [[ -n "${REVERSED_CLIENT_ID}" ]]; then
+              XCODE_ARGS+=("GOOGLE_REVERSED_CLIENT_ID=${REVERSED_CLIENT_ID}")
+            fi
           fi
 
           xcodebuild build "${XCODE_ARGS[@]}"

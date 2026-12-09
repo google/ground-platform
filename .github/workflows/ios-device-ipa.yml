@@ -95,6 +95,19 @@ jobs:
             fi
           fi
 
+      - name: Stage GoogleService-Info.plist (if configured)
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.COLLECT_ONE_IOS_GOOGLE_SERVICE_INFO_PLIST_B64 || '' }}
+        run: |
+          if [[ -n "${GOOGLE_SERVICE_INFO_PLIST_B64}" ]]; then
+            python3 - <<'PY'
+          import base64, os, pathlib
+          data = base64.b64decode(os.environ["GOOGLE_SERVICE_INFO_PLIST_B64"])
+          pathlib.Path("iosApp/iosApp/GoogleService-Info.plist").write_bytes(data)
+          PY
+            echo "Staged iosApp/iosApp/GoogleService-Info.plist"
+          fi
+
       - name: Build unsigned device .ipa (iphoneos / arm64)
         env:
           IOS_CONFIG: ${{ inputs.configuration || 'Release' }}
