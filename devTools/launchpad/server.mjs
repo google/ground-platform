@@ -21,15 +21,37 @@ import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_BIND_HOST,
+  buildAllowedHosts,
+  checkRequest,
+  isLoopbackBindHost,
+  parseBindHost,
+  parsePort,
+  validateServerUrl
+} from './security.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '../../');
 
 // Command line argument and port parsing
-const USAGE = `Usage: launchpad.sh [--port <port>] [--start-all] [--kill-existing]
+const USAGE = `Usage: launchpad.sh [--port <port>] [--host <address>] [--allow-host <host[:port]>]...
+                    [--start-all] [--kill-existing]
 
   --port <port>    Port for the launchpad page (default 8099, or $PORT).
+  --host <address> Address to listen on (default 127.0.0.1, or $LAUNCHPAD_HOST):
+                   this machine only. An address of another network interface,
+                   or 0.0.0.0 for all of them, lets other machines reach the
+                   launchpad, which has no sign-in: anyone who can connect can
+                   start and stop services and read their logs. Unsafe on a
+                   network you don't trust.
+  --allow-host <host[:port]>
+                   Also accept requests addressed to this hostname (in the
+                   Host and Origin headers), such as this machine's hostname
+                   or a proxy's. Repeatable; $LAUNCHPAD_ALLOWED_HOSTS takes a
+                   comma-separated list. Requests to localhost and 127.0.0.1
+                   are always accepted.
   --start-all      Start the Spanner emulator, server, web console, and mobile
                    app when the launchpad starts, skipping any that are already
                    running.
@@ -40,19 +62,52 @@ const USAGE = `Usage: launchpad.sh [--port <port>] [--start-all] [--kill-existin
 let port = 8099;
 let startAllOnLaunch = false;
 let killExistingOnLaunch = false;
-if (process.env.PORT) {
-  const p = parseInt(process.env.PORT, 10);
-  if (!isNaN(p)) port = p;
+let bindHost = DEFAULT_BIND_HOST;
+const extraAllowedHosts = [];
+
+function usageError(message) {
+  console.error(`${message}\n\n${USAGE}`);
+  process.exit(2);
+}
+
+function requirePort(value, source) {
+  const p = parsePort(value);
+  if (p === null) usageError(`Invalid port from ${source}: ${JSON.stringify(value)}`);
+  return p;
+}
+
+function requireBindHost(value, source) {
+  const host = parseBindHost(value);
+  if (host === null) {
+    usageError(`Invalid address from ${source} (expected localhost or an IP address): ${JSON.stringify(value)}`);
+  }
+  return host;
+}
+
+if (process.env.PORT) port = requirePort(process.env.PORT, '$PORT');
+if (process.env.LAUNCHPAD_HOST) {
+  bindHost = requireBindHost(process.env.LAUNCHPAD_HOST, '$LAUNCHPAD_HOST');
+}
+if (process.env.LAUNCHPAD_ALLOWED_HOSTS) {
+  for (const host of process.env.LAUNCHPAD_ALLOWED_HOSTS.split(',')) {
+    if (host.trim()) extraAllowedHosts.push(host.trim());
+  }
 }
 
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--port' && argv[i + 1]) {
-    const p = parseInt(argv[++i], 10);
-    if (!isNaN(p)) port = p;
+    port = requirePort(argv[++i], '--port');
   } else if (argv[i].startsWith('--port=')) {
-    const p = parseInt(argv[i].split('=')[1], 10);
-    if (!isNaN(p)) port = p;
+    port = requirePort(argv[i].slice('--port='.length), '--port');
+  } else if (argv[i] === '--host' && argv[i + 1]) {
+    bindHost = requireBindHost(argv[++i], '--host');
+  } else if (argv[i].startsWith('--host=')) {
+    bindHost = requireBindHost(argv[i].slice('--host='.length), '--host');
+  } else if (argv[i] === '--allow-host' && argv[i + 1]) {
+    extraAllowedHosts.push(argv[++i]);
+  } else if (argv[i].startsWith('--allow-host=')) {
+    extraAllowedHosts.push(argv[i].slice('--allow-host='.length));
   } else if (argv[i] === '--start-all') {
     startAllOnLaunch = true;
   } else if (argv[i] === '--kill-existing' || argv[i] === '--kill-all') {
@@ -64,6 +119,14 @@ for (let i = 0; i < argv.length; i++) {
     console.error(`Unknown argument: ${argv[i]}\n\n${USAGE}`);
     process.exit(2);
   }
+}
+
+/** Hosts that requests may be addressed to and come from; see security.mjs. */
+let allowedHosts;
+try {
+  allowedHosts = buildAllowedHosts({ port, bindHost, extraHosts: extraAllowedHosts });
+} catch (err) {
+  usageError(`${err.message} (from --allow-host or $LAUNCHPAD_ALLOWED_HOSTS)`);
 }
 
 // Subsystem definitions
@@ -331,7 +394,11 @@ async function readLocalProperties() {
   }
 }
 
-async function syncLocalProperties(targetUrl) {
+/**
+ * Sets `USER_DATA_SERVICE_URL` in `local.properties` to [url], which must come from
+ * `validateServerUrl` (it's written as is).
+ */
+async function syncLocalProperties(url) {
   const localPropPath = path.join(REPO_ROOT, 'local.properties');
   let content = '';
   try {
@@ -340,11 +407,11 @@ async function syncLocalProperties(targetUrl) {
     content = '';
   }
 
-  const url = targetUrl || 'http://localhost:8080';
   const linePattern = /^USER_DATA_SERVICE_URL=.*$/m;
   let newContent = '';
   if (linePattern.test(content)) {
-    newContent = content.replace(linePattern, `USER_DATA_SERVICE_URL=${url}`);
+    // A function, so that `$` sequences in the URL aren't read as replacement patterns.
+    newContent = content.replace(linePattern, () => `USER_DATA_SERVICE_URL=${url}`);
   } else {
     newContent = content
       ? `${content.trimEnd()}\nUSER_DATA_SERVICE_URL=${url}\n`
@@ -915,7 +982,14 @@ async function restartService(id, options = {}) {
   return await startService(id, options);
 }
 
-// Request Body Parser
+/** An error whose message is sent to the client with [statusCode]. */
+function httpError(statusCode, message) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  return err;
+}
+
+// Request Body Parser: resolves to the JSON object in the body ({} when the body is empty).
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
@@ -923,16 +997,21 @@ function readJsonBody(req) {
       body += chunk;
       if (body.length > 2e6) {
         req.destroy();
-        reject(new Error('Payload too large'));
+        reject(httpError(413, 'Payload too large'));
       }
     });
     req.on('end', () => {
       if (!body) return resolve({});
+      let parsed;
       try {
-        resolve(JSON.parse(body));
-      } catch (err) {
-        reject(err);
+        parsed = JSON.parse(body);
+      } catch (_) {
+        return reject(httpError(400, 'The request body is not valid JSON'));
       }
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return reject(httpError(400, 'The request body must be a JSON object'));
+      }
+      resolve(parsed);
     });
     req.on('error', reject);
   });
@@ -940,22 +1019,23 @@ function readJsonBody(req) {
 
 // HTTP Server
 const server = http.createServer(async (req, res) => {
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = parsedUrl.pathname;
   const method = req.method.toUpperCase();
 
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-  if (method === 'OPTIONS') {
-    res.writeHead(204);
-    res.end();
+  // Only the launchpad's own page may call this server: requests addressed to another host, sent
+  // by a page on another origin, or (when they change something) without a JSON content type are
+  // refused. No CORS headers are sent, so other origins can't read responses or pass a preflight.
+  const verdict = checkRequest({ method, headers: req.headers }, allowedHosts);
+  if (!verdict.ok) {
+    res.writeHead(verdict.status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: verdict.error }));
     return;
   }
 
   try {
+    // The path and query only; the base isn't taken from the request.
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const pathname = parsedUrl.pathname;
+
     // 1. Static Root / Dashboard UI
     if (pathname === '/' || pathname === '/index.html') {
       const htmlPath = path.join(__dirname, 'index.html');
@@ -1055,7 +1135,8 @@ const server = http.createServer(async (req, res) => {
     if (serviceControlMatch && method === 'POST') {
       const serviceId = serviceControlMatch[1];
       const action = serviceControlMatch[2];
-      const body = await readJsonBody(req);
+      // No options are taken from the request; the body only has to be valid JSON.
+      await readJsonBody(req);
 
       if (!serviceStates.has(serviceId)) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
@@ -1065,11 +1146,11 @@ const server = http.createServer(async (req, res) => {
 
       let result;
       if (action === 'start') {
-        result = await startService(serviceId, body);
+        result = await startService(serviceId);
       } else if (action === 'stop') {
         result = await stopService(serviceId);
       } else if (action === 'restart') {
-        result = await restartService(serviceId, body);
+        result = await restartService(serviceId);
       }
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1102,8 +1183,9 @@ const server = http.createServer(async (req, res) => {
     // 8. Config Sync: local.properties
     if (pathname === '/api/config/sync-local-properties' && method === 'POST') {
       const body = await readJsonBody(req);
-      const targetUrl = body.url || 'http://localhost:8080';
-      const result = await syncLocalProperties(targetUrl);
+      const validation = validateServerUrl(body.url === undefined ? 'http://localhost:8080' : body.url);
+      if (!validation.ok) throw httpError(400, validation.error);
+      const result = await syncLocalProperties(validation.url);
       cachedLocalProps = await readLocalProperties();
       broadcastStatus();
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1115,7 +1197,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Not Found', path: pathname }));
   } catch (err) {
-    res.writeHead(500, { 'Content-Type': 'application/json' });
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    res.writeHead(err.statusCode || 500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: err.message || 'Internal Server Error' }));
   }
 });
@@ -1139,10 +1225,22 @@ function fullyQualifiedHostname() {
   });
 }
 
-server.listen(port, '0.0.0.0', async () => {
-  const host = await fullyQualifiedHostname();
-  console.log(`Collect One dev launchpad running at http://${host}:${port}`);
-  console.log(`  (also http://localhost:${port} on this machine)`);
+server.listen(port, bindHost, async () => {
+  console.log(`Collect One dev launchpad running at http://localhost:${port}`);
+  if (isLoopbackBindHost(bindHost)) {
+    console.log(`  Listening on ${bindHost}: reachable from this machine only.`);
+  } else {
+    const host = await fullyQualifiedHostname();
+    console.log(`  WARNING: listening on ${bindHost}, so other machines can connect. The launchpad has`);
+    console.log('  no sign-in; anyone who can reach it can start and stop services and read their logs.');
+    console.log('  Use this only on a network you trust.');
+    if (extraAllowedHosts.length === 0) {
+      console.log(`  To open it by hostname, add --allow-host (for example --allow-host ${host}).`);
+    }
+  }
+  if (extraAllowedHosts.length > 0) {
+    console.log(`  Also accepting requests addressed to: ${extraAllowedHosts.join(', ')}`);
+  }
   console.log(`Monitoring ${serviceStates.size} services in ${REPO_ROOT}`);
 
   if (startAllOnLaunch) {

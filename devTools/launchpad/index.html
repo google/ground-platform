@@ -822,7 +822,7 @@
       sound.click();
       logs.length = 0;
       renderLogs();
-      try { await fetch('/api/logs/all/clear', { method: 'POST' }); } catch (_) {}
+      await post('/api/logs/all/clear');
     }
 
     function showLogsFor(serviceId) {
@@ -1103,7 +1103,9 @@
           '(USER_DATA_SERVICE_URL in local.properties; takes effect on the next page reload):',
         current
       );
-      if (url !== null && url.trim()) await post('/api/config/sync-local-properties', { url: url.trim() });
+      if (url === null || !url.trim()) return;
+      const result = await post('/api/config/sync-local-properties', { url: url.trim() });
+      if (result?.error) alert(`The server URL wasn't changed: ${result.error}`);
     }
 
     // ---------------------------------------------------------------
