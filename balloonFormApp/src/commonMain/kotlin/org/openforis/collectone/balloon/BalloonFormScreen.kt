@@ -262,7 +262,7 @@ private fun BalloonActiveFormRunner(
   val activeController = uiState.formController ?: return
   Column(
     modifier =
-      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp)
+      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)
   ) {
     if (uiState.showDraftRestoredBanner && uiState.restoredDraftFormId == activeForm.id) {
       BalloonDraftRestoredBanner(onDiscardDraft = { actions.discardRestoredDraft() })

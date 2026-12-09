@@ -143,7 +143,7 @@ fun CompactFormRunner(
 
   val formDensity =
     if (variant == FormVariant.GOOGLE_EARTH) FormDensity.DENSE else FormDensity.COMPACT
-  val itemSpacing = if (formDensity == FormDensity.DENSE) 6.dp else 8.dp
+  val itemSpacing = if (formDensity == FormDensity.DENSE) 10.dp else 8.dp
 
   CompositionLocalProvider(
     LocalFormDensity provides formDensity,

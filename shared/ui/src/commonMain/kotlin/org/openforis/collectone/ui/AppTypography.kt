@@ -123,14 +123,14 @@ fun earthTypography(fontFamily: FontFamily = appFontFamily()): Typography {
   val baseline = appTypography(fontFamily)
   return baseline.copy(
     titleLarge = baseline.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp),
-    titleMedium = baseline.titleMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-    titleSmall = baseline.titleSmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+    titleMedium = baseline.titleMedium.copy(fontSize = 15.sp, lineHeight = 22.sp),
+    titleSmall = baseline.titleSmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
     bodyLarge = baseline.bodyLarge.copy(fontSize = 14.sp, lineHeight = 20.sp),
-    bodyMedium = baseline.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-    bodySmall = baseline.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
-    labelLarge = baseline.labelLarge.copy(fontSize = 13.sp, lineHeight = 18.sp),
-    labelMedium = baseline.labelMedium.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
-    labelSmall = baseline.labelSmall.copy(fontSize = 10.5.sp, lineHeight = 14.sp),
+    bodyMedium = baseline.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = baseline.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = baseline.labelLarge.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    labelMedium = baseline.labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
+    labelSmall = baseline.labelSmall.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
   )
 }
 

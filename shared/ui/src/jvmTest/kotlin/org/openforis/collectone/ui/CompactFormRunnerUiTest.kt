@@ -23,11 +23,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -692,5 +694,7 @@ class CompactFormRunnerUiTest {
         earthHeight < webHeight * 0.85,
         "Expected Google Earth balloon form ($earthHeight px) to be at least 15% denser than web compact ($webHeight px)",
       )
+      onAllNodesWithTag("compact_question_card").assertCountEquals(3)
+      onAllNodesWithTag("compact_question_flat").assertCountEquals(3)
     }
 }

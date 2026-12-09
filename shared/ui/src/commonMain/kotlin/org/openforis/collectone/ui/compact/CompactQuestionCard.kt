@@ -15,6 +15,7 @@ package org.openforis.collectone.ui.compact
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -115,6 +117,7 @@ fun CompactQuestionCard(
     (geometryInput as? CompactGeometryInput.MapDrawing)?.takeIf {
       !fieldState.isReadOnly && mapDrawingKindOf(fieldState.dataType) != null
     }
+  val isEarth = variant == FormVariant.GOOGLE_EARTH
   val borderColor =
     when {
       isSelected -> colors.primary
@@ -122,35 +125,60 @@ fun CompactQuestionCard(
       else -> colors.outlineVariant
     }
 
-  OutlinedCard(
-    modifier = modifier.fillMaxWidth().animateContentSize(),
-    shape = MaterialTheme.shapes.medium,
-    colors = CardDefaults.outlinedCardColors(containerColor = colors.surfaceContainerLowest),
-    border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
-  ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-      CompactQuestionHeader(
-        step = step,
-        status = status,
-        expanded = expanded,
-        questionNumber = questionNumber,
-        isIncompatible = incompatibleType != null,
-        onHeaderClick = onHeaderClick,
-        onToggle = onToggle,
+  val cardContent: @Composable () -> Unit = {
+    CompactQuestionHeader(
+      step = step,
+      status = status,
+      expanded = expanded,
+      questionNumber = questionNumber,
+      isIncompatible = incompatibleType != null,
+      flatStyle = isEarth,
+      onHeaderClick = onHeaderClick,
+      onToggle = onToggle,
+    )
+    if (expanded) {
+      CompactQuestionBody(
+        control = control,
+        controller = controller,
+        hintText = hintText,
+        incompatibleType = incompatibleType,
+        mapDrawing = mapDrawing,
+        readOnly = readOnly,
+        showValidationErrors = showValidationErrors,
+        onSkip = onSkip,
+        variant = variant,
       )
-      if (expanded) {
-        CompactQuestionBody(
-          control = control,
-          controller = controller,
-          hintText = hintText,
-          incompatibleType = incompatibleType,
-          mapDrawing = mapDrawing,
-          readOnly = readOnly,
-          showValidationErrors = showValidationErrors,
-          onSkip = onSkip,
-          variant = variant,
-        )
-      }
+    }
+  }
+
+  if (isEarth) {
+    Column(
+      modifier =
+        modifier
+          .fillMaxWidth()
+          .animateContentSize()
+          .then(
+            if (isSelected) {
+              Modifier.background(
+                color = colors.primaryContainer.copy(alpha = 0.25f),
+                shape = MaterialTheme.shapes.small,
+              )
+            } else {
+              Modifier
+            }
+          )
+          .testTag("compact_question_flat")
+    ) {
+      cardContent()
+    }
+  } else {
+    OutlinedCard(
+      modifier = modifier.fillMaxWidth().animateContentSize().testTag("compact_question_card"),
+      shape = MaterialTheme.shapes.medium,
+      colors = CardDefaults.outlinedCardColors(containerColor = colors.surfaceContainerLowest),
+      border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
+    ) {
+      Column(modifier = Modifier.fillMaxWidth()) { cardContent() }
     }
   }
 }
@@ -178,13 +206,13 @@ private val DefaultQuestionHeaderMetrics =
 
 private val DenseQuestionHeaderMetrics =
   QuestionHeaderMetrics(
-    startPadding = 8.dp,
-    endPadding = 2.dp,
-    verticalPadding = 5.dp,
-    spacing = 6.dp,
+    startPadding = 0.dp,
+    endPadding = 0.dp,
+    verticalPadding = 4.dp,
+    spacing = 8.dp,
     statusIconSize = 18.dp,
-    toggleButtonSize = 26.dp,
-    toggleIconSize = 18.dp,
+    toggleButtonSize = 28.dp,
+    toggleIconSize = 20.dp,
   )
 
 @Composable
@@ -194,6 +222,7 @@ private fun CompactQuestionHeader(
   expanded: Boolean,
   questionNumber: Int?,
   isIncompatible: Boolean,
+  flatStyle: Boolean,
   onHeaderClick: () -> Unit,
   onToggle: () -> Unit,
 ) {
@@ -242,13 +271,18 @@ private fun CompactQuestionHeader(
           } else {
             step.questionLabel
           },
-        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+        style =
+          if (flatStyle) {
+            MaterialTheme.typography.bodyMedium
+          } else {
+            MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+          },
         color = colors.onSurface,
         maxLines = if (expanded) Int.MAX_VALUE else 2,
         overflow = TextOverflow.Ellipsis,
       )
       if (!expanded) {
-        CompactCollapsedSummary(control = step.control, status = status)
+        CompactCollapsedSummary(control = step.control, status = status, flatStyle = flatStyle)
       }
     }
     IconButton(
@@ -273,6 +307,7 @@ private fun CompactQuestionHeader(
 private fun CompactCollapsedSummary(
   control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
   status: CompactQuestionStatus,
+  flatStyle: Boolean,
 ) {
   val colors = MaterialTheme.colorScheme
   val fieldState = control.fieldState
@@ -302,15 +337,17 @@ private fun CompactCollapsedSummary(
     }
   Text(
     text = summary,
-    style = MaterialTheme.typography.bodySmall,
+    style =
+      if (flatStyle) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
     color =
       when (status) {
-        CompactQuestionStatus.ANSWERED -> colors.primary
+        CompactQuestionStatus.ANSWERED -> if (flatStyle) colors.onSurface else colors.primary
         CompactQuestionStatus.INVALID -> colors.error
         else -> colors.onSurfaceVariant
       },
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
+    modifier = if (flatStyle) Modifier.padding(top = 2.dp) else Modifier,
   )
 }
 
@@ -328,10 +365,12 @@ private fun CompactQuestionBody(
 ) {
   val colors = MaterialTheme.colorScheme
   val dense = isDenseDensity()
-  val bodyPad = if (dense) 8.dp else 12.dp
+  val bodyPadding =
+    if (dense) PaddingValues(vertical = 4.dp)
+    else PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp)
   Column(
-    modifier = Modifier.fillMaxWidth().padding(start = bodyPad, end = bodyPad, bottom = bodyPad),
-    verticalArrangement = Arrangement.spacedBy(if (dense) 5.dp else 8.dp),
+    modifier = Modifier.fillMaxWidth().padding(bodyPadding),
+    verticalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 8.dp),
   ) {
     if (hintText != null) {
       Text(
