@@ -79,17 +79,43 @@ internal class DataServiceImpl(
    * Which records of a survey a caller sees: all, or only those it created (`OWN_ONLY` below
    * organizer). [key] goes into entity and submission tokens, so a token issued under another
    * visibility (after a `peer_data_visibility` flip, a role change, or for another user) fails with
-   * `FAILED_PRECONDITION` and the client runs a full sync of the survey.
+   * `FAILED_PRECONDITION` and the client runs a full sync of the survey. Submission tokens carry
+   * [submissionsKey], which also differs by what the caller sees of contributor [identities].
    */
-  private class DataVisibility(val key: String, private val ownerId: String?) {
+  private class DataVisibility(
+    val key: String,
+    val submissionsKey: String,
+    private val ownerId: String?,
+    val identities: ContributorIdentities,
+  ) {
+    /** Whether the caller sees only the records it created. */
+    val ownOnly: Boolean
+      get() = ownerId != null
+
     operator fun invoke(createdBy: String): Boolean = ownerId == null || createdBy == ownerId
+
+    /**
+     * Fails with `PERMISSION_DENIED` when [request] filters or sorts by contributor identity and
+     * the caller sees other contributors' submissions without their identities.
+     */
+    fun checkMayQuery(request: ListSubmissionsRequest) {
+      if (identities.hidesOthers && !ownOnly && ContributorIdentities.usedInQuery(request)) {
+        throw Access.denied("contributor identities in survey ${request.survey_id}")
+      }
+    }
   }
 
   /** The caller's [DataVisibility] for survey [surveyId], after checking it can view the survey. */
   private fun Access.dataVisibility(surveyId: String): DataVisibility {
     val role = requireSurvey(surveyId, SurveyRole.VIEWER)
-    return if (seesOwnRecordsOnly(surveyId, role)) DataVisibility("own:$userId", userId)
-    else DataVisibility("all", null)
+    val identities = contributorIdentities(role)
+    return when {
+      seesOwnRecordsOnly(surveyId, role) ->
+        DataVisibility("own:$userId", "own:$userId", userId, identities)
+      identities.hidesOthers ->
+        DataVisibility("all", "all:own-identities:$userId", null, identities)
+      else -> DataVisibility("all", "all", null, identities)
+    }
   }
 
   override suspend fun GetEntity(request: GetEntityRequest): GetEntityResponse {
@@ -239,9 +265,9 @@ internal class DataServiceImpl(
     val sub =
       store.read { r ->
         val visible = Access(r, caller).dataVisibility(request.survey_id)
-        r.submission(request.survey_id, request.submission_id)?.takeIf {
-          visible(it.audit_info?.created_by.orEmpty())
-        }
+        r.submission(request.survey_id, request.submission_id)
+          ?.takeIf { visible(it.audit_info?.created_by.orEmpty()) }
+          ?.let(visible.identities::viewOf)
       } ?: SubmissionRecord(survey_id = request.survey_id, submission_id = request.submission_id)
     return GetSubmissionResponse(submission = sub)
   }
@@ -278,27 +304,30 @@ internal class DataServiceImpl(
     val caller = currentCaller()
     val page = store.read { r ->
       val visible = Access(r, caller).dataVisibility(request.survey_id)
+      visible.checkMayQuery(request)
       r.checkNotTrashed(request.survey_id)
-      syncLists.list(
-        params = ListParams(request.page_size, request.page_token, request.sync_token),
-        spec =
-          SyncListSpec(
-            scopeKey = "submissions|survey_id=${request.survey_id}",
-            commitTimestamp = SubmissionRecord::commit_timestamp,
-            id = SubmissionRecord::submission_id,
-            query = query,
-            queryFieldsSet = queryFieldsSet,
-            watermark = r.snapshotTimestamp,
-            accessEpoch = visible.key,
-            visible = { visible(it.audit_info?.created_by.orEmpty()) },
-          ),
-        changedAfter = { after, limit ->
-          r.submissionsChangedAfter(request.survey_id, after, limit)
-        },
-        queryRecords = {
-          r.submissions(request.survey_id, request.form_id, request.include_deleted)
-        },
-      )
+      syncLists
+        .list(
+          params = ListParams(request.page_size, request.page_token, request.sync_token),
+          spec =
+            SyncListSpec(
+              scopeKey = "submissions|survey_id=${request.survey_id}",
+              commitTimestamp = SubmissionRecord::commit_timestamp,
+              id = SubmissionRecord::submission_id,
+              query = query,
+              queryFieldsSet = queryFieldsSet,
+              watermark = r.snapshotTimestamp,
+              accessEpoch = visible.submissionsKey,
+              visible = { visible(it.audit_info?.created_by.orEmpty()) },
+            ),
+          changedAfter = { after, limit ->
+            r.submissionsChangedAfter(request.survey_id, after, limit)
+          },
+          queryRecords = {
+            r.submissions(request.survey_id, request.form_id, request.include_deleted)
+          },
+        )
+        .let { page -> page.copy(items = page.items.map(visible.identities::viewOf)) }
     }
     return ListSubmissionsResponse(
       submissions = page.items,
@@ -322,10 +351,12 @@ internal class DataServiceImpl(
       // New records are attributed to the authenticated caller.
       val creator = caller?.takeUnless { it.isDefault }?.userId
       val applier = DataMutationApplier(tx, surveyId, access, role, creator)
+      // Results carry records as this caller may see them.
+      val identities = access.contributorIdentities(role)
       if (isReplay.all { it }) {
         // Every mutation is a replay: report the records' current state without writing.
         return@write AppliedDataMutations(
-          results = request.mutations.map { applier.duplicate(it) to false },
+          results = request.mutations.map { identities.viewOf(applier.duplicate(it)) to false },
           entitiesChanged = false,
           enrichmentCandidates = emptyList(),
           geoIdCandidates = emptyList(),
@@ -347,7 +378,12 @@ internal class DataServiceImpl(
       val enrichmentCandidates = applier.enrichmentCandidates()
       val geoIdCandidates = applier.geoIdCandidates()
       tx.recordApplied(scope, identities = applied)
-      AppliedDataMutations(results, entitiesChanged, enrichmentCandidates, geoIdCandidates)
+      AppliedDataMutations(
+        results.map { (result, written) -> identities.viewOf(result) to written },
+        entitiesChanged,
+        enrichmentCandidates,
+        geoIdCandidates,
+      )
     }
     val applied = committed.value
     val results = applied.results
@@ -422,11 +458,17 @@ internal class DataServiceImpl(
   override suspend fun ListMutationLogs(request: ListMutationLogsRequest) =
     reports.listMutationLogs(request)
 
+  /**
+   * The highest applied `client_seq` of client [GetAppliedMutationsRequest.client_id] in each
+   * mutation scope the caller may send mutations in ([sendsMutationsIn]); watermarks in other
+   * scopes are left out.
+   */
   override suspend fun GetAppliedMutations(
     request: GetAppliedMutationsRequest
   ): GetAppliedMutationsResponse {
     require(request.client_id.isNotBlank()) { "client_id is required" }
     val scopes = request.scopes.toSet()
+    val caller = currentCaller()
     return GetAppliedMutationsResponse(
       watermarks =
         store.read { r ->
@@ -447,8 +489,3 @@ private data class AppliedDataMutations(
   val enrichmentCandidates: List<EntityEnrichmentCandidate>,
   val geoIdCandidates: List<GeoIdRegistrationCandidate>,
 )
-  /**
-   * The highest applied `client_seq` of client [GetAppliedMutationsRequest.client_id] in each
-   * mutation scope the caller may send mutations in ([sendsMutationsIn]); watermarks in other
-   * scopes are left out.
-   */

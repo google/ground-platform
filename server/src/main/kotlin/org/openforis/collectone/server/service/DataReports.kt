@@ -42,7 +42,8 @@ import org.openforis.collectone.server.data.SyncLists
  * The reporting RPCs of `DataService`: impact events, impact aggregates, audit records, mutation
  * logs, and places. Reports about a survey or organization are visible to administrators, its
  * organizers, and its organization's managers ([ReportAccess]); unlike entities and submissions,
- * they are listed from the full record set and filtered in memory.
+ * they are listed from the full record set and filtered in memory. Mutation logs are visible to a
+ * survey's viewers, with actor names as [ContributorIdentities] allows.
  */
 internal class DataReports(private val store: CollectOneStore, private val syncLists: SyncLists) {
   /**
@@ -211,12 +212,12 @@ internal class DataReports(private val store: CollectOneStore, private val syncL
     )
   }
 
-  suspend fun listPlaces(request: ListPlacesRequest): ListPlacesResponse {
   /**
    * Places for the survey area search, matched by name or region. They are static reference data
    * loaded with the server (the store has no way to write them) and hold no user or survey data, so
    * every signed-in caller gets the same answer and there is no per-caller access check.
    */
+  suspend fun listPlaces(request: ListPlacesRequest): ListPlacesResponse {
     val q = request.query.trim().lowercase()
     val filtered =
       if (q.isEmpty()) {
@@ -236,27 +237,43 @@ internal class DataReports(private val store: CollectOneStore, private val syncL
       if (request.survey_id.isNotBlank()) {
         access.requireSurvey(request.survey_id, SurveyRole.VIEWER)
       }
-      syncLists.list(
-        params = ListParams(request.page_size, request.page_token, request.sync_token),
-        spec =
-          SyncListSpec(
-            scopeKey = "mutation_logs|survey_id=${request.survey_id}",
-            commitTimestamp = MutationLogRecord::commit_timestamp,
-            id = MutationLogRecord::id,
-            query = commitOrderQuery(MutationLogRecord::commit_timestamp),
-            watermark = snapshot.snapshotTimestamp,
-            accessEpoch = snapshot.accessEpochOf(caller),
-            visible = {
-              access.isAdmin ||
-                (it.survey_id.isNotBlank() &&
-                  access.surveyRole(it.survey_id).atLeast(SurveyRole.VIEWER))
+      val identities = HashMap<String, ContributorIdentities>()
+      syncLists
+        .list(
+          params = ListParams(request.page_size, request.page_token, request.sync_token),
+          spec =
+            SyncListSpec(
+              scopeKey = "mutation_logs|survey_id=${request.survey_id}",
+              commitTimestamp = MutationLogRecord::commit_timestamp,
+              id = MutationLogRecord::id,
+              query = commitOrderQuery(MutationLogRecord::commit_timestamp),
+              watermark = snapshot.snapshotTimestamp,
+              accessEpoch = snapshot.accessEpochOf(caller),
+              visible = {
+                access.isAdmin ||
+                  (it.survey_id.isNotBlank() &&
+                    access.surveyRole(it.survey_id).atLeast(SurveyRole.VIEWER))
+              },
+            ),
+          records =
+            snapshot.mutationLogs().filter {
+              request.survey_id.isBlank() || it.survey_id == request.survey_id
             },
-          ),
-        records =
-          snapshot.mutationLogs().filter {
-            request.survey_id.isBlank() || it.survey_id == request.survey_id
-          },
-      )
+        )
+        .let { page ->
+          page.copy(
+            items =
+              page.items.map { log ->
+                identities
+                  .getOrPut(log.survey_id) {
+                    access.contributorIdentities(access.surveyRole(log.survey_id))
+                  }
+                  .viewOf(log) { submissionId ->
+                    snapshot.submission(log.survey_id, submissionId)?.audit_info?.created_by
+                  }
+              }
+          )
+        }
     }
     return ListMutationLogsResponse(
       mutation_logs = page.items,
