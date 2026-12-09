@@ -177,6 +177,27 @@ jobs:
           STAGE_DIR="${WORK_DIR}/ipa-stage"
           mkdir -p "${STAGE_DIR}/Payload"
           cp -R "${APP_BUNDLE}" "${STAGE_DIR}/Payload/iosApp.app"
+
+          # Ad-hoc sign with keychain entitlements so Firebase Auth can persist
+          # the signed-in session in the iOS Simulator keychain (avoids -34018).
+          ENTITLEMENTS_PLIST="${WORK_DIR}/simulator.entitlements"
+          cat > "${ENTITLEMENTS_PLIST}" <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>application-identifier</key>
+            <string>org.openforis.collectone.ios</string>
+            <key>keychain-access-groups</key>
+            <array>
+              <string>org.openforis.collectone.ios</string>
+            </array>
+          </dict>
+          </plist>
+          EOF
+          codesign --force --sign - --entitlements "${ENTITLEMENTS_PLIST}" "${STAGE_DIR}/Payload/iosApp.app"
+          codesign -d --entitlements - "${STAGE_DIR}/Payload/iosApp.app"
+
           IPA_PATH="${OUT_DIR}/collect-one-sim.ipa"
           rm -f "${IPA_PATH}"
           (cd "${STAGE_DIR}" && zip -qry "${IPA_PATH}" Payload)
