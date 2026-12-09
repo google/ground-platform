@@ -51,6 +51,7 @@ import org.openforis.collectone.core.sampling.PlotShape
 import org.openforis.collectone.core.sampling.SampleEncoding
 import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.sampleBackend
 
@@ -69,6 +70,7 @@ class KmlExportSampleSurveyWebServiceTest {
         backend,
         port = 0,
         kmlUrls = KmlUrlPolicy(balloonAppUrls = listOf("https://example.org")),
+        authenticator = Authenticator.dev(),
       )
     server.start().join()
   }

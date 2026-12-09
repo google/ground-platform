@@ -27,6 +27,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.app.CollectOneServerTest.Companion.KENYA
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.sampleBackend
 
 /** The KML endpoint embeds only this deployment's own balloon app and service URLs. */
@@ -213,10 +214,16 @@ class KmlUrlAllowlistWebServiceTest {
   private fun hosted() = KmlUrlPolicy(balloonAppUrls = listOf(ALLOWED))
 
   private fun start(policy: KmlUrlPolicy): Server =
-    CollectOneServer.create(sampleBackend(), port = 0, kmlUrls = policy).also {
-      it.start().join()
-      servers += it
-    }
+    CollectOneServer.create(
+        sampleBackend(),
+        port = 0,
+        kmlUrls = policy,
+        authenticator = Authenticator.dev(),
+      )
+      .also {
+        it.start().join()
+        servers += it
+      }
 
   private fun Server.kml(
     vararg params: Pair<String, String>,

@@ -34,6 +34,7 @@ import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryDataStore
@@ -241,7 +242,7 @@ class ClientVersionServiceTest {
         store = InMemoryDataStore(),
         defaultMobileClientVersionPolicy = policy,
       )
-    val server = CollectOneServer.create(backend, port = 0)
+    val server = CollectOneServer.create(backend, port = 0, authenticator = Authenticator.dev())
     server.start().join()
     try {
       block("http://127.0.0.1:${server.activeLocalPort()}")

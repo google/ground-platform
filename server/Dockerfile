@@ -33,5 +33,8 @@ FROM eclipse-temurin:21-jre
 COPY --from=build /workspace/server/build/install/c1-server /app
 # Cloud Run sets PORT; 8080 is also the local default.
 ENV PORT=8080
+# AUTH_MODE is deliberately not set here: the server refuses to start without it, so whoever
+# deploys the image chooses how callers are authenticated. Use AUTH_MODE=firebase with
+# FIREBASE_PROJECT_ID for real data (see "Deploying to Cloud Run" in server/README.md).
 EXPOSE 8080
 ENTRYPOINT ["/app/bin/c1-server"]

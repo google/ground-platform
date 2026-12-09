@@ -43,6 +43,7 @@ import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.sampleBackend
 
@@ -56,7 +57,7 @@ class KmlExportStatusWebServiceTest {
   @BeforeTest
   fun start() {
     backend = sampleBackend()
-    server = CollectOneServer.create(backend, port = 0)
+    server = CollectOneServer.create(backend, port = 0, authenticator = Authenticator.dev())
     server.start().join()
   }
 

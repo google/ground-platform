@@ -16,6 +16,7 @@ package org.openforis.collectone.server.app
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.sampleBackend
 
 /** How many RPC handlers run at once in one instance ([rpcParallelism]). */
@@ -48,7 +49,12 @@ class RpcParallelismSettingTest {
   @Test
   fun server_rejectsAParallelismOutOfRange() {
     assertFailsWith<IllegalArgumentException> {
-      CollectOneServer.create(sampleBackend(), port = 0, rpcParallelism = 0)
+      CollectOneServer.create(
+        sampleBackend(),
+        port = 0,
+        rpcParallelism = 0,
+        authenticator = Authenticator.dev(),
+      )
     }
   }
 }

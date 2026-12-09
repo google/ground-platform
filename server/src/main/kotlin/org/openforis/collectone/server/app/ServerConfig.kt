@@ -25,7 +25,8 @@ import org.openforis.collectone.server.service.WhispEntityEnricher
  * The server's settings, read once at startup from the environment variables documented on [main].
  * Reading them is kept apart from building the server so the defaults and fallbacks can be tested
  * without starting it. An unknown [authMode] or [EmailConfig.mode] fails the read, and so the
- * startup, with a message that lists the valid values.
+ * startup, with a message that lists the valid values. So does a missing `AUTH_MODE`, and `dev` on
+ * Cloud Run without the override ([requiredAuthMode]): the server never picks a mode by itself.
  */
 internal data class ServerConfig(
   val port: Int,
@@ -82,8 +83,7 @@ internal data class ServerConfig(
           ?: default
       fun flag(name: String): Boolean? = env(name)?.lowercase()?.toBooleanStrictOrNull()
 
-      val authMode =
-        env("AUTH_MODE")?.takeIf { it.isNotBlank() }?.let(AuthMode::parse) ?: AuthMode.DEV
+      val authMode = requiredAuthMode(env)
       val fcmEnabled = flag("FCM_ENABLED") ?: (authMode == AuthMode.FIREBASE)
       val firebaseProjectId = env("FIREBASE_PROJECT_ID")?.trim()?.takeIf { it.isNotEmpty() }
       require(firebaseProjectId != null || (authMode != AuthMode.FIREBASE && !fcmEnabled)) {

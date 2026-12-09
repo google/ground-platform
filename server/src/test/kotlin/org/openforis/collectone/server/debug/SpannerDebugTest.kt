@@ -31,6 +31,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.data.SpannerConnection
 import org.openforis.collectone.server.data.SpannerOperationRecorder
 import org.openforis.collectone.server.data.SpannerSettings
@@ -107,6 +108,7 @@ class SpannerDebugTest {
         port = 0,
         debugUiEnabled = true,
         spannerDebug = debug,
+        authenticator = Authenticator.dev(),
       )
     server.start().join()
   }

@@ -26,6 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import openforis.collectone.v1.survey.GetSurveyRequest
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.sampleBackend
 
 /**
@@ -46,6 +47,7 @@ class DebugUiDisabledTest {
         port = 0,
         debugUiEnabled = false,
         rpcRecorder = recorder,
+        authenticator = Authenticator.dev(),
       )
     server.start().join()
   }

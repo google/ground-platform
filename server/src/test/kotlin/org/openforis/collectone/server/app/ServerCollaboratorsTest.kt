@@ -30,7 +30,8 @@ import org.openforis.collectone.server.service.WhispEntityEnricher
 class ServerCollaboratorsTest {
   private val store = InMemoryDataStore()
 
-  private fun config(vararg env: Pair<String, String>) = ServerConfig.from(mapOf(*env)::get)
+  private fun config(vararg env: Pair<String, String>) =
+    ServerConfig.from(mapOf("AUTH_MODE" to "dev", *env)::get)
 
   private fun collaborators(vararg env: Pair<String, String>) =
     ServerCollaborators.from(

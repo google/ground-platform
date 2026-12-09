@@ -136,6 +136,12 @@ tasks.named("compileKotlin") {
 }
 
 tasks.named<JavaExec>("run") {
+  // The server has no default AUTH_MODE. This task is the local development run, so it names `dev`
+  // unless the environment names a mode.
+  environment(
+    "AUTH_MODE",
+    providers.environmentVariable("AUTH_MODE").orNull?.takeIf { it.isNotBlank() } ?: "dev",
+  )
   if (eeServiceAccountFile.isNotEmpty()) {
     environment("EE_SERVICE_ACCOUNT_FILE", eeServiceAccountFile)
   }

@@ -27,11 +27,16 @@ import org.openforis.collectone.server.messaging.OutboundEmail
 
 /** The defaults and fallbacks of the startup settings ([ServerConfig.from]). */
 class ServerConfigTest {
+  /** The settings of a `dev` mode server with [env], which may name another `AUTH_MODE`. */
   private fun config(vararg env: Pair<String, String>, properties: Properties = Properties()) =
+    ServerConfig.from(mapOf("AUTH_MODE" to "dev", *env)::get, properties)
+
+  /** The settings of exactly [env], which has no `AUTH_MODE` unless it names one. */
+  private fun configOf(vararg env: Pair<String, String>, properties: Properties = Properties()) =
     ServerConfig.from(mapOf(*env)::get, properties)
 
   @Test
-  fun withoutSettings_aLocalDevServerStarts() {
+  fun withOnlyDevMode_aLocalDevServerStarts() {
     val config = config()
 
     assertEquals(8080, config.port)
@@ -95,11 +100,71 @@ class ServerConfigTest {
   }
 
   @Test
-  fun blankModesAndProjects_fallBackToTheDefaults() {
-    val config = config("AUTH_MODE" to " ", "FIREBASE_PROJECT_ID" to "")
+  fun aBlankProject_isNoProject() {
+    assertNull(config("FIREBASE_PROJECT_ID" to "").firebaseProjectId)
+  }
 
-    assertEquals(AuthMode.DEV, config.authMode)
-    assertNull(config.firebaseProjectId)
+  @Test
+  fun anUnsetOrBlankAuthMode_failsAndSaysWhatToSet() {
+    for (env in listOf(emptyArray(), arrayOf("AUTH_MODE" to ""), arrayOf("AUTH_MODE" to " "))) {
+      val error = assertFailsWith<IllegalArgumentException> { configOf(*env) }
+
+      val message = error.message.orEmpty()
+      assertTrue(message.startsWith("AUTH_MODE is not set"), message)
+      assertTrue("AUTH_MODE=firebase" in message, message)
+      assertTrue("FIREBASE_PROJECT_ID" in message, message)
+    }
+  }
+
+  @Test
+  fun authMode_isNotReadFromLocalProperties() {
+    val properties = Properties().apply { setProperty("AUTH_MODE", "dev") }
+
+    assertFailsWith<IllegalArgumentException> { configOf(properties = properties) }
+  }
+
+  @Test
+  fun devMode_isRefusedOnCloudRun_unlessTheUnsafeOverrideIsTrue() {
+    val error =
+      assertFailsWith<IllegalArgumentException> {
+        configOf("AUTH_MODE" to "dev", "K_SERVICE" to "c1-server")
+      }
+    assertTrue(error.message.orEmpty().startsWith("AUTH_MODE=dev is refused on Cloud Run"))
+    assertTrue(UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN in error.message.orEmpty())
+    for (notTrue in listOf("", "false", "yes", "1")) {
+      assertFailsWith<IllegalArgumentException> {
+        configOf(
+          "AUTH_MODE" to "dev",
+          "K_SERVICE" to "c1-server",
+          UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN to notTrue,
+        )
+      }
+    }
+
+    val allowed =
+      configOf(
+        "AUTH_MODE" to "dev",
+        "K_SERVICE" to "c1-server",
+        UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN to "true",
+      )
+
+    assertEquals(AuthMode.DEV, allowed.authMode)
+    // The override allows the mode only: the reset endpoint stays off on Cloud Run.
+    assertFalse(allowed.debugResetEnabled)
+  }
+
+  @Test
+  fun firebaseMode_startsOnCloudRun_andTheOverrideDoesNotChangeIt() {
+    val config =
+      configOf(
+        "AUTH_MODE" to "firebase",
+        "FIREBASE_PROJECT_ID" to "my-project",
+        "K_SERVICE" to "c1-server",
+        UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN to "true",
+      )
+
+    assertEquals(AuthMode.FIREBASE, config.authMode)
+    assertFalse(config.debugUiEnabled)
   }
 
   @Test
@@ -154,14 +219,15 @@ class ServerConfigTest {
   fun adminEmails_includeThoseCompiledIntoTheBuild() {
     val config =
       ServerConfig.from(
-        mapOf("ADMIN_EMAILS" to "bo@example.org")::get,
+        mapOf("AUTH_MODE" to "dev", "ADMIN_EMAILS" to "bo@example.org")::get,
         builtInAdminEmails = " Ana@Example.org, ,cy@example.org",
       )
 
     assertEquals(setOf("ana@example.org", "bo@example.org", "cy@example.org"), config.adminEmails)
     assertEquals(
       setOf("ana@example.org"),
-      ServerConfig.from({ null }, builtInAdminEmails = "ana@example.org").adminEmails,
+      ServerConfig.from(mapOf("AUTH_MODE" to "dev")::get, builtInAdminEmails = "ana@example.org")
+        .adminEmails,
     )
   }
 
@@ -234,7 +300,8 @@ class ServerConfigTest {
         setProperty("AUTH_MODE", "firebase")
       }
 
-    val config = config("EMAIL_FROM" to "env@example.org", properties = properties)
+    val config =
+      configOf("AUTH_MODE" to "dev", "EMAIL_FROM" to "env@example.org", properties = properties)
 
     assertEquals(EmailMode.BREVO, config.email.mode)
     assertEquals("xkeysib-local", config.email.brevoApiKey)

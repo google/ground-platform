@@ -35,7 +35,7 @@ class ServerInputsTest {
   ) =
     ServerInputs.load(
       args,
-      env = mapOf(*env),
+      env = mapOf("AUTH_MODE" to "dev", *env),
       localProperties = Properties(),
       builtInAdminEmails = builtInAdminEmails,
     )

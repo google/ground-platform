@@ -110,7 +110,8 @@ only the loopback names until you add hosts.
 
 The server stores its data in Spanner. Starting the server starts the Spanner
 emulator first if it isn't running, then runs the server with
-`SPANNER_EMULATOR_HOST=localhost:9010`; the server loads the sample data into
+`SPANNER_EMULATOR_HOST=localhost:9010` and `AUTH_MODE=dev` (the development
+auth mode, unless the launchpad's environment sets `AUTH_MODE`); the server loads the sample data into
 the empty database, and the **Spanner data** page shows what the apps read. The
 emulator keeps data in memory, so restarting it starts over from the sample
 data (the launchpad restarts the server to set up the database again);

@@ -138,12 +138,18 @@ PORT=9090 ./gradlew :server:run           # Another port
 USER_DATA_SEED=/path/to/seed.json ./gradlew :server:run   # Another seed for an empty database
 ```
 
+`./gradlew :server:run` is the local development run: it starts the server with
+`AUTH_MODE=dev` unless the environment sets `AUTH_MODE` (see
+[Authentication](#authentication)).
+
 Or build the distribution once and start the binary directly, which starts
-faster than `./gradlew :server:run`:
+faster than `./gradlew :server:run`. The binary has no default auth mode, so
+name it:
 
 ```bash
 ./gradlew :server:installDist
-PORT=8080 SPANNER_EMULATOR_HOST=localhost:9010 server/build/install/c1-server/bin/c1-server
+AUTH_MODE=dev PORT=8080 SPANNER_EMULATOR_HOST=localhost:9010 \
+  server/build/install/c1-server/bin/c1-server
 ```
 
 The [development launchpad](../devTools/launchpad/README.md) starts the
@@ -174,9 +180,19 @@ and use that port in `USER_DATA_SERVICE_URL`.
 
 ## Authentication
 
-Every RPC runs as an authenticated caller, chosen by `AUTH_MODE`:
+Every RPC runs as an authenticated caller, chosen by `AUTH_MODE`. The setting
+is required and has no default: the server refuses to start when `AUTH_MODE` is
+unset or blank, and says which values it accepts.
 
--   **`dev` (default).** For local development only. Calls that send a Firebase
+-   **`dev`.** For local development and tests only; never use it with real
+    data. Without a passlist, the server takes each caller's identity, and
+    whether it is an administrator, from request headers that any client can
+    set, and serves calls that name no user as the sample organizer, who is an
+    administrator. The server refuses to start in `dev` mode on Cloud Run
+    (where `K_SERVICE` is set) unless `UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN=true`
+    is also set. That override is unsafe for real data: set it only on a demo
+    service that holds sample data, and set a passlist there, which makes `dev`
+    mode require a Firebase ID token on every call. Calls that send a Firebase
     ID token (the web apps once signed in) are verified as in `firebase` mode,
     and those users are administrators, so they see all sample data, unless
     the call sends `x-dev-role: user` to simulate a regular user (the web apps'
@@ -400,17 +416,20 @@ gcloud run deploy c1-server \
   --region <region> \
   --use-http2 \
   --max-instances 1 \
-  --set-env-vars SPANNER_PROJECT_ID=<project>,SPANNER_INSTANCE_ID=<instance>,SPANNER_DATABASE_ID=<database> \
+  --set-env-vars SPANNER_PROJECT_ID=<project>,SPANNER_INSTANCE_ID=<instance>,SPANNER_DATABASE_ID=<database>,AUTH_MODE=firebase,FIREBASE_PROJECT_ID=<firebase-project-id> \
   --allow-unauthenticated
 ```
 
 -   `--use-http2` sends HTTP/2 to the container end to end, which native gRPC
     needs. gRPC-Web from browsers works either way.
 -   `--set-env-vars` names the Cloud Spanner database, which the service's
-    account needs access to.
+    account needs access to, and how callers are authenticated. `AUTH_MODE` is
+    required: a service deployed without it fails to start, and Cloud Run
+    reports that the container didn't listen on its port (the service's log
+    has the reason).
 -   **Firebase Authentication & FCM topic push notifications**:
-    -   Set `AUTH_MODE=firebase` and `FIREBASE_PROJECT_ID=<firebase-project-id>`
-        to verify Firebase ID tokens on incoming RPCs.
+    -   `AUTH_MODE=firebase` and `FIREBASE_PROJECT_ID=<firebase-project-id>`
+        verify Firebase ID tokens on incoming RPCs.
     -   When `AUTH_MODE=firebase` (or `FCM_ENABLED=true` is explicitly set),
         `SurveyTopicNotifier` publishes debounced (500 ms per `(survey_id, scope)`)
         data-only FCM HTTP v1 messages to `survey_<survey_id>_def` and
@@ -426,10 +445,12 @@ gcloud run deploy c1-server \
     many RPC handlers run at once in that instance (default 8).
 -   `--allow-unauthenticated` lets browsers reach the service; the service
     authenticates each RPC itself (see [Authentication](#authentication)), so
-    set `AUTH_MODE=firebase` before storing real data. `AUTH_MODE=dev` trusts
-    `x-dev-user-*` headers and makes callers administrators, and it turns on
-    the unauthenticated debug UI (see [RPC Debug Web UI](#rpc-debug-web-ui));
-    `DEBUG_UI_ENABLED=false` turns that off. `POST /debug/reset` stays off on
+    use `AUTH_MODE=firebase` for real data. `AUTH_MODE=dev` trusts
+    `x-dev-user-*` headers, lets callers act as administrators, and turns on
+    the debug UIs (see [RPC Debug Web UI](#rpc-debug-web-ui);
+    `DEBUG_UI_ENABLED=false` turns them off), so the server refuses it on Cloud
+    Run unless `UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN=true` is set, which is
+    unsafe for real data. `POST /debug/reset` stays off on
     Cloud Run unless `DEBUG_RESET_ENABLED=true`; set it only on a demo service
     whose data may be wiped by anyone who can reach it.
 -   Set `PUBLIC_WEB_URL` to the web console's URL and `PUBLIC_SERVER_URL` to

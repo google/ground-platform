@@ -47,6 +47,7 @@ class KmlExportWebServiceTest {
         backend,
         port = 0,
         kmlUrls = KmlUrlPolicy(balloonAppUrls = listOf("https://example.org")),
+        authenticator = Authenticator.dev(),
       )
     server.start().join()
   }

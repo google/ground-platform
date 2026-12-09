@@ -660,6 +660,12 @@ async function startService(id, options = {}) {
 
   const childEnv = { ...process.env };
 
+  // The server has no default AUTH_MODE: the launchpad runs it for local development, in `dev`
+  // mode, unless the launchpad's environment names another mode.
+  if (id === 'server' && !childEnv.AUTH_MODE) {
+    childEnv.AUTH_MODE = 'dev';
+  }
+
   // The server stores its data in Spanner: the local emulator, unless the launchpad's environment
   // names another database (SPANNER_EMULATOR_HOST or SPANNER_INSTANCE_ID).
   service.emulatorPidAtStart = null;

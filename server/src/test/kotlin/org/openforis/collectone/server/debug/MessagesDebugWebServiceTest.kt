@@ -33,6 +33,7 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryDataStore
@@ -65,6 +66,7 @@ class MessagesDebugWebServiceTest {
         debugUiEnabled = true,
         messageLogRecorder = messageLogRecorder,
         dataResetEnabled = true,
+        authenticator = Authenticator.dev(),
       )
     server.start().join()
   }

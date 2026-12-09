@@ -70,6 +70,9 @@ private const val LOCAL_MEDIA_REQUEST_TIMEOUT_MILLIS = 10 * 60 * 1000L
  * Run's front end answers some paths ending in `z` itself, so checks from outside use `/health`).
  * CORS is open so the Web Console can call the service from another origin.
  *
+ * Every RPC is authenticated by `authenticator`, which has no default: whoever builds the server
+ * chooses how callers are identified.
+ *
  * With [debugUiEnabled] (the debug UIs show every RPC, email, and database row, so only callers
  * `debugAdministrator` accepts reach them, after signing in at `/debug/login`: see [DebugAccess]),
  * it also serves the RPC debug web UI at `GET /` and `GET /debug` ([DebugWebService]), the Message
@@ -90,11 +93,11 @@ object CollectOneServer {
   fun create(
     backend: CollectOneBackend,
     port: Int,
+    authenticator: Authenticator,
     debugUiEnabled: Boolean = false,
     rpcRecorder: RpcCallRecorder = RpcCallRecorder(),
     messageLogRecorder: MessageLogRecorder = MessageLogRecorder(),
     spannerDebug: SpannerDebug? = null,
-    authenticator: Authenticator = Authenticator.dev(),
     dataResetEnabled: Boolean = false,
     rpcParallelism: Int = DEFAULT_RPC_PARALLELISM,
     kmlUrls: KmlUrlPolicy = KmlUrlPolicy(),

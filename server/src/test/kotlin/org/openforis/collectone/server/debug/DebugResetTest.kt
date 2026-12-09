@@ -26,6 +26,7 @@ import kotlin.test.assertTrue
 import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
 import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
 import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.sampleBackend
 
 /** Verifies `POST /debug/reset` on [CollectOneServer]. */
@@ -44,6 +45,7 @@ class DebugResetTest {
         debugUiEnabled = true,
         rpcRecorder = recorder,
         dataResetEnabled = dataResetEnabled,
+        authenticator = Authenticator.dev(),
       )
     server.start().join()
   }

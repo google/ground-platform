@@ -66,7 +66,7 @@ class ServerApplicationTest {
 
   private fun inputs(vararg env: Pair<String, String>, seed: UserDataSeed = loadSeed(null)) =
     ServerInputs(
-      config = ServerConfig.from(mapOf("PORT" to "0", *env)::get),
+      config = ServerConfig.from(mapOf("AUTH_MODE" to "dev", "PORT" to "0", *env)::get),
       seed = seed,
       passlist = EmailPasslist.parse(null),
       spanner = null,

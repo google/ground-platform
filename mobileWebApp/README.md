@@ -124,7 +124,7 @@ as a single line `FIREBASE_WEB_CONFIG={"apiKey":"…","authDomain":"…",…}`.
 The Firebase JS SDK is loaded from Google's CDN when the page starts
 (`firebase-auth-bridge.js`), and the session persists across reloads.
 
-Run the server with `AUTH_MODE=dev` (the default), which verifies
+Run the server with `AUTH_MODE=dev` (which `./gradlew :server:run` sets), which verifies
 the token and treats signed-in users as administrators, or with
 `AUTH_MODE=firebase` for the same project. Pages must be served from a domain
 the Firebase project authorizes for sign-in (`localhost` is authorized by

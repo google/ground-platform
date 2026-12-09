@@ -59,3 +59,34 @@ internal fun balloonAppOrigins(env: (String) -> String?): List<String> =
         "BALLOON_APP_ORIGINS entries must be http(s)://host[:port] URLs"
       }
     }
+
+/**
+ * The setting that lets a Cloud Run service run in `AUTH_MODE=dev` when it's `true`. Unsafe with
+ * real data: `dev` mode takes the caller's identity and administrator role from request headers.
+ */
+internal const val UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN = "UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN"
+
+/**
+ * How callers are authenticated: `AUTH_MODE` from [env], which must be set. There is no default, so
+ * a deployment that forgot the setting fails to start instead of trusting its callers.
+ *
+ * `dev` is refused on Cloud Run (which sets `K_SERVICE` on every service) unless
+ * [UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN] is `true`, for demo services that hold sample data only.
+ */
+internal fun requiredAuthMode(env: (String) -> String?): AuthMode {
+  val value = env("AUTH_MODE").orEmpty()
+  require(value.isNotBlank()) {
+    "AUTH_MODE is not set, and it has no default. Set AUTH_MODE=firebase (with " +
+      "FIREBASE_PROJECT_ID) for any server that holds real data. AUTH_MODE=dev is for local " +
+      "development and tests only: it takes each caller's identity from request headers."
+  }
+  val mode = AuthMode.parse(value)
+  val allowedOnCloudRun =
+    env(UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN)?.trim()?.lowercase()?.toBooleanStrictOrNull() == true
+  require(mode != AuthMode.DEV || env("K_SERVICE").isNullOrBlank() || allowedOnCloudRun) {
+    "AUTH_MODE=dev is refused on Cloud Run: it takes each caller's identity from request " +
+      "headers. Set AUTH_MODE=firebase (with FIREBASE_PROJECT_ID). For a demo service that " +
+      "holds sample data only, $UNSAFE_ALLOW_DEV_AUTH_ON_CLOUD_RUN=true allows it."
+  }
+  return mode
+}

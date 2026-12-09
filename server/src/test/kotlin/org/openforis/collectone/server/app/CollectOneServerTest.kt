@@ -60,7 +60,7 @@ class CollectOneServerTest {
 
   @BeforeTest
   fun start() {
-    server = CollectOneServer.create(sampleBackend(), port = 0)
+    server = CollectOneServer.create(sampleBackend(), port = 0, authenticator = Authenticator.dev())
     server.start().join()
   }
 
@@ -192,7 +192,7 @@ class CollectOneServerTest {
   @Test
   fun devMode_registersTheUserNamedByHeaders() = runTest {
     val backend = sampleBackend()
-    val devServer = CollectOneServer.create(backend, port = 0)
+    val devServer = CollectOneServer.create(backend, port = 0, authenticator = Authenticator.dev())
     devServer.start().join()
     try {
       val response =
@@ -266,7 +266,12 @@ class CollectOneServerTest {
           }
         }
       }
-    val stuckServer = CollectOneServer.create(CollectOneBackend(stuckStore), port = 0)
+    val stuckServer =
+      CollectOneServer.create(
+        CollectOneBackend(stuckStore),
+        port = 0,
+        authenticator = Authenticator.dev(),
+      )
     stuckServer.start().join()
     val request = GetSurveyRequest.ADAPTER.encode(GetSurveyRequest(survey_id = KENYA))
     HttpClient.newHttpClient()
