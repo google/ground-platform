@@ -28,15 +28,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,7 +45,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
@@ -64,13 +65,13 @@ import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.dashboard.UploadsActions
 import org.openforis.collectone.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntityGeometryIcon
+import org.openforis.collectone.app.ui.datacollection.entity.EntityListRow
+import org.openforis.collectone.app.ui.datacollection.entity.EntityListRowStyle
 import org.openforis.collectone.app.ui.text.ErrorMessages
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_debug_inspect_database
-import org.openforis.collectone.mobile.resources.mobile_retry
-import org.openforis.collectone.mobile.resources.mobile_upload
 import org.openforis.collectone.mobile.resources.mobile_upload_filter_chip
 import org.openforis.collectone.mobile.resources.mobile_upload_status_failed_label
 import org.openforis.collectone.mobile.resources.mobile_upload_status_in_progress
@@ -93,7 +94,6 @@ import org.openforis.collectone.ui.controls.FilledTonalButton
 import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.InputChip
 import org.openforis.collectone.ui.controls.OutlinedCard
-import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Unified `Uploads` screen accessible from the Hamburger Navigation Drawer, merging pending,
@@ -118,8 +118,22 @@ internal fun UploadsMutationsSubScreen(
   onOpenEntity: (entityId: String) -> Unit,
   onInspectLocalDatabase: (() -> Unit)? = null,
 ) {
-  val filteredMutations = uiState.filteredUploadMutations
   val activeFilter = uiState.selectedUploadStatusFilter
+  val entityScopedMutations =
+    if (uiState.allMutationsSorted.isNotEmpty()) {
+      val filterEntityId = uiState.uploadsEntityFilterId
+      if (filterEntityId == null) {
+        uiState.allMutationsSorted
+      } else {
+        uiState.allMutationsSorted.filter { it.entityId == filterEntityId }
+      }
+    } else {
+      uiState.filteredUploadMutations
+    }
+  val groupedEntries =
+    groupMutationsBySubmission(entityScopedMutations).filter {
+      activeFilter == null || it.statusFilter == activeFilter
+    }
 
   Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
@@ -159,15 +173,16 @@ internal fun UploadsMutationsSubScreen(
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-    if (filteredMutations.isEmpty()) {
+    if (groupedEntries.isEmpty()) {
       UploadsEmptyState(activeFilter = activeFilter, hasEntityFilter = entityFilter != null)
     } else {
       UploadsMutationList(
-        mutations = filteredMutations,
+        entries = groupedEntries,
+        entitiesById = uiState.entitiesById,
+        mapLayersById = uiState.mapLayersById,
         onOpenSubmission = onOpenSubmission,
         onOpenEntity = onOpenEntity,
         onBack = onBack,
-        onSyncNow = actions::syncMutationNow,
       )
     }
   }
@@ -339,19 +354,24 @@ private fun UploadsEmptyState(activeFilter: UploadStatusFilter?, hasEntityFilter
 
 @Composable
 private fun UploadsMutationList(
-  mutations: List<MutationLogItem>,
+  entries: List<GroupedUploadEntry>,
+  entitiesById: Map<String, GeospatialEntityItem>,
+  mapLayersById: Map<String, MapLayerItem>,
   onOpenSubmission: (submissionId: String) -> Unit,
   onOpenEntity: (entityId: String) -> Unit,
   onBack: () -> Unit,
-  onSyncNow: (mutationId: String) -> Unit,
 ) {
-  val groupedEntries = groupMutationsBySubmission(mutations)
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    groupedEntries.forEach { entry ->
+    entries.forEach { entry ->
       val mutation = entry.primary
+      val entity = entitiesById[mutation.entityId]
+      val layer = entity?.let { mapLayersById[it.layerId] }
       UploadMutationRowCard(
         mutation = mutation,
         steps = entry.steps,
+        statusFilter = entry.statusFilter,
+        entity = entity,
+        layer = layer,
         onOpen = {
           val submissionId = mutation.submissionId
           if (submissionId != null) {
@@ -362,25 +382,49 @@ private fun UploadsMutationList(
             onBack()
           }
         },
-        onSyncNow = { onSyncNow(mutation.id) },
       )
     }
   }
 }
 
 /**
- * Compact, user-friendly row card for a [MutationLogItem] in `Uploads`, showing:
- * - Action label (`Form submitted`, `Form modified`, `Form deleted`, `Map feature modified`, etc.)
- *   and form/feature title
- * - Target entity label and concise timestamp
- * - Status badge (`Pending`, `In progress`, `Uploaded`, `Failed`) and inline retry/upload action
+ * Grouped upload transaction in `Uploads`, combining all mutations that share a submission into a
+ * single card with one overall [statusFilter].
  */
-private data class GroupedUploadEntry(
+internal data class GroupedUploadEntry(
   val primary: MutationLogItem,
   val steps: List<MutationLogItem> = emptyList(),
+  val statusFilter: UploadStatusFilter = overallTransactionStatus(primary, steps),
 )
 
-private fun groupMutationsBySubmission(mutations: List<MutationLogItem>): List<GroupedUploadEntry> {
+/**
+ * Overall upload status of a transaction spanning [primary] and [steps]:
+ * - `FAILED` if any mutation failed,
+ * - `IN_PROGRESS` if any mutation is uploading or retrying,
+ * - `PENDING` if any mutation is queued,
+ * - `UPLOADED` only once every mutation in the transaction has uploaded.
+ */
+internal fun overallTransactionStatus(
+  primary: MutationLogItem,
+  steps: List<MutationLogItem> = emptyList(),
+): UploadStatusFilter {
+  val all =
+    buildList(steps.size + 1) {
+      add(primary)
+      addAll(steps)
+    }
+  return when {
+    all.any { it.state == MutationSyncState.FAILED } -> UploadStatusFilter.FAILED
+    all.any { it.state == MutationSyncState.UPLOADING || it.state == MutationSyncState.RETRYING } ->
+      UploadStatusFilter.IN_PROGRESS
+    all.any { it.state == MutationSyncState.QUEUED } -> UploadStatusFilter.PENDING
+    else -> UploadStatusFilter.UPLOADED
+  }
+}
+
+internal fun groupMutationsBySubmission(
+  mutations: List<MutationLogItem>
+): List<GroupedUploadEntry> {
   val bySubmissionId =
     mutations
       .mapNotNull { m -> m.submissionId?.let { it to m } }
@@ -406,14 +450,29 @@ private fun groupMutationsBySubmission(mutations: List<MutationLogItem>): List<G
   }
 }
 
+/**
+ * Compact, user-friendly row card for an upload transaction in `Uploads`, showing:
+ * - Action label (`Form submitted`, `Form modified`, `Form deleted`, `Map feature modified`, etc.),
+ *   form/feature title, and consolidated overall transaction status badge
+ * - Compact inline map feature indicator ([EntityListRowStyle.INLINE]) and concise timestamp
+ * - Wrapping bullet lines for any companion mutations in the same transaction
+ */
 @Composable
 internal fun UploadMutationRowCard(
   mutation: MutationLogItem,
   onOpen: () -> Unit,
-  onSyncNow: () -> Unit,
   steps: List<MutationLogItem> = emptyList(),
+  statusFilter: UploadStatusFilter = overallTransactionStatus(mutation, steps),
+  entity: GeospatialEntityItem? = null,
+  layer: MapLayerItem? = null,
 ) {
-  val statusFilter = mutation.uploadStatusFilter
+  val allMutations =
+    if (steps.isEmpty()) listOf(mutation)
+    else
+      buildList(steps.size + 1) {
+        add(mutation)
+        addAll(steps)
+      }
   OutlinedCard(
     onClick = onOpen,
     modifier = Modifier.fillMaxWidth(),
@@ -437,13 +496,13 @@ internal fun UploadMutationRowCard(
       UploadMutationCardTitleRow(mutation = mutation, statusFilter = statusFilter)
       UploadMutationCardSubtitleRow(
         mutation = mutation,
-        statusFilter = statusFilter,
-        onSyncNow = onSyncNow,
+        entity = entity,
+        layer = layer,
       )
       if (steps.isNotEmpty()) {
         UploadMutationStepsList(steps = steps)
       }
-      UploadMutationProgressOrError(mutation = mutation, statusFilter = statusFilter)
+      UploadMutationProgressOrError(allMutations = allMutations, statusFilter = statusFilter)
     }
   }
 }
@@ -453,12 +512,12 @@ private fun UploadMutationCardTitleRow(
   mutation: MutationLogItem,
   statusFilter: UploadStatusFilter,
 ) {
-  val badgeTone =
+  val (badgeTone, badgeIcon) =
     when (statusFilter) {
-      UploadStatusFilter.UPLOADED -> BadgeTone.PRIMARY
-      UploadStatusFilter.IN_PROGRESS -> BadgeTone.TERTIARY
-      UploadStatusFilter.PENDING -> BadgeTone.NEUTRAL
-      UploadStatusFilter.FAILED -> BadgeTone.WARNING
+      UploadStatusFilter.UPLOADED -> BadgeTone.PRIMARY to Icons.Outlined.CloudDone
+      UploadStatusFilter.IN_PROGRESS -> BadgeTone.TERTIARY to Icons.Outlined.CloudUpload
+      UploadStatusFilter.PENDING -> BadgeTone.NEUTRAL to Icons.Outlined.CloudUpload
+      UploadStatusFilter.FAILED -> BadgeTone.ERROR to Icons.Outlined.CloudOff
     }
   Row(
     modifier = Modifier.fillMaxWidth(),
@@ -473,75 +532,48 @@ private fun UploadMutationCardTitleRow(
       overflow = TextOverflow.Ellipsis,
       modifier = Modifier.weight(1f).padding(end = 6.dp),
     )
-    if (statusFilter == UploadStatusFilter.FAILED) {
-      Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-      ) {
-        Text(
-          text = uploadStatusFilterLabel(statusFilter),
-          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-          modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-        )
-      }
-    } else {
-      TonalBadge(text = uploadStatusFilterLabel(statusFilter), tone = badgeTone)
-    }
+    TonalBadge(
+      text = uploadStatusFilterLabel(statusFilter),
+      tone = badgeTone,
+      icon = badgeIcon,
+    )
   }
 }
 
 @Composable
 private fun UploadMutationCardSubtitleRow(
   mutation: MutationLogItem,
-  statusFilter: UploadStatusFilter,
-  onSyncNow: () -> Unit,
+  entity: GeospatialEntityItem?,
+  layer: MapLayerItem?,
 ) {
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    if (entity != null) {
+      EntityListRow(
+        entity = entity,
+        layer = layer,
+        style = EntityListRowStyle.INLINE,
+        modifier = Modifier.weight(1f).padding(end = 8.dp),
+      )
+    } else {
+      Text(
+        text = mutation.targetLabel,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f).padding(end = 8.dp),
+      )
+    }
     Text(
-      text = "${mutation.targetLabel} • ${mutation.compactTimestamp}",
+      text = mutation.compactTimestamp,
       style = MaterialTheme.typography.labelSmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.weight(1f).padding(end = 6.dp),
     )
-
-    if (mutation.isOutbox) {
-      Surface(
-        onClick = onSyncNow,
-        shape = RoundedCornerShape(4.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-          Icon(
-            imageVector =
-              if (statusFilter == UploadStatusFilter.FAILED) Icons.Outlined.Refresh
-              else Icons.Outlined.CloudUpload,
-            contentDescription = null,
-            modifier = Modifier.size(11.dp),
-          )
-          Text(
-            text =
-              if (statusFilter == UploadStatusFilter.FAILED) {
-                stringResource(Res.string.mobile_retry)
-              } else {
-                stringResource(Res.string.mobile_upload)
-              },
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-          )
-        }
-      }
-    }
   }
 }
 
@@ -552,36 +584,25 @@ private fun UploadMutationStepsList(steps: List<MutationLogItem>) {
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
     steps.forEach { step ->
-      Row(
+      Text(
+        text = "• ${stringResource(step.operationKind.labelRes)}: ${step.title}",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = "• ${stringResource(step.operationKind.labelRes)}: ${step.title}",
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f).padding(end = 6.dp),
-        )
-        Text(
-          text = uploadStatusFilterLabel(step.uploadStatusFilter),
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-        )
-      }
+      )
     }
   }
 }
 
 @Composable
 private fun UploadMutationProgressOrError(
-  mutation: MutationLogItem,
+  allMutations: List<MutationLogItem>,
   statusFilter: UploadStatusFilter,
 ) {
-  if (mutation.state == MutationSyncState.UPLOADING) {
+  if (
+    statusFilter == UploadStatusFilter.IN_PROGRESS &&
+      allMutations.any { it.state == MutationSyncState.UPLOADING }
+  ) {
     LinearProgressIndicator(
       progress = { 0.74f },
       modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape),
@@ -589,12 +610,14 @@ private fun UploadMutationProgressOrError(
       trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
   } else if (statusFilter == UploadStatusFilter.FAILED) {
-    failureText(mutation)?.let { failure ->
+    val failedMutation =
+      allMutations.firstOrNull { it.state == MutationSyncState.FAILED } ?: allMutations.first()
+    failureText(failedMutation)?.let { failure ->
       Text(
         text = failure,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.error,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
       )
     }

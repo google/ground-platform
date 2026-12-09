@@ -14,6 +14,7 @@
 package org.openforis.collectone.app.ui.dashboard
 
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.UploadStatusCounts
@@ -45,6 +46,10 @@ data class UploadsUiState(
   val uploadedMutations: List<MutationLogItem> = emptyList(),
   /** IDs of map features with at least one not-yet-uploaded mutation. */
   val pendingUploadEntityIds: Set<String> = emptySet(),
+  /** Active survey's map features keyed by ID, for compact feature indicators on upload cards. */
+  val entitiesById: Map<String, GeospatialEntityItem> = emptyMap(),
+  /** Active survey's map layers keyed by ID, for layer marker icons and colors on upload cards. */
+  val mapLayersById: Map<String, MapLayerItem> = emptyMap(),
   /** Activity records (e.g. PDF receipts) recorded offline and waiting to upload on sync. */
   val pendingActivityRecordCount: Int = 0,
 ) {

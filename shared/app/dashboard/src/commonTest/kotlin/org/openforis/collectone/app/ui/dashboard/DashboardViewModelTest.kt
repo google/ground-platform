@@ -272,6 +272,8 @@ class DashboardViewModelTest {
         outboxMutations = emptyList(),
         uploadedMutations = emptyList(),
         pendingUploadEntityIds = emptySet(),
+        entitiesById = emptyMap(),
+        mapLayersById = emptyMap(),
       ),
     )
   }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
 import org.openforis.collectone.app.domain.model.StatusFilterChip
+import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_features_lowercase
 import org.openforis.collectone.app.resources.app_showing_first_features
@@ -41,6 +42,7 @@ import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntityListRow
+import org.openforis.collectone.app.ui.datacollection.entity.EntityListRowStyle
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.ui.controls.Surface
 
@@ -70,6 +72,7 @@ internal fun DatasetGroupsSection(
         // SearchableListUiState.collapsedDatasetIds) and its chevron is disabled.
         canCollapse = uiState.query.isBlank() && uiState.selectedStatusFilter == null,
         selectedEntityId = uiState.selectedEntityId,
+        entityWayfinding = uiState.entityWayfinding,
         actions = actions,
         isSidePanel = isSidePanel,
       )
@@ -113,6 +116,7 @@ private fun EntityDatasetGroup(
   isCollapsed: Boolean,
   canCollapse: Boolean,
   selectedEntityId: String?,
+  entityWayfinding: Map<String, StraightLineVector>,
   actions: SearchableListActions,
   isSidePanel: Boolean,
 ) {
@@ -138,10 +142,11 @@ private fun EntityDatasetGroup(
             entity = entity,
             isSelected = entity.id == selectedEntityId,
             onClick = { actions.selectEntityFromList(entity.id) },
-            compact = isSidePanel,
+            style = if (isSidePanel) EntityListRowStyle.COMPACT else EntityListRowStyle.STANDARD,
             compactHeight = SidePanelListRowHeight,
             compactStartIndent = SidePanelEntityRowIndent,
             layer = layer,
+            wayfinding = if (isSidePanel) null else entityWayfinding[entity.id],
           )
         }
       }

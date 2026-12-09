@@ -45,6 +45,7 @@ internal fun buildDataCollectionUiState(
             session.customFormDef?.let(::add)
           },
         entities = data.content.entities,
+        mapLayers = data.content.mapLayers,
         standaloneSubmissions = data.content.standaloneSubmissions,
         submissionGeometries = data.content.submissionGeometries,
         collectorName = data.profile.displayName,

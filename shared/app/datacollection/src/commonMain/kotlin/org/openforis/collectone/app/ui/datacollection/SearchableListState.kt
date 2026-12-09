@@ -66,6 +66,8 @@ data class SearchableListUiState(
   val collapsedDatasetIds: Set<String> = emptySet(),
   val selectedEntityId: String? = null,
   val selectedLayerDatasetId: String? = null,
+  /** Distance and bearing from the device to each listed map feature, keyed by entity ID. */
+  val entityWayfinding: Map<String, StraightLineVector> = emptyMap(),
   val places: List<PlaceListItem> = emptyList(),
 ) {
   /** Whether the active survey offers workflow status filter chips. */

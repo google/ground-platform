@@ -16,6 +16,7 @@ package org.openforis.collectone.app.ui.datacollection
 import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.accepts
@@ -201,6 +202,7 @@ data class DataCollectionSurveyState(
   val forms: List<FormPreviewItem> = emptyList(),
   val formDefs: List<FormDef> = emptyList(),
   val entities: List<GeospatialEntityItem> = emptyList(),
+  val mapLayers: List<MapLayerItem> = emptyList(),
   /** Submissions recorded without an attached map feature (`entityId == ""`). */
   val standaloneSubmissions: List<SubmissionPreviewItem> = emptyList(),
   val submissionGeometries: List<SubmissionGeometryPolygon> = emptyList(),

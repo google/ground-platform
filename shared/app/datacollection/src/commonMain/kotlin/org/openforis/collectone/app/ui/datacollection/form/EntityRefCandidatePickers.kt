@@ -14,13 +14,14 @@
 package org.openforis.collectone.app.ui.datacollection.form
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -40,8 +41,9 @@ import org.openforis.collectone.app.resources.app_search_map_features
 import org.openforis.collectone.app.ui.common.CompactSearchField
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
+import org.openforis.collectone.app.ui.datacollection.entity.EntityListRow
+import org.openforis.collectone.app.ui.datacollection.entity.EntityListRowStyle
 import org.openforis.collectone.app.ui.text.targetTypeText
-import org.openforis.collectone.app.ui.text.wayfindingBadge
 import org.openforis.collectone.ui.controls.Surface
 
 /** Test tag of the `entityref` step's map ([EntityRefMapPicker]). */
@@ -125,17 +127,20 @@ internal fun EntityRefListPicker(
       modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
     )
   } else {
-    filteredCandidates.take(40).forEachIndexed { index, candidate ->
-      if (index > 0) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    val layersById =
+      remember(uiState.survey.mapLayers) { uiState.survey.mapLayers.associateBy { it.id } }
+    Column(modifier = Modifier.fillMaxWidth()) {
+      filteredCandidates.take(40).forEach { candidate ->
+        EntityListRow(
+          entity = candidate,
+          isSelected = selectedEntity?.id == candidate.id,
+          enabled = uiState.isFormButtonEnabled(candidate, form),
+          onClick = { actions.selectEntityRefForActiveForm(candidate.id) },
+          style = EntityListRowStyle.STANDARD,
+          layer = layersById[candidate.layerId],
+          wayfinding = distanceAndBearingToEntity(candidate.id),
+        )
       }
-      EntityRefCandidateOptionCard(
-        isEligible = uiState.isFormButtonEnabled(candidate, form),
-        wayfindingBadge = wayfindingBadge(distanceAndBearingToEntity(candidate.id)),
-        candidate = candidate,
-        isSelected = selectedEntity?.id == candidate.id,
-        onSelect = { actions.selectEntityRefForActiveForm(candidate.id) },
-      )
     }
   }
 }

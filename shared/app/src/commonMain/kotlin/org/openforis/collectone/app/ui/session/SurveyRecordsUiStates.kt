@@ -215,6 +215,14 @@ fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): Searc
       },
     selectedEntityId = dataCollection.selection.selectedEntityId,
     selectedLayerDatasetId = dashboard.layout.selectedLayerDatasetId,
+    entityWayfinding =
+      listSearch.entityGroups
+        .asSequence()
+        .flatMap { it.entities.asSequence() }
+        .mapNotNull { entity ->
+          badges.distanceAndBearingToEntity(entity.id)?.let { entity.id to it }
+        }
+        .toMap(),
     places =
       listSearch.places.map { place ->
         PlaceListItem(

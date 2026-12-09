@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.app.domain.model.matchesUploadsFilters
@@ -89,6 +90,7 @@ class UploadsViewModel(
   private data class Data(
     val activeSurveyId: String = "",
     val entities: List<GeospatialEntityItem> = emptyList(),
+    val mapLayers: List<MapLayerItem> = emptyList(),
     val mutations: List<MutationLogItem> = emptyList(),
     val pendingActivityRecordCount: Int = 0,
   )
@@ -105,6 +107,7 @@ class UploadsViewModel(
         Data(
           activeSurveyId = activeId,
           entities = content.entities,
+          mapLayers = content.mapLayers,
           mutations = mutations,
           pendingActivityRecordCount = pendingActivityRecords,
         )
@@ -151,6 +154,8 @@ class UploadsViewModel(
       uploadedMutations = mutations.uploadedNewestFirst(),
       pendingUploadEntityIds =
         mutations.filter { it.isOutbox }.mapTo(mutableSetOf()) { it.entityId },
+      entitiesById = data.entities.associateBy { it.id },
+      mapLayersById = data.mapLayers.associateBy { it.id },
       pendingActivityRecordCount = data.pendingActivityRecordCount,
     )
   }
