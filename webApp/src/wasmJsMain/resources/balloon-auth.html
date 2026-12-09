@@ -18,6 +18,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!--
+    This page sends the signed-in user's ID token to the backend, so it may connect only to its own
+    origin, the backend this site was built for, and the Firebase Authentication endpoints. The
+    build writes the backend's origin, from USER_DATA_SERVICE_URL, in place of the token in the
+    policy below (see WasmAppConventionPlugin). Hosting adds frame-ancestors, which a meta policy
+    can't carry (see firebase.json).
+  -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="connect-src 'self' @BACKEND_ORIGIN@ https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; object-src 'none'"
+  />
   <title>Collect One — Google Earth Sign-In</title>
   <style>
     :root {
