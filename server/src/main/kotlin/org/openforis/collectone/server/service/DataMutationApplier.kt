@@ -68,18 +68,36 @@ internal class DataMutationApplier(
   internal fun targetIdOf(sm: SubmissionMutation): String =
     sm.submission_id.ifBlank { sm.upsert?.submission_id.orEmpty() }
 
-  /** Result for a replayed mutation: the target record's current state, unchanged. */
+  /**
+   * Result for a replayed mutation: the target record's current state, unchanged, when the caller
+   * could read that record through `GetEntity` / `GetSubmission`. A replay isn't checked like a new
+   * mutation ([apply]), so for any other record the result only says the mutation was a replay,
+   * which a client handles like any result without a record.
+   */
   fun duplicate(mutation: DataMutation): DataMutationResult {
-    val entity = mutation.entity_mutation?.let { storedEntity(targetIdOf(it)) }
-    val submission = mutation.submission_mutation?.let { storedSubmission(targetIdOf(it)) }
+    val entity =
+      mutation.entity_mutation
+        ?.let { storedEntity(targetIdOf(it)) }
+        ?.takeIf { mayRead(it.audit_info?.created_by.orEmpty()) }
+    val submission =
+      mutation.submission_mutation
+        ?.takeIf { mutation.entity_mutation == null }
+        ?.let { storedSubmission(targetIdOf(it)) }
+        ?.takeIf { mayRead(it.audit_info?.created_by.orEmpty()) }
     return DataMutationResult(
       entity = entity,
-      submission = if (entity == null) submission else null,
+      submission = submission,
       conflict_status = ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_CLEAN,
       commit_timestamp = entity?.commit_timestamp ?: submission?.commit_timestamp,
       duplicate = true,
     )
   }
+
+  /**
+   * Whether the caller, who can view the survey, sees a record created by user [createdBy]: any
+   * record, or only its own where collectors see their own records only ([ownRecordsOnly]).
+   */
+  private fun mayRead(createdBy: String): Boolean = !ownRecordsOnly || createdBy == access.userId
 
   /**
    * Applies [mutation] on top of the stored records and this request's earlier changes, after
