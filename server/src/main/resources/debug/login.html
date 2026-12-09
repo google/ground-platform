@@ -47,47 +47,91 @@
     // Only ever go back to one of this server's debug pages.
     const next =
       requested === '/' || /^\/debug(\/[A-Za-z0-9_\/-]*)?$/.test(requested) ? requested : '/debug';
+    const wasDenied = Boolean(params.get('denied'));
     const statusEl = document.getElementById('status');
     const button = document.getElementById('signIn');
     const show = (text) => { statusEl.textContent = text; };
+    const NOT_ADMIN = 'That account is not an administrator. Try another account.';
+    const AUTO_KEY = 'c1-debug-auto-session';
 
-    if (params.get('denied')) show('That account is not an administrator. Try another account.');
+    if (wasDenied) show(NOT_ADMIN);
 
-    async function startSession(idToken) {
+    /** Whether a session was just started without asking, so a failed one isn't retried forever. */
+    function autoStartedRecently() {
+      try {
+        const at = Number(sessionStorage.getItem(AUTO_KEY) || 0);
+        sessionStorage.setItem(AUTO_KEY, String(Date.now()));
+        return Date.now() - at < 15000;
+      } catch (e) {
+        return true;
+      }
+    }
+
+    async function startSession(user) {
       const response = await fetch('/debug/session', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ idToken }),
+        // A fresh token, so the session lasts as long as its cookie.
+        body: JSON.stringify({ idToken: await user.getIdToken(true) }),
       });
       if (response.ok) {
         window.location.replace(next);
       } else if (response.status === 403) {
-        show('That account is not an administrator. Try another account.');
+        show(NOT_ADMIN);
       } else {
         show('Sign-in was not accepted. Try again.');
       }
     }
 
+    /** The web console's Firebase settings, when this page is served on the console's site. */
+    function consoleConfig() {
+      return new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = '/firebase-config.js';
+        script.onload = () => resolve(window.COLLECT_ONE_FIREBASE_CONFIG || null);
+        script.onerror = () => resolve(null);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function serverConfig() {
+      const response = await fetch('/debug/login/config', { cache: 'no-store' });
+      return response.ok ? response.json() : {};
+    }
+
     try {
-      const config = await (await fetch('/debug/login/config', { cache: 'no-store' })).json();
-      if (!config.apiKey) {
+      let config = await consoleConfig();
+      if (!config || !config.apiKey) config = await serverConfig();
+      if (!config || !config.apiKey) {
         show('Sign-in is not set up on this server: FIREBASE_WEB_CONFIG is missing.');
       } else {
         const sdk = 'https://www.gstatic.com/firebasejs/10.12.2/';
         const { initializeApp } = await import(sdk + 'firebase-app.js');
-        const { getAuth, GoogleAuthProvider, signInWithPopup } = await import(sdk + 'firebase-auth.js');
+        const { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup } =
+          await import(sdk + 'firebase-auth.js');
         const auth = getAuth(initializeApp(config));
-        button.hidden = false;
         button.addEventListener('click', async () => {
           button.disabled = true;
           show('');
           try {
             const credential = await signInWithPopup(auth, new GoogleAuthProvider());
-            await startSession(await credential.user.getIdToken());
+            await startSession(credential.user);
           } catch (e) {
             show(e && e.message ? e.message : String(e));
           } finally {
             button.disabled = false;
+          }
+        });
+        // Someone already signed in here (to the web console on this site) isn't asked again.
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+          unsubscribe();
+          button.hidden = false;
+          if (!user || wasDenied || autoStartedRecently()) return;
+          show('Checking ' + (user.email || 'your account') + '\u2026');
+          try {
+            await startSession(user);
+          } catch (e) {
+            show(e && e.message ? e.message : String(e));
           }
         });
       }

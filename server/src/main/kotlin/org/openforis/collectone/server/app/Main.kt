@@ -46,7 +46,9 @@ import org.openforis.collectone.server.service.CollectOneBackend
  *   operations for them. Only administrators reach them: those in `ADMIN_EMAILS`, active managers
  *   of the "All users" organization, and the sample user of a local server without a passlist.
  * - `FIREBASE_WEB_CONFIG`: the Firebase web app settings (JSON) the debug UIs' sign-in page at
- *   `/debug/login` uses. The server's domain must be an authorized domain of the Firebase project.
+ *   `/debug/login` uses when opened on the server's own domain, which must then be an authorized
+ *   domain of the Firebase project. Not needed when the web console's Hosting site routes `/debug`
+ *   and `/debug/` paths to this server: the page then shares the console's settings and sign-in.
  * - `DEBUG_RESET_ENABLED`: when `true`, serves the unauthenticated `POST /debug/reset`, which
  *   replaces all data with the seed ([debugResetEnabled]). Defaults to `true` only for local `dev`
  *   runs: `false` in `firebase` mode and on Cloud Run (where `K_SERVICE` is set).

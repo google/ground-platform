@@ -99,7 +99,13 @@ class DebugAccess(
     val opensPage =
       req.method() == HttpMethod.GET && req.headers().get("accept").orEmpty().contains("text/html")
     if (!opensPage) {
-      return HttpResponse.of(status, MediaType.JSON_UTF_8, """{"error":"administrators only"}""")
+      return HttpResponse.of(
+        ResponseHeaders.builder(status)
+          .contentType(MediaType.JSON_UTF_8)
+          .add("cache-control", "no-store")
+          .build(),
+        com.linecorp.armeria.common.HttpData.ofUtf8("""{"error":"administrators only"}"""),
+      )
     }
     val next = URLEncoder.encode(req.path(), Charsets.UTF_8)
     val denied = if (status == HttpStatus.FORBIDDEN) "&denied=1" else ""
@@ -201,7 +207,11 @@ class DebugAccess(
   companion object {
     const val LOGIN_PATH = "/debug/login"
     const val SESSION_PATH = "/debug/session"
-    const val COOKIE = "c1_debug_session"
+    /**
+     * The session cookie. Firebase Hosting forwards only a cookie of this name to the server, so
+     * the debug UIs also work when a Hosting site routes `/debug/` paths here.
+     */
+    const val COOKIE = "__session"
 
     /** Firebase ID tokens last an hour. */
     private const val SESSION_SECONDS = 3600
