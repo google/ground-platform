@@ -16,7 +16,9 @@ package org.openforis.collectone.buildlogic
 import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
@@ -42,8 +44,11 @@ class AndroidAppConventionPlugin : Plugin<Project> {
         compileOptions {
           sourceCompatibility = AndroidConfig.javaVersion
           targetCompatibility = AndroidConfig.javaVersion
+          isCoreLibraryDesugaringEnabled = true
         }
       }
+      val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+      dependencies.add("coreLibraryDesugaring", libs.findLibrary("desugar-jdk-libs").get())
       // Compose Multiplatform 1.12.0 bundles AndroidX AARs whose metadata declares minCompileSdk=37
       // /
       // minAgpVersion=9.1.0, even though no API > 35 is called at runtime. Disable the strict AAR

@@ -32,6 +32,8 @@ byte-buddy = "1.18.15"
 compose-material-icons = "1.7.3"
 compose-material3 = "1.9.0"
 compose-multiplatform = "1.13.0-beta02"
+# Core library desugaring so java.time.* (used by Wire Instant, etc.) works on Android API 24-25.
+desugar-jdk-libs = "2.1.4"
 # 1.23.x runs its own Kotlin 2.0 compiler; builds pin the detekt configuration to it.
 detekt = "1.23.8"
 firebase-auth = "23.1.0"
@@ -99,6 +101,7 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
+desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
 firebase-auth = { module = "com.google.firebase:firebase-auth", version.ref = "firebase-auth" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics", version.ref = "firebase-crashlytics" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
