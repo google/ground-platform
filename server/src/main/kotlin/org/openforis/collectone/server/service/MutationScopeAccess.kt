@@ -33,6 +33,7 @@ private const val LIBRARIES = "libraries"
  */
 internal fun Access.sendsMutationsIn(reader: CollectOneStoreReader, scope: String): Boolean {
   if (isAdmin) return true
+  if (scope == FeedbackServiceImpl.FEEDBACK_SCOPE) return true
   val parts = scope.split('/')
   val id = parts.getOrNull(1).orEmpty()
   if (id.isBlank()) return false

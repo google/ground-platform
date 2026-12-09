@@ -29,6 +29,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
+import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.client.offline.OfflineRegionClient
 import org.openforis.collectone.app.client.offline.UnavailableOfflineRegionClient
 import org.openforis.collectone.app.client.push.AndroidPushSubscriptionRegistry
@@ -159,6 +160,9 @@ object MobileSyncRuntime {
           },
           offlineRegionClient = { isOnline -> offlineRegionClient(appContext, isOnline) },
           localDatabase = { AndroidSqlDriverFactory(appContext) },
+          deviceInfoProvider = {
+            defaultDeviceInfoProvider(appContext.getString(R.string.app_version_name).trim())
+          },
           submissionAttachments = { androidSubmissionAttachmentRepository(appContext) },
         )
       return startKoin { modules(mobileModules(resolvedUrl, platform)) }

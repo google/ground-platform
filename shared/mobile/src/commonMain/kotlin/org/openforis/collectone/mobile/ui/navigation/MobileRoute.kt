@@ -104,3 +104,19 @@ val MobileRoute.appScreen: AppScreen
       MobileRoute.DataCollection,
       is MainSurveyPage -> AppScreen.MAIN_SURVEY
     }
+
+/** Static, data-free UI element identifier used as the fallback for in-app feedback. */
+fun MobileRoute.feedbackElementId(): String =
+  when (this) {
+    MobileRoute.SignIn -> "mobile.screen.sign_in"
+    MobileRoute.TermsOfService -> "mobile.screen.terms_of_service"
+    MobileRoute.DownloadSurvey -> "mobile.screen.download_survey"
+    MobileRoute.MainSurvey -> "mobile.screen.main_survey"
+    MobileRoute.DataCollection -> "mobile.screen.data_collection"
+    MobileRoute.DownloadedSurveys -> "mobile.screen.downloaded_surveys"
+    MobileRoute.Uploads -> "mobile.screen.uploads"
+    MobileRoute.OfflineMaps -> "mobile.screen.offline_maps"
+    MobileRoute.Settings -> "mobile.screen.settings"
+    MobileRoute.About -> "mobile.screen.about"
+    MobileRoute.LocalDatabase -> "mobile.screen.local_database"
+  }

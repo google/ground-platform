@@ -48,6 +48,11 @@ import openforis.collectone.v1.data.RecordImpactEventsRequest
 import openforis.collectone.v1.data.RecordImpactEventsResponse
 import openforis.collectone.v1.data.ReleasePlotLockRequest
 import openforis.collectone.v1.data.ReleasePlotLockResponse
+import openforis.collectone.v1.feedback.FeedbackServiceServer
+import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
+import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadResponse
+import openforis.collectone.v1.feedback.SubmitFeedbackRequest
+import openforis.collectone.v1.feedback.SubmitFeedbackResponse
 import openforis.collectone.v1.library.GetLibraryRequest
 import openforis.collectone.v1.library.GetLibraryResponse
 import openforis.collectone.v1.library.GetResolvedLibraryRequest
@@ -125,6 +130,8 @@ class CollectOneGrpcClient(
   val syncService: SyncServiceServer? = null,
   /** `ClientVersionService`, or null when the service doesn't expose version policies. */
   val clientVersionService: ClientVersionServiceServer? = null,
+  /** `FeedbackService`, or null when the service doesn't accept in-app feedback. */
+  val feedbackService: FeedbackServiceServer? = null,
 ) {
   // ---------------------------------------------------------------------------
   // SyncService RPCs
@@ -316,4 +323,17 @@ class CollectOneGrpcClient(
   ): UpdateClientVersionPolicyResponse =
     checkNotNull(clientVersionService) { "ClientVersionService not configured" }
       .UpdateClientVersionPolicy(request)
+
+  // ---------------------------------------------------------------------------
+  // FeedbackService RPCs
+  // ---------------------------------------------------------------------------
+
+  suspend fun submitFeedback(request: SubmitFeedbackRequest): SubmitFeedbackResponse =
+    checkNotNull(feedbackService) { "FeedbackService not configured" }.SubmitFeedback(request)
+
+  suspend fun prepareFeedbackMediaUpload(
+    request: PrepareFeedbackMediaUploadRequest
+  ): PrepareFeedbackMediaUploadResponse =
+    checkNotNull(feedbackService) { "FeedbackService not configured" }
+      .PrepareFeedbackMediaUpload(request)
 }

@@ -78,6 +78,7 @@ wire {
     include("shared/protos/common/*.proto")
     include("shared/protos/forms/*.proto")
     include("shared/protos/data/*.proto")
+    include("shared/protos/feedback/*.proto")
     include("shared/protos/survey/*.proto")
     include("shared/protos/library/*.proto")
     include("shared/protos/userdata/*.proto")

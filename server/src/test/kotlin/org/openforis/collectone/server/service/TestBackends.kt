@@ -22,6 +22,7 @@ import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.data.TestSpannerEmulator
+import org.openforis.collectone.server.media.MediaStore
 
 /**
  * JUnit tag of the tests that need the Spanner emulator. `./gradlew test` skips them, and
@@ -45,4 +46,5 @@ fun devTest(block: suspend TestScope.() -> Unit): TestResult =
  * A backend over an [InMemoryDataStore] loaded with the bundled sample seed, for unit tests that
  * don't need Spanner.
  */
-fun sampleBackend(): CollectOneBackend = CollectOneBackend(InMemoryDataStore(loadSeed(null)))
+fun sampleBackend(mediaStore: MediaStore? = null): CollectOneBackend =
+  CollectOneBackend(InMemoryDataStore(loadSeed(null)), mediaStore = mediaStore)

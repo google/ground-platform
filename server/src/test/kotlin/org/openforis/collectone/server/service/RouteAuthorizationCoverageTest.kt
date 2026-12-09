@@ -55,6 +55,10 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
 import openforis.collectone.v1.data.RecordImpactEventsRequest
 import openforis.collectone.v1.data.ReleasePlotLockRequest
+import openforis.collectone.v1.feedback.FeedbackCategory
+import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
+import openforis.collectone.v1.feedback.SubmitFeedbackRequest
 import openforis.collectone.v1.library.GetLibraryRequest
 import openforis.collectone.v1.library.GetResolvedLibraryRequest
 import openforis.collectone.v1.library.ListLibrariesRequest
@@ -122,7 +126,8 @@ class RouteAuthorizationCoverageTest {
   @BeforeTest
   fun start() {
     mediaDir = Files.createTempDirectory("route-authz-media")
-    backend = sampleBackend()
+    val localMediaStore = LocalMediaStore(mediaDir, serverUrl = "http://127.0.0.1")
+    backend = sampleBackend(mediaStore = localMediaStore)
     runBlocking(asDevelopmentCaller) {
       backend.MutateData(
         MutateDataRequest(
@@ -159,7 +164,7 @@ class RouteAuthorizationCoverageTest {
         backend = backend,
         port = 0,
         authenticator = strictAuthenticator,
-        localMediaStore = LocalMediaStore(mediaDir, serverUrl = "http://127.0.0.1"),
+        localMediaStore = localMediaStore,
       )
     server.start().join()
   }
@@ -845,6 +850,43 @@ private fun reportingAndClientAuthenticatedUserProbes(): Map<String, Authenticat
       AuthenticatedUserRpcProbe(
         encoder = {
           GetClientVersionPolicyRequest.ADAPTER.encode(GetClientVersionPolicyRequest())
+        },
+        verifyOutsiderResponse = { _, _ -> },
+      ),
+  ) + feedbackAuthenticatedUserProbes()
+
+private fun feedbackAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.feedback.FeedbackService/SubmitFeedback" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          SubmitFeedbackRequest.ADAPTER.encode(
+            SubmitFeedbackRequest(
+              mutations =
+                listOf(
+                  FeedbackMutation(
+                    feedback_id = "00000000-0000-0000-0000-000000000101",
+                    category = FeedbackCategory.FEEDBACK_CATEGORY_BUG,
+                    description = "Button does not respond",
+                    ui_element_id = "mobile.map.layers_button",
+                  )
+                )
+            )
+          )
+        },
+        verifyOutsiderResponse = { _, _ -> },
+      ),
+    "openforis.collectone.v1.feedback.FeedbackService/PrepareFeedbackMediaUpload" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          PrepareFeedbackMediaUploadRequest.ADAPTER.encode(
+            PrepareFeedbackMediaUploadRequest(
+              feedback_id = "00000000-0000-0000-0000-000000000101",
+              sha256_hash = "a".repeat(64),
+              mime_type = "image/jpeg",
+              byte_size = 1024L,
+            )
+          )
         },
         verifyOutsiderResponse = { _, _ -> },
       ),

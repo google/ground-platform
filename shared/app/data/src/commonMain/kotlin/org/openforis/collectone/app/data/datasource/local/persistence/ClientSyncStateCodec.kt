@@ -168,6 +168,8 @@ object ClientSyncStateCodec {
         base.copy(scope_id = target.organizationId, organization_mutation = payload.mutation)
       target is MutationTarget.Library && payload is MutationPayload.Library ->
         base.copy(scope_id = target.organizationId, library_mutation = payload.mutation)
+      target is MutationTarget.Feedback && payload is MutationPayload.Feedback ->
+        base.copy(scope_id = target.scope, feedback_mutation = payload.mutation)
       else -> error("Mismatched target $target and payload $payload")
     }
   }
@@ -185,6 +187,7 @@ object ClientSyncStateCodec {
         ?: r.library_mutation?.let {
           MutationTarget.Library(r.scope_id) to MutationPayload.Library(it)
         }
+        ?: r.feedback_mutation?.let { MutationTarget.Feedback to MutationPayload.Feedback(it) }
         ?: return null
     return PendingMutation(
       mutationId = r.mutation_id,

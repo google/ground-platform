@@ -22,6 +22,7 @@ import openforis.collectone.v1.data.MutationLogRecord
 import openforis.collectone.v1.data.PlaceRecord
 import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.feedback.FeedbackReport
 import openforis.collectone.v1.library.ConceptDef
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.Organization
@@ -56,6 +57,7 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private val submissions = linkedMapOf<String, LinkedHashMap<String, SubmissionRecord>>()
   private val plotLocks = linkedMapOf<Pair<String, String>, PlotLock>()
   private val impactEvents = linkedMapOf<String, ImpactEvent>()
+  private val feedbackReports = linkedMapOf<String, FeedbackReport>()
   private val auditRecords = linkedMapOf<String, AuditRecord>()
   private val places = mutableListOf<PlaceRecord>()
   private val mutationLogs = mutableListOf<MutationLogRecord>()
@@ -119,6 +121,7 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     submissions.clear()
     plotLocks.clear()
     impactEvents.clear()
+    feedbackReports.clear()
     auditRecords.clear()
     places.clear()
     mutationLogs.clear()
@@ -220,6 +223,8 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
     override fun appliedWatermarks(clientId: String) =
       watermarks.filterKeys { it.first == clientId }.values.toList()
+
+    override fun feedbackReports() = feedbackReports.values.toList()
   }
 
   private open inner class Reader : BaseReader() {
@@ -365,6 +370,10 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
     override fun putImpactEvent(event: ImpactEvent) {
       writes += { ts -> impactEvents[event.event_id] = event.copy(commit_timestamp = ts) }
+    }
+
+    override fun putFeedbackReport(report: FeedbackReport) {
+      writes += { ts -> feedbackReports[report.feedback_id] = report.copy(commit_timestamp = ts) }
     }
 
     override fun putUser(user: UserAccount) {

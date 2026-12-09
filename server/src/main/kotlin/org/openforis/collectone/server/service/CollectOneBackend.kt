@@ -16,6 +16,7 @@ package org.openforis.collectone.server.service
 import com.squareup.wire.Instant
 import openforis.collectone.v1.data.DataServiceServer
 import openforis.collectone.v1.data.EntityRecord
+import openforis.collectone.v1.feedback.FeedbackServiceServer
 import openforis.collectone.v1.library.LibraryServiceServer
 import openforis.collectone.v1.survey.CachedProfile
 import openforis.collectone.v1.survey.GeoDataServiceServer
@@ -90,6 +91,7 @@ private constructor(
   data: DataServiceImpl,
   geoData: GeoDataServiceImpl,
   private val clientVersions: ClientVersionServiceImpl,
+  feedback: FeedbackServiceImpl,
 ) :
   SurveyServiceServer by surveys,
   OrganizationServiceServer by organizations,
@@ -97,6 +99,7 @@ private constructor(
   DataServiceServer by data,
   GeoDataServiceServer by geoData,
   ClientVersionServiceServer by clientVersions,
+  FeedbackServiceServer by feedback,
   SyncServiceServer by ListBackedSyncService(
     surveyService = surveys,
     organizationService = organizations,
@@ -157,6 +160,7 @@ private constructor(
     ),
     GeoDataServiceImpl(store, earthEngineTileClient, imageryAnalytics),
     ClientVersionServiceImpl(store, defaultMobileClientVersionPolicy),
+    FeedbackServiceImpl(store, collaborators.mediaStore),
   )
 
   /** Current effective mobile client version policy (cached for fast interceptor access). */

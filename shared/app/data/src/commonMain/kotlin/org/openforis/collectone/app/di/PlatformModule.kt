@@ -21,6 +21,7 @@ import org.koin.core.module.dsl.withOptions
 import org.koin.dsl.module
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
+import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.client.offline.OfflineRegionClient
 import org.openforis.collectone.app.client.offline.defaultOfflineRegionClient
 import org.openforis.collectone.app.client.pdf.PdfExportClient
@@ -33,6 +34,7 @@ import org.openforis.collectone.app.client.storage.defaultDeviceStorageClient
 import org.openforis.collectone.app.data.datasource.local.persistence.LocalDatabaseConnection
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 
 /**
@@ -61,6 +63,7 @@ fun platformModule(
   offlineRegionClient: (isOnline: () -> Boolean) -> OfflineRegionClient =
     ::defaultOfflineRegionClient,
   deviceStorageClient: () -> DeviceStorageClient = ::defaultDeviceStorageClient,
+  deviceInfoProvider: () -> DeviceInfoProvider = { defaultDeviceInfoProvider() },
   /**
    * Keeps the signed-in account (and its Terms of Service acceptance) between launches, for hosts
    * without a [localDatabase] that still keep it elsewhere (the web console, in the browser's
@@ -82,6 +85,7 @@ fun platformModule(
     offlineRegionClient(connectivity::isOnline)
   }
   single { deviceStorageClient() }
+  single<DeviceInfoProvider> { deviceInfoProvider() }
   single<Clock> { Clock.System }
   signedInSessionStore?.let { create -> single<SignedInSessionStore> { create() } }
   submissionAttachments?.let { create -> single<SubmissionAttachmentRepository> { create() } }

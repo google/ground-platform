@@ -22,6 +22,7 @@ import "google/protobuf/timestamp.proto";
 import "shared/protos/data/data_mutation.proto";
 import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/submission_record.proto";
+import "shared/protos/feedback/feedback_service.proto";
 import "shared/protos/library/library_service.proto";
 import "shared/protos/survey/acl.proto";
 import "shared/protos/survey/organization.proto";
@@ -135,6 +136,8 @@ message PendingMutationRecord {
     openforis.collectone.v1.survey.OrganizationMutation organization_mutation = 6;
     // `MutateLibrary` for `scope_id` (an organization ID).
     openforis.collectone.v1.library.LibraryMutation library_mutation = 7;
+    // `SubmitFeedback` (in-app feedback report, unscoped to any survey).
+    openforis.collectone.v1.feedback.FeedbackMutation feedback_mutation = 17;
   }
 
   // Survey or organization ID the target RPC is scoped to.

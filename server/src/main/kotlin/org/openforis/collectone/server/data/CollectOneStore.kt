@@ -22,6 +22,7 @@ import openforis.collectone.v1.data.MutationLogRecord
 import openforis.collectone.v1.data.PlaceRecord
 import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.feedback.FeedbackReport
 import openforis.collectone.v1.library.ConceptDef
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.CachedProfile
@@ -231,6 +232,8 @@ interface CollectOneStoreReader {
 
   /** Highest applied `client_seq` per scope for [clientId]. */
   fun appliedWatermarks(clientId: String): List<AppliedMutationWatermark>
+
+  fun feedbackReports(): List<FeedbackReport>
 }
 
 /**
@@ -272,6 +275,8 @@ interface CollectOneStoreWriter : CollectOneStoreReader {
   fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?)
 
   fun putImpactEvent(event: ImpactEvent)
+
+  fun putFeedbackReport(report: FeedbackReport)
 
   fun putUser(user: UserAccount)
 

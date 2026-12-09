@@ -1,0 +1,127 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.feedback;
+
+import "google/protobuf/timestamp.proto";
+
+// Receives offline-queued in-app feedback reports and prepares signed upload
+// URLs for optional pre-sheet screenshots.
+service FeedbackService {
+  // Persists one or more idempotent user feedback reports.
+  rpc SubmitFeedback(SubmitFeedbackRequest) returns (SubmitFeedbackResponse);
+
+  // Prepares a content-addressed signed upload URL for a feedback screenshot.
+  rpc PrepareFeedbackMediaUpload(PrepareFeedbackMediaUploadRequest) returns (PrepareFeedbackMediaUploadResponse);
+}
+
+// High-level classification selected by the user in the feedback bottom sheet.
+enum FeedbackCategory {
+  FEEDBACK_CATEGORY_UNSPECIFIED = 0;
+  FEEDBACK_CATEGORY_BUG = 1;
+  FEEDBACK_CATEGORY_IMPROVEMENT = 2;
+}
+
+// Device and build metadata captured alongside a feedback report.
+message DeviceDiagnostics {
+  string device_name = 1;
+  string os_version = 2;
+  string app_version = 3;
+}
+
+// Persisted server-side representation of a user feedback report.
+message FeedbackReport {
+  string feedback_id = 1;
+  FeedbackCategory category = 2;
+  string description = 3;
+
+  // Static Compose UI element identifier (never contains user data).
+  string ui_element_id = 4;
+
+  DeviceDiagnostics diagnostics = 5;
+
+  // Optional content-addressed screenshot metadata.
+  string screenshot_sha256 = 6;
+  string screenshot_mime_type = 7;
+  string screenshot_media_uri = 8;
+
+  // Authenticated caller user ID stamped by the server.
+  string reporter_user_id = 9;
+
+  // Client-side timestamp when the user submitted the report offline.
+  google.protobuf.Timestamp client_timestamp = 10;
+
+  // Authoritative server commit timestamp.
+  google.protobuf.Timestamp commit_timestamp = 11;
+}
+
+// A single idempotent offline-queued feedback mutation.
+message FeedbackMutation {
+  string feedback_id = 1;
+  FeedbackCategory category = 2;
+  string description = 3;
+
+  // Static Compose UI element identifier (never contains user data).
+  string ui_element_id = 4;
+
+  DeviceDiagnostics diagnostics = 5;
+
+  // Optional content-addressed screenshot metadata (uploaded separately).
+  string screenshot_sha256 = 6;
+  string screenshot_mime_type = 7;
+
+  // Client-generated UUID from the offline outbox.
+  string mutation_id = 8;
+
+  // Client-side timestamp when the mutation was recorded offline.
+  google.protobuf.Timestamp client_timestamp = 9;
+
+  // Stable identifier of the client install that recorded the mutation.
+  string client_id = 10;
+
+  // Monotonically increasing sequence number of the mutation within `client_id`.
+  int64 client_seq = 11;
+}
+
+message SubmitFeedbackRequest {
+  repeated FeedbackMutation mutations = 1;
+}
+
+message SubmitFeedbackResult {
+  string feedback_id = 1;
+  google.protobuf.Timestamp commit_timestamp = 2;
+  bool duplicate = 3;
+}
+
+message SubmitFeedbackResponse {
+  repeated SubmitFeedbackResult results = 1;
+  google.protobuf.Timestamp commit_timestamp = 2;
+}
+
+message PrepareFeedbackMediaUploadRequest {
+  string feedback_id = 1;
+  string sha256_hash = 2;
+  string mime_type = 3;
+  int64 byte_size = 4;
+}
+
+message PrepareFeedbackMediaUploadResponse {
+  string upload_url = 1;
+  string media_uri = 2;
+  bool already_exists = 3;
+}

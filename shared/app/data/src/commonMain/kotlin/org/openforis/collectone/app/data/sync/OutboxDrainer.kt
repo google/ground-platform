@@ -24,6 +24,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.GetAppliedMutationsRequest
 import openforis.collectone.v1.data.MutateDataRequest
+import openforis.collectone.v1.feedback.SubmitFeedbackRequest
 import openforis.collectone.v1.library.MutateLibraryRequest
 import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateSurveyRequest
@@ -213,6 +214,7 @@ class OutboxDrainer(
       is MutationTarget.Library ->
         libraryBase(target.organizationId)?.takeUnless { it.is_deleted }?.version ?: 0L
       is MutationTarget.Survey -> 0L
+      is MutationTarget.Feedback -> 0L
     }
 
   /** Drops pending mutations the server reports as applied and rebases their records. */
@@ -389,6 +391,7 @@ class OutboxDrainer(
       is MutationTarget.Survey -> sendSurvey(target, batch, clientId)
       is MutationTarget.Organization -> sendOrganization(target, batch, clientId)
       is MutationTarget.Library -> sendLibrary(target, batch, clientId)
+      is MutationTarget.Feedback -> sendFeedback(batch, clientId)
     }
 
   /**
@@ -544,6 +547,24 @@ class OutboxDrainer(
       accept = { rebaser, response -> response.library?.let(rebaser::acceptLibrary) },
     )
 
+  private suspend fun sendFeedback(
+    batch: List<PendingMutation>,
+    clientId: String,
+  ): (LocalStoreTransaction) -> Unit =
+    sendStamped<MutationPayload.Feedback, _, _>(
+      batch = batch,
+      stamp = { payload, m ->
+        payload.mutation.copy(
+          mutation_id = m.mutationId,
+          client_id = clientId,
+          client_seq = m.clientSeq,
+          client_timestamp = m.clientTimestamp,
+        )
+      },
+      rpc = { grpcClient.submitFeedback(SubmitFeedbackRequest(mutations = it)) },
+      accept = { _, _ -> },
+    )
+
   private fun LocalStoreTransaction.markBatch(
     batch: List<PendingMutation>,
     state: OutboxState,
@@ -622,6 +643,7 @@ internal fun LocalStoreTransaction.rebaseRecords(mutations: List<PendingMutation
         is MutationTarget.Survey -> rebaser.rebaseSurvey(target.surveyId)
         is MutationTarget.Organization -> rebaser.rebaseOrganization(target.organizationId)
         is MutationTarget.Library -> rebaser.rebaseLibrary(target.organizationId)
+        is MutationTarget.Feedback -> Unit
       }
     }
 }

@@ -17,6 +17,7 @@ package org.openforis.collectone.app.data.datasource.local.store
 
 import com.squareup.wire.Instant
 import openforis.collectone.v1.data.DataMutation
+import openforis.collectone.v1.feedback.FeedbackMutation
 import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.SurveyAcl
@@ -59,6 +60,12 @@ sealed interface MutationTarget {
     override val scope: String
       get() = "libraries/$organizationId"
   }
+
+  /** `SubmitFeedback` for offline-queued in-app feedback reports. */
+  data object Feedback : MutationTarget {
+    override val scope: String
+      get() = "feedback"
+  }
 }
 
 /**
@@ -73,6 +80,8 @@ sealed interface MutationPayload {
   data class Organization(val mutation: OrganizationMutation) : MutationPayload
 
   data class Library(val mutation: LibraryMutation) : MutationPayload
+
+  data class Feedback(val mutation: FeedbackMutation) : MutationPayload
 }
 
 /** Lifecycle of a [PendingMutation] in the outbox. */

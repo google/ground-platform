@@ -14,14 +14,28 @@
 package org.openforis.collectone.app.client.media
 
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
+import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.sync.media.MediaUploadPreparer
 import org.openforis.collectone.app.data.sync.media.PreparedMediaUpload
+import org.openforis.collectone.app.domain.repository.FEEDBACK_MEDIA_SURVEY_ID
 import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 
 /** [MediaUploadPreparer] over the user data service. */
 class GrpcMediaUploadPreparer(private val client: CollectOneGrpcClient) : MediaUploadPreparer {
   override suspend fun prepare(upload: PendingMediaUpload): PreparedMediaUpload {
+    if (upload.surveyId == FEEDBACK_MEDIA_SURVEY_ID) {
+      val response =
+        client.prepareFeedbackMediaUpload(
+          PrepareFeedbackMediaUploadRequest(
+            feedback_id = upload.submissionId,
+            sha256_hash = upload.sha256,
+            mime_type = upload.mimeType,
+            byte_size = upload.sizeBytes,
+          )
+        )
+      return PreparedMediaUpload(response.upload_url, response.already_exists)
+    }
     val response =
       client.prepareMediaUpload(
         PrepareMediaUploadRequest(

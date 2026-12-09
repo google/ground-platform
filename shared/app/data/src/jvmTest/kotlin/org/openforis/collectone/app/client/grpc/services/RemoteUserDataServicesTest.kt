@@ -31,6 +31,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import openforis.collectone.v1.data.DataServiceServer
+import openforis.collectone.v1.feedback.FeedbackServiceServer
 import openforis.collectone.v1.library.LibraryServiceServer
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.GetSurveyResponse
@@ -72,6 +73,7 @@ class RemoteUserDataServicesTest {
         LibraryServiceServer::class.java to client.libraryService,
         DataServiceServer::class.java to client.dataService,
         ClientVersionServiceServer::class.java to requireNotNull(client.clientVersionService),
+        FeedbackServiceServer::class.java to requireNotNull(client.feedbackService),
       )
     var rpcCount = 0
     for ((serviceInterface, implementation) in services) {
@@ -85,7 +87,7 @@ class RemoteUserDataServicesTest {
         rpcCount++
       }
     }
-    assertEquals(36, rpcCount)
+    assertEquals(38, rpcCount)
   }
 
   @Test

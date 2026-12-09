@@ -27,6 +27,7 @@ import openforis.collectone.v1.data.MutationLogRecord
 import openforis.collectone.v1.data.PlaceRecord
 import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.feedback.FeedbackReport
 import openforis.collectone.v1.library.ConceptDef
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.AclEntry
@@ -282,6 +283,11 @@ internal open class SpannerDataReader(
   override fun impactEvents() =
     all("SELECT Record, CommitTs FROM ImpactEvents") {
       decode(ImpactEvent.ADAPTER, it).copy(commit_timestamp = it.commitTs())
+    }
+
+  override fun feedbackReports() =
+    all("SELECT Record, CommitTs FROM FeedbackReports ORDER BY CommitTs DESC, FeedbackId") {
+      decode(FeedbackReport.ADAPTER, it).copy(commit_timestamp = it.commitTs())
     }
 
   override fun auditRecords() =
