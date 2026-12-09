@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.ui.controls.toggleable
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.surveyeditor_nav_imagery_sources
 import org.openforis.collectone.web.resources.wizard_imagery_added_by
 import org.openforis.collectone.web.resources.wizard_imagery_built_in
 import org.openforis.collectone.web.resources.wizard_imagery_default_only
@@ -45,9 +47,8 @@ import org.openforis.collectone.web.resources.wizard_imagery_offline_available
 import org.openforis.collectone.web.resources.wizard_imagery_online_only
 import org.openforis.collectone.web.resources.wizard_imagery_source_all_users
 import org.openforis.collectone.web.resources.wizard_imagery_supporting_field
-import org.openforis.collectone.web.resources.wizard_imagery_title
 import org.openforis.collectone.web.resources.wizard_purpose_source_organization
-import org.openforis.collectone.web.ui.common.SectionLabel
+import org.openforis.collectone.web.ui.common.PaneScaffold
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsUiState
 
@@ -135,19 +136,16 @@ fun SurveyImageryOptionList(
   }
 }
 
-/** Basemap & reference imagery section on the Survey editor's Details pane. */
+/** Basemap & reference imagery pane in the Survey editor. */
 @Composable
-internal fun SurveyImagerySection(
+internal fun SurveyImageryPane(
   uiState: SurveyDetailsUiState,
   actions: SurveyDetailsActions,
 ) {
-  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    SectionLabel(stringResource(Res.string.wizard_imagery_title))
-    Text(
-      text = stringResource(Res.string.wizard_imagery_supporting_field),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+  PaneScaffold(
+    title = stringResource(Res.string.surveyeditor_nav_imagery_sources),
+    subtitle = stringResource(Res.string.wizard_imagery_supporting_field),
+  ) {
     SurveyImageryOptionList(
       allUsersImagerySources = uiState.allUsersImagerySources,
       organizationImagerySources = uiState.organizationImagerySources,
@@ -155,6 +153,7 @@ internal fun SurveyImagerySection(
       selectedSourceIds = uiState.details.imagerySourceIds,
       onToggle = actions::toggleImagerySource,
       enabled = !uiState.isReadOnly,
+      modifier = Modifier.widthIn(max = 760.dp),
     )
   }
 }

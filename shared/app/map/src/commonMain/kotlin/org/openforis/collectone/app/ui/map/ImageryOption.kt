@@ -62,9 +62,9 @@ data class ImageryOption(
 )
 
 /**
- * Dense flat list of imagery layers: a borderless column of compact rows (title, supporting text,
- * and a switch) without an outer card container. The whole row toggles its option. Shared by the
- * basemap selector of the mobile app and the web dashboard ([LayersSelectorContent]).
+ * Flat list of imagery layers: a borderless column of rows (title, supporting text, and a switch)
+ * without an outer card container. The whole row toggles its option. Shared by the basemap selector
+ * of the mobile app and the web dashboard ([LayersSelectorContent]).
  */
 @Composable
 fun ImageryOptionList(
@@ -76,7 +76,8 @@ fun ImageryOptionList(
     modifier =
       modifier.fillMaxWidth().semantics {
         collectionInfo = CollectionInfo(rowCount = options.size, columnCount = 1)
-      }
+      },
+    verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     options.forEachIndexed { index, option ->
       key(option.key) {
@@ -99,8 +100,7 @@ fun ImageryOptionList(
               ),
             badge = option.badge,
             badgeTone = option.badgeTone,
-            minHeight = DenseImageryRowMinHeight,
-            contentPadding = PaddingValues(vertical = 2.dp),
+            contentPadding = PaddingValues(vertical = 4.dp),
           ) {
             // The row handles the click, so the switch has no touch target of its own to pad the
             // row.
@@ -158,7 +158,6 @@ fun <T> CompactImageryList(
 }
 
 private val CompactImageryRowMinHeight = 48.dp
-private val DenseImageryRowMinHeight = 40.dp
 
 /**
  * A dense row of a [CompactImageryList] or [ImageryOptionList]: a title with an optional badge,

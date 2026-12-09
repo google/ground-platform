@@ -319,6 +319,8 @@ private fun SurveyEditorUiState.has(section: SurveyEditorSection): Boolean =
     is SurveyEditorSection.Form -> forms.any { it.key == section.key }
     is SurveyEditorSection.Dataset -> datasets.any { it.key == section.key }
     SurveyEditorSection.Details,
+    SurveyEditorSection.Purposes,
+    SurveyEditorSection.ImagerySources,
     SurveyEditorSection.Sharing -> true
   }
 

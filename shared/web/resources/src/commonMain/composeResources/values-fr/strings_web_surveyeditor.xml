@@ -152,6 +152,8 @@
   <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Détails de l’enquête</string>
+  <string name="surveyeditor_nav_purposes">Finalités</string>
+  <string name="surveyeditor_nav_imagery_sources">Sources d’imagerie</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Partage</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->

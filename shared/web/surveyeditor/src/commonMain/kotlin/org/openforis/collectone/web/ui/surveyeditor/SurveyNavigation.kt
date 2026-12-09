@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DragIndicator
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Person
@@ -81,6 +82,8 @@ import org.openforis.collectone.web.resources.surveyeditor_nav_move_up
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_data_tables
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_forms
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_map_layers
+import org.openforis.collectone.web.resources.surveyeditor_nav_imagery_sources
+import org.openforis.collectone.web.resources.surveyeditor_nav_purposes
 import org.openforis.collectone.web.resources.surveyeditor_nav_sharing
 import org.openforis.collectone.web.resources.surveyeditor_nav_survey_details
 import org.openforis.collectone.web.resources.surveyeditor_untitled
@@ -114,21 +117,7 @@ internal fun SurveyNavigation(
       modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-      NavItem(
-        label = stringResource(Res.string.surveyeditor_nav_survey_details),
-        icon = Icons.Outlined.Info,
-        selected = uiState.section == SurveyEditorSection.Details,
-        onClick = { navigationActions.select(SurveyEditorSection.Details) },
-        hasIssues = uiState.detailsIssues.isNotEmpty(),
-      )
-      NavItem(
-        label = stringResource(Res.string.surveyeditor_nav_sharing),
-        icon = Icons.Outlined.Person,
-        selected = uiState.section == SurveyEditorSection.Sharing,
-        onClick = { navigationActions.select(SurveyEditorSection.Sharing) },
-        trailing = "${uiState.sharing.collaborators.size + 1}",
-        hasIssues = uiState.sharingIssues.isNotEmpty(),
-      )
+      SurveySettingsNavItems(uiState = uiState, navigationActions = navigationActions)
 
       NavHeading(
         stringResource(Res.string.surveyeditor_nav_forms),
@@ -180,6 +169,40 @@ internal fun SurveyNavigation(
       )
     }
   }
+}
+
+@Composable
+private fun SurveySettingsNavItems(
+  uiState: SurveyEditorUiState,
+  navigationActions: SurveyNavigationActions,
+) {
+  NavItem(
+    label = stringResource(Res.string.surveyeditor_nav_survey_details),
+    icon = Icons.Outlined.Info,
+    selected = uiState.section == SurveyEditorSection.Details,
+    onClick = { navigationActions.select(SurveyEditorSection.Details) },
+    hasIssues = uiState.detailsIssues.isNotEmpty(),
+  )
+  NavItem(
+    label = stringResource(Res.string.surveyeditor_nav_purposes),
+    icon = Icons.Outlined.Flag,
+    selected = uiState.section == SurveyEditorSection.Purposes,
+    onClick = { navigationActions.select(SurveyEditorSection.Purposes) },
+  )
+  NavItem(
+    label = stringResource(Res.string.surveyeditor_nav_imagery_sources),
+    icon = Icons.Outlined.Layers,
+    selected = uiState.section == SurveyEditorSection.ImagerySources,
+    onClick = { navigationActions.select(SurveyEditorSection.ImagerySources) },
+  )
+  NavItem(
+    label = stringResource(Res.string.surveyeditor_nav_sharing),
+    icon = Icons.Outlined.Person,
+    selected = uiState.section == SurveyEditorSection.Sharing,
+    onClick = { navigationActions.select(SurveyEditorSection.Sharing) },
+    trailing = "${uiState.sharing.collaborators.size + 1}",
+    hasIssues = uiState.sharingIssues.isNotEmpty(),
+  )
 }
 
 @Composable

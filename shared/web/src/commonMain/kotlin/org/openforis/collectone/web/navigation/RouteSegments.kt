@@ -24,6 +24,8 @@ import org.openforis.collectone.web.ui.organization.OrganizationTab
  * none (`null`), so its URL stays short.
  */
 object RouteSegments {
+  private const val PURPOSES = "purposes"
+  private const val IMAGERY_SOURCES = "imagery-sources"
   private const val SHARING = "sharing"
   private const val FORMS = "forms"
   private const val DATASETS = "datasets"
@@ -52,21 +54,29 @@ object RouteSegments {
   fun of(section: SurveyEditorSection): String? =
     when (section) {
       SurveyEditorSection.Details -> null
+      SurveyEditorSection.Purposes -> PURPOSES
+      SurveyEditorSection.ImagerySources -> IMAGERY_SOURCES
       SurveyEditorSection.Sharing -> SHARING
       is SurveyEditorSection.Form -> "$FORMS/${section.key}"
       is SurveyEditorSection.Dataset -> "$DATASETS/${section.key}"
     }
 
   /** The Survey editor section named by [segment], or `null` if it names none. */
-  fun editorSection(segment: String): SurveyEditorSection? {
-    if (segment == SHARING) return SurveyEditorSection.Sharing
-    val kind = segment.substringBefore('/')
-    val key = segment.substringAfter('/', missingDelimiterValue = "")
-    if (key.isEmpty()) return null
-    return when (kind) {
-      FORMS -> SurveyEditorSection.Form(key)
-      DATASETS -> SurveyEditorSection.Dataset(key)
-      else -> null
+  fun editorSection(segment: String): SurveyEditorSection? =
+    when (segment) {
+      PURPOSES -> SurveyEditorSection.Purposes
+      IMAGERY_SOURCES -> SurveyEditorSection.ImagerySources
+      SHARING -> SurveyEditorSection.Sharing
+      else -> {
+        val kind = segment.substringBefore('/')
+        val key = segment.substringAfter('/', missingDelimiterValue = "")
+        if (key.isEmpty()) null
+        else
+          when (kind) {
+            FORMS -> SurveyEditorSection.Form(key)
+            DATASETS -> SurveyEditorSection.Dataset(key)
+            else -> null
+          }
+      }
     }
-  }
 }

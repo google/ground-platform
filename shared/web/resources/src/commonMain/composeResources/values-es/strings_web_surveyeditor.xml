@@ -152,6 +152,8 @@
   <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Detalles de la encuesta</string>
+  <string name="surveyeditor_nav_purposes">Propósitos</string>
+  <string name="surveyeditor_nav_imagery_sources">Fuentes de imágenes</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Compartir</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->

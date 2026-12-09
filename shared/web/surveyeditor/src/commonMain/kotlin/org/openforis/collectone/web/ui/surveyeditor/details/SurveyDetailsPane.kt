@@ -79,7 +79,6 @@ import org.openforis.collectone.web.resources.surveyeditor_nav_survey_details
 import org.openforis.collectone.web.resources.surveyeditor_untitled_survey
 import org.openforis.collectone.web.ui.common.PaneScaffold
 import org.openforis.collectone.web.ui.common.SectionLabel
-import org.openforis.collectone.web.ui.surveyeditor.PurposeActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyLifecycleActions
@@ -93,7 +92,6 @@ internal fun SurveyDetailsPane(
   uiState: SurveyDetailsUiState,
   issueCount: Int,
   detailsActions: SurveyDetailsActions,
-  purposeActions: PurposeActions,
   lifecycleActions: SurveyLifecycleActions,
   navigationActions: SurveyNavigationActions,
 ) {
@@ -126,7 +124,6 @@ internal fun SurveyDetailsPane(
       SurveyStatusSection(uiState = uiState, issueCount = issueCount, actions = lifecycleActions)
       OrganizationSection(uiState = uiState, actions = detailsActions)
       CostAndQuotaSection(uiState = uiState, actions = detailsActions)
-      PurposesSection(uiState = uiState, actions = purposeActions)
       LanguageSelectorSection(uiState = uiState, actions = detailsActions)
       SurveyAreaSection(
         uiState = uiState,
@@ -134,7 +131,6 @@ internal fun SurveyDetailsPane(
         localPlaces = uiState.localPlaces,
         searchPlaces = detailsActions::searchPlaces,
       )
-      SurveyImagerySection(uiState = uiState, actions = detailsActions)
     }
 
     SurveyContentsSummarySection(uiState = uiState, navigationActions = navigationActions)

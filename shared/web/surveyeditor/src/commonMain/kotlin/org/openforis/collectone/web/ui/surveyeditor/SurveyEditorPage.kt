@@ -41,6 +41,8 @@ import org.openforis.collectone.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.web.ui.formeditor.FormEditorPage
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyDetailsPane
+import org.openforis.collectone.web.ui.surveyeditor.details.SurveyImageryPane
+import org.openforis.collectone.web.ui.surveyeditor.details.SurveyPurposesPane
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingPane
 import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCard
@@ -234,10 +236,13 @@ private fun SurveyEditorSectionContent(
         uiState = state.details,
         issueCount = uiState.issueCount,
         detailsActions = metadataActions.details,
-        purposeActions = metadataActions.purpose,
         lifecycleActions = shellActions.lifecycle,
         navigationActions = shellActions.navigation,
       )
+    SurveyEditorSection.Purposes ->
+      SurveyPurposesPane(uiState = state.details, actions = metadataActions.purpose)
+    SurveyEditorSection.ImagerySources ->
+      SurveyImageryPane(uiState = state.details, actions = metadataActions.details)
     SurveyEditorSection.Sharing -> SharingPane(state.sharing, metadataActions.sharing)
     is SurveyEditorSection.Form ->
       uiState.selectedForm?.let { entry ->

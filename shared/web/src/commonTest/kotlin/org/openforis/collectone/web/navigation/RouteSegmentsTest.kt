@@ -56,6 +56,8 @@ class RouteSegmentsTest {
     assertNull(RouteSegments.of(SurveyEditorSection.Details))
     for (section in
       listOf(
+        SurveyEditorSection.Purposes,
+        SurveyEditorSection.ImagerySources,
         SurveyEditorSection.Sharing,
         SurveyEditorSection.Form("q1"),
         SurveyEditorSection.Dataset("d1"),

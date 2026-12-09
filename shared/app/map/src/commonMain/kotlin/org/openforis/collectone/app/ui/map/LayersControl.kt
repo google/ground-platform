@@ -92,8 +92,11 @@ fun LayersSelectorContent(
 ) {
   val imagerySources = uiState.availableImagerySources
 
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Column(modifier = Modifier.fillMaxWidth().selectableGroup()) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(
+      modifier = Modifier.fillMaxWidth().selectableGroup(),
+      verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
       BasemapSectionHeading(
         text = stringResource(Res.string.app_basemap_type_heading),
         modifier = Modifier.padding(bottom = 4.dp),
@@ -108,7 +111,7 @@ fun LayersSelectorContent(
     }
 
     if (imagerySources.isNotEmpty()) {
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BasemapSectionHeading(text = stringResource(Res.string.app_imagery_heading))
         ImageryOptionList(
           options =
@@ -142,7 +145,7 @@ fun DownloadedImageryLayersSection(
   onSaveArea: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     BasemapSectionHeading(text = stringResource(Res.string.app_downloaded_imagery_heading))
     ImageryOptionList(
       options =

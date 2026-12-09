@@ -152,6 +152,10 @@
   <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Survey details</string>
+  <!-- Navigation item and pane title for the survey's purposes and reporting frameworks. -->
+  <string name="surveyeditor_nav_purposes">Purposes</string>
+  <!-- Navigation item and pane title for the survey's imagery sources. -->
+  <string name="surveyeditor_nav_imagery_sources">Imagery sources</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Sharing</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->

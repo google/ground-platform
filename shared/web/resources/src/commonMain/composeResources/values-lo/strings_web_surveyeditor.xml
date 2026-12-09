@@ -148,6 +148,8 @@
   <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">ລາຍລະອຽດແບບສຳຫຼວດ</string>
+  <string name="surveyeditor_nav_purposes">ຈຸດປະສົງ</string>
+  <string name="surveyeditor_nav_imagery_sources">ແຫຼ່ງຮູບແຜນທີ່</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">ການແບ່ງປັນ</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
