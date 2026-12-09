@@ -39,6 +39,9 @@ on:
         type: string
         required: false
         default: ""
+  push:
+    tags:
+      - "ios-sim-*"
 
 permissions:
   contents: read
@@ -86,7 +89,7 @@ jobs:
 
       - name: Build Kotlin/Native framework and Compose resources (iosSimulatorArm64)
         env:
-          IOS_CONFIG: ${{ inputs.configuration }}
+          IOS_CONFIG: ${{ inputs.configuration || 'Debug' }}
         run: |
           ./gradlew -Pcollectone.ios=true \
             ":shared:mobile:link${IOS_CONFIG}FrameworkIosSimulatorArm64" \
@@ -96,9 +99,9 @@ jobs:
 
       - name: Build iosApp for iphonesimulator (arm64) and package .ipa
         env:
-          IOS_CONFIG: ${{ inputs.configuration }}
-          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url }}
-          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token }}
+          IOS_CONFIG: ${{ inputs.configuration || 'Debug' }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || '' }}
+          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token || '' }}
         run: |
           CONFIG_LOWER="$(printf '%s' "${IOS_CONFIG}" | tr '[:upper:]' '[:lower:]')"
           FRAMEWORK_DIR="${GITHUB_WORKSPACE}/shared/mobile/build/bin/iosSimulatorArm64/${CONFIG_LOWER}Framework"
