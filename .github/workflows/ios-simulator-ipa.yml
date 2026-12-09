@@ -1,0 +1,169 @@
+# Copyright 2026 The Collect One Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Builds an Apple Silicon iOS Simulator .ipa (Payload/iosApp.app) on demand and
+# uploads it as a GitHub Actions workflow artifact. Any developer on an Apple
+# Silicon Mac can unzip and install Payload/iosApp.app into the Xcode Simulator
+# (`xcrun simctl install booted Payload/iosApp.app`), or upload the .ipa to a
+# compatible simulator runner.
+name: iOS Simulator IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Xcode / Gradle build configuration
+        type: choice
+        default: Debug
+        options:
+          - Debug
+          - Release
+      user_data_service_url:
+        description: Optional Collect One backend URL baked into Info.plist
+        type: string
+        required: false
+        default: ""
+      mapbox_access_token:
+        description: Optional Mapbox public token (pk.*) baked into Info.plist
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-simulator-ipa:
+    name: Build iOS Simulator IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Configure Gradle memory limits for macOS runner
+        run: |
+          mkdir -p "${HOME}/.gradle"
+          cat >> "${HOME}/.gradle/gradle.properties" <<'EOF'
+          org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx4g
+          EOF
+
+      - name: Ensure XcodeGen and Android platform 35 are installed
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          fi
+          xcodegen --version
+          xcodebuild -version
+          if [[ -n "${ANDROID_HOME:-}" && ! -d "${ANDROID_HOME}/platforms/android-35" ]]; then
+            SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1 || true)"
+            if [[ -n "${SDKMANAGER}" ]]; then
+              yes | "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" --licenses >/dev/null 2>&1 || true
+              "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" "platforms;android-35"
+            fi
+          fi
+
+      - name: Build Kotlin/Native framework and Compose resources (iosSimulatorArm64)
+        env:
+          IOS_CONFIG: ${{ inputs.configuration }}
+        run: |
+          ./gradlew -Pcollectone.ios=true \
+            ":shared:mobile:link${IOS_CONFIG}FrameworkIosSimulatorArm64" \
+            ":shared:mobile:iosSimulatorArm64AggregateResources" \
+            --no-daemon \
+            --console=plain
+
+      - name: Build iosApp for iphonesimulator (arm64) and package .ipa
+        env:
+          IOS_CONFIG: ${{ inputs.configuration }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url }}
+          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token }}
+        run: |
+          CONFIG_LOWER="$(printf '%s' "${IOS_CONFIG}" | tr '[:upper:]' '[:lower:]')"
+          FRAMEWORK_DIR="${GITHUB_WORKSPACE}/shared/mobile/build/bin/iosSimulatorArm64/${CONFIG_LOWER}Framework"
+          if [[ ! -d "${FRAMEWORK_DIR}/AppMobile.framework" ]]; then
+            echo "::error::Expected AppMobile.framework at ${FRAMEWORK_DIR}/AppMobile.framework"
+            exit 1
+          fi
+
+          (cd iosApp && xcodegen generate)
+
+          WORK_DIR="$(mktemp -d "${RUNNER_TEMP}/c1-ios-sim-XXXXXX")"
+          DERIVED_DATA="${WORK_DIR}/DerivedData"
+          OUT_DIR="${GITHUB_WORKSPACE}/iosApp/build/outputs/ipa"
+          mkdir -p "${OUT_DIR}"
+
+          XCODE_ARGS=(
+            -project "${GITHUB_WORKSPACE}/iosApp/iosApp.xcodeproj"
+            -scheme iosApp
+            -configuration "${IOS_CONFIG}"
+            -sdk iphonesimulator
+            -arch arm64
+            ONLY_ACTIVE_ARCH=YES
+            -derivedDataPath "${DERIVED_DATA}"
+            "FRAMEWORK_SEARCH_PATHS=${FRAMEWORK_DIR}"
+            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_IDENTITY=""
+          )
+          if [[ -n "${USER_DATA_SERVICE_URL}" ]]; then
+            XCODE_ARGS+=("USER_DATA_SERVICE_URL=${USER_DATA_SERVICE_URL}")
+          fi
+          if [[ -n "${MAPBOX_ACCESS_TOKEN}" ]]; then
+            XCODE_ARGS+=("MAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}")
+          fi
+
+          xcodebuild build "${XCODE_ARGS[@]}"
+
+          APP_BUNDLE="$(find "${DERIVED_DATA}/Build/Products" -maxdepth 3 -name 'iosApp.app' | head -n 1)"
+          if [[ -z "${APP_BUNDLE}" || ! -d "${APP_BUNDLE}" ]]; then
+            echo "::error::Could not locate built iosApp.app under ${DERIVED_DATA}/Build/Products"
+            exit 1
+          fi
+
+          STAGE_DIR="${WORK_DIR}/ipa-stage"
+          mkdir -p "${STAGE_DIR}/Payload"
+          cp -R "${APP_BUNDLE}" "${STAGE_DIR}/Payload/iosApp.app"
+          IPA_PATH="${OUT_DIR}/collect-one-sim.ipa"
+          rm -f "${IPA_PATH}"
+          (cd "${STAGE_DIR}" && zip -qry "${IPA_PATH}" Payload)
+
+          cat > "${OUT_DIR}/build-info.txt" <<EOF
+          target=iphonesimulator-arm64
+          configuration=${IOS_CONFIG}
+          git_ref=${GITHUB_REF_NAME}
+          git_sha=${GITHUB_SHA}
+          ipa_bytes=$(stat -f%z "${IPA_PATH}")
+          built_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          EOF
+          cat "${OUT_DIR}/build-info.txt"
+
+      - name: Upload simulator IPA artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collect-one-ios-simulator-ipa
+          path: |
+            iosApp/build/outputs/ipa/collect-one-sim.ipa
+            iosApp/build/outputs/ipa/build-info.txt
+          if-no-files-found: error

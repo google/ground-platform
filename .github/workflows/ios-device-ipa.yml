@@ -1,0 +1,125 @@
+# Copyright 2026 The Collect One Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Builds an unsigned real-device iOS .ipa (iphoneos / arm64) on demand and
+# uploads it as a GitHub Actions workflow artifact. The unsigned .ipa can be
+# sideloaded onto a physical iPhone with AltStore, SideStore, Sideloadly, or
+# Xcode.
+name: iOS Device IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Xcode / Gradle build configuration
+        type: choice
+        default: Release
+        options:
+          - Release
+          - Debug
+      user_data_service_url:
+        description: Optional Collect One backend URL baked into Info.plist
+        type: string
+        required: false
+        default: ""
+      mapbox_access_token:
+        description: Optional Mapbox public token (pk.*) baked into Info.plist
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-device-ipa:
+    name: Build iOS Device IPA (Unsigned)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Configure Gradle memory limits for macOS runner
+        run: |
+          mkdir -p "${HOME}/.gradle"
+          cat >> "${HOME}/.gradle/gradle.properties" <<'EOF'
+          org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx4g
+          EOF
+
+      - name: Ensure XcodeGen and Android platform 35 are installed
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          fi
+          xcodegen --version
+          xcodebuild -version
+          if [[ -n "${ANDROID_HOME:-}" && ! -d "${ANDROID_HOME}/platforms/android-35" ]]; then
+            SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1 || true)"
+            if [[ -n "${SDKMANAGER}" ]]; then
+              yes | "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" --licenses >/dev/null 2>&1 || true
+              "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" "platforms;android-35"
+            fi
+          fi
+
+      - name: Build unsigned device .ipa (iphoneos / arm64)
+        env:
+          IOS_CONFIG: ${{ inputs.configuration }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url }}
+          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token }}
+        run: |
+          OUT_DIR="${GITHUB_WORKSPACE}/iosApp/build/outputs/ipa"
+          ARGS=(
+            --method unsigned
+            --configuration "${IOS_CONFIG}"
+            --output-dir "${OUT_DIR}"
+          )
+          if [[ -n "${USER_DATA_SERVICE_URL}" ]]; then
+            ARGS+=(--service-url "${USER_DATA_SERVICE_URL}")
+          fi
+          if [[ -n "${MAPBOX_ACCESS_TOKEN}" ]]; then
+            ARGS+=(--mapbox-token "${MAPBOX_ACCESS_TOKEN}")
+          fi
+
+          ./iosApp/scripts/build-ipa.sh "${ARGS[@]}"
+
+          IPA_PATH="${OUT_DIR}/collect-one.ipa"
+          cat > "${OUT_DIR}/build-info.txt" <<EOF
+          target=iphoneos-arm64-unsigned
+          configuration=${IOS_CONFIG}
+          git_ref=${GITHUB_REF_NAME}
+          git_sha=${GITHUB_SHA}
+          ipa_bytes=$(stat -f%z "${IPA_PATH}")
+          built_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          EOF
+          cat "${OUT_DIR}/build-info.txt"
+
+      - name: Upload device IPA artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collect-one-ios-device-unsigned-ipa
+          path: |
+            iosApp/build/outputs/ipa/collect-one.ipa
+            iosApp/build/outputs/ipa/build-info.txt
+          if-no-files-found: error
