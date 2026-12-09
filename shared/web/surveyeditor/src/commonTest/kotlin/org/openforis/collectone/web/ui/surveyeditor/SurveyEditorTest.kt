@@ -198,7 +198,7 @@ class SurveyEditorTest {
     val invited = state.ui.sharing.collaborators.first { it.email == "wanjiku.mwangi@example.org" }
     assertEquals(InvitationStatus.PENDING, invited.status)
     val token = assertNotNull(invited.inviteToken)
-    assertTrue(Regex("^[a-z0-9]{4}-[a-z0-9]{4}$").matches(token))
+    assertTrue(Regex("^[a-z0-9]{4}(-[a-z0-9]{4}){3}$").matches(token))
     assertEquals("wanjiku.mwangi@example.org", invited.displayName)
 
     state.resetInviteLink(invited.email)
