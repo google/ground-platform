@@ -80,6 +80,8 @@ class DomainTextGuardrailTest {
       "SurveyDetails.description",
       "SurveyMapAnchor.label",
       "SurveyPreviewItem.description",
+      // User-authored text entered in the in-app feedback bottom sheet.
+      "FeedbackDraft.description",
       // External Open Foris Whisp enrichment dataset/indicator names derived from whisp_* keys.
       "WhispBeforeAfterComparison.label",
       "WhispIndicator.label",
