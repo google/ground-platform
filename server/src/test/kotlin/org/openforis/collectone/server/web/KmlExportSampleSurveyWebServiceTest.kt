@@ -25,7 +25,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -53,6 +52,7 @@ import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.CollectOneBackend
+import org.openforis.collectone.server.service.devTest
 import org.openforis.collectone.server.service.sampleBackend
 
 class KmlExportSampleSurveyWebServiceTest {
@@ -81,7 +81,7 @@ class KmlExportSampleSurveyWebServiceTest {
   }
 
   @Test
-  fun getSurveyKmlIncludesSamplingDesignSubPlotsAndOmitsThemWhenSubPlotModeIsNone() = runTest {
+  fun getSurveyKmlIncludesSamplingDesignSubPlotsAndOmitsThemWhenSubPlotModeIsNone() = devTest {
     val surveyId = RecordIds.newId()
     upsertSubPlotSurvey(
       surveyId = surveyId,

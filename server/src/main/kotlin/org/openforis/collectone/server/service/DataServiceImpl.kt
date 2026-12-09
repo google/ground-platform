@@ -349,7 +349,7 @@ internal class DataServiceImpl(
       val isReplay =
         request.mutations.map { replays.isReplay(MutationIdentity(it.client_id, it.client_seq)) }
       // New records are attributed to the authenticated caller.
-      val creator = caller?.takeUnless { it.isDefault }?.userId
+      val creator = caller.takeUnless { it.isDefault }?.userId
       val applier = DataMutationApplier(tx, surveyId, access, role, creator)
       // Results carry records as this caller may see them.
       val identities = access.contributorIdentities(role)

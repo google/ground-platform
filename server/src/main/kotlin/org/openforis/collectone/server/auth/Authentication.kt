@@ -32,7 +32,8 @@ import org.openforis.collectone.server.web.unauthenticated
  * The authenticated user making an RPC.
  *
  * @property isDefault true for the development fallback user, when a `dev` mode call doesn't name a
- *   user. Request fields such as `user_id` still apply then, so fake clients keep working.
+ *   user. Request fields such as `user_id` still apply then, so fake clients keep working. Only
+ *   [Authenticator.dev] produces it; [Authenticator.firebase] never does.
  * @property isAdmin true for administrators named by the deployment (`ADMIN_EMAILS`, or every
  *   signed-in user in `dev` mode); see `Access.isAdmin` for the others.
  */
@@ -112,8 +113,13 @@ class EmailPasslist(entries: Iterable<String>) {
   }
 }
 
-/** The caller of the RPC being served, or null outside an RPC (for example in tests). */
-suspend fun currentCaller(): Caller? = coroutineContext[CallerElement]?.caller
+/**
+ * The caller of the RPC being served. Code that runs without one (outside an RPC, or behind a
+ * binding that authenticated nobody) fails with `UNAUTHENTICATED`: no caller means no access.
+ */
+suspend fun currentCaller(): Caller =
+  coroutineContext[CallerElement]?.caller
+    ?: throw unauthenticated("Sign in: no authenticated caller")
 
 /** Authenticates RPCs from their request headers. */
 fun interface Authenticator {

@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -116,7 +115,7 @@ open class SurveyLifecycleTest {
     SurveyMutation(upsert = SurveyDef(outcome = SurveyOutcome(outcomes = outcomes.toList())))
 
   @Test
-  fun closedSurvey_refusesTitleEdits() = runTest {
+  fun closedSurvey_refusesTitleEdits() = devTest {
     closeSurvey()
 
     val failure = failureOf {
@@ -127,7 +126,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_refusesWorkingCopyEdits() = runTest {
+  fun closedSurvey_refusesWorkingCopyEdits() = devTest {
     closeSurvey()
 
     val failure = failureOf {
@@ -141,7 +140,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_refusesSavingTheWorkingCopy() = runTest {
+  fun closedSurvey_refusesSavingTheWorkingCopy() = devTest {
     closeSurvey()
 
     val failure = failureOf { mutateSurvey(SurveyMutation(save_working_copy = true)) }
@@ -150,7 +149,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_refusesAclEdits() = runTest {
+  fun closedSurvey_refusesAclEdits() = devTest {
     closeSurvey()
 
     val failure = failureOf {
@@ -161,7 +160,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_refusesInvitesSentBeforeItClosed() = runTest {
+  fun closedSurvey_refusesInvitesSentBeforeItClosed() = devTest {
     inviteCollector("invite-token")
     closeSurvey()
 
@@ -179,7 +178,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_refusesDataEdits() = runTest {
+  fun closedSurvey_refusesDataEdits() = devTest {
     closeSurvey()
 
     val failure = failureOf {
@@ -206,7 +205,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_refusesPlotLocks() = runTest {
+  fun closedSurvey_refusesPlotLocks() = devTest {
     closeSurvey()
 
     val failure = failureOf {
@@ -224,7 +223,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_allowsDiscardingTheWorkingCopy() = runTest {
+  fun closedSurvey_allowsDiscardingTheWorkingCopy() = devTest {
     closeSurvey()
 
     mutateSurvey(SurveyMutation(discard_working_copy = true), workingCopy = true)
@@ -239,7 +238,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_allowsSavingAnOutcome() = runTest {
+  fun closedSurvey_allowsSavingAnOutcome() = devTest {
     closeSurvey()
 
     mutateSurvey(outcome(SurveyOutcome.Outcome.LAND_TITLING))
@@ -251,7 +250,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_canBeArchived() = runTest {
+  fun closedSurvey_canBeArchived() = devTest {
     closeSurvey()
 
     setState(SurveyState.ARCHIVED)
@@ -260,7 +259,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun archivedSurvey_cannotBeClosedAgain() = runTest {
+  fun archivedSurvey_cannotBeClosedAgain() = devTest {
     archiveSurvey()
 
     val failure = failureOf { setState(SurveyState.CLOSED) }
@@ -269,7 +268,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun archivedSurvey_canBeTrashedAndRestored() = runTest {
+  fun archivedSurvey_canBeTrashedAndRestored() = devTest {
     archiveSurvey()
     val trashTime = ofEpochSecond(5L, 0L)
 
@@ -280,7 +279,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun archivedSurvey_switchedBackToPublished_acceptsTitleEdits() = runTest {
+  fun archivedSurvey_switchedBackToPublished_acceptsTitleEdits() = devTest {
     archiveSurvey()
     setState(SurveyState.PUBLISHED)
 
@@ -319,7 +318,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun overQuotaSurvey_canBeClosed() = runTest {
+  fun overQuotaSurvey_canBeClosed() = devTest {
     val surveyId = createSurveyOverItsFormQuota()
 
     closeSurvey(surveyId)
@@ -328,7 +327,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun overQuotaClosedSurvey_canSaveAnOutcome() = runTest {
+  fun overQuotaClosedSurvey_canSaveAnOutcome() = devTest {
     val surveyId = createSurveyOverItsFormQuota()
     closeSurvey(surveyId)
 
@@ -338,7 +337,7 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun overQuotaClosedSurvey_canSwitchToDraft() = runTest {
+  fun overQuotaClosedSurvey_canSwitchToDraft() = devTest {
     val surveyId = createSurveyOverItsFormQuota()
     closeSurvey(surveyId)
 

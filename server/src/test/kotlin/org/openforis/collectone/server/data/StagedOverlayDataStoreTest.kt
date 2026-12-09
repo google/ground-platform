@@ -28,13 +28,14 @@ import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.service.CollectOneBackend
+import org.openforis.collectone.server.service.devTest
 
 class StagedOverlayDataStoreTest {
   private val fullSeed: UserDataSeed = loadSeed(null)
   private val earthSurveyId = "00000037-7e4a-5b2c-9d18-3f8a61c4e902"
 
   @Test
-  fun overlaysMissingSeedSurveysAndAcceptsSubmissionsWithoutMutatingPrimary() = runTest {
+  fun overlaysMissingSeedSurveysAndAcceptsSubmissionsWithoutMutatingPrimary() = devTest {
     val primarySeed =
       fullSeed.copy(surveys = fullSeed.surveys.filterNot { it.survey?.survey_id == earthSurveyId })
     var primaryWriteCalls = 0

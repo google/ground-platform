@@ -20,7 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -111,14 +110,14 @@ open class SurveyServiceImplTest {
     assertFailsWith<StatusException> { createSurvey(survey) }
 
   @Test
-  fun listSurveyOverviews_fullSync_returnsSurveysInCommitOrder() = runTest {
+  fun listSurveyOverviews_fullSync_returnsSurveysInCommitOrder() = devTest {
     val overviews = backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).overviews
 
     assertEquals(listOf(SURVEY, OTHER_SURVEY), overviews.map { it.survey_id })
   }
 
   @Test
-  fun listSurveyOverviews_flagsSurveysWithAWorkingCopy() = runTest {
+  fun listSurveyOverviews_flagsSurveysWithAWorkingCopy() = devTest {
     val overviews = backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).overviews
 
     assertEquals(
@@ -128,7 +127,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun getSurvey_returnsTheSavedRevision() = runTest {
+  fun getSurvey_returnsTheSavedRevision() = devTest {
     val survey = savedSurvey()
 
     assertEquals(SURVEY_TITLE, survey?.title)
@@ -136,12 +135,12 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun getSurvey_withWorkingCopy_returnsTheWorkingCopy() = runTest {
+  fun getSurvey_withWorkingCopy_returnsTheWorkingCopy() = devTest {
     assertEquals(WORKING_COPY_TITLE, workingCopy()?.title)
   }
 
   @Test
-  fun mutateSurvey_commitsAfterTheCurrentWatermark() = runTest {
+  fun mutateSurvey_commitsAfterTheCurrentWatermark() = devTest {
     val watermark = backend.currentWatermark()
 
     val response = editWorkingCopyTitle("Draft")
@@ -150,21 +149,21 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun workingCopyEdit_updatesTheWorkingCopy() = runTest {
+  fun workingCopyEdit_updatesTheWorkingCopy() = devTest {
     editWorkingCopyTitle("Draft")
 
     assertEquals("Draft", workingCopy()?.title)
   }
 
   @Test
-  fun workingCopyEdit_leavesTheSavedRevisionUnchanged() = runTest {
+  fun workingCopyEdit_leavesTheSavedRevisionUnchanged() = devTest {
     editWorkingCopyTitle("Draft")
 
     assertEquals(SURVEY_TITLE, savedSurvey()?.title)
   }
 
   @Test
-  fun saveWorkingCopy_promotesItToTheSavedRevision() = runTest {
+  fun saveWorkingCopy_promotesItToTheSavedRevision() = devTest {
     editWorkingCopyTitle("Updated title")
 
     saveWorkingCopy()
@@ -173,14 +172,14 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun saveWorkingCopy_removesTheWorkingCopy() = runTest {
+  fun saveWorkingCopy_removesTheWorkingCopy() = devTest {
     saveWorkingCopy()
 
     assertNull(workingCopy())
   }
 
   @Test
-  fun listSurveyOverviews_delta_returnsTheSavedSurveyWithoutAWorkingCopy() = runTest {
+  fun listSurveyOverviews_delta_returnsTheSavedSurveyWithoutAWorkingCopy() = devTest {
     val token = backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).next_sync_token
     editWorkingCopyTitle("Updated title")
     saveWorkingCopy()
@@ -193,7 +192,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun listSurveyOverviews_includesTheSurveysQuotaLimits() = runTest {
+  fun listSurveyOverviews_includesTheSurveysQuotaLimits() = devTest {
     val surveyId = testId("survey-with-limits")
     val limits = QuotaLimits(max_forms_per_survey = 1, max_generated_entities = 50)
     createSurvey(SurveyDef(survey_id = surveyId, title = "Limited", quota_limits = limits))
@@ -207,7 +206,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun mutateSurvey_withMoreFormsThanTheQuota_failsWithResourceExhausted() = runTest {
+  fun mutateSurvey_withMoreFormsThanTheQuota_failsWithResourceExhausted() = devTest {
     val error =
       quotaFailure(
         SurveyDef(
@@ -223,7 +222,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun mutateSurvey_withMoreGeneratedFeaturesThanTheQuota_failsWithResourceExhausted() = runTest {
+  fun mutateSurvey_withMoreGeneratedFeaturesThanTheQuota_failsWithResourceExhausted() = devTest {
     val error =
       quotaFailure(
         SurveyDef(
@@ -242,7 +241,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun mutateSurvey_withPhotoQuestionsWithinTheQuota_succeeds() = runTest {
+  fun mutateSurvey_withPhotoQuestionsWithinTheQuota_succeeds() = devTest {
     val surveyId = testId("survey-one-photo-question")
     val photoForm =
       FormDef(
@@ -291,7 +290,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun acceptSurveyInvite_beyondTheMembershipQuota_failsWithResourceExhausted() = runTest {
+  fun acceptSurveyInvite_beyondTheMembershipQuota_failsWithResourceExhausted() = devTest {
     val email = "invited-collector@example.org"
     val userId = "uid-invited-collector"
     val joined = testId("survey-already-joined")
@@ -348,7 +347,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun surveyOverviews_populateThumbnailFeaturesWithLayerColorsCappedAt150() = runTest {
+  fun surveyOverviews_populateThumbnailFeaturesWithLayerColorsCappedAt150() = devTest {
     val surveyId = testId("survey-thumbnail-features")
     seedMangroveThumbnailSurvey(surveyId)
 
@@ -377,7 +376,7 @@ open class SurveyServiceImplTest {
   }
 
   @Test
-  fun surveyOverviews_fallBackToWorkingCopyGeospatialDatasetsWhenLiveEntitiesEmpty() = runTest {
+  fun surveyOverviews_fallBackToWorkingCopyGeospatialDatasetsWhenLiveEntitiesEmpty() = devTest {
     val surveyId = testId("survey-draft-dataset-thumbnails")
     createSurvey(
       SurveyDef(

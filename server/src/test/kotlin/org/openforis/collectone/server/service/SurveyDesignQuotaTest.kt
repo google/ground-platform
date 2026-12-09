@@ -80,7 +80,7 @@ class SurveyDesignQuotaTest {
     }
 
   @Test
-  fun tooManyQuestions_inAForm() = runTest {
+  fun tooManyQuestions_inAForm() = devTest {
     val status =
       quotaFailure(
         SurveyDef(
@@ -98,7 +98,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun tooManyPhotoQuestions_inAForm() = runTest {
+  fun tooManyPhotoQuestions_inAForm() = devTest {
     val status =
       quotaFailure(
         SurveyDef(
@@ -116,7 +116,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun tooManyCollaborators_onTheAcl() = runTest {
+  fun tooManyCollaborators_onTheAcl() = devTest {
     val status =
       quotaFailure(
         SurveyDef(survey_id = NEW_SURVEY, quota_limits = QuotaLimits(max_acl_users = 1)),
@@ -138,7 +138,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun tooManyPredefinedRows_inDatasets() = runTest {
+  fun tooManyPredefinedRows_inDatasets() = devTest {
     val status =
       quotaFailure(
         SurveyDef(
@@ -163,7 +163,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun tooManySurveyAreaVertices() = runTest {
+  fun tooManySurveyAreaVertices() = devTest {
     val status =
       quotaFailure(
         SurveyDef(
@@ -185,7 +185,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun tooManyVertices_inADatasetFeature() = runTest {
+  fun tooManyVertices_inADatasetFeature() = devTest {
     val status =
       quotaFailure(
         SurveyDef(
@@ -217,7 +217,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun tooManySurveys_forOneOwner() = runTest {
+  fun tooManySurveys_forOneOwner() = devTest {
     val limits = QuotaLimits(max_surveys_per_owner = 1)
     createSurvey(SurveyDef(survey_id = NEW_SURVEY, owner_id = OWNER, quota_limits = limits))
 
@@ -232,7 +232,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun surveyInTrash_doesntCountTowardTheOwnersSurveys() = runTest {
+  fun surveyInTrash_doesntCountTowardTheOwnersSurveys() = devTest {
     val limits = QuotaLimits(max_surveys_per_owner = 1)
     createSurvey(SurveyDef(survey_id = NEW_SURVEY, owner_id = OWNER, quota_limits = limits))
 
@@ -242,7 +242,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun surveysOwnedByEmail_countForTheSignedInOwner_untilTrashed() = runTest {
+  fun surveysOwnedByEmail_countForTheSignedInOwner_untilTrashed() = devTest {
     val limits = QuotaLimits(max_surveys_per_owner = 1)
     // Web clients name the owner by email.
     createSurvey(SurveyDef(survey_id = NEW_SURVEY, owner_id = USER.email, quota_limits = limits))
@@ -280,7 +280,7 @@ class SurveyDesignQuotaTest {
   }
 
   @Test
-  fun trashingASurvey_dropsItsWorkingCopy() = runTest {
+  fun trashingASurvey_dropsItsWorkingCopy() = devTest {
     createSurvey(SurveyDef(survey_id = NEW_SURVEY, owner_id = OWNER, title = "Saved"))
     backend.MutateSurvey(
       MutateSurveyRequest(

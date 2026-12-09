@@ -48,7 +48,7 @@ open class CollectOneBackendTest {
   private val backend by lazy { newBackend(ServiceTestSeed.seed) }
 
   @Test
-  fun reset_restoresTheSeed() = runTest {
+  fun reset_restoresTheSeed() = devTest {
     backend.MutateSurvey(
       MutateSurveyRequest(
         survey_id = SURVEY,
@@ -65,7 +65,7 @@ open class CollectOneBackendTest {
   }
 
   @Test
-  fun syncTokenFromAnotherBackend_failsWithFailedPrecondition() = runTest {
+  fun syncTokenFromAnotherBackend_failsWithFailedPrecondition() = devTest {
     val token = backend.ListEntities(ListEntitiesRequest(survey_id = SURVEY)).next_sync_token
     val restarted = newBackend(ServiceTestSeed.seed)
 
@@ -78,7 +78,7 @@ open class CollectOneBackendTest {
   }
 
   @Test
-  fun syncTokenFromBeforeReset_failsWithFailedPrecondition() = runTest {
+  fun syncTokenFromBeforeReset_failsWithFailedPrecondition() = devTest {
     val token = backend.ListOrganizations(ListOrganizationsRequest()).next_sync_token
     backend.reset()
 
@@ -91,7 +91,7 @@ open class CollectOneBackendTest {
   }
 
   @Test
-  fun backfillSeedSurveyAreas_setsTheSeedAreaOnStoredSurveysWithoutOne() = runTest {
+  fun backfillSeedSurveyAreas_setsTheSeedAreaOnStoredSurveysWithoutOne() = devTest {
     val versionBefore = savedSurvey(OTHER_SURVEY).record_version
 
     val backfilled = backend.backfillSeedSurveyAreas(seedWithAreas(OTHER_SURVEY to SEED_AREA))
@@ -103,7 +103,7 @@ open class CollectOneBackendTest {
   }
 
   @Test
-  fun backfillSeedSurveyAreas_alsoSetsTheAreaOnTheWorkingCopy() = runTest {
+  fun backfillSeedSurveyAreas_alsoSetsTheAreaOnTheWorkingCopy() = devTest {
     backend.backfillSeedSurveyAreas(seedWithAreas(SURVEY to SEED_AREA))
 
     val workingCopy =
@@ -116,7 +116,7 @@ open class CollectOneBackendTest {
   }
 
   @Test
-  fun backfillSeedSurveyAreas_runAgain_changesNothing() = runTest {
+  fun backfillSeedSurveyAreas_runAgain_changesNothing() = devTest {
     val seed = seedWithAreas(OTHER_SURVEY to SEED_AREA)
     backend.backfillSeedSurveyAreas(seed)
     val afterFirstRun = savedSurvey(OTHER_SURVEY)
@@ -128,7 +128,7 @@ open class CollectOneBackendTest {
   }
 
   @Test
-  fun backfillSeedSurveyAreas_keepsAnAreaAlreadySet() = runTest {
+  fun backfillSeedSurveyAreas_keepsAnAreaAlreadySet() = devTest {
     backend.MutateSurvey(
       MutateSurveyRequest(
         survey_id = OTHER_SURVEY,

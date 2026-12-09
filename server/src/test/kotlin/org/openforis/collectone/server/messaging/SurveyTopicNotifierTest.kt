@@ -16,7 +16,6 @@ package org.openforis.collectone.server.messaging
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
@@ -39,6 +38,7 @@ import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.service.AuthorizationTest
 import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.RecordVersionTest
+import org.openforis.collectone.server.service.devTest
 
 /**
  * Verifies that `survey_<survey_id>_def` and `survey_<survey_id>_entities` FCM topic tickles are
@@ -61,7 +61,7 @@ class SurveyTopicNotifierTest {
   private val backend = CollectOneBackend(InMemoryDataStore(loadSeed(null)), notifier)
 
   @Test
-  fun surveyMutations_publishDefTopicOnlyForSavedOrAclChanges() = runTest {
+  fun surveyMutations_publishDefTopicOnlyForSavedOrAclChanges() = devTest {
     sent.clear()
 
     // 1. Working-copy autosave should NOT publish to survey_<id>_def.
@@ -142,7 +142,7 @@ class SurveyTopicNotifierTest {
   }
 
   @Test
-  fun dataAndPlotLockMutations_publishEntitiesTopicOnlyWhenEntitiesChange() = runTest {
+  fun dataAndPlotLockMutations_publishEntitiesTopicOnlyWhenEntitiesChange() = devTest {
     sent.clear()
 
     // 1. Submission-only mutation does NOT publish to survey_<id>_entities.

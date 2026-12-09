@@ -22,7 +22,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -193,14 +192,14 @@ open class DataServiceImplTest {
     )
 
   @Test
-  fun listEntities_fullSync_returnsEntitiesInCommitOrder() = runTest {
+  fun listEntities_fullSync_returnsEntitiesInCommitOrder() = devTest {
     val entities = backend.ListEntities(ListEntitiesRequest(survey_id = SURVEY)).entities
 
     assertEquals(listOf(ENTITY_C, ENTITY_A, ENTITY_B), entities.map { it.entity_id })
   }
 
   @Test
-  fun listSubmissions_fullSync_returnsSubmissionsInCommitOrder() = runTest {
+  fun listSubmissions_fullSync_returnsSubmissionsInCommitOrder() = devTest {
     val submissions =
       backend.ListSubmissions(ListSubmissionsRequest(survey_id = SURVEY)).submissions
 
@@ -211,7 +210,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun mutateData_commitsAfterTheCurrentWatermark() = runTest {
+  fun mutateData_commitsAfterTheCurrentWatermark() = devTest {
     val watermark = backend.currentWatermark()
 
     val response = createEntity(testId("entity-new"))
@@ -220,7 +219,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_delta_returnsEntitiesCreatedSinceTheToken() = runTest {
+  fun listEntities_delta_returnsEntitiesCreatedSinceTheToken() = devTest {
     val token = entitySyncToken()
     createEntity(testId("entity-new"))
 
@@ -228,7 +227,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listSubmissions_delta_returnsSubmissionsCreatedSinceTheToken() = runTest {
+  fun listSubmissions_delta_returnsSubmissionsCreatedSinceTheToken() = devTest {
     val token = backend.ListSubmissions(ListSubmissionsRequest(survey_id = SURVEY)).next_sync_token
     createSubmission(testId("submission-new"), ENTITY_A)
 
@@ -239,7 +238,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_delta_returnsDeletedEntitiesAsTombstones() = runTest {
+  fun listEntities_delta_returnsDeletedEntitiesAsTombstones() = devTest {
     val token = entitySyncToken()
     deleteEntity(ENTITY_A)
 
@@ -249,7 +248,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_query_leavesOutDeletedEntities() = runTest {
+  fun listEntities_query_leavesOutDeletedEntities() = devTest {
     deleteEntity(ENTITY_A)
 
     val entities = backend.ListEntities(ListEntitiesRequest(survey_id = SURVEY)).entities
@@ -258,7 +257,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_queryWithIncludeDeleted_returnsDeletedEntities() = runTest {
+  fun listEntities_queryWithIncludeDeleted_returnsDeletedEntities() = devTest {
     deleteEntity(ENTITY_A)
 
     val entities =
@@ -271,7 +270,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_pagedDelta_returnsChangesInCommitOrder() = runTest {
+  fun listEntities_pagedDelta_returnsChangesInCommitOrder() = devTest {
     val token = entitySyncToken()
     val created = (1..5).map { testId("entity-paged-$it") }
     created.forEach { createEntity(it) }
@@ -285,7 +284,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_pagedDelta_setsAPageTokenOnEveryPageButTheLast() = runTest {
+  fun listEntities_pagedDelta_setsAPageTokenOnEveryPageButTheLast() = devTest {
     val token = entitySyncToken()
     (1..5).forEach { createEntity(testId("entity-paged-$it")) }
 
@@ -299,7 +298,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_deltaPageToken_resumesLikeASyncToken() = runTest {
+  fun listEntities_deltaPageToken_resumesLikeASyncToken() = devTest {
     val token = entitySyncToken()
     val created = (1..5).map { testId("entity-paged-$it") }
     created.forEach { createEntity(it) }
@@ -312,7 +311,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_emptyDelta_returnsATokenThatCatchesLaterChanges() = runTest {
+  fun listEntities_emptyDelta_returnsATokenThatCatchesLaterChanges() = devTest {
     val idle =
       backend.ListEntities(ListEntitiesRequest(survey_id = SURVEY, sync_token = entitySyncToken()))
     createEntity(testId("entity-after-idle"))
@@ -322,7 +321,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_queryOrderedByLabel_pagesInLabelOrder() = runTest {
+  fun listEntities_queryOrderedByLabel_pagesInLabelOrder() = devTest {
     val pages = labelOrderedPages()
 
     assertEquals(
@@ -332,7 +331,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_queryPages_setAPageTokenUntilTheLastPageWhichHasASyncToken() = runTest {
+  fun listEntities_queryPages_setAPageTokenUntilTheLastPageWhichHasASyncToken() = devTest {
     val pages = labelOrderedPages()
 
     assertEquals(
@@ -342,7 +341,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_queryPages_readASnapshotThatIgnoresChangesBetweenPages() = runTest {
+  fun listEntities_queryPages_readASnapshotThatIgnoresChangesBetweenPages() = devTest {
     val pages =
       labelOrderedPages(beforeSecondPage = { createEntity(testId("entity-new"), "Plot AA") })
 
@@ -353,7 +352,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_querySyncToken_catchesChangesMadeBetweenPages() = runTest {
+  fun listEntities_querySyncToken_catchesChangesMadeBetweenPages() = devTest {
     val pages =
       labelOrderedPages(beforeSecondPage = { createEntity(testId("entity-new"), "Plot AA") })
 
@@ -361,7 +360,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listSubmissions_orderedByCommitTimestampDescending_returnsNewestFirst() = runTest {
+  fun listSubmissions_orderedByCommitTimestampDescending_returnsNewestFirst() = devTest {
     val submissions =
       backend
         .ListSubmissions(
@@ -376,7 +375,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_deltaWithOrderBy_failsWithInvalidArgument() = runTest {
+  fun listEntities_deltaWithOrderBy_failsWithInvalidArgument() = devTest {
     val token = entitySyncToken()
 
     val error =
@@ -390,7 +389,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listSubmissions_deltaWithFilter_failsWithInvalidArgument() = runTest {
+  fun listSubmissions_deltaWithFilter_failsWithInvalidArgument() = devTest {
     val token = backend.ListSubmissions(ListSubmissionsRequest(survey_id = SURVEY)).next_sync_token
 
     val error =
@@ -408,7 +407,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_tokenFromAnotherSurvey_failsWithInvalidArgument() = runTest {
+  fun listEntities_tokenFromAnotherSurvey_failsWithInvalidArgument() = devTest {
     val token = entitySyncToken()
 
     val error =
@@ -420,7 +419,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listSubmissions_entitySyncToken_failsWithInvalidArgument() = runTest {
+  fun listSubmissions_entitySyncToken_failsWithInvalidArgument() = devTest {
     val token = entitySyncToken()
 
     val error =
@@ -432,7 +431,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun mutateData_beyondTheSubmissionsPerEntityQuota_failsWithResourceExhausted() = runTest {
+  fun mutateData_beyondTheSubmissionsPerEntityQuota_failsWithResourceExhausted() = devTest {
     val survey = backend.GetSurvey(GetSurveyRequest(survey_id = SURVEY)).survey!!
     backend.MutateSurvey(
       MutateSurveyRequest(
@@ -463,7 +462,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun mutateData_submission_stampsServerUpdatedAtAndKeepsClientUpdatedAt() = runTest {
+  fun mutateData_submission_stampsServerUpdatedAtAndKeepsClientUpdatedAt() = devTest {
     val id = testId("submission-stamped")
     val savedOnDevice = Instant.parse("2026-09-24T08:15:00Z")
 
@@ -502,14 +501,14 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun acquirePlotLock_onAnUnlockedPlot_locksItForTheCaller() = runTest {
+  fun acquirePlotLock_onAnUnlockedPlot_locksItForTheCaller() = devTest {
     val lock = backend.AcquirePlotLock(lockRequest("uid-collector-one")).lock
 
     assertEquals("uid-collector-one", lock?.locked_by_user_id)
   }
 
   @Test
-  fun acquirePlotLock_onAPlotLockedByAnother_returnsTheHolder() = runTest {
+  fun acquirePlotLock_onAPlotLockedByAnother_returnsTheHolder() = devTest {
     backend.AcquirePlotLock(lockRequest("uid-collector-one"))
 
     val lock = backend.AcquirePlotLock(lockRequest("uid-field-lead")).lock
@@ -518,7 +517,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun releasePlotLock_byTheHolder_releasesIt() = runTest {
+  fun releasePlotLock_byTheHolder_releasesIt() = devTest {
     backend.AcquirePlotLock(lockRequest("uid-collector-one"))
 
     val response =
@@ -535,7 +534,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun acquirePlotLock_afterRelease_locksItForTheNextCaller() = runTest {
+  fun acquirePlotLock_afterRelease_locksItForTheNextCaller() = devTest {
     backend.AcquirePlotLock(lockRequest("uid-collector-one"))
     backend.ReleasePlotLock(
       ReleasePlotLockRequest(
@@ -552,7 +551,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun recordImpactEvents_commitsAfterTheCurrentWatermark() = runTest {
+  fun recordImpactEvents_commitsAfterTheCurrentWatermark() = devTest {
     val watermark = backend.currentWatermark()
 
     val response =
@@ -564,7 +563,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listImpactEvents_delta_returnsEventsRecordedSinceTheToken() = runTest {
+  fun listImpactEvents_delta_returnsEventsRecordedSinceTheToken() = devTest {
     val token = backend.ListImpactEvents(ListImpactEventsRequest()).next_sync_token
     backend.RecordImpactEvents(
       RecordImpactEventsRequest(events = listOf(exportEvent(testId("event-export"))))
@@ -576,7 +575,7 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun listEntities_withFieldMask_entityIds_offset_andPropertyKeys() = runTest {
+  fun listEntities_withFieldMask_entityIds_offset_andPropertyKeys() = devTest {
     val enriched = seedWhispEntities(listOf("A", "B", "C"))
 
     // Schema-only query returns total_size and all distinct property keys including whisp_*.

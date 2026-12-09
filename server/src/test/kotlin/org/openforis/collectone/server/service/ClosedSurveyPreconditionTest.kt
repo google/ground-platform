@@ -18,7 +18,6 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -93,7 +92,7 @@ class ClosedSurveyPreconditionTest {
   }
 
   @Test
-  fun closedSurvey_refusesDesignEdits_asReadOnly() = runTest {
+  fun closedSurvey_refusesDesignEdits_asReadOnly() = devTest {
     setState(SurveyState.CLOSED)
 
     val status = failureOf { editTitle() }
@@ -106,7 +105,7 @@ class ClosedSurveyPreconditionTest {
   }
 
   @Test
-  fun archivedSurvey_refusesInvites_asReadOnly() = runTest {
+  fun archivedSurvey_refusesInvites_asReadOnly() = devTest {
     setState(SurveyState.ARCHIVED)
 
     val status = failureOf { acceptInvite() }
@@ -119,7 +118,7 @@ class ClosedSurveyPreconditionTest {
   }
 
   @Test
-  fun closedSurvey_refusesDataChanges() = runTest {
+  fun closedSurvey_refusesDataChanges() = devTest {
     setState(SurveyState.CLOSED)
 
     val status = failureOf { addEntity() }
@@ -129,7 +128,7 @@ class ClosedSurveyPreconditionTest {
   }
 
   @Test
-  fun archivedSurvey_refusesPlotLocks() = runTest {
+  fun archivedSurvey_refusesPlotLocks() = devTest {
     setState(SurveyState.ARCHIVED)
 
     val status = failureOf { lockPlot() }

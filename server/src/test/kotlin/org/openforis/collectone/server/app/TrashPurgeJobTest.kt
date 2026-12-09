@@ -26,6 +26,8 @@ import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.service.CollectOneBackend
+import org.openforis.collectone.server.service.asDevelopmentCaller
+import org.openforis.collectone.server.service.devTest
 import org.openforis.collectone.server.service.sampleBackend
 
 /** The purge of trashed surveys once their retention has passed. */
@@ -42,7 +44,7 @@ class TrashPurgeJobTest {
   }
 
   @Test
-  fun purgeNow_keepsSurveysTrashedWithinTheRetention() = runTest {
+  fun purgeNow_keepsSurveysTrashedWithinTheRetention() = devTest {
     backend.trash(KENYA)
 
     val purged = TrashPurgeJob(backend).use { it.purgeNow() }
@@ -51,7 +53,7 @@ class TrashPurgeJobTest {
   }
 
   @Test
-  fun purgeNow_purgesSurveysTrashedLongerAgoThanTheRetention() = runTest {
+  fun purgeNow_purgesSurveysTrashedLongerAgoThanTheRetention() = devTest {
     backend.trash(KENYA)
 
     // A negative retention puts the cutoff after the trash time the store just stamped.
@@ -110,7 +112,7 @@ class TrashPurgeJobTest {
 
   @Test
   fun aScheduledRun_thatSucceeds_purges_andReportsNothing() {
-    runBlocking { backend.trash(KENYA) }
+    runBlocking(asDevelopmentCaller) { backend.trash(KENYA) }
     val reported = mutableListOf<Throwable>()
 
     TrashPurgeJob(backend, retention = (-1).days, onFailure = { reported += it }).use {

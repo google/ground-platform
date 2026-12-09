@@ -123,7 +123,7 @@ class RouteAuthorizationCoverageTest {
   fun start() {
     mediaDir = Files.createTempDirectory("route-authz-media")
     backend = sampleBackend()
-    runBlocking {
+    runBlocking(asDevelopmentCaller) {
       backend.MutateData(
         MutateDataRequest(
           KENYA,

@@ -17,7 +17,6 @@ import com.squareup.wire.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -96,7 +95,7 @@ class WhispEntityEnrichmentTest {
   }
 
   @Test
-  fun mutateData_enrichesNewlyCreatedEntity_andNotifiesDeltaSync() = runTest {
+  fun mutateData_enrichesNewlyCreatedEntity_andNotifiesDeltaSync() = devTest {
     val calledGeometries = mutableListOf<Geometry>()
     val (backend, topicNotifier) = testFixture(calledGeometries)
     val initialSyncToken =
@@ -155,7 +154,7 @@ class WhispEntityEnrichmentTest {
   }
 
   @Test
-  fun mutateData_reEnrichesOnlyWhenGeometryChanges() = runTest {
+  fun mutateData_reEnrichesOnlyWhenGeometryChanges() = devTest {
     val calledGeometries = mutableListOf<Geometry>()
     val (backend, _) = testFixture(calledGeometries)
     val entityId = testId("whisp-plot-2")
@@ -231,7 +230,7 @@ class WhispEntityEnrichmentTest {
   }
 
   @Test
-  fun deliverEnrichments_skipsStaleGeometryOrResetEpoch() = runTest {
+  fun deliverEnrichments_skipsStaleGeometryOrResetEpoch() = devTest {
     val store = InMemoryDataStore(ServiceTestSeed.seed)
     val enricher =
       WhispEntityEnricher(

@@ -21,7 +21,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.ConflictResolutionStatus
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -97,7 +96,7 @@ open class MutationIdempotencyTest {
     }
 
   @Test
-  fun replayedDataMutation_isSkipped_andDoesNotOverwriteNewerWrites() = runTest {
+  fun replayedDataMutation_isSkipped_andDoesNotOverwriteNewerWrites() = devTest {
     backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
     val first = backend.MutateData(MutateDataRequest(KENYA, listOf(entityTitle(ENTITY, "A", 2))))
     // Another writer changes the label afterwards.
@@ -118,7 +117,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun clientSeqAtOrBelowTheWatermark_isAReplay_evenWithANewMutationId() = runTest {
+  fun clientSeqAtOrBelowTheWatermark_isAReplay_evenWithANewMutationId() = devTest {
     backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
     backend.MutateData(MutateDataRequest(KENYA, listOf(entityTitle(ENTITY, "B", seq = 3))))
 
@@ -135,7 +134,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun repeatedClientSeqWithinOneRequest_appliesOnce() = runTest {
+  fun repeatedClientSeqWithinOneRequest_appliesOnce() = devTest {
     backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
     val before = entity(ENTITY)!!.revision
 
@@ -149,7 +148,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun staleFieldPatch_appliesLastWriterWins_andReportsAutoMerged() = runTest {
+  fun staleFieldPatch_appliesLastWriterWins_andReportsAutoMerged() = devTest {
     backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
     val base = entity(ENTITY)!!.revision
     backend.MutateData(MutateDataRequest(KENYA, listOf(entityTitle(ENTITY, "B", 2))))
@@ -167,7 +166,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun concurrentEntityPatches_toDifferentFields_bothSurviveAndReportAutoMerged() = runTest {
+  fun concurrentEntityPatches_toDifferentFields_bothSurviveAndReportAutoMerged() = devTest {
     backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
     val base = entity(ENTITY)!!.revision
 
@@ -288,7 +287,7 @@ open class MutationIdempotencyTest {
 
   @Test
   fun concurrentSubmissionPatches_mergeDisjointFields_andApplyLastWriterWinsOnSameField() =
-    runTest {
+    devTest {
       val base =
         mutateSubmission(
             CLIENT,
@@ -372,7 +371,7 @@ open class MutationIdempotencyTest {
     }
 
   @Test
-  fun staleUpsert_failsWithPrecondition_andLeavesNoPartialChanges() = runTest {
+  fun staleUpsert_failsWithPrecondition_andLeavesNoPartialChanges() = devTest {
     backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
     val revision = entity(ENTITY)!!.revision
     backend.MutateData(MutateDataRequest(KENYA, listOf(entityTitle(ENTITY, "B", 2))))
@@ -401,7 +400,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun getAppliedMutations_reportsHighestClientSeqPerScope() = runTest {
+  fun getAppliedMutations_reportsHighestClientSeqPerScope() = devTest {
     backend.MutateData(
       MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1), entityTitle(ENTITY, "A", 3)))
     )
@@ -476,7 +475,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun replayedSurveyMutation_isSkipped_andDoesNotRestamp() = runTest {
+  fun replayedSurveyMutation_isSkipped_andDoesNotRestamp() = devTest {
     val patch =
       SurveyMutation(
         mutation_id = "s-1",
@@ -511,7 +510,7 @@ open class MutationIdempotencyTest {
   }
 
   @Test
-  fun organizationUpsert_checksBaseVersion_butFieldPatchesDoNot() = runTest {
+  fun organizationUpsert_checksBaseVersion_butFieldPatchesDoNot() = devTest {
     val staleVersion =
       backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization!!.version
     // Another writer bumps the version past the client's base (a base of 0 means "unchecked").

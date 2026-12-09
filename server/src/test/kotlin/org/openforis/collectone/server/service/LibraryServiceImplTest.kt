@@ -16,7 +16,6 @@ package org.openforis.collectone.server.service
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.library.ConceptDef
 import openforis.collectone.v1.library.FormTemplateDef
@@ -71,14 +70,14 @@ open class LibraryServiceImplTest {
     )
 
   @Test
-  fun listLibraries_fullSync_returnsLibrariesInCommitOrder() = runTest {
+  fun listLibraries_fullSync_returnsLibrariesInCommitOrder() = devTest {
     val libraries = backend.ListLibraries(ListLibrariesRequest()).libraries
 
     assertEquals(listOf(ORGANIZATION, OTHER_ORGANIZATION), libraries.map { it.organization_id })
   }
 
   @Test
-  fun mutateLibrary_commitsAfterTheCurrentWatermark() = runTest {
+  fun mutateLibrary_commitsAfterTheCurrentWatermark() = devTest {
     val watermark = backend.currentWatermark()
 
     val response = addSoilPhConcept()
@@ -87,7 +86,7 @@ open class LibraryServiceImplTest {
   }
 
   @Test
-  fun listLibraries_delta_returnsTheChangedLibrary() = runTest {
+  fun listLibraries_delta_returnsTheChangedLibrary() = devTest {
     val token = backend.ListLibraries(ListLibrariesRequest()).next_sync_token
     addSoilPhConcept()
 
@@ -145,7 +144,7 @@ open class LibraryServiceImplTest {
   }
 
   @Test
-  fun resolvedLibrary_overlaysTheOrganizationsEntriesOnTheGlobalOnes() = runTest {
+  fun resolvedLibrary_overlaysTheOrganizationsEntriesOnTheGlobalOnes() = devTest {
     val resolved =
       withGlobalLibrary
         .GetResolvedLibrary(GetResolvedLibraryRequest(organization_id = ORGANIZATION))
@@ -163,7 +162,7 @@ open class LibraryServiceImplTest {
   }
 
   @Test
-  fun resolvedLibrary_withoutAnOrganization_isTheGlobalLibrary() = runTest {
+  fun resolvedLibrary_withoutAnOrganization_isTheGlobalLibrary() = devTest {
     val resolved =
       withGlobalLibrary.GetResolvedLibrary(GetResolvedLibraryRequest()).resolved_library!!
 
@@ -173,7 +172,7 @@ open class LibraryServiceImplTest {
   }
 
   @Test
-  fun library_ofAnOrganizationWithoutOne_isAnEmptyFirstVersion() = runTest {
+  fun library_ofAnOrganizationWithoutOne_isAnEmptyFirstVersion() = devTest {
     val library =
       backend.GetLibrary(GetLibraryRequest(organization_id = UNLISTED_ORGANIZATION)).library!!
 
@@ -184,7 +183,7 @@ open class LibraryServiceImplTest {
   }
 
   @Test
-  fun conceptSearch_matchesIdsAndLabels_inTheResolvedLibrary_ofTheRequestedType() = runTest {
+  fun conceptSearch_matchesIdsAndLabels_inTheResolvedLibrary_ofTheRequestedType() = devTest {
     suspend fun search(query: String, type: DataType = DataType.DATA_TYPE_UNSPECIFIED) =
       withGlobalLibrary
         .SearchConcepts(

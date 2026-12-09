@@ -18,7 +18,6 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -83,7 +82,7 @@ class DataQuotaTest {
   }
 
   @Test
-  fun tooManyVertices_inANewFeature() = runTest {
+  fun tooManyVertices_inANewFeature() = devTest {
     createSurvey(QuotaLimits(max_area_vertices = 3))
     val points = List(4) { i -> GeoPoint(latitude = i.toDouble(), longitude = i.toDouble()) }
 
@@ -97,7 +96,7 @@ class DataQuotaTest {
   }
 
   @Test
-  fun tooManyFieldCreatedFeatures() = runTest {
+  fun tooManyFieldCreatedFeatures() = devTest {
     createSurvey(QuotaLimits(max_adhoc_entities_per_user = 1))
     createEntity(EntityRecord(entity_id = FIRST, is_field_created = true))
 
@@ -111,7 +110,7 @@ class DataQuotaTest {
   }
 
   @Test
-  fun tooManyPredefinedFeatures() = runTest {
+  fun tooManyPredefinedFeatures() = devTest {
     createSurvey(QuotaLimits(max_predefined_entities = 1))
     createEntity(EntityRecord(entity_id = FIRST))
 

@@ -61,7 +61,7 @@ open class AccessEpochTest {
     }
 
   @Test
-  fun verifiedSignIn_bindsPendingSurveyAndOrganizationInvites() = runTest {
+  fun verifiedSignIn_bindsPendingSurveyAndOrganizationInvites() = devTest {
     asCaller(caller("uid-collector-two", COLLECTOR_TWO)) {}
     asCaller(caller("uid-wanjiku", WANJIKU)) {}
 
@@ -76,7 +76,7 @@ open class AccessEpochTest {
   }
 
   @Test
-  fun unverifiedSignIn_doesNotBindInvites() = runTest {
+  fun unverifiedSignIn_doesNotBindInvites() = devTest {
     asCaller(caller("uid-collector-two", COLLECTOR_TWO, verified = false)) {}
 
     assertEquals("", aclEntry(COLLECTOR_TWO)?.user_id)
@@ -154,7 +154,7 @@ open class AccessEpochTest {
   }
 
   @Test
-  fun addingAnEntryForAKnownUser_bindsIt_andInvalidatesTheirTokens() = runTest {
+  fun addingAnEntryForAKnownUser_bindsIt_andInvalidatesTheirTokens() = devTest {
     val ana = caller("uid-ana", "ana@example.org")
     val token =
       asCaller(ana) { backend.ListSurveyOverviews(ListSurveyOverviewsRequest()) }.next_sync_token
@@ -189,7 +189,7 @@ open class AccessEpochTest {
   }
 
   @Test
-  fun authenticatedCallers_overrideRequestUserIds() = runTest {
+  fun authenticatedCallers_overrideRequestUserIds() = devTest {
     val entities = backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)).entities
     val entityId = entities.first().entity_id
     val other = entities.last().entity_id

@@ -17,7 +17,6 @@ import io.grpc.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -42,7 +41,7 @@ class SyncChangesTest {
     ScopeCursor(scope = scope, sync_token = syncToken, page_token = pageToken)
 
   @Test
-  fun fullSync_matchesTheListRpcs() = runTest {
+  fun fullSync_matchesTheListRpcs() = devTest {
     val all = SyncScope.All()
     val response =
       backend.SyncChanges(
@@ -96,7 +95,7 @@ class SyncChangesTest {
   }
 
   @Test
-  fun includeSurveyDefinitions_inlinesSavedRevisions() = runTest {
+  fun includeSurveyDefinitions_inlinesSavedRevisions() = devTest {
     val response =
       backend.SyncChanges(
         SyncChangesRequest(
@@ -115,7 +114,7 @@ class SyncChangesTest {
   }
 
   @Test
-  fun tokensAreInterchangeableWithTheListRpcs() = runTest {
+  fun tokensAreInterchangeableWithTheListRpcs() = devTest {
     val listToken = backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)).next_sync_token
     backend.MutateData(
       MutateDataRequest(
@@ -160,7 +159,7 @@ class SyncChangesTest {
   }
 
   @Test
-  fun scopeFailures_areReportedPerScope() = runTest {
+  fun scopeFailures_areReportedPerScope() = devTest {
     val response =
       backend.SyncChanges(
         SyncChangesRequest(

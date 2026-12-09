@@ -37,6 +37,9 @@ typealias SurveyRole = org.openforis.collectone.core.access.SurveyRole
  * "Sharing Policies and Access"), evaluated on [reader]'s snapshot.
  *
  * Delegates role evaluation, membership, and policy checks to [AccessControl].
+ *
+ * Without a caller there is no access: a null [caller] is not an administrator, has no role on any
+ * survey, belongs to no organization, reads no library, and its (absent) email isn't verified.
  */
 internal class Access(private val reader: CollectOneStoreReader, private val caller: Caller?) {
 
@@ -47,21 +50,21 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
   }
 
   val isAdmin: Boolean by lazy {
-    caller == null ||
-      caller.isDefault ||
-      caller.isAdmin ||
-      reader.organization(ALL_USERS_ORGANIZATION_ID)?.members.orEmpty().any {
-        matchesCaller(it.user_id, it.email) &&
-          it.status == MembershipStatus.ACTIVE &&
-          it.role == OrganizationRole.MANAGER
-      }
+    caller != null &&
+      (caller.isDefault ||
+        caller.isAdmin ||
+        reader.organization(ALL_USERS_ORGANIZATION_ID)?.members.orEmpty().any {
+          matchesCaller(it.user_id, it.email) &&
+            it.status == MembershipStatus.ACTIVE &&
+            it.role == OrganizationRole.MANAGER
+        })
   }
 
   val accessCaller: AccessCaller by lazy {
     AccessCaller(
       userId = caller?.userId.orEmpty(),
       email = caller?.email.orEmpty(),
-      emailVerified = caller?.emailVerified ?: true,
+      emailVerified = caller?.emailVerified ?: false,
       isAdmin = isAdmin,
     )
   }
@@ -75,13 +78,16 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
 
   /** The caller's role on survey [survey] with ACL [acl]. */
   fun surveyRole(survey: SurveyDef?, acl: SurveyAcl?): SurveyRole =
-    AccessControl.surveyRole(
-      survey = survey,
-      acl = acl,
-      caller = accessCaller,
-      organization =
-        survey?.organization_id?.takeIf { it.isNotBlank() }?.let { reader.organization(it) },
-    )
+    // Checked here because public and link sharing grant a role to every caller.
+    if (caller == null) SurveyRole.NONE
+    else
+      AccessControl.surveyRole(
+        survey = survey,
+        acl = acl,
+        caller = accessCaller,
+        organization =
+          survey?.organization_id?.takeIf { it.isNotBlank() }?.let { reader.organization(it) },
+      )
 
   /** The caller's role on survey [surveyId]. */
   fun surveyRole(surveyId: String): SurveyRole =
@@ -208,12 +214,14 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
 
   /** Whether the caller can read the library of organization [organizationId]. */
   fun readsLibrary(organizationId: String): Boolean =
-    AccessControl.readsLibrary(
-      organization = reader.organization(organizationId),
-      organizationId = organizationId,
-      caller = accessCaller,
-      allUsersOrgId = ALL_USERS_ORGANIZATION_ID,
-    )
+    // Checked here because the shared library is readable by every caller.
+    caller != null &&
+      AccessControl.readsLibrary(
+        organization = reader.organization(organizationId),
+        organizationId = organizationId,
+        caller = accessCaller,
+        allUsersOrgId = ALL_USERS_ORGANIZATION_ID,
+      )
 
   companion object {
     fun denied(what: String) = permissionDenied("No access to $what")

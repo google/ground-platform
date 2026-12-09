@@ -17,7 +17,6 @@ import com.squareup.wire.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
@@ -96,7 +95,7 @@ class AgStackEntityRegistrationTest {
 
   @Test
   fun mutateData_validatesGeoId_replacesInvalidClientGeoId_andResolvesLevel13Collisions() =
-    runTest {
+    devTest {
       val store = InMemoryDataStore(ServiceTestSeed.seed)
       val backend = CollectOneBackend(store = store)
       val idA = testId("plot-a")
@@ -162,7 +161,7 @@ class AgStackEntityRegistrationTest {
 
   @Test
   fun mutateData_registersWithAgStackRegistry_reconcilesFallbackGeoId_andReRegistersOnGeometryEdit() =
-    runTest {
+    devTest {
       val store = InMemoryDataStore(ServiceTestSeed.seed)
       val topicNotifier = RecordingTopicNotifier()
       val registeredGeometries = mutableListOf<Geometry>()

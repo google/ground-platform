@@ -184,7 +184,7 @@ open class ServerOwnedFieldsTest {
   }
 
   @Test
-  fun submissionFromTheDevelopmentFallbackCaller_isAttributedToItsCollectorEmail() = runTest {
+  fun submissionFromTheDevelopmentFallbackCaller_isAttributedToItsCollectorEmail() = devTest {
     val upsert = submissionUpsert("dev").copy(collector_email = "collector.two@example.org")
 
     val created = backend.mutateSubmission(upsert)

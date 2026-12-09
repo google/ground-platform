@@ -88,7 +88,7 @@ class DataReportsTest {
   }
 
   @Test
-  fun impactAggregates_addUpLiveFeatures_ofActiveSurveys_inTheRequestedScope() = runTest {
+  fun impactAggregates_addUpLiveFeatures_ofActiveSurveys_inTheRequestedScope() = devTest {
     suspend fun aggregate(request: GetImpactAggregatesRequest) =
       backend.GetImpactAggregates(request).aggregates.single()
 
@@ -118,7 +118,7 @@ class DataReportsTest {
   }
 
   @Test
-  fun mutationLogs_listOnlyTheSurveysTheCallerCanView() = runTest {
+  fun mutationLogs_listOnlyTheSurveysTheCallerCanView() = devTest {
     suspend fun logIds(request: ListMutationLogsRequest = ListMutationLogsRequest()) =
       backend.ListMutationLogs(request).mutation_logs.map { it.id }
 
@@ -132,7 +132,7 @@ class DataReportsTest {
   }
 
   @Test
-  fun impactEvents_needAScopeTheCallerCanSee_unlessTheCallerIsAnAdministrator() = runTest {
+  fun impactEvents_needAScopeTheCallerCanSee_unlessTheCallerIsAnAdministrator() = devTest {
     val scoped = ImpactEvent(event_id = testId("event-scoped"), survey_id = SURVEY)
     val unscoped = ImpactEvent(event_id = testId("event-unscoped"))
 
@@ -162,7 +162,7 @@ class DataReportsTest {
   }
 
   @Test
-  fun recordingNoImpactEvents_writesNothing() = runTest {
+  fun recordingNoImpactEvents_writesNothing() = devTest {
     val response = backend.RecordImpactEvents(RecordImpactEventsRequest())
 
     assertEquals(emptyList(), response.events)

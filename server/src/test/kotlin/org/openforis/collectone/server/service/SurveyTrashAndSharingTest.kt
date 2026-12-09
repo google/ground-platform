@@ -68,7 +68,7 @@ open class SurveyTrashAndSharingTest {
     backend.BatchGetSurveyOverviews(BatchGetSurveyOverviewsRequest(survey_ids = ids.toList()))
 
   @Test
-  fun trash_hidesTheSurvey_andDeltaSendsATombstone_untilRestored() = runTest {
+  fun trash_hidesTheSurvey_andDeltaSendsATombstone_untilRestored() = devTest {
     val token = backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).next_sync_token
     val stateBefore = backend.GetSurvey(GetSurveyRequest(survey_id = KENYA)).survey!!.state
 
@@ -91,7 +91,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun trashedSurvey_rejectsReads_butStillAcceptsUploads() = runTest {
+  fun trashedSurvey_rejectsReads_butStillAcceptsUploads() = devTest {
     mutateSurvey(trashMutation())
 
     for (read in
@@ -125,7 +125,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun trash_isIdempotent_andKeepsTheFirstTrashTime() = runTest {
+  fun trash_isIdempotent_andKeepsTheFirstTrashTime() = devTest {
     mutateSurvey(trashMutation())
     val first = batchGet(KENYA).results.single().overview!!.trash_time
     mutateSurvey(trashMutation())
@@ -133,7 +133,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun batchGet_returnsOverviewsInRequestOrder_andNotFoundForUnknownIds() = runTest {
+  fun batchGet_returnsOverviewsInRequestOrder_andNotFoundForUnknownIds() = devTest {
     mutateSurvey(trashMutation())
 
     val results = batchGet("survey-unknown", KENYA).results
@@ -153,7 +153,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun sharingRole_defaultsToDataCollector_andCanBeViewer() = runTest {
+  fun sharingRole_defaultsToDataCollector_andCanBeViewer() = devTest {
     assertEquals(Role.DATA_COLLECTOR, batchGet(KENYA).results.single().overview!!.default_role)
 
     mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.VIEWER)))
@@ -162,14 +162,14 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun sharingRole_rejectsSurveyOrganizer() = runTest {
+  fun sharingRole_rejectsSurveyOrganizer() = devTest {
     assertFailsWith<IllegalArgumentException> {
       mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(default_role = Role.SURVEY_ORGANIZER)))
     }
   }
 
   @Test
-  fun searchPublicSurveys_listsOnlyPublicSurveys_thatArentTrashed() = runTest {
+  fun searchPublicSurveys_listsOnlyPublicSurveys_thatArentTrashed() = devTest {
     mutateSurvey(SurveyMutation(acl_upsert = SurveyAcl(sharing_policy = SharingPolicy.PUBLIC)))
     val title = backend.GetSurvey(GetSurveyRequest(survey_id = KENYA)).survey!!.title
 
@@ -185,7 +185,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun delta_rejectsSubSurveyFilters_butQueryModeAppliesThem() = runTest {
+  fun delta_rejectsSubSurveyFilters_butQueryModeAppliesThem() = devTest {
     val entityToken = backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)).next_sync_token
     val submissionToken =
       backend.ListSubmissions(ListSubmissionsRequest(survey_id = KENYA)).next_sync_token
@@ -228,7 +228,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun saveWorkingCopy_recordsImmutableRevisions_servedBySavedVersion() = runTest {
+  fun saveWorkingCopy_recordsImmutableRevisions_servedBySavedVersion() = devTest {
     val v1 = backend.GetSurvey(GetSurveyRequest(survey_id = KENYA)).survey!!
     backend.MutateSurvey(
       MutateSurveyRequest(
@@ -259,7 +259,7 @@ open class SurveyTrashAndSharingTest {
   }
 
   @Test
-  fun purgeTrashedSurveys_removesData_andLeavesADeletedTombstone() = runTest {
+  fun purgeTrashedSurveys_removesData_andLeavesADeletedTombstone() = devTest {
     backend.MutateSurvey(
       MutateSurveyRequest(
         survey_id = KENYA,

@@ -270,11 +270,11 @@ internal class OrganizationServiceImpl(
    * token.
    *
    * The joiner is the authenticated caller, whose email must be verified; the request's `user_id`
-   * and `email` apply only where no user is authenticated (the development fallback user and calls
-   * outside an RPC). A join request never changes a membership the joiner already has: an invited,
-   * requested, or active entry is left as stored, and the call succeeds with the caller's view of
-   * the organization, so repeating it is harmless and reveals nothing new. Only a pending invite
-   * with the request's token, sent to the joiner's email, activates a membership.
+   * and `email` apply only for the development fallback user, where no user is authenticated. A
+   * join request never changes a membership the joiner already has: an invited, requested, or
+   * active entry is left as stored, and the call succeeds with the caller's view of the
+   * organization, so repeating it is harmless and reveals nothing new. Only a pending invite with
+   * the request's token, sent to the joiner's email, activates a membership.
    */
   override suspend fun JoinOrganization(
     request: JoinOrganizationRequest

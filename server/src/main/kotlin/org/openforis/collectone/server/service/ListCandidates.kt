@@ -33,7 +33,8 @@ internal fun CollectOneStoreReader.listCandidates(
   access: Access,
   caller: Caller?,
 ): List<SurveyDef> {
-  if (caller == null || access.isAdmin) return surveys()
+  if (caller == null) return emptyList()
+  if (access.isAdmin) return surveys()
   val email = if (caller.emailVerified) caller.normalizedEmail else ""
   val candidates = LinkedHashMap<String, SurveyDef>()
   surveysOwnedBy(caller.userId, email).forEach { candidates[it.survey_id] = it }
@@ -54,7 +55,8 @@ internal fun CollectOneStoreReader.organizationCandidates(
   access: Access,
   caller: Caller?,
 ): List<Organization> {
-  if (caller == null || access.isAdmin) return organizations()
+  if (caller == null) return emptyList()
+  if (access.isAdmin) return organizations()
   val email = if (caller.emailVerified) caller.normalizedEmail else ""
   return memberOrganizationIds(caller, email).mapNotNull(::organization)
 }

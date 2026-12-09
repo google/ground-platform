@@ -215,11 +215,11 @@ internal class SurveyServiceImpl(
    * request's invite token.
    *
    * The invitee is the authenticated caller, whose verified email must be the one the invitation
-   * was sent to; the request's `user_id` and `email` apply only where no user is authenticated (the
-   * development fallback user and calls outside an RPC). A token that matches no invitation is
-   * refused, except for administrators. The survey is written, and its subscribers notified, only
-   * when an invitation is accepted: an entry that is already accepted stays as stored. The response
-   * is the caller's view of what is stored.
+   * was sent to; the request's `user_id` and `email` apply only for the development fallback user
+   * (`dev` mode), where no user is authenticated. A token that matches no invitation is refused,
+   * except for administrators. The survey is written, and its subscribers notified, only when an
+   * invitation is accepted: an entry that is already accepted stays as stored. The response is the
+   * caller's view of what is stored.
    */
   override suspend fun AcceptSurveyInvite(
     request: AcceptSurveyInviteRequest
@@ -253,10 +253,10 @@ internal class SurveyServiceImpl(
    */
   private fun CollectOneStoreWriter.acceptInvite(
     request: AcceptSurveyInviteRequest,
-    authenticated: Caller?,
+    authenticated: Caller,
   ): AcceptedInvite {
     val surveyId = request.survey_id
-    val caller = authenticated?.takeUnless { it.isDefault }
+    val caller = authenticated.takeUnless { it.isDefault }
     val invitee = inviteeOf(caller, request)
     val targetSurvey = survey(surveyId)
     checkNotClosed(targetSurvey, ClosedSurveyRefusal.EDITS)
@@ -301,10 +301,15 @@ internal class SurveyServiceImpl(
     return AcceptedInvite(survey, access.viewOf(storedAcl, role), changed = written != null)
   }
 
-  /** Who is accepting an invitation: the authenticated [caller], identified by a verified email. */
+  /**
+   * Who is accepting an invitation: the authenticated [caller], identified by a verified email, or,
+   * when [caller] is null because the call ran as the development fallback user, the user the
+   * request names.
+   */
   private fun inviteeOf(caller: Caller?, request: AcceptSurveyInviteRequest): Invitee =
     if (caller == null) {
-      // No user is authenticated (see Caller.isDefault), so the request names the invitee.
+      // The development fallback user stands for no one (see Caller.isDefault), so the request
+      // names the invitee.
       Invitee(userId = request.user_id, email = request.email.trim().lowercase())
     } else {
       // Invitations are sent to an email, so accepting one needs an email the identity provider

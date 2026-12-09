@@ -16,7 +16,6 @@ package org.openforis.collectone.server.service
 import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
@@ -78,7 +77,7 @@ open class RecordVersionTest {
     )
 
   @Test
-  fun entityWrites_bumpTheRevision_includingPlotLocks() = runTest {
+  fun entityWrites_bumpTheRevision_includingPlotLocks() = devTest {
     var revision = entityRevision()
     suspend fun assertBumped(what: String) {
       val next = entityRevision()
@@ -130,7 +129,7 @@ open class RecordVersionTest {
   }
 
   @Test
-  fun submissionWrites_bumpTheRevision() = runTest {
+  fun submissionWrites_bumpTheRevision() = devTest {
     val id =
       backend
         .ListSubmissions(openforis.collectone.v1.data.ListSubmissionsRequest(survey_id = KENYA))
@@ -165,7 +164,7 @@ open class RecordVersionTest {
   }
 
   @Test
-  fun organizationWrites_bumpTheVersionByOnePerRequest() = runTest {
+  fun organizationWrites_bumpTheVersionByOnePerRequest() = devTest {
     suspend fun version() =
       backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization!!.version
     val start = version()
@@ -223,7 +222,7 @@ open class RecordVersionTest {
   }
 
   @Test
-  fun libraryWrites_bumpTheVersionByOnePerRequest() = runTest {
+  fun libraryWrites_bumpTheVersionByOnePerRequest() = devTest {
     suspend fun library() = backend.GetLibrary(GetLibraryRequest(organization_id = ORG)).library!!
     val start = library().version
     backend.MutateLibrary(
@@ -251,7 +250,7 @@ open class RecordVersionTest {
   }
 
   @Test
-  fun surveyWrites_bumpTheSharedRecordVersion_butNotTheSavedRevision() = runTest {
+  fun surveyWrites_bumpTheSharedRecordVersion_butNotTheSavedRevision() = devTest {
     suspend fun saved() = backend.GetSurvey(GetSurveyRequest(survey_id = KENYA))
     suspend fun overview() =
       backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).overviews.single {

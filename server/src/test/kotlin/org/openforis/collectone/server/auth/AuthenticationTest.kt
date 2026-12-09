@@ -256,6 +256,34 @@ class AuthenticationTest {
     assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
   }
 
+  @Test
+  fun firebase_neverYieldsTheDevelopmentFallbackCaller() {
+    val firebase = Authenticator.firebase(PROJECT, verifier())
+
+    // What `dev` mode serves as the sample user, or as the user the headers name, is refused.
+    val devCalls =
+      listOf(
+        Metadata(),
+        headers(
+          Authenticator.DEV_USER_ID_HEADER to Authenticator.DEFAULT_DEV_CALLER.userId,
+          Authenticator.DEV_USER_EMAIL_HEADER to Authenticator.DEFAULT_DEV_CALLER.email,
+          Authenticator.DEV_ROLE_HEADER to "admin",
+        ),
+      )
+    for (call in devCalls) {
+      val error = assertFailsWith<StatusException> { firebase.authenticate(call) }
+      assertEquals(Status.Code.UNAUTHENTICATED, error.status.code)
+    }
+
+    // A token for the sample user's own account is an ordinary caller.
+    val caller =
+      firebase.authenticate(
+        bearer(token("email" to Authenticator.DEFAULT_DEV_CALLER.email, "email_verified" to true))
+      )
+    assertFalse(caller.isDefault)
+    assertFalse(caller.isAdmin)
+  }
+
   private fun verifier(): TokenVerifier =
     TokenVerifier.newBuilder()
       .setIssuer("https://securetoken.google.com/$PROJECT")

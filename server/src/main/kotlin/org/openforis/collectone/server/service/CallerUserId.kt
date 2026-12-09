@@ -20,4 +20,4 @@ import org.openforis.collectone.server.auth.currentCaller
  * [requested] for the development fallback caller.
  */
 internal suspend fun callerUserId(requested: String): String =
-  currentCaller()?.takeUnless { it.isDefault }?.userId ?: requested
+  currentCaller().takeUnless { it.isDefault }?.userId ?: requested

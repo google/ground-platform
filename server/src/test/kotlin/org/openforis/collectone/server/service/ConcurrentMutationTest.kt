@@ -20,7 +20,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -82,7 +81,7 @@ open class ConcurrentMutationTest {
       ?.client_seq
 
   @Test
-  fun duplicateSurveyMutations_applyOnce() = runTest {
+  fun duplicateSurveyMutations_applyOnce() = devTest {
     val before = surveyRecordVersion()
     val retitle =
       SurveyMutation(client_id = CLIENT, client_seq = 1, upsert = SurveyDef(title = "Retitled"))
@@ -98,7 +97,7 @@ open class ConcurrentMutationTest {
   }
 
   @Test
-  fun duplicateOrganizationMutations_applyOnce() = runTest {
+  fun duplicateOrganizationMutations_applyOnce() = devTest {
     val before = organizationVersion()
     val describe =
       OrganizationMutation(
@@ -118,7 +117,7 @@ open class ConcurrentMutationTest {
   }
 
   @Test
-  fun duplicateLibraryMutations_applyOnce() = runTest {
+  fun duplicateLibraryMutations_applyOnce() = devTest {
     val before = libraryVersion()
     val configure =
       LibraryMutation(
@@ -137,7 +136,7 @@ open class ConcurrentMutationTest {
   }
 
   @Test
-  fun duplicateDataMutations_applyOnce_andOneAttemptReportsADuplicate() = runTest {
+  fun duplicateDataMutations_applyOnce_andOneAttemptReportsADuplicate() = devTest {
     val create =
       DataMutation(
         mutation_id = "m-1",

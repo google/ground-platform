@@ -19,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.survey.ListOrganizationsRequest
 import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateSurveyRequest
@@ -53,7 +52,7 @@ open class OrganizationServiceImplTest {
     )
 
   @Test
-  fun listOrganizations_fullSync_returnsUndeletedOrganizationsInCommitOrder() = runTest {
+  fun listOrganizations_fullSync_returnsUndeletedOrganizationsInCommitOrder() = devTest {
     val response = backend.ListOrganizations(ListOrganizationsRequest())
 
     assertEquals(
@@ -63,7 +62,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun listOrganizations_fullSync_returnsASyncTokenAndNoPageToken() = runTest {
+  fun listOrganizations_fullSync_returnsASyncTokenAndNoPageToken() = devTest {
     val response = backend.ListOrganizations(ListOrganizationsRequest())
 
     assertTrue(response.next_sync_token.isNotEmpty())
@@ -71,7 +70,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun mutateOrganization_commitsAfterTheCurrentWatermark() = runTest {
+  fun mutateOrganization_commitsAfterTheCurrentWatermark() = devTest {
     val watermark = backend.currentWatermark()
 
     val response = describeOrganization("Updated description")
@@ -80,7 +79,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun listOrganizations_delta_returnsOrganizationsChangedSinceTheToken() = runTest {
+  fun listOrganizations_delta_returnsOrganizationsChangedSinceTheToken() = devTest {
     val token = backend.ListOrganizations(ListOrganizationsRequest()).next_sync_token
     describeOrganization("Updated description")
 
@@ -90,7 +89,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun listOrganizations_delta_ignoresChangesToOtherRecordTypes() = runTest {
+  fun listOrganizations_delta_ignoresChangesToOtherRecordTypes() = devTest {
     val token = backend.ListOrganizations(ListOrganizationsRequest()).next_sync_token
     backend.MutateSurvey(
       MutateSurveyRequest(
@@ -105,7 +104,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun listOrganizations_deltaFromTheLatestToken_isEmpty() = runTest {
+  fun listOrganizations_deltaFromTheLatestToken_isEmpty() = devTest {
     val token = backend.ListOrganizations(ListOrganizationsRequest()).next_sync_token
     describeOrganization("Updated description")
     val latestToken =
@@ -117,7 +116,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun listOrganizations_malformedSyncToken_failsWithInvalidArgument() = runTest {
+  fun listOrganizations_malformedSyncToken_failsWithInvalidArgument() = devTest {
     val error =
       assertFailsWith<StatusException> {
         backend.ListOrganizations(ListOrganizationsRequest(sync_token = "not a token"))
@@ -127,7 +126,7 @@ open class OrganizationServiceImplTest {
   }
 
   @Test
-  fun searchOrganizations_returnsListedUndeletedOrganizationsByName() = runTest {
+  fun searchOrganizations_returnsListedUndeletedOrganizationsByName() = devTest {
     val directory = backend.SearchOrganizations(SearchOrganizationsRequest()).organizations
 
     // "Agroforestry Cooperative" sorts before "Forest Service"; the unlisted and deleted

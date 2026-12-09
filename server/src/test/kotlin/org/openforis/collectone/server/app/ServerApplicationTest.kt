@@ -49,6 +49,7 @@ import org.openforis.collectone.server.service.EntityEnricher
 import org.openforis.collectone.server.service.GeoIdRegistrar
 import org.openforis.collectone.server.service.ServiceTestSeed
 import org.openforis.collectone.server.service.ServiceTestSeed.OTHER_SURVEY
+import org.openforis.collectone.server.service.asDevelopmentCaller
 
 /**
  * The assembled server, started and stopped over an in-memory store on a free port: what `main`
@@ -258,9 +259,10 @@ class ServerApplicationTest {
     assertEquals(listOf("database"), closed)
   }
 
-  private fun ServerApplication.savedSurveyArea(surveyId: String): SurveyArea? = runBlocking {
-    backend.GetSurvey(GetSurveyRequest(survey_id = surveyId)).survey?.map_config?.survey_area
-  }
+  private fun ServerApplication.savedSurveyArea(surveyId: String): SurveyArea? =
+    runBlocking(asDevelopmentCaller) {
+      backend.GetSurvey(GetSurveyRequest(survey_id = surveyId)).survey?.map_config?.survey_area
+    }
 
   private fun seedWithArea(surveyId: String) =
     UserDataSeed(
