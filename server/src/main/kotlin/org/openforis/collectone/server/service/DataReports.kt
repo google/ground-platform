@@ -212,6 +212,11 @@ internal class DataReports(private val store: CollectOneStore, private val syncL
   }
 
   suspend fun listPlaces(request: ListPlacesRequest): ListPlacesResponse {
+  /**
+   * Places for the survey area search, matched by name or region. They are static reference data
+   * loaded with the server (the store has no way to write them) and hold no user or survey data, so
+   * every signed-in caller gets the same answer and there is no per-caller access check.
+   */
     val q = request.query.trim().lowercase()
     val filtered =
       if (q.isEmpty()) {

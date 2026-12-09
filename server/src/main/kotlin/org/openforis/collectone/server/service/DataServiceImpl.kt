@@ -429,9 +429,12 @@ internal class DataServiceImpl(
     val scopes = request.scopes.toSet()
     return GetAppliedMutationsResponse(
       watermarks =
-        store
-          .read { it.appliedWatermarks(request.client_id) }
-          .filter { scopes.isEmpty() || it.scope in scopes }
+        store.read { r ->
+          val access = Access(r, caller)
+          r.appliedWatermarks(request.client_id).filter {
+            (scopes.isEmpty() || it.scope in scopes) && access.sendsMutationsIn(r, it.scope)
+          }
+        }
     )
   }
 }
@@ -444,3 +447,8 @@ private data class AppliedDataMutations(
   val enrichmentCandidates: List<EntityEnrichmentCandidate>,
   val geoIdCandidates: List<GeoIdRegistrationCandidate>,
 )
+  /**
+   * The highest applied `client_seq` of client [GetAppliedMutationsRequest.client_id] in each
+   * mutation scope the caller may send mutations in ([sendsMutationsIn]); watermarks in other
+   * scopes are left out.
+   */

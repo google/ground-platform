@@ -34,6 +34,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.GetAppliedMutationsRequest
+import openforis.collectone.v1.data.GetAppliedMutationsResponse
 import openforis.collectone.v1.data.GetEntityRequest
 import openforis.collectone.v1.data.GetImpactAggregatesRequest
 import openforis.collectone.v1.data.GetImpactAggregatesResponse
@@ -48,6 +49,7 @@ import openforis.collectone.v1.data.ListImpactEventsRequest
 import openforis.collectone.v1.data.ListImpactEventsResponse
 import openforis.collectone.v1.data.ListMutationLogsRequest
 import openforis.collectone.v1.data.ListPlacesRequest
+import openforis.collectone.v1.data.ListPlacesResponse
 import openforis.collectone.v1.data.ListSubmissionsRequest
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
@@ -122,6 +124,12 @@ class RouteAuthorizationCoverageTest {
     mediaDir = Files.createTempDirectory("route-authz-media")
     backend = sampleBackend()
     runBlocking {
+      backend.MutateData(
+        MutateDataRequest(
+          KENYA,
+          listOf(entityCreationMutation("watermarked").copy(client_id = KENYA_CLIENT)),
+        )
+      )
       backend.MutateOrganization(
         MutateOrganizationRequest(
           organization_id = UNLISTED_ORG,
@@ -707,6 +715,9 @@ private fun geoSyncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
       }),
   )
 
+/** A client with an applied mutation in the data scope of the restricted survey. */
+private const val KENYA_CLIENT = "kenya-client"
+
 private fun buildAuthenticatedUserRpcProbes(): Map<String, AuthenticatedUserRpcProbe> =
   catalogAuthenticatedUserProbes() + reportingAndClientAuthenticatedUserProbes()
 
@@ -808,19 +819,27 @@ private fun reportingAndClientAuthenticatedUserProbes(): Map<String, Authenticat
           assertTrue(decoded.audit_records.isEmpty(), "$method leaked audit records to outsider")
         },
       ),
+    // Static reference places with no user or survey data: the same for every signed-in caller.
     "openforis.collectone.v1.data.DataService/ListPlaces" to
       AuthenticatedUserRpcProbe(
         encoder = { ListPlacesRequest.ADAPTER.encode(ListPlacesRequest()) },
-        verifyOutsiderResponse = { _, _ -> },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = ListPlacesResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(decoded.places.isNotEmpty(), "$method returned no places to outsider")
+        },
       ),
     "openforis.collectone.v1.data.DataService/GetAppliedMutations" to
       AuthenticatedUserRpcProbe(
         encoder = {
           GetAppliedMutationsRequest.ADAPTER.encode(
-            GetAppliedMutationsRequest(client_id = "outsider-client")
+            GetAppliedMutationsRequest(client_id = KENYA_CLIENT)
           )
         },
-        verifyOutsiderResponse = { _, _ -> },
+        // Watermarks are reported only in scopes the caller may send mutations in.
+        verifyOutsiderResponse = { method, result ->
+          val decoded = GetAppliedMutationsResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(decoded.watermarks.isEmpty(), "$method leaked watermarks to outsider")
+        },
       ),
     "openforis.collectone.v1.userdata.ClientVersionService/GetClientVersionPolicy" to
       AuthenticatedUserRpcProbe(
