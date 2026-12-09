@@ -15,6 +15,7 @@
 package org.openforis.collectone.android
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -29,6 +30,9 @@ import org.openforis.collectone.app.client.pdf.AndroidPdfViewer
 class AndroidPdfFileViewer(context: Context) : AndroidPdfViewer {
   private val appContext = context.applicationContext
 
+  override fun reportsDirectory(): File =
+    File(appContext.cacheDir, AndroidPdfViewer.REPORTS_DIRECTORY_NAME).apply { mkdirs() }
+
   override fun open(file: File): Boolean {
     val uri =
       FileProvider.getUriForFile(appContext, appContext.packageName + AUTHORITY_SUFFIX, file)
@@ -37,6 +41,7 @@ class AndroidPdfFileViewer(context: Context) : AndroidPdfViewer {
         .setDataAndType(uri, PDF_MIME_TYPE)
         // Started from the application context, outside any activity's task.
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        .apply { clipData = ClipData.newRawUri(file.name, uri) }
     return try {
       appContext.startActivity(intent)
       true

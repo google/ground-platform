@@ -27,6 +27,9 @@ fun interface AndroidPdfViewer {
   /** Opens [file] (inside [reportsDirectory]) in a PDF viewer; false when the device has none. */
   fun open(file: File): Boolean
 
+  /** Directory backing the app's reports `FileProvider` `<cache-path>`. */
+  fun reportsDirectory(): File = Companion.reportsDirectory()
+
   companion object {
     /** The viewer in use, or `null` before the app installed one. */
     @Volatile var installed: AndroidPdfViewer? = null
@@ -56,7 +59,7 @@ internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray): Bool
     return false
   }
   return try {
-    val file = File(AndroidPdfViewer.reportsDirectory(), fileName)
+    val file = File(viewer.reportsDirectory(), fileName)
     file.writeBytes(bytes)
     viewer.open(file)
   } catch (e: IOException) {

@@ -72,7 +72,7 @@
       which builds the same authority).
     -->
     <provider
-        android:name="androidx.core.content.FileProvider"
+        android:name=".PdfReportFileProvider"
         android:authorities="${applicationId}.reports"
         android:exported="false"
         android:grantUriPermissions="true">
