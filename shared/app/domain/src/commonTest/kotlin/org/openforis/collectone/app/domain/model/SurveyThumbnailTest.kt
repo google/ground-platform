@@ -134,6 +134,32 @@ class SurveyThumbnailTest {
   }
 
   @Test
+  fun templateSurveys_eachHaveDistinctSelectedAoiAndPopulatedThumbnail() {
+    val templateSurveys =
+      SampleSurveysData.defaultSampleSurveys().filter {
+        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
+      }
+    assertTrue(templateSurveys.isNotEmpty(), "Expected seeded template surveys")
+
+    val distinctCenters = mutableSetOf<LatLng>()
+    for (survey in templateSurveys) {
+      val area = checkNotNull(survey.surveyArea) { "Expected surveyArea for ${survey.title}" }
+      val thumbnail = survey.thumbnail
+      assertTrue(thumbnail.hasContent, "Expected thumbnail content for ${survey.title}")
+      assertTrue(thumbnail.areaName.isNotBlank(), "Expected areaName for ${survey.title}")
+      assertEquals(1, thumbnail.areaParts.size, "Expected explicit AOI ring for ${survey.title}")
+      assertEquals(4, thumbnail.areaParts.first().size)
+      assertTrue(thumbnail.placeLabels.isNotEmpty(), "Expected place labels for ${survey.title}")
+      assertTrue(thumbnail.bounds.east - thumbnail.bounds.west in 0.01..0.25)
+      assertTrue(thumbnail.bounds.north - thumbnail.bounds.south in 0.01..0.25)
+      assertTrue(
+        distinctCenters.add(area.center),
+        "Expected distinct AOI center for ${survey.title}, duplicate ${area.center}",
+      )
+    }
+  }
+
+  @Test
   fun fromRuntime_withSurveyAreaWithoutParts_framesInAreaFeaturesOrCenterAtZoom() {
     val centerOnlyArea =
       SurveyArea(

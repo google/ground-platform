@@ -41171,6 +41171,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Pitalito Valley, Huila",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": -76.08070000000001,
+                            "latitude": 1.8786999999999998
+                          },
+                          {
+                            "longitude": -76.0207,
+                            "latitude": 1.8786999999999998
+                          },
+                          {
+                            "longitude": -76.0207,
+                            "latitude": 1.8287
+                          },
+                          {
+                            "longitude": -76.08070000000001,
+                            "latitude": 1.8287
+                          },
+                          {
+                            "longitude": -76.08070000000001,
+                            "latitude": 1.8786999999999998
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": -76.0507,
+              "latitude": 1.8537
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": -76.0507,
+            "latitude": 1.8537
+          },
           "layers": [
             {
               "id": "layer-producer-farm-registration",
@@ -41196,9 +41247,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:22Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Huila, Colombia",
         "isDownloaded": true,
-        "thumbnailTheme": "RAINFOREST",
+        "thumbnailTheme": "HIGHLAND_AGRI",
         "primaryFormId": "form-template-producer-profile",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -42449,6 +42500,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Soubré Cocoa Belt, Nawa",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": -6.6239,
+                            "latitude": 5.8106
+                          },
+                          {
+                            "longitude": -6.563899999999999,
+                            "latitude": 5.8106
+                          },
+                          {
+                            "longitude": -6.563899999999999,
+                            "latitude": 5.760599999999999
+                          },
+                          {
+                            "longitude": -6.6239,
+                            "latitude": 5.760599999999999
+                          },
+                          {
+                            "longitude": -6.6239,
+                            "latitude": 5.8106
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": -6.5939,
+              "latitude": 5.7856
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": -6.5939,
+            "latitude": 5.7856
+          },
           "layers": [
             {
               "id": "layer-deforestation-compliance-plot-check",
@@ -42474,9 +42576,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:23Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Nawa Region, Côte d'Ivoire",
         "isDownloaded": true,
-        "thumbnailTheme": "SAVANNA",
+        "thumbnailTheme": "WATERSHED",
         "primaryFormId": "form-template-eudr-plot-registration",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -44003,6 +44105,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Sinop Transition Zone, Mato Grosso",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": -55.539500000000004,
+                            "latitude": -11.835799999999999
+                          },
+                          {
+                            "longitude": -55.4795,
+                            "latitude": -11.835799999999999
+                          },
+                          {
+                            "longitude": -55.4795,
+                            "latitude": -11.8858
+                          },
+                          {
+                            "longitude": -55.539500000000004,
+                            "latitude": -11.8858
+                          },
+                          {
+                            "longitude": -55.539500000000004,
+                            "latitude": -11.835799999999999
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": -55.5095,
+              "latitude": -11.8608
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": -55.5095,
+            "latitude": -11.8608
+          },
           "layers": [
             {
               "id": "layer-uk-forest-risk-commodity-legality-check",
@@ -44028,9 +44181,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:24Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Mato Grosso, Brazil",
         "isDownloaded": true,
-        "thumbnailTheme": "HIGHLAND_AGRI",
+        "thumbnailTheme": "SAVANNA",
         "primaryFormId": "form-template-uk-frc-plot-registration",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -45177,6 +45330,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Bale Highlands, Oromia",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": 39.949999999999996,
+                            "latitude": 7.155
+                          },
+                          {
+                            "longitude": 40.01,
+                            "latitude": 7.155
+                          },
+                          {
+                            "longitude": 40.01,
+                            "latitude": 7.1049999999999995
+                          },
+                          {
+                            "longitude": 39.949999999999996,
+                            "latitude": 7.1049999999999995
+                          },
+                          {
+                            "longitude": 39.949999999999996,
+                            "latitude": 7.155
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": 39.98,
+              "latitude": 7.13
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": 39.98,
+            "latitude": 7.13
+          },
           "layers": [
             {
               "id": "layer-ecosystem-restoration-site-check",
@@ -45202,9 +45406,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:25Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Oromia, Ethiopia",
         "isDownloaded": true,
-        "thumbnailTheme": "COASTAL_DELTA",
+        "thumbnailTheme": "HIGHLAND_AGRI",
         "primaryFormId": "form-template-ferm-monitoring-wave",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -46871,6 +47075,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Corcovado Buffer Zone, Osa",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": -83.6,
+                            "latitude": 8.57
+                          },
+                          {
+                            "longitude": -83.53999999999999,
+                            "latitude": 8.57
+                          },
+                          {
+                            "longitude": -83.53999999999999,
+                            "latitude": 8.52
+                          },
+                          {
+                            "longitude": -83.6,
+                            "latitude": 8.52
+                          },
+                          {
+                            "longitude": -83.6,
+                            "latitude": 8.57
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": -83.57,
+              "latitude": 8.545
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": -83.57,
+            "latitude": 8.545
+          },
           "layers": [
             {
               "id": "layer-protected-area-patrol-threat-check",
@@ -46896,9 +47151,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:26Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Puntarenas, Costa Rica",
         "isDownloaded": true,
-        "thumbnailTheme": "WATERSHED",
+        "thumbnailTheme": "RAINFOREST",
         "primaryFormId": "form-template-protected-area-patrol",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -48783,6 +49038,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Uaxactún Forest Concession, Petén",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": -89.663,
+                            "latitude": 17.418999999999997
+                          },
+                          {
+                            "longitude": -89.603,
+                            "latitude": 17.418999999999997
+                          },
+                          {
+                            "longitude": -89.603,
+                            "latitude": 17.369
+                          },
+                          {
+                            "longitude": -89.663,
+                            "latitude": 17.369
+                          },
+                          {
+                            "longitude": -89.663,
+                            "latitude": 17.418999999999997
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": -89.633,
+              "latitude": 17.394
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": -89.633,
+            "latitude": 17.394
+          },
           "layers": [
             {
               "id": "layer-community-land-resource-mapping",
@@ -48808,9 +49114,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:27Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Petén, Guatemala",
         "isDownloaded": true,
-        "thumbnailTheme": "PEATLAND",
+        "thumbnailTheme": "RAINFOREST",
         "primaryFormId": "form-template-community-land-mapping",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -50571,6 +50877,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Mae Chaem Watershed, Chiang Mai",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": 98.335,
+                            "latitude": 18.525
+                          },
+                          {
+                            "longitude": 98.395,
+                            "latitude": 18.525
+                          },
+                          {
+                            "longitude": 98.395,
+                            "latitude": 18.475
+                          },
+                          {
+                            "longitude": 98.335,
+                            "latitude": 18.475
+                          },
+                          {
+                            "longitude": 98.335,
+                            "latitude": 18.525
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": 98.365,
+              "latitude": 18.5
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": 98.365,
+            "latitude": 18.5
+          },
           "layers": [
             {
               "id": "layer-land-cover-crop-reference-observation",
@@ -50596,9 +50953,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:28Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Chiang Mai, Thailand",
         "isDownloaded": true,
-        "thumbnailTheme": "RAINFOREST",
+        "thumbnailTheme": "WATERSHED",
         "primaryFormId": "form-template-lulc-ground-truth",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -52417,6 +52774,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Tambopata Frontier, Madre de Dios",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": -69.28,
+                            "latitude": -12.575
+                          },
+                          {
+                            "longitude": -69.22,
+                            "latitude": -12.575
+                          },
+                          {
+                            "longitude": -69.22,
+                            "latitude": -12.625
+                          },
+                          {
+                            "longitude": -69.28,
+                            "latitude": -12.625
+                          },
+                          {
+                            "longitude": -69.28,
+                            "latitude": -12.575
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": -69.25,
+              "latitude": -12.6
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": -69.25,
+            "latitude": -12.6
+          },
           "layers": [
             {
               "id": "layer-forest-change-activity-data-plot",
@@ -52442,9 +52850,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:29Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Madre de Dios, Peru",
         "isDownloaded": true,
-        "thumbnailTheme": "SAVANNA",
+        "thumbnailTheme": "RAINFOREST",
         "primaryFormId": "form-template-deforestation-activity-assessment",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -54905,6 +55313,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Yangambi Biosphere Reserve, Tshopo",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": 24.43,
+                            "latitude": 0.81
+                          },
+                          {
+                            "longitude": 24.490000000000002,
+                            "latitude": 0.81
+                          },
+                          {
+                            "longitude": 24.490000000000002,
+                            "latitude": 0.76
+                          },
+                          {
+                            "longitude": 24.43,
+                            "latitude": 0.76
+                          },
+                          {
+                            "longitude": 24.43,
+                            "latitude": 0.81
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": 24.46,
+              "latitude": 0.785
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": 24.46,
+            "latitude": 0.785
+          },
           "layers": [
             {
               "id": "layer-forest-carbon-biomass-inventory-plot",
@@ -54930,9 +55389,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:30Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Tshopo, DR Congo",
         "isDownloaded": true,
-        "thumbnailTheme": "HIGHLAND_AGRI",
+        "thumbnailTheme": "PEATLAND",
         "primaryFormId": "form-template-forest-carbon-inventory-plot",
         "recordVersion": "1",
         "quotaLimits": {},
@@ -56717,6 +57176,57 @@
         "state": "PUBLISHED",
         "version": "1",
         "mapConfig": {
+          "initialZoom": 12.5,
+          "surveyArea": {
+            "name": "Deramakot Forest Reserve, Sabah",
+            "zoom": 12.5,
+            "boundary": {
+              "type": "GEOMETRY_TYPE_MULTI_POLYGON",
+              "multiPolygon": {
+                "polygons": [
+                  {
+                    "rings": [
+                      {
+                        "positions": [
+                          {
+                            "longitude": 117.4,
+                            "latitude": 5.385000000000001
+                          },
+                          {
+                            "longitude": 117.46000000000001,
+                            "latitude": 5.385000000000001
+                          },
+                          {
+                            "longitude": 117.46000000000001,
+                            "latitude": 5.335
+                          },
+                          {
+                            "longitude": 117.4,
+                            "latitude": 5.335
+                          },
+                          {
+                            "longitude": 117.4,
+                            "latitude": 5.385000000000001
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "center": {
+              "longitude": 117.43,
+              "latitude": 5.36
+            },
+            "areaSource": {
+              "kind": "SELECTED_BOUNDARY"
+            }
+          },
+          "initialCenter": {
+            "longitude": 117.43,
+            "latitude": 5.36
+          },
           "layers": [
             {
               "id": "layer-timber-harvest-chain-of-custody-check",
@@ -56742,9 +57252,9 @@
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:41:31Z",
         "savedRevisionNumber": "1",
-        "locationLabel": "Template sandbox",
+        "locationLabel": "Sabah, Malaysia",
         "isDownloaded": true,
-        "thumbnailTheme": "COASTAL_DELTA",
+        "thumbnailTheme": "RAINFOREST",
         "primaryFormId": "form-template-timber-harvest-felling",
         "recordVersion": "1",
         "quotaLimits": {},

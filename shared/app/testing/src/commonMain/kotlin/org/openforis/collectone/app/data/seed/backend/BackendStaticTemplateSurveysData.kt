@@ -31,6 +31,7 @@ import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
+import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
@@ -42,6 +43,7 @@ import org.openforis.collectone.app.domain.model.library.LocalizedText
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.ids.RecordIds
+import org.openforis.collectone.map.LatLng
 
 /**
  * One preseeded survey per global [FormTemplate] in [GlobalLibrarySeedData], owned by the sample
@@ -58,12 +60,122 @@ object BackendStaticTemplateSurveysData {
     val compiledForm: FormDefinition,
   )
 
+  private data class TemplateLocation(
+    val locationLabel: String,
+    val surveyArea: SurveyArea,
+    val theme: MapThumbnailTheme,
+  )
+
+  private fun rectangularSurveyArea(
+    name: String,
+    lat: Double,
+    lng: Double,
+    zoom: Double = 12.5,
+    halfLat: Double = 0.025,
+    halfLng: Double = 0.030,
+  ): SurveyArea =
+    SurveyArea(
+      name = name,
+      center = LatLng(lat, lng),
+      zoom = zoom,
+      parts =
+        listOf(
+          listOf(
+            LatLng(lat + halfLat, lng - halfLng),
+            LatLng(lat + halfLat, lng + halfLng),
+            LatLng(lat - halfLat, lng + halfLng),
+            LatLng(lat - halfLat, lng - halfLng),
+          )
+        ),
+    )
+
+  /**
+   * Representative real-world AOI per global form template so every template survey renders a
+   * distinct satellite thumbnail and opens on a relevant field landscape.
+   */
+  private val TEMPLATE_LOCATIONS: Map<String, TemplateLocation> =
+    mapOf(
+      "producer_profile" to
+        TemplateLocation(
+          locationLabel = "Huila, Colombia",
+          surveyArea = rectangularSurveyArea("Pitalito Valley, Huila", 1.8537, -76.0507),
+          theme = MapThumbnailTheme.HIGHLAND_AGRI,
+        ),
+      "eudr_plot_registration" to
+        TemplateLocation(
+          locationLabel = "Nawa Region, Côte d'Ivoire",
+          surveyArea = rectangularSurveyArea("Soubré Cocoa Belt, Nawa", 5.7856, -6.5939),
+          theme = MapThumbnailTheme.WATERSHED,
+        ),
+      "uk_frc_plot_registration" to
+        TemplateLocation(
+          locationLabel = "Mato Grosso, Brazil",
+          surveyArea =
+            rectangularSurveyArea("Sinop Transition Zone, Mato Grosso", -11.8608, -55.5095),
+          theme = MapThumbnailTheme.SAVANNA,
+        ),
+      "ferm_monitoring_wave" to
+        TemplateLocation(
+          locationLabel = "Oromia, Ethiopia",
+          surveyArea = rectangularSurveyArea("Bale Highlands, Oromia", 7.1300, 39.9800),
+          theme = MapThumbnailTheme.HIGHLAND_AGRI,
+        ),
+      "protected_area_patrol" to
+        TemplateLocation(
+          locationLabel = "Puntarenas, Costa Rica",
+          surveyArea = rectangularSurveyArea("Corcovado Buffer Zone, Osa", 8.5450, -83.5700),
+          theme = MapThumbnailTheme.RAINFOREST,
+        ),
+      "community_land_mapping" to
+        TemplateLocation(
+          locationLabel = "Petén, Guatemala",
+          surveyArea =
+            rectangularSurveyArea("Uaxactún Forest Concession, Petén", 17.3940, -89.6330),
+          theme = MapThumbnailTheme.RAINFOREST,
+        ),
+      "lulc_ground_truth" to
+        TemplateLocation(
+          locationLabel = "Chiang Mai, Thailand",
+          surveyArea = rectangularSurveyArea("Mae Chaem Watershed, Chiang Mai", 18.5000, 98.3650),
+          theme = MapThumbnailTheme.WATERSHED,
+        ),
+      "deforestation_activity_assessment" to
+        TemplateLocation(
+          locationLabel = "Madre de Dios, Peru",
+          surveyArea =
+            rectangularSurveyArea("Tambopata Frontier, Madre de Dios", -12.6000, -69.2500),
+          theme = MapThumbnailTheme.RAINFOREST,
+        ),
+      "forest_carbon_inventory_plot" to
+        TemplateLocation(
+          locationLabel = "Tshopo, DR Congo",
+          surveyArea = rectangularSurveyArea("Yangambi Biosphere Reserve, Tshopo", 0.7850, 24.4600),
+          theme = MapThumbnailTheme.PEATLAND,
+        ),
+      "timber_harvest_felling" to
+        TemplateLocation(
+          locationLabel = "Sabah, Malaysia",
+          surveyArea = rectangularSurveyArea("Deramakot Forest Reserve, Sabah", 5.3600, 117.4300),
+          theme = MapThumbnailTheme.RAINFOREST,
+        ),
+    )
+
+  private val DEFAULT_TEMPLATE_LOCATION =
+    TemplateLocation(
+      locationLabel = "Lazio, Italy",
+      surveyArea = rectangularSurveyArea("Sabina Hills, Lazio", 42.2300, 12.6900),
+      theme = MapThumbnailTheme.HIGHLAND_AGRI,
+    )
+
   private val builtBySurveyId: Map<String, BuiltTemplateSurvey> by lazy {
     val library = GlobalLibrarySeedData.library()
-    val themes = MapThumbnailTheme.entries
     library.formTemplates
-      .mapIndexed { index, template ->
-        buildForTemplate(template, library.purposePacks, themes[index % themes.size])
+      .map { template ->
+        buildForTemplate(
+          template = template,
+          packs = library.purposePacks,
+          location = TEMPLATE_LOCATIONS[template.id] ?: DEFAULT_TEMPLATE_LOCATION,
+        )
       }
       .associateBy { it.survey.id }
   }
@@ -95,7 +207,7 @@ object BackendStaticTemplateSurveysData {
   private fun buildForTemplate(
     template: FormTemplate,
     packs: List<PurposePack>,
-    theme: MapThumbnailTheme,
+    location: TemplateLocation,
   ): BuiltTemplateSurvey {
     val surveyId = RecordIds.deterministicId(SURVEY_ID_NAMESPACE, template.id)
     val title = template.title.get(LocalizedText.DEFAULT_LANGUAGE).ifBlank { template.form.title }
@@ -163,6 +275,7 @@ object BackendStaticTemplateSurveysData {
             title = title,
             description = description,
             organizationId = BackendStaticOrganizationsData.TEMPLATE_TESTERS,
+            surveyArea = location.surveyArea,
             purposeIds = listOfNotNull(matchingPack?.id),
             programIds = matchingStarter?.programIds.orEmpty(),
           ),
@@ -186,9 +299,10 @@ object BackendStaticTemplateSurveysData {
         id = surveyId,
         title = title,
         description = description,
-        location = "Template sandbox",
+        location = location.locationLabel,
+        surveyArea = location.surveyArea,
         isDownloaded = true,
-        thumbnailTheme = theme,
+        thumbnailTheme = location.theme,
         entityCount = 0,
         sharingPolicy = SharingPolicy.ORGANIZATION,
         peerDataVisibility = PeerDataVisibility.ALL,

@@ -66,6 +66,6 @@ class InitialSyncLoader(
 
   companion object {
     /** Bump when the initial sync snapshot shape changes so existing stores re-pull. */
-    const val INITIAL_SYNC_VERSION: Int = 24
+    const val INITIAL_SYNC_VERSION: Int = 25
   }
 }
