@@ -59,6 +59,7 @@ import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
+import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
@@ -282,6 +283,65 @@ class SubmissionCollaboratorsTest {
   }
 
   @Test
+  fun applySaveToBindings_extractWritesOnlyPropertyKeysTheServerAccepts() {
+    val fields =
+      listOf(
+        SubmissionFieldEntry("sample_point", "Location", "1.5 2.5 0 3"),
+        SubmissionFieldEntry("geometry", "Shape", "1.5 2.5"),
+        SubmissionFieldEntry("Farmer / Owner", "Owner", "Ana"),
+        SubmissionFieldEntry("land_use", "Land use", "Forest"),
+      )
+    val state =
+      createState(
+        properties =
+          mapOf(
+            "geometry" to TypedValue(string_value = "1.5 2.5 0 3"),
+            "land_use" to TypedValue(string_value = "Forest"),
+            "Washing Station" to TypedValue(string_value = "Kiandu"),
+          )
+      )
+
+    // The geometry binding is the feature's geometry, not a property.
+    val withSaveTo = saveToBindings.extract(listOf(state), fields)
+    assertEquals(mapOf("land_use" to "Forest"), withSaveTo.properties)
+    assertEquals("1.5 2.5 0 3", withSaveTo.geometryWkt)
+
+    // A form whose only binding is the geometry doesn't fall back to copying its answers.
+    val geometryOnly =
+      saveToBindings.extract(
+        listOf(createState(properties = mapOf("geometry" to TypedValue(string_value = "1.5 2.5")))),
+        fields,
+      )
+    assertEquals(emptyMap(), geometryOnly.properties)
+    assertEquals("1.5 2.5", geometryOnly.geometryWkt)
+
+    val withoutSaveTo = saveToBindings.extract(emptyList(), fields)
+    assertEquals(setOf("sample_point", "land_use"), withoutSaveTo.properties.keys)
+    assertEquals(null, withoutSaveTo.geometryWkt)
+    assertTrue(
+      (withSaveTo.properties.keys + withoutSaveTo.properties.keys).all(EntityPropertyKeys::isValid)
+    )
+  }
+
+  @Test
+  fun applySaveToBindings_updateRemovesAStoredGeometryPropertyAndKeepsOtherStoredKeys() {
+    val existing =
+      entity(id = "plot-1", datasetId = "plots")
+        .copy(properties = mapOf("geometry" to "1.5 2.5", "Washing Station" to "Kiandu"))
+
+    val updated =
+      saveToBindings.applyToExisting(
+        entity = existing,
+        bindings =
+          SaveToBindings(properties = mapOf("land_use" to "Forest"), answersForLabel = emptyMap()),
+      )
+
+    assertTrue("geometry" !in updated.properties)
+    assertEquals("Kiandu", updated.properties["Washing Station"])
+    assertEquals("Forest", updated.properties["land_use"])
+  }
+
+  @Test
   fun applySaveToBindings_recomputesStaleGeoIdAndPreservesGeometryOnInvalidWkt() {
     val point = odkGeometry("1.5 2.5")
     val existing =
@@ -292,7 +352,11 @@ class SubmissionCollaboratorsTest {
       saveToBindings.applyToExisting(
         entity = existing,
         bindings =
-          SaveToBindings(properties = mapOf("geometry" to "invalid"), answersForLabel = emptyMap()),
+          SaveToBindings(
+            properties = emptyMap(),
+            answersForLabel = emptyMap(),
+            geometryWkt = "invalid",
+          ),
       )
 
     assertEquals(point, updated.geometry)

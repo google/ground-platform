@@ -35,6 +35,8 @@ import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.model.EntityPropertyKeys
+import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.WorkbenchExampleForm
 
@@ -391,8 +393,11 @@ class DataCollectionViewModelTest {
     f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
 
     val created = f.uiState.survey.entities.single { it.id !in before }
-    // `sample_point` is saved to `geometry`, so it isn't stored again under its question name.
-    assertEquals(setOf("geometry", "land_use", "observer_note"), created.properties.keys)
+    // `sample_point` is saved to `geometry`: it sets the feature's geometry, and is stored neither
+    // under its question name nor under `geometry`, a property key the server refuses.
+    assertEquals(setOf("land_use", "observer_note"), created.properties.keys)
+    assertTrue(created.properties.keys.all(EntityPropertyKeys::isValid))
+    assertEquals(GeometryType.POINT, created.geometry?.type)
     assertEquals("primary_forest", created.properties["land_use"])
   }
 

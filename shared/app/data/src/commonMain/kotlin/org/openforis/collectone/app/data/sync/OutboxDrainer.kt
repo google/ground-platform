@@ -42,6 +42,7 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.error.toDomainError
 import org.openforis.collectone.app.data.mapper.toWireInstant
 import org.openforis.collectone.app.domain.error.DomainError
+import org.openforis.collectone.core.model.EntityPropertyKeys
 
 private val log = Logger.withTag("OutboxDrainer")
 
@@ -427,7 +428,12 @@ class OutboxDrainer(
           client_id = clientId,
           client_seq = m.clientSeq,
           client_timestamp = m.clientTimestamp,
-          entity_mutation = mutation.entity_mutation?.copy(base_revision = m.baseRevision),
+          // Mutations recorded by earlier versions may write the reserved geometry key, which the
+          // server refuses; without it they upload instead of being rejected for good.
+          entity_mutation =
+            mutation.entity_mutation
+              ?.let(EntityPropertyKeys::withoutReservedKeys)
+              ?.copy(base_revision = m.baseRevision),
           submission_mutation = mutation.submission_mutation?.copy(base_revision = m.baseRevision),
         )
       },

@@ -35,6 +35,7 @@ import openforis.collectone.v1.data.GetAppliedMutationsRequest
 import openforis.collectone.v1.data.GetAppliedMutationsResponse
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.MutateDataResponse
+import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import openforis.collectone.v1.survey.MutateSurveyResponse
 import openforis.collectone.v1.survey.SurveyDef
@@ -554,6 +555,43 @@ class OutboxDrainerTest {
     assertEquals(0, retry.rejected)
     assertEquals(8L, dataRequests.single().mutations.single().entity_mutation!!.base_revision)
     assertTrue(outbox().isEmpty())
+  }
+
+  @Test
+  fun queuedEntityUpsert_withTheReservedGeometryProperty_isSentWithoutIt() {
+    // An entity recorded by a version that also stored the saved geometry as a property.
+    val value = TypedValue(string_value = "v")
+    runNow {
+      store.transaction {
+        recorder.record(
+          this,
+          MutationTarget.Data(SURVEY),
+          Rebaser.entityKey("e1"),
+          MutationPayload.Data(
+            DataMutation(
+              entity_mutation =
+                EntityMutation(
+                  entity_id = "e1",
+                  upsert =
+                    EntityRecord(
+                      entity_id = "e1",
+                      label = "Point",
+                      properties = mapOf("geometry" to value, "land_use" to value),
+                    ),
+                )
+            )
+          ),
+          baseRevision = 0L,
+        )
+      }
+    }
+
+    val result = runNow { drainer.drain() }
+
+    assertEquals(1, result.sent)
+    val sent = dataRequests.single().mutations.single().entity_mutation?.upsert
+    assertEquals(setOf("land_use"), sent?.properties?.keys)
+    assertEquals("Point", sent?.label)
   }
 
   private companion object {

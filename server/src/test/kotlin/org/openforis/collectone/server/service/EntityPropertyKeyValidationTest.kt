@@ -126,4 +126,70 @@ class EntityPropertyKeyValidationTest {
     assertEquals("#1E8E3E", updated.properties["marker-color"]?.string_value)
     assertEquals("c", updated.properties["_leading"]?.string_value)
   }
+
+  @Test
+  fun entityStoredWithLegacyKeys_acceptsPatchesOfOtherKeysAndDeletesOfTheLegacyOnes() = devTest {
+    val original = loadSeed(null)
+    val holder = original.surveys.first { it.entities.isNotEmpty() }
+    val value = TypedValue(string_value = "value")
+    val legacy =
+      holder.entities.first().let {
+        it.copy(properties = it.properties + mapOf("geometry" to value, "Washing Station" to value))
+      }
+    val seed =
+      original.copy(
+        surveys =
+          original.surveys.map { survey ->
+            if (survey === holder) survey.copy(entities = listOf(legacy) + survey.entities.drop(1))
+            else survey
+          }
+      )
+    val backend = CollectOneBackend(InMemoryDataStore(seed))
+    fun mutation(seq: Long, upsert: EntityRecord?, delete: EntityRecord?) =
+      MutateDataRequest(
+        survey_id = legacy.survey_id,
+        mutations =
+          listOf(
+            DataMutation(
+              mutation_id = "legacy-$seq",
+              client_id = "test-client",
+              client_seq = seq,
+              entity_mutation =
+                EntityMutation(
+                  entity_id = legacy.entity_id,
+                  dataset_id = legacy.dataset_id,
+                  upsert = upsert,
+                  delete = delete,
+                ),
+            )
+          ),
+      )
+
+    // A patch that doesn't name the legacy keys leaves them as they are.
+    val patched =
+      backend
+        .MutateData(mutation(1L, EntityRecord(properties = mapOf("status" to value)), null))
+        .results
+        .single()
+        .entity
+    assertEquals(value, patched?.properties?.get("Washing Station"))
+    assertEquals(value, patched?.properties?.get("geometry"))
+
+    // The patch a client sends when a form submission updates such an entity.
+    val cleaned =
+      backend
+        .MutateData(
+          mutation(
+            2L,
+            EntityRecord(properties = mapOf("land_use" to value)),
+            EntityRecord(properties = mapOf("geometry" to TypedValue())),
+          )
+        )
+        .results
+        .single()
+        .entity
+    assertEquals(false, cleaned?.properties?.containsKey("geometry"))
+    assertEquals(value, cleaned?.properties?.get("land_use"))
+    assertEquals(value, cleaned?.properties?.get("Washing Station"))
+  }
 }

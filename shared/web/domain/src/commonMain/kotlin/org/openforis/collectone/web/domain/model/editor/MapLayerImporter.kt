@@ -19,6 +19,7 @@ import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.geo.io.GeoFeature
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoReadResult
+import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
@@ -143,16 +144,20 @@ object MapLayerImporter {
       is GeoGeometry.Polygon -> g.ring.map { it.toLatLng() }
     }
 
-  /** A valid property name for file attribute [attr] (letters, digits, `_ . -`). */
+  /**
+   * A valid property name for file attribute [attr] (ASCII letters, digits, `_ . -`): one the
+   * server accepts as an entity property key ([EntityPropertyKeys.isValid]).
+   */
   internal fun propertyName(attr: String): String {
     val cleaned =
       attr
         .trim()
         .lowercase()
-        .map { if (it.isLetterOrDigit() || it in "_.-") it else '_' }
+        .map { if (it in 'a'..'z' || it in '0'..'9' || it in "_.-") it else '_' }
         .joinToString("")
-    val name = if (cleaned.firstOrNull()?.isLetter() == true) cleaned else "p_$cleaned"
-    return if (name == "geometry" || !FormEditorValidator.isValidName(name)) "${name}_" else name
+    val name = if (cleaned.firstOrNull()?.let { it in 'a'..'z' } == true) cleaned else "p_$cleaned"
+    val isValid = EntityPropertyKeys.isValid(name) && FormEditorValidator.isValidName(name)
+    return if (isValid) name else "${name}_"
   }
 
   internal fun uniqueName(base: String, taken: Collection<String>): String {

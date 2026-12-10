@@ -17,11 +17,12 @@ import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.app.domain.model.message
+import org.openforis.collectone.core.model.EntityPropertyKeys
 
 /** Shared rules for save-to logic, used by the UI, the validator, and the XForms generator. */
 object SaveToRules {
   /** `entities:saveto` value that updates a map feature's geometry. */
-  const val GEOMETRY_PROPERTY = "geometry"
+  const val GEOMETRY_PROPERTY = EntityPropertyKeys.GEOMETRY
 
   /** Field the app pre-fills with the ID of the feature a Form was opened from. */
   const val TARGET_ENTITY_FIELD = "target_entity"

@@ -389,11 +389,10 @@ class CompleteFormSubmissionUseCaseTest {
     // A point has no area or perimeter.
     assertEquals(0.0, entity.areaHectares)
     assertEquals(0, entity.perimeterMeters)
-    // Only `save_to` properties are written to the feature; temporal values are ISO-8601 and
-    // blank/unanswered values are dropped.
+    // Only `save_to` properties are written to the feature; the geometry binding sets its geometry
+    // and isn't a property, temporal values are ISO-8601, and blank/unanswered values are dropped.
     assertEquals(
       mapOf(
-        "geometry" to "1.5 2.5",
         "status" to "Open",
         "visit_date" to "2026-11-09",
         "visit_time" to "14:05:09",

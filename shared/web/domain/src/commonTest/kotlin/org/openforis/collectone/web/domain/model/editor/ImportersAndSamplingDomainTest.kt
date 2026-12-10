@@ -39,6 +39,7 @@ import org.openforis.collectone.core.geo.GeoCoord
 import org.openforis.collectone.core.geo.io.GeoFeature
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoReadResult
+import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.core.sampling.GeneratedPlot
 import org.openforis.collectone.core.sampling.SamplingArea
 import org.openforis.collectone.core.sampling.Stratum
@@ -185,6 +186,29 @@ class ImportersAndSamplingDomainTest {
     val previewPlan = assertNotNull(preview.plan)
     assertEquals(GeometryType.POINT, previewPlan.geometryType)
     assertEquals("id", previewPlan.keyProperty)
+  }
+
+  @Test
+  fun mapLayerImporter_propertyNamesAreKeysTheServerAccepts() {
+    val attributes =
+      listOf("Farmer / Owner", "Größe (ha)", "面积", "123 Code", "geometry", "meta", "", "land_use")
+
+    val names = attributes.map(MapLayerImporter::propertyName)
+
+    assertEquals(
+      listOf(
+        "farmer___owner",
+        "gr__e__ha_",
+        "p___",
+        "p_123_code",
+        "geometry_",
+        "meta_",
+        "p_",
+        "land_use",
+      ),
+      names,
+    )
+    assertTrue(names.all(EntityPropertyKeys::isValid))
   }
 
   @Test

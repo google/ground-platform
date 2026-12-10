@@ -23,18 +23,21 @@ import org.openforis.collectone.app.domain.model.odkGeometry
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.model.EntityWorkflowStep
 import org.openforis.collectone.core.forms.model.formatSaveToValue
+import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.map.Geometry
 
 /** Extracted ODK `save_to` entity properties alongside answer values used for labeling. */
 internal data class SaveToBindings(
-  /** Properties written to the entity (`save_to` entries, or all answers when none are bound). */
+  /**
+   * Custom properties written to the entity (`save_to` entries, or all answers when none are
+   * bound). Every key satisfies [EntityPropertyKeys.isValid], the rule the server enforces.
+   */
   val properties: Map<String, String>,
   /** Answers keyed by question name overlaid with formatted `save_to` values for label fallback. */
   val answersForLabel: Map<String, String>,
-) {
-  val geometryWkt: String?
-    get() = properties["geometry"]
-}
+  /** The geometry saved with `save_to="geometry"` in ODK format, written to the geometry field. */
+  val geometryWkt: String? = null,
+)
 
 /** Merged properties, workflow step, geometry, measures, and GeoID for an existing entity. */
 internal data class UpdatedEntityState(
@@ -71,8 +74,15 @@ internal class ApplySaveToBindings {
     val answersForLabel =
       extractedFields.associate { it.questionName to it.answerValue } + saveToProps
     // Forms without `save_to` bindings keep their answers on the feature, as before.
-    val properties = if (saveToProps.isEmpty()) answersForLabel else saveToProps
-    return SaveToBindings(properties = properties, answersForLabel = answersForLabel)
+    val written = if (saveToProps.isEmpty()) answersForLabel else saveToProps
+    // The geometry binding sets the feature's geometry and isn't a property. Any other name the
+    // server would refuse stays in the submission only: one refused key would otherwise make the
+    // server refuse the feature and the submission sent with it for good.
+    return SaveToBindings(
+      properties = written.filterKeys(EntityPropertyKeys::isValid),
+      answersForLabel = answersForLabel,
+      geometryWkt = saveToProps[EntityPropertyKeys.GEOMETRY],
+    )
   }
 
   /**
@@ -116,6 +126,9 @@ internal class ApplySaveToBindings {
     val nextMarkerColor = bindings.properties["marker-color"] ?: fallbackMarkerColor
     val updatedProperties =
       entity.properties.toMutableMap().apply {
+        // Earlier versions also stored the saved geometry as a property; the server refuses that
+        // key now, so it is removed (a removal is accepted) rather than carried along.
+        remove(EntityPropertyKeys.GEOMETRY)
         putAll(bindings.properties)
         put("status", nextStatus)
         put("marker-symbol", nextMarkerSymbol)

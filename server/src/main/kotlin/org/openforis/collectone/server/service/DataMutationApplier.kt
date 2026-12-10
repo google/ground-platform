@@ -24,6 +24,7 @@ import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
+import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.web.invalidArgument
@@ -433,9 +434,7 @@ internal class DataMutationApplier(
     }
 
   companion object {
-    private val PROPERTY_KEY_PATTERN = Regex("^[A-Za-z_][A-Za-z0-9_.-]*$")
-
-    internal fun isValidPropertyKey(key: String): Boolean =
-      PROPERTY_KEY_PATTERN.matches(key) && key != "geometry"
+    /** The rule the clients follow when they write properties ([EntityPropertyKeys]). */
+    internal fun isValidPropertyKey(key: String): Boolean = EntityPropertyKeys.isValid(key)
   }
 }
