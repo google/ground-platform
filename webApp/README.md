@@ -131,6 +131,16 @@ Firebase you sign in with your own account and the role is sent as
 Ima User (a sample data collector in the Kenya Forest Service). The choice is remembered on the
 device. Set `DEV_SIGN_IN=false` for builds served to real users.
 
+## Content Security Policy
+
+Firebase Hosting serves the console with a Content-Security-Policy (the headers in
+`firebase.json`): an enforced part (scripts only from files of this site and
+the script hosts it names, no framing by other sites) and a report-only part
+(the hosts the console connects to), which only logs to the browser console. See
+[Content Security Policy of the Web Apps](../docs/technical/client/content-security-policy.md)
+for the policy, how to add a host, and what to check before enforcing more of
+it. Scripts in `index.html` must be files: inline `<script>` blocks don't run.
+
 ## Deploying to a Firebase Hosting Preview Channel
 
 The deployed bundle uses the `USER_DATA_SERVICE_URL` set where it was built, so

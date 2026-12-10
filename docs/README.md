@@ -89,6 +89,10 @@ open-source platform.
         Collect One Kotlin Clean Architecture, MVVM pattern with Compose
         Multiplatform, dependency rules, and hardware/service client
         communication guidelines.
+    -   [`client/content-security-policy.md`](technical/client/content-security-policy.md):
+        Content-Security-Policy of the web console, the mobile web app, and the
+        Google Earth balloon form: what is enforced, what is report-only and
+        why, and how to add a host.
     -   [`model/`](technical/model/README.md): Protocol Buffer data model
         overview.
         -   [`forms/`](technical/model/forms/00-introduction.md): ProtoForms

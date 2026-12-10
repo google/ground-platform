@@ -7,6 +7,19 @@
     ],
     "headers": [
       {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "script-src 'self' 'wasm-unsafe-eval' https://api.mapbox.com https://www.gstatic.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          },
+          {
+            "key": "Content-Security-Policy-Report-Only",
+            "value": "connect-src 'self' data: blob: https://*.run.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.googleusercontent.com https://storage.googleapis.com https://fonts.gstatic.com https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com https://earthengine.googleapis.com https://tile.openstreetmap.org https://tile.opentopomap.org https://server.arcgisonline.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://api.mapbox.com; font-src 'self' data:; media-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://*.firebaseapp.com https://*.web.app"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js|mjs|json|map)",
         "headers": [
           {
@@ -64,6 +77,14 @@
           {
             "key": "Cross-Origin-Resource-Policy",
             "value": "cross-origin"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'"
+          },
+          {
+            "key": "Content-Security-Policy-Report-Only",
+            "value": "connect-src 'self' data: blob: https://*.run.app https://fonts.gstatic.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'none'; frame-src 'none'; worker-src 'none'"
           }
         ]
       },
