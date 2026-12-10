@@ -72,7 +72,11 @@ class SurveyEditorSharingTest {
     val surveyRepo = SurveyRepositoryImpl(InMemoryLocalStore())
     runNow { surveyRepo.setActiveSurveyId("survey-1") }
     val viewModel =
-      surveyEditorViewModel(draft = draft, editorRepository = editorRepo, surveyRepository = surveyRepo)
+      surveyEditorViewModel(
+        draft = draft,
+        editorRepository = editorRepo,
+        surveyRepository = surveyRepo,
+      )
     try {
       viewModel.updateSharing { it.copy(policy = SharingPolicy.ANYONE_WITH_LINK) }
 
@@ -94,7 +98,11 @@ class SurveyEditorSharingTest {
     val surveyRepo = SurveyRepositoryImpl(InMemoryLocalStore())
     runNow { surveyRepo.setActiveSurveyId("survey-1") }
     val viewModel =
-      surveyEditorViewModel(draft = draft, editorRepository = editorRepo, surveyRepository = surveyRepo)
+      surveyEditorViewModel(
+        draft = draft,
+        editorRepository = editorRepo,
+        surveyRepository = surveyRepo,
+      )
     try {
       val error = viewModel.inviteCollaborator("new@example.org", CollaboratorRole.DATA_COLLECTOR)
 
@@ -102,7 +110,9 @@ class SurveyEditorSharingTest {
       val invited = viewModel.ui.sharing.collaborators.single { it.email == "new@example.org" }
       assertEquals(CollaboratorRole.DATA_COLLECTOR, invited.role)
       val persisted = runNow {
-        editorRepo.drafts.first { d -> d.sharing.collaborators.any { it.email == "new@example.org" } }
+        editorRepo.drafts.first { d ->
+          d.sharing.collaborators.any { it.email == "new@example.org" }
+        }
       }
       assertTrue(persisted.sharing.collaborators.any { it.email == "new@example.org" })
       assertFalse(viewModel.ui.hasUnpublishedChanges)

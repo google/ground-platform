@@ -304,7 +304,9 @@ class InMemoryLocalStore : LocalStore {
           defaultRole = sharing.defaultRole,
         )
       )
-      surveyEditorDraft(surveyId)?.let { putSurveyEditorDraft(surveyId, it.copy(sharing = sharing)) }
+      surveyEditorDraft(surveyId)?.let {
+        putSurveyEditorDraft(surveyId, it.copy(sharing = sharing))
+      }
       surveyWorkingCopyDraft(surveyId)?.let {
         putSurveyWorkingCopyDraft(surveyId, it.copy(sharing = sharing))
       }
