@@ -51,13 +51,28 @@ data class BalloonViewerSession(
   val isAuthenticated: Boolean
     get() = !authToken.isNullOrBlank() || !devRole.isNullOrBlank() || devUserId.isNotBlank()
 
-  fun devHeadersJson(): String {
-    val entries = buildMap {
-      devRole?.takeIf { it.isNotBlank() }?.let { put("x-dev-role", it) }
-      if (devUserId.isNotBlank()) put("x-dev-user-id", devUserId)
-      if (devEmail.isNotBlank()) put("x-dev-user-email", devEmail)
-      if (devName.isNotBlank()) put("x-dev-user-name", devName)
-    }
+  fun devHeadersJson(): String = headersJson(devHeaders())
+
+  /**
+   * Every request header that identifies this viewer to the Collect One server (`Authorization` and
+   * the development headers) as a JSON object, or empty before sign-in.
+   */
+  fun authHeadersJson(): String =
+    headersJson(
+      buildMap {
+        authToken?.takeIf { it.isNotBlank() }?.let { put("Authorization", "Bearer $it") }
+        putAll(devHeaders())
+      }
+    )
+
+  private fun devHeaders(): Map<String, String> = buildMap {
+    devRole?.takeIf { it.isNotBlank() }?.let { put("x-dev-role", it) }
+    if (devUserId.isNotBlank()) put("x-dev-user-id", devUserId)
+    if (devEmail.isNotBlank()) put("x-dev-user-email", devEmail)
+    if (devName.isNotBlank()) put("x-dev-user-name", devName)
+  }
+
+  private fun headersJson(entries: Map<String, String>): String {
     if (entries.isEmpty()) return ""
     return buildJsonObject { entries.forEach { (k, v) -> put(k, v) } }.toString()
   }

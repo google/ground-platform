@@ -567,8 +567,8 @@ records stay attached to the same plot.
     shows.
 
 *Success*: Teams used to Collect Earth keep their imagery tool. Submissions
-land in the same survey as web and mobile ones. A draft survives closing the
-balloon.
+land in the same survey as web and mobile ones. Once they have signed in, a
+draft survives closing the balloon.
 
 **DSK-4 Enter data on the web**
 

@@ -103,6 +103,7 @@ class BalloonFormViewModelTest {
       serviceUrl: String,
       surveyId: String,
       entityId: String,
+      viewerSession: BalloonViewerSession,
     ): BalloonEntityLiveState? = fetchedState
 
     override suspend fun saveDraft(
@@ -111,6 +112,7 @@ class BalloonFormViewModelTest {
       entityId: String,
       formId: String,
       recordBase64: String,
+      viewerSession: BalloonViewerSession,
     ) {
       savedDrafts += formId to recordBase64
     }

@@ -21,18 +21,29 @@ import org.openforis.collectone.core.forms.model.FinalizationResult
  * state, draft persistence, PKCE auth handoff, and `MutateData` gRPC-Web submission).
  */
 interface BalloonClient {
+  /**
+   * The entity's live status, with [viewerSession]'s own draft once it is signed in. Without a
+   * signed-in viewer the server answers only for surveys readable without signing in, and never
+   * with a draft.
+   */
   suspend fun fetchEntityState(
     serviceUrl: String,
     surveyId: String,
     entityId: String,
+    viewerSession: BalloonViewerSession = BalloonViewerSession(),
   ): BalloonEntityLiveState?
 
+  /**
+   * Saves [viewerSession]'s draft (or clears it when [recordBase64] is blank). The server keeps
+   * drafts per signed-in user, so before sign-in the draft stays in the page only.
+   */
   suspend fun saveDraft(
     serviceUrl: String,
     surveyId: String,
     entityId: String,
     formId: String,
     recordBase64: String,
+    viewerSession: BalloonViewerSession = BalloonViewerSession(),
   )
 
   suspend fun claimAuthSession(
@@ -88,6 +99,7 @@ class CallbackBalloonClient(
     serviceUrl: String,
     surveyId: String,
     entityId: String,
+    viewerSession: BalloonViewerSession,
   ): BalloonEntityLiveState? = onFetchEntityState(serviceUrl, surveyId, entityId)
 
   override suspend fun saveDraft(
@@ -96,6 +108,7 @@ class CallbackBalloonClient(
     entityId: String,
     formId: String,
     recordBase64: String,
+    viewerSession: BalloonViewerSession,
   ) = onSaveDraft(serviceUrl, surveyId, entityId, formId, recordBase64)
 
   override suspend fun claimAuthSession(

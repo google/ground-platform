@@ -39,22 +39,23 @@ private external fun jsClaimAuthSession(
 )
 
 @JsFun(
-  "(serviceUrl, surveyId, entityId, callback) => " +
+  "(serviceUrl, surveyId, entityId, authHeadersJson, callback) => " +
     "window.CollectOneBalloonBridge.fetchEntityState(" +
-    "serviceUrl, surveyId, entityId, " +
+    "serviceUrl, surveyId, entityId, authHeadersJson, " +
     "(statusCode, bodyText, errText) => callback(statusCode, bodyText, errText))"
 )
 private external fun jsFetchEntityState(
   serviceUrl: String,
   surveyId: String,
   entityId: String,
+  authHeadersJson: String,
   callback: (Int, JsString?, JsString?) -> Unit,
 )
 
 @JsFun(
-  "(serviceUrl, surveyId, entityId, formId, recordBase64, callback) => " +
+  "(serviceUrl, surveyId, entityId, formId, recordBase64, authHeadersJson, callback) => " +
     "window.CollectOneBalloonBridge.saveDraftState(" +
-    "serviceUrl, surveyId, entityId, formId, recordBase64, " +
+    "serviceUrl, surveyId, entityId, formId, recordBase64, authHeadersJson, " +
     "(statusCode) => callback(statusCode))"
 )
 private external fun jsSaveDraftState(
@@ -63,6 +64,7 @@ private external fun jsSaveDraftState(
   entityId: String,
   formId: String,
   recordBase64: String,
+  authHeadersJson: String,
   callback: (Int) -> Unit,
 )
 
@@ -99,11 +101,13 @@ class WasmBalloonClient(private val clientId: String = "earth-balloon-${RecordId
     serviceUrl: String,
     surveyId: String,
     entityId: String,
+    viewerSession: BalloonViewerSession,
   ): BalloonEntityLiveState? = suspendCancellableCoroutine { continuation ->
     jsFetchEntityState(
       serviceUrl = serviceUrl,
       surveyId = surveyId,
       entityId = entityId,
+      authHeadersJson = viewerSession.authHeadersJson(),
     ) { statusCode, bodyText, errText ->
       if (!continuation.isActive) return@jsFetchEntityState
       continuation.resume(
@@ -122,6 +126,7 @@ class WasmBalloonClient(private val clientId: String = "earth-balloon-${RecordId
     entityId: String,
     formId: String,
     recordBase64: String,
+    viewerSession: BalloonViewerSession,
   ) = suspendCancellableCoroutine { continuation ->
     jsSaveDraftState(
       serviceUrl = serviceUrl,
@@ -129,6 +134,7 @@ class WasmBalloonClient(private val clientId: String = "earth-balloon-${RecordId
       entityId = entityId,
       formId = formId,
       recordBase64 = recordBase64,
+      authHeadersJson = viewerSession.authHeadersJson(),
     ) { _ ->
       if (!continuation.isActive) return@jsSaveDraftState
       continuation.resume(Unit)

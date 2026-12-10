@@ -95,6 +95,39 @@
           return out;
         }
 
+        // The headers that identify the signed-in viewer to the Collect One server (a JSON object
+        // of header names and values), or null before sign-in.
+        function viewerAuthHeaders(authHeadersJson) {
+          const headers = {};
+          if (authHeadersJson) {
+            try {
+              const parsed = JSON.parse(authHeadersJson);
+              if (parsed && typeof parsed === 'object') {
+                Object.keys(parsed).forEach(function (k) {
+                  if (parsed[k]) headers[k] = String(parsed[k]);
+                });
+              }
+            } catch (e) {}
+          }
+          return Object.keys(headers).length > 0 ? headers : null;
+        }
+
+        // The entity state response with the draft kept in this page, when the server sent none
+        // (it keeps drafts only for signed-in viewers).
+        function withLocalDraft(status, bodyText, draftKey) {
+          const local = localDrafts.get(draftKey);
+          if (status !== 200 || !local) return bodyText;
+          try {
+            const state = JSON.parse(bodyText);
+            if (!state || typeof state !== 'object' || state.draftRecordBase64) return bodyText;
+            state.draftFormId = local.formId;
+            state.draftRecordBase64 = local.recordBase64;
+            return JSON.stringify(state);
+          } catch (e) {
+            return bodyText;
+          }
+        }
+
         window.addEventListener('message', function (event) {
           try {
             const data = event && event.data;
@@ -178,7 +211,9 @@
               callback(0, '', err && err.message ? err.message : String(err));
             }
           },
-          fetchEntityState: function (serviceUrl, surveyId, entityId, callback) {
+          // Sends the viewer's credentials when signed in, so the server can answer for surveys
+          // that need them and include the viewer's own draft.
+          fetchEntityState: function (serviceUrl, surveyId, entityId, authHeadersJson, callback) {
             try {
               const cleanService = String(serviceUrl || '').replace(/\/+$/, '');
               const draftKey = String(surveyId || '') + '::' + String(entityId || '');
@@ -206,17 +241,19 @@
                 encodeURIComponent(surveyId) +
                 '/' +
                 encodeURIComponent(entityId);
+              const headers = Object.assign(
+                { 'Accept': 'application/json' },
+                viewerAuthHeaders(authHeadersJson) || {}
+              );
               fetch(endpoint, {
                 method: 'GET',
                 mode: 'cors',
                 credentials: 'omit',
-                headers: {
-                  'Accept': 'application/json',
-                },
+                headers: headers,
               })
                 .then(function (resp) {
                   return resp.text().then(function (txt) {
-                    callback(resp.status, txt || '', '');
+                    callback(resp.status, withLocalDraft(resp.status, txt || '', draftKey), '');
                   });
                 })
                 .catch(function (err) {
@@ -226,7 +263,9 @@
               callback(0, '', err && err.message ? err.message : String(err));
             }
           },
-          saveDraftState: function (serviceUrl, surveyId, entityId, formId, recordBase64, callback) {
+          // The server keeps drafts per signed-in user, so before sign-in the draft stays in this
+          // page only and nothing is sent.
+          saveDraftState: function (serviceUrl, surveyId, entityId, formId, recordBase64, authHeadersJson, callback) {
             try {
               const cleanService = String(serviceUrl || '').replace(/\/+$/, '');
               const draftKey = String(surveyId || '') + '::' + String(entityId || '');
@@ -235,7 +274,8 @@
               } else {
                 localDrafts.set(draftKey, { formId: formId || '', recordBase64: recordBase64 });
               }
-              if (!cleanService || !surveyId || !entityId) {
+              const authHeaders = viewerAuthHeaders(authHeadersJson);
+              if (!cleanService || !surveyId || !entityId || !authHeaders) {
                 if (typeof callback === 'function') callback(200);
                 return;
               }
@@ -249,10 +289,10 @@
                 method: 'POST',
                 mode: 'cors',
                 credentials: 'omit',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                },
+                headers: Object.assign(
+                  { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                  authHeaders
+                ),
                 body: JSON.stringify({
                   formId: formId || '',
                   recordBase64: recordBase64 || '',

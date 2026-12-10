@@ -272,6 +272,7 @@ class BalloonFormViewModel(
           baseConfig.entityId,
           activeForm.id,
           "",
+          _uiState.value.viewerSession,
         )
       }
     }
@@ -370,6 +371,7 @@ class BalloonFormViewModel(
         entityId = baseConfig.entityId,
         formId = formId,
         recordBase64 = draftBase64,
+        viewerSession = _uiState.value.viewerSession,
       )
     }
   }
@@ -378,7 +380,13 @@ class BalloonFormViewModel(
     fetchJob?.cancel()
     if (config.surveyId.isBlank() || config.entityId.isBlank()) return
     fetchJob = scope.launch {
-      val fetched = client.fetchEntityState(config.serviceUrl, config.surveyId, config.entityId)
+      val fetched =
+        client.fetchEntityState(
+          config.serviceUrl,
+          config.surveyId,
+          config.entityId,
+          _uiState.value.viewerSession,
+        )
       if (fetched != null) {
         liveEntityState = fetched
         val state = _uiState.value
@@ -555,6 +563,7 @@ class BalloonFormViewModel(
         baseConfig.entityId,
         form.id,
         "",
+        _uiState.value.viewerSession,
       )
     }
     val priorState = liveEntityState ?: BalloonEntityLiveState()
