@@ -851,7 +851,7 @@
   <string name="formeditor_template_adds_map_layer">Les enquêtes qui ajoutent ce modèle obtiennent une nouvelle couche cartographique de %1$s pour ses soumissions. La première question de géométrie place chaque entité.</string>
   <string name="formeditor_template_adds_data_table">Les enquêtes qui ajoutent ce modèle obtiennent une nouvelle table de données pour ses soumissions. Ajoutez une question de localisation, de ligne ou de polygone pour collecter plutôt des entités cartographiques.</string>
   <string name="formeditor_enable_open_in_google_earth">Activer Ouvrir dans Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Les collecteurs peuvent remplir ce formulaire dans Google Earth. Dans le tableau de bord web, ils sélectionnent Ouvrir dans Google Earth, puis une entité cartographique pour ouvrir le formulaire.</string>
+  <string name="formeditor_availability_google_earth_on">Les collecteurs peuvent remplir ce formulaire dans Google Earth.</string>
   <string name="formeditor_availability_google_earth_off">Activez cette option pour que les collecteurs puissent remplir ce formulaire dans Google Earth, dans l’infobulle d’une entité cartographique.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">Pour l’activer, ouvrez Paramètres avancés sous Soumissions et réglez « %1$s » sur la mise à jour des entités d’une couche cartographique.</string>

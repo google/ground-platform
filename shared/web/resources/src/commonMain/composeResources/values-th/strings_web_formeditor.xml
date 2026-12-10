@@ -828,7 +828,7 @@
   <string name="formeditor_template_adds_map_layer">แบบสำรวจที่เพิ่มเทมเพลตนี้จะได้ชั้นข้อมูลแผนที่ใหม่แบบ%1$sสำหรับการส่งข้อมูล คำถามรูปทรงเรขาคณิตข้อแรกกำหนดตำแหน่งของแต่ละฟีเจอร์</string>
   <string name="formeditor_template_adds_data_table">แบบสำรวจที่เพิ่มเทมเพลตนี้จะได้ตารางข้อมูลใหม่สำหรับการส่งข้อมูล เพิ่มคำถามตำแหน่ง เส้น หรือรูปหลายเหลี่ยมเพื่อเก็บฟีเจอร์แผนที่แทน</string>
   <string name="formeditor_enable_open_in_google_earth">เปิดใช้ เปิดใน Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้ โดยเลือก เปิดใน Google Earth ในแดชบอร์ดเว็บ แล้วเลือกฟีเจอร์แผนที่เพื่อเปิดแบบฟอร์ม</string>
+  <string name="formeditor_availability_google_earth_on">ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้</string>
   <string name="formeditor_availability_google_earth_off">เปิดเพื่อให้ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้ ในบอลลูนของฟีเจอร์แผนที่</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">หากต้องการเปิด ให้เปิด ขั้นสูง ใต้ การส่งข้อมูล แล้วตั้งค่า &quot;%1$s&quot; ให้อัปเดตฟีเจอร์ของชั้นข้อมูลแผนที่</string>

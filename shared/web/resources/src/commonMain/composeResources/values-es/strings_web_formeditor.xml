@@ -851,7 +851,7 @@
   <string name="formeditor_template_adds_map_layer">Las encuestas que añadan esta plantilla obtienen una nueva capa de mapa de %1$s para sus envíos. La primera pregunta de geometría ubica cada elemento.</string>
   <string name="formeditor_template_adds_data_table">Las encuestas que añadan esta plantilla obtienen una nueva tabla de datos para sus envíos. Añada una pregunta de ubicación, línea o polígono para recopilar elementos del mapa.</string>
   <string name="formeditor_enable_open_in_google_earth">Habilitar Abrir en Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Los recolectores pueden completar este formulario en Google Earth. En el panel web, seleccionan Abrir en Google Earth y luego un elemento del mapa para abrir el formulario.</string>
+  <string name="formeditor_availability_google_earth_on">Los recolectores pueden completar este formulario en Google Earth.</string>
   <string name="formeditor_availability_google_earth_off">Actívelo para que los recolectores puedan completar este formulario en Google Earth, en el globo de un elemento del mapa.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">Para activarlo, abra Avanzado en Envíos y configure «%1$s» para actualizar los elementos de una capa de mapa.</string>

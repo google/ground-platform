@@ -857,7 +857,7 @@
   <string name="formeditor_template_adds_data_table">Surveys that add this template get a new data table for its submissions. Add a location, line, or polygon question to collect map features instead.</string>
   <!-- Toggle shown in web mode when web data collection is enabled. -->
   <string name="formeditor_enable_open_in_google_earth">Enable Open in Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Collectors can fill in this form in Google Earth. In the web dashboard, they select Open in Google Earth, then select a map feature to open the form.</string>
+  <string name="formeditor_availability_google_earth_on">Collectors can fill in this form in Google Earth.</string>
   <string name="formeditor_availability_google_earth_off">Turn on to let collectors fill in this form in Google Earth, in the balloon of a map feature.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">To turn this on, open Advanced under Submissions and set &quot;%1$s&quot; to update the features of a map layer.</string>

@@ -851,7 +851,7 @@
   <string name="formeditor_template_adds_map_layer">Tafiti zinazoongeza kiolezo hiki hupata tabaka jipya la ramani la %1$s kwa mawasilisho yake. Swali la kwanza la jiometri huweka kila kipengele.</string>
   <string name="formeditor_template_adds_data_table">Tafiti zinazoongeza kiolezo hiki hupata jedwali jipya la data kwa mawasilisho yake. Ongeza swali la eneo, mstari au poligoni ili kukusanya vipengele vya ramani badala yake.</string>
   <string name="formeditor_enable_open_in_google_earth">Washa Fungua katika Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Wakusanyaji data wanaweza kujaza fomu hii katika Google Earth. Kwenye dashibodi ya wavuti, wanachagua Fungua kwenye Google Earth, kisha wanachagua kipengele cha ramani ili kufungua fomu.</string>
+  <string name="formeditor_availability_google_earth_on">Wakusanyaji data wanaweza kujaza fomu hii katika Google Earth.</string>
   <string name="formeditor_availability_google_earth_off">Washa ili wakusanyaji data waweze kujaza fomu hii katika Google Earth, ndani ya kiputo cha kipengele cha ramani.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">Ili kuwasha, fungua Mipangilio ya kina chini ya Mawasilisho na uweke &quot;%1$s&quot; isasishe vipengele vya tabaka la ramani.</string>

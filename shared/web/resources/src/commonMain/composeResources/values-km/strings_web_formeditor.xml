@@ -828,7 +828,7 @@
   <string name="formeditor_template_adds_map_layer">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានស្រទាប់ផែនទីថ្មីនៃ %1$s សម្រាប់ការដាក់ស្នើរបស់វា។ សំណួរធរណីមាត្រដំបូងកំណត់ទីតាំងធាតុនីមួយៗ។</string>
   <string name="formeditor_template_adds_data_table">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានតារាងទិន្នន័យថ្មីសម្រាប់ការដាក់ស្នើរបស់វា។ បន្ថែមសំណួរទីតាំង បន្ទាត់ ឬពហុកោណ ដើម្បីប្រមូលធាតុផែនទីជំនួសវិញ។</string>
   <string name="formeditor_enable_open_in_google_earth">បើកដំណើរការ បើកក្នុង Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">អ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth។ ក្នុងផ្ទាំងគ្រប់គ្រងលើគេហទំព័រ ពួកគេជ្រើសរើស បើកក្នុង Google Earth បន្ទាប់មកជ្រើសរើសធាតុផែនទីដើម្បីបើកសំណុំបែបបទ។</string>
+  <string name="formeditor_availability_google_earth_on">អ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth។</string>
   <string name="formeditor_availability_google_earth_off">បើក ដើម្បីឱ្យអ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth នៅក្នុងប្រអប់របស់ធាតុផែនទី។</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">ដើម្បីបើក សូមបើក កម្រិតខ្ពស់ នៅក្រោម ការដាក់ស្នើ ហើយកំណត់ &quot;%1$s&quot; ឱ្យធ្វើបច្ចុប្បន្នភាពធាតុរបស់ស្រទាប់ផែនទី។</string>

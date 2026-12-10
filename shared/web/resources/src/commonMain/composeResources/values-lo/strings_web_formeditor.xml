@@ -828,7 +828,7 @@
   <string name="formeditor_template_adds_map_layer">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຊັ້ນແຜນທີ່ໃໝ່ຂອງ %1$s ສຳລັບການສົ່ງຂໍ້ມູນ. ຄຳຖາມເລຂາຄະນິດທຳອິດກຳນົດຕຳແໜ່ງຂອງແຕ່ລະອົງປະກອບ.</string>
   <string name="formeditor_template_adds_data_table">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຕາຕະລາງຂໍ້ມູນໃໝ່ສຳລັບການສົ່ງຂໍ້ມູນ. ເພີ່ມຄຳຖາມຕຳແໜ່ງ, ເສັ້ນ ຫຼື ຮູບຫຼາຍແຈ ເພື່ອເກັບອົງປະກອບແຜນທີ່ແທນ.</string>
   <string name="formeditor_enable_open_in_google_earth">ເປີດໃຊ້ ເປີດໃນ Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth ໄດ້. ໃນແດຊບອດເວັບ, ເຂົາເຈົ້າເລືອກ ເປີດໃນ Google Earth, ແລ້ວເລືອກອົງປະກອບແຜນທີ່ເພື່ອເປີດແບບຟອມ.</string>
+  <string name="formeditor_availability_google_earth_on">ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth ໄດ້.</string>
   <string name="formeditor_availability_google_earth_off">ເປີດເພື່ອໃຫ້ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth, ໃນປ່ອງຂອງອົງປະກອບແຜນທີ່.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">ເພື່ອເປີດໃຊ້, ໃຫ້ເປີດ ຂັ້ນສູງ ພາຍໃຕ້ ການສົ່ງຂໍ້ມູນ ແລ້ວຕັ້ງ &quot;%1$s&quot; ໃຫ້ອັບເດດອົງປະກອບຂອງຊັ້ນແຜນທີ່.</string>

@@ -851,7 +851,7 @@
   <string name="formeditor_template_adds_map_layer">As pesquisas que adicionam este modelo recebem uma nova camada do mapa de %1$s para suas submissões. A primeira pergunta de geometria posiciona cada elemento.</string>
   <string name="formeditor_template_adds_data_table">As pesquisas que adicionam este modelo recebem uma nova tabela de dados para suas submissões. Adicione uma pergunta de localização, linha ou polígono para coletar elementos do mapa.</string>
   <string name="formeditor_enable_open_in_google_earth">Ativar Abrir no Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Os coletores podem preencher este formulário no Google Earth. No painel web, selecionam Abrir no Google Earth e, em seguida, um elemento do mapa para abrir o formulário.</string>
+  <string name="formeditor_availability_google_earth_on">Os coletores podem preencher este formulário no Google Earth.</string>
   <string name="formeditor_availability_google_earth_off">Ative para que os coletores possam preencher este formulário no Google Earth, no balão de um elemento do mapa.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">Para ativar, abra Avançado em Submissões e defina &quot;%1$s&quot; para atualizar os elementos de uma camada do mapa.</string>

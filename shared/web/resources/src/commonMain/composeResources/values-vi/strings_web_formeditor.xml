@@ -828,7 +828,7 @@
   <string name="formeditor_template_adds_map_layer">Các khảo sát thêm mẫu này sẽ có một lớp bản đồ %1$s mới cho các bài gửi. Câu hỏi hình học đầu tiên xác định vị trí của từng đối tượng.</string>
   <string name="formeditor_template_adds_data_table">Các khảo sát thêm mẫu này sẽ có một bảng dữ liệu mới cho các bài gửi. Thêm câu hỏi vị trí, đường hoặc đa giác để thu thập đối tượng bản đồ.</string>
   <string name="formeditor_enable_open_in_google_earth">Bật Mở trong Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Người thu thập dữ liệu có thể điền biểu mẫu này trong Google Earth. Trong bảng điều khiển web, họ chọn Mở trong Google Earth, rồi chọn một đối tượng bản đồ để mở biểu mẫu.</string>
+  <string name="formeditor_availability_google_earth_on">Người thu thập dữ liệu có thể điền biểu mẫu này trong Google Earth.</string>
   <string name="formeditor_availability_google_earth_off">Bật để người thu thập dữ liệu có thể điền biểu mẫu này trong Google Earth, trong bong bóng của một đối tượng bản đồ.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <string name="formeditor_availability_google_earth_unavailable">Để bật, hãy mở Nâng cao trong Bài gửi và đặt &quot;%1$s&quot; thành cập nhật các đối tượng của một lớp bản đồ.</string>
