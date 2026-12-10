@@ -25,6 +25,7 @@ describe('CloudFunctionsService', () => {
   let service: CloudFunctionsService;
   let getBlobWithAuthSpy: jasmine.Spy;
   let postWithAuthSpy: jasmine.Spy;
+  let postSpy: jasmine.Spy;
   let callableSpy: jasmine.Spy;
   let callableFnSpy: jasmine.Spy;
 
@@ -35,6 +36,7 @@ describe('CloudFunctionsService', () => {
     postWithAuthSpy = jasmine
       .createSpy('postWithAuth')
       .and.resolveTo({ expiresAt: 12345 });
+    postSpy = jasmine.createSpy('post').and.resolveTo();
 
     TestBed.configureTestingModule({
       providers: [
@@ -45,6 +47,7 @@ describe('CloudFunctionsService', () => {
           useValue: {
             getBlobWithAuth: getBlobWithAuthSpy,
             postWithAuth: postWithAuthSpy,
+            post: postSpy,
           },
         },
       ],
@@ -73,6 +76,18 @@ describe('CloudFunctionsService', () => {
         {}
       );
       expect(result.expiresAt).toBe(12345);
+    });
+  });
+
+  describe('sessionLogout', () => {
+    it('should post to sessionLogout without auth', async () => {
+      await service.sessionLogout();
+
+      expect(postSpy).toHaveBeenCalledOnceWith(
+        `${environment.cloudFunctionsUrl}/sessionLogout`,
+        {}
+      );
+      expect(postWithAuthSpy).not.toHaveBeenCalled();
     });
   });
 

@@ -40,6 +40,11 @@ export class HttpClientService {
     );
   }
 
+  /** Sends an HTTP POST without credentials other than cookies. */
+  async post<T>(url: string, body: unknown): Promise<T> {
+    return firstValueFrom(this.httpClient.post<T>(url, body));
+  }
+
   /**
    * Sends an HTTP post with the Authorization Bearer token of the current user
    * in the request header.

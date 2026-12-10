@@ -22,9 +22,14 @@ import {
   onDocumentUpdated,
   onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
-import { onHttpsRequest, onHttpsRequestAsync } from './handlers';
+import {
+  onHttpsRequest,
+  onHttpsRequestAsync,
+  onUnauthenticatedHttpsRequest,
+} from './handlers';
 import { handleProfileRefresh } from './profile-refresh';
 import { sessionLoginHandler } from './session-login';
+import { sessionLogoutHandler } from './session-logout';
 import { importGeoJsonCallback } from './import-geojson';
 import { exportCsvHandler } from './export-csv';
 import { exportGeojsonHandler } from './export-geojson';
@@ -130,6 +135,9 @@ export const onWriteSurvey = onDocumentWritten(
 );
 
 export const sessionLogin = onHttpsRequest(sessionLoginHandler);
+
+export const sessionLogout =
+  onUnauthenticatedHttpsRequest(sessionLogoutHandler);
 
 export const cleanTemp = onSchedule('every 1 hours', cleanTempHandler);
 

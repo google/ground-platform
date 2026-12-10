@@ -37,6 +37,13 @@ export class CloudFunctionsService {
     );
   }
 
+  async sessionLogout(): Promise<void> {
+    await this.httpClientService.post<void>(
+      `${environment.cloudFunctionsUrl}/sessionLogout`,
+      {}
+    );
+  }
+
   async getSubmissionMediaBlob(
     surveyId: string,
     submissionId: string,

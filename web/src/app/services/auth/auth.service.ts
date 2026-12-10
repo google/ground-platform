@@ -110,8 +110,10 @@ export class AuthService {
   /**
    * Calls a server endpoint to create a session cookie which may be used for authenticating against
    * backend functions which require session auth. Namely, this is necessary for functions which
-   * download arbitrarily large files (namely, "/exportCsv"). These functions can only be invoked via
-   * HTTP GET, since browser do not allow streaming directly to disk via POST or other methods.
+   * download arbitrarily large files (namely, "/exportCsv"), and for the photo links in exported
+   * CSVs ("/exportMedia"), which are opened by plain navigation and so can't send a bearer token.
+   * It is created on sign in, so that photo links work for every signed-in user, not only for the
+   * one who exported the CSV.
    *
    * Skips the server call if a valid session cookie was already created in this browser. The expiry
    * timestamp is persisted in localStorage (sourced from the server response) so the check survives
@@ -140,6 +142,9 @@ export class AuthService {
       return undefined;
     }
     await this.callProfileRefresh();
+    // Not awaited: the cookie is only needed by links opened later, so it
+    // mustn't delay sign in. Failures are logged by createSessionCookie().
+    void this.createSessionCookie();
     return firstValueFrom(this.dataStore.user$(user.uid));
   }
 
@@ -185,6 +190,13 @@ export class AuthService {
   }
 
   async signOut() {
+    // Before signing out of Firebase, so that the cookie can't outlive the
+    // session in this browser and authenticate the next person who uses it.
+    try {
+      await this.cloudFunctionsService.sessionLogout();
+    } catch (err) {
+      console.error('Session logout failed', err);
+    }
     await runInInjectionContext(this.injector, () => signOut(this.auth));
     await firstValueFrom(
       this.user$.pipe(filter(user => !user.isAuthenticated))

@@ -102,6 +102,25 @@ export function onHttpsRequest(
   );
 }
 
+/**
+ * An HTTPS request handler which requires no credentials. Only for endpoints
+ * that must work for callers whose credentials are missing or invalid.
+ */
+export function onUnauthenticatedHttpsRequest(
+  handler: (req: Request, res: Response) => Promise<any>,
+  options: HttpsOptions = {}
+) {
+  return onRequest(options, (req: Request, res: Response) =>
+    corsMiddleware(req, res, async () => {
+      try {
+        await handler(req, res);
+      } catch (error) {
+        onError(res, error);
+      }
+    })
+  );
+}
+
 /** A function which is to be called by HTTPS callbacks on failure. */
 export type ErrorHandler = (httpStatusCode: number, message: string) => void;
 
