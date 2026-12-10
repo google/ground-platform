@@ -190,14 +190,16 @@ export class AuthService {
   }
 
   async signOut() {
-    // Before signing out of Firebase, so that the cookie can't outlive the
-    // session in this browser and authenticate the next person who uses it.
-    try {
-      await this.cloudFunctionsService.sessionLogout();
-    } catch (err) {
-      console.error('Session logout failed', err);
-    }
-    await runInInjectionContext(this.injector, () => signOut(this.auth));
+    // Clears the session cookie, so that it can't outlive the session in this
+    // browser and authenticate the next person who uses it. sessionLogout needs
+    // no auth, so it can run alongside signOut; both are awaited so that the
+    // reload below can't abort it.
+    await Promise.all([
+      this.cloudFunctionsService
+        .sessionLogout()
+        .catch(err => console.error('Session logout failed', err)),
+      runInInjectionContext(this.injector, () => signOut(this.auth)),
+    ]);
     await firstValueFrom(
       this.user$.pipe(filter(user => !user.isAuthenticated))
     );
