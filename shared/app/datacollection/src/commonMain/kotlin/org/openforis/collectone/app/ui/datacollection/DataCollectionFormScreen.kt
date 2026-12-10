@@ -213,16 +213,15 @@ private fun DataCollectionFormRunnerContent(
         onSubmitted = { result: FinalizationResult.Success ->
           // Capture the live device location at the moment Submit is pressed (not at start).
           val fix = geoLocationSource.currentFix.value
-          val submissionLocation =
-            fix?.let {
-              DeviceLocationSnapshot(
-                latitude = it.latitude,
-                longitude = it.longitude,
-                gnssAccuracyMeters = it.accuracyMeters,
-                altitudeMeters = it.altitudeMeters,
-                isKnown = true,
-              )
-            }
+          val submissionLocation = fix?.let {
+            DeviceLocationSnapshot(
+              latitude = it.latitude,
+              longitude = it.longitude,
+              gnssAccuracyMeters = it.accuracyMeters,
+              altitudeMeters = it.altitudeMeters,
+              isKnown = true,
+            )
+          }
           actions.completeActiveFormSubmission(
             recordInstance = result.recordInstance,
             entityStates = result.entityStates,

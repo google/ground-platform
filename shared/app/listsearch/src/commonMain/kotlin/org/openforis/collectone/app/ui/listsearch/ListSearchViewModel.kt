@@ -404,11 +404,6 @@ class ListSearchViewModel(
       statuses.takeIf { it.isNotEmpty() }?.joinToString(STATUS_SEPARATOR)
 
     fun decodeSavedStatuses(raw: String?): Set<String> =
-      raw
-        ?.split(STATUS_SEPARATOR)
-        ?.map { it.trim() }
-        ?.filter { it.isNotEmpty() }
-        ?.toSet()
-        .orEmpty()
+      raw?.split(STATUS_SEPARATOR)?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()
   }
 }

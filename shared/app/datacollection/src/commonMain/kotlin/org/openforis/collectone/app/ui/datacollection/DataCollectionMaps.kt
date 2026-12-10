@@ -258,20 +258,19 @@ internal fun geoPointCamera(
   mapUiState: SurveyMapUiState,
   viewport: GeoPointMapViewportState,
 ): CameraPosition {
+  val pannedLat = viewport.pannedAnchorLatitude
+  val pannedLon = viewport.pannedAnchorLongitude
   val anchor =
-    if (
-      viewport.isPanned &&
-        viewport.pannedAnchorLatitude != null &&
-        viewport.pannedAnchorLongitude != null
-    ) {
-      LatLng(viewport.pannedAnchorLatitude!!, viewport.pannedAnchorLongitude!!)
+    if (viewport.isPanned && pannedLat != null && pannedLon != null) {
+      LatLng(pannedLat, pannedLon)
     } else {
       viewport.liveGpsLatLng()
         ?: viewport.capturedPoint?.let { LatLng(it.latitude, it.longitude) }
         ?: gpsLatLng(mapUiState)
     }
   return CameraPosition(
-    center = LatLng(anchor.latitude + viewport.panOffsetLat, anchor.longitude + viewport.panOffsetLon),
+    center =
+      LatLng(anchor.latitude + viewport.panOffsetLat, anchor.longitude + viewport.panOffsetLon),
     zoom = viewport.zoomLevel.toDouble(),
   )
 }

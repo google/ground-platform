@@ -116,12 +116,14 @@ fun FeedbackHost(
   ) {
     Box(
       modifier =
-        modifier.fillMaxSize().observeExtraLongPress(
-          holdDurationMs = holdDurationMs,
-          isBlocked = { activeSession != null },
-          scope = scope,
-          onTrigger = { pos -> openFeedback(positionInRoot = pos) },
-        )
+        modifier
+          .fillMaxSize()
+          .observeExtraLongPress(
+            holdDurationMs = holdDurationMs,
+            isBlocked = { activeSession != null },
+            scope = scope,
+            onTrigger = { pos -> openFeedback(positionInRoot = pos) },
+          )
     ) {
       Box(
         modifier =

@@ -122,7 +122,8 @@ class FeedbackHostUiTest {
     onNodeWithText("Android 15 (API 35)").performScrollTo().assertIsDisplayed()
     onNodeWithText("2.1.0").performScrollTo().assertIsDisplayed()
 
-    // Toggling anonymous hides Name and Email from the diagnostics table, then toggling back shows them.
+    // Toggling anonymous hides Name and Email from the diagnostics table, then toggling back shows
+    // them.
     onNodeWithTag("feedback_anonymous_switch").performScrollTo().performClick()
     waitForIdle()
     onNodeWithText("Maya Lin").assertDoesNotExist()
@@ -137,7 +138,9 @@ class FeedbackHostUiTest {
 
     // Select Improvement, type description, and submit with screenshot attached.
     onNodeWithTag("feedback_category_improvement").performScrollTo().performClick()
-    onNodeWithTag("feedback_description_field").performScrollTo().performTextInput("Make layer labels larger")
+    onNodeWithTag("feedback_description_field")
+      .performScrollTo()
+      .performTextInput("Make layer labels larger")
     onNodeWithTag("feedback_submit_button").performScrollTo().assertIsEnabled().performClick()
     waitForIdle()
 

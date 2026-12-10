@@ -52,12 +52,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.requireUserDataServiceUrl
-import org.openforis.collectone.app.ui.common.DevToolsFooterBar
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
+import org.openforis.collectone.app.ui.common.DevToolsFooterBar
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
-import org.openforis.collectone.web.ui.common.LocalOpenWebFeedback
-import org.openforis.collectone.web.ui.common.WebFeedbackDialog
 import org.openforis.collectone.app.ui.common.currentAppEnvironment
 import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
@@ -84,7 +82,9 @@ import org.openforis.collectone.web.resources.web_open_mobile_app
 import org.openforis.collectone.web.ui.InviteDeepLink
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
+import org.openforis.collectone.web.ui.common.LocalOpenWebFeedback
 import org.openforis.collectone.web.ui.common.WebDevToolsDialog
+import org.openforis.collectone.web.ui.common.WebFeedbackDialog
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl

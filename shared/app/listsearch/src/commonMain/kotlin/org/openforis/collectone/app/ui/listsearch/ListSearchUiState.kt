@@ -31,9 +31,7 @@ data class ListSearchUiState(
    * when all statuses are shown.
    */
   val selectedStatus: String? = null,
-  /**
-   * Labels of all selected workflow statuses (multi-select). Empty when all statuses are shown.
-   */
+  /** Labels of all selected workflow statuses (multi-select). Empty when all statuses are shown. */
   val selectedStatuses: Set<String> = setOfNotNull(selectedStatus),
   /**
    * One chip per distinct status label across every dataset of the active survey, sorted

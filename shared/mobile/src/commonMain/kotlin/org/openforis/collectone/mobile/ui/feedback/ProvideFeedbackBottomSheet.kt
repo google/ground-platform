@@ -339,8 +339,7 @@ private fun DiagnosticsCard(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Icon(
-          imageVector =
-            if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+          imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
           contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.size(20.dp),

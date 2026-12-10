@@ -61,11 +61,10 @@ class AndroidConnectivityMonitor(context: Context) : ConnectivityMonitor {
     }
   }
 
-  private fun isOnlineNow(manager: ConnectivityManager): Boolean =
-    runCatching {
-        manager.activeNetwork?.let(manager::getNetworkCapabilities)?.isOnline() == true
-      }
-      .getOrDefault(true)
+  private fun isOnlineNow(manager: ConnectivityManager): Boolean = runCatching {
+    manager.activeNetwork?.let(manager::getNetworkCapabilities)?.isOnline() == true
+  }
+    .getOrDefault(true)
 
   private fun NetworkCapabilities.isOnline(): Boolean =
     hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
