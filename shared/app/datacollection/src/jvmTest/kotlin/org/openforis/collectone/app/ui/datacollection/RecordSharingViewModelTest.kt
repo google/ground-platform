@@ -32,6 +32,7 @@ import org.openforis.collectone.app.client.pdf.RecordPdfReports
 import org.openforis.collectone.app.client.pdf.pdfLiteral
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.domain.model.ImpactEventType
+import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_pdf_saved
 import org.openforis.collectone.app.resources.app_pdf_saved_with_summary
@@ -71,6 +72,27 @@ class RecordSharingViewModelTest {
     assertFalse(online.contains(noSubmissions))
     assertTrue(offline.contains(noSubmissions))
     assertFalse(ignoringOffline.contains(noSubmissions))
+  }
+
+  @Test
+  fun shareSheetOfASubmissionWithoutItsCollectorsIdentity_saysTheIdentityIsHidden() = runTest {
+    val f = DataCollectionFixture()
+    val hidden =
+      f.uiState.allSubmissions
+        .first()
+        .copy(id = "hidden-collector", entityId = "", collectorName = "", collectorEmail = "")
+    f.surveyRepository.setStandaloneSubmissions(listOf(hidden))
+    // The ViewModel observes the records, so it sees the new submission a moment later.
+    withContext(Dispatchers.Default) {
+      withTimeout(10.seconds) {
+        while (f.sharing.generateSubmissionPdf(hidden.id) == null) delay(10.milliseconds)
+      }
+    }
+
+    f.sharing.shareSubmissionPdf(hidden.id)
+
+    val sheet = f.sharing.awaitSharedPdfSheet()
+    assertEquals("Participant (identity hidden) • ${hidden.updatedAtLabel}", sheet.subtitle)
   }
 
   @Test

@@ -23,6 +23,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.resources.Res
@@ -115,6 +116,68 @@ class RecordPdfReportsTest {
     assertTrue(text.contains(pdfLiteral("Page 1 of ${pdf.pageCount}")))
     assertTrue(text.contains(pdfLiteral("Page ${pdf.pageCount} of ${pdf.pageCount}")))
     assertTrue(text.contains(pdfLiteral("Section 1")), "XForms group label should be drawn")
+  }
+
+  @Test
+  fun submissionWithoutItsCollectorsIdentity_saysTheIdentityIsHidden() = runTest {
+    val state = TestAppSession(sampleDataHolder())
+    val named =
+      state.viewModels.dataCollection.uiState.value.allSubmissions.first {
+        it.collectorName.isNotBlank() && it.collectorEmail.isNotBlank()
+      }
+    val hidden = named.copy(collectorName = "", collectorEmail = "")
+    val strings = PdfReportStrings.load()
+
+    val text =
+      RecordPdfReports.submissionReport(hidden, "Survey", null, generatedAt).bytes.decodeToString()
+
+    assertTrue(text.contains(pdfLiteral("Participant (identity hidden)")))
+    // No text of the report ends with the parentheses of a missing email address.
+    assertFalse(text.contains(pdfLiteral(" ()").removePrefix("(")))
+    assertEquals(
+      "${named.collectorName} (${named.collectorEmail})",
+      RecordPdfReports.dataCollectorText(named, strings),
+    )
+    assertEquals(
+      named.collectorName,
+      RecordPdfReports.dataCollectorText(named.copy(collectorEmail = ""), strings),
+    )
+    assertEquals(
+      "Participant (identity hidden)",
+      RecordPdfReports.dataCollectorText(hidden, strings),
+    )
+  }
+
+  @Test
+  fun entityReport_saysTheIdentityIsHiddenForSubmissionsWithoutTheirCollector() = runTest {
+    val state = TestAppSession(sampleDataHolder())
+    val entity =
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
+        it.submissions.isNotEmpty()
+      }
+    val hidden =
+      entity.copy(
+        submissions = entity.submissions.map { it.copy(collectorName = "", collectorEmail = "") }
+      )
+
+    val text =
+      RecordPdfReports.entityReport(
+          entity = hidden,
+          surveyTitle = "Survey",
+          geometry = null,
+          unitSystem = MeasurementUnitSystem.METRIC,
+          generatedAt = generatedAt,
+          strings = PdfReportStrings.load(),
+        )
+        .bytes
+        .decodeToString()
+
+    val formVersion = hidden.submissions.first().formVersion
+    assertTrue(
+      text.contains(
+        pdfLiteral("Collected by Participant (identity hidden) • Form version $formVersion")
+      )
+    )
   }
 
   @Test

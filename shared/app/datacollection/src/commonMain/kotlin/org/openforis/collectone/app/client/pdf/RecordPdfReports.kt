@@ -145,8 +145,7 @@ internal object RecordPdfReports {
       entity.submissions.forEach { submission ->
         subheading(
           text = "${submission.formTitle} • ${submission.updatedAtLabel}",
-          meta =
-            formatTemplate(strings.collectedBy, submission.collectorName, submission.formVersion),
+          meta = collectedByText(submission, strings),
         )
         responses(submission.fields)
         spacer(6f)
@@ -206,7 +205,7 @@ internal object RecordPdfReports {
             } ?: strings.noAttachedFeature
         }
       field(submission.targetTypeNoun.ifBlank { strings.location }, target)
-      field(strings.dataCollector, "${submission.collectorName} (${submission.collectorEmail})")
+      field(strings.dataCollector, dataCollectorText(submission, strings))
       field(strings.collected, submission.updatedAtLabel)
       field(strings.formVersion, submission.formVersion, mono = true)
 
@@ -220,6 +219,27 @@ internal object RecordPdfReports {
   }
 
   /** The entity geometry summary (as in `entityGeometrySummaryText`) with [strings]' templates. */
+  /**
+   * The data collector of [submission] as its report names them: `Name (email)`, the name alone
+   * when the submission has no email, or [PdfReportStrings.identityHidden] when it came without the
+   * collector's identity, as the submissions of other contributors do for anyone but a survey
+   * organizer.
+   */
+  internal fun dataCollectorText(submission: SubmissionPreviewItem, strings: PdfReportStrings) =
+    when {
+      submission.collectorName.isBlank() -> strings.identityHidden
+      submission.collectorEmail.isBlank() -> submission.collectorName
+      else -> "${submission.collectorName} (${submission.collectorEmail})"
+    }
+
+  /** Who collected [submission] and with which form version, for a map feature's report. */
+  private fun collectedByText(submission: SubmissionPreviewItem, strings: PdfReportStrings) =
+    formatTemplate(
+      strings.collectedBy,
+      submission.collectorName.ifBlank { strings.identityHidden },
+      submission.formVersion,
+    )
+
   private fun geometrySummary(
     entity: GeospatialEntityItem,
     unitSystem: MeasurementUnitSystem,

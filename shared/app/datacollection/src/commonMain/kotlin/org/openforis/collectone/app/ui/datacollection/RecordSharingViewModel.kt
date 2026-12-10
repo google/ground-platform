@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.app.client.pdf.PdfExportClient
 import org.openforis.collectone.app.client.pdf.PlatformPdfExportClient
 import org.openforis.collectone.app.client.pdf.RecordPdfReportExporter
@@ -47,6 +48,7 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.GenerateRecordReportUseCase
 import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_participant_identity_hidden
 import org.openforis.collectone.app.resources.app_pdf_saved
 import org.openforis.collectone.app.resources.app_pdf_saved_with_summary
 import org.openforis.collectone.app.resources.app_pdf_share_failed
@@ -221,7 +223,7 @@ class RecordSharingViewModel(
           targetId = sub.id,
           shareTitle =
             UiText.Resource(Res.string.app_pdf_share_title_submission, listOf(sub.formTitle)),
-          subtitle = "${sub.collectorName} • ${sub.updatedAtLabel}",
+          subtitle = "${collectorNameOf(sub)} • ${sub.updatedAtLabel}",
           pdfFileName = pdf.fileName,
           pageCount = pdf.pageCount,
           fileSizeLabel = pdf.sizeLabel,
@@ -229,6 +231,13 @@ class RecordSharingViewModel(
       )
     }
   }
+
+  /**
+   * The name of [submission]'s data collector, or the text that stands for it when the submission
+   * came without the collector's identity.
+   */
+  private suspend fun collectorNameOf(submission: SubmissionPreviewItem): String =
+    submission.collectorName.ifBlank { getString(Res.string.app_participant_identity_hidden) }
 
   override fun viewEntityPdf(entityId: String) {
     val entity = entities.firstOrNull { it.id == entityId } ?: return

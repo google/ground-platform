@@ -25,6 +25,7 @@ import org.openforis.collectone.app.resources.app_coordinates_latitude_south
 import org.openforis.collectone.app.resources.app_coordinates_longitude_east
 import org.openforis.collectone.app.resources.app_coordinates_longitude_west
 import org.openforis.collectone.app.resources.app_measurement
+import org.openforis.collectone.app.resources.app_participant_identity_hidden
 import org.openforis.collectone.app.resources.domain_entity_geometry_kind_none
 import org.openforis.collectone.app.resources.domain_geometry_summary_line
 import org.openforis.collectone.app.resources.domain_geometry_summary_point
@@ -100,6 +101,8 @@ data class PdfReportStrings(
   val noAttachedFeatureAt: String,
   val noAttachedFeature: String,
   val dataCollector: String,
+  /** Stands for the data collector of a submission that came without the collector's identity. */
+  val identityHidden: String,
   val collected: String,
   val formVersion: String,
   val responses: String,
@@ -184,6 +187,7 @@ data class PdfReportStrings(
         noAttachedFeatureAt = getString(Res.string.domain_pdf_no_attached_feature_at),
         noAttachedFeature = getString(Res.string.domain_pdf_no_attached_feature),
         dataCollector = getString(Res.string.domain_pdf_data_collector),
+        identityHidden = getString(Res.string.app_participant_identity_hidden),
         collected = getString(Res.string.domain_pdf_collected),
         formVersion = getString(Res.string.domain_pdf_form_version),
         responses = getString(Res.string.domain_pdf_responses),

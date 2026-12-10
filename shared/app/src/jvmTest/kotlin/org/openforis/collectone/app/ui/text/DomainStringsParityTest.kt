@@ -191,6 +191,7 @@ class DomainStringsParityTest {
         noAttachedFeatureAt = "No attached map feature (%1\$s)",
         noAttachedFeature = "No attached map feature",
         dataCollector = "Data collector",
+        identityHidden = "Participant (identity hidden)",
         collected = "Collected",
         formVersion = "Form version",
         responses = "Responses",
