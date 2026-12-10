@@ -32,11 +32,11 @@
         [elementType]="'canvas'"
         [errorCorrectionLevel]="'M'"
         [imageSrc]="'assets/img/logo.svg'"
-        [imageHeight]="75"
-        [imageWidth]="75"
+        [imageHeight]="logoSize * renderScale"
+        [imageWidth]="logoSize * renderScale"
         [margin]="2"
         [scale]="1"
-        [width]="300"
+        [width]="qrCodeSize * renderScale"
       ></qrcode>
     </div>
   </mat-dialog-content>

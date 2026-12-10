@@ -35,6 +35,18 @@ export class QrCodeDialogComponent {
 
   surveyAppLink: string;
 
+  /** Displayed size of the QR code, in CSS pixels. */
+  readonly qrCodeSize = 300;
+
+  /** Displayed size of the logo in the middle of the QR code, in CSS pixels. */
+  readonly logoSize = 75;
+
+  /**
+   * The canvas is drawn at a multiple of its displayed size so the logo stays
+   * sharp on high-density screens and in the image copied to the clipboard.
+   */
+  readonly renderScale = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
+
   constructor(
     private dialogRef: MatDialogRef<QrCodeDialogComponent>,
     private readonly notificationService: NotificationService,
