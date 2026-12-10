@@ -24,12 +24,16 @@
 // So the tests run the same bundles `wasmJsBrowserDistribution` produces for deployment, whatever
 // USER_DATA_SERVICE_URL and FIREBASE_WEB_CONFIG they were built with.
 //
+// Responses carry the headers of the app's Firebase Hosting config (see hosting-headers.mjs), so the
+// tests also run under the Content-Security-Policy a deployment serves.
+//
 // Usage: node harness/serve-apps.mjs (ports and the service URL come from harness/config.mjs).
 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APPS, SERVER_URL } from './config.mjs';
+import { hostingHeaders } from './hosting-headers.mjs';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -60,11 +64,17 @@ function serve(app) {
     console.error(`${app.name}: no bundle in ${app.distDir}. Run \`npm run build\` first.`);
     process.exit(1);
   }
+  const headersFor = hostingHeaders(app.hostingConfig);
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
+    const headers = headersFor(pathname);
     const generated = GENERATED_SCRIPTS[pathname];
     if (generated !== undefined) {
-      res.writeHead(200, { 'content-type': MIME_TYPES['.js'], 'cache-control': 'no-store' });
+      res.writeHead(200, {
+        'content-type': MIME_TYPES['.js'],
+        'cache-control': 'no-store',
+        ...headers,
+      });
       res.end(generated);
       return;
     }
@@ -78,7 +88,7 @@ function serve(app) {
     // the hosting rewrites do. Missing assets (with an extension) are still 404s.
     const isPagePath = path.extname(relative) === '';
     fs.access(file, (missing) =>
-      sendFile(res, missing && isPagePath ? path.join(app.distDir, 'index.html') : file),
+      sendFile(res, missing && isPagePath ? path.join(app.distDir, 'index.html') : file, headers),
     );
   });
   server.listen(app.port, '127.0.0.1', () =>
@@ -86,7 +96,7 @@ function serve(app) {
   );
 }
 
-function sendFile(res, file) {
+function sendFile(res, file, headers) {
   fs.readFile(file, (error, data) => {
     if (error) {
       res.writeHead(404).end();
@@ -94,6 +104,7 @@ function sendFile(res, file) {
     }
     res.writeHead(200, {
       'content-type': MIME_TYPES[path.extname(file)] ?? 'application/octet-stream',
+      ...headers,
     });
     res.end(data);
   });

@@ -55,6 +55,7 @@ export const APPS = [
           gradleTask: ':webApp:wasmJsBrowserDistribution',
           port: port('E2E_WEB_CONSOLE_PORT', 18192),
           distDir: path.join(REPO_ROOT, 'webApp/build/dist/wasmJs/productionExecutable'),
+          hostingConfig: path.join(REPO_ROOT, 'webApp/firebase.json'),
         },
       ]
     : []),
@@ -65,6 +66,7 @@ export const APPS = [
           gradleTask: ':mobileWebApp:wasmJsBrowserDistribution',
           port: port('E2E_MOBILE_APP_PORT', 18193),
           distDir: path.join(REPO_ROOT, 'mobileWebApp/build/dist/wasmJs/productionExecutable'),
+          hostingConfig: path.join(REPO_ROOT, 'mobileWebApp/firebase.json'),
         },
       ]
     : []),

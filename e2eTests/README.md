@@ -101,6 +101,12 @@ Goldens are in [`goldens/`](goldens/), one directory per test file.
   generated config scripts: one points the apps at the test's server, and the other
   turns Firebase and the development sign-in dialog off, so signing in uses the service's
   development user.
+- **Hosting headers.** The bundle server sends the response headers of each app's Firebase Hosting
+  config (`firebase.json`), so the apps run under the Content-Security-Policy of a deployment
+  ([`harness/hosting-headers.mjs`](harness/hosting-headers.mjs)). A test fails when the enforced
+  policy blocked something; what only the report-only policy logged is attached to the test in
+  the report as `csp-report-only-violations`
+  ([`tests/cspViolations.ts`](tests/cspViolations.ts)).
 - **Real service.** Playwright starts a Spanner emulator and the server binary
   (`AUTH_MODE=dev`) on their own ports, so the tests can run alongside the launchpad. The service
   loads its bundled sample data into the emulator. Before each test,

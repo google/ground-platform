@@ -15,6 +15,7 @@
 
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { SERVER_URL } from '../harness/config.mjs';
+import { recordCspViolations } from './cspViolations';
 
 /** How long the server must have no calls in flight for the app to count as idle. */
 const QUIET_MS = 750;
@@ -26,7 +27,7 @@ const SCREEN_TIMEOUT_MS = 30_000;
 const serviceCalls = new WeakMap<Page, { inFlight: number; lastActivity: number }>();
 
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, testInfo) => {
     const reset = await fetch(`${SERVER_URL}/debug/reset`, { method: 'POST' });
     if (!reset.ok) {
       throw new Error(`POST /debug/reset failed: ${reset.status} ${reset.statusText}`);
@@ -57,7 +58,26 @@ export const test = base.extend({
     };
     page.on('requestfinished', onDone);
     page.on('requestfailed', onDone);
+    const cspViolations = await recordCspViolations(page);
     await use(page);
+
+    // The apps are served with their hosting headers. Anything the enforced policy blocked fails
+    // the test; what only the report-only policy objects to is attached to the test's report,
+    // except calls to the tests' server, whose address no hosting config can name.
+    const violations = cspViolations();
+    const reportOnly = violations.filter(
+      (v) => v.disposition === 'report' && v.blocked !== new URL(SERVER_URL).origin,
+    );
+    if (reportOnly.length > 0) {
+      await testInfo.attach('csp-report-only-violations', {
+        body: JSON.stringify(reportOnly, null, 2),
+        contentType: 'application/json',
+      });
+    }
+    expect(
+      violations.filter((v) => v.disposition === 'enforce'),
+      'violations of the enforced Content-Security-Policy',
+    ).toEqual([]);
   },
 });
 
