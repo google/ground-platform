@@ -110,12 +110,12 @@ if [[ "${SKIP_BUILD}" != "true" ]]; then
 fi
 
 if [[ "${SKIP_APK}" != "true" && "${SKIP_BUILD}" != "true" ]]; then
-  echo "==> Building Android APK..."
-  "${APP_DIR}/../gradlew" -p "${APP_DIR}/.." :androidApp:assembleRelease -PAPP_ENV=staging
+  echo "==> Building the internal Android APK (the release build signed with the debug key)..."
+  "${APP_DIR}/../gradlew" -p "${APP_DIR}/.." :androidApp:assembleInternal -PAPP_ENV=staging
   echo "==> Copying APK to webApp distribution..."
-  cp "${APP_DIR}/../androidApp/build/outputs/apk/release/androidApp-release.apk" "${APP_DIR}/build/dist/wasmJs/productionExecutable/collect-one.apk"
+  cp "${APP_DIR}/../androidApp/build/outputs/apk/internal/androidApp-internal.apk" "${APP_DIR}/build/dist/wasmJs/productionExecutable/collect-one.apk"
   if [[ -d "${APP_DIR}/../mobileWebApp/build/dist/wasmJs/productionExecutable" ]]; then
-    cp "${APP_DIR}/../androidApp/build/outputs/apk/release/androidApp-release.apk" "${APP_DIR}/../mobileWebApp/build/dist/wasmJs/productionExecutable/collect-one.apk"
+    cp "${APP_DIR}/../androidApp/build/outputs/apk/internal/androidApp-internal.apk" "${APP_DIR}/../mobileWebApp/build/dist/wasmJs/productionExecutable/collect-one.apk"
   fi
 fi
 
