@@ -19,6 +19,8 @@ import com.squareup.wire.ofEpochSecond
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import openforis.collectone.v1.common.Geometry
+import openforis.collectone.v1.common.Position
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -27,6 +29,7 @@ import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.EntityWorkflowStep
@@ -35,7 +38,9 @@ import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.fallbackQuestionLabel
 import org.openforis.collectone.core.forms.model.formatSaveToValue
 import org.openforis.collectone.core.forms.model.isAnsweredQuestion
+import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.ids.RecordIds
+import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.FormWizardStep
 import org.openforis.collectone.ui.formatFieldValueForDisplay
@@ -110,6 +115,9 @@ fun buildSubmissionSummaryJson(
  * Builds an idempotent [MutateDataRequest] recording the completed [SubmissionRecord] and (when
  * collected against a map feature) updating the target [EntityRecord]'s `save_to` properties and
  * workflow status (`○` → `◐` → `✓`).
+ *
+ * The entity update carries only property keys the server accepts ([EntityPropertyKeys.isValid]). A
+ * `save_to="geometry"` binding sets the entity's geometry field instead of a property.
  */
 fun buildBalloonMutateDataRequest(
   config: BalloonConfig,
@@ -153,16 +161,14 @@ fun buildBalloonMutateDataRequest(
         ),
     )
 
-  val saveToProps = mutableMapOf<String, String>()
-  result.entityStates.forEach { entityState ->
-    entityState.properties.forEach { (key, value) ->
-      val formatted = formatSaveToValue(value)
-      if (formatted.isNotBlank()) saveToProps[key] = formatted
-    }
-  }
-  if (saveToProps.isEmpty()) {
-    entries.forEach { entry -> saveToProps[entry.question_name] = entry.answer_value }
-  }
+  val saveTo = saveToValues(result)
+  // The geometry binding sets the feature's geometry and isn't a property. Any other name the
+  // server would refuse stays in the submission only: one refused key would otherwise make the
+  // server refuse the feature and the submission sent with it.
+  val saveToProps =
+    (saveTo.mapValues { (_, value) -> formatSaveToValue(value) }.filterValues { it.isNotBlank() })
+      .ifEmpty { entries.associate { it.question_name to it.answer_value } }
+      .filterKeys(EntityPropertyKeys::isValid)
 
   val fallbackStep = EntityWorkflowStep.after(config.markerSymbol)
   val nextSymbol = saveToProps["marker-symbol"] ?: fallbackStep.markerSymbol
@@ -193,7 +199,8 @@ fun buildBalloonMutateDataRequest(
               upsert =
                 EntityRecord(
                   properties =
-                    updatedProps.mapValues { (_, value) -> TypedValue(string_value = value) }
+                    updatedProps.mapValues { (_, value) -> TypedValue(string_value = value) },
+                  geometry = saveTo[EntityPropertyKeys.GEOMETRY]?.let(::savedGeometry),
                 ),
             ),
         )
@@ -203,3 +210,27 @@ fun buildBalloonMutateDataRequest(
 
   return MutateDataRequest(survey_id = config.surveyId, mutations = mutations) to nextSymbol
 }
+
+/** The values the form's `save_to` bindings write, by entity property name. */
+private fun saveToValues(result: FinalizationResult.Success): Map<String, TypedValue> = buildMap {
+  result.entityStates.forEach { entityState -> putAll(entityState.properties) }
+}
+
+/**
+ * The geometry a form saves with `save_to="geometry"`: a point, a line through the points of a
+ * trace, or a polygon around those of a shape. `null` for a value that isn't a geometry.
+ */
+private fun savedGeometry(value: TypedValue): Geometry? {
+  val point = value.geopoint_value
+  val trace = value.geotrace_value
+  val shape = value.geoshape_value
+  return when {
+    point != null -> GeometryProtos.point(point.latitude, point.longitude)
+    trace != null -> GeometryProtos.lineString(trace.points.map(::positionOf))
+    shape != null -> GeometryProtos.polygon(listOf(shape.points.map(::positionOf)))
+    else -> null
+  }
+}
+
+private fun positionOf(point: GeoPoint): Position =
+  GeometryProtos.position(point.latitude, point.longitude)
