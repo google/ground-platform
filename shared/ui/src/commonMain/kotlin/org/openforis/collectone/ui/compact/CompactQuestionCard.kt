@@ -351,6 +351,18 @@ private fun CompactCollapsedSummary(
   )
 }
 
+private val DenseQuestionBodyPadding =
+  PaddingValues(
+    start =
+      DenseQuestionHeaderMetrics.startPadding +
+        DenseQuestionHeaderMetrics.statusIconSize +
+        DenseQuestionHeaderMetrics.spacing,
+    top = 4.dp,
+    bottom = 4.dp,
+  )
+
+private val DefaultQuestionBodyPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp)
+
 @Composable
 private fun CompactQuestionBody(
   control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
@@ -365,9 +377,7 @@ private fun CompactQuestionBody(
 ) {
   val colors = MaterialTheme.colorScheme
   val dense = isDenseDensity()
-  val bodyPadding =
-    if (dense) PaddingValues(vertical = 4.dp)
-    else PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp)
+  val bodyPadding = if (dense) DenseQuestionBodyPadding else DefaultQuestionBodyPadding
   Column(
     modifier = Modifier.fillMaxWidth().padding(bodyPadding),
     verticalArrangement = Arrangement.spacedBy(if (dense) 6.dp else 8.dp),
