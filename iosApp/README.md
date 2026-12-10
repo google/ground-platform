@@ -112,6 +112,18 @@ To package a development `.ipa` (and optional Apple OTA manifest `collect-one-io
 
 Output: `iosApp/build/outputs/ipa/collect-one.ipa` (staged automatically by the Firebase deploy scripts when present).
 
+### Trigger and Download a CI Device `.ipa` (from Linux or macOS)
+
+To build an unsigned real-device `.ipa` in GitHub Actions (`.github/workflows/ios-device-ipa.yml`) by pushing an `ios-device-*` tag, then watch and download the artifact:
+
+```sh
+# 1. Tag origin/wip/baobab (or --ref <git-ref>) and push to trigger CI:
+./iosApp/scripts/trigger-device-ipa-build.sh
+
+# 2. Watch the latest run (or pass a specific run ID / --tag) and download to iosApp/build/outputs/ipa/:
+./iosApp/scripts/download-device-ipa.sh
+```
+
 ## Push Notifications & Background Sync
 
 `AppMobileSyncIos` (`shared/mobile/src/iosMain/`) bridges iOS push notifications and background tasks into the shared `SyncCoordinator`:
