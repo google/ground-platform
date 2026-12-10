@@ -451,6 +451,9 @@ each user's next request without any per-user writes.
 | `ANYONE_WITH_LINK` | Any signed-in user who knows the survey's ID (from its URL or QR code) | **None**                       |
 | `PUBLIC`           | Any signed-in user                                                     | **None**                       |
 
+Access always needs a signed-in user, with one exception for links that can't
+carry credentials (see "Links That Cannot Carry Credentials" below).
+
 **Access check** (shared by every survey-scoped RPC, and by
 `BatchGetSurveyOverviews` for each ID):
 
@@ -523,6 +526,45 @@ role(user, survey) = max(
   - Names considered: `general_access_role` (vague), `policy_role` (internal
     jargon), `audience_role`, `default_role` (sounds like it applies to ACL
     entries too).
+
+#### Links That Cannot Carry Credentials
+
+Every RPC needs a signed-in caller, and the role above is computed for that
+caller. One kind of request can't name a caller: Google Earth fetches a survey's
+KML (`GET /kml/surveys/<survey_id>.kml`) and its balloons read a feature's live
+status (`GET /balloon/state/<survey_id>/<entity_id>`) without credentials. For
+these two reads only, the sharing policy decides what a request without a caller
+gets:
+
+| Policy             | Without credentials        | With a caller's credentials     |
+| :----------------- | :------------------------- | :------------------------------ |
+| `RESTRICTED`       | Refused                    | Served if `role ≥ VIEWER`       |
+| `ORGANIZATION`     | Refused                    | Served if `role ≥ VIEWER`       |
+| `ANYONE_WITH_LINK` | Served, read as a `VIEWER` | Served with the caller's role   |
+| `PUBLIC`           | Served, read as a `VIEWER` | Served with the caller's role   |
+
+-   **Why link and public only:** those policies already give access to anyone
+    who has the survey's ID, and the ID is in the KML URL. Reading without an
+    account adds nothing for a holder of the link except skipping sign-in. A
+    deployment that limits who can sign in (a passlist) should note that these
+    two reads aren't covered by that limit.
+-   **Refusals don't reveal existence:** a refused request gets the same
+    `NOT_FOUND` as a survey that doesn't exist. A survey in Trash (or purged) is
+    refused the same way for everyone.
+-   **Lifecycle state doesn't change the rule:** draft, published, closed, and
+    archived surveys are read with the same role, as `GetSurvey` serves a
+    viewer the saved definition in any state. Only organizers get the unsaved
+    working copy's datasets.
+-   **Entities follow `PeerDataVisibility`:** under `OWN_ONLY`, a reader below
+    organizer sees only the entities it created, as in `GetEntity` and
+    `ListEntities`, so a request without a caller sees none.
+-   **Nothing is written without a caller.** Balloon form drafts need a caller
+    with `role ≥ DATA_COLLECTOR` and are kept per user; submissions go through
+    `MutateData` as always.
+
+The check is `AccessControl.readableWithoutSignIn` (shared with the clients,
+which offer "Open in Google Earth" only for these policies) and the server's
+`Access.linkReadRole`, evaluated in the same read as the data it guards.
 
 ### Sync Scope: Per Survey
 

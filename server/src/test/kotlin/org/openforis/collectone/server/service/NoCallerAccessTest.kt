@@ -55,8 +55,10 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.entit
 
 /**
  * Without a caller there is no access: [Access] grants a null caller nothing, and every RPC handler
- * refuses to run without one. The server's own work (the Trash purge, the seed backfill, the KML
- * export, and caller registration) reads and writes the store directly and needs no caller.
+ * refuses to run without one. The server's own work (the Trash purge, the seed backfill, and caller
+ * registration) reads and writes the store directly and needs no caller. Links that can't carry
+ * credentials (the KML export and balloon status) are the one read a request without a caller gets,
+ * and only for surveys readable without signing in.
  */
 class NoCallerAccessTest {
   private val backend = sampleBackend()
@@ -184,14 +186,34 @@ class NoCallerAccessTest {
   }
 
   @Test
+  fun linksThatCannotCarryCredentials_serveOnlySurveysReadableWithoutSignIn() = runTest {
+    InMemoryDataStore(loadSeed(null)).read { r ->
+      val access = Access(r, null)
+      assertEquals(SurveyRole.VIEWER, access.linkReadRole(r.survey(PUBLIC), r.acl(PUBLIC)))
+      assertEquals(SurveyRole.NONE, access.linkReadRole(r.survey(KENYA), r.acl(KENYA)))
+      assertEquals(SurveyRole.NONE, access.linkReadRole(null, null))
+    }
+
+    assertTrue(backend.exportSurveyKml(PUBLIC, caller = null).content.isNotEmpty())
+    assertNull(backend.readEntityForBalloon(PUBLIC, testId("none"), caller = null))
+    for (refused in
+      listOf<suspend () -> Unit>(
+        { backend.exportSurveyKml(KENYA, caller = null) },
+        { backend.exportSurveyNetworkLinkKml(KENYA, caller = null, targetKmlUrl = "") },
+        { backend.readEntityForBalloon(KENYA, testId("none"), caller = null) },
+      )) {
+      val error = assertFailsWith<StatusException> { refused() }
+      assertEquals(Status.Code.NOT_FOUND, error.status.code)
+    }
+  }
+
+  @Test
   fun theServersOwnWork_needsNoCaller() = runTest {
     val seed = loadSeed(null)
 
     // None of these reads the caller: they aren't RPCs, and nothing can reach them through one.
     assertEquals(emptyList(), backend.purgeTrashedSurveys(Instant.ofEpochSecond(0, 0)))
     backend.backfillSeedSurveyAreas(seed)
-    assertTrue(backend.exportSurveyKml(KENYA).content.isNotEmpty())
-    assertNull(backend.readEntityForBalloon(KENYA, testId("none")))
     backend.registerCaller(
       Caller(userId = "uid-new", email = "new@example.org", emailVerified = true)
     )

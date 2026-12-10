@@ -402,6 +402,55 @@ works without configuration. A `serviceUrl` query parameter can't select another
 service: any value other than the server's own origin is refused. Refused
 requests get `400`.
 
+### Who Can Fetch a Survey's KML
+
+A KML document carries the survey's title, form schemas, and map features, and
+Google Earth fetches it without credentials. The same rule covers the
+`<NetworkLink>` wrapper (`?mode=networklink`) and the document it points to:
+
+| Request | Served |
+| :--- | :--- |
+| No credentials | Only surveys shared with **Anyone with the link** or **Public** (`ANYONE_WITH_LINK`, `PUBLIC`). |
+| `Authorization: Bearer <ID token>`, as on the gRPC services | Also the surveys its caller can view (owner, ACL entry, organization sharing, administrator). Google Earth can't send this header, so it is for direct fetches such as `curl`. |
+| Credentials that aren't valid (for example an expired token) | As with no credentials. |
+
+Everything else gets the same `404` (`Survey <id> not found`) as a survey that
+doesn't exist, so the answer doesn't reveal whether a survey exists. That
+includes `Restricted` and organization-only surveys fetched without a caller who
+can view them, and any survey in Trash. Lifecycle state doesn't otherwise
+matter: a draft, closed, or archived survey is served under its sharing policy,
+as `GetSurvey` serves it to a viewer. A survey whose collectors see only their
+own records (`OWN_ONLY`) exports its layers and forms, but only the map features
+the reader could list, which is none without a caller. The unsaved working
+copy's datasets are included only for organizers.
+
+So "Open in Google Earth" works only for surveys shared with anyone who has the
+link or with the public, and the web console offers it only for those. Changing
+the policy takes effect on Google Earth's next refresh. Downloaded KML files
+aren't affected: they hold a copy of the data, and their forms ask the collector
+to sign in.
+
+### Balloon State
+
+`/balloon/state/<surveyId>/<entityId>` backs the form in a map feature's
+balloon:
+
+-   `GET` returns the feature's live status under the rule above (no
+    credentials: only link and public surveys; otherwise a caller who can view
+    the survey), and only for a feature the caller could read through
+    `GetEntity`. A survey that can't be read gets `404`, as an unknown one.
+-   Drafts belong to a signed-in user who can collect data in the survey. `GET`
+    includes the caller's own draft and never one for a request without
+    credentials. `POST` and `DELETE` get `401` without a valid caller and `403`
+    for a caller without that role. Drafts are stored per user, so no one reads,
+    replaces, or clears someone else's.
+-   Drafts are kept in memory for two hours: at most 256 in all (up to 256 KiB
+    each) and 8 per user. A user at its limit replaces its own oldest draft; a
+    full store drops the oldest draft of the user holding the most.
+
+The balloon form sends the collector's token on these calls once they have
+signed in; before that, a draft stays in the page.
+
 ## Deploying to Cloud Run
 
 Build the image from the repository root, push it to Artifact Registry, and

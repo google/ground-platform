@@ -234,7 +234,7 @@ object CollectOneServer {
     server
       .service(
         "/kml/surveys/:surveyId",
-        KmlExportWebService.service(backend, scope, kmlUrls).decorate(kmlCors),
+        KmlExportWebService.service(backend, authenticator, scope, kmlUrls).decorate(kmlCors),
       )
       .service(
         "/balloon/auth/complete",
@@ -247,7 +247,8 @@ object CollectOneServer {
       )
       .service(
         "/balloon/state/:surveyId/:entityId",
-        BalloonStateWebService.service(backend, draftStore, scope).decorate(balloonJsonCors),
+        BalloonStateWebService.service(backend, authenticator, draftStore, scope)
+          .decorate(balloonJsonCors),
       )
   }
 

@@ -234,7 +234,8 @@ class KmlUrlAllowlistWebServiceTest {
         "$name=${URLEncoder.encode(value, Charsets.UTF_8)}"
       }
     val url = "http://127.0.0.1:${activeLocalPort()}/kml/surveys/$KENYA.kml?$query"
-    val request = HttpRequest.newBuilder(URI(url)).GET()
+    // The sample survey is restricted, so the request names a caller who can view it.
+    val request = HttpRequest.newBuilder(URI(url)).header("x-dev-role", "admin").GET()
     forwardedProto?.let { request.header("x-forwarded-proto", it) }
     return client.send(request.build(), HttpResponse.BodyHandlers.ofString())
   }

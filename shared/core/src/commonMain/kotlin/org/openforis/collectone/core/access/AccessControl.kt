@@ -177,6 +177,16 @@ public object AccessControl {
   }
 
   /**
+   * Whether [sharingPolicy] makes a survey readable by anyone who has its ID, without signing in:
+   * [SharingPolicy.PUBLIC] and [SharingPolicy.ANYONE_WITH_LINK], whose sharing role is always at
+   * least [Role.VIEWER]. Only links that cannot carry credentials (the KML documents Google Earth
+   * fetches, and the entity status its balloons show) are served on this basis; every other read
+   * needs a signed-in caller with a role from [surveyRole].
+   */
+  public fun readableWithoutSignIn(sharingPolicy: SharingPolicy?): Boolean =
+    sharingPolicy == SharingPolicy.PUBLIC || sharingPolicy == SharingPolicy.ANYONE_WITH_LINK
+
+  /**
    * Whether survey [survey] belongs in the caller's survey list: owned, on the ACL, or shared with
    * the caller's organization. Link and public surveys are not listed in the personal library.
    */

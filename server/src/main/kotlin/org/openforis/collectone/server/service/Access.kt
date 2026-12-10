@@ -39,7 +39,8 @@ typealias SurveyRole = org.openforis.collectone.core.access.SurveyRole
  * Delegates role evaluation, membership, and policy checks to [AccessControl].
  *
  * Without a caller there is no access: a null [caller] is not an administrator, has no role on any
- * survey, belongs to no organization, reads no library, and its (absent) email isn't verified.
+ * survey, belongs to no organization, reads no library, and its (absent) email isn't verified. The
+ * one exception is [linkReadRole], for links that can't carry credentials.
  */
 internal class Access(private val reader: CollectOneStoreReader, private val caller: Caller?) {
 
@@ -92,6 +93,23 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
   /** The caller's role on survey [surveyId]. */
   fun surveyRole(surveyId: String): SurveyRole =
     surveyRole(reader.survey(surveyId), reader.acl(surveyId))
+
+  /**
+   * The role with which survey [survey] may be read over a link that can't carry credentials (the
+   * KML documents Google Earth fetches, and the entity status its balloons show): the caller's own
+   * role, or [SurveyRole.VIEWER] when the caller has none (or there is no caller) and the sharing
+   * policy makes the survey readable without signing in ([AccessControl.readableWithoutSignIn]).
+   * Nothing else may use it: it is the only place a null [caller] gets a role.
+   */
+  fun linkReadRole(survey: SurveyDef?, acl: SurveyAcl?): SurveyRole {
+    val own = surveyRole(survey, acl)
+    return when {
+      own.canView -> own
+      survey != null && AccessControl.readableWithoutSignIn(acl?.sharing_policy) ->
+        SurveyRole.VIEWER
+      else -> SurveyRole.NONE
+    }
+  }
 
   /**
    * Whether survey [survey] belongs in the caller's survey list: owned, on the ACL, or shared with

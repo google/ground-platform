@@ -174,11 +174,14 @@ private constructor(
   suspend fun currentWatermark(): Instant = store.watermark()
 
   /**
-   * Exports [surveyId] as a zero-credential multi-layer OGC KML 2.2 document (one `<Folder>` per
-   * map layer).
+   * Exports [surveyId] as a multi-layer OGC KML 2.2 document (one `<Folder>` per map layer), as
+   * [caller] may read it; a null [caller] is a request without credentials, served only for surveys
+   * readable without signing in. Fails with `NOT_FOUND` for a survey that doesn't exist, is in
+   * Trash, or isn't readable ([linkReadAccess]).
    */
   suspend fun exportSurveyKml(
     surveyId: String,
+    caller: Caller?,
     balloonAppUrl: String = "",
     serviceUrl: String = "",
     forNetworkLink: Boolean = false,
@@ -186,6 +189,7 @@ private constructor(
     SurveyKmlExporter(store)
       .export(
         surveyId = surveyId,
+        caller = caller,
         balloonAppUrl = balloonAppUrl,
         serviceUrl = serviceUrl,
         forNetworkLink = forNetworkLink,
@@ -193,25 +197,49 @@ private constructor(
 
   /**
    * Exports a lightweight self-refreshing `<NetworkLink>` wrapper KML document for [surveyId] that
-   * polls [targetKmlUrl] every [refreshIntervalSeconds].
+   * polls [targetKmlUrl] every [refreshIntervalSeconds], under the same access rule as
+   * [exportSurveyKml].
    */
   suspend fun exportSurveyNetworkLinkKml(
     surveyId: String,
+    caller: Caller?,
     targetKmlUrl: String,
     refreshIntervalSeconds: Int = KmlBalloonWriter.DEFAULT_REFRESH_INTERVAL_SECONDS,
   ): ExportedSurveyKml =
     SurveyKmlExporter(store)
       .exportNetworkLink(
         surveyId = surveyId,
+        caller = caller,
         targetKmlUrl = targetKmlUrl,
         refreshIntervalSeconds = refreshIntervalSeconds,
       )
 
-  /** Reads a live (non-deleted) [EntityRecord] for KML balloon status sync, or `null` if absent. */
-  suspend fun readEntityForBalloon(surveyId: String, entityId: String): EntityRecord? =
-    store.read { r ->
-      r.entity(surveyId, entityId)?.takeUnless { it.is_deleted }
-    }
+  /**
+   * Reads a live (non-deleted) [EntityRecord] for KML balloon status sync as [caller] may read it
+   * (a null [caller] is a request without credentials), or `null` if it is absent or [caller]
+   * couldn't read it through `GetEntity`. Fails with `NOT_FOUND` under the same rule as
+   * [exportSurveyKml].
+   */
+  suspend fun readEntityForBalloon(
+    surveyId: String,
+    entityId: String,
+    caller: Caller?,
+  ): EntityRecord? = store.read { r ->
+    val access = r.linkReadAccess(surveyId, caller)
+    r.entity(surveyId, entityId)?.takeIf { !it.is_deleted && access.sees(it) }
+  }
+
+  /**
+   * Whether [caller] may keep form drafts for survey [surveyId] from a KML balloon: it can collect
+   * data there, and the survey isn't in Trash.
+   */
+  suspend fun mayKeepBalloonDrafts(surveyId: String, caller: Caller): Boolean = store.read { r ->
+    val survey = r.survey(surveyId)
+    survey != null &&
+      survey.trash_time == null &&
+      survey.state != SurveyState.DELETED &&
+      Access(r, caller).surveyRole(survey, r.acl(surveyId)).canCollectData
+  }
 
   /**
    * Whether the stored data makes [caller] an administrator (an active manager of the "All users"

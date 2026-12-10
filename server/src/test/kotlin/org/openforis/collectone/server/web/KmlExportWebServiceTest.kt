@@ -60,10 +60,8 @@ class KmlExportWebServiceTest {
   @Test
   fun getSurveyKmlServesMultiFolderDocumentWithCorsHeaders() {
     val request =
-      HttpRequest.newBuilder(
-          URI(
-            "$baseUrl/kml/surveys/$KENYA.kml?balloonUrl=https://example.org/balloon/balloon-form.html"
-          )
+      kenyaRequest(
+          "/kml/surveys/$KENYA.kml?balloonUrl=https://example.org/balloon/balloon-form.html"
         )
         .header("Origin", "https://earth.google.com")
         .GET()
@@ -130,7 +128,9 @@ class KmlExportWebServiceTest {
       val response =
         client.send(
           HttpRequest.newBuilder(
-              URI("http://127.0.0.1:${fbServer.activeLocalPort()}/kml/surveys/$KENYA.kml")
+              URI(
+                "http://127.0.0.1:${fbServer.activeLocalPort()}/kml/surveys/${LinkAccessTestServer.PUBLIC_SURVEY}.kml"
+              )
             )
             .GET()
             .build(),
@@ -308,7 +308,7 @@ class KmlExportWebServiceTest {
     val pendingEntityId = "00000009-1699-51bb-b7a3-f90a60bedd4d"
     val beforeDraft =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/kml/surveys/$KENYA.kml")).GET().build(),
+        kenyaRequest("/kml/surveys/$KENYA.kml").GET().build(),
         HttpResponse.BodyHandlers.ofString(),
       )
     val etagBefore = beforeDraft.headers().firstValue("etag").orElse("")
@@ -316,7 +316,7 @@ class KmlExportWebServiceTest {
 
     val saveResp =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/balloon/state/$KENYA/$pendingEntityId"))
+        kenyaRequest("/balloon/state/$KENYA/$pendingEntityId")
           .header("Content-Type", "application/json")
           .POST(
             HttpRequest.BodyPublishers.ofString(
@@ -330,7 +330,7 @@ class KmlExportWebServiceTest {
 
     val withDraft =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/kml/surveys/$KENYA.kml")).GET().build(),
+        kenyaRequest("/kml/surveys/$KENYA.kml").GET().build(),
         HttpResponse.BodyHandlers.ofString(),
       )
     assertEquals(etagBefore, withDraft.headers().firstValue("etag").orElse(""))
@@ -352,7 +352,7 @@ class KmlExportWebServiceTest {
   fun balloonStateEndpointReturnsLiveStatusAndPersistsInProgressDrafts() {
     val saveResp =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/balloon/state/$KENYA/parcel-1"))
+        kenyaRequest("/balloon/state/$KENYA/parcel-1")
           .header("Content-Type", "application/json")
           .POST(
             HttpRequest.BodyPublishers.ofString(
@@ -366,7 +366,7 @@ class KmlExportWebServiceTest {
 
     val getResp =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/balloon/state/$KENYA/parcel-1")).GET().build(),
+        kenyaRequest("/balloon/state/$KENYA/parcel-1").GET().build(),
         HttpResponse.BodyHandlers.ofString(),
       )
     assertEquals(200, getResp.statusCode())
@@ -376,22 +376,29 @@ class KmlExportWebServiceTest {
 
     val deleteResp =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/balloon/state/$KENYA/parcel-1")).DELETE().build(),
+        kenyaRequest("/balloon/state/$KENYA/parcel-1").DELETE().build(),
         HttpResponse.BodyHandlers.ofString(),
       )
     assertEquals(200, deleteResp.statusCode())
 
     val afterDelete =
       client.send(
-        HttpRequest.newBuilder(URI("$baseUrl/balloon/state/$KENYA/parcel-1")).GET().build(),
+        kenyaRequest("/balloon/state/$KENYA/parcel-1").GET().build(),
         HttpResponse.BodyHandlers.ofString(),
       )
     assertEquals(200, afterDelete.statusCode())
     assertTrue("\"draftRecordBase64\":\"\"" in afterDelete.body(), afterDelete.body())
   }
 
+  /**
+   * A request to [path] as the development caller: the sample survey is restricted, so requests for
+   * its KML and balloon state name a caller who can view it and collect data in it.
+   */
+  private fun kenyaRequest(path: String): HttpRequest.Builder =
+    HttpRequest.newBuilder(URI("$baseUrl$path")).header("x-dev-role", "admin")
+
   private fun get(path: String, headers: Map<String, String> = emptyMap()): HttpResponse<String> {
-    val builder = HttpRequest.newBuilder(URI("$baseUrl$path")).GET()
+    val builder = kenyaRequest(path).GET()
     headers.forEach { (name, value) -> builder.header(name, value) }
     return client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
   }

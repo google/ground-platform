@@ -30,20 +30,31 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import org.openforis.collectone.core.geo.io.GoogleEarthDeepLinks
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
+import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * Serves live OGC KML 2.2 documents (`GET /kml/surveys/:surveyId`) so Google Earth Web can open a
  * Collect One survey directly over HTTPS (`https://earth.google.com/web/c/<OpenKmlDocument>`).
  *
- * The KML contains only map layer geometries and embedded form schemas (never user credentials);
- * authentication is enforced when a collector submits a form inside the KML balloon.
+ * A KML document carries the survey's title, form schemas, and map features, and Google Earth
+ * fetches it without credentials. So, in both the `<NetworkLink>` wrapper mode and the target
+ * document:
+ * - a request without credentials is served only for surveys whose sharing policy makes them
+ *   readable without signing in (`PUBLIC` and `ANYONE_WITH_LINK`);
+ * - a request with the credentials the gRPC services accept (`Authorization: Bearer <token>`) is
+ *   also served for surveys its caller can view, which is for direct fetches;
+ * - every other request gets the same `404` as one for a survey that doesn't exist or is in Trash,
+ *   so the answer doesn't reveal which. Credentials that aren't valid count as none.
+ *
+ * The KML never contains user credentials; a collector signs in to submit a form from a balloon.
  */
 object KmlExportWebService {
   private val KML_MEDIA_TYPE: MediaType = MediaType.parse(KmlBalloonWriter.KML_MIME)
 
   fun service(
     backend: CollectOneBackend,
+    authenticator: Authenticator,
     scope: CoroutineScope,
     urls: KmlUrlPolicy = KmlUrlPolicy(),
   ): HttpService = HttpService { ctx, req ->
@@ -70,25 +81,31 @@ object KmlExportWebService {
       params.get("refreshInterval")?.trim()?.toIntOrNull()?.coerceIn(5, 3600)
         ?: KmlBalloonWriter.DEFAULT_REFRESH_INTERVAL_SECONDS
 
+    val caller = HttpCallers.readerOf(req, authenticator)
     HttpResponse.of(
       scope
         .future {
+          caller?.let { backend.registerCaller(it) }
           if (isNetworkLinkMode) {
             backend.exportSurveyNetworkLinkKml(
               surveyId = surveyId,
+              caller = caller,
               targetKmlUrl = buildNetworkLinkTargetUrl(serviceUrl, surveyId, balloonUrl),
               refreshIntervalSeconds = refreshIntervalSeconds,
             )
           } else {
             backend.exportSurveyKml(
               surveyId = surveyId,
+              caller = caller,
               balloonAppUrl = balloonUrl,
               serviceUrl = serviceUrl,
               forNetworkLink = isNetworkLinkTarget,
             )
           }
         }
-        .thenApply { exported -> buildKmlResponse(req, exported.content, exported.fileName) }
+        .thenApply { exported ->
+          buildKmlResponse(req, exported.content, exported.fileName, isPrivate = caller != null)
+        }
         .exceptionally { err ->
           val root = (err as? java.util.concurrent.CompletionException)?.cause ?: err
           statusError(StatusMapper.toStatusException(root))
@@ -120,13 +137,24 @@ object KmlExportWebService {
     return "$serviceUrl/kml/surveys/$encodedSurveyId.kml$targetQuery"
   }
 
-  private fun buildKmlResponse(req: HttpRequest, content: String, fileName: String): HttpResponse {
+  /**
+   * The response for [content]. What a request is served depends on its credentials, so the
+   * response varies by them, and one served to a caller ([isPrivate]) isn't for shared caches.
+   */
+  private fun buildKmlResponse(
+    req: HttpRequest,
+    content: String,
+    fileName: String,
+    isPrivate: Boolean,
+  ): HttpResponse {
     val etag = "\"${sha256Hex(content)}\""
+    val cacheControl = if (isPrivate) "private, no-cache" else "no-cache"
     if (matchesIfNoneMatch(req.headers().get("if-none-match"), etag)) {
       val notModifiedHeaders =
         ResponseHeaders.builder(HttpStatus.NOT_MODIFIED)
           .add("etag", etag)
-          .add("cache-control", "no-cache")
+          .add("cache-control", cacheControl)
+          .add("vary", "authorization")
           .build()
       return HttpResponse.of(notModifiedHeaders)
     }
@@ -135,7 +163,8 @@ object KmlExportWebService {
         .contentType(KML_MEDIA_TYPE)
         .add("content-disposition", "inline; filename=\"${asciiFileName(fileName)}\"")
         .add("etag", etag)
-        .add("cache-control", "no-cache")
+        .add("cache-control", cacheControl)
+        .add("vary", "authorization")
         .build()
     return if (req.method() == HttpMethod.HEAD) {
       HttpResponse.of(headers)

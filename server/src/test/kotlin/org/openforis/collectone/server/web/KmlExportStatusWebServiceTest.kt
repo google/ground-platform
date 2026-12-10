@@ -99,7 +99,11 @@ class KmlExportStatusWebServiceTest {
   private fun fetchKml(surveyId: String): String =
     client
       .send(
-        HttpRequest.newBuilder(URI("$baseUrl/kml/surveys/$surveyId.kml")).GET().build(),
+        // The test's survey has no sharing policy, so the request names a caller who can view it.
+        HttpRequest.newBuilder(URI("$baseUrl/kml/surveys/$surveyId.kml"))
+          .header("x-dev-role", "admin")
+          .GET()
+          .build(),
         HttpResponse.BodyHandlers.ofString(),
       )
       .body()
@@ -108,6 +112,7 @@ class KmlExportStatusWebServiceTest {
     client.send(
       HttpRequest.newBuilder(URI("$baseUrl/balloon/state/$surveyId/$entityId"))
         .header("Content-Type", "application/json")
+        .header("x-dev-role", "admin")
         .POST(
           HttpRequest.BodyPublishers.ofString(
             """{"formId":"form-interp","recordBase64":"dGVzdC1kcmFmdA"}"""

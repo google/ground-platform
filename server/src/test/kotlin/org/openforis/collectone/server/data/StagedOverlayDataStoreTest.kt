@@ -62,6 +62,7 @@ class StagedOverlayDataStoreTest {
     val kml =
       backend.exportSurveyKml(
         surveyId = earthSurveyId,
+        caller = null,
         balloonAppUrl = "https://example.org/balloon/balloon-form.html",
         serviceUrl = "https://api.example.org",
       )

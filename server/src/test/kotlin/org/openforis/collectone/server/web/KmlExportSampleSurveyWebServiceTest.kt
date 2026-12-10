@@ -194,7 +194,8 @@ class KmlExportSampleSurveyWebServiceTest {
   }
 
   private fun get(path: String, headers: Map<String, String> = emptyMap()): HttpResponse<String> {
-    val builder = HttpRequest.newBuilder(URI("$baseUrl$path")).GET()
+    // Some of these surveys are restricted, so the requests name a caller who can view them.
+    val builder = HttpRequest.newBuilder(URI("$baseUrl$path")).header("x-dev-role", "admin").GET()
     headers.forEach { (name, value) -> builder.header(name, value) }
     return client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
   }

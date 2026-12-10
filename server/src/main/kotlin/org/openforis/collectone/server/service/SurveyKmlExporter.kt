@@ -26,8 +26,9 @@ import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.sampling.SamplingDesignProtos
+import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStore
-import org.openforis.collectone.server.web.notFound
+import org.openforis.collectone.server.data.CollectOneStoreReader
 
 /** Rendered KML document for a survey, served by `GET /kml/surveys/{surveyId}.kml`. */
 data class ExportedSurveyKml(
@@ -37,23 +38,29 @@ data class ExportedSurveyKml(
 
 /**
  * Builds a multi-layer OGC KML 2.2 document (one `<Folder>` per map layer) from a stored survey's
- * `SurveyDef` and live `EntityRecord`s. KML exports contain only map geometries and form schemas
- * (never user credentials); write access is authenticated when a collector submits a form inside
- * the balloon.
+ * `SurveyDef` and live `EntityRecord`s.
+ *
+ * A KML document carries the survey's title, form schemas, and map features, so each export checks
+ * the caller's access in the same store read ([linkReadAccess]): without a caller, only surveys
+ * whose sharing policy makes them readable without signing in are exported; with one, surveys the
+ * caller can view. The document includes only the entities the reader may see, and the unsaved
+ * working copy's datasets only for organizers. It never contains user credentials; a collector
+ * signs in to submit a form from a balloon.
  */
 internal class SurveyKmlExporter(private val store: CollectOneStore) {
 
   suspend fun export(
     surveyId: String,
+    caller: Caller?,
     balloonAppUrl: String,
     serviceUrl: String,
     forNetworkLink: Boolean = false,
   ): ExportedSurveyKml = store.read { r ->
-    val surveyDef = r.survey(surveyId) ?: throw notFound("Survey $surveyId not found")
-    r.checkNotTrashed(surveyId)
+    val access = r.linkReadAccess(surveyId, caller)
+    val surveyDef = access.survey
 
-    val visibleEntities = r.entities(surveyId, includeDeleted = false).sortedBy { it.entity_id }
-    val workingDef = r.workingCopy(surveyId)
+    val visibleEntities = r.visibleEntities(surveyId, access)
+    val workingDef = if (access.role.canManage) r.workingCopy(surveyId) else null
 
     val layers = buildLayerFolders(surveyDef, workingDef, visibleEntities)
     val surveyTitle = surveyDef.title.ifBlank { "Collect One Survey" }
@@ -89,13 +96,14 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
 
   suspend fun exportNetworkLink(
     surveyId: String,
+    caller: Caller?,
     targetKmlUrl: String,
     refreshIntervalSeconds: Int = KmlBalloonWriter.DEFAULT_REFRESH_INTERVAL_SECONDS,
   ): ExportedSurveyKml = store.read { r ->
-    val surveyDef = r.survey(surveyId) ?: throw notFound("Survey $surveyId not found")
-    r.checkNotTrashed(surveyId)
+    val access = r.linkReadAccess(surveyId, caller)
+    val surveyDef = access.survey
 
-    val visibleEntities = r.entities(surveyId, includeDeleted = false).sortedBy { it.entity_id }
+    val visibleEntities = r.visibleEntities(surveyId, access)
     val surveyTitle = surveyDef.title.ifBlank { "Collect One Survey" }
     val firstEntityPosition = visibleEntities.firstNotNullOfOrNull { entity ->
       GeometryProtos.of(entity)?.let(GeometryProtos::representativePosition)
@@ -122,6 +130,12 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
       content = content,
     )
   }
+
+  private fun CollectOneStoreReader.visibleEntities(
+    surveyId: String,
+    access: LinkReadAccess,
+  ): List<EntityRecord> =
+    entities(surveyId, includeDeleted = false).filter(access::sees).sortedBy { it.entity_id }
 
   private fun buildLayerFolders(
     surveyDef: SurveyDef,
