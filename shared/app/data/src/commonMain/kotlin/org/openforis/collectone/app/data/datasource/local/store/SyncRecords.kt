@@ -95,7 +95,11 @@ enum class OutboxState {
   /** The last attempt failed with a transient error; retried after [PendingMutation.notBefore]. */
   RETRYING,
 
-  /** The server rejected the mutation permanently. Kept until the user retries or discards it. */
+  /**
+   * The server rejected the mutation permanently. Kept until the user retries or discards it, or
+   * until a later app build retries it once (`docs/technical/sync-engine.md`, "Rejected
+   * Mutations").
+   */
   REJECTED,
 }
 
@@ -134,7 +138,24 @@ data class PendingMutation(
   val lastErrorDetail: String? = null,
   /** Earliest time the mutation may be (re)sent: debounce and backoff. `null` sends at once. */
   val notBefore: Instant? = null,
-)
+  /**
+   * App build that was running when the mutation was last rejected; `null` when it was never
+   * rejected, or was rejected by a build that didn't record it. A rejected mutation is requeued
+   * automatically at most once per build, and never by this one.
+   */
+  val rejectedByBuild: String? = null,
+  /**
+   * True once a rejected mutation is back in the queue. The server never applied it, so until it's
+   * sent again ([attempts] is `0`) its [clientSeq] may be at or below the server's applied
+   * watermark, where it would be skipped as a replay: the drainer renumbers it first. Requeued
+   * mutations are also sent in batches of their own.
+   */
+  val requeued: Boolean = false,
+) {
+  /** True while a requeued mutation hasn't been sent again, so it may still need a new sequence. */
+  val awaitsFirstResend: Boolean
+    get() = requeued && attempts == 0 && state != OutboxState.REJECTED
+}
 
 /** Last server copies of a survey's saved revision, working copy, and ACL. */
 data class SurveyBase(

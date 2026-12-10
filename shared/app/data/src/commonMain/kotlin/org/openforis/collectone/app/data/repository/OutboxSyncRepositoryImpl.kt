@@ -26,6 +26,7 @@ import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.SyncCoordinator
 import org.openforis.collectone.app.data.sync.rebaseRecords
+import org.openforis.collectone.app.data.sync.requeueRejected
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
@@ -35,9 +36,10 @@ import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
  * do about uploads the server rejected.
  *
  * Retrying requeues the rejected mutations with a clean slate (no attempts, error, or backoff) and
- * asks for a sync; discarding drops them. Either way the affected records are rebased in the same
- * transaction, so the local copy shows (or stops showing) those edits at once. Rebasing may also
- * drop requeued mutations that no longer change anything.
+ * asks for a sync; the drainer renumbers them when later mutations were accepted in the meantime,
+ * so the server doesn't skip them as replays. Discarding drops them. Either way the affected
+ * records are rebased in the same transaction, so the local copy shows (or stops showing) those
+ * edits at once. Rebasing may also drop requeued mutations that no longer change anything.
  *
  * Waiting for a survey to be saved ([awaitSurveySaved]) watches the outbox (and [connectivity],
  * when given) until the survey's mutations are gone or one of them fails.
@@ -112,23 +114,7 @@ class OutboxSyncRepositoryImpl(
   }
 
   private suspend fun requeue(matches: (PendingMutation) -> Boolean): Int {
-    val count = store.transaction {
-      val requeued = outbox().filter { it.state == OutboxState.REJECTED && matches(it) }
-      if (requeued.isNotEmpty()) {
-        val ids = requeued.map { it.mutationId }.toSet()
-        putOutbox(
-          outbox().map {
-            if (it.mutationId in ids) {
-              it.copy(state = OutboxState.QUEUED, lastError = null, notBefore = null, attempts = 0)
-            } else {
-              it
-            }
-          }
-        )
-        rebaseRecords(requeued)
-      }
-      requeued.size
-    }
+    val count = store.transaction { requeueRejected(matches).size }
     if (count > 0) coordinator.requestSync()
     return count
   }

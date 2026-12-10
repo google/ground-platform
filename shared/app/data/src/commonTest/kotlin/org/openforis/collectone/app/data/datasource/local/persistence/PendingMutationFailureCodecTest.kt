@@ -82,4 +82,15 @@ class PendingMutationFailureCodecTest {
     assertEquals(DomainError.Unknown(), restored.lastError)
     assertEquals("Survey is closed", restored.lastErrorDetail)
   }
+
+  @Test
+  fun retryBookkeeping_survivesARoundTrip() {
+    val rejected = roundTrip(rejectedEdit.copy(rejectedByBuild = "1.2.0+345"))
+    assertEquals("1.2.0+345", rejected.rejectedByBuild)
+    assertEquals(false, rejected.requeued)
+
+    val requeued = roundTrip(rejectedEdit.copy(state = OutboxState.QUEUED, requeued = true))
+    assertEquals(true, requeued.requeued)
+    assertEquals(null, requeued.rejectedByBuild)
+  }
 }

@@ -368,6 +368,7 @@ class Rebaser(private val tx: LocalStoreTransaction) {
             state = OutboxState.REJECTED,
             lastError = DomainError.NotFound,
             lastErrorDetail = reason,
+            requeued = false,
           )
         } else {
           it

@@ -152,6 +152,8 @@ object ClientSyncStateCodec {
         last_error = m.lastErrorDetail.orEmpty(),
         last_error_kind = errorKind(m.lastError),
         not_before = m.notBefore,
+        rejected_by_build = m.rejectedByBuild.orEmpty(),
+        requeued = m.requeued,
       )
     val target = m.target
     val payload = m.payload
@@ -202,6 +204,8 @@ object ClientSyncStateCodec {
       lastError = domainError(r.last_error_kind, hasDetail = r.last_error.isNotBlank()),
       lastErrorDetail = r.last_error.ifBlank { null },
       notBefore = r.not_before,
+      rejectedByBuild = r.rejected_by_build.ifBlank { null },
+      requeued = r.requeued,
     )
   }
 

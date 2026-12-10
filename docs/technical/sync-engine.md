@@ -93,7 +93,7 @@ When a delta page or a `Mutate*` response delivers a newer copy of a record, the
 4. Re-applies the remaining pending mutations on top of the new base.
 5. Stores the response's `next_sync_token` once the whole page is applied.
 
-If a record was deleted remotely, its pending patches are rejected and shown in the Uploads view, where the user can discard or retry them.
+If a record was deleted remotely, its pending patches are rejected and shown in the Uploads view, where the user can discard or retry them ([Rejected Mutations](#rejected-mutations)).
 
 ### The Online Flow (Re-establishing Connection & Catch-Up)
 When the device returns online or the application transitions from a suspended state to the foreground, a unified catch-up sequence initiates.
@@ -175,12 +175,28 @@ The Web Console is online-only and keeps no offline copy, so it uses the same RP
 Browsers reach the gRPC service through gRPC-Web. Every call the sync engine makes is unary (catch-ups use [`SyncChanges`](#batched-catch-up)), so no streaming support is required.
 
 ### Mutation Semantics
-* **Applied at most once:** The server tracks the highest applied `client_seq` per `(client_id, scope)` (returned by `GetAppliedMutations`). Because clients send each scope's mutations in `client_seq` order with one batch in flight, any mutation at or below that watermark is a replay: it's skipped and returns the record's current state, so a stale retry can't overwrite newer writes. Web clients keep their `client_id` in `localStorage` so reloads reuse it.
+* **Applied at most once:** The server tracks the highest applied `client_seq` per `(client_id, scope)` (returned by `GetAppliedMutations`). Because clients send each scope's mutations in `client_seq` order with one batch in flight, any mutation at or below that watermark is a replay: it's skipped and returns the record's current state, so a stale retry can't overwrite newer writes. A rejected mutation was never applied, so when it's put back in the queue after the watermark passed it, the client gives it a new `client_seq` first (see [Rejected Mutations](#rejected-mutations)). Web clients keep their `client_id` in `localStorage` so reloads reuse it.
 * **Last writer wins per field:** Sparse field and keyed-collection mutations always apply in server commit order without failing on a stale `base_revision` / `base_version`. All normal updates to entities (scalars, geometry, metadata, and `properties` by key), submissions (scalars, metadata, location, `field_entries` keyed by `question_name`, `geometry_polygons` keyed by `id`, and recursive `record` fields, groups, and repeat entries keyed by `id`), organizations (including per-field `quota_limits`), libraries, and surveys are recorded and coalesced as sparse patches, so concurrent edits to different fields merge cleanly and edits to the same field follow last-writer-wins. A sparse data mutation whose non-zero `base_revision` is older than the stored revision reports `AUTO_MERGED`.
 * **Guarded replacements:** Whole-record replacements (`upsert` with its root record ID populated and `delete` unset—used for initial creates with `base_revision == 0` and rare identity-field changes) fail with `FAILED_PRECONDITION` when their `base_version` / `base_revision` is non-zero and stale. The client then pulls, rebases (refreshing the waiting whole-record upsert's non-zero `baseRevision` from the newly pulled local base), and retries once. A mutation that fails with `FAILED_PRECONDITION` again after that pull is treated as refused by a business rule (for example a closed survey) and is rejected as not editable; other failures in between, such as an outage, don't use up the retry.
-* **Error handling:** `UNAVAILABLE`, `DEADLINE_EXCEEDED`, and `UNAUTHENTICATED` (expired/revoked session waiting for re-authentication) retry with backoff. `INVALID_ARGUMENT`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`, `RESOURCE_EXHAUSTED`, and `UNIMPLEMENTED` (`OutboxDrainer.PERMANENT_STATUSES`) reject the mutation, remove it from the local copy, and show it as failed in the Uploads view, where the user can retry it or download a PDF of the record.
+* **Error handling:** `UNAVAILABLE`, `DEADLINE_EXCEEDED`, and `UNAUTHENTICATED` (expired/revoked session waiting for re-authentication) retry with backoff. `INVALID_ARGUMENT`, `NOT_FOUND`, `ALREADY_EXISTS`, `PERMISSION_DENIED`, `RESOURCE_EXHAUSTED`, and `UNIMPLEMENTED` (`OutboxDrainer.PERMANENT_STATUSES`) reject the mutation, remove it from the local copy, and show it as failed in the Uploads view, where the user can retry it or download a PDF of the record. See [Rejected Mutations](#rejected-mutations) for what a rejection means and when a mutation is sent again.
 * **Impact events:** Uploading the impact events recorded on the device is best effort: a failed upload is logged, leaves the events for the next sync, and doesn't keep the sync from pulling.
 * **Survey editor autosave:** Editor mutations are queued as the organizer types, coalesced per field or keyed collection item, and sent to the working copy after about 1.5 seconds without new edits.
+
+### Rejected Mutations
+A mutation is `REJECTED` when the server refused it with one of the permanent statuses above, when a `FAILED_PRECONDITION` persisted after a pull, or when its record was deleted remotely. A rejected mutation means *this request was refused*, not that the edit is gone: it stays in the outbox, isn't applied to the local copy, isn't sent, and counts as failed in the Uploads view until one of the following happens.
+
+* **Whole batches:** a `Mutate*` request is applied or refused as a whole, so every mutation of a refused batch is rejected with the same error, including ones the server would have accepted on their own.
+* **Manual retry:** the user retries a record or a whole survey from the Uploads view (`OutboxSyncRepository.retryRecord` / `retryRejected`), or discards the edit.
+* **One automatic retry per app build:** each rejection records the app build (version and build number) that was running. At the start of every drain, the client puts a rejected mutation back in the queue when all of these hold:
+  * It was rejected by a different build than the running one (or by a build that didn't record it). Refused again, it's stamped with the running build, so it isn't retried again until the next update or a manual retry. A build never retries its own rejections, so nothing loops.
+  * It's a data mutation (`MutateData`) refused as invalid (`INVALID_ARGUMENT` or `OUT_OF_RANGE`). That's the failure a client fix cures, for example a request an earlier build built wrong. `PERMISSION_DENIED`, `NOT_FOUND`, `ALREADY_EXISTS`, `RESOURCE_EXHAUSTED`, `UNIMPLEMENTED`, and a persistent `FAILED_PRECONDITION` depend on the server's state, not on the build, and are left to the user.
+  * The server copy of its record hasn't changed since the edit was made (its base has the same revision, or the record only exists on the device). An edit of a record that moved on, for example because a later edit of it was accepted, is left to the user, so an automatic retry never overwrites a newer accepted edit.
+  * Every other rejected mutation of the same record qualifies too, so a record's edits go back together.
+
+  On the web the outbox is in memory, so every rejection there was made by the running build and nothing is retried automatically.
+* **What a retry does:** manual or automatic, the mutation becomes `QUEUED` with no attempts, error, or backoff, and is applied to the local copy again, so it counts as waiting to upload, not as failed, from that moment. A feature and its submission that were rejected together go back together.
+* **Order:** a requeued mutation keeps its place in its scope's `client_seq` order, ahead of edits recorded after it, so a later edit of the same field still wins. If later mutations of the scope were accepted while it sat rejected, its `client_seq` is at or below the server's watermark and the server would skip it as a replay. Before sending, the drainer therefore compares requeued mutations that haven't been sent again with the `GetAppliedMutations` watermarks and gives those at or below it, and every waiting mutation after them in the scope, new sequence numbers in the same order. Until the watermarks are known, the scope isn't sent.
+* **Batches of their own:** requeued mutations are never batched with mutations that weren't rejected, so a retry that's refused again doesn't take new edits with it. Mutations that were rejected together are still retried together.
 
 ## Kotlin Multiplatform Code Topology
 
@@ -192,7 +208,7 @@ The outbox, the delta pulls, the rebase, and their scheduling are written once, 
 | Class | Role |
 | :--- | :--- |
 | `SyncCoordinator` (`sync`) | Schedules the engine. One loop consumes sync requests (`requestSync`, `requestScopedSync`, `retryNow`, the foreground poll timer, and the outbox watcher) and runs them one at a time under a mutex. |
-| `OutboxDrainer` (`sync`) | Sends the queued outbox mutations with the `Mutate*` RPCs and reports whether a pull is needed. |
+| `OutboxDrainer` (`sync`) | Sends the queued outbox mutations with the `Mutate*` RPCs and reports whether a pull is needed. Gives mutations rejected by an earlier app build one retry. |
 | `GrpcSyncDataSource` (`datasource.remote`) | Pulls remote changes into the `LocalStore`: `pullIncrementalCatchUp` (every scope, or one survey's), `pullSurveyDefinitionCatchUp`, and `pullSurveyEntitiesCatchUp` (the two FCM tickle scopes). |
 | `Rebaser` (`sync`) | Replaces bases with the server's copies and re-applies the pending mutations on top. |
 | `LocalStore` (`datasource.local.store`) | The local source of truth: bases, the outbox, and the sync tokens, changed in transactions. |
@@ -204,7 +220,7 @@ One run of the coordinator, in outline (`SyncCoordinator.executePendingSync`; ps
 if offline or signed out: return
 under the sync mutex:
   take the pending requests (full, catch-up, per-survey definition / entities / focused)
-  drainer.drain()                        # send the outbox first
+  drainer.drain()                        # requeue mutations rejected by another app build, then send the outbox
   if a full sync was requested, the drain sent something or needs a pull,
      or a catch-up is due (no full pull in the last 5 seconds):
     syncDataSource.pullIncrementalCatchUp(store)

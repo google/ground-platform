@@ -85,6 +85,9 @@ data class DrainResult(
  *    when it fails the same way after the pull ([pullCompleted]), it's a business rule (for example
  *    a closed survey), and the mutation is rejected as not editable. Other failures in between (an
  *    outage, a cancelled send) don't use up that retry.
+ * 4. Gives mutations rejected by another app build one more try ("Rejected Mutations"): they go
+ *    back in the queue before step 1, are renumbered above the server's watermark when it has
+ *    passed them, and are sent in batches of their own.
  */
 class OutboxDrainer(
   private val store: LocalStore,
@@ -93,6 +96,11 @@ class OutboxDrainer(
   private val maxBatchSize: Int = 100,
   /** How long a batch waits after its attempt number `n` failed with a transient error. */
   private val backoff: RetryBackoff = RetryBackoff(),
+  /**
+   * The running app build. Rejections are stamped with it, and mutations rejected by another build
+   * get one automatic retry ([requeueRejectedByOtherBuilds]).
+   */
+  private val appBuild: String = RUNNING_APP_BUILD,
 ) {
   /**
    * IDs of mutations whose last send failed with `FAILED_PRECONDITION` and that still wait for a
@@ -128,11 +136,15 @@ class OutboxDrainer(
    */
   suspend fun drain(onSend: () -> Unit = {}): DrainResult {
     resetInterruptedSends()
-    confirmApplied()
+    retryRejectedByOtherBuilds()
+    val watermarksKnown = confirmApplied()
     forgetPreconditionFailuresOfGoneMutations()
     refreshRetryingBaseRevisions()
     var result = DrainResult()
     val blockedScopes = mutableSetOf<String>()
+    // Without the watermarks, a requeued mutation can't be told from a replay, and the server
+    // would skip it: its scope waits for a drain that gets them.
+    if (!watermarksKnown) blockedScopes += scopesAwaitingFirstResend()
     while (true) {
       val batch = nextBatch(blockedScopes) ?: break
       onSend()
@@ -158,6 +170,20 @@ class OutboxDrainer(
         }
       )
     }
+  }
+
+  /** Puts mutations rejected by another app build back in the queue, once for this build. */
+  private suspend fun retryRejectedByOtherBuilds() {
+    val requeued = store.transaction { requeueRejectedByOtherBuilds(appBuild) }
+    if (requeued.isNotEmpty()) {
+      log.i {
+        "Retrying ${requeued.size} mutation(s) an earlier app build's request was refused for"
+      }
+    }
+  }
+
+  private suspend fun scopesAwaitingFirstResend(): Set<String> = store.transaction {
+    outbox().filter { it.awaitsFirstResend }.map { it.target.scope }.toSet()
   }
 
   /**
@@ -218,40 +244,93 @@ class OutboxDrainer(
       is MutationTarget.Feedback -> 0L
     }
 
-  /** Drops pending mutations the server reports as applied and rebases their records. */
-  private suspend fun confirmApplied() {
+  /**
+   * Drops pending mutations the server reports as applied and rebases their records, then renumbers
+   * requeued mutations the server's watermark has passed ([renumberRequeued]). Returns false when
+   * the watermarks couldn't be fetched.
+   */
+  private suspend fun confirmApplied(): Boolean {
     val (clientId, scopes) =
       store.transaction {
         syncState().clientId to
           outbox().filter { it.state != OutboxState.REJECTED }.map { it.target.scope }.toSet()
       }
-    if (clientId.isBlank() || scopes.isEmpty()) return
+    if (scopes.isEmpty()) return true
+    // The server keeps no watermark for mutations sent without a client ID.
     val applied =
-      try {
-        grpcClient
-          .getAppliedMutations(
-            GetAppliedMutationsRequest(client_id = clientId, scopes = scopes.toList())
-          )
-          .watermarks
-          .associate { it.scope to it.client_seq }
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: Exception) {
-        // Best effort: sending again is safe because the server skips replays.
-        log.d { "Skipping applied-mutation check: $e" }
-        return
+      (if (clientId.isBlank()) emptyMap() else fetchApplied(clientId, scopes)) ?: return false
+    if (applied.isNotEmpty()) store.transaction { dropConfirmedAndRenumber(applied) }
+    return true
+  }
+
+  private fun LocalStoreTransaction.dropConfirmedAndRenumber(applied: Map<String, Long>) {
+    // A requeued mutation that hasn't been sent again was rejected, not applied, however its
+    // sequence compares to the watermark.
+    val confirmed =
+      outbox().filter { m ->
+        m.state != OutboxState.REJECTED &&
+          !m.awaitsFirstResend &&
+          m.clientSeq <= (applied[m.target.scope] ?: 0L)
       }
-    if (applied.isEmpty()) return
-    store.transaction {
-      val confirmed =
-        outbox().filter { m ->
-          m.state != OutboxState.REJECTED && m.clientSeq <= (applied[m.target.scope] ?: 0L)
-        }
-      if (confirmed.isEmpty()) return@transaction
+    if (confirmed.isNotEmpty()) {
       val ids = confirmed.map { it.mutationId }.toSet()
       putOutbox(outbox().filterNot { it.mutationId in ids })
       rebaseRecords(confirmed)
     }
+    renumberRequeued(applied)
+  }
+
+  /** The server's applied watermark of each of [scopes], or `null` when the call failed. */
+  private suspend fun fetchApplied(clientId: String, scopes: Set<String>): Map<String, Long>? =
+    try {
+      grpcClient
+        .getAppliedMutations(
+          GetAppliedMutationsRequest(client_id = clientId, scopes = scopes.toList())
+        )
+        .watermarks
+        .associate { it.scope to it.client_seq }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      // Best effort: sending again is safe because the server skips replays. Only scopes with
+      // requeued mutations have to wait for the watermarks.
+      log.d { "Skipping applied-mutation check: $e" }
+      null
+    }
+
+  /**
+   * Gives new sequence numbers to requeued mutations the server would skip as replays: those not
+   * sent since they were requeued whose `client_seq` is at or below their scope's watermark in
+   * [applied], because later mutations were accepted while they sat rejected. Every waiting
+   * mutation after the first of them in its scope is renumbered with it, so the scope keeps its
+   * order: a retried edit is still sent before the edits recorded after it. Call it once the
+   * mutations [applied] confirms are gone: what's left above the watermark hasn't been applied.
+   */
+  private fun LocalStoreTransaction.renumberRequeued(applied: Map<String, Long>) {
+    val outbox = outbox()
+    val moved =
+      outbox
+        .filter { it.state != OutboxState.REJECTED }
+        .groupBy { it.target.scope }
+        .flatMap { (scope, waiting) ->
+          val watermark = applied[scope] ?: 0L
+          val firstSkipped =
+            waiting
+              .filter { it.awaitsFirstResend && it.clientSeq <= watermark }
+              .minOfOrNull { it.clientSeq }
+          if (firstSkipped == null) emptyList() else waiting.filter { it.clientSeq >= firstSkipped }
+        }
+        .sortedBy { it.clientSeq }
+    if (moved.isEmpty()) return
+    val state = syncState()
+    val newSeqById =
+      moved.withIndex().associate { (i, m) -> m.mutationId to state.nextClientSeq + i }
+    putSyncState(state.copy(nextClientSeq = state.nextClientSeq + moved.size))
+    putOutbox(
+      outbox
+        .map { m -> newSeqById[m.mutationId]?.let { m.copy(clientSeq = it) } ?: m }
+        .sortedBy { it.clientSeq }
+    )
   }
 
   /**
@@ -283,8 +362,10 @@ class OutboxDrainer(
     if (waitUntil != null && waitUntil.isAfter(now)) return null
     val head = ordered.first()
     if (head.state == OutboxState.IN_FLIGHT) return null
+    // Requeued mutations go in batches of their own: a batch is accepted or refused as a whole,
+    // and one that's refused again mustn't take mutations that were never rejected with it.
     return ordered
-      .takeWhile { it.target == head.target }
+      .takeWhile { it.target == head.target && it.requeued == head.requeued }
       .take(maxBatchSize)
       .map { it.copy(state = OutboxState.IN_FLIGHT, attempts = it.attempts + 1) }
   }
@@ -581,11 +662,14 @@ class OutboxDrainer(
     putOutbox(
       outbox().map {
         if (it.mutationId in ids) {
+          val rejects = state == OutboxState.REJECTED
           it.copy(
             state = state,
             lastError = failure?.error,
             lastErrorDetail = failure?.detail,
             notBefore = notBefore,
+            rejectedByBuild = if (rejects) appBuild else it.rejectedByBuild,
+            requeued = it.requeued && !rejects,
           )
         } else {
           it

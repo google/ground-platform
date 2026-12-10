@@ -155,4 +155,15 @@ message PendingMutationRecord {
   google.protobuf.Timestamp not_before = 15;
   // Why the last send failed, shown to the user; unspecified before any failure.
   ErrorKind last_error_kind = 16;
+
+  // App build (version and build number) that was running when the entry was
+  // last rejected; empty when it was never rejected, or was rejected by a build
+  // that didn't record it. A rejected entry is put back in the queue
+  // automatically at most once per build, and never by this one.
+  string rejected_by_build = 18;
+
+  // Put back in the queue after a rejection. The server never applied it, so
+  // until it's sent again its `client_seq` may be at or below the server's
+  // applied watermark: the client renumbers it before sending.
+  bool requeued = 19;
 }
