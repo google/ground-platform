@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.ui.map
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +41,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.TonalBadge
-import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.ui.controls.toggleable
 
@@ -62,9 +59,10 @@ data class ImageryOption(
 )
 
 /**
- * Flat list of imagery layers: a borderless column of rows (title, supporting text, and a switch)
- * without an outer card container. The whole row toggles its option. Shared by the basemap selector
- * of the mobile app and the web dashboard ([LayersSelectorContent]).
+ * Flat list of imagery layers: a borderless [CompactImageryList] of toggleable rows (title,
+ * supporting text, and a switch). The whole row toggles its option. Shared by the basemap selector
+ * of the mobile app and the web dashboard ([LayersSelectorContent]), the Survey editor's Imagery
+ * sources pane, and the Create survey wizard's Survey area step.
  */
 @Composable
 fun ImageryOptionList(
@@ -72,51 +70,34 @@ fun ImageryOptionList(
   onToggle: (key: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier =
-      modifier.fillMaxWidth().semantics {
-        collectionInfo = CollectionInfo(rowCount = options.size, columnCount = 1)
-      },
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    options.forEachIndexed { index, option ->
-      key(option.key) {
-        Box(
-          modifier =
-            Modifier.fillMaxWidth().semantics {
-              collectionItemInfo =
-                CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
-            }
-        ) {
-          CompactImageryRow(
-            title = option.title,
-            supportingText = option.supportingText,
-            modifier =
-              Modifier.toggleable(
-                value = option.isChecked,
-                enabled = option.enabled,
-                role = Role.Switch,
-                onValueChange = { onToggle(option.key) },
-              ),
-            badge = option.badge,
-            badgeTone = option.badgeTone,
-            contentPadding = PaddingValues(vertical = 4.dp),
-          ) {
-            // The row handles the click, so the switch has no touch target of its own to pad the
-            // row.
-            Switch(checked = option.isChecked, onCheckedChange = null, enabled = option.enabled)
-          }
-        }
-      }
+  CompactImageryList(items = options, modifier = modifier, itemKey = { it.key }) { option ->
+    CompactImageryRow(
+      title = option.title,
+      supportingText = option.supportingText,
+      modifier =
+        Modifier.toggleable(
+          value = option.isChecked,
+          enabled = option.enabled,
+          role = Role.Switch,
+          onValueChange = { onToggle(option.key) },
+        ),
+      badge = option.badge,
+      badgeTone = option.badgeTone,
+    ) {
+      // The row handles the click, so the switch has no touch target of its own to pad the row.
+      Switch(checked = option.isChecked, onCheckedChange = null, enabled = option.enabled)
     }
   }
 }
 
+private val CompactImageryListSpacing = 12.dp
+
 /**
- * The container of a compact imagery list: one outlined surface holding an [item] per entry of
- * [items], separated by dividers. An item is usually a [CompactImageryRow], but can be any content
- * that takes the row's place (e.g. an inline edit form). Exposed to accessibility services as a
- * single-column collection.
+ * Flat container for an imagery list: a borderless column holding an [item] per entry of [items],
+ * spaced apart without an outer card or dividers. An item is usually a [CompactImageryRow], but can
+ * be any content that takes the row's place (e.g. an inline edit form). Exposed to accessibility
+ * services as a single-column collection. Shared by [ImageryOptionList] and the Organization
+ * editor's Imagery sources pane.
  *
  * @param itemKey a stable identity for an item, so its state survives the list changing around it.
  */
@@ -127,30 +108,23 @@ fun <T> CompactImageryList(
   itemKey: ((T) -> Any)? = null,
   item: @Composable (T) -> Unit,
 ) {
-  Surface(
-    modifier = modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  Column(
+    modifier =
+      modifier.fillMaxWidth().semantics {
+        collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
+      },
+    verticalArrangement = Arrangement.spacedBy(CompactImageryListSpacing),
   ) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth().semantics {
-          collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
-        }
-    ) {
-      items.forEachIndexed { index, entry ->
-        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        key(itemKey?.invoke(entry) ?: index) {
-          Box(
-            modifier =
-              Modifier.fillMaxWidth().semantics {
-                collectionItemInfo =
-                  CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
-              }
-          ) {
-            item(entry)
-          }
+    items.forEachIndexed { index, entry ->
+      key(itemKey?.invoke(entry) ?: index) {
+        Box(
+          modifier =
+            Modifier.fillMaxWidth().semantics {
+              collectionItemInfo =
+                CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
+            }
+        ) {
+          item(entry)
         }
       }
     }
@@ -175,7 +149,7 @@ fun CompactImageryRow(
   badge: String? = null,
   badgeTone: BadgeTone = BadgeTone.NEUTRAL,
   minHeight: Dp = CompactImageryRowMinHeight,
-  contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+  contentPadding: PaddingValues = PaddingValues(vertical = 4.dp),
   trailing: @Composable RowScope.() -> Unit = {},
 ) {
   Row(

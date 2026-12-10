@@ -74,7 +74,7 @@ class OrganizationImagerySourcesPaneTest {
     }
 
   @Test
-  fun sources_renderAsDividerSeparatedRowsOfOneContainer() =
+  fun sources_renderAsSpacedFlatRowsOfOneList() =
     runDesktopComposeUiTest(width = 1000, height = 1400) {
       setPane(FakeImageryActions(organization))
 
@@ -86,15 +86,17 @@ class OrganizationImagerySourcesPaneTest {
       val list = onNode(isList).getUnclippedBoundsInRoot()
       val first = onNode(isListItem(0)).getUnclippedBoundsInRoot()
       val second = onNode(isListItem(1)).getUnclippedBoundsInRoot()
-      // Rows span the container and are separated by a divider only, not by the gap between cards.
+      // Rows span the flat list with standard touch height and 12.dp spacing, matching the other
+      // imagery lists in the app.
       assertEquals(list.left, first.left, "first row left")
       assertEquals(list.right, first.right, "first row right")
       assertEquals(first.left, second.left, "second row left")
       assertEquals(first.right, second.right, "second row right")
       assertEquals(list.top, first.top, "first row top")
       assertEquals(list.bottom, second.bottom, "second row bottom")
+      assertTrue(first.bottom - first.top >= 48.dp, "first row height ${first.bottom - first.top}")
       val gap = second.top - first.bottom
-      assertTrue(gap >= 0.dp && gap <= 1.dp, "gap between rows $gap")
+      assertTrue(gap >= 12.dp, "gap between rows $gap")
     }
 
   @Test

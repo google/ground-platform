@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.web.ui.organization
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import org.openforis.collectone.app.ui.map.CompactImageryRow
 import org.openforis.collectone.ui.appMonospaceFontFamily
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
@@ -132,8 +134,8 @@ internal fun ImagerySourcesPane(
 }
 
 /**
- * One imagery source in the list's container: a compact row with the source's offline switch and
- * its edit and remove actions at the end, or, while a manager edits it, the edit form in the row's
+ * One imagery source in the list: a flat compact row with the source's offline switch and its edit
+ * and remove actions at the end, or, while a manager edits it, an inline edit form in the row's
  * place.
  */
 @Composable
@@ -177,62 +179,69 @@ private fun ImagerySourceEditForm(
     remember(source.id, source.allowOfflineDownload) { mutableStateOf(source.allowOfflineDownload) }
   var editError by remember(source.id) { mutableStateOf<OrganizationMessage?>(null) }
 
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(12.dp),
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainer,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
-    OutlinedTextField(
-      value = editName,
-      onValueChange = {
-        editName = it
-        editError = null
-      },
-      label = { Text(stringResource(Res.string.org_imagery_source_name)) },
-      singleLine = true,
-      modifier = Modifier.fillMaxWidth(),
-    )
-    if (source.type != ImagerySourceType.EARTH_ENGINE) {
-      ImageryUrlField(
-        url = editUrl,
-        onUrlChange = {
-          editUrl = it
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      OutlinedTextField(
+        value = editName,
+        onValueChange = {
+          editName = it
           editError = null
         },
-        error = editError,
-        helpText = stringResource(Res.string.org_imagery_url_help_edit),
+        label = { Text(stringResource(Res.string.org_imagery_source_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
       )
-    }
-    ImageryOfflineToggleRow(
-      checked = editOffline,
-      onCheckedChange = { editOffline = it },
-      helpText = stringResource(Res.string.org_imagery_offline_help_edit),
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Button(
-        onClick = {
-          val err =
-            actions.updateImagerySource(
-              organizationId = organization.id,
-              sourceId = source.id,
-              name = editName,
-              urlTemplate = editUrl,
-              allowOfflineDownload = editOffline,
-            )
-          if (err == null) onDoneEdit() else editError = err
-        }
-      ) {
-        Text(stringResource(Res.string.org_save))
+      if (source.type != ImagerySourceType.EARTH_ENGINE) {
+        ImageryUrlField(
+          url = editUrl,
+          onUrlChange = {
+            editUrl = it
+            editError = null
+          },
+          error = editError,
+          helpText = stringResource(Res.string.org_imagery_url_help_edit),
+        )
       }
-      TextButton(
-        onClick = {
-          editName = source.name
-          editUrl = source.urlTemplate
-          editOffline = source.allowOfflineDownload
-          editError = null
-          onDoneEdit()
+      ImageryOfflineToggleRow(
+        checked = editOffline,
+        onCheckedChange = { editOffline = it },
+        helpText = stringResource(Res.string.org_imagery_offline_help_edit),
+      )
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+          onClick = {
+            val err =
+              actions.updateImagerySource(
+                organizationId = organization.id,
+                sourceId = source.id,
+                name = editName,
+                urlTemplate = editUrl,
+                allowOfflineDownload = editOffline,
+              )
+            if (err == null) onDoneEdit() else editError = err
+          }
+        ) {
+          Text(stringResource(Res.string.org_save))
         }
-      ) {
-        Text(stringResource(Res.string.org_cancel))
+        TextButton(
+          onClick = {
+            editName = source.name
+            editUrl = source.urlTemplate
+            editOffline = source.allowOfflineDownload
+            editError = null
+            onDoneEdit()
+          }
+        ) {
+          Text(stringResource(Res.string.org_cancel))
+        }
       }
     }
   }
