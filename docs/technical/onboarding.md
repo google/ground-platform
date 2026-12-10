@@ -18,6 +18,14 @@
 
 **TL;DR**: **Open Foris Collect One** ("Collect One") is an open-source, map-first survey, satellite visual interpretation, and offline field data collection platform built with **Kotlin Multiplatform**, **Compose Multiplatform**, **Protocol Buffers (ProtoForms / ODK XForms)**, **gRPC-Web**, and **Cloud Spanner**. Developed as open source by volunteers at Google to be maintained by the **Food and Agriculture Organization of the United Nations (FAO)** under the Open Foris initiative, Collect One unifies the capabilities of **Open Foris Ground** and **Collect Earth Online (CEO)** into a single codebase spanning Web, Android, iOS, Google Earth KML balloons, and a stateless cloud backend.
 
+## Required Background Knowledge
+
+Before diving into the codebase, make sure you are comfortable with the core language, UI framework, and architectural patterns Collect One is built on:
+
+- **Kotlin**: Both the shared client modules and the backend (`server/`) are written in Kotlin. If you are new to the language, complete [Kotlin Koans](https://play.kotlinlang.org/koans/overview) for a hands-on crash course in idiomatic Kotlin.
+- **Compose Multiplatform**: Collect One shares its Material Design 3 UI across Web (WasmJS), Android, and iOS using Compose Multiplatform. Review the [Compose Multiplatform guide](https://kotlinlang.org/docs/multiplatform/compose-multiplatform.html) to understand declarative composables, state hoisting, and multiplatform targets.
+- **Clean MVVM Architecture**: Client features inherit Android's clean MVVM architecture, with ViewModels in Compose Multiplatform exposing immutable `StateFlow` UI state to passive Compose views. Read the [Android app architecture guide](https://developer.android.com/topic/architecture) for the foundational patterns, then see [Shared Client Architecture](#shared-client-architecture-kotlin-multiplatform) below for how Collect One enforces them across Gradle modules.
+
 ## Goals and Platform Context
 
 ### Why Collect One Exists
