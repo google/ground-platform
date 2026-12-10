@@ -57,7 +57,7 @@ import org.openforis.collectone.ui.controls.SegmentedButton
  * [DeviceFrame] with a side card showing [deviceTitle] and the current viewport, plus preview
  * controls: a Mobile / Tablet switcher ([onSelectFormFactor]), rotate ([onRotateDevice]), a dark /
  * light theme toggle ([onToggleDarkTheme]), an airplane mode toggle ([onToggleAirplaneMode]), and
- * optional Android/iOS build link copy chips ([onCopyApkLink], [onCopyIosLink]).
+ * optional Android/iOS build download chips ([onOpenApkBuilds], [onOpenIosBuilds]).
  */
 @Composable
 fun DevicePreviewFrame(
@@ -75,8 +75,8 @@ fun DevicePreviewFrame(
   isAirplaneMode: Boolean = false,
   onToggleAirplaneMode: (() -> Unit)? = null,
   onWalkCloser: (() -> Unit)? = null,
-  onCopyApkLink: (() -> Unit)? = null,
-  onCopyIosLink: (() -> Unit)? = null,
+  onOpenApkBuilds: (() -> Unit)? = null,
+  onOpenIosBuilds: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
   content: @Composable () -> Unit,
 ) {
@@ -107,8 +107,8 @@ fun DevicePreviewFrame(
       isAirplaneMode = isAirplaneMode,
       onToggleAirplaneMode = onToggleAirplaneMode,
       onWalkCloser = onWalkCloser,
-      onCopyApkLink = onCopyApkLink,
-      onCopyIosLink = onCopyIosLink,
+      onOpenApkBuilds = onOpenApkBuilds,
+      onOpenIosBuilds = onOpenIosBuilds,
     )
   }
 }
@@ -125,8 +125,8 @@ private fun DevicePreviewControlsCard(
   isAirplaneMode: Boolean,
   onToggleAirplaneMode: (() -> Unit)?,
   onWalkCloser: (() -> Unit)?,
-  onCopyApkLink: (() -> Unit)?,
-  onCopyIosLink: (() -> Unit)?,
+  onOpenApkBuilds: (() -> Unit)?,
+  onOpenIosBuilds: (() -> Unit)?,
 ) {
   val dimensionsLabel = formFactor.dimensionsLabelForOrientation(orientation)
   val isRotated = orientation != formFactor.defaultOrientation
@@ -160,8 +160,8 @@ private fun DevicePreviewControlsCard(
           onRotateDevice = onRotateDevice,
           onToggleDarkTheme = onToggleDarkTheme,
           onToggleAirplaneMode = onToggleAirplaneMode,
-          onCopyApkLink = onCopyApkLink,
-          onCopyIosLink = onCopyIosLink,
+          onOpenApkBuilds = onOpenApkBuilds,
+          onOpenIosBuilds = onOpenIosBuilds,
           onWalkCloser = onWalkCloser,
         )
       }

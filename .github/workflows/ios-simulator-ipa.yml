@@ -12,9 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Builds an Apple Silicon iOS Simulator .ipa (Payload/iosApp.app) on demand and
-# uploads it as a GitHub Actions workflow artifact. Any developer on an Apple
-# Silicon Mac can unzip and install Payload/iosApp.app into the Xcode Simulator
+# Builds an Apple Silicon iOS Simulator .ipa (Payload/iosApp.app) on merges to
+# wip/baobab, on `ios-sim-*` tags, or on demand, and uploads it as a GitHub
+# Actions workflow artifact. Any developer on an Apple Silicon Mac can unzip
+# and install Payload/iosApp.app into the Xcode Simulator
 # (`xcrun simctl install booted Payload/iosApp.app`), or upload the .ipa to a
 # compatible simulator runner.
 name: iOS Simulator IPA
@@ -40,8 +41,29 @@ on:
         required: false
         default: ""
   push:
+    branches:
+      - wip/baobab
     tags:
       - "ios-sim-*"
+    paths:
+      - "iosApp/**"
+      - "shared/app/**"
+      - "shared/assets/**"
+      - "shared/core/**"
+      - "shared/map/**"
+      - "shared/mobile/**"
+      - "shared/protos/**"
+      - "shared/ui/**"
+      - "buildLogic/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - ".github/workflows/ios-simulator-ipa.yml"
+
+concurrency:
+  group: ios-simulator-ipa-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 permissions:
   contents: read
@@ -202,4 +224,5 @@ jobs:
           path: |
             iosApp/build/outputs/ipa/collect-one-sim.ipa
             iosApp/build/outputs/ipa/build-info.txt
+          retention-days: 14
           if-no-files-found: error

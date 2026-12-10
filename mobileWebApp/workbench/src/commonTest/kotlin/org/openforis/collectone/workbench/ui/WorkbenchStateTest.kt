@@ -470,19 +470,14 @@ class WorkbenchStateTest {
   }
 
   @Test
-  fun downloadUrls_resolveFromHostOriginAndIgnoreBlank() {
+  fun buildActionUrls_pointToGithubWorkflowsForWipBaobab() {
     assertEquals(
-      "https://mobile.example.org/collect-one.apk",
-      apkDownloadUrl("https://mobile.example.org"),
+      "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fbaobab",
+      ANDROID_APK_BUILDS_URL,
     )
     assertEquals(
-      "https://mobile.example.org/collect-one-ios.html",
-      iosDownloadUrl("https://mobile.example.org"),
+      "https://github.com/google/ground-platform/actions/workflows/ios-simulator-ipa.yml?query=branch%3Awip%2Fbaobab",
+      IOS_SIMULATOR_IPA_BUILDS_URL,
     )
-    assertEquals("https://example.com/collect-one.apk", apkDownloadUrl("https://example.com/"))
-    assertEquals("https://example.com/collect-one-ios.html", iosDownloadUrl("https://example.com/"))
-    assertEquals("", apkDownloadUrl(""))
-    assertEquals("", iosDownloadUrl(""))
-    assertEquals("", iosDownloadUrl("https://mobile.example.org", isIosIpaAvailable = false))
   }
 }

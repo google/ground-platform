@@ -1,0 +1,185 @@
+# Copyright 2026 The Collect One Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Builds an Android APK (default: `internal` variant signed with the debug key
+# for sideloading onto test devices) on merges to wip/baobab, on `android-apk-*`
+# tags, or on demand, and uploads it as a GitHub Actions workflow artifact.
+name: Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Android Gradle build variant
+        type: choice
+        default: internal
+        options:
+          - internal
+          - debug
+      user_data_service_url:
+        description: Optional Collect One backend URL baked into the APK
+        type: string
+        required: false
+        default: ""
+      mapbox_access_token:
+        description: Optional Mapbox public token (pk.*) baked into the APK
+        type: string
+        required: false
+        default: ""
+  push:
+    branches:
+      - wip/baobab
+    tags:
+      - "android-apk-*"
+    paths:
+      - "androidApp/**"
+      - "shared/app/**"
+      - "shared/assets/**"
+      - "shared/core/**"
+      - "shared/map/**"
+      - "shared/mobile/**"
+      - "shared/protos/**"
+      - "shared/ui/**"
+      - "buildLogic/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - ".github/workflows/android-apk.yml"
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Validate backend URL configuration
+        env:
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.COLLECT_ONE_USER_DATA_SERVICE_URL || '' }}
+        run: |
+          if [[ -z "${USER_DATA_SERVICE_URL}" ]]; then
+            echo "::error::USER_DATA_SERVICE_URL is required (otherwise the Android app refuses to start). Set repository variable COLLECT_ONE_USER_DATA_SERVICE_URL or pass the user_data_service_url input."
+            exit 1
+          fi
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Stage google-services.json and debug keystore (if configured)
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.COLLECT_ONE_ANDROID_GOOGLE_SERVICES_JSON_B64 || '' }}
+          DEBUG_KEYSTORE_B64: ${{ secrets.COLLECT_ONE_ANDROID_DEBUG_KEYSTORE_B64 || '' }}
+        run: |
+          if [[ -n "${GOOGLE_SERVICES_JSON_B64}" ]]; then
+            python3 - <<'PY'
+          import base64, os, pathlib
+          data = base64.b64decode(os.environ["GOOGLE_SERVICES_JSON_B64"])
+          pathlib.Path("androidApp/google-services.json").write_bytes(data)
+          PY
+            echo "Staged androidApp/google-services.json"
+          fi
+          if [[ -n "${DEBUG_KEYSTORE_B64}" ]]; then
+            python3 - <<'PY'
+          import base64, os, pathlib
+          dst = pathlib.Path.home() / ".android" / "debug.keystore"
+          dst.parent.mkdir(parents=True, exist_ok=True)
+          dst.write_bytes(base64.b64decode(os.environ["DEBUG_KEYSTORE_B64"]))
+          os.chmod(dst, 0o600)
+          PY
+            echo "Staged ~/.android/debug.keystore"
+          fi
+
+      - name: Build Android APK and package build metadata
+        env:
+          ANDROID_VARIANT: ${{ inputs.variant || 'internal' }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.COLLECT_ONE_USER_DATA_SERVICE_URL || '' }}
+          MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token || secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN || vars.COLLECT_ONE_MAPBOX_ACCESS_TOKEN || '' }}
+          FIREBASE_WEB_CONFIG: ${{ secrets.COLLECT_ONE_ANDROID_FIREBASE_WEB_CONFIG || vars.COLLECT_ONE_ANDROID_FIREBASE_WEB_CONFIG || '' }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.COLLECT_ONE_ANDROID_GOOGLE_WEB_CLIENT_ID || vars.COLLECT_ONE_ANDROID_GOOGLE_WEB_CLIENT_ID || '' }}
+        run: |
+          case "${ANDROID_VARIANT}" in
+            internal) GRADLE_TASK=":androidApp:assembleInternal" ;;
+            debug) GRADLE_TASK=":androidApp:assembleDebug" ;;
+            *)
+              echo "::error::Unsupported Android variant: ${ANDROID_VARIANT}"
+              exit 1
+              ;;
+          esac
+
+          GRADLE_ARGS=(
+            "${GRADLE_TASK}"
+            "--no-daemon"
+            "--console=plain"
+            "-PUSER_DATA_SERVICE_URL=${USER_DATA_SERVICE_URL}"
+            "-PAPP_ENV=staging"
+            "-PDEV_SIGN_IN=true"
+          )
+          if [[ -n "${MAPBOX_ACCESS_TOKEN}" ]]; then
+            GRADLE_ARGS+=("-PMAPBOX_ACCESS_TOKEN=${MAPBOX_ACCESS_TOKEN}")
+          fi
+          if [[ -n "${FIREBASE_WEB_CONFIG}" ]]; then
+            GRADLE_ARGS+=("-PFIREBASE_WEB_CONFIG=${FIREBASE_WEB_CONFIG}")
+          fi
+          if [[ -n "${GOOGLE_WEB_CLIENT_ID}" ]]; then
+            GRADLE_ARGS+=("-PGOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}")
+          fi
+
+          ./gradlew "${GRADLE_ARGS[@]}"
+
+          BUILT_APK="androidApp/build/outputs/apk/${ANDROID_VARIANT}/androidApp-${ANDROID_VARIANT}.apk"
+          if [[ ! -f "${BUILT_APK}" ]]; then
+            echo "::error::Expected APK at ${BUILT_APK}"
+            exit 1
+          fi
+
+          OUT_DIR="androidApp/build/outputs/apk/ci"
+          mkdir -p "${OUT_DIR}"
+          APK_PATH="${OUT_DIR}/collect-one.apk"
+          cp "${BUILT_APK}" "${APK_PATH}"
+
+          cat > "${OUT_DIR}/build-info.txt" <<EOF
+          target=android-${ANDROID_VARIANT}
+          variant=${ANDROID_VARIANT}
+          git_ref=${GITHUB_REF_NAME}
+          git_sha=${GITHUB_SHA}
+          apk_bytes=$(stat -c%s "${APK_PATH}")
+          built_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          EOF
+          cat "${OUT_DIR}/build-info.txt"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collect-one-android-apk
+          path: |
+            androidApp/build/outputs/apk/ci/collect-one.apk
+            androidApp/build/outputs/apk/ci/build-info.txt
+          retention-days: 14
+          if-no-files-found: error

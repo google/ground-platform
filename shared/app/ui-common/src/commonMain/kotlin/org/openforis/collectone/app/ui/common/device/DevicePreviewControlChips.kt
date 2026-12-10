@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AirplanemodeActive
 import androidx.compose.material.icons.outlined.AirplanemodeInactive
 import androidx.compose.material.icons.outlined.Android
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LightMode
@@ -32,16 +31,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_device_airplane_mode
@@ -57,8 +50,6 @@ import org.openforis.collectone.app.resources.app_device_walk_closer
 import org.openforis.collectone.app.resources.app_device_walk_closer_description
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 
-private const val COPY_LINK_FEEDBACK_MS = 2000L
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DevicePreviewControlChips(
@@ -68,8 +59,8 @@ internal fun DevicePreviewControlChips(
   onRotateDevice: () -> Unit,
   onToggleDarkTheme: () -> Unit,
   onToggleAirplaneMode: (() -> Unit)?,
-  onCopyApkLink: (() -> Unit)?,
-  onCopyIosLink: (() -> Unit)?,
+  onOpenApkBuilds: (() -> Unit)?,
+  onOpenIosBuilds: (() -> Unit)?,
   onWalkCloser: (() -> Unit)?,
 ) {
   FlowRow(
@@ -113,18 +104,22 @@ internal fun DevicePreviewControlChips(
         onClick = onToggleAirplaneMode,
       )
     }
-    if (onCopyApkLink != null) {
-      CopyDownloadLinkChip(
-        label = "Copy APK Link",
+    if (onOpenApkBuilds != null) {
+      PreviewActionChip(
+        selected = false,
         icon = Icons.Outlined.Android,
-        onCopyLink = onCopyApkLink,
+        contentDescription = "Open Android APK builds",
+        label = "Android APK",
+        onClick = onOpenApkBuilds,
       )
     }
-    if (onCopyIosLink != null) {
-      CopyDownloadLinkChip(
-        label = "Copy iOS Link",
+    if (onOpenIosBuilds != null) {
+      PreviewActionChip(
+        selected = false,
         icon = Icons.Outlined.PhoneIphone,
-        onCopyLink = onCopyIosLink,
+        contentDescription = "Open iOS Simulator IPA builds",
+        label = "iOS IPA",
+        onClick = onOpenIosBuilds,
       )
     }
     if (onWalkCloser != null) {
@@ -164,31 +159,6 @@ private fun PreviewActionChip(
         softWrap = false,
         style = MaterialTheme.typography.labelSmall,
       )
-    },
-  )
-}
-
-@Composable
-private fun CopyDownloadLinkChip(
-  label: String,
-  icon: ImageVector,
-  onCopyLink: () -> Unit,
-) {
-  var showCopied by remember { mutableStateOf(false) }
-  LaunchedEffect(showCopied) {
-    if (showCopied) {
-      delay(COPY_LINK_FEEDBACK_MS)
-      showCopied = false
-    }
-  }
-  PreviewActionChip(
-    selected = false,
-    icon = if (showCopied) Icons.Outlined.Check else icon,
-    contentDescription = label,
-    label = if (showCopied) "Copied Link" else label,
-    onClick = {
-      onCopyLink()
-      showCopied = true
     },
   )
 }

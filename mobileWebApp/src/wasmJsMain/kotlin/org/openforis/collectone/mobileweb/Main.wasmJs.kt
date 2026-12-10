@@ -17,11 +17,8 @@ package org.openforis.collectone.mobileweb
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
@@ -122,19 +119,7 @@ private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
         // simulation hooks.
         if (showChrome) {
           val workbench = remember(mobile) { WorkbenchState(mobile) }
-          var isIosIpaAvailable by remember { mutableStateOf(false) }
-          LaunchedEffect(window.location.origin) {
-            probeIosIpaAvailable("${window.location.origin.trimEnd('/')}/collect-one.ipa") {
-              available ->
-              isIosIpaAvailable = available
-            }
-          }
-          MobileWorkbenchApp(
-            state = workbench,
-            showChrome = true,
-            hostOrigin = window.location.origin,
-            isIosIpaAvailable = isIosIpaAvailable,
-          )
+          MobileWorkbenchApp(state = workbench, showChrome = true)
         } else {
           MonitorDeviceConnectivity(mobile, BrowserConnectivityMonitor)
           val navController = rememberNavController()
@@ -181,37 +166,3 @@ private fun BindToBrowserHistory(
     snapshotFlow { mobile.currentRoute }.collect { mobile.returnToSignInIfSignedOut() }
   }
 }
-
-/**
- * Checks whether [url] serves a hosted `.ipa` archive (non-HTML `2xx` response whose first 4 bytes
- * match the ZIP local-file-header signature `PK\x03\x04`) and delivers the result to [onResult].
- */
-@JsFun(
-  """(url, onResult) => {
-    fetch(url, { method: 'GET', cache: 'no-store', headers: { Range: 'bytes=0-3' } })
-      .then(async (response) => {
-        if (!response.ok) return false;
-        const contentType = (response.headers.get('content-type') || '').toLowerCase();
-        if (contentType.includes('text/html')) {
-          if (response.body) response.body.cancel().catch(() => {});
-          return false;
-        }
-        if (!response.body) return false;
-        const reader = response.body.getReader();
-        const result = await reader.read();
-        reader.cancel().catch(() => {});
-        const bytes = result && result.value;
-        return Boolean(
-          bytes &&
-            bytes.length >= 4 &&
-            bytes[0] === 0x50 &&
-            bytes[1] === 0x4b &&
-            bytes[2] === 0x03 &&
-            bytes[3] === 0x04
-        );
-      })
-      .then((available) => onResult(Boolean(available)))
-      .catch(() => onResult(false));
-  }"""
-)
-private external fun probeIosIpaAvailable(url: String, onResult: (Boolean) -> Unit)

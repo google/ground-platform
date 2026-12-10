@@ -29,52 +29,39 @@ import org.openforis.collectone.ui.LocalContainOverlaysInBounds
 @OptIn(ExperimentalTestApi::class)
 class DeviceFrameTest {
   @Test
-  fun copyApkAndIosLinkChips_renderAndInvokeCallbacksIndependently() =
+  fun openApkAndIosBuildsChips_renderAndInvokeCallbacksIndependently() =
     runDesktopComposeUiTest(width = 900, height = 900) {
-      var apkCopies = 0
-      var iosCopies = 0
+      var apkOpens = 0
+      var iosOpens = 0
       setContent {
         AppTheme {
           DevicePreviewFrame(
             deviceTitle = "Collect One Mobile UI",
             isDarkTheme = false,
-            onCopyApkLink = { apkCopies++ },
-            onCopyIosLink = { iosCopies++ },
+            onOpenApkBuilds = { apkOpens++ },
+            onOpenIosBuilds = { iosOpens++ },
           ) {
             Text("Screen")
           }
         }
       }
 
-      onNodeWithText("Copy APK Link").assertExists()
-      onNodeWithText("Copy iOS Link").assertExists()
+      onNodeWithText("Android APK").assertExists()
+      onNodeWithText("iOS IPA").assertExists()
+      onNodeWithContentDescription("Open Android APK builds").assertExists()
+      onNodeWithContentDescription("Open iOS Simulator IPA builds").assertExists()
 
-      // Clicking iOS copies only the iOS link and flips only the iOS chip to "Copied Link".
-      mainClock.autoAdvance = false
-      onNodeWithText("Copy iOS Link").performClick()
-      mainClock.advanceTimeByFrame()
-      assertEquals(0, apkCopies)
-      assertEquals(1, iosCopies)
-      onNodeWithText("Copied Link").assertExists()
-      onNodeWithText("Copy APK Link").assertExists()
-      onNodeWithContentDescription("Copy iOS Link").assertExists()
+      onNodeWithText("iOS IPA").performClick()
+      assertEquals(0, apkOpens)
+      assertEquals(1, iosOpens)
 
-      // After the 2s feedback window, the label reverts to "Copy iOS Link".
-      mainClock.advanceTimeBy(2500L)
-      mainClock.advanceTimeByFrame()
-      onNodeWithText("Copy iOS Link").assertExists()
-
-      // Clicking APK copies only the APK link and leaves "Copy iOS Link" intact.
-      onNodeWithText("Copy APK Link").performClick()
-      mainClock.advanceTimeByFrame()
-      assertEquals(1, apkCopies)
-      assertEquals(1, iosCopies)
-      onNodeWithText("Copied Link").assertExists()
-      onNodeWithText("Copy iOS Link").assertExists()
+      onNodeWithText("Android APK").performClick()
+      assertEquals(1, apkOpens)
+      assertEquals(1, iosOpens)
     }
 
   @Test
-  fun copyLinkChips_omittedWhenCallbacksAreNull() =
+  fun buildLinkChips_omittedWhenCallbacksAreNull() =
     runDesktopComposeUiTest(width = 900, height = 900) {
       setContent {
         AppTheme {
@@ -82,8 +69,8 @@ class DeviceFrameTest {
         }
       }
 
-      onNodeWithText("Copy APK Link").assertDoesNotExist()
-      onNodeWithText("Copy iOS Link").assertDoesNotExist()
+      onNodeWithText("Android APK").assertDoesNotExist()
+      onNodeWithText("iOS IPA").assertDoesNotExist()
     }
 
   @Test

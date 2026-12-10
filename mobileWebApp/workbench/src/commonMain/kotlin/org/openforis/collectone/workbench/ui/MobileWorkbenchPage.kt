@@ -29,8 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -108,8 +107,6 @@ fun shouldShowWorkbenchChrome(
 fun MobileWorkbenchApp(
   state: WorkbenchState,
   showChrome: Boolean = true,
-  hostOrigin: String = "",
-  isIosIpaAvailable: Boolean = false,
   navController: NavHostController = rememberNavController(),
 ) {
   if (!showChrome) {
@@ -141,20 +138,12 @@ fun MobileWorkbenchApp(
   }
   LaunchedEffect(geoLocationSource) { geoLocationSource.walk() }
   CompositionLocalProvider(LocalGeoLocationSource provides geoLocationSource) {
-    MobileWorkbenchContent(
-      state = state,
-      hostOrigin = hostOrigin,
-      isIosIpaAvailable = isIosIpaAvailable,
-    )
+    MobileWorkbenchContent(state = state)
   }
 }
 
 @Composable
-private fun MobileWorkbenchContent(
-  state: WorkbenchState,
-  hostOrigin: String,
-  isIosIpaAvailable: Boolean,
-) {
+private fun MobileWorkbenchContent(state: WorkbenchState) {
   val mobile = state.mobile
   val settingsUiState by mobile.viewModels.settings.uiState.collectAsState()
   val dataCollectionUiState by mobile.viewModels.dataCollection.uiState.collectAsState()
@@ -168,39 +157,22 @@ private fun MobileWorkbenchContent(
       color =
         if (isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
-      MobileWorkbenchPage(
-        workbench = state,
-        isMapShowing = isMapShowing,
-        hostOrigin = hostOrigin,
-        isIosIpaAvailable = isIosIpaAvailable,
-      )
+      MobileWorkbenchPage(workbench = state, isMapShowing = isMapShowing)
     }
   }
 }
 
-/** URL of the hosted Android APK served alongside the mobile web workbench, or empty if unset. */
-internal fun apkDownloadUrl(hostOrigin: String): String =
-  hostOrigin.trimEnd('/').takeIf { it.isNotEmpty() }?.let { "$it/collect-one.apk" } ?: ""
+/** GitHub Actions runs page for Android APK builds on `wip/baobab`. */
+internal const val ANDROID_APK_BUILDS_URL =
+  "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fbaobab"
 
-/**
- * URL of the hosted iOS development install page served alongside the mobile web workbench, or
- * empty if unset or when no iOS `.ipa` binary is hosted ([isIosIpaAvailable] is `false`).
- */
-internal fun iosDownloadUrl(hostOrigin: String, isIosIpaAvailable: Boolean = true): String =
-  if (isIosIpaAvailable) {
-    hostOrigin.trimEnd('/').takeIf { it.isNotEmpty() }?.let { "$it/collect-one-ios.html" } ?: ""
-  } else {
-    ""
-  }
+/** GitHub Actions runs page for iOS Simulator IPA builds on `wip/baobab`. */
+internal const val IOS_SIMULATOR_IPA_BUILDS_URL =
+  "https://github.com/google/ground-platform/actions/workflows/ios-simulator-ipa.yml?query=branch%3Awip%2Fbaobab"
 
 /** Mobile and tablet device preview stage: the workbench's preview device around the mobile app. */
 @Composable
-fun MobileWorkbenchPage(
-  workbench: WorkbenchState,
-  hostOrigin: String = "",
-  isMapShowing: Boolean,
-  isIosIpaAvailable: Boolean = false,
-) {
+fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
   val verticalScrollState = rememberScrollState()
   val horizontalScrollState = rememberScrollState()
   val mobile = workbench.mobile
@@ -211,10 +183,7 @@ fun MobileWorkbenchPage(
   val surveyMap = mobile.viewModels.surveyMap
   val mapUiState by surveyMap.uiState.collectAsState()
   val dataCollectionUiState by mobile.viewModels.dataCollection.uiState.collectAsState()
-  // LocalClipboard has no commonMain ClipEntry factory yet.
-  @Suppress("DEPRECATION") val clipboardManager = LocalClipboardManager.current
-  val apkUrl = apkDownloadUrl(hostOrigin)
-  val iosUrl = iosDownloadUrl(hostOrigin, isIosIpaAvailable = isIosIpaAvailable)
+  val uriHandler = LocalUriHandler.current
   // The device frame draws the system bars, in the colors the mobile app paints behind real ones.
   val systemBarColors = mobileSystemBarColors(mobile)
 
@@ -245,14 +214,8 @@ fun MobileWorkbenchPage(
         mapUiState.wayfinding.activeNavigation
           ?.takeIf { !it.vector.isArrived }
           ?.let { { mobile.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget() } },
-      onCopyApkLink =
-        if (apkUrl.isNotEmpty()) {
-          { clipboardManager.setText(AnnotatedString(apkUrl)) }
-        } else null,
-      onCopyIosLink =
-        if (iosUrl.isNotEmpty()) {
-          { clipboardManager.setText(AnnotatedString(iosUrl)) }
-        } else null,
+      onOpenApkBuilds = { uriHandler.openUri(ANDROID_APK_BUILDS_URL) },
+      onOpenIosBuilds = { uriHandler.openUri(IOS_SIMULATOR_IPA_BUILDS_URL) },
     ) {
       // The screens are touch screens here too, although a mouse drives the preview device.
       // Wrap with ProvideAppLocale and FeedbackHost just like MobileApp so language switching and
