@@ -167,6 +167,7 @@
     "app.cards.dataVisibility.description": "Cho phép người thu thập dữ liệu xem dữ liệu của nhau",
     "app.login.signInToContinue": "Đăng nhập để tiếp tục",
     "app.login.signInWithGoogle": "Đăng nhập bằng Google",
+    "app.login.signingIn": "Đang đăng nhập",
     "app.labels.surveys": "Khảo sát",
     "app.surveyList.search.placeholder": "Tìm kiếm khảo sát",
     "app.surveyList.search.clear": "Xóa tìm kiếm",

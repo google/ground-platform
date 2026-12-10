@@ -167,6 +167,7 @@
     "app.cards.dataVisibility.description": "อนุญาตให้ผู้เก็บข้อมูลเห็นข้อมูลของกันและกัน",
     "app.login.signInToContinue": "ลงชื่อเข้าใช้เพื่อดำเนินการต่อ",
     "app.login.signInWithGoogle": "ลงชื่อเข้าใช้ด้วย Google",
+    "app.login.signingIn": "กำลังลงชื่อเข้าใช้",
     "app.labels.surveys": "แบบสำรวจ",
     "app.surveyList.search.placeholder": "ค้นหาแบบสำรวจ",
     "app.surveyList.search.clear": "ล้างการค้นหา",

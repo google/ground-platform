@@ -14,13 +14,22 @@
  * limitations under the License.
  */
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Auth, GoogleAuthProvider, signInWithPopup } from '@angular/fire/auth';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { Observable, Subscription, filter } from 'rxjs';
 
 import { AuthService } from 'app/services/auth/auth.service';
 import { NavigationService } from 'app/services/navigation/navigation.service';
 import { environment } from 'environments/environment';
+
+/**
+ * Error codes reported when the user closes or replaces the sign-in popup,
+ * which need no error message.
+ */
+const SIGN_IN_CANCELLED_CODES = [
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+  'auth/user-cancelled',
+];
 
 @Component({
   templateUrl: './sign-in-page.component.html',
@@ -29,10 +38,17 @@ import { environment } from 'environments/environment';
 })
 export class SignInPageComponent implements OnInit, OnDestroy {
   private subscription = new Subscription();
+
+  /**
+   * True from the click on "Sign in with Google" until the page navigates
+   * away, which only happens once the user's profile has been loaded and can
+   * take a few seconds after the popup closes.
+   */
+  readonly signingIn = signal(false);
+
   constructor(
     private authService: AuthService,
-    private navigationService: NavigationService,
-    private auth: Auth
+    private navigationService: NavigationService
   ) {}
 
   ngOnInit() {
@@ -53,10 +69,18 @@ export class SignInPageComponent implements OnInit, OnDestroy {
     return this.authService.isAuthenticated$();
   }
 
-  onGoogleSignIn() {
-    signInWithPopup(this.auth, new GoogleAuthProvider()).catch(error => {
+  async onGoogleSignIn() {
+    if (this.signingIn()) return;
+    this.signingIn.set(true);
+    try {
+      await this.authService.signIn();
+      // On success the spinner stays until ngOnInit navigates away.
+    } catch (error) {
+      this.signingIn.set(false);
+      const code = (error as { code?: string }).code ?? '';
+      if (SIGN_IN_CANCELLED_CODES.includes(code)) return;
       console.error('Sign in failed', error);
-      alert(`Sign in error ${error.code}`);
-    });
+      alert(`Sign in error ${code}`);
+    }
   }
 }

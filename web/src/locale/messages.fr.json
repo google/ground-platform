@@ -167,6 +167,7 @@
     "app.cards.dataVisibility.description": "Permettre aux collecteurs de données de voir les données des autres collecteurs",
     "app.login.signInToContinue": "Connectez-vous pour continuer",
     "app.login.signInWithGoogle": "Se connecter avec Google",
+    "app.login.signingIn": "Connexion en cours",
     "app.labels.surveys": "Enquêtes",
     "app.surveyList.search.placeholder": "Rechercher des enquêtes",
     "app.surveyList.search.clear": "Effacer la recherche",

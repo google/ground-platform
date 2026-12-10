@@ -33,16 +33,27 @@
       </p>
 
       <div class="buttons">
-        <button
-          matButton="outlined"
-          class="google-btn"
-          (click)="onGoogleSignIn()"
-        >
-          <span class="google-btn-content">
-            <img src="assets/img/web_light_rd_na.svg" alt="Google logo" />
-            <span i18n="@@app.login.signInWithGoogle">Sign in with Google</span>
-          </span>
-        </button>
+        @if (signingIn()) {
+          <mat-progress-spinner
+            mode="indeterminate"
+            diameter="40"
+            aria-label="Signing in"
+            i18n-aria-label="@@app.login.signingIn"
+          ></mat-progress-spinner>
+        } @else {
+          <button
+            matButton="outlined"
+            class="google-btn"
+            (click)="onGoogleSignIn()"
+          >
+            <span class="google-btn-content">
+              <img src="assets/img/web_light_rd_na.svg" alt="Google logo" />
+              <span i18n="@@app.login.signInWithGoogle"
+                >Sign in with Google</span
+              >
+            </span>
+          </button>
+        }
       </div>
     </mat-card-content>
   </mat-card>
