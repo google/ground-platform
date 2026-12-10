@@ -139,7 +139,7 @@ class KmlExportSampleSurveyWebServiceTest {
       "<NetworkLink id=\"collectone-networklink-$earthSurveyId\">" in nlResponse.body(),
       nlResponse.body(),
     )
-    assertTrue("<name>Live Layers</name>" in nlResponse.body(), nlResponse.body())
+    assertTrue("<name>Collect One live data</name>" in nlResponse.body(), nlResponse.body())
     assertTrue("&amp;source=networklink" in nlResponse.body(), nlResponse.body())
 
     val nlTargetResponse =

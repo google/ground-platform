@@ -64,7 +64,7 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
       KmlBalloonWriter.writeDocument(
         surveyId = surveyId,
         surveyTitle = surveyTitle,
-        documentName = if (forNetworkLink) "Map Layers" else KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentName = if (forNetworkLink) "Map Layers" else surveyTitle,
         documentDescription =
           if (forNetworkLink) {
             mapLayersDescription(surveyTitle, layers.size)
@@ -108,12 +108,12 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
     val content =
       KmlBalloonWriter.writeNetworkLinkDocument(
         surveyId = surveyId,
-        documentName = KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentName = surveyTitle,
         documentDescription =
           rootDocumentDescription(surveyTitle, surveyDef.description, isLive = true),
         targetKmlUrl = targetKmlUrl,
         refreshIntervalSeconds = refreshIntervalSeconds,
-        networkLinkName = "Live Layers",
+        networkLinkName = KmlBalloonWriter.DEFAULT_NETWORK_LINK_NAME,
         lookAt = lookAt,
       )
 

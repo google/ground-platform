@@ -50,6 +50,8 @@ public object KmlBalloonWriter {
 
   public const val DEFAULT_DOCUMENT_NAME: String = "Collect One"
 
+  public const val DEFAULT_NETWORK_LINK_NAME: String = "Collect One live data"
+
   public const val DEFAULT_REFRESH_INTERVAL_SECONDS: Int = 15
 
   /** A web-enabled [FormDef] embedded in a KML layer's `<BalloonStyle>`. */
@@ -205,7 +207,7 @@ public object KmlBalloonWriter {
     documentDescription: String = "",
     targetKmlUrl: String,
     refreshIntervalSeconds: Int = DEFAULT_REFRESH_INTERVAL_SECONDS,
-    networkLinkName: String = "Live Layers",
+    networkLinkName: String = DEFAULT_NETWORK_LINK_NAME,
     lookAt: Position? = null,
   ): String {
     val cleanSurveyId = surveyId.trim().ifEmpty { "survey" }

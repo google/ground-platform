@@ -76,7 +76,7 @@ class KmlSurveyExporterTest {
 
     assertEquals("Smallholder Coffee Parcels.kml", file.fileName)
     assertEquals("application/vnd.google-earth.kml+xml;charset=utf-8", file.mimeType)
-    assertTrue("    <name>Collect One</name>" in file.content, file.content)
+    assertTrue("    <name>Costa Rica Coffee Survey</name>" in file.content, file.content)
     assertTrue(
       "    <description>Exported map layer Smallholder Coffee Parcels for Costa Rica Coffee Survey from Collect One. Polygon boundaries &amp; field verification</description>" in
         file.content,
@@ -202,7 +202,7 @@ class KmlSurveyExporterTest {
       )
 
     assertEquals("Costa Rica Coffee Survey.kml", file.fileName)
-    assertTrue("    <name>Collect One</name>" in file.content, file.content)
+    assertTrue("    <name>Costa Rica Coffee Survey</name>" in file.content, file.content)
     assertTrue(
       "    <description>Exported map layers for Costa Rica Coffee Survey from Collect One.</description>" in
         file.content,

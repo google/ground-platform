@@ -84,7 +84,7 @@ internal object KmlSurveyExporter {
       KmlBalloonWriter.writeDocument(
         surveyId = surveyId,
         surveyTitle = surveyTitle,
-        documentName = KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentName = title,
         documentDescription = documentDescription,
         layers =
           listOf(
@@ -122,7 +122,7 @@ internal object KmlSurveyExporter {
       KmlBalloonWriter.writeDocument(
         surveyId = surveyId,
         surveyTitle = title,
-        documentName = KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentName = title,
         documentDescription = documentDescription,
         layers =
           mapLayers.map { item ->
