@@ -42,7 +42,10 @@ class LocalMediaStoreTest {
 
   private val directory = Files.createTempDirectory("collect-one-local-media")
   private val clock = MutableClock(Instant.parse("2026-12-01T10:00:00Z"))
-  private val http = HttpClient.newHttpClient()
+  // HTTP/1.1: the server answers a refused upload without reading its body. Over HTTP/2 it then
+  // resets the stream, and this client reports a reset that arrives while it is still sending the
+  // body as an IOException in place of the status the server sent.
+  private val http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
   private var server: Server? = null
   private val key = "surveys/survey-1/" + "ab".repeat(32)
 
