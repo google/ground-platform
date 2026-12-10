@@ -19,9 +19,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import okio.ByteString.Companion.encodeUtf8
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.GetSubmissionRequest
 import openforis.collectone.v1.data.ListMutationLogsRequest
@@ -30,6 +32,8 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.AuditEvent
+import openforis.collectone.v1.forms.AuditLog
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.survey.AclEntry
@@ -55,10 +59,12 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.VIEWE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.caller
 
 /**
- * Contributor identities (collector names and emails, and the device identifiers in a submission's
- * metadata) on submissions reach only survey organizers and each contributor on their own
+ * Contributor identities (collector names and emails, the device identifiers and audit file
+ * reference in a submission's metadata, the audit log of the collector's session, and the raw
+ * payload) on submissions reach only survey organizers and each contributor on their own
  * submissions, whichever RPC returns the submission, and no one else gets an email address in a
- * submission's audit info. One test per audience, on the bundled sample seed.
+ * submission's audit info. A caller who doesn't get them can't change them either. One test per
+ * audience, on the bundled sample seed.
  */
 open class ContributorIdentityAuthorizationTest {
   /** A backend loaded with the bundled sample seed; overridden to test other stores. */
@@ -77,15 +83,19 @@ open class ContributorIdentityAuthorizationTest {
     assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
   }
 
+  private var changes = 0
+
   /**
    * [caller] records a submission named [name] in [surveyId], with its own name and email (or
-   * [email]) and the identifiers of its device.
+   * [email]) and the identifiers of its device. Its answers are a record with the audit log of the
+   * caller's session or, when [raw], a raw payload: a submission holds one or the other.
    */
   private suspend fun submit(
     caller: Caller,
     surveyId: String,
     name: String,
     email: String = caller.email,
+    raw: Boolean = false,
   ): SubmissionRecord {
     val id = testId(name)
     val metadata = deviceOf(caller)
@@ -108,7 +118,8 @@ open class ContributorIdentityAuthorizationTest {
                           collector_name = "Name of ${caller.userId}",
                           collector_email = email,
                           metadata = metadata,
-                          record = RecordInstance(metadata = metadata),
+                          record = recordOf(caller).takeUnless { raw },
+                          raw_payload = rawPayloadOf(caller).takeIf { raw },
                           geometry_polygons =
                             listOf(
                               SubmissionGeometryPolygonDef(
@@ -124,6 +135,66 @@ open class ContributorIdentityAuthorizationTest {
         )
       }
     return checkNotNull(response.results.single().submission)
+  }
+
+  /**
+   * [caller] changes submission [name] in [surveyId] and gets the submission of the result back:
+   * [upsert] replaces the whole record when it names the submission, and is merged into it
+   * otherwise.
+   */
+  private suspend fun change(
+    caller: Caller,
+    surveyId: String,
+    name: String,
+    upsert: SubmissionRecord,
+  ): SubmissionRecord {
+    val mutation =
+      DataMutation(
+        client_id = "c-change-$name-${caller.userId}",
+        client_seq = (++changes).toLong(),
+        submission_mutation =
+          SubmissionMutation(
+            submission_id = testId(name),
+            base_revision = upsert.revision,
+            upsert = upsert,
+          ),
+      )
+    val response =
+      asCaller(caller) { backend.MutateData(MutateDataRequest(surveyId, listOf(mutation))) }
+    return checkNotNull(response.results.single().submission)
+  }
+
+  /**
+   * What `MutateData` gives [caller] for a mutation of submission [name] in [surveyId] that the
+   * server has applied before: the submission as it is, unchanged.
+   */
+  private suspend fun replayed(caller: Caller, surveyId: String, name: String): SubmissionRecord {
+    val scratch = testId("scratch-$name-${caller.userId}")
+    val mutation =
+      DataMutation(
+        client_id = "c-replayed-$name-${caller.userId}",
+        client_seq = 1L,
+        submission_mutation =
+          SubmissionMutation(
+            submission_id = scratch,
+            upsert = SubmissionRecord(submission_id = scratch),
+          ),
+      )
+    asCaller(caller) { backend.MutateData(MutateDataRequest(surveyId, listOf(mutation))) }
+    val again =
+      mutation.copy(
+        submission_mutation =
+          SubmissionMutation(
+            submission_id = testId(name),
+            upsert = SubmissionRecord(target_type_label = "Parcel"),
+          )
+      )
+    val result =
+      asCaller(caller) { backend.MutateData(MutateDataRequest(surveyId, listOf(again))) }
+        .results
+        .single()
+    assertTrue(result.duplicate)
+    return checkNotNull(result.submission)
   }
 
   private suspend fun list(caller: Caller, surveyId: String): List<SubmissionRecord> =
@@ -190,7 +261,10 @@ open class ContributorIdentityAuthorizationTest {
       assertEquals("", metadata.subscriber_id, id)
       assertEquals("", metadata.sim_serial, id)
       assertEquals("", metadata.phone_number, id)
+      assertEquals("", metadata.audit_file_uri, id)
     }
+    assertNull(submission.record?.audit_log, id)
+    assertNull(submission.raw_payload, id)
     assertNoEmailInAuditInfo(submission)
   }
 
@@ -205,6 +279,7 @@ open class ContributorIdentityAuthorizationTest {
     submission: SubmissionRecord,
     contributor: Caller,
     email: String = contributor.email,
+    raw: Boolean = false,
   ) {
     assertEquals("Name of ${contributor.userId}", submission.collector_name)
     assertEquals(email, submission.collector_email)
@@ -213,28 +288,66 @@ open class ContributorIdentityAuthorizationTest {
       submission.geometry_polygons.map { it.collector_name },
     )
     assertEquals(deviceOf(contributor), submission.metadata)
-    assertEquals(deviceOf(contributor), submission.record?.metadata)
+    assertEquals(recordOf(contributor).takeUnless { raw }, submission.record)
+    assertEquals(rawPayloadOf(contributor).takeIf { raw }, submission.raw_payload)
   }
 
-  /** Every submission [caller] gets from each read RPC hides its contributor, except [own]. */
+  /**
+   * Every submission [caller] gets from each read RPC and from a `MutateData` result hides its
+   * contributor, except [own] and the one with a raw payload the caller records here when it has
+   * [own].
+   */
   private suspend fun assertSeesOnlyOwnIdentity(caller: Caller, surveyId: String, own: String?) {
     val ownId = own?.let(::testId)
+    val ownRawId = own?.let { assertOwnRawPayloadShown(caller, surveyId, "raw-$it") }
     val forFallback = submitForFallbackCaller(surveyId, "by-fallback", "amina@example.org")
     assertEquals("amina@example.org", forFallback.audit_info?.created_by)
+    assertShown(forFallback, FALLBACK, email = "amina@example.org")
     assertHidden(get(caller, surveyId, "by-fallback"))
+    val rawForFallback =
+      submit(FALLBACK, surveyId, "raw-by-fallback", "amina@example.org", raw = true)
+    assertShown(rawForFallback, FALLBACK, email = "amina@example.org", raw = true)
+    assertHidden(get(caller, surveyId, "raw-by-fallback"))
     val listed = list(caller, surveyId)
     assertTrue(listed.any { it.submission_id != ownId }, "expected other contributors' records")
     assertTrue(listed.any { it.submission_id == testId("by-fallback") })
+    assertTrue(listed.any { it.submission_id == testId("raw-by-fallback") })
     assertEquals(listed, synced(caller, surveyId))
     for (submission in listed) {
-      if (submission.submission_id == ownId) {
-        assertShown(submission, caller)
-        assertEquals(caller.userId, submission.audit_info?.created_by)
-        assertNoEmailInAuditInfo(submission)
-      } else {
-        assertHidden(submission)
+      when (submission.submission_id) {
+        ownId -> {
+          assertShown(submission, caller)
+          assertEquals(caller.userId, submission.audit_info?.created_by)
+          assertNoEmailInAuditInfo(submission)
+        }
+        ownRawId -> assertShown(submission, caller, raw = true)
+        else -> assertHidden(submission)
       }
     }
+    assertMayNotQueryByIdentity(caller, surveyId)
+  }
+
+  /**
+   * [caller] records a submission named [name] with a raw payload in [surveyId], and gets it back
+   * whole from the mutation and from a read. Returns the submission's ID.
+   */
+  private suspend fun assertOwnRawPayloadShown(
+    caller: Caller,
+    surveyId: String,
+    name: String,
+  ): String {
+    assertShown(submit(caller, surveyId, name, raw = true), caller, raw = true)
+    assertShown(get(caller, surveyId, name), caller, raw = true)
+    return testId(name)
+  }
+
+  /** `MutateData` results for [caller] hide the contributor of the fallback caller's records. */
+  private suspend fun assertMutationResultsHideOthers(caller: Caller, surveyId: String) {
+    assertHidden(replayed(caller, surveyId, "by-fallback"))
+    assertHidden(replayed(caller, surveyId, "raw-by-fallback"))
+  }
+
+  private suspend fun assertMayNotQueryByIdentity(caller: Caller, surveyId: String) {
     assertDenied(caller) {
       backend.ListSubmissions(
         ListSubmissionsRequest(
@@ -263,10 +376,15 @@ open class ContributorIdentityAuthorizationTest {
     assertEquals("amina@example.org", forFallback.audit_info?.created_by)
     assertEquals(forFallback, get(caller, surveyId, "by-fallback"))
     assertShown(forFallback, FALLBACK, email = "amina@example.org")
+    // A second address keeps this submission out of the query by the collector's email below.
+    val rawEmail = "raw-${COLLECTOR.email}"
+    val raw = submit(COLLECTOR, surveyId, "raw-by-collector", rawEmail, raw = true)
+    assertShown(get(caller, surveyId, "raw-by-collector"), COLLECTOR, rawEmail, raw = true)
     val listed = list(caller, surveyId)
     assertTrue(listed.all { it.collector_name.isNotEmpty() && it.collector_email.isNotEmpty() })
     assertTrue(forFallback in listed)
     assertTrue(get(caller, surveyId, "by-collector") in listed)
+    assertTrue(raw.submission_id in listed.map { it.submission_id })
     assertEquals(listed, synced(caller, surveyId))
     val byEmail =
       asCaller(caller) {
@@ -279,6 +397,16 @@ open class ContributorIdentityAuthorizationTest {
         )
       }
     assertEquals(listOf(testId("by-collector")), byEmail.submissions.map { it.submission_id })
+    val relabel = SubmissionRecord(target_type_label = "Parcel")
+    assertShown(change(caller, surveyId, "by-collector", relabel), COLLECTOR)
+    assertShown(
+      change(caller, surveyId, "raw-by-collector", relabel),
+      COLLECTOR,
+      rawEmail,
+      raw = true,
+    )
+    assertShown(get(COLLECTOR, surveyId, "by-collector"), COLLECTOR)
+    assertShown(get(COLLECTOR, surveyId, "raw-by-collector"), COLLECTOR, rawEmail, raw = true)
   }
 
   @Test
@@ -290,6 +418,7 @@ open class ContributorIdentityAuthorizationTest {
     assertShown(get(OUTSIDER, PUBLIC, "by-outsider"), OUTSIDER)
     assertHidden(get(OUTSIDER, PUBLIC, "by-collector"))
     assertSeesOnlyOwnIdentity(OUTSIDER, PUBLIC, own = "by-outsider")
+    assertMutationResultsHideOthers(OUTSIDER, PUBLIC)
   }
 
   @Test
@@ -311,6 +440,8 @@ open class ContributorIdentityAuthorizationTest {
 
     assertHidden(get(VIEWER, KENYA, "by-collector"))
     assertSeesOnlyOwnIdentity(VIEWER, KENYA, own = null)
+    // A viewer sends no mutations, so it gets no mutation results either.
+    assertDenied(VIEWER) { replayed(VIEWER, KENYA, "by-fallback") }
   }
 
   @Test
@@ -322,7 +453,152 @@ open class ContributorIdentityAuthorizationTest {
     assertShown(get(COLLECTOR, KENYA, "by-collector"), COLLECTOR)
     assertHidden(get(COLLECTOR, KENYA, "by-organizer"))
     assertSeesOnlyOwnIdentity(COLLECTOR, KENYA, own = "by-collector")
+    assertMutationResultsHideOthers(COLLECTOR, KENYA)
   }
+
+  @Test
+  fun dataCollector_mayNotChangeAnotherContributorsSubmission() = runTest {
+    submit(FIELD_LEAD, KENYA, "by-organizer")
+    submit(FIELD_LEAD, KENYA, "raw-by-organizer", raw = true)
+
+    for (name in listOf("by-organizer", "raw-by-organizer")) {
+      val received = get(COLLECTOR, KENYA, name)
+      assertHidden(received)
+      assertDenied(COLLECTOR) { change(COLLECTOR, KENYA, name, received) }
+      assertDenied(COLLECTOR) {
+        change(COLLECTOR, KENYA, name, SubmissionRecord(target_type_label = "Parcel"))
+      }
+    }
+
+    assertShown(get(FIELD_LEAD, KENYA, "by-organizer"), FIELD_LEAD)
+    assertShown(get(FIELD_LEAD, KENYA, "raw-by-organizer"), FIELD_LEAD, raw = true)
+  }
+
+  @Test
+  fun dataCollector_sendingBackASubmissionOfNoKnownCreator_keepsWhatItDoesNotSee() = runTest {
+    submitByNoKnownCreator("by-unknown", raw = false)
+    val received = get(COLLECTOR, KENYA, "by-unknown")
+    assertHidden(received)
+
+    val result = change(COLLECTOR, KENYA, "by-unknown", received.copy(entity_label = "Plot 7"))
+
+    assertHidden(result)
+    val stored = get(FIELD_LEAD, KENYA, "by-unknown")
+    assertEquals("Plot 7", stored.entity_label)
+    assertEquals("", stored.audit_info?.created_by)
+    assertShown(stored, FALLBACK, email = "amina@example.org")
+  }
+
+  @Test
+  fun dataCollector_patchingASubmissionOfNoKnownCreator_keepsWhatItDoesNotSee() = runTest {
+    submitByNoKnownCreator("by-unknown", raw = false)
+    val edited = RecordMetadata(instance_id = "edited", device_id = "another device")
+    val otherSession = AuditLog(events = listOf(AuditEvent(event = "form save")))
+
+    val result =
+      change(
+        COLLECTOR,
+        KENYA,
+        "by-unknown",
+        SubmissionRecord(
+          collector_name = "Someone else",
+          collector_email = "else@example.org",
+          metadata = edited,
+          record = RecordInstance(metadata = edited, audit_log = otherSession),
+          geometry_polygons =
+            listOf(
+              SubmissionGeometryPolygonDef(id = "polygon-by-unknown", collector_name = "Else")
+            ),
+        ),
+      )
+
+    assertHidden(result)
+    assertEquals("edited", result.metadata?.instance_id)
+    val stored = get(FIELD_LEAD, KENYA, "by-unknown")
+    val metadata = deviceOf(FALLBACK).copy(instance_id = "edited")
+    assertEquals(
+      submitted(FALLBACK, "amina@example.org", "by-unknown")
+        .copy(metadata = metadata, record = recordOf(FALLBACK).copy(metadata = metadata)),
+      stored.contributorFields(),
+    )
+  }
+
+  @Test
+  fun dataCollector_changingARawPayloadOfNoKnownCreator_keepsThePayload() = runTest {
+    submitByNoKnownCreator("raw-by-unknown", raw = true)
+    val received = get(COLLECTOR, KENYA, "raw-by-unknown")
+    assertHidden(received)
+
+    assertHidden(change(COLLECTOR, KENYA, "raw-by-unknown", received.copy(entity_label = "Plot 7")))
+    assertHidden(
+      change(
+        COLLECTOR,
+        KENYA,
+        "raw-by-unknown",
+        SubmissionRecord(record = RecordInstance(form_id = "another-form")),
+      )
+    )
+
+    val stored = get(FIELD_LEAD, KENYA, "raw-by-unknown")
+    assertEquals("Plot 7", stored.entity_label)
+    assertShown(stored, FALLBACK, email = "amina@example.org", raw = true)
+  }
+
+  @Test
+  fun dataCollector_mayNotPutARawPayloadInPlaceOfARecordItDoesNotSee() = runTest {
+    submitByNoKnownCreator("by-unknown", raw = false)
+
+    assertHidden(
+      change(
+        COLLECTOR,
+        KENYA,
+        "by-unknown",
+        SubmissionRecord(raw_payload = rawPayloadOf(COLLECTOR)),
+      )
+    )
+
+    assertShown(get(FIELD_LEAD, KENYA, "by-unknown"), FALLBACK, email = "amina@example.org")
+  }
+
+  /**
+   * The development fallback caller records submission [name] in the Kenya survey without a
+   * contributor email, so the server stores no creator for it and any data collector may change it,
+   * and then sets the email. No caller below organizer sees the contributor of such a submission.
+   */
+  private suspend fun submitByNoKnownCreator(name: String, raw: Boolean) {
+    submit(FALLBACK, KENYA, name, email = "", raw = raw)
+    val stored =
+      change(FALLBACK, KENYA, name, SubmissionRecord(collector_email = "amina@example.org"))
+    assertEquals("", stored.audit_info?.created_by)
+    assertShown(stored, FALLBACK, email = "amina@example.org", raw = raw)
+  }
+
+  /** The fields of [this] that hold its contributor's identity, and nothing else. */
+  private fun SubmissionRecord.contributorFields() =
+    SubmissionRecord(
+      collector_name = collector_name,
+      collector_email = collector_email,
+      geometry_polygons = geometry_polygons,
+      metadata = metadata,
+      record = record,
+      raw_payload = raw_payload,
+    )
+
+  /** The contributor fields of the submission [name] that [submit] records for [caller]. */
+  private fun submitted(caller: Caller, email: String, name: String) =
+    SubmissionRecord(
+      collector_name = "Name of ${caller.userId}",
+      collector_email = email,
+      geometry_polygons =
+        listOf(
+          SubmissionGeometryPolygonDef(
+            id = "polygon-$name",
+            collector_name = "Name of ${caller.userId}",
+          )
+        ),
+      metadata = deviceOf(caller),
+      record = recordOf(caller),
+    )
 
   @Test
   fun dataCollector_seesNoIdentityInAReplayedMutationResult() = runTest {
@@ -339,7 +615,7 @@ open class ContributorIdentityAuthorizationTest {
       )
     asCaller(COLLECTOR) { backend.MutateData(MutateDataRequest(KENYA, listOf(mutation))) }
 
-    val replayed =
+    val response =
       asCaller(COLLECTOR) {
         backend.MutateData(
           MutateDataRequest(
@@ -357,7 +633,7 @@ open class ContributorIdentityAuthorizationTest {
         )
       }
 
-    val result = replayed.results.single()
+    val result = response.results.single()
     assertTrue(result.duplicate)
     assertHidden(checkNotNull(result.submission))
   }
@@ -459,7 +735,30 @@ open class ContributorIdentityAuthorizationTest {
         subscriber_id = "subscriber of ${caller.userId}",
         sim_serial = "sim of ${caller.userId}",
         phone_number = "phone of ${caller.userId}",
+        audit_file_uri = "audit of ${caller.userId}.csv",
       )
+
+    /** The record [caller] submits: its device's metadata and the audit log of its session. */
+    fun recordOf(caller: Caller) =
+      RecordInstance(
+        metadata = deviceOf(caller),
+        audit_log =
+          AuditLog(
+            events =
+              listOf(
+                AuditEvent(
+                  event = "question",
+                  field_path = "household.age",
+                  old_value = "old answer of ${caller.userId}",
+                  new_value = "new answer of ${caller.userId}",
+                )
+              )
+          ),
+      )
+
+    /** The raw payload [caller] submits, which names its device. */
+    fun rawPayloadOf(caller: Caller) =
+      "<data><meta><deviceID>device of ${caller.userId}</deviceID></meta></data>".encodeUtf8()
   }
 }
 

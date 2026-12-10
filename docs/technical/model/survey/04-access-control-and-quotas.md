@@ -108,7 +108,11 @@ open to **Anyone**:
         participants see `"Participant (identity hidden)"` on other
         contributors' submissions. The same rule hides the device identifiers
         in a submission's metadata (`device_id`, `subscriber_id`, `sim_serial`,
-        `phone_number`); see "Contributor identity privacy across all tiers" in
+        `phone_number`), the record of the contributor's session (the record's
+        `audit_log` and the `audit_file_uri` reference to an attached audit
+        file), and the submission's `raw_payload`, and the server keeps the
+        stored values of the hidden fields when such a caller changes the
+        submission; see "Contributor identity privacy across all tiers" in
         `docs/product/terminology.md` for every field it covers.
     *   **Contributors & organizers** (`PeerDataVisibility.OWN_ONLY`): Data
         collectors only see their own submissions. Survey organizers can view

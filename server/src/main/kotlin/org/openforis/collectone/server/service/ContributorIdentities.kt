@@ -18,18 +18,21 @@ import openforis.collectone.v1.data.DataMutationResult
 import openforis.collectone.v1.data.ListSubmissionsRequest
 import openforis.collectone.v1.data.MutationLogRecord
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import org.openforis.collectone.core.access.SurveyRole
 
 /**
- * What a caller sees of the contributor identities (collector names, email addresses, and the
- * identifiers of the collector's device) on one survey's submissions
- * (`docs/product/terminology.md`, "Contributor identity privacy across all tiers"): survey
- * organizers see every contributor's identity, and any other caller sees it only on the submissions
- * it created. Organization managers and administrators hold the organizer role.
+ * What a caller sees of the contributor identities (collector names, email addresses, the
+ * identifiers of the collector's device, and the record of the collector's session) on one survey's
+ * submissions (`docs/product/terminology.md`, "Contributor identity privacy across all tiers"):
+ * survey organizers see every contributor's identity, and any other caller sees it only on the
+ * submissions it created. Organization managers and administrators hold the organizer role.
  *
  * Every submission that leaves the server goes through [viewOf], so the rule doesn't depend on the
- * client hiding the fields.
+ * client hiding the fields. A caller can't change what it doesn't see: every submission a caller
+ * changes goes through [keepingHidden], so a client that sends back a record it received without
+ * those fields doesn't erase them.
  */
 internal class ContributorIdentities(private val seesAll: Boolean, private val callerId: String) {
   /** Whether the caller sees identities only on its own submissions. */
@@ -42,9 +45,11 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
 
   /**
    * [submission] as the caller may see it. Unless the caller sees its contributor's identity, it
-   * comes without the contributor's name and email and without the device identifiers of its
-   * metadata. Whoever the contributor is, a caller who doesn't see every identity gets no email
-   * address in the audit info (see [viewOf] of [AuditInfo]).
+   * comes without the contributor's name and email, without the device identifiers and the audit
+   * file reference of its metadata, without the audit log of the collector's session, and without
+   * its raw payload (opaque bytes, which may hold any of these). Whoever the contributor is, a
+   * caller who doesn't see every identity gets no email address in the audit info (see [viewOf] of
+   * [AuditInfo]).
    */
   fun viewOf(submission: SubmissionRecord): SubmissionRecord {
     if (seesAll) return submission
@@ -56,12 +61,42 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
           collector_name = "",
           collector_email = "",
           geometry_polygons = submission.geometry_polygons.map { it.copy(collector_name = "") },
-          metadata = submission.metadata?.withoutDeviceIdentifiers(),
+          metadata = submission.metadata?.withoutContributorFields(),
           record =
-            submission.record?.let { it.copy(metadata = it.metadata?.withoutDeviceIdentifiers()) },
+            submission.record?.let {
+              it.copy(metadata = it.metadata?.withoutContributorFields(), audit_log = null)
+            },
+          raw_payload = null,
         )
       }
     return visible.copy(audit_info = visible.audit_info?.let(::viewOf))
+  }
+
+  /**
+   * [written], the submission a mutation from the caller makes of [stored], with the fields
+   * [viewOf] hides from the caller as they are in [stored]. The caller's copy of the submission
+   * came without them, so what its mutation says about them isn't a change it meant to make. The
+   * payload follows the same rule: a raw payload the caller doesn't see stays, and the caller can't
+   * put one in place of a record whose audit log it doesn't see. A deleted submission holds none of
+   * these fields, so one written in its place is taken as it is.
+   */
+  fun keepingHidden(stored: SubmissionRecord?, written: SubmissionRecord): SubmissionRecord {
+    if (stored == null || stored.is_deleted) return written
+    if (showsFor(stored.audit_info?.created_by.orEmpty())) return written
+    val polygonCollectors = stored.geometry_polygons.associate { it.id to it.collector_name }
+    val storedRecord = stored.record
+    val keepsStoredPayload = stored.raw_payload != null || written.raw_payload != null
+    return written.copy(
+      collector_name = stored.collector_name,
+      collector_email = stored.collector_email,
+      geometry_polygons =
+        written.geometry_polygons.map {
+          it.copy(collector_name = polygonCollectors[it.id] ?: it.collector_name)
+        },
+      metadata = written.metadata.withContributorFieldsOf(stored.metadata),
+      record = if (keepsStoredPayload) storedRecord else written.record.keepingHidden(storedRecord),
+      raw_payload = stored.raw_payload,
+    )
   }
 
   /**
@@ -104,9 +139,41 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
   }
 }
 
-/** [this] without the fields that identify the device, SIM, or phone line it was recorded on. */
-private fun RecordMetadata.withoutDeviceIdentifiers(): RecordMetadata =
-  copy(device_id = "", subscriber_id = "", sim_serial = "", phone_number = "")
+/**
+ * [this] without the fields that identify the device, SIM, or phone line it was recorded on, and
+ * without the reference to the audit file of the collector's session.
+ */
+private fun RecordMetadata.withoutContributorFields(): RecordMetadata =
+  copy(device_id = "", subscriber_id = "", sim_serial = "", phone_number = "", audit_file_uri = "")
+
+/**
+ * [this] with the fields [withoutContributorFields] drops as they are in [stored]; null when that
+ * leaves no metadata at all.
+ */
+private fun RecordMetadata?.withContributorFieldsOf(stored: RecordMetadata?): RecordMetadata? =
+  (this ?: RecordMetadata())
+    .copy(
+      device_id = stored?.device_id.orEmpty(),
+      subscriber_id = stored?.subscriber_id.orEmpty(),
+      sim_serial = stored?.sim_serial.orEmpty(),
+      phone_number = stored?.phone_number.orEmpty(),
+      audit_file_uri = stored?.audit_file_uri.orEmpty(),
+    )
+    .takeUnless { this == null && it == RecordMetadata() }
+
+/**
+ * [this] with the audit log and the metadata fields of [stored] that a caller who doesn't see the
+ * contributor's identity doesn't get; null when that leaves no record at all.
+ */
+private fun RecordInstance?.keepingHidden(stored: RecordInstance?): RecordInstance? {
+  val base = this ?: RecordInstance()
+  return base
+    .copy(
+      metadata = base.metadata.withContributorFieldsOf(stored?.metadata),
+      audit_log = stored?.audit_log,
+    )
+    .takeUnless { this == null && it == RecordInstance() }
+}
 
 /** What a caller with [role] on a survey sees of its contributor identities. */
 internal fun Access.contributorIdentities(role: SurveyRole): ContributorIdentities =

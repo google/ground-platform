@@ -53,6 +53,9 @@ internal class DataMutationApplier(
   internal val ownRecordsOnly by lazy { access.seesOwnRecordsOnly(surveyId, role) }
   private val stamp = AuditStamp(creator.orEmpty(), tx.now)
 
+  /** What the caller sees of contributor identities, which is also what it can change of them. */
+  private val identities = access.contributorIdentities(role)
+
   internal fun storedEntity(entityId: String): EntityRecord? =
     entities[entityId] ?: tx.entity(surveyId, entityId)
 
@@ -363,22 +366,28 @@ internal class DataMutationApplier(
             sync_status_key = "SYNCED",
           )
         isSubmissionWholeUpsert ->
-          smUpsert.copy(
-            submission_id = targetId,
-            form_id = sm.form_id.ifBlank { smUpsert.form_id },
-            survey_id = surveyId,
-            revision = existing.revision + 1L,
-            sync_status_key = "SYNCED",
-          )
-        else ->
-          // A patch can't move the record: the merge copies the upsert's IDs, so they're set back.
-          DataMutations.applySubmission(existing, smDelete, smUpsert)
-            .copy(
+          identities.keepingHidden(
+            stored,
+            smUpsert.copy(
               submission_id = targetId,
+              form_id = sm.form_id.ifBlank { smUpsert.form_id },
               survey_id = surveyId,
               revision = existing.revision + 1L,
               sync_status_key = "SYNCED",
-            )
+            ),
+          )
+        else ->
+          // A patch can't move the record: the merge copies the upsert's IDs, so they're set back.
+          identities.keepingHidden(
+            stored,
+            DataMutations.applySubmission(existing, smDelete, smUpsert)
+              .copy(
+                submission_id = targetId,
+                survey_id = surveyId,
+                revision = existing.revision + 1L,
+                sync_status_key = "SYNCED",
+              ),
+          )
       }.copy(server_updated_at = tx.now)
     submissions[updated.submission_id] = updated
     return DataMutationResult(
