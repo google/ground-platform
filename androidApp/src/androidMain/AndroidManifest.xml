@@ -39,11 +39,19 @@
     </intent>
   </queries>
 
+  <!--
+    No backup or device-to-device transfer: the local database identifies this install to the
+    server and holds the signed-in account, and Firebase keeps its sign-in state in the app's
+    data. allowBackup covers cloud backup; the extraction rules also cover transfers to a new
+    device on Android 12 and later, which allowBackup alone doesn't stop.
+  -->
   <application
-      android:allowBackup="true"
+      android:allowBackup="false"
+      android:dataExtractionRules="@xml/data_extraction_rules"
+      android:fullBackupContent="false"
       android:icon="@mipmap/ic_launcher"
       android:roundIcon="@mipmap/ic_launcher_round"
-      android:label="Collect One"
+      android:label="${appLabel}"
       android:theme="@android:style/Theme.Material.Light.NoActionBar"
       android:usesCleartextTraffic="${usesCleartextTraffic}">
     <activity

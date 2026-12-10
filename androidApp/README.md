@@ -159,8 +159,11 @@ one of two ways:
 GOOGLE_WEB_CLIENT_ID=1234567890-abcdefghijklmnop.apps.googleusercontent.com
 ```
 
-To print the SHA-1 fingerprint of the debug key, which also signs release
-bundles until there's a production keystore:
+Debug and internal builds are signed with the debug key, and release builds
+with the release key (see [Signing a Release Build](#signing-a-release-build)),
+so register both fingerprints. With Play App Signing, also register the
+fingerprint of the app signing key shown in the Play Console, which signs what
+users install. To print the fingerprints of the keys this machine signs with:
 
 ```sh
 ./gradlew :androidApp:signingReport
@@ -226,20 +229,79 @@ To install directly onto a connected Android device or running emulator:
 ./gradlew :androidApp:installDebug
 ```
 
-### Build Android App Bundles (`.aab`)
+### Build an Internal APK or App Bundle
+
+The `internal` build type is the release build signed with the debug key, for
+sideloading onto test devices. It is not for an app store: its version name
+ends in `-internal` and the launcher shows it as "Collect One (internal)".
 
 ```sh
-# Debug app bundle
-./gradlew :androidApp:bundleDebug
+./gradlew :androidApp:assembleInternal
+./gradlew :androidApp:bundleInternal
+```
 
-# Release app bundle (signed with debug key for internal testing)
+Outputs:
+
+-   `androidApp/build/outputs/apk/internal/androidApp-internal.apk`
+-   `androidApp/build/outputs/bundle/internal/androidApp-internal.aab`
+
+It has the same application ID as the other build types, because Sign in with
+Google and the Firebase configuration are registered for that ID. It therefore
+replaces an installed debug build, and a device can't hold it together with a
+release build: uninstall one before installing the other.
+
+### Signing a Release Build
+
+Release builds are signed only with the release key. Without the settings
+below, `assembleRelease`, `bundleRelease`, and the other tasks that package the
+release build fail and name the missing settings; they never fall back to the
+debug key. Everything else, including compiling and unit-testing the release
+variant, needs no key.
+
+| Setting                             | Value                                |
+| :---------------------------------- | :----------------------------------- |
+| `ANDROID_RELEASE_KEYSTORE_FILE`     | Path of the keystore; a relative path is resolved against the repository root |
+| `ANDROID_RELEASE_KEYSTORE_PASSWORD` | Password of the keystore             |
+| `ANDROID_RELEASE_KEY_ALIAS`         | Alias of the key in the keystore     |
+| `ANDROID_RELEASE_KEY_PASSWORD`      | Password of the key                  |
+
+Each is read from (first match wins) a `-P…` Gradle project property, an
+environment variable, or `local.properties` (or `../local.properties`). Prefer
+environment variables or `local.properties`: a `-P` value is visible in the
+process list and the shell history.
+
+```sh
+export ANDROID_RELEASE_KEYSTORE_FILE=/path/outside/the/repository/upload.jks
+export ANDROID_RELEASE_KEYSTORE_PASSWORD=…
+export ANDROID_RELEASE_KEY_ALIAS=upload
+export ANDROID_RELEASE_KEY_PASSWORD=…
 ./gradlew :androidApp:bundleRelease
 ```
 
 Outputs:
 
--   `build/outputs/bundle/debug/androidApp-debug.aab`
--   `build/outputs/bundle/release/androidApp-release.aab`
+-   `androidApp/build/outputs/bundle/release/androidApp-release.aab`
+-   `androidApp/build/outputs/apk/release/androidApp-release.apk`
+    (`assembleRelease`)
+
+Never commit the keystore or its passwords: keep the keystore outside the
+repository, and in CI supply all four from the CI system's secret store.
+`local.properties` is gitignored.
+
+For Google Play, use
+[Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756):
+Google holds the app signing key, and the key configured here is only the
+upload key, which can be replaced if it is lost or leaked.
+
+### Backup
+
+The app opts out of Android backup and device-to-device transfer
+(`android:allowBackup="false"` and `res/xml/data_extraction_rules.xml`), so the
+signed-in account and the install's identity are never copied off the device.
+After a factory reset or on a new phone the app starts empty: sign in again and
+download the surveys and offline map areas again. Data that was not uploaded
+from the old device is not carried over, so sync before resetting or replacing
+a device.
 
 ## Verifying media capture on a device
 

@@ -13,6 +13,7 @@
  */
 // Placeholder Android application build script wrapping `:shared:mobile`.
 import java.util.Properties
+import org.openforis.collectone.buildlogic.ReleaseSigningCheck
 import org.openforis.collectone.buildlogic.appBuildNumber
 
 plugins {
@@ -136,12 +137,69 @@ val crashlyticsEnabled =
       ?: "")
     .trim()
 
+// Signing settings of the release build: a Gradle property or the environment overrides
+// local.properties. The keystore and its passwords are never committed.
+class ReleaseSigningSettings(
+  val storeFile: File,
+  val storePassword: String,
+  val keyAlias: String,
+  val keyPassword: String,
+)
+
+class ReleaseSigning(val config: ReleaseSigningSettings?, val problem: String?)
+
+fun releaseSigningSetting(name: String): String =
+  (providers.gradleProperty(name).orNull
+      ?: providers.environmentVariable(name).orNull
+      ?: localProperties.getProperty(name)
+      ?: "")
+    .trim()
+
+fun readReleaseSigning(): ReleaseSigning {
+  val names =
+    listOf(
+      "ANDROID_RELEASE_KEYSTORE_FILE",
+      "ANDROID_RELEASE_KEYSTORE_PASSWORD",
+      "ANDROID_RELEASE_KEY_ALIAS",
+      "ANDROID_RELEASE_KEY_PASSWORD",
+    )
+  val values = names.associateWith(::releaseSigningSetting)
+  val missing = names.filter { values.getValue(it).isEmpty() }
+  if (missing.isNotEmpty()) {
+    return ReleaseSigning(
+      config = null,
+      problem = "release signing is not configured (missing ${missing.joinToString()}).",
+    )
+  }
+  // A relative keystore path is resolved against the repository root.
+  val storeFile = layout.settingsDirectory.file(values.getValue(names[0])).asFile
+  val debugStoreFile = android.signingConfigs.getByName("debug").storeFile
+  val problem =
+    when {
+      !storeFile.isFile -> "the keystore ANDROID_RELEASE_KEYSTORE_FILE names does not exist."
+      storeFile.canonicalFile == debugStoreFile?.canonicalFile ->
+        "ANDROID_RELEASE_KEYSTORE_FILE names the Android debug keystore."
+      else -> null
+    }
+  val config =
+    ReleaseSigningSettings(
+      storeFile = storeFile,
+      storePassword = values.getValue(names[1]),
+      keyAlias = values.getValue(names[2]),
+      keyPassword = values.getValue(names[3]),
+    )
+  return ReleaseSigning(config = config.takeIf { problem == null }, problem = problem)
+}
+
+val releaseSigning = readReleaseSigning()
+
 android {
   namespace = "org.openforis.collectone.android"
   defaultConfig {
     applicationId = "org.openforis.collectone.android"
     versionCode = appBuildNumberValue.toIntOrNull()?.takeIf { it > 0 } ?: 1
     versionName = appVersionName
+    manifestPlaceholders["appLabel"] = "Collect One"
     resValue("string", "mapbox_access_token", mapboxAccessToken)
     resValue("string", "user_data_service_url", userDataServiceUrl)
     resValue("string", "app_environment", appEnvironment)
@@ -154,6 +212,17 @@ android {
       firebaseWebConfig.replace("\\", "\\\\").replace("\"", "\\\""),
     )
   }
+  signingConfigs {
+    // Only exists when all four ANDROID_RELEASE_* settings are present; there is no default.
+    releaseSigning.config?.let { settings ->
+      create("release") {
+        storeFile = settings.storeFile
+        storePassword = settings.storePassword
+        keyAlias = settings.keyAlias
+        keyPassword = settings.keyPassword
+      }
+    }
+  }
   buildTypes {
     debug {
       // Lets debug builds reach a local user data service over plain HTTP.
@@ -161,10 +230,41 @@ android {
     }
     release {
       manifestPlaceholders["usesCleartextTraffic"] = "false"
-      // Sign release bundles with the standard debug key, until there's a production keystore, so
-      // the .aab can be
-      // installed via bundletool or shared internally without a production keystore.
+      // The release key, or none: release artifacts are never signed with the debug key. Without
+      // the ANDROID_RELEASE_* settings the release packaging tasks fail (see the check below).
+      signingConfig = signingConfigs.findByName("release")
+    }
+    // The release build signed with the debug key, to sideload onto test devices: not for an app
+    // store. It keeps the release application ID, because Sign in with Google and the Firebase
+    // configuration are registered for that ID and the debug key's fingerprint, so it replaces an
+    // installed debug build and can't be installed next to a release build.
+    create("internal") {
+      initWith(getByName("release"))
       signingConfig = signingConfigs.getByName("debug")
+      versionNameSuffix = "-internal"
+      manifestPlaceholders["appLabel"] = "Collect One (internal)"
+      // Library modules have only debug and release variants.
+      matchingFallbacks += "release"
     }
   }
 }
+
+// Fails a build that would package a release artifact without the release key. Compiling and
+// unit-testing the release variant need no key.
+val checkReleaseSigning by
+  tasks.registering(ReleaseSigningCheck::class) {
+    description = "Fails unless the release signing settings are present."
+    releaseSigning.problem?.let { problem.set(it) }
+  }
+val releasePackagingTasks =
+  setOf(
+    "assembleRelease",
+    "bundleRelease",
+    "installRelease",
+    "packageRelease",
+    "packageReleaseBundle",
+    "packageReleaseUniversalApk",
+    "signReleaseBundle",
+  )
+
+tasks.matching { it.name in releasePackagingTasks }.configureEach { dependsOn(checkReleaseSigning) }

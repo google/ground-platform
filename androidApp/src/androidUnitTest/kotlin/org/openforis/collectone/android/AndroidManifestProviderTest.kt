@@ -54,12 +54,25 @@ class AndroidManifestProviderTest {
     assertEquals("true", reportsProvider.getAttributeNS(ANDROID_NS, "grantUriPermissions"))
   }
 
-  private fun parseProviders(): List<Element> {
+  @Test
+  fun application_optsOutOfBackupAndDeviceTransfer() {
+    val application = parseElements("application").single()
+    assertEquals("false", application.getAttributeNS(ANDROID_NS, "allowBackup"))
+    assertEquals("false", application.getAttributeNS(ANDROID_NS, "fullBackupContent"))
+    assertEquals(
+      "@xml/data_extraction_rules",
+      application.getAttributeNS(ANDROID_NS, "dataExtractionRules"),
+    )
+  }
+
+  private fun parseProviders(): List<Element> = parseElements("provider")
+
+  private fun parseElements(tagName: String): List<Element> {
     val manifest = File("src/androidMain/AndroidManifest.xml")
     assertTrue(manifest.isFile, "Expected AndroidManifest.xml at ${manifest.absolutePath}")
     val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
     val doc = factory.newDocumentBuilder().parse(manifest)
-    val nodes = doc.getElementsByTagName("provider")
+    val nodes = doc.getElementsByTagName(tagName)
     return List(nodes.length) { i -> nodes.item(i) as Element }
   }
 
