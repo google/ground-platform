@@ -185,6 +185,54 @@ A person's effective role in a survey is the strongest of: owner →
 `DATA_COLLECTOR`; anyone under `ANYONE_WITH_LINK` / `PUBLIC` →
 `DATA_COLLECTOR`.
 
+## Submission Media
+
+The photos, video, audio, and files of a submission are kept in media storage,
+not in the submission's record, and move between clients and the storage
+through short-lived signed URLs that the server hands out
+(`PrepareMediaUpload`, `GetMediaDownloadUrl`). A signed URL allows one method
+on one object for 15 minutes, to whoever holds it, so the server decides who
+gets one:
+
+*   **Media belongs to a submission.** The object of a file is named
+    `surveys/<survey ID>/submissions/<submission ID>/<SHA-256 of its bytes>`,
+    so its name alone says which submission's rules apply. The same bytes
+    uploaded for two submissions are two objects. Sharing one object between
+    submissions would let anyone who learns a file's hash claim the file for a
+    submission of their own and then read it.
+*   **Upload** needs a `DATA_COLLECTOR` who may change the submission: its
+    creator, or a survey organizer. Media may arrive before the server holds
+    its submission (a device uploads on its own schedule), so an upload for a
+    submission the server doesn't hold yet is accepted from any data collector
+    of the survey. An upload URL is only issued for the object of the named
+    submission, so a caller can replace the stored bytes of a file only where
+    it could change the submission.
+*   **Download** follows `GetSubmission`: the caller must be able to view the
+    survey, the survey must not be in Trash, and the submission must exist,
+    not be deleted, and be one the caller sees (under
+    `PeerDataVisibility.OWN_ONLY`, below organizer, only the caller's own).
+    Media uploaded ahead of its submission is therefore readable by no one
+    until the submission arrives.
+*   **The audit file** of the collector's session follows the contributor
+    identity rule above: only survey organizers and the submission's creator
+    get it. The server recognizes it by the submission's `audit_file_uri`
+    (in `metadata` or the record's metadata) holding the object's SHA-256 or
+    URI; a reference that is only a file name can't be told from an answer's
+    media. The media of a submission whose answers are a `raw_payload` is
+    limited the same way, since such callers don't get the payload either.
+*   **Media stored before objects were named after their submission**
+    (`surveys/<survey ID>/<SHA-256>`) belongs to no submission the server can
+    check, so only survey organizers, who see every submission of the survey
+    whole, can download it. No upload creates or replaces such an object.
+*   **Every refused download looks the same**: `NOT_FOUND`, whether the URI
+    isn't media of the survey, the object isn't stored, or the caller may not
+    read its submission. A caller without a role on the survey gets
+    `PERMISSION_DENIED`, as from every other RPC of the survey.
+
+The server doesn't check that the uploaded bytes match the declared SHA-256,
+and a submission's record doesn't list its media, so the server can't check
+that a submission refers to an object stored under it.
+
 ## Tiered Resource Quotas (`QuotaTier` and `QuotaLimits`)
 
 Open Foris Collect One enforces administrative and operational field collection limits

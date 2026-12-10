@@ -14,20 +14,38 @@
 package org.openforis.collectone.server.media
 
 import io.grpc.Status
-import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
+import io.grpc.StatusException
 import openforis.collectone.v1.data.GetMediaDownloadUrlResponse
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
 import openforis.collectone.v1.data.PrepareMediaUploadResponse
 
 /**
- * The media transfer RPCs over a [MediaStore]. Callers check the caller's role on the survey first;
- * this checks the request and names the object.
+ * A stored media object, as its URI names it: the submission it was uploaded for (null for an
+ * object stored before objects were named after their submission) and the SHA-256 of its bytes.
+ */
+data class MediaObject(val key: String, val submissionId: String?, val sha256: String)
+
+/**
+ * The media transfer RPCs over a [MediaStore]. Callers decide who may upload for a submission and
+ * who may download an object ([objectOf] tells them which submission an object belongs to); this
+ * checks the request and names the object.
  *
- * Media is content-addressed within its survey: the object of a file is `surveys/<survey
- * ID>/<SHA-256 of its bytes>`, so the same file is stored once, a retried upload can't make a
- * second copy, and a client knows a file's name before it has uploaded it.
+ * Media belongs to the submission it was uploaded for, and is content-addressed within it: the
+ * object of a file is `surveys/<survey ID>/submissions/<submission ID>/<SHA-256 of its bytes>`. So
+ * a retried upload can't make a second copy, a client knows a file's name before it has uploaded
+ * it, and the name alone says whose rules decide who reads it. The same bytes uploaded for two
+ * submissions are two objects: sharing one would let anyone who learns a file's hash claim it for a
+ * submission of their own and read it.
+ *
+ * Objects stored before that are named `surveys/<survey ID>/<SHA-256>` and belong to no submission;
+ * they are still found ([objectOf]) but no upload creates or replaces one.
  */
 class MediaTransfers(private val store: MediaStore) {
+
+  /** Fails with [IllegalArgumentException] unless [request] describes a file that can be stored. */
+  fun check(request: PrepareMediaUploadRequest) {
+    keyOf(request)
+  }
 
   /**
    * Where to upload the file [request] describes, or that it is already there.
@@ -37,11 +55,7 @@ class MediaTransfers(private val store: MediaStore) {
    * size (an upload that was cut short) doesn't count, and the client uploads again.
    */
   suspend fun prepareUpload(request: PrepareMediaUploadRequest): PrepareMediaUploadResponse {
-    val key = keyOf(request.survey_id, request.sha256_hash)
-    require(MIME_TYPE.matches(request.mime_type)) { "mime_type must be a MIME type" }
-    require(request.byte_size in 1..MAX_BYTE_SIZE) {
-      "byte_size must be between 1 and $MAX_BYTE_SIZE"
-    }
+    val key = keyOf(request)
     val isStored = store.sizeOf(key) == request.byte_size
     return PrepareMediaUploadResponse(
       upload_url = if (isStored) "" else store.uploadUrl(key, request.mime_type),
@@ -51,39 +65,66 @@ class MediaTransfers(private val store: MediaStore) {
   }
 
   /**
-   * Where to download the media [request] names. Fails with `INVALID_ARGUMENT` when the URI isn't
-   * media of the request's survey (so a role on one survey never reaches another's media), and with
-   * `NOT_FOUND` when the media hasn't been uploaded.
+   * The object [mediaUri] names, or null when it isn't the URI of media of survey [surveyId] (so a
+   * role on one survey never reaches another's media). Says nothing about whether it is stored.
    */
-  suspend fun downloadUrl(request: GetMediaDownloadUrlRequest): GetMediaDownloadUrlResponse {
-    val key = store.keyOf(request.media_uri)
-    val prefix = surveyPrefix(request.survey_id)
-    require(key != null && key.startsWith(prefix) && SHA256.matches(key.removePrefix(prefix))) {
-      "media_uri doesn't name media of this survey"
+  fun objectOf(surveyId: String, mediaUri: String): MediaObject? {
+    if (!SURVEY_ID.matches(surveyId)) return null
+    val key = store.keyOf(mediaUri) ?: return null
+    val prefix = surveyPrefix(surveyId)
+    if (!key.startsWith(prefix)) return null
+    val name = key.removePrefix(prefix)
+    val ofSubmission = SUBMISSION_OBJECT.matchEntire(name)
+    return when {
+      ofSubmission != null ->
+        MediaObject(key, ofSubmission.groupValues[1], ofSubmission.groupValues[2])
+      SHA256.matches(name) -> MediaObject(key, submissionId = null, sha256 = name)
+      else -> null
     }
-    if (store.sizeOf(key) == null) {
-      throw Status.NOT_FOUND.withDescription("This media hasn't been uploaded").asException()
-    }
-    return GetMediaDownloadUrlResponse(download_url = store.downloadUrl(key))
   }
 
-  private fun keyOf(surveyId: String, sha256: String): String {
-    require(SHA256.matches(sha256)) { "sha256_hash must be 64 lowercase hexadecimal digits" }
-    return surveyPrefix(surveyId) + sha256
+  /** Where to download [media]. Fails with [notFound] when it isn't stored. */
+  suspend fun downloadUrl(media: MediaObject): GetMediaDownloadUrlResponse {
+    if (store.sizeOf(media.key) == null) throw notFound()
+    return GetMediaDownloadUrlResponse(download_url = store.downloadUrl(media.key))
   }
 
-  private fun surveyPrefix(surveyId: String): String {
-    require(SURVEY_ID.matches(surveyId)) { "survey_id isn't a survey ID" }
-    return "surveys/$surveyId/"
+  private fun keyOf(request: PrepareMediaUploadRequest): String {
+    require(SURVEY_ID.matches(request.survey_id)) { "survey_id isn't a survey ID" }
+    require(SUBMISSION_ID.matches(request.submission_id)) { "submission_id must be a UUID" }
+    require(SHA256.matches(request.sha256_hash)) {
+      "sha256_hash must be 64 lowercase hexadecimal digits"
+    }
+    require(MIME_TYPE.matches(request.mime_type)) { "mime_type must be a MIME type" }
+    require(request.byte_size in 1..MAX_BYTE_SIZE) {
+      "byte_size must be between 1 and $MAX_BYTE_SIZE"
+    }
+    val submission = "$SUBMISSIONS${request.submission_id}/"
+    return surveyPrefix(request.survey_id) + submission + request.sha256_hash
   }
+
+  private fun surveyPrefix(surveyId: String): String = "surveys/$surveyId/"
 
   companion object {
     /** The largest file a client may upload: 1 GiB. */
     const val MAX_BYTE_SIZE = 1L shl 30
 
+    /**
+     * The one answer for media a caller may not have, whatever the reason (not media of the survey,
+     * not stored, or of a submission the caller may not read), so that the answer doesn't tell
+     * which objects and submissions exist.
+     */
+    fun notFound(): StatusException =
+      Status.NOT_FOUND.withDescription("No such media").asException()
+
+    private const val SUBMISSIONS = "submissions/"
+    private const val UUID = "[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}"
     private val SHA256 = Regex("[0-9a-f]{64}")
     // Survey IDs are UUIDs; anything else must not become part of an object name.
     private val SURVEY_ID = Regex("[0-9A-Za-z-]{1,64}")
+    // Submission IDs are UUIDs, and the store looks submissions up by them.
+    private val SUBMISSION_ID = Regex(UUID)
+    private val SUBMISSION_OBJECT = Regex("$SUBMISSIONS($UUID)/([0-9a-f]{64})")
     private val MIME_TYPE = Regex("[A-Za-z0-9!#$&^_.+-]{1,64}/[A-Za-z0-9!#$&^_.+-]{1,64}")
   }
 }

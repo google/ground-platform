@@ -251,7 +251,11 @@ has to fit in memory (`MediaContent` in `shared/core`).
     signed URL (`KtorMediaHttpUploader`), and asks again; only once the
     server confirms it holds the file at its size is the device's copy
     deleted and the file marked as uploaded in the manifest. A failed
-    upload leaves the file for the next sync. The submission's record
+    upload leaves the file for the next sync. The server stores the file
+    under its submission (`PrepareMediaUpload` names the submission), and
+    only callers who may read that submission can download it; see "Submission
+    media" in `docs/technical/model/survey/04-access-control-and-quotas.md`.
+    The submission's record
     doesn't name the stored media yet, so nothing can show it; and
     `delete(submissionId)` is there for deleting a submission, which the
     apps can't do yet.

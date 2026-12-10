@@ -18,25 +18,49 @@ syntax = "proto3";
 
 package openforis.collectone.v1.data;
 
+// Asks where to upload one media file (photo, video, audio, file) of a
+// submission. Needs a data collector of the survey who may change the
+// submission: its creator, or a survey organizer. Media may be uploaded before
+// the server holds its submission.
 message PrepareMediaUploadRequest {
   string survey_id = 1;
+
+  // The submission the file belongs to (required). Media is stored per
+  // submission, and who may read the submission decides who may download it.
   string submission_id = 2;
+
+  // SHA-256 of the file's bytes, as 64 lowercase hexadecimal digits.
   string sha256_hash = 3;
   string mime_type = 4;
   int64 byte_size = 5;
 }
 
 message PrepareMediaUploadResponse {
+  // A signed URL that accepts one `PUT` of the file; empty when
+  // `already_exists`.
   string upload_url = 1;
+
+  // The URI that names the stored file, for `GetMediaDownloadUrl`.
   string media_uri = 2;
+
+  // True once storage holds the file at `byte_size` for this submission.
   bool already_exists = 3;
 }
 
+// Asks where to download a media file. Answered only to a caller who may read
+// the submission the file was uploaded for (as `GetSubmission` decides); the
+// audit file of the collector's session, and the media of a submission whose
+// answers are a raw payload, only to a caller who sees the submission's
+// contributor (survey organizers and the creator). Any other request for
+// media, stored or not, fails with `NOT_FOUND`.
 message GetMediaDownloadUrlRequest {
   string survey_id = 1;
+
+  // `PrepareMediaUploadResponse.media_uri` of the file.
   string media_uri = 2;
 }
 
 message GetMediaDownloadUrlResponse {
+  // A short-lived signed URL that answers `GET` with the file.
   string download_url = 1;
 }

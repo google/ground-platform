@@ -23,7 +23,6 @@ import openforis.collectone.v1.data.GetEntityRequest
 import openforis.collectone.v1.data.GetEntityResponse
 import openforis.collectone.v1.data.GetImpactAggregatesRequest
 import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
-import openforis.collectone.v1.data.GetMediaDownloadUrlResponse
 import openforis.collectone.v1.data.GetSubmissionRequest
 import openforis.collectone.v1.data.GetSubmissionResponse
 import openforis.collectone.v1.data.ListAuditRecordsRequest
@@ -39,7 +38,6 @@ import openforis.collectone.v1.data.ListSubmissionsResponse
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.MutateDataResponse
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
-import openforis.collectone.v1.data.PrepareMediaUploadResponse
 import openforis.collectone.v1.data.QueueFilterMode
 import openforis.collectone.v1.data.RecordImpactEventsRequest
 import openforis.collectone.v1.data.ReleasePlotLockRequest
@@ -54,13 +52,12 @@ import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.changedAfter
 import org.openforis.collectone.server.media.MediaStore
-import org.openforis.collectone.server.media.MediaTransfers
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 
 /**
  * `DataService`: map features (entities) and submissions, plot locks, media URLs, and the reporting
  * records (impact events, audit records, mutation logs) of the surveys a caller can see. Plot locks
- * are in [PlotLocks] and the reporting RPCs in [DataReports].
+ * are in [PlotLocks], the media RPCs in [SubmissionMedia], and the reporting RPCs in [DataReports].
  */
 internal class DataServiceImpl(
   private val store: CollectOneStore,
@@ -71,7 +68,7 @@ internal class DataServiceImpl(
   /** Where submission media is kept, or null when the server has no media storage. */
   mediaStore: MediaStore? = null,
 ) : DataServiceServer {
-  private val mediaTransfers = mediaStore?.let(::MediaTransfers)
+  private val media = SubmissionMedia(store, mediaStore)
   private val plotLocks = PlotLocks(store, topicNotifier)
   private val reports = DataReports(store, syncLists)
 
@@ -422,24 +419,11 @@ internal class DataServiceImpl(
 
   override suspend fun ReleasePlotLock(request: ReleasePlotLockRequest) = plotLocks.release(request)
 
-  // TODO(#2722): Implement media object storage for upload/download signed URLs.
-  // Both RPCs check the caller's role and then answer `UNIMPLEMENTED`, so a client learns that at
-  // the call instead of from a URL that can't work.
-  override suspend fun PrepareMediaUpload(
-    request: PrepareMediaUploadRequest
-  ): PrepareMediaUploadResponse {
-    store.requireSurveyRole(request.survey_id, SurveyRole.DATA_COLLECTOR)
-    val transfers = mediaTransfers ?: throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
-    return transfers.prepareUpload(request)
-  }
+  override suspend fun PrepareMediaUpload(request: PrepareMediaUploadRequest) =
+    media.prepareUpload(request)
 
-  override suspend fun GetMediaDownloadUrl(
-    request: GetMediaDownloadUrlRequest
-  ): GetMediaDownloadUrlResponse {
-    store.requireSurveyRole(request.survey_id, SurveyRole.VIEWER)
-    val transfers = mediaTransfers ?: throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
-    return transfers.downloadUrl(request)
-  }
+  override suspend fun GetMediaDownloadUrl(request: GetMediaDownloadUrlRequest) =
+    media.downloadUrl(request)
 
   override suspend fun RecordImpactEvents(request: RecordImpactEventsRequest) =
     reports.recordImpactEvents(request)
@@ -480,8 +464,6 @@ internal class DataServiceImpl(
     )
   }
 }
-
-private const val MEDIA_STORAGE_UNAVAILABLE = "This server has no media storage"
 
 private data class AppliedDataMutations(
   val results: List<Pair<DataMutationResult, Boolean>>,

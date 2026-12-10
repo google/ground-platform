@@ -833,6 +833,11 @@ CREATE TABLE AuditRecords (
 CREATE INDEX AuditByTarget ON AuditRecords(SurveyId, TargetId, CommitTs, AuditId), INTERLEAVE IN Surveys;
 
 -- Content-addressed media in GCS; tracks upload state per survey.
+-- Not created yet: the server reads upload state from storage, and names each
+-- object after its submission (`surveys/<survey>/submissions/<submission>/<sha256>`),
+-- which decides who may download it (see "Submission Media" in
+-- docs/technical/model/survey/04-access-control-and-quotas.md). This table needs
+-- the submission in its key before it is created.
 CREATE TABLE MediaObjects (
   SurveyId     UUID NOT NULL,
   Sha256       BYTES(32) NOT NULL,

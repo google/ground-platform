@@ -685,6 +685,7 @@ private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
         PrepareMediaUploadRequest.ADAPTER.encode(
           PrepareMediaUploadRequest(
             survey_id = KENYA,
+            submission_id = testId("media-probe"),
             sha256_hash = "0".repeat(64),
             mime_type = "image/jpeg",
             byte_size = 10L,
@@ -696,7 +697,8 @@ private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
         GetMediaDownloadUrlRequest.ADAPTER.encode(
           GetMediaDownloadUrlRequest(
             survey_id = KENYA,
-            media_uri = "local-media://surveys/$KENYA/${"0".repeat(64)}",
+            media_uri =
+              "local-media://surveys/$KENYA/submissions/${testId("media-probe")}/${"0".repeat(64)}",
           )
         )
       }),

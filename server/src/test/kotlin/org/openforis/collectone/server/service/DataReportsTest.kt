@@ -24,6 +24,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.GetImpactAggregatesRequest
 import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
@@ -33,10 +34,13 @@ import openforis.collectone.v1.data.ListEntityClustersRequest
 import openforis.collectone.v1.data.ListImpactEventsRequest
 import openforis.collectone.v1.data.ListMutationLogsRequest
 import openforis.collectone.v1.data.ListPlacesRequest
+import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.MutationLogRecord
 import openforis.collectone.v1.data.PlaceRecord
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
 import openforis.collectone.v1.data.RecordImpactEventsRequest
+import openforis.collectone.v1.data.SubmissionMutation
+import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SurveyAcl
@@ -176,21 +180,41 @@ class DataReportsTest {
       val media = LocalMediaStore(directory, "http://localhost:1")
       val backend = CollectOneBackend(InMemoryDataStore(seed), mediaStore = media)
       val sha = "ab".repeat(32)
+      val submission = testId("submission-with-media")
+      asCaller(COLLECTOR) {
+        backend.MutateData(
+          MutateDataRequest(
+            survey_id = SURVEY,
+            mutations =
+              listOf(
+                DataMutation(
+                  client_id = "c-media",
+                  client_seq = 1L,
+                  submission_mutation =
+                    SubmissionMutation(
+                      submission_id = submission,
+                      upsert = SubmissionRecord(submission_id = submission),
+                    ),
+                )
+              ),
+          )
+        )
+      }
       val upload =
         PrepareMediaUploadRequest(
           survey_id = SURVEY,
+          submission_id = submission,
           sha256_hash = sha,
           mime_type = "image/jpeg",
           byte_size = 4,
         )
       val download = GetMediaDownloadUrlRequest(survey_id = SURVEY, media_uri = "")
+      val objectPath = "surveys/$SURVEY/submissions/$submission/$sha"
 
       assertDenied { asCaller(VIEWER) { backend.PrepareMediaUpload(upload) } }
       val prepared = asCaller(COLLECTOR) { backend.PrepareMediaUpload(upload) }
       assertFalse(prepared.already_exists)
-      assertTrue(
-        prepared.upload_url.startsWith("http://localhost:1/media/objects/surveys/$SURVEY/")
-      )
+      assertTrue(prepared.upload_url.startsWith("http://localhost:1/media/objects/$objectPath?"))
       // Not there yet.
       val notFound =
         assertFailsWith<StatusException> {
@@ -201,7 +225,7 @@ class DataReportsTest {
       assertEquals(Status.Code.NOT_FOUND, notFound.status.code)
 
       // The client uploads to the URL; here the object is put in place directly.
-      val file = directory.resolve("surveys/$SURVEY/$sha")
+      val file = directory.resolve(objectPath)
       Files.createDirectories(file.parent)
       Files.writeString(file, "jpeg")
 
@@ -210,15 +234,19 @@ class DataReportsTest {
         asCaller(VIEWER) {
           backend.GetMediaDownloadUrl(download.copy(media_uri = prepared.media_uri))
         }
-      assertTrue(url.download_url.startsWith("http://localhost:1/media/objects/surveys/$SURVEY/"))
+      assertTrue(url.download_url.startsWith("http://localhost:1/media/objects/$objectPath?"))
       // A role on this survey doesn't reach another survey's media.
-      assertFailsWith<IllegalArgumentException> {
-        asCaller(VIEWER) {
-          backend.GetMediaDownloadUrl(
-            download.copy(media_uri = media.uriOf("surveys/$OTHER_SURVEY/$sha"))
-          )
+      val ofAnotherSurvey =
+        assertFailsWith<StatusException> {
+          asCaller(VIEWER) {
+            backend.GetMediaDownloadUrl(
+              download.copy(
+                media_uri = media.uriOf("surveys/$OTHER_SURVEY/submissions/$submission/$sha")
+              )
+            )
+          }
         }
-      }
+      assertEquals(Status.Code.NOT_FOUND, ofAnotherSurvey.status.code)
     } finally {
       directory.toFile().deleteRecursively()
     }

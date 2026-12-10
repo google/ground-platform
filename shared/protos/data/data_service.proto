@@ -101,11 +101,12 @@ service DataService {
   // Releases an active collaborative plot lock.
   rpc ReleasePlotLock(ReleasePlotLockRequest) returns (ReleasePlotLockResponse);
 
-  // Prepares a content-addressed (`sha256_hash`) signed upload URL for binary
-  // media attachments.
+  // Prepares a signed upload URL for a media attachment of a submission, named
+  // by the submission and the SHA-256 of its bytes (`sha256_hash`).
   rpc PrepareMediaUpload(PrepareMediaUploadRequest) returns (PrepareMediaUploadResponse);
 
-  // Resolves a signed download URL for a media attachment.
+  // Resolves a signed download URL for a media attachment, for a caller who
+  // may read the submission it belongs to.
   rpc GetMediaDownloadUrl(GetMediaDownloadUrlRequest) returns (GetMediaDownloadUrlResponse);
 
   // Records a batch of idempotent client-generated `ImpactEvent` signals.

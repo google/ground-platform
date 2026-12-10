@@ -19,9 +19,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
 
 /** The media transfer RPCs' request checks and object naming ([MediaTransfers]). */
@@ -49,24 +50,25 @@ class MediaTransfersTest {
   private val store = FakeStore()
   private val transfers = MediaTransfers(store)
   private val sha = "ab".repeat(32)
-  private val key = "surveys/$SURVEY/$sha"
+  private val key = "surveys/$SURVEY/submissions/$SUBMISSION/$sha"
 
   private fun upload(
     surveyId: String = SURVEY,
+    submissionId: String = SUBMISSION,
     sha256: String = sha,
     mimeType: String = "image/jpeg",
     byteSize: Long = 1_000,
   ) =
     PrepareMediaUploadRequest(
       survey_id = surveyId,
-      submission_id = "submission-1",
+      submission_id = submissionId,
       sha256_hash = sha256,
       mime_type = mimeType,
       byte_size = byteSize,
     )
 
   @Test
-  fun aNewFile_getsAnUploadUrlForItsContentAddressedName() = runTest {
+  fun aNewFile_getsAnUploadUrlForItsNameWithinItsSubmission() = runTest {
     val response = transfers.prepareUpload(upload())
 
     assertFalse(response.already_exists)
@@ -103,7 +105,20 @@ class MediaTransfersTest {
     val response = transfers.prepareUpload(upload(surveyId = OTHER_SURVEY))
 
     assertFalse(response.already_exists)
-    assertEquals("fake://surveys/$OTHER_SURVEY/$sha", response.media_uri)
+    assertEquals("fake://surveys/$OTHER_SURVEY/submissions/$SUBMISSION/$sha", response.media_uri)
+  }
+
+  @Test
+  fun theSameFileOfAnotherSubmission_isAnotherObject() = runTest {
+    store.sizes[key] = 1_000
+
+    val response = transfers.prepareUpload(upload(submissionId = OTHER_SUBMISSION))
+
+    assertFalse(response.already_exists)
+    assertEquals(
+      "fake://surveys/$SURVEY/submissions/$OTHER_SUBMISSION/$sha",
+      response.media_uri,
+    )
   }
 
   @Test
@@ -116,6 +131,10 @@ class MediaTransfersTest {
         upload(surveyId = ""),
         upload(surveyId = "../other"),
         upload(surveyId = "a/b"),
+        upload(submissionId = ""),
+        upload(submissionId = "submission-1"),
+        upload(submissionId = "../$SUBMISSION"),
+        upload(submissionId = "$SUBMISSION/x"),
         upload(mimeType = ""),
         upload(mimeType = "jpeg"),
         upload(mimeType = "image/jpeg\r\nx-evil: 1"),
@@ -138,50 +157,57 @@ class MediaTransfersTest {
   @Test
   fun uploadedMedia_getsADownloadUrl() = runTest {
     store.sizes[key] = 1_000
+    val media = assertNotNull(transfers.objectOf(SURVEY, "fake://$key"))
 
-    val response =
-      transfers.downloadUrl(
-        GetMediaDownloadUrlRequest(survey_id = SURVEY, media_uri = "fake://$key")
-      )
-
-    assertEquals("GET $key", response.download_url)
+    assertEquals(MediaObject(key, SUBMISSION, sha), media)
+    assertEquals("GET $key", transfers.downloadUrl(media).download_url)
   }
 
   @Test
   fun mediaThatHasNotBeenUploaded_isNotFound() = runTest {
-    val failure =
-      assertFailsWith<StatusException> {
-        transfers.downloadUrl(
-          GetMediaDownloadUrlRequest(survey_id = SURVEY, media_uri = "fake://$key")
-        )
-      }
+    val media = assertNotNull(transfers.objectOf(SURVEY, "fake://$key"))
+
+    val failure = assertFailsWith<StatusException> { transfers.downloadUrl(media) }
 
     assertEquals(Status.Code.NOT_FOUND, failure.status.code)
+    assertEquals(MediaTransfers.notFound().status.description, failure.status.description)
   }
 
   @Test
-  fun mediaOfAnotherSurvey_orNotMediaAtAll_isRefused() = runTest {
-    store.sizes[key] = 1_000
-    store.sizes["surveys/$OTHER_SURVEY/$sha"] = 1_000
+  fun mediaStoredBeforeObjectsWereNamedAfterSubmissions_belongsToNone() {
+    val legacy = "surveys/$SURVEY/$sha"
+
+    assertEquals(MediaObject(legacy, null, sha), transfers.objectOf(SURVEY, "fake://$legacy"))
+  }
+
+  @Test
+  fun mediaOfAnotherSurvey_orNotMediaAtAll_isNoObject() {
     val notOfThisSurvey =
       listOf(
+        "fake://surveys/$OTHER_SURVEY/submissions/$SUBMISSION/$sha",
         "fake://surveys/$OTHER_SURVEY/$sha",
         "fake://surveys/$SURVEY/../$OTHER_SURVEY/$sha",
+        "fake://surveys/$SURVEY/../$OTHER_SURVEY/submissions/$SUBMISSION/$sha",
         "fake://surveys/$SURVEY/",
         "fake://surveys/$SURVEY/$sha/extra",
+        "fake://surveys/$SURVEY/submissions/$sha",
+        "fake://surveys/$SURVEY/submissions/$SUBMISSION/",
+        "fake://surveys/$SURVEY/submissions/$SUBMISSION/$sha/extra",
+        "fake://surveys/$SURVEY/submissions/../$sha",
+        "fake://surveys/$SURVEY/submissions/submission-1/$sha",
         "fake://backups/secret",
         "other://$key",
         "",
       )
-    for (uri in notOfThisSurvey) {
-      assertFailsWith<IllegalArgumentException>(uri) {
-        transfers.downloadUrl(GetMediaDownloadUrlRequest(survey_id = SURVEY, media_uri = uri))
-      }
-    }
+    for (uri in notOfThisSurvey) assertNull(transfers.objectOf(SURVEY, uri), uri)
+    assertNull(transfers.objectOf("", "fake://$key"))
+    assertNull(transfers.objectOf("a/b", "fake://surveys/a/b/$sha"))
   }
 
   private companion object {
     const val SURVEY = "00000036-1a1c-5c51-997f-28b67d813aa3"
     const val OTHER_SURVEY = "00000037-0000-5c51-997f-28b67d813aa3"
+    const val SUBMISSION = "00000041-0000-4c51-897f-28b67d813aa3"
+    const val OTHER_SUBMISSION = "00000042-0000-4c51-897f-28b67d813aa3"
   }
 }
