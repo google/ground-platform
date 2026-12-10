@@ -167,6 +167,7 @@
     "app.cards.dataVisibility.description": "Permitir a los recolectores de datos ver los datos de los demás usuarios",
     "app.login.signInToContinue": "Inicie sesión para continuar",
     "app.login.signInWithGoogle": "Iniciar sesión con Google",
+    "app.login.signingIn": "Iniciando sesión",
     "app.labels.surveys": "Encuestas",
     "app.surveyList.search.placeholder": "Buscar encuestas",
     "app.surveyList.search.clear": "Borrar búsqueda",

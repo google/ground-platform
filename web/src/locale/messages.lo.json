@@ -167,6 +167,7 @@
     "app.cards.dataVisibility.description": "ອະນຸຍາດໃຫ້ຜູ້ເກັບຂໍ້ມູນເຫັນຂໍ້ມູນຂອງກັນແລະກັນ",
     "app.login.signInToContinue": "ເຂົ້າລະບົບເພື່ອດຳເນີນຕໍ່",
     "app.login.signInWithGoogle": "ເຂົ້າລະບົບດ້ວຍ Google",
+    "app.login.signingIn": "ກຳລັງເຂົ້າລະບົບ",
     "app.labels.surveys": "ແບບສຳຫຼວດ",
     "app.surveyList.search.placeholder": "ຄົ້ນຫາແບບສຳຫຼວດ",
     "app.surveyList.search.clear": "ລຶບການຄົ້ນຫາ",
