@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">ການຕັ້ງຄ່າ</string>
   <string name="general_title">ທົ່ວໄປ</string>
-  <string name="upload_media_title">ອັບໂຫຼດຮູບພາບ</string>
-  <string name="over_wifi_summary">ໃຊ້ໄດ້ສະເພາະ Wi-Fi ເທົ່ານັ້ນ</string>
+  <string name="upload_media_title">ໂໝດປະຢັດຂໍ້ມູນ</string>
+  <string name="over_wifi_summary">ອັບໂຫຼດສື່ຜ່ານ Wi-Fi ເທົ່ານັ້ນ</string>
   <string name="select_language_title">ເລືອກພາສາ</string>
   <string name="select_units_title">ເລືອກຫົວໜ່ວຍ</string>
   <string name="length_metric">ເມັດຕຣິກ</string>

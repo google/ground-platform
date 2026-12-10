@@ -65,6 +65,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
+import org.openforis.collectone.app.resources.app_send_feedback
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.app.ui.text.nameRes
@@ -320,7 +321,7 @@ private fun DrawerMenuItems(
     if (openFeedback != null) {
       DrawerMenuItem(
         icon = Icons.Outlined.Feedback,
-        title = "Send feedback",
+        title = stringResource(AppRes.string.app_send_feedback),
         subtitle = null,
         selected = false,
         onClick = {

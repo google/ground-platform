@@ -207,6 +207,7 @@ fun MobileWorkbenchPage(
   val uiState by workbench.viewModel.uiState.collectAsState()
   val settings = mobile.viewModels.settings
   val settingsUiState by settings.uiState.collectAsState()
+  val onboardingUiState by mobile.viewModels.onboarding.uiState.collectAsState()
   val surveyMap = mobile.viewModels.surveyMap
   val mapUiState by surveyMap.uiState.collectAsState()
   val dataCollectionUiState by mobile.viewModels.dataCollection.uiState.collectAsState()
@@ -262,6 +263,8 @@ fun MobileWorkbenchPage(
             feedbackRepository = mobile.dataHolder.koin.get<FeedbackRepository>(),
             deviceInfoProvider = mobile.dataHolder.koin.get<DeviceInfoProvider>(),
             fallbackElementId = { mobile.currentRoute.feedbackElementId() },
+            reporterName = { onboardingUiState.profile.displayName },
+            reporterEmail = { onboardingUiState.profile.email },
           ) {
             MobileScreenHost(mobile)
           }

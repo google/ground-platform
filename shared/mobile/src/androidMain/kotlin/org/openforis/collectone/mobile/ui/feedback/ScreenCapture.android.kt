@@ -27,6 +27,7 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalView
 import java.io.ByteArrayOutputStream
@@ -49,6 +50,24 @@ actual fun rememberScreenCaptureClient(): ScreenCaptureClient {
 
 actual fun decodeScreenshotBitmap(bytes: ByteArray): ImageBitmap? = runCatching {
   BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+}
+  .getOrNull()
+
+actual fun encodeScreenshotBitmap(bitmap: ImageBitmap): CapturedScreenshot? = runCatching {
+  val raw = bitmap.asAndroidBitmap()
+  val scaled = scaleDown(raw)
+  try {
+    val out = ByteArrayOutputStream()
+    scaled.compress(Bitmap.CompressFormat.JPEG, SCREENSHOT_JPEG_QUALITY, out)
+    CapturedScreenshot(
+      bytes = out.toByteArray(),
+      mimeType = "image/jpeg",
+      widthPx = scaled.width,
+      heightPx = scaled.height,
+    )
+  } finally {
+    if (scaled !== raw) scaled.recycle()
+  }
 }
   .getOrNull()
 

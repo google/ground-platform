@@ -13,7 +13,9 @@
  */
 package org.openforis.collectone.mobile.ui.feedback
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,14 +29,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,17 +51,20 @@ import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.ui.ModalBottomSheetOverlay
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.FilterChip
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Material 3 bottom sheet for submitting an in-app bug report or improvement suggestion. Displays
  * the tapped UI element identifier, device diagnostics, and an optional pre-captured screenshot.
+ * Uses [ModalBottomSheetOverlay] so preview device frames (such as the mobile Wasm workbench) keep
+ * the sheet clipped inside the device bezel.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProvideFeedbackBottomSheet(
   session: FeedbackSession,
@@ -68,7 +72,6 @@ fun ProvideFeedbackBottomSheet(
   onDismiss: () -> Unit,
   onSubmit: (FeedbackDraft) -> Unit,
 ) {
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   var category by remember(session) { mutableStateOf(FeedbackCategory.BUG) }
   var description by remember(session) { mutableStateOf("") }
   var attachScreenshot by remember(session) { mutableStateOf(session.screenshot != null) }
@@ -76,10 +79,7 @@ fun ProvideFeedbackBottomSheet(
   val screenshotPreview =
     remember(session.screenshot) { session.screenshot?.let { decodeScreenshotBitmap(it.bytes) } }
 
-  ModalBottomSheet(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    sheetState = sheetState,
-  ) {
+  ModalBottomSheetOverlay(onDismissRequest = { if (!isSubmitting) onDismiss() }) {
     Column(
       modifier =
         Modifier.fillMaxWidth()
@@ -124,7 +124,13 @@ fun ProvideFeedbackBottomSheet(
         onToggle = { submitAnonymously = it },
       )
 
-      DiagnosticsCard(uiElementId = session.uiElementId, diagnostics = session.diagnostics)
+      DiagnosticsCard(
+        uiElementId = session.uiElementId,
+        diagnostics = session.diagnostics,
+        reporterName = session.reporterName,
+        reporterEmail = session.reporterEmail,
+        includeIdentity = !submitAnonymously,
+      )
 
       FeedbackActionRow(
         canSubmit = description.isNotBlank() && !isSubmitting,
@@ -249,6 +255,10 @@ private fun ScreenshotAttachmentRow(
             Modifier.fillMaxWidth()
               .height(140.dp)
               .clip(MaterialTheme.shapes.small)
+              .border(
+                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                MaterialTheme.shapes.small,
+              )
               .testTag("feedback_screenshot_preview"),
         )
       }
@@ -280,9 +290,9 @@ private fun AnonymousSubmissionRow(
         Text(
           text =
             if (anonymous) {
-              "Your email will not be recorded with this report."
+              "Your name and email will not be recorded with this report."
             } else {
-              "Your email will be saved so we can follow up."
+              "Your name and email will be saved so we can follow up."
             },
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -299,25 +309,60 @@ private fun AnonymousSubmissionRow(
 }
 
 @Composable
-private fun DiagnosticsCard(uiElementId: String, diagnostics: DeviceDiagnostics) {
+private fun DiagnosticsCard(
+  uiElementId: String,
+  diagnostics: DeviceDiagnostics,
+  reporterName: String,
+  reporterEmail: String,
+  includeIdentity: Boolean,
+) {
+  var expanded by remember { mutableStateOf(false) }
+
   Surface(
     shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier = Modifier.fillMaxWidth().testTag("feedback_diagnostics_card"),
   ) {
-    Column(
-      modifier = Modifier.padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      Text(
-        text = "Included diagnostics",
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      DiagnosticLine(label = "Element", value = uiElementId)
-      DiagnosticLine(label = "Device", value = diagnostics.deviceName)
-      DiagnosticLine(label = "OS", value = diagnostics.osVersion)
-      DiagnosticLine(label = "App version", value = diagnostics.appVersion)
+    Column(modifier = Modifier.fillMaxWidth()) {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable { expanded = !expanded }
+            .padding(12.dp)
+            .testTag("feedback_diagnostics_toggle"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Text(
+          text = "Diagnostics included",
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Icon(
+          imageVector =
+            if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+          contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(20.dp),
+        )
+      }
+      if (expanded) {
+        Column(
+          modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          if (includeIdentity && reporterName.isNotBlank()) {
+            DiagnosticLine(label = "Name", value = reporterName)
+          }
+          if (includeIdentity && reporterEmail.isNotBlank()) {
+            DiagnosticLine(label = "Email", value = reporterEmail)
+          }
+          DiagnosticLine(label = "Element", value = uiElementId)
+          DiagnosticLine(label = "Device", value = diagnostics.deviceName)
+          DiagnosticLine(label = "OS", value = diagnostics.osVersion)
+          DiagnosticLine(label = "App version", value = diagnostics.appVersion)
+        }
+      }
     }
   }
 }

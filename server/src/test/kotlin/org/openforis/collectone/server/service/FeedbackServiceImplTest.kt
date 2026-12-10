@@ -55,13 +55,19 @@ class FeedbackServiceImplTest {
   }
 
   private val caller =
-    Caller(userId = "user-feedback-1", email = "user@example.com", emailVerified = true)
+    Caller(
+      userId = "user-feedback-1",
+      email = "user@example.com",
+      emailVerified = true,
+      displayName = "Alex Tester",
+    )
 
   private fun sampleMutation(
     feedbackId: String = "00000000-0000-0000-0000-000000000001",
     clientSeq: Long = 1L,
     screenshotSha256: String = "",
     screenshotMimeType: String = "",
+    anonymous: Boolean = false,
   ) =
     FeedbackMutation(
       feedback_id = feedbackId,
@@ -79,6 +85,7 @@ class FeedbackServiceImplTest {
       mutation_id = "mut-$clientSeq",
       client_id = "client-1",
       client_seq = clientSeq,
+      anonymous = anonymous,
     )
 
   @Test
@@ -115,8 +122,29 @@ class FeedbackServiceImplTest {
     val stored = reports.single()
     assertEquals("mobile.map.layers_button", stored.ui_element_id)
     assertEquals("user-feedback-1", stored.reporter_user_id)
+    assertEquals("user@example.com", stored.reporter_email)
+    assertEquals("Alex Tester", stored.reporter_name)
+    assertFalse(stored.anonymous)
     assertEquals("gs://test-bucket/feedback/$sha", stored.screenshot_media_uri)
     assertEquals("Pixel 8", stored.diagnostics?.device_name)
+  }
+
+  @Test
+  fun submitFeedback_anonymousOmitsReporterIdentity() = runTest {
+    val store = InMemoryDataStore()
+    val service = FeedbackServiceImpl(store)
+
+    withContext(CallerElement(caller)) {
+      service.SubmitFeedback(
+        SubmitFeedbackRequest(mutations = listOf(sampleMutation(anonymous = true)))
+      )
+    }
+
+    val stored = store.read { it.feedbackReports() }.single()
+    assertTrue(stored.anonymous)
+    assertEquals("", stored.reporter_user_id)
+    assertEquals("", stored.reporter_email)
+    assertEquals("", stored.reporter_name)
   }
 
   @Test

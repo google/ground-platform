@@ -21,4 +21,6 @@ data class FeedbackSession(
   val uiElementId: String,
   val diagnostics: DeviceDiagnostics,
   val screenshot: CapturedScreenshot? = null,
+  val reporterName: String = "",
+  val reporterEmail: String = "",
 )

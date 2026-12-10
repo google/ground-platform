@@ -79,6 +79,7 @@ class FeedbackServiceImpl(
               screenshot_media_uri = mediaUri,
               reporter_user_id = if (mutation.anonymous) "" else caller.userId,
               reporter_email = if (mutation.anonymous) "" else caller.email.trim(),
+              reporter_name = if (mutation.anonymous) "" else caller.displayName.trim(),
               anonymous = mutation.anonymous,
               client_timestamp = mutation.client_timestamp,
             )

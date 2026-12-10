@@ -291,7 +291,7 @@
     <item quantity="one">%1$s • %2$d location</item>
     <item quantity="other">%1$s • %2$d locations</item>
   </plurals>
-  <string name="mobile_browse_more_surveys">Browse &amp; download more surveys</string>
+  <string name="mobile_browse_more_surveys">Download more surveys</string>
 
   <!-- Offline maps screen -->
   <string name="mobile_offline_maps_title">Offline maps</string>

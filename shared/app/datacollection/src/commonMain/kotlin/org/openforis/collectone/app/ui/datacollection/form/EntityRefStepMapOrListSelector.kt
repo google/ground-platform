@@ -51,7 +51,6 @@ import org.openforis.collectone.app.resources.app_entity_ref_no_preselection
 import org.openforis.collectone.app.resources.app_entity_ref_step_badge
 import org.openforis.collectone.app.resources.app_select_from_list
 import org.openforis.collectone.app.resources.app_select_on_map
-import org.openforis.collectone.app.resources.app_select_target_to_continue
 import org.openforis.collectone.app.resources.app_select_target_type
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
@@ -141,7 +140,6 @@ internal fun EntityRefStepMapOrListSelector(
     EntityRefStepActionBar(
       actions = actions,
       controller = controller,
-      form = form,
       selectedEntity = selectedEntity,
     )
   }
@@ -252,7 +250,6 @@ private fun EntityRefViewModeToggle(
 private fun EntityRefStepActionBar(
   actions: DataCollectionActions,
   controller: FormRunnerViewModel,
-  form: FormPreviewItem,
   selectedEntity: GeospatialEntityItem?,
 ) {
   Surface(
@@ -288,15 +285,7 @@ private fun EntityRefStepActionBar(
         modifier = Modifier.weight(1f, fill = false),
       ) {
         Text(
-          text =
-            if (selectedEntity != null) {
-              stringResource(FormsRes.string.forms_next)
-            } else {
-              stringResource(
-                Res.string.app_select_target_to_continue,
-                form.targetTypeText.resolve().lowercase(),
-              )
-            },
+          text = stringResource(FormsRes.string.forms_next),
           style = MaterialTheme.typography.labelLarge,
           fontWeight = FontWeight.Bold,
           maxLines = 1,

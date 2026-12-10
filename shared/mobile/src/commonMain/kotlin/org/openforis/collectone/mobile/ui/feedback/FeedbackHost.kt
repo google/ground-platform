@@ -29,7 +29,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,11 +69,14 @@ fun FeedbackHost(
   deviceInfoProvider: DeviceInfoProvider,
   fallbackElementId: () -> String,
   modifier: Modifier = Modifier,
+  reporterName: () -> String = { "" },
+  reporterEmail: () -> String = { "" },
   holdDurationMs: Long = EXTRA_LONG_PRESS_TIMEOUT_MS,
   content: @Composable () -> Unit,
 ) {
   val registry = remember { FeedbackTargetRegistry() }
   val screenCapture = rememberScreenCaptureClient()
+  val contentGraphicsLayer = rememberGraphicsLayer()
   val haptic = LocalHapticFeedback.current
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
@@ -88,13 +94,18 @@ fun FeedbackHost(
         ?: positionInRoot?.let { registry.findTargetAt(it) }
         ?: fallbackElementId()
     scope.launch {
-      val screenshot = runCatching { screenCapture.capture() }.getOrNull()
+      val screenshot =
+        runCatching { screenCapture.capture() }.getOrNull()
+          ?: runCatching { encodeScreenshotBitmap(contentGraphicsLayer.toImageBitmap()) }
+            .getOrNull()
       val diagnostics = deviceInfoProvider.diagnostics()
       activeSession =
         FeedbackSession(
           uiElementId = elementId,
           diagnostics = diagnostics,
           screenshot = screenshot,
+          reporterName = reporterName().trim(),
+          reporterEmail = reporterEmail().trim(),
         )
     }
   }
@@ -112,7 +123,15 @@ fun FeedbackHost(
           onTrigger = { pos -> openFeedback(positionInRoot = pos) },
         )
     ) {
-      content()
+      Box(
+        modifier =
+          Modifier.fillMaxSize().drawWithContent {
+            contentGraphicsLayer.record { this@drawWithContent.drawContent() }
+            drawLayer(contentGraphicsLayer)
+          }
+      ) {
+        content()
+      }
 
       SnackbarHost(
         hostState = snackbarHostState,

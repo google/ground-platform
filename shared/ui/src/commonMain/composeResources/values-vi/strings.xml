@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">Cài đặt</string>
   <string name="general_title">Chung</string>
-  <string name="upload_media_title">Tải ảnh lên</string>
-  <string name="over_wifi_summary">Chỉ khi có Wi-Fi</string>
+  <string name="upload_media_title">Tiết kiệm dữ liệu</string>
+  <string name="over_wifi_summary">Chỉ tải phương tiện lên qua Wi-Fi</string>
   <string name="select_language_title">Chọn ngôn ngữ</string>
   <string name="select_units_title">Chọn đơn vị</string>
   <string name="length_metric">Hệ mét</string>

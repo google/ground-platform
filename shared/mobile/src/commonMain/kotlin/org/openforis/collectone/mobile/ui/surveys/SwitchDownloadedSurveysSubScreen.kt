@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Download
@@ -50,6 +49,7 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.ui.common.ClosedSurveyThumbnailScrim
 import org.openforis.collectone.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.app.ui.common.grayscale
+import org.openforis.collectone.app.ui.common.verticalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
@@ -99,7 +99,7 @@ internal fun SwitchDownloadedSurveysSubScreen(
     Column(
       modifier =
         Modifier.fillMaxSize()
-          .verticalScroll(rememberScrollState())
+          .verticalScrollWithMouseDrag(rememberScrollState())
           .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

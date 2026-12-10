@@ -17,7 +17,9 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -52,6 +54,33 @@ internal fun Modifier.mouseDragToScroll(state: ScrollState): Modifier =
       state.dispatchRawDelta(-travel.x)
       horizontalDrag(drag.id) { change ->
         state.dispatchRawDelta(-change.positionChange().x)
+        change.consume()
+      }
+    }
+  }
+
+/**
+ * [verticalScroll] that can also be dragged with a mouse.
+ *
+ * Compose scrollables only follow touch and stylus drags (mouse input scrolls with the wheel or
+ * trackpad), so lists inside the mobile preview device frame can't be dragged with a mouse. This
+ * adds a mouse-only vertical drag on top of the regular scroll behavior: touch drags and wheel are
+ * still handled by [verticalScroll], and clicks on children still register (a drag only starts past
+ * [dragSlopFor], then consumes the gesture).
+ */
+fun Modifier.verticalScrollWithMouseDrag(state: ScrollState): Modifier =
+  mouseVerticalDragToScroll(state).verticalScroll(state)
+
+internal fun Modifier.mouseVerticalDragToScroll(state: ScrollState): Modifier =
+  pointerInput(state) {
+    awaitEachGesture {
+      val down = awaitFirstDown(requireUnconsumed = false)
+      if (down.type != PointerType.Mouse) return@awaitEachGesture
+      val (drag, travel) =
+        awaitDragPastSlop(down, dragSlopFor(down), DragAxis.VERTICAL) ?: return@awaitEachGesture
+      state.dispatchRawDelta(-travel.y)
+      verticalDrag(drag.id) { change ->
+        state.dispatchRawDelta(-change.positionChange().y)
         change.consume()
       }
     }

@@ -16,6 +16,7 @@ package org.openforis.collectone.mobile.ui.feedback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
+import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.repository.ScreenCaptureClient
 
 /** Optional override for [rememberScreenCaptureClient], used by tests and custom hosts. */
@@ -26,6 +27,13 @@ val LocalScreenCaptureClient = staticCompositionLocalOf<ScreenCaptureClient?> { 
 
 /** Decodes compressed screenshot bytes into an [ImageBitmap] for preview in the bottom sheet. */
 expect fun decodeScreenshotBitmap(bytes: ByteArray): ImageBitmap?
+
+/**
+ * Encodes a Compose [ImageBitmap] (captured from the host's [GraphicsLayer]) into a compressed
+ * [CapturedScreenshot] when the platform [ScreenCaptureClient] does not produce a native window
+ * capture (such as on Wasm or Desktop JVM).
+ */
+expect fun encodeScreenshotBitmap(bitmap: ImageBitmap): CapturedScreenshot?
 
 internal const val MAX_SCREENSHOT_DIMENSION_PX = 1440
 internal const val SCREENSHOT_JPEG_QUALITY = 80

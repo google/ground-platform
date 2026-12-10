@@ -74,6 +74,10 @@ message FeedbackReport {
 
   // True when the user chose to submit feedback anonymously.
   bool anonymous = 13;
+
+  // Authenticated caller display name stamped by the server for tester follow-up (empty when
+  // anonymous).
+  string reporter_name = 14;
 }
 
 // A single idempotent offline-queued feedback mutation.
@@ -103,7 +107,8 @@ message FeedbackMutation {
   // Monotonically increasing sequence number of the mutation within `client_id`.
   int64 client_seq = 11;
 
-  // True when the user chose to submit feedback anonymously (omits reporter user ID and email).
+  // True when the user chose to submit feedback anonymously (omits reporter user ID, name, and
+  // email).
   bool anonymous = 12;
 }
 

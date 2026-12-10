@@ -27,6 +27,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -81,6 +82,8 @@ class FeedbackHostUiTest {
             feedbackRepository = repo,
             deviceInfoProvider = DeviceInfoProvider { sampleDiagnostics },
             fallbackElementId = { "mobile.screen.main_survey" },
+            reporterName = { "Maya Lin" },
+            reporterEmail = { "maya.lin@collect-one.example.org" },
             holdDurationMs = 200L,
           ) {
             Box(
@@ -104,18 +107,38 @@ class FeedbackHostUiTest {
 
     assertEquals(1, captureCount)
     onNodeWithText("Provide feedback").assertIsDisplayed()
-    onNodeWithText("mobile.map.layers_button").assertIsDisplayed()
-    onNodeWithText("Pixel 8").assertIsDisplayed()
-    onNodeWithText("Android 15 (API 35)").assertIsDisplayed()
-    onNodeWithText("2.1.0").assertIsDisplayed()
+    // Diagnostics included is collapsed by default.
+    onNodeWithText("Diagnostics included").assertIsDisplayed()
+    onNodeWithText("Pixel 8").assertDoesNotExist()
+    onNodeWithText("Maya Lin").assertDoesNotExist()
+
+    // Expanding diagnostics reveals Name, Email, Element, Device, OS, and App version.
+    onNodeWithTag("feedback_diagnostics_toggle").performScrollTo().performClick()
+    waitForIdle()
+    onNodeWithText("Maya Lin").performScrollTo().assertIsDisplayed()
+    onNodeWithText("maya.lin@collect-one.example.org").performScrollTo().assertIsDisplayed()
+    onNodeWithText("mobile.map.layers_button").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Pixel 8").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Android 15 (API 35)").performScrollTo().assertIsDisplayed()
+    onNodeWithText("2.1.0").performScrollTo().assertIsDisplayed()
+
+    // Toggling anonymous hides Name and Email from the diagnostics table, then toggling back shows them.
+    onNodeWithTag("feedback_anonymous_switch").performScrollTo().performClick()
+    waitForIdle()
+    onNodeWithText("Maya Lin").assertDoesNotExist()
+    onNodeWithText("maya.lin@collect-one.example.org").assertDoesNotExist()
+    onNodeWithTag("feedback_anonymous_switch").performScrollTo().performClick()
+    waitForIdle()
+    onNodeWithText("Maya Lin").performScrollTo().assertIsDisplayed()
+    onNodeWithText("maya.lin@collect-one.example.org").performScrollTo().assertIsDisplayed()
 
     // Description is required.
-    onNodeWithTag("feedback_submit_button").assertIsNotEnabled()
+    onNodeWithTag("feedback_submit_button").performScrollTo().assertIsNotEnabled()
 
     // Select Improvement, type description, and submit with screenshot attached.
-    onNodeWithTag("feedback_category_improvement").performClick()
-    onNodeWithTag("feedback_description_field").performTextInput("Make layer labels larger")
-    onNodeWithTag("feedback_submit_button").assertIsEnabled().performClick()
+    onNodeWithTag("feedback_category_improvement").performScrollTo().performClick()
+    onNodeWithTag("feedback_description_field").performScrollTo().performTextInput("Make layer labels larger")
+    onNodeWithTag("feedback_submit_button").performScrollTo().assertIsEnabled().performClick()
     waitForIdle()
 
     assertEquals(1, submitted.size)

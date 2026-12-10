@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">Configurações</string>
   <string name="general_title">Geral</string>
-  <string name="upload_media_title">Enviar fotos</string>
-  <string name="over_wifi_summary">Somente via Wi-Fi</string>
+  <string name="upload_media_title">Economia de dados</string>
+  <string name="over_wifi_summary">Enviar mídia somente por Wi-Fi</string>
   <string name="select_language_title">Selecionar idioma</string>
   <string name="select_units_title">Selecionar unidades</string>
   <string name="length_metric">Métrica</string>

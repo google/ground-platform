@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">Mipangilio</string>
   <string name="general_title">Jumla</string>
-  <string name="upload_media_title">Pakia picha</string>
-  <string name="over_wifi_summary">Kupitia Wi-Fi pekee</string>
+  <string name="upload_media_title">Kiokoa data</string>
+  <string name="over_wifi_summary">Pakia maudhui kupitia Wi-Fi pekee</string>
   <string name="select_language_title">Chagua lugha</string>
   <string name="select_units_title">Chagua vipimo</string>
   <string name="length_metric">Metriki</string>

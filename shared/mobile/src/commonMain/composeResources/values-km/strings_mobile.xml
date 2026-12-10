@@ -266,7 +266,7 @@
   <plurals name="mobile_survey_location_entity_count">
     <item quantity="other">%1$s • %2$d ទីតាំង</item>
   </plurals>
-  <string name="mobile_browse_more_surveys">រុករក និងទាញយកការស្ទង់មតិបន្ថែម</string>
+  <string name="mobile_browse_more_surveys">ទាញយកការស្ទង់មតិបន្ថែម</string>
 
   <!-- Offline maps screen -->
   <string name="mobile_offline_maps_title">ផែនទីក្រៅបណ្តាញ</string>

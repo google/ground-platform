@@ -16,11 +16,15 @@ package org.openforis.collectone.web.ui.common
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -40,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
@@ -49,6 +54,7 @@ import org.openforis.collectone.ui.controls.FilterChip
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.clickable
 
 /** Test tag of the web console's Send feedback dialog. */
 const val WEB_FEEDBACK_DIALOG_TAG = "web_feedback_dialog"
@@ -65,10 +71,13 @@ internal fun WebFeedbackDialog(
   feedbackRepository: FeedbackRepository,
   deviceInfoProvider: DeviceInfoProvider,
   uiElementId: String,
+  reporterName: String = "",
+  reporterEmail: String = "",
   onDismiss: () -> Unit,
   onSubmitted: () -> Unit,
 ) {
   val scope = rememberCoroutineScope()
+  val diagnostics = remember(deviceInfoProvider) { deviceInfoProvider.diagnostics() }
   var category by remember { mutableStateOf(FeedbackCategory.BUG) }
   var description by remember { mutableStateOf("") }
   var submitAnonymously by remember { mutableStateOf(false) }
@@ -80,37 +89,20 @@ internal fun WebFeedbackDialog(
     modifier = Modifier.testTag(WEB_FEEDBACK_DIALOG_TAG),
     title = { Text(text = "Send feedback") },
     text = {
-      Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        WebFeedbackCategoryRow(selected = category, onSelect = { category = it })
-
-        OutlinedTextField(
-          value = description,
-          onValueChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
-          label = { Text("Description (required)") },
-          placeholder = { Text("Describe what happened or how this could be improved") },
-          minLines = 3,
-          maxLines = 6,
-          enabled = !isSubmitting,
-          modifier = Modifier.fillMaxWidth().testTag("web_feedback_description_field"),
-        )
-
-        WebFeedbackAnonymousRow(
-          anonymous = submitAnonymously,
-          enabled = !isSubmitting,
-          onToggle = { submitAnonymously = it },
-        )
-
-        errorMessage?.let {
-          Text(
-            text = it,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-          )
-        }
-      }
+      WebFeedbackDialogBody(
+        category = category,
+        onSelectCategory = { category = it },
+        description = description,
+        onDescriptionChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
+        submitAnonymously = submitAnonymously,
+        onToggleAnonymous = { submitAnonymously = it },
+        isSubmitting = isSubmitting,
+        uiElementId = uiElementId,
+        diagnostics = diagnostics,
+        reporterName = reporterName,
+        reporterEmail = reporterEmail,
+        errorMessage = errorMessage,
+      )
     },
     confirmButton = {
       Button(
@@ -124,7 +116,7 @@ internal fun WebFeedbackDialog(
                   category = category,
                   description = description.trim(),
                   uiElementId = uiElementId,
-                  diagnostics = deviceInfoProvider.diagnostics(),
+                  diagnostics = diagnostics,
                   anonymous = submitAnonymously,
                 )
               )
@@ -147,6 +139,62 @@ internal fun WebFeedbackDialog(
       TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text("Cancel") }
     },
   )
+}
+
+@Composable
+private fun WebFeedbackDialogBody(
+  category: FeedbackCategory,
+  onSelectCategory: (FeedbackCategory) -> Unit,
+  description: String,
+  onDescriptionChange: (String) -> Unit,
+  submitAnonymously: Boolean,
+  onToggleAnonymous: (Boolean) -> Unit,
+  isSubmitting: Boolean,
+  uiElementId: String,
+  diagnostics: DeviceDiagnostics,
+  reporterName: String,
+  reporterEmail: String,
+  errorMessage: String?,
+) {
+  Column(
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    WebFeedbackCategoryRow(selected = category, onSelect = onSelectCategory)
+
+    OutlinedTextField(
+      value = description,
+      onValueChange = onDescriptionChange,
+      label = { Text("Description (required)") },
+      placeholder = { Text("Describe what happened or how this could be improved") },
+      minLines = 3,
+      maxLines = 6,
+      enabled = !isSubmitting,
+      modifier = Modifier.fillMaxWidth().testTag("web_feedback_description_field"),
+    )
+
+    WebFeedbackAnonymousRow(
+      anonymous = submitAnonymously,
+      enabled = !isSubmitting,
+      onToggle = onToggleAnonymous,
+    )
+
+    WebFeedbackDiagnosticsCard(
+      uiElementId = uiElementId,
+      diagnostics = diagnostics,
+      reporterName = reporterName,
+      reporterEmail = reporterEmail,
+      includeIdentity = !submitAnonymously,
+    )
+
+    errorMessage?.let {
+      Text(
+        text = it,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+      )
+    }
+  }
 }
 
 @Composable
@@ -206,9 +254,9 @@ private fun WebFeedbackAnonymousRow(
         Text(
           text =
             if (anonymous) {
-              "Your email will not be recorded with this report."
+              "Your name and email will not be recorded with this report."
             } else {
-              "Your email will be saved so we can follow up."
+              "Your name and email will be saved so we can follow up."
             },
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -221,6 +269,85 @@ private fun WebFeedbackAnonymousRow(
         modifier = Modifier.testTag("web_feedback_anonymous_switch"),
       )
     }
+  }
+}
+
+@Composable
+private fun WebFeedbackDiagnosticsCard(
+  uiElementId: String,
+  diagnostics: DeviceDiagnostics,
+  reporterName: String,
+  reporterEmail: String,
+  includeIdentity: Boolean,
+) {
+  var expanded by remember { mutableStateOf(false) }
+
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = Modifier.fillMaxWidth().testTag("web_feedback_diagnostics_card"),
+  ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable { expanded = !expanded }
+            .padding(12.dp)
+            .testTag("web_feedback_diagnostics_toggle"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Text(
+          text = "Diagnostics included",
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Icon(
+          imageVector =
+            if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+          contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(20.dp),
+        )
+      }
+      if (expanded) {
+        Column(
+          modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          if (includeIdentity && reporterName.isNotBlank()) {
+            WebDiagnosticLine(label = "Name", value = reporterName)
+          }
+          if (includeIdentity && reporterEmail.isNotBlank()) {
+            WebDiagnosticLine(label = "Email", value = reporterEmail)
+          }
+          WebDiagnosticLine(label = "Element", value = uiElementId)
+          WebDiagnosticLine(label = "Device", value = diagnostics.deviceName)
+          WebDiagnosticLine(label = "OS", value = diagnostics.osVersion)
+          WebDiagnosticLine(label = "App version", value = diagnostics.appVersion)
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun WebDiagnosticLine(label: String, value: String) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.width(12.dp))
+    Text(
+      text = value,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
   }
 }
 

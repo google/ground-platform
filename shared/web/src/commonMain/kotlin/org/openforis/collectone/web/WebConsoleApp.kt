@@ -239,10 +239,13 @@ private fun WebConsoleScaffold(
         modifier = Modifier.align(Alignment.BottomCenter),
       )
       if (isFeedbackOpen) {
+        val onboardingUiState by state.viewModels.onboarding.uiState.collectAsState()
         WebFeedbackDialog(
           feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
           deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
           uiElementId = "web.header.overflow.feedback",
+          reporterName = onboardingUiState.profile.displayName,
+          reporterEmail = onboardingUiState.profile.email,
           onDismiss = onDismissFeedback,
           onSubmitted = onDismissFeedback,
         )

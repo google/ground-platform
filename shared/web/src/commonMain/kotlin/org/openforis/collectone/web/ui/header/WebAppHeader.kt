@@ -57,6 +57,7 @@ import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
+import org.openforis.collectone.app.resources.app_send_feedback
 import org.openforis.collectone.app.resources.app_admin_panel
 import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
@@ -346,7 +347,7 @@ private fun WebOverflowAppMenuItems(
   val openWebFeedback = LocalOpenWebFeedback.current
   if (openWebFeedback != null) {
     DropdownMenuItem(
-      text = { Text("Send feedback") },
+      text = { Text(stringResource(AppRes.string.app_send_feedback)) },
       leadingIcon = {
         Icon(
           imageVector = Icons.Outlined.Feedback,

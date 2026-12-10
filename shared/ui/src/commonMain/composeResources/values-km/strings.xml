@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">ការកំណត់</string>
   <string name="general_title">ទូទៅ</string>
-  <string name="upload_media_title">ផ្ទុករូបថតឡើង</string>
-  <string name="over_wifi_summary">តាមរយះការប្រើ Wi-Fi តែប៉ុណ្ណោះ</string>
+  <string name="upload_media_title">ការសន្សំទិន្នន័យ</string>
+  <string name="over_wifi_summary">ផ្ទុកមេឌៀឡើងតាម Wi-Fi តែប៉ុណ្ណោះ</string>
   <string name="select_language_title">ជ្រើសរើសភាសា</string>
   <string name="select_units_title">ជ្រើសរើសឯកតា</string>
   <string name="length_metric">ម៉ែត្រ</string>

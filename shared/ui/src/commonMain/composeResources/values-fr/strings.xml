@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">Paramètres</string>
   <string name="general_title">Configuration générale</string>
-  <string name="upload_media_title">Télécharger des médias</string>
-  <string name="over_wifi_summary">Uniquement par Wi-Fi</string>
+  <string name="upload_media_title">Économiseur de données</string>
+  <string name="over_wifi_summary">Téléverser les médias uniquement en Wi-Fi</string>
   <string name="select_language_title">Choix de la langue</string>
   <string name="select_units_title">Sélectionner les unités</string>
   <string name="length_metric">Métrique</string>

@@ -82,6 +82,7 @@ fun MobileApp(
   navController: NavHostController = rememberNavController(),
 ) {
   val settingsUiState by state.viewModels.settings.uiState.collectAsState()
+  val onboardingUiState by state.viewModels.onboarding.uiState.collectAsState()
   val dataCollectionUiState by state.viewModels.dataCollection.uiState.collectAsState()
   ProvideAppLocale(settingsUiState.languageCode) {
     // The mobile app is touch-first, including when it runs in a browser for testing: no hand
@@ -136,6 +137,8 @@ fun MobileApp(
                   feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
                   deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
                   fallbackElementId = { state.currentRoute.feedbackElementId() },
+                  reporterName = { onboardingUiState.profile.displayName },
+                  reporterEmail = { onboardingUiState.profile.email },
                 ) {
                   MobileScreenHost(state, navController)
                 }

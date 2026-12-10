@@ -17,8 +17,8 @@
 <resources>
   <string name="settings_title">การตั้งค่า</string>
   <string name="general_title">ทั่วไป</string>
-  <string name="upload_media_title">อัปโหลดรูปภาพ</string>
-  <string name="over_wifi_summary">ผ่าน Wi-Fi เท่านั้น</string>
+  <string name="upload_media_title">ประหยัดข้อมูล</string>
+  <string name="over_wifi_summary">อัปโหลดสื่อผ่าน Wi-Fi เท่านั้น</string>
   <string name="select_language_title">เลือกภาษา</string>
   <string name="select_units_title">เลือกหน่วยวัด</string>
   <string name="length_metric">เมตริก</string>
