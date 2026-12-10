@@ -30,5 +30,12 @@
     display: flex;
     justify-content: center;
     padding: 8px 0;
+
+    // The canvas is rendered at a higher resolution (see renderScale); scale it
+    // back down. !important overrides the inline size set by the qrcode lib.
+    ::ng-deep canvas {
+      width: var(--qr-code-size) !important;
+      height: var(--qr-code-size) !important;
+    }
   }
 }

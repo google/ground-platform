@@ -71,6 +71,14 @@ describe('QrCodeDialogComponent', () => {
     expect(component.surveyAppLink).toBe(surveyAppLink);
   });
 
+  it('should expose the QR code display size to the stylesheet', () => {
+    const qrCode: HTMLElement = fixture.nativeElement.querySelector('qrcode');
+
+    expect(qrCode.style.getPropertyValue('--qr-code-size')).toBe(
+      `${component.qrCodeSize}px`
+    );
+  });
+
   it('should close the dialog when closeDialog is called', () => {
     component.closeDialog();
 
