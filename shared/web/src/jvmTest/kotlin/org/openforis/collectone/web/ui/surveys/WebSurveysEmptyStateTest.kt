@@ -16,9 +16,12 @@ package org.openforis.collectone.web.ui.surveys
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
@@ -49,7 +52,13 @@ class WebSurveysEmptyStateTest {
       waitForIdle()
 
       onNodeWithText("No surveys yet. Create one to get started.").assertIsDisplayed()
-      onNodeWithText("Create survey").assertIsDisplayed().performClick()
+      val createButton = onNodeWithText("Create survey").assertIsDisplayed()
+      val labelHeight =
+        onNodeWithText("Create survey", useUnmergedTree = true).getUnclippedBoundsInRoot().height
+      assertTrue(labelHeight > 0.dp, "Create survey button label should be visible")
+      val buttonHeight = createButton.getUnclippedBoundsInRoot().height
+      assertTrue(buttonHeight < 80.dp, "Empty state should render a compact button, not a card")
+      createButton.performClick()
       waitForIdle()
 
       assertTrue(createWizardOpened)

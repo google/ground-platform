@@ -18,13 +18,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,10 +60,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.dashboard.DashboardSurveysUiState
+import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_clear_search
+import org.openforis.collectone.web.resources.web_create_survey
 import org.openforis.collectone.web.resources.web_no_surveys_match_search
 import org.openforis.collectone.web.resources.web_no_surveys_yet
 import org.openforis.collectone.web.resources.web_search_surveys
@@ -87,7 +93,7 @@ private val PageContentWidth =
  * The page shows the survey cards grouped by organization from [uiState], with search and filter
  * chips and the "Create survey" dialog. Each organization section (where the user is a member) and
  * the Personal surveys section ends with a "Create survey" card that pre-selects that organization
- * (or personal) in the wizard; when no survey is listed, a "Create survey" card sits under the
+ * (or personal) in the wizard; when no survey is listed, a "Create survey" button sits under the
  * empty-list message.
  *
  * Closed surveys whose outcome question is due again ([SurveyOutcomePromptUiState.dueSurveyIds])
@@ -213,7 +219,6 @@ private fun SurveysSectionsContent(
       val filteredOrg = (filter as? SurveyListFilter.InOrganization)?.organization
       EmptySurveysMessage(
         hasQuery = hasQuery,
-        organizationName = filteredOrg?.name,
         onCreateSurvey = { onCreateSurvey(filteredOrg, false) },
       )
     }
@@ -333,7 +338,6 @@ private fun SurveysToolbar(
 @Composable
 private fun EmptySurveysMessage(
   hasQuery: Boolean,
-  organizationName: String? = null,
   onCreateSurvey: () -> Unit,
 ) {
   Column(
@@ -351,6 +355,14 @@ private fun EmptySurveysMessage(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
     )
-    CreateSurveyCard(onClick = onCreateSurvey, organizationName = organizationName)
+    Button(onClick = onCreateSurvey) {
+      Icon(
+        imageVector = Icons.Outlined.Add,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(Modifier.width(8.dp))
+      Text(stringResource(Res.string.web_create_survey))
+    }
   }
 }
