@@ -77,7 +77,7 @@ export class SignInPageComponent implements OnInit, OnDestroy {
       // On success the spinner stays until ngOnInit navigates away.
     } catch (error) {
       this.signingIn.set(false);
-      const code = (error as { code?: string }).code ?? '';
+      const code = (error as { code?: string } | null)?.code ?? '';
       if (SIGN_IN_CANCELLED_CODES.includes(code)) return;
       console.error('Sign in failed', error);
       alert(`Sign in error ${code}`);
