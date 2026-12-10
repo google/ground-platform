@@ -202,7 +202,7 @@ internal class DataMutationApplier(
           it
         }
       }
-    checkPropertyKeys(emUpsert)
+    checkPropertyKeys(emUpsert, stored)
     val isEntityWholeUpsert =
       emUpsert != null &&
         emUpsert.entity_id.isNotEmpty() &&
@@ -258,10 +258,20 @@ internal class DataMutationApplier(
   /**
    * Rejects non-XForms-safe property keys (such as human-readable labels with spaces or
    * punctuation) on entity writes, while allowing deletes to clean up legacy keys.
+   *
+   * Entities written before this rule can hold such keys. A whole-record upsert carries every
+   * property of the record, and the survey editor writes the cells of such a column back under the
+   * key it found. So a key that [stored], the record as this transaction sees it, already holds is
+   * accepted, with the same value or a new one: the write adds no key. A key the record doesn't
+   * hold is checked, and so is the reserved geometry key, which no write may carry.
    */
-  private fun checkPropertyKeys(upsert: EntityRecord?) {
+  private fun checkPropertyKeys(upsert: EntityRecord?, stored: EntityRecord?) {
     if (upsert == null || upsert.is_deleted) return
-    val invalid = upsert.properties.keys.filterNot(::isValidPropertyKey)
+    val storedKeys = stored?.takeUnless { it.is_deleted }?.properties?.keys.orEmpty()
+    val invalid =
+      upsert.properties.keys.filter { key ->
+        !isValidPropertyKey(key) && (key == EntityPropertyKeys.GEOMETRY || key !in storedKeys)
+      }
     if (invalid.isNotEmpty()) {
       throw invalidArgument(
         "Invalid entity property key(s): ${invalid.joinToString(", ")}. " +
