@@ -40,7 +40,7 @@ class ImpactViewModelDownloadsTest {
 
     assertEquals(
       listOf(
-        "impact-summary-all-form-field-types-showcase-kenya-coffee.pdf",
+        "impact-summary-kenya-coffee-traceability-shade-tree-survey.pdf",
         "impact-summary-kenya-forest-service.pdf",
         "impact-summary-all-collect-one-users.pdf",
       ),

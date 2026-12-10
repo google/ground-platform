@@ -238,7 +238,7 @@ class KmlExportWebServiceTest {
     val nlBody = networkLinkResp.body()
     assertTrue("    <name>Collect One</name>" in nlBody, nlBody)
     assertTrue(
-      "    <description>Live map layers for All Form Field Types Showcase (Kenya Coffee) from Collect One." in
+      "    <description>Live map layers for Kenya Coffee Traceability &amp; Shade-Tree Survey from Collect One." in
         nlBody,
       nlBody,
     )
@@ -257,13 +257,13 @@ class KmlExportWebServiceTest {
     val nlTargetBody = networkLinkTargetPoll.body()
     assertTrue("    <name>Map Layers</name>" in nlTargetBody, nlTargetBody)
     assertTrue(
-      "    <description>Map layers for All Form Field Types Showcase (Kenya Coffee). Refreshes automatically from Collect One.</description>" in
+      "    <description>Map layers for Kenya Coffee Traceability &amp; Shade-Tree Survey. Refreshes automatically from Collect One.</description>" in
         nlTargetBody,
       nlTargetBody,
     )
     assertTrue("<Folder id=" in nlTargetBody, nlTargetBody)
     assertFalse(
-      "Kenya Coffee Traceability & Shade-Tree Survey</name>" in nlTargetBody,
+      "Kenya Coffee Traceability &amp; Shade-Tree Survey</name>" in nlTargetBody,
       nlTargetBody,
     )
 
@@ -275,7 +275,7 @@ class KmlExportWebServiceTest {
     val kmlBody = firstPoll.body()
     assertTrue("    <name>Collect One</name>" in kmlBody, kmlBody)
     assertTrue(
-      "    <description>Exported map layers for All Form Field Types Showcase (Kenya Coffee) from Collect One." in
+      "    <description>Exported map layers for Kenya Coffee Traceability &amp; Shade-Tree Survey from Collect One." in
         kmlBody,
       kmlBody,
     )
