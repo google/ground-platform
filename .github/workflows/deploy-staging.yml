@@ -1,0 +1,384 @@
+# Copyright 2026 The Collect One Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Builds and deploys the Collect One staging backend (Cloud Run), web console
+# (Wasm on Firebase Hosting), and mobile web workbench (Wasm on Firebase
+# Hosting) on merges to wip/baobab or on manual workflow_dispatch.
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - wip/baobab
+  workflow_dispatch:
+    inputs:
+      deploy_server:
+        description: Build and deploy server (Cloud Run)
+        type: boolean
+        default: true
+      deploy_web:
+        description: Build and deploy web console (Wasm)
+        type: boolean
+        default: true
+      deploy_mobile:
+        description: Build and deploy mobile web workbench (Wasm)
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-staging-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect affected targets
+    if: ${{ github.repository == 'google/ground-platform' }}
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.filter.outputs.server }}
+      web: ${{ steps.filter.outputs.web }}
+      mobile: ${{ steps.filter.outputs.mobile }}
+    steps:
+      - name: Check out code
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine targets to deploy
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          INPUT_SERVER: ${{ inputs.deploy_server }}
+          INPUT_WEB: ${{ inputs.deploy_web }}
+          INPUT_MOBILE: ${{ inputs.deploy_mobile }}
+        run: |
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "server=${INPUT_SERVER}" >> "${GITHUB_OUTPUT}"
+            echo "web=${INPUT_WEB}" >> "${GITHUB_OUTPUT}"
+            echo "mobile=${INPUT_MOBILE}" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if [[ -z "${BEFORE_SHA}" || "${BEFORE_SHA}" == "0000000000000000000000000000000000000000" ]] \
+            || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            echo "server=true" >> "${GITHUB_OUTPUT}"
+            echo "web=true" >> "${GITHUB_OUTPUT}"
+            echo "mobile=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          CHANGED="$(git diff --name-only "${BEFORE_SHA}" "${HEAD_SHA}")"
+          echo "Changed files:"
+          echo "${CHANGED}"
+
+          COMMON_RE='^(buildLogic/|gradle/|build\.gradle\.kts$|gradle\.properties$|settings\.gradle\.kts$|\.github/workflows/deploy-staging\.yml$)'
+          SERVER_RE="^((server|shared/protos|shared/core)/)|${COMMON_RE}"
+          WEB_RE="^((webApp|shared/web|shared/app|shared/assets|shared/core|shared/map|shared/protos|shared/ui)/)|${COMMON_RE}"
+          MOBILE_RE="^((mobileWebApp|shared/mobile|shared/app|shared/assets|shared/core|shared/map|shared/protos|shared/ui)/)|${COMMON_RE}"
+
+          if grep -qE "${SERVER_RE}" <<< "${CHANGED}"; then
+            echo "server=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "server=false" >> "${GITHUB_OUTPUT}"
+          fi
+          if grep -qE "${WEB_RE}" <<< "${CHANGED}"; then
+            echo "web=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "web=false" >> "${GITHUB_OUTPUT}"
+          fi
+          if grep -qE "${MOBILE_RE}" <<< "${CHANGED}"; then
+            echo "mobile=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "mobile=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+  deploy-server:
+    name: Build and deploy server
+    needs: changes
+    if: ${{ needs.changes.outputs.server == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build server distribution
+        run: ./gradlew -Pcollectone.serverOnly=true :server:installDist --no-daemon --console=plain
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          credentials_json: ${{ secrets.COLLECT_ONE_STAGING_GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build container image and deploy to Cloud Run
+        env:
+          PROJECT_ID: ${{ vars.COLLECT_ONE_STAGING_GCP_PROJECT_ID }}
+          REGION: ${{ vars.COLLECT_ONE_STAGING_GCP_REGION }}
+          SERVICE_NAME: ${{ vars.COLLECT_ONE_STAGING_CLOUD_RUN_SERVICE }}
+          SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
+          IMAGE: ${{ vars.COLLECT_ONE_STAGING_ARTIFACT_IMAGE }}
+          SPANNER_INSTANCE_ID: ${{ vars.COLLECT_ONE_STAGING_SPANNER_INSTANCE }}
+          SPANNER_DATABASE_ID: ${{ vars.COLLECT_ONE_STAGING_SPANNER_DATABASE }}
+          WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
+          PASSLIST: ${{ secrets.COLLECT_ONE_STAGING_PASSLIST }}
+          EE_SA_JSON_B64: ${{ secrets.COLLECT_ONE_STAGING_EE_SERVICE_ACCOUNT_JSON_B64 || '' }}
+          BREVO_API_KEY: ${{ secrets.COLLECT_ONE_STAGING_BREVO_API_KEY || '' }}
+          EMAIL_FROM: ${{ secrets.COLLECT_ONE_STAGING_EMAIL_FROM || '' }}
+          WHISP_API_KEY: ${{ secrets.COLLECT_ONE_STAGING_WHISP_API_KEY || '' }}
+        run: |
+          STAGE_DIR="$(mktemp -d "${RUNNER_TEMP}/c1-server-image-XXXXXX")"
+          SERVER_ENV_FILE="$(mktemp "${RUNNER_TEMP}/c1-server-env-XXXXXX.yaml")"
+          chmod 0600 "${SERVER_ENV_FILE}"
+          trap 'rm -rf "${STAGE_DIR}" "${SERVER_ENV_FILE}"' EXIT
+
+          cat > "${STAGE_DIR}/Dockerfile" <<'EOF'
+          FROM eclipse-temurin:21-jre
+          COPY build/install/c1-server /app
+          ENV PORT=8080
+          EXPOSE 8080
+          ENTRYPOINT ["/app/bin/c1-server"]
+          EOF
+
+          mkdir -p "${STAGE_DIR}/build/install"
+          cp -r server/build/install/c1-server "${STAGE_DIR}/build/install/"
+
+          HAS_EE_KEY="false"
+          if [[ -n "${EE_SA_JSON_B64}" ]]; then
+            mkdir -p "${STAGE_DIR}/build/install/c1-server/secrets"
+            python3 - "${STAGE_DIR}/build/install/c1-server/secrets/ee-service-account.json" <<'PY'
+          import base64, os, pathlib, sys
+          dst = pathlib.Path(sys.argv[1])
+          dst.write_bytes(base64.b64decode(os.environ["EE_SA_JSON_B64"]))
+          os.chmod(dst, 0o400)
+          PY
+            HAS_EE_KEY="true"
+            echo "Staged Earth Engine service account key in server image."
+          fi
+
+          gcloud --quiet builds submit "${STAGE_DIR}" --tag "${IMAGE}" --project="${PROJECT_ID}"
+
+          python3 - "${SERVER_ENV_FILE}" "${HAS_EE_KEY}" <<'PY'
+          import json, os, sys
+
+          env_path, has_ee_key = sys.argv[1:3]
+          project_id = os.environ["PROJECT_ID"]
+          brevo_key = os.environ.get("BREVO_API_KEY", "").strip()
+          email_from = os.environ.get("EMAIL_FROM", "").strip()
+          whisp_key = os.environ.get("WHISP_API_KEY", "").strip()
+          data = {
+              "SPANNER_PROJECT_ID": project_id,
+              "SPANNER_INSTANCE_ID": os.environ["SPANNER_INSTANCE_ID"],
+              "SPANNER_DATABASE_ID": os.environ["SPANNER_DATABASE_ID"],
+              "AUTH_MODE": "firebase",
+              "FIREBASE_PROJECT_ID": project_id,
+              "EMAIL_FROM_NAME": "Collect One",
+              "EMAIL_MODE": "brevo" if brevo_key else "log",
+              "PUBLIC_WEB_URL": f"https://{os.environ['WEB_SITE']}.web.app",
+              "DEBUG_UI_ENABLED": "true",
+              "DEBUG_RESET_ENABLED": "false",
+              "MEDIA_BUCKET": f"{project_id}.appspot.com",
+              "MEDIA_PREFIX": "collect-one/media",
+          }
+          if email_from:
+              data["EMAIL_FROM"] = email_from
+          if has_ee_key == "true":
+              data["EE_SERVICE_ACCOUNT_FILE"] = "/app/secrets/ee-service-account.json"
+          if brevo_key:
+              data["BREVO_API_KEY"] = brevo_key
+          if whisp_key:
+              data["WHISP_API_KEY"] = whisp_key
+          with open(env_path, "w", encoding="utf-8") as out:
+              for k, v in data.items():
+                  out.write(f"{k}: {json.dumps(v)}\n")
+          PY
+
+          DEPLOY_ARGS=(
+            run deploy "${SERVICE_NAME}"
+            --image "${IMAGE}"
+            --region "${REGION}"
+            --project "${PROJECT_ID}"
+            --min-instances 1
+            --max-instances 1
+            --memory 1Gi
+            --env-vars-file "${SERVER_ENV_FILE}"
+            --allow-unauthenticated
+          )
+          if [[ -n "${PASSLIST}" ]]; then
+            DEPLOY_ARGS+=(--args="^;^--passlist=${PASSLIST}")
+          fi
+
+          gcloud --quiet "${DEPLOY_ARGS[@]}"
+          gcloud --quiet run services update-traffic "${SERVICE_NAME}" \
+            --to-latest \
+            --region "${REGION}" \
+            --project "${PROJECT_ID}"
+
+          curl -fsS "${SERVICE_URL}/health" >/dev/null || curl -fsS "${SERVICE_URL}/debug" >/dev/null
+          echo "### Server deployed" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Service: \`${SERVICE_NAME}\` (\`${REGION}\`)" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Health check: \`${SERVICE_URL}/health\` OK" >> "${GITHUB_STEP_SUMMARY}"
+
+  deploy-web:
+    name: Build and deploy web console (Wasm)
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Build webApp Wasm distribution
+        env:
+          SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
+          MOBILE_SITE: ${{ vars.COLLECT_ONE_STAGING_MOBILE_SITE }}
+          MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
+          WEB_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG }}
+        run: |
+          ./gradlew :webApp:wasmJsBrowserDistribution --no-daemon --console=plain \
+            -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
+            -PMOBILE_WEB_URL="https://${MOBILE_SITE}.web.app" \
+            -PDEV_SIGN_IN=true \
+            -PAPP_ENV=staging \
+            -PMAPBOX_ACCESS_TOKEN="${MAPBOX_ACCESS_TOKEN}" \
+            -PFIREBASE_WEB_CONFIG="${WEB_FIREBASE_CONFIG}"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          credentials_json: ${{ secrets.COLLECT_ONE_STAGING_GCP_SA_KEY }}
+
+      - name: Deploy web console to Firebase Hosting
+        env:
+          PROJECT_ID: ${{ vars.COLLECT_ONE_STAGING_GCP_PROJECT_ID }}
+          REGION: ${{ vars.COLLECT_ONE_STAGING_GCP_REGION }}
+          SERVICE_NAME: ${{ vars.COLLECT_ONE_STAGING_CLOUD_RUN_SERVICE }}
+          WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
+        run: |
+          CFG_FILE="${GITHUB_WORKSPACE}/webApp/.firebase-deploy-tmp.json"
+          trap 'rm -f "${CFG_FILE}"' EXIT
+          jq --arg site "${WEB_SITE}" --arg svc "${SERVICE_NAME}" --arg region "${REGION}" '
+            .hosting.site = $site
+            | .hosting.rewrites = ([
+                {source: "/debug", run: {serviceId: $svc, region: $region}},
+                {source: "/debug/**", run: {serviceId: $svc, region: $region}}
+              ] + (.hosting.rewrites // []))
+          ' webApp/firebase.json > "${CFG_FILE}"
+
+          (
+            cd webApp
+            npx --yes firebase-tools deploy \
+              --only hosting \
+              --config "${CFG_FILE}" \
+              --project "${PROJECT_ID}" \
+              --non-interactive
+          )
+          echo "### Web console deployed" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- URL: https://${WEB_SITE}.web.app" >> "${GITHUB_STEP_SUMMARY}"
+
+  deploy-mobile-web:
+    name: Build and deploy mobile web workbench (Wasm)
+    needs: changes
+    if: ${{ needs.changes.outputs.mobile == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Build mobileWebApp Wasm distribution
+        env:
+          SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
+          MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
+          MOBILE_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_MOBILE_FIREBASE_CONFIG }}
+        run: |
+          ./gradlew :mobileWebApp:wasmJsBrowserDistribution --no-daemon --console=plain \
+            -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
+            -PDEV_SIGN_IN=true \
+            -PAPP_ENV=staging \
+            -PMAPBOX_ACCESS_TOKEN="${MAPBOX_ACCESS_TOKEN}" \
+            -PFIREBASE_WEB_CONFIG="${MOBILE_FIREBASE_CONFIG}"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          credentials_json: ${{ secrets.COLLECT_ONE_STAGING_GCP_SA_KEY }}
+
+      - name: Deploy mobile web workbench to Firebase Hosting
+        env:
+          PROJECT_ID: ${{ vars.COLLECT_ONE_STAGING_GCP_PROJECT_ID }}
+          MOBILE_SITE: ${{ vars.COLLECT_ONE_STAGING_MOBILE_SITE }}
+        run: |
+          CFG_FILE="${GITHUB_WORKSPACE}/mobileWebApp/.firebase-deploy-tmp.json"
+          trap 'rm -f "${CFG_FILE}"' EXIT
+          jq --arg site "${MOBILE_SITE}" '.hosting.site = $site' \
+            mobileWebApp/firebase.json > "${CFG_FILE}"
+
+          (
+            cd mobileWebApp
+            npx --yes firebase-tools deploy \
+              --only hosting \
+              --config "${CFG_FILE}" \
+              --project "${PROJECT_ID}" \
+              --non-interactive
+          )
+          echo "### Mobile web workbench deployed" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- URL: https://${MOBILE_SITE}.web.app" >> "${GITHUB_STEP_SUMMARY}"
