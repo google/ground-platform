@@ -314,6 +314,7 @@
   <string name="app_features_lowercase">features</string>
   <!-- Heading above the survey's title at the top of the mobile survey sheet; shown in all caps. -->
   <string name="app_current_survey">Current survey</string>
+  <string name="app_filter_all">All</string>
   <!-- Accessibility label. %1$s = map layer name. -->
   <string name="app_expand_dataset">Expand %1$s</string>
   <!-- Accessibility label. %1$s = map layer name. -->

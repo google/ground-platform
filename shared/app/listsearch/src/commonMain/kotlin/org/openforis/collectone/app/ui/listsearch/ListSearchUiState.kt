@@ -27,10 +27,14 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 data class ListSearchUiState(
   val query: String = "",
   /**
-   * Label of the workflow status the list is filtered to across every dataset (e.g. `"Pending"`),
-   * or `null` when all statuses are shown.
+   * Label of the first selected workflow status across every dataset (e.g. `"Pending"`), or `null`
+   * when all statuses are shown.
    */
   val selectedStatus: String? = null,
+  /**
+   * Labels of all selected workflow statuses (multi-select). Empty when all statuses are shown.
+   */
+  val selectedStatuses: Set<String> = setOfNotNull(selectedStatus),
   /**
    * One chip per distinct status label across every dataset of the active survey, sorted
    * alphabetically, with the one matching [selectedStatus] selected. Empty when the survey does not

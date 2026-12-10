@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -94,24 +95,34 @@ internal fun SwitchDownloadedSurveysSubScreen(
       currentSurveyFirst(downloadedSurveys, activeSurveyId)
     }
 
-  Column(
-    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(14.dp),
-  ) {
-    SwitchDownloadedSurveysHeader(count = downloadedList.size, onBack = onBack)
+  Box(modifier = Modifier.fillMaxSize()) {
+    Column(
+      modifier =
+        Modifier.fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+      SwitchDownloadedSurveysHeader(count = downloadedList.size, onBack = onBack)
 
-    downloadedList.forEach { survey ->
-      DownloadedSurveyCard(
-        survey = survey,
-        isActive = survey.id == activeSurveyId,
-        onClick = { onOpenSurvey(survey.id) },
-      )
+      downloadedList.forEach { survey ->
+        DownloadedSurveyCard(
+          survey = survey,
+          isActive = survey.id == activeSurveyId,
+          onClick = { onOpenSurvey(survey.id) },
+        )
+      }
     }
 
     Button(
       onClick = onBrowseMoreSurveys,
-      modifier = Modifier.fillMaxWidth().height(48.dp),
+      modifier =
+        Modifier.align(Alignment.BottomCenter)
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 16.dp)
+          .height(48.dp),
       shape = MaterialTheme.shapes.medium,
+      elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 8.dp),
     ) {
       Icon(
         imageVector = Icons.Outlined.Download,

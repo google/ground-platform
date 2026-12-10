@@ -88,6 +88,7 @@ fun QuestionControlCard(
   var hasFocus by remember(control.canonicalPath) { mutableStateOf(false) }
   var hasBlurred by remember(control.canonicalPath) { mutableStateOf(false) }
 
+  val isImmersive = LocalImmersiveQuestionLayout.current != null
   Column(
     modifier =
       modifier
@@ -96,8 +97,8 @@ fun QuestionControlCard(
           if (hasFocus && !it.hasFocus) hasBlurred = true
           hasFocus = it.hasFocus
         }
-        .padding(vertical = 4.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+        .padding(vertical = if (isImmersive) 0.dp else 4.dp),
+    verticalArrangement = Arrangement.spacedBy(if (isImmersive) 8.dp else 12.dp),
   ) {
     QuestionPromptHeader(
       control = control,
@@ -147,28 +148,33 @@ private fun QuestionPromptHeader(
     QuestionMetadataBadges(fieldState)
   }
 
-  Row(verticalAlignment = Alignment.Top) {
-    Text(
-      text =
-        if (fieldState.isRequired && !isIncompatible) {
-          stringResource(Res.string.forms_required_label, labelText)
-        } else {
-          labelText
-        },
-      style =
-        MaterialTheme.typography.titleMedium.copy(
-          fontWeight = FontWeight.Bold,
-          color = colors.onSurface,
-        ),
-      modifier = Modifier.weight(1f),
-    )
-  }
+  Column(
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Row(verticalAlignment = Alignment.Top) {
+      Text(
+        text =
+          if (fieldState.isRequired && !isIncompatible) {
+            stringResource(Res.string.forms_required_label, labelText)
+          } else {
+            labelText
+          },
+        style =
+          MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.Bold,
+            color = colors.onSurface,
+          ),
+        modifier = Modifier.weight(1f),
+      )
+    }
 
-  if (hintText != null) {
-    Text(
-      text = hintText,
-      style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant),
-    )
+    if (hintText != null) {
+      Text(
+        text = hintText,
+        style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant),
+      )
+    }
   }
 
   if (guidanceText != null) {

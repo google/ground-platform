@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.StraightLineVector
+import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_data_collection_form_fallback_title
 import org.openforis.collectone.app.resources.app_discard_collected_data_confirm
@@ -197,6 +198,7 @@ private fun DataCollectionFormRunnerContent(
   modifier: Modifier = Modifier,
 ) {
   val mediaCaptureHandler = remember { PlatformMediaCaptureHandler() }
+  val geoLocationSource = org.openforis.collectone.ui.LocalGeoLocationSource.current
   androidx.compose.runtime.CompositionLocalProvider(
     org.openforis.collectone.ui.geo.LocalGeoPointMapViewport provides
       { viewportState ->
@@ -209,10 +211,23 @@ private fun DataCollectionFormRunnerContent(
         controller = controller,
         onClose = onClose,
         onSubmitted = { result: FinalizationResult.Success ->
+          // Capture the live device location at the moment Submit is pressed (not at start).
+          val fix = geoLocationSource.currentFix.value
+          val submissionLocation =
+            fix?.let {
+              DeviceLocationSnapshot(
+                latitude = it.latitude,
+                longitude = it.longitude,
+                gnssAccuracyMeters = it.accuracyMeters,
+                altitudeMeters = it.altitudeMeters,
+                isKnown = true,
+              )
+            }
           actions.completeActiveFormSubmission(
             recordInstance = result.recordInstance,
             entityStates = result.entityStates,
             showConfirmation = true,
+            submissionLocation = submissionLocation,
           )
         },
         headerOverline = surveyTitle,

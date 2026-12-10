@@ -72,11 +72,21 @@ private fun setCustomLocale(tag: String?): Unit =
 private fun patchNavigatorLanguages(): Unit =
   js(
     """{
-    const original = Object.getOwnPropertyDescriptor(Navigator.prototype, 'languages');
-    Object.defineProperty(Navigator.prototype, 'languages', Object.assign({}, original, {
-      get: function () {
-        return window.__customLocale ? [window.__customLocale] : original.get.apply(this);
-      },
-    }));
+    const origLanguages = Object.getOwnPropertyDescriptor(Navigator.prototype, 'languages');
+    if (origLanguages && origLanguages.get) {
+      Object.defineProperty(Navigator.prototype, 'languages', Object.assign({}, origLanguages, {
+        get: function () {
+          return window.__customLocale ? [window.__customLocale] : origLanguages.get.apply(this);
+        },
+      }));
+    }
+    const origLanguage = Object.getOwnPropertyDescriptor(Navigator.prototype, 'language');
+    if (origLanguage && origLanguage.get) {
+      Object.defineProperty(Navigator.prototype, 'language', Object.assign({}, origLanguage, {
+        get: function () {
+          return window.__customLocale || origLanguage.get.apply(this);
+        },
+      }));
+    }
   }"""
   )

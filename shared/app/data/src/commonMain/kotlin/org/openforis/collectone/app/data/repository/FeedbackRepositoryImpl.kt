@@ -95,6 +95,7 @@ class FeedbackRepositoryImpl(
           ),
         screenshot_sha256 = screenshotSha256,
         screenshot_mime_type = screenshotMimeType,
+        anonymous = draft.anonymous,
       )
 
     store.transaction {

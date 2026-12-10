@@ -72,6 +72,7 @@ fun ProvideFeedbackBottomSheet(
   var category by remember(session) { mutableStateOf(FeedbackCategory.BUG) }
   var description by remember(session) { mutableStateOf("") }
   var attachScreenshot by remember(session) { mutableStateOf(session.screenshot != null) }
+  var submitAnonymously by remember(session) { mutableStateOf(false) }
   val screenshotPreview =
     remember(session.screenshot) { session.screenshot?.let { decodeScreenshotBitmap(it.bytes) } }
 
@@ -117,6 +118,12 @@ fun ProvideFeedbackBottomSheet(
         )
       }
 
+      AnonymousSubmissionRow(
+        anonymous = submitAnonymously,
+        enabled = !isSubmitting,
+        onToggle = { submitAnonymously = it },
+      )
+
       DiagnosticsCard(uiElementId = session.uiElementId, diagnostics = session.diagnostics)
 
       FeedbackActionRow(
@@ -131,6 +138,7 @@ fun ProvideFeedbackBottomSheet(
               uiElementId = session.uiElementId,
               diagnostics = session.diagnostics,
               screenshot = if (attachScreenshot) session.screenshot else null,
+              anonymous = submitAnonymously,
             )
           )
         },
@@ -244,6 +252,48 @@ private fun ScreenshotAttachmentRow(
               .testTag("feedback_screenshot_preview"),
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun AnonymousSubmissionRow(
+  anonymous: Boolean,
+  enabled: Boolean,
+  onToggle: (Boolean) -> Unit,
+) {
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Column(
+        modifier = Modifier.weight(1f).padding(end = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Text(text = "Submit anonymously", style = MaterialTheme.typography.bodyMedium)
+        Text(
+          text =
+            if (anonymous) {
+              "Your email will not be recorded with this report."
+            } else {
+              "Your email will be saved so we can follow up."
+            },
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      Switch(
+        checked = anonymous,
+        onCheckedChange = onToggle,
+        enabled = enabled,
+        modifier = Modifier.testTag("feedback_anonymous_switch"),
+      )
     }
   }
 }

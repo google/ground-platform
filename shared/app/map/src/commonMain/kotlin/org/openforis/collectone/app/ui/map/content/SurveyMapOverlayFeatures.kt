@@ -81,6 +81,22 @@ internal object SurveyMapOverlayFeatures {
         )
       markers +=
         MapMarker(
+          "${SurveyMapIds.NAVIGATION}-heading",
+          from,
+          MarkerAnchor.CENTER,
+        ) to SurveyMarker.NavigationHeadingArrow(bearingDegrees = v.bearingDegrees.toDouble())
+      markers +=
+        MapMarker(
+          "${SurveyMapIds.NAVIGATION}-destination",
+          to,
+          MarkerAnchor.BOTTOM,
+        ) to
+          SurveyMarker.NavigationDestinationPin(
+            title = navigation.targetTitle,
+            hasArrived = v.hasArrived,
+          )
+      markers +=
+        MapMarker(
           SurveyMapIds.NAVIGATION,
           LatLng((from.latitude + to.latitude) / 2.0, (from.longitude + to.longitude) / 2.0),
           MarkerAnchor.CENTER,

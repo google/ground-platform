@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import org.openforis.collectone.ui.resources.forms_edit
 import org.openforis.collectone.ui.resources.forms_form_finalized
 import org.openforis.collectone.ui.resources.forms_invalid_badge
 import org.openforis.collectone.ui.resources.forms_issue_count
+import org.openforis.collectone.ui.resources.forms_location_metadata_notice
 import org.openforis.collectone.ui.resources.forms_ready_to_submit
 import org.openforis.collectone.ui.resources.forms_review_answers
 import org.openforis.collectone.ui.resources.forms_review_answers_hint
@@ -120,8 +122,41 @@ internal fun FormSummaryScreenContent(controller: FormRunnerViewModel) {
       SubmissionResultBanner(subResult, controller)
     }
 
+    LocationMetadataNoticeBanner()
+
     // Every relevant question, one card per standalone question, repeat entry, and page group.
     reviewSections.forEach { section -> ReviewSectionCard(section, controller) }
+  }
+}
+
+@Composable
+private fun LocationMetadataNoticeBanner() {
+  val colors = MaterialTheme.colorScheme
+  Card(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    colors =
+      CardDefaults.cardColors(
+        containerColor = colors.surfaceContainerLow,
+        contentColor = colors.onSurfaceVariant,
+      ),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.LocationOn,
+        contentDescription = null,
+        tint = colors.primary,
+        modifier = Modifier.size(18.dp),
+      )
+      Text(
+        text = stringResource(Res.string.forms_location_metadata_notice),
+        style = MaterialTheme.typography.bodySmall.copy(color = colors.onSurfaceVariant),
+      )
+    }
   }
 }
 

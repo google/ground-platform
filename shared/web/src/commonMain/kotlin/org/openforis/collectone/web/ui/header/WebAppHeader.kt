@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
@@ -68,6 +69,7 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_more_options
+import org.openforis.collectone.web.ui.common.LocalOpenWebFeedback
 import org.openforis.collectone.web.ui.common.WebAboutDialog
 import org.openforis.collectone.web.ui.common.WebCompactLanguageSelector
 import org.openforis.collectone.web.ui.common.WebHeaderContext
@@ -286,50 +288,11 @@ private fun WebHeaderOverflowMenu(
         }
       }
       if (showAppItems) {
-        DropdownMenuItem(
-          text = { Text(stringResource(AppRes.string.app_manage_organizations)) },
-          leadingIcon = {
-            Icon(
-              imageVector = Icons.Outlined.Groups,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          },
-          onClick = {
-            expanded = false
-            headerActions.openOrganizations()
-          },
-        )
-        if (uiState.isPlatformAdmin) {
-          DropdownMenuItem(
-            text = { Text(stringResource(AppRes.string.app_admin_panel)) },
-            leadingIcon = {
-              Icon(
-                imageVector = Icons.Outlined.AdminPanelSettings,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-            },
-            onClick = {
-              expanded = false
-              headerActions.openAdminPanel()
-            },
-          )
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        DropdownMenuItem(
-          text = { Text(stringResource(AppRes.string.app_about)) },
-          leadingIcon = {
-            Icon(
-              imageVector = Icons.Outlined.Info,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          },
-          onClick = {
-            expanded = false
-            isAboutOpen = true
-          },
+        WebOverflowAppMenuItems(
+          isPlatformAdmin = uiState.isPlatformAdmin,
+          headerActions = headerActions,
+          onDismiss = { expanded = false },
+          onOpenAbout = { isAboutOpen = true },
         )
       }
     }
@@ -340,6 +303,77 @@ private fun WebHeaderOverflowMenu(
       onOpenLiveMetrics = headerActions::openImpact,
     )
   }
+}
+
+@Composable
+private fun WebOverflowAppMenuItems(
+  isPlatformAdmin: Boolean,
+  headerActions: WebAppHeaderActions,
+  onDismiss: () -> Unit,
+  onOpenAbout: () -> Unit,
+) {
+  DropdownMenuItem(
+    text = { Text(stringResource(AppRes.string.app_manage_organizations)) },
+    leadingIcon = {
+      Icon(
+        imageVector = Icons.Outlined.Groups,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    },
+    onClick = {
+      onDismiss()
+      headerActions.openOrganizations()
+    },
+  )
+  if (isPlatformAdmin) {
+    DropdownMenuItem(
+      text = { Text(stringResource(AppRes.string.app_admin_panel)) },
+      leadingIcon = {
+        Icon(
+          imageVector = Icons.Outlined.AdminPanelSettings,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+      },
+      onClick = {
+        onDismiss()
+        headerActions.openAdminPanel()
+      },
+    )
+  }
+  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+  val openWebFeedback = LocalOpenWebFeedback.current
+  if (openWebFeedback != null) {
+    DropdownMenuItem(
+      text = { Text("Send feedback") },
+      leadingIcon = {
+        Icon(
+          imageVector = Icons.Outlined.Feedback,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+      },
+      onClick = {
+        onDismiss()
+        openWebFeedback()
+      },
+    )
+  }
+  DropdownMenuItem(
+    text = { Text(stringResource(AppRes.string.app_about)) },
+    leadingIcon = {
+      Icon(
+        imageVector = Icons.Outlined.Info,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    },
+    onClick = {
+      onDismiss()
+      onOpenAbout()
+    },
+  )
 }
 
 /**

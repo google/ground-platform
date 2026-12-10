@@ -119,7 +119,7 @@ class ListSearchViewModel(
   /** Session (non-persisted, except the query and status filter) state. */
   private data class Session(
     val query: String = "",
-    val selectedStatus: String? = null,
+    val selectedStatuses: Set<String> = emptySet(),
     val isSearchingPlaces: Boolean = false,
     val geocoderPlaces: List<SurveyPlaceItem> = emptyList(),
   )
@@ -147,7 +147,7 @@ class ListSearchViewModel(
     MutableStateFlow(
       Session(
         query = savedState[QUERY_KEY] ?: "",
-        selectedStatus = savedState.get<String?>(STATUS_FILTER_KEY)?.takeIf { it.isNotBlank() },
+        selectedStatuses = decodeSavedStatuses(savedState.get<String?>(STATUS_FILTER_KEY)),
       )
     )
 
@@ -160,7 +160,7 @@ class ListSearchViewModel(
 
   init {
     saveInto(savedState, QUERY_KEY, session) { it.query }
-    saveInto(savedState, STATUS_FILTER_KEY, session) { it.selectedStatus }
+    saveInto(savedState, STATUS_FILTER_KEY, session) { encodeSavedStatuses(it.selectedStatuses) }
     var previousSurveyId = data.value.activeSurveyId
     viewModelScope.launch {
       data.collect { latest ->
@@ -169,7 +169,7 @@ class ListSearchViewModel(
             latest.activeSurveyId.isNotEmpty() &&
             latest.activeSurveyId != previousSurveyId
         ) {
-          session.update { it.copy(selectedStatus = null) }
+          session.update { it.copy(selectedStatuses = emptySet()) }
         }
         previousSurveyId = latest.activeSurveyId
         publish()
@@ -193,19 +193,20 @@ class ListSearchViewModel(
       } else {
         content.entities.surveyStatusFilterChips(
           configuredOptions = configuredStatusOptions(content),
-          selectedStatus = session.selectedStatus,
+          selectedStatuses = session.selectedStatuses,
         )
       }
     // No chip is selected in a survey that does not use status, so a status kept from another
     // survey filters nothing there.
-    val selectedStatus = statusFilterChips.firstOrNull { it.isSelected }?.status
+    val selectedStatuses = statusFilterChips.filter { it.isSelected }.map { it.status }.toSet()
+    val selectedStatus = selectedStatuses.firstOrNull()
     val matchedIds = HashSet<String>()
     val entityGroups = mutableListOf<EntityDatasetFeaturesGroup>()
 
     content.entities
       .groupBy { it.datasetId.ifBlank { it.datasetName } }
       .forEach { (datasetKey, allDatasetEntities) ->
-        val matched = matchingEntities(allDatasetEntities, session.query, selectedStatus)
+        val matched = matchingEntities(allDatasetEntities, session.query, selectedStatuses)
         if (matched.isEmpty()) return@forEach
         matched.forEach { matchedIds += it.id }
         val first = allDatasetEntities.first()
@@ -224,6 +225,7 @@ class ListSearchViewModel(
     return ListSearchUiState(
       query = session.query,
       selectedStatus = selectedStatus,
+      selectedStatuses = selectedStatuses,
       statusFilterChips = statusFilterChips,
       isOnline = data.isOnline,
       isSearchingPlaces = session.isSearchingPlaces,
@@ -250,13 +252,13 @@ class ListSearchViewModel(
   private fun matchingEntities(
     entities: List<GeospatialEntityItem>,
     query: String,
-    selectedStatus: String?,
+    selectedStatuses: Set<String>,
   ): List<GeospatialEntityItem> {
     val statusFiltered =
-      if (selectedStatus.isNullOrBlank()) {
+      if (selectedStatuses.isEmpty()) {
         entities
       } else {
-        entities.filter { it.matchesStatusFilter(selectedStatus) }
+        entities.filter { entity -> selectedStatuses.any { entity.matchesStatusFilter(it) } }
       }
     val q = query.trim()
     if (q.isEmpty()) return statusFiltered
@@ -296,20 +298,23 @@ class ListSearchViewModel(
 
   override fun updateStatusFilter(status: String?) {
     val resolved = resolveStatusLabel(status)
-    updateSession { it.copy(selectedStatus = resolved) }
+    updateSession { it.copy(selectedStatuses = setOfNotNull(resolved)) }
   }
 
   override fun toggleStatusFilter(status: String) {
     val resolved = resolveStatusLabel(status) ?: return
+    val resolvedKey = statusLabelKey(resolved)
     updateSession { current ->
-      val isActive =
-        current.selectedStatus?.let { statusLabelKey(it) == statusLabelKey(resolved) } == true
-      current.copy(selectedStatus = if (isActive) null else resolved)
+      val existing = current.selectedStatuses.firstOrNull { statusLabelKey(it) == resolvedKey }
+      val next =
+        if (existing != null) current.selectedStatuses - existing
+        else current.selectedStatuses + resolved
+      current.copy(selectedStatuses = next)
     }
   }
 
   override fun clearStatusFilter() {
-    updateSession { it.copy(selectedStatus = null) }
+    updateSession { it.copy(selectedStatuses = emptySet()) }
   }
 
   /** Clears the active status filter when switching surveys. */
@@ -393,5 +398,17 @@ class ListSearchViewModel(
   private companion object {
     const val QUERY_KEY = "listSearchQuery"
     const val STATUS_FILTER_KEY = "listSearchStatusFilter"
+    const val STATUS_SEPARATOR = "\n"
+
+    fun encodeSavedStatuses(statuses: Set<String>): String? =
+      statuses.takeIf { it.isNotEmpty() }?.joinToString(STATUS_SEPARATOR)
+
+    fun decodeSavedStatuses(raw: String?): Set<String> =
+      raw
+        ?.split(STATUS_SEPARATOR)
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.toSet()
+        .orEmpty()
   }
 }

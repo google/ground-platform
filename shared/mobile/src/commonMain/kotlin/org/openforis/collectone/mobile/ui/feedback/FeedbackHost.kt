@@ -20,6 +20,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +47,15 @@ import org.openforis.collectone.ui.feedback.LocalFeedbackTargetRegistry
 const val EXTRA_LONG_PRESS_TIMEOUT_MS = 1_500L
 
 /**
+ * Trigger exposed by [FeedbackHost] so menu items (such as the mobile navigation drawer) can open
+ * the in-app feedback sheet directly with an optional explicit [uiElementId].
+ */
+val LocalOpenFeedback: ProvidableCompositionLocal<((uiElementId: String?) -> Unit)?> =
+  compositionLocalOf {
+    null
+  }
+
+/**
  * Root wrapper that observes stationary extra-long presses across [content], captures a pre-sheet
  * screenshot, resolves the innermost static [FeedbackTargetRegistry] element ID, and opens
  * [ProvideFeedbackBottomSheet].
@@ -67,10 +78,15 @@ fun FeedbackHost(
   var activeSession by remember { mutableStateOf<FeedbackSession?>(null) }
   var isSubmitting by remember { mutableStateOf(false) }
 
-  fun openFeedbackAt(positionInRoot: Offset) {
+  fun openFeedback(explicitElementId: String? = null, positionInRoot: Offset? = null) {
     if (activeSession != null) return
-    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-    val elementId = registry.findTargetAt(positionInRoot) ?: fallbackElementId()
+    if (positionInRoot != null) {
+      runCatching { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+    }
+    val elementId =
+      explicitElementId?.takeIf { it.isNotBlank() }
+        ?: positionInRoot?.let { registry.findTargetAt(it) }
+        ?: fallbackElementId()
     scope.launch {
       val screenshot = runCatching { screenCapture.capture() }.getOrNull()
       val diagnostics = deviceInfoProvider.diagnostics()
@@ -83,47 +99,18 @@ fun FeedbackHost(
     }
   }
 
-  CompositionLocalProvider(LocalFeedbackTargetRegistry provides registry) {
+  CompositionLocalProvider(
+    LocalFeedbackTargetRegistry provides registry,
+    LocalOpenFeedback provides { elementId -> openFeedback(explicitElementId = elementId) },
+  ) {
     Box(
       modifier =
-        modifier.fillMaxSize().pointerInput(holdDurationMs) {
-          val touchSlop = viewConfiguration.touchSlop
-          awaitPointerEventScope {
-            var pendingJob: Job? = null
-            var downPosition: Offset? = null
-            var activePointerId: Long? = null
-            while (true) {
-              val event = awaitPointerEvent(PointerEventPass.Initial)
-              val pressed = event.changes.filter { it.pressed }
-              if (pressed.size != 1 || activeSession != null) {
-                pendingJob?.cancel()
-                pendingJob = null
-                downPosition = null
-                activePointerId = null
-                continue
-              }
-              val change = pressed.single()
-              if (activePointerId == null) {
-                activePointerId = change.id.value
-                downPosition = change.position
-                val triggerPos = change.position
-                pendingJob = scope.launch {
-                  delay(holdDurationMs)
-                  openFeedbackAt(triggerPos)
-                }
-              } else if (
-                activePointerId != change.id.value ||
-                  (downPosition != null &&
-                    (change.position - downPosition).getDistance() > touchSlop)
-              ) {
-                pendingJob?.cancel()
-                pendingJob = null
-                downPosition = null
-                activePointerId = null
-              }
-            }
-          }
-        }
+        modifier.fillMaxSize().observeExtraLongPress(
+          holdDurationMs = holdDurationMs,
+          isBlocked = { activeSession != null },
+          scope = scope,
+          onTrigger = { pos -> openFeedback(positionInRoot = pos) },
+        )
     ) {
       content()
 
@@ -155,3 +142,46 @@ fun FeedbackHost(
     }
   }
 }
+
+private fun Modifier.observeExtraLongPress(
+  holdDurationMs: Long,
+  isBlocked: () -> Boolean,
+  scope: kotlinx.coroutines.CoroutineScope,
+  onTrigger: (Offset) -> Unit,
+): Modifier =
+  pointerInput(holdDurationMs) {
+    val touchSlop = viewConfiguration.touchSlop
+    awaitPointerEventScope {
+      var pendingJob: Job? = null
+      var downPosition: Offset? = null
+      var activePointerId: Long? = null
+      fun reset() {
+        pendingJob?.cancel()
+        pendingJob = null
+        downPosition = null
+        activePointerId = null
+      }
+      while (true) {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        val pressed = event.changes.filter { it.pressed }
+        if (pressed.size != 1 || isBlocked()) {
+          reset()
+          continue
+        }
+        val change = pressed.single()
+        if (activePointerId == null) {
+          activePointerId = change.id.value
+          downPosition = change.position
+          val triggerPos = change.position
+          pendingJob = scope.launch {
+            delay(holdDurationMs)
+            onTrigger(triggerPos)
+          }
+        } else {
+          val start = downPosition
+          val movedTooFar = start != null && (change.position - start).getDistance() > touchSlop
+          if (activePointerId != change.id.value || movedTooFar) reset()
+        }
+      }
+    }
+  }

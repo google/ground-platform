@@ -36,8 +36,10 @@ import org.openforis.collectone.app.domain.model.StatusFilterChip
 import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_features_lowercase
+import org.openforis.collectone.app.resources.app_filter_all
 import org.openforis.collectone.app.resources.app_showing_first_features
 import org.openforis.collectone.app.ui.common.CompactFilterChip
+import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
@@ -86,18 +88,45 @@ internal fun DatasetGroupsSection(
  * a chip filters every dataset to the entities with that status.
  */
 @Composable
-internal fun StatusFilterChipRow(chips: List<StatusFilterChip>, onToggleStatus: (String) -> Unit) {
+internal fun StatusFilterChipRow(
+  chips: List<StatusFilterChip>,
+  onToggleStatus: (String) -> Unit,
+  onClearStatusFilter: () -> Unit = {},
+  isSidePanel: Boolean = false,
+) {
+  val allSelected = chips.none { it.isSelected }
+  val allLabel = stringResource(Res.string.app_filter_all)
   Row(
     modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(if (isSidePanel) 6.dp else 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    chips.forEach { chip ->
+    if (isSidePanel) {
       CompactFilterChip(
-        selected = chip.isSelected,
-        onClick = { onToggleStatus(chip.status) },
-        label = chip.status,
+        selected = allSelected,
+        onClick = onClearStatusFilter,
+        label = allLabel,
       )
+      chips.forEach { chip ->
+        CompactFilterChip(
+          selected = chip.isSelected,
+          onClick = { onToggleStatus(chip.status) },
+          label = chip.status,
+        )
+      }
+    } else {
+      FlatFilterChip(
+        selected = allSelected,
+        onClick = onClearStatusFilter,
+        label = allLabel,
+      )
+      chips.forEach { chip ->
+        FlatFilterChip(
+          selected = chip.isSelected,
+          onClick = { onToggleStatus(chip.status) },
+          label = chip.status,
+        )
+      }
     }
   }
 }

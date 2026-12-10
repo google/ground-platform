@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.RecordInstance
+import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
@@ -87,9 +88,15 @@ internal class WebDataCollectionActions(
     recordInstance: RecordInstance?,
     entityStates: List<EntityState>?,
     showConfirmation: Boolean,
+    submissionLocation: DeviceLocationSnapshot?,
   ) {
     if (isDrawingUnfinished()) return
-    delegate.completeActiveFormSubmission(recordInstance, entityStates, showConfirmation)
+    delegate.completeActiveFormSubmission(
+      recordInstance,
+      entityStates,
+      showConfirmation,
+      submissionLocation,
+    )
   }
 }
 

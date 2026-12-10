@@ -27,10 +27,15 @@ import org.openforis.collectone.mobile.services.ConnectivityMonitor
  * validated internet connection.
  */
 class AndroidConnectivityMonitor(context: Context) : ConnectivityMonitor {
-  private val connectivityManager =
+  private val connectivityManager: ConnectivityManager? =
     context.applicationContext.getSystemService(ConnectivityManager::class.java)
 
   override fun start(onChange: (isOnline: Boolean) -> Unit): () -> Unit {
+    val manager = connectivityManager
+    if (manager == null) {
+      onChange(true)
+      return {}
+    }
     // Network callbacks arrive on a background thread; report on the main thread.
     val main = Handler(Looper.getMainLooper())
     val report = { isOnline: Boolean -> main.post { onChange(isOnline) } }
@@ -44,18 +49,23 @@ class AndroidConnectivityMonitor(context: Context) : ConnectivityMonitor {
           report(false)
         }
       }
-    onChange(isOnlineNow())
-    connectivityManager.registerDefaultNetworkCallback(callback)
+    onChange(isOnlineNow(manager))
+    // Some Android 11/12 devices (notably Samsung builds) can throw SecurityException from
+    // registerDefaultNetworkCallback; fall back cleanly instead of crashing on launch.
+    val registered = runCatching { manager.registerDefaultNetworkCallback(callback) }.isSuccess
     return {
-      connectivityManager.unregisterNetworkCallback(callback)
+      if (registered) {
+        runCatching { manager.unregisterNetworkCallback(callback) }
+      }
       main.removeCallbacksAndMessages(null)
     }
   }
 
-  private fun isOnlineNow(): Boolean =
-    connectivityManager.activeNetwork
-      ?.let(connectivityManager::getNetworkCapabilities)
-      ?.isOnline() == true
+  private fun isOnlineNow(manager: ConnectivityManager): Boolean =
+    runCatching {
+        manager.activeNetwork?.let(manager::getNetworkCapabilities)?.isOnline() == true
+      }
+      .getOrDefault(true)
 
   private fun NetworkCapabilities.isOnline(): Boolean =
     hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&

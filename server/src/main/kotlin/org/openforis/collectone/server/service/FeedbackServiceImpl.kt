@@ -42,7 +42,7 @@ class FeedbackServiceImpl(
       return SubmitFeedbackResponse(commit_timestamp = store.watermark())
     }
     request.mutations.forEach(::validateMutation)
-    val reporterUserId = currentCaller().userId
+    val caller = currentCaller()
     val committed = store.write { tx ->
       val maxSeqByClient = mutableMapOf<String, Long>()
       request.mutations.map { mutation ->
@@ -77,7 +77,9 @@ class FeedbackServiceImpl(
               screenshot_sha256 = mutation.screenshot_sha256,
               screenshot_mime_type = mutation.screenshot_mime_type,
               screenshot_media_uri = mediaUri,
-              reporter_user_id = reporterUserId,
+              reporter_user_id = if (mutation.anonymous) "" else caller.userId,
+              reporter_email = if (mutation.anonymous) "" else caller.email.trim(),
+              anonymous = mutation.anonymous,
               client_timestamp = mutation.client_timestamp,
             )
           )

@@ -303,6 +303,17 @@ private fun rememberSurveyBottomSheetState(
       confirmValueChange = confirmSheetValueChange,
       skipHiddenState = false,
     )
+  // Guard against Material 3's AnchoredDraggableState.updateAnchors snapping currentValue to
+  // Hidden when sheetPeekHeight shifts mid-drag (e.g., dragging all the way up then back down).
+  LaunchedEffect(sheetState, listDocking) {
+    snapshotFlow { sheetState.currentValue }
+      .collect { current ->
+        if (current == SheetValue.Hidden) {
+          listDocking.detent = ListSheetDetent.COLLAPSED
+          runCatching { sheetState.partialExpand() }
+        }
+      }
+  }
   SyncSheetExpansionState(
     sheetState = sheetState,
     mapUiState = mapUiState,
@@ -474,16 +485,18 @@ private fun SurveyMapScaffoldBody(
     )
     if (chromeState.isSelectingArea) return@BoxWithConstraints
 
+    val isNavigating = uiState.map.wayfinding.activeNavigation != null
     SurveyMapTopOverlays(
       uiState = uiState.main,
       mapUiState = uiState.map,
       mapImageryUiState = uiState.mapImagery,
       mapActions = actions.map,
       wayfindingActions = actions.wayfinding,
+      topInset = chromeState.topInset,
       modifier =
         Modifier.align(Alignment.TopCenter)
           .fillMaxWidth()
-          .padding(top = chromeState.topSearchBarReservedHeight),
+          .padding(top = if (isNavigating) 0.dp else chromeState.topSearchBarReservedHeight),
     )
 
     Box(
@@ -510,7 +523,7 @@ private fun SurveyMapScaffoldBody(
       }
     }
 
-    if (!chromeState.isSearchScreenOpen) {
+    if (!chromeState.isSearchScreenOpen && !isNavigating) {
       MobileMapSearchBar(
         uiState = uiState.main,
         actions = actions.main,
@@ -531,6 +544,7 @@ private fun SurveyMapTopOverlays(
   mapImageryUiState: SurveyMapImageryUiState,
   mapActions: SurveyMapActions,
   wayfindingActions: SurveyMapWayfindingActions,
+  topInset: Dp,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier) {
@@ -540,6 +554,7 @@ private fun SurveyMapTopOverlays(
         navState = activeNav,
         isDarkTheme = uiState.isDarkTheme,
         actions = wayfindingActions,
+        topInset = topInset,
       )
     }
 

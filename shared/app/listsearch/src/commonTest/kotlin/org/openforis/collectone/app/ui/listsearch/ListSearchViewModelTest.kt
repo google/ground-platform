@@ -206,9 +206,16 @@ class ListSearchViewModelTest {
     assertNull(uiState.selectedStatus)
     assertEquals(5, uiState.entities.size)
 
-    // Selecting another status replaces the active one.
+    // Selecting another status adds it to the active multi-select filter.
     viewModel.toggleStatusFilter("Pending")
     viewModel.toggleStatusFilter("In progress")
+    assertEquals(setOf("Pending", "In progress"), uiState.selectedStatuses)
+    assertTrue(uiState.entities.isNotEmpty())
+    assertTrue(uiState.entities.all { it.workflowStatus in setOf("Pending", "In progress") })
+
+    // Toggling one status off leaves the other active.
+    viewModel.toggleStatusFilter("Pending")
+    assertEquals(setOf("In progress"), uiState.selectedStatuses)
     assertEquals("In progress", uiState.selectedStatus)
     assertTrue(uiState.entities.isNotEmpty())
     assertTrue(uiState.entities.all { it.workflowStatus == "In progress" })

@@ -30,12 +30,26 @@ import openforis.collectone.v1.forms.GeoPoint
  * the question and coming back.
  */
 class GeoEditState {
-  /** Latitude offset of the map center from the GPS fix, in degrees (0 when following GPS). */
+  /** Latitude offset of the map center from the anchor, in degrees (0 when following GPS). */
   var panOffsetLat: Double by mutableStateOf(0.0)
     private set
 
-  /** Longitude offset of the map center from the GPS fix, in degrees (0 when following GPS). */
+  /** Longitude offset of the map center from the anchor, in degrees (0 when following GPS). */
   var panOffsetLon: Double by mutableStateOf(0.0)
+    private set
+
+  /**
+   * Fixed latitude anchor captured when the collector pans away from GPS, so subsequent live GPS
+   * updates do not drag the panned map or crosshair. Cleared by [recenter].
+   */
+  var pannedAnchorLat: Double? by mutableStateOf(null)
+    private set
+
+  /**
+   * Fixed longitude anchor captured when the collector pans away from GPS, so subsequent live GPS
+   * updates do not drag the panned map or crosshair. Cleared by [recenter].
+   */
+  var pannedAnchorLon: Double? by mutableStateOf(null)
     private set
 
   /** Map zoom level, between [MIN_ZOOM] and [MAX_ZOOM]. */
@@ -59,6 +73,17 @@ class GeoEditState {
   /** Whether the map center is away from the GPS fix; never true when panning is not allowed. */
   fun isPanned(panAllowed: Boolean): Boolean =
     panAllowed && (abs(panOffsetLat) > PAN_EPSILON || abs(panOffsetLon) > PAN_EPSILON)
+
+  /**
+   * Captures ([latitude], [longitude]) as the fixed pan anchor if not already anchored, so live GPS
+   * updates will not shift the map while GPS lock is inactive.
+   */
+  fun anchorPanIfNeeded(latitude: Double, longitude: Double) {
+    if (pannedAnchorLat == null || pannedAnchorLon == null) {
+      pannedAnchorLat = latitude
+      pannedAnchorLon = longitude
+    }
+  }
 
   /**
    * Pans the map by a drag of ([dxPx], [dyPx]) pixels on a map of [widthPx] × [heightPx] pixels.
@@ -86,6 +111,8 @@ class GeoEditState {
   fun recenter() {
     panOffsetLat = 0.0
     panOffsetLon = 0.0
+    pannedAnchorLat = null
+    pannedAnchorLon = null
   }
 
   /** Starts or stops GPS walking. */

@@ -411,4 +411,5 @@
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Les questions de type %1$s ne sont pas disponibles sur %2$s. Cette question sera ignorée. Contactez l’organisateur de l’enquête pour résoudre ce problème.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
+  <string name="forms_location_metadata_notice">Votre position actuelle sera enregistrée comme métadonnée lors de l'envoi.</string>
 </resources>

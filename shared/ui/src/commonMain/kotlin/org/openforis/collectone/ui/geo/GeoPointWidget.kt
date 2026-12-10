@@ -135,8 +135,16 @@ internal fun GeoPointInputWidget(
       editState = editState,
     )
   val capturePoint =
-    if (isPanned) geoCapturePoint(liveFix, editState.panOffsetLat, editState.panOffsetLon)
-    else geoCapturePoint(liveFix)
+    if (isPanned) {
+      GeoPoint(
+        latitude = viewportState.targetLatitude,
+        longitude = viewportState.targetLongitude,
+        altitude_meters = liveFix?.altitudeMeters,
+        accuracy_meters = liveFix?.accuracyMeters,
+      )
+    } else {
+      geoCapturePoint(liveFix)
+    }
   val requiredAccuracy = accuracyThreshold.takeIf { !panAllowed }
   val liveAccuracy = liveFix?.accuracyMeters
   val meetsAccuracy =
@@ -249,10 +257,12 @@ private fun buildGeoPointViewportState(
   isPanned: Boolean,
   editState: GeoEditState,
 ): GeoPointMapViewportState {
-  val anchorLat = liveFix?.latitude ?: point?.latitude ?: 0.0
-  val anchorLon = liveFix?.longitude ?: point?.longitude ?: 0.0
-  val panOffsetLat = editState.panOffsetLat
-  val panOffsetLon = editState.panOffsetLon
+  val currentAnchorLat = liveFix?.latitude ?: point?.latitude ?: 0.0
+  val currentAnchorLon = liveFix?.longitude ?: point?.longitude ?: 0.0
+  val (anchorLat, anchorLon) =
+    resolvedPanAnchor(isPanned, editState, currentAnchorLat, currentAnchorLon)
+  val effectivePanLat = if (panAllowed) editState.panOffsetLat else 0.0
+  val effectivePanLon = if (panAllowed) editState.panOffsetLon else 0.0
   val displayAcc =
     if (isPanned) liveFix?.accuracyMeters else (point?.accuracy_meters ?: liveFix?.accuracyMeters)
   return GeoPointMapViewportState(
@@ -261,19 +271,35 @@ private fun buildGeoPointViewportState(
     isPanned = isPanned,
     liveGpsLatitude = liveFix?.latitude,
     liveGpsLongitude = liveFix?.longitude,
-    targetLatitude = roundGeoCoord6(anchorLat + if (panAllowed) panOffsetLat else 0.0),
-    targetLongitude = roundGeoCoord6(anchorLon + if (panAllowed) panOffsetLon else 0.0),
+    targetLatitude = roundGeoCoord6(anchorLat + effectivePanLat),
+    targetLongitude = roundGeoCoord6(anchorLon + effectivePanLon),
     accuracyMeters = displayAcc,
     capturedPoint = point,
-    panOffsetLat = panOffsetLat,
-    panOffsetLon = panOffsetLon,
+    panOffsetLat = editState.panOffsetLat,
+    panOffsetLon = editState.panOffsetLon,
+    pannedAnchorLatitude = editState.pannedAnchorLat,
+    pannedAnchorLongitude = editState.pannedAnchorLon,
     zoomLevel = editState.zoomLevel,
     onPanDeltaPixels = { dxPx, dyPx, widthPx, heightPx ->
+      if (panAllowed && (liveFix != null || point != null)) {
+        editState.anchorPanIfNeeded(currentAnchorLat, currentAnchorLon)
+      }
       editState.panByPixels(dxPx, dyPx, widthPx, heightPx, panAllowed)
     },
     onZoomDelta = editState::zoomBy,
     onRecenterGps = editState::recenter,
   )
+}
+
+private fun resolvedPanAnchor(
+  isPanned: Boolean,
+  editState: GeoEditState,
+  currentAnchorLat: Double,
+  currentAnchorLon: Double,
+): Pair<Double, Double> {
+  if (!isPanned) return currentAnchorLat to currentAnchorLon
+  return (editState.pannedAnchorLat ?: currentAnchorLat) to
+    (editState.pannedAnchorLon ?: currentAnchorLon)
 }
 
 @Composable

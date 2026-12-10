@@ -58,4 +58,5 @@ data class FeedbackDraft(
   val uiElementId: String,
   val diagnostics: DeviceDiagnostics,
   val screenshot: CapturedScreenshot? = null,
+  val anonymous: Boolean = false,
 )

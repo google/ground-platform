@@ -318,8 +318,8 @@ private fun MobileFormRunnerBody(
           LocalImmersiveQuestionLayout provides ImmersiveQuestionLayout(StepMargin)
         ) {
           Column(
-            modifier = Modifier.fillMaxSize().padding(StepMargin),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = StepMargin, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             if (repeatContext == null && currentStep.breadcrumbs.isNotEmpty()) {
               BreadcrumbBar(breadcrumbs = currentStep.breadcrumbs)

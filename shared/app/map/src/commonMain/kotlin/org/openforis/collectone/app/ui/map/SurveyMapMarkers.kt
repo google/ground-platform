@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,6 +115,8 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
         radius = 12.dp,
         padding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
       )
+    is SurveyMarker.NavigationHeadingArrow -> NavigationHeadingArrowMarker(marker)
+    is SurveyMarker.NavigationDestinationPin -> NavigationDestinationPinMarker(marker)
     is SurveyMarker.Place -> PlaceChip(marker)
     is SurveyMarker.FormQuestion -> {
       val glyph =
@@ -131,6 +136,44 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
         padding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
       )
     }
+  }
+}
+
+@Composable
+private fun NavigationHeadingArrowMarker(marker: SurveyMarker.NavigationHeadingArrow) {
+  Box(
+    modifier =
+      Modifier.size(30.dp)
+        .shadow(4.dp, CircleShape)
+        .background(MapColors.UserLocationBlue, CircleShape)
+        .border(2.dp, Color.White, CircleShape),
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      imageVector = Icons.Filled.Navigation,
+      contentDescription = null,
+      tint = Color.White,
+      modifier = Modifier.size(18.dp).graphicsLayer(rotationZ = marker.bearingDegrees.toFloat()),
+    )
+  }
+}
+
+@Composable
+private fun NavigationDestinationPinMarker(marker: SurveyMarker.NavigationDestinationPin) {
+  Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.BottomCenter) {
+    Icon(
+      imageVector = Icons.Filled.LocationOn,
+      contentDescription = marker.title,
+      tint = Color.White,
+      modifier = Modifier.size(38.dp),
+    )
+    Icon(
+      imageVector = Icons.Filled.LocationOn,
+      contentDescription = null,
+      tint =
+        if (marker.hasArrived) AppAccentColors.MapEmerald else AppAccentColors.MapNavigationDark,
+      modifier = Modifier.size(32.dp).padding(bottom = 2.dp),
+    )
   }
 }
 

@@ -149,6 +149,8 @@ fun SearchableListResultsBody(
       StatusFilterChipRow(
         chips = uiState.statusFilterChips,
         onToggleStatus = actions::toggleListStatusFilter,
+        onClearStatusFilter = actions::clearListStatusFilter,
+        isSidePanel = isSidePanel,
       )
     }
 

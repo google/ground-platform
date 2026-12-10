@@ -119,17 +119,39 @@ fun statusLabelKey(label: String): String = displayStatusLabel(label).lowercase(
 fun unionStatusFilterChips(
   options: Iterable<EntityStatusFilterOption>,
   selectedStatus: String? = null,
+): List<StatusFilterChip> =
+  unionStatusFilterChips(
+    options = options,
+    selectedStatuses = setOfNotNull(selectedStatus?.takeIf { it.isNotBlank() }),
+  )
+
+/**
+ * The status filter chips for [options] gathered from every dataset of a survey: one chip per
+ * distinct status label ([statusLabelKey]), whatever symbol or color each dataset gives it, sorted
+ * alphabetically (ignoring case). Every chip matching an entry in [selectedStatuses] is selected;
+ * any non-blank entry in [selectedStatuses] with no matching option is still included so it can be
+ * toggled off.
+ */
+fun unionStatusFilterChips(
+  options: Iterable<EntityStatusFilterOption>,
+  selectedStatuses: Set<String>,
 ): List<StatusFilterChip> {
   val labelsByKey = LinkedHashMap<String, String>()
   options.forEach { option ->
     val label = displayStatusLabel(option.status)
     if (label.isNotEmpty()) labelsByKey.getOrPut(label.lowercase()) { label }
   }
-  val selected = displayStatusLabel(selectedStatus.orEmpty())
-  val selectedKey = selected.lowercase()
-  if (selected.isNotEmpty()) labelsByKey.getOrPut(selectedKey) { selected }
+  val selectedKeys = LinkedHashSet<String>()
+  selectedStatuses.forEach { raw ->
+    val label = displayStatusLabel(raw)
+    if (label.isNotEmpty()) {
+      val key = label.lowercase()
+      selectedKeys += key
+      labelsByKey.getOrPut(key) { label }
+    }
+  }
   return labelsByKey.entries.sortedWith(compareBy({ it.key }, { it.value })).map { (key, label) ->
-    StatusFilterChip(status = label, isSelected = selected.isNotEmpty() && key == selectedKey)
+    StatusFilterChip(status = label, isSelected = key in selectedKeys)
   }
 }
 
@@ -145,9 +167,19 @@ fun unionStatusFilterChips(
 fun List<GeospatialEntityItem>.surveyStatusFilterChips(
   configuredOptions: List<EntityStatusFilterOption> = emptyList(),
   selectedStatus: String? = null,
+): List<StatusFilterChip> =
+  surveyStatusFilterChips(
+    configuredOptions = configuredOptions,
+    selectedStatuses = setOfNotNull(selectedStatus?.takeIf { it.isNotBlank() }),
+  )
+
+/** Multi-select overload of [surveyStatusFilterChips]. */
+fun List<GeospatialEntityItem>.surveyStatusFilterChips(
+  configuredOptions: List<EntityStatusFilterOption> = emptyList(),
+  selectedStatuses: Set<String>,
 ): List<StatusFilterChip> {
   if (configuredOptions.isEmpty() && !usesWorkflowStatus) return emptyList()
-  val chips = unionStatusFilterChips(configuredOptions + statusFilterOptions(), selectedStatus)
+  val chips = unionStatusFilterChips(configuredOptions + statusFilterOptions(), selectedStatuses)
   val isFilterable =
     chips.size >= 2 ||
       (chips.size == 1 && any { !it.hasWorkflowStatus }) ||

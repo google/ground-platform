@@ -38,6 +38,10 @@ data class GeoPointMapViewportState(
   val capturedPoint: GeoPoint?,
   val panOffsetLat: Double,
   val panOffsetLon: Double,
+  /** Frozen anchor latitude captured when panning starts so GPS drift won't move the panned map. */
+  val pannedAnchorLatitude: Double? = null,
+  /** Frozen anchor longitude captured when panning starts so GPS drift won't move the panned map. */
+  val pannedAnchorLongitude: Double? = null,
   val zoomLevel: Float,
   val onPanDeltaPixels: (dxPx: Float, dyPx: Float, widthPx: Float, heightPx: Float) -> Unit,
   val onZoomDelta: (deltaZoom: Float) -> Unit,

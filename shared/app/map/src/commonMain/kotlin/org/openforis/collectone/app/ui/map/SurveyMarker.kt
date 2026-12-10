@@ -70,6 +70,16 @@ sealed interface SurveyMarker {
   data class NavigationPill(val text: UiText, val hasArrived: Boolean = false) : SurveyMarker
 
   /**
+   * Directional heading arrow rendered at the user's current location during straight-line
+   * navigation, rotated by [bearingDegrees] clockwise from north.
+   */
+  data class NavigationHeadingArrow(val bearingDegrees: Double) : SurveyMarker
+
+  /** High-contrast destination pin rendered on the target feature during navigation mode. */
+  data class NavigationDestinationPin(val title: String, val hasArrived: Boolean = false) :
+    SurveyMarker
+
+  /**
    * A place picked from search (a generic label is shown for a blank [name]); tapping dismisses it.
    */
   data class Place(val name: UiText) : SurveyMarker

@@ -47,6 +47,7 @@ import org.openforis.collectone.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.repository.AuthRepository
+import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
@@ -465,12 +466,13 @@ class DataCollectionViewModel(
     recordInstance: RecordInstance?,
     entityStates: List<EntityState>?,
     showConfirmation: Boolean,
+    submissionLocation: DeviceLocationSnapshot?,
   ) {
     val current = ui
     // The submission is recorded once: its confirmation is already showing.
     if (!current.survey.canCollectData || current.openForm.isSubmissionConfirmationShown) return
     val controller = mutableActiveFormRunner.value
-    val location = locationRepository.getLocationSnapshot()
+    val location = submissionLocation ?: locationRepository.getLocationSnapshot()
     val profile = data.value.profile
     val unitSystem = data.value.unitSystem
     val check =

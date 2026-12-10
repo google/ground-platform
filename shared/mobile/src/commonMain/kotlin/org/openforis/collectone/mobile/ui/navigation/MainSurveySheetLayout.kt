@@ -179,6 +179,18 @@ internal class ListSheetDocking(initialDetent: ListSheetDetent = ListSheetDetent
       detent = listSheetDetentOnRelease(isMovingDown, top, collapsedTopPx, halfTopPx)
     }
   }
+
+  /**
+   * Collapses a half-docked sheet when the user drags or flings downward past [switchDistancePx]
+   * while the Material sheet is already at its lowest anchor (`skipHiddenState = true`).
+   */
+  fun onDraggedDownAtHalf(downwardPx: Float): Boolean {
+    if (isEnabled && detent == ListSheetDetent.HALF && downwardPx >= switchDistancePx) {
+      detent = ListSheetDetent.COLLAPSED
+      return true
+    }
+    return false
+  }
 }
 
 /**

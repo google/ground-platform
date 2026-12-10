@@ -396,4 +396,5 @@
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">សំណួរប្រភេទ %1$s មិនអាចប្រើបាននៅលើ %2$s ទេ។ សំណួរនេះនឹងត្រូវរំលង។ សូមទាក់ទងអ្នករៀបចំការស្ទង់មតិដើម្បីដោះស្រាយបញ្ហានេះ។</string>
   <string name="forms_gps_status">GPS • %1$s</string>
+  <string name="forms_location_metadata_notice">ទីតាំងបច្ចុប្បន្នរបស់អ្នកនឹងត្រូវបានរក្សាទុកជាទិន្នន័យមេតានៅពេលអ្នកដាក់ស្នើ។</string>
 </resources>

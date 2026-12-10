@@ -15,6 +15,7 @@ package org.openforis.collectone.app.ui.datacollection
 
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
+import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.core.forms.model.EntityState
 
@@ -92,6 +93,7 @@ interface DataCollectionFormActions {
     recordInstance: RecordInstance? = null,
     entityStates: List<EntityState>? = null,
     showConfirmation: Boolean = false,
+    submissionLocation: DeviceLocationSnapshot? = null,
   )
 
   /**

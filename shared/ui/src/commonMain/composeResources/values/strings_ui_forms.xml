@@ -412,4 +412,5 @@
   <string name="forms_incompatible_type_file">File</string>
   <!-- %1$s = question type (e.g. Photo, GPS-only location); %2$s = variant name (web or Google Earth). -->
   <string name="forms_variant_incompatible_warning">%1$s questions aren't available on %2$s. This question will be skipped. Contact the survey organizer to resolve this.</string>
+  <string name="forms_location_metadata_notice">Your current location will be saved as metadata when you submit.</string>
 </resources>

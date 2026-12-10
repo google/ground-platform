@@ -53,7 +53,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.requireUserDataServiceUrl
 import org.openforis.collectone.app.ui.common.DevToolsFooterBar
+import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
+import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
+import org.openforis.collectone.web.ui.common.LocalOpenWebFeedback
+import org.openforis.collectone.web.ui.common.WebFeedbackDialog
 import org.openforis.collectone.app.ui.common.currentAppEnvironment
 import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
@@ -174,40 +178,74 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
       onboardingUiState.hasAcceptedTerms
 
   val settingsUiState by state.viewModels.settings.uiState.collectAsState()
+  var isFeedbackOpen by remember { mutableStateOf(false) }
 
   ProvideAppLocale(settingsUiState.languageCode) {
     AppTheme(darkTheme = settingsUiState.isDarkTheme) {
-      Surface(
-        modifier = Modifier.fillMaxSize(),
-        color =
-          if (isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLowest,
+      androidx.compose.runtime.CompositionLocalProvider(
+        LocalOpenWebFeedback provides { isFeedbackOpen = true }
       ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-          Column(modifier = Modifier.fillMaxSize()) {
-            WebConsoleNavHost(
-              web = state,
-              navController = navController,
-              navigator = navigator,
-              startRoute = initialBackStack.first(),
-              onSignOut = {
-                state.signOut()
-                navigator.resetTo(SurveysRoute)
-              },
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-            WebFooterWithDevTools(
-              state = state,
-              isDarkTheme = settingsUiState.isDarkTheme,
-            )
-          }
-          SyncErrorBanners(state.dataHolder, Modifier.align(Alignment.TopCenter))
-          val notice by navigator.notice.collectAsState()
-          ImpactMessageSnackbar(
-            message = notice?.let { stringResource(it.message) },
-            onDismiss = navigator::dismissNotice,
-            modifier = Modifier.align(Alignment.BottomCenter),
-          )
-        }
+        WebConsoleScaffold(
+          state = state,
+          navController = navController,
+          navigator = navigator,
+          startRoute = initialBackStack.first(),
+          isMapShowing = isMapShowing,
+          isDarkTheme = settingsUiState.isDarkTheme,
+          isFeedbackOpen = isFeedbackOpen,
+          onDismissFeedback = { isFeedbackOpen = false },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun WebConsoleScaffold(
+  state: WebAppState,
+  navController: androidx.navigation.NavHostController,
+  navigator: WebNavigator,
+  startRoute: WebRoute,
+  isMapShowing: Boolean,
+  isDarkTheme: Boolean,
+  isFeedbackOpen: Boolean,
+  onDismissFeedback: () -> Unit,
+) {
+  Surface(
+    modifier = Modifier.fillMaxSize(),
+    color =
+      if (isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLowest,
+  ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+      Column(modifier = Modifier.fillMaxSize()) {
+        WebConsoleNavHost(
+          web = state,
+          navController = navController,
+          navigator = navigator,
+          startRoute = startRoute,
+          onSignOut = {
+            state.signOut()
+            navigator.resetTo(SurveysRoute)
+          },
+          modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
+        WebFooterWithDevTools(state = state, isDarkTheme = isDarkTheme)
+      }
+      SyncErrorBanners(state.dataHolder, Modifier.align(Alignment.TopCenter))
+      val notice by navigator.notice.collectAsState()
+      ImpactMessageSnackbar(
+        message = notice?.let { stringResource(it.message) },
+        onDismiss = navigator::dismissNotice,
+        modifier = Modifier.align(Alignment.BottomCenter),
+      )
+      if (isFeedbackOpen) {
+        WebFeedbackDialog(
+          feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
+          deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
+          uiElementId = "web.header.overflow.feedback",
+          onDismiss = onDismissFeedback,
+          onSubmitted = onDismissFeedback,
+        )
       }
     }
   }
