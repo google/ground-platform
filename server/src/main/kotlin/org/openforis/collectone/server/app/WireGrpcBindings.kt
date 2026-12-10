@@ -33,6 +33,7 @@ import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.web.FailedPreconditionException
+import org.openforis.collectone.server.web.RefusedRequestLog
 import org.openforis.collectone.server.web.StatusMapper
 
 /**
@@ -44,7 +45,8 @@ import org.openforis.collectone.server.web.StatusMapper
  * polls `List*` RPCs instead of holding server streams open (`docs/technical/sync-engine.md`).
  * Failures map to gRPC statuses with [StatusMapper]: a thrown [StatusException] is sent as is,
  * [IllegalArgumentException] becomes `INVALID_ARGUMENT`, [FailedPreconditionException] becomes
- * `FAILED_PRECONDITION`, and unexpected failures become `INTERNAL`.
+ * `FAILED_PRECONDITION`, and unexpected failures become `INTERNAL`. Each call the server refuses is
+ * logged once ([RefusedRequestLog]); unexpected failures are logged by [StatusMapper].
  *
  * The caller authenticated by [Authenticator.interceptor] is available to the implementation
  * through [currentCaller], after [bind]'s `beforeCall` ran for it.
@@ -53,12 +55,14 @@ object WireGrpcBindings {
 
   /**
    * Binds every [WireRpc] method of [serviceInterface] to [implementation]. [beforeCall] runs
-   * before each RPC with its caller (for example to register the user).
+   * before each RPC with its caller (for example to register the user). Refused calls are logged to
+   * [refusedRequests].
    */
   fun <T : Any> bind(
     serviceInterface: Class<T>,
     implementation: T,
     scope: CoroutineScope,
+    refusedRequests: RefusedRequestLog = RefusedRequestLog(),
     beforeCall: suspend (Caller?) -> Unit = {},
   ): ServerServiceDefinition {
     val rpcs =
@@ -83,7 +87,8 @@ object WireGrpcBindings {
         ServerCalls.asyncUnaryCall<Any, Any> { request, responses ->
           val caller = Authenticator.CALLER.get()
           scope.launch(CallerElement(caller)) {
-            serveUnary(method, implementation, request, responses) { beforeCall(caller) }
+            val call = UnaryCall(descriptor.fullMethodName, method, request, caller)
+            serveUnary(call, implementation, responses, refusedRequests) { beforeCall(caller) }
           }
         }
       builder.addMethod(descriptor, handler)
@@ -91,22 +96,35 @@ object WireGrpcBindings {
     return builder.build()
   }
 
+  /** One call of the RPC [fullMethodName], served by [method], with its [request] and [caller]. */
+  private class UnaryCall(
+    val fullMethodName: String,
+    val method: Method,
+    val request: Any,
+    val caller: Caller?,
+  )
+
   private suspend fun serveUnary(
-    method: Method,
+    call: UnaryCall,
     implementation: Any,
-    request: Any,
     responses: StreamObserver<Any>,
+    refusedRequests: RefusedRequestLog,
     beforeCall: suspend () -> Unit,
   ) {
+    val method = call.method
     try {
       beforeCall()
-      val response = checkNotNull(method.kotlinFunction).callSuspend(implementation, request)
+      val response = checkNotNull(method.kotlinFunction).callSuspend(implementation, call.request)
       responses.onNext(checkNotNull(response) { "${method.name} returned null" })
       responses.onCompleted()
     } catch (e: CancellationException) {
       throw e
     } catch (e: Throwable) {
-      responses.onError(StatusMapper.toStatusException(e))
+      val failure = StatusMapper.toStatusException(e)
+      if (StatusMapper.isRefusal(e)) {
+        refusedRequests.record(call.fullMethodName, failure, call.request, call.caller?.userId)
+      }
+      responses.onError(failure)
     }
   }
 

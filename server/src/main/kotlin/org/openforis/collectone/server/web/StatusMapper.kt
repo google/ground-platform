@@ -42,6 +42,25 @@ internal fun invalidArgument(message: String, cause: Throwable? = null): StatusE
     }
   )
 
+/**
+ * A refusal whose description quotes text of the request, for the client that sent it.
+ *
+ * @property logDescription what the server's log says instead ([RefusedRequestLog]): the same
+ *   refusal without the quoted text, which is part of a user's data.
+ */
+internal class RequestQuotingStatusException(status: Status, val logDescription: String) :
+  StatusException(status)
+
+/**
+ * An `INVALID_ARGUMENT` [StatusException] whose [message] quotes text of the request, logged as
+ * [logDescription] (see [RequestQuotingStatusException]).
+ */
+internal fun invalidArgumentQuotingRequest(
+  message: String,
+  logDescription: String,
+): StatusException =
+  RequestQuotingStatusException(Status.INVALID_ARGUMENT.withDescription(message), logDescription)
+
 /** A `NOT_FOUND` [StatusException] described by [message]. */
 internal fun notFound(message: String): StatusException =
   StatusException(Status.NOT_FOUND.withDescription(message))
@@ -75,6 +94,9 @@ internal fun resourceExhausted(message: String): StatusException =
  * - [UnsupportedOperationException] becomes `UNIMPLEMENTED`.
  * - Anything else is unexpected: it's logged and sent as `INTERNAL` with [INTERNAL_ERROR_MESSAGE],
  *   so internal details don't reach clients.
+ *
+ * The first four are refusals ([isRefusal]): the server chose their status. This object doesn't log
+ * them; the gRPC binding does, once per call ([RefusedRequestLog]).
  */
 object StatusMapper {
   /** The description sent with unexpected failures. */
@@ -105,6 +127,12 @@ object StatusMapper {
    * unexpected failure, which fails the whole call (through [toStatusException]).
    */
   fun scopeErrorCode(e: Throwable): Int? = expectedCodeOf(unwrap(e))?.value()
+
+  /**
+   * Whether [e] is a refusal, with a status the server chose, rather than an unexpected failure,
+   * which [toStatusException] logs.
+   */
+  fun isRefusal(e: Throwable): Boolean = expectedCodeOf(unwrap(e)) != null
 
   private fun unwrap(e: Throwable): Throwable =
     (e as? InvocationTargetException)?.targetException ?: e

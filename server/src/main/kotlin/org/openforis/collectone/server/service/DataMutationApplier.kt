@@ -27,7 +27,7 @@ import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.server.data.CollectOneStoreWriter
-import org.openforis.collectone.server.web.invalidArgument
+import org.openforis.collectone.server.web.invalidArgumentQuotingRequest
 
 /**
  * Applies the mutations of one `MutateData` request to survey [surveyId] in its write transaction
@@ -273,9 +273,11 @@ internal class DataMutationApplier(
         !isValidPropertyKey(key) && (key == EntityPropertyKeys.GEOMETRY || key !in storedKeys)
       }
     if (invalid.isNotEmpty()) {
-      throw invalidArgument(
-        "Invalid entity property key(s): ${invalid.joinToString(", ")}. " +
-          "Property keys must start with a letter or '_' and contain only letters, digits, '_', '.', or '-'."
+      // The keys are the client's text, so the server's log gets their number only.
+      throw invalidArgumentQuotingRequest(
+        message =
+          "Invalid entity property key(s): ${invalid.joinToString(", ")}. $PROPERTY_KEY_RULE",
+        logDescription = "${invalid.size} invalid entity property key(s). $PROPERTY_KEY_RULE",
       )
     }
   }
@@ -453,6 +455,9 @@ internal class DataMutationApplier(
     }
 
   companion object {
+    private const val PROPERTY_KEY_RULE =
+      "Property keys must start with a letter or '_' and contain only letters, digits, '_', '.', or '-'."
+
     /** The rule the clients follow when they write properties ([EntityPropertyKeys]). */
     internal fun isValidPropertyKey(key: String): Boolean = EntityPropertyKeys.isValid(key)
   }

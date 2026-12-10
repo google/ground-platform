@@ -53,6 +53,7 @@ import org.openforis.collectone.server.web.BalloonStateWebService
 import org.openforis.collectone.server.web.ClientErrorWebService
 import org.openforis.collectone.server.web.KmlExportWebService
 import org.openforis.collectone.server.web.KmlUrlPolicy
+import org.openforis.collectone.server.web.RefusedRequestLog
 
 /** How many RPC handlers run at once in one instance by default (`RPC_PARALLELISM`). */
 const val DEFAULT_RPC_PARALLELISM = 8
@@ -87,6 +88,8 @@ private const val LOCAL_MEDIA_REQUEST_TIMEOUT_MILLIS = 10 * 60 * 1000L
  * With a [LocalMediaStore] (servers without cloud storage), it also serves the store's objects
  * under `/media/objects/`, at the signed URLs the store hands out.
  *
+ * Each RPC the server refuses is logged once to `refusedRequests` ([RefusedRequestLog]).
+ *
  * Up to `rpcParallelism` RPC handlers run at once in this instance (`RPC_PARALLELISM`). Stopping
  * the server cancels the handlers that are still running.
  */
@@ -105,6 +108,7 @@ object CollectOneServer {
     localMediaStore: LocalMediaStore? = null,
     debugAdministrator: suspend (Caller) -> Boolean = { it.isDefault },
     firebaseWebConfig: String = "",
+    refusedRequests: RefusedRequestLog = RefusedRequestLog(),
   ): Server {
     require(rpcParallelism in 1..MAX_RPC_PARALLELISM) {
       "rpcParallelism must be from 1 to $MAX_RPC_PARALLELISM, not $rpcParallelism"
@@ -118,7 +122,7 @@ object CollectOneServer {
     val scope =
       CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(rpcParallelism))
     fun <T : Any> bind(service: Class<T>) =
-      WireGrpcBindings.bind(service, service.cast(backend), scope) { caller ->
+      WireGrpcBindings.bind(service, service.cast(backend), scope, refusedRequests) { caller ->
         caller?.let { backend.registerCaller(it) }
       }
     val grpcService =
