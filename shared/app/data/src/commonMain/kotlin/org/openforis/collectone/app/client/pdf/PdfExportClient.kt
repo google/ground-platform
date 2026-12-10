@@ -46,9 +46,9 @@ interface PdfExportClient {
   fun save(fileName: String, bytes: ByteArray)
 
   /**
-   * Opens [bytes] in the platform's PDF viewer: the device's PDF app on Android, a new tab on the
-   * web (which downloads the file instead when the browser blocks the tab). Returns false when no
-   * viewer could be opened.
+   * Opens [bytes] in the platform's PDF viewer: the device's PDF app on Android, Quick Look on iOS,
+   * or a new tab on the web (which downloads the file instead when the browser blocks the tab).
+   * Returns false when no viewer could be opened.
    */
   fun preview(fileName: String, bytes: ByteArray): Boolean
 
@@ -66,7 +66,8 @@ interface PdfExportClient {
  *   and other supporting browsers (`pdf-export-bridge.js`).
  * - **Android**: previews in the device's PDF viewer, through the [AndroidPdfViewer] the app
  *   installs; saving and sharing currently write to the cache directory.
- * - **iOS**: currently writes to the temporary directory.
+ * - **iOS**: previews in Quick Look (`QLPreviewController`); saving writes to the temporary
+ *   directory.
  * - **JVM** (unit tests): writes to the temp directory.
  */
 class PlatformPdfExportClient : PdfExportClient {
