@@ -181,6 +181,8 @@
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">Thao tác khác</string>
   <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_basic_info">Thông tin cơ bản</string>
+  <string name="app_details_label">Nhãn</string>
   <string name="app_details_status">Trạng thái</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">Lớp</string>
@@ -192,6 +194,9 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">Thuộc tính</string>
+  <string name="app_details_other_properties">Thuộc tính khác</string>
+  <string name="app_details_show_all_properties">Hiển thị tất cả (%1$d)</string>
+  <string name="app_details_show_fewer_properties">Thu gọn</string>
   <!-- Section heading in map feature details: the properties that form submissions write. -->
   <string name="app_details_survey_data">Dữ liệu khảo sát</string>
   <!-- Button that shows the selected map feature in the data table. -->

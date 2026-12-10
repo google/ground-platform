@@ -23141,45 +23141,45 @@
               {
                 "name": "farmer_owner",
                 "type": "TYPE_STRING",
-                "label": "Farmer / Owner",
+                "label": "farmer_owner",
                 "conceptRef": {
                   "conceptId": "core.producer_name",
                   "version": 1
                 }
               },
               {
-                "name": "Cooperative",
+                "name": "cooperative",
                 "type": "TYPE_STRING",
-                "label": "Cooperative"
+                "label": "cooperative"
               },
               {
                 "name": "washing_station",
                 "type": "TYPE_STRING",
-                "label": "Washing Station"
+                "label": "washing_station"
               },
               {
                 "name": "primary_cultivar",
                 "type": "TYPE_STRING",
-                "label": "Primary Cultivar"
+                "label": "primary_cultivar"
               },
               {
-                "name": "Elevation",
+                "name": "elevation",
                 "type": "TYPE_STRING",
-                "label": "Elevation"
+                "label": "elevation"
               },
               {
-                "name": "Commodity",
+                "name": "commodity",
                 "type": "TYPE_STRING",
-                "label": "Commodity",
+                "label": "commodity",
                 "conceptRef": {
                   "conceptId": "eudr.commodity",
                   "version": 1
                 }
               },
               {
-                "name": "Deforestation-free",
+                "name": "deforestation_free",
                 "type": "TYPE_STRING",
-                "label": "Deforestation-free",
+                "label": "deforestation_free",
                 "conceptRef": {
                   "conceptId": "eudr.deforestation_free",
                   "version": 1
@@ -23188,7 +23188,7 @@
               {
                 "name": "shade_trees",
                 "type": "TYPE_INT32",
-                "label": "Shade trees",
+                "label": "shade_trees",
                 "conceptRef": {
                   "conceptId": "org.00000013-31cc-5c95-90ea-379f624a5c72.shade_tree_count",
                   "version": 1
@@ -23197,7 +23197,7 @@
               {
                 "name": "cherry_delivered_kg",
                 "type": "TYPE_STRING",
-                "label": "Cherry delivered (kg)",
+                "label": "cherry_delivered_kg",
                 "conceptRef": {
                   "conceptId": "org.00000013-31cc-5c95-90ea-379f624a5c72.cherry_delivery_kg",
                   "version": 1
@@ -23243,12 +23243,12 @@
                   "label": "Plot NYR-104 • Kamau Family Parcel",
                   "status": "Completed",
                   "farmer_owner": "Josephat Kamau",
-                  "Cooperative": "Othaya Farmers Co-op",
+                  "cooperative": "Othaya Farmers Co-op",
                   "washing_station": "0000000b-7633-5116-9d6d-50581002d8cf",
                   "primary_cultivar": "SL28 & Ruiru 11",
-                  "Elevation": "1,820 m",
-                  "Commodity": "Coffee",
-                  "Deforestation-free": "Yes",
+                  "elevation": "1,820 m",
+                  "commodity": "Coffee",
+                  "deforestation_free": "Yes",
                   "shade_trees": "38",
                   "cherry_delivered_kg": "640"
                 }
@@ -23291,12 +23291,12 @@
                   "label": "Plot NYR-108 • Njeri Cooperative Block B",
                   "status": "In progress",
                   "farmer_owner": "Beatrice Njeri",
-                  "Cooperative": "Othaya Farmers Co-op",
+                  "cooperative": "Othaya Farmers Co-op",
                   "washing_station": "0000000b-7633-5116-9d6d-50581002d8cf",
                   "primary_cultivar": "Batian & SL34",
-                  "Elevation": "1,795 m",
-                  "Commodity": "Coffee",
-                  "Deforestation-free": "Yes",
+                  "elevation": "1,795 m",
+                  "commodity": "Coffee",
+                  "deforestation_free": "Yes",
                   "shade_trees": "52",
                   "cherry_delivered_kg": "910"
                 }
@@ -23339,12 +23339,12 @@
                   "label": "Plot NYR-112 • Kariuki Hillside Parcel",
                   "status": "Pending",
                   "farmer_owner": "Daniel Kariuki",
-                  "Cooperative": "Othaya Farmers Co-op",
+                  "cooperative": "Othaya Farmers Co-op",
                   "washing_station": "0000000b-7633-5116-9d6d-50581002d8cf",
                   "primary_cultivar": "SL28 & Batian",
-                  "Elevation": "1,845 m",
-                  "Commodity": "Coffee",
-                  "Deforestation-free": "Unknown",
+                  "elevation": "1,845 m",
+                  "commodity": "Coffee",
+                  "deforestation_free": "Unknown",
                   "shade_trees": "27",
                   "cherry_delivered_kg": "Not weighed"
                 }
@@ -26977,45 +26977,45 @@
               {
                 "name": "farmer_owner",
                 "type": "TYPE_STRING",
-                "label": "Farmer / Owner",
+                "label": "farmer_owner",
                 "conceptRef": {
                   "conceptId": "core.producer_name",
                   "version": 1
                 }
               },
               {
-                "name": "Cooperative",
+                "name": "cooperative",
                 "type": "TYPE_STRING",
-                "label": "Cooperative"
+                "label": "cooperative"
               },
               {
                 "name": "washing_station",
                 "type": "TYPE_STRING",
-                "label": "Washing Station"
+                "label": "washing_station"
               },
               {
                 "name": "primary_cultivar",
                 "type": "TYPE_STRING",
-                "label": "Primary Cultivar"
+                "label": "primary_cultivar"
               },
               {
-                "name": "Elevation",
+                "name": "elevation",
                 "type": "TYPE_STRING",
-                "label": "Elevation"
+                "label": "elevation"
               },
               {
-                "name": "Commodity",
+                "name": "commodity",
                 "type": "TYPE_STRING",
-                "label": "Commodity",
+                "label": "commodity",
                 "conceptRef": {
                   "conceptId": "eudr.commodity",
                   "version": 1
                 }
               },
               {
-                "name": "Deforestation-free",
+                "name": "deforestation_free",
                 "type": "TYPE_STRING",
-                "label": "Deforestation-free",
+                "label": "deforestation_free",
                 "conceptRef": {
                   "conceptId": "eudr.deforestation_free",
                   "version": 1
@@ -27024,7 +27024,7 @@
               {
                 "name": "shade_trees",
                 "type": "TYPE_INT32",
-                "label": "Shade trees",
+                "label": "shade_trees",
                 "conceptRef": {
                   "conceptId": "org.00000013-31cc-5c95-90ea-379f624a5c72.shade_tree_count",
                   "version": 1
@@ -27033,7 +27033,7 @@
               {
                 "name": "cherry_delivered_kg",
                 "type": "TYPE_STRING",
-                "label": "Cherry delivered (kg)",
+                "label": "cherry_delivered_kg",
                 "conceptRef": {
                   "conceptId": "org.00000013-31cc-5c95-90ea-379f624a5c72.cherry_delivery_kg",
                   "version": 1
@@ -27079,12 +27079,12 @@
                   "label": "Plot NYR-104 • Kamau Family Parcel",
                   "status": "Completed",
                   "farmer_owner": "Josephat Kamau",
-                  "Cooperative": "Othaya Farmers Co-op",
+                  "cooperative": "Othaya Farmers Co-op",
                   "washing_station": "0000000b-7633-5116-9d6d-50581002d8cf",
                   "primary_cultivar": "SL28 & Ruiru 11",
-                  "Elevation": "1,820 m",
-                  "Commodity": "Coffee",
-                  "Deforestation-free": "Yes",
+                  "elevation": "1,820 m",
+                  "commodity": "Coffee",
+                  "deforestation_free": "Yes",
                   "shade_trees": "38",
                   "cherry_delivered_kg": "640"
                 }
@@ -27127,12 +27127,12 @@
                   "label": "Plot NYR-108 • Njeri Cooperative Block B",
                   "status": "In progress",
                   "farmer_owner": "Beatrice Njeri",
-                  "Cooperative": "Othaya Farmers Co-op",
+                  "cooperative": "Othaya Farmers Co-op",
                   "washing_station": "0000000b-7633-5116-9d6d-50581002d8cf",
                   "primary_cultivar": "Batian & SL34",
-                  "Elevation": "1,795 m",
-                  "Commodity": "Coffee",
-                  "Deforestation-free": "Yes",
+                  "elevation": "1,795 m",
+                  "commodity": "Coffee",
+                  "deforestation_free": "Yes",
                   "shade_trees": "52",
                   "cherry_delivered_kg": "910"
                 }
@@ -27175,12 +27175,12 @@
                   "label": "Plot NYR-112 • Kariuki Hillside Parcel",
                   "status": "Pending",
                   "farmer_owner": "Daniel Kariuki",
-                  "Cooperative": "Othaya Farmers Co-op",
+                  "cooperative": "Othaya Farmers Co-op",
                   "washing_station": "0000000b-7633-5116-9d6d-50581002d8cf",
                   "primary_cultivar": "SL28 & Batian",
-                  "Elevation": "1,845 m",
-                  "Commodity": "Coffee",
-                  "Deforestation-free": "Unknown",
+                  "elevation": "1,845 m",
+                  "commodity": "Coffee",
+                  "deforestation_free": "Unknown",
                   "shade_trees": "27",
                   "cherry_delivered_kg": "Not weighed"
                 }
@@ -27505,31 +27505,31 @@
             "fill": {
               "stringValue": "#1E8E3E"
             },
-            "Farmer / Owner": {
+            "farmer_owner": {
               "stringValue": "Josephat Kamau"
             },
-            "Cooperative": {
+            "cooperative": {
               "stringValue": "Othaya Farmers Co-op"
             },
-            "Washing Station": {
+            "washing_station": {
               "stringValue": "0000000b-7633-5116-9d6d-50581002d8cf"
             },
-            "Primary Cultivar": {
+            "primary_cultivar": {
               "stringValue": "SL28 & Ruiru 11"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,820 m"
             },
-            "Commodity": {
+            "commodity": {
               "stringValue": "Coffee"
             },
-            "Deforestation-free": {
+            "deforestation_free": {
               "stringValue": "Yes"
             },
-            "Shade trees": {
+            "shade_trees": {
               "stringValue": "38"
             },
-            "Cherry delivered (kg)": {
+            "cherry_delivered_kg": {
               "stringValue": "640"
             }
           }
@@ -27580,19 +27580,19 @@
             "fill": {
               "stringValue": "#1565C0"
             },
-            "Community Group": {
+            "community_group": {
               "stringValue": "Chinga Restoration CFA"
             },
-            "Adjacent Parcel": {
+            "adjacent_parcel": {
               "stringValue": "00000007-640e-5ed7-9874-4d6b6717f21d"
             },
-            "Target survival rate": {
+            "target_survival_rate": {
               "stringValue": "85%"
             },
-            "Planting Cohort": {
+            "planting_cohort": {
               "stringValue": "2025 Long Rains"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,865 m"
             }
           }
@@ -27659,31 +27659,31 @@
             "fill": {
               "stringValue": "#F9AB00"
             },
-            "Farmer / Owner": {
+            "farmer_owner": {
               "stringValue": "Beatrice Njeri"
             },
-            "Cooperative": {
+            "cooperative": {
               "stringValue": "Othaya Farmers Co-op"
             },
-            "Washing Station": {
+            "washing_station": {
               "stringValue": "0000000b-7633-5116-9d6d-50581002d8cf"
             },
-            "Primary Cultivar": {
+            "primary_cultivar": {
               "stringValue": "Batian & SL34"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,795 m"
             },
-            "Commodity": {
+            "commodity": {
               "stringValue": "Coffee"
             },
-            "Deforestation-free": {
+            "deforestation_free": {
               "stringValue": "Yes"
             },
-            "Shade trees": {
+            "shade_trees": {
               "stringValue": "52"
             },
-            "Cherry delivered (kg)": {
+            "cherry_delivered_kg": {
               "stringValue": "910"
             }
           }
@@ -27750,31 +27750,31 @@
             "fill": {
               "stringValue": "#E65100"
             },
-            "Farmer / Owner": {
+            "farmer_owner": {
               "stringValue": "Daniel Kariuki"
             },
-            "Cooperative": {
+            "cooperative": {
               "stringValue": "Othaya Farmers Co-op"
             },
-            "Washing Station": {
+            "washing_station": {
               "stringValue": "0000000b-7633-5116-9d6d-50581002d8cf"
             },
-            "Primary Cultivar": {
+            "primary_cultivar": {
               "stringValue": "SL28 & Batian"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,845 m"
             },
-            "Commodity": {
+            "commodity": {
               "stringValue": "Coffee"
             },
-            "Deforestation-free": {
+            "deforestation_free": {
               "stringValue": "Unknown"
             },
-            "Shade trees": {
+            "shade_trees": {
               "stringValue": "27"
             },
-            "Cherry delivered (kg)": {
+            "cherry_delivered_kg": {
               "stringValue": "Not weighed"
             }
           }
@@ -27817,13 +27817,13 @@
             "fill": {
               "stringValue": "#EF6C00"
             },
-            "Station Manager": {
+            "station_manager": {
               "stringValue": "Peter Mwangi"
             },
-            "Water Source": {
+            "water_source": {
               "stringValue": "Gura River Intake"
             },
-            "Eco-Pulper Installed": {
+            "eco_pulper_installed": {
               "stringValue": "Yes (Closed-loop recirculation)"
             }
           }
@@ -40225,31 +40225,31 @@
             "fill": {
               "stringValue": "#1E8E3E"
             },
-            "Farmer / Owner": {
+            "farmer_owner": {
               "stringValue": "Josephat Kamau"
             },
-            "Cooperative": {
+            "cooperative": {
               "stringValue": "Othaya Farmers Co-op"
             },
-            "Washing Station": {
+            "washing_station": {
               "stringValue": "0000000b-7633-5116-9d6d-50581002d8cf"
             },
-            "Primary Cultivar": {
+            "primary_cultivar": {
               "stringValue": "SL28 & Ruiru 11"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,820 m"
             },
-            "Commodity": {
+            "commodity": {
               "stringValue": "Coffee"
             },
-            "Deforestation-free": {
+            "deforestation_free": {
               "stringValue": "Yes"
             },
-            "Shade trees": {
+            "shade_trees": {
               "stringValue": "38"
             },
-            "Cherry delivered (kg)": {
+            "cherry_delivered_kg": {
               "stringValue": "640"
             }
           }
@@ -40300,19 +40300,19 @@
             "fill": {
               "stringValue": "#1565C0"
             },
-            "Community Group": {
+            "community_group": {
               "stringValue": "Chinga Restoration CFA"
             },
-            "Adjacent Parcel": {
+            "adjacent_parcel": {
               "stringValue": "00000007-640e-5ed7-9874-4d6b6717f21d"
             },
-            "Target survival rate": {
+            "target_survival_rate": {
               "stringValue": "85%"
             },
-            "Planting Cohort": {
+            "planting_cohort": {
               "stringValue": "2025 Long Rains"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,865 m"
             }
           }
@@ -40379,31 +40379,31 @@
             "fill": {
               "stringValue": "#F9AB00"
             },
-            "Farmer / Owner": {
+            "farmer_owner": {
               "stringValue": "Beatrice Njeri"
             },
-            "Cooperative": {
+            "cooperative": {
               "stringValue": "Othaya Farmers Co-op"
             },
-            "Washing Station": {
+            "washing_station": {
               "stringValue": "0000000b-7633-5116-9d6d-50581002d8cf"
             },
-            "Primary Cultivar": {
+            "primary_cultivar": {
               "stringValue": "Batian & SL34"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,795 m"
             },
-            "Commodity": {
+            "commodity": {
               "stringValue": "Coffee"
             },
-            "Deforestation-free": {
+            "deforestation_free": {
               "stringValue": "Yes"
             },
-            "Shade trees": {
+            "shade_trees": {
               "stringValue": "52"
             },
-            "Cherry delivered (kg)": {
+            "cherry_delivered_kg": {
               "stringValue": "910"
             }
           }
@@ -40470,31 +40470,31 @@
             "fill": {
               "stringValue": "#E65100"
             },
-            "Farmer / Owner": {
+            "farmer_owner": {
               "stringValue": "Daniel Kariuki"
             },
-            "Cooperative": {
+            "cooperative": {
               "stringValue": "Othaya Farmers Co-op"
             },
-            "Washing Station": {
+            "washing_station": {
               "stringValue": "0000000b-7633-5116-9d6d-50581002d8cf"
             },
-            "Primary Cultivar": {
+            "primary_cultivar": {
               "stringValue": "SL28 & Batian"
             },
-            "Elevation": {
+            "elevation": {
               "stringValue": "1,845 m"
             },
-            "Commodity": {
+            "commodity": {
               "stringValue": "Coffee"
             },
-            "Deforestation-free": {
+            "deforestation_free": {
               "stringValue": "Unknown"
             },
-            "Shade trees": {
+            "shade_trees": {
               "stringValue": "27"
             },
-            "Cherry delivered (kg)": {
+            "cherry_delivered_kg": {
               "stringValue": "Not weighed"
             }
           }
@@ -40537,13 +40537,13 @@
             "fill": {
               "stringValue": "#EF6C00"
             },
-            "Station Manager": {
+            "station_manager": {
               "stringValue": "Peter Mwangi"
             },
-            "Water Source": {
+            "water_source": {
               "stringValue": "Gura River Intake"
             },
-            "Eco-Pulper Installed": {
+            "eco_pulper_installed": {
               "stringValue": "Yes (Closed-loop recirculation)"
             }
           }

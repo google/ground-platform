@@ -158,7 +158,7 @@ class SubmissionFlowUiTest {
   }
 
   @Test
-  fun properties_listStaticValuesInATable_aboveTheSurveyDataFormsWrote() = runComposeUiTest {
+  fun properties_showBasicInfoThenSurveyDataThenOtherPropertiesTable() = runComposeUiTest {
     setContent {
       AppTheme {
         EntityPropertiesPane(uiState = details, actions = noOpEntityActions, isWeb = false)
@@ -168,11 +168,34 @@ class SubmissionFlowUiTest {
     fun top(text: String) = onNodeWithText(text).getUnclippedBoundsInRoot().top
     val table = onNodeWithTag(DETAILS_TABLE_TAG).getUnclippedBoundsInRoot()
 
-    // `owner` is an imported value; a submission wrote `crop`.
-    assertTrue(top("Properties") < table.top, "the table sits under its heading")
+    // `crop` was written by a submission; `owner` is an imported value.
+    assertTrue(top("Basic info") < top("Survey data"), "Basic info precedes Survey data")
+    assertTrue(top("Survey data") < top("crop"), "crop is under Survey data")
+    assertTrue(top("crop") < top("Other properties"), "Other properties follows Survey data")
+    assertTrue(top("Other properties") < table.top, "the table sits under Other properties")
     assertTrue(top("owner") >= table.top && top("owner") < table.bottom, "owner is in the table")
-    assertTrue(table.bottom <= top("Survey data"), "Survey data follows the table")
-    assertTrue(top("Survey data") < top("crop"), "crop is survey data")
+  }
+
+  @Test
+  fun otherProperties_collapsesLongListAndExpandsOnClick() = runComposeUiTest {
+    val manyStatic = (1..10).associate { i -> "attr_$i" to "val_$i" }
+    val state =
+      details.copy(entity = entity.copy(properties = manyStatic, submissions = emptyList()))
+
+    setContent {
+      AppTheme {
+        EntityPropertiesPane(uiState = state, actions = noOpEntityActions, isWeb = false)
+      }
+    }
+
+    onNodeWithText("attr_1").assertExists()
+    onNodeWithText("attr_8").assertExists()
+    onNodeWithText("attr_9").assertDoesNotExist()
+    onNodeWithText("Show all (10)").assertExists().performClick()
+
+    onNodeWithText("attr_9").assertExists()
+    onNodeWithText("attr_10").assertExists()
+    onNodeWithText("Show less").assertExists()
   }
 
   @Test
@@ -446,8 +469,10 @@ class SubmissionFlowUiTest {
     fun top(text: String) = onNodeWithText(text).getUnclippedBoundsInRoot().top
     val table = onNodeWithTag(DETAILS_TABLE_TAG).getUnclippedBoundsInRoot()
 
-    assertTrue(top("owner_col") >= table.top && top("owner_col") < table.bottom)
-    assertTrue(table.bottom <= top("Survey data"))
+    assertTrue(top("Basic info") < top("Survey data"))
     assertTrue(top("Survey data") < top("Primary Crop"))
+    assertTrue(top("Primary Crop") < top("Other properties"))
+    assertTrue(top("Other properties") < table.top)
+    assertTrue(top("owner_col") >= table.top && top("owner_col") < table.bottom)
   }
 }

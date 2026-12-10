@@ -364,9 +364,9 @@ class MobileEntitiesTest {
   fun relatedEntityForPropertyValue_resolvesAReferenceById() {
     val parcel =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.properties["Washing Station"] != null
+        it.properties["washing_station"] != null
       }
-    val station = entity(parcel.properties.getValue("Washing Station"))
+    val station = entity(parcel.properties.getValue("washing_station"))
 
     assertEquals(
       station,
@@ -378,9 +378,9 @@ class MobileEntitiesTest {
   fun relatedEntityForPropertyValue_resolvesAReferenceByGeoId() {
     val parcel =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.properties["Washing Station"] != null
+        it.properties["washing_station"] != null
       }
-    val station = entity(parcel.properties.getValue("Washing Station"))
+    val station = entity(parcel.properties.getValue("washing_station"))
 
     assertEquals(
       station,
@@ -392,7 +392,7 @@ class MobileEntitiesTest {
   fun relatedEntityForPropertyValue_ignoresPlainValues() {
     val parcel =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.properties["Washing Station"] != null
+        it.properties["washing_station"] != null
       }
 
     assertNull(
@@ -407,7 +407,7 @@ class MobileEntitiesTest {
   fun relatedEntityForPropertyValue_neverLinksARecordToItself() {
     val parcel =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.properties["Washing Station"] != null
+        it.properties["washing_station"] != null
       }
 
     assertNull(

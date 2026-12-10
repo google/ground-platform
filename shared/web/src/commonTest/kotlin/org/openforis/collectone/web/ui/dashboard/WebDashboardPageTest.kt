@@ -114,14 +114,14 @@ class WebDashboardPageTest {
   fun dataTables_showRelatedRecordLabelsInsteadOfIds() {
     val parcel =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.properties["Washing Station"] != null
+        it.properties["washing_station"] != null
       }
     val station =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == parcel.properties["Washing Station"]
+        it.id == parcel.properties["washing_station"]
       }
     val table = buildTables().first { it.datasetId == parcel.datasetId }
-    val column = table.columns.indexOf("Washing Station")
+    val column = table.columns.indexOf("washing_station")
 
     assertEquals(station.label, table.rows.first { it.id == parcel.id }.cells[column])
   }

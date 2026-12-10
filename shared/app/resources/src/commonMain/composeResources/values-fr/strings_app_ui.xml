@@ -182,6 +182,8 @@
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">Plus d’actions</string>
   <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_basic_info">Informations de base</string>
+  <string name="app_details_label">Libellé</string>
   <string name="app_details_status">Statut</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">Couche</string>
@@ -193,6 +195,9 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">Propriétés</string>
+  <string name="app_details_other_properties">Autres propriétés</string>
+  <string name="app_details_show_all_properties">Tout afficher (%1$d)</string>
+  <string name="app_details_show_fewer_properties">Afficher moins</string>
   <!-- Section heading in map feature details: the properties that form submissions write. -->
   <string name="app_details_survey_data">Données de l’enquête</string>
   <!-- Button that shows the selected map feature in the data table. -->

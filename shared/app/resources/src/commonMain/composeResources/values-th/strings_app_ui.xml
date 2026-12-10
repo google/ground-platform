@@ -181,6 +181,8 @@
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">การดำเนินการเพิ่มเติม</string>
   <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_basic_info">ข้อมูลพื้นฐาน</string>
+  <string name="app_details_label">ป้ายกำกับ</string>
   <string name="app_details_status">สถานะ</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">ชั้นข้อมูล</string>
@@ -192,6 +194,9 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">คุณสมบัติ</string>
+  <string name="app_details_other_properties">คุณสมบัติอื่นๆ</string>
+  <string name="app_details_show_all_properties">แสดงทั้งหมด (%1$d)</string>
+  <string name="app_details_show_fewer_properties">แสดงน้อยลง</string>
   <!-- Section heading in map feature details: the properties that form submissions write. -->
   <string name="app_details_survey_data">ข้อมูลแบบสำรวจ</string>
   <!-- Button that shows the selected map feature in the data table. -->

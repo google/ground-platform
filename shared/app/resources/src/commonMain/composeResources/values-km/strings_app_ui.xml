@@ -181,6 +181,8 @@
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">សកម្មភាពបន្ថែម</string>
   <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_basic_info">ព័ត៌មានមូលដ្ឋាន</string>
+  <string name="app_details_label">ស្លាក</string>
   <string name="app_details_status">ស្ថានភាព</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">ស្រទាប់</string>
@@ -192,6 +194,9 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">លក្ខណៈសម្បត្តិ</string>
+  <string name="app_details_other_properties">លក្ខណៈសម្បត្តិផ្សេងទៀត</string>
+  <string name="app_details_show_all_properties">បង្ហាញទាំងអស់ (%1$d)</string>
+  <string name="app_details_show_fewer_properties">បង្ហាញតិច</string>
   <!-- Section heading in map feature details: the properties that form submissions write. -->
   <string name="app_details_survey_data">ទិន្នន័យការស្ទង់មតិ</string>
   <!-- Button that shows the selected map feature in the data table. -->

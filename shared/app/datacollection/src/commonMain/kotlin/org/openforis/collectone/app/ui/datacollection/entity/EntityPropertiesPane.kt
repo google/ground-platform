@@ -16,14 +16,18 @@ package org.openforis.collectone.app.ui.datacollection.entity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -32,10 +36,14 @@ import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.whisp.regularDisplayProperties
 import org.openforis.collectone.app.domain.model.whisp.whispAnalysis
 import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_details_basic_info
 import org.openforis.collectone.app.resources.app_details_geo_id
 import org.openforis.collectone.app.resources.app_details_geometry
+import org.openforis.collectone.app.resources.app_details_label
 import org.openforis.collectone.app.resources.app_details_layer
-import org.openforis.collectone.app.resources.app_details_properties
+import org.openforis.collectone.app.resources.app_details_other_properties
+import org.openforis.collectone.app.resources.app_details_show_all_properties
+import org.openforis.collectone.app.resources.app_details_show_fewer_properties
 import org.openforis.collectone.app.resources.app_details_status
 import org.openforis.collectone.app.resources.app_details_survey_data
 import org.openforis.collectone.app.ui.common.GeoIdText
@@ -47,6 +55,7 @@ import org.openforis.collectone.app.ui.text.entityGeometrySummaryText
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.ui.choice.ChoiceColorPillsRow
 import org.openforis.collectone.ui.choice.ChoiceImageRegistry
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Entity properties pane: all data associated with the entity (its current state), arranged
@@ -76,6 +85,12 @@ fun EntityPropertiesPane(
       )
     } else {
       EntityActionsRow(uiState = uiState, actions = actions)
+    }
+
+    DetailsSectionHeading(stringResource(Res.string.app_details_basic_info))
+
+    if (entity.label.isNotBlank()) {
+      DetailsFieldRow(label = stringResource(Res.string.app_details_label), value = entity.label)
     }
 
     if (entity.hasWorkflowStatus) {
@@ -140,11 +155,12 @@ fun EntityPropertiesPane(
 
 /**
  * The organizer-defined properties of the entity in two sections:
- * - **Properties**: the static values the map feature came with (properties no form writes, such as
- *   imported columns), as a compact table of names and values.
  * - **Survey data**: the properties a form's question writes, or a stored submission wrote, under
  *   the labels of their questions. On mobile ([isWeb] false) each shows the upload status of the
  *   submission that wrote it.
+ * - **Other properties**: the static values the map feature came with (properties no form writes,
+ *   such as imported columns), as a compact table of monospace property names and values. Long
+ *   tables collapse to [OTHER_PROPERTIES_COLLAPSED_LIMIT] rows with an expand toggle.
  *
  * A section without properties is left out.
  */
@@ -166,20 +182,14 @@ private fun EntityPropertiesSection(
       propertySyncStatuses(entity.properties, entity.submissions, uiState.formDefs)
     }
   // Survey data is what a form's question writes, or what a stored submission did write.
-  val (surveyData, staticProperties) =
+  val (surveyData, rawStaticProperties) =
     remember(properties, labels, syncStatuses) {
       properties.partition { (key, _) -> labels.isWrittenByForm(key) || key in syncStatuses }
     }
-
-  if (staticProperties.isNotEmpty()) {
-    DetailsSectionHeading(stringResource(Res.string.app_details_properties))
-    DetailsTable {
-      staticProperties.forEachIndexed { index, (key, value) ->
-        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        DetailsTableRow(label = key) { PropertyValue(key, value, labels, uiState, actions) }
-      }
+  val staticProperties =
+    remember(rawStaticProperties) {
+      rawStaticProperties.filter { (_, value) -> value.isNotBlank() }
     }
-  }
 
   if (surveyData.isNotEmpty()) {
     DetailsSectionHeading(stringResource(Res.string.app_details_survey_data))
@@ -191,7 +201,45 @@ private fun EntityPropertiesSection(
       }
     }
   }
+
+  if (staticProperties.isNotEmpty()) {
+    var showAll by remember(entity.id) { mutableStateOf(false) }
+    val collapsible = staticProperties.size > OTHER_PROPERTIES_COLLAPSED_LIMIT
+    val visible =
+      if (collapsible && !showAll) {
+        staticProperties.take(OTHER_PROPERTIES_COLLAPSED_LIMIT)
+      } else {
+        staticProperties
+      }
+    DetailsSectionHeading(stringResource(Res.string.app_details_other_properties))
+    DetailsTable {
+      visible.forEachIndexed { index, (key, value) ->
+        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        DetailsTableRow(label = key) { PropertyValue(key, value, labels, uiState, actions) }
+      }
+      if (collapsible) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val toggleLabel =
+          if (showAll) {
+            stringResource(Res.string.app_details_show_fewer_properties)
+          } else {
+            stringResource(Res.string.app_details_show_all_properties, staticProperties.size)
+          }
+        Text(
+          text = toggleLabel,
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.primary,
+          modifier =
+            Modifier.fillMaxWidth()
+              .clickable(onClick = { showAll = !showAll })
+              .padding(horizontal = 10.dp, vertical = 8.dp),
+        )
+      }
+    }
+  }
 }
+
+private const val OTHER_PROPERTIES_COLLAPSED_LIMIT = 8
 
 /**
  * The [value] of the property [key]: a link to the record it references, the colored pills of the

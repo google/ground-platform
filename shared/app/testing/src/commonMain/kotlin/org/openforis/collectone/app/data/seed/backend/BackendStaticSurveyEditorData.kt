@@ -72,12 +72,12 @@ object BackendStaticSurveyEditorData {
         properties =
           dataset.properties.map {
             val conceptId =
-              when {
-                it.name == "farmer_owner" -> "core.producer_name"
-                it.label == "Commodity" -> "eudr.commodity"
-                it.label == "Deforestation-free" -> "eudr.deforestation_free"
-                it.label == "Shade trees" -> kfsConceptId("shade_tree_count")
-                it.label == "Cherry delivered (kg)" -> kfsConceptId("cherry_delivery_kg")
+              when (it.name) {
+                "farmer_owner" -> "core.producer_name"
+                "commodity" -> "eudr.commodity"
+                "deforestation_free" -> "eudr.deforestation_free"
+                "shade_trees" -> kfsConceptId("shade_tree_count")
+                "cherry_delivered_kg" -> kfsConceptId("cherry_delivery_kg")
                 else -> null
               }
             if (conceptId != null) it.copy(conceptLink = ConceptLink(conceptId)) else it

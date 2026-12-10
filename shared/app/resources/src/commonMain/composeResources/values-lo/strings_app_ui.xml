@@ -181,6 +181,8 @@
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">ການດຳເນີນການເພີ່ມເຕີມ</string>
   <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_basic_info">ຂໍ້ມູນພື້ນຖານ</string>
+  <string name="app_details_label">ປ້າຍຊື່</string>
   <string name="app_details_status">ສະຖານະ</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">ຊັ້ນຂໍ້ມູນ</string>
@@ -192,6 +194,9 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">ຄຸນສົມບັດ</string>
+  <string name="app_details_other_properties">ຄຸນສົມບັດອື່ນໆ</string>
+  <string name="app_details_show_all_properties">ສະແດງທັງໝົດ (%1$d)</string>
+  <string name="app_details_show_fewer_properties">ສະແດງໜ້ອຍລົງ</string>
   <!-- Section heading in map feature details: the properties that form submissions write. -->
   <string name="app_details_survey_data">ຂໍ້ມູນແບບສຳຫຼວດ</string>
   <!-- Button that shows the selected map feature in the data table. -->

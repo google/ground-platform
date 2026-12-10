@@ -190,6 +190,10 @@
   <string name="app_close_details">Close details</string>
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">More actions</string>
+  <!-- Section heading in map feature details: core identifying fields (label, geometry, GeoID). -->
+  <string name="app_details_basic_info">Basic info</string>
+  <!-- Field label: the display label of a map feature. -->
+  <string name="app_details_label">Label</string>
   <!-- Field label: the workflow status of a map feature. -->
   <string name="app_details_status">Status</string>
   <!-- Field label: the map layer a map feature belongs to. -->
@@ -202,6 +206,12 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">Properties</string>
+  <!-- Section heading in map feature details: static/imported properties not written by forms. -->
+  <string name="app_details_other_properties">Other properties</string>
+  <!-- Action to expand a truncated table of static map feature properties. %1$d is total count. -->
+  <string name="app_details_show_all_properties">Show all (%1$d)</string>
+  <!-- Action to collapse an expanded table of static map feature properties. -->
+  <string name="app_details_show_fewer_properties">Show less</string>
   <!-- Section heading in map feature details: the properties that form submissions write. -->
   <string name="app_details_survey_data">Survey data</string>
   <!-- Button that shows the selected map feature in the data table. -->

@@ -26,6 +26,7 @@ import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.server.data.CollectOneStoreWriter
+import org.openforis.collectone.server.web.invalidArgument
 
 /**
  * Applies the mutations of one `MutateData` request to survey [surveyId] in its write transaction
@@ -197,6 +198,7 @@ internal class DataMutationApplier(
           it
         }
       }
+    checkPropertyKeys(emUpsert)
     val isEntityWholeUpsert =
       emUpsert != null &&
         emUpsert.entity_id.isNotEmpty() &&
@@ -247,6 +249,21 @@ internal class DataMutationApplier(
   private fun shouldMarkFieldCreated(stored: EntityRecord?, upsert: EntityRecord): Boolean {
     val isNewByCollector = stored == null && !isOrganizer
     return isNewByCollector && !upsert.is_deleted && !upsert.is_field_created
+  }
+
+  /**
+   * Rejects non-XForms-safe property keys (such as human-readable labels with spaces or
+   * punctuation) on entity writes, while allowing deletes to clean up legacy keys.
+   */
+  private fun checkPropertyKeys(upsert: EntityRecord?) {
+    if (upsert == null || upsert.is_deleted) return
+    val invalid = upsert.properties.keys.filterNot(::isValidPropertyKey)
+    if (invalid.isNotEmpty()) {
+      throw invalidArgument(
+        "Invalid entity property key(s): ${invalid.joinToString(", ")}. " +
+          "Property keys must start with a letter or '_' and contain only letters, digits, '_', '.', or '-'."
+      )
+    }
   }
 
   /**
@@ -414,4 +431,11 @@ internal class DataMutationApplier(
     } else {
       ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_CLEAN
     }
+
+  companion object {
+    private val PROPERTY_KEY_PATTERN = Regex("^[A-Za-z_][A-Za-z0-9_.-]*$")
+
+    internal fun isValidPropertyKey(key: String): Boolean =
+      PROPERTY_KEY_PATTERN.matches(key) && key != "geometry"
+  }
 }

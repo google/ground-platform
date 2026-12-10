@@ -392,7 +392,7 @@ class SurveyBottomSheetContentUiTest {
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
 
-    onNodeWithText(entity.displayTitle, substring = true).assertExists()
+    onAllNodesWithText(entity.displayTitle, substring = true).onFirst().assertExists()
     onNodeWithText("Details").assertDoesNotExist()
     onNodeWithText("Layer").assertExists()
     onNodeWithText("History (${entity.submissionCount})").assertExists()
@@ -421,7 +421,8 @@ class SurveyBottomSheetContentUiTest {
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
 
-    val title = onNodeWithText(entity.displayTitle, substring = true).getUnclippedBoundsInRoot()
+    val title =
+      onAllNodesWithText(entity.displayTitle, substring = true).onFirst().getUnclippedBoundsInRoot()
     val close = onNodeWithContentDescription("Close details").getUnclippedBoundsInRoot()
     assertTrue(close.left >= title.right, "Close ($close) is to the right of the title ($title)")
     onAllNodesWithContentDescription("Back", substring = true).assertCountEquals(0)
@@ -450,7 +451,8 @@ class SurveyBottomSheetContentUiTest {
       }
     }
 
-    val title = onNodeWithText(entity.displayTitle, substring = true).getUnclippedBoundsInRoot()
+    val title =
+      onAllNodesWithText(entity.displayTitle, substring = true).onFirst().getUnclippedBoundsInRoot()
     val sync =
       onNodeWithContentDescription(syncDescriptionOf(entity.syncStatus), useUnmergedTree = true)
         .getUnclippedBoundsInRoot()
@@ -500,7 +502,8 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithText("Share").assertDoesNotExist()
     val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
     val close = onNodeWithContentDescription("Close details").getUnclippedBoundsInRoot()
-    val title = onNodeWithText(entity.displayTitle, substring = true).getUnclippedBoundsInRoot()
+    val title =
+      onAllNodesWithText(entity.displayTitle, substring = true).onFirst().getUnclippedBoundsInRoot()
     assertTrue(share.right <= close.left, "Share ($share) is left of Close ($close)")
     assertTrue(share.top < close.bottom && share.bottom > close.top, "on Close's row")
     assertTrue(share.top < title.bottom && share.bottom > title.top, "on header's row")

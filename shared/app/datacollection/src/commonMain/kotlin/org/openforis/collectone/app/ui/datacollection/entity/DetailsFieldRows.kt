@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
@@ -36,8 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -105,7 +108,10 @@ internal fun DetailsTable(content: @Composable () -> Unit) {
 /** Test tag of the table of a map feature's static properties. */
 internal const val DETAILS_TABLE_TAG = "details-table"
 
-/** A row of a [DetailsTable]: the [label] in its first column and the value next to it. */
+/**
+ * A row of a [DetailsTable]: the property key [label] in monospace in its first column, and the
+ * selectable value next to it.
+ */
 @Composable
 internal fun DetailsTableRow(label: String, content: @Composable () -> Unit) {
   Row(
@@ -114,11 +120,15 @@ internal fun DetailsTableRow(label: String, content: @Composable () -> Unit) {
   ) {
     Text(
       text = label,
-      style = MaterialTheme.typography.labelMedium,
+      style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
       color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
       modifier = Modifier.weight(DETAILS_TABLE_LABEL_WEIGHT),
     )
-    Box(modifier = Modifier.weight(1f - DETAILS_TABLE_LABEL_WEIGHT)) { content() }
+    Box(modifier = Modifier.weight(1f - DETAILS_TABLE_LABEL_WEIGHT)) {
+      SelectionContainer { content() }
+    }
   }
 }
 
