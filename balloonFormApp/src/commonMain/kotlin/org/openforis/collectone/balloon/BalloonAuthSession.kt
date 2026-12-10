@@ -62,7 +62,6 @@ fun buildBalloonAuthBridgeUrl(
   val parts = buildList {
     add("session" to pkce.sessionId)
     add("challenge" to pkce.codeChallenge)
-    if (config.serviceUrl.isNotBlank()) add("serviceUrl" to config.serviceUrl)
     if (config.surveyTitle.isNotBlank()) add("surveyTitle" to config.surveyTitle)
     if (config.entityName.isNotBlank()) add("entityLabel" to config.entityName)
   }

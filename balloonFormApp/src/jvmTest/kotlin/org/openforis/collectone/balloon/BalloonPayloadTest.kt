@@ -307,6 +307,7 @@ class BalloonPayloadTest {
     val url = buildBalloonAuthBridgeUrl("https://app.example.org/balloon-auth.html", pkce, config)
     assertTrue(url.startsWith("https://app.example.org/balloon-auth.html#session=$sessionId"), url)
     assertFalse("?" in url, url)
+    assertFalse("serviceUrl=" in url, url)
     assertTrue("challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM" in url, url)
 
     assertIs<BalloonClaimPollResult.Pending>(
