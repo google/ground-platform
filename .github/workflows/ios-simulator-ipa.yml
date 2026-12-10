@@ -77,6 +77,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Validate backend URL configuration
@@ -122,7 +123,9 @@ jobs:
         env:
           IOS_CONFIG: ${{ inputs.configuration || 'Debug' }}
         run: |
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
           ./gradlew -Pcollectone.ios=true \
+            "-PAPP_BUILD_NUMBER=${BUILD_NUMBER}" \
             ":shared:mobile:link${IOS_CONFIG}FrameworkIosSimulatorArm64" \
             ":shared:mobile:iosSimulatorArm64AggregateResources" \
             --no-daemon \

@@ -74,6 +74,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Validate backend URL configuration
@@ -133,10 +134,12 @@ jobs:
               ;;
           esac
 
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
           GRADLE_ARGS=(
             "${GRADLE_TASK}"
             "--no-daemon"
             "--console=plain"
+            "-PAPP_BUILD_NUMBER=${BUILD_NUMBER}"
             "-PUSER_DATA_SERVICE_URL=${USER_DATA_SERVICE_URL}"
             "-PAPP_ENV=staging"
             "-PDEV_SIGN_IN=true"

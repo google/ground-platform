@@ -151,6 +151,7 @@ jobs:
           SPANNER_DATABASE_ID: ${{ vars.COLLECT_ONE_STAGING_SPANNER_DATABASE }}
           WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
           PASSLIST: ${{ secrets.COLLECT_ONE_STAGING_PASSLIST }}
+          ADMIN_EMAILS: ${{ secrets.COLLECT_ONE_STAGING_ADMIN_EMAILS || '' }}
           EE_SA_JSON_B64: ${{ secrets.COLLECT_ONE_STAGING_EE_SERVICE_ACCOUNT_JSON_B64 || '' }}
           BREVO_API_KEY: ${{ secrets.COLLECT_ONE_STAGING_BREVO_API_KEY || '' }}
           EMAIL_FROM: ${{ secrets.COLLECT_ONE_STAGING_EMAIL_FROM || '' }}
@@ -195,6 +196,7 @@ jobs:
           brevo_key = os.environ.get("BREVO_API_KEY", "").strip()
           email_from = os.environ.get("EMAIL_FROM", "").strip()
           whisp_key = os.environ.get("WHISP_API_KEY", "").strip()
+          admin_emails = os.environ.get("ADMIN_EMAILS", "").strip()
           data = {
               "SPANNER_PROJECT_ID": project_id,
               "SPANNER_INSTANCE_ID": os.environ["SPANNER_INSTANCE_ID"],
@@ -211,6 +213,8 @@ jobs:
           }
           if email_from:
               data["EMAIL_FROM"] = email_from
+          if admin_emails:
+              data["ADMIN_EMAILS"] = admin_emails
           if has_ee_key == "true":
               data["EE_SERVICE_ACCOUNT_FILE"] = "/app/secrets/ee-service-account.json"
           if brevo_key:
@@ -258,6 +262,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up JDK
@@ -279,7 +284,9 @@ jobs:
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           WEB_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG }}
         run: |
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
           ./gradlew :webApp:wasmJsBrowserDistribution --no-daemon --console=plain \
+            -PAPP_BUILD_NUMBER="${BUILD_NUMBER}" \
             -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
             -PMOBILE_WEB_URL="https://${MOBILE_SITE}.web.app" \
             -PDEV_SIGN_IN=true \
@@ -330,6 +337,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up JDK
@@ -350,7 +358,9 @@ jobs:
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           MOBILE_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_MOBILE_FIREBASE_CONFIG }}
         run: |
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
           ./gradlew :mobileWebApp:wasmJsBrowserDistribution --no-daemon --console=plain \
+            -PAPP_BUILD_NUMBER="${BUILD_NUMBER}" \
             -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
             -PDEV_SIGN_IN=true \
             -PAPP_ENV=staging \
