@@ -173,6 +173,7 @@ data class SurveyEditorViewModels(
             draftEditing = draftEditing,
             organizationRepository = organizationRepository,
             authRepository = authRepository,
+            surveyEditorRepository = surveyEditorRepository,
             inviteCollaboratorUseCase = inviteCollaboratorUseCase,
             coroutineScope = coroutineScope,
           ),

@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
@@ -79,6 +80,7 @@ import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.common.people.InviteByEmailRow
 import org.openforis.collectone.web.ui.common.people.PendingInviteLinkRow
 import org.openforis.collectone.web.ui.common.people.PersonRow
+import org.openforis.collectone.web.ui.common.platformWebOrigin
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 @Composable
@@ -332,7 +334,12 @@ private fun PendingInvitesCard(
             person.inviteToken?.let { token ->
               {
                 PendingInviteLinkRow(
-                  token = token,
+                  inviteUrl =
+                    InviteLinks.organizationInviteUrl(
+                      organizationId = organization.id,
+                      token = token,
+                      baseUrl = platformWebOrigin().ifBlank { InviteLinks.DEFAULT_WEB_BASE_URL },
+                    ),
                   onResetLink = { actions.resetInviteLink(organization.id, person.email) },
                 )
               }

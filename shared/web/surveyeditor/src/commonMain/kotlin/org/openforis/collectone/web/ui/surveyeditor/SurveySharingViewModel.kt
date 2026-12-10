@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.Organization
@@ -34,11 +35,11 @@ import org.openforis.collectone.app.domain.model.editor.withCollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.withoutCollaborator
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
-import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.messageRes
 
 /** Screen state of the Survey editor's Sharing pane (access policy, collaborators, invites). */
@@ -79,6 +80,7 @@ class SurveySharingViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
+  private val surveyEditorRepository: SurveyEditorRepository? = null,
   private val inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), SharingActions {
@@ -102,8 +104,25 @@ class SurveySharingViewModel(
       }
       .stateIn(coroutineScope, SharingStarted.Eagerly, SurveySharingUiState())
 
-  override fun updateSharing(transform: (SharingSettings) -> SharingSettings) =
-    draftEditing.editWith(EditorDefaultNames.ENGLISH) { sharing = transform(sharing) }
+  override fun updateSharing(transform: (SharingSettings) -> SharingSettings) {
+    if (draftEditing.isReadOnly) return
+    val current = draftEditing.draft
+    val updatedSharing = transform(current.sharing)
+    if (updatedSharing == current.sharing) return
+    draftEditing.update { session ->
+      val baseDraft = session.draft ?: current
+      val baseOpened = session.opened ?: current
+      session.copy(
+        surveyId = session.surveyId ?: draftEditing.surveyId,
+        draft = baseDraft.copy(sharing = updatedSharing),
+        opened = baseOpened.copy(sharing = updatedSharing),
+      )
+    }
+    val surveyId = draftEditing.surveyId
+    if (surveyId.isNotBlank() && surveyEditorRepository != null) {
+      coroutineScope.launch { surveyEditorRepository.saveSharing(surveyId, updatedSharing) }
+    }
+  }
 
   override fun inviteCollaborator(email: String, role: CollaboratorRole): StringResource? {
     if (draftEditing.isReadOnly) return null

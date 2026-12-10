@@ -37,6 +37,7 @@ import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 
@@ -61,6 +62,7 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
   LocalStoreTransaction by raw {
   private val surveysBefore = LinkedHashMap<String, SurveySnapshot?>()
   internal val draftsWritten = mutableSetOf<String>()
+  private val sharingUpdated = mutableMapOf<String, SharingSettings>()
   private val dataBefore = LinkedHashMap<String, DataSnapshot>()
   private val organizationsBefore = LinkedHashMap<String, OrganizationProto?>()
   private val librariesBefore = LinkedHashMap<String, OrganizationLibraryRecord?>()
@@ -96,6 +98,12 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
     touchSurvey(surveyId)
     draftsWritten += surveyId
     raw.putSurveyEditorDraft(surveyId, draft)
+  }
+
+  override fun updateSurveySharing(surveyId: String, sharing: SharingSettings) {
+    touchSurvey(surveyId)
+    sharingUpdated[surveyId] = sharing
+    raw.updateSurveySharing(surveyId, sharing)
   }
 
   override fun putForms(surveyId: String, forms: List<FormPreviewItem>) {
@@ -203,9 +211,13 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
 
   internal fun surveySnapshot(surveyId: String): SurveySnapshot? {
     val survey = raw.survey(surveyId) ?: return null
-    val draft =
+    val baseDraft =
       if (surveyId in draftsWritten) raw.surveyEditorDraft(surveyId)
       else savedEditorDraft(surveyId, survey)
+    val draft =
+      sharingUpdated[surveyId]?.let { updatedSharing ->
+        baseDraft?.copy(sharing = updatedSharing)
+      } ?: baseDraft
     val (def, acl) =
       ProtoSurveyMapper.surveyToProto(
         survey = survey,

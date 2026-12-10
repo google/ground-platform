@@ -46,3 +46,5 @@ actual fun openExternalUrl(url: String) {
 actual fun openGoogleEarthDeepLink(earthUrl: String) {
   openExternalUrl(earthUrl)
 }
+
+actual fun platformWebOrigin(): String = ""

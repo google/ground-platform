@@ -248,6 +248,14 @@ class SurveyEditorTest {
     assertEquals("DK", InviteLinks.initials("Daniel Arap Kiprop"))
     assertEquals("R", InviteLinks.initials("reviewer@example.org"))
     assertEquals("https://collect-one.example.org/join/ab12-cd34", InviteLinks.url("ab12-cd34"))
+    assertEquals(
+      "https://collect-one-demo.web.app/#join/survey-1/ab12-cd34",
+      InviteLinks.surveyInviteUrl("survey-1", "ab12-cd34", "https://collect-one-demo.web.app/"),
+    )
+    assertEquals(
+      "https://collect-one-demo.web.app/#org-join/org-1/ab12-cd34",
+      InviteLinks.organizationInviteUrl("org-1", "ab12-cd34", "https://collect-one-demo.web.app"),
+    )
   }
 
   @Test

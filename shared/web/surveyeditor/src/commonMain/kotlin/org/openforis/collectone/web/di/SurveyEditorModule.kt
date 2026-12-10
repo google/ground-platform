@@ -88,6 +88,7 @@ val surveyEditorModule: Module
         draftEditing = get(),
         organizationRepository = get(),
         authRepository = get(),
+        surveyEditorRepository = get(),
         inviteCollaboratorUseCase = get(),
       )
     }

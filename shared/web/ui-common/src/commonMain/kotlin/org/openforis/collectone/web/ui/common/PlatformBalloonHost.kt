@@ -46,3 +46,6 @@ expect fun openExternalUrl(url: String)
 
 /** Opens [earthUrl] in Google Earth Web in a new browser tab. */
 expect fun openGoogleEarthDeepLink(earthUrl: String)
+
+/** Origin (`scheme://host[:port]`) of the Web Console page, or `""` outside a browser host. */
+expect fun platformWebOrigin(): String

@@ -29,6 +29,7 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.FormConceptLinkSync
+import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorProjection
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
@@ -153,6 +154,10 @@ class SurveyEditorRepositoryImpl(
   override suspend fun discardWorkingCopy(surveyId: String) {
     store.transaction { putSurveyWorkingCopyDraft(surveyId, null) }
     workingCopyRecorder?.discard(surveyId)
+  }
+
+  override suspend fun saveSharing(surveyId: String, sharing: SharingSettings) {
+    store.transaction { updateSurveySharing(surveyId, sharing) }
   }
 
   /** What publishing [draft] writes to the survey's runtime data. */

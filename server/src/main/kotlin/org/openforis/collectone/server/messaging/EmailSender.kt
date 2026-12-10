@@ -114,7 +114,12 @@ class BrevoHttpEmailSender(
         EmailDeliveryOutcome(status = DeliveryStatus.SENT, providerMessageId = messageId)
       } else {
         val errorBody = response.body().take(400)
-        logger.warn("Brevo HTTP {} sending {} email", response.statusCode(), email.kind)
+        logger.warn(
+          "Brevo HTTP {} sending {} email: {}",
+          response.statusCode(),
+          email.kind,
+          errorBody,
+        )
         EmailDeliveryOutcome(
           status = DeliveryStatus.FAILED,
           errorMessage = "Brevo HTTP ${response.statusCode()}: $errorBody",

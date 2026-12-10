@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.appMonospaceFontFamily
@@ -104,11 +103,10 @@ fun PersonRow(
 
 /** Invite link of a pending collaborator, with copy and new link actions. */
 @Composable
-fun PendingInviteLinkRow(token: String, onResetLink: (() -> Unit)? = null) {
+fun PendingInviteLinkRow(inviteUrl: String, onResetLink: (() -> Unit)? = null) {
   // LocalClipboard has no commonMain ClipEntry factory yet.
   @Suppress("DEPRECATION") val clipboard = LocalClipboardManager.current
-  val url = InviteLinks.url(token)
-  val copyFeedback = rememberCopyFeedback(url)
+  val copyFeedback = rememberCopyFeedback(inviteUrl)
   Column(modifier = Modifier.padding(top = 4.dp)) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
@@ -121,7 +119,7 @@ fun PendingInviteLinkRow(token: String, onResetLink: (() -> Unit)? = null) {
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
-        url,
+        inviteUrl,
         style = MaterialTheme.typography.labelSmall,
         fontFamily = appMonospaceFontFamily(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -133,7 +131,7 @@ fun PendingInviteLinkRow(token: String, onResetLink: (() -> Unit)? = null) {
       val padding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
       TextButton(
         onClick = {
-          clipboard.setText(AnnotatedString(url))
+          clipboard.setText(AnnotatedString(inviteUrl))
           copyFeedback.markCopied()
         },
         contentPadding = padding,

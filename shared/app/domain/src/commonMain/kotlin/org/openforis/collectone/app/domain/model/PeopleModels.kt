@@ -42,9 +42,22 @@ data class CachedProfile(
 
 /** Invite links and the name suggested on the demo acceptance screen. */
 object InviteLinks {
-  const val BASE_URL = "https://collect-one.example.org/join/"
+  const val DEFAULT_WEB_BASE_URL = "https://collect-one.example.org"
+  const val BASE_URL = "$DEFAULT_WEB_BASE_URL/join/"
 
   fun url(token: String) = BASE_URL + token
+
+  fun surveyInviteUrl(
+    surveyId: String,
+    token: String,
+    baseUrl: String = DEFAULT_WEB_BASE_URL,
+  ): String = "${baseUrl.trimEnd('/')}/#join/${surveyId.ifBlank { "draft" }}/$token"
+
+  fun organizationInviteUrl(
+    organizationId: String,
+    token: String,
+    baseUrl: String = DEFAULT_WEB_BASE_URL,
+  ): String = "${baseUrl.trimEnd('/')}/#org-join/$organizationId/$token"
 
   /**
    * A fresh random invite token such as `k7q2-mx4p-9tgh-w3nd` (no ambiguous characters). Whoever

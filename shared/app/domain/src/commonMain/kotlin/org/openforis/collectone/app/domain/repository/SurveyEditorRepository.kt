@@ -15,6 +15,7 @@ package org.openforis.collectone.app.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 
 /**
@@ -75,4 +76,9 @@ interface SurveyEditorRepository {
    * the published survey again. Does nothing when nothing was autosaved.
    */
   suspend fun discardWorkingCopy(surveyId: String) {}
+
+  /**
+   * Persists [sharing] for [surveyId] immediately without publishing any other unsaved draft edits.
+   */
+  suspend fun saveSharing(surveyId: String, sharing: SharingSettings) {}
 }

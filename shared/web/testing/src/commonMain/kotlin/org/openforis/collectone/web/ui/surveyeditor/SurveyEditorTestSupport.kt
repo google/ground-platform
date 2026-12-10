@@ -97,6 +97,14 @@ class FakeSurveyEditorRepository(
   override suspend fun discardWorkingCopy(surveyId: String) {
     workingCopyDrafts.value = null
   }
+
+  override suspend fun saveSharing(
+    surveyId: String,
+    sharing: org.openforis.collectone.app.domain.model.editor.SharingSettings,
+  ) {
+    drafts.update { it.copy(sharing = sharing) }
+    workingCopyDrafts.update { it?.copy(sharing = sharing) }
+  }
 }
 
 /**

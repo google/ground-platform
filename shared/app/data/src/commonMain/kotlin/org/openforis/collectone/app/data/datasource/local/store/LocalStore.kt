@@ -31,6 +31,7 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.UserSettings
+import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 
@@ -157,6 +158,12 @@ interface LocalStoreTransaction {
   fun surveyWorkingCopyDraft(surveyId: String): SurveyEditorDraft?
 
   fun putSurveyWorkingCopyDraft(surveyId: String, draft: SurveyEditorDraft?)
+
+  /**
+   * Updates the sharing/access settings of [surveyId] across its survey preview, config, and stored
+   * drafts without publishing unrelated draft edits.
+   */
+  fun updateSurveySharing(surveyId: String, sharing: SharingSettings)
 
   // Organizations -------------------------------------------------------------------------------
 

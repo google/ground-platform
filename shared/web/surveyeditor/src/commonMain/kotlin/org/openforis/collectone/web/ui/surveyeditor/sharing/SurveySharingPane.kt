@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.InvitationStatus
+import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.ui.text.labelRes
@@ -83,6 +84,7 @@ import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.common.people.InviteByEmailRow
 import org.openforis.collectone.web.ui.common.people.PendingInviteLinkRow
 import org.openforis.collectone.web.ui.common.people.PersonRow
+import org.openforis.collectone.web.ui.common.platformWebOrigin
 import org.openforis.collectone.web.ui.surveyeditor.SharingActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveySharingUiState
@@ -211,6 +213,7 @@ private fun PeopleWithAccessCard(uiState: SurveySharingUiState, actions: Sharing
       sharing.collaborators.forEach { person ->
         key(person.email) {
           CollaboratorAccessRow(
+            surveyId = uiState.surveyId,
             person = person,
             isReadOnly = uiState.isReadOnly,
             actions = actions,
@@ -228,6 +231,7 @@ private fun PeopleWithAccessCard(uiState: SurveySharingUiState, actions: Sharing
 
 @Composable
 private fun CollaboratorAccessRow(
+  surveyId: String,
   person: org.openforis.collectone.app.domain.model.editor.Collaborator,
   isReadOnly: Boolean,
   actions: SharingActions,
@@ -252,7 +256,12 @@ private fun CollaboratorAccessRow(
         ?.let { token ->
           {
             PendingInviteLinkRow(
-              token = token,
+              inviteUrl =
+                InviteLinks.surveyInviteUrl(
+                  surveyId = surveyId,
+                  token = token,
+                  baseUrl = platformWebOrigin().ifBlank { InviteLinks.DEFAULT_WEB_BASE_URL },
+                ),
               onResetLink =
                 if (isReadOnly) null
                 else {

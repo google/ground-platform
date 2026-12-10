@@ -39,6 +39,7 @@ import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
+import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 
@@ -282,6 +283,32 @@ class InMemoryLocalStore : LocalStore {
 
     override fun putSurveyWorkingCopyDraft(surveyId: String, draft: SurveyEditorDraft?) =
       editSurvey(surveyId) { it.copy(workingCopyDraft = draft) }
+
+    override fun updateSurveySharing(surveyId: String, sharing: SharingSettings) {
+      val survey = survey(surveyId) ?: return
+      val config = surveyConfig(surveyId) ?: SurveyConfig()
+      putSurveyConfig(
+        surveyId,
+        config.copy(
+          collaborators = sharing.collaborators,
+          ownerProfile = sharing.ownerProfile ?: config.ownerProfile,
+        ),
+      )
+      upsertSurvey(
+        survey.copy(
+          sharingPolicy = sharing.policy,
+          peerDataVisibility = sharing.peerDataVisibility,
+          ownerEmail = sharing.ownerEmail,
+          collectorConsentRequired = sharing.collectorConsentRequired,
+          collectorConsentText = sharing.collectorConsentText,
+          defaultRole = sharing.defaultRole,
+        )
+      )
+      surveyEditorDraft(surveyId)?.let { putSurveyEditorDraft(surveyId, it.copy(sharing = sharing)) }
+      surveyWorkingCopyDraft(surveyId)?.let {
+        putSurveyWorkingCopyDraft(surveyId, it.copy(sharing = sharing))
+      }
+    }
 
     override fun forms(surveyId: String): List<FormPreviewItem> = data(surveyId).forms
 
