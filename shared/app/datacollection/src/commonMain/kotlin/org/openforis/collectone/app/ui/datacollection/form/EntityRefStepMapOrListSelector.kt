@@ -13,9 +13,7 @@
  */
 package org.openforis.collectone.app.ui.datacollection.form
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,16 +27,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -54,25 +49,16 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_cancel
 import org.openforis.collectone.app.resources.app_entity_ref_no_preselection
 import org.openforis.collectone.app.resources.app_entity_ref_step_badge
-import org.openforis.collectone.app.resources.app_ready
 import org.openforis.collectone.app.resources.app_select_from_list
 import org.openforis.collectone.app.resources.app_select_on_map
 import org.openforis.collectone.app.resources.app_select_target_to_continue
 import org.openforis.collectone.app.resources.app_select_target_type
-import org.openforis.collectone.app.resources.app_selected
-import org.openforis.collectone.app.resources.app_selected_entity
-import org.openforis.collectone.app.ui.common.GeoIdText
-import org.openforis.collectone.app.ui.common.geoIdLabelAffixes
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.targetTypeText
-import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.FormRunnerViewModel
-import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.controls.Button
-import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.SegmentedButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
@@ -105,8 +91,8 @@ internal fun EntityRefStepMapOrListSelector(
   val totalSteps = controller.steps.size.coerceAtLeast(1)
 
   Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
-    // What to select, the Map or List toggle, and the current selection sit directly on the
-    // screen (no container of their own) and stay in place above the map or the list.
+    // What to select and the Map or List toggle sit directly on the screen (no container of their
+    // own) and stay in place above the map or the list.
     Column(
       modifier =
         Modifier.fillMaxWidth()
@@ -121,18 +107,6 @@ internal fun EntityRefStepMapOrListSelector(
         totalSteps = totalSteps,
         allDatasetCandidates = allDatasetCandidates,
       )
-
-      // In list mode, show the selected entity card if chosen; in map mode the selected item is
-      // shown directly on the map instead.
-      if (
-        selectedEntity != null &&
-          uiState.openForm.entityRefSelectorViewMode != MainSurveyViewMode.MAP
-      ) {
-        EntityRefSelectedEntityCard(
-          selectedEntity = selectedEntity,
-          distanceAndBearingToEntity = distanceAndBearingToEntity,
-        )
-      }
     }
 
     if (uiState.openForm.entityRefSelectorViewMode == MainSurveyViewMode.MAP) {
@@ -268,62 +242,6 @@ private fun EntityRefViewModeToggle(
             fontWeight = FontWeight.Bold,
           )
         },
-      )
-    }
-  }
-}
-
-/** The map feature picked as the form's target, with its GeoID and how far away it is. */
-@Composable
-private fun EntityRefSelectedEntityCard(
-  selectedEntity: GeospatialEntityItem,
-  distanceAndBearingToEntity: (entityId: String) -> StraightLineVector?,
-) {
-  OutlinedCard(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-    border = BorderStroke(width = 1.5.dp, color = MaterialTheme.colorScheme.primary),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(12.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Row(
-        modifier = Modifier.weight(1f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Filled.CheckCircle, // Filled: indicates the selected state.
-          contentDescription = stringResource(Res.string.app_selected),
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(20.dp),
-        )
-        Column {
-          Text(
-            text = stringResource(Res.string.app_selected_entity, selectedEntity.label),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          val (geoIdPrefix, geoIdSuffix) = geoIdLabelAffixes()
-          val selectedWayfinding = wayfindingBadge(distanceAndBearingToEntity(selectedEntity.id))
-          GeoIdText(
-            entity = selectedEntity,
-            prefix = geoIdPrefix,
-            suffix =
-              if (selectedWayfinding.isNotEmpty()) "$geoIdSuffix • $selectedWayfinding"
-              else geoIdSuffix,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-      TonalBadge(
-        text = stringResource(Res.string.app_ready),
-        tone = BadgeTone.PRIMARY,
       )
     }
   }

@@ -132,12 +132,6 @@
   <string name="app_select_on_map">Selecionar no mapa</string>
   <!-- Segmented button: pick the map feature from a list. %1$d = number of map features. -->
   <string name="app_select_from_list">Selecionar da lista (%1$d)</string>
-  <!-- Accessibility label of the check icon marking the selected map feature. -->
-  <string name="app_selected">Selecionado</string>
-  <!-- %1$s = name of the selected map feature. -->
-  <string name="app_selected_entity">Selecionado: %1$s</string>
-  <!-- Badge: a map feature is selected and the form can continue. -->
-  <string name="app_ready">Pronto</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
   <string name="app_entity_ref_map_hint">Toque em um item do tipo %1$s no mapa para selecionar</string>
   <!-- Accessibility label of the search icon. -->

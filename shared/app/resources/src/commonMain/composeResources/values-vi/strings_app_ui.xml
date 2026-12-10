@@ -132,12 +132,6 @@
   <string name="app_select_on_map">Chọn trên bản đồ</string>
   <!-- Segmented button: pick the map feature from a list. %1$d = number of map features. -->
   <string name="app_select_from_list">Chọn từ danh sách (%1$d)</string>
-  <!-- Accessibility label of the check icon marking the selected map feature. -->
-  <string name="app_selected">Đã chọn</string>
-  <!-- %1$s = name of the selected map feature. -->
-  <string name="app_selected_entity">Đã chọn: %1$s</string>
-  <!-- Badge: a map feature is selected and the form can continue. -->
-  <string name="app_ready">Sẵn sàng</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
   <string name="app_entity_ref_map_hint">Nhấn vào một %1$s trên bản đồ để chọn</string>
   <!-- Accessibility label of the search icon. -->

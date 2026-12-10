@@ -76,5 +76,12 @@ class EntityRefStepLayoutTest {
     test.onNodeWithTag(ENTITY_REF_MAP_PICKER_TAG).assertDoesNotExist()
     val candidate = dataCollection.uiState.value.eligibleEntitiesForActiveForm.first()
     test.onNodeWithText(candidate.label, substring = true).assertExists()
+
+    test.onNodeWithText(candidate.label, substring = true).performClick()
+    test.waitForIdle()
+
+    assertEquals(candidate.id, dataCollection.uiState.value.activeDataCollectionEntity?.id)
+    test.onNodeWithText("Selected:", substring = true).assertDoesNotExist()
+    test.onNodeWithText("Next").assertExists()
   }
 }

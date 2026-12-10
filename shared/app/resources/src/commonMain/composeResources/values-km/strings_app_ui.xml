@@ -132,12 +132,6 @@
   <string name="app_select_on_map">ជ្រើសរើសលើផែនទី</string>
   <!-- Segmented button: pick the map feature from a list. %1$d = number of map features. -->
   <string name="app_select_from_list">ជ្រើសរើសពីបញ្ជី (%1$d)</string>
-  <!-- Accessibility label of the check icon marking the selected map feature. -->
-  <string name="app_selected">បានជ្រើសរើស</string>
-  <!-- %1$s = name of the selected map feature. -->
-  <string name="app_selected_entity">បានជ្រើសរើស៖ %1$s</string>
-  <!-- Badge: a map feature is selected and the form can continue. -->
-  <string name="app_ready">រួចរាល់</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
   <string name="app_entity_ref_map_hint">ចុច %1$s លើផែនទី ដើម្បីជ្រើសរើស</string>
   <!-- Accessibility label of the search icon. -->
