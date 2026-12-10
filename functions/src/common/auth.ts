@@ -83,6 +83,10 @@ export async function setSessionCookie(
   return expiresAt;
 }
 
+export function clearSessionCookie(res: Response) {
+  res.clearCookie(SESSION_COOKIE_NAME, { httpOnly: true, secure: true });
+}
+
 function isEmulatorIdToken(user: DecodedIdToken): boolean {
   return user instanceof EmulatorIdToken;
 }

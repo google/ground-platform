@@ -62,6 +62,7 @@ function mockAuthProviders(
       provide: CloudFunctionsService,
       useValue: {
         sessionLogin: sessionLoginSpy,
+        sessionLogout: jasmine.createSpy('sessionLogout').and.resolveTo(),
         profileRefresh: jasmine.createSpy('profileRefresh').and.resolveTo(),
       },
     },
@@ -184,7 +185,10 @@ describe('AuthService session cookie invalidation', () => {
     const mockAuth = createMockAuth(onIdTokenChangedSpy);
 
     TestBed.configureTestingModule({
-      providers: mockAuthProviders(mockAuth, jasmine.createSpy('sessionLogin')),
+      providers: mockAuthProviders(
+        mockAuth,
+        jasmine.createSpy('sessionLogin').and.resolveTo({ expiresAt: 0 })
+      ),
     });
 
     service = TestBed.inject(AuthService);
@@ -211,6 +215,49 @@ describe('AuthService session cookie invalidation', () => {
   });
 });
 
+describe('AuthService session cookie on sign in', () => {
+  let capturedIdTokenCallback: (user: FirebaseUser | null) => void;
+  let sessionLoginSpy: jasmine.Spy;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionLoginSpy = jasmine
+      .createSpy('sessionLogin')
+      .and.resolveTo({ expiresAt: Date.now() + SESSION_COOKIE_DURATION_MS });
+
+    const mockAuth = createMockAuth(
+      jasmine
+        .createSpy('onIdTokenChanged')
+        .and.callFake((cb: (user: FirebaseUser | null) => void) => {
+          capturedIdTokenCallback = cb;
+          return () => {};
+        })
+    );
+
+    TestBed.configureTestingModule({
+      providers: mockAuthProviders(mockAuth, sessionLoginSpy),
+    });
+
+    spyOn(TestBed.inject(AuthService), 'callProfileRefresh').and.resolveTo();
+  });
+
+  afterEach(() => localStorage.clear());
+
+  it('creates the session cookie when a user signs in', async () => {
+    capturedIdTokenCallback!({ uid: 'user-1' } as FirebaseUser);
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(sessionLoginSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not create the session cookie when no user is signed in', async () => {
+    capturedIdTokenCallback!(null);
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(sessionLoginSpy).not.toHaveBeenCalled();
+  });
+});
+
 describe('AuthService isAdmin()', () => {
   let service: AuthService;
 
@@ -220,7 +267,10 @@ describe('AuthService isAdmin()', () => {
     );
 
     TestBed.configureTestingModule({
-      providers: mockAuthProviders(mockAuth, jasmine.createSpy('sessionLogin')),
+      providers: mockAuthProviders(
+        mockAuth,
+        jasmine.createSpy('sessionLogin').and.resolveTo({ expiresAt: 0 })
+      ),
     });
 
     service = TestBed.inject(AuthService);

@@ -41,6 +41,10 @@
         "function": "sessionLogin"
       },
       {
+        "source": "/sessionLogout",
+        "function": "sessionLogout"
+      },
+      {
         "source": "/en{,/**}",
         "destination": "/en/index.html"
       },
