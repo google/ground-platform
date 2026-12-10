@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import type { Page } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { SERVER_URL } from '../harness/config.mjs';
 import { acceptTermsOfService, expect, tap, test } from './fixtures';
 
@@ -75,12 +75,83 @@ async function recordObservation(page: Page): Promise<void> {
   await tap(page, page.getByRole('button', { name: 'Continue', exact: true }));
 }
 
-/** Resolves when the server answers a `MutateData` call successfully. */
-function nextUpload(page: Page) {
-  return page.waitForResponse(
-    (response) => response.url().includes('/MutateData') && response.ok(),
-    { timeout: 60_000 },
-  );
+/** The outcome of a gRPC-Web call: its `grpc-status` code, and `grpc-message` when it has one. */
+type GrpcOutcome = { code: number; message: string };
+
+/**
+ * Reads the gRPC status of a gRPC-Web [response]. A refused call is still an HTTP 200, so the HTTP
+ * status says nothing about it. The status is in the response headers when the server sends no
+ * message (a trailers-only response, as for a refused call), and otherwise in the trailer frame
+ * that ends the body: frames are a flag byte, a 4-byte big-endian length, and the payload, and the
+ * trailer frame has the high bit of its flag set and holds `name: value` lines.
+ */
+async function grpcOutcome(response: Response): Promise<GrpcOutcome | null> {
+  const headers = response.headers();
+  if (headers['grpc-status'] !== undefined) {
+    return toGrpcOutcome(headers['grpc-status'], headers['grpc-message']);
+  }
+  const body = await response.body();
+  for (let offset = 0; offset + 5 <= body.length; ) {
+    const flags = body.readUInt8(offset);
+    const end = offset + 5 + body.readUInt32BE(offset + 1);
+    if ((flags & 0x80) !== 0) {
+      const trailers = new Map<string, string>();
+      for (const line of body.subarray(offset + 5, end).toString('utf8').split(/\r?\n/)) {
+        const separator = line.indexOf(':');
+        if (separator > 0) {
+          trailers.set(line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1));
+        }
+      }
+      const status = trailers.get('grpc-status');
+      return status === undefined ? null : toGrpcOutcome(status, trailers.get('grpc-message'));
+    }
+    offset = end;
+  }
+  return null;
+}
+
+function toGrpcOutcome(status: string, message: string | undefined): GrpcOutcome {
+  const text = (message ?? '').trim();
+  let decoded = text;
+  try {
+    // `grpc-message` is percent-encoded.
+    decoded = decodeURIComponent(text);
+  } catch {
+    // Not valid percent-encoding: report it as sent.
+  }
+  return { code: Number.parseInt(status.trim(), 10), message: decoded };
+}
+
+/**
+ * Resolves when the server accepts the next `MutateData` call: HTTP 200 with `grpc-status` 0.
+ * Rejects with the server's status and message when the server refuses that call, and when no call
+ * is answered in time.
+ */
+function nextUpload(page: Page): Promise<void> {
+  const accepted = (async () => {
+    const response = await page.waitForResponse(
+      (candidate) =>
+        candidate.url().includes('/MutateData') && candidate.request().method() === 'POST',
+      { timeout: 60_000 },
+    );
+    if (!response.ok()) {
+      throw new Error(`MutateData failed with HTTP ${response.status()}`);
+    }
+    const outcome = await grpcOutcome(response);
+    if (outcome === null) {
+      throw new Error('MutateData was answered without a grpc-status');
+    }
+    if (outcome.code !== 0) {
+      throw new Error(
+        `The server refused MutateData with grpc-status ${outcome.code}: ${outcome.message}`,
+      );
+    }
+  })();
+  // Tests start waiting before they unblock the server and await the result afterwards. This keeps
+  // a refusal that arrives in between from being reported as an unhandled rejection; the test's
+  // own await still receives it.
+  accepted.catch(() => {});
+  return accepted;
 }
 
 /** Tracks failed `MutateData` requests on [page] until stopped. */
