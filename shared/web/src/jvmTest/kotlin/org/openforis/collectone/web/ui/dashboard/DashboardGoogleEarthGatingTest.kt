@@ -37,7 +37,7 @@ import org.openforis.collectone.web.ui.WebAppState
 class DashboardGoogleEarthGatingTest {
 
   @Test
-  fun openInGoogleEarth_shownForSurveyWithEarthForms_andHiddenWhenNoneEnabled() =
+  fun openInGoogleEarth_shownOnlyForSurveysGoogleEarthCanFetch_withEarthForms() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
 
@@ -54,12 +54,35 @@ class DashboardGoogleEarthGatingTest {
       }
       waitForIdle()
 
-      // Default Kenya Coffee survey has Google Earth-enabled forms -> side panel shows the button.
+      // Default Kenya Coffee survey has Google Earth-enabled forms, but is restricted: Google Earth
+      // fetches without credentials and would be refused, so the action isn't offered.
       assertTrue(state.viewModels.dashboardExports.uiState.value.hasGoogleEarthForms)
+      assertFalse(state.viewModels.dashboardExports.uiState.value.canOpenInGoogleEarth)
+      onNodeWithText("Open in Google Earth").assertDoesNotExist()
+
+      // Its Download menu doesn't offer it either, and keeps the KML file export.
+      state.viewModels.dashboard.showDatasetInTable("coffee_parcels")
+      waitForIdle()
+      onNodeWithText("Download").performClick()
+      waitForIdle()
+      onNodeWithText("Open in Google Earth").assertDoesNotExist()
+      onNodeWithText("Download KML (Google Earth)").assertExists()
+
+      // The public Google Earth survey has such forms and can be fetched: the side panel shows the
+      // button.
+      onNodeWithText("Download GeoJSON").performClick()
+      waitForIdle()
+      state.viewModels.dashboardSurveys.openSurveyOnWeb("00000037-7e4a-5b2c-9d18-3f8a61c4e902")
+      waitForIdle()
+      assertTrue(state.viewModels.dashboardExports.uiState.value.canOpenInGoogleEarth)
       onNodeWithText("Open in Google Earth").assertExists()
 
       // Expanding the data table auto-collapses the side panel; its Download menu also offers it.
-      state.viewModels.dashboard.showDatasetInTable("coffee_parcels")
+      val earthDataset =
+        state.viewModels.dashboardExports.uiState.value.exportOptions.values
+          .first { it.canOpenInGoogleEarth }
+          .datasetId
+      state.viewModels.dashboard.showDatasetInTable(earthDataset)
       waitForIdle()
       onNodeWithText("Download").performClick()
       waitForIdle()

@@ -159,6 +159,7 @@ class DashboardExportsViewModel(
         DashboardExportsUiState(
           exportOptions = exports.options(it),
           hasGoogleEarthForms = exports.hasGoogleEarthForms(it),
+          canOpenInGoogleEarth = exports.canOpenInGoogleEarth(it),
         )
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardExportsUiState())

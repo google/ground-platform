@@ -36,6 +36,14 @@ data class SurveyExportSource(
   /** The active survey's editor draft; exports need it, so without one none are offered. */
   val draft: SurveyEditorDraft? = null,
 ) {
+  /**
+   * Whether Google Earth can fetch the active survey's live KML. It fetches without credentials,
+   * which the server allows only for surveys shared with anyone who has the link or with the
+   * public; a survey that isn't on the device counts as not shared.
+   */
+  val isReadableByGoogleEarth: Boolean
+    get() = surveys.firstOrNull { it.id == activeSurveyId }?.isOpenToAnyone == true
+
   /** The records of dataset [datasetId] in the snapshot. */
   fun datasetEntities(datasetId: String): List<GeospatialEntityItem> =
     content.entities.filter { it.datasetId == datasetId }
@@ -50,6 +58,11 @@ data class DatasetExportOptions(
   val hasGeometry: Boolean,
   /** Whether this map layer has at least one form with **Open in Google Earth** enabled. */
   val hasGoogleEarthForms: Boolean = false,
+  /**
+   * Whether this map layer can be opened live in Google Earth: it [hasGoogleEarthForms], and Google
+   * Earth can fetch the survey ([SurveyExportsUseCase.canOpenInGoogleEarth]).
+   */
+  val canOpenInGoogleEarth: Boolean = false,
   val profilePlans: List<ProfileExportPlan> = emptyList(),
 )
 
@@ -122,15 +135,15 @@ class SurveyExportsUseCase(
       )
     return draft.datasets.associate { dataset ->
       val hasGeometry = dataset.kind == DatasetKind.MAP_LAYER
+      val hasGoogleEarthForms =
+        hasGeometry &&
+          data.content.forms.any { it.isGoogleEarthEnabled && it.targetDatasetId == dataset.id }
       dataset.id to
         DatasetExportOptions(
           datasetId = dataset.id,
           hasGeometry = hasGeometry,
-          hasGoogleEarthForms =
-            hasGeometry &&
-              data.content.forms.any {
-                it.isGoogleEarthEnabled && it.targetDatasetId == dataset.id
-              },
+          hasGoogleEarthForms = hasGoogleEarthForms,
+          canOpenInGoogleEarth = hasGoogleEarthForms && data.isReadableByGoogleEarth,
           profilePlans =
             exportSurveyData.applicablePlans(
               profiles = profiles,
@@ -157,6 +170,14 @@ class SurveyExportsUseCase(
       it.isGoogleEarthEnabled && it.targetDatasetId in mapLayerDatasetIds
     }
   }
+
+  /**
+   * Whether the active survey can be opened live in Google Earth: it [hasGoogleEarthForms], and
+   * Google Earth can fetch it ([SurveyExportSource.isReadableByGoogleEarth]). A survey with a
+   * stricter sharing policy still exports KML files, whose forms ask collectors to sign in.
+   */
+  fun canOpenInGoogleEarth(data: SurveyExportSource): Boolean =
+    data.isReadableByGoogleEarth && hasGoogleEarthForms(data)
 
   /** Dataset [datasetId] as GeoJSON, or `null` when it isn't a Map layer (no geometry). */
   fun geoJson(data: SurveyExportSource, datasetId: String): ExportFile? {
@@ -222,7 +243,8 @@ class SurveyExportsUseCase(
   /**
    * Builds a `https://earth.google.com/web/c/<OpenKmlDocument>` URL that opens the active survey's
    * live multi-layer KML endpoint (`GET /kml/surveys/{surveyId}.kml`) in Google Earth Web, or
-   * `null` when no survey, backend [serviceUrl], or Google Earth-enabled form is active.
+   * `null` when no survey, backend [serviceUrl], or Google Earth-enabled form is active, or Google
+   * Earth couldn't fetch the survey ([canOpenInGoogleEarth]).
    */
   fun googleEarthOpenUrl(
     data: SurveyExportSource,
@@ -231,7 +253,7 @@ class SurveyExportsUseCase(
   ): String? {
     val surveyId = data.activeSurveyId.trim()
     val baseServiceUrl = serviceUrl.trim().trimEnd('/')
-    if (surveyId.isEmpty() || baseServiceUrl.isEmpty() || !hasGoogleEarthForms(data)) return null
+    if (surveyId.isEmpty() || baseServiceUrl.isEmpty() || !canOpenInGoogleEarth(data)) return null
 
     val encodedSurveyId = GoogleEarthDeepLinks.encodeUriComponent(surveyId)
     val queryString =

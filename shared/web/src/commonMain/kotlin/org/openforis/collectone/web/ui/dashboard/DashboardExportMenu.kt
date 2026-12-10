@@ -212,7 +212,7 @@ private fun DashboardExportMenuItems(
   if (hasGeometry) {
     ExportMenuSectionHeader(stringResource(Res.string.web_download_section_all_layers))
     DashboardAllLayersExportItems(
-      showOpenInGoogleEarth = options.hasGoogleEarthForms,
+      showOpenInGoogleEarth = options.canOpenInGoogleEarth,
       actions = actions,
       lazyEnabled = lazyEnabled,
       scope = scope,

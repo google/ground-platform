@@ -21,4 +21,9 @@ data class DashboardExportsUiState(
   val exportOptions: Map<String, DatasetExportOptions> = emptyMap(),
   /** Whether the active survey has at least one map layer with an Open in Google Earth form. */
   val hasGoogleEarthForms: Boolean = false,
+  /**
+   * Whether "Open in Google Earth" is offered: the survey [hasGoogleEarthForms] and is shared with
+   * anyone who has the link or with the public, as Google Earth fetches it without credentials.
+   */
+  val canOpenInGoogleEarth: Boolean = false,
 )

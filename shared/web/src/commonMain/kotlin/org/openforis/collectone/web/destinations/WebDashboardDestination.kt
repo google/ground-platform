@@ -107,13 +107,14 @@ internal fun WebDashboardDestination(
         records.map.selection.selectedEntityId != null,
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
-  val hasGoogleEarthForms = uiState.exports.hasGoogleEarthForms
+  val canOpenInGoogleEarth = uiState.exports.canOpenInGoogleEarth
   WebDashboardPage(
     uiState = uiState,
     actions = guarded.actions,
     drawingHost = web.formMap.drawingHost,
     onOpenInGoogleEarth =
-      if (hasGoogleEarthForms) ({ openSurveyInGoogleEarth(viewModels.dashboardExports) }) else null,
+      if (canOpenInGoogleEarth) ({ openSurveyInGoogleEarth(viewModels.dashboardExports) })
+      else null,
     toolbar = {
       DashboardTopToolbar(
         web = web,

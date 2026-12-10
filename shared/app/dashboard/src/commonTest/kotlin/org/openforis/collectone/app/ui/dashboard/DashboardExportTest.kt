@@ -172,6 +172,9 @@ class DashboardExportTest {
     assertFalse("devRole:" in surveyKml.content, surveyKml.content)
     assertTrue("collectone:open-external-url" in surveyKml.content, surveyKml.content)
 
+    // Google Earth fetches the live KML without credentials, so the deep link needs a survey
+    // shared with the public or with anyone who has the link.
+    dashboardSurveys.openSurveyOnWeb(PUBLIC_GOOGLE_EARTH_SURVEY)
     val earthUrl =
       assertNotNull(
         viewModel.googleEarthOpenUrl(
@@ -241,10 +244,37 @@ class DashboardExportTest {
   }
 
   @Test
-  fun googleEarthOpenActionIsGatedOnEarthEnabledForms_andKmlFallsBackToReadOnlyProperties() {
-    // Kenya Coffee has Google Earth-enabled forms on its map layers.
+  fun googleEarthOpenActionIsNotOfferedForASurveyGoogleEarthCannotFetch() {
+    // Kenya Coffee has Google Earth-enabled forms on its map layers, but is restricted: Google
+    // Earth fetches without credentials, so the server would refuse it.
     assertTrue(ui.hasGoogleEarthForms)
-    assertTrue(assertNotNull(ui.exportOptions["coffee_parcels"]).hasGoogleEarthForms)
+    assertFalse(ui.canOpenInGoogleEarth)
+    val parcels = assertNotNull(ui.exportOptions["coffee_parcels"])
+    assertTrue(parcels.hasGoogleEarthForms)
+    assertFalse(parcels.canOpenInGoogleEarth)
+    assertNull(
+      viewModel.googleEarthOpenUrl(
+        balloonAppUrl = "https://example.org/balloon/balloon-form.html",
+        serviceUrl = "https://api.example.org",
+      )
+    )
+    // Its KML file export, whose forms ask collectors to sign in, is still offered.
+    assertNotNull(
+      viewModel.exportKml(
+        "coffee_parcels",
+        balloonAppUrl = "https://example.org/balloon/balloon-form.html",
+        serviceUrl = "https://api.example.org",
+      )
+    )
+  }
+
+  @Test
+  fun googleEarthOpenActionIsGatedOnEarthEnabledForms_andKmlFallsBackToReadOnlyProperties() {
+    // The public Google Earth survey has Google Earth-enabled forms on its map layer.
+    dashboardSurveys.openSurveyOnWeb(PUBLIC_GOOGLE_EARTH_SURVEY)
+    assertTrue(ui.hasGoogleEarthForms)
+    assertTrue(ui.canOpenInGoogleEarth)
+    assertTrue(ui.exportOptions.values.any { it.hasGoogleEarthForms && it.canOpenInGoogleEarth })
     assertNotNull(
       viewModel.googleEarthOpenUrl(
         balloonAppUrl = "https://example.org/balloon/balloon-form.html",
@@ -360,5 +390,10 @@ class DashboardExportTest {
       requests += surveyId to datasetId
       return rows
     }
+  }
+
+  private companion object {
+    /** Shared with the public in the seed, with Google Earth-enabled forms. */
+    const val PUBLIC_GOOGLE_EARTH_SURVEY = "00000037-7e4a-5b2c-9d18-3f8a61c4e902"
   }
 }
