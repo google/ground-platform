@@ -13,17 +13,20 @@
  */
 package org.openforis.collectone.server.service
 
+import openforis.collectone.v1.common.AuditInfo
 import openforis.collectone.v1.data.DataMutationResult
 import openforis.collectone.v1.data.ListSubmissionsRequest
 import openforis.collectone.v1.data.MutationLogRecord
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.RecordMetadata
 import org.openforis.collectone.core.access.SurveyRole
 
 /**
- * What a caller sees of the contributor identities (collector names and email addresses) on one
- * survey's submissions (`docs/product/terminology.md`, "Contributor identity privacy across all
- * tiers"): survey organizers see every contributor's identity, and any other caller sees it only on
- * the submissions it created. Organization managers and administrators hold the organizer role.
+ * What a caller sees of the contributor identities (collector names, email addresses, and the
+ * identifiers of the collector's device) on one survey's submissions
+ * (`docs/product/terminology.md`, "Contributor identity privacy across all tiers"): survey
+ * organizers see every contributor's identity, and any other caller sees it only on the submissions
+ * it created. Organization managers and administrators hold the organizer role.
  *
  * Every submission that leaves the server goes through [viewOf], so the rule doesn't depend on the
  * client hiding the fields.
@@ -37,17 +40,43 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
   fun showsFor(createdBy: String): Boolean =
     seesAll || (callerId.isNotBlank() && createdBy == callerId)
 
-  /** [submission] as the caller may see it: without its contributor's name and email if hidden. */
-  fun viewOf(submission: SubmissionRecord): SubmissionRecord =
-    if (showsFor(submission.audit_info?.created_by.orEmpty())) {
-      submission
-    } else {
-      submission.copy(
-        collector_name = "",
-        collector_email = "",
-        geometry_polygons = submission.geometry_polygons.map { it.copy(collector_name = "") },
-      )
-    }
+  /**
+   * [submission] as the caller may see it. Unless the caller sees its contributor's identity, it
+   * comes without the contributor's name and email and without the device identifiers of its
+   * metadata. Whoever the contributor is, a caller who doesn't see every identity gets no email
+   * address in the audit info (see [viewOf] of [AuditInfo]).
+   */
+  fun viewOf(submission: SubmissionRecord): SubmissionRecord {
+    if (seesAll) return submission
+    val visible =
+      if (showsFor(submission.audit_info?.created_by.orEmpty())) {
+        submission
+      } else {
+        submission.copy(
+          collector_name = "",
+          collector_email = "",
+          geometry_polygons = submission.geometry_polygons.map { it.copy(collector_name = "") },
+          metadata = submission.metadata?.withoutDeviceIdentifiers(),
+          record =
+            submission.record?.let { it.copy(metadata = it.metadata?.withoutDeviceIdentifiers()) },
+        )
+      }
+    return visible.copy(audit_info = visible.audit_info?.let(::viewOf))
+  }
+
+  /**
+   * [audit] as a caller who doesn't see every identity may see it. `created_by` and
+   * `last_modified_by` are opaque user IDs, which clients compare with their own and which stay.
+   * Seed rows and rows written for the development fallback caller hold an email address there
+   * instead, which is dropped unless it is the caller's own ID.
+   */
+  private fun viewOf(audit: AuditInfo): AuditInfo =
+    audit.copy(
+      created_by = userIdOnly(audit.created_by),
+      last_modified_by = userIdOnly(audit.last_modified_by),
+    )
+
+  private fun userIdOnly(user: String): String = if ('@' in user && user != callerId) "" else user
 
   /** [result] with its submission, if any, as the caller may see it. */
   fun viewOf(result: DataMutationResult): DataMutationResult {
@@ -74,6 +103,10 @@ internal class ContributorIdentities(private val seesAll: Boolean, private val c
         request.order_by.trim().lowercase().split(Regex("\\s+")).firstOrNull() in IDENTITY_KEYS
   }
 }
+
+/** [this] without the fields that identify the device, SIM, or phone line it was recorded on. */
+private fun RecordMetadata.withoutDeviceIdentifiers(): RecordMetadata =
+  copy(device_id = "", subscriber_id = "", sim_serial = "", phone_number = "")
 
 /** What a caller with [role] on a survey sees of its contributor identities. */
 internal fun Access.contributorIdentities(role: SurveyRole): ContributorIdentities =

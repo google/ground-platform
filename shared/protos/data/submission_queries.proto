@@ -54,11 +54,15 @@ message ListSubmissionsRequest {
   reserved "since_timestamp", "until_timestamp";
 
   // Query only: optional field filters (e.g., `"collector_email"`,
-  // `"review_status"`).
+  // `"review_status"`). Filtering by `"collector_name"` or `"collector_email"`
+  // fails with `PERMISSION_DENIED` for a caller below survey organizer who
+  // sees other contributors' submissions, since their identities are hidden
+  // from that caller.
   map<string, string> filter = 9;
 
   // Query only: optional sort order, e.g. `"collector_name"` or
-  // `"commit_timestamp desc"`.
+  // `"commit_timestamp desc"`. Sorting by `"collector_name"` or
+  // `"collector_email"` is refused like filtering by them.
   string order_by = 10;
 
   // Opaque `next_sync_token` from an earlier call for the same scope. Selects

@@ -186,8 +186,9 @@ object ProtoRecordMapper {
       formTitle = proto.form_title,
       formVersion = proto.form_version,
       collectorName = proto.collector_name,
-      // Submissions without a collector email show who the server recorded as their creator.
-      collectorEmail = proto.collector_email.ifBlank { proto.audit_info?.created_by.orEmpty() },
+      // Blank when the server hides the contributor from this user. `audit_info.created_by` is an
+      // opaque user ID, not an address, so it never stands in for the email.
+      collectorEmail = proto.collector_email,
       clientUpdatedAt = proto.client_updated_at?.toKotlinInstant(),
       // Submissions stored before either update time existed fall back to their commit time.
       serverUpdatedAt =

@@ -106,7 +106,10 @@ open to **Anyone**:
         addresses) on submissions are visible **only to survey organizers** (and
         to each contributor on their own submissions). Non-organizer
         participants see `"Participant (identity hidden)"` on other
-        contributors' submissions.
+        contributors' submissions. The same rule hides the device identifiers
+        in a submission's metadata (`device_id`, `subscriber_id`, `sim_serial`,
+        `phone_number`); see "Contributor identity privacy across all tiers" in
+        `docs/product/terminology.md` for every field it covers.
     *   **Contributors & organizers** (`PeerDataVisibility.OWN_ONLY`): Data
         collectors only see their own submissions. Survey organizers can view
         all submissions and contributor identities.

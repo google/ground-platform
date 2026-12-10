@@ -18,6 +18,7 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -29,6 +30,8 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.RecordInstance
+import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import openforis.collectone.v1.survey.PeerDataVisibility
@@ -52,9 +55,10 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.VIEWE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.caller
 
 /**
- * Contributor identities (collector names and emails) on submissions reach only survey organizers
- * and each contributor on their own submissions, whichever RPC returns the submission. One test per
- * audience, on the bundled sample seed.
+ * Contributor identities (collector names and emails, and the device identifiers in a submission's
+ * metadata) on submissions reach only survey organizers and each contributor on their own
+ * submissions, whichever RPC returns the submission, and no one else gets an email address in a
+ * submission's audit info. One test per audience, on the bundled sample seed.
  */
 open class ContributorIdentityAuthorizationTest {
   /** A backend loaded with the bundled sample seed; overridden to test other stores. */
@@ -73,9 +77,18 @@ open class ContributorIdentityAuthorizationTest {
     assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
   }
 
-  /** [caller] records a submission named [name] in [surveyId], with its own name and email. */
-  private suspend fun submit(caller: Caller, surveyId: String, name: String): SubmissionRecord {
+  /**
+   * [caller] records a submission named [name] in [surveyId], with its own name and email (or
+   * [email]) and the identifiers of its device.
+   */
+  private suspend fun submit(
+    caller: Caller,
+    surveyId: String,
+    name: String,
+    email: String = caller.email,
+  ): SubmissionRecord {
     val id = testId(name)
+    val metadata = deviceOf(caller)
     val response =
       asCaller(caller) {
         backend.MutateData(
@@ -84,7 +97,7 @@ open class ContributorIdentityAuthorizationTest {
             mutations =
               listOf(
                 DataMutation(
-                  client_id = "c-$name",
+                  client_id = "c-$name-${caller.userId}-${caller.isDefault}",
                   client_seq = 1L,
                   submission_mutation =
                     SubmissionMutation(
@@ -93,7 +106,9 @@ open class ContributorIdentityAuthorizationTest {
                         SubmissionRecord(
                           submission_id = id,
                           collector_name = "Name of ${caller.userId}",
-                          collector_email = caller.email,
+                          collector_email = email,
+                          metadata = metadata,
+                          record = RecordInstance(metadata = metadata),
                           geometry_polygons =
                             listOf(
                               SubmissionGeometryPolygonDef(
@@ -150,33 +165,75 @@ open class ContributorIdentityAuthorizationTest {
     }
   }
 
-  private fun assertHidden(submission: SubmissionRecord) {
-    assertEquals("", submission.collector_name, submission.submission_id)
-    assertEquals("", submission.collector_email, submission.submission_id)
-    assertTrue(
-      submission.geometry_polygons.all { it.collector_name.isEmpty() },
-      submission.submission_id,
-    )
+  /**
+   * The development fallback caller records a submission named [name] in [surveyId] for the
+   * contributor with [email]. No user is authenticated then, so the server stores the email address
+   * as the user who wrote the submission, as seed rows do.
+   */
+  private suspend fun submitForFallbackCaller(
+    surveyId: String,
+    name: String,
+    email: String,
+  ): SubmissionRecord {
+    val stored = submit(FALLBACK, surveyId, name, email)
+    assertEquals(email, stored.audit_info?.last_modified_by)
+    return stored
   }
 
-  private fun assertShown(submission: SubmissionRecord, contributor: Caller) {
+  private fun assertHidden(submission: SubmissionRecord) {
+    val id = submission.submission_id
+    assertEquals("", submission.collector_name, id)
+    assertEquals("", submission.collector_email, id)
+    assertTrue(submission.geometry_polygons.all { it.collector_name.isEmpty() }, id)
+    for (metadata in listOfNotNull(submission.metadata, submission.record?.metadata)) {
+      assertEquals("", metadata.device_id, id)
+      assertEquals("", metadata.subscriber_id, id)
+      assertEquals("", metadata.sim_serial, id)
+      assertEquals("", metadata.phone_number, id)
+    }
+    assertNoEmailInAuditInfo(submission)
+  }
+
+  /** The users in [submission]'s audit info are opaque IDs, not email addresses. */
+  private fun assertNoEmailInAuditInfo(submission: SubmissionRecord) {
+    val id = submission.submission_id
+    assertFalse('@' in submission.audit_info?.created_by.orEmpty(), id)
+    assertFalse('@' in submission.audit_info?.last_modified_by.orEmpty(), id)
+  }
+
+  private fun assertShown(
+    submission: SubmissionRecord,
+    contributor: Caller,
+    email: String = contributor.email,
+  ) {
     assertEquals("Name of ${contributor.userId}", submission.collector_name)
-    assertEquals(contributor.email, submission.collector_email)
+    assertEquals(email, submission.collector_email)
     assertEquals(
       listOf("Name of ${contributor.userId}"),
       submission.geometry_polygons.map { it.collector_name },
     )
+    assertEquals(deviceOf(contributor), submission.metadata)
+    assertEquals(deviceOf(contributor), submission.record?.metadata)
   }
 
   /** Every submission [caller] gets from each read RPC hides its contributor, except [own]. */
   private suspend fun assertSeesOnlyOwnIdentity(caller: Caller, surveyId: String, own: String?) {
     val ownId = own?.let(::testId)
+    val forFallback = submitForFallbackCaller(surveyId, "by-fallback", "amina@example.org")
+    assertEquals("amina@example.org", forFallback.audit_info?.created_by)
+    assertHidden(get(caller, surveyId, "by-fallback"))
     val listed = list(caller, surveyId)
     assertTrue(listed.any { it.submission_id != ownId }, "expected other contributors' records")
+    assertTrue(listed.any { it.submission_id == testId("by-fallback") })
     assertEquals(listed, synced(caller, surveyId))
     for (submission in listed) {
-      if (submission.submission_id == ownId) assertShown(submission, caller)
-      else assertHidden(submission)
+      if (submission.submission_id == ownId) {
+        assertShown(submission, caller)
+        assertEquals(caller.userId, submission.audit_info?.created_by)
+        assertNoEmailInAuditInfo(submission)
+      } else {
+        assertHidden(submission)
+      }
     }
     assertDenied(caller) {
       backend.ListSubmissions(
@@ -202,8 +259,14 @@ open class ContributorIdentityAuthorizationTest {
   private suspend fun assertSeesEveryIdentity(caller: Caller, surveyId: String) {
     submit(COLLECTOR, surveyId, "by-collector")
     assertShown(get(caller, surveyId, "by-collector"), COLLECTOR)
+    val forFallback = submitForFallbackCaller(surveyId, "by-fallback", "amina@example.org")
+    assertEquals("amina@example.org", forFallback.audit_info?.created_by)
+    assertEquals(forFallback, get(caller, surveyId, "by-fallback"))
+    assertShown(forFallback, FALLBACK, email = "amina@example.org")
     val listed = list(caller, surveyId)
     assertTrue(listed.all { it.collector_name.isNotEmpty() && it.collector_email.isNotEmpty() })
+    assertTrue(forFallback in listed)
+    assertTrue(get(caller, surveyId, "by-collector") in listed)
     assertEquals(listed, synced(caller, surveyId))
     val byEmail =
       asCaller(caller) {
@@ -300,6 +363,27 @@ open class ContributorIdentityAuthorizationTest {
   }
 
   @Test
+  fun dataCollector_seesNoEmailOfWhoLastChangedTheirOwnSubmission() = runTest {
+    submit(COLLECTOR, KENYA, "by-collector")
+    val changed = submitForFallbackCaller(KENYA, "by-collector", "amina@example.org")
+    assertEquals(COLLECTOR.userId, changed.audit_info?.created_by)
+
+    val own = get(COLLECTOR, KENYA, "by-collector")
+
+    assertEquals("amina@example.org", own.collector_email)
+    assertEquals(COLLECTOR.userId, own.audit_info?.created_by)
+    assertEquals("", own.audit_info?.last_modified_by)
+    assertEquals(
+      listOf(own),
+      list(COLLECTOR, KENYA).filter { it.submission_id == own.submission_id },
+    )
+    assertEquals(
+      listOf(own),
+      synced(COLLECTOR, KENYA).filter { it.submission_id == own.submission_id },
+    )
+  }
+
+  @Test
   fun dataCollectorLimitedToOwnRecords_mayQueryByTheirOwnIdentity() = runTest {
     submit(FIELD_LEAD, KENYA, "by-organizer")
     submit(COLLECTOR, KENYA, "by-collector")
@@ -364,6 +448,18 @@ open class ContributorIdentityAuthorizationTest {
   private companion object {
     /** A manager of the organization of [PUBLIC], with no role on the survey itself. */
     val ORGANIZATION_MANAGER = caller("uid-organizer", "organizer@example.org")
+
+    /** The development fallback caller: no authenticated user, so writes name no creator. */
+    val FALLBACK = ADMIN.copy(isDefault = true)
+
+    /** The identifiers of the device [caller] records submissions on. */
+    fun deviceOf(caller: Caller) =
+      RecordMetadata(
+        device_id = "device of ${caller.userId}",
+        subscriber_id = "subscriber of ${caller.userId}",
+        sim_serial = "sim of ${caller.userId}",
+        phone_number = "phone of ${caller.userId}",
+      )
   }
 }
 

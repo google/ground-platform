@@ -21,8 +21,9 @@ import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 
 /**
- * `SubmissionRecord.audit_info` is server-owned: the client reads it but never writes it to its own
- * copies of submissions.
+ * `SubmissionRecord.audit_info` is server-owned: the client never writes it to its own copies of
+ * submissions, and never shows its user IDs as a contributor's email (a hidden contributor has a
+ * blank `collector_email`).
  */
 class SubmissionAuditInfoMappingTest {
   @Test
@@ -45,7 +46,7 @@ class SubmissionAuditInfoMappingTest {
   }
 
   @Test
-  fun submissionFromProto_readsTheCollectorFromServerAuditInfo_whenItHasNoCollectorEmail() {
+  fun submissionFromProto_doesNotReadTheCollectorFromServerAuditInfo_whenItHasNoCollectorEmail() {
     val proto =
       SubmissionRecord(
         submission_id = "submission-1",
@@ -53,7 +54,7 @@ class SubmissionAuditInfoMappingTest {
         audit_info = AuditInfo(created_by = "amina@example.org"),
       )
 
-    assertEquals("amina@example.org", ProtoRecordMapper.submissionFromProto(proto).collectorEmail)
+    assertEquals("", ProtoRecordMapper.submissionFromProto(proto).collectorEmail)
   }
 
   @Test
