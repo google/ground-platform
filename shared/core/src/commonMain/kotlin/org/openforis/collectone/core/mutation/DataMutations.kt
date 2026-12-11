@@ -156,6 +156,13 @@ public object DataMutations {
             deleteKeyedItems(r.geometry_polygons, delete.geometry_polygons) { it.id }
         )
     }
+    if (delete.media_attachments.isNotEmpty()) {
+      r =
+        r.copy(
+          media_attachments =
+            deleteKeyedItems(r.media_attachments, delete.media_attachments) { it.file_name }
+        )
+    }
     if (delete.metadata != null) r = r.copy(metadata = null)
     if (delete.client_updated_at != null) r = r.copy(client_updated_at = null)
     if (delete.raw_payload != null) r = r.copy(raw_payload = null)
@@ -249,6 +256,13 @@ public object DataMutations {
         r.copy(
           geometry_polygons =
             mergeKeyedItems(r.geometry_polygons, upsert.geometry_polygons) { it.id }
+        )
+    }
+    if (upsert.media_attachments.isNotEmpty()) {
+      r =
+        r.copy(
+          media_attachments =
+            mergeKeyedItems(r.media_attachments, upsert.media_attachments) { it.file_name }
         )
     }
     if (upsert.metadata != null) r = r.copy(metadata = upsert.metadata)

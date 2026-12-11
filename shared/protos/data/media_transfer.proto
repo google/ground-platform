@@ -56,8 +56,13 @@ message PrepareMediaUploadResponse {
 message GetMediaDownloadUrlRequest {
   string survey_id = 1;
 
-  // `PrepareMediaUploadResponse.media_uri` of the file.
+  // `PrepareMediaUploadResponse.media_uri` of the file. May be omitted when
+  // `submission_id` and `sha256_hash` are both provided instead.
   string media_uri = 2;
+
+  // Alternative addressing: submission UUID + SHA-256 of the file's bytes.
+  string submission_id = 3;
+  string sha256_hash = 4;
 }
 
 message GetMediaDownloadUrlResponse {

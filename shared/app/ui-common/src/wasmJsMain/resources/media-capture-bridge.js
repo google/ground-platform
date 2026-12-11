@@ -628,10 +628,188 @@ window.AppMediaCaptureBridge = (function () {
     start(facing === 'user' ? 'user' : 'environment');
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // Video thumbnail extraction & modal media player (history & feature sheet)
+  // ---------------------------------------------------------------------------------------------
+
+  const PLAYER_OVERLAY_ID = 'app-media-player-overlay';
+
+  function base64ToBlobUrl(base64, mimeType) {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mimeType || 'application/octet-stream' }));
+  }
+
+  /**
+   * Captures an upright JPEG thumbnail (base64) of a video from `url` or `base64`.
+   * Calls `callback('')` if decoding fails or times out.
+   */
+  function extractVideoThumbnail(url, base64, mimeType, callback) {
+    let settled = false;
+    let objectUrl = null;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    if (url) video.crossOrigin = 'anonymous';
+
+    const finish = (b64) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      callback(b64 || '');
+    };
+    const timer = setTimeout(() => finish(''), 8000);
+
+    const captureFrame = () => {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) {
+        finish('');
+        return;
+      }
+      const maxEdge = 320;
+      const scale = Math.min(1, maxEdge / Math.max(vw, vh));
+      const cw = Math.max(1, Math.round(vw * scale));
+      const ch = Math.max(1, Math.round(vh * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      try {
+        canvas.getContext('2d').drawImage(video, 0, 0, cw, ch);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        finish(dataUrl.substring(dataUrl.indexOf(',') + 1));
+      } catch (e) {
+        finish('');
+      }
+    };
+
+    video.onerror = () => finish('');
+    video.onseeked = captureFrame;
+    video.onloadeddata = () => {
+      const target = isFinite(video.duration) && video.duration > 0.2 ? 0.1 : 0;
+      if (target > 0) {
+        try {
+          video.currentTime = target;
+        } catch (e) {
+          captureFrame();
+        }
+      } else {
+        captureFrame();
+      }
+    };
+
+    try {
+      if (base64) {
+        objectUrl = base64ToBlobUrl(base64, mimeType || 'video/mp4');
+        video.src = objectUrl;
+      } else if (url) {
+        video.src = url;
+      } else {
+        finish('');
+      }
+    } catch (e) {
+      finish('');
+    }
+  }
+
+  /**
+   * Opens a modal overlay with an HTML5 `<video>` or `<audio>` player for `url` or `base64`.
+   */
+  function openMediaPlayer(kind, titleText, url, base64, mimeType) {
+    const previous = document.getElementById(PLAYER_OVERLAY_ID);
+    if (previous) previous.remove();
+
+    let objectUrl = null;
+    let src = url;
+    if (!src && base64) {
+      try {
+        objectUrl = base64ToBlobUrl(base64, mimeType);
+        src = objectUrl;
+      } catch (e) {
+        return false;
+      }
+    }
+    if (!src) return false;
+
+    const overlay = el('div', {
+      position: 'fixed',
+      inset: '0',
+      zIndex: '2147483001',
+      background: 'rgba(0,0,0,0.88)',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '16px',
+      padding: '24px',
+      boxSizing: 'border-box',
+      color: THEME.onSurface,
+      font: "400 14px/20px 'Google Sans Flex', system-ui, sans-serif",
+    });
+    overlay.id = PLAYER_OVERLAY_ID;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+
+    const cleanup = () => {
+      document.removeEventListener('keydown', onKey);
+      media.pause();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      overlay.remove();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') cleanup();
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.onclick = (e) => {
+      if (e.target === overlay) cleanup();
+    };
+
+    const title = el(
+      'div',
+      {
+        font: "500 16px/22px 'Google Sans Flex', system-ui, sans-serif",
+        maxWidth: 'min(90vw, 720px)',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      },
+      titleText || (kind === 'audio' ? 'Audio' : 'Video'),
+    );
+
+    const media = el(kind === 'audio' ? 'audio' : 'video', {
+      maxWidth: 'min(92vw, 960px)',
+      maxHeight: '72vh',
+      width: kind === 'audio' ? 'min(90vw, 480px)' : 'auto',
+      borderRadius: '12px',
+      background: THEME.surfaceContainer,
+      display: 'block',
+    });
+    media.controls = true;
+    media.autoplay = true;
+    media.playsInline = true;
+    media.src = src;
+
+    const closeBtn = button('Close', 'outlined');
+    closeBtn.onclick = cleanup;
+
+    overlay.append(title, media, closeBtn);
+    document.body.appendChild(overlay);
+    closeBtn.focus();
+    return true;
+  }
+
   return {
     open: open,
     openLive: openLive,
     isLiveCaptureSupported: isLiveCaptureSupported,
     prefersFileInputCapture: prefersFileInputCapture,
+    extractVideoThumbnail: extractVideoThumbnail,
+    openMediaPlayer: openMediaPlayer,
   };
 })();

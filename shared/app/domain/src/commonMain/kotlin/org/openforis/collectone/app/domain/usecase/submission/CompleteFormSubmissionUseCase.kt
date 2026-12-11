@@ -14,6 +14,10 @@
 package org.openforis.collectone.app.domain.usecase.submission
 
 import kotlin.time.Clock
+import okio.HashingSink
+import okio.blackholeSink
+import okio.buffer
+import okio.use
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.AnswerDisplay
@@ -21,6 +25,7 @@ import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.FormRunner
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
+import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.formatMutationTime
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.domain.repository.MutationRepository
@@ -29,6 +34,7 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.repository.TransactionRunner
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
+import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.map.LatLng
@@ -108,6 +114,7 @@ class CompleteFormSubmissionUseCase(
         wasFormLaunchedWithoutEntity = submission.wasFormLaunchedWithoutEntity,
         collector = collector,
         location = SubmissionLocation.from(location, unitSystem),
+        mediaAttachments = submission.attachments.map(::toMediaEntry),
       )
     completeInsideTransaction(request).also { outcome ->
       if (outcome is SubmissionCompletionOutcome.Completed && submission.attachments.isNotEmpty()) {
@@ -265,6 +272,23 @@ class CompleteFormSubmissionUseCase(
       }
 
     return SubmissionCompletionOutcome.Completed(result)
+  }
+
+  private fun toMediaEntry(attachment: MediaAttachment): SubmissionMediaEntry {
+    val sha256 = runCatching {
+      val hashing = HashingSink.sha256(blackholeSink())
+      attachment.content.source().use { source -> hashing.buffer().use { it.writeAll(source) } }
+      hashing.hash.hex()
+    }
+      .getOrDefault("")
+    return SubmissionMediaEntry(
+      fileName = attachment.fileName,
+      mimeType = attachment.mimeType,
+      sha256 = sha256,
+      durationMillis = attachment.durationMillis,
+      widthPx = attachment.widthPx,
+      heightPx = attachment.heightPx,
+    )
   }
 
   companion object {

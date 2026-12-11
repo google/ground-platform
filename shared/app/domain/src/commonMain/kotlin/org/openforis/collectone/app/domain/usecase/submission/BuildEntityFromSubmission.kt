@@ -205,6 +205,7 @@ internal class BuildEntityFromSubmission(
       location = request.location.latLng,
       locationAltitudeMeters = request.location.recordedAltitudeMeters,
       locationAccuracyMeters = request.location.recordedAccuracyMeters,
+      mediaAttachments = request.mediaAttachments,
     )
 
   private fun resolveLayer(

@@ -83,6 +83,20 @@ fun deriveEntitySyncStatus(
   }
 
 /**
+ * Metadata of a media file (photo, video, audio, or file) attached to a submission
+ * (`SubmissionRecord.media_attachments`). Carries the content SHA-256 so any client can request a
+ * signed download URL via `DataService.GetMediaDownloadUrl`.
+ */
+data class SubmissionMediaEntry(
+  val fileName: String,
+  val mimeType: String = "",
+  val sha256: String = "",
+  val durationMillis: Long? = null,
+  val widthPx: Int? = null,
+  val heightPx: Int? = null,
+)
+
+/**
  * Represents a completed form submission (`SubmissionRecord`), either linked to a Geospatial Entity
  * (`entityId.isNotBlank()`) or recorded as a standalone submission without an attached entity
  * (`entityId.isEmpty()`).
@@ -131,6 +145,8 @@ data class SubmissionPreviewItem(
    * `null`.
    */
   val locationAccuracyMeters: Double? = null,
+  /** Media files attached to this submission (`SubmissionRecord.media_attachments`). */
+  val mediaAttachments: List<SubmissionMediaEntry> = emptyList(),
 ) {
   /** True when this submission is linked to a persistent Geospatial Entity (`entityId != ""`). */
   val hasAttachedEntity: Boolean

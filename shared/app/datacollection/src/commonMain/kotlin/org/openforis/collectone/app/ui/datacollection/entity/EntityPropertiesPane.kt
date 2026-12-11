@@ -49,6 +49,8 @@ import org.openforis.collectone.app.resources.app_details_survey_data
 import org.openforis.collectone.app.ui.common.GeoIdText
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
+import org.openforis.collectone.app.ui.datacollection.media.MediaFieldPreview
+import org.openforis.collectone.app.ui.datacollection.media.resolveEntityMediaProperty
 import org.openforis.collectone.app.ui.datacollection.propertySyncStatuses
 import org.openforis.collectone.app.ui.datacollection.whisp.WhispRiskAnalysisPane
 import org.openforis.collectone.app.ui.text.entityGeometrySummaryText
@@ -254,6 +256,14 @@ private fun PropertyValue(
   val related = uiState.relatedRecords[value]
   if (related != null) {
     RelatedRecordLink(related = related, onClick = { actions.selectEntity(related.id) })
+    return
+  }
+  val mediaRef =
+    remember(value, uiState.entity.submissions) {
+      resolveEntityMediaProperty(value = value, submissions = uiState.entity.submissions)
+    }
+  if (mediaRef != null) {
+    MediaFieldPreview(ref = mediaRef)
     return
   }
   val coloredAnswers =

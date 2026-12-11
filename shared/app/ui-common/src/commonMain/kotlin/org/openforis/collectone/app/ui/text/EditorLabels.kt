@@ -53,6 +53,7 @@ import org.openforis.collectone.app.resources.domain_comparison_operator_greater
 import org.openforis.collectone.app.resources.domain_comparison_operator_less_than
 import org.openforis.collectone.app.resources.domain_comparison_operator_less_than_or_equal
 import org.openforis.collectone.app.resources.domain_comparison_operator_not_equals
+import org.openforis.collectone.app.resources.domain_concept_data_type_media
 import org.openforis.collectone.app.resources.domain_data_type_date
 import org.openforis.collectone.app.resources.domain_data_type_decimal
 import org.openforis.collectone.app.resources.domain_data_type_integer
@@ -235,6 +236,7 @@ val PropertyType.labelRes: StringResource
       PropertyType.DECIMAL -> Res.string.domain_data_type_decimal
       PropertyType.BOOLEAN -> Res.string.domain_property_type_boolean
       PropertyType.DATE -> Res.string.domain_data_type_date
+      PropertyType.MEDIA -> Res.string.domain_concept_data_type_media
     }
 
 /** Display label of [SampleMethod]; resolve with `stringResource`. */
@@ -396,6 +398,7 @@ val EditorPropertyKind.labelRes: StringResource
       EditorPropertyKind.DECIMAL -> Res.string.domain_data_type_decimal
       EditorPropertyKind.BOOLEAN -> Res.string.domain_editor_property_kind_boolean
       EditorPropertyKind.DATE -> Res.string.domain_data_type_date
+      EditorPropertyKind.MEDIA -> Res.string.domain_concept_data_type_media
     }
 
 /** Display label of [DateRule]; resolve with `stringResource`. */

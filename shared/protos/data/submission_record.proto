@@ -40,6 +40,16 @@ message SubmissionFieldEntryDef {
   string answer_value = 3;
 }
 
+// Metadata of a media file (photo, video, audio, or file) attached to a submission.
+message SubmissionMediaDef {
+  string file_name = 1;
+  string mime_type = 2;
+  string sha256_hash = 3;
+  int64 duration_millis = 4;
+  int32 width_px = 5;
+  int32 height_px = 6;
+}
+
 // Polygon geometry overlay recorded as an answer to a geometry question inside
 // a form submission.
 message SubmissionGeometryPolygonDef {
@@ -188,4 +198,7 @@ message SubmissionRecord {
   // unknown (such as on web). Clients show it for submissions without a map
   // feature and navigate to it.
   openforis.collectone.v1.forms.GeoPoint location = 30;
+
+  // Metadata of media files attached to this submission, keyed by `file_name`.
+  repeated SubmissionMediaDef media_attachments = 31;
 }

@@ -79,10 +79,15 @@ internal class SubmissionMedia(private val store: CollectOneStore, mediaStore: M
         val role = access.requireSurvey(request.survey_id, SurveyRole.VIEWER)
         val storage = requireStorage()
         r.checkNotTrashed(request.survey_id)
+        val candidate =
+          if (request.media_uri.isNotBlank()) {
+            storage.objectOf(request.survey_id, request.media_uri)
+          } else {
+            storage.objectOf(request.survey_id, request.submission_id, request.sha256_hash)
+          }
         val media =
-          storage.objectOf(request.survey_id, request.media_uri)?.takeIf {
-            access.reads(r, request.survey_id, role, it)
-          } ?: throw MediaTransfers.notFound()
+          candidate?.takeIf { access.reads(r, request.survey_id, role, it) }
+            ?: throw MediaTransfers.notFound()
         storage to media
       }
     return storage.downloadUrl(media)

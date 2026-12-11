@@ -194,14 +194,16 @@ enum class PropertyType(val dataType: String) {
   INTEGER("TYPE_INT"),
   DECIMAL("TYPE_DECIMAL"),
   BOOLEAN("TYPE_BOOLEAN"),
-  DATE("TYPE_DATE");
+  DATE("TYPE_DATE"),
+  MEDIA("TYPE_BINARY");
 
   /** Returns true if [raw] is an acceptable cell value for this type (blank is always allowed). */
   fun accepts(raw: String): Boolean {
     val v = raw.trim()
     if (v.isEmpty()) return true
     return when (this) {
-      TEXT -> true
+      TEXT,
+      MEDIA -> true
       INTEGER -> v.toLongOrNull() != null
       DECIMAL -> v.toDoubleOrNull() != null
       BOOLEAN -> v.lowercase() in setOf("true", "false", "yes", "no")

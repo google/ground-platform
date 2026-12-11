@@ -23,7 +23,10 @@ import org.koin.compose.KoinContext
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.ui.common.LocalProfileImageCache
 import org.openforis.collectone.app.ui.common.LocalProfileImageLoader
+import org.openforis.collectone.app.ui.common.LocalSubmissionMediaCache
+import org.openforis.collectone.app.ui.common.LocalSubmissionMediaLoader
 import org.openforis.collectone.app.ui.common.ProfileImageCache
+import org.openforis.collectone.app.ui.common.SubmissionMediaCache
 import org.openforis.collectone.app.ui.koinAppViewModels
 import org.openforis.collectone.app.ui.map.LocalSurveyMapThumbnailRepository
 import org.openforis.collectone.app.ui.map.LocalSurveyThumbnailTileCache
@@ -52,12 +55,15 @@ fun WebAppSession(dataHolder: AppDataHolder, content: @Composable (WebAppState) 
       }
     val thumbnailTileCache = remember(dataHolder) { SurveyThumbnailTileCache() }
     val profileImageCache = remember(dataHolder) { ProfileImageCache() }
+    val submissionMediaCache = remember(dataHolder) { SubmissionMediaCache() }
     DisposableEffect(state) { onDispose { state.close() } }
     CompositionLocalProvider(
       LocalSurveyMapThumbnailRepository provides dataHolder.koin.get(),
       LocalSurveyThumbnailTileCache provides thumbnailTileCache,
       LocalProfileImageLoader provides dataHolder.koin.get(),
       LocalProfileImageCache provides profileImageCache,
+      LocalSubmissionMediaLoader provides dataHolder.koin.get(),
+      LocalSubmissionMediaCache provides submissionMediaCache,
     ) {
       content(state)
     }

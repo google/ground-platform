@@ -18,6 +18,7 @@ package org.openforis.collectone.app.data.sync.diff
 import openforis.collectone.v1.data.ReviewStatus
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
+import openforis.collectone.v1.data.SubmissionMediaDef
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.AuditLog
 import openforis.collectone.v1.forms.FieldValue
@@ -93,6 +94,15 @@ internal object SubmissionMutationDiffs {
       emptyClearMask = SubmissionGeometryPolygonDef(),
       onDelete = { items -> builder.delete { it.copy(geometry_polygons = items) } },
       onUpsert = { items -> builder.upsert { it.copy(geometry_polygons = items) } },
+    )
+    diffKeyedList(
+      old = old.media_attachments,
+      new = new.media_attachments,
+      keyOf = { it.file_name },
+      keyOnly = { SubmissionMediaDef(file_name = it) },
+      emptyClearMask = SubmissionMediaDef(),
+      onDelete = { items -> builder.delete { it.copy(media_attachments = items) } },
+      onUpsert = { items -> builder.upsert { it.copy(media_attachments = items) } },
     )
     diffPayload(old, new, builder)
     val identityChanged =

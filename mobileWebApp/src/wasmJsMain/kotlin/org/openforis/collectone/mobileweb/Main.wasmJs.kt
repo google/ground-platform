@@ -40,6 +40,7 @@ import org.openforis.collectone.app.client.auth.platformDevSignIn
 import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.client.offline.SimulatedOfflineRegionClient
 import org.openforis.collectone.app.client.storage.BrowserSqlDriverFactory
+import org.openforis.collectone.app.data.datasource.local.attachments.InMemorySubmissionAttachmentRepository
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
 import org.openforis.collectone.app.domain.model.AppBuildConfig
@@ -143,6 +144,7 @@ private fun mount(
               // Mapbox GL JS v1 has no offline storage: saving map areas is mocked (and the app
               // says so), following the browser's or the workbench's connectivity.
               offlineRegionClient = ::SimulatedOfflineRegionClient,
+              submissionAttachments = ::InMemorySubmissionAttachmentRepository,
             )
           startKoin { modules(mobileModules(serviceUrl, platform)) }.koin.get<AppDataHolder>()
         }

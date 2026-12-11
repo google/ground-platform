@@ -32,13 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
@@ -51,23 +49,22 @@ import org.openforis.collectone.ui.resources.forms_media_file_attached
 import org.openforis.collectone.ui.resources.forms_media_photo_attached
 import org.openforis.collectone.ui.resources.forms_media_video_attached
 
-@OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun MediaAttachmentPreview(attachment: MediaAttachment) {
   val colors = MaterialTheme.colorScheme
-  val bitmap: ImageBitmap? =
+  val painter: Painter? =
     remember(attachment) {
       if (attachment.kind != MediaCaptureKind.PHOTO) {
         null
       } else {
-        runCatching { attachment.toByteArray().decodeToImageBitmap() }.getOrNull()
+        decodeOrientedBitmapPainter(attachment.toByteArray())
       }
     }
 
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    if (bitmap != null) {
+    if (painter != null) {
       Image(
-        bitmap = bitmap,
+        painter = painter,
         contentDescription =
           stringResource(Res.string.forms_media_captured_photo_description, attachment.fileName),
         contentScale = ContentScale.Crop,

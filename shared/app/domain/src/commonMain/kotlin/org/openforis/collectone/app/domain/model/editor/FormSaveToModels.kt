@@ -173,6 +173,7 @@ enum class EditorPropertyKind {
   DECIMAL,
   BOOLEAN,
   DATE,
+  MEDIA,
 }
 
 data class EditorDatasetProperty(val name: String, val label: String, val kind: EditorPropertyKind)

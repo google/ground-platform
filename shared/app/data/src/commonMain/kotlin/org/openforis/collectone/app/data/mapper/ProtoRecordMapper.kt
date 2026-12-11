@@ -23,6 +23,7 @@ import openforis.collectone.v1.data.PlaceRecord
 import openforis.collectone.v1.data.PlaceSource as PlaceSourceProto
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
+import openforis.collectone.v1.data.SubmissionMediaDef
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.TypedValue
@@ -35,6 +36,7 @@ import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.PlaceSource
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
+import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -172,6 +174,17 @@ object ProtoRecordMapper {
           )
         },
       geometry_polygons = geometryPolygons.map(::geometryPolygonToProto),
+      media_attachments =
+        submission.mediaAttachments.map { m ->
+          SubmissionMediaDef(
+            file_name = m.fileName,
+            mime_type = m.mimeType,
+            sha256_hash = m.sha256,
+            duration_millis = m.durationMillis ?: 0L,
+            width_px = m.widthPx ?: 0,
+            height_px = m.heightPx ?: 0,
+          )
+        },
       client_updated_at = submission.clientUpdatedAt?.toWireInstant(),
       server_updated_at = submission.serverUpdatedAt?.toWireInstant(),
     )
@@ -211,6 +224,17 @@ object ProtoRecordMapper {
           ?: LegacySubmissionGeometry.locationOf(proto),
       locationAltitudeMeters = validGeoPoint?.altitude_meters,
       locationAccuracyMeters = validGeoPoint?.accuracy_meters,
+      mediaAttachments =
+        proto.media_attachments.map { m ->
+          SubmissionMediaEntry(
+            fileName = m.file_name,
+            mimeType = m.mime_type,
+            sha256 = m.sha256_hash,
+            durationMillis = m.duration_millis.takeIf { it > 0L },
+            widthPx = m.width_px.takeIf { it > 0 },
+            heightPx = m.height_px.takeIf { it > 0 },
+          )
+        },
     )
   }
 

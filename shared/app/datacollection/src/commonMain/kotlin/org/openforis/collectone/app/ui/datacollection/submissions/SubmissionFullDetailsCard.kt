@@ -56,6 +56,8 @@ import org.openforis.collectone.app.ui.common.collectorAttributionText
 import org.openforis.collectone.app.ui.datacollection.SubmissionDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.DetailsOverflowMenu
 import org.openforis.collectone.app.ui.datacollection.entity.downloadPdfMenuAction
+import org.openforis.collectone.app.ui.datacollection.media.MediaFieldPreview
+import org.openforis.collectone.app.ui.datacollection.media.resolveSubmissionMediaField
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
@@ -329,7 +331,13 @@ internal fun SubmissionFieldsList(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.fillMaxWidth(),
         )
-        if (coloredAnswers.isNotEmpty()) {
+        val mediaRef =
+          remember(uiState.submission.id, uiState.submission.mediaAttachments, field.answerValue) {
+            resolveSubmissionMediaField(uiState.submission, field.answerValue)
+          }
+        if (mediaRef != null) {
+          MediaFieldPreview(ref = mediaRef)
+        } else if (coloredAnswers.isNotEmpty()) {
           ChoiceColorPillsRow(items = coloredAnswers)
         } else {
           Text(

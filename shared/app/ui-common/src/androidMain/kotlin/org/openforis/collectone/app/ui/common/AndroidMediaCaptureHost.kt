@@ -85,6 +85,10 @@ object AndroidMediaCaptureHost {
   val isAttached: Boolean
     get() = attached != null
 
+  /** Active activity or application context for launching media playback intents. */
+  internal val currentContext: Context?
+    get() = attached?.activity ?: appContext
+
   /** Registers [activity] as the one that opens cameras and pickers. Call from `onCreate`. */
   fun attach(activity: ComponentActivity) {
     val context = activity.applicationContext

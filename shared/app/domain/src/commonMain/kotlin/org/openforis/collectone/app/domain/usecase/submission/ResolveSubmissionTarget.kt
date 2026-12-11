@@ -23,6 +23,7 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
+import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
@@ -87,6 +88,7 @@ internal data class SubmissionRequest(
   val wasFormLaunchedWithoutEntity: Boolean = false,
   val collector: AuthProfile,
   val location: SubmissionLocation,
+  val mediaAttachments: List<SubmissionMediaEntry> = emptyList(),
 )
 
 /** Active survey data read at the start of a submission transaction. */

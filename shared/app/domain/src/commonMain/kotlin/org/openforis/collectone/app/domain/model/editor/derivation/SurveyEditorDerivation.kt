@@ -402,6 +402,9 @@ object SurveyEditorDerivation {
                 EditorQuestionType.NUMBER ->
                   if (question.decimalPlaces <= 0) PropertyType.INTEGER else PropertyType.DECIMAL
                 EditorQuestionType.DATE -> PropertyType.DATE
+                EditorQuestionType.PHOTO,
+                EditorQuestionType.VIDEO,
+                EditorQuestionType.AUDIO -> PropertyType.MEDIA
                 else -> PropertyType.TEXT
               },
           )

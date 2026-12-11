@@ -247,7 +247,7 @@ internal object IosMediaCapture {
     presenter.presentViewController(picker, animated = true, completion = null)
   }
 
-  private fun topViewController(): UIViewController? {
+  internal fun topViewController(): UIViewController? {
     val application = UIApplication.sharedApplication
     val window = application.keyWindow ?: application.windows.firstOrNull() as? UIWindow
     var top = window?.rootViewController

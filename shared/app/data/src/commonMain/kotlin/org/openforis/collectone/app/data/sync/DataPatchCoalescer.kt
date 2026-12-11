@@ -85,6 +85,7 @@ internal object DataPatchCoalescer {
     submissionScalarKeys(record, out)
     keyedListKeys(record.field_entries, "field_entries", { it.question_name }, out)
     keyedListKeys(record.geometry_polygons, "geometry_polygons", { it.id }, out)
+    keyedListKeys(record.media_attachments, "media_attachments", { it.file_name }, out)
     if (record.raw_payload != null) {
       out += "raw_payload"
       // Upserting `raw_payload` clears `record` (they share the `payload` oneof).
@@ -130,6 +131,13 @@ internal object DataPatchCoalescer {
         r.copy(
           geometry_polygons =
             stripKeyedList(r.geometry_polygons, "geometry_polygons", { it.id }, superseded)
+        )
+    }
+    if (r.media_attachments.isNotEmpty()) {
+      r =
+        r.copy(
+          media_attachments =
+            stripKeyedList(r.media_attachments, "media_attachments", { it.file_name }, superseded)
         )
     }
     if (r.raw_payload != null && superseded("raw_payload")) r = r.copy(raw_payload = null)

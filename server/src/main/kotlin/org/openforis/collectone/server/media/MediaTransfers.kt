@@ -75,6 +75,25 @@ class MediaTransfers(private val store: MediaStore) {
     return MediaObject(key, ofSubmission.groupValues[1], ofSubmission.groupValues[2])
   }
 
+  /**
+   * The object identified by [surveyId], [submissionId], and [sha256], or null when any identifier
+   * is malformed. Says nothing about whether it is stored.
+   */
+  fun objectOf(surveyId: String, submissionId: String, sha256: String): MediaObject? {
+    if (
+      !SURVEY_ID.matches(surveyId) ||
+        !SUBMISSION_ID.matches(submissionId) ||
+        !SHA256.matches(sha256)
+    ) {
+      return null
+    }
+    return MediaObject(
+      key = surveyPrefix(surveyId) + "$SUBMISSIONS$submissionId/$sha256",
+      submissionId = submissionId,
+      sha256 = sha256,
+    )
+  }
+
   /** Where to download [media]. Fails with [notFound] when it isn't stored. */
   suspend fun downloadUrl(media: MediaObject): GetMediaDownloadUrlResponse {
     if (store.sizeOf(media.key) == null) throw notFound()

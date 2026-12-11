@@ -65,6 +65,9 @@ object FormDatasetLinks {
           EditorQuestionType.NUMBER ->
             if (q.decimalPlaces <= 0) PropertyType.INTEGER else PropertyType.DECIMAL
           EditorQuestionType.DATE -> PropertyType.DATE
+          EditorQuestionType.PHOTO,
+          EditorQuestionType.VIDEO,
+          EditorQuestionType.AUDIO -> PropertyType.MEDIA
           else -> PropertyType.TEXT
         },
       required = required,
@@ -244,6 +247,7 @@ object FormDatasetLinks {
           PropertyType.DECIMAL -> EditorQuestionType.NUMBER
           PropertyType.DATE -> EditorQuestionType.DATE
           PropertyType.BOOLEAN -> EditorQuestionType.SELECT_ONE
+          PropertyType.MEDIA -> EditorQuestionType.PHOTO
           PropertyType.TEXT -> EditorQuestionType.TEXT
         }
       val decimalPlaces =

@@ -165,6 +165,7 @@ internal object SurveyDatasetMapper {
                 PropertyType.DECIMAL -> DataType.TYPE_DOUBLE
                 PropertyType.BOOLEAN -> DataType.TYPE_BOOLEAN
                 PropertyType.DATE -> DataType.TYPE_DATE
+                PropertyType.MEDIA -> DataType.TYPE_BINARY
               },
             concept_ref =
               p.conceptLink?.let { link ->
@@ -249,6 +250,7 @@ internal object SurveyDatasetMapper {
                   DataType.TYPE_DOUBLE -> PropertyType.DECIMAL
                   DataType.TYPE_BOOLEAN -> PropertyType.BOOLEAN
                   DataType.TYPE_DATE -> PropertyType.DATE
+                  DataType.TYPE_BINARY -> PropertyType.MEDIA
                   else -> PropertyType.TEXT
                 },
               required = p.required,

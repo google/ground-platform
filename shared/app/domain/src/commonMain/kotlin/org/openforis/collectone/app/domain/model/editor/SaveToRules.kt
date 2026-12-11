@@ -145,6 +145,9 @@ object SaveToRules {
       EditorQuestionType.DATE -> kind in setOf(EditorPropertyKind.DATE, EditorPropertyKind.TEXT)
       EditorQuestionType.SELECT_ONE ->
         kind in setOf(EditorPropertyKind.TEXT, EditorPropertyKind.BOOLEAN)
+      EditorQuestionType.PHOTO,
+      EditorQuestionType.VIDEO,
+      EditorQuestionType.AUDIO -> kind in setOf(EditorPropertyKind.MEDIA, EditorPropertyKind.TEXT)
       else -> kind == EditorPropertyKind.TEXT
     }
 
@@ -239,6 +242,7 @@ object SaveToRules {
           RelevanceOperator.NOT_EQUALS,
           RelevanceOperator.IS_ANSWERED,
         )
+      EditorPropertyKind.MEDIA -> listOf(RelevanceOperator.IS_ANSWERED)
     }
 
   /** XPath comparison expression for [ref] using [operator] and [value]. */

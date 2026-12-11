@@ -28,6 +28,7 @@ import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
 import org.openforis.collectone.app.client.auth.platformDevSignIn
 import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
+import org.openforis.collectone.app.data.datasource.local.attachments.InMemorySubmissionAttachmentRepository
 import org.openforis.collectone.app.data.datasource.local.session.webConsoleSignedInSessionStore
 import org.openforis.collectone.app.di.AppConfig
 import org.openforis.collectone.app.di.AppDataHolder
@@ -142,6 +143,7 @@ private fun mount(
               },
               // Keeps the Terms of Service acceptance across page reloads, until signing out.
               signedInSessionStore = ::webConsoleSignedInSessionStore,
+              submissionAttachments = ::InMemorySubmissionAttachmentRepository,
             )
           startKoin { modules(webModules(config, platform)) }.koin.get<AppDataHolder>()
         }

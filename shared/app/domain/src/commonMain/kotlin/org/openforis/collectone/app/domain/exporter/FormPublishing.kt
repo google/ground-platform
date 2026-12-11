@@ -58,6 +58,7 @@ fun EntityDataset.toEditorDataset(
               PropertyType.DECIMAL -> EditorPropertyKind.DECIMAL
               PropertyType.BOOLEAN -> EditorPropertyKind.BOOLEAN
               PropertyType.DATE -> EditorPropertyKind.DATE
+              PropertyType.MEDIA -> EditorPropertyKind.MEDIA
             },
         )
       },

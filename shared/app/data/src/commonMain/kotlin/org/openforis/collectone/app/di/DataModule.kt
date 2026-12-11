@@ -75,6 +75,7 @@ import org.openforis.collectone.app.data.repository.OutboxSyncRepositoryImpl
 import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.ProfileImageLoaderImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
+import org.openforis.collectone.app.data.repository.SubmissionMediaLoaderImpl
 import org.openforis.collectone.app.data.repository.SurveyDirectoryRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyMapThumbnailRepositoryImpl
@@ -113,6 +114,7 @@ import org.openforis.collectone.app.domain.repository.ProfileImageLoader
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
+import org.openforis.collectone.app.domain.repository.SubmissionMediaLoader
 import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
@@ -202,6 +204,13 @@ private fun Module.storeDefinitions(config: AppConfig) {
   single<NavigationRepository> { InMemoryNavigationRepository() }
   single<LocationRepository> { LocationRepositoryImpl() }
   single<ProfileImageLoader> { ProfileImageLoaderImpl() }
+  single<SubmissionMediaLoader> {
+    SubmissionMediaLoaderImpl(
+      surveyRepository = get(),
+      attachments = getOrNull(),
+      client = getOrNull(),
+    )
+  }
   single<LocalStore>(EditStore) {
     if (config.runsSyncEngine) RecordingLocalStore(get(), OutboxRecorder(clock = get()))
     else get<LocalStore>()
