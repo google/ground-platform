@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.ui.datacollection.entity
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,19 +89,12 @@ internal fun DetailsFieldRow(
 }
 
 /**
- * A compact table of names and values inside an entity's details surface, outlined so it reads as
- * one block of reference data; its rows are [DetailsTableRow]s.
+ * A compact table of names and values inside an entity's details surface; its rows are
+ * [DetailsTableRow]s.
  */
 @Composable
 internal fun DetailsTable(content: @Composable () -> Unit) {
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
-        .testTag(DETAILS_TABLE_TAG)
-  ) {
-    content()
-  }
+  Column(modifier = Modifier.fillMaxWidth().testTag(DETAILS_TABLE_TAG)) { content() }
 }
 
 /** Test tag of the table of a map feature's static properties. */
@@ -115,7 +107,7 @@ internal const val DETAILS_TABLE_TAG = "details-table"
 @Composable
 internal fun DetailsTableRow(label: String, content: @Composable () -> Unit) {
   Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Text(

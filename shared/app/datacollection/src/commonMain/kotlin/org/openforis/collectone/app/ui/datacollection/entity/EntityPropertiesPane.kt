@@ -232,7 +232,7 @@ private fun EntityPropertiesSection(
           modifier =
             Modifier.fillMaxWidth()
               .clickable(onClick = { showAll = !showAll })
-              .padding(horizontal = 10.dp, vertical = 8.dp),
+              .padding(vertical = 8.dp),
         )
       }
     }
