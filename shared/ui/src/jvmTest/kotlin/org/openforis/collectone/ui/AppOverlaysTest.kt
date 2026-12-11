@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -84,6 +86,45 @@ class AppOverlaysTest {
       onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(8f, 8f)) }
       waitForIdle()
       assertEquals(1, dismissCount)
+    }
+
+  @Test
+  fun alertDialogOverlay_tallScrollableBody_keepsConfirmButtonVisibleAndHonorsMaxWidth() =
+    runDesktopComposeUiTest(width = 800, height = 500) {
+      var confirmCount = 0
+
+      setContent {
+        AppTheme {
+          AlertDialogOverlay(
+            onDismissRequest = {},
+            maxWidth = 480.dp,
+            title = { Text("Basemap") },
+            text = {
+              Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Box(modifier = Modifier.fillMaxWidth().height(900.dp).testTag("tall_body"))
+              }
+            },
+            confirmButton = { TextButton(onClick = { confirmCount++ }) { Text("Done") } },
+          )
+        }
+      }
+      waitForIdle()
+
+      val bodyBounds = onNodeWithTag("tall_body").getUnclippedBoundsInRoot()
+      val bodyWidth = bodyBounds.right - bodyBounds.left
+      assertTrue(
+        bodyWidth > 340.dp,
+        "wider maxWidth should give body more than default width, got $bodyWidth",
+      )
+
+      val doneBounds = onNodeWithText("Done").getUnclippedBoundsInRoot()
+      assertTrue(
+        doneBounds.bottom <= 500.dp,
+        "confirm button ($doneBounds) should remain inside the 500.dp viewport",
+      )
+      onNodeWithText("Done").performClick()
+      waitForIdle()
+      assertEquals(1, confirmCount)
     }
 
   @Test

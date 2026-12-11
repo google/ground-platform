@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -203,6 +204,12 @@ private fun ImagerySource.layerSubtitle(isMobile: Boolean): String =
     type.displayLabel()
   }
 
+/** Width of [LayersControlDialog] on web, matching other wider web dialogs. */
+private val LayersControlDialogMaxWidth = 480.dp
+
+/** Caps [LayersControlDialog]'s scrollable body so the dialog keeps standard modal proportions. */
+private val LayersControlDialogContentMaxHeight = 460.dp
+
 /**
  * Modal dialog opened by the web dashboard's [BasemapPreviewCard] to select the basemap type (`Map`
  * vs `Satellite`) and toggle imagery layers. Offline maps are a mobile-only feature, so their
@@ -216,6 +223,7 @@ fun LayersControlDialog(
 ) {
   AlertDialogOverlay(
     onDismissRequest = { actions.updateLayersSheetOpen(false) },
+    maxWidth = LayersControlDialogMaxWidth,
     title = {
       Text(
         text = stringResource(Res.string.app_basemap),
@@ -223,7 +231,11 @@ fun LayersControlDialog(
       )
     },
     text = {
-      Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+      Column(
+        modifier =
+          Modifier.heightIn(max = LayersControlDialogContentMaxHeight)
+            .verticalScroll(rememberScrollState())
+      ) {
         LayersSelectorContent(uiState = imagery, actions = imageryActions, isMobile = false)
       }
     },

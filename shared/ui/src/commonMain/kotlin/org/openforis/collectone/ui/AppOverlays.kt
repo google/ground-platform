@@ -348,10 +348,7 @@ private fun AlertDialogSurface(
   surfaceModifier: Modifier = Modifier,
 ) {
   Surface(
-    modifier =
-      Modifier.padding(horizontal = 24.dp)
-        .widthIn(min = 280.dp, max = maxWidth)
-        .then(surfaceModifier),
+    modifier = Modifier.padding(24.dp).widthIn(min = 280.dp, max = maxWidth).then(surfaceModifier),
     shape = MaterialTheme.shapes.extraLarge,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor = MaterialTheme.colorScheme.onSurface,
@@ -366,7 +363,9 @@ private fun AlertDialogSurface(
         Box(modifier = Modifier.padding(bottom = 16.dp)) { icon() }
       }
       Box(modifier = Modifier.padding(bottom = 16.dp)) { title() }
-      Box(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) { text() }
+      Box(modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(bottom = 24.dp)) {
+        text()
+      }
       // Like Material 3's own dialog, the buttons share a row while they fit and stack, still
       // end-aligned, once they don't, so a long label never has to wrap inside its button.
       @OptIn(ExperimentalLayoutApi::class)
