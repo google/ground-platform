@@ -90,3 +90,54 @@ fun Project.appBuildNumber(): String {
     .getOrNull()
   return gitCount?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) } ?: "1"
 }
+
+/**
+ * Short git commit hash for client apps (used in dev/staging feedback diagnostics): read from
+ * `-PAPP_COMMIT_HASH` / `-PGIT_COMMIT`, the corresponding environment variables, `GITHUB_SHA`, or
+ * `git rev-parse --short HEAD`, falling back to `""` outside a git checkout.
+ *
+ * Passing an explicitly empty property (e.g. `-PAPP_COMMIT_HASH=`) returns `""`.
+ */
+fun Project.appCommitHash(): String {
+  providers.gradleProperty("APP_COMMIT_HASH").orNull?.let {
+    return normalizeCommitHash(it)
+  }
+  providers.gradleProperty("GIT_COMMIT").orNull?.let {
+    return normalizeCommitHash(it)
+  }
+  providers.environmentVariable("APP_COMMIT_HASH").orNull?.let {
+    return normalizeCommitHash(it)
+  }
+  providers.environmentVariable("GIT_COMMIT").orNull?.let {
+    return normalizeCommitHash(it)
+  }
+  providers.environmentVariable("GITHUB_SHA").orNull?.let {
+    return normalizeCommitHash(it)
+  }
+  val gitShortHash = runCatching {
+    providers
+      .exec {
+        workingDir = layout.settingsDirectory.asFile
+        commandLine("git", "rev-parse", "--short", "HEAD")
+        isIgnoreExitValue = true
+      }
+      .standardOutput
+      .asText
+      .orNull
+      ?.trim()
+  }
+    .getOrNull()
+  return normalizeCommitHash(gitShortHash.orEmpty())
+}
+
+private fun normalizeCommitHash(raw: String): String {
+  val trimmed = raw.trim()
+  if (trimmed.isEmpty()) return ""
+  return if (
+    trimmed.length > 12 && trimmed.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }
+  ) {
+    trimmed.take(9).lowercase()
+  } else {
+    trimmed
+  }
+}
