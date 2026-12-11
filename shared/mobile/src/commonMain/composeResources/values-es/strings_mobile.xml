@@ -90,10 +90,13 @@
   <string name="mobile_download_survey_search_placeholder">Busque por nombre o ubicación, o pegue un enlace de encuesta</string>
   <string name="mobile_download_survey_public_section">Encuestas públicas</string>
   <!-- List header. %1$d: number of surveys shared with the user. -->
-  <string name="mobile_download_survey_shared_header">Encuestas compartidas con usted (%1$d)</string>
-  <!-- List header while searching. %1$d: number of matching surveys; %2$d: total surveys. -->
-  <string name="mobile_download_survey_matching_header">Encuestas que coinciden (%1$d de %2$d)</string>
-  <string name="mobile_download_survey_clear_search">Borrar búsqueda</string>
+  <string name="mobile_download_survey_filter_all">Todas</string>
+  <string name="mobile_download_survey_filter_open">Abiertas</string>
+  <string name="mobile_download_survey_filter_closed">Cerradas</string>
+  <string name="mobile_download_survey_no_open">No hay encuestas abiertas</string>
+  <string name="mobile_download_survey_no_open_hint">Cambie a Todas o Cerradas para ver las encuestas cerradas.</string>
+  <string name="mobile_download_survey_no_closed">No hay encuestas cerradas</string>
+  <string name="mobile_download_survey_no_closed_hint">Cambie a Todas o Abiertas para ver las encuestas abiertas.</string>
   <!-- Empty search result. %1$s: the search text typed by the user. -->
   <string name="mobile_download_survey_no_match">Ninguna encuesta coincide con «%1$s»</string>
   <string name="mobile_download_survey_no_match_hint">Intente buscar por otro título de encuesta, palabra clave o ubicación (p. ej., Brasil, Kenia, Vietnam), o pegue un enlace de encuesta.</string>

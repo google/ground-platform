@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -36,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,14 +46,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.UserDataSyncState
+import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.common.UserAvatarButton
 import org.openforis.collectone.app.ui.common.UserProfileSidePanelOverlay
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
@@ -59,15 +63,14 @@ import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
-import org.openforis.collectone.mobile.resources.mobile_download_survey_clear_search
-import org.openforis.collectone.mobile.resources.mobile_download_survey_matching_header
-import org.openforis.collectone.mobile.resources.mobile_download_survey_shared_header
+import org.openforis.collectone.mobile.resources.mobile_download_survey_filter_all
+import org.openforis.collectone.mobile.resources.mobile_download_survey_filter_closed
+import org.openforis.collectone.mobile.resources.mobile_download_survey_filter_open
 import org.openforis.collectone.mobile.resources.mobile_download_survey_subtitle
 import org.openforis.collectone.mobile.resources.mobile_download_survey_title
 import org.openforis.collectone.mobile.ui.common.SignOutConfirmationDialog
 import org.openforis.collectone.mobile.ui.common.SignOutConfirmationStep
 import org.openforis.collectone.ui.controls.IconButton
-import org.openforis.collectone.ui.controls.TextButton
 
 /**
  * Download survey: the surveys shared with the user, in one section per organization and then the
@@ -95,7 +98,11 @@ fun DownloadSurveyScreen(
   syncState: UserDataSyncState = UserDataSyncState.Synced,
   onRetrySync: () -> Unit = {},
 ) {
-  val filtered = uiState.filteredSurveys
+  var statusFilter by remember { mutableStateOf(DownloadSurveyFilter.OPEN) }
+  val filtered =
+    remember(uiState.filteredSurveys, statusFilter) {
+      uiState.filteredSurveys.matchingStatusFilter(statusFilter)
+    }
   val syncFailure = downloadSurveySyncFailure(syncState, uiState.isOnline)
   val showsLoadError = showsDownloadSurveyLoadError(uiState, syncFailure)
   var isUserProfileOpen by remember { mutableStateOf(false) }
@@ -133,6 +140,8 @@ fun DownloadSurveyScreen(
         uiState = uiState,
         actions = actions,
         filtered = filtered,
+        statusFilter = statusFilter,
+        onStatusFilterSelect = { statusFilter = it },
         listState = listState,
         searchBarState = searchBarState,
         syncFailure = syncFailure,
@@ -159,6 +168,8 @@ private fun DownloadSurveyScaffoldBody(
   uiState: OnboardingUiState,
   actions: OnboardingActions,
   filtered: List<org.openforis.collectone.app.domain.model.SurveyPreviewItem>,
+  statusFilter: DownloadSurveyFilter,
+  onStatusFilterSelect: (DownloadSurveyFilter) -> Unit,
   listState: androidx.compose.foundation.lazy.LazyListState,
   searchBarState: CollapsingSearchBarState,
   syncFailure: UserDataSyncState.Failed?,
@@ -194,14 +205,15 @@ private fun DownloadSurveyScaffoldBody(
         Modifier.collapsedBy(searchBarState, isPinned = uiState.searchQuery.isNotEmpty())
           .padding(horizontal = 16.dp, vertical = 6.dp),
     )
-    DownloadSurveySectionSummaryRow(
-      searchQuery = uiState.searchQuery,
-      filteredCount = filtered.size,
-      totalCount = uiState.surveys.size,
-      onClearSearch = actions::clearSearchQuery,
-    )
+    DownloadSurveyFilterChipRow(selected = statusFilter, onSelect = onStatusFilterSelect)
     if (filtered.isEmpty() && uiState.directoryResults.isEmpty()) {
-      DownloadSurveyEmptyState(uiState, onSurfaceColor, syncFailure, onRetrySync)
+      DownloadSurveyEmptyState(
+        uiState = uiState,
+        onSurfaceColor = onSurfaceColor,
+        statusFilter = statusFilter,
+        syncFailure = syncFailure,
+        onRetrySync = onRetrySync,
+      )
     } else {
       DownloadSurveyList(uiState, actions, filtered, listState, currentSurveyId)
     }
@@ -298,41 +310,31 @@ private fun DownloadSurveyTopBar(
   )
 }
 
+private val DownloadSurveyFilter.labelRes: StringResource
+  get() =
+    when (this) {
+      DownloadSurveyFilter.ALL -> Res.string.mobile_download_survey_filter_all
+      DownloadSurveyFilter.OPEN -> Res.string.mobile_download_survey_filter_open
+      DownloadSurveyFilter.CLOSED -> Res.string.mobile_download_survey_filter_closed
+    }
+
 @Composable
-private fun DownloadSurveySectionSummaryRow(
-  searchQuery: String,
-  filteredCount: Int,
-  totalCount: Int,
-  onClearSearch: () -> Unit,
+private fun DownloadSurveyFilterChipRow(
+  selected: DownloadSurveyFilter,
+  onSelect: (DownloadSurveyFilter) -> Unit,
 ) {
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text =
-        if (searchQuery.isBlank()) {
-          stringResource(Res.string.mobile_download_survey_shared_header, filteredCount)
-        } else {
-          stringResource(
-            Res.string.mobile_download_survey_matching_header,
-            filteredCount,
-            totalCount,
-          )
-        },
-      style =
-        MaterialTheme.typography.labelSmall.copy(
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
-    )
-    if (searchQuery.isNotBlank()) {
-      TextButton(onClick = onClearSearch) {
-        Text(
-          text = stringResource(Res.string.mobile_download_survey_clear_search),
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.SemiBold,
+  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      DownloadSurveyFilter.entries.forEach { filter ->
+        FlatFilterChip(
+          selected = filter == selected,
+          onClick = { onSelect(filter) },
+          label = stringResource(filter.labelRes),
+          containerColor = Color.Transparent,
         )
       }
     }

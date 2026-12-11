@@ -20,7 +20,8 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
  * The sections of Download survey's list: one per organization the user can see (by
  * [organizationNames], titled with the organization's name, in case-insensitive order of that
  * name), then [publicSectionTitle] for the surveys of no known organization, left out when there
- * are none. Each section keeps the order [surveys] came in.
+ * are none. Within each section, closed surveys appear last, preserving relative order among open
+ * surveys and among closed surveys.
  *
  * A survey whose organization isn't in [organizationNames] (a public survey, or one of an
  * organization the user isn't a member of) goes to the public section rather than to a section
@@ -37,8 +38,11 @@ internal fun downloadSurveySections(
       .groupBy({ it.first }, { it.second })
       .entries
       .sortedBy { it.key.lowercase() }
-      .map { it.key to it.value }
-  val publicSurveys = surveys.filter { organizationNames[it.organizationId] == null }
+      .map { it.key to it.value.sortedBy { survey -> survey.isClosed } }
+  val publicSurveys =
+    surveys
+      .filter { organizationNames[it.organizationId] == null }
+      .sortedBy { survey -> survey.isClosed }
   return if (publicSurveys.isNotEmpty()) {
     organizationSections + (publicSectionTitle to publicSurveys)
   } else {

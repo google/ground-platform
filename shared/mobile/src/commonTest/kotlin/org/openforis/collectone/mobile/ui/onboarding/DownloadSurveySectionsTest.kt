@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 
 /**
@@ -25,7 +26,11 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
  * order, with the surveys of no known organization last.
  */
 class DownloadSurveySectionsTest {
-  private fun survey(id: String, organizationId: String? = null) =
+  private fun survey(
+    id: String,
+    organizationId: String? = null,
+    state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
+  ) =
     SurveyPreviewItem(
       id = id,
       title = id,
@@ -34,6 +39,7 @@ class DownloadSurveySectionsTest {
       isDownloaded = false,
       entityCount = 0,
       organizationId = organizationId,
+      state = state,
     )
 
   private fun List<Pair<String, List<SurveyPreviewItem>>>.ids() = map { (title, surveys) ->
@@ -104,6 +110,56 @@ class DownloadSurveySectionsTest {
   @Test
   fun noSurveys_noSections() {
     assertTrue(downloadSurveySections(emptyList(), mapOf("a" to "Acme"), "Public").isEmpty())
+  }
+
+  @Test
+  fun closedSurveys_sortToTheEndOfEachOrganizationAndPublicSection() {
+    val sections =
+      downloadSurveySections(
+        surveys =
+          listOf(
+            survey("acme-closed-1", "a", SurveyLifecycleState.CLOSED),
+            survey("acme-open-1", "a", SurveyLifecycleState.PUBLISHED),
+            survey("acme-archived", "a", SurveyLifecycleState.ARCHIVED),
+            survey("acme-open-2", "a", SurveyLifecycleState.PUBLISHED),
+            survey("pub-closed", null, SurveyLifecycleState.CLOSED),
+            survey("pub-open", null, SurveyLifecycleState.PUBLISHED),
+          ),
+        organizationNames = mapOf("a" to "Acme"),
+        publicSectionTitle = "Public",
+      )
+
+    assertEquals(
+      listOf(
+        "Acme" to listOf("acme-open-1", "acme-open-2", "acme-closed-1", "acme-archived"),
+        "Public" to listOf("pub-open", "pub-closed"),
+      ),
+      sections.ids(),
+    )
+  }
+
+  @Test
+  fun matchingStatusFilter_filtersOpenClosedAndAllSurveys() {
+    val surveys =
+      listOf(
+        survey("open-1", state = SurveyLifecycleState.PUBLISHED),
+        survey("closed-1", state = SurveyLifecycleState.CLOSED),
+        survey("archived-1", state = SurveyLifecycleState.ARCHIVED),
+        survey("open-2", state = SurveyLifecycleState.PUBLISHED),
+      )
+
+    assertEquals(
+      listOf("open-1", "closed-1", "archived-1", "open-2"),
+      surveys.matchingStatusFilter(DownloadSurveyFilter.ALL).map { it.id },
+    )
+    assertEquals(
+      listOf("open-1", "open-2"),
+      surveys.matchingStatusFilter(DownloadSurveyFilter.OPEN).map { it.id },
+    )
+    assertEquals(
+      listOf("closed-1", "archived-1"),
+      surveys.matchingStatusFilter(DownloadSurveyFilter.CLOSED).map { it.id },
+    )
   }
 
   private fun isPinned(headerIndex: Int, firstVisibleIndex: Int, scrollOffset: Int) =

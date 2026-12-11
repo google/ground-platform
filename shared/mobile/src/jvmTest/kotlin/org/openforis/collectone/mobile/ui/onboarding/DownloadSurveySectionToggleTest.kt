@@ -15,14 +15,15 @@ package org.openforis.collectone.mobile.ui.onboarding
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasScrollToIndexAction
-import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.Test
-import kotlin.test.assertTrue
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.mobile.ui.navigation.runMobileNavigationTest
 
@@ -39,16 +40,21 @@ class DownloadSurveySectionToggleTest {
       val state = show(MobileRoute.DownloadSurvey)
       val uiState = state.viewModels.onboarding.uiState.value
       val (sectionTitle, sectionSurveys) =
-        downloadSurveySections(uiState.filteredSurveys, uiState.organizationNames, "Public").first()
+        downloadSurveySections(
+            uiState.filteredSurveys.matchingStatusFilter(DownloadSurveyFilter.OPEN),
+            uiState.organizationNames,
+            "Public",
+          )
+          .first()
       val heading = "$sectionTitle (${sectionSurveys.size})"
       val firstSurvey = sectionSurveys.first()
       val firstCard =
         if (firstSurvey.isDownloaded) "Open ${firstSurvey.title}" else firstSurvey.title
-      fun toggleCount() =
-        it
-          .onAllNodesWithTag(DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG, useUnmergedTree = true)
-          .fetchSemanticsNodes()
-          .size
+      fun firstSectionToggle() =
+        it.onNode(
+          hasTestTag(DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG) and hasAnySibling(hasText(heading)),
+          useUnmergedTree = true,
+        )
       fun scrollListBy(pixels: Float) {
         it.onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) {
           scrollBy ->
@@ -58,19 +64,19 @@ class DownloadSurveySectionToggleTest {
       }
 
       // At the top of the list, the heading is at its own place and shows the control.
-      assertTrue(toggleCount() > 0)
+      firstSectionToggle().assertExists()
 
       // Scrolled a little, the heading is pinned over its first survey: no control, and tapping
       // the heading leaves the section as it is.
       scrollListBy(60f)
-      assertTrue(toggleCount() == 0)
+      firstSectionToggle().assertDoesNotExist()
       it.onNodeWithText(heading).performClick()
       it.waitForIdle()
       it.onNodeWithContentDescription(firstCard, useUnmergedTree = true).assertExists()
 
       // Back at the top, the control returns and the heading collapses the section.
       scrollListBy(-60f)
-      assertTrue(toggleCount() > 0)
+      firstSectionToggle().assertExists()
       it.onNodeWithText(heading).performClick()
       it.waitForIdle()
       it.onNodeWithContentDescription(firstCard, useUnmergedTree = true).assertDoesNotExist()

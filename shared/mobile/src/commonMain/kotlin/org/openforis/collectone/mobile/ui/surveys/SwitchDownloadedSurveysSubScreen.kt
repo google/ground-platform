@@ -51,6 +51,7 @@ import org.openforis.collectone.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.app.ui.common.grayscale
 import org.openforis.collectone.app.ui.common.verticalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
+import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_browse_more_surveys
@@ -224,7 +225,7 @@ private fun DownloadedSurveyCardThumbnail(survey: SurveyPreviewItem, isActive: B
     if (survey.isClosed) {
       ClosedSurveyThumbnailScrim()
     }
-    if (isActive || survey.isUnavailable) {
+    if (isActive || survey.isClosed || survey.isUnavailable) {
       Row(
         modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -234,6 +235,13 @@ private fun DownloadedSurveyCardThumbnail(survey: SurveyPreviewItem, isActive: B
           TonalBadge(
             text = stringResource(Res.string.mobile_survey_badge_current),
             tone = BadgeTone.PRIMARY,
+            outlined = true,
+          )
+        }
+        if (survey.isClosed) {
+          TonalBadge(
+            text = stringResource(survey.state.labelRes),
+            tone = BadgeTone.NEUTRAL,
             outlined = true,
           )
         }

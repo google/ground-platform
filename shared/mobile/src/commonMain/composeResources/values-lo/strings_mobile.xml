@@ -90,10 +90,13 @@
   <string name="mobile_download_survey_search_placeholder">ຊອກຫາຕາມຊື່ ຫຼື ສະຖານທີ່ ຫຼື ວາງລິ້ງແບບສຳຫຼວດ</string>
   <string name="mobile_download_survey_public_section">ແບບສຳຫຼວດສາທາລະນະ</string>
   <!-- List header. %1$d: number of surveys shared with the user. -->
-  <string name="mobile_download_survey_shared_header">ແບບສຳຫຼວດທີ່ແບ່ງປັນໃຫ້ທ່ານ (%1$d)</string>
-  <!-- List header while searching. %1$d: number of matching surveys; %2$d: total surveys. -->
-  <string name="mobile_download_survey_matching_header">ແບບສຳຫຼວດທີ່ກົງກັນ (%1$d ຈາກ %2$d)</string>
-  <string name="mobile_download_survey_clear_search">ລ້າງການຊອກຫາ</string>
+  <string name="mobile_download_survey_filter_all">ທັງໝົດ</string>
+  <string name="mobile_download_survey_filter_open">ເປີດຢູ່</string>
+  <string name="mobile_download_survey_filter_closed">ປິດແລ້ວ</string>
+  <string name="mobile_download_survey_no_open">ບໍ່ມີແບບສຳຫຼວດທີ່ເປີດຢູ່</string>
+  <string name="mobile_download_survey_no_open_hint">ປ່ຽນໄປເປັນ ທັງໝົດ ຫຼື ປິດແລ້ວ ເພື່ອເບິ່ງແບບສຳຫຼວດທີ່ປິດແລ້ວ.</string>
+  <string name="mobile_download_survey_no_closed">ບໍ່ມີແບບສຳຫຼວດທີ່ປິດແລ້ວ</string>
+  <string name="mobile_download_survey_no_closed_hint">ປ່ຽນໄປເປັນ ທັງໝົດ ຫຼື ເປີດຢູ່ ເພື່ອເບິ່ງແບບສຳຫຼວດທີ່ເປີດຢູ່.</string>
   <!-- Empty search result. %1$s: the search text typed by the user. -->
   <string name="mobile_download_survey_no_match">ບໍ່ມີແບບສຳຫຼວດທີ່ກົງກັບ "%1$s"</string>
   <string name="mobile_download_survey_no_match_hint">ລອງຊອກຫາດ້ວຍຊື່ແບບສຳຫຼວດອື່ນ, ຄຳສຳຄັນ ຫຼື ສະຖານທີ່ (ເຊັ່ນ: Brazil, Kenya, Vietnam) ຫຼື ວາງລິ້ງແບບສຳຫຼວດ.</string>

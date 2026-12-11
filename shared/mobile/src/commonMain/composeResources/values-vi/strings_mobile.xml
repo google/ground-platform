@@ -90,10 +90,13 @@
   <string name="mobile_download_survey_search_placeholder">Tìm theo tên hoặc vị trí, hoặc dán liên kết khảo sát</string>
   <string name="mobile_download_survey_public_section">Khảo sát công khai</string>
   <!-- List header. %1$d: number of surveys shared with the user. -->
-  <string name="mobile_download_survey_shared_header">Khảo sát được chia sẻ với bạn (%1$d)</string>
-  <!-- List header while searching. %1$d: number of matching surveys; %2$d: total surveys. -->
-  <string name="mobile_download_survey_matching_header">Khảo sát phù hợp (%1$d/%2$d)</string>
-  <string name="mobile_download_survey_clear_search">Xóa nội dung tìm kiếm</string>
+  <string name="mobile_download_survey_filter_all">Tất cả</string>
+  <string name="mobile_download_survey_filter_open">Đang mở</string>
+  <string name="mobile_download_survey_filter_closed">Đã đóng</string>
+  <string name="mobile_download_survey_no_open">Không có khảo sát nào đang mở</string>
+  <string name="mobile_download_survey_no_open_hint">Chuyển sang Tất cả hoặc Đã đóng để xem các khảo sát đã đóng.</string>
+  <string name="mobile_download_survey_no_closed">Không có khảo sát nào đã đóng</string>
+  <string name="mobile_download_survey_no_closed_hint">Chuyển sang Tất cả hoặc Đang mở để xem các khảo sát đang mở.</string>
   <!-- Empty search result. %1$s: the search text typed by the user. -->
   <string name="mobile_download_survey_no_match">Không có khảo sát nào khớp với "%1$s"</string>
   <string name="mobile_download_survey_no_match_hint">Hãy thử tìm theo tiêu đề khảo sát, từ khóa hoặc vị trí khác (ví dụ: Brazil, Kenya, Việt Nam), hoặc dán liên kết khảo sát.</string>

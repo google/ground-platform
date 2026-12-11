@@ -19,10 +19,13 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -83,7 +86,12 @@ class MobileSurveyCardLayoutTest {
         .assertHasClickAction()
       it.onNodeWithText("Available offline", useUnmergedTree = true).assertIsDisplayed()
       it.onNodeWithContentDescription("More options for ${kenya.title}").assertIsDisplayed()
-      it.onNodeWithText("Open", useUnmergedTree = true).assertDoesNotExist()
+      it
+        .onNode(
+          hasText("Open") and hasAnyAncestor(hasContentDescription("Open ${kenya.title}")),
+          useUnmergedTree = true,
+        )
+        .assertDoesNotExist()
 
       // Public survey shows a visibility icon instead of a thumbnail chip. On mobile the icon has
       // no tooltip; its label is only its accessibility description.
@@ -273,6 +281,7 @@ class MobileSurveyCardLayoutTest {
           otherCard.fetchSemanticsNode().positionInRoot.y
       )
       onNodeWithText("Current survey", useUnmergedTree = true).assertIsDisplayed()
+      onNodeWithText("Closed", useUnmergedTree = true).assertIsDisplayed()
       onNodeWithText("ACTIVE", useUnmergedTree = true).assertDoesNotExist()
 
       // The cards have no Open or Switch buttons; tapping a card opens its survey.
@@ -282,5 +291,53 @@ class MobileSurveyCardLayoutTest {
       currentCard.performScrollTo().performClick()
       waitForIdle()
       assertEquals(listOf(inactiveUnavailableCard.id, activeCard.id), opened)
+    }
+
+  @Test
+  fun downloadSurveyScreen_filterChipsDefaultToOpenAndClosedSurveysShowClosedChipAtEndOfOrg() =
+    runMobileNavigationTest {
+      val state = show(MobileRoute.DownloadSurvey)
+      val surveys = state.viewModels.dashboardSurveys.uiState.value.surveys
+      val closedSurvey = surveys.first { it.isClosed }
+
+      // The "Surveys shared with you" heading is replaced by All / Open / Closed filter chips,
+      // with Open selected by default.
+      it.onNodeWithText("Surveys shared with you", substring = true).assertDoesNotExist()
+      it.onNodeWithText("Open").assertIsDisplayed().assertIsSelected()
+      it.onNodeWithText("All").assertIsDisplayed().assertIsNotSelected()
+      it.onNodeWithText("Closed").assertIsDisplayed().assertIsNotSelected()
+
+      // Under default "Open" filter, searching for the closed survey returns no matches.
+      it.onNodeWithContentDescription("Search surveys").performTextReplacement(closedSurvey.title)
+      it.waitForIdle()
+      it
+        .onNodeWithContentDescription("Open ${closedSurvey.title}", useUnmergedTree = true)
+        .assertDoesNotExist()
+
+      // Switching to "Closed" shows the closed survey with its "Closed" badge.
+      it.onNode(hasText("Closed") and isSelectable()).performClick()
+      it.waitForIdle()
+      it.onNode(hasText("Closed") and isSelectable()).assertIsSelected()
+      val closedCardDesc =
+        if (closedSurvey.isDownloaded) "Open ${closedSurvey.title}" else closedSurvey.title
+      it.onNodeWithContentDescription(closedCardDesc, useUnmergedTree = true).assertIsDisplayed()
+      it
+        .onNode(
+          hasText("Closed") and hasAnyAncestor(hasContentDescription(closedCardDesc)),
+          useUnmergedTree = true,
+        )
+        .assertIsDisplayed()
+
+      // Switching to "All" also shows the closed survey with its "Closed" badge.
+      it.onNode(hasText("All") and isSelectable()).performClick()
+      it.waitForIdle()
+      it.onNode(hasText("All") and isSelectable()).assertIsSelected()
+      it.onNodeWithContentDescription(closedCardDesc, useUnmergedTree = true).assertIsDisplayed()
+      it
+        .onNode(
+          hasText("Closed") and hasAnyAncestor(hasContentDescription(closedCardDesc)),
+          useUnmergedTree = true,
+        )
+        .assertIsDisplayed()
     }
 }

@@ -90,11 +90,16 @@
   <string name="mobile_download_survey_search_content_description">Search surveys</string>
   <string name="mobile_download_survey_search_placeholder">Search by name or location</string>
   <string name="mobile_download_survey_public_section">Public surveys</string>
-  <!-- List header. %1$d: number of surveys shared with the user. -->
-  <string name="mobile_download_survey_shared_header">Surveys shared with you (%1$d)</string>
-  <!-- List header while searching. %1$d: number of matching surveys; %2$d: total surveys. -->
-  <string name="mobile_download_survey_matching_header">Matching surveys (%1$d of %2$d)</string>
-  <string name="mobile_download_survey_clear_search">Clear search</string>
+  <!-- Status filter chips on Download survey. -->
+  <string name="mobile_download_survey_filter_all">All</string>
+  <string name="mobile_download_survey_filter_open">Open</string>
+  <string name="mobile_download_survey_filter_closed">Closed</string>
+  <!-- Empty state when surveys exist but none match the Open filter. -->
+  <string name="mobile_download_survey_no_open">No open surveys</string>
+  <string name="mobile_download_survey_no_open_hint">Switch to All or Closed to view closed surveys.</string>
+  <!-- Empty state when surveys exist but none match the Closed filter. -->
+  <string name="mobile_download_survey_no_closed">No closed surveys</string>
+  <string name="mobile_download_survey_no_closed_hint">Switch to All or Open to view open surveys.</string>
   <!-- Empty search result. %1$s: the search text typed by the user. -->
   <string name="mobile_download_survey_no_match">No surveys match "%1$s"</string>
   <string name="mobile_download_survey_no_match_hint">Try searching by another survey title, keyword, or location (e.g. Brazil, Kenya, Vietnam), or paste a survey link.</string>

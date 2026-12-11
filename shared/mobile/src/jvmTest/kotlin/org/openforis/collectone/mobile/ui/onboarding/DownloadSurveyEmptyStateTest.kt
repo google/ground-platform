@@ -22,6 +22,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.error.DomainError
+import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
@@ -186,6 +187,33 @@ class DownloadSurveyEmptyStateTest {
     onNodeWithTag(USER_DATA_SYNC_ERROR_BANNER_TAG).assertExists()
     onNodeWithTag(DOWNLOAD_SURVEY_LOAD_ERROR_TAG).assertDoesNotExist()
     onNodeWithText("No surveys match \"zzqx-survey\"").assertExists()
+  }
+
+  @Test
+  fun closedFilterWithOnlyOpenSurveys_showsNoClosedSurveysMessage() = runComposeUiTest {
+    val openSurvey =
+      SurveyPreviewItem(
+        id = "open-1",
+        title = "Open Survey",
+        description = "",
+        location = "Kenya",
+        isDownloaded = false,
+        entityCount = 0,
+      )
+    setContent {
+      AppTheme {
+        DownloadSurveyScreen(
+          uiState =
+            OnboardingUiState(surveys = listOf(openSurvey), filteredSurveys = listOf(openSurvey)),
+          actions = noOpActions,
+          notice = null,
+        )
+      }
+    }
+
+    onNodeWithText("Closed").performClick()
+    onNodeWithText("No closed surveys").assertExists()
+    onNodeWithText("No surveys shared with you yet").assertDoesNotExist()
   }
 
   @Test

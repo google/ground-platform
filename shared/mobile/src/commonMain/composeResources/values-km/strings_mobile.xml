@@ -90,10 +90,13 @@
   <string name="mobile_download_survey_search_placeholder">ស្វែងរកតាមឈ្មោះ ឬទីតាំង ឬបិទភ្ជាប់តំណការស្ទង់មតិ</string>
   <string name="mobile_download_survey_public_section">ការស្ទង់មតិសាធារណៈ</string>
   <!-- List header. %1$d: number of surveys shared with the user. -->
-  <string name="mobile_download_survey_shared_header">ការស្ទង់មតិដែលបានចែករំលែកជាមួយអ្នក (%1$d)</string>
-  <!-- List header while searching. %1$d: number of matching surveys; %2$d: total surveys. -->
-  <string name="mobile_download_survey_matching_header">ការស្ទង់មតិដែលត្រូវគ្នា (%1$d នៃ %2$d)</string>
-  <string name="mobile_download_survey_clear_search">សម្អាតការស្វែងរក</string>
+  <string name="mobile_download_survey_filter_all">ទាំងអស់</string>
+  <string name="mobile_download_survey_filter_open">បើក</string>
+  <string name="mobile_download_survey_filter_closed">បានបិទ</string>
+  <string name="mobile_download_survey_no_open">គ្មានការស្ទង់មតិដែលបើកទេ</string>
+  <string name="mobile_download_survey_no_open_hint">ប្ដូរទៅ ទាំងអស់ ឬ បានបិទ ដើម្បីមើលការស្ទង់មតិដែលបានបិទ។</string>
+  <string name="mobile_download_survey_no_closed">គ្មានការស្ទង់មតិដែលបានបិទទេ</string>
+  <string name="mobile_download_survey_no_closed_hint">ប្ដូរទៅ ទាំងអស់ ឬ បើក ដើម្បីមើលការស្ទង់មតិដែលបើក។</string>
   <!-- Empty search result. %1$s: the search text typed by the user. -->
   <string name="mobile_download_survey_no_match">គ្មានការស្ទង់មតិត្រូវនឹង "%1$s" ទេ</string>
   <string name="mobile_download_survey_no_match_hint">សាកល្បងស្វែងរកតាមចំណងជើងការស្ទង់មតិ ពាក្យគន្លឹះ ឬទីតាំងផ្សេង (ឧ. Brazil, Kenya, Vietnam) ឬបិទភ្ជាប់តំណការស្ទង់មតិ។</string>

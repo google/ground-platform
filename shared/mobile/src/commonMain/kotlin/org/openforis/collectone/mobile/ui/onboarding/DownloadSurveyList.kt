@@ -70,8 +70,12 @@ import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_download_survey_directory_header
 import org.openforis.collectone.mobile.resources.mobile_download_survey_empty
 import org.openforis.collectone.mobile.resources.mobile_download_survey_empty_hint
+import org.openforis.collectone.mobile.resources.mobile_download_survey_no_closed
+import org.openforis.collectone.mobile.resources.mobile_download_survey_no_closed_hint
 import org.openforis.collectone.mobile.resources.mobile_download_survey_no_match
 import org.openforis.collectone.mobile.resources.mobile_download_survey_no_match_hint
+import org.openforis.collectone.mobile.resources.mobile_download_survey_no_open
+import org.openforis.collectone.mobile.resources.mobile_download_survey_no_open_hint
 import org.openforis.collectone.mobile.resources.mobile_download_survey_public_section
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
@@ -108,6 +112,7 @@ internal fun showsDownloadSurveyLoadError(
 internal fun DownloadSurveyEmptyState(
   uiState: OnboardingUiState,
   onSurfaceColor: Color,
+  statusFilter: DownloadSurveyFilter = DownloadSurveyFilter.OPEN,
   syncFailure: UserDataSyncState.Failed? = null,
   onRetrySync: () -> Unit = {},
 ) {
@@ -121,6 +126,21 @@ internal fun DownloadSurveyEmptyState(
       DownloadSurveyLoadError(syncFailure, onRetrySync)
     } else {
       val trimmedQuery = uiState.searchQuery.trim()
+      val (headline, hint) =
+        when {
+          trimmedQuery.isNotEmpty() ->
+            stringResource(Res.string.mobile_download_survey_no_match, trimmedQuery) to
+              stringResource(Res.string.mobile_download_survey_no_match_hint)
+          uiState.surveys.isNotEmpty() && statusFilter == DownloadSurveyFilter.OPEN ->
+            stringResource(Res.string.mobile_download_survey_no_open) to
+              stringResource(Res.string.mobile_download_survey_no_open_hint)
+          uiState.surveys.isNotEmpty() && statusFilter == DownloadSurveyFilter.CLOSED ->
+            stringResource(Res.string.mobile_download_survey_no_closed) to
+              stringResource(Res.string.mobile_download_survey_no_closed_hint)
+          else ->
+            stringResource(Res.string.mobile_download_survey_empty) to
+              stringResource(Res.string.mobile_download_survey_empty_hint)
+        }
       Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -132,26 +152,14 @@ internal fun DownloadSurveyEmptyState(
           modifier = Modifier.size(36.dp),
         )
         Text(
-          text =
-            if (trimmedQuery.isEmpty()) {
-              stringResource(Res.string.mobile_download_survey_empty)
-            } else {
-              stringResource(Res.string.mobile_download_survey_no_match, trimmedQuery)
-            },
+          text = headline,
           style = MaterialTheme.typography.titleSmall,
           color = onSurfaceColor,
           fontWeight = FontWeight.Bold,
           textAlign = TextAlign.Center,
         )
         Text(
-          text =
-            stringResource(
-              if (trimmedQuery.isEmpty()) {
-                Res.string.mobile_download_survey_empty_hint
-              } else {
-                Res.string.mobile_download_survey_no_match_hint
-              }
-            ),
+          text = hint,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
