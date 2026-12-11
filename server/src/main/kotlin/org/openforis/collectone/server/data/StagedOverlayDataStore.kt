@@ -290,6 +290,8 @@ private constructor(
         o.surveysInOrganization(organizationId)
 
     override fun feedbackReports(): List<FeedbackReport> = p.feedbackReports()
+
+    override fun feedbackReport(feedbackId: String): FeedbackReport? = p.feedbackReport(feedbackId)
   }
 
   private fun isOverlayScope(scope: String): Boolean =

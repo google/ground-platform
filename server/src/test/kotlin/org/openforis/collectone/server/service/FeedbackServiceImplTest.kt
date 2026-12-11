@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.server.service
 
+import com.squareup.wire.Instant
 import io.grpc.Status
 import io.grpc.StatusException
 import kotlin.test.Test
@@ -25,8 +26,12 @@ import kotlinx.coroutines.withContext
 import openforis.collectone.v1.feedback.DeviceDiagnostics
 import openforis.collectone.v1.feedback.FeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.FeedbackPriority
+import openforis.collectone.v1.feedback.FeedbackReviewStatus
+import openforis.collectone.v1.feedback.ListFeedbackRequest
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import openforis.collectone.v1.feedback.SubmitFeedbackRequest
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryDataStore
@@ -215,5 +220,164 @@ class FeedbackServiceImplTest {
         }
       }
     assertEquals(Status.Code.UNIMPLEMENTED, error.status.code)
+  }
+
+  private val adminCaller =
+    Caller(
+      userId = "admin-1",
+      email = "admin@example.com",
+      emailVerified = true,
+      displayName = "Platform Admin",
+      isAdmin = true,
+    )
+
+  @Test
+  fun listAndUpdateFeedback_requiresPlatformAdmin() = runTest {
+    val service = FeedbackServiceImpl(InMemoryDataStore(), FakeMediaStore())
+
+    val listErr =
+      assertFailsWith<StatusException> {
+        withContext(CallerElement(caller)) { service.ListFeedback(ListFeedbackRequest()) }
+      }
+    assertEquals(Status.Code.PERMISSION_DENIED, listErr.status.code)
+
+    val updateErr =
+      assertFailsWith<StatusException> {
+        withContext(CallerElement(caller)) {
+          service.UpdateFeedbackReview(
+            UpdateFeedbackReviewRequest(
+              feedback_id = "00000000-0000-0000-0000-000000000001",
+              review_status = FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED,
+            )
+          )
+        }
+      }
+    assertEquals(Status.Code.PERMISSION_DENIED, updateErr.status.code)
+  }
+
+  @Test
+  fun listFeedback_filtersByDateRangeAndIncludesSignedScreenshotUrl() = runTest {
+    val store = InMemoryDataStore()
+    val media = FakeMediaStore()
+    val service = FeedbackServiceImpl(store, media)
+    val sha = "d".repeat(64)
+
+    lateinit var firstTs: Instant
+    lateinit var secondTs: Instant
+    withContext(CallerElement(caller)) {
+      firstTs =
+        service
+          .SubmitFeedback(
+            SubmitFeedbackRequest(
+              mutations =
+                listOf(
+                  sampleMutation(
+                    feedbackId = "00000000-0000-0000-0000-000000000010",
+                    clientSeq = 1L,
+                    screenshotSha256 = sha,
+                    screenshotMimeType = "image/jpeg",
+                  )
+                )
+            )
+          )
+          .commit_timestamp!!
+      secondTs =
+        service
+          .SubmitFeedback(
+            SubmitFeedbackRequest(
+              mutations =
+                listOf(
+                  sampleMutation(
+                    feedbackId = "00000000-0000-0000-0000-000000000011",
+                    clientSeq = 2L,
+                  )
+                )
+            )
+          )
+          .commit_timestamp!!
+    }
+
+    withContext(CallerElement(adminCaller)) {
+      val all = service.ListFeedback(ListFeedbackRequest()).entries
+      assertEquals(2, all.size)
+      assertEquals("00000000-0000-0000-0000-000000000011", all[0].report!!.feedback_id)
+      assertEquals("00000000-0000-0000-0000-000000000010", all[1].report!!.feedback_id)
+      assertEquals("https://storage.example/download/feedback/$sha", all[1].screenshot_download_url)
+
+      val recentOnly = service.ListFeedback(ListFeedbackRequest(submitted_after = secondTs)).entries
+      assertEquals(1, recentOnly.size)
+      assertEquals("00000000-0000-0000-0000-000000000011", recentOnly.single().report!!.feedback_id)
+
+      val olderOnly = service.ListFeedback(ListFeedbackRequest(submitted_before = firstTs)).entries
+      assertEquals(1, olderOnly.size)
+      assertEquals("00000000-0000-0000-0000-000000000010", olderOnly.single().report!!.feedback_id)
+    }
+  }
+
+  @Test
+  fun updateFeedbackReview_updatesStatusPriorityNotesAndPreservesSubmittedAt() = runTest {
+    val store = InMemoryDataStore()
+    val service = FeedbackServiceImpl(store, FakeMediaStore())
+    val id = "00000000-0000-0000-0000-000000000020"
+
+    withContext(CallerElement(caller)) {
+      service.SubmitFeedback(SubmitFeedbackRequest(mutations = listOf(sampleMutation(id))))
+    }
+    val originalCommitTs = store.read { it.feedbackReport(id)!!.commit_timestamp }
+
+    withContext(CallerElement(adminCaller)) {
+      val accepted =
+        service
+          .UpdateFeedbackReview(
+            UpdateFeedbackReviewRequest(
+              feedback_id = id,
+              review_status = FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED,
+              priority = FeedbackPriority.FEEDBACK_PRIORITY_P1,
+              admin_notes = "  Reproduced on web console  ",
+            )
+          )
+          .entry!!
+          .report!!
+      assertEquals(FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED, accepted.review_status)
+      assertEquals(FeedbackPriority.FEEDBACK_PRIORITY_P1, accepted.priority)
+      assertEquals("Reproduced on web console", accepted.admin_notes)
+      assertEquals("admin@example.com", accepted.reviewed_by_email)
+      assertEquals(originalCommitTs, accepted.submitted_at)
+
+      // Rejecting clears any previously set priority.
+      val rejected =
+        service
+          .UpdateFeedbackReview(
+            UpdateFeedbackReviewRequest(
+              feedback_id = id,
+              review_status = FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_REJECTED,
+              priority = FeedbackPriority.FEEDBACK_PRIORITY_P0,
+              admin_notes = "Duplicate",
+            )
+          )
+          .entry!!
+          .report!!
+      assertEquals(FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_REJECTED, rejected.review_status)
+      assertEquals(FeedbackPriority.FEEDBACK_PRIORITY_UNSPECIFIED, rejected.priority)
+      assertEquals("Duplicate", rejected.admin_notes)
+      assertEquals(originalCommitTs, rejected.submitted_at)
+    }
+  }
+
+  @Test
+  fun updateFeedbackReview_unknownId_throwsNotFound() = runTest {
+    val service = FeedbackServiceImpl(InMemoryDataStore(), FakeMediaStore())
+    val err =
+      assertFailsWith<StatusException> {
+        withContext(CallerElement(adminCaller)) {
+          service.UpdateFeedbackReview(
+            UpdateFeedbackReviewRequest(
+              feedback_id = "00000000-0000-0000-0000-000000000099",
+              review_status = FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED,
+            )
+          )
+        }
+      }
+    assertEquals(Status.Code.NOT_FOUND, err.status.code)
   }
 }

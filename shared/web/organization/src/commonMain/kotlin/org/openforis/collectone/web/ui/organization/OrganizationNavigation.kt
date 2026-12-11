@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
@@ -164,6 +165,12 @@ private fun OrganizationGovernanceNavSection(
       selected = selected == OrganizationTab.MOBILE_APP,
       onClick = { onSelect(OrganizationTab.MOBILE_APP) },
     )
+    NavItem(
+      label = stringResource(OrganizationTab.FEEDBACK.label),
+      icon = Icons.Outlined.Feedback,
+      selected = selected == OrganizationTab.FEEDBACK,
+      onClick = { onSelect(OrganizationTab.FEEDBACK) },
+    )
   } else if (isManager) {
     Spacer(Modifier.height(8.dp))
     SectionLabel(stringResource(Res.string.org_nav_governance))
@@ -183,7 +190,8 @@ internal fun OrganizationTab.isShownFor(organization: Organization, isManager: B
     OrganizationTab.SURVEYS -> !organization.isSynthetic
     OrganizationTab.COST_CONTROLS -> organization.isSynthetic || isManager
     OrganizationTab.COST_TRACKING,
-    OrganizationTab.MOBILE_APP -> organization.isSynthetic
+    OrganizationTab.MOBILE_APP,
+    OrganizationTab.FEEDBACK -> organization.isSynthetic
     OrganizationTab.MEMBERS,
     OrganizationTab.IMAGERY_SOURCES,
     OrganizationTab.PURPOSES,

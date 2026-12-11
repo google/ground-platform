@@ -234,6 +234,8 @@ interface CollectOneStoreReader {
   fun appliedWatermarks(clientId: String): List<AppliedMutationWatermark>
 
   fun feedbackReports(): List<FeedbackReport>
+
+  fun feedbackReport(feedbackId: String): FeedbackReport?
 }
 
 /**

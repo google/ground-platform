@@ -87,7 +87,7 @@ class RemoteUserDataServicesTest {
         rpcCount++
       }
     }
-    assertEquals(38, rpcCount)
+    assertEquals(40, rpcCount)
   }
 
   @Test

@@ -290,6 +290,11 @@ internal open class SpannerDataReader(
       decode(FeedbackReport.ADAPTER, it).copy(commit_timestamp = it.commitTs())
     }
 
+  override fun feedbackReport(feedbackId: String) =
+    one("SELECT Record, CommitTs FROM FeedbackReports WHERE FeedbackId = @id", feedbackId) {
+      decode(FeedbackReport.ADAPTER, it).copy(commit_timestamp = it.commitTs())
+    }
+
   override fun auditRecords() =
     all("SELECT Record, CommitTs FROM AuditRecords") {
       decode(AuditRecord.ADAPTER, it).copy(commit_timestamp = it.commitTs())

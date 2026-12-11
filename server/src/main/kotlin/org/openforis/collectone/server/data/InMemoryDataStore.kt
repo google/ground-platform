@@ -225,6 +225,8 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
       watermarks.filterKeys { it.first == clientId }.values.toList()
 
     override fun feedbackReports() = feedbackReports.values.toList()
+
+    override fun feedbackReport(feedbackId: String) = feedbackReports[feedbackId]
   }
 
   private open inner class Reader : BaseReader() {

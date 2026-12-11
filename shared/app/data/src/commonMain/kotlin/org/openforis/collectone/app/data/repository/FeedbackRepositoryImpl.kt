@@ -13,19 +13,34 @@
  */
 package org.openforis.collectone.app.data.repository
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import okio.ByteString.Companion.toByteString
 import openforis.collectone.v1.feedback.DeviceDiagnostics as ProtoDeviceDiagnostics
 import openforis.collectone.v1.feedback.FeedbackCategory as ProtoFeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.FeedbackPriority as ProtoFeedbackPriority
+import openforis.collectone.v1.feedback.FeedbackReportEntry
+import openforis.collectone.v1.feedback.FeedbackReviewStatus as ProtoFeedbackReviewStatus
+import openforis.collectone.v1.feedback.ListFeedbackRequest
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
+import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
+import org.openforis.collectone.app.data.mapper.toKotlinInstant
+import org.openforis.collectone.app.data.mapper.toWireInstant
 import org.openforis.collectone.app.data.sync.OutboxRecorder
+import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackPriority
+import org.openforis.collectone.app.domain.model.FeedbackReportItem
+import org.openforis.collectone.app.domain.model.FeedbackReviewStatus
+import org.openforis.collectone.app.domain.model.FeedbackReviewUpdate
 import org.openforis.collectone.app.domain.repository.FEEDBACK_MEDIA_SURVEY_ID
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
@@ -40,6 +55,7 @@ class FeedbackRepositoryImpl(
   private val store: LocalStore,
   private val outbox: OutboxRecorder = OutboxRecorder(),
   private val attachments: SubmissionAttachmentRepository? = null,
+  private val grpcClient: CollectOneGrpcClient? = null,
   private val onFeedbackQueued: () -> Unit = {},
   private val clock: Clock = Clock.System,
   private val newFeedbackId: () -> String = ::randomFeedbackId,
@@ -110,6 +126,64 @@ class FeedbackRepositoryImpl(
     return feedbackId
   }
 
+  @Suppress("TooGenericExceptionCaught")
+  override suspend fun listReports(
+    submittedAfterEpochMillis: Long?,
+    submittedBeforeEpochMillis: Long?,
+  ): Result<List<FeedbackReportItem>> {
+    val client =
+      grpcClient ?: return Result.failure(IllegalStateException("User data service not configured"))
+    return try {
+      val response =
+        client.listFeedback(
+          ListFeedbackRequest(
+            submitted_after =
+              submittedAfterEpochMillis?.let { Instant.fromEpochMilliseconds(it).toWireInstant() },
+            submitted_before =
+              submittedBeforeEpochMillis?.let { Instant.fromEpochMilliseconds(it).toWireInstant() },
+          )
+        )
+      Result.success(response.entries.mapNotNull { it.toDomain() })
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Result.failure(e)
+    }
+  }
+
+  @Suppress("TooGenericExceptionCaught")
+  override suspend fun updateReview(
+    feedbackId: String,
+    update: FeedbackReviewUpdate,
+  ): Result<FeedbackReportItem> {
+    val client =
+      grpcClient ?: return Result.failure(IllegalStateException("User data service not configured"))
+    return try {
+      val response =
+        client.updateFeedbackReview(
+          UpdateFeedbackReviewRequest(
+            feedback_id = feedbackId,
+            review_status = update.reviewStatus.toProto(),
+            priority =
+              if (update.reviewStatus == FeedbackReviewStatus.ACCEPTED) {
+                update.priority.toProto()
+              } else {
+                ProtoFeedbackPriority.FEEDBACK_PRIORITY_UNSPECIFIED
+              },
+            admin_notes = update.adminNotes.trim(),
+          )
+        )
+      val saved =
+        response.entry?.toDomain()
+          ?: return Result.failure(IllegalStateException("Server returned no updated report"))
+      Result.success(saved)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Result.failure(e)
+    }
+  }
+
   private fun extensionForMime(mimeType: String): String =
     when (mimeType.lowercase()) {
       "image/png" -> "png"
@@ -121,3 +195,60 @@ class FeedbackRepositoryImpl(
     @OptIn(ExperimentalUuidApi::class) fun randomFeedbackId(): String = Uuid.random().toString()
   }
 }
+
+private fun FeedbackReportEntry.toDomain(): FeedbackReportItem? {
+  val r = report ?: return null
+  val submittedInstant = r.submitted_at ?: r.commit_timestamp ?: r.client_timestamp
+  return FeedbackReportItem(
+    feedbackId = r.feedback_id,
+    category =
+      when (r.category) {
+        ProtoFeedbackCategory.FEEDBACK_CATEGORY_IMPROVEMENT -> FeedbackCategory.IMPROVEMENT
+        else -> FeedbackCategory.BUG
+      },
+    description = r.description,
+    uiElementId = r.ui_element_id,
+    diagnostics =
+      DeviceDiagnostics(
+        deviceName = r.diagnostics?.device_name.orEmpty(),
+        osVersion = r.diagnostics?.os_version.orEmpty(),
+        appVersion = r.diagnostics?.app_version.orEmpty(),
+      ),
+    submittedAtEpochMillis = submittedInstant?.toKotlinInstant()?.toEpochMilliseconds() ?: 0L,
+    anonymous = r.anonymous,
+    reporterName = r.reporter_name,
+    reporterEmail = r.reporter_email,
+    screenshotDownloadUrl = screenshot_download_url,
+    reviewStatus =
+      when (r.review_status) {
+        ProtoFeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED -> FeedbackReviewStatus.ACCEPTED
+        ProtoFeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_REJECTED -> FeedbackReviewStatus.REJECTED
+        else -> FeedbackReviewStatus.PENDING
+      },
+    priority =
+      when (r.priority) {
+        ProtoFeedbackPriority.FEEDBACK_PRIORITY_P0 -> FeedbackPriority.P0
+        ProtoFeedbackPriority.FEEDBACK_PRIORITY_P1 -> FeedbackPriority.P1
+        ProtoFeedbackPriority.FEEDBACK_PRIORITY_P2 -> FeedbackPriority.P2
+        else -> null
+      },
+    adminNotes = r.admin_notes,
+    reviewedByEmail = r.reviewed_by_email,
+    reviewedAtEpochMillis = r.reviewed_at?.toKotlinInstant()?.toEpochMilliseconds(),
+  )
+}
+
+private fun FeedbackReviewStatus.toProto(): ProtoFeedbackReviewStatus =
+  when (this) {
+    FeedbackReviewStatus.PENDING -> ProtoFeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_PENDING
+    FeedbackReviewStatus.ACCEPTED -> ProtoFeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED
+    FeedbackReviewStatus.REJECTED -> ProtoFeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_REJECTED
+  }
+
+private fun FeedbackPriority?.toProto(): ProtoFeedbackPriority =
+  when (this) {
+    FeedbackPriority.P0 -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_P0
+    FeedbackPriority.P1 -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_P1
+    FeedbackPriority.P2 -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_P2
+    null -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_UNSPECIFIED
+  }

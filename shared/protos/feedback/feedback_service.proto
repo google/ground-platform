@@ -28,6 +28,12 @@ service FeedbackService {
 
   // Prepares a content-addressed signed upload URL for a feedback screenshot.
   rpc PrepareFeedbackMediaUpload(PrepareFeedbackMediaUploadRequest) returns (PrepareFeedbackMediaUploadResponse);
+
+  // Lists submitted user feedback reports for platform administrators, newest first.
+  rpc ListFeedback(ListFeedbackRequest) returns (ListFeedbackResponse);
+
+  // Updates admin triage fields (review status, priority, and notes) on a feedback report.
+  rpc UpdateFeedbackReview(UpdateFeedbackReviewRequest) returns (UpdateFeedbackReviewResponse);
 }
 
 // High-level classification selected by the user in the feedback bottom sheet.
@@ -35,6 +41,22 @@ enum FeedbackCategory {
   FEEDBACK_CATEGORY_UNSPECIFIED = 0;
   FEEDBACK_CATEGORY_BUG = 1;
   FEEDBACK_CATEGORY_IMPROVEMENT = 2;
+}
+
+// Triage decision recorded by a platform administrator while reviewing feedback.
+enum FeedbackReviewStatus {
+  FEEDBACK_REVIEW_STATUS_UNSPECIFIED = 0;
+  FEEDBACK_REVIEW_STATUS_PENDING = 1;
+  FEEDBACK_REVIEW_STATUS_ACCEPTED = 2;
+  FEEDBACK_REVIEW_STATUS_REJECTED = 3;
+}
+
+// Priority assigned by a platform administrator to an accepted feedback report.
+enum FeedbackPriority {
+  FEEDBACK_PRIORITY_UNSPECIFIED = 0;
+  FEEDBACK_PRIORITY_P0 = 1;
+  FEEDBACK_PRIORITY_P1 = 2;
+  FEEDBACK_PRIORITY_P2 = 3;
 }
 
 // Device and build metadata captured alongside a feedback report.
@@ -78,6 +100,17 @@ message FeedbackReport {
   // Authenticated caller display name stamped by the server for tester follow-up (empty when
   // anonymous).
   string reporter_name = 14;
+
+  // Admin triage decision, priority (for accepted items), and internal notes.
+  FeedbackReviewStatus review_status = 15;
+  FeedbackPriority priority = 16;
+  string admin_notes = 17;
+  string reviewed_by_email = 18;
+  google.protobuf.Timestamp reviewed_at = 19;
+
+  // Original server submission timestamp, preserved when admin review updates advance
+  // `commit_timestamp`.
+  google.protobuf.Timestamp submitted_at = 20;
 }
 
 // A single idempotent offline-queued feedback mutation.
@@ -138,4 +171,32 @@ message PrepareFeedbackMediaUploadResponse {
   string upload_url = 1;
   string media_uri = 2;
   bool already_exists = 3;
+}
+
+// A feedback report returned to an administrator alongside an ephemeral signed screenshot URL.
+message FeedbackReportEntry {
+  FeedbackReport report = 1;
+  string screenshot_download_url = 2;
+}
+
+message ListFeedbackRequest {
+  // Optional inclusive lower bound on the report's submission timestamp.
+  google.protobuf.Timestamp submitted_after = 1;
+  // Optional inclusive upper bound on the report's submission timestamp.
+  google.protobuf.Timestamp submitted_before = 2;
+}
+
+message ListFeedbackResponse {
+  repeated FeedbackReportEntry entries = 1;
+}
+
+message UpdateFeedbackReviewRequest {
+  string feedback_id = 1;
+  FeedbackReviewStatus review_status = 2;
+  FeedbackPriority priority = 3;
+  string admin_notes = 4;
+}
+
+message UpdateFeedbackReviewResponse {
+  FeedbackReportEntry entry = 1;
 }

@@ -298,6 +298,7 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
       store = get(),
       outbox = OutboxRecorder(clock = get()),
       attachments = getOrNull(),
+      grpcClient = getOrNull(),
       clock = get(),
     )
   }

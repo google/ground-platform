@@ -16,6 +16,8 @@ package org.openforis.collectone.app.domain.repository
 import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackReportItem
+import org.openforis.collectone.app.domain.model.FeedbackReviewUpdate
 
 /**
  * Sentinel survey ID tagging feedback screenshots stored in [SubmissionAttachmentRepository] so
@@ -31,6 +33,23 @@ interface FeedbackRepository {
    * Returns the generated `feedback_id`.
    */
   suspend fun submit(draft: FeedbackDraft): String
+
+  /**
+   * Lists submitted user feedback reports for platform administrators, newest first, optionally
+   * constrained to inclusive submission epoch-millisecond bounds.
+   */
+  suspend fun listReports(
+    submittedAfterEpochMillis: Long? = null,
+    submittedBeforeEpochMillis: Long? = null,
+  ): Result<List<FeedbackReportItem>> =
+    Result.failure(UnsupportedOperationException("Feedback review is not available"))
+
+  /** Updates admin triage fields (status, priority, notes) on [feedbackId]. */
+  suspend fun updateReview(
+    feedbackId: String,
+    update: FeedbackReviewUpdate,
+  ): Result<FeedbackReportItem> =
+    Result.failure(UnsupportedOperationException("Feedback review is not available"))
 }
 
 /** Supplies device name, OS version, and app version for feedback diagnostics. */

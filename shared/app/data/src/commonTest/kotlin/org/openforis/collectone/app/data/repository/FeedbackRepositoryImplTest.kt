@@ -21,10 +21,14 @@ import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.toByteString
 import openforis.collectone.v1.feedback.FeedbackCategory as ProtoFeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackServiceServer
+import openforis.collectone.v1.feedback.ListFeedbackRequest
+import openforis.collectone.v1.feedback.ListFeedbackResponse
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadResponse
 import openforis.collectone.v1.feedback.SubmitFeedbackRequest
 import openforis.collectone.v1.feedback.SubmitFeedbackResponse
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewResponse
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.media.GrpcMediaUploadPreparer
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -203,6 +207,13 @@ class FeedbackRepositoryImplTest {
             already_exists = false,
           )
         }
+
+        override suspend fun ListFeedback(request: ListFeedbackRequest): ListFeedbackResponse =
+          ListFeedbackResponse()
+
+        override suspend fun UpdateFeedbackReview(
+          request: UpdateFeedbackReviewRequest
+        ): UpdateFeedbackReviewResponse = UpdateFeedbackReviewResponse()
       }
 
     val seed = SeedUserDataService()

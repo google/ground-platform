@@ -65,6 +65,8 @@ import org.openforis.collectone.web.ui.organization.cost.CostControlsPane
 import org.openforis.collectone.web.ui.organization.cost.CostTrackingPane
 import org.openforis.collectone.web.ui.organization.details.DetailsPane
 import org.openforis.collectone.web.ui.organization.directory.organizationCountsText
+import org.openforis.collectone.web.ui.organization.feedback.FeedbackReviewPane
+import org.openforis.collectone.web.ui.organization.feedback.LocalFeedbackRepository
 import org.openforis.collectone.web.ui.organization.library.DictionaryPane
 import org.openforis.collectone.web.ui.organization.library.PurposesPane
 import org.openforis.collectone.web.ui.organization.library.TemplatesPane
@@ -305,6 +307,7 @@ private fun OrganizationTabContent(
         CostControlsPane(organization, context.isManager, tabActions.organization)
       OrganizationTab.COST_TRACKING -> CostTrackingPane(uiState, context.isLoading)
       OrganizationTab.MOBILE_APP -> MobileClientVersionPane(LocalClientVersionRepository.current)
+      OrganizationTab.FEEDBACK -> FeedbackReviewPane(LocalFeedbackRepository.current)
     }
   }
 }

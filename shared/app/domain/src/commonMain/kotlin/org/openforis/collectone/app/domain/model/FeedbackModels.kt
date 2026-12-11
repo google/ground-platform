@@ -60,3 +60,43 @@ data class FeedbackDraft(
   val screenshot: CapturedScreenshot? = null,
   val anonymous: Boolean = false,
 )
+
+/** Triage decision recorded by a platform administrator while reviewing user feedback. */
+enum class FeedbackReviewStatus {
+  PENDING,
+  ACCEPTED,
+  REJECTED,
+}
+
+/** Priority assigned by a platform administrator to an accepted feedback report. */
+enum class FeedbackPriority {
+  P0,
+  P1,
+  P2,
+}
+
+/** Persisted user feedback report returned to platform administrators for review. */
+data class FeedbackReportItem(
+  val feedbackId: String,
+  val category: FeedbackCategory,
+  val description: String,
+  val uiElementId: String,
+  val diagnostics: DeviceDiagnostics,
+  val submittedAtEpochMillis: Long,
+  val anonymous: Boolean = false,
+  val reporterName: String = "",
+  val reporterEmail: String = "",
+  val screenshotDownloadUrl: String = "",
+  val reviewStatus: FeedbackReviewStatus = FeedbackReviewStatus.PENDING,
+  val priority: FeedbackPriority? = null,
+  val adminNotes: String = "",
+  val reviewedByEmail: String = "",
+  val reviewedAtEpochMillis: Long? = null,
+)
+
+/** Admin triage update for an existing [FeedbackReportItem]. */
+data class FeedbackReviewUpdate(
+  val reviewStatus: FeedbackReviewStatus,
+  val priority: FeedbackPriority? = null,
+  val adminNotes: String = "",
+)

@@ -535,4 +535,43 @@
   <string name="org_mobile_version_save">Save policy</string>
   <string name="org_mobile_version_saved">Mobile version policy saved.</string>
   <string name="org_mobile_version_unavailable">Connect to the backend server to manage mobile client version policy.</string>
+
+  <!-- Admin panel: user feedback review -->
+  <string name="org_tab_feedback">User feedback</string>
+  <string name="org_feedback_title">User feedback</string>
+  <string name="org_feedback_subtitle">Review submitted feedback, add triage notes, set priority on accepted items, and export non-PII issues to GitHub.</string>
+  <string name="org_feedback_unavailable">Connect to the backend server to review user feedback.</string>
+  <string name="org_feedback_refresh">Refresh</string>
+  <string name="org_feedback_retry">Retry</string>
+  <string name="org_feedback_empty">No feedback reports match the current filters.</string>
+  <string name="org_feedback_filter_all_dates">All dates</string>
+  <string name="org_feedback_filter_last_7_days">Last 7 days</string>
+  <string name="org_feedback_filter_last_30_days">Last 30 days</string>
+  <string name="org_feedback_filter_from_date">From date</string>
+  <string name="org_feedback_filter_to_date">To date</string>
+  <string name="org_feedback_filter_date_placeholder">Any</string>
+  <string name="org_feedback_filter_clear_date">Clear %1$s</string>
+  <string name="org_feedback_filter_pick_date">Choose %1$s</string>
+  <string name="org_feedback_date_ok">OK</string>
+  <string name="org_feedback_date_cancel">Cancel</string>
+  <string name="org_feedback_filter_all_status">All (%1$d)</string>
+  <string name="org_feedback_filter_pending">Pending (%1$d)</string>
+  <string name="org_feedback_filter_accepted">Accepted (%1$d)</string>
+  <string name="org_feedback_filter_rejected">Rejected (%1$d)</string>
+  <string name="org_feedback_category_bug">Bug</string>
+  <string name="org_feedback_category_improvement">Improvement</string>
+  <string name="org_feedback_status_pending">Pending</string>
+  <string name="org_feedback_status_accepted">Accepted</string>
+  <string name="org_feedback_status_rejected">Rejected</string>
+  <string name="org_feedback_priority_label">Priority</string>
+  <string name="org_feedback_reporter_anonymous">Anonymous</string>
+  <string name="org_feedback_reporter_label">Reporter: %1$s</string>
+  <string name="org_feedback_view_screenshot">View screenshot</string>
+  <string name="org_feedback_notes_label">Admin notes</string>
+  <string name="org_feedback_notes_placeholder">Add triage notes…</string>
+  <string name="org_feedback_save_review">Save review</string>
+  <string name="org_feedback_review_saved">Review saved.</string>
+  <string name="org_feedback_export_github">Export to GitHub issue</string>
+  <string name="org_feedback_export_privacy_note">Excludes screenshot, email, username, and other PII.</string>
+  <string name="org_feedback_count_summary">Showing %1$d of %2$d reports</string>
 </resources>

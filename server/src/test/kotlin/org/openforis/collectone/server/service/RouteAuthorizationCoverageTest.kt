@@ -57,8 +57,11 @@ import openforis.collectone.v1.data.RecordImpactEventsRequest
 import openforis.collectone.v1.data.ReleasePlotLockRequest
 import openforis.collectone.v1.feedback.FeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.FeedbackReviewStatus
+import openforis.collectone.v1.feedback.ListFeedbackRequest
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import openforis.collectone.v1.feedback.SubmitFeedbackRequest
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
 import openforis.collectone.v1.library.GetLibraryRequest
 import openforis.collectone.v1.library.GetResolvedLibraryRequest
 import openforis.collectone.v1.library.ListLibrariesRequest
@@ -772,6 +775,17 @@ private fun geoSyncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
       ScopedRpcProbe({
         UpdateClientVersionPolicyRequest.ADAPTER.encode(
           UpdateClientVersionPolicyRequest(policy = ClientVersionPolicy())
+        )
+      }),
+    "openforis.collectone.v1.feedback.FeedbackService/ListFeedback" to
+      ScopedRpcProbe({ ListFeedbackRequest.ADAPTER.encode(ListFeedbackRequest()) }),
+    "openforis.collectone.v1.feedback.FeedbackService/UpdateFeedbackReview" to
+      ScopedRpcProbe({
+        UpdateFeedbackReviewRequest.ADAPTER.encode(
+          UpdateFeedbackReviewRequest(
+            feedback_id = "00000000-0000-0000-0000-000000000001",
+            review_status = FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED,
+          )
         )
       }),
   )

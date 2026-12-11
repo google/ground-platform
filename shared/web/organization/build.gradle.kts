@@ -31,6 +31,7 @@ kotlin {
         implementation(projects.shared.web.formeditor)
         // The feature's Koin module (its ViewModel definitions).
         implementation(libs.koin.core.viewmodel)
+        implementation(libs.kotlinx.datetime)
         implementation(libs.compose.runtime)
         implementation(libs.compose.foundation)
         implementation(libs.compose.material3)

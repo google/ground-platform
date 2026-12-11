@@ -13,19 +13,30 @@
  */
 package org.openforis.collectone.server.service
 
+import com.squareup.wire.Instant
 import io.grpc.Status
 import openforis.collectone.v1.feedback.FeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.FeedbackPriority
 import openforis.collectone.v1.feedback.FeedbackReport
+import openforis.collectone.v1.feedback.FeedbackReportEntry
+import openforis.collectone.v1.feedback.FeedbackReviewStatus
 import openforis.collectone.v1.feedback.FeedbackServiceServer
+import openforis.collectone.v1.feedback.ListFeedbackRequest
+import openforis.collectone.v1.feedback.ListFeedbackResponse
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadResponse
 import openforis.collectone.v1.feedback.SubmitFeedbackRequest
 import openforis.collectone.v1.feedback.SubmitFeedbackResponse
 import openforis.collectone.v1.feedback.SubmitFeedbackResult
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewResponse
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.media.MediaStore
+import org.openforis.collectone.server.web.invalidArgument
+import org.openforis.collectone.server.web.notFound
+import org.openforis.collectone.server.web.permissionDenied
 
 /**
  * Serves [FeedbackServiceServer]: persists offline-queued in-app feedback reports in
@@ -127,6 +138,91 @@ class FeedbackServiceImpl(
     )
   }
 
+  override suspend fun ListFeedback(request: ListFeedbackRequest): ListFeedbackResponse {
+    val caller = currentCaller()
+    val reports = store.read { reader ->
+      if (!Access(reader, caller).isAdmin) {
+        throw permissionDenied("Only platform administrators can list user feedback")
+      }
+      reader.feedbackReports()
+    }
+    val after = request.submitted_after
+    val before = request.submitted_before
+    val filtered =
+      reports
+        .filter { report ->
+          val submittedAt = effectiveSubmittedAt(report)
+          val afterOk = after == null || (submittedAt != null && !submittedAt.isBefore(after))
+          val beforeOk = before == null || (submittedAt != null && !submittedAt.isAfter(before))
+          afterOk && beforeOk
+        }
+        .sortedWith(
+          compareByDescending<FeedbackReport> { effectiveSubmittedAt(it) ?: Instant.EPOCH }
+            .thenBy { it.feedback_id }
+        )
+    return ListFeedbackResponse(entries = filtered.map { toEntry(it) })
+  }
+
+  override suspend fun UpdateFeedbackReview(
+    request: UpdateFeedbackReviewRequest
+  ): UpdateFeedbackReviewResponse {
+    if (!FEEDBACK_ID_PATTERN.matches(request.feedback_id)) {
+      throw invalidArgument("feedback_id must be 1..64 alphanumeric or hyphen characters")
+    }
+    val notes = request.admin_notes.trim()
+    if (notes.length > MAX_ADMIN_NOTES_LENGTH) {
+      throw invalidArgument("admin_notes must be at most $MAX_ADMIN_NOTES_LENGTH characters")
+    }
+    val normalizedStatus =
+      when (request.review_status) {
+        FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_UNSPECIFIED ->
+          FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_PENDING
+        else -> request.review_status
+      }
+    val normalizedPriority =
+      if (normalizedStatus == FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED) {
+        request.priority
+      } else {
+        FeedbackPriority.FEEDBACK_PRIORITY_UNSPECIFIED
+      }
+    val caller = currentCaller()
+    val committed = store.write { tx ->
+      if (!Access(tx, caller).isAdmin) {
+        throw permissionDenied("Only platform administrators can review user feedback")
+      }
+      val existing =
+        tx.feedbackReport(request.feedback_id)
+          ?: throw notFound("Feedback report not found: ${request.feedback_id}")
+      val originalSubmittedAt = effectiveSubmittedAt(existing)
+      val updated =
+        existing.copy(
+          review_status = normalizedStatus,
+          priority = normalizedPriority,
+          admin_notes = notes,
+          reviewed_by_email = caller.email.trim(),
+          reviewed_at = tx.now,
+          submitted_at = originalSubmittedAt,
+        )
+      tx.putFeedbackReport(updated)
+      updated
+    }
+    val saved = committed.value.copy(commit_timestamp = committed.commitTimestamp)
+    return UpdateFeedbackReviewResponse(entry = toEntry(saved))
+  }
+
+  private suspend fun toEntry(report: FeedbackReport): FeedbackReportEntry {
+    val downloadUrl =
+      if (report.screenshot_sha256.isNotBlank() && mediaStore != null) {
+        mediaStore.downloadUrl(feedbackMediaKey(report.screenshot_sha256))
+      } else {
+        ""
+      }
+    return FeedbackReportEntry(report = report, screenshot_download_url = downloadUrl)
+  }
+
+  private fun effectiveSubmittedAt(report: FeedbackReport): Instant? =
+    report.submitted_at ?: report.commit_timestamp ?: report.client_timestamp
+
   private fun validateMutation(mutation: FeedbackMutation) {
     require(FEEDBACK_ID_PATTERN.matches(mutation.feedback_id)) {
       "feedback_id must be 1..64 alphanumeric or hyphen characters"
@@ -160,6 +256,7 @@ class FeedbackServiceImpl(
   companion object {
     const val FEEDBACK_SCOPE = "feedback"
     const val MAX_DESCRIPTION_LENGTH = 4_000
+    const val MAX_ADMIN_NOTES_LENGTH = 4_000
     const val MAX_UI_ELEMENT_ID_LENGTH = 256
     const val MAX_SCREENSHOT_BYTES = 2L * 1024L * 1024L
 

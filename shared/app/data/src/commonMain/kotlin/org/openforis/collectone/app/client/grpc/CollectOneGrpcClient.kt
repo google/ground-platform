@@ -49,10 +49,14 @@ import openforis.collectone.v1.data.RecordImpactEventsResponse
 import openforis.collectone.v1.data.ReleasePlotLockRequest
 import openforis.collectone.v1.data.ReleasePlotLockResponse
 import openforis.collectone.v1.feedback.FeedbackServiceServer
+import openforis.collectone.v1.feedback.ListFeedbackRequest
+import openforis.collectone.v1.feedback.ListFeedbackResponse
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadResponse
 import openforis.collectone.v1.feedback.SubmitFeedbackRequest
 import openforis.collectone.v1.feedback.SubmitFeedbackResponse
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
+import openforis.collectone.v1.feedback.UpdateFeedbackReviewResponse
 import openforis.collectone.v1.library.GetLibraryRequest
 import openforis.collectone.v1.library.GetLibraryResponse
 import openforis.collectone.v1.library.GetResolvedLibraryRequest
@@ -336,4 +340,12 @@ class CollectOneGrpcClient(
   ): PrepareFeedbackMediaUploadResponse =
     checkNotNull(feedbackService) { "FeedbackService not configured" }
       .PrepareFeedbackMediaUpload(request)
+
+  suspend fun listFeedback(request: ListFeedbackRequest): ListFeedbackResponse =
+    checkNotNull(feedbackService) { "FeedbackService not configured" }.ListFeedback(request)
+
+  suspend fun updateFeedbackReview(
+    request: UpdateFeedbackReviewRequest
+  ): UpdateFeedbackReviewResponse =
+    checkNotNull(feedbackService) { "FeedbackService not configured" }.UpdateFeedbackReview(request)
 }
