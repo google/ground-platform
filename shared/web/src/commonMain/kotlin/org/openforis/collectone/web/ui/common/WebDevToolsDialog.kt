@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -123,7 +122,6 @@ fun WebDevToolsDialog(
   val normalizedBaseUrl = backendBaseUrl.trim().trimEnd('/')
   AlertDialog(
     onDismissRequest = onDismiss,
-    icon = { Icon(Icons.Outlined.Tune, contentDescription = null) },
     title = { DevToolsDialogHeader(environment = environment) },
     text = {
       Column(
