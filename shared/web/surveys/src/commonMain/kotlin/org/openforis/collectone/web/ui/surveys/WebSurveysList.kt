@@ -124,6 +124,8 @@ object WebSurveysList {
   /**
    * Groups [surveys] into sections: one per organization in [organizations] order (only those with
    * surveys), then personal surveys last. Surveys whose organization is unknown count as personal.
+   * Within each section, closed surveys appear last (so they sit right before the "Create survey"
+   * card), preserving relative order among active surveys and among closed surveys.
    */
   fun sections(
     surveys: List<SurveyPreviewItem>,
@@ -133,10 +135,14 @@ object WebSurveysList {
       organizations.firstOrNull { it.id == survey.organizationId }
     }
     val organizationSections = organizations.mapNotNull { org ->
-      byOrganization[org]?.let { SurveyListSection(organization = org, surveys = it) }
+      byOrganization[org]?.let {
+        SurveyListSection(organization = org, surveys = it.sortedBy { survey -> survey.isClosed })
+      }
     }
     val personal =
-      byOrganization[null]?.let { SurveyListSection(organization = null, surveys = it) }
+      byOrganization[null]?.let {
+        SurveyListSection(organization = null, surveys = it.sortedBy { survey -> survey.isClosed })
+      }
     return organizationSections + listOfNotNull(personal)
   }
 }

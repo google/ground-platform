@@ -20,6 +20,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
+import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.organization
 
@@ -143,6 +144,60 @@ class WebSurveysPageTest {
     // Organizations without surveys get no section.
     assertTrue(
       sections.none { it.organization?.id == SampleOrganizationsData.OPEN_FORIS_COMMUNITY }
+    )
+  }
+
+  @Test
+  fun sections_placeClosedSurveysLastWithinEachSection_preservingRelativeOrder() {
+    val template = state.viewModels.dashboardSurveys.uiState.value.surveys.first()
+    val surveys =
+      listOf(
+        template.copy(
+          id = "org-closed-1",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.CLOSED,
+        ),
+        template.copy(
+          id = "org-open-1",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.PUBLISHED,
+        ),
+        template.copy(
+          id = "org-archived",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.ARCHIVED,
+        ),
+        template.copy(
+          id = "org-draft",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.DRAFT,
+        ),
+        template.copy(
+          id = "org-closed-2",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.CLOSED,
+        ),
+        template.copy(
+          id = "personal-closed",
+          organizationId = null,
+          state = SurveyLifecycleState.CLOSED,
+        ),
+        template.copy(
+          id = "personal-open",
+          organizationId = null,
+          state = SurveyLifecycleState.PUBLISHED,
+        ),
+      )
+
+    val sections = WebSurveysList.sections(surveys, listOf(kfs))
+
+    assertEquals(
+      listOf("org-open-1", "org-draft", "org-closed-1", "org-archived", "org-closed-2"),
+      sections[0].surveys.map { it.id },
+    )
+    assertEquals(
+      listOf("personal-open", "personal-closed"),
+      sections[1].surveys.map { it.id },
     )
   }
 

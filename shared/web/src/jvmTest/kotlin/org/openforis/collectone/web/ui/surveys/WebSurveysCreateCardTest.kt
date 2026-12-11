@@ -34,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.web.ui.WebAppState
 
 /** The "Create survey" action cards of the web surveys page. */
@@ -226,5 +227,59 @@ class WebSurveysCreateCardTest {
             "to match body background (0x${interiorPixel.toUInt().toString(16)})",
         )
       }
+    }
+
+  @Test
+  fun surveysList_rendersClosedSurveyLastBeforeCreateSurveyCard() =
+    runDesktopComposeUiTest(width = 1200, height = 800) {
+      val state = WebAppState(dataHolder = sampleDataHolder())
+      val baseState = state.viewModels.dashboardSurveys.uiState.value
+      val kfs = baseState.organizations.first { it.isMember(baseState.signedInUserEmail) }
+      val template = baseState.surveys.first()
+      val closedFirstInInput =
+        template.copy(
+          id = "closed-survey",
+          title = "Closed Baseline Survey",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.CLOSED,
+        )
+      val openSecondInInput =
+        template.copy(
+          id = "open-survey",
+          title = "Active Monitoring Survey",
+          organizationId = kfs.id,
+          state = SurveyLifecycleState.PUBLISHED,
+        )
+      val uiState = baseState.copy(surveys = listOf(closedFirstInInput, openSecondInInput))
+
+      setContent {
+        MaterialTheme {
+          WebSurveysPage(
+            uiState = uiState,
+            onOpenSurvey = {},
+            onCreateSurvey = {},
+            header = {},
+          )
+        }
+      }
+      waitForIdle()
+
+      val openBounds =
+        onNodeWithContentDescription(openSecondInInput.title).getUnclippedBoundsInRoot()
+      val closedBounds =
+        onNodeWithContentDescription(closedFirstInInput.title).getUnclippedBoundsInRoot()
+      val createBounds =
+        onNodeWithContentDescription("Create survey in ${kfs.name}").getUnclippedBoundsInRoot()
+
+      assertEquals(openBounds.top, closedBounds.top, "open and closed cards should share row 1")
+      assertEquals(closedBounds.top, createBounds.top, "create card should share row 1")
+      assertTrue(
+        closedBounds.left >= openBounds.right,
+        "closed survey card should render after open survey card",
+      )
+      assertTrue(
+        createBounds.left >= closedBounds.right,
+        "Create survey card should render after closed survey card",
+      )
     }
 }
