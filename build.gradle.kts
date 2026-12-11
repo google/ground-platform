@@ -18,6 +18,14 @@ import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
 import org.openforis.collectone.buildlogic.koverJvmLineCoverageMinBound
 
+// Upgrade D8/R8 independently of AGP 8.5.2 so dexing understands Kotlin 2.4.x metadata instead of
+// logging millions of `Unexpected error during rewriting of Kotlin metadata` stack traces and
+// exhausting Gradle's heap on CI.
+buildscript {
+  repositories { google() }
+  dependencies { classpath("com.android.tools:r8:9.6.1") }
+}
+
 // Loads every Gradle plugin the modules use once, at the catalog's version, so all modules share
 // one copy of each. Modules apply them by id (or through the collectone.* conventions).
 plugins {
