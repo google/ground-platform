@@ -43,10 +43,12 @@ internal fun hydrateWasmSourceMaps(outputDir: File, appDir: File, repoRoot: File
     // parseText, not parse(File): Groovy's streaming parser misreads maps longer than its
     // 10,000-character buffer.
     @Suppress("UNCHECKED_CAST")
-    val json = slurper.parseText(mapFile.readText()) as MutableMap<String, Any?>
+    val json = (slurper.parseText(mapFile.readText()) as Map<String, Any?>).toMutableMap()
     @Suppress("UNCHECKED_CAST")
     val sources = (json["sources"] as? List<String>)?.toMutableList() ?: continue
-    val sourcesContent = MutableList<String?>(sources.size) { null }
+    // Content the map already embeds stays when no source file is found for an entry.
+    val embedded = json["sourcesContent"] as? List<*>
+    val sourcesContent = MutableList(sources.size) { i -> embedded?.getOrNull(i) as? String }
     for (i in sources.indices) {
       val src = sources[i]
       val candidate =
