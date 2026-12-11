@@ -23,7 +23,6 @@
 !build.gradle.kts
 !gradle/
 !buildLogic/
-!config/
 !shared/
 shared/*
 !shared/protos/
