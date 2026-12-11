@@ -222,6 +222,7 @@
     <item quantity="other">ເຜີຍແຜ່ໂດຍ %1$s ອົງກອນທີ່ທ່ານຕິດຕາມ</item>
   </plurals>
   <string name="wizard_impact_choose_organizations">ເລືອກອົງກອນ</string>
+  <string name="wizard_impact_more_organizations">ອົງກອນເພີ່ມເຕີມ</string>
   <!-- Navigation item of the Impact page's overview. -->
   <string name="wizard_impact_overview">ພາບລວມ</string>
   <!-- Section heading in the Impact page's left panel (shown in capitals). -->

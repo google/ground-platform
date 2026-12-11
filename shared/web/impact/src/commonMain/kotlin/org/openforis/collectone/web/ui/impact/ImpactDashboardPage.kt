@@ -51,8 +51,8 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_impact_all_of_collect_one
-import org.openforis.collectone.web.resources.wizard_impact_choose_organizations
 import org.openforis.collectone.web.resources.wizard_impact_member
+import org.openforis.collectone.web.resources.wizard_impact_more_organizations
 import org.openforis.collectone.web.resources.wizard_impact_no_followed_organizations
 import org.openforis.collectone.web.resources.wizard_impact_organization_page
 import org.openforis.collectone.web.resources.wizard_impact_organization_published_subtitle
@@ -79,8 +79,7 @@ import org.openforis.collectone.web.ui.impact.dashboard.PublishedNotice
  * The page has a resizable left panel with the overview, all of Collect One, and the organizations
  * on the user's dashboard, and the selected view in the content pane.
  *
- * @param header the page header; it receives the click handler of its "Choose organizations"
- *   button.
+ * @param header the page header.
  * @param onFocus shows a view (its route also updates the URL hash).
  * @param onOpenOrganization opens an organization's page (offered to its members).
  */
@@ -90,7 +89,7 @@ fun ImpactDashboardPage(
   actions: ImpactActions,
   sidePanelWidthDp: Float,
   onSidePanelWidthChange: (Float) -> Unit,
-  header: @Composable (onChooseOrganizations: () -> Unit) -> Unit,
+  header: @Composable () -> Unit,
   onFocus: (ImpactDashboardFocus) -> Unit = actions::focusDashboard,
   onOpenOrganization: (organizationId: String) -> Unit = {},
 ) {
@@ -98,7 +97,7 @@ fun ImpactDashboardPage(
   var isChoosing by remember { mutableStateOf(false) }
 
   Column(modifier = Modifier.fillMaxSize()) {
-    header { isChoosing = true }
+    header()
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
       ImpactNavigation(
@@ -220,7 +219,7 @@ private fun ImpactNavigation(
       TextButton(onClick = onChooseOrganizations, modifier = Modifier.padding(start = 4.dp)) {
         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(Res.string.wizard_impact_choose_organizations))
+        Text(stringResource(Res.string.wizard_impact_more_organizations))
       }
     }
   }

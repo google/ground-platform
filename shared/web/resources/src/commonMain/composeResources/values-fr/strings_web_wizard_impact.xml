@@ -234,6 +234,7 @@
     <item quantity="other">Publié par %1$s organisations que vous suivez</item>
   </plurals>
   <string name="wizard_impact_choose_organizations">Choisir des organisations</string>
+  <string name="wizard_impact_more_organizations">Plus d’organisations</string>
   <!-- Navigation item of the Impact page's overview. -->
   <string name="wizard_impact_overview">Vue d’ensemble</string>
   <!-- Section heading in the Impact page's left panel (shown in capitals). -->

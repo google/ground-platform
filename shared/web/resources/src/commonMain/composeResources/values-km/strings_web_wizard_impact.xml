@@ -222,6 +222,7 @@
     <item quantity="other">បោះពុម្ពផ្សាយដោយស្ថាប័ន %1$s ដែលអ្នកតាមដាន</item>
   </plurals>
   <string name="wizard_impact_choose_organizations">ជ្រើសរើសស្ថាប័ន</string>
+  <string name="wizard_impact_more_organizations">ស្ថាប័នបន្ថែម</string>
   <!-- Navigation item of the Impact page's overview. -->
   <string name="wizard_impact_overview">ទិដ្ឋភាពទូទៅ</string>
   <!-- Section heading in the Impact page's left panel (shown in capitals). -->

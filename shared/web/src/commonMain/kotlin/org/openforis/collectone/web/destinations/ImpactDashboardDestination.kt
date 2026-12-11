@@ -16,18 +16,14 @@ package org.openforis.collectone.web.destinations
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.controls.IconButton
@@ -37,11 +33,9 @@ import org.openforis.collectone.web.navigation.SurveysRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_impact_back_to_surveys
-import org.openforis.collectone.web.resources.wizard_impact_choose_organizations
 import org.openforis.collectone.web.resources.wizard_impact_page_title
 import org.openforis.collectone.web.resources.wizard_impact_published_by_followed
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.common.WebHeaderButton
 import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.web.ui.dashboard.ImpactMessageSnackbar
@@ -84,7 +78,7 @@ internal fun ImpactDashboardDestination(
         )
       },
       onOpenOrganization = organization::openOrganization,
-      header = { onChooseOrganizations ->
+      header = {
         WebConsoleHeader(
           web = web,
           navigation = navigation,
@@ -109,14 +103,6 @@ internal fun ImpactDashboardDestination(
                 )
               )
             }
-          },
-          actions = {
-            WebHeaderButton(
-              text = stringResource(Res.string.wizard_impact_choose_organizations),
-              icon = Icons.Outlined.Tune,
-              onClick = onChooseOrganizations,
-              tonal = true,
-            )
           },
         )
       },

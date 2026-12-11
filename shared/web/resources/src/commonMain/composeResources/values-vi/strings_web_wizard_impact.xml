@@ -222,6 +222,7 @@
     <item quantity="other">Được công bố bởi %1$s tổ chức bạn theo dõi</item>
   </plurals>
   <string name="wizard_impact_choose_organizations">Chọn tổ chức</string>
+  <string name="wizard_impact_more_organizations">Thêm tổ chức</string>
   <!-- Navigation item of the Impact page's overview. -->
   <string name="wizard_impact_overview">Tổng quan</string>
   <!-- Section heading in the Impact page's left panel (shown in capitals). -->

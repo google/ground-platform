@@ -234,6 +234,7 @@
     <item quantity="other">Imechapishwa na mashirika %1$s unayofuata</item>
   </plurals>
   <string name="wizard_impact_choose_organizations">Chagua mashirika</string>
+  <string name="wizard_impact_more_organizations">Mashirika zaidi</string>
   <!-- Navigation item of the Impact page's overview. -->
   <string name="wizard_impact_overview">Muhtasari</string>
   <!-- Section heading in the Impact page's left panel (shown in capitals). -->

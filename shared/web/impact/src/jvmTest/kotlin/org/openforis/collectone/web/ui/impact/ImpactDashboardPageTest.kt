@@ -15,7 +15,6 @@ package org.openforis.collectone.web.ui.impact
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +55,7 @@ class ImpactDashboardPageTest {
             actions = f.viewModel,
             sidePanelWidthDp = 260f,
             onSidePanelWidthChange = { _ -> },
-            header = { onChoose -> TextButton(onClick = onChoose) { Text("Header Choose") } },
+            header = { Text("Header") },
             onOpenOrganization = { openedOrganizationId = it },
           )
         }
@@ -102,13 +101,13 @@ class ImpactDashboardPageTest {
             actions = f.viewModel,
             sidePanelWidthDp = 260f,
             onSidePanelWidthChange = { _ -> },
-            header = { onChoose -> TextButton(onClick = onChoose) { Text("Header Choose") } },
+            header = { Text("Header") },
           )
         }
       }
       waitForIdle()
 
-      onNodeWithText("Header Choose").performClick()
+      onNodeWithText("More organizations").performClick()
       waitForIdle()
 
       onNode(hasSetTextAction()).performTextInput("zz-no-match")

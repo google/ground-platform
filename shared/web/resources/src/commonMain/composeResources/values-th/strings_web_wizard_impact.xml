@@ -222,6 +222,7 @@
     <item quantity="other">เผยแพร่โดยองค์กรที่คุณติดตาม %1$s แห่ง</item>
   </plurals>
   <string name="wizard_impact_choose_organizations">เลือกองค์กร</string>
+  <string name="wizard_impact_more_organizations">องค์กรเพิ่มเติม</string>
   <!-- Navigation item of the Impact page's overview. -->
   <string name="wizard_impact_overview">ภาพรวม</string>
   <!-- Section heading in the Impact page's left panel (shown in capitals). -->
