@@ -34,20 +34,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
+import org.openforis.collectone.app.ui.common.encodeScreenshotBitmap
+import org.openforis.collectone.ui.feedback.EXTRA_LONG_PRESS_TIMEOUT_MS as SHARED_EXTRA_LONG_PRESS_TIMEOUT_MS
 import org.openforis.collectone.ui.feedback.FeedbackTargetRegistry
 import org.openforis.collectone.ui.feedback.LocalFeedbackTargetRegistry
+import org.openforis.collectone.ui.feedback.observeExtraLongPress
 
 /** Hold duration required to trigger in-app feedback without colliding with standard long press. */
-const val EXTRA_LONG_PRESS_TIMEOUT_MS = 1_500L
+const val EXTRA_LONG_PRESS_TIMEOUT_MS = SHARED_EXTRA_LONG_PRESS_TIMEOUT_MS
 
 /**
  * Trigger exposed by [FeedbackHost] so menu items (such as the mobile navigation drawer) can open
@@ -121,7 +120,6 @@ fun FeedbackHost(
           .observeExtraLongPress(
             holdDurationMs = holdDurationMs,
             isBlocked = { activeSession != null },
-            scope = scope,
             onTrigger = { pos -> openFeedback(positionInRoot = pos) },
           )
     ) {
@@ -163,46 +161,3 @@ fun FeedbackHost(
     }
   }
 }
-
-private fun Modifier.observeExtraLongPress(
-  holdDurationMs: Long,
-  isBlocked: () -> Boolean,
-  scope: kotlinx.coroutines.CoroutineScope,
-  onTrigger: (Offset) -> Unit,
-): Modifier =
-  pointerInput(holdDurationMs) {
-    val touchSlop = viewConfiguration.touchSlop
-    awaitPointerEventScope {
-      var pendingJob: Job? = null
-      var downPosition: Offset? = null
-      var activePointerId: Long? = null
-      fun reset() {
-        pendingJob?.cancel()
-        pendingJob = null
-        downPosition = null
-        activePointerId = null
-      }
-      while (true) {
-        val event = awaitPointerEvent(PointerEventPass.Initial)
-        val pressed = event.changes.filter { it.pressed }
-        if (pressed.size != 1 || isBlocked()) {
-          reset()
-          continue
-        }
-        val change = pressed.single()
-        if (activePointerId == null) {
-          activePointerId = change.id.value
-          downPosition = change.position
-          val triggerPos = change.position
-          pendingJob = scope.launch {
-            delay(holdDurationMs)
-            onTrigger(triggerPos)
-          }
-        } else {
-          val start = downPosition
-          val movedTooFar = start != null && (change.position - start).getDistance() > touchSlop
-          if (activePointerId != change.id.value || movedTooFar) reset()
-        }
-      }
-    }
-  }

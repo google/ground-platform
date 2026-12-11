@@ -17,7 +17,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Build
 import android.os.Handler
@@ -27,8 +26,6 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalView
 import java.io.ByteArrayOutputStream
 import kotlin.coroutines.resume
@@ -48,28 +45,11 @@ actual fun rememberScreenCaptureClient(): ScreenCaptureClient {
   return remember(view) { ScreenCaptureClient { captureAndroidView(view) } }
 }
 
-actual fun decodeScreenshotBitmap(bytes: ByteArray): ImageBitmap? = runCatching {
-  BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-}
-  .getOrNull()
+actual fun decodeScreenshotBitmap(bytes: ByteArray): ImageBitmap? =
+  org.openforis.collectone.app.ui.common.decodeScreenshotBitmap(bytes)
 
-actual fun encodeScreenshotBitmap(bitmap: ImageBitmap): CapturedScreenshot? = runCatching {
-  val raw = bitmap.asAndroidBitmap()
-  val scaled = scaleDown(raw)
-  try {
-    val out = ByteArrayOutputStream()
-    scaled.compress(Bitmap.CompressFormat.JPEG, SCREENSHOT_JPEG_QUALITY, out)
-    CapturedScreenshot(
-      bytes = out.toByteArray(),
-      mimeType = "image/jpeg",
-      widthPx = scaled.width,
-      heightPx = scaled.height,
-    )
-  } finally {
-    if (scaled !== raw) scaled.recycle()
-  }
-}
-  .getOrNull()
+actual fun encodeScreenshotBitmap(bitmap: ImageBitmap): CapturedScreenshot? =
+  org.openforis.collectone.app.ui.common.encodeScreenshotBitmap(bitmap)
 
 private suspend fun captureAndroidView(view: View): CapturedScreenshot? {
   val width = view.width

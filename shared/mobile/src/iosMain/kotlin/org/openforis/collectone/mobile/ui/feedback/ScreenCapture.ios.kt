@@ -15,10 +15,6 @@ package org.openforis.collectone.mobile.ui.feedback
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asSkiaBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
-import org.jetbrains.skia.EncodedImageFormat
-import org.jetbrains.skia.Image
 import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.repository.ScreenCaptureClient
 
@@ -26,30 +22,8 @@ import org.openforis.collectone.app.domain.repository.ScreenCaptureClient
 actual fun rememberScreenCaptureClient(): ScreenCaptureClient =
   LocalScreenCaptureClient.current ?: ScreenCaptureClient { null }
 
-actual fun decodeScreenshotBitmap(bytes: ByteArray): ImageBitmap? = runCatching {
-  Image.makeFromEncoded(bytes).toComposeImageBitmap()
-}
-  .getOrNull()
+actual fun decodeScreenshotBitmap(bytes: ByteArray): ImageBitmap? =
+  org.openforis.collectone.app.ui.common.decodeScreenshotBitmap(bytes)
 
-actual fun encodeScreenshotBitmap(bitmap: ImageBitmap): CapturedScreenshot? = runCatching {
-  val image = Image.makeFromBitmap(bitmap.asSkiaBitmap())
-  val data =
-    image.encodeToData(EncodedImageFormat.JPEG, SCREENSHOT_JPEG_QUALITY)
-      ?: image.encodeToData(EncodedImageFormat.PNG)
-      ?: return@runCatching null
-  val bytes = data.bytes
-  if (bytes.isEmpty()) return@runCatching null
-  val mimeType =
-    if (bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()) {
-      "image/jpeg"
-    } else {
-      "image/png"
-    }
-  CapturedScreenshot(
-    bytes = bytes,
-    mimeType = mimeType,
-    widthPx = bitmap.width,
-    heightPx = bitmap.height,
-  )
-}
-  .getOrNull()
+actual fun encodeScreenshotBitmap(bitmap: ImageBitmap): CapturedScreenshot? =
+  org.openforis.collectone.app.ui.common.encodeScreenshotBitmap(bitmap)

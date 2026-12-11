@@ -13,14 +13,20 @@
  */
 package org.openforis.collectone.web.ui.common
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ExpandLess
@@ -41,14 +47,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
+import org.openforis.collectone.app.ui.common.decodeScreenshotBitmap
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.FilterChip
 import org.openforis.collectone.ui.controls.Surface
@@ -71,6 +82,7 @@ internal fun WebFeedbackDialog(
   feedbackRepository: FeedbackRepository,
   deviceInfoProvider: DeviceInfoProvider,
   uiElementId: String,
+  screenshot: CapturedScreenshot? = null,
   reporterName: String = "",
   reporterEmail: String = "",
   onDismiss: () -> Unit,
@@ -80,9 +92,12 @@ internal fun WebFeedbackDialog(
   val diagnostics = remember(deviceInfoProvider) { deviceInfoProvider.diagnostics() }
   var category by remember { mutableStateOf(FeedbackCategory.BUG) }
   var description by remember { mutableStateOf("") }
+  var attachScreenshot by remember(screenshot) { mutableStateOf(screenshot != null) }
   var submitAnonymously by remember { mutableStateOf(false) }
   var isSubmitting by remember { mutableStateOf(false) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
+  val screenshotPreview =
+    remember(screenshot) { screenshot?.let { decodeScreenshotBitmap(it.bytes) } }
 
   AlertDialog(
     onDismissRequest = { if (!isSubmitting) onDismiss() },
@@ -94,6 +109,10 @@ internal fun WebFeedbackDialog(
         onSelectCategory = { category = it },
         description = description,
         onDescriptionChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
+        hasScreenshot = screenshot != null,
+        attachScreenshot = attachScreenshot,
+        onToggleScreenshot = { attachScreenshot = it },
+        screenshotPreview = screenshotPreview,
         submitAnonymously = submitAnonymously,
         onToggleAnonymous = { submitAnonymously = it },
         isSubmitting = isSubmitting,
@@ -117,6 +136,7 @@ internal fun WebFeedbackDialog(
                   description = description.trim(),
                   uiElementId = uiElementId,
                   diagnostics = diagnostics,
+                  screenshot = if (attachScreenshot) screenshot else null,
                   anonymous = submitAnonymously,
                 )
               )
@@ -147,6 +167,10 @@ private fun WebFeedbackDialogBody(
   onSelectCategory: (FeedbackCategory) -> Unit,
   description: String,
   onDescriptionChange: (String) -> Unit,
+  hasScreenshot: Boolean,
+  attachScreenshot: Boolean,
+  onToggleScreenshot: (Boolean) -> Unit,
+  screenshotPreview: ImageBitmap?,
   submitAnonymously: Boolean,
   onToggleAnonymous: (Boolean) -> Unit,
   isSubmitting: Boolean,
@@ -157,7 +181,7 @@ private fun WebFeedbackDialogBody(
   errorMessage: String?,
 ) {
   Column(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     WebFeedbackCategoryRow(selected = category, onSelect = onSelectCategory)
@@ -172,6 +196,15 @@ private fun WebFeedbackDialogBody(
       enabled = !isSubmitting,
       modifier = Modifier.fillMaxWidth().testTag("web_feedback_description_field"),
     )
+
+    if (hasScreenshot) {
+      WebFeedbackScreenshotRow(
+        attached = attachScreenshot,
+        enabled = !isSubmitting,
+        onToggle = onToggleScreenshot,
+        preview = screenshotPreview,
+      )
+    }
 
     WebFeedbackAnonymousRow(
       anonymous = submitAnonymously,
@@ -227,6 +260,55 @@ private fun WebFeedbackCategoryRow(
         )
       },
     )
+  }
+}
+
+@Composable
+private fun WebFeedbackScreenshotRow(
+  attached: Boolean,
+  enabled: Boolean,
+  onToggle: (Boolean) -> Unit,
+  preview: ImageBitmap?,
+) {
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Text(text = "Attach screenshot", style = MaterialTheme.typography.bodyMedium)
+        Switch(
+          checked = attached,
+          onCheckedChange = onToggle,
+          enabled = enabled,
+          modifier = Modifier.testTag("web_feedback_screenshot_switch"),
+        )
+      }
+      if (attached && preview != null) {
+        Image(
+          bitmap = preview,
+          contentDescription = "Captured screenshot preview",
+          contentScale = ContentScale.Fit,
+          modifier =
+            Modifier.fillMaxWidth()
+              .height(140.dp)
+              .clip(MaterialTheme.shapes.small)
+              .border(
+                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                MaterialTheme.shapes.small,
+              )
+              .testTag("web_feedback_screenshot_preview"),
+        )
+      }
+    }
   }
 }
 

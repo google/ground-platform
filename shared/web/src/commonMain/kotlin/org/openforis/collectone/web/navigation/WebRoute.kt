@@ -65,3 +65,16 @@ data class OrganizationRoute(val organizationId: String, val tab: String? = null
 
 /** Platform administration and the global library, on [tab] (`null` for its default tab). */
 @Serializable data class AdminRoute(val tab: String? = null) : WebRoute
+
+/** Static, data-free UI element identifier used as the fallback for in-app feedback. */
+fun WebRoute.feedbackElementId(): String =
+  when (this) {
+    SurveysRoute -> "web.screen.surveys"
+    is SurveyDashboardRoute -> "web.screen.survey_dashboard"
+    is SurveyEditorRoute -> "web.screen.survey_editor"
+    is CreateSurveyRoute -> "web.screen.create_survey"
+    OrganizationsRoute -> "web.screen.organizations"
+    is OrganizationRoute -> "web.screen.organization"
+    is ImpactRoute -> "web.screen.impact"
+    is AdminRoute -> "web.screen.admin"
+  }

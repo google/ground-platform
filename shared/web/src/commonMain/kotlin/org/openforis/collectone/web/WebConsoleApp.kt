@@ -74,6 +74,7 @@ import org.openforis.collectone.web.navigation.WebLink
 import org.openforis.collectone.web.navigation.WebNavigator
 import org.openforis.collectone.web.navigation.WebRoute
 import org.openforis.collectone.web.navigation.WebUrls
+import org.openforis.collectone.web.navigation.feedbackElementId
 import org.openforis.collectone.web.navigation.navigate
 import org.openforis.collectone.web.navigation.toWebRoute
 import org.openforis.collectone.web.navigation.webNavigationRequests
@@ -82,9 +83,8 @@ import org.openforis.collectone.web.resources.web_open_mobile_app
 import org.openforis.collectone.web.ui.InviteDeepLink
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.common.LocalOpenWebFeedback
 import org.openforis.collectone.web.ui.common.WebDevToolsDialog
-import org.openforis.collectone.web.ui.common.WebFeedbackDialog
+import org.openforis.collectone.web.ui.common.WebFeedbackHost
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl
@@ -178,12 +178,21 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
       onboardingUiState.hasAcceptedTerms
 
   val settingsUiState by state.viewModels.settings.uiState.collectAsState()
-  var isFeedbackOpen by remember { mutableStateOf(false) }
 
   ProvideAppLocale(settingsUiState.languageCode) {
     AppTheme(darkTheme = settingsUiState.isDarkTheme) {
-      androidx.compose.runtime.CompositionLocalProvider(
-        LocalOpenWebFeedback provides { isFeedbackOpen = true }
+      WebFeedbackHost(
+        feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
+        deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
+        fallbackElementId = {
+          when {
+            !onboardingUiState.isSignedIn -> "web.screen.sign_in"
+            !onboardingUiState.hasAcceptedTerms -> "web.screen.terms_of_service"
+            else -> currentRoute?.feedbackElementId() ?: "web.screen.surveys"
+          }
+        },
+        reporterName = { onboardingUiState.profile.displayName },
+        reporterEmail = { onboardingUiState.profile.email },
       ) {
         WebConsoleScaffold(
           state = state,
@@ -192,8 +201,6 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
           startRoute = initialBackStack.first(),
           isMapShowing = isMapShowing,
           isDarkTheme = settingsUiState.isDarkTheme,
-          isFeedbackOpen = isFeedbackOpen,
-          onDismissFeedback = { isFeedbackOpen = false },
         )
       }
     }
@@ -208,8 +215,6 @@ private fun WebConsoleScaffold(
   startRoute: WebRoute,
   isMapShowing: Boolean,
   isDarkTheme: Boolean,
-  isFeedbackOpen: Boolean,
-  onDismissFeedback: () -> Unit,
 ) {
   Surface(
     modifier = Modifier.fillMaxSize(),
@@ -238,18 +243,6 @@ private fun WebConsoleScaffold(
         onDismiss = navigator::dismissNotice,
         modifier = Modifier.align(Alignment.BottomCenter),
       )
-      if (isFeedbackOpen) {
-        val onboardingUiState by state.viewModels.onboarding.uiState.collectAsState()
-        WebFeedbackDialog(
-          feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
-          deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
-          uiElementId = "web.header.overflow.feedback",
-          reporterName = onboardingUiState.profile.displayName,
-          reporterEmail = onboardingUiState.profile.email,
-          onDismiss = onDismissFeedback,
-          onSubmitted = onDismissFeedback,
-        )
-      }
     }
   }
 }
