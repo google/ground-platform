@@ -11,30 +11,35 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.ui.qr
 
 import kotlin.math.abs
 
-// A minimal QR Code encoder for the GeoID QR code dialog, so the dialog draws its code offline on
+// A minimal QR Code encoder for the GeoID and survey share QR codes, so they are drawn offline on
 // every target without a library. Section numbers refer to ISO/IEC 18004:2015.
+
+/**
+ * The longest payload, in UTF-8 bytes, that [encodeQrMatrix] encodes whole (version 6, level L).
+ */
+const val QR_MAX_PAYLOAD_BYTES = 134
 
 /**
  * Encodes [payload] (UTF-8) into a QR Code matrix (`true` = dark module), row by row, without the
  * quiet zone.
  *
- * It supports only what a GeoID link needs: byte mode, error correction level L, mask pattern 0,
- * and versions 1–4, whose level L data fits in a single Reed–Solomon block (section 7.5.2, table
- * 9), so no codeword interleaving is needed. The smallest version that holds the payload is used,
- * and a payload longer than version 4 holds (78 bytes) is cut there.
+ * It supports only what a GeoID or a survey share link needs: byte mode, error correction level L,
+ * mask pattern 0, and versions 1–6, which have a single alignment pattern and no version
+ * information. The smallest version that holds the payload is used, and a payload longer than
+ * [QR_MAX_PAYLOAD_BYTES] is cut there, so callers whose payload must stay whole check its length
+ * first.
  */
-internal fun encodeQrMatrix(payload: String): Array<BooleanArray> {
+fun encodeQrMatrix(payload: String): Array<BooleanArray> {
   val bytes =
     payload.encodeToByteArray().let {
-      if (it.size > QrVersion.V4.byteCapacity) it.copyOf(QrVersion.V4.byteCapacity) else it
+      if (it.size > QR_MAX_PAYLOAD_BYTES) it.copyOf(QR_MAX_PAYLOAD_BYTES) else it
     }
   val version = QrVersion.forByteCount(bytes.size)
-  val data = dataCodewords(bytes, version.dataCodewords)
-  val codewords = data + reedSolomonRemainder(data, version.ecCodewords)
+  val codewords = interleavedCodewords(dataCodewords(bytes, version.dataCodewords), version)
   return QrGrid(version)
     .apply {
       drawFunctionPatterns()
@@ -45,19 +50,24 @@ internal fun encodeQrMatrix(payload: String): Array<BooleanArray> {
 }
 
 /**
- * The versions [encodeQrMatrix] supports, with their level L capacities (section 7.4.10, table 7):
- * [dataCodewords] and [ecCodewords] per symbol, and the bytes of byte-mode data they hold.
+ * The versions [encodeQrMatrix] supports, with their level L capacities (section 7.4.10, table 7,
+ * and section 7.5.2, table 9): [dataCodewords] per symbol, split evenly over [blocks] Reed–Solomon
+ * blocks with [ecCodewordsPerBlock] error correction codewords each, and the bytes of byte-mode
+ * data they hold.
  */
 private enum class QrVersion(
   val number: Int,
   val dataCodewords: Int,
-  val ecCodewords: Int,
+  val ecCodewordsPerBlock: Int,
   val byteCapacity: Int,
+  val blocks: Int = 1,
 ) {
-  V1(1, dataCodewords = 19, ecCodewords = 7, byteCapacity = 17),
-  V2(2, dataCodewords = 34, ecCodewords = 10, byteCapacity = 32),
-  V3(3, dataCodewords = 55, ecCodewords = 15, byteCapacity = 53),
-  V4(4, dataCodewords = 80, ecCodewords = 20, byteCapacity = 78);
+  V1(1, dataCodewords = 19, ecCodewordsPerBlock = 7, byteCapacity = 17),
+  V2(2, dataCodewords = 34, ecCodewordsPerBlock = 10, byteCapacity = 32),
+  V3(3, dataCodewords = 55, ecCodewordsPerBlock = 15, byteCapacity = 53),
+  V4(4, dataCodewords = 80, ecCodewordsPerBlock = 20, byteCapacity = 78),
+  V5(5, dataCodewords = 108, ecCodewordsPerBlock = 26, byteCapacity = 106),
+  V6(6, dataCodewords = 136, ecCodewordsPerBlock = 18, byteCapacity = 134, blocks = 2);
 
   /** Modules per side (section 5.3.1). */
   val size: Int
@@ -65,8 +75,23 @@ private enum class QrVersion(
 
   companion object {
     fun forByteCount(byteCount: Int): QrVersion =
-      entries.firstOrNull { byteCount <= it.byteCapacity } ?: V4
+      entries.firstOrNull { byteCount <= it.byteCapacity } ?: entries.last()
   }
+}
+
+/**
+ * The final codeword sequence for [data] (section 7.6): the data codewords of each Reed–Solomon
+ * block of [version] interleaved, then their error correction codewords interleaved. With a single
+ * block, that is the data followed by its error correction codewords.
+ */
+private fun interleavedCodewords(data: IntArray, version: QrVersion): IntArray {
+  val blockSize = data.size / version.blocks
+  val dataBlocks = List(version.blocks) { data.copyOfRange(it * blockSize, (it + 1) * blockSize) }
+  val ecBlocks = dataBlocks.map { reedSolomonRemainder(it, version.ecCodewordsPerBlock) }
+  val codewords = ArrayList<Int>(data.size + version.blocks * version.ecCodewordsPerBlock)
+  for (i in 0 until blockSize) dataBlocks.forEach { codewords.add(it[i]) }
+  for (i in 0 until version.ecCodewordsPerBlock) ecBlocks.forEach { codewords.add(it[i]) }
+  return codewords.toIntArray()
 }
 
 /**
@@ -195,13 +220,17 @@ private class QrGrid(private val version: QrVersion) {
   fun drawFormatInformation() {
     val formatBits = 0x77C4
     fun formatBit(i: Int): Boolean = ((formatBits ushr i) and 1) != 0
-    for (i in 0..5) setFunction(8, i, formatBit(i))
-    setFunction(8, 7, formatBit(6))
+    // First copy, around the top-left finder: bits 0–7 down column 8, then bits 8–14 leftwards
+    // along row 8, both skipping the timing patterns.
+    for (i in 0..5) setFunction(i, 8, formatBit(i))
+    setFunction(7, 8, formatBit(6))
     setFunction(8, 8, formatBit(7))
-    setFunction(7, 8, formatBit(8))
-    for (i in 9..14) setFunction(14 - i, 8, formatBit(i))
-    for (i in 0..7) setFunction(size - 1 - i, 8, formatBit(i))
-    for (i in 8..14) setFunction(8, size - 15 + i, formatBit(i))
+    setFunction(8, 7, formatBit(8))
+    for (i in 9..14) setFunction(8, 14 - i, formatBit(i))
+    // Second copy: bits 0–7 leftwards from the end of row 8, then bits 8–14 down column 8 below
+    // the dark module.
+    for (i in 0..7) setFunction(8, size - 1 - i, formatBit(i))
+    for (i in 8..14) setFunction(size - 15 + i, 8, formatBit(i))
   }
 }
 

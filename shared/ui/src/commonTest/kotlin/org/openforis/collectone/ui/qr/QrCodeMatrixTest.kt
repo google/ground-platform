@@ -11,13 +11,13 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.ui.qr
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The GeoID QR code encoder (ISO/IEC 18004, level L, mask 0, versions 1–4). */
+/** The QR code encoder (ISO/IEC 18004, level L, mask 0, versions 1–6). */
 class QrCodeMatrixTest {
   private fun rows(matrix: Array<BooleanArray>): List<String> = matrix.map { row ->
     row.joinToString("") { if (it) "#" else "." }
@@ -26,25 +26,33 @@ class QrCodeMatrixTest {
   private fun payloadOf(length: Int) = "geo:".padEnd(length, 'x')
 
   @Test
-  fun version_growsWithThePayload_upToVersion4() {
+  fun version_growsWithThePayload_upToVersion6() {
     assertEquals(21, encodeQrMatrix(payloadOf(17)).size)
     assertEquals(25, encodeQrMatrix(payloadOf(18)).size)
     assertEquals(25, encodeQrMatrix(payloadOf(32)).size)
     assertEquals(29, encodeQrMatrix(payloadOf(53)).size)
     assertEquals(33, encodeQrMatrix(payloadOf(54)).size)
     assertTrue(encodeQrMatrix(payloadOf(54)).all { it.size == 33 })
+    assertEquals(33, encodeQrMatrix(payloadOf(78)).size)
+    assertEquals(37, encodeQrMatrix(payloadOf(79)).size)
+    assertEquals(37, encodeQrMatrix(payloadOf(106)).size)
+    assertEquals(41, encodeQrMatrix(payloadOf(107)).size)
+    assertEquals(41, encodeQrMatrix(payloadOf(QR_MAX_PAYLOAD_BYTES)).size)
   }
 
   @Test
-  fun payloadsLongerThanVersion4Holds_areCutAt78Bytes() {
-    val long = payloadOf(120)
+  fun payloadsLongerThanVersion6Holds_areCutThere() {
+    val long = payloadOf(200)
 
-    assertEquals(rows(encodeQrMatrix(long.take(78))), rows(encodeQrMatrix(long)))
+    assertEquals(
+      rows(encodeQrMatrix(long.take(QR_MAX_PAYLOAD_BYTES))),
+      rows(encodeQrMatrix(long)),
+    )
   }
 
   @Test
   fun functionPatterns_areInPlace() {
-    for (length in listOf(10, 30, 50, 70)) {
+    for (length in listOf(10, 30, 50, 70, 100, 130)) {
       val m = encodeQrMatrix(payloadOf(length))
       val size = m.size
       // Finder patterns: a dark 7×7 ring around a light ring around a dark 3×3 center.
@@ -61,8 +69,13 @@ class QrCodeMatrixTest {
       }
       // The dark module next to the bottom-left finder.
       assertTrue(m[size - 8][8])
-      // Format information for level L and mask 0 (0x77C4), bits 0..5 along row 8.
-      for (i in 0..5) assertEquals(((0x77C4 ushr i) and 1) != 0, m[8][i], "format bit $i")
+      // Format information for level L and mask 0 (0x77C4): bits 0..5 down column 8 next to the
+      // top-left finder, and again leftwards from the end of row 8.
+      for (i in 0..5) {
+        val bit = ((0x77C4 ushr i) and 1) != 0
+        assertEquals(bit, m[i][8], "format bit $i, first copy")
+        assertEquals(bit, m[8][size - 1 - i], "format bit $i, second copy")
+      }
     }
   }
 
@@ -75,35 +88,40 @@ class QrCodeMatrixTest {
   fun largerMatrices_areStable() {
     assertEquals(
       LARGER_GOLDEN_HASHES,
-      listOf(30, 50, 70).map { rows(encodeQrMatrix(payloadOf(it))).joinToString("\n").hashCode() },
+      listOf(30, 50, 70, 100, 130).map {
+        rows(encodeQrMatrix(payloadOf(it))).joinToString("\n").hashCode()
+      },
     )
   }
 
   private companion object {
     val VERSION_1_GOLDEN: List<String> =
       listOf(
-        "#######.##.##.#######",
-        "#.....#.####..#.....#",
+        "#######..#.##.#######",
+        "#.....#..###..#.....#",
         "#.###.#.##.##.#.###.#",
         "#.###.#..#.#..#.###.#",
-        "#.###.#.#.#.#.#.###.#",
-        "#.....#.#...#.#.....#",
+        "#.###.#...#.#.#.###.#",
+        "#.....#.....#.#.....#",
         "#######.#.#.#.#######",
         "........##.##........",
-        "..#...######..###.###",
+        "###.########.##...#..",
         ".##..#..#..#.#.###..#",
         "#.#...##....#####...#",
         "...##..#.#####.#.#..#",
         "####.##.#.####.###..#",
         "........#..####.###..",
         "#######.#..##.#.#..##",
-        "#.....#...####..##...",
-        "#.###.#.....##..##.#.",
+        "#.....#.#.####..##...",
+        "#.###.#.#...##..##.#.",
         "#.###.#...#.######.#.",
         "#.###.#.#.#.#######.#",
-        "#.....#..##....#.#.#.",
-        "#######....##...##.##",
+        "#.....#.###....#.#.#.",
+        "#######.#..##...##.##",
       )
-    val LARGER_GOLDEN_HASHES: List<Int> = listOf(1981178757, 1344385835, -1503592697)
+    // Checked module for module against a reference encoder (level L, mask 0, byte mode), and read
+    // back with an independent decoder, for versions 1 to 6.
+    val LARGER_GOLDEN_HASHES: List<Int> =
+      listOf(-354702736, 890869526, -1747295246, -1049741964, -1883953226)
   }
 }

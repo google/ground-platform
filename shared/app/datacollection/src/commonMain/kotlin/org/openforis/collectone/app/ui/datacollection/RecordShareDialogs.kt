@@ -85,6 +85,7 @@ import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.qr.encodeQrMatrix
 
 /**
  * Base of the link a map feature's QR code opens, followed by its GeoID. TODO(#2722): Replace
