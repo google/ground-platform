@@ -44,7 +44,7 @@ import org.openforis.collectone.app.resources.app_consent_title
 import org.openforis.collectone.app.resources.app_consent_what_is_public_body
 import org.openforis.collectone.app.resources.app_consent_what_is_public_title
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
-import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
+import org.openforis.collectone.app.ui.datacollection.DataCollectionSurveyState
 import org.openforis.collectone.ui.AlertDialogOverlay
 import org.openforis.collectone.ui.AlertDialogOverlayDefaultMaxWidth
 import org.openforis.collectone.ui.controls.Button
@@ -60,11 +60,11 @@ import org.openforis.collectone.ui.controls.Surface
  */
 @Composable
 fun CollectorConsentModalDialog(
-  uiState: DataCollectionUiState,
+  uiState: DataCollectionSurveyState,
   actions: DataCollectionActions,
   maxWidth: Dp = AlertDialogOverlayDefaultMaxWidth,
 ) {
-  val prompt = uiState.survey.pendingCollectorConsent ?: return
+  val prompt = uiState.pendingCollectorConsent ?: return
 
   AlertDialogOverlay(
     onDismissRequest = { actions.dismissCollectorConsent() },

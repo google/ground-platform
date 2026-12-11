@@ -55,6 +55,7 @@ import org.openforis.collectone.app.resources.app_select_on_map
 import org.openforis.collectone.app.resources.app_select_target_type
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
+import org.openforis.collectone.app.ui.datacollection.OpenFormState
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.ui.FormRunnerViewModel
@@ -100,7 +101,7 @@ internal fun EntityRefStepMapOrListSelector(
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       EntityRefStepHeader(
-        uiState = uiState,
+        uiState = uiState.openForm,
         actions = actions,
         form = form,
         currentStepNum = currentStepNum,
@@ -154,7 +155,7 @@ private val ScreenMargin = 16.dp
  */
 @Composable
 private fun EntityRefStepHeader(
-  uiState: DataCollectionUiState,
+  uiState: OpenFormState,
   actions: DataCollectionActions,
   form: FormPreviewItem,
   currentStepNum: Int,
@@ -202,13 +203,13 @@ private fun EntityRefStepHeader(
 /** The segmented toggle between picking the target on the map and from the list. */
 @Composable
 private fun EntityRefViewModeToggle(
-  uiState: DataCollectionUiState,
+  uiState: OpenFormState,
   actions: DataCollectionActions,
   allDatasetCandidates: List<GeospatialEntityItem>,
 ) {
   SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
     MainSurveyViewMode.entries.forEachIndexed { idx, mode ->
-      val isSelected = uiState.openForm.entityRefSelectorViewMode == mode
+      val isSelected = uiState.entityRefSelectorViewMode == mode
       SegmentedButton(
         selected = isSelected,
         onClick = { actions.updateEntityRefSelectorViewMode(mode) },

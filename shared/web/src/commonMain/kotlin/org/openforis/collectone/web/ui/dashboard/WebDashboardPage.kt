@@ -183,7 +183,7 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
   }
   if (dataCollection.survey.pendingCollectorConsent != null) {
     CollectorConsentModalDialog(
-      uiState = dataCollection,
+      uiState = dataCollection.survey,
       actions = actions.dataCollection,
       maxWidth = WebConsentDialogMaxWidth,
     )

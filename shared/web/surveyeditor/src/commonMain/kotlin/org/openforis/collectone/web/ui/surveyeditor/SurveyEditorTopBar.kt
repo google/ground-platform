@@ -286,7 +286,7 @@ private fun WorkingCopyPromptDialog(
 @Composable
 internal fun ReadOnlyBanner(
   message: String,
-  uiState: SurveyEditorUiState,
+  uiState: SurveyEditorSurveyState,
   actions: SurveyLifecycleActions,
 ) {
   Surface(
@@ -301,7 +301,7 @@ internal fun ReadOnlyBanner(
     ) {
       Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
       Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-      if (uiState.survey.canManageSurvey) {
+      if (uiState.canManageSurvey) {
         TextButton(onClick = { actions.setLifecycleState(SurveyLifecycleState.PUBLISHED) }) {
           Text(stringResource(Res.string.surveyeditor_lifecycle_reopen))
         }

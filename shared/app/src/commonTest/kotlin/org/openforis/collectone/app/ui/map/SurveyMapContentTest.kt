@@ -464,7 +464,7 @@ class SurveyMapContentTest {
         SurveyMapContent.geoPointForm(
           uiState = state.viewModels.surveyMap.uiState.value,
           imagery = state.viewModels.surveyMapImagery.uiState.value,
-          dataCollection = state.viewModels.dataCollection.uiState.value,
+          dataCollection = state.viewModels.dataCollection.uiState.value.openForm,
           pendingIds = state.viewModels.uploads.uiState.value.pendingUploadEntityIds,
           isFollowingUser = true,
         ),

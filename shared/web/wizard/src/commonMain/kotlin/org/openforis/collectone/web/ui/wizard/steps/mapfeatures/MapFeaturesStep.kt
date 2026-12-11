@@ -111,7 +111,7 @@ internal fun MapFeaturesStepContent(
   }
 
   MapFeatureSourceCard(
-    uiState = uiState,
+    uiState = uiState.mapFeatures,
     actions = actions,
     sourceCollapsed = sourceCollapsed,
     onSourceCollapsedChange = onSourceCollapsedChange,
@@ -122,7 +122,7 @@ internal fun MapFeaturesStepContent(
     requiresEudrGuardrail &&
       uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.SAMPLE_PLOTS
   ) {
-    EudrPolygonGuardrailNotice(uiState = uiState, actions = actions)
+    EudrPolygonGuardrailNotice(uiState = uiState.mapFeatures, actions = actions)
   }
 
   if (primaryLayer != null) {
@@ -273,7 +273,7 @@ private fun PrimaryLayerSettingsCard(
       when (uiState.mapFeatures.mapFeatureSource) {
         WizardMapFeatureSource.FIELD_FREEFORM ->
           FreeformLayerSettings(
-            uiState = uiState,
+            uiState = uiState.mapFeatures,
             actions = actions,
             primaryLayer = primaryLayer,
             requiresEudrGuardrail = requiresEudrGuardrail,

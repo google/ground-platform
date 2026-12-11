@@ -160,7 +160,7 @@ fun SurveyEditorPage(
       SurveyEditorTopBar(uiState, shellActions.lifecycle, header)
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       uiState.readOnlyMessage?.let { message ->
-        ReadOnlyBanner(stringResource(message), uiState, shellActions.lifecycle)
+        ReadOnlyBanner(stringResource(message), uiState.survey, shellActions.lifecycle)
       }
       uiState.session.outcomeCard?.let { card ->
         SurveyOutcomeCard(

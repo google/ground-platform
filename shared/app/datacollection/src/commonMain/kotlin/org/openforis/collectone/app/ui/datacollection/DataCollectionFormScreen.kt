@@ -87,7 +87,7 @@ fun DataCollectionFormScreen(
       GeoPointFormMap(
         mapUiState = mapUiState,
         imagery = mapImagery,
-        uiState = uiState,
+        uiState = uiState.openForm,
         pendingIds = pendingIds,
         viewportState = viewportState,
         onToggleBasemap = onToggleBasemap,
@@ -168,7 +168,7 @@ fun DataCollectionFormScreen(
       )
     } else {
       DataCollectionFormRunnerContent(
-        uiState = uiState,
+        uiState = uiState.survey,
         actions = actions,
         controller = controller,
         geoPointMap = geoPointMap,
@@ -189,7 +189,7 @@ fun DataCollectionFormScreen(
 
 @Composable
 private fun DataCollectionFormRunnerContent(
-  uiState: DataCollectionUiState,
+  uiState: DataCollectionSurveyState,
   actions: DataCollectionActions,
   controller: FormRunnerViewModel,
   geoPointMap: @Composable (GeoPointMapViewportState, Modifier) -> Unit,
@@ -232,7 +232,7 @@ private fun DataCollectionFormRunnerContent(
         headerOverline = surveyTitle,
         headerContext = {},
         belowHeader =
-          if (uiState.survey.isActiveSurveyPublicData) {
+          if (uiState.isActiveSurveyPublicData) {
             { PublicDataInFormBanner() }
           } else {
             null

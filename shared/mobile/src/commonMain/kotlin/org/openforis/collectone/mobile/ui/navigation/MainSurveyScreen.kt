@@ -128,7 +128,7 @@ fun MainSurveyScreen(
     // Just-in-time Informed Consent Modal Overlay
     if (dataCollectionUiState.survey.pendingCollectorConsent != null) {
       CollectorConsentModalDialog(
-        uiState = dataCollectionUiState,
+        uiState = dataCollectionUiState.survey,
         actions = actions.dataCollection,
         // As wide as Material 3 lets a dialog be: on a phone, the screen less its margins.
         maxWidth = ConsentDialogMaxWidth,

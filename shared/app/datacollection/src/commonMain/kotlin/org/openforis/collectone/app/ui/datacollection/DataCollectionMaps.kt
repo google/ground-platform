@@ -123,7 +123,7 @@ fun SurveyMainMap(
 internal fun GeoPointFormMap(
   mapUiState: SurveyMapUiState,
   imagery: SurveyMapImageryUiState,
-  uiState: DataCollectionUiState,
+  uiState: OpenFormState,
   pendingIds: Set<String>,
   viewportState: GeoPointMapViewportState,
   onToggleBasemap: () -> Unit,

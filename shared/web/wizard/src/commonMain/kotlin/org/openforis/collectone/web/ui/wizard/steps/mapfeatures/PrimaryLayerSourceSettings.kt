@@ -73,6 +73,7 @@ import org.openforis.collectone.web.ui.surveyeditor.sampling.SamplingDesignPanel
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.web.ui.wizard.WizardMapFeaturesState
 import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 
 // ---------------------------------------------------------------------------------------------
@@ -82,14 +83,14 @@ import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 /** Settings of a layer whose features are drawn in the field. */
 @Composable
 internal fun FreeformLayerSettings(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardMapFeaturesState,
   actions: CreateSurveyWizardActions,
   primaryLayer: EntityDataset,
   requiresEudrGuardrail: Boolean,
   showingExampleFeatures: Boolean = false,
 ) {
   val allowedGeometries =
-    if (requiresEudrGuardrail && !uiState.mapFeatures.eudrPlotsUnderFourHaConfirmed) {
+    if (requiresEudrGuardrail && !uiState.eudrPlotsUnderFourHaConfirmed) {
       listOf(GeometryType.POLYGON)
     } else {
       GeometryType.entries

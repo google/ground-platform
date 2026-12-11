@@ -100,14 +100,14 @@ fun SurveyMainMap(
       onFormGeometryTap(formPath)
       return@SurveyAppMap
     }
-    selectTapped(tappedId, uiState, actions, collapseSheetOnBackgroundTap)
+    selectTapped(tappedId, uiState.selection, actions, collapseSheetOnBackgroundTap)
   }
 }
 
 /** Applies a tap on [tappedId] (a feature or marker id, or `null` for the empty map). */
 private fun selectTapped(
   tappedId: String?,
-  uiState: SurveyMapUiState,
+  uiState: SurveyMapSelectionState,
   actions: SurveyMapActions,
   collapseSheetOnBackgroundTap: Boolean,
 ) {
@@ -128,7 +128,7 @@ private fun selectTapped(
       actions.clearSelectedPlace()
       actions.updateLayersSheetOpen(false)
       actions.selectCluster(null)
-      if (collapseSheetOnBackgroundTap && uiState.selection.isEntityBottomSheetExpanded) {
+      if (collapseSheetOnBackgroundTap && uiState.isEntityBottomSheetExpanded) {
         actions.updateEntityBottomSheetExpanded(false)
       } else {
         actions.selectEntity(null)

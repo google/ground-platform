@@ -50,7 +50,7 @@ import org.openforis.collectone.web.ui.common.MapFeatureSourceCardGraphic
 import org.openforis.collectone.web.ui.text.descriptionRes
 import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
-import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.web.ui.wizard.WizardMapFeaturesState
 import org.openforis.collectone.web.ui.wizard.steps.SelectableChoiceCard
 import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 
@@ -61,7 +61,7 @@ import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 /** The card to choose where the primary layer's features come from; collapses once chosen. */
 @Composable
 internal fun MapFeatureSourceCard(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardMapFeaturesState,
   actions: CreateSurveyWizardActions,
   sourceCollapsed: Boolean,
   onSourceCollapsedChange: (Boolean) -> Unit,
@@ -85,7 +85,7 @@ internal fun MapFeatureSourceCard(
       if (sourceCollapsed) {
         // Once chosen (or preselected), the choice collapses to a one-line summary so the
         // configuration for it is right below; "Change" brings the cards back.
-        val source = uiState.mapFeatures.mapFeatureSource
+        val source = uiState.mapFeatureSource
         Row(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -130,7 +130,7 @@ internal fun MapFeatureSourceCard(
               description = stringResource(source.descriptionRes),
               icon = iconOf(source),
               tags = source.tags,
-              selected = uiState.mapFeatures.mapFeatureSource == source,
+              selected = uiState.mapFeatureSource == source,
               onClick = {
                 actions.selectMapFeatureSource(source)
                 onSourceCollapsedChange(true)

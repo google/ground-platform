@@ -95,6 +95,7 @@ import org.openforis.collectone.web.ui.text.descriptionRes
 import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.web.ui.wizard.WizardOverviewState
 
 private const val WIZARD_IMPORT_FILE_ACCEPT = ".xml,.xhtml,.cep,.zip,.ced"
 
@@ -169,7 +170,7 @@ internal fun OverviewStepContent(
   WizardOverviewHeroGraphic()
 
   SurveyIdentityCard(
-    uiState = uiState,
+    uiState = uiState.overview,
     actions = actions,
     showTitleError = showTitleError,
     titleFocusRequester = titleFocusRequester,
@@ -206,7 +207,7 @@ internal fun OverviewStepContent(
 
 @Composable
 private fun SurveyIdentityCard(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardOverviewState,
   actions: CreateSurveyWizardActions,
   showTitleError: Boolean,
   titleFocusRequester: FocusRequester,
@@ -239,7 +240,7 @@ private fun SurveyIdentityCard(
         ValidationErrorBanner(message = stringResource(Res.string.wizard_validation_title_required))
       }
       OutlinedTextField(
-        value = uiState.overview.title,
+        value = uiState.title,
         onValueChange = actions::updateTitle,
         label = { Text(stringResource(Res.string.wizard_survey_title_label)) },
         placeholder = { Text(stringResource(Res.string.wizard_survey_title_placeholder)) },
@@ -251,7 +252,7 @@ private fun SurveyIdentityCard(
           },
       )
       OutlinedTextField(
-        value = uiState.overview.description,
+        value = uiState.description,
         onValueChange = actions::updateDescription,
         label = { Text(stringResource(Res.string.wizard_description_label)) },
         placeholder = { Text(stringResource(Res.string.wizard_description_placeholder)) },
@@ -262,10 +263,7 @@ private fun SurveyIdentityCard(
 
       // Organizers who aren't in any organization can only create personal surveys, so there's
       // nothing to choose.
-      if (
-        uiState.overview.memberOrganizations.isNotEmpty() ||
-          uiState.overview.selectedOrganization != null
-      ) {
+      if (uiState.memberOrganizations.isNotEmpty() || uiState.selectedOrganization != null) {
         OrganizationSelectorSection(uiState = uiState, onSelect = actions::selectOrganization)
       }
     }
@@ -274,22 +272,22 @@ private fun SurveyIdentityCard(
 
 @Composable
 private fun OrganizationSelectorSection(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardOverviewState,
   onSelect: (String?) -> Unit,
 ) {
   val orgOptions =
-    remember(uiState.overview.memberOrganizations, uiState.overview.selectedOrganization) {
+    remember(uiState.memberOrganizations, uiState.selectedOrganization) {
       buildList {
         add(NoOrganizationOption)
-        addAll(uiState.overview.memberOrganizations)
-        val sel = uiState.overview.selectedOrganization
+        addAll(uiState.memberOrganizations)
+        val sel = uiState.selectedOrganization
         if (sel != null && none { it.id == sel.id }) add(sel)
       }
     }
   val noOrganization = stringResource(Res.string.wizard_no_organization)
   DropdownSelector(
     label = stringResource(Res.string.wizard_organization),
-    selectedText = uiState.overview.selectedOrganization?.name ?: noOrganization,
+    selectedText = uiState.selectedOrganization?.name ?: noOrganization,
     options = orgOptions,
     optionText = { if (it.id.isEmpty()) noOrganization else it.name },
     onSelect = { picked -> onSelect(picked.id.ifBlank { null }) },
@@ -360,7 +358,7 @@ private fun StartMethodCard(
 
       when (uiState.overview.startMethod) {
         WizardStartMethod.FROM_SCRATCH -> Unit
-        WizardStartMethod.COPY_EXISTING -> CopyExistingSurveySection(uiState, actions)
+        WizardStartMethod.COPY_EXISTING -> CopyExistingSurveySection(uiState.overview, actions)
         WizardStartMethod.IMPORT_XFORMS -> ImportXFormsSection(uiState, actions, pickTextFile)
       }
     }
@@ -369,10 +367,10 @@ private fun StartMethodCard(
 
 @Composable
 private fun CopyExistingSurveySection(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardOverviewState,
   actions: CreateSurveyWizardActions,
 ) {
-  if (uiState.overview.existingSurveys.isEmpty()) {
+  if (uiState.existingSurveys.isEmpty()) {
     Text(
       text = stringResource(Res.string.wizard_no_surveys_to_copy),
       style = MaterialTheme.typography.bodySmall,
@@ -381,12 +379,12 @@ private fun CopyExistingSurveySection(
     return
   }
   val selectedSurvey =
-    uiState.overview.existingSurveys.firstOrNull { it.id == uiState.overview.copySourceSurveyId }
-      ?: uiState.overview.existingSurveys.first()
+    uiState.existingSurveys.firstOrNull { it.id == uiState.copySourceSurveyId }
+      ?: uiState.existingSurveys.first()
   DropdownSelector(
     label = stringResource(Res.string.wizard_copy_source_label),
     selectedText = "${selectedSurvey.title} (${selectedSurvey.location})",
-    options = uiState.overview.existingSurveys,
+    options = uiState.existingSurveys,
     optionText = { "${it.title} (${it.location})" },
     onSelect = { actions.selectCopySourceSurvey(it.id) },
   )

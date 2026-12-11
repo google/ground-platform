@@ -286,7 +286,7 @@ class FormWizardAndMapsTest {
       SurveyMapContent.geoPointForm(
         uiState = mapUi,
         imagery = SurveyMapImageryUiState(),
-        dataCollection = dcUi,
+        dataCollection = dcUi.openForm,
         pendingIds = emptySet(),
         isFollowingUser = true,
       )

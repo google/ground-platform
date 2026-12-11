@@ -70,6 +70,7 @@ import org.openforis.collectone.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.app.ui.map.SurveyMapActions
 import org.openforis.collectone.app.ui.map.SurveyMapCameraController
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
+import org.openforis.collectone.app.ui.map.SurveyMapSelectionState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.map.framingInsets
@@ -316,7 +317,7 @@ private fun rememberSurveyBottomSheetState(
   }
   SyncSheetExpansionState(
     sheetState = sheetState,
-    mapUiState = mapUiState,
+    mapUiState = mapUiState.selection,
     hasSelectedRecord = selectedRecordId != null,
     listDocking = listDocking,
     listDetentOnCollapse = listDetentOnCollapse,
@@ -366,7 +367,7 @@ private fun SyncSheetDetentForSelectionAndNavigation(
 @Composable
 private fun SyncSheetExpansionState(
   sheetState: SheetState,
-  mapUiState: SurveyMapUiState,
+  mapUiState: SurveyMapSelectionState,
   hasSelectedRecord: Boolean,
   listDocking: ListSheetDocking,
   listDetentOnCollapse: ListSheetDetent,
@@ -376,7 +377,7 @@ private fun SyncSheetExpansionState(
   LaunchedEffect(sheetState.currentValue) {
     val expanded = sheetState.currentValue == SheetValue.Expanded
     if (expanded) listDocking.detent = ListSheetDetent.HALF
-    if (mapUiState.selection.isEntityBottomSheetExpanded != expanded) {
+    if (mapUiState.isEntityBottomSheetExpanded != expanded) {
       if (expanded) {
         onCollapseDetentChanged(
           if (hasSelectedRecord) listDocking.detent else ListSheetDetent.COLLAPSED
@@ -387,11 +388,11 @@ private fun SyncSheetExpansionState(
   }
 
   LaunchedEffect(
-    mapUiState.selection.selectedEntityId,
-    mapUiState.selection.isEntityBottomSheetExpanded,
+    mapUiState.selectedEntityId,
+    mapUiState.isEntityBottomSheetExpanded,
     sheetState.currentValue == SheetValue.Hidden,
   ) {
-    val wantsExpanded = mapUiState.selection.isEntityBottomSheetExpanded
+    val wantsExpanded = mapUiState.isEntityBottomSheetExpanded
     if (wantsExpanded && sheetState.currentValue != SheetValue.Expanded) {
       onCollapseDetentChanged(listDocking.detent)
       sheetState.expand()

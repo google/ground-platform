@@ -85,7 +85,7 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.addform.AddFormDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.web.ui.surveyeditor.rememberChoiceDatasetCreationState
-import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.web.ui.wizard.WizardFormQuestionsState
 
 // ---------------------------------------------------------------------------------------------
 // Step 5: Forms
@@ -93,13 +93,13 @@ import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 
 @Composable
 internal fun FormQuestionsStepContent(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardFormQuestionsState,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
   isDarkTheme: Boolean,
 ) {
   val forms = editorUiState.forms
-  val primaryForm = uiState.formQuestions.primaryForm ?: forms.firstOrNull()
+  val primaryForm = uiState.primaryForm ?: forms.firstOrNull()
   val section = editorUiState.session.section
   val selectedDataset =
     (section as? SurveyEditorSection.Dataset)?.let { s ->

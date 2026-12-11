@@ -243,7 +243,7 @@ private fun WizardStepBody(
       }
     CreateSurveyWizardStep.FORM_QUESTIONS ->
       FormQuestionsStepContent(
-        uiState = uiState,
+        uiState = uiState.formQuestions,
         editorUiState = editorUiState,
         editorActions = editorActions,
         isDarkTheme = isDarkTheme,

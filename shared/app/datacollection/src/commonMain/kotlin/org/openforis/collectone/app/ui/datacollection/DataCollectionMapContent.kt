@@ -53,7 +53,7 @@ fun SurveyMapContent.entityRefForm(
 fun SurveyMapContent.geoPointForm(
   uiState: SurveyMapUiState,
   imagery: SurveyMapImageryUiState,
-  dataCollection: DataCollectionUiState,
+  dataCollection: OpenFormState,
   pendingIds: Set<String>,
   isFollowingUser: Boolean,
   capturedPoint: FormGeometryOverlay? = null,
@@ -62,7 +62,7 @@ fun SurveyMapContent.geoPointForm(
   geoPointForm(
     uiState = uiState,
     imagery = imagery,
-    selectedEntityId = dataCollection.openForm.activeDataCollectionEntityId,
+    selectedEntityId = dataCollection.activeDataCollectionEntityId,
     pendingIds = pendingIds,
     isFollowingUser = isFollowingUser,
     capturedPoint = capturedPoint,

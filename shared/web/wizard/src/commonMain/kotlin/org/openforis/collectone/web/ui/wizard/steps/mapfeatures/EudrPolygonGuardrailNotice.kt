@@ -39,7 +39,7 @@ import org.openforis.collectone.web.resources.wizard_eudr_guardrail_body
 import org.openforis.collectone.web.resources.wizard_eudr_guardrail_title
 import org.openforis.collectone.web.resources.wizard_eudr_plots_under_four_ha
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
-import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.web.ui.wizard.WizardMapFeaturesState
 
 // ---------------------------------------------------------------------------------------------
 // Step 4: Map features
@@ -48,7 +48,7 @@ import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 /** Explains that EUDR plots must be polygons, unless the organizer confirms they are under 4 ha. */
 @Composable
 internal fun EudrPolygonGuardrailNotice(
-  uiState: CreateSurveyWizardUiState,
+  uiState: WizardMapFeaturesState,
   actions: CreateSurveyWizardActions,
 ) {
   Surface(
@@ -81,7 +81,7 @@ internal fun EudrPolygonGuardrailNotice(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Checkbox(
-          checked = uiState.mapFeatures.eudrPlotsUnderFourHaConfirmed,
+          checked = uiState.eudrPlotsUnderFourHaConfirmed,
           onCheckedChange = actions::confirmEudrPlotsUnderFourHa,
         )
         Text(

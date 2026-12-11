@@ -67,6 +67,7 @@ import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.text.resolve
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.web.ui.wizard.WizardSharingState
 
 // ---------------------------------------------------------------------------------------------
 // Step 6: Sharing & Impact Readiness
@@ -193,7 +194,7 @@ private fun ImpactReadinessSummaryCard(uiState: CreateSurveyWizardUiState) {
       )
       ImpactReadinessBadgesRow(uiState = uiState)
       if (readiness.exportPlans.isNotEmpty()) {
-        ImpactReadinessExportPlansSection(uiState = uiState)
+        ImpactReadinessExportPlansSection(uiState = uiState.sharing)
       }
     }
   }
@@ -258,14 +259,14 @@ private fun ImpactReadinessBadgesRow(uiState: CreateSurveyWizardUiState) {
 }
 
 @Composable
-private fun ImpactReadinessExportPlansSection(uiState: CreateSurveyWizardUiState) {
+private fun ImpactReadinessExportPlansSection(uiState: WizardSharingState) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(
       text = stringResource(Res.string.wizard_readiness_export_profiles),
       style = MaterialTheme.typography.labelMedium,
       fontWeight = FontWeight.SemiBold,
     )
-    uiState.sharing.impactReadiness.exportPlans.forEach { plan ->
+    uiState.impactReadiness.exportPlans.forEach { plan ->
       val mapped = plan.fields.count { it.isMapped }
       val total = plan.fields.size
       val fraction = if (total > 0) mapped.toFloat() / total.toFloat() else 1f
