@@ -105,22 +105,28 @@ internal fun WebFeedbackDialog(
     title = { Text(text = "Send feedback") },
     text = {
       WebFeedbackDialogBody(
-        category = category,
-        onSelectCategory = { category = it },
-        description = description,
-        onDescriptionChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
-        hasScreenshot = screenshot != null,
-        attachScreenshot = attachScreenshot,
-        onToggleScreenshot = { attachScreenshot = it },
-        screenshotPreview = screenshotPreview,
-        submitAnonymously = submitAnonymously,
-        onToggleAnonymous = { submitAnonymously = it },
-        isSubmitting = isSubmitting,
-        uiElementId = uiElementId,
-        diagnostics = diagnostics,
-        reporterName = reporterName,
-        reporterEmail = reporterEmail,
-        errorMessage = errorMessage,
+        state =
+          WebFeedbackDialogBodyState(
+            category = category,
+            description = description,
+            hasScreenshot = screenshot != null,
+            attachScreenshot = attachScreenshot,
+            screenshotPreview = screenshotPreview,
+            submitAnonymously = submitAnonymously,
+            isSubmitting = isSubmitting,
+            uiElementId = uiElementId,
+            diagnostics = diagnostics,
+            reporterName = reporterName,
+            reporterEmail = reporterEmail,
+            errorMessage = errorMessage,
+          ),
+        actions =
+          WebFeedbackDialogBodyActions(
+            onSelectCategory = { category = it },
+            onDescriptionChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
+            onToggleScreenshot = { attachScreenshot = it },
+            onToggleAnonymous = { submitAnonymously = it },
+          ),
       )
     },
     confirmButton = {
@@ -161,66 +167,74 @@ internal fun WebFeedbackDialog(
   )
 }
 
+private data class WebFeedbackDialogBodyState(
+  val category: FeedbackCategory,
+  val description: String,
+  val hasScreenshot: Boolean,
+  val attachScreenshot: Boolean,
+  val screenshotPreview: ImageBitmap?,
+  val submitAnonymously: Boolean,
+  val isSubmitting: Boolean,
+  val uiElementId: String,
+  val diagnostics: DeviceDiagnostics,
+  val reporterName: String,
+  val reporterEmail: String,
+  val errorMessage: String?,
+)
+
+private data class WebFeedbackDialogBodyActions(
+  val onSelectCategory: (FeedbackCategory) -> Unit,
+  val onDescriptionChange: (String) -> Unit,
+  val onToggleScreenshot: (Boolean) -> Unit,
+  val onToggleAnonymous: (Boolean) -> Unit,
+)
+
 @Composable
 private fun WebFeedbackDialogBody(
-  category: FeedbackCategory,
-  onSelectCategory: (FeedbackCategory) -> Unit,
-  description: String,
-  onDescriptionChange: (String) -> Unit,
-  hasScreenshot: Boolean,
-  attachScreenshot: Boolean,
-  onToggleScreenshot: (Boolean) -> Unit,
-  screenshotPreview: ImageBitmap?,
-  submitAnonymously: Boolean,
-  onToggleAnonymous: (Boolean) -> Unit,
-  isSubmitting: Boolean,
-  uiElementId: String,
-  diagnostics: DeviceDiagnostics,
-  reporterName: String,
-  reporterEmail: String,
-  errorMessage: String?,
+  state: WebFeedbackDialogBodyState,
+  actions: WebFeedbackDialogBodyActions,
 ) {
   Column(
     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    WebFeedbackCategoryRow(selected = category, onSelect = onSelectCategory)
+    WebFeedbackCategoryRow(selected = state.category, onSelect = actions.onSelectCategory)
 
     OutlinedTextField(
-      value = description,
-      onValueChange = onDescriptionChange,
+      value = state.description,
+      onValueChange = actions.onDescriptionChange,
       label = { Text("Description (required)") },
       placeholder = { Text("Describe what happened or how this could be improved") },
       minLines = 3,
       maxLines = 6,
-      enabled = !isSubmitting,
+      enabled = !state.isSubmitting,
       modifier = Modifier.fillMaxWidth().testTag("web_feedback_description_field"),
     )
 
-    if (hasScreenshot) {
+    if (state.hasScreenshot) {
       WebFeedbackScreenshotRow(
-        attached = attachScreenshot,
-        enabled = !isSubmitting,
-        onToggle = onToggleScreenshot,
-        preview = screenshotPreview,
+        attached = state.attachScreenshot,
+        enabled = !state.isSubmitting,
+        onToggle = actions.onToggleScreenshot,
+        preview = state.screenshotPreview,
       )
     }
 
     WebFeedbackAnonymousRow(
-      anonymous = submitAnonymously,
-      enabled = !isSubmitting,
-      onToggle = onToggleAnonymous,
+      anonymous = state.submitAnonymously,
+      enabled = !state.isSubmitting,
+      onToggle = actions.onToggleAnonymous,
     )
 
     WebFeedbackDiagnosticsCard(
-      uiElementId = uiElementId,
-      diagnostics = diagnostics,
-      reporterName = reporterName,
-      reporterEmail = reporterEmail,
-      includeIdentity = !submitAnonymously,
+      uiElementId = state.uiElementId,
+      diagnostics = state.diagnostics,
+      reporterName = state.reporterName,
+      reporterEmail = state.reporterEmail,
+      includeIdentity = !state.submitAnonymously,
     )
 
-    errorMessage?.let {
+    state.errorMessage?.let {
       Text(
         text = it,
         style = MaterialTheme.typography.bodySmall,
