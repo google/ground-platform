@@ -38,15 +38,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
@@ -76,10 +79,16 @@ fun ProvideFeedbackBottomSheet(
   var description by remember(session) { mutableStateOf("") }
   var attachScreenshot by remember(session) { mutableStateOf(session.screenshot != null) }
   var submitAnonymously by remember(session) { mutableStateOf(false) }
+  var expandSignal by remember(session) { mutableIntStateOf(0) }
   val screenshotPreview =
     remember(session.screenshot) { session.screenshot?.let { decodeScreenshotBitmap(it.bytes) } }
 
-  ModalBottomSheetOverlay(onDismissRequest = { if (!isSubmitting) onDismiss() }) {
+  ModalBottomSheetOverlay(
+    onDismissRequest = { if (!isSubmitting) onDismiss() },
+    maxHeight = Dp.Unspecified,
+    skipPartiallyExpanded = false,
+    expandSignal = expandSignal,
+  ) {
     Column(
       modifier =
         Modifier.fillMaxWidth()
@@ -92,21 +101,11 @@ fun ProvideFeedbackBottomSheet(
 
       FeedbackCategoryRow(selected = category, onSelect = { category = it })
 
-      OutlinedTextField(
-        value = description,
-        onValueChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
-        label = { Text("Description (required)") },
-        placeholder = { Text("Describe what happened or how this could be improved") },
-        minLines = 3,
-        maxLines = 6,
+      FeedbackDescriptionField(
+        description = description,
         enabled = !isSubmitting,
-        supportingText = {
-          Text(
-            text = "${description.length} / $MAX_DESCRIPTION_CHARS",
-            style = MaterialTheme.typography.labelSmall,
-          )
-        },
-        modifier = Modifier.fillMaxWidth().testTag("feedback_description_field"),
+        onDescriptionChange = { if (it.length <= MAX_DESCRIPTION_CHARS) description = it },
+        onFocused = { expandSignal++ },
       )
 
       if (session.screenshot != null) {
@@ -151,6 +150,34 @@ fun ProvideFeedbackBottomSheet(
       )
     }
   }
+}
+
+@Composable
+private fun FeedbackDescriptionField(
+  description: String,
+  enabled: Boolean,
+  onDescriptionChange: (String) -> Unit,
+  onFocused: () -> Unit,
+) {
+  OutlinedTextField(
+    value = description,
+    onValueChange = onDescriptionChange,
+    label = { Text("Description (required)") },
+    placeholder = { Text("Describe what happened or how this could be improved") },
+    minLines = 3,
+    maxLines = 6,
+    enabled = enabled,
+    supportingText = {
+      Text(
+        text = "${description.length} / $MAX_DESCRIPTION_CHARS",
+        style = MaterialTheme.typography.labelSmall,
+      )
+    },
+    modifier =
+      Modifier.fillMaxWidth()
+        .onFocusChanged { if (it.isFocused) onFocused() }
+        .testTag("feedback_description_field"),
+  )
 }
 
 @Composable

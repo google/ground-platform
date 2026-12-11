@@ -24,6 +24,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,11 +32,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
@@ -107,8 +110,9 @@ class FeedbackHostUiTest {
 
     assertEquals(1, captureCount)
     onNodeWithText("Provide feedback").assertIsDisplayed()
+    expandFeedbackSheet()
     // Diagnostics included is collapsed by default.
-    onNodeWithText("Diagnostics included").assertIsDisplayed()
+    onNodeWithText("Diagnostics included").performScrollTo().assertIsDisplayed()
     onNodeWithText("Pixel 8").assertDoesNotExist()
     onNodeWithText("Maya Lin").assertDoesNotExist()
 
@@ -189,5 +193,40 @@ class FeedbackHostUiTest {
     assertEquals(1, submitted.size)
     assertNull(submitted.single().screenshot)
     assertEquals(FeedbackCategory.BUG, submitted.single().category)
+  }
+
+  @Test
+  fun swipeUpOnFeedbackSheet_expandsSheetBeforeScrolling() = runComposeUiTest {
+    setContent {
+      AppTheme {
+        ProvideFeedbackBottomSheet(
+          session =
+            FeedbackSession(
+              uiElementId = "mobile.screen.data_collection",
+              diagnostics = sampleDiagnostics,
+            ),
+          isSubmitting = false,
+          onDismiss = {},
+          onSubmit = {},
+        )
+      }
+    }
+    waitForIdle()
+
+    val initialTop = onNodeWithTag("provide_feedback_sheet").getUnclippedBoundsInRoot().top
+    expandFeedbackSheet()
+    val expandedTop = onNodeWithTag("provide_feedback_sheet").getUnclippedBoundsInRoot().top
+    assertTrue(
+      expandedTop < initialTop - 40.dp,
+      "Expected swiping up to expand the sheet (initialTop=$initialTop, expandedTop=$expandedTop)",
+    )
+  }
+
+  private fun androidx.compose.ui.test.ComposeUiTest.expandFeedbackSheet() {
+    onNodeWithTag("provide_feedback_sheet").performTouchInput {
+      swipeUp(startY = bottom * 0.5f, endY = 0f, durationMillis = 300L)
+    }
+    mainClock.advanceTimeBy(1_000L)
+    waitForIdle()
   }
 }

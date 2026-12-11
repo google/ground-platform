@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -38,12 +39,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.DialogProperties
 import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.Surface
@@ -122,7 +125,12 @@ fun SheetCircleIconButton(
  * parent container bounds instead so sheets stay visually clipped inside the device bezel.
  *
  * @param maxHeight the tallest the sheet gets; callers whose content should leave more of the
- *   underlying screen visible can pass a lower cap.
+ *   underlying screen visible can pass a lower cap, or [Dp.Unspecified] to allow full-height
+ *   expansion.
+ * @param skipPartiallyExpanded when `false`, the sheet opens partially expanded and can be swiped
+ *   up to full height before scrolling its inner content.
+ * @param expandSignal increment this counter to programmatically expand the sheet (for example,
+ *   when a text field inside a partially expanded sheet gains focus).
  * @param sheetModifier modifier applied to the sheet's container.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,6 +140,8 @@ fun ModalBottomSheetOverlay(
   modifier: Modifier = Modifier,
   showDragHandle: Boolean = true,
   maxHeight: Dp = ModalBottomSheetOverlayDefaultMaxHeight,
+  skipPartiallyExpanded: Boolean = true,
+  expandSignal: Int = 0,
   sheetModifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -147,12 +157,18 @@ fun ModalBottomSheetOverlay(
     return
   }
 
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
+  LaunchedEffect(expandSignal) {
+    if (expandSignal > 0) {
+      sheetState.expand()
+    }
+  }
+
   val contentMaxHeight =
-    if (showDragHandle) {
-      (maxHeight - CompactSheetDragHandleHeight).coerceAtLeast(0.dp)
-    } else {
-      maxHeight
+    when {
+      !maxHeight.isSpecified -> Dp.Unspecified
+      showDragHandle -> (maxHeight - CompactSheetDragHandleHeight).coerceAtLeast(0.dp)
+      else -> maxHeight
     }
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
@@ -169,7 +185,9 @@ fun ModalBottomSheetOverlay(
     // computes bottom-docked anchors from the incoming maxHeight constraint, so clamping
     // ModalBottomSheet's own modifier shrinks fullHeight to maxHeight and docks the sheet to the
     // top of the screen instead of the bottom.
-    Column(modifier = sheetModifier.fillMaxWidth().heightIn(max = contentMaxHeight)) {
+    val heightModifier =
+      if (contentMaxHeight.isSpecified) Modifier.heightIn(max = contentMaxHeight) else Modifier
+    Column(modifier = sheetModifier.fillMaxWidth().then(heightModifier).imePadding()) {
       if (!showDragHandle) {
         Spacer(modifier = Modifier.height(12.dp))
       }
@@ -197,12 +215,15 @@ private fun ContainedModalBottomSheetOverlay(
           .backdropClickable(onClick = onDismissRequest)
     )
     // M3 Bottom Sheet Container
+    val containedHeightModifier =
+      if (maxHeight.isSpecified) Modifier.heightIn(max = maxHeight) else Modifier
     Surface(
       modifier =
         sheetModifier
           .align(Alignment.BottomCenter)
           .fillMaxWidth()
-          .heightIn(max = maxHeight)
+          .then(containedHeightModifier)
+          .imePadding()
           .clip(BottomSheetDefaults.ExpandedShape)
           .clickable(enabled = false) {},
       shape = BottomSheetDefaults.ExpandedShape,

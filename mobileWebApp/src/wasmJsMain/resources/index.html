@@ -17,7 +17,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -70,6 +70,31 @@
 </head>
 <body>
     <div id="ComposeTarget"></div>
+    <script>
+      // Keep the Compose root container sized to the visible area above the mobile virtual
+      // keyboard on browsers that do not shrink the layout viewport automatically (e.g., iOS
+      // Safari or WebViews where interactive-widget=resizes-content is ignored).
+      (function () {
+        if (!window.visualViewport) return;
+        const target = document.getElementById('ComposeTarget');
+        if (!target) return;
+        function syncVisualViewport() {
+          const vv = window.visualViewport;
+          const keyboardVisible = vv.height < window.innerHeight - 1 || vv.offsetTop > 0;
+          if (keyboardVisible) {
+            target.style.top = vv.offsetTop + 'px';
+            target.style.bottom = 'auto';
+            target.style.height = vv.height + 'px';
+          } else {
+            target.style.top = '';
+            target.style.bottom = '';
+            target.style.height = '';
+          }
+        }
+        window.visualViewport.addEventListener('resize', syncVisualViewport);
+        window.visualViewport.addEventListener('scroll', syncVisualViewport);
+      })();
+    </script>
     <!-- Sets window.COLLECT_ONE_USER_DATA_SERVICE_URL from USER_DATA_SERVICE_URL at build time. -->
     <script src="user-data-service-config.js"></script>
     <!-- Firebase sign-in and Mapbox token: generated from FIREBASE_WEB_CONFIG / MAPBOX_ACCESS_TOKEN. -->

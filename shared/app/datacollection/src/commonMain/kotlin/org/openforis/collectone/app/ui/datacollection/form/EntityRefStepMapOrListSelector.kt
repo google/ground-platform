@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -89,7 +90,7 @@ internal fun EntityRefStepMapOrListSelector(
   val currentStepNum = controller.currentStepIndex + 1
   val totalSteps = controller.steps.size.coerceAtLeast(1)
 
-  Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
+  Column(modifier = modifier.background(MaterialTheme.colorScheme.surface).imePadding()) {
     // What to select and the Map or List toggle sit directly on the screen (no container of their
     // own) and stay in place above the map or the list.
     Column(

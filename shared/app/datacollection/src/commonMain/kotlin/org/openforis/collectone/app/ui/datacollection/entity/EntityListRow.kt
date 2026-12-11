@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.datacollection.entity
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -187,19 +186,9 @@ private fun StandardEntityListRowContent(
   enabled: Boolean,
   onClick: (() -> Unit)?,
 ) {
-  val mobileInteractionSource = remember { MutableInteractionSource() }
   val wayfindingText = wayfindingBadge(wayfinding)
   val clickModifier =
-    if (onClick != null) {
-      Modifier.clickable(
-        interactionSource = mobileInteractionSource,
-        indication = null,
-        enabled = enabled,
-        onClick = onClick,
-      )
-    } else {
-      Modifier
-    }
+    if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier
   Row(
     modifier =
       Modifier.fillMaxWidth()
