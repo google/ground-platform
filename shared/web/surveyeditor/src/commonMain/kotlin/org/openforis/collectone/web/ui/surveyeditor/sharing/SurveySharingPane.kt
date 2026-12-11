@@ -156,11 +156,11 @@ fun SharingContent(
   SharingContent(
     uiState =
       SurveySharingUiState(
-        surveyId = uiState.surveyId,
-        draft = uiState.draft,
-        organizations = uiState.organizations,
-        signedInUserEmail = uiState.signedInUserEmail,
-        lifecycleState = uiState.lifecycleState,
+        surveyId = uiState.survey.surveyId,
+        draft = uiState.survey.draft,
+        organizations = uiState.context.organizations,
+        signedInUserEmail = uiState.context.signedInUserEmail,
+        lifecycleState = uiState.survey.lifecycleState,
       ),
     actions = actions,
     modifier = modifier,

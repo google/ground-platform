@@ -88,22 +88,22 @@ class SurveyEditorLifecycleTest {
   @Test
   fun publishedSurvey_isEditable_andManagedByItsOwner() {
     val f = Fixture()
-    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.lifecycleState)
-    assertTrue(f.ui.canManageSurvey)
+    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.survey.lifecycleState)
+    assertTrue(f.ui.survey.canManageSurvey)
     assertFalse(f.ui.isReadOnly)
     assertNull(f.ui.readOnlyMessage)
-    assertNull(f.ui.outcomeCard)
+    assertNull(f.ui.session.outcomeCard)
   }
 
   @Test
   fun deleteSurvey_discardsEdits_removesTheSurvey_andClearsTheActiveSurvey() {
     val f = Fixture()
-    val surveyId = f.ui.surveyId
+    val surveyId = f.ui.survey.surveyId
     f.viewModel.updateDetails { it.copy(title = "Unpublished edit") }
 
     f.viewModel.deleteSurvey()
 
-    assertFalse(f.ui.isDirty)
+    assertFalse(f.ui.session.isDirty)
     val surveys = runNow { f.lifecycle.surveyRepository.getSurveys() }
     assertTrue(surveys.none { it.id == surveyId })
     assertEquals("", runNow { f.lifecycle.surveyRepository.getActiveSurveyId() })
@@ -112,7 +112,7 @@ class SurveyEditorLifecycleTest {
   @Test
   fun deleteSurvey_worksOnAClosedSurvey() {
     val f = Fixture()
-    val surveyId = f.ui.surveyId
+    val surveyId = f.ui.survey.surveyId
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
     assertTrue(f.ui.isReadOnly)
 
@@ -130,22 +130,22 @@ class SurveyEditorLifecycleTest {
 
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
 
-    assertEquals(SurveyLifecycleState.CLOSED, f.ui.lifecycleState)
-    assertEquals(isoUtc(f.lifecycle.clock.now()), f.ui.closedAt)
+    assertEquals(SurveyLifecycleState.CLOSED, f.ui.survey.lifecycleState)
+    assertEquals(isoUtc(f.lifecycle.clock.now()), f.ui.survey.closedAt)
     assertTrue(f.ui.isReadOnly)
     assertEquals(Res.string.surveyeditor_read_only_closed, f.ui.readOnlyMessage)
     // Unpublished edits are discarded when closing.
-    assertFalse(f.ui.isDirty)
+    assertFalse(f.ui.session.isDirty)
     assertTrue(f.ui.details.title != "Unpublished edit")
     // The survey closed event covers the survey's map features and shows in the Activity list.
-    val event = f.lifecycle.closedEvents(f.ui.surveyId).single()
-    val coverage = ImpactCoverage.of(f.lifecycle.entities(f.ui.surveyId))
+    val event = f.lifecycle.closedEvents(f.ui.survey.surveyId).single()
+    val coverage = ImpactCoverage.of(f.lifecycle.entities(f.ui.survey.surveyId))
     assertEquals(coverage.featureCount, event.featureCount)
     assertEquals(coverage.areaHa, event.areaHa)
-    assertEquals(ImpactEventType.SURVEY_CLOSED, f.ui.activity.first().type)
+    assertEquals(ImpactEventType.SURVEY_CLOSED, f.ui.survey.activity.first().type)
     // The card doesn't hold up closing: the survey is closed whether or not it's answered.
-    val card = assertNotNull(f.ui.outcomeCard)
-    assertEquals(f.ui.surveyId, card.surveyId)
+    val card = assertNotNull(f.ui.session.outcomeCard)
+    assertEquals(f.ui.survey.surveyId, card.surveyId)
     assertTrue(card.outcomes.isEmpty())
     assertFalse(card.canSave)
   }
@@ -154,21 +154,21 @@ class SurveyEditorLifecycleTest {
   fun closedSurvey_ignoresEdits_publishing_andSampleGeneration() {
     val f = Fixture()
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-    val before = f.ui.draft
+    val before = f.ui.survey.draft
 
     f.viewModel.updateDetails { it.copy(title = "Ignored") }
     f.viewModel.addForm()
     f.viewModel.publish()
 
-    assertEquals(before, f.ui.draft)
-    assertFalse(f.ui.isDirty)
+    assertEquals(before, f.ui.survey.draft)
+    assertFalse(f.ui.session.isDirty)
     assertFalse(f.ui.canPublish)
-    assertFalse(f.ui.isSaving)
+    assertFalse(f.ui.session.isSaving)
     val generated = runNow { f.viewModel.generateSample("missing") }
     assertIs<SampleGenerationOutcome.Failed>(generated)
     // Navigating stays possible.
     f.viewModel.select(SurveyEditorSection.Sharing)
-    assertIs<SurveyEditorSection.Sharing>(f.ui.section)
+    assertIs<SurveyEditorSection.Sharing>(f.ui.session.section)
   }
 
   @Test
@@ -178,17 +178,17 @@ class SurveyEditorLifecycleTest {
 
     f.viewModel.toggleOutcome(SurveyOutcomeKind.SHARED_WITH_BUYERS)
     f.viewModel.toggleOutcome(SurveyOutcomeKind.NOT_YET)
-    assertEquals(setOf(SurveyOutcomeKind.NOT_YET), f.ui.outcomeCard?.outcomes)
+    assertEquals(setOf(SurveyOutcomeKind.NOT_YET), f.ui.session.outcomeCard?.outcomes)
     f.viewModel.toggleOutcome(SurveyOutcomeKind.SUBMITTED_EUDR_DDS)
     f.viewModel.toggleOutcome(SurveyOutcomeKind.REPORTED_FERM)
     f.viewModel.setEffortComparison(EffortComparison.SAME)
-    assertTrue(f.ui.outcomeCard!!.canSave)
+    assertTrue(f.ui.session.outcomeCard!!.canSave)
 
     f.lifecycle.clock.advanceBy(1.minutes)
     f.viewModel.saveOutcome()
 
-    assertNull(f.ui.outcomeCard)
-    val outcome = assertNotNull(f.lifecycle.survey(f.ui.surveyId).outcome)
+    assertNull(f.ui.session.outcomeCard)
+    val outcome = assertNotNull(f.lifecycle.survey(f.ui.survey.surveyId).outcome)
     assertEquals(
       setOf(SurveyOutcomeKind.SUBMITTED_EUDR_DDS, SurveyOutcomeKind.REPORTED_FERM),
       outcome.outcomes,
@@ -206,8 +206,8 @@ class SurveyEditorLifecycleTest {
 
     f.viewModel.skipOutcome()
 
-    assertNull(f.ui.outcomeCard)
-    val survey = f.lifecycle.survey(f.ui.surveyId)
+    assertNull(f.ui.session.outcomeCard)
+    val survey = f.lifecycle.survey(f.ui.survey.surveyId)
     assertEquals(SurveyLifecycleState.CLOSED, survey.state)
     assertNull(survey.outcome)
   }
@@ -219,14 +219,14 @@ class SurveyEditorLifecycleTest {
     f.viewModel.skipOutcome()
 
     f.viewModel.setLifecycleState(SurveyLifecycleState.ARCHIVED)
-    assertEquals(SurveyLifecycleState.ARCHIVED, f.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.ARCHIVED, f.ui.survey.lifecycleState)
     assertEquals(Res.string.surveyeditor_read_only_archived, f.ui.readOnlyMessage)
-    assertNull(f.ui.outcomeCard)
-    assertEquals(1, f.lifecycle.closedEvents(f.ui.surveyId).size)
+    assertNull(f.ui.session.outcomeCard)
+    assertEquals(1, f.lifecycle.closedEvents(f.ui.survey.surveyId).size)
 
     f.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.lifecycleState)
-    assertNull(f.ui.closedAt)
+    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.survey.lifecycleState)
+    assertNull(f.ui.survey.closedAt)
     f.viewModel.updateDetails { it.copy(title = "Editable again") }
     assertEquals("Editable again", f.ui.details.title)
     assertTrue(f.ui.canPublish)
@@ -236,24 +236,24 @@ class SurveyEditorLifecycleTest {
   fun reopen_hidesAnOpenCard() {
     val f = Fixture()
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-    assertNotNull(f.ui.outcomeCard)
+    assertNotNull(f.ui.session.outcomeCard)
     f.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertNull(f.ui.outcomeCard)
+    assertNull(f.ui.session.outcomeCard)
   }
 
   @Test
   fun seededClosedSurvey_opensReadOnly() {
     val f = Fixture(activeSurveyId = SampleSurveysData.CLOSED_SURVEY_ID)
-    assertEquals(SurveyLifecycleState.CLOSED, f.ui.lifecycleState)
-    assertEquals(SampleSurveysData.CLOSED_SURVEY_CLOSED_AT, f.ui.closedAt)
+    assertEquals(SurveyLifecycleState.CLOSED, f.ui.survey.lifecycleState)
+    assertEquals(SampleSurveysData.CLOSED_SURVEY_CLOSED_AT, f.ui.survey.closedAt)
     assertTrue(f.ui.isReadOnly)
-    assertNull(f.ui.outcomeCard)
+    assertNull(f.ui.session.outcomeCard)
   }
 
   @Test
   fun draftSurvey_isEditable_savesOnTransitionToPublished_andUpdatesSaveActionLabel() {
     val f = Fixture()
-    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.survey.lifecycleState)
     assertFalse(f.ui.isDraft)
     assertEquals(Res.string.surveyeditor_republish, f.ui.saveActionLabel)
 
@@ -262,7 +262,7 @@ class SurveyEditorLifecycleTest {
     assertTrue(f.ui.hasUnpublishedChanges)
     f.viewModel.setLifecycleState(SurveyLifecycleState.DRAFT)
 
-    assertEquals(SurveyLifecycleState.DRAFT, f.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.DRAFT, f.ui.survey.lifecycleState)
     assertTrue(f.ui.isDraft)
     assertFalse(f.ui.isReadOnly)
     assertEquals(Res.string.surveyeditor_save_changes, f.ui.saveActionLabel)
@@ -271,7 +271,7 @@ class SurveyEditorLifecycleTest {
 
     // Switching from DRAFT to PUBLISHED commits pending working edits and updates the save label.
     f.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.survey.lifecycleState)
     assertFalse(f.ui.isDraft)
     assertEquals(Res.string.surveyeditor_republish, f.ui.saveActionLabel)
     assertEquals("Draft title in progress", f.ui.details.title)
@@ -324,7 +324,7 @@ class SurveyEditorLifecycleTest {
     val f = Fixture()
     val viewModel = seededSurveyEditorViewModel(f.store)
     viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-    assertEquals(SurveyLifecycleState.PUBLISHED, viewModel.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.PUBLISHED, viewModel.ui.survey.lifecycleState)
   }
 
   @Test
@@ -347,14 +347,14 @@ class SurveyEditorLifecycleTest {
     assertTrue(f.viewModel.formEditor(formKey).ui.canUndo)
     runNow {
       f.store.transaction {
-        putSurveyWorkingCopyDraft(f.ui.surveyId, f.ui.draft)
+        putSurveyWorkingCopyDraft(f.ui.survey.surveyId, f.ui.survey.draft)
       }
     }
 
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
 
     // Working copy in store was discarded cleanly before transitioning state.
-    assertNull(runNow { f.store.transaction { surveyWorkingCopyDraft(f.ui.surveyId) } })
+    assertNull(runNow { f.store.transaction { surveyWorkingCopyDraft(f.ui.survey.surveyId) } })
 
     // FormEditorViewModel becomes read-only reactively and ignores mutations / undo.
     val closedFormEditor = f.viewModel.formEditor(formKey)
@@ -402,7 +402,7 @@ class SurveyEditorLifecycleTest {
     // enabling Open in Google Earth while incompatible questions exist blocks saving/publishing.
     val earthFixture = Fixture(activeSurveyId = "00000033-6b50-51cd-ac94-baea2ea06d65")
     earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.DRAFT)
-    assertEquals(SurveyLifecycleState.DRAFT, earthFixture.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.DRAFT, earthFixture.ui.survey.lifecycleState)
     val earthFormKey = earthFixture.ui.forms.first().key
     val earthFormEditor = earthFixture.viewModel.formEditor(earthFormKey)
 
@@ -421,20 +421,20 @@ class SurveyEditorLifecycleTest {
     // and navigate to the offending form & question on the Web preview target.
     earthFixture.viewModel.publish()
     assertTrue(earthFixture.ui.hasUnpublishedChanges)
-    assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.section)
+    assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.session.section)
     assertEquals(FormPreviewTarget.WEB, earthFormEditor.ui.previewTarget)
     assertEquals(photoQuestionKey, earthFormEditor.ui.selectedKey)
 
     earthFixture.viewModel.select(SurveyEditorSection.Details)
     earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertEquals(SurveyLifecycleState.DRAFT, earthFixture.ui.lifecycleState)
-    assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.section)
+    assertEquals(SurveyLifecycleState.DRAFT, earthFixture.ui.survey.lifecycleState)
+    assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.session.section)
 
     // Once Open in Google Earth is turned off, validation clears and publishing succeeds.
     earthFormEditor.editor.updateOpenInGoogleEarth(false)
     assertEquals(0, earthFixture.ui.issueCount)
     earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertEquals(SurveyLifecycleState.PUBLISHED, earthFixture.ui.lifecycleState)
+    assertEquals(SurveyLifecycleState.PUBLISHED, earthFixture.ui.survey.lifecycleState)
     assertFalse(earthFixture.ui.hasUnpublishedChanges)
   }
 
@@ -442,8 +442,8 @@ class SurveyEditorLifecycleTest {
   fun closedSurvey_ignoresEdits_andReportsNothingAdded() {
     val f = Fixture(activeSurveyId = SampleSurveysData.CLOSED_SURVEY_ID)
     assertTrue(f.ui.isReadOnly)
-    val draft = f.ui.draft
-    val section = f.ui.section
+    val draft = f.ui.survey.draft
+    val section = f.ui.session.section
     val form = draft.forms.first()
 
     f.viewModel.addForm()
@@ -458,9 +458,9 @@ class SurveyEditorLifecycleTest {
     assertEquals("", f.viewModel.addSamplePlotsLayer())
     assertEquals("", f.viewModel.addRow(draft.datasets.first().key, null, null))
 
-    assertEquals(draft, f.ui.draft)
-    assertEquals(section, f.ui.section)
+    assertEquals(draft, f.ui.survey.draft)
+    assertEquals(section, f.ui.session.section)
     assertFalse(f.ui.hasUnpublishedChanges)
-    assertFalse(f.ui.isDirty)
+    assertFalse(f.ui.session.isDirty)
   }
 }

@@ -305,7 +305,7 @@ private fun SyncEditorSectionWithRoute(navigator: WebNavigator, route: SurveyEdi
     val routeSection = route.section?.let(RouteSegments::editorSection)
     if (routeSection != null && editor.uiState.value.has(routeSection)) editor.select(routeSection)
     editor.uiState
-      .map { it.section }
+      .map { it.session.section }
       .distinctUntilChanged()
       .collect { section ->
         navigator.update(currentRoute.copy(section = RouteSegments.of(section)))

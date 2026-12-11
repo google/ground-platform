@@ -76,10 +76,10 @@ fun SurveyAreaSection(
   SurveyAreaSection(
     uiState =
       SurveyDetailsUiState(
-        surveyId = uiState.surveyId,
+        surveyId = uiState.survey.surveyId,
         details = uiState.details,
-        lifecycleState = uiState.lifecycleState,
-        localPlaces = uiState.localPlaces,
+        lifecycleState = uiState.survey.lifecycleState,
+        localPlaces = uiState.context.localPlaces,
       ),
     actions = actions,
     localPlaces = localPlaces,

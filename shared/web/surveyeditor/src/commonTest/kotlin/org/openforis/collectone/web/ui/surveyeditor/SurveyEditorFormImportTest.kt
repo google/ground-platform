@@ -62,7 +62,7 @@ class SurveyEditorFormImportTest {
     assertTrue(form.formId.startsWith(FormIds.PREFIX))
     val linked = assertNotNull(state.ui.datasets.firstOrNull { it.linkedFormKey == formKey })
     assertEquals("Imported form", linked.displayName)
-    assertEquals(SurveyEditorSection.Form(formKey), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(formKey), state.ui.session.section)
   }
 
   @Test

@@ -110,7 +110,7 @@ class SurveyEditorPublishingAndLinkingTest {
     val state = surveyEditorViewModel(published)
     state.updateDetails { it.copy(title = "Renamed survey") }
     state.addForm()
-    val addedFormSection = state.ui.section
+    val addedFormSection = state.ui.session.section
 
     state.discardChanges()
 
@@ -118,8 +118,8 @@ class SurveyEditorPublishingAndLinkingTest {
     assertEquals(published.details, state.ui.details)
     assertEquals(published.forms.map { it.key }, state.ui.forms.map { it.key })
     assertEquals(published.datasets, state.ui.datasets)
-    assertNotEquals(addedFormSection, state.ui.section)
-    assertEquals(SurveyEditorSection.Details, state.ui.section)
+    assertNotEquals(addedFormSection, state.ui.session.section)
+    assertEquals(SurveyEditorSection.Details, state.ui.session.section)
   }
 
   @Test
@@ -198,7 +198,7 @@ class SurveyEditorPublishingAndLinkingTest {
 
     state.createFormForDataset(unlinkedTable.key, open = false)
 
-    assertEquals(SurveyEditorSection.Form(currentFormKey), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(currentFormKey), state.ui.session.section)
     val updatedTable = state.ui.datasets.first { it.key == unlinkedTable.key }
     assertNotNull(updatedTable.linkedFormKey)
     val catalogEntry = state.ui.datasetCatalog(currentFormKey).first { it.key == unlinkedTable.key }
@@ -233,7 +233,7 @@ class SurveyEditorPublishingAndLinkingTest {
     val saveTo = state.formEditor(entry.key).ui.form.saveTo
     assertEquals(SaveToMode.UPDATE, saveTo.mode)
     assertEquals("coffee_parcels", saveTo.targetDatasetId)
-    assertEquals(SurveyEditorSection.Form(entry.key), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(entry.key), state.ui.session.section)
   }
 
   @Test
@@ -263,7 +263,7 @@ class SurveyEditorPublishingAndLinkingTest {
 
     assertEquals(SaveToMode.CREATE, state.formEditor(entry.key).ui.form.saveTo.mode)
     assertEquals(1, state.ui.datasets.count { it.linkedFormKey == entry.key })
-    assertEquals(SurveyEditorSection.Form(entry.key), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(entry.key), state.ui.session.section)
   }
 
   @Test
@@ -321,14 +321,14 @@ class SurveyEditorPublishingAndLinkingTest {
     state.addForm()
     val entry = state.ui.selectedForm!!
     val createXml =
-      state.ui.draft.publishedFormXml(
+      state.ui.survey.draft.publishedFormXml(
         SurveyEditorForm(entry.key, state.formEditor(entry.key).ui.form)
       )
     assertTrue(createXml.contains("create=\"1\""))
 
     state.setFormSaveToMode(entry.key, SaveToMode.UPDATE)
     val updateXml =
-      state.ui.draft.publishedFormXml(
+      state.ui.survey.draft.publishedFormXml(
         SurveyEditorForm(entry.key, state.formEditor(entry.key).ui.form)
       )
     assertTrue(updateXml.contains("update=\"1\""))
@@ -358,15 +358,15 @@ class SurveyEditorPublishingAndLinkingTest {
   fun clearingOrganization_downgradesOrganizationPolicy_andExplainsWhy() {
     val state = surveyEditorViewModel()
     state.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    assertNull(state.ui.organizationNotice)
+    assertNull(state.ui.session.organizationNotice)
 
     state.setOrganization("")
 
     assertNull(state.ui.details.organizationId)
     assertEquals(SharingPolicy.RESTRICTED, state.ui.sharing.policy)
-    assertNotNull(state.ui.organizationNotice)
+    assertNotNull(state.ui.session.organizationNotice)
     state.dismissOrganizationNotice()
-    assertNull(state.ui.organizationNotice)
+    assertNull(state.ui.session.organizationNotice)
   }
 
   @Test
@@ -375,7 +375,7 @@ class SurveyEditorPublishingAndLinkingTest {
     state.updateSharing { it.copy(policy = SharingPolicy.PUBLIC) }
     state.setOrganization(null)
     assertEquals(SharingPolicy.PUBLIC, state.ui.sharing.policy)
-    assertNull(state.ui.organizationNotice)
+    assertNull(state.ui.session.organizationNotice)
   }
 
   @Test
@@ -387,7 +387,7 @@ class SurveyEditorPublishingAndLinkingTest {
     state.discardChanges()
     assertEquals(original, state.ui.details.organizationId)
     assertEquals(SharingPolicy.RESTRICTED, state.ui.sharing.policy)
-    assertNull(state.ui.organizationNotice)
+    assertNull(state.ui.session.organizationNotice)
     assertFalse(state.ui.hasUnpublishedChanges)
   }
 
@@ -466,7 +466,7 @@ class SurveyEditorPublishingAndLinkingTest {
 
     assertEquals(initialForms + 1, state.ui.forms.size)
     assertEquals(initialLayers + 1, state.ui.mapLayers.size)
-    assertEquals(SurveyEditorSection.Form(formKey), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(formKey), state.ui.session.section)
     val form = state.formEditor(formKey).ui.form
     assertEquals("Water source check", form.title)
     assertEquals("water_source_check", form.formId)
@@ -485,7 +485,7 @@ class SurveyEditorPublishingAndLinkingTest {
     val existingKey = state.ui.forms.first().key
     state.setFormSaveToMode(existingKey, SaveToMode.UPDATE)
     val existingUpdateEntry = state.ui.forms.first { it.key == existingKey }
-    val xml = state.ui.draft.publishedFormXml(existingUpdateEntry)
+    val xml = state.ui.survey.draft.publishedFormXml(existingUpdateEntry)
 
     val preview = FormImportPreview.of("parcel_check.xml", xml)
     val imported = assertNotNull(preview.imported)
@@ -496,7 +496,7 @@ class SurveyEditorPublishingAndLinkingTest {
     assertNotEquals(existingUpdateEntry.form.formId, form.formId)
     assertEquals(SaveToMode.UPDATE, form.saveTo.mode)
     assertEquals("coffee_parcels", form.saveTo.targetDatasetId)
-    assertEquals(SurveyEditorSection.Form(formKey), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(formKey), state.ui.session.section)
     assertEquals(0, state.ui.issueCount)
     assertTrue(state.ui.canPublish)
   }

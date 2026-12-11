@@ -171,8 +171,8 @@ internal fun SurveyEditorDestination(
   val uiState by surveyEditorViewModels.editor.uiState.collectAsState()
   val settingsUiState by web.viewModels.settings.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
-  LaunchedEffect(uiState.surveyId) {
-    if (uiState.surveyId.isNotBlank()) {
+  LaunchedEffect(uiState.survey.surveyId) {
+    if (uiState.survey.surveyId.isNotBlank()) {
       surveyEditorViewModels.editor.onEditorOpened()
     }
   }

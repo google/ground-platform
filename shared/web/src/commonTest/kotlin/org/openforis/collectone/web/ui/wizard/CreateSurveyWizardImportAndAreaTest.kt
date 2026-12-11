@@ -104,7 +104,7 @@ class CreateSurveyWizardImportAndAreaTest {
     assertEquals("Imported XForms Survey", state.surveyEditor.uiState.value.details.title)
     assertEquals(
       org.openforis.collectone.app.domain.model.SurveyLifecycleState.DRAFT,
-      state.surveyEditor.uiState.value.lifecycleState,
+      state.surveyEditor.uiState.value.survey.lifecycleState,
     )
     assertTrue(state.surveyEditor.uiState.value.isDraft)
     assertEquals(

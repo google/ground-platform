@@ -110,7 +110,7 @@ class SidePanelWidthTest {
   fun surveyEditorSidePanelWidth_startsAtDefault() {
     assertEquals(
       SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
-      surveyEditorViewModel().ui.sidePanelWidthDp,
+      surveyEditorViewModel().ui.session.sidePanelWidthDp,
     )
   }
 
@@ -119,17 +119,17 @@ class SidePanelWidthTest {
     val state = surveyEditorViewModel()
 
     state.updateSidePanelWidth(380f)
-    assertEquals(380f, state.ui.sidePanelWidthDp)
+    assertEquals(380f, state.ui.session.sidePanelWidthDp)
 
     state.updateSidePanelWidth(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP - 100f)
-    assertEquals(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP, state.ui.sidePanelWidthDp)
+    assertEquals(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP, state.ui.session.sidePanelWidthDp)
 
     state.updateSidePanelWidth(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP + 100f)
-    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, state.ui.sidePanelWidthDp)
+    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, state.ui.session.sidePanelWidthDp)
 
     state.updateSidePanelWidth(Float.NaN)
     state.updateSidePanelWidth(Float.NEGATIVE_INFINITY)
-    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, state.ui.sidePanelWidthDp)
+    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, state.ui.session.sidePanelWidthDp)
     assertFalse(state.ui.hasUnpublishedChanges)
   }
 

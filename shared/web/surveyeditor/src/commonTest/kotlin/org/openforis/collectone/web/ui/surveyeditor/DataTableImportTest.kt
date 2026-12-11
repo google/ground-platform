@@ -202,7 +202,7 @@ class DataTableImportTest {
     assertEquals(2, dataset.rows.size)
     assertTrue(dataset.rows.all { it.geometry.isEmpty() })
     assertEquals("Oak", dataset.rows.first().values["name"])
-    assertEquals(SurveyEditorSection.Dataset(key), state.ui.section)
+    assertEquals(SurveyEditorSection.Dataset(key), state.ui.session.section)
     assertTrue(state.ui.datasetIssues(dataset).isEmpty())
   }
 }

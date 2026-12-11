@@ -331,13 +331,13 @@ class WebConsoleNavigationTest {
 
       state.surveyEditor.updateDetails { it.copy(title = "Edited survey title") }
       waitForIdle()
-      assertFalse(state.surveyEditor.uiState.value.isPromptingWorkingCopy)
+      assertFalse(state.surveyEditor.uiState.value.session.isPromptingWorkingCopy)
 
       state.surveyEditor.select(SurveyEditorSection.Sharing)
       waitForIdle()
 
       assertEquals(listOf("/surveys/$surveyId/editor/sharing"), history.paths)
-      assertFalse(state.surveyEditor.uiState.value.isPromptingWorkingCopy)
+      assertFalse(state.surveyEditor.uiState.value.session.isPromptingWorkingCopy)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
     }
 

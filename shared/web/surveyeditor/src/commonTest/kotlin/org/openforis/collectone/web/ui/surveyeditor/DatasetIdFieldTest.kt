@@ -21,7 +21,7 @@ import org.openforis.collectone.web.ui.surveyeditor.dataset.showsDatasetIdField
 /** When the Survey editor's Advanced section shows a dataset's ID ([showsDatasetIdField]). */
 class DatasetIdFieldTest {
   private val editor = surveyEditorViewModel()
-  private val dataset = editor.ui.draft.datasets.first()
+  private val dataset = editor.ui.survey.draft.datasets.first()
 
   @Test
   fun validUniqueId_isNotShown() {

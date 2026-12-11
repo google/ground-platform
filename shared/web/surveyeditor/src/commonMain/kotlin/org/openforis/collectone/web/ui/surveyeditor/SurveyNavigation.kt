@@ -109,7 +109,7 @@ internal fun SurveyNavigation(
     AddFormDialog(
       formCatalogActions,
       onDismiss = { showAddForm = false },
-      library = uiState.library,
+      library = uiState.context.library,
     )
   }
   Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
@@ -139,7 +139,7 @@ internal fun SurveyNavigation(
         NavItem(
           label = form.title.ifBlank { stringResource(Res.string.surveyeditor_untitled_form) },
           icon = if (showHandle) Icons.Outlined.DragIndicator else Icons.Outlined.Description,
-          selected = uiState.section == SurveyEditorSection.Form(entry.key),
+          selected = uiState.session.section == SurveyEditorSection.Form(entry.key),
           onClick = { navigationActions.select(SurveyEditorSection.Form(entry.key)) },
           trailing = "${form.questions.size}",
           hasIssues = uiState.formIssues(entry).isNotEmpty(),
@@ -179,26 +179,26 @@ private fun SurveySettingsNavItems(
   NavItem(
     label = stringResource(Res.string.surveyeditor_nav_survey_details),
     icon = Icons.Outlined.Info,
-    selected = uiState.section == SurveyEditorSection.Details,
+    selected = uiState.session.section == SurveyEditorSection.Details,
     onClick = { navigationActions.select(SurveyEditorSection.Details) },
     hasIssues = uiState.detailsIssues.isNotEmpty(),
   )
   NavItem(
     label = stringResource(Res.string.surveyeditor_nav_purposes),
     icon = Icons.Outlined.Flag,
-    selected = uiState.section == SurveyEditorSection.Purposes,
+    selected = uiState.session.section == SurveyEditorSection.Purposes,
     onClick = { navigationActions.select(SurveyEditorSection.Purposes) },
   )
   NavItem(
     label = stringResource(Res.string.surveyeditor_nav_imagery_sources),
     icon = Icons.Outlined.Layers,
-    selected = uiState.section == SurveyEditorSection.ImagerySources,
+    selected = uiState.session.section == SurveyEditorSection.ImagerySources,
     onClick = { navigationActions.select(SurveyEditorSection.ImagerySources) },
   )
   NavItem(
     label = stringResource(Res.string.surveyeditor_nav_sharing),
     icon = Icons.Outlined.Person,
-    selected = uiState.section == SurveyEditorSection.Sharing,
+    selected = uiState.session.section == SurveyEditorSection.Sharing,
     onClick = { navigationActions.select(SurveyEditorSection.Sharing) },
     trailing = "${uiState.sharing.collaborators.size + 1}",
     hasIssues = uiState.sharingIssues.isNotEmpty(),
@@ -221,7 +221,7 @@ private fun DatasetNavGroup(
   if (showAddMapLayer) {
     AddMapLayerDialog(
       uiState = uiState.toDatasetsUiState(),
-      library = uiState.library,
+      library = uiState.context.library,
       datasetActions = datasetActions,
       samplePlotActions = samplePlotActions,
       formCatalogActions = formCatalogActions,
@@ -233,7 +233,7 @@ private fun DatasetNavGroup(
     AddDataTableDialog(
       datasetActions,
       onDismiss = { showAddDataTable = false },
-      library = uiState.library,
+      library = uiState.context.library,
       onAddFromTemplate = { formCatalogActions.addFormFromTemplate(it, openDataset = true) },
     )
   }
@@ -272,7 +272,7 @@ private fun DatasetNavGroup(
     NavItem(
       label = dataset.displayLabel(Res.string.surveyeditor_untitled),
       icon = if (showHandle) Icons.Outlined.DragIndicator else icon,
-      selected = uiState.section == SurveyEditorSection.Dataset(dataset.key),
+      selected = uiState.session.section == SurveyEditorSection.Dataset(dataset.key),
       onClick = { navigationActions.select(SurveyEditorSection.Dataset(dataset.key)) },
       trailing = "${dataset.rows.size}",
       hasIssues = uiState.datasetIssueCount(dataset) > 0,

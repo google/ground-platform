@@ -40,7 +40,7 @@ class WebLocalStoreTest {
     // Forms and Map layers are derived from the survey data; Data tables come from the seed.
     assertEquals(
       state.viewModels.dataCollection.uiState.value.survey.forms.map { it.id },
-      editor.ui.draft.forms.map { it.form.formId },
+      editor.ui.survey.draft.forms.map { it.form.formId },
     )
     assertEquals(
       state.viewModels.dashboard.uiState.value.survey.mapLayers.map { it.datasetId ?: it.id },
@@ -59,7 +59,7 @@ class WebLocalStoreTest {
     assertEquals(other.activeSurveyAccess.activeSurvey.title, derived.ui.details.title)
     assertEquals(
       other.viewModels.dataCollection.uiState.value.survey.forms.map { it.id },
-      derived.ui.draft.forms.map { it.form.formId },
+      derived.ui.survey.draft.forms.map { it.form.formId },
     )
     assertEquals(
       other.viewModels.dashboard.uiState.value.survey.mapLayers.size,
@@ -79,7 +79,7 @@ class WebLocalStoreTest {
     state.dataHolder.launch {
       state.dataHolder.surveyEditorRepository.saveDraft(
         "00000033-6b50-51cd-ac94-baea2ea06d65",
-        editor.ui.draft,
+        editor.ui.survey.draft,
       )
     }
 
@@ -87,7 +87,7 @@ class WebLocalStoreTest {
     // config.
     assertEquals("Renamed survey", state.activeSurveyAccess.activeSurvey.title)
     val config = state.dataHolder.appData.value.content.config
-    val draft = editor.ui.draft
+    val draft = editor.ui.survey.draft
     val newEntry = draft.forms.last()
     val publishedForm = config?.formsById?.get(newEntry.form.formId)
     assertEquals(draft.publishedForm(newEntry), publishedForm)
@@ -97,7 +97,7 @@ class WebLocalStoreTest {
     state.openSurveyOnWeb("00000034-c088-5ab9-8b98-e6bccb3dca71")
     state.openSurveyOnWeb("00000033-6b50-51cd-ac94-baea2ea06d65")
     val reopened = surveyEditorViewModel(state.dataHolder.appData.value.editorDraft)
-    assertEquals(editor.ui.draft, reopened.ui.draft)
+    assertEquals(editor.ui.survey.draft, reopened.ui.survey.draft)
 
     runNow { state.dataHolder.initialSyncRepository.resetLocalStore() }
     assertEquals(initial.datasets, state.dataHolder.appData.value.editorDraft.datasets)

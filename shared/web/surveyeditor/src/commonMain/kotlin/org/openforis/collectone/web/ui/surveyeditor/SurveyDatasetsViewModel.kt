@@ -383,14 +383,14 @@ suspend fun SurveyDatasetsViewModel.regenerateSample(datasetKey: String): Sample
 
 internal fun SurveyEditorUiState.toDatasetsUiState(): SurveyDatasetsUiState =
   SurveyDatasetsUiState(
-    surveyId = surveyId,
+    surveyId = survey.surveyId,
     details = details,
     forms = forms,
     datasets = datasets,
-    submissionCountByDatasetId = submissionCountByDatasetId,
-    lifecycleState = lifecycleState,
-    generation = generation,
-    generationErrors = generationErrors,
-    lazyLoadedProperties = lazyLoadedProperties,
-    datasetUndoRedo = datasetUndoRedo,
+    submissionCountByDatasetId = survey.submissionCountByDatasetId,
+    lifecycleState = survey.lifecycleState,
+    generation = sampling.generation,
+    generationErrors = sampling.generationErrors,
+    lazyLoadedProperties = context.lazyLoadedProperties,
+    datasetUndoRedo = session.datasetUndoRedo,
   )

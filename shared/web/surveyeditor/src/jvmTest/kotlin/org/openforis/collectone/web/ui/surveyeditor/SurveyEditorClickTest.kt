@@ -92,7 +92,7 @@ class SurveyEditorClickTest {
       release()
     }
     waitForIdle()
-    assertEquals(SurveyEditorSection.Form(entry.key), state.ui.section)
+    assertEquals(SurveyEditorSection.Form(entry.key), state.ui.session.section)
   }
 
   @Test
@@ -105,7 +105,7 @@ class SurveyEditorClickTest {
       release()
     }
     waitForIdle()
-    assertEquals(SurveyEditorSection.Dataset(dataset.key), state.ui.section)
+    assertEquals(SurveyEditorSection.Dataset(dataset.key), state.ui.session.section)
   }
 
   @Test
@@ -119,7 +119,7 @@ class SurveyEditorClickTest {
       release()
     }
     waitForIdle()
-    assertEquals(SurveyEditorSection.Details, state.ui.section)
+    assertEquals(SurveyEditorSection.Details, state.ui.session.section)
     assertEquals(first.key, state.ui.forms[1].key)
   }
 
@@ -305,7 +305,7 @@ class SurveyEditorClickTest {
       val firstForm = state.ui.forms.first()
       onAllNodesWithText(firstForm.form.title, useUnmergedTree = true).onFirst().performClick()
       waitForIdle()
-      assertEquals(SurveyEditorSection.Form(firstForm.key), state.ui.section)
+      assertEquals(SurveyEditorSection.Form(firstForm.key), state.ui.session.section)
       onAllNodesWithContentDescription("Add question").assertCountEquals(0)
       onAllNodesWithContentDescription("Add question here").assertCountEquals(0)
       state.formEditor(firstForm.key).editor.selectForm()
@@ -364,15 +364,15 @@ class SurveyEditorClickTest {
       waitForIdle()
 
       // Survey details is selected by default and no longer embeds Purposes or Imagery sources.
-      assertEquals(SurveyEditorSection.Details, state.ui.section)
+      assertEquals(SurveyEditorSection.Details, state.ui.session.section)
       onAllNodesWithText("Reporting programs & frameworks").assertCountEquals(0)
 
       onNodeWithText("Purposes").performClick()
       waitForIdle()
-      assertEquals(SurveyEditorSection.Purposes, state.ui.section)
+      assertEquals(SurveyEditorSection.Purposes, state.ui.session.section)
 
       onNodeWithText("Imagery sources").performClick()
       waitForIdle()
-      assertEquals(SurveyEditorSection.ImagerySources, state.ui.section)
+      assertEquals(SurveyEditorSection.ImagerySources, state.ui.session.section)
     }
 }

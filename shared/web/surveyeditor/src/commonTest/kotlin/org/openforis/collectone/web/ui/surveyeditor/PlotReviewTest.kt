@@ -46,14 +46,14 @@ class PlotReviewTest {
     val issueCount = editor.ui.issueCount
 
     editor.updatePlotReview(key, PlotReviewOptions())
-    val deskOnly = PlotReviewWorkflow.setup(editor.ui.draft, key)
+    val deskOnly = PlotReviewWorkflow.setup(editor.ui.survey.draft, key)
     assertTrue(deskOnly.isEnabled)
     assertNull(deskOnly.fieldFormKey)
     assertEquals(formCount + 1, editor.ui.forms.size)
     assertTrue(editor.ui.hasUnpublishedChanges)
 
     editor.updatePlotReview(key, deskOnly.options.copy(fieldValidation = true))
-    val withField = PlotReviewWorkflow.setup(editor.ui.draft, key)
+    val withField = PlotReviewWorkflow.setup(editor.ui.survey.draft, key)
     val fieldKey = assertNotNull(withField.fieldFormKey)
     assertEquals(deskOnly.deskFormKey, withField.deskFormKey)
     assertEquals(formCount + 2, editor.ui.forms.size)
@@ -63,7 +63,7 @@ class PlotReviewTest {
 
     editor.removePlotReview(key)
     assertEquals(formCount, editor.ui.forms.size)
-    assertFalse(PlotReviewWorkflow.setup(editor.ui.draft, key).isEnabled)
+    assertFalse(PlotReviewWorkflow.setup(editor.ui.survey.draft, key).isEnabled)
     // The removed Form's editor goes with it.
     assertFalse(editor.formEditor(fieldKey) === fieldEditor)
   }

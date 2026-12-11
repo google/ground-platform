@@ -154,8 +154,8 @@ class CreateSurveyWizardPersistenceAndFinishTest {
       wizard.togglePurposePack("eudr_due_diligence")
       wizard.nextStep()
       wizard.nextStep()
-      assertTrue(state.surveyEditor.uiState.value.draft.forms.isNotEmpty())
-      assertTrue(state.surveyEditor.uiState.value.draft.datasets.isNotEmpty())
+      assertTrue(state.surveyEditor.uiState.value.survey.draft.forms.isNotEmpty())
+      assertTrue(state.surveyEditor.uiState.value.survey.draft.datasets.isNotEmpty())
 
       // Simulate the 1.5s debounced working-copy autosave completing against the server while the
       // user is still in the wizard.

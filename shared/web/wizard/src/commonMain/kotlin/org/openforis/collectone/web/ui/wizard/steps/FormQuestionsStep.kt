@@ -100,7 +100,7 @@ internal fun FormQuestionsStepContent(
 ) {
   val forms = editorUiState.forms
   val primaryForm = uiState.formQuestions.primaryForm ?: forms.firstOrNull()
-  val section = editorUiState.section
+  val section = editorUiState.session.section
   val selectedDataset =
     (section as? SurveyEditorSection.Dataset)?.let { s ->
       editorUiState.datasets.firstOrNull { it.key == s.key }
@@ -192,7 +192,7 @@ private fun FormQuestionsAddDialogs(
     AddFormDialog(
       actions = editorActions,
       onDismiss = onDismissAddForm,
-      library = editorUiState.library,
+      library = editorUiState.context.library,
     )
   }
   if (showAddMapLayer) {
@@ -207,7 +207,7 @@ private fun FormQuestionsAddDialogs(
     org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog(
       actions = editorActions,
       onDismiss = onDismissAddDataTable,
-      library = editorUiState.library,
+      library = editorUiState.context.library,
       onAddFromTemplate = { editorActions.addFormFromTemplate(it, openDataset = true) },
     )
   }

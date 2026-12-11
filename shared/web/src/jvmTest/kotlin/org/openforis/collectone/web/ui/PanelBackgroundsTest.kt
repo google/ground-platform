@@ -326,7 +326,7 @@ class PanelBackgroundsTest {
 
       // Form editor main canvas area above the flow cards (just below the FormEditorToolbar).
       val toolbarTextBounds = onNodeWithText("Form settings").getUnclippedBoundsInRoot()
-      val sidePanelWidth = state.surveyEditor.uiState.value.sidePanelWidthDp
+      val sidePanelWidth = state.surveyEditor.uiState.value.session.sidePanelWidthDp
       val canvasSampleX = sidePanelWidth + 36f
       val canvasSampleY = toolbarTextBounds.bottom.value + 28f
       assertEquals(

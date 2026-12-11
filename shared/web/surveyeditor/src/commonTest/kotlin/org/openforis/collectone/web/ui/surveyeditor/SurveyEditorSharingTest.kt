@@ -49,7 +49,7 @@ class SurveyEditorSharingTest {
 
     viewModel.removeCollaborator("stranger@example.org")
 
-    assertFalse(viewModel.ui.isDirty)
+    assertFalse(viewModel.ui.session.isDirty)
   }
 
   @Test
@@ -129,6 +129,6 @@ class SurveyEditorSharingTest {
     viewModel.setOrganization(null)
 
     assertEquals(SharingPolicy.RESTRICTED, viewModel.ui.sharing.policy)
-    assertNotNull(viewModel.ui.organizationNotice)
+    assertNotNull(viewModel.ui.session.organizationNotice)
   }
 }

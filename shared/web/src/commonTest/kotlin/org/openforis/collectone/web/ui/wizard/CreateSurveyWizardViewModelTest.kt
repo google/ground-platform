@@ -185,7 +185,7 @@ class CreateSurveyWizardViewModelTest {
     val wizard = state.createSurveyWizard
     wizard.updateTitle("Single-Purpose Survey")
     wizard.nextStep() // MODE_AND_PURPOSE
-    val details = { state.surveyEditor.uiState.value.draft.details }
+    val details = { state.surveyEditor.uiState.value.survey.draft.details }
 
     // EUDR offers starter templates; the first (EUDR) is chosen and presets its program.
     wizard.togglePurposePack("eudr_due_diligence")
@@ -226,7 +226,7 @@ class CreateSurveyWizardViewModelTest {
     val wizard = state.createSurveyWizard
     wizard.updateTitle("UK FRC Survey")
     wizard.nextStep() // MODE_AND_PURPOSE
-    val details = { state.surveyEditor.uiState.value.draft.details }
+    val details = { state.surveyEditor.uiState.value.survey.draft.details }
 
     wizard.togglePurposePack("eudr_due_diligence")
     wizard.selectStarterTemplate("uk_frc")
@@ -279,7 +279,7 @@ class CreateSurveyWizardViewModelTest {
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
     val primaryForm = { assertNotNull(wizard.uiState.value.formQuestions.primaryForm) }
-    val details = { state.surveyEditor.uiState.value.draft.details }
+    val details = { state.surveyEditor.uiState.value.survey.draft.details }
 
     // The user edits the seeded form.
     val formKey = primaryForm().key
@@ -478,7 +478,7 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(listOf("art_trees"), wizard.uiState.value.purpose.offeredProgramIds)
     assertEquals(
       listOf("art_trees"),
-      state.surveyEditor.uiState.value.draft.details.programIds,
+      state.surveyEditor.uiState.value.survey.draft.details.programIds,
     )
     assertEquals(
       WizardMapFeatureSource.SAMPLE_PLOTS,
@@ -507,7 +507,7 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(listOf("art_trees"), wizard.uiState.value.purpose.offeredProgramIds)
     assertEquals(
       listOf("art_trees"),
-      state.surveyEditor.uiState.value.draft.details.programIds,
+      state.surveyEditor.uiState.value.survey.draft.details.programIds,
     )
     assertEquals(
       WizardMapFeatureSource.SAMPLE_PLOTS,
@@ -559,7 +559,7 @@ class CreateSurveyWizardViewModelTest {
     assertNotNull(wizard.uiState.value.area.surveyArea)
     assertEquals(
       SharingPolicy.ORGANIZATION,
-      state.surveyEditor.uiState.value.draft.sharing.policy,
+      state.surveyEditor.uiState.value.survey.draft.sharing.policy,
     )
   }
 

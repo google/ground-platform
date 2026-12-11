@@ -72,7 +72,7 @@ class AddDatasetFromTemplateDialogTest {
       waitForIdle()
 
       assertTrue(dismissed)
-      val section = editor.ui.section as? SurveyEditorSection.Dataset
+      val section = editor.ui.session.section as? SurveyEditorSection.Dataset
       assertNotNull(section)
       val layer = assertNotNull(editor.ui.dataset(section.key))
       assertEquals(DatasetKind.MAP_LAYER, layer.kind)
@@ -93,7 +93,7 @@ class AddDatasetFromTemplateDialogTest {
           AddDataTableDialog(
             actions = editor,
             onDismiss = { dismissed = true },
-            library = state.library,
+            library = state.context.library,
             onAddFromTemplate = { editor.addFormFromTemplate(it, openDataset = true) },
           )
         }
@@ -110,7 +110,7 @@ class AddDatasetFromTemplateDialogTest {
       waitForIdle()
 
       assertTrue(dismissed)
-      val section = editor.ui.section as? SurveyEditorSection.Dataset
+      val section = editor.ui.session.section as? SurveyEditorSection.Dataset
       assertNotNull(section)
       val table = assertNotNull(editor.ui.dataset(section.key))
       assertEquals(DatasetKind.DATA_TABLE, table.kind)

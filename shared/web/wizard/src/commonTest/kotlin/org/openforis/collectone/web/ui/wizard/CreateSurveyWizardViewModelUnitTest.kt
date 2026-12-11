@@ -173,10 +173,10 @@ class CreateSurveyWizardViewModelUnitTest {
 
     wizard.applyCareSovereigntyDefaults()
     assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
-    assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.draft.sharing.policy)
+    assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.survey.draft.sharing.policy)
     assertEquals(
       PeerDataVisibility.OWN_ONLY,
-      f.surveyEditor.uiState.value.draft.sharing.peerDataVisibility,
+      f.surveyEditor.uiState.value.survey.draft.sharing.peerDataVisibility,
     )
     assertTrue(wizard.uiState.value.sharing.collectorConsentRequired)
 
@@ -261,7 +261,7 @@ class CreateSurveyWizardViewModelUnitTest {
     val f = Fixture(store)
     val wizard = f.wizard
     wizard.startWizard(kfs)
-    assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.draft.sharing.policy)
+    assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.survey.draft.sharing.policy)
 
     wizard.updateTitle("Coop Survey")
     wizard.togglePurposePack("eudr_due_diligence")
@@ -472,11 +472,11 @@ class CreateSurveyWizardViewModelUnitTest {
     val sourceId = assertNotNull(wizard.uiState.value.overview.copySourceSurveyId)
     val source = runDirect { f.editorRepo.getDraft(sourceId) }
     assertTrue(source.forms.isNotEmpty())
-    assertTrue(f.surveyEditor.uiState.value.draft.forms.isEmpty())
+    assertTrue(f.surveyEditor.uiState.value.survey.draft.forms.isEmpty())
 
     wizard.nextStep()
 
-    val copied = f.surveyEditor.uiState.value.draft
+    val copied = f.surveyEditor.uiState.value.survey.draft
     assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
     assertEquals(source.forms.map { it.form.title }, copied.forms.map { it.form.title })
     assertEquals(source.datasets.map { it.id }, copied.datasets.map { it.id })
@@ -487,6 +487,6 @@ class CreateSurveyWizardViewModelUnitTest {
     f.surveyEditor.deleteForm(copied.forms.first().key)
     wizard.previousStep()
     wizard.nextStep()
-    assertEquals(copied.forms.size - 1, f.surveyEditor.uiState.value.draft.forms.size)
+    assertEquals(copied.forms.size - 1, f.surveyEditor.uiState.value.survey.draft.forms.size)
   }
 }

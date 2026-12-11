@@ -56,7 +56,7 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
   return WebAppHeaderUiState(
     saveStatus =
       headerSaveStatus(
-        isSavingLocally = surveyEditorUiState.isSaving || isSavingOrganizations(),
+        isSavingLocally = surveyEditorUiState.session.isSaving || isSavingOrganizations(),
         outbox = outboxSaveStatus,
         // A rejected edit isn't retried (canRetry is false); the header says so until dismissed.
         hasUnacknowledgedRejection = backendError?.canRetry == false,

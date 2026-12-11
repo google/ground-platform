@@ -101,19 +101,19 @@ class SurveyEditorDatasetImportTest {
     assertEquals(DatasetKind.MAP_LAYER, layer.kind)
     assertEquals(GeometryType.POINT, layer.geometryType)
     assertEquals(listOf(LatLng(-0.41, 36.93)), layer.rows.first().geometry)
-    assertEquals(SurveyEditorSection.Dataset(key), viewModel.ui.section)
+    assertEquals(SurveyEditorSection.Dataset(key), viewModel.ui.session.section)
     assertTrue(viewModel.ui.hasUnpublishedChanges)
   }
 
   @Test
   fun importMapLayer_withoutSelecting_staysOnTheCurrentSection() {
     val viewModel = surveyEditorViewModel()
-    val sectionBefore = viewModel.ui.section
+    val sectionBefore = viewModel.ui.session.section
 
     val key = viewModel.importMapLayer(wellsLayer, selectAfterImport = false)
 
     assertNotNull(viewModel.ui.datasets.singleOrNull { it.key == key })
-    assertEquals(sectionBefore, viewModel.ui.section)
+    assertEquals(sectionBefore, viewModel.ui.session.section)
   }
 
   @Test

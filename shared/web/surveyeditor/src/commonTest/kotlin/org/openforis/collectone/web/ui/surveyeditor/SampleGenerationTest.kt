@@ -108,7 +108,7 @@ class SampleGenerationTest {
     assertTrue(state.ui.canGenerateSamplePlots)
     val key = state.addSamplePlotsLayer()
     val dataset = state.dataset(key)
-    assertEquals(SurveyEditorSection.Dataset(key), state.ui.section)
+    assertEquals(SurveyEditorSection.Dataset(key), state.ui.session.section)
     assertTrue(dataset.isGenerated)
     assertEquals(SampleAreaSource.SurveyArea, dataset.generator?.areaSource)
     assertEquals(SamplePlotProperties.PLOT_ID, dataset.keyProperty)
@@ -145,7 +145,7 @@ class SampleGenerationTest {
     assertEquals(outcome.plotCount, lastRun.featureCount)
     assertEquals(state.datasets.currentInputHash(dataset), lastRun.inputHash)
     assertFalse(state.isDesignStale(dataset))
-    assertNull(state.ui.generation)
+    assertNull(state.ui.sampling.generation)
     // No sample generation error is reported on top of the validation issues.
     assertEquals(state.ui.datasetIssues(dataset).size, state.ui.datasetIssueCount(dataset))
   }
@@ -263,7 +263,7 @@ class SampleGenerationTest {
     assertEquals(SampleGenerationOutcome.Cancelled, outcome)
     assertTrue(state.dataset(key).rows.isEmpty())
     assertNull(state.dataset(key).generator?.lastRun)
-    assertNull(state.ui.generation)
+    assertNull(state.ui.sampling.generation)
   }
 
   @Test
@@ -281,7 +281,7 @@ class SampleGenerationTest {
       state.ui.datasetIssueCount(state.dataset(key)),
     )
     assertTrue(state.dataset(key).rows.isEmpty())
-    assertNull(state.ui.generation)
+    assertNull(state.ui.sampling.generation)
   }
 
   @Test
@@ -340,7 +340,7 @@ class SampleGenerationTest {
     assertEquals(DatasetKind.MAP_LAYER, dataset.kind)
     assertEquals(2, dataset.rows.size)
     assertEquals(3, dataset.rows.first().geometry.size)
-    assertEquals(SurveyEditorSection.Dataset(key), state.ui.section)
+    assertEquals(SurveyEditorSection.Dataset(key), state.ui.session.section)
     // The imported polygons can now provide strata.
     assertTrue(state.ui.strataLayers.any { it.key == key })
   }
@@ -386,14 +386,14 @@ class SampleGenerationTest {
     val key = state.addGridLayer()
     state.setSurveyArea(null)
     assertIs<SampleGenerationOutcome.Failed>(state.generateSample(key))
-    assertTrue(state.ui.generationErrors.containsKey(key))
+    assertTrue(state.ui.sampling.generationErrors.containsKey(key))
 
     state.uiState.test {
-      assertTrue(awaitItem().generationErrors.containsKey(key))
+      assertTrue(awaitItem().sampling.generationErrors.containsKey(key))
       state.discardChanges()
       val cleared = awaitItem()
-      assertTrue(cleared.generationErrors.isEmpty())
-      assertFalse(cleared.isDirty)
+      assertTrue(cleared.sampling.generationErrors.isEmpty())
+      assertFalse(cleared.session.isDirty)
       expectNoEvents()
     }
   }
@@ -428,7 +428,7 @@ class SampleGenerationTest {
       state.publish()
       // Drain emissions until saving is parked at the repository gate with the error recorded.
       var saving = awaitItem()
-      while (!saving.isSaving || !saving.generationErrors.containsKey(key)) {
+      while (!saving.session.isSaving || !saving.sampling.generationErrors.containsKey(key)) {
         saving = awaitItem()
       }
       expectNoEvents()
@@ -438,9 +438,9 @@ class SampleGenerationTest {
       // first emission after saving finishes already has generationErrors empty (never an
       // intermediate state with isSaving=false and stale errors).
       val finished = awaitItem()
-      assertFalse(finished.isSaving)
-      assertTrue(finished.generationErrors.isEmpty())
-      assertFalse(finished.isDirty)
+      assertFalse(finished.session.isSaving)
+      assertTrue(finished.sampling.generationErrors.isEmpty())
+      assertFalse(finished.session.isDirty)
       cancelAndIgnoreRemainingEvents()
     }
   }

@@ -95,7 +95,10 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 fun LanguageSelectorSection(uiState: SurveyEditorUiState, actions: SurveyDetailsActions) =
   LanguageSelectorSection(
     uiState =
-      SurveyDetailsUiState(details = uiState.details, lifecycleState = uiState.lifecycleState),
+      SurveyDetailsUiState(
+        details = uiState.details,
+        lifecycleState = uiState.survey.lifecycleState,
+      ),
     actions = actions,
   )
 

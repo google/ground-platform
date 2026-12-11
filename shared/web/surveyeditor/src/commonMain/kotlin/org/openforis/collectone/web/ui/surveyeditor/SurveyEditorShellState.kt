@@ -55,30 +55,43 @@ internal fun buildShellUiState(
       canManageLibrary = capabilities.canManageLibrary,
     )
   return SurveyEditorUiState(
-    surveyId = activeSurveyId,
-    opened = opened,
-    draft = draft,
-    organizations = base.organizations,
-    signedInUserEmail = base.signedInUserEmail,
-    localPlaces = base.localPlaces.takeUnless { capabilities.hasLiveGeocoder }.orEmpty(),
-    submissionCountByDatasetId = active.submissionCounts.takeIf { dataMatchesSession }.orEmpty(),
-    library = libraryContext,
-    lifecycleState = lifecycleState,
-    closedAt = active.survey?.closedAt.takeIf { dataMatchesSession },
-    canManageSurvey =
-      canManageSurveyFor(active, editing, draft, base.signedInUserEmail, base.organizations),
-    activity = active.activity.takeIf { dataMatchesSession }.orEmpty(),
-    isDirty = editing.draft != null && draft != opened,
-    isPromptingWorkingCopy = editing.isPromptingWorkingCopy && hasChanges && !isReadOnly,
-    isSaving = editing.isSaving,
-    section = editing.section,
-    sidePanelWidthDp = panelWidth,
-    generation = editing.generation,
-    generationErrors = editing.generationErrors.mapValues { (_, err) -> err.toEditorText() },
-    organizationNotice = editing.notice?.toEditorText(),
-    outcomeCard = outcome?.takeIf { it.surveyId == activeSurveyId },
-    lazyLoadedProperties = capabilities.hasLazyLoadedProperties,
-    datasetUndoRedo = editing.datasetUndoRedo,
+    survey =
+      SurveyEditorSurveyState(
+        surveyId = activeSurveyId,
+        opened = opened,
+        draft = draft,
+        submissionCountByDatasetId =
+          active.submissionCounts.takeIf { dataMatchesSession }.orEmpty(),
+        lifecycleState = lifecycleState,
+        closedAt = active.survey?.closedAt.takeIf { dataMatchesSession },
+        canManageSurvey =
+          canManageSurveyFor(active, editing, draft, base.signedInUserEmail, base.organizations),
+        activity = active.activity.takeIf { dataMatchesSession }.orEmpty(),
+      ),
+    context =
+      SurveyEditorContextState(
+        organizations = base.organizations,
+        signedInUserEmail = base.signedInUserEmail,
+        localPlaces = base.localPlaces.takeUnless { capabilities.hasLiveGeocoder }.orEmpty(),
+        library = libraryContext,
+        lazyLoadedProperties = capabilities.hasLazyLoadedProperties,
+      ),
+    session =
+      SurveyEditorSessionState(
+        isDirty = editing.draft != null && draft != opened,
+        isPromptingWorkingCopy = editing.isPromptingWorkingCopy && hasChanges && !isReadOnly,
+        isSaving = editing.isSaving,
+        section = editing.section,
+        sidePanelWidthDp = panelWidth,
+        organizationNotice = editing.notice?.toEditorText(),
+        outcomeCard = outcome?.takeIf { it.surveyId == activeSurveyId },
+        datasetUndoRedo = editing.datasetUndoRedo,
+      ),
+    sampling =
+      SampleGenerationState(
+        generation = editing.generation,
+        generationErrors = editing.generationErrors.mapValues { (_, err) -> err.toEditorText() },
+      ),
   )
 }
 

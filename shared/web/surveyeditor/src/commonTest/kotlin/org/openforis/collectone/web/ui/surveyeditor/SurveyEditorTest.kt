@@ -64,12 +64,12 @@ class SurveyEditorTest {
     state.updateDataset(plots.key) { it.copy(style = it.style.copy(iconName = "flag")) }
 
     assertTrue(state.ui.hasUnpublishedChanges)
-    val draft = state.ui.draft
+    val draft = state.ui.survey.draft
     assertEquals("flag", draft.datasets.first { it.key == plots.key }.style.iconName)
-    assertEquals(draft, surveyEditorViewModel(draft).ui.draft)
+    assertEquals(draft, surveyEditorViewModel(draft).ui.survey.draft)
 
     state.updateDataset(plots.key) { it.copy(style = it.style.copy(iconName = null)) }
-    assertNull(state.ui.draft.datasets.first { it.key == plots.key }.style.iconName)
+    assertNull(state.ui.survey.draft.datasets.first { it.key == plots.key }.style.iconName)
   }
 
   @Test
@@ -107,7 +107,7 @@ class SurveyEditorTest {
   fun deletingLastOfKind_returnsToDetails() {
     val state = surveyEditorViewModel()
     state.ui.dataTables.map { it.key }.forEach { state.deleteDataset(it) }
-    assertIs<SurveyEditorSection.Details>(state.ui.section)
+    assertIs<SurveyEditorSection.Details>(state.ui.session.section)
   }
 
   @Test

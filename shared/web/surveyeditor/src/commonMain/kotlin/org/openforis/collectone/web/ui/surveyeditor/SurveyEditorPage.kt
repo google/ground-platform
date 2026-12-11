@@ -162,7 +162,7 @@ fun SurveyEditorPage(
       uiState.readOnlyMessage?.let { message ->
         ReadOnlyBanner(stringResource(message), uiState, shellActions.lifecycle)
       }
-      uiState.outcomeCard?.let { card ->
+      uiState.session.outcomeCard?.let { card ->
         SurveyOutcomeCard(
           card = card,
           actions = shellActions.outcome,
@@ -173,7 +173,7 @@ fun SurveyEditorPage(
       ChoiceDatasetCreationDialogs(
         state = choiceDatasetCreation,
         uiState = state.datasets,
-        library = uiState.library,
+        library = uiState.context.library,
         datasetActions = contentActions.dataset,
         samplePlotActions = contentActions.samplePlot,
         plotReviewActions = contentActions.plotReview,
@@ -182,7 +182,7 @@ fun SurveyEditorPage(
         navigationActions = shellActions.navigation,
       )
 
-      if (isLoading && uiState.surveyId.isBlank()) {
+      if (isLoading && uiState.survey.surveyId.isBlank()) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
           CircularProgressIndicator()
         }
@@ -194,10 +194,10 @@ fun SurveyEditorPage(
             formCatalogActions = contentActions.formCatalog,
             datasetActions = contentActions.dataset,
             samplePlotActions = contentActions.samplePlot,
-            modifier = Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
+            modifier = Modifier.width(uiState.session.sidePanelWidthDp.dp).fillMaxHeight(),
           )
           SidePanelSeparator(
-            widthDp = uiState.sidePanelWidthDp,
+            widthDp = uiState.session.sidePanelWidthDp,
             onWidthChange = shellActions.navigation::updateSidePanelWidth,
             modifier = Modifier.width(SidePanelSeparatorWidth).fillMaxHeight(),
           )
@@ -230,7 +230,7 @@ private fun SurveyEditorSectionContent(
   isDarkTheme: Boolean,
 ) {
   val uiState = state.editor
-  when (val section = uiState.section) {
+  when (val section = uiState.session.section) {
     SurveyEditorSection.Details ->
       SurveyDetailsPane(
         uiState = state.details,

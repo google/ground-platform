@@ -106,7 +106,7 @@ fun AddMapLayerDialog(
 ) =
   AddMapLayerDialog(
     uiState = uiState.toDatasetsUiState(),
-    library = uiState.library,
+    library = uiState.context.library,
     datasetActions = actions,
     samplePlotActions = actions,
     formCatalogActions = actions,

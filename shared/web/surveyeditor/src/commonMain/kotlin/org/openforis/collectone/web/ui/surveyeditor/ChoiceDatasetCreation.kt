@@ -92,7 +92,7 @@ fun ChoiceDatasetCreationDialogs(
   ChoiceDatasetCreationDialogs(
     state = state,
     uiState = uiState.toDatasetsUiState(),
-    library = uiState.library,
+    library = uiState.context.library,
     datasetActions = actions,
     samplePlotActions = actions,
     plotReviewActions = actions,

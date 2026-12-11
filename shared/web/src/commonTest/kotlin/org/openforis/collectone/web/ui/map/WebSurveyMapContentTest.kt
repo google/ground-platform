@@ -47,7 +47,7 @@ class WebSurveyMapContentTest {
     state.dataHolder.launch {
       state.dataHolder.surveyEditorRepository.saveDraft(
         state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-        editor.ui.draft,
+        editor.ui.survey.draft,
       )
     }
 
@@ -139,7 +139,7 @@ class WebSurveyMapContentTest {
     state.dataHolder.launch {
       state.dataHolder.surveyEditorRepository.saveDraft(
         state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-        editor.ui.draft,
+        editor.ui.survey.draft,
       )
     }
 

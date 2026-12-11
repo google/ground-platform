@@ -164,7 +164,7 @@ class SurveyEditorViewModel(
 
   private val libraryContext =
     uiState
-      .map { it.library }
+      .map { it.context.library }
       .distinctUntilChanged()
       .stateIn(scope, SharingStarted.Eagerly, FormLibraryContext())
 
@@ -321,7 +321,11 @@ class SurveyEditorViewModel(
       return
     }
     if (current.canPublish) {
-      publishValidatedDraft(current.draft, current.opened, current.organizations)
+      publishValidatedDraft(
+        current.survey.draft,
+        current.survey.opened,
+        current.context.organizations,
+      )
     }
   }
 
@@ -361,8 +365,10 @@ class SurveyEditorViewModel(
 
   override fun deleteSurvey() {
     val current = uiState.value
-    val surveyId = current.surveyId
-    if (draftEditing.session.value.isSaving || !current.canManageSurvey || surveyId.isBlank())
+    val surveyId = current.survey.surveyId
+    if (
+      draftEditing.session.value.isSaving || !current.survey.canManageSurvey || surveyId.isBlank()
+    )
       return
     val discardedSurveyId = draftSession.dropEdits()
     outcomeCard.dismiss()
@@ -405,8 +411,8 @@ class SurveyEditorViewModel(
     val lifecycle = surveyLifecycle ?: return
     if (
       draftEditing.session.value.isSaving ||
-        !current.canManageSurvey ||
-        current.lifecycleState == state
+        !current.survey.canManageSurvey ||
+        current.survey.lifecycleState == state
     ) {
       return
     }
@@ -414,7 +420,7 @@ class SurveyEditorViewModel(
       navigateToFirstIssue(current)
       return
     }
-    val surveyId = current.surveyId
+    val surveyId = current.survey.surveyId
     val discardedSurveyId =
       if (state == SurveyLifecycleState.CLOSED || state == SurveyLifecycleState.ARCHIVED) {
         draftSession.dropEdits()
@@ -424,7 +430,7 @@ class SurveyEditorViewModel(
       }
     val shouldSave =
       state == SurveyLifecycleState.PUBLISHED &&
-        (current.canPublish || current.draft.datasets.any(sampleGenerator::needsGeneration))
+        (current.canPublish || current.survey.draft.datasets.any(sampleGenerator::needsGeneration))
     scope.launch {
       if (discardedSurveyId != null) {
         surveyEditorRepository.discardWorkingCopy(discardedSurveyId)

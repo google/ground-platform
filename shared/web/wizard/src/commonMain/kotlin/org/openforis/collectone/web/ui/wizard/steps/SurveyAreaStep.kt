@@ -113,7 +113,7 @@ internal fun SurveyAreaStepContent(
       SurveyAreaSection(
         uiState = editorUiState,
         actions = editorActions,
-        localPlaces = editorUiState.localPlaces,
+        localPlaces = editorUiState.context.localPlaces,
         searchPlaces = editorActions::searchPlaces,
         isError = uiState.area.isSurveyAreaInvalid,
       )
@@ -136,8 +136,8 @@ private fun SurveyImagerySourcesCard(
   val orgImagery =
     uiState.overview.selectedOrganization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
   val globalImagery =
-    (editorUiState.organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
-        ?: editorUiState.organizations.firstOrNull { it.isSynthetic })
+    (editorUiState.context.organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
+        ?: editorUiState.context.organizations.firstOrNull { it.isSynthetic })
       ?.imagerySources
       .orEmpty()
 

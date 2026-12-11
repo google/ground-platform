@@ -69,14 +69,17 @@ class SurveyEditorViewModelTest {
   @Test
   fun initialState_showsTheLiveDraft_withNothingToPublish() {
     val f = Fixture()
-    assertEquals(f.draft, f.uiState.draft)
-    assertEquals(f.draft, f.uiState.opened)
-    assertFalse(f.uiState.isDirty)
+    assertEquals(f.draft, f.uiState.survey.draft)
+    assertEquals(f.draft, f.uiState.survey.opened)
+    assertFalse(f.uiState.session.isDirty)
     assertFalse(f.uiState.hasUnpublishedChanges)
     assertFalse(f.uiState.canPublish)
     assertEquals(0, f.uiState.issueCount)
-    assertIs<SurveyEditorSection.Details>(f.uiState.section)
-    assertEquals(SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertIs<SurveyEditorSection.Details>(f.uiState.session.section)
+    assertEquals(
+      SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
+      f.uiState.session.sidePanelWidthDp,
+    )
   }
 
   @Test
@@ -92,21 +95,21 @@ class SurveyEditorViewModelTest {
   fun firstEdit_freezesTheOpenedSnapshot() {
     val f = Fixture()
     f.viewModel.updateDetails { it.copy(title = "Edited") }
-    assertTrue(f.uiState.isDirty)
+    assertTrue(f.uiState.session.isDirty)
     assertTrue(f.uiState.hasUnpublishedChanges)
-    assertEquals(f.draft, f.uiState.opened)
+    assertEquals(f.draft, f.uiState.survey.opened)
 
     // Repository changes no longer show through while there are edits.
     f.repository.drafts.value = f.draft.copy(details = f.draft.details.copy(title = "Elsewhere"))
     assertEquals("Edited", f.uiState.details.title)
-    assertEquals(f.draft, f.uiState.opened)
+    assertEquals(f.draft, f.uiState.survey.opened)
   }
 
   @Test
   fun noOpEdit_doesNotStartASession() {
     val f = Fixture()
     f.viewModel.updateDetails { it }
-    assertFalse(f.uiState.isDirty)
+    assertFalse(f.uiState.session.isDirty)
   }
 
   @Test
@@ -120,8 +123,8 @@ class SurveyEditorViewModelTest {
       val (saved, previous) = f.repository.saved.single()
       assertEquals("Edited", saved.details.title)
       assertEquals(f.draft, previous)
-      assertFalse(f.uiState.isDirty)
-      assertFalse(f.uiState.isSaving)
+      assertFalse(f.uiState.session.isDirty)
+      assertFalse(f.uiState.session.isSaving)
       assertFalse(f.uiState.hasUnpublishedChanges)
       assertEquals("Edited", f.uiState.details.title)
       assertEquals(SurveyEditorEvent.Published, awaitItem())
@@ -135,10 +138,10 @@ class SurveyEditorViewModelTest {
     val added = assertNotNull(f.uiState.selectedDataset)
     f.viewModel.events.test {
       f.viewModel.close()
-      assertFalse(f.uiState.isDirty)
+      assertFalse(f.uiState.session.isDirty)
       assertNull(f.uiState.dataset(added.key))
       // The selection pointed at a discarded dataset, so it falls back to Details.
-      assertIs<SurveyEditorSection.Details>(f.uiState.section)
+      assertIs<SurveyEditorSection.Details>(f.uiState.session.section)
       assertEquals(SurveyEditorEvent.Closed, awaitItem())
       assertTrue(f.repository.saved.isEmpty())
     }
@@ -150,7 +153,7 @@ class SurveyEditorViewModelTest {
     f.viewModel.select(SurveyEditorSection.Form("f1"))
     f.viewModel.updateDetails { it.copy(title = "Edited") }
     f.viewModel.discardChanges()
-    assertEquals(SurveyEditorSection.Form("f1"), f.uiState.section)
+    assertEquals(SurveyEditorSection.Form("f1"), f.uiState.session.section)
     assertEquals(f.draft.details.title, f.uiState.details.title)
   }
 
@@ -178,7 +181,7 @@ class SurveyEditorViewModelTest {
   fun formQuestionEdits_syncLinkedDatasets() {
     val f = Fixture()
     f.viewModel.addForm()
-    val formKey = (f.uiState.section as SurveyEditorSection.Form).key
+    val formKey = (f.uiState.session.section as SurveyEditorSection.Form).key
     val linked = f.uiState.datasets.single { it.linkedFormKey == formKey }
     assertEquals(DatasetKind.DATA_TABLE, linked.kind)
 
@@ -196,7 +199,7 @@ class SurveyEditorViewModelTest {
       Res.string.surveyeditor_invite_invalid_email,
       f.viewModel.inviteCollaborator("nope", CollaboratorRole.DATA_COLLECTOR),
     )
-    assertFalse(f.uiState.isDirty)
+    assertFalse(f.uiState.session.isDirty)
     assertNull(f.viewModel.inviteCollaborator("new@example.org", CollaboratorRole.DATA_COLLECTOR))
     assertTrue(f.uiState.sharing.collaborators.any { it.email == "new@example.org" })
   }
@@ -207,20 +210,20 @@ class SurveyEditorViewModelTest {
     f.viewModel.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
     f.viewModel.setOrganization(null)
     assertEquals(SharingPolicy.RESTRICTED, f.uiState.sharing.policy)
-    assertNotNull(f.uiState.organizationNotice)
+    assertNotNull(f.uiState.session.organizationNotice)
     f.viewModel.dismissOrganizationNotice()
-    assertNull(f.uiState.organizationNotice)
+    assertNull(f.uiState.session.organizationNotice)
   }
 
   @Test
   fun sidePanelWidth_isClamped() {
     val f = Fixture()
     f.viewModel.updateSidePanelWidth(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP - 100f)
-    assertEquals(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertEquals(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP, f.uiState.session.sidePanelWidthDp)
     f.viewModel.updateSidePanelWidth(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP + 100f)
-    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.session.sidePanelWidthDp)
     f.viewModel.updateSidePanelWidth(Float.NaN)
-    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertEquals(SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.session.sidePanelWidthDp)
   }
 
   @Test
@@ -229,8 +232,8 @@ class SurveyEditorViewModelTest {
     f.viewModel.select(SurveyEditorSection.Sharing)
     f.viewModel.updateDetails { it.copy(title = "Edited") }
     f.viewModel.reset()
-    assertFalse(f.uiState.isDirty)
-    assertIs<SurveyEditorSection.Details>(f.uiState.section)
+    assertFalse(f.uiState.session.isDirty)
+    assertIs<SurveyEditorSection.Details>(f.uiState.session.section)
   }
 
   @Test
@@ -238,10 +241,10 @@ class SurveyEditorViewModelTest {
     val store = seededStore()
     val viewModel = seededSurveyEditorViewModel(store)
     val surveys = SurveyRepositoryImpl(store)
-    val activeId = viewModel.uiState.value.surveyId
+    val activeId = viewModel.uiState.value.survey.surveyId
     assertTrue(activeId.isNotBlank())
     assertEquals(activeId, viewModel.uiState.value.details.surveyId)
-    assertTrue(viewModel.uiState.value.organizations.isNotEmpty())
+    assertTrue(viewModel.uiState.value.context.organizations.isNotEmpty())
 
     viewModel.updateDetails { it.copy(title = "Published title") }
     viewModel.publish()
@@ -251,16 +254,16 @@ class SurveyEditorViewModelTest {
     // Switching the active survey starts a fresh session on that survey's draft.
     val otherId = runNow { surveys.getSurveys().first { it.id != activeId }.id }
     runNow { surveys.setActiveSurveyId(otherId) }
-    assertEquals(otherId, viewModel.uiState.value.surveyId)
+    assertEquals(otherId, viewModel.uiState.value.survey.surveyId)
     assertEquals(otherId, viewModel.uiState.value.details.surveyId)
-    assertFalse(viewModel.uiState.value.isDirty)
+    assertFalse(viewModel.uiState.value.session.isDirty)
   }
 
   @Test
   fun formEditorUndoRedo_rewindsAndReplaysSurveyDraftAndLinkedDatasets() {
     val f = Fixture()
     f.viewModel.addForm()
-    val formKey = (f.uiState.section as SurveyEditorSection.Form).key
+    val formKey = (f.uiState.session.section as SurveyEditorSection.Form).key
     val linked = f.uiState.datasets.single { it.linkedFormKey == formKey }
     assertEquals(DatasetKind.DATA_TABLE, linked.kind)
 
@@ -319,11 +322,11 @@ class SurveyEditorViewModelTest {
   @Test
   fun surveyEditorMutation_betweenRewindsAndReplaysCompositeSurveyChanges() {
     val f = Fixture()
-    val before = f.uiState.draft
+    val before = f.uiState.survey.draft
     f.viewModel.updateDetails { it.copy(title = "Updated Survey Title") }
     f.viewModel.addForm()
     f.viewModel.addDataset(DatasetKind.DATA_TABLE)
-    val after = f.uiState.draft
+    val after = f.uiState.survey.draft
 
     val mutation = assertNotNull(SurveyEditorMutation.between(before, after, formKey = "f1"))
     assertTrue(mutation.steps.isNotEmpty())
@@ -338,15 +341,29 @@ class SurveyEditorViewModelTest {
     assertEquals(
       Res.string.surveyeditor_save_changes,
       f.uiState
-        .copy(lifecycleState = org.openforis.collectone.app.domain.model.SurveyLifecycleState.DRAFT)
+        .let {
+          it.copy(
+            survey =
+              it.survey.copy(
+                lifecycleState =
+                  org.openforis.collectone.app.domain.model.SurveyLifecycleState.DRAFT
+              )
+          )
+        }
         .saveActionLabel,
     )
     assertEquals(
       Res.string.surveyeditor_republish,
       f.uiState
-        .copy(
-          lifecycleState = org.openforis.collectone.app.domain.model.SurveyLifecycleState.PUBLISHED
-        )
+        .let {
+          it.copy(
+            survey =
+              it.survey.copy(
+                lifecycleState =
+                  org.openforis.collectone.app.domain.model.SurveyLifecycleState.PUBLISHED
+              )
+          )
+        }
         .saveActionLabel,
     )
   }
@@ -367,9 +384,11 @@ class SurveyEditorViewModelTest {
     f.viewModel.addForm()
     f.viewModel.events.test {
       f.viewModel.publish()
-      assertNotNull(f.uiState.organizationNotice)
+      assertNotNull(f.uiState.session.organizationNotice)
       val notice =
-        assertIs<UiText.Plural>(assertIs<EditorText.Localized>(f.uiState.organizationNotice).text)
+        assertIs<UiText.Plural>(
+          assertIs<EditorText.Localized>(f.uiState.session.organizationNotice).text
+        )
       assertEquals(AppRes.plurals.domain_quota_max_forms, notice.resource)
       assertEquals(listOf<Any>(3, 1), notice.args.take(2))
       expectNoEvents()
@@ -380,7 +399,7 @@ class SurveyEditorViewModelTest {
   fun createDatasetForChoiceQuestion_createsDatasetAndBindsToFormQuestionWithoutLeavingForm() {
     val f = Fixture()
     f.viewModel.addForm()
-    val formKey = (f.uiState.section as SurveyEditorSection.Form).key
+    val formKey = (f.uiState.session.section as SurveyEditorSection.Form).key
     val editor = f.viewModel.formEditor(formKey)
     editor.questions.addQuestion(EditorQuestionType.SELECT_ONE)
     val qIndex = editor.ui.form.questions.lastIndex
@@ -396,7 +415,7 @@ class SurveyEditorViewModelTest {
     assertEquals(ChoiceSource.MAP_LAYER, choiceQuestion.choiceSource)
     assertEquals(createdMapLayer.id, choiceQuestion.choiceDatasetId)
     // Verify user is still on the Form section, not navigated away to Dataset
-    assertEquals(SurveyEditorSection.Form(formKey), f.uiState.section)
+    assertEquals(SurveyEditorSection.Form(formKey), f.uiState.session.section)
 
     // Call from FormEditorViewModel delegate
     editor.choices.createDatasetForChoiceQuestion(qIndex, DatasetKind.DATA_TABLE)
@@ -407,7 +426,7 @@ class SurveyEditorViewModelTest {
     val choiceQuestion2 = updatedForm2.questions[qIndex]
     assertEquals(ChoiceSource.DATA_TABLE, choiceQuestion2.choiceSource)
     assertEquals(createdDataTable.id, choiceQuestion2.choiceDatasetId)
-    assertEquals(SurveyEditorSection.Form(formKey), f.uiState.section)
+    assertEquals(SurveyEditorSection.Form(formKey), f.uiState.session.section)
   }
 
   @Test
@@ -418,23 +437,23 @@ class SurveyEditorViewModelTest {
     f.repository.workingCopyDrafts.value = unsavedWorkingCopy
     f.viewModel.onEditorOpened()
 
-    assertTrue(f.uiState.isPromptingWorkingCopy)
-    assertTrue(f.uiState.isDirty)
+    assertTrue(f.uiState.session.isPromptingWorkingCopy)
+    assertTrue(f.uiState.session.isDirty)
     assertEquals("Unsaved Working Copy", f.uiState.details.title)
 
     f.viewModel.continueWorkingCopy()
-    assertFalse(f.uiState.isPromptingWorkingCopy)
-    assertTrue(f.uiState.isDirty)
+    assertFalse(f.uiState.session.isPromptingWorkingCopy)
+    assertTrue(f.uiState.session.isDirty)
     assertEquals("Unsaved Working Copy", f.uiState.details.title)
 
     // Re-entering the editor when already dirty prompts again.
     f.viewModel.onEditorOpened()
-    assertTrue(f.uiState.isPromptingWorkingCopy)
+    assertTrue(f.uiState.session.isPromptingWorkingCopy)
 
     // Discarding restores the saved draft and clears the working copy.
     f.viewModel.discardChanges()
-    assertFalse(f.uiState.isPromptingWorkingCopy)
-    assertFalse(f.uiState.isDirty)
+    assertFalse(f.uiState.session.isPromptingWorkingCopy)
+    assertFalse(f.uiState.session.isDirty)
     assertEquals(f.draft.details.title, f.uiState.details.title)
     assertNull(f.repository.workingCopyDrafts.value)
   }
@@ -458,14 +477,14 @@ class SurveyEditorViewModelTest {
         editorRepository = editorRepo,
         surveyRepository = surveyRepo,
       )
-    assertTrue(viewModel.ui.isPromptingWorkingCopy)
+    assertTrue(viewModel.ui.session.isPromptingWorkingCopy)
     assertEquals(emptyList(), editorRepo.autosaved)
 
     viewModel.onEditorOpened()
     assertEquals(emptyList(), editorRepo.autosaved)
 
     viewModel.continueWorkingCopy()
-    assertFalse(viewModel.ui.isPromptingWorkingCopy)
+    assertFalse(viewModel.ui.session.isPromptingWorkingCopy)
     assertEquals(emptyList(), editorRepo.autosaved)
 
     // Editing in this session triggers autosave.
@@ -496,23 +515,26 @@ class SurveyEditorViewModelTest {
     viewModel.events.test {
       viewModel.updateDetails { it.copy(title = "Edited") }
       viewModel.publish()
-      assertTrue(viewModel.ui.isSaving)
+      assertTrue(viewModel.ui.session.isSaving)
 
       // The organizer leaves (and comes back) before the save completes.
       viewModel.discardChanges()
       viewModel.onEditorOpened()
-      assertTrue(viewModel.ui.isDirty, "leaving mid-save doesn't drop the edits being saved")
-      assertFalse(viewModel.ui.isPromptingWorkingCopy)
+      assertTrue(
+        viewModel.ui.session.isDirty,
+        "leaving mid-save doesn't drop the edits being saved",
+      )
+      assertFalse(viewModel.ui.session.isPromptingWorkingCopy)
 
       repository.gate.complete(Unit)
       assertEquals("Edited", repository.fake.saved.single().first.details.title)
-      assertFalse(viewModel.ui.isSaving)
-      assertFalse(viewModel.ui.isDirty)
+      assertFalse(viewModel.ui.session.isSaving)
+      assertFalse(viewModel.ui.session.isDirty)
       assertNull(repository.fake.workingCopyDrafts.value)
       assertEquals(SurveyEditorEvent.Published, awaitItem())
 
       viewModel.onEditorOpened()
-      assertFalse(viewModel.ui.isPromptingWorkingCopy)
+      assertFalse(viewModel.ui.session.isPromptingWorkingCopy)
       assertEquals("Edited", viewModel.ui.details.title)
     }
   }

@@ -23,7 +23,7 @@ import org.openforis.collectone.web.ui.text.EditorDefaultNames
 class SurveyDatasetPropertiesTest {
   private val editor = surveyEditorViewModel()
 
-  private fun dataset(key: String) = editor.ui.draft.datasets.first { it.key == key }
+  private fun dataset(key: String) = editor.ui.survey.draft.datasets.first { it.key == key }
 
   @Test
   fun addProperty_addsAUniquelyNamedPropertyWithTheDefaultLabel() {
@@ -76,7 +76,7 @@ class SurveyDatasetPropertiesTest {
     assertEquals(layers, editor.ui.mapLayers.map { it.key })
     assertEquals(
       DatasetKind.DATA_TABLE,
-      editor.ui.draft.datasets.first { it.key == tables.last() }.kind,
+      editor.ui.survey.draft.datasets.first { it.key == tables.last() }.kind,
     )
   }
 }

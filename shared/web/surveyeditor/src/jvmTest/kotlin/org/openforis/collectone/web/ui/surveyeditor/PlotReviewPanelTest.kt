@@ -65,7 +65,7 @@ class PlotReviewPanelTest {
       onNodeWithText(field).assertIsEnabled().performClick()
       waitForIdle()
 
-      assertTrue(PlotReviewWorkflow.setup(editor.ui.draft, key).options.fieldValidation)
+      assertTrue(PlotReviewWorkflow.setup(editor.ui.survey.draft, key).options.fieldValidation)
       fieldOptions.forEach { onNodeWithText(it).assertIsEnabled() }
     }
 
@@ -76,7 +76,10 @@ class PlotReviewPanelTest {
       val key = editor.addSamplePlotsLayer()
       editor.updatePlotReview(key, PlotReviewOptions())
       // A desk-only review of a closed survey: turning field validation on would apply at once.
-      val closed = editor.ui.copy(lifecycleState = SurveyLifecycleState.CLOSED)
+      val closed =
+        editor.ui.let {
+          it.copy(survey = it.survey.copy(lifecycleState = SurveyLifecycleState.CLOSED))
+        }
       setContent {
         MaterialTheme {
           PlotReviewPanel(
@@ -93,7 +96,7 @@ class PlotReviewPanelTest {
       onNodeWithText(field).assertIsNotEnabled().performClick()
       waitForIdle()
 
-      val setup = PlotReviewWorkflow.setup(editor.ui.draft, key)
+      val setup = PlotReviewWorkflow.setup(editor.ui.survey.draft, key)
       assertTrue(setup.isEnabled)
       assertFalse(setup.options.fieldValidation)
     }
@@ -104,7 +107,10 @@ class PlotReviewPanelTest {
       val editor = surveyEditorViewModel()
       val key = editor.addSamplePlotsLayer()
       editor.updatePlotReview(key, PlotReviewOptions(fieldValidation = true))
-      val closed = editor.ui.copy(lifecycleState = SurveyLifecycleState.CLOSED)
+      val closed =
+        editor.ui.let {
+          it.copy(survey = it.survey.copy(lifecycleState = SurveyLifecycleState.CLOSED))
+        }
       setContent {
         MaterialTheme {
           PlotReviewPanel(

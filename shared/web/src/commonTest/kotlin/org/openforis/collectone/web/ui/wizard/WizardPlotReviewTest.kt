@@ -44,7 +44,7 @@ class WizardPlotReviewTest {
     get() = wizard.uiState.value
 
   private val forms: List<SurveyEditorForm>
-    get() = state.surveyEditor.uiState.value.draft.forms
+    get() = state.surveyEditor.uiState.value.survey.draft.forms
 
   private fun form(key: String?) = forms.single { it.key == key }.form
 

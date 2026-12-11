@@ -41,7 +41,10 @@ class SurveyEditorUiStateFormIssuesTest {
 
   @Test
   fun formIssues_reportsTheFormsValidationIssues() {
-    val uiState = SurveyEditorUiState(draft = draftWithDuplicateQuestionName())
+    val uiState =
+      SurveyEditorUiState(
+        survey = SurveyEditorSurveyState(draft = draftWithDuplicateQuestionName())
+      )
 
     val issues = uiState.formIssues(uiState.form("f1")!!)
 
@@ -54,7 +57,10 @@ class SurveyEditorUiStateFormIssuesTest {
 
   @Test
   fun formIssues_isComputedOncePerState() {
-    val uiState = SurveyEditorUiState(draft = draftWithDuplicateQuestionName())
+    val uiState =
+      SurveyEditorUiState(
+        survey = SurveyEditorSurveyState(draft = draftWithDuplicateQuestionName())
+      )
     val entry = uiState.form("f1")!!
 
     assertSame(uiState.formIssues(entry), uiState.formIssues(entry))
@@ -62,17 +68,24 @@ class SurveyEditorUiStateFormIssuesTest {
 
   @Test
   fun formIssues_followsTheDraftOfACopiedState() {
-    val invalid = SurveyEditorUiState(draft = draftWithDuplicateQuestionName())
+    val invalid =
+      SurveyEditorUiState(
+        survey = SurveyEditorSurveyState(draft = draftWithDuplicateQuestionName())
+      )
 
-    val fixed = invalid.copy(draft = SurveyEditorSamples.draft())
+    val fixed = invalid.copy(survey = invalid.survey.copy(draft = SurveyEditorSamples.draft()))
 
     assertEquals(emptyList(), fixed.formIssues(fixed.form("f1")!!))
   }
 
   @Test
   fun issueCount_includesFormIssues() {
-    val valid = SurveyEditorUiState(draft = SurveyEditorSamples.draft())
-    val invalid = SurveyEditorUiState(draft = draftWithDuplicateQuestionName())
+    val valid =
+      SurveyEditorUiState(survey = SurveyEditorSurveyState(draft = SurveyEditorSamples.draft()))
+    val invalid =
+      SurveyEditorUiState(
+        survey = SurveyEditorSurveyState(draft = draftWithDuplicateQuestionName())
+      )
 
     assertEquals(
       valid.issueCount + invalid.formIssues(invalid.form("f1")!!).size,

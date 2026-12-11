@@ -36,14 +36,14 @@ class SurveyEditorLocalPlacesTest {
     val viewModel = viewModel(store, PlacesWithGeocoder(store, hasLiveGeocoder = false))
 
     assertTrue(seededPlaces.isNotEmpty())
-    assertEquals(seededPlaces, viewModel.ui.localPlaces)
+    assertEquals(seededPlaces, viewModel.ui.context.localPlaces)
   }
 
   @Test
   fun withALiveGeocoder_thePickerLeavesTheLocalGazetteerOut() {
     val viewModel = viewModel(store, PlacesWithGeocoder(store, hasLiveGeocoder = true))
 
-    assertEquals(emptyList(), viewModel.ui.localPlaces)
+    assertEquals(emptyList(), viewModel.ui.context.localPlaces)
   }
 
   /** The store's places, reporting [hasLiveGeocoder] instead of the platform's configuration. */

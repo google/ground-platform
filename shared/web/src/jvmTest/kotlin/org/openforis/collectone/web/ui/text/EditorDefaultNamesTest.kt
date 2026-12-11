@@ -94,7 +94,7 @@ class EditorDefaultNamesTest {
     editor.setLanguage("th")
     editor.viewModel.addForm()
 
-    val formKey = (editor.viewModel.uiState.value.section as SurveyEditorSection.Form).key
+    val formKey = (editor.viewModel.uiState.value.session.section as SurveyEditorSection.Form).key
     editor.viewModel.formEditor(formKey).questions.addQuestion(EditorQuestionType.PHOTO)
     val form = assertNotNull(editor.viewModel.uiState.value.form(formKey)).form
     assertEquals("แบบฟอร์มใหม่", form.title)
@@ -121,7 +121,7 @@ class EditorDefaultNamesTest {
     val editor = editorWithSettings()
     editor.setLanguage("km")
 
-    editor.viewModel.openSurveyDraft(editor.viewModel.uiState.value.surveyId, draft)
+    editor.viewModel.openSurveyDraft(editor.viewModel.uiState.value.survey.surveyId, draft)
     editor.viewModel.addDataset(DatasetKind.MAP_LAYER)
 
     assertEquals(

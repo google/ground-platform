@@ -58,81 +58,20 @@ import org.openforis.collectone.web.ui.text.EditorText
  * store; from then on they're frozen until the edits are published or discarded.
  */
 data class SurveyEditorUiState(
-  // --- Data (from the local data store) ---
-  /** ID of the survey being edited (the active survey). */
-  val surveyId: String = "",
-  /** The draft the editor opened, which unpublished edits are compared against. */
-  val opened: SurveyEditorDraft = SurveyEditorDraft.blank(surveyId = ""),
-  /** The draft being edited. */
-  val draft: SurveyEditorDraft = opened,
-  /** All organizations, for the survey's organization picker and header. */
-  val organizations: List<Organization> = emptyList(),
-  val signedInUserEmail: String = "",
-  /**
-   * The local gazetteer, searched by the survey area picker; empty where a live geocoder answers
-   * place searches instead.
-   */
-  val localPlaces: List<SurveyPlaceItem> = emptyList(),
-  /** Submissions that reference each dataset's features, by dataset ID. */
-  val submissionCountByDatasetId: Map<String, Int> = emptyMap(),
-  /**
-   * The survey's resolved library (Purpose Packs, templates, and concepts), who may add to it, and
-   * its purposes' concepts.
-   */
-  val library: FormLibraryContext = FormLibraryContext(),
-  /** Lifecycle state of the survey; closed and archived surveys are read-only. */
-  val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
-  /** When the survey was closed (ISO 8601 UTC), or `null` while it's published. */
-  val closedAt: String? = null,
-  /**
-   * Whether the signed-in user can manage the survey (close, archive, or reopen it); see
-   * [SurveyAccess.canManage].
-   */
-  val canManageSurvey: Boolean = false,
-  /** "Data was used" events recorded for the survey, newest first (the Activity list). */
-  val activity: List<ImpactEvent> = emptyList(),
-
-  // --- Session ---
-  /** Whether [draft] holds edits made since [opened] (even ones that cancel out). */
-  val isDirty: Boolean = false,
-  /**
-   * Whether the editor is prompting the organizer to continue editing or discard a previous unsaved
-   * working copy.
-   */
-  val isPromptingWorkingCopy: Boolean = false,
-  /** Whether the draft is being published to the local data store. */
-  val isSaving: Boolean = false,
-  val section: SurveyEditorSection = SurveyEditorSection.Details,
-  /**
-   * Width of the editor's left-hand navigation panel, in dp; always within
-   * [MIN_SIDE_PANEL_WIDTH_DP]..[MAX_SIDE_PANEL_WIDTH_DP].
-   */
-  val sidePanelWidthDp: Float = DEFAULT_SIDE_PANEL_WIDTH_DP,
-  /** The sample generation in progress, if any. */
-  val generation: SampleGenerationProgress? = null,
-  /** Last generation error per dataset key, shown as a dataset issue until the next attempt. */
-  val generationErrors: Map<String, EditorText> = emptyMap(),
-  /**
-   * Notice about a side effect of the last organization change (the general access policy was
-   * changed back to "Restricted"), or `null`.
-   */
-  val organizationNotice: EditorText? = null,
-  /** The "What happened with this data?" card shown after closing the survey, or `null`. */
-  val outcomeCard: SurveyOutcomeCardState? = null,
-  /** Whether remote map-layer entity properties are lazy-loaded on scroll rather than all local. */
-  val lazyLoadedProperties: Boolean = false,
-  /** Per-dataset undo/redo stacks for Map layer and Data table edits in this session. */
-  val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
+  val survey: SurveyEditorSurveyState = SurveyEditorSurveyState(),
+  val context: SurveyEditorContextState = SurveyEditorContextState(),
+  val session: SurveyEditorSessionState = SurveyEditorSessionState(),
+  val sampling: SampleGenerationState = SampleGenerationState(),
 ) {
   /** Whether the survey is in draft mode and not yet published for field collection. */
   val isDraft: Boolean
-    get() = lifecycleState == SurveyLifecycleState.DRAFT
+    get() = survey.lifecycleState == SurveyLifecycleState.DRAFT
 
   /** Whether the survey is closed or archived, so edits are ignored until it's reopened. */
   val isReadOnly: Boolean
     get() =
-      lifecycleState == SurveyLifecycleState.CLOSED ||
-        lifecycleState == SurveyLifecycleState.ARCHIVED
+      survey.lifecycleState == SurveyLifecycleState.CLOSED ||
+        survey.lifecycleState == SurveyLifecycleState.ARCHIVED
 
   /**
    * Label of the primary header button that commits working changes and returns to the dashboard.
@@ -143,30 +82,30 @@ data class SurveyEditorUiState(
   /** Why the survey can't be edited (e.g. "This survey is closed…"), or `null` if it can. */
   val readOnlyMessage: StringResource?
     get() =
-      when (lifecycleState) {
+      when (survey.lifecycleState) {
         SurveyLifecycleState.CLOSED -> Res.string.surveyeditor_read_only_closed
         SurveyLifecycleState.ARCHIVED -> Res.string.surveyeditor_read_only_archived
         else -> null
       }
 
   val details: SurveyDetails
-    get() = draft.details
+    get() = survey.draft.details
 
   val sharing: SharingSettings
-    get() = draft.sharing
+    get() = survey.draft.sharing
 
   val forms: List<SurveyEditorForm>
-    get() = draft.forms
+    get() = survey.draft.forms
 
   val datasets: List<EntityDataset>
-    get() = draft.datasets
+    get() = survey.draft.datasets
 
   /**
    * Whether the draft differs from the opened survey. The key counter is ignored, so adding and
    * then deleting an item doesn't count as a change.
    */
   val hasUnpublishedChanges: Boolean
-    get() = draft.copy(nextKeyId = 0) != opened.copy(nextKeyId = 0)
+    get() = survey.draft.copy(nextKeyId = 0) != survey.opened.copy(nextKeyId = 0)
 
   /** Problems in the survey details (e.g. a missing survey area). */
   val detailsIssues: List<StringResource>
@@ -201,7 +140,7 @@ data class SurveyEditorUiState(
    * closed or archived), and the draft has uncommitted changes and no validation issues.
    */
   val canPublish: Boolean
-    get() = !isReadOnly && hasUnpublishedChanges && issueCount == 0 && !isSaving
+    get() = !isReadOnly && hasUnpublishedChanges && issueCount == 0 && !session.isSaving
 
   val mapLayers: List<EntityDataset>
     get() = datasets.filter { it.kind == DatasetKind.MAP_LAYER }
@@ -210,10 +149,10 @@ data class SurveyEditorUiState(
     get() = datasets.filter { it.kind == DatasetKind.DATA_TABLE }
 
   val selectedForm: SurveyEditorForm?
-    get() = (section as? SurveyEditorSection.Form)?.let { s -> form(s.key) }
+    get() = (session.section as? SurveyEditorSection.Form)?.let { s -> form(s.key) }
 
   val selectedDataset: EntityDataset?
-    get() = (section as? SurveyEditorSection.Dataset)?.let { s -> dataset(s.key) }
+    get() = (session.section as? SurveyEditorSection.Dataset)?.let { s -> dataset(s.key) }
 
   fun form(key: String): SurveyEditorForm? = forms.firstOrNull { it.key == key }
 
@@ -225,9 +164,9 @@ data class SurveyEditorUiState(
   }
 
   /**
-   * Validation issues of every Form of [draft], by Form key. Validating is costly, so it runs once
-   * per state rather than on every [formIssues] call; being derived from [draft], it stays correct
-   * for copies with another draft.
+   * Validation issues of every Form of [SurveyEditorSurveyState.draft], by Form key. Validating is
+   * costly, so it runs once per state rather than on every [formIssues] call; being derived from
+   * [SurveyEditorSurveyState.draft], it stays correct for copies with another draft.
    */
   private val formIssuesByKey: Map<String, List<EditorIssue>> by lazy {
     forms.associate { it.key to validateForm(it) }
@@ -244,14 +183,15 @@ data class SurveyEditorUiState(
   }
 
   /**
-   * Validation issues of every dataset of [draft], by dataset key. Validating scans every row and
-   * property, so it runs once per state rather than on every [datasetIssues] call; being derived
-   * from [draft], it stays correct for copies with another draft.
+   * Validation issues of every dataset of [SurveyEditorSurveyState.draft], by dataset key.
+   * Validating scans every row and property, so it runs once per state rather than on every
+   * [datasetIssues] call; being derived from [SurveyEditorSurveyState.draft], it stays correct for
+   * copies with another draft.
    */
   private val datasetIssuesByKey: Map<String, List<DatasetIssue>> by lazy {
     val allIds = datasets.map { it.id }
     datasets.associate {
-      it.key to EntityDatasetValidator.validate(it, allIds, lazyLoadedProperties)
+      it.key to EntityDatasetValidator.validate(it, allIds, context.lazyLoadedProperties)
     }
   }
 
@@ -261,17 +201,23 @@ data class SurveyEditorUiState(
    */
   fun datasetIssues(dataset: EntityDataset): List<DatasetIssue> =
     datasetIssuesByKey[dataset.key]?.takeIf { dataset(dataset.key) === dataset }
-      ?: EntityDatasetValidator.validate(dataset, datasets.map { it.id }, lazyLoadedProperties)
+      ?: EntityDatasetValidator.validate(
+        dataset,
+        datasets.map { it.id },
+        context.lazyLoadedProperties,
+      )
 
   /** Whether dataset [key] has an edit on its undo stack and the survey is editable. */
-  fun canUndoDataset(key: String): Boolean = !isReadOnly && datasetUndoRedo[key]?.canUndo == true
+  fun canUndoDataset(key: String): Boolean =
+    !isReadOnly && session.datasetUndoRedo[key]?.canUndo == true
 
   /** Whether dataset [key] has a rewound edit on its redo stack and the survey is editable. */
-  fun canRedoDataset(key: String): Boolean = !isReadOnly && datasetUndoRedo[key]?.canRedo == true
+  fun canRedoDataset(key: String): Boolean =
+    !isReadOnly && session.datasetUndoRedo[key]?.canRedo == true
 
   /** Number of validation issues of [dataset], plus its last sample generation error, if any. */
   fun datasetIssueCount(dataset: EntityDataset): Int =
-    datasetIssues(dataset).size + if (dataset.key in generationErrors) 1 else 0
+    datasetIssues(dataset).size + if (dataset.key in sampling.generationErrors) 1 else 0
 
   /** Forms whose submissions update features of [dataset]. */
   fun formsUpdating(dataset: EntityDataset): List<SurveyEditorForm> = forms.filter {
@@ -296,11 +242,11 @@ data class SurveyEditorUiState(
     get() = !details.surveyArea?.parts.isNullOrEmpty() || strataLayers.isNotEmpty()
 
   /** The last generation error for dataset [key], if any. */
-  fun generationError(key: String): EditorText? = generationErrors[key]
+  fun generationError(key: String): EditorText? = sampling.generationErrors[key]
 
   /** Number of submissions that reference [dataset]'s features. */
   fun submissionsReferencing(dataset: EntityDataset): Int =
-    submissionCountByDatasetId[dataset.id] ?: 0
+    survey.submissionCountByDatasetId[dataset.id] ?: 0
 
   /** Why [dataset]'s sample plots can't be regenerated, or `null` if they can. */
   fun regenerateBlockedReason(dataset: EntityDataset): EditorText? {
@@ -313,12 +259,12 @@ data class SurveyEditorUiState(
   // --- Organizations ---
 
   fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
-    organizations.firstOrNull { it.id == id }
+    context.organizations.firstOrNull { it.id == id }
   }
 
   /** Organizations the signed-in user is an active member of. */
   val signedInUserOrganizations: List<Organization>
-    get() = organizations.filter { it.isMember(signedInUserEmail) }
+    get() = context.organizations.filter { it.isMember(context.signedInUserEmail) }
 
   companion object {
     /** Default width of the Survey editor's left-hand navigation panel, in dp. */
@@ -331,6 +277,86 @@ data class SurveyEditorUiState(
     const val MAX_SIDE_PANEL_WIDTH_DP = 560f
   }
 }
+
+/** The survey being edited: its draft, and what the local data store says about it. */
+data class SurveyEditorSurveyState(
+  /** ID of the survey being edited (the active survey). */
+  val surveyId: String = "",
+  /** The draft the editor opened, which unpublished edits are compared against. */
+  val opened: SurveyEditorDraft = SurveyEditorDraft.blank(surveyId = ""),
+  /** The draft being edited. */
+  val draft: SurveyEditorDraft = opened,
+  /** Lifecycle state of the survey; closed and archived surveys are read-only. */
+  val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
+  /** When the survey was closed (ISO 8601 UTC), or `null` while it's published. */
+  val closedAt: String? = null,
+  /**
+   * Whether the signed-in user can manage the survey (close, archive, or reopen it); see
+   * [SurveyAccess.canManage].
+   */
+  val canManageSurvey: Boolean = false,
+  /** "Data was used" events recorded for the survey, newest first (the Activity list). */
+  val activity: List<ImpactEvent> = emptyList(),
+  /** Submissions that reference each dataset's features, by dataset ID. */
+  val submissionCountByDatasetId: Map<String, Int> = emptyMap(),
+)
+
+/** What the editor offers around the survey: organizations, places, and the library. */
+data class SurveyEditorContextState(
+  /** All organizations, for the survey's organization picker and header. */
+  val organizations: List<Organization> = emptyList(),
+  val signedInUserEmail: String = "",
+  /**
+   * The local gazetteer, searched by the survey area picker; empty where a live geocoder answers
+   * place searches instead.
+   */
+  val localPlaces: List<SurveyPlaceItem> = emptyList(),
+  /**
+   * The survey's resolved library (Purpose Packs, templates, and concepts), who may add to it, and
+   * its purposes' concepts.
+   */
+  val library: FormLibraryContext = FormLibraryContext(),
+  /** Whether remote map-layer entity properties are lazy-loaded on scroll rather than all local. */
+  val lazyLoadedProperties: Boolean = false,
+)
+
+/**
+ * The editing session: what is open, what is unsaved, and what the editor is telling the organizer.
+ */
+data class SurveyEditorSessionState(
+  /** Whether [draft] holds edits made since [opened] (even ones that cancel out). */
+  val isDirty: Boolean = false,
+  /**
+   * Whether the editor is prompting the organizer to continue editing or discard a previous unsaved
+   * working copy.
+   */
+  val isPromptingWorkingCopy: Boolean = false,
+  /** Whether the draft is being published to the local data store. */
+  val isSaving: Boolean = false,
+  val section: SurveyEditorSection = SurveyEditorSection.Details,
+  /**
+   * Width of the editor's left-hand navigation panel, in dp; always within
+   * [SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP]..[SurveyEditorUiState.MAX_SIDE_PANEL_WIDTH_DP].
+   */
+  val sidePanelWidthDp: Float = SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
+  /**
+   * Notice about a side effect of the last organization change (the general access policy was
+   * changed back to "Restricted"), or `null`.
+   */
+  val organizationNotice: EditorText? = null,
+  /** The "What happened with this data?" card shown after closing the survey, or `null`. */
+  val outcomeCard: SurveyOutcomeCardState? = null,
+  /** Per-dataset undo/redo stacks for Map layer and Data table edits in this session. */
+  val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
+)
+
+/** Sample plot generation: the one in progress, and the last error per dataset. */
+data class SampleGenerationState(
+  /** The sample generation in progress, if any. */
+  val generation: SampleGenerationProgress? = null,
+  /** Last generation error per dataset key, shown as a dataset issue until the next attempt. */
+  val generationErrors: Map<String, EditorText> = emptyMap(),
+)
 
 /** One-off outcomes of Survey editor actions that the app shell applies outside this slice. */
 sealed interface SurveyEditorEvent {

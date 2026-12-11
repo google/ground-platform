@@ -112,7 +112,7 @@ internal fun SurveyEditorTopBar(
     )
   }
 
-  if (uiState.isPromptingWorkingCopy) {
+  if (uiState.session.isPromptingWorkingCopy) {
     WorkingCopyPromptDialog(
       isDraft = uiState.isDraft,
       onContinue = actions::continueWorkingCopy,
@@ -133,8 +133,8 @@ private fun SurveyEditorHeaderContext(
       uiState.details.title.ifBlank { stringResource(Res.string.surveyeditor_untitled_survey) },
     titleTrailing = {
       SurveyStatusBadgeMenu(
-        lifecycleState = uiState.lifecycleState,
-        canManageSurvey = uiState.canManageSurvey,
+        lifecycleState = uiState.survey.lifecycleState,
+        canManageSurvey = uiState.survey.canManageSurvey,
         hasUnpublishedChanges = hasChanges,
         onSelectState = actions::setLifecycleState,
       )
@@ -160,7 +160,8 @@ private fun SurveyEditorStatusText(
   hasChanges: Boolean,
 ) {
   when {
-    uiState.isReadOnly -> WebHeaderSupportingText(stringResource(uiState.lifecycleState.labelRes))
+    uiState.isReadOnly ->
+      WebHeaderSupportingText(stringResource(uiState.survey.lifecycleState.labelRes))
     issueCount > 0 ->
       WebHeaderSupportingText(
         pluralStringResource(
@@ -190,7 +191,7 @@ private fun SurveyEditorHeaderActions(
   actions: SurveyLifecycleActions,
   onRequestDiscard: () -> Unit,
 ) {
-  if (uiState.isReadOnly && uiState.canManageSurvey) {
+  if (uiState.isReadOnly && uiState.survey.canManageSurvey) {
     OutlinedButton(onClick = { actions.setLifecycleState(SurveyLifecycleState.PUBLISHED) }) {
       Text(stringResource(Res.string.surveyeditor_lifecycle_reopen))
     }
@@ -201,14 +202,14 @@ private fun SurveyEditorHeaderActions(
     }
     return
   }
-  TextButton(onClick = onRequestDiscard, enabled = !uiState.isSaving) {
+  TextButton(onClick = onRequestDiscard, enabled = !uiState.session.isSaving) {
     Text(stringResource(Res.string.surveyeditor_header_discard))
   }
   val canSaveOrPublish =
-    if (uiState.isDraft) !uiState.isReadOnly && uiState.issueCount == 0 && !uiState.isSaving
-    else uiState.canPublish && !uiState.isSaving
+    if (uiState.isDraft) !uiState.isReadOnly && uiState.issueCount == 0 && !uiState.session.isSaving
+    else uiState.canPublish && !uiState.session.isSaving
   Button(onClick = actions::publish, enabled = canSaveOrPublish) {
-    if (uiState.isSaving) {
+    if (uiState.session.isSaving) {
       CircularProgressIndicator(
         modifier = Modifier.size(16.dp),
         strokeWidth = 2.dp,
@@ -300,7 +301,7 @@ internal fun ReadOnlyBanner(
     ) {
       Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
       Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-      if (uiState.canManageSurvey) {
+      if (uiState.survey.canManageSurvey) {
         TextButton(onClick = { actions.setLifecycleState(SurveyLifecycleState.PUBLISHED) }) {
           Text(stringResource(Res.string.surveyeditor_lifecycle_reopen))
         }

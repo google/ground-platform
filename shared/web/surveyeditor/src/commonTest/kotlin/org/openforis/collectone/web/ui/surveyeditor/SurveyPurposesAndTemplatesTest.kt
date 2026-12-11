@@ -60,7 +60,7 @@ class SurveyPurposesAndTemplatesTest {
   @Test
   fun seededSurvey_hasPurposes_whoseConceptsBoostSuggestions() {
     assertEquals(listOf("eudr_due_diligence"), editor.ui.details.purposeIds)
-    val boosted = editor.ui.library.purposeConceptIds
+    val boosted = editor.ui.context.library.purposeConceptIds
     assertTrue("eudr.commodity" in boosted)
     assertTrue("core.area_ha" in boosted)
     val formEditor = editor.formEditor(editor.ui.forms.first().key)
@@ -72,10 +72,10 @@ class SurveyPurposesAndTemplatesTest {
     // A survey can have several purposes in the editor.
     editor.togglePurpose("ferm_restoration")
     assertEquals(listOf("eudr_due_diligence", "ferm_restoration"), editor.ui.details.purposeIds)
-    assertTrue("eudr.commodity" in editor.ui.library.purposeConceptIds)
+    assertTrue("eudr.commodity" in editor.ui.context.library.purposeConceptIds)
     editor.togglePurpose("eudr_due_diligence")
     assertEquals(listOf("ferm_restoration"), editor.ui.details.purposeIds)
-    assertFalse("eudr.commodity" in editor.ui.library.purposeConceptIds)
+    assertFalse("eudr.commodity" in editor.ui.context.library.purposeConceptIds)
     editor.updateOtherPurpose("Watershed monitoring")
     assertEquals("Watershed monitoring", editor.ui.details.otherPurpose)
     editor.toggleProgram("ferm")
@@ -83,7 +83,7 @@ class SurveyPurposesAndTemplatesTest {
     assertEquals(listOf("ferm"), editor.ui.details.programIds)
 
     editor.publish()
-    val config = runNow { store.transaction { surveyConfig(editor.ui.surveyId) } }
+    val config = runNow { store.transaction { surveyConfig(editor.ui.survey.surveyId) } }
     assertEquals(listOf("ferm_restoration"), config?.purposeIds)
     assertEquals(listOf("ferm"), config?.programIds)
   }
@@ -100,7 +100,7 @@ class SurveyPurposesAndTemplatesTest {
         )
       )
     assertEquals(before + 1, editor.ui.forms.size)
-    assertEquals(SurveyEditorSection.Form(key), editor.ui.section)
+    assertEquals(SurveyEditorSection.Form(key), editor.ui.session.section)
     assertEquals("UK forest risk commodity legality check", editor.ui.form(key)?.form?.title)
     assertTrue("rainforest_alliance" in editor.ui.details.programIds)
     // The form records the template it came from, unmodified until the user edits it.
@@ -168,7 +168,7 @@ class SurveyPurposesAndTemplatesTest {
     val key = assertNotNull(editor.addFormsForPurpose("eudr_due_diligence", "uk_frc", emptyList()))
     val formId = assertNotNull(editor.ui.form(key)).form.formId
     editor.publish()
-    val config = runNow { store.transaction { surveyConfig(editor.ui.surveyId) } }
+    val config = runNow { store.transaction { surveyConfig(editor.ui.survey.surveyId) } }
     val origin = assertNotNull(config?.formTemplateOrigins?.firstOrNull { it.form_id == formId })
     assertEquals("uk_frc_plot_registration", origin.template_id)
     assertEquals(1, origin.template_version)
@@ -180,7 +180,7 @@ class SurveyPurposesAndTemplatesTest {
     val before = editor.ui.forms.size
     val key = assertNotNull(editor.addFormFromTemplate("org.$kfs.coop_member_plot_audit"))
     assertEquals(before + 1, editor.ui.forms.size)
-    assertEquals(SurveyEditorSection.Form(key), editor.ui.section)
+    assertEquals(SurveyEditorSection.Form(key), editor.ui.session.section)
     val form = assertNotNull(editor.ui.form(key)).form
     assertEquals("Coop member plot audit", form.title)
     assertEquals(
@@ -196,7 +196,7 @@ class SurveyPurposesAndTemplatesTest {
     val key =
       assertNotNull(editor.addFormFromTemplate("eudr_plot_registration", openDataset = true))
     val layer = assertNotNull(editor.ui.datasets.firstOrNull { it.linkedFormKey == key })
-    assertEquals(SurveyEditorSection.Dataset(layer.key), editor.ui.section)
+    assertEquals(SurveyEditorSection.Dataset(layer.key), editor.ui.session.section)
     assertEquals(DatasetKind.MAP_LAYER, layer.kind)
     assertEquals(GeometryType.POLYGON, layer.geometryType)
     // The production place polygon is each feature's geometry, not a property.
@@ -207,7 +207,7 @@ class SurveyPurposesAndTemplatesTest {
 
   @Test
   fun templatesFeeding_splitsTheLibraryByTheDatasetTheirFormsAddTo() {
-    val library = editor.ui.library
+    val library = editor.ui.context.library
     val layers = library.templatesFeeding(DatasetKind.MAP_LAYER).map { it.id }
     val tables = library.templatesFeeding(DatasetKind.DATA_TABLE).map { it.id }
     assertTrue("eudr_plot_registration" in layers)
@@ -222,11 +222,11 @@ class SurveyPurposesAndTemplatesTest {
 
   @Test
   fun hiddenGlobalTemplates_leaveTheTemplatePicker() {
-    assertNotNull(editor.ui.library.library.formTemplate("eudr_plot_registration"))
+    assertNotNull(editor.ui.context.library.library.formTemplate("eudr_plot_registration"))
     runNow {
       ManageLibraryUseCase(libraries).setGlobalEntryHidden(kfs, "eudr_plot_registration", true)
     }
-    assertNull(editor.ui.library.library.formTemplate("eudr_plot_registration"))
+    assertNull(editor.ui.context.library.library.formTemplate("eudr_plot_registration"))
     assertNull(editor.addFormFromTemplate("eudr_plot_registration"))
   }
 
@@ -247,7 +247,7 @@ class SurveyPurposesAndTemplatesTest {
       saved.form.questions.map { it.name },
     )
     // The saved template is offered in this survey's template picker.
-    assertNotNull(editor.ui.library.library.formTemplate(saved.id))
+    assertNotNull(editor.ui.context.library.library.formTemplate(saved.id))
   }
 
   @Test
