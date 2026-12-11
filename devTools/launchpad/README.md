@@ -17,9 +17,8 @@
 # Collect One Dev Launchpad
 
 A browser page for starting, stopping, and watching the Collect One server and
-clients during local development, styled after the LCARS interface from Star
-Trek: The Next Generation. It's a Node.js script with no dependencies beyond
-Node 22.
+clients during local development. It's a Node.js script with no dependencies
+beyond Node 22.
 
 ![Launchpad overview with the server, web console, mobile app, and Spanner emulator running](launchpad-overview.png)
 
