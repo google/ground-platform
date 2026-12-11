@@ -20,10 +20,10 @@ import openforis.collectone.v1.data.PrepareMediaUploadRequest
 import openforis.collectone.v1.data.PrepareMediaUploadResponse
 
 /**
- * A stored media object, as its URI names it: the submission it was uploaded for (null for an
- * object stored before objects were named after their submission) and the SHA-256 of its bytes.
+ * A stored media object, as its URI names it: the submission it was uploaded for and the SHA-256 of
+ * its bytes.
  */
-data class MediaObject(val key: String, val submissionId: String?, val sha256: String)
+data class MediaObject(val key: String, val submissionId: String, val sha256: String)
 
 /**
  * The media transfer RPCs over a [MediaStore]. Callers decide who may upload for a submission and
@@ -35,10 +35,7 @@ data class MediaObject(val key: String, val submissionId: String?, val sha256: S
  * a retried upload can't make a second copy, a client knows a file's name before it has uploaded
  * it, and the name alone says whose rules decide who reads it. The same bytes uploaded for two
  * submissions are two objects: sharing one would let anyone who learns a file's hash claim it for a
- * submission of their own and read it.
- *
- * Objects stored before that are named `surveys/<survey ID>/<SHA-256>` and belong to no submission;
- * they are still found ([objectOf]) but no upload creates or replaces one.
+ * submission of their own and read it. An object named any other way is no media ([objectOf]).
  */
 class MediaTransfers(private val store: MediaStore) {
 
@@ -74,13 +71,8 @@ class MediaTransfers(private val store: MediaStore) {
     val prefix = surveyPrefix(surveyId)
     if (!key.startsWith(prefix)) return null
     val name = key.removePrefix(prefix)
-    val ofSubmission = SUBMISSION_OBJECT.matchEntire(name)
-    return when {
-      ofSubmission != null ->
-        MediaObject(key, ofSubmission.groupValues[1], ofSubmission.groupValues[2])
-      SHA256.matches(name) -> MediaObject(key, submissionId = null, sha256 = name)
-      else -> null
-    }
+    val ofSubmission = SUBMISSION_OBJECT.matchEntire(name) ?: return null
+    return MediaObject(key, ofSubmission.groupValues[1], ofSubmission.groupValues[2])
   }
 
   /** Where to download [media]. Fails with [notFound] when it isn't stored. */

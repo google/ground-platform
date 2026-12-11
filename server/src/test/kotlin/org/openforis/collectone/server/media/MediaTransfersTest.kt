@@ -174,10 +174,8 @@ class MediaTransfersTest {
   }
 
   @Test
-  fun mediaStoredBeforeObjectsWereNamedAfterSubmissions_belongsToNone() {
-    val legacy = "surveys/$SURVEY/$sha"
-
-    assertEquals(MediaObject(legacy, null, sha), transfers.objectOf(SURVEY, "fake://$legacy"))
+  fun anObjectNotNamedAfterASubmission_isNoObject() {
+    assertNull(transfers.objectOf(SURVEY, "fake://surveys/$SURVEY/$sha"))
   }
 
   @Test

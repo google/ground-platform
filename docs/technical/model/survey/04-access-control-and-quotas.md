@@ -220,10 +220,8 @@ gets one:
     URI; a reference that is only a file name can't be told from an answer's
     media. The media of a submission whose answers are a `raw_payload` is
     limited the same way, since such callers don't get the payload either.
-*   **Media stored before objects were named after their submission**
-    (`surveys/<survey ID>/<SHA-256>`) belongs to no submission the server can
-    check, so only survey organizers, who see every submission of the survey
-    whole, can download it. No upload creates or replaces such an object.
+*   **An object not named after a submission** is not media: nobody can
+    download it, and no upload creates or replaces one.
 *   **Every refused download looks the same**: `NOT_FOUND`, whether the URI
     isn't media of the survey, the object isn't stored, or the caller may not
     read its submission. A caller without a role on the survey gets

@@ -354,16 +354,16 @@ open class MediaAuthorizationTest {
   }
 
   @Test
-  fun mediaStoredBeforeObjectsBelongedToSubmissions_goesOnlyToOrganizers() = runTest {
+  fun anObjectNotNamedAfterASubmission_isNoMediaForAnyone() = runTest {
     shareKenya(PeerDataVisibility.ALL)
     val key = "surveys/$KENYA/$PHOTO"
     media.sizes[key] = SIZE
-    val legacy = media.uriOf(key)
+    val unowned = media.uriOf(key)
 
-    assertDownloads(FIELD_LEAD, legacy)
-    assertDownloads(ADMIN, legacy)
-    for (caller in listOf(COLLECTOR, OTHER_COLLECTOR, VIEWER)) assertNoSuchMedia(caller, legacy)
-    assertDenied { download(OUTSIDER, legacy) }
+    for (caller in listOf(ADMIN, FIELD_LEAD, COLLECTOR, OTHER_COLLECTOR, VIEWER)) {
+      assertNoSuchMedia(caller, unowned)
+    }
+    assertDenied { download(OUTSIDER, unowned) }
   }
 
   @Test

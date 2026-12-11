@@ -35,9 +35,7 @@ import org.openforis.collectone.server.media.MediaTransfers
  *   submission's creator below organizer when data collectors see their own records only; never a
  *   deleted submission). The audit file of the collector's session, and the media of a submission
  *   whose answers are a raw payload, go only to callers who see the submission's contributor
- *   ([ContributorIdentities]): survey organizers and the creator. Media stored before objects were
- *   named after their submission belongs to none, so only survey organizers, who see every
- *   submission of the survey whole, get it.
+ *   ([ContributorIdentities]): survey organizers and the creator.
  *
  * Every download the caller may not have is refused the same way ([MediaTransfers.notFound]), so
  * the answer doesn't tell which objects and submissions exist.
@@ -98,9 +96,7 @@ internal class SubmissionMedia(private val store: CollectOneStore, mediaStore: M
     media: MediaObject,
   ): Boolean {
     val identities = contributorIdentities(role)
-    // Media of no submission: for those who see every submission whole.
-    val submissionId = media.submissionId ?: return !identities.hidesOthers
-    val submission = reader.submission(surveyId, submissionId)?.takeUnless { it.is_deleted }
+    val submission = reader.submission(surveyId, media.submissionId)?.takeUnless { it.is_deleted }
     val createdBy = submission?.audit_info?.created_by.orEmpty()
     val seesSubmission =
       submission != null && (!seesOwnRecordsOnly(surveyId, role) || createdBy == userId)
