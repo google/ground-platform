@@ -58,14 +58,8 @@ potential-bugs:
     active: true
     excludes:
       - '**/test/**'
-      - '**/androidTest/**'
-      - '**/androidUnitTest/**'
-      - '**/androidInstrumentedTest/**'
-      - '**/commonTest/**'
-      - '**/jvmTest/**'
-      - '**/jsTest/**'
-      - '**/wasmJsTest/**'
-      - '**/iosTest/**'
+      # Every Kotlin Multiplatform test source set: commonTest, jvmTest, androidUnitTest, ...
+      - '**/*Test/**'
 
 style:
   ForbiddenComment:
@@ -100,14 +94,8 @@ style:
         value: 'kotlinx.coroutines.Dispatchers.<get-Unconfined>'
     excludes:
       - '**/test/**'
-      - '**/androidTest/**'
-      - '**/androidUnitTest/**'
-      - '**/androidInstrumentedTest/**'
-      - '**/commonTest/**'
-      - '**/jvmTest/**'
-      - '**/jsTest/**'
-      - '**/wasmJsTest/**'
-      - '**/iosTest/**'
+      # Every Kotlin Multiplatform test source set: commonTest, jvmTest, androidUnitTest, ...
+      - '**/*Test/**'
       - '**/testing/**'
       - '**/ui-testing/**'
   # Overlaps with ktfmt, which owns line layout.
