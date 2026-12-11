@@ -130,6 +130,22 @@ val appVersionName =
 
 val appBuildNumberValue = appBuildNumber()
 
+val appVersionCodeValue =
+  (providers.gradleProperty("ANDROID_VERSION_CODE").orNull
+      ?: providers.environmentVariable("ANDROID_VERSION_CODE").orNull
+      ?: appBuildNumberValue)
+    .trim()
+    .toIntOrNull()
+    ?.takeIf { it > 0 } ?: 1
+
+val debugKeystoreFile =
+  (providers.gradleProperty("ANDROID_DEBUG_KEYSTORE_FILE").orNull
+      ?: providers.environmentVariable("ANDROID_DEBUG_KEYSTORE_FILE").orNull
+      ?: "")
+    .trim()
+    .takeIf { it.isNotEmpty() }
+    ?.let { layout.settingsDirectory.file(it).asFile }
+
 val crashlyticsEnabled =
   (providers.gradleProperty("CRASHLYTICS_ENABLED").orNull
       ?: providers.environmentVariable("CRASHLYTICS_ENABLED").orNull
@@ -197,7 +213,7 @@ android {
   namespace = "org.openforis.collectone.android"
   defaultConfig {
     applicationId = "org.openforis.collectone.android"
-    versionCode = appBuildNumberValue.toIntOrNull()?.takeIf { it > 0 } ?: 1
+    versionCode = appVersionCodeValue
     versionName = appVersionName
     manifestPlaceholders["appLabel"] = "Collect One"
     resValue("string", "mapbox_access_token", mapboxAccessToken)
@@ -213,6 +229,7 @@ android {
     )
   }
   signingConfigs {
+    getByName("debug") { debugKeystoreFile?.let { storeFile = it } }
     // Only exists when all four ANDROID_RELEASE_* settings are present; there is no default.
     releaseSigning.config?.let { settings ->
       create("release") {

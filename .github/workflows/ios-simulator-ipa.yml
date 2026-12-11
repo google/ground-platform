@@ -123,9 +123,9 @@ jobs:
         env:
           IOS_CONFIG: ${{ inputs.configuration || 'Debug' }}
         run: |
-          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          COMMIT_SHA_SHORT="$(git rev-parse --short HEAD)"
           ./gradlew -Pcollectone.ios=true \
-            "-PAPP_BUILD_NUMBER=${BUILD_NUMBER}" \
+            "-PAPP_BUILD_NUMBER=${COMMIT_SHA_SHORT}" \
             ":shared:mobile:link${IOS_CONFIG}FrameworkIosSimulatorArm64" \
             ":shared:mobile:iosSimulatorArm64AggregateResources" \
             --no-daemon \

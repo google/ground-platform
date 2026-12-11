@@ -284,9 +284,9 @@ jobs:
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           WEB_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG }}
         run: |
-          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          COMMIT_SHA_SHORT="$(git rev-parse --short HEAD)"
           ./gradlew :webApp:wasmJsBrowserDistribution --no-daemon --console=plain \
-            -PAPP_BUILD_NUMBER="${BUILD_NUMBER}" \
+            -PAPP_BUILD_NUMBER="${COMMIT_SHA_SHORT}" \
             -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
             -PMOBILE_WEB_URL="https://${MOBILE_SITE}.web.app" \
             -PDEV_SIGN_IN=true \
@@ -358,9 +358,9 @@ jobs:
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           MOBILE_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_MOBILE_FIREBASE_CONFIG }}
         run: |
-          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          COMMIT_SHA_SHORT="$(git rev-parse --short HEAD)"
           ./gradlew :mobileWebApp:wasmJsBrowserDistribution --no-daemon --console=plain \
-            -PAPP_BUILD_NUMBER="${BUILD_NUMBER}" \
+            -PAPP_BUILD_NUMBER="${COMMIT_SHA_SHORT}" \
             -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
             -PDEV_SIGN_IN=true \
             -PAPP_ENV=staging \

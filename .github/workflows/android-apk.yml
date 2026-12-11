@@ -107,14 +107,19 @@ jobs:
             echo "Staged androidApp/google-services.json"
           fi
           if [[ -n "${DEBUG_KEYSTORE_B64}" ]]; then
-            python3 - <<'PY'
-          import base64, os, pathlib
-          dst = pathlib.Path.home() / ".android" / "debug.keystore"
-          dst.parent.mkdir(parents=True, exist_ok=True)
-          dst.write_bytes(base64.b64decode(os.environ["DEBUG_KEYSTORE_B64"]))
-          os.chmod(dst, 0o600)
+            DEBUG_KS="${RUNNER_TEMP}/debug.keystore"
+            python3 - "${DEBUG_KS}" <<'PY'
+          import base64, os, pathlib, sys
+          data = base64.b64decode(os.environ["DEBUG_KEYSTORE_B64"])
+          for dst in (pathlib.Path(sys.argv[1]), pathlib.Path.home() / ".android" / "debug.keystore"):
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              dst.write_bytes(data)
+              os.chmod(dst, 0o600)
           PY
-            echo "Staged ~/.android/debug.keystore"
+            echo "ANDROID_DEBUG_KEYSTORE_FILE=${DEBUG_KS}" >> "${GITHUB_ENV}"
+            EXPECTED_SHA1="$(keytool -list -v -keystore "${DEBUG_KS}" -alias androiddebugkey -storepass android -keypass android | sed -n 's/.*SHA1: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+            echo "EXPECTED_APK_SHA1=${EXPECTED_SHA1}" >> "${GITHUB_ENV}"
+            echo "Staged debug keystore (SHA-1: ${EXPECTED_SHA1})"
           fi
 
       - name: Build Android APK and package build metadata
@@ -134,12 +139,14 @@ jobs:
               ;;
           esac
 
-          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          COMMIT_SHA_SHORT="$(git rev-parse --short HEAD)"
+          VERSION_CODE="$(git rev-list --count HEAD)"
           GRADLE_ARGS=(
             "${GRADLE_TASK}"
             "--no-daemon"
             "--console=plain"
-            "-PAPP_BUILD_NUMBER=${BUILD_NUMBER}"
+            "-PAPP_BUILD_NUMBER=${COMMIT_SHA_SHORT}"
+            "-PANDROID_VERSION_CODE=${VERSION_CODE}"
             "-PUSER_DATA_SERVICE_URL=${USER_DATA_SERVICE_URL}"
             "-PAPP_ENV=staging"
             "-PDEV_SIGN_IN=true"
@@ -167,11 +174,25 @@ jobs:
           APK_PATH="${OUT_DIR}/collect-one.apk"
           cp "${BUILT_APK}" "${APK_PATH}"
 
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          ACTUAL_SHA1=""
+          if [[ -n "${APKSIGNER}" ]]; then
+            ACTUAL_SHA1="$("${APKSIGNER}" verify --print-certs "${APK_PATH}" | sed -n 's/.*SHA-1 digest: //p' | head -n 1 | tr '[:upper:]' '[:lower:]')"
+            echo "Signed APK SHA-1: ${ACTUAL_SHA1}"
+            if [[ -n "${EXPECTED_APK_SHA1:-}" && "${ACTUAL_SHA1}" != "${EXPECTED_APK_SHA1}" ]]; then
+              echo "::error::APK signing SHA-1 (${ACTUAL_SHA1}) does not match staged debug keystore (${EXPECTED_APK_SHA1})."
+              exit 1
+            fi
+          fi
+
           cat > "${OUT_DIR}/build-info.txt" <<EOF
           target=android-${ANDROID_VARIANT}
           variant=${ANDROID_VARIANT}
           git_ref=${GITHUB_REF_NAME}
           git_sha=${GITHUB_SHA}
+          build_label=${COMMIT_SHA_SHORT}
+          version_code=${VERSION_CODE}
+          apk_sha1=${ACTUAL_SHA1}
           apk_bytes=$(stat -c%s "${APK_PATH}")
           built_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           EOF
