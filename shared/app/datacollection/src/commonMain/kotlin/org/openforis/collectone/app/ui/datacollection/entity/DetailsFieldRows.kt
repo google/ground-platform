@@ -107,7 +107,7 @@ internal const val DETAILS_TABLE_TAG = "details-table"
 @Composable
 internal fun DetailsTableRow(label: String, content: @Composable () -> Unit) {
   Row(
-    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Text(

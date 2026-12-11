@@ -213,12 +213,10 @@ private fun EntityPropertiesSection(
       }
     DetailsSectionHeading(stringResource(Res.string.app_details_other_properties))
     DetailsTable {
-      visible.forEachIndexed { index, (key, value) ->
-        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      visible.forEach { (key, value) ->
         DetailsTableRow(label = key) { PropertyValue(key, value, labels, uiState, actions) }
       }
       if (collapsible) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         val toggleLabel =
           if (showAll) {
             stringResource(Res.string.app_details_show_fewer_properties)
@@ -232,7 +230,7 @@ private fun EntityPropertiesSection(
           modifier =
             Modifier.fillMaxWidth()
               .clickable(onClick = { showAll = !showAll })
-              .padding(vertical = 8.dp),
+              .padding(vertical = 4.dp),
         )
       }
     }
