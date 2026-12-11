@@ -49,14 +49,26 @@ import org.openforis.collectone.core.access.SurveyRole
  *    with [SharingSettings.defaultRole].
  */
 object SurveyAccess {
-  private const val SURVEY_BASE_URL = "https://collect-one.example.org/surveys/"
-
-  /** Direct URL for opening or sharing a survey by [surveyId]. */
-  fun surveyUrl(surveyId: String): String = "$SURVEY_BASE_URL${surveyId.ifBlank { "draft" }}"
+  /**
+   * The URL scheme the Collect One mobile apps register, so a page can open a survey in the
+   * installed app: `collectone://surveys/<surveyId>`. Keep it in sync with the Android manifest,
+   * the iOS `Info.plist`, and the web console's `open-survey.js`.
+   */
+  const val APP_LINK_SCHEME = "collectone"
 
   /**
-   * The survey ID in [text] when it is a survey link ([surveyUrl], from any host, optionally with a
-   * query or fragment) or a bare survey ID (a UUID), or `null` otherwise.
+   * Direct URL for opening or sharing a survey by [surveyId]: its page in the web console at
+   * [baseUrl], which on a phone offers to open the survey in the mobile app instead.
+   */
+  fun surveyUrl(surveyId: String, baseUrl: String = InviteLinks.DEFAULT_WEB_BASE_URL): String =
+    "${baseUrl.trimEnd('/')}/surveys/${surveyId.ifBlank { "draft" }}"
+
+  /** The link that opens the survey with [surveyId] in the installed mobile app. */
+  fun appSurveyUrl(surveyId: String): String = "$APP_LINK_SCHEME://surveys/$surveyId"
+
+  /**
+   * The survey ID in [text] when it is a survey link ([surveyUrl] from any host, or [appSurveyUrl],
+   * optionally with a query or fragment) or a bare survey ID (a UUID), or `null` otherwise.
    */
   fun surveyIdFromLink(text: String): String? {
     val trimmed = text.trim()
@@ -242,4 +254,7 @@ object SurveyAccess {
 }
 
 /** Direct URL for opening or sharing a survey by [surveyId]. */
-fun InviteLinks.surveyUrl(surveyId: String): String = SurveyAccess.surveyUrl(surveyId)
+fun InviteLinks.surveyUrl(
+  surveyId: String,
+  baseUrl: String = InviteLinks.DEFAULT_WEB_BASE_URL,
+): String = SurveyAccess.surveyUrl(surveyId, baseUrl)

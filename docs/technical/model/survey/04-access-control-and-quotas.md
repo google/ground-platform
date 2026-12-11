@@ -149,6 +149,37 @@ open to **Anyone**:
         the survey. Both modes share identical data visibility, contributor
         identity hiding, and informed consent behavior.
 
+### Share Links and QR Codes
+
+The survey editor's **Share link & QR code** card shows one link, the survey's
+page in the web console that serves the editor (`<console>/surveys/<surveyId>`),
+and a QR code of that link. What the link opens depends on the device:
+
+*   **Desktop browsers** open the survey in the web console.
+*   **Android and iOS devices** are sent to `open-survey.html` before the
+    console loads (`survey-link-redirect.js`). That page opens the survey in
+    the Collect One app for the platform through the `collectone` URL scheme
+    both apps register (`collectone://surveys/<surveyId>`,
+    `SurveyAccess.appSurveyUrl`):
+    *   On Android it opens the app right away, with an `intent://` link whose
+        fallback returns to the page when the app isn't installed.
+    *   On iOS the user taps **Open in Collect One**, because Safari shows an
+        error when a page opens a URL scheme that no installed app handles.
+    *   The page also offers the app builds staged with the deployment, when
+        there are any, and **Continue in the browser instead**, which opens
+        the survey in the mobile web app (`<mobile web>/?survey=<surveyId>`)
+        where one is configured (`MOBILE_WEB_URL`).
+
+The mobile hosts hand the link to `SurveyLinks`, and `MobileApp` opens the
+survey once the user is signed in and has accepted the Terms of Service: a
+survey they already have opens in the Main Survey; any other survey is looked
+up on Download survey, which finds it only if its sharing settings let them in.
+
+The `collectone` scheme opens only an installed app. Opening the app straight
+from `https` links (Android App Links and iOS Universal Links) and linking to
+the app stores need a published app and a domain that vouches for it, and
+aren't set up.
+
 A survey may optionally belong to an **Organization** (`organization.proto`),
 the counterpart of a Collect Earth Online institution. Organizations layer on
 top of per-survey ACLs rather than replacing them:

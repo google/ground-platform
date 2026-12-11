@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -84,6 +85,15 @@ fun MobileApp(
   val settingsUiState by state.viewModels.settings.uiState.collectAsState()
   val onboardingUiState by state.viewModels.onboarding.uiState.collectAsState()
   val dataCollectionUiState by state.viewModels.dataCollection.uiState.collectAsState()
+  OpenSharedSurveyLinks(
+    state = state,
+    // Read here so the survey opens as soon as the user is past onboarding or closes a form.
+    canOpen =
+      onboardingUiState.isSignedIn &&
+        onboardingUiState.hasAcceptedTerms &&
+        !dataCollectionUiState.isDataCollectionFormOpen &&
+        state.canOpenSharedSurvey(),
+  )
   ProvideAppLocale(settingsUiState.languageCode) {
     // The mobile app is touch-first, including when it runs in a browser for testing: no hand
     // cursor and no hover highlight, which would stick to the last tapped control.
@@ -153,6 +163,22 @@ fun MobileApp(
           }
         }
       }
+    }
+  }
+}
+
+/**
+ * Opens the survey of a share link or QR code the host was opened with ([SurveyLinks]) as soon as
+ * it [canOpen] ([MobileAppState.canOpenSharedSurvey]): right away for a signed-in user, or after
+ * they sign in and accept the Terms of Service.
+ */
+@Composable
+private fun OpenSharedSurveyLinks(state: MobileAppState, canOpen: Boolean) {
+  val pendingSurveyId by SurveyLinks.pendingSurveyId.collectAsState()
+  LaunchedEffect(state, pendingSurveyId, canOpen) {
+    val surveyId = pendingSurveyId
+    if (surveyId != null && canOpen && SurveyLinks.consume(surveyId)) {
+      state.openSharedSurvey(surveyId)
     }
   }
 }

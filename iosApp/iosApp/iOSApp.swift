@@ -113,8 +113,14 @@ struct iOSApp: App {
   var body: some Scene {
     WindowGroup {
       ContentView()
-        // Google Sign-In returns to the app through its REVERSED_CLIENT_ID URL scheme.
-        .onOpenURL { url in IosFirebaseAuthBridge.handle(url: url) }
+        // A survey's share link or QR code opens the app through its `collectone` URL scheme
+        // (collectone://surveys/<id>); Google Sign-In returns to the app through its
+        // REVERSED_CLIENT_ID URL scheme.
+        .onOpenURL { url in
+          if !AppMobileSyncIos.shared.openSurveyLink(url: url.absoluteString) {
+            IosFirebaseAuthBridge.handle(url: url)
+          }
+        }
     }
   }
 }

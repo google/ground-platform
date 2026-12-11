@@ -27,6 +27,20 @@ class SurveyLinkTest {
   }
 
   @Test
+  fun shareLink_isTheSurveyPageOfTheGivenWebConsole() {
+    assertEquals(
+      "https://console.example.com/surveys/$id",
+      SurveyAccess.surveyUrl(id, baseUrl = "https://console.example.com/"),
+    )
+  }
+
+  @Test
+  fun appLink_roundTrips() {
+    assertEquals("collectone://surveys/$id", SurveyAccess.appSurveyUrl(id))
+    assertEquals(id, SurveyAccess.surveyIdFromLink(SurveyAccess.appSurveyUrl(id)))
+  }
+
+  @Test
   fun linksFromAnyHost_withQueryFragmentOrTrailingSlash_areRecognized() {
     assertEquals(id, SurveyAccess.surveyIdFromLink("  http://localhost:8092/surveys/$id/  "))
     assertEquals(id, SurveyAccess.surveyIdFromLink("https://example.com/app/surveys/$id?ref=qr"))

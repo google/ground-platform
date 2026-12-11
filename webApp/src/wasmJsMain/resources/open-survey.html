@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 The Collect One Authors.
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+      https://www.apache.org/licenses/LICENSE-2.0
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!--
+  Where a survey's share link or QR code lands on a phone or tablet (survey-link-redirect.js):
+  opens the survey in the Collect One app for the device's platform, or offers to install the app
+  or continue in the browser. See open-survey.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Open survey in Collect One</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7fbf2;
+      --surface: #ffffff;
+      --text: #181d17;
+      --muted: #424940;
+      --border: #c2c9bd;
+      --primary: #2e6a44;
+      --on-primary: #ffffff;
+      --warn-bg: #fff3d6;
+      --warn-text: #4d3800;
+      --warn-border: #d9b65b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101510;
+        --surface: #181d17;
+        --text: #e0e4db;
+        --muted: #c2c9bd;
+        --border: #424940;
+        --primary: #95d5a7;
+        --on-primary: #00391c;
+        --warn-bg: #362909;
+        --warn-text: #f7dfa0;
+        --warn-border: #6c5317;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding: 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      line-height: 1.5;
+    }
+    main {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--border);
+    }
+    .btn[hidden] { display: none; }
+    .notice {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .notice[hidden] { display: none; }
+    footer {
+      font-size: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Open survey in Collect One</h1>
+    <p class="subtitle" id="status-text">Opening the Collect One app…</p>
+
+    <div id="app-missing-notice" class="notice" hidden>
+      <strong>Collect One isn't installed on this device.</strong>
+    </div>
+
+    <div class="actions">
+      <a id="open-app-btn" class="btn btn-primary">Open in Collect One</a>
+      <a id="install-app-btn" class="btn btn-secondary" hidden>Get the Collect One app</a>
+    </div>
+
+    <footer>
+      <a id="open-browser-link" href="/">Continue in the browser instead</a>
+    </footer>
+  </main>
+
+  <!-- Sets window.COLLECT_ONE_MOBILE_WEB_URL from MOBILE_WEB_URL at build time. -->
+  <script src="user-data-service-config.js"></script>
+  <script src="open-survey.js"></script>
+</body>
+</html>

@@ -101,6 +101,13 @@ object AppMobileSyncIos {
   }
 
   /**
+   * Asks the app to open the survey that [url] names, when it is a survey link
+   * (`collectone://surveys/<id>`, which iOS delivers to the app's `onOpenURL`). Returns whether it
+   * is one, so the Swift host can pass other URLs (the sign-in callback) on. See [SurveyLinks].
+   */
+  fun openSurveyLink(url: String): Boolean = SurveyLinks.open(url)
+
+  /**
    * Returns the shared [AppDataHolder] for the configured `USER_DATA_SERVICE_URL`, starting its
    * Koin graph (with the local database) on first access.
    */

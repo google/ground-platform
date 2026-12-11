@@ -65,6 +65,37 @@ class AndroidManifestProviderTest {
     )
   }
 
+  @Test
+  fun mainActivity_opensSurveyLinks_inTheRunningActivity() {
+    // collectone://surveys/<id>, which open-survey.html in the web console sends phones to.
+    val surveyLinks =
+      parseElements("data").singleOrNull { it.getAttributeNS(ANDROID_NS, "scheme") == "collectone" }
+    assertNotNull(surveyLinks, "Missing the survey link <data> in AndroidManifest.xml")
+    assertEquals("surveys", surveyLinks.getAttributeNS(ANDROID_NS, "host"))
+
+    val filter = surveyLinks.parentNode as Element
+    assertEquals("intent-filter", filter.tagName)
+    val activity = filter.parentNode as Element
+    assertEquals("activity", activity.tagName)
+    assertEquals(".MainActivity", activity.getAttributeNS(ANDROID_NS, "name"))
+    assertEquals(
+      listOf("android.intent.action.VIEW"),
+      children(filter, "action").map { it.getAttributeNS(ANDROID_NS, "name") },
+    )
+    // BROWSABLE lets a web page open the link; DEFAULT lets an implicit intent resolve to it.
+    assertEquals(
+      setOf("android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"),
+      children(filter, "category").map { it.getAttributeNS(ANDROID_NS, "name") }.toSet(),
+    )
+    // Without singleTop, a link opened while the app runs would start a second activity.
+    assertEquals("singleTop", activity.getAttributeNS(ANDROID_NS, "launchMode"))
+  }
+
+  private fun children(parent: Element, tagName: String): List<Element> {
+    val nodes = parent.getElementsByTagName(tagName)
+    return List(nodes.length) { i -> nodes.item(i) as Element }
+  }
+
   private fun parseProviders(): List<Element> = parseElements("provider")
 
   private fun parseElements(tagName: String): List<Element> {

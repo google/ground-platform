@@ -22,6 +22,9 @@
          scripts, fonts, and Compose resources against the site root on every one of them. -->
     <base href="/">
     <title>Collect One Web Console</title>
+    <!-- First, before anything else loads: on a phone, a survey's share link (/surveys/<id>)
+         opens the survey in the mobile app (open-survey.html) instead of the console. -->
+    <script src="survey-link-redirect.js"></script>
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="preload" href="./composeResources/org.openforis.collectone.ui.resources/font/google_sans_flex_regular.ttf" as="fetch" type="font/ttf" crossorigin="anonymous" />
     <link rel="preload" href="./composeResources/org.openforis.collectone.ui.resources/font/google_sans_flex_medium.ttf" as="fetch" type="font/ttf" crossorigin="anonymous" />

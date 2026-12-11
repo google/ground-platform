@@ -54,13 +54,30 @@
       android:label="${appLabel}"
       android:theme="@android:style/Theme.Material.Light.NoActionBar"
       android:usesCleartextTraffic="${usesCleartextTraffic}">
+    <!--
+      singleTop: a survey link opened while the app is running goes to the running activity
+      (onNewIntent) instead of starting a second one.
+    -->
     <activity
         android:name=".MainActivity"
         android:exported="true"
+        android:launchMode="singleTop"
         android:windowSoftInputMode="adjustResize">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+      <!--
+        Opens a survey from its share link or QR code: the web console's open-survey.html sends
+        phones to collectone://surveys/<id> (SurveyAccess.APP_LINK_SCHEME).
+      -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data
+            android:scheme="collectone"
+            android:host="surveys" />
       </intent-filter>
     </activity>
     <!--

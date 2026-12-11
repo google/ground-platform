@@ -43,6 +43,7 @@ import org.openforis.collectone.app.logging.configureAppLogging
 import org.openforis.collectone.app.ui.session.RequireUserDataService
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
+import org.openforis.collectone.mobile.SurveyLinks
 import org.openforis.collectone.mobile.di.mobileModules
 import org.openforis.collectone.mobile.resumesAtHistoryRoute
 import org.openforis.collectone.mobile.services.MonitorDeviceConnectivity
@@ -72,6 +73,9 @@ fun main() {
     checkNotNull(document.getElementById("ComposeTarget") ?: document.body) {
       "The page has neither a ComposeTarget element nor a <body> to host the app in"
     }
+  // "Continue in the browser" on the web console's open-survey.html, where a survey's share link
+  // or QR code lands on a phone, names the survey in ?survey=<id>.
+  SurveyLinks.open(surveyParameterOf(window.location.search))
   val authClient = defaultAuthClient()
   MainScope().launch {
     authClient.awaitInitialState()
@@ -166,3 +170,12 @@ private fun BindToBrowserHistory(
     snapshotFlow { mobile.currentRoute }.collect { mobile.returnToSignInIfSignedOut() }
   }
 }
+
+/** The value of the `survey` parameter in the URL query [search] (`?survey=<id>&...`), if any. */
+internal fun surveyParameterOf(search: String): String? =
+  search
+    .removePrefix("?")
+    .split('&')
+    .firstOrNull { it.startsWith("survey=") }
+    ?.removePrefix("survey=")
+    ?.takeIf { it.isNotEmpty() }

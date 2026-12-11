@@ -14,6 +14,7 @@
 package org.openforis.collectone.android
 
 import android.Manifest
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -35,6 +36,7 @@ import org.openforis.collectone.app.ui.common.AndroidMediaCaptureHost
 import org.openforis.collectone.app.ui.session.RequireUserDataService
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
+import org.openforis.collectone.mobile.SurveyLinks
 import org.openforis.collectone.mobile.services.MonitorDeviceConnectivity
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.permissions.LocationPermissionRationaleDialog
@@ -45,8 +47,8 @@ import org.openforis.collectone.ui.LocalGeoLocationSource
  * process-wide graph of [MobileSyncRuntime]) and owns what needs an activity: the location
  * permission, asked when the first location question opens rather than at launch, the GNSS updates,
  * which run only while a location question is on screen and the app is visible, the account picker
- * of Google sign-in ([SignInHost]), and the camera, pickers, and permissions of media questions
- * ([AndroidMediaCaptureHost]).
+ * of Google sign-in ([SignInHost]), the camera, pickers, and permissions of media questions
+ * ([AndroidMediaCaptureHost]), and the survey links the app is opened with ([SurveyLinks]).
  */
 class MainActivity : ComponentActivity() {
   private val geoLocationSource by lazy { AndroidGeoLocationSource(this, lifecycleScope) }
@@ -70,6 +72,8 @@ class MainActivity : ComponentActivity() {
     AndroidPdfViewer.installed = AndroidPdfFileViewer(applicationContext)
     enableEdgeToEdge()
     hasAskedForLocation = savedInstanceState?.getBoolean(HAS_ASKED_FOR_LOCATION) ?: false
+    // Not when the activity is recreated: its intent still names a survey that was opened already.
+    if (savedInstanceState == null) SurveyLinks.open(intent?.dataString)
     followLocationQuestions()
     setContent {
       CompositionLocalProvider(LocalGeoLocationSource provides geoLocationSource) {
@@ -94,6 +98,13 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  /** A survey link opened while the app is running (the activity is `singleTop`). */
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    SurveyLinks.open(intent.dataString)
   }
 
   override fun onDestroy() {

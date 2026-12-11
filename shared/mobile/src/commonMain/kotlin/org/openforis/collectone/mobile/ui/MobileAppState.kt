@@ -419,6 +419,37 @@ class MobileAppState(
     navigator.navigate(MobileRoute.DownloadSurvey)
   }
 
+  // --- Surveys opened from a share link or QR code ---
+
+  /**
+   * Whether a survey named by a share link can open now ([openSharedSurvey]): once the user is
+   * signed in and has accepted the Terms of Service, and not while they are filling in a form,
+   * which opening another survey would take them out of.
+   */
+  fun canOpenSharedSurvey(): Boolean {
+    val onboarding = viewModels.onboarding.uiState.value
+    return onboarding.isSignedIn &&
+      onboarding.hasAcceptedTerms &&
+      currentRoute !in ROUTES_THAT_DEFER_SHARED_SURVEYS &&
+      !viewModels.dataCollection.uiState.value.isDataCollectionFormOpen
+  }
+
+  /**
+   * Opens the survey a share link or QR code names. A survey the user already has (on the device or
+   * in their list) opens in the Main Survey, downloading first if needed. Any other survey is
+   * looked up on Download survey, where the user downloads it; the lookup finds it only if its
+   * sharing settings let them in.
+   */
+  fun openSharedSurvey(surveyId: String) {
+    val onboarding = viewModels.onboarding
+    if (onboarding.uiState.value.surveys.any { it.id == surveyId }) {
+      onboarding.openSurvey(surveyId)
+      return
+    }
+    if (currentRoute != MobileRoute.DownloadSurvey) openDownloadMoreSurveysScreen()
+    onboarding.updateSearchQuery(surveyId)
+  }
+
   override fun drawerManageOfflineMaps() {
     shellViewModel.updateDrawerOpen(false)
     showMainSurvey(MobileRoute.OfflineMaps)
@@ -555,3 +586,10 @@ class MobileAppState(
         isEntityRefMapShowing)
   }
 }
+
+/**
+ * The screens a survey named by a share link waits behind: sign-in and the Terms of Service, which
+ * come first, and a form being filled in.
+ */
+private val ROUTES_THAT_DEFER_SHARED_SURVEYS =
+  setOf(MobileRoute.SignIn, MobileRoute.TermsOfService, MobileRoute.DataCollection)
