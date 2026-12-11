@@ -129,6 +129,14 @@ origin. The build writes that origin, from `USER_DATA_SERVICE_URL`, in place of
 policy value that differs between deployments: a header in `firebase.json` is
 the same for every deployment, a `<meta>` policy is written by the build.
 
+## The Server's Debug Pages
+
+A deployment may route `/debug` and `/debug/**` on the web console's site to the
+server (the staging deploy does). Those pages are the server's own, use inline
+scripts, and load the Firebase SDK, so `webApp/firebase.json` gives those two
+paths a policy that allows inline scripts in place of the console's. They still
+can't be framed.
+
 ## Why `connect-src` and `frame-src` Are Report-Only
 
 -   **Imagery hosts are open-ended.** Organizations add imagery sources with any
