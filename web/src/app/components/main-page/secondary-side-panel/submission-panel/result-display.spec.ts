@@ -14,15 +14,22 @@
  * limitations under the License.
  */
 
-import { List } from 'immutable';
+import { Map as ImmutableMap, List, OrderedMap } from 'immutable';
 
+import { AuditInfo } from 'app/models/audit-info.model';
 import { Coordinate } from 'app/models/geometry/coordinate';
 import { Point } from 'app/models/geometry/point';
+import { Job } from 'app/models/job.model';
 import { MultipleSelection } from 'app/models/submission/multiple-selection';
-import { ResultValue } from 'app/models/submission/result.model';
-import { TaskType } from 'app/models/task/task.model';
+import { Result, ResultValue } from 'app/models/submission/result.model';
+import { Submission } from 'app/models/submission/submission.model';
+import { Task, TaskType } from 'app/models/task/task.model';
 
-import { isResultCompatible, resultToString } from './result-display';
+import {
+  isResultCompatible,
+  numberGeometries,
+  resultToString,
+} from './result-display';
 
 describe('result-display', () => {
   const point = new Point(new Coordinate(1, 2));
@@ -66,5 +73,90 @@ describe('result-display', () => {
     expect(resultToString(values['selection'])).toBe('a, b, Other: x');
     expect(resultToString(point)).toBe('POINT');
     expect(resultToString(null)).toBe('');
+  });
+
+  describe('numberGeometries', () => {
+    const auditInfo = new AuditInfo(
+      { id: 'u', email: 'u@test.com', isAuthenticated: true },
+      new Date(),
+      new Date()
+    );
+
+    function submissionOf(
+      tasks: Task[],
+      data: Record<string, Result>
+    ): Submission {
+      const job = new Job(
+        'job',
+        0,
+        undefined,
+        'Job',
+        OrderedMap(tasks.map(task => [task.id, task]))
+      );
+      return new Submission(
+        'sub',
+        'loi',
+        job,
+        auditInfo,
+        auditInfo,
+        ImmutableMap(data)
+      );
+    }
+
+    const task = (id: string, type: TaskType, index: number) =>
+      new Task(id, type, id, false, index);
+
+    it('counts only geometries, in task order', () => {
+      // Listed out of order: numbering follows the task index.
+      const submission = submissionOf(
+        [
+          task('area', TaskType.DRAW_AREA, 3),
+          task('text', TaskType.TEXT, 0),
+          task('location', TaskType.CAPTURE_LOCATION, 1),
+          task('photo', TaskType.PHOTO, 2),
+        ],
+        {
+          area: new Result(point),
+          text: new Result('text'),
+          location: new Result(point),
+          photo: new Result('photo.jpg'),
+        }
+      );
+
+      expect([...numberGeometries(submission)]).toEqual([
+        ['location', 1],
+        ['area', 2],
+      ]);
+    });
+
+    it('leaves out geometries the panel and map do not show', () => {
+      const addLoi = new Task(
+        'addLoi',
+        TaskType.DROP_PIN,
+        'addLoi',
+        true,
+        0,
+        undefined,
+        undefined,
+        true
+      );
+      const submission = submissionOf(
+        [
+          addLoi,
+          task('skipped', TaskType.DROP_PIN, 1),
+          task('unanswered', TaskType.DROP_PIN, 2),
+          task('changedType', TaskType.CAPTURE_LOCATION, 3),
+          task('pin', TaskType.DROP_PIN, 4),
+        ],
+        {
+          addLoi: new Result(point),
+          skipped: new Result(null, true),
+          changedType: new Result('was a text task'),
+          pin: new Result(point),
+        }
+      );
+
+      expect([...numberGeometries(submission)]).toEqual([['pin', 1]]);
+    });
   });
 });
