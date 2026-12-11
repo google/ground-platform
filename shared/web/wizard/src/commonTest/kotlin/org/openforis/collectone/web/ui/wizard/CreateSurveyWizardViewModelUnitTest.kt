@@ -117,24 +117,24 @@ class CreateSurveyWizardViewModelUnitTest {
     val wizard = f.wizard
     wizard.startWizard(kfs)
 
-    assertEquals(CreateSurveyWizardStep.OVERVIEW, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.OVERVIEW, wizard.uiState.value.progress.currentStep)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
 
     wizard.nextStep()
-    assertTrue(wizard.uiState.value.isTitleInvalid)
+    assertTrue(wizard.uiState.value.overview.isTitleInvalid)
     assertNotNull(wizard.uiState.value.currentStepValidationMessage)
 
     wizard.updateTitle("Mau Forest Inventory")
     wizard.updateDescription("Annual inventory")
     wizard.selectOrganization(kfs)
-    assertFalse(wizard.uiState.value.isTitleInvalid)
+    assertFalse(wizard.uiState.value.overview.isTitleInvalid)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
 
     wizard.nextStep()
-    assertTrue(wizard.uiState.value.isPurposeInvalid)
+    assertTrue(wizard.uiState.value.purpose.isPurposeInvalid)
     assertNotNull(wizard.uiState.value.currentStepValidationMessage)
 
     wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
@@ -142,48 +142,48 @@ class CreateSurveyWizardViewModelUnitTest {
     assertNotNull(wizard.uiState.value.currentStepValidationMessage)
 
     wizard.updateOtherPurpose("Community firebreaks")
-    assertTrue(wizard.uiState.value.isPurposeValid)
+    assertTrue(wizard.uiState.value.purpose.isPurposeValid)
     wizard.togglePurposePack("eudr_due_diligence")
     wizard.toggleProgram("eudr")
 
     wizard.selectStarterTemplate("uk_frc")
-    assertEquals("uk_frc", wizard.uiState.value.starterTemplateId)
+    assertEquals("uk_frc", wizard.uiState.value.purpose.starterTemplateId)
     wizard.selectStarterTemplate("eudr")
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
     f.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
     wizard.confirmEudrPlotsUnderFourHa(true)
-    assertTrue(wizard.uiState.value.eudrPlotsUnderFourHaConfirmed)
+    assertTrue(wizard.uiState.value.mapFeatures.eudrPlotsUnderFourHaConfirmed)
     wizard.updatePrimaryLayerGeometryType(GeometryType.POINT)
-    assertEquals(GeometryType.POINT, wizard.uiState.value.primaryMapLayer?.geometryType)
+    assertEquals(GeometryType.POINT, wizard.uiState.value.mapFeatures.primaryMapLayer?.geometryType)
     wizard.updatePrimaryLayerDisplayName("Coffee plots")
     wizard.updatePrimaryLayerFieldCreation(false)
-    assertFalse(wizard.uiState.value.primaryMapLayer!!.fieldCreationEnabled)
+    assertFalse(wizard.uiState.value.mapFeatures.primaryMapLayer!!.fieldCreationEnabled)
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.progress.currentStep)
     wizard.previousStep()
-    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.progress.currentStep)
 
     wizard.applyCareSovereigntyDefaults()
-    assertTrue(wizard.uiState.value.impactReadiness.careSovereigntyApplied)
+    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
     assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.draft.sharing.policy)
     assertEquals(
       PeerDataVisibility.OWN_ONLY,
       f.surveyEditor.uiState.value.draft.sharing.peerDataVisibility,
     )
-    assertTrue(wizard.uiState.value.collectorConsentRequired)
+    assertTrue(wizard.uiState.value.sharing.collectorConsentRequired)
 
     wizard.updateCollectorConsentText("Custom consent notice")
-    assertEquals("Custom consent notice", wizard.uiState.value.collectorConsentText)
+    assertEquals("Custom consent notice", wizard.uiState.value.sharing.collectorConsentText)
     wizard.updateCollectorConsentRequired(false)
-    assertFalse(wizard.uiState.value.collectorConsentRequired)
+    assertFalse(wizard.uiState.value.sharing.collectorConsentRequired)
     wizard.updateCollectorConsentRequired(true)
 
     wizard.finishWizard()
@@ -198,13 +198,13 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.updateTitle("Imported Survey")
 
     wizard.selectStartMethod(WizardStartMethod.COPY_EXISTING)
-    val sourceId = wizard.uiState.value.existingSurveys.first().id
+    val sourceId = wizard.uiState.value.overview.existingSurveys.first().id
     wizard.selectCopySourceSurvey(sourceId)
-    assertEquals(sourceId, wizard.uiState.value.copySourceSurveyId)
+    assertEquals(sourceId, wizard.uiState.value.overview.copySourceSurveyId)
 
     wizard.selectStartMethod(WizardStartMethod.IMPORT_XFORMS)
     wizard.importXFormsXml("bad.xml", "<not-an-xform/>")
-    assertNotNull(wizard.uiState.value.importErrorMessage)
+    assertNotNull(wizard.uiState.value.progress.importErrorMessage)
 
     val validXForm =
       """
@@ -223,17 +223,17 @@ class CreateSurveyWizardViewModelUnitTest {
       """
         .trimIndent()
     wizard.importXFormsXml("tree.xml", validXForm)
-    assertNull(wizard.uiState.value.importErrorMessage)
-    assertEquals("tree.xml", wizard.uiState.value.importedXFormsFileName)
+    assertNull(wizard.uiState.value.progress.importErrorMessage)
+    assertEquals("tree.xml", wizard.uiState.value.overview.importedXFormsFileName)
     wizard.clearImportedXForms()
-    assertNull(wizard.uiState.value.importedXFormsFileName)
+    assertNull(wizard.uiState.value.overview.importedXFormsFileName)
 
     wizard.selectStartMethod(WizardStartMethod.FROM_SCRATCH)
     wizard.selectCollectionMode(SurveyCollectionMode.BOTH)
     wizard.togglePurposePack("lulc_training_data")
     wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
     wizard.setPlotFieldValidation(true)
-    assertNotNull(wizard.uiState.value.plotReview)
+    assertNotNull(wizard.uiState.value.mapFeatures.plotReview)
     wizard.updatePlotFieldValidation(PlotReviewOptions())
     wizard.setPlotFieldValidation(false)
 
@@ -241,7 +241,10 @@ class CreateSurveyWizardViewModelUnitTest {
       """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"id":"P1"},"geometry":{"type":"Point","coordinates":[36.8,-1.2]}}]}"""
     val plan = assertNotNull(MapLayerImportPreview.of("sites.geojson", geoJson).plan)
     wizard.importPrimaryMapLayer(plan)
-    assertEquals(WizardMapFeatureSource.IMPORT_FILE, wizard.uiState.value.mapFeatureSource)
+    assertEquals(
+      WizardMapFeatureSource.IMPORT_FILE,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
 
     wizard.createDatasetForChoiceQuestion(0, DatasetKind.DATA_TABLE)
     assertEquals(5, CareGovernanceRubric.DEFAULT_CRITERIA.size)
@@ -267,7 +270,7 @@ class CreateSurveyWizardViewModelUnitTest {
       it.copy(quotaLimits = QuotaLimitsConfig(maxQuestionsPerForm = 1))
     }
     wizard.finishWizard()
-    assertNotNull(wizard.uiState.value.importErrorMessage)
+    assertNotNull(wizard.uiState.value.progress.importErrorMessage)
 
     // Remove the per-survey question cap so openInSurveyEditor succeeds.
     f.surveyEditor.updateDetails { it.copy(quotaLimits = QuotaLimitsConfig()) }
@@ -275,7 +278,7 @@ class CreateSurveyWizardViewModelUnitTest {
     assertIs<CreateSurveyWizardEvent.OpenSurveyEditor>(f.events.last())
 
     wizard.startWizard(kfs)
-    val workingId = wizard.uiState.value.workingSurveyId
+    val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.cancelWizard()
     assertIs<CreateSurveyWizardEvent.Cancelled>(f.events.last())
     assertTrue(runDirect { f.surveys.getSurveys() }.none { it.id == workingId })
@@ -294,16 +297,16 @@ class CreateSurveyWizardViewModelUnitTest {
       )
       // A titled draft with unsaved edits wasn't left behind by the wizard: no prompt.
       wizard.startWizard(kfs)
-      assertFalse(wizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(wizard.uiState.value.progress.isPromptingUnsavedDraft)
       wizard.cancelWizard()
 
       // The wizard's own surveys keep the default title until it finishes.
       f.surveys.updateSurvey(orphan.id) { it.copy(title = CreateSurveyUseCase.DEFAULT_TITLE) }
       wizard.startWizard(kfs)
-      assertTrue(wizard.uiState.value.isPromptingUnsavedDraft)
-      assertEquals(orphan.id, wizard.uiState.value.workingSurveyId)
+      assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
+      assertEquals(orphan.id, wizard.uiState.value.progress.workingSurveyId)
       wizard.continueUnsavedDraft()
-      assertFalse(wizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(wizard.uiState.value.progress.isPromptingUnsavedDraft)
     }
   }
 
@@ -339,12 +342,12 @@ class CreateSurveyWizardViewModelUnitTest {
     val f = Fixture(outbox = outbox)
     val wizard = f.wizard
     wizard.startWizard(kfs)
-    val workingId = wizard.uiState.value.workingSurveyId
+    val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Sampled Survey")
     wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
     wizard.updateOtherPurpose("Plot sampling")
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    val stepBeforeFinishing = wizard.uiState.value.currentStep
+    val stepBeforeFinishing = wizard.uiState.value.progress.currentStep
 
     wizard.finishWizard()
 
@@ -355,10 +358,10 @@ class CreateSurveyWizardViewModelUnitTest {
           it is CreateSurveyWizardEvent.OpenSurveyDashboard
       }
     )
-    assertNotNull(wizard.uiState.value.importErrorMessage)
-    assertFalse(wizard.uiState.value.isFinishing)
-    assertEquals(workingId, wizard.uiState.value.workingSurveyId)
-    assertEquals(stepBeforeFinishing, wizard.uiState.value.currentStep)
+    assertNotNull(wizard.uiState.value.progress.importErrorMessage)
+    assertFalse(wizard.uiState.value.progress.isFinishing)
+    assertEquals(workingId, wizard.uiState.value.progress.workingSurveyId)
+    assertEquals(stepBeforeFinishing, wizard.uiState.value.progress.currentStep)
     assertEquals(listOf(workingId), outbox.awaited)
 
     // Finishing again resends rejected changes and, once they're accepted, opens the survey.
@@ -368,7 +371,7 @@ class CreateSurveyWizardViewModelUnitTest {
     assertEquals(listOf(workingId, workingId), outbox.retried)
     val opened = assertIs<CreateSurveyWizardEvent.OpenSurveyDashboard>(f.events.last())
     assertEquals(workingId, opened.surveyId)
-    assertNull(wizard.uiState.value.importErrorMessage)
+    assertNull(wizard.uiState.value.progress.importErrorMessage)
   }
 
   @Test
@@ -384,23 +387,26 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.startWizard(kfs)
     wizard.updateTitle("Community Survey")
     wizard.togglePurposePack("eudr_due_diligence")
-    assertNull(wizard.uiState.value.careDefaultsAutoReason)
+    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
 
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertTrue(wizard.uiState.value.impactReadiness.careSovereigntyApplied)
-    assertEquals(CareDefaultsReason.IplcOrganization, wizard.uiState.value.careDefaultsAutoReason)
+    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertEquals(
+      CareDefaultsReason.IplcOrganization,
+      wizard.uiState.value.sharing.careDefaultsAutoReason,
+    )
     // Applied on the organizer's behalf, so the CARE card opens to show what changed.
-    assertTrue(wizard.uiState.value.isCareCardExpanded)
+    assertTrue(wizard.uiState.value.sharing.isCareCardExpanded)
 
     // Relaxing a default means CARE is no longer in effect, so there's nothing left to explain.
     f.surveyEditor.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    assertFalse(wizard.uiState.value.impactReadiness.careSovereigntyApplied)
-    assertNull(wizard.uiState.value.careDefaultsAutoReason)
+    assertFalse(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
 
     // Applied by the organizer: no automatic reason.
     wizard.applyCareSovereigntyDefaults()
-    assertTrue(wizard.uiState.value.impactReadiness.careSovereigntyApplied)
-    assertNull(wizard.uiState.value.careDefaultsAutoReason)
+    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
   }
 
   @Test
@@ -414,7 +420,7 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
 
     val reason =
-      assertIs<CareDefaultsReason.IplcConcepts>(wizard.uiState.value.careDefaultsAutoReason)
+      assertIs<CareDefaultsReason.IplcConcepts>(wizard.uiState.value.sharing.careDefaultsAutoReason)
     assertTrue(reason.conceptIds.isNotEmpty())
     assertTrue(reason.conceptIds.all { it.startsWith("iplc.") })
     assertEquals(reason.conceptIds.sorted(), reason.conceptIds)
@@ -430,9 +436,9 @@ class CreateSurveyWizardViewModelUnitTest {
 
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
 
-    assertFalse(wizard.uiState.value.impactReadiness.careSovereigntyApplied)
-    assertNull(wizard.uiState.value.careDefaultsAutoReason)
-    assertFalse(wizard.uiState.value.isCareCardExpanded)
+    assertFalse(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
+    assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
   }
 
   @Test
@@ -443,17 +449,17 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.updateTitle("Coffee Plots")
     wizard.togglePurposePack("eudr_due_diligence")
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertFalse(wizard.uiState.value.isCareCardExpanded)
+    assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
 
     wizard.setCareCardExpanded(true)
     wizard.selectStep(CreateSurveyWizardStep.OVERVIEW)
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertTrue(wizard.uiState.value.isCareCardExpanded)
+    assertTrue(wizard.uiState.value.sharing.isCareCardExpanded)
 
     // Applying CARE by hand doesn't change how the card is shown.
     wizard.setCareCardExpanded(false)
     wizard.applyCareSovereigntyDefaults()
-    assertFalse(wizard.uiState.value.isCareCardExpanded)
+    assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
   }
 
   @Test
@@ -463,7 +469,7 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.startWizard(kfs)
     wizard.updateTitle("Copied survey")
     wizard.selectStartMethod(WizardStartMethod.COPY_EXISTING)
-    val sourceId = assertNotNull(wizard.uiState.value.copySourceSurveyId)
+    val sourceId = assertNotNull(wizard.uiState.value.overview.copySourceSurveyId)
     val source = runDirect { f.editorRepo.getDraft(sourceId) }
     assertTrue(source.forms.isNotEmpty())
     assertTrue(f.surveyEditor.uiState.value.draft.forms.isEmpty())
@@ -471,7 +477,7 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.nextStep()
 
     val copied = f.surveyEditor.uiState.value.draft
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
     assertEquals(source.forms.map { it.form.title }, copied.forms.map { it.form.title })
     assertEquals(source.datasets.map { it.id }, copied.datasets.map { it.id })
     assertEquals(source.details.purposeIds, copied.details.purposeIds)

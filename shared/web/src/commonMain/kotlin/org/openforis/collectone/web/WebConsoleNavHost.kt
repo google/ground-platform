@@ -335,7 +335,7 @@ private fun SyncWizardWithRoute(navigator: WebNavigator, route: CreateSurveyRout
   LaunchedEffect(Unit) {
     wizard.startWizard(route.organizationId, personal = route.personal)
     wizard.uiState
-      .map { it.currentStep }
+      .map { it.progress.currentStep }
       .distinctUntilChanged()
       .collect { step -> navigator.update(currentRoute.copy(step = RouteSegments.of(step))) }
   }

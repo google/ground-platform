@@ -55,7 +55,7 @@ internal constructor(
   private fun maybeApplyCareDefaultsOnSharingStep() {
     if (session.value.sharing.isCareSovereigntyApplied) return
     val draft = wizardSession.draft
-    val org = uiState.value.selectedOrganization
+    val org = uiState.value.overview.selectedOrganization
     val conceptIds = evaluateImpactReadiness.extractLinkedConceptIds(draft)
     val reason = SurveyWizardRules.careDefaultsReason(org?.organizationType, conceptIds) ?: return
     applyCareSovereigntyDefaults()

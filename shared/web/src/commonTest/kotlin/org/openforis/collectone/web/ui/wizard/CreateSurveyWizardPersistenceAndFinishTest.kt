@@ -74,7 +74,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val ui = wizard.uiState.value
     assertEquals(
       AppRes.string.domain_quota_max_surveys_per_owner,
-      assertIs<UiText.Resource>(ui.importErrorMessage).resource,
+      assertIs<UiText.Resource>(ui.progress.importErrorMessage).resource,
     )
   }
 
@@ -90,11 +90,11 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val state = WebAppState(dataHolder = dataHolder)
     state.createSurveyWizard.startWizard(null)
     val wizard = state.createSurveyWizard
-    val surveyId = wizard.uiState.value.workingSurveyId
+    val surveyId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Admin Survey Past The Limit")
     wizard.finishWizard()
 
-    assertNull(wizard.uiState.value.importErrorMessage)
+    assertNull(wizard.uiState.value.progress.importErrorMessage)
     val created =
       state.viewModels.dashboardSurveys.uiState.value.surveys.first { it.id == surveyId }
     assertEquals("Admin Survey Past The Limit", created.title)
@@ -146,7 +146,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
       val state = WebAppState(dataHolder = dataHolder)
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
       val wizard = state.createSurveyWizard
-      val surveyId = wizard.uiState.value.workingSurveyId
+      val surveyId = wizard.uiState.value.progress.workingSurveyId
 
       // Step 1: Overview -> Step 2: Mode & Purpose (EUDR) -> Step 3 -> Step 4: Map features
       wizard.updateTitle("Synced EUDR Survey")
@@ -201,7 +201,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val state = WebAppState(dataHolder = holder)
     val wizard = state.createSurveyWizard
     wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val workingId = wizard.uiState.value.workingSurveyId
+    val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Resumable Survey")
     wizard.updateDescription("Kept across reloads")
     wizard.nextStep() // MODE_AND_PURPOSE
@@ -210,25 +210,25 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     wizard.nextStep() // MAP_FEATURES
     // Sample plots aren't the purpose's default, so this is the organizer's own choice.
     wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
-    assertTrue(assertNotNull(wizard.uiState.value.primaryMapLayer).isGenerated)
+    assertTrue(assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer).isGenerated)
 
     val resumed = reloaded(holder)
     val resumedWizard = resumed.createSurveyWizard
     resumedWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    assertTrue(resumedWizard.uiState.value.isPromptingUnsavedDraft)
-    assertEquals(workingId, resumedWizard.uiState.value.workingSurveyId)
+    assertTrue(resumedWizard.uiState.value.progress.isPromptingUnsavedDraft)
+    assertEquals(workingId, resumedWizard.uiState.value.progress.workingSurveyId)
 
     resumedWizard.continueUnsavedDraft()
     val ui = resumedWizard.uiState.value
-    assertEquals("Resumable Survey", ui.title)
-    assertEquals("Kept across reloads", ui.description)
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.organizationId)
-    assertEquals(listOf("producer_registration"), ui.purposeIds)
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, ui.mapFeatureSource)
+    assertEquals("Resumable Survey", ui.overview.title)
+    assertEquals("Kept across reloads", ui.overview.description)
+    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.overview.organizationId)
+    assertEquals(listOf("producer_registration"), ui.purpose.purposeIds)
+    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, ui.mapFeatures.mapFeatureSource)
 
     // Moving on keeps the organizer's choices instead of re-applying the purpose's defaults.
     resumedWizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
-    val layer = assertNotNull(resumedWizard.uiState.value.primaryMapLayer)
+    val layer = assertNotNull(resumedWizard.uiState.value.mapFeatures.primaryMapLayer)
     assertTrue(layer.isGenerated)
     assertEquals(1, resumed.surveyEditor.uiState.value.forms.size)
   }
@@ -239,7 +239,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val state = WebAppState(dataHolder = holder)
     val wizard = state.createSurveyWizard
     wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val firstWorkingId = wizard.uiState.value.workingSurveyId
+    val firstWorkingId = wizard.uiState.value.progress.workingSurveyId
     // As when organizations load after the wizard opened: the default organization (with its
     // survey area and sharing) is applied by the wizard, leaving a working copy behind.
     state.surveyEditor.setOrganization(SampleOrganizationsData.KENYA_FOREST_SERVICE)
@@ -250,8 +250,10 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val resumed = reloaded(holder)
     resumed.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val ui = resumed.createSurveyWizard.uiState.value
-    assertFalse(ui.isPromptingUnsavedDraft)
-    assertTrue(ui.workingSurveyId.isNotBlank() && ui.workingSurveyId != firstWorkingId)
+    assertFalse(ui.progress.isPromptingUnsavedDraft)
+    assertTrue(
+      ui.progress.workingSurveyId.isNotBlank() && ui.progress.workingSurveyId != firstWorkingId
+    )
     assertFalse(
       resumed.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == firstWorkingId }
     )
@@ -262,39 +264,39 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val wizard = state.createSurveyWizard
-    val firstWorkingId = wizard.uiState.value.workingSurveyId
+    val firstWorkingId = wizard.uiState.value.progress.workingSurveyId
 
     wizard.updateTitle("Unsaved Wizard Draft")
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
 
     // Leaving the wizard without canceling (e.g., clicking the logo) and re-opening it prompts
     // whether to continue or discard the unsaved draft.
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    assertTrue(wizard.uiState.value.isPromptingUnsavedDraft)
-    assertEquals(firstWorkingId, wizard.uiState.value.workingSurveyId)
-    assertEquals("Unsaved Wizard Draft", wizard.uiState.value.title)
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
+    assertEquals(firstWorkingId, wizard.uiState.value.progress.workingSurveyId)
+    assertEquals("Unsaved Wizard Draft", wizard.uiState.value.overview.title)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
 
     // Continuing keeps the previous draft and step.
     wizard.continueUnsavedDraft()
-    assertFalse(wizard.uiState.value.isPromptingUnsavedDraft)
-    assertEquals(firstWorkingId, wizard.uiState.value.workingSurveyId)
-    assertEquals("Unsaved Wizard Draft", wizard.uiState.value.title)
+    assertFalse(wizard.uiState.value.progress.isPromptingUnsavedDraft)
+    assertEquals(firstWorkingId, wizard.uiState.value.progress.workingSurveyId)
+    assertEquals("Unsaved Wizard Draft", wizard.uiState.value.overview.title)
 
     // Leaving and re-opening again, then discarding deletes the old draft and starts fresh.
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    assertTrue(wizard.uiState.value.isPromptingUnsavedDraft)
+    assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
 
     wizard.discardUnsavedDraft()
-    assertFalse(wizard.uiState.value.isPromptingUnsavedDraft)
+    assertFalse(wizard.uiState.value.progress.isPromptingUnsavedDraft)
     assertFalse(
       state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == firstWorkingId }
     )
-    val newWorkingId = wizard.uiState.value.workingSurveyId
+    val newWorkingId = wizard.uiState.value.progress.workingSurveyId
     assertTrue(newWorkingId.isNotBlank() && newWorkingId != firstWorkingId)
-    assertEquals("", wizard.uiState.value.title)
-    assertEquals(CreateSurveyWizardStep.OVERVIEW, wizard.uiState.value.currentStep)
+    assertEquals("", wizard.uiState.value.overview.title)
+    assertEquals(CreateSurveyWizardStep.OVERVIEW, wizard.uiState.value.progress.currentStep)
   }
 
   @Test
@@ -303,17 +305,17 @@ class CreateSurveyWizardPersistenceAndFinishTest {
       val state = WebAppState(dataHolder = dataHolder)
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
       val wizard = state.createSurveyWizard
-      val surveyId = wizard.uiState.value.workingSurveyId
+      val surveyId = wizard.uiState.value.progress.workingSurveyId
 
       wizard.updateTitle("Synced Sampling Preview")
       wizard.nextStep() // MODE_AND_PURPOSE
       wizard.togglePurposePack("lulc_training_data")
       wizard.nextStep() // SURVEY_AREA (keep default Kenya survey area)
-      assertNotNull(wizard.uiState.value.surveyArea)
+      assertNotNull(wizard.uiState.value.area.surveyArea)
       wizard.nextStep() // MAP_FEATURES
       wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
 
-      val layerKey = assertNotNull(wizard.uiState.value.primaryMapLayer).key
+      val layerKey = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer).key
       val firstOutcome = runDirect { state.surveyEditor.generateSample(layerKey) }
       val firstGenerated = assertIs<SampleGenerationOutcome.Generated>(firstOutcome)
       assertTrue(firstGenerated.plotCount > 0)
@@ -325,7 +327,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
         it.copy(method = SampleMethod.SIMPLE_RANDOM, count = 25)
       }
 
-      val updatedDataset = assertNotNull(wizard.uiState.value.primaryMapLayer)
+      val updatedDataset = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
       val updatedConfig = assertNotNull(updatedDataset.generator)
       assertNotNull(updatedConfig.lastRun)
       assertTrue(state.surveyEditor.isDesignStale(updatedDataset))
@@ -337,7 +339,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
       val secondGenerated = assertIs<SampleGenerationOutcome.Generated>(secondOutcome)
       assertEquals(25, secondGenerated.plotCount)
 
-      val regenerated = assertNotNull(wizard.uiState.value.primaryMapLayer)
+      val regenerated = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
       assertEquals(25, regenerated.rows.size)
       assertEquals(SampleMethod.SIMPLE_RANDOM, regenerated.generator?.method)
       assertFalse(state.surveyEditor.isDesignStale(regenerated))
@@ -360,9 +362,9 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
     wizard.nextStep() // FORM_QUESTIONS
-    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.progress.currentStep)
 
-    val primaryFormKey = assertNotNull(wizard.uiState.value.primaryForm).key
+    val primaryFormKey = assertNotNull(wizard.uiState.value.formQuestions.primaryForm).key
     val formEditor = state.surveyEditor.formEditor(primaryFormKey)
 
     // 1. Add a GPS-only location question to the web-enabled form: advancing and saving succeed.
@@ -372,7 +374,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     formEditor.questions.updateCapture(gpsKey, GeometryCapture.GPS_ONLY)
     formEditor.editor.selectFormSettings()
 
-    assertFalse(wizard.uiState.value.hasFormVariantIncompatibility)
+    assertFalse(wizard.uiState.value.formQuestions.hasFormVariantIncompatibility)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     // 2. Remove the location question, then enable Open in Google Earth with a Photo question:
@@ -385,10 +387,10 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     formEditor.editor.updateOpenInGoogleEarth(true)
     formEditor.editor.selectFormSettings()
 
-    assertTrue(wizard.uiState.value.hasFormVariantIncompatibility)
+    assertTrue(wizard.uiState.value.formQuestions.hasFormVariantIncompatibility)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.progress.currentStep)
     assertTrue(
       formEditor.editor.uiState.value.selectedKey in
         formEditor.editor.uiState.value.form.googleEarthIncompatibleQuestions().map { it.key }
@@ -396,12 +398,12 @@ class CreateSurveyWizardPersistenceAndFinishTest {
 
     // 3. Turn off Open in Google Earth: advancing to SHARING and finishing now succeed.
     formEditor.editor.updateOpenInGoogleEarth(false)
-    assertFalse(wizard.uiState.value.hasFormVariantIncompatibility)
+    assertFalse(wizard.uiState.value.formQuestions.hasFormVariantIncompatibility)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.progress.currentStep)
     wizard.finishWizard()
-    assertEquals("", wizard.uiState.value.workingSurveyId)
+    assertEquals("", wizard.uiState.value.progress.workingSurveyId)
   }
 }

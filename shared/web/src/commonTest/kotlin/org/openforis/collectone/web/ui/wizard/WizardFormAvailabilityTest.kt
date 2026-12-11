@@ -46,7 +46,7 @@ class WizardFormAvailabilityTest {
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
     val wizard = state.createSurveyWizard
-    val surveyId = wizard.uiState.value.workingSurveyId
+    val surveyId = wizard.uiState.value.progress.workingSurveyId
 
     wizard.updateTitle("Whisp test")
     wizard.nextStep() // MODE_AND_PURPOSE
@@ -79,7 +79,7 @@ class WizardFormAvailabilityTest {
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
     val wizard = state.createSurveyWizard
-    val surveyId = wizard.uiState.value.workingSurveyId
+    val surveyId = wizard.uiState.value.progress.workingSurveyId
 
     // Import an XForm with a GPS-only geopoint, which FormImport marks mobile-only until fixed.
     val gpsOnlyXForm =
@@ -116,7 +116,7 @@ class WizardFormAvailabilityTest {
     wizard.nextStep() // MAP_FEATURES
     wizard.nextStep() // FORM_QUESTIONS
 
-    val primaryFormKey = assertNotNull(wizard.uiState.value.primaryForm).key
+    val primaryFormKey = assertNotNull(wizard.uiState.value.formQuestions.primaryForm).key
     val formEditor = state.surveyEditor.formEditor(primaryFormKey)
     assertEquals(FormAvailability.BOTH, formEditor.editor.uiState.value.form.availability)
 
@@ -129,7 +129,7 @@ class WizardFormAvailabilityTest {
 
     // Advancing to Sharing and finishing the wizard must preserve the availability edit.
     wizard.nextStep() // SHARING
-    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.progress.currentStep)
     wizard.finishWizard()
 
     assertIs<SurveyDashboardRoute>(navigation.currentRoute)
@@ -144,7 +144,7 @@ class WizardFormAvailabilityTest {
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val wizard = state.createSurveyWizard
-    val surveyId = wizard.uiState.value.workingSurveyId
+    val surveyId = wizard.uiState.value.progress.workingSurveyId
 
     wizard.updateTitle("Mobile-Only Field Check")
     wizard.nextStep() // MODE_AND_PURPOSE
@@ -154,7 +154,7 @@ class WizardFormAvailabilityTest {
     wizard.nextStep() // MAP_FEATURES
     wizard.nextStep() // FORM_QUESTIONS
 
-    val primaryFormKey = assertNotNull(wizard.uiState.value.primaryForm).key
+    val primaryFormKey = assertNotNull(wizard.uiState.value.formQuestions.primaryForm).key
     val formEditor = state.surveyEditor.formEditor(primaryFormKey)
     assertEquals(FormAvailability.BOTH, formEditor.editor.uiState.value.form.availability)
 

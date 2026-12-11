@@ -261,8 +261,8 @@ class WebConsoleNavigationTest {
         listOf("/surveys", "/organizations/$kfsId/surveys/new"),
         history.paths,
       )
-      assertEquals(kfsId, state.createSurveyWizard.uiState.value.organizationId)
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
+      assertEquals(kfsId, state.createSurveyWizard.uiState.value.overview.organizationId)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
 
       onNode(hasSetTextAction() and hasText("Survey title *")).performTextInput("Forest Inventory")
       waitForIdle()
@@ -274,7 +274,7 @@ class WebConsoleNavigationTest {
         listOf("/surveys", "/organizations/$kfsId/surveys/new/mode-and-purpose"),
         history.paths,
       )
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
       state.createSurveyWizard.togglePurposePack("lulc_training_data")
@@ -287,7 +287,7 @@ class WebConsoleNavigationTest {
         listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
         history.paths,
       )
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
       // Stepping back in the wizard updates the URL in place without prompting.
@@ -297,7 +297,7 @@ class WebConsoleNavigationTest {
         listOf("/surveys", "/organizations/$kfsId/surveys/new/mode-and-purpose"),
         history.paths,
       )
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
 
       // Leaving the wizard to Surveys and reopening it prompts once; continuing and clicking Next
       // does not prompt again.
@@ -317,7 +317,7 @@ class WebConsoleNavigationTest {
         listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
         history.paths,
       )
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
     }
 
@@ -358,7 +358,7 @@ class WebConsoleNavigationTest {
       )
       assertEquals(
         SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE,
-        state.createSurveyWizard.uiState.value.organizationId,
+        state.createSurveyWizard.uiState.value.overview.organizationId,
       )
 
       history.back()
@@ -368,6 +368,6 @@ class WebConsoleNavigationTest {
       onNodeWithContentDescription("Create survey").performScrollTo().performClick()
       waitForIdle()
       assertEquals("/surveys/new", history.path)
-      assertNull(state.createSurveyWizard.uiState.value.organizationId)
+      assertNull(state.createSurveyWizard.uiState.value.overview.organizationId)
     }
 }

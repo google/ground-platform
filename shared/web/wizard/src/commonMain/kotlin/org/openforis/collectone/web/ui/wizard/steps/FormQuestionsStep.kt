@@ -99,7 +99,7 @@ internal fun FormQuestionsStepContent(
   isDarkTheme: Boolean,
 ) {
   val forms = editorUiState.forms
-  val primaryForm = uiState.primaryForm ?: forms.firstOrNull()
+  val primaryForm = uiState.formQuestions.primaryForm ?: forms.firstOrNull()
   val section = editorUiState.section
   val selectedDataset =
     (section as? SurveyEditorSection.Dataset)?.let { s ->

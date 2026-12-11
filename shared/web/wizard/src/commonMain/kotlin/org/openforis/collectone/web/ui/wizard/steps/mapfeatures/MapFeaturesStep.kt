@@ -83,14 +83,14 @@ internal fun MapFeaturesStepContent(
   sourcePreselected: Boolean,
   mapPreviewHeight: Dp,
 ) {
-  val primaryLayer = uiState.primaryMapLayer
+  val primaryLayer = uiState.mapFeatures.primaryMapLayer
   val requiresEudrGuardrail =
     SurveyWizardRules.requiresEudrPolygonGuardrail(
       editorUiState.details.purposeIds,
       editorUiState.details.purposeIds
         .firstOrNull()
-        ?.takeIf { uiState.starterTemplateId.isNotBlank() }
-        ?.let { mapOf(it to uiState.starterTemplateId) }
+        ?.takeIf { uiState.purpose.starterTemplateId.isNotBlank() }
+        ?.let { mapOf(it to uiState.purpose.starterTemplateId) }
         .orEmpty(),
     )
   var importPreview by remember { mutableStateOf<MapLayerImportPreview?>(null) }
@@ -118,7 +118,10 @@ internal fun MapFeaturesStepContent(
     sourcePreselected = sourcePreselected,
   )
 
-  if (requiresEudrGuardrail && uiState.mapFeatureSource != WizardMapFeatureSource.SAMPLE_PLOTS) {
+  if (
+    requiresEudrGuardrail &&
+      uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.SAMPLE_PLOTS
+  ) {
     EudrPolygonGuardrailNotice(uiState = uiState, actions = actions)
   }
 
@@ -173,7 +176,8 @@ private fun PrimaryMapLayerEditorRow(
 ) {
   val surveyArea = editorUiState.details.surveyArea
   val showingExampleFeatures =
-    uiState.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM && primaryLayer.rows.isEmpty()
+    uiState.mapFeatures.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM &&
+      primaryLayer.rows.isEmpty()
   val exampleLabels =
     if (showingExampleFeatures) {
       List(3) { index -> stringResource(Res.string.wizard_freeform_example_label, index + 1) }
@@ -199,7 +203,7 @@ private fun PrimaryMapLayerEditorRow(
     verticalAlignment = Alignment.Top,
   ) {
     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-      key(uiState.mapFeatureSource, primaryLayer.geometryType) {
+      key(uiState.mapFeatures.mapFeatureSource, primaryLayer.geometryType) {
         InteractiveLayerMapCard(
           editor = editorActions,
           dataset = mapDataset,
@@ -208,7 +212,7 @@ private fun PrimaryMapLayerEditorRow(
           modifier = Modifier.fillMaxSize(),
           geometryEditable =
             !primaryLayer.isGenerated &&
-              uiState.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
+              uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
           showAddButtonInHeader = false,
           backdropPolygons = surveyArea?.parts.orEmpty(),
           isExamplePreview = showingExampleFeatures,
@@ -266,7 +270,7 @@ private fun PrimaryLayerSettingsCard(
         modifier = Modifier.fillMaxWidth(),
       )
 
-      when (uiState.mapFeatureSource) {
+      when (uiState.mapFeatures.mapFeatureSource) {
         WizardMapFeatureSource.FIELD_FREEFORM ->
           FreeformLayerSettings(
             uiState = uiState,

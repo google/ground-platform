@@ -107,7 +107,7 @@ class CreateSurveyWizardPageTest {
       waitForIdle()
 
       // No separate "<organization> purposes" section; the organization pack carries its badge.
-      val orgName = assertNotNull(wizard.uiState.value.selectedOrganization).name
+      val orgName = assertNotNull(wizard.uiState.value.overview.selectedOrganization).name
       onAllNodesWithText("$orgName purposes").assertCountEquals(0)
       onNodeWithText("Coop annual certification audit").assertIsDisplayed()
       assertTrue(onAllNodesWithText(orgName).fetchSemanticsNodes().isNotEmpty())
@@ -127,7 +127,7 @@ class CreateSurveyWizardPageTest {
     runDesktopComposeUiTest(width = 1280, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val workingId = state.createSurveyWizard.uiState.value.workingSurveyId
+      val workingId = state.createSurveyWizard.uiState.value.progress.workingSurveyId
       val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
 
       setContent {
@@ -219,7 +219,7 @@ class CreateSurveyWizardPageTest {
       wizard.nextStep() // SURVEY_AREA
       state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
-      assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.currentStep)
+      assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
 
       setContent {
         MaterialTheme {
@@ -242,7 +242,10 @@ class CreateSurveyWizardPageTest {
 
       onNodeWithText(sampling).performClick()
       waitForIdle()
-      assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, wizard.uiState.value.mapFeatureSource)
+      assertEquals(
+        WizardMapFeatureSource.SAMPLE_PLOTS,
+        wizard.uiState.value.mapFeatures.mapFeatureSource,
+      )
       // Collapsed to the chosen option; the others are gone.
       onNodeWithText(sampling).assertIsDisplayed()
       onAllNodesWithText(importing).assertCountEquals(0)
@@ -265,8 +268,11 @@ class CreateSurveyWizardPageTest {
       wizard.nextStep() // SURVEY_AREA
       state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
-      assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, wizard.uiState.value.mapFeatureSource)
-      assertTrue(wizard.uiState.value.mapFeatureSourcePreselected)
+      assertEquals(
+        WizardMapFeatureSource.SAMPLE_PLOTS,
+        wizard.uiState.value.mapFeatures.mapFeatureSource,
+      )
+      assertTrue(wizard.uiState.value.mapFeatures.mapFeatureSourcePreselected)
 
       setContent {
         MaterialTheme {
@@ -340,7 +346,7 @@ class CreateSurveyWizardPageTest {
     runDesktopComposeUiTest(width = 1280, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val firstWorkingId = state.createSurveyWizard.uiState.value.workingSurveyId
+      val firstWorkingId = state.createSurveyWizard.uiState.value.progress.workingSurveyId
       state.createSurveyWizard.updateTitle("Previous Draft Survey")
 
       // Leave the wizard without canceling and come back.
@@ -363,9 +369,9 @@ class CreateSurveyWizardPageTest {
       onNodeWithText("Continue editing").performClick()
       waitForIdle()
 
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
-      assertEquals("Previous Draft Survey", state.createSurveyWizard.uiState.value.title)
-      assertEquals(firstWorkingId, state.createSurveyWizard.uiState.value.workingSurveyId)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
+      assertEquals("Previous Draft Survey", state.createSurveyWizard.uiState.value.overview.title)
+      assertEquals(firstWorkingId, state.createSurveyWizard.uiState.value.progress.workingSurveyId)
 
       // Leave and re-open again, then click "Discard draft".
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
@@ -375,11 +381,11 @@ class CreateSurveyWizardPageTest {
       onNodeWithText("Discard draft").performClick()
       waitForIdle()
 
-      assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
+      assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       assertFalse(
         state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == firstWorkingId }
       )
-      assertEquals("", state.createSurveyWizard.uiState.value.title)
+      assertEquals("", state.createSurveyWizard.uiState.value.overview.title)
     }
 
   @Test
@@ -426,7 +432,7 @@ class CreateSurveyWizardPageTest {
       onNodeWithText("Update preview").assertIsDisplayed().assertIsEnabled()
 
       // Change sampling design parameters and verify "Update preview" remains enabled and clickable
-      val layerKey = wizard.uiState.value.primaryMapLayer!!.key
+      val layerKey = wizard.uiState.value.mapFeatures.primaryMapLayer!!.key
       state.surveyEditor.updateSampleDesign(layerKey) { it.copy(seed = 42L) }
       waitForIdle()
 
@@ -475,7 +481,7 @@ class CreateSurveyWizardPageTest {
       }
       val state = WebAppState(dataHolder = dataHolder)
       state.createSurveyWizard.startWizard(null)
-      assertTrue(state.createSurveyWizard.uiState.value.memberOrganizations.isEmpty())
+      assertTrue(state.createSurveyWizard.uiState.value.overview.memberOrganizations.isEmpty())
 
       setContent {
         MaterialTheme {
@@ -504,7 +510,7 @@ class CreateSurveyWizardPageTest {
       wizard.togglePurposePack("eudr_due_diligence")
       wizard.nextStep() // SURVEY_AREA
       wizard.nextStep() // MAP_FEATURES
-      assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.currentStep)
+      assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
       wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
 
       setContent {
@@ -543,7 +549,7 @@ class CreateSurveyWizardPageTest {
       wizard.nextStep() // MAP_FEATURES
       wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
       wizard.nextStep() // FORM_QUESTIONS
-      assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.currentStep)
+      assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.progress.currentStep)
 
       val formCount = state.surveyEditor.uiState.value.forms.size
       val mapLayerCount = state.surveyEditor.uiState.value.mapLayers.size

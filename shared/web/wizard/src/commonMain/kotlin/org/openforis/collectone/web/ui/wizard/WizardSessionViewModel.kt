@@ -383,8 +383,9 @@ internal constructor(
    * navigates either to the Survey dashboard ([openDashboard] = `true`) or to the full Survey
    * editor (`false`).
    *
-   * If saving fails, the wizard stays where it is and shows why ([CreateSurveyWizardUiState
-   * .importErrorMessage]); the edits are kept locally, and finishing again resends them.
+   * If saving fails, the wizard stays where it is and shows why
+   * ([WizardProgressState.importErrorMessage]); the edits are kept locally, and finishing again
+   * resends them.
    */
   private fun commitAndOpenEditor(openDashboard: Boolean) {
     if (session.value.progress.isFinishing) return

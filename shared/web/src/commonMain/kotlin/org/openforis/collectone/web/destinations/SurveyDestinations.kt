@@ -127,7 +127,7 @@ internal fun CreateSurveyWizardDestination(
 
   CreateSurveyWizardPage(
     uiState = wizardState,
-    isLibraryLoading = !hasCompletedInitialSync && wizardState.sortedPurposePacks.isEmpty(),
+    isLibraryLoading = !hasCompletedInitialSync && wizardState.purpose.sortedPurposePacks.isEmpty(),
     actions = wizard,
     editorUiState = editorState,
     editorActions = surveyEditorViewModels,

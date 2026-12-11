@@ -93,7 +93,7 @@ internal fun SharingStepContent(
     )
   }
 
-  uiState.importErrorMessage?.let { errorMsg ->
+  uiState.progress.importErrorMessage?.let { errorMsg ->
     ValidationErrorBanner(message = errorMsg.resolve())
   }
 
@@ -159,7 +159,7 @@ private fun DraftModeNoticeBanner() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImpactReadinessSummaryCard(uiState: CreateSurveyWizardUiState) {
-  val readiness = uiState.impactReadiness
+  val readiness = uiState.sharing.impactReadiness
   ElevatedCard(
     colors =
       CardDefaults.elevatedCardColors(
@@ -202,7 +202,7 @@ private fun ImpactReadinessSummaryCard(uiState: CreateSurveyWizardUiState) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImpactReadinessBadgesRow(uiState: CreateSurveyWizardUiState) {
-  val readiness = uiState.impactReadiness
+  val readiness = uiState.sharing.impactReadiness
   FlowRow(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -211,7 +211,7 @@ private fun ImpactReadinessBadgesRow(uiState: CreateSurveyWizardUiState) {
       text =
         stringResource(
           Res.string.wizard_readiness_mode,
-          stringResource(uiState.collectionMode.labelRes),
+          stringResource(uiState.purpose.collectionMode.labelRes),
         ),
       tone = BadgeTone.PRIMARY,
     )
@@ -265,7 +265,7 @@ private fun ImpactReadinessExportPlansSection(uiState: CreateSurveyWizardUiState
       style = MaterialTheme.typography.labelMedium,
       fontWeight = FontWeight.SemiBold,
     )
-    uiState.impactReadiness.exportPlans.forEach { plan ->
+    uiState.sharing.impactReadiness.exportPlans.forEach { plan ->
       val mapped = plan.fields.count { it.isMapped }
       val total = plan.fields.size
       val fraction = if (total > 0) mapped.toFloat() / total.toFloat() else 1f

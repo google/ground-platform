@@ -58,20 +58,20 @@ class WizardPlotReviewTest {
     wizard.nextStep() // SURVEY_AREA
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
-    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, ui.currentStep)
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, ui.mapFeatureSource)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, ui.progress.currentStep)
+    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, ui.mapFeatures.mapFeatureSource)
   }
 
   @Test
   fun fieldValidation_turnsTheInterpretationFormIntoTheDeskCheck() {
     reachSamplePlots()
-    assertTrue(ui.offersPlotFieldValidation)
-    assertFalse(assertNotNull(ui.plotReview).options.fieldValidation)
-    val primary = assertNotNull(ui.primaryForm)
+    assertTrue(ui.mapFeatures.offersPlotFieldValidation)
+    assertFalse(assertNotNull(ui.mapFeatures.plotReview).options.fieldValidation)
+    val primary = assertNotNull(ui.formQuestions.primaryForm)
     val formCount = forms.size
 
     wizard.setPlotFieldValidation(true)
-    val review = assertNotNull(ui.plotReview)
+    val review = assertNotNull(ui.mapFeatures.plotReview)
     assertEquals(primary.key, review.deskFormKey)
     assertTrue(review.options.fieldValidation)
     // The interpretation Form is the desk check, plus one mobile-only field Form.
@@ -88,12 +88,12 @@ class WizardPlotReviewTest {
   fun fieldValidation_survivesTheWizardsFormSync() {
     reachSamplePlots()
     wizard.setPlotFieldValidation(true)
-    val options = assertNotNull(ui.plotReview).options
+    val options = assertNotNull(ui.mapFeatures.plotReview).options
     wizard.updatePlotFieldValidation(options.copy(autoFlagBelowConfidence = 30, spotCheckCount = 4))
 
     // Moving on syncs the wizard's Forms, which leaves the review's Forms alone.
     wizard.nextStep() // FORM_QUESTIONS
-    val review = assertNotNull(ui.plotReview)
+    val review = assertNotNull(ui.mapFeatures.plotReview)
     assertEquals(30, review.options.autoFlagBelowConfidence)
     assertEquals(4, review.options.spotCheckCount)
     assertEquals(FormAvailability.WEB, form(review.deskFormKey).availability)
@@ -103,8 +103,8 @@ class WizardPlotReviewTest {
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
     wizard.togglePurposePack("deforestation_activity_data")
     wizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
-    val moved = assertNotNull(ui.plotReview)
-    assertEquals(ui.primaryForm?.key, moved.deskFormKey)
+    val moved = assertNotNull(ui.mapFeatures.plotReview)
+    assertEquals(ui.formQuestions.primaryForm?.key, moved.deskFormKey)
     assertEquals(30, moved.options.autoFlagBelowConfidence)
     assertEquals(4, moved.options.spotCheckCount)
     assertEquals(1, forms.count { it.key == moved.fieldFormKey })
@@ -113,11 +113,11 @@ class WizardPlotReviewTest {
   @Test
   fun turningFieldValidationOff_restoresTheInterpretationForm() {
     reachSamplePlots()
-    val before = assertNotNull(ui.primaryForm)
+    val before = assertNotNull(ui.formQuestions.primaryForm)
     wizard.setPlotFieldValidation(true)
 
     wizard.setPlotFieldValidation(false)
-    val review = assertNotNull(ui.plotReview)
+    val review = assertNotNull(ui.mapFeatures.plotReview)
     assertFalse(review.options.fieldValidation)
     assertNull(review.fieldFormKey)
     val restored = form(before.key)
@@ -132,7 +132,7 @@ class WizardPlotReviewTest {
     wizard.setPlotFieldValidation(true)
 
     wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
-    assertFalse(ui.offersPlotFieldValidation)
+    assertFalse(ui.mapFeatures.offersPlotFieldValidation)
     assertTrue(
       forms.none { it.form.questions.any { q -> q.name == PlotReviewWorkflow.FIELD_LAND_COVER } }
     )

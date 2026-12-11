@@ -42,28 +42,30 @@ private fun rememberWizardCareConformity(
   uiState: CreateSurveyWizardUiState,
   editorUiState: SurveyEditorUiState,
 ): CareConformity {
-  val readiness = uiState.impactReadiness
+  val readiness = uiState.sharing.impactReadiness
   return remember(
     editorUiState.sharing.policy,
     editorUiState.sharing.peerDataVisibility,
-    uiState.collectorConsentRequired,
-    uiState.collectorConsentText,
+    uiState.sharing.collectorConsentRequired,
+    uiState.sharing.collectorConsentText,
     readiness,
-    uiState.selectedOrganization,
+    uiState.overview.selectedOrganization,
   ) {
     CareConformity(
       criteria =
         careCriteria(
           policy = editorUiState.sharing.policy,
           peerDataVisibility = editorUiState.sharing.peerDataVisibility,
-          consentRequired = uiState.collectorConsentRequired,
-          consentText = uiState.collectorConsentText,
+          consentRequired = uiState.sharing.collectorConsentRequired,
+          consentText = uiState.sharing.collectorConsentText,
           hasCollectiveBenefit =
             readiness.linkedConceptCount > 0 || readiness.selectedPackTitles.isNotEmpty(),
         ),
       isCareApplied = readiness.careSovereigntyApplied,
       excludedOrganizationName =
-        uiState.selectedOrganization?.name?.takeIf { readiness.excludeFromPlatformAggregates },
+        uiState.overview.selectedOrganization?.name?.takeIf {
+          readiness.excludeFromPlatformAggregates
+        },
     )
   }
 }
@@ -78,11 +80,12 @@ internal fun WizardCareCard(
 ) {
   CareConformityCard(
     conformity = rememberWizardCareConformity(uiState, editorUiState),
-    expanded = uiState.isCareCardExpanded,
+    expanded = uiState.sharing.isCareCardExpanded,
     onExpandedChange = actions::setCareCardExpanded,
     onApplyDefaults = actions::applyCareSovereigntyDefaults,
     position = position,
-    autoReason = uiState.careDefaultsAutoReason?.let { careDefaultsReasonText(it, uiState) },
+    autoReason =
+      uiState.sharing.careDefaultsAutoReason?.let { careDefaultsReasonText(it, uiState) },
   )
 }
 
@@ -118,13 +121,13 @@ private fun careDefaultsReasonText(
     CareDefaultsReason.IplcOrganization ->
       stringResource(
         Res.string.wizard_care_auto_reason_organization,
-        uiState.selectedOrganization?.name.orEmpty(),
+        uiState.overview.selectedOrganization?.name.orEmpty(),
       )
     is CareDefaultsReason.IplcConcepts -> {
       val language = LocalAppLocale.current.substringBefore('-')
       val labels =
         reason.conceptIds.map { id ->
-          uiState.library.concept(id)?.label?.get(language)?.ifBlank { null } ?: id
+          uiState.purpose.library.concept(id)?.label?.get(language)?.ifBlank { null } ?: id
         }
       val shown = labels.take(MAX_REASON_CONCEPTS).joinToString(", ")
       val fieldList =

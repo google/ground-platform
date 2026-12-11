@@ -18,7 +18,10 @@ import org.openforis.collectone.app.domain.importer.idm.CollectEarthProjectImpor
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.model.library.LibraryPrograms
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
@@ -288,9 +291,43 @@ internal fun buildCreateSurveyWizardUiState(
   val primaryLayer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = draft.forms.firstOrNull()
   return CreateSurveyWizardUiState(
+    progress = progressState(s),
+    overview = overviewState(s, details, resolved),
+    purpose = purposeState(s, details, resolved),
+    area =
+      WizardSurveyAreaState(
+        surveyArea = details.surveyArea,
+        showSurveyAreaValidationErrors = s.validation.showSurveyAreaValidationErrors,
+      ),
+    formQuestions =
+      WizardFormQuestionsState(
+        hasFormVariantIncompatibility =
+          draft.forms.any { it.form.googleEarthIncompatibleQuestions().isNotEmpty() },
+        showFormQuestionsValidationErrors = s.validation.showFormQuestionsValidationErrors,
+        primaryForm = primaryForm,
+      ),
+    mapFeatures = mapFeaturesState(s, draft, primaryLayer, primaryForm),
+    sharing = sharingState(s, draft, resolved.readiness),
+  )
+}
+
+private fun progressState(s: CreateSurveyWizardSession) =
+  WizardProgressState(
     currentStep = s.progress.step,
     workingSurveyId = s.progress.workingSurveyId,
     previousActiveSurveyId = s.progress.previousActiveSurveyId,
+    importErrorMessage = s.progress.importErrorMessage,
+    isFinishing = s.progress.isFinishing,
+    validationAttemptCount = s.validation.validationAttemptCount,
+    isPromptingUnsavedDraft = s.progress.isPromptingUnsavedDraft,
+  )
+
+private fun overviewState(
+  s: CreateSurveyWizardSession,
+  details: SurveyDetails,
+  resolved: ResolvedWizardCatalogState,
+) =
+  WizardOverviewState(
     title = s.start.title,
     showOverviewValidationErrors = s.validation.showOverviewValidationErrors,
     description = details.description,
@@ -301,38 +338,43 @@ internal fun buildCreateSurveyWizardUiState(
     importedXForms = s.start.importedXForms,
     importedCepProjects = s.start.importedCepProjects,
     selectedCepProject = s.start.selectedCepProject,
-    importErrorMessage = s.progress.importErrorMessage,
-    isFinishing = s.progress.isFinishing,
+    existingSurveys = resolved.existingSurveys,
+    memberOrganizations = resolved.memberOrgs,
+    selectedOrganization = resolved.selectedOrg,
+  )
+
+private fun purposeState(
+  s: CreateSurveyWizardSession,
+  details: SurveyDetails,
+  resolved: ResolvedWizardCatalogState,
+) =
+  WizardPurposeState(
     collectionMode = s.purpose.collectionMode,
     purposeIds = details.purposeIds,
     otherPurpose = details.otherPurpose,
     showPurposeValidationErrors = s.validation.showPurposeValidationErrors,
-    surveyArea = details.surveyArea,
-    showSurveyAreaValidationErrors = s.validation.showSurveyAreaValidationErrors,
-    hasFormVariantIncompatibility =
-      draft.forms.any { it.form.googleEarthIncompatibleQuestions().isNotEmpty() },
-    showFormQuestionsValidationErrors = s.validation.showFormQuestionsValidationErrors,
-    validationAttemptCount = s.validation.validationAttemptCount,
-    mapFeatureSource = s.mapFeatures.mapFeatureSource,
-    mapFeatureSourcePreselected =
-      s.mapFeatures.isMapFeatureSourceOverridden ||
-        SurveyWizardRules.purposeMapFeatureSource(details.purposeIds) != null,
-    eudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
-    collectorConsentRequired =
-      draft.sharing.collectorConsentRequired || s.sharing.isCollectorConsentRequired,
-    collectorConsentText =
-      draft.sharing.collectorConsentText.ifBlank { s.sharing.collectorConsentText },
-    existingSurveys = resolved.existingSurveys,
-    memberOrganizations = resolved.memberOrgs,
-    selectedOrganization = resolved.selectedOrg,
     library = resolved.library,
     sortedPurposePacks = resolved.sortedPacks,
     offeredProgramIds = resolved.offeredPrograms,
     selectedPurposePack = resolved.selectedPacks.singleOrNull(),
     starterTemplateId = s.purpose.starterTemplateId,
     pendingStarterTemplateId = s.purpose.pendingStarterTemplateId,
+  )
+
+private fun mapFeaturesState(
+  s: CreateSurveyWizardSession,
+  draft: SurveyEditorDraft,
+  primaryLayer: EntityDataset?,
+  primaryForm: SurveyEditorForm?,
+): WizardMapFeaturesState {
+  val details = draft.details
+  return WizardMapFeaturesState(
+    mapFeatureSource = s.mapFeatures.mapFeatureSource,
+    mapFeatureSourcePreselected =
+      s.mapFeatures.isMapFeatureSourceOverridden ||
+        SurveyWizardRules.purposeMapFeatureSource(details.purposeIds) != null,
+    eudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
     primaryMapLayer = primaryLayer,
-    primaryForm = primaryForm,
     offersPlotFieldValidation =
       primaryLayer?.isGenerated == true &&
         primaryForm != null &&
@@ -341,13 +383,24 @@ internal fun buildCreateSurveyWizardUiState(
           s.effectiveCollectionMode(details.purposeIds),
         ),
     plotReview = primaryLayer?.let { PlotReviewWorkflow.setup(draft, it.key) },
-    impactReadiness = resolved.readiness,
-    careDefaultsAutoReason =
-      s.sharing.careDefaultsAutoReason.takeIf { resolved.readiness.careSovereigntyApplied },
-    isCareCardExpanded = s.sharing.isCareCardExpanded,
-    isPromptingUnsavedDraft = s.progress.isPromptingUnsavedDraft,
   )
 }
+
+private fun sharingState(
+  s: CreateSurveyWizardSession,
+  draft: SurveyEditorDraft,
+  readiness: WizardImpactReadiness,
+) =
+  WizardSharingState(
+    collectorConsentRequired =
+      draft.sharing.collectorConsentRequired || s.sharing.isCollectorConsentRequired,
+    collectorConsentText =
+      draft.sharing.collectorConsentText.ifBlank { s.sharing.collectorConsentText },
+    impactReadiness = readiness,
+    careDefaultsAutoReason =
+      s.sharing.careDefaultsAutoReason.takeIf { readiness.careSovereigntyApplied },
+    isCareCardExpanded = s.sharing.isCareCardExpanded,
+  )
 
 private class ResolvedWizardCatalogState(
   val memberOrgs: List<Organization>,

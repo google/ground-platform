@@ -63,8 +63,8 @@ internal fun SurveyAreaStepContent(
 ) {
   var surveyAreaCardY by remember { mutableStateOf(0) }
 
-  LaunchedEffect(uiState.validationAttemptCount) {
-    if (uiState.validationAttemptCount > 0 && uiState.isSurveyAreaInvalid) {
+  LaunchedEffect(uiState.progress.validationAttemptCount) {
+    if (uiState.progress.validationAttemptCount > 0 && uiState.area.isSurveyAreaInvalid) {
       scrollState.animateScrollTo(surveyAreaCardY)
     }
   }
@@ -78,7 +78,7 @@ internal fun SurveyAreaStepContent(
     Text(
       text =
         stringResource(
-          if (uiState.collectionMode == SurveyCollectionMode.FIELD_SURVEY) {
+          if (uiState.purpose.collectionMode == SurveyCollectionMode.FIELD_SURVEY) {
             Res.string.wizard_survey_area_subtitle_field
           } else {
             Res.string.wizard_survey_area_subtitle_visual
@@ -95,7 +95,7 @@ internal fun SurveyAreaStepContent(
       Modifier.fillMaxWidth()
         .onGloballyPositioned { surveyAreaCardY = it.positionInParent().y.toInt() }
         .then(
-          if (uiState.isSurveyAreaInvalid) {
+          if (uiState.area.isSurveyAreaInvalid) {
             Modifier.border(
               1.5.dp,
               MaterialTheme.colorScheme.error,
@@ -115,7 +115,7 @@ internal fun SurveyAreaStepContent(
         actions = editorActions,
         localPlaces = editorUiState.localPlaces,
         searchPlaces = editorActions::searchPlaces,
-        isError = uiState.isSurveyAreaInvalid,
+        isError = uiState.area.isSurveyAreaInvalid,
       )
     }
   }
@@ -133,7 +133,8 @@ private fun SurveyImagerySourcesCard(
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
 ) {
-  val orgImagery = uiState.selectedOrganization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
+  val orgImagery =
+    uiState.overview.selectedOrganization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
   val globalImagery =
     (editorUiState.organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
         ?: editorUiState.organizations.firstOrNull { it.isSynthetic })
@@ -151,7 +152,7 @@ private fun SurveyImagerySourcesCard(
       Text(
         text =
           stringResource(
-            if (uiState.collectionMode == SurveyCollectionMode.FIELD_SURVEY) {
+            if (uiState.purpose.collectionMode == SurveyCollectionMode.FIELD_SURVEY) {
               Res.string.wizard_imagery_supporting_field
             } else {
               Res.string.wizard_imagery_supporting_visual
@@ -163,7 +164,7 @@ private fun SurveyImagerySourcesCard(
       SurveyImageryOptionList(
         allUsersImagerySources = globalImagery,
         organizationImagerySources = orgImagery,
-        organizationName = uiState.selectedOrganization?.name,
+        organizationName = uiState.overview.selectedOrganization?.name,
         selectedSourceIds = editorUiState.details.imagerySourceIds,
         onToggle = editorActions::toggleImagerySource,
         enabled = !editorUiState.isReadOnly,

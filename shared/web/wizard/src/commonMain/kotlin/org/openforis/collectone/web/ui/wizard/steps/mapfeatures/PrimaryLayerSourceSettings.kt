@@ -89,7 +89,7 @@ internal fun FreeformLayerSettings(
   showingExampleFeatures: Boolean = false,
 ) {
   val allowedGeometries =
-    if (requiresEudrGuardrail && !uiState.eudrPlotsUnderFourHaConfirmed) {
+    if (requiresEudrGuardrail && !uiState.mapFeatures.eudrPlotsUnderFourHaConfirmed) {
       listOf(GeometryType.POLYGON)
     } else {
       GeometryType.entries
@@ -184,12 +184,12 @@ internal fun SamplePlotsLayerSettings(
     dataset = primaryLayer,
     pickTextFile = pickTextFile,
   )
-  val deskForm = uiState.primaryForm
-  if (uiState.offersPlotFieldValidation && deskForm != null) {
+  val deskForm = uiState.formQuestions.primaryForm
+  if (uiState.mapFeatures.offersPlotFieldValidation && deskForm != null) {
     WizardSectionTitle(stringResource(Res.string.surveyeditor_plot_review))
     PlotFieldValidationPanel(
       dataset = primaryLayer,
-      options = uiState.plotReview?.options ?: PlotReviewOptions(),
+      options = uiState.mapFeatures.plotReview?.options ?: PlotReviewOptions(),
       deskFormTitle = deskForm.form.title,
       onFieldValidationChange = actions::setPlotFieldValidation,
       onOptionsChange = actions::updatePlotFieldValidation,

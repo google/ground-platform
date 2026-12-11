@@ -58,7 +58,7 @@ internal constructor(
     val details = wizardSession.draft.details
     // A new purpose starts with its default (first) starter template, which presets the programs.
     val selection =
-      SurveyWizardRules.purposeSelection(packId, details.purposeIds, uiState.value.library)
+      SurveyWizardRules.purposeSelection(packId, details.purposeIds, uiState.value.purpose.library)
     val newPurposeIds = selection.purposeIds
     val alreadySelected = newPurposeIds.isEmpty()
     wizardSession.editDraft {
@@ -128,7 +128,8 @@ internal constructor(
 
   private fun applyStarterTemplate(starterTemplateId: String, replaceForms: Boolean) {
     val details = wizardSession.draft.details
-    val pack = details.purposeIds.firstNotNullOfOrNull(uiState.value.library::purposePack) ?: return
+    val pack =
+      details.purposeIds.firstNotNullOfOrNull(uiState.value.purpose.library::purposePack) ?: return
     val starter = pack.starterTemplate(starterTemplateId)
     wizardSession.editDraft { it.copy(details = it.details.copy(programIds = starter.programIds)) }
     wizardSession.update {

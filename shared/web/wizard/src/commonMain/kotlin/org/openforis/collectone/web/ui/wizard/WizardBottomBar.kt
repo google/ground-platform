@@ -177,7 +177,7 @@ internal fun WizardBottomBar(
   actions: CreateSurveyWizardActions,
   onCancelClick: () -> Unit,
 ) {
-  val step = uiState.currentStep
+  val step = uiState.progress.currentStep
   val isFirst = step == CreateSurveyWizardStep.OVERVIEW
   val isLast = step == CreateSurveyWizardStep.SHARING
   Surface(
@@ -197,7 +197,7 @@ internal fun WizardBottomBar(
       )
       Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
         WizardInlineStepper(
-          currentStep = uiState.currentStep,
+          currentStep = uiState.progress.currentStep,
           canAdvanceFromCurrent = uiState.canProceedFromCurrentStep,
           onSelectStep = actions::selectStep,
         )
@@ -279,9 +279,9 @@ private fun WizardPrimaryActionButton(
   if (isLast) {
     Button(
       onClick = actions::finishWizard,
-      enabled = uiState.canProceedFromCurrentStep && !uiState.isFinishing,
+      enabled = uiState.canProceedFromCurrentStep && !uiState.progress.isFinishing,
     ) {
-      if (uiState.isFinishing) {
+      if (uiState.progress.isFinishing) {
         CircularProgressIndicator(
           modifier = Modifier.size(16.dp),
           strokeWidth = 2.dp,

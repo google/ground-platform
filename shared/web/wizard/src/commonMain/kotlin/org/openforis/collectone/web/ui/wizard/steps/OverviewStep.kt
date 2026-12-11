@@ -119,10 +119,11 @@ internal fun OverviewStepContent(
 ) {
   var titleHadFocus by remember { mutableStateOf(false) }
   var titleBlurredAfterFocus by remember { mutableStateOf(false) }
-  val showTitleError = (uiState.isTitleInvalid || titleBlurredAfterFocus) && uiState.title.isBlank()
+  val showTitleError =
+    (uiState.overview.isTitleInvalid || titleBlurredAfterFocus) && uiState.overview.title.isBlank()
   val showStartMethodError =
-    uiState.showOverviewValidationErrors &&
-      uiState.title.isNotBlank() &&
+    uiState.overview.showOverviewValidationErrors &&
+      uiState.overview.title.isNotBlank() &&
       !uiState.canProceedFromCurrentStep
   var identityCardY by remember { mutableStateOf(0) }
   var startMethodCardY by remember { mutableStateOf(0) }
@@ -133,7 +134,7 @@ internal fun OverviewStepContent(
 
   // Start typing the survey's name straight away when the designer opens on a new survey.
   LaunchedEffect(Unit) {
-    if (uiState.title.isBlank()) {
+    if (uiState.overview.title.isBlank()) {
       titleAutoFocused = true
       runCatching { titleFocusRequester.requestFocus() }
       withFrameNanos {}
@@ -141,9 +142,9 @@ internal fun OverviewStepContent(
     }
   }
 
-  LaunchedEffect(uiState.validationAttemptCount) {
-    if (uiState.validationAttemptCount > 0 && !uiState.canProceedFromCurrentStep) {
-      if (uiState.title.isBlank()) {
+  LaunchedEffect(uiState.progress.validationAttemptCount) {
+    if (uiState.progress.validationAttemptCount > 0 && !uiState.canProceedFromCurrentStep) {
+      if (uiState.overview.title.isBlank()) {
         scrollState.animateScrollTo(identityCardY)
         runCatching { titleFocusRequester.requestFocus() }
       } else {
@@ -238,7 +239,7 @@ private fun SurveyIdentityCard(
         ValidationErrorBanner(message = stringResource(Res.string.wizard_validation_title_required))
       }
       OutlinedTextField(
-        value = uiState.title,
+        value = uiState.overview.title,
         onValueChange = actions::updateTitle,
         label = { Text(stringResource(Res.string.wizard_survey_title_label)) },
         placeholder = { Text(stringResource(Res.string.wizard_survey_title_placeholder)) },
@@ -250,7 +251,7 @@ private fun SurveyIdentityCard(
           },
       )
       OutlinedTextField(
-        value = uiState.description,
+        value = uiState.overview.description,
         onValueChange = actions::updateDescription,
         label = { Text(stringResource(Res.string.wizard_description_label)) },
         placeholder = { Text(stringResource(Res.string.wizard_description_placeholder)) },
@@ -261,7 +262,10 @@ private fun SurveyIdentityCard(
 
       // Organizers who aren't in any organization can only create personal surveys, so there's
       // nothing to choose.
-      if (uiState.memberOrganizations.isNotEmpty() || uiState.selectedOrganization != null) {
+      if (
+        uiState.overview.memberOrganizations.isNotEmpty() ||
+          uiState.overview.selectedOrganization != null
+      ) {
         OrganizationSelectorSection(uiState = uiState, onSelect = actions::selectOrganization)
       }
     }
@@ -274,18 +278,18 @@ private fun OrganizationSelectorSection(
   onSelect: (String?) -> Unit,
 ) {
   val orgOptions =
-    remember(uiState.memberOrganizations, uiState.selectedOrganization) {
+    remember(uiState.overview.memberOrganizations, uiState.overview.selectedOrganization) {
       buildList {
         add(NoOrganizationOption)
-        addAll(uiState.memberOrganizations)
-        val sel = uiState.selectedOrganization
+        addAll(uiState.overview.memberOrganizations)
+        val sel = uiState.overview.selectedOrganization
         if (sel != null && none { it.id == sel.id }) add(sel)
       }
     }
   val noOrganization = stringResource(Res.string.wizard_no_organization)
   DropdownSelector(
     label = stringResource(Res.string.wizard_organization),
-    selectedText = uiState.selectedOrganization?.name ?: noOrganization,
+    selectedText = uiState.overview.selectedOrganization?.name ?: noOrganization,
     options = orgOptions,
     optionText = { if (it.id.isEmpty()) noOrganization else it.name },
     onSelect = { picked -> onSelect(picked.id.ifBlank { null }) },
@@ -347,14 +351,14 @@ private fun StartMethodCard(
             title = stringResource(method.labelRes),
             description = stringResource(method.descriptionRes),
             icon = icon,
-            selected = uiState.startMethod == method,
+            selected = uiState.overview.startMethod == method,
             onClick = { actions.selectStartMethod(method) },
             modifier = Modifier.weight(1f),
           )
         }
       }
 
-      when (uiState.startMethod) {
+      when (uiState.overview.startMethod) {
         WizardStartMethod.FROM_SCRATCH -> Unit
         WizardStartMethod.COPY_EXISTING -> CopyExistingSurveySection(uiState, actions)
         WizardStartMethod.IMPORT_XFORMS -> ImportXFormsSection(uiState, actions, pickTextFile)
@@ -368,7 +372,7 @@ private fun CopyExistingSurveySection(
   uiState: CreateSurveyWizardUiState,
   actions: CreateSurveyWizardActions,
 ) {
-  if (uiState.existingSurveys.isEmpty()) {
+  if (uiState.overview.existingSurveys.isEmpty()) {
     Text(
       text = stringResource(Res.string.wizard_no_surveys_to_copy),
       style = MaterialTheme.typography.bodySmall,
@@ -377,12 +381,12 @@ private fun CopyExistingSurveySection(
     return
   }
   val selectedSurvey =
-    uiState.existingSurveys.firstOrNull { it.id == uiState.copySourceSurveyId }
-      ?: uiState.existingSurveys.first()
+    uiState.overview.existingSurveys.firstOrNull { it.id == uiState.overview.copySourceSurveyId }
+      ?: uiState.overview.existingSurveys.first()
   DropdownSelector(
     label = stringResource(Res.string.wizard_copy_source_label),
     selectedText = "${selectedSurvey.title} (${selectedSurvey.location})",
-    options = uiState.existingSurveys,
+    options = uiState.overview.existingSurveys,
     optionText = { "${it.title} (${it.location})" },
     onSelect = { actions.selectCopySourceSurvey(it.id) },
   )
@@ -422,37 +426,38 @@ private fun ImportXFormsSection(
       Spacer(Modifier.width(6.dp))
       Text(
         stringResource(
-          if (uiState.importedXForms != null) Res.string.wizard_import_choose_another_file
+          if (uiState.overview.importedXForms != null) Res.string.wizard_import_choose_another_file
           else Res.string.wizard_import_choose_file
         )
       )
     }
-    uiState.importedXForms?.let { imported ->
+    uiState.overview.importedXForms?.let { imported ->
       ImportedXFormsSummary(
-        fileName = uiState.importedXFormsFileName,
+        fileName = uiState.overview.importedXFormsFileName,
         formTitle = imported.form.title,
         questionCount = imported.form.questions.size,
-        plotCount = uiState.selectedCepProject?.plotDataset?.rows?.size ?: 0,
+        plotCount = uiState.overview.selectedCepProject?.plotDataset?.rows?.size ?: 0,
         onClear = actions::clearImportedXForms,
         modifier = Modifier.weight(1f),
       )
     }
   }
-  if (uiState.importedCepProjects.size > 1) {
-    val selectedCep = uiState.selectedCepProject ?: uiState.importedCepProjects.first()
+  if (uiState.overview.importedCepProjects.size > 1) {
+    val selectedCep =
+      uiState.overview.selectedCepProject ?: uiState.overview.importedCepProjects.first()
     DropdownSelector(
       label =
         stringResource(
           Res.string.wizard_import_cep_archive_label,
-          uiState.importedCepProjects.size,
+          uiState.overview.importedCepProjects.size,
         ),
       selectedText = "${selectedCep.projectTitle} (${selectedCep.fileName})",
-      options = uiState.importedCepProjects,
+      options = uiState.overview.importedCepProjects,
       optionText = { "${it.projectTitle} (${it.fileName})" },
       onSelect = { actions.selectImportedCepProject(it.fileName) },
     )
   }
-  uiState.importErrorMessage?.let { errorMsg ->
+  uiState.progress.importErrorMessage?.let { errorMsg ->
     ValidationErrorBanner(message = errorMsg.resolve())
   }
 }

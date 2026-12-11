@@ -67,8 +67,8 @@ internal fun ModeAndPurposeStepContent(
   var purposeCardY by remember { mutableStateOf(0) }
   var otherInputY by remember { mutableStateOf(0) }
 
-  LaunchedEffect(uiState.validationAttemptCount) {
-    if (uiState.validationAttemptCount > 0 && uiState.isPurposeInvalid) {
+  LaunchedEffect(uiState.progress.validationAttemptCount) {
+    if (uiState.progress.validationAttemptCount > 0 && uiState.purpose.isPurposeInvalid) {
       val targetY =
         if (
           SurveyWizardRules.OTHER_PURPOSE_ID in editorUiState.details.purposeIds &&
@@ -121,7 +121,7 @@ private fun PurposeSelectionCard(
       Modifier.fillMaxWidth()
         .onGloballyPositioned { onCardPositioned(it.positionInParent().y.toInt()) }
         .then(
-          if (uiState.isPurposeInvalid) {
+          if (uiState.purpose.isPurposeInvalid) {
             Modifier.border(
               1.5.dp,
               MaterialTheme.colorScheme.error,
@@ -140,8 +140,8 @@ private fun PurposeSelectionCard(
       // All purposes (organization and global) in one alphabetical list; organization purposes
       // carry a badge with the organization's name.
       val packs =
-        remember(uiState.sortedPurposePacks, language) {
-          uiState.sortedPurposePacks.sortedBy { it.title.get(language).lowercase() }
+        remember(uiState.purpose.sortedPurposePacks, language) {
+          uiState.purpose.sortedPurposePacks.sortedBy { it.title.get(language).lowercase() }
         }
 
       WizardSectionTitle(stringResource(Res.string.wizard_purpose_question))
@@ -152,19 +152,19 @@ private fun PurposeSelectionCard(
       )
       PurposePackGrid(
         packs = packs,
-        library = uiState.library,
-        organizationName = uiState.selectedOrganization?.name,
+        library = uiState.purpose.library,
+        organizationName = uiState.overview.selectedOrganization?.name,
         language = language,
         selectedIds = editorUiState.details.purposeIds,
         onToggle = actions::togglePurposePack,
         otherPurposeText = editorUiState.details.otherPurpose,
         onOtherPurposeTextChange = actions::updateOtherPurpose,
-        isError = uiState.isPurposeInvalid,
+        isError = uiState.purpose.isPurposeInvalid,
         onOtherInputPositioned = onOtherInputPositioned,
         isLoading = isLibraryLoading,
       )
 
-      uiState.selectedPurposePack?.let { pack ->
+      uiState.purpose.selectedPurposePack?.let { pack ->
         Spacer(Modifier.height(4.dp))
         WizardSectionTitle(stringResource(Res.string.wizard_starter_template_title))
         Text(
@@ -174,16 +174,16 @@ private fun PurposeSelectionCard(
         )
         StarterTemplatePicker(
           pack = pack,
-          library = uiState.library,
+          library = uiState.purpose.library,
           language = language,
-          selectedId = uiState.starterTemplateId,
+          selectedId = uiState.purpose.starterTemplateId,
           onSelect = actions::selectStarterTemplate,
         )
       }
-      if (uiState.offeredProgramIds.isNotEmpty()) {
+      if (uiState.purpose.offeredProgramIds.isNotEmpty()) {
         Spacer(Modifier.height(4.dp))
         ProgramPickerSection(
-          programIds = uiState.offeredProgramIds,
+          programIds = uiState.purpose.offeredProgramIds,
           selectedIds = editorUiState.details.programIds,
           onToggle = actions::toggleProgram,
         )

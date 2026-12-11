@@ -63,7 +63,8 @@ internal class WizardDraftSeeder(
         }
       }
       WizardStartMethod.COPY_EXISTING -> {
-        val sourceId = s.start.copySourceSurveyId ?: uiState.value.existingSurveys.firstOrNull()?.id
+        val sourceId =
+          s.start.copySourceSurveyId ?: uiState.value.overview.existingSurveys.firstOrNull()?.id
         if (
           sourceId != null &&
             (s.start.appliedStartMethod != WizardStartMethod.COPY_EXISTING ||
@@ -116,7 +117,7 @@ internal class WizardDraftSeeder(
   }
 
   private fun importFormIntoSession(imported: ImportedForm): String {
-    val library = uiState.value.library
+    val library = uiState.value.purpose.library
     var formKey = ""
     wizardSession.editDraftWithSection { before ->
       val (updated, key) =
@@ -156,7 +157,7 @@ internal class WizardDraftSeeder(
 
   fun ensurePrimaryLayerAndForm() {
     val s = session.value
-    val library = uiState.value.library
+    val library = uiState.value.purpose.library
     val currentPurposeIds = wizardSession.draft.details.purposeIds
     val effectiveMode = s.effectiveCollectionMode(currentPurposeIds)
     val hasPurposeSelectionChanged =

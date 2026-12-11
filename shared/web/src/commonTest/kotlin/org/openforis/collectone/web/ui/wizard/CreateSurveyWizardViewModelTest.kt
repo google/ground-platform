@@ -51,20 +51,20 @@ class CreateSurveyWizardViewModelTest {
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
 
     val ui = state.createSurveyWizard.uiState.value
-    assertEquals(CreateSurveyWizardStep.OVERVIEW, ui.currentStep)
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.organizationId)
+    assertEquals(CreateSurveyWizardStep.OVERVIEW, ui.progress.currentStep)
+    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.overview.organizationId)
     assertFalse(ui.canProceedFromCurrentStep)
-    assertFalse(ui.isTitleInvalid)
+    assertFalse(ui.overview.isTitleInvalid)
 
     state.createSurveyWizard.nextStep()
     assertEquals(
       CreateSurveyWizardStep.OVERVIEW,
-      state.createSurveyWizard.uiState.value.currentStep,
+      state.createSurveyWizard.uiState.value.progress.currentStep,
     )
-    assertTrue(state.createSurveyWizard.uiState.value.isTitleInvalid)
+    assertTrue(state.createSurveyWizard.uiState.value.overview.isTitleInvalid)
 
     state.createSurveyWizard.updateTitle("Nyeri Agroforestry Monitoring")
-    assertFalse(state.createSurveyWizard.uiState.value.isTitleInvalid)
+    assertFalse(state.createSurveyWizard.uiState.value.overview.isTitleInvalid)
     assertTrue(state.createSurveyWizard.uiState.value.canProceedFromCurrentStep)
   }
 
@@ -76,16 +76,16 @@ class CreateSurveyWizardViewModelTest {
 
     wizard.updateTitle("Visual LULC Interpretation")
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
 
     // Switch to Visual Classification mode: LULC Training Data & REDD+ packs move ahead of field
     // packs.
     wizard.selectCollectionMode(SurveyCollectionMode.VISUAL_CLASSIFICATION)
     val visualUi = wizard.uiState.value
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, visualUi.mapFeatureSource)
+    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, visualUi.mapFeatures.mapFeatureSource)
     val globalPackIds =
-      visualUi.sortedPurposePacks
-        .filterNot { visualUi.library.isOrganizationEntry(it.id) }
+      visualUi.purpose.sortedPurposePacks
+        .filterNot { visualUi.purpose.library.isOrganizationEntry(it.id) }
         .map { it.id }
     val lulcIndex = globalPackIds.indexOf("lulc_training_data")
     val eudrIndex = globalPackIds.indexOf("eudr_due_diligence")
@@ -95,26 +95,26 @@ class CreateSurveyWizardViewModelTest {
     wizard.togglePurposePack("lulc_training_data")
     wizard.nextStep() // SURVEY_AREA
     assertFalse(wizard.uiState.value.canSkipCurrentStep)
-    assertEquals("Kenya", wizard.uiState.value.surveyArea?.name)
+    assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
     wizard.nextStep() // MAP_FEATURES
 
     val mapFeaturesUi = wizard.uiState.value
-    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, mapFeaturesUi.currentStep)
-    val primaryLayer = assertNotNull(mapFeaturesUi.primaryMapLayer)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, mapFeaturesUi.progress.currentStep)
+    val primaryLayer = assertNotNull(mapFeaturesUi.mapFeatures.primaryMapLayer)
     assertTrue(primaryLayer.isGenerated)
     assertFalse(primaryLayer.fieldCreationEnabled)
 
     wizard.nextStep() // FORM_QUESTIONS
     val formUi = wizard.uiState.value
-    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, formUi.currentStep)
-    val primaryForm = assertNotNull(formUi.primaryForm)
+    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, formUi.progress.currentStep)
+    val primaryForm = assertNotNull(formUi.formQuestions.primaryForm)
     assertEquals(SaveToMode.UPDATE, primaryForm.form.saveTo.mode)
     val formEditorState = state.surveyEditor.formEditor(primaryForm.key).editor.uiState.value
     assertEquals(FormPreviewTarget.WEB, formEditorState.previewTarget)
-    assertTrue(formUi.impactReadiness.linkedConceptCount > 0)
+    assertTrue(formUi.sharing.impactReadiness.linkedConceptCount > 0)
   }
 
   @Test
@@ -129,31 +129,37 @@ class CreateSurveyWizardViewModelTest {
 
     // 1. Selecting LULC Training Data sets SAMPLE_PLOTS automatically.
     wizard.togglePurposePack("lulc_training_data")
-    assertEquals(listOf("lulc_training_data"), wizard.uiState.value.purposeIds)
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, wizard.uiState.value.mapFeatureSource)
+    assertEquals(listOf("lulc_training_data"), wizard.uiState.value.purpose.purposeIds)
+    assertEquals(
+      WizardMapFeatureSource.SAMPLE_PLOTS,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
 
     // 2. Selecting Producer Registration replaces LULC (single-select).
     wizard.togglePurposePack("producer_registration")
     assertEquals(
       listOf("producer_registration"),
-      wizard.uiState.value.purposeIds,
+      wizard.uiState.value.purpose.purposeIds,
     )
-    assertEquals(WizardMapFeatureSource.FIELD_FREEFORM, wizard.uiState.value.mapFeatureSource)
+    assertEquals(
+      WizardMapFeatureSource.FIELD_FREEFORM,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
 
     // 3. Deselecting Producer Registration leaves no purpose.
     wizard.togglePurposePack("producer_registration")
-    assertEquals(emptyList(), wizard.uiState.value.purposeIds)
+    assertEquals(emptyList(), wizard.uiState.value.purpose.purposeIds)
     wizard.togglePurposePack("producer_registration")
-    assertEquals(listOf("producer_registration"), wizard.uiState.value.purposeIds)
+    assertEquals(listOf("producer_registration"), wizard.uiState.value.purpose.purposeIds)
 
     wizard.nextStep() // SURVEY_AREA
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
 
-    val producerLayer = assertNotNull(wizard.uiState.value.primaryMapLayer)
+    val producerLayer = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
     assertFalse(producerLayer.isGenerated)
     assertEquals(GeometryType.POINT, producerLayer.geometryType)
-    val producerForm = assertNotNull(wizard.uiState.value.primaryForm)
+    val producerForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
     assertEquals("Producer & farm registration", producerForm.form.title)
     assertEquals(SaveToMode.CREATE, producerForm.form.saveTo.mode)
     assertEquals(1, state.surveyEditor.uiState.value.forms.size)
@@ -162,12 +168,12 @@ class CreateSurveyWizardViewModelTest {
     // primary layer to POLYGON and replaces the single starting form.
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
     wizard.togglePurposePack("ferm_restoration")
-    assertEquals(listOf("ferm_restoration"), wizard.uiState.value.purposeIds)
+    assertEquals(listOf("ferm_restoration"), wizard.uiState.value.purpose.purposeIds)
     wizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
 
-    val fermLayer = assertNotNull(wizard.uiState.value.primaryMapLayer)
+    val fermLayer = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
     assertEquals(GeometryType.POLYGON, fermLayer.geometryType)
-    val fermForm = assertNotNull(wizard.uiState.value.primaryForm)
+    val fermForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
     assertEquals("Ecosystem restoration site check", fermForm.form.title)
     assertEquals(1, state.surveyEditor.uiState.value.forms.size)
   }
@@ -183,32 +189,34 @@ class CreateSurveyWizardViewModelTest {
 
     // EUDR offers starter templates; the first (EUDR) is chosen and presets its program.
     wizard.togglePurposePack("eudr_due_diligence")
-    assertEquals(listOf("eudr_due_diligence"), wizard.uiState.value.purposeIds)
+    assertEquals(listOf("eudr_due_diligence"), wizard.uiState.value.purpose.purposeIds)
     assertEquals(
       listOf("eudr", "uk_frc"),
-      assertNotNull(wizard.uiState.value.selectedPurposePack).effectiveStarterTemplates.map {
-        it.id
-      },
+      assertNotNull(wizard.uiState.value.purpose.selectedPurposePack)
+        .effectiveStarterTemplates
+        .map {
+          it.id
+        },
     )
-    assertEquals("eudr", wizard.uiState.value.starterTemplateId)
+    assertEquals("eudr", wizard.uiState.value.purpose.starterTemplateId)
     assertEquals(listOf("eudr"), details().programIds)
     assertEquals(
       listOf("eudr", "uk_frc", "rainforest_alliance", "fairtrade"),
-      wizard.uiState.value.offeredProgramIds,
+      wizard.uiState.value.purpose.offeredProgramIds,
     )
-    assertTrue(wizard.uiState.value.isPurposeValid)
+    assertTrue(wizard.uiState.value.purpose.isPurposeValid)
 
     // A pack without starter templates has a single default one, presetting its only program.
     wizard.togglePurposePack("forest_carbon_inventory")
-    assertEquals("", wizard.uiState.value.starterTemplateId)
+    assertEquals("", wizard.uiState.value.purpose.starterTemplateId)
     assertEquals(listOf("art_trees"), details().programIds)
 
     // Deselecting the purpose drops its programs and template.
     wizard.togglePurposePack("forest_carbon_inventory")
-    assertEquals(emptyList(), wizard.uiState.value.purposeIds)
-    assertNull(wizard.uiState.value.selectedPurposePack)
+    assertEquals(emptyList(), wizard.uiState.value.purpose.purposeIds)
+    assertNull(wizard.uiState.value.purpose.selectedPurposePack)
     assertEquals(emptyList(), details().programIds)
-    assertEquals("", wizard.uiState.value.starterTemplateId)
+    assertEquals("", wizard.uiState.value.purpose.starterTemplateId)
   }
 
   @Test
@@ -222,19 +230,19 @@ class CreateSurveyWizardViewModelTest {
 
     wizard.togglePurposePack("eudr_due_diligence")
     wizard.selectStarterTemplate("uk_frc")
-    assertEquals("uk_frc", wizard.uiState.value.starterTemplateId)
+    assertEquals("uk_frc", wizard.uiState.value.purpose.starterTemplateId)
     assertEquals(listOf("uk_frc"), details().programIds)
     // Program chips are freely editable and only tag the survey.
     wizard.toggleProgram("rainforest_alliance")
     assertEquals(listOf("uk_frc", "rainforest_alliance"), details().programIds)
     wizard.toggleProgram("uk_frc")
     assertEquals(listOf("rainforest_alliance"), details().programIds)
-    assertEquals("uk_frc", wizard.uiState.value.starterTemplateId)
+    assertEquals("uk_frc", wizard.uiState.value.purpose.starterTemplateId)
     // UK FRC has no polygon rule for plots over 4 ha.
     assertFalse(
       SurveyWizardRules.requiresEudrPolygonGuardrail(
         details().purposeIds,
-        mapOf("eudr_due_diligence" to wizard.uiState.value.starterTemplateId),
+        mapOf("eudr_due_diligence" to wizard.uiState.value.purpose.starterTemplateId),
       )
     )
 
@@ -243,19 +251,19 @@ class CreateSurveyWizardViewModelTest {
     wizard.nextStep() // MAP_FEATURES
     assertEquals(
       "UK forest risk commodity legality check",
-      assertNotNull(wizard.uiState.value.primaryForm).form.title,
+      assertNotNull(wizard.uiState.value.formQuestions.primaryForm).form.title,
     )
     // UK FRC has its own (empty) export list rather than EUDR's.
-    assertEquals(emptyList(), wizard.uiState.value.impactReadiness.exportPlans)
+    assertEquals(emptyList(), wizard.uiState.value.sharing.impactReadiness.exportPlans)
 
     // Switching back to EUDR (forms unedited) replaces the form without asking and presets EUDR.
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
     wizard.selectStarterTemplate("eudr")
-    assertNull(wizard.uiState.value.pendingStarterTemplateId)
+    assertNull(wizard.uiState.value.purpose.pendingStarterTemplateId)
     assertEquals(listOf("eudr"), details().programIds)
     assertEquals(
       "Deforestation compliance plot check",
-      assertNotNull(wizard.uiState.value.primaryForm).form.title,
+      assertNotNull(wizard.uiState.value.formQuestions.primaryForm).form.title,
     )
   }
 
@@ -270,7 +278,7 @@ class CreateSurveyWizardViewModelTest {
     wizard.nextStep() // SURVEY_AREA
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
-    val primaryForm = { assertNotNull(wizard.uiState.value.primaryForm) }
+    val primaryForm = { assertNotNull(wizard.uiState.value.formQuestions.primaryForm) }
     val details = { state.surveyEditor.uiState.value.draft.details }
 
     // The user edits the seeded form.
@@ -285,17 +293,17 @@ class CreateSurveyWizardViewModelTest {
 
     // Cancelling keeps everything as it was.
     wizard.selectStarterTemplate("uk_frc")
-    assertEquals("uk_frc", wizard.uiState.value.pendingStarterTemplateId)
-    assertEquals("eudr", wizard.uiState.value.starterTemplateId)
+    assertEquals("uk_frc", wizard.uiState.value.purpose.pendingStarterTemplateId)
+    assertEquals("eudr", wizard.uiState.value.purpose.starterTemplateId)
     wizard.resolveStarterTemplateChange(null)
-    assertNull(wizard.uiState.value.pendingStarterTemplateId)
-    assertEquals("eudr", wizard.uiState.value.starterTemplateId)
+    assertNull(wizard.uiState.value.purpose.pendingStarterTemplateId)
+    assertEquals("eudr", wizard.uiState.value.purpose.starterTemplateId)
     assertEquals(listOf("eudr"), details().programIds)
 
     // Keeping the forms switches the template (and its programs) but leaves the edited form.
     wizard.selectStarterTemplate("uk_frc")
     wizard.resolveStarterTemplateChange(false)
-    assertEquals("uk_frc", wizard.uiState.value.starterTemplateId)
+    assertEquals("uk_frc", wizard.uiState.value.purpose.starterTemplateId)
     assertEquals(listOf("uk_frc"), details().programIds)
     wizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
     assertEquals(editedQuestions, primaryForm().form.questions)
@@ -303,7 +311,7 @@ class CreateSurveyWizardViewModelTest {
     // Replacing them seeds the new template's form.
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
     wizard.selectStarterTemplate("eudr")
-    assertEquals("eudr", wizard.uiState.value.pendingStarterTemplateId)
+    assertEquals("eudr", wizard.uiState.value.purpose.pendingStarterTemplateId)
     wizard.resolveStarterTemplateChange(true)
     assertEquals("Deforestation compliance plot check", primaryForm().form.title)
     assertTrue(primaryForm().form.questions.any { it.name == "deforestation_free" })
@@ -322,7 +330,7 @@ class CreateSurveyWizardViewModelTest {
     wizard.updateTitle("Coop and Restoration")
     wizard.nextStep() // MODE_AND_PURPOSE
     val coopPack =
-      wizard.uiState.value.sortedPurposePacks.first {
+      wizard.uiState.value.purpose.sortedPurposePacks.first {
         it.title.get("en") == "Coop annual certification audit"
       }
     wizard.togglePurposePack(coopPack.id)
@@ -353,7 +361,7 @@ class CreateSurveyWizardViewModelTest {
     wizard.updateTitle("Coop Audit")
     wizard.nextStep() // MODE_AND_PURPOSE
     val coopPack =
-      wizard.uiState.value.sortedPurposePacks.first {
+      wizard.uiState.value.purpose.sortedPurposePacks.first {
         it.title.get("en") == "Coop annual certification audit"
       }
     assertEquals(2, coopPack.formTemplateIds.size)
@@ -408,16 +416,16 @@ class CreateSurveyWizardViewModelTest {
 
     wizard.nextStep() // SURVEY_AREA (required in all collection modes; defaults to org country)
     assertFalse(wizard.uiState.value.canSkipCurrentStep)
-    assertEquals("Kenya", wizard.uiState.value.surveyArea?.name)
+    assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
 
-    val layer = assertNotNull(wizard.uiState.value.primaryMapLayer)
+    val layer = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
     assertEquals(GeometryType.POLYGON, layer.geometryType)
 
     wizard.nextStep() // FORM_QUESTIONS
-    val readiness = wizard.uiState.value.impactReadiness
+    val readiness = wizard.uiState.value.sharing.impactReadiness
     val eudrPlan = readiness.exportPlans.firstOrNull { it.profile.id == "eudr_geojson" }
     assertNotNull(eudrPlan)
     assertTrue(eudrPlan.fields.any { it.isMapped })
@@ -446,12 +454,12 @@ class CreateSurveyWizardViewModelTest {
     val sharing = state.surveyEditor.uiState.value.sharing
     assertEquals(SharingPolicy.RESTRICTED, sharing.policy)
     assertEquals(PeerDataVisibility.OWN_ONLY, sharing.peerDataVisibility)
-    assertTrue(wizard.uiState.value.collectorConsentRequired)
+    assertTrue(wizard.uiState.value.sharing.collectorConsentRequired)
     assertEquals(
       SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT,
-      wizard.uiState.value.collectorConsentText,
+      wizard.uiState.value.sharing.collectorConsentText,
     )
-    assertTrue(wizard.uiState.value.impactReadiness.careSovereigntyApplied)
+    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
   }
 
   @Test
@@ -466,13 +474,16 @@ class CreateSurveyWizardViewModelTest {
     // 1. Selecting Deforestation & land-use change (Activity Data) offers only art_trees,
     // defaults to SAMPLE_PLOTS + VISUAL_CLASSIFICATION, and enables ART-TREES Activity Data export.
     wizard.togglePurposePack("deforestation_activity_data")
-    assertEquals(listOf("deforestation_activity_data"), wizard.uiState.value.purposeIds)
-    assertEquals(listOf("art_trees"), wizard.uiState.value.offeredProgramIds)
+    assertEquals(listOf("deforestation_activity_data"), wizard.uiState.value.purpose.purposeIds)
+    assertEquals(listOf("art_trees"), wizard.uiState.value.purpose.offeredProgramIds)
     assertEquals(
       listOf("art_trees"),
       state.surveyEditor.uiState.value.draft.details.programIds,
     )
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, wizard.uiState.value.mapFeatureSource)
+    assertEquals(
+      WizardMapFeatureSource.SAMPLE_PLOTS,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
 
     wizard.nextStep() // SURVEY_AREA
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
@@ -481,34 +492,37 @@ class CreateSurveyWizardViewModelTest {
     val activityUi = wizard.uiState.value
     assertEquals(
       "Forest change & activity data plot",
-      assertNotNull(activityUi.primaryForm).form.title,
+      assertNotNull(activityUi.formQuestions.primaryForm).form.title,
     )
     assertEquals(
       listOf("art_trees_activity_data_geojson"),
-      activityUi.impactReadiness.exportPlans.map { it.profile.id },
+      activityUi.sharing.impactReadiness.exportPlans.map { it.profile.id },
     )
 
     // 2. Switching to Forest carbon & biomass inventory (Emission Factors) also offers only
     // art_trees, keeps SAMPLE_PLOTS, and seeds the ground biomass inventory plot form.
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
     wizard.togglePurposePack("forest_carbon_inventory")
-    assertEquals(listOf("forest_carbon_inventory"), wizard.uiState.value.purposeIds)
-    assertEquals(listOf("art_trees"), wizard.uiState.value.offeredProgramIds)
+    assertEquals(listOf("forest_carbon_inventory"), wizard.uiState.value.purpose.purposeIds)
+    assertEquals(listOf("art_trees"), wizard.uiState.value.purpose.offeredProgramIds)
     assertEquals(
       listOf("art_trees"),
       state.surveyEditor.uiState.value.draft.details.programIds,
     )
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, wizard.uiState.value.mapFeatureSource)
+    assertEquals(
+      WizardMapFeatureSource.SAMPLE_PLOTS,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
 
     wizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
     val biomassUi = wizard.uiState.value
     assertEquals(
       "Forest carbon & biomass inventory plot",
-      assertNotNull(biomassUi.primaryForm).form.title,
+      assertNotNull(biomassUi.formQuestions.primaryForm).form.title,
     )
     assertEquals(
       listOf("art_trees_biomass_inventory_geojson"),
-      biomassUi.impactReadiness.exportPlans.map { it.profile.id },
+      biomassUi.sharing.impactReadiness.exportPlans.map { it.profile.id },
     )
   }
 
@@ -533,13 +547,16 @@ class CreateSurveyWizardViewModelTest {
     val state = WebAppState(dataHolder = dataHolder)
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val wizard = state.createSurveyWizard
-    assertNull(wizard.uiState.value.organizationId)
-    assertNull(wizard.uiState.value.surveyArea)
+    assertNull(wizard.uiState.value.overview.organizationId)
+    assertNull(wizard.uiState.value.area.surveyArea)
 
     loadOrganizations()
 
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, wizard.uiState.value.organizationId)
-    assertNotNull(wizard.uiState.value.surveyArea)
+    assertEquals(
+      SampleOrganizationsData.KENYA_FOREST_SERVICE,
+      wizard.uiState.value.overview.organizationId,
+    )
+    assertNotNull(wizard.uiState.value.area.surveyArea)
     assertEquals(
       SharingPolicy.ORGANIZATION,
       state.surveyEditor.uiState.value.draft.sharing.policy,
@@ -556,6 +573,6 @@ class CreateSurveyWizardViewModelTest {
     wizard.selectOrganization(null)
     loadOrganizations()
 
-    assertNull(wizard.uiState.value.organizationId)
+    assertNull(wizard.uiState.value.overview.organizationId)
   }
 }

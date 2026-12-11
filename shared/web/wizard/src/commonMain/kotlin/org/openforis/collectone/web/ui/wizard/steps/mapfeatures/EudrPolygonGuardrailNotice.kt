@@ -81,7 +81,7 @@ internal fun EudrPolygonGuardrailNotice(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Checkbox(
-          checked = uiState.eudrPlotsUnderFourHaConfirmed,
+          checked = uiState.mapFeatures.eudrPlotsUnderFourHaConfirmed,
           onCheckedChange = actions::confirmEudrPlotsUnderFourHa,
         )
         Text(

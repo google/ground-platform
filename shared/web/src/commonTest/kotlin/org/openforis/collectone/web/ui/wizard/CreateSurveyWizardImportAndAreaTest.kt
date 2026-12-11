@@ -91,7 +91,7 @@ class CreateSurveyWizardImportAndAreaTest {
     wizard.nextStep() // MAP_FEATURES
     wizard.nextStep() // FORM_QUESTIONS
 
-    val primaryForm = assertNotNull(wizard.uiState.value.primaryForm)
+    val primaryForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
     assertEquals("Tree Health Form", primaryForm.form.title)
     assertEquals(
       GeometryCapture.GPS_OR_MAP,
@@ -150,7 +150,7 @@ class CreateSurveyWizardImportAndAreaTest {
         .trimIndent()
 
     wizard.importXFormsXml("forest_assessment.cep", cepIdmXml)
-    assertEquals(null, wizard.uiState.value.importErrorMessage)
+    assertEquals(null, wizard.uiState.value.progress.importErrorMessage)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     // Escape hatch: "Open in advanced survey editor" commits the imported form and shows the Survey
@@ -159,7 +159,7 @@ class CreateSurveyWizardImportAndAreaTest {
     val request = assertIs<NavigationRequest.Replace>(navigation.requests.single())
     assertIs<SurveyEditorRoute>(request.route)
 
-    val primaryForm = assertNotNull(wizard.uiState.value.primaryForm)
+    val primaryForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
     assertEquals("Forest Assessment", primaryForm.form.title)
     assertTrue(
       primaryForm.form.questions.any {
@@ -181,38 +181,38 @@ class CreateSurveyWizardImportAndAreaTest {
 
     wizard.updateTitle("Custom Biodiversity Baseline")
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    assertFalse(wizard.uiState.value.isPurposeInvalid)
-    val attemptsBefore = wizard.uiState.value.validationAttemptCount
+    assertFalse(wizard.uiState.value.purpose.isPurposeInvalid)
+    val attemptsBefore = wizard.uiState.value.progress.validationAttemptCount
 
     // Attempting to advance without selecting a purpose stays on Step 2 and flags validation error.
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
-    assertTrue(wizard.uiState.value.isPurposeInvalid)
-    assertEquals(attemptsBefore + 1, wizard.uiState.value.validationAttemptCount)
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
+    assertTrue(wizard.uiState.value.purpose.isPurposeInvalid)
+    assertEquals(attemptsBefore + 1, wizard.uiState.value.progress.validationAttemptCount)
     assertNotNull(wizard.uiState.value.currentStepValidationMessage)
 
     // Selecting "Other" requires non-blank free text, and clicking Next again increments
     // validationAttemptCount so the UI re-scrolls to the error.
     wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    assertTrue(wizard.uiState.value.isPurposeInvalid)
+    assertTrue(wizard.uiState.value.purpose.isPurposeInvalid)
     wizard.nextStep()
-    assertEquals(attemptsBefore + 2, wizard.uiState.value.validationAttemptCount)
+    assertEquals(attemptsBefore + 2, wizard.uiState.value.progress.validationAttemptCount)
 
     wizard.updateOtherPurpose(" Amphibian habitat monitoring ")
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-    assertFalse(wizard.uiState.value.isPurposeInvalid)
+    assertFalse(wizard.uiState.value.purpose.isPurposeInvalid)
     assertEquals(null, wizard.uiState.value.currentStepValidationMessage)
     assertTrue(
-      wizard.uiState.value.impactReadiness.selectedPackTitles.contains(
+      wizard.uiState.value.sharing.impactReadiness.selectedPackTitles.contains(
         ImpactText.of(ImpactMessage.OTHER_PURPOSE_NAMED, "Amphibian habitat monitoring")
       )
     )
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
   }
 
   @Test
@@ -223,29 +223,29 @@ class CreateSurveyWizardImportAndAreaTest {
 
     // Kenya Forest Service has countryCode = "KE", so default survey area is "Kenya" (not org
     // name).
-    assertEquals("Kenya", wizard.uiState.value.surveyArea?.name)
-    assertTrue(wizard.uiState.value.isSurveyAreaValid)
+    assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
+    assertTrue(wizard.uiState.value.area.isSurveyAreaValid)
 
     // Switching to Mekong Mangrove Alliance (countryCode = "VN") updates default area to "Vietnam".
     wizard.selectOrganization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
-    assertEquals("Vietnam", wizard.uiState.value.surveyArea?.name)
+    assertEquals("Vietnam", wizard.uiState.value.area.surveyArea?.name)
 
     // Switching to Open Foris Community (countryCode = null) clears default survey area to null.
     wizard.selectOrganization(SampleOrganizationsData.OPEN_FORIS_COMMUNITY)
-    assertNull(wizard.uiState.value.surveyArea)
-    assertFalse(wizard.uiState.value.isSurveyAreaValid)
+    assertNull(wizard.uiState.value.area.surveyArea)
+    assertFalse(wizard.uiState.value.area.isSurveyAreaValid)
 
     // Switching to personal survey (organizationId = null) also leaves survey area null.
     wizard.selectOrganization(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    assertEquals("Kenya", wizard.uiState.value.surveyArea?.name)
+    assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
     wizard.selectOrganization(null)
-    assertNull(wizard.uiState.value.surveyArea)
+    assertNull(wizard.uiState.value.area.surveyArea)
 
     // Once a custom survey area is chosen, changing the organization preserves the custom area.
     val customArea = SampleSurveyEditorData.kenyaSurveyArea()
     state.surveyEditor.setSurveyArea(customArea)
     wizard.selectOrganization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
-    assertEquals(customArea, wizard.uiState.value.surveyArea)
+    assertEquals(customArea, wizard.uiState.value.area.surveyArea)
   }
 
   @Test
@@ -262,28 +262,28 @@ class CreateSurveyWizardImportAndAreaTest {
     wizard.togglePurposePack("eudr_due_diligence")
     wizard.nextStep() // SURVEY_AREA
 
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.currentStep)
-    assertNull(wizard.uiState.value.surveyArea)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
+    assertNull(wizard.uiState.value.area.surveyArea)
     assertFalse(wizard.uiState.value.canSkipCurrentStep)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    assertFalse(wizard.uiState.value.isSurveyAreaValid)
-    assertFalse(wizard.uiState.value.isSurveyAreaInvalid)
+    assertFalse(wizard.uiState.value.area.isSurveyAreaValid)
+    assertFalse(wizard.uiState.value.area.isSurveyAreaInvalid)
 
     // Attempting to advance or skip without setting a survey area stays on Step 3 and flags error.
     wizard.skipStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.currentStep)
-    assertTrue(wizard.uiState.value.isSurveyAreaInvalid)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
+    assertTrue(wizard.uiState.value.area.isSurveyAreaInvalid)
 
     // Setting a survey area clears validation error and allows advancing to Step 4.
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-    assertTrue(wizard.uiState.value.isSurveyAreaValid)
-    assertFalse(wizard.uiState.value.isSurveyAreaInvalid)
+    assertTrue(wizard.uiState.value.area.isSurveyAreaValid)
+    assertFalse(wizard.uiState.value.area.isSurveyAreaInvalid)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.currentStep)
+    assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
   }
 
   @Test
@@ -305,7 +305,7 @@ class CreateSurveyWizardImportAndAreaTest {
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
 
-    val workingId = state.createSurveyWizard.uiState.value.workingSurveyId
+    val workingId = state.createSurveyWizard.uiState.value.progress.workingSurveyId
     assertTrue(workingId.isNotBlank())
     assertTrue(state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == workingId })
 
@@ -325,7 +325,7 @@ class CreateSurveyWizardImportAndAreaTest {
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val wizard = state.createSurveyWizard
-    val workingId = wizard.uiState.value.workingSurveyId
+    val workingId = wizard.uiState.value.progress.workingSurveyId
 
     wizard.updateTitle("Deferred Sample Plots Survey")
     wizard.nextStep() // MODE_AND_PURPOSE
@@ -336,7 +336,7 @@ class CreateSurveyWizardImportAndAreaTest {
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
 
-    val layerBeforeFinish = assertNotNull(wizard.uiState.value.primaryMapLayer)
+    val layerBeforeFinish = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
     assertTrue(layerBeforeFinish.isGenerated)
     assertTrue(layerBeforeFinish.rows.isEmpty())
     assertEquals(null, layerBeforeFinish.generator?.lastRun)
@@ -368,22 +368,22 @@ class CreateSurveyWizardImportAndAreaTest {
     wizard.importXFormsXml("UMD_Brazil_Congo_surveys_and_data.cep.zip", SAMPLE_CEP_BUNDLE_XML)
 
     val uiAfterImport = wizard.uiState.value
-    assertEquals(2, uiAfterImport.importedCepProjects.size)
+    assertEquals(2, uiAfterImport.overview.importedCepProjects.size)
     assertEquals(
       "Collect Earth - Forest Disturbance of the Congo Basin",
-      uiAfterImport.title,
+      uiAfterImport.overview.title,
     )
-    assertEquals(2, uiAfterImport.importedXForms?.form?.questions?.size)
-    val yearQuestion = uiAfterImport.importedXForms?.form?.questions?.get(1)
+    assertEquals(2, uiAfterImport.overview.importedXForms?.form?.questions?.size)
+    val yearQuestion = uiAfterImport.overview.importedXForms?.form?.questions?.get(1)
     val yearRelevance = assertNotNull(yearQuestion?.relevance)
     assertEquals("yes", yearRelevance.value)
-    assertEquals(2, uiAfterImport.selectedCepProject?.plotDataset?.rows?.size)
-    assertNotNull(uiAfterImport.surveyArea)
+    assertEquals(2, uiAfterImport.overview.selectedCepProject?.plotDataset?.rows?.size)
+    assertNotNull(uiAfterImport.area.surveyArea)
 
     // Switch to the second Collect Earth project in the archive.
     wizard.selectImportedCepProject("umd_brazil_deforestation.cep")
-    assertEquals("Forest Disturbance of the BLA", wizard.uiState.value.title)
-    assertEquals(1, wizard.uiState.value.selectedCepProject?.plotDataset?.rows?.size)
+    assertEquals("Forest Disturbance of the BLA", wizard.uiState.value.overview.title)
+    assertEquals(1, wizard.uiState.value.overview.selectedCepProject?.plotDataset?.rows?.size)
   }
 }
 

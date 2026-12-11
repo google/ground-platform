@@ -85,7 +85,7 @@ internal fun MapFeatureSourceCard(
       if (sourceCollapsed) {
         // Once chosen (or preselected), the choice collapses to a one-line summary so the
         // configuration for it is right below; "Change" brings the cards back.
-        val source = uiState.mapFeatureSource
+        val source = uiState.mapFeatures.mapFeatureSource
         Row(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -130,7 +130,7 @@ internal fun MapFeatureSourceCard(
               description = stringResource(source.descriptionRes),
               icon = iconOf(source),
               tags = source.tags,
-              selected = uiState.mapFeatureSource == source,
+              selected = uiState.mapFeatures.mapFeatureSource == source,
               onClick = {
                 actions.selectMapFeatureSource(source)
                 onSourceCollapsedChange(true)

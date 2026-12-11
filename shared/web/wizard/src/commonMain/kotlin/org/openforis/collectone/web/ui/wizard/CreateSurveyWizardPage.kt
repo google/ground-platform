@@ -116,7 +116,7 @@ fun CreateSurveyWizardPage(
   // until then collapsed only if the Purpose Packs or collection mode already decided it. Kept here
   // so it survives moving between steps.
   var mapFeatureSourceExpanded by
-    remember(uiState.workingSurveyId) { mutableStateOf<Boolean?>(null) }
+    remember(uiState.progress.workingSurveyId) { mutableStateOf<Boolean?>(null) }
 
   Column(modifier = modifier.fillMaxSize()) {
     header(
@@ -131,9 +131,9 @@ fun CreateSurveyWizardPage(
       },
       {
         WebHeaderContext(
-          title = uiState.title.ifBlank { stringResource(Res.string.wizard_create_survey) }
+          title = uiState.overview.title.ifBlank { stringResource(Res.string.wizard_create_survey) }
         ) {
-          uiState.selectedOrganization?.let { org -> WebHeaderSupportingText(org.name) }
+          uiState.overview.selectedOrganization?.let { org -> WebHeaderSupportingText(org.name) }
         }
       },
     )
@@ -182,7 +182,7 @@ private fun WizardStepBody(
   mapFeatureSourceExpanded: Boolean?,
   onMapFeatureSourceExpandedChange: (Boolean) -> Unit,
 ) {
-  when (uiState.currentStep) {
+  when (uiState.progress.currentStep) {
     CreateSurveyWizardStep.OVERVIEW -> {
       val scrollState = rememberScrollState()
       WizardStepContainer(scrollState = scrollState) {
@@ -233,10 +233,10 @@ private fun WizardStepBody(
             editorActions = editorActions,
             pickTextFile = pickTextFile,
             sourceCollapsed =
-              mapFeatureSourceExpanded?.not() ?: uiState.mapFeatureSourcePreselected,
+              mapFeatureSourceExpanded?.not() ?: uiState.mapFeatures.mapFeatureSourcePreselected,
             onSourceCollapsedChange = { onMapFeatureSourceExpandedChange(!it) },
             sourcePreselected =
-              mapFeatureSourceExpanded == null && uiState.mapFeatureSourcePreselected,
+              mapFeatureSourceExpanded == null && uiState.mapFeatures.mapFeatureSourcePreselected,
             mapPreviewHeight = mapPreviewHeight,
           )
         }
@@ -325,7 +325,7 @@ private fun WizardDialogs(
     )
   }
 
-  if (uiState.isPromptingUnsavedDraft) {
+  if (uiState.progress.isPromptingUnsavedDraft) {
     AlertDialog(
       onDismissRequest = actions::continueUnsavedDraft,
       title = { Text(stringResource(Res.string.wizard_working_copy_prompt_title)) },
@@ -343,9 +343,9 @@ private fun WizardDialogs(
     )
   }
 
-  uiState.pendingStarterTemplateId?.let { pending ->
+  uiState.purpose.pendingStarterTemplateId?.let { pending ->
     val pendingTitle =
-      uiState.selectedPurposePack
+      uiState.purpose.selectedPurposePack
         ?.starterTemplate(pending)
         ?.title
         ?.get(editorUiState.details.defaultLanguage.ifBlank { "en" })
