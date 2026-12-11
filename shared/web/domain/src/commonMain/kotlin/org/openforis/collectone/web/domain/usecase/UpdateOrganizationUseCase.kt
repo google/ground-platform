@@ -14,6 +14,7 @@
 package org.openforis.collectone.web.domain.usecase
 
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 
@@ -62,4 +63,32 @@ class UpdateOrganizationUseCase(private val organizationRepository: Organization
   /** Replaces [organizationId]'s cost and quota limits with [limits]. */
   suspend fun setQuotaLimits(organizationId: String, limits: QuotaLimitsConfig): Organization? =
     organizationRepository.updateOrganization(organizationId) { it.copy(quotaLimits = limits) }
+
+  /**
+   * Updates the platform-wide [OrganizationCreationPolicy] on [organizationId] (only honored on the
+   * synthetic `"All users"` organization).
+   */
+  suspend fun setOrganizationCreationPolicy(
+    organizationId: String,
+    policy: OrganizationCreationPolicy,
+  ): Organization? =
+    organizationRepository.updateOrganization(organizationId) {
+      it.copy(organizationCreationPolicy = policy)
+    }
+
+  /**
+   * Atomically updates both quota [limits] and, when [creationPolicy] is non-null, the platform
+   * [OrganizationCreationPolicy] on [organizationId].
+   */
+  suspend fun setCostControls(
+    organizationId: String,
+    limits: QuotaLimitsConfig,
+    creationPolicy: OrganizationCreationPolicy? = null,
+  ): Organization? =
+    organizationRepository.updateOrganization(organizationId) { existing ->
+      existing.copy(
+        quotaLimits = limits,
+        organizationCreationPolicy = creationPolicy ?: existing.organizationCreationPolicy,
+      )
+    }
 }

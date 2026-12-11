@@ -107,12 +107,14 @@ internal fun OrganizationsDestination(
           }
         },
         actions = {
-          WebHeaderButton(
-            text = stringResource(Res.string.org_create_organization),
-            icon = Icons.Outlined.Add,
-            onClick = onCreateOrganizationClick,
-            tonal = true,
-          )
+          if (uiState.canCreateOrganization) {
+            WebHeaderButton(
+              text = stringResource(Res.string.org_create_organization),
+              icon = Icons.Outlined.Add,
+              onClick = onCreateOrganizationClick,
+              tonal = true,
+            )
+          }
         },
       )
     },

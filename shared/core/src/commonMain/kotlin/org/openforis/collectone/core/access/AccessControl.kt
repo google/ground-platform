@@ -16,9 +16,11 @@ package org.openforis.collectone.core.access
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.MembershipStatus
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationRole
 import openforis.collectone.v1.survey.PeerDataVisibility
+import openforis.collectone.v1.survey.QuotaTier
 import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SharingPolicy
 import openforis.collectone.v1.survey.SurveyAcl
@@ -135,6 +137,38 @@ public object AccessControl {
       organizationId == allUsersOrgId ||
       caller.isAdmin ||
       isActiveMember(organization, caller)
+
+  /**
+   * Whether [caller] is allowed to create a new organization under [policy].
+   *
+   * Platform administrators can always create organizations. Under
+   * [OrganizationCreationPolicy.SPONSORED_USERS], non-admin callers must have Sponsored-tier access
+   * (either because [globalQuotaTier] is [QuotaTier.SPONSORED] or because they are an active member
+   * of at least one non-deleted, non-synthetic organization in [memberOrganizations] whose
+   * effective tier is [QuotaTier.SPONSORED]).
+   */
+  public fun canCreateOrganization(
+    caller: AccessCaller,
+    policy: OrganizationCreationPolicy,
+    memberOrganizations: Iterable<Organization>,
+    globalQuotaTier: QuotaTier = QuotaTier.QUOTA_TIER_UNSPECIFIED,
+    allUsersOrgId: String = ALL_USERS_ORGANIZATION_ID,
+  ): Boolean {
+    if (caller.isAdmin) return true
+    return when (policy) {
+      OrganizationCreationPolicy.ADMINS_ONLY -> false
+      OrganizationCreationPolicy.SPONSORED_USERS ->
+        globalQuotaTier == QuotaTier.SPONSORED ||
+          memberOrganizations.any { org ->
+            org.organization_id != allUsersOrgId &&
+              !org.is_deleted &&
+              isActiveMember(org, caller) &&
+              org.quota_limits?.tier != QuotaTier.BASIC
+          }
+      OrganizationCreationPolicy.ANYONE,
+      OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED -> true
+    }
+  }
 
   /**
    * Evaluates the caller's [SurveyRole] on [survey] governed by [acl] and optional [organization].

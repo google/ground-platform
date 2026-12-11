@@ -18,6 +18,7 @@ package org.openforis.collectone.core.mutation
 import openforis.collectone.v1.survey.ImagerySource
 import openforis.collectone.v1.survey.MembershipStatus
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationRole
 import openforis.collectone.v1.survey.OrganizationType
 import openforis.collectone.v1.survey.QuotaLimits
@@ -37,21 +38,7 @@ public object OrganizationMutations {
   // Flat field-by-field delete mask mirroring Organization; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
   public fun applyDelete(org: Organization, delete: Organization): Organization {
-    var o = org
-    if (delete.name.isNotEmpty()) o = o.copy(name = "")
-    if (delete.description.isNotEmpty()) o = o.copy(description = "")
-    if (delete.website_url.isNotEmpty()) o = o.copy(website_url = "")
-    if (delete.logo_url.isNotEmpty()) o = o.copy(logo_url = "")
-    if (delete.listed) o = o.copy(listed = false)
-    if (delete.created_at != null) o = o.copy(created_at = null)
-    if (delete.organization_type != OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED) {
-      o = o.copy(organization_type = OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED)
-    }
-    if (delete.country_code.isNotEmpty()) o = o.copy(country_code = "")
-    if (delete.exclude_from_platform_aggregates) {
-      o = o.copy(exclude_from_platform_aggregates = false)
-    }
-    if (delete.is_deleted) o = o.copy(is_deleted = false)
+    var o = applyScalarDeletes(org, delete)
     if (delete.quota_limits != null) {
       val q = delete.quota_limits
       o =
@@ -110,6 +97,36 @@ public object OrganizationMutations {
     return o
   }
 
+  @Suppress("CyclomaticComplexMethod")
+  private fun applyScalarDeletes(org: Organization, delete: Organization): Organization {
+    var o = org
+    if (delete.name.isNotEmpty()) o = o.copy(name = "")
+    if (delete.description.isNotEmpty()) o = o.copy(description = "")
+    if (delete.website_url.isNotEmpty()) o = o.copy(website_url = "")
+    if (delete.logo_url.isNotEmpty()) o = o.copy(logo_url = "")
+    if (delete.listed) o = o.copy(listed = false)
+    if (delete.created_at != null) o = o.copy(created_at = null)
+    if (delete.organization_type != OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED) {
+      o = o.copy(organization_type = OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED)
+    }
+    if (delete.country_code.isNotEmpty()) o = o.copy(country_code = "")
+    if (delete.exclude_from_platform_aggregates) {
+      o = o.copy(exclude_from_platform_aggregates = false)
+    }
+    if (delete.is_deleted) o = o.copy(is_deleted = false)
+    if (
+      delete.organization_creation_policy !=
+        OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+    ) {
+      o =
+        o.copy(
+          organization_creation_policy =
+            OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+        )
+    }
+    return o
+  }
+
   // Flat field-by-field upsert merge mirroring Organization; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
   public fun merge(base: Organization, upsert: Organization): Organization {
@@ -129,6 +146,12 @@ public object OrganizationMutations {
       o = o.copy(exclude_from_platform_aggregates = true)
     }
     if (upsert.is_deleted) o = o.copy(is_deleted = true)
+    if (
+      upsert.organization_creation_policy !=
+        OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+    ) {
+      o = o.copy(organization_creation_policy = upsert.organization_creation_policy)
+    }
     if (upsert.quota_limits != null) {
       o =
         o.copy(

@@ -267,6 +267,11 @@
   <string name="org_quota_tier_inherit">Rithi za Kimataifa</string>
   <string name="org_quota_tier_basic">Kiwango cha Msingi</string>
   <string name="org_quota_tier_sponsored">Kiwango Kinachofadhiliwa</string>
+  <string name="org_creation_policy_title">Uundaji wa mashirika</string>
+  <string name="org_creation_policy_body">Dhibiti ni nani anayeweza kuunda mashirika mapya kwenye jukwaa.</string>
+  <string name="org_creation_policy_admins">Wasimamizi pekee</string>
+  <string name="org_creation_policy_sponsored">Watumiaji wa ngazi ya udhamini</string>
+  <string name="org_creation_policy_anyone">Yeyote</string>
   <string name="org_budget_title">Kikomo cha bajeti ya mwezi</string>
   <string name="org_budget_body">Kikomo thabiti kwa USD cha gharama zinazokadiriwa za utafiti na ukusanyaji wa data. Weka 0 kwa bajeti isiyo na kikomo.</string>
   <string name="org_budget_field">Kikomo cha bajeti ya mwezi ($ USD)</string>

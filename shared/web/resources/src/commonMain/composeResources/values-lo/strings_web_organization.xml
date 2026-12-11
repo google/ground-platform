@@ -262,6 +262,11 @@
   <string name="org_quota_tier_inherit">ສືບທອດຈາກສ່ວນກາງ</string>
   <string name="org_quota_tier_basic">ລະດັບພື້ນຖານ</string>
   <string name="org_quota_tier_sponsored">ລະດັບທີ່ໄດ້ຮັບການສະໜັບສະໜູນ</string>
+  <string name="org_creation_policy_title">ການສ້າງອົງກອນ</string>
+  <string name="org_creation_policy_body">ຄວບຄຸມວ່າໃຜສາມາດສ້າງອົງກອນໃໝ່ໃນແພລດຟອມໄດ້.</string>
+  <string name="org_creation_policy_admins">ຜູ້ດູແລລະບົບເທົ່ານັ້ນ</string>
+  <string name="org_creation_policy_sponsored">ຜູ້ໃຊ້ລະດັບສະໜັບສະໜູນ</string>
+  <string name="org_creation_policy_anyone">ທຸກຄົນ</string>
   <string name="org_budget_title">ເພດານງົບປະມານລາຍເດືອນ</string>
   <string name="org_budget_body">ຂີດຈຳກັດສູງສຸດເປັນ USD ສຳລັບຄ່າໃຊ້ຈ່າຍໂດຍປະມານຂອງແບບສຳຫຼວດ ແລະ ການເກັບຂໍ້ມູນ. ປ້ອນ 0 ສຳລັບງົບປະມານບໍ່ຈຳກັດ.</string>
   <string name="org_budget_field">ເພດານງົບປະມານລາຍເດືອນ ($ USD)</string>

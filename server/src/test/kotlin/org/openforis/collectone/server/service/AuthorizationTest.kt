@@ -39,15 +39,19 @@ import openforis.collectone.v1.survey.MembershipStatus
 import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationRole
+import openforis.collectone.v1.survey.QuotaLimits
+import openforis.collectone.v1.survey.QuotaTier
 import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import openforis.collectone.v1.survey.SurveyState
 import openforis.collectone.v1.survey.XyzTileSource
+import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 
@@ -501,6 +505,119 @@ open class AuthorizationTest {
 
     assertTrue(KENYA !in listedSurveys(FIELD_LEAD))
     assertTrue(KENYA !in listedSurveys(ADMIN))
+  }
+
+  @Test
+  fun organizationCreationPolicy_enforcesAdminsOnlySponsoredUsersAndAnyone() = runTest {
+    suspend fun setPolicy(policy: OrganizationCreationPolicy) {
+      asCaller(ADMIN) {
+        backend.MutateOrganization(
+          MutateOrganizationRequest(
+            organization_id = ALL_USERS_ORGANIZATION_ID,
+            mutations =
+              listOf(
+                OrganizationMutation(upsert = Organization(organization_creation_policy = policy))
+              ),
+          )
+        )
+      }
+    }
+
+    suspend fun createOrgAs(caller: Caller, id: String) =
+      asCaller(caller) {
+        backend.MutateOrganization(
+          MutateOrganizationRequest(
+            organization_id = id,
+            mutations =
+              listOf(
+                OrganizationMutation(
+                  upsert =
+                    Organization(
+                      organization_id = id,
+                      name = "Org $id",
+                      members =
+                        listOf(
+                          OrganizationMember(
+                            user_id = caller.userId,
+                            email = caller.email,
+                            role = OrganizationRole.MANAGER,
+                            status = MembershipStatus.ACTIVE,
+                          )
+                        ),
+                    )
+                )
+              ),
+          )
+        )
+      }
+
+    // Create a Basic-tier organization with a basic-only member.
+    val basicOnlyCaller = caller("uid-basic-only", "basic.only@example.org")
+    asCaller(ADMIN) {
+      backend.MutateOrganization(
+        MutateOrganizationRequest(
+          organization_id = "00000019-1111-5000-8000-000000000001",
+          mutations =
+            listOf(
+              OrganizationMutation(
+                upsert =
+                  Organization(
+                    organization_id = "00000019-1111-5000-8000-000000000001",
+                    name = "Basic Community",
+                    quota_limits = QuotaLimits(tier = QuotaTier.BASIC),
+                    members =
+                      listOf(
+                        OrganizationMember(
+                          user_id = basicOnlyCaller.userId,
+                          email = basicOnlyCaller.email,
+                          role = OrganizationRole.MEMBER,
+                          status = MembershipStatus.ACTIVE,
+                        )
+                      ),
+                  )
+              )
+            ),
+        )
+      )
+    }
+
+    // 1. ADMINS_ONLY: only admins can create organizations; non-admins can read policy without
+    // seeing admin emails.
+    setPolicy(OrganizationCreationPolicy.ADMINS_ONLY)
+    val allUsersForOutsider =
+      asCaller(OUTSIDER) {
+          backend.GetOrganization(
+            GetOrganizationRequest(organization_id = ALL_USERS_ORGANIZATION_ID)
+          )
+        }
+        .organization!!
+    assertEquals(
+      OrganizationCreationPolicy.ADMINS_ONLY,
+      allUsersForOutsider.organization_creation_policy,
+    )
+    assertTrue(allUsersForOutsider.members.isEmpty())
+
+    assertDenied(OUTSIDER) { createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000010") }
+    assertDenied(COLLECTOR) { createOrgAs(COLLECTOR, "00000019-1111-5000-8000-000000000011") }
+    assertDenied(basicOnlyCaller) {
+      createOrgAs(basicOnlyCaller, "00000019-1111-5000-8000-000000000012")
+    }
+    createOrgAs(ADMIN, "00000019-1111-5000-8000-000000000013")
+
+    // 2. SPONSORED_USERS: admins and active members of Sponsored-tier orgs (like COLLECTOR in KFS)
+    // can create organizations; outsiders and Basic-tier-only members cannot.
+    setPolicy(OrganizationCreationPolicy.SPONSORED_USERS)
+    assertDenied(OUTSIDER) { createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000020") }
+    assertDenied(basicOnlyCaller) {
+      createOrgAs(basicOnlyCaller, "00000019-1111-5000-8000-000000000021")
+    }
+    assertDenied(KFS_INVITEE) { createOrgAs(KFS_INVITEE, "00000019-1111-5000-8000-000000000022") }
+    createOrgAs(COLLECTOR, "00000019-1111-5000-8000-000000000023")
+    createOrgAs(ADMIN, "00000019-1111-5000-8000-000000000024")
+
+    // 3. ANYONE: outsiders can create organizations again.
+    setPolicy(OrganizationCreationPolicy.ANYONE)
+    createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000030")
   }
 
   companion object {

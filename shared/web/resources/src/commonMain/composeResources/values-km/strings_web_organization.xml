@@ -262,6 +262,11 @@
   <string name="org_quota_tier_inherit">ទទួលពីសកល</string>
   <string name="org_quota_tier_basic">កម្រិតមូលដ្ឋាន</string>
   <string name="org_quota_tier_sponsored">កម្រិតឧបត្ថម្ភ</string>
+  <string name="org_creation_policy_title">ការបង្កើតអង្គការ</string>
+  <string name="org_creation_policy_body">គ្រប់គ្រងអ្នកដែលអាចបង្កើតអង្គការថ្មីនៅលើវេទិកា។</string>
+  <string name="org_creation_policy_admins">អ្នកគ្រប់គ្រងតែប៉ុណ្ណោះ</string>
+  <string name="org_creation_policy_sponsored">អ្នកប្រើប្រាស់កម្រិតឧបត្ថម្ភ</string>
+  <string name="org_creation_policy_anyone">នរណាម្នាក់</string>
   <string name="org_budget_title">ពិដានថវិកាប្រចាំខែ</string>
   <string name="org_budget_body">ដែនកំណត់តឹងរ៉ឹងជា USD សម្រាប់ចំណាយប៉ាន់ស្មាននៃការស្ទង់មតិ និងការប្រមូលទិន្នន័យ។ បញ្ចូល 0 សម្រាប់ថវិកាគ្មានដែនកំណត់។</string>
   <string name="org_budget_field">ពិដានថវិកាប្រចាំខែ ($ USD)</string>

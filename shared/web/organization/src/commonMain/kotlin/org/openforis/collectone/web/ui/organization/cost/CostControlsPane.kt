@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.ui.common.FlatFilterChip
@@ -49,6 +50,11 @@ import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_cost_controls_save
 import org.openforis.collectone.web.resources.org_cost_controls_saved
+import org.openforis.collectone.web.resources.org_creation_policy_admins
+import org.openforis.collectone.web.resources.org_creation_policy_anyone
+import org.openforis.collectone.web.resources.org_creation_policy_body
+import org.openforis.collectone.web.resources.org_creation_policy_sponsored
+import org.openforis.collectone.web.resources.org_creation_policy_title
 import org.openforis.collectone.web.resources.org_limit_acl_collaborators
 import org.openforis.collectone.web.resources.org_limit_active_surveys_per_user
 import org.openforis.collectone.web.resources.org_limit_adhoc_features_per_user
@@ -85,6 +91,10 @@ internal fun CostControlsPane(
     remember(organization.id, organization.quotaLimits) {
       mutableStateOf(organization.quotaLimits)
     }
+  var creationPolicy by
+    remember(organization.id, organization.organizationCreationPolicy) {
+      mutableStateOf(organization.organizationCreationPolicy)
+    }
   var isSaved by remember { mutableStateOf(false) }
 
   Column(
@@ -95,17 +105,36 @@ internal fun CostControlsPane(
       organization = organization,
       limits = limits,
       isManager = isManager,
-      onLimitsChange = { limits = it },
+      onLimitsChange = {
+        limits = it
+        isSaved = false
+      },
     )
+    if (organization.isSynthetic) {
+      OrganizationCreationPolicyCard(
+        policy = creationPolicy,
+        isManager = isManager,
+        onPolicyChange = {
+          creationPolicy = it
+          isSaved = false
+        },
+      )
+    }
     SurveyLimitsCard(
       limits = limits,
       isManager = isManager,
-      onLimitsChange = { limits = it },
+      onLimitsChange = {
+        limits = it
+        isSaved = false
+      },
     )
     CollectorLimitsCard(
       limits = limits,
       isManager = isManager,
-      onLimitsChange = { limits = it },
+      onLimitsChange = {
+        limits = it
+        isSaved = false
+      },
     )
 
     if (isManager) {
@@ -115,7 +144,11 @@ internal fun CostControlsPane(
       ) {
         Button(
           onClick = {
-            actions.updateOrganizationQuotaLimits(organization.id, limits)
+            actions.updateOrganizationCostControls(
+              organizationId = organization.id,
+              limits = limits,
+              creationPolicy = if (organization.isSynthetic) creationPolicy else null,
+            )
             isSaved = true
           }
         ) {
@@ -175,6 +208,49 @@ private fun QuotaTierCard(
           selected = limits.tier == QuotaTier.SPONSORED,
           onClick = { if (isManager) onLimitsChange(QuotaLimitsConfig.SPONSORED) },
           label = stringResource(Res.string.org_quota_tier_sponsored),
+        )
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrganizationCreationPolicyCard(
+  policy: OrganizationCreationPolicy,
+  isManager: Boolean,
+  onPolicyChange: (OrganizationCreationPolicy) -> Unit,
+) {
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      SectionLabel(stringResource(Res.string.org_creation_policy_title))
+      Text(
+        stringResource(Res.string.org_creation_policy_body),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlatFilterChip(
+          selected = policy == OrganizationCreationPolicy.ADMINS_ONLY,
+          onClick = { if (isManager) onPolicyChange(OrganizationCreationPolicy.ADMINS_ONLY) },
+          label = stringResource(Res.string.org_creation_policy_admins),
+        )
+        FlatFilterChip(
+          selected = policy == OrganizationCreationPolicy.SPONSORED_USERS,
+          onClick = { if (isManager) onPolicyChange(OrganizationCreationPolicy.SPONSORED_USERS) },
+          label = stringResource(Res.string.org_creation_policy_sponsored),
+        )
+        FlatFilterChip(
+          selected = policy == OrganizationCreationPolicy.ANYONE,
+          onClick = { if (isManager) onPolicyChange(OrganizationCreationPolicy.ANYONE) },
+          label = stringResource(Res.string.org_creation_policy_anyone),
         )
       }
     }

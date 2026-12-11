@@ -268,6 +268,11 @@
   <string name="org_quota_tier_inherit">Herdar global</string>
   <string name="org_quota_tier_basic">Nível básico</string>
   <string name="org_quota_tier_sponsored">Nível patrocinado</string>
+  <string name="org_creation_policy_title">Criação de organizações</string>
+  <string name="org_creation_policy_body">Controle quem pode criar novas organizações na plataforma.</string>
+  <string name="org_creation_policy_admins">Somente administradores</string>
+  <string name="org_creation_policy_sponsored">Usuários do nível patrocinado</string>
+  <string name="org_creation_policy_anyone">Qualquer pessoa</string>
   <string name="org_budget_title">Teto de orçamento mensal</string>
   <string name="org_budget_body">Limite rígido em USD para os custos estimados de pesquisas e coleta de dados. Digite 0 para orçamento ilimitado.</string>
   <string name="org_budget_field">Teto de orçamento mensal ($ USD)</string>

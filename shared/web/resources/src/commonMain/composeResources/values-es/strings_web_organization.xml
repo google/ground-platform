@@ -267,6 +267,11 @@
   <string name="org_quota_tier_inherit">Heredar global</string>
   <string name="org_quota_tier_basic">Nivel básico</string>
   <string name="org_quota_tier_sponsored">Nivel patrocinado</string>
+  <string name="org_creation_policy_title">Creación de organizaciones</string>
+  <string name="org_creation_policy_body">Controla quién puede crear nuevas organizaciones en la plataforma.</string>
+  <string name="org_creation_policy_admins">Solo administradores</string>
+  <string name="org_creation_policy_sponsored">Usuarios del nivel patrocinado</string>
+  <string name="org_creation_policy_anyone">Cualquiera</string>
   <string name="org_budget_title">Tope de presupuesto mensual</string>
   <string name="org_budget_body">Límite estricto en USD para los costos estimados de encuestas y recolección de datos. Ingrese 0 para un presupuesto ilimitado.</string>
   <string name="org_budget_field">Tope de presupuesto mensual ($ USD)</string>

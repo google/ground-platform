@@ -22,6 +22,7 @@ import openforis.collectone.v1.survey.EarthEngineTileSource
 import openforis.collectone.v1.survey.ImagerySource as ImagerySourceProto
 import openforis.collectone.v1.survey.MembershipStatus as MembershipStatusProto
 import openforis.collectone.v1.survey.Organization as OrganizationProto
+import openforis.collectone.v1.survey.OrganizationCreationPolicy as OrganizationCreationPolicyProto
 import openforis.collectone.v1.survey.OrganizationMember as OrganizationMemberProto
 import openforis.collectone.v1.survey.OrganizationRole as OrganizationRoleProto
 import openforis.collectone.v1.survey.OrganizationType as OrganizationTypeProto
@@ -34,6 +35,7 @@ import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
@@ -81,6 +83,9 @@ object ProtoOrganizationMapper {
       country_code = org.countryCode.orEmpty(),
       exclude_from_platform_aggregates = org.excludeFromPlatformAggregates,
       quota_limits = quotaLimitsToProto(org.quotaLimits),
+      organization_creation_policy =
+        if (org.isSynthetic) organizationCreationPolicyToProto(org.organizationCreationPolicy)
+        else OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED,
       version = version,
       is_deleted = isDeleted,
       commit_timestamp = commitTimestamp,
@@ -113,6 +118,8 @@ object ProtoOrganizationMapper {
       excludeFromPlatformAggregates = proto.exclude_from_platform_aggregates,
       isSynthetic = isSynthetic,
       quotaLimits = quotaLimitsFromProto(proto.quota_limits),
+      organizationCreationPolicy =
+        organizationCreationPolicyFromProto(proto.organization_creation_policy),
     )
   }
 
@@ -213,6 +220,27 @@ object ProtoOrganizationMapper {
   // ---------------------------------------------------------------------------
   // QuotaLimits ↔ QuotaLimitsProto
   // ---------------------------------------------------------------------------
+
+  fun organizationCreationPolicyToProto(
+    policy: OrganizationCreationPolicy
+  ): OrganizationCreationPolicyProto =
+    when (policy) {
+      OrganizationCreationPolicy.ADMINS_ONLY -> OrganizationCreationPolicyProto.ADMINS_ONLY
+      OrganizationCreationPolicy.SPONSORED_USERS -> OrganizationCreationPolicyProto.SPONSORED_USERS
+      OrganizationCreationPolicy.ANYONE ->
+        OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+    }
+
+  fun organizationCreationPolicyFromProto(
+    proto: OrganizationCreationPolicyProto?
+  ): OrganizationCreationPolicy =
+    when (proto) {
+      OrganizationCreationPolicyProto.ADMINS_ONLY -> OrganizationCreationPolicy.ADMINS_ONLY
+      OrganizationCreationPolicyProto.SPONSORED_USERS -> OrganizationCreationPolicy.SPONSORED_USERS
+      OrganizationCreationPolicyProto.ANYONE,
+      OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED,
+      null -> OrganizationCreationPolicy.ANYONE
+    }
 
   fun quotaTierToProto(tier: QuotaTier): QuotaTierProto =
     when (tier) {

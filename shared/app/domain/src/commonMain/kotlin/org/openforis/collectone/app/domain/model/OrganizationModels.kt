@@ -113,6 +113,22 @@ enum class OrganizationType {
 }
 
 /**
+ * Platform-wide policy controlling who may create new organizations. Configured on the synthetic
+ * `"All users"` organization (`Organization.organization_creation_policy`).
+ */
+enum class OrganizationCreationPolicy {
+  /** Only platform administrators may create new organizations. */
+  ADMINS_ONLY,
+  /**
+   * Platform administrators and active members of a Sponsored-tier organization (or anyone when the
+   * global default tier is Sponsored) may create new organizations.
+   */
+  SPONSORED_USERS,
+  /** Any signed-in user may create new organizations. */
+  ANYONE,
+}
+
+/**
  * Multi-tenant organization that surveys can optionally belong to (`SurveyDef.organization_id`): a
  * ministry, university lab, NGO, or community of practice. Mirrors Collect Earth Online
  * institutions.
@@ -158,6 +174,11 @@ data class Organization(
    */
   val isSynthetic: Boolean = false,
   val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),
+  /**
+   * Platform-wide policy controlling who may create new organizations. Only meaningful on the
+   * synthetic `"All users"` organization.
+   */
+  val organizationCreationPolicy: OrganizationCreationPolicy = OrganizationCreationPolicy.ANYONE,
 ) {
   val activeMembers: List<OrganizationMember>
     get() = members.filter { it.isActive }

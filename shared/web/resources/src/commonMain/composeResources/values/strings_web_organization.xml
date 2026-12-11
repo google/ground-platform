@@ -270,6 +270,11 @@
   <string name="org_quota_tier_inherit">Inherit Global</string>
   <string name="org_quota_tier_basic">Basic Tier</string>
   <string name="org_quota_tier_sponsored">Sponsored Tier</string>
+  <string name="org_creation_policy_title">Organization creation</string>
+  <string name="org_creation_policy_body">Control who can create new organizations on the platform.</string>
+  <string name="org_creation_policy_admins">Admins only</string>
+  <string name="org_creation_policy_sponsored">Sponsored tier users</string>
+  <string name="org_creation_policy_anyone">Anyone</string>
   <string name="org_budget_title">Monthly budget cap</string>
   <string name="org_budget_body">Hard limit in USD for estimated survey and data collection costs. Enter 0 for unlimited budget.</string>
   <string name="org_budget_field">Monthly budget cap ($ USD)</string>

@@ -20,6 +20,7 @@ import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.TranslationCatalog
 import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.survey.MapConfig
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationType
 import openforis.collectone.v1.survey.PeerDataVisibility
@@ -271,6 +272,12 @@ object OutboxCoalescer {
       if (o.exclude_from_platform_aggregates) keys += "exclude_from_platform_aggregates"
       if (o.organization_type != OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED) {
         keys += "organization_type"
+      }
+      if (
+        o.organization_creation_policy !=
+          OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+      ) {
+        keys += "organization_creation_policy"
       }
       for (src in o.imagery_sources) keys += "imagery_sources/${src.imagery_source_id}"
       for (mem in o.members) keys += "members/${MutationKeys.memberKey(mem)}"

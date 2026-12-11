@@ -19,9 +19,12 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.ListPlacesRequest
+import openforis.collectone.v1.survey.GetOrganizationRequest
+import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
+import org.openforis.collectone.app.domain.model.Organization as DomainOrganization
 
 // The initial sync of a GrpcSyncDataSource: a full list of every scope, fetched concurrently.
 
@@ -38,18 +41,7 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
     // Organizations and libraries are small and independent of survey data, so they're stored
     // as soon as they arrive: the survey wizard's purposes don't wait for every survey's
     // entities and submissions. The final transaction below stores them again with the rest.
-    val organizationsDeferred = async {
-      pages
-        .fullList { pages.organizationsPage(syncToken = "", pageToken = it) }
-        .also { orgs ->
-          store.transaction {
-            orgs.records.forEach {
-              putOrganizationBase(it.organization_id, it)
-              upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
-            }
-          }
-        }
-    }
+    val organizationsDeferred = async { fetchOrganizations(store) }
     val librariesDeferred = async {
       if (downloadedSurveysOnly) FullList(emptyList(), syncToken = "")
       else
@@ -105,5 +97,35 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
       placesResponse = placesDeferred.await(),
       mutationLogs = mutationLogsDeferred.await(),
     )
+  }
+}
+
+private suspend fun GrpcSyncDataSource.fetchOrganizations(
+  store: LocalStore
+): FullList<Organization> {
+  val listed = pages.fullList { pages.organizationsPage(syncToken = "", pageToken = it) }
+  val allUsersPresent = listed.records.any { it.organization_id == DomainOrganization.ALL_USERS_ID }
+  val records =
+    if (allUsersPresent) {
+      listed.records
+    } else {
+      val allUsers = runCatching {
+        grpcClient
+          .getOrganization(
+            GetOrganizationRequest(organization_id = DomainOrganization.ALL_USERS_ID)
+          )
+          .organization
+          ?.takeIf { it.organization_id == DomainOrganization.ALL_USERS_ID && !it.is_deleted }
+      }
+        .getOrNull()
+      if (allUsers != null) listed.records + allUsers else listed.records
+    }
+  return FullList(records = records, syncToken = listed.syncToken).also { orgs ->
+    store.transaction {
+      orgs.records.forEach {
+        putOrganizationBase(it.organization_id, it)
+        upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
+      }
+    }
   }
 }

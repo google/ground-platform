@@ -95,6 +95,27 @@ message Organization {
   // Tiered quota limits configured for this organization.
   // Overrides global defaults on the synthetic "All users" organization.
   QuotaLimits quota_limits = 16;
+
+  // Controls who may create new organizations on the platform. Only honored on
+  // the synthetic "All users" organization; ignored on regular organizations.
+  OrganizationCreationPolicy organization_creation_policy = 17;
+}
+
+// Platform-wide policy controlling who may create new organizations.
+enum OrganizationCreationPolicy {
+  // Unspecified policy; treated as `ANYONE`.
+  ORGANIZATION_CREATION_POLICY_UNSPECIFIED = 0;
+
+  // Only platform administrators may create new organizations.
+  ADMINS_ONLY = 1;
+
+  // Platform administrators and active members of a Sponsored-tier organization
+  // (or anyone when the platform default tier is Sponsored) may create new
+  // organizations.
+  SPONSORED_USERS = 2;
+
+  // Any signed-in user may create new organizations.
+  ANYONE = 3;
 }
 
 // Kind of organization, optionally set on an `Organization`'s profile.

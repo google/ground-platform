@@ -18,6 +18,7 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
@@ -72,7 +73,7 @@ class OrganizationRepositoryImpl(private val store: LocalStore) : OrganizationRe
           excludeFromPlatformAggregates = false,
         )
       } else {
-        updated
+        updated.copy(organizationCreationPolicy = OrganizationCreationPolicy.ANYONE)
       }
     }
   }

@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
@@ -85,6 +86,14 @@ interface OrganizationLifecycleActions {
   fun setExcludeFromPlatformAggregates(organizationId: String, exclude: Boolean)
 
   fun updateOrganizationQuotaLimits(organizationId: String, limits: QuotaLimitsConfig)
+
+  fun updateOrganizationCostControls(
+    organizationId: String,
+    limits: QuotaLimitsConfig,
+    creationPolicy: OrganizationCreationPolicy? = null,
+  ) {
+    updateOrganizationQuotaLimits(organizationId, limits)
+  }
 
   fun deleteOrganization(organizationId: String)
 }
@@ -257,6 +266,12 @@ class OrganizationViewModel(
         organizationType = organizationType,
         countryCode = countryCode,
       )
+    if (!uiState.value.canCreateOrganization) {
+      openOrganizationRepository.update {
+        it.copy(notice = OrganizationNotice.CreateFailed(organization.name))
+      }
+      return organization.id
+    }
     launchSaving {
       val failure =
         when (createOrganizationUseCase.create(organization, signedInEmail, signedInProfile)) {
@@ -326,6 +341,16 @@ class OrganizationViewModel(
 
   override fun updateOrganizationQuotaLimits(organizationId: String, limits: QuotaLimitsConfig) {
     launchSaving { updateOrganizationUseCase.setQuotaLimits(organizationId, limits) }
+  }
+
+  override fun updateOrganizationCostControls(
+    organizationId: String,
+    limits: QuotaLimitsConfig,
+    creationPolicy: OrganizationCreationPolicy?,
+  ) {
+    launchSaving {
+      updateOrganizationUseCase.setCostControls(organizationId, limits, creationPolicy)
+    }
   }
 
   override fun deleteOrganization(organizationId: String) {

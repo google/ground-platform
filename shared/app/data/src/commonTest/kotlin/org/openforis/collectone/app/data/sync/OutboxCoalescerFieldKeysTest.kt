@@ -35,6 +35,7 @@ import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.library.OrganizationLibrarySettings
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationType
@@ -113,6 +114,7 @@ class OutboxCoalescerFieldKeysTest {
                 listed = true,
                 exclude_from_platform_aggregates = true,
                 organization_type = OrganizationType.GOVERNMENT_AGENCY,
+                organization_creation_policy = OrganizationCreationPolicy.ADMINS_ONLY,
                 members = listOf(OrganizationMember(email = "Ana@Example.org")),
               )
           )
@@ -129,6 +131,7 @@ class OutboxCoalescerFieldKeysTest {
         "listed",
         "exclude_from_platform_aggregates",
         "organization_type",
+        "organization_creation_policy",
         "members/ana@example.org",
       ),
       keys,

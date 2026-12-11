@@ -20,6 +20,7 @@ import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
@@ -109,5 +110,21 @@ class ProtoOrganizationMapperRoundTripTest {
     val proto = ProtoOrganizationMapper.organizationToProto(organization)
 
     assertEquals(organization, ProtoOrganizationMapper.organizationFromProto(proto))
+  }
+
+  @Test
+  fun syntheticOrganizationCreationPolicy_roundTrips() {
+    for (policy in OrganizationCreationPolicy.entries) {
+      val allUsers =
+        Organization(
+          id = Organization.ALL_USERS_ID,
+          name = "All users",
+          isListed = false,
+          isSynthetic = true,
+          organizationCreationPolicy = policy,
+        )
+      val proto = ProtoOrganizationMapper.organizationToProto(allUsers)
+      assertEquals(allUsers, ProtoOrganizationMapper.organizationFromProto(proto))
+    }
   }
 }

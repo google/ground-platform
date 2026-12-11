@@ -25,6 +25,7 @@ import openforis.collectone.v1.library.OrganizationLibrarySettings
 import openforis.collectone.v1.library.PurposePackDef
 import openforis.collectone.v1.survey.ImagerySource
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationType
@@ -72,6 +73,16 @@ internal object OrganizationMutationDiffs {
         emit(upsert = Organization(organization_type = new.organization_type))
       }
     }
+    if (old.organization_creation_policy != new.organization_creation_policy) {
+      if (
+        new.organization_creation_policy ==
+          OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+      ) {
+        emit(delete = Organization(organization_creation_policy = old.organization_creation_policy))
+      } else {
+        emit(upsert = Organization(organization_creation_policy = new.organization_creation_policy))
+      }
+    }
     MutationDiffs.keyed(old.imagery_sources, new.imagery_sources, { it.imagery_source_id }) { id, v
       ->
       if (v != null) emit(upsert = Organization(imagery_sources = listOf(v)))
@@ -93,6 +104,7 @@ internal object OrganizationMutationDiffs {
         listed = false,
         exclude_from_platform_aggregates = false,
         organization_type = Organization().organization_type,
+        organization_creation_policy = Organization().organization_creation_policy,
         imagery_sources = emptyList(),
         members = emptyList(),
         quota_limits = null,

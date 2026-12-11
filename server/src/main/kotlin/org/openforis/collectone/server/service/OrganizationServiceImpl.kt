@@ -23,6 +23,7 @@ import openforis.collectone.v1.survey.MembershipStatus
 import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateOrganizationResponse
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationRole
@@ -56,7 +57,8 @@ internal class OrganizationServiceImpl(
       val access = Access(r, caller)
       when {
         access.belongsTo(org) -> access.viewOf(org)
-        org.listed && !org.is_deleted -> org.copy(members = emptyList())
+        (org.listed || org.organization_id == ALL_USERS_ORGANIZATION_ID) && !org.is_deleted ->
+          org.copy(members = emptyList())
         else -> throw Access.denied("organization ${request.organization_id}")
       }
     }
@@ -132,13 +134,7 @@ internal class OrganizationServiceImpl(
     val committed = store.write { tx ->
       val stored = tx.organization(orgId)
       val callerAccess = Access(tx, caller)
-      if (stored != null && !callerAccess.manages(stored)) {
-        throw Access.denied("organization $orgId")
-      }
-      // Managers of the "All users" organization are administrators, so only one can create it.
-      if (stored == null && orgId == ALL_USERS_ORGANIZATION_ID && !callerAccess.isAdmin) {
-        throw Access.denied("organization $orgId")
-      }
+      authorizeOrganizationMutation(orgId, stored, callerAccess)
       // Replays are recognized in the transaction that records new mutations as applied, so
       // concurrent attempts of one mutation apply it once.
       val toApply =
@@ -150,6 +146,13 @@ internal class OrganizationServiceImpl(
         checkBaseVersion(request.base_version, stored?.version, "organization $orgId")
       }
       var current = applyOrganizationMutations(orgId, stored, toApply)
+      if (orgId != ALL_USERS_ORGANIZATION_ID) {
+        current =
+          current.copy(
+            organization_creation_policy =
+              OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+          )
+      }
       validateEarthEngineSources(stored, current) { Access(tx, caller).isAdmin }
       // Every write bumps the version by exactly one, however many mutations the request has.
       current = current.copy(version = (stored?.version ?: 0L) + 1L)
@@ -174,6 +177,25 @@ internal class OrganizationServiceImpl(
       organization = organization,
       commit_timestamp = committed.commitTimestamp,
     )
+  }
+
+  private fun authorizeOrganizationMutation(
+    orgId: String,
+    stored: Organization?,
+    callerAccess: Access,
+  ) {
+    val denial =
+      when {
+        stored != null && !callerAccess.manages(stored) -> Access.denied("organization $orgId")
+        stored == null && orgId == ALL_USERS_ORGANIZATION_ID && !callerAccess.isAdmin ->
+          Access.denied("organization $orgId")
+        stored == null &&
+          orgId != ALL_USERS_ORGANIZATION_ID &&
+          !callerAccess.canCreateOrganization() ->
+          permissionDenied("Organization creation is restricted by platform policy")
+        else -> null
+      }
+    if (denial != null) throw denial
   }
 
   private fun isWholeRecordUpsert(mutation: OrganizationMutation): Boolean {

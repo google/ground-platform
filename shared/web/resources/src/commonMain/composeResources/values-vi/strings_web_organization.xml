@@ -262,6 +262,11 @@
   <string name="org_quota_tier_inherit">Kế thừa cài đặt chung</string>
   <string name="org_quota_tier_basic">Cấp cơ bản</string>
   <string name="org_quota_tier_sponsored">Cấp được tài trợ</string>
+  <string name="org_creation_policy_title">Tạo tổ chức</string>
+  <string name="org_creation_policy_body">Kiểm soát ai có thể tạo tổ chức mới trên nền tảng.</string>
+  <string name="org_creation_policy_admins">Chỉ quản trị viên</string>
+  <string name="org_creation_policy_sponsored">Người dùng gói tài trợ</string>
+  <string name="org_creation_policy_anyone">Bất kỳ ai</string>
   <string name="org_budget_title">Mức trần ngân sách hằng tháng</string>
   <string name="org_budget_body">Giới hạn cứng bằng USD cho chi phí ước tính của khảo sát và thu thập dữ liệu. Nhập 0 để không giới hạn ngân sách.</string>
   <string name="org_budget_field">Mức trần ngân sách hằng tháng ($ USD)</string>

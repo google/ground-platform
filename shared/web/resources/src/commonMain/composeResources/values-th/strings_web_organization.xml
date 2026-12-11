@@ -262,6 +262,11 @@
   <string name="org_quota_tier_inherit">ใช้ค่าส่วนกลาง</string>
   <string name="org_quota_tier_basic">ระดับพื้นฐาน</string>
   <string name="org_quota_tier_sponsored">ระดับที่ได้รับการสนับสนุน</string>
+  <string name="org_creation_policy_title">การสร้างองค์กร</string>
+  <string name="org_creation_policy_body">ควบคุมว่าใครสามารถสร้างองค์กรใหม่บนแพลตฟอร์มได้</string>
+  <string name="org_creation_policy_admins">ผู้ดูแลระบบเท่านั้น</string>
+  <string name="org_creation_policy_sponsored">ผู้ใช้ระดับสนับสนุน</string>
+  <string name="org_creation_policy_anyone">ทุกคน</string>
   <string name="org_budget_title">เพดานงบประมาณรายเดือน</string>
   <string name="org_budget_body">ขีดจำกัดสูงสุดเป็น USD สำหรับค่าใช้จ่ายโดยประมาณของแบบสำรวจและการเก็บข้อมูล ป้อน 0 หากไม่จำกัดงบประมาณ</string>
   <string name="org_budget_field">เพดานงบประมาณรายเดือน ($ USD)</string>

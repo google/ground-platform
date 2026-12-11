@@ -17,8 +17,10 @@ import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.CachedProfile
 import openforis.collectone.v1.survey.MembershipStatus
 import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationCreationPolicy
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationRole
+import openforis.collectone.v1.survey.QuotaTier
 import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
@@ -253,6 +255,29 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
         caller = accessCaller,
         allUsersOrgId = ALL_USERS_ORGANIZATION_ID,
       )
+
+  /**
+   * Whether the caller is allowed to create a new organization under the platform policy stored on
+   * [ALL_USERS_ORGANIZATION_ID].
+   */
+  fun canCreateOrganization(): Boolean {
+    val c = caller ?: return false
+    if (isAdmin) return true
+    val allUsers = reader.organization(ALL_USERS_ORGANIZATION_ID)
+    val policy =
+      allUsers?.organization_creation_policy
+        ?: OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
+    val globalTier = allUsers?.quota_limits?.tier ?: QuotaTier.QUOTA_TIER_UNSPECIFIED
+    val email = if (c.emailVerified) c.normalizedEmail else ""
+    val memberOrgs = reader.memberOrganizationIds(c, email).mapNotNull(reader::organization)
+    return AccessControl.canCreateOrganization(
+      caller = accessCaller,
+      policy = policy,
+      memberOrganizations = memberOrgs,
+      globalQuotaTier = globalTier,
+      allUsersOrgId = ALL_USERS_ORGANIZATION_ID,
+    )
+  }
 
   companion object {
     fun denied(what: String) = permissionDenied("No access to $what")

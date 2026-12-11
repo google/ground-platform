@@ -267,6 +267,11 @@
   <string name="org_quota_tier_inherit">Hériter du global</string>
   <string name="org_quota_tier_basic">Niveau de base</string>
   <string name="org_quota_tier_sponsored">Niveau parrainé</string>
+  <string name="org_creation_policy_title">Création d'organisations</string>
+  <string name="org_creation_policy_body">Contrôlez qui peut créer de nouvelles organisations sur la plateforme.</string>
+  <string name="org_creation_policy_admins">Administrateurs uniquement</string>
+  <string name="org_creation_policy_sponsored">Utilisateurs du niveau sponsorisé</string>
+  <string name="org_creation_policy_anyone">Tout le monde</string>
   <string name="org_budget_title">Plafond budgétaire mensuel</string>
   <string name="org_budget_body">Limite stricte en USD pour les coûts estimés des enquêtes et de la collecte de données. Saisissez 0 pour un budget illimité.</string>
   <string name="org_budget_field">Plafond budgétaire mensuel ($ USD)</string>
