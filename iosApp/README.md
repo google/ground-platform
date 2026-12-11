@@ -16,19 +16,15 @@
 
 # Collect One iOS Application (`iosApp`)
 
-> [!WARNING]
-> **Status: Not yet runnable.** The committed `iosApp.xcodeproj/project.pbxproj`
-> only references `iOSApp.swift` and `ContentView.swift`; it does **not** yet
-> include the bridge Swift sources (`AppMapboxView.swift`,
-> `IosFirebaseAuthBridge.swift`, `IosFirebaseCrashlyticsBridge.swift`,
-> `IosMapboxOfflineRegionBridge.swift`) or the Swift Package Manager dependencies
-> declared in `project.yml` (`MapboxMaps`, `Firebase`, `GoogleSignIn`). The Swift
-> host has not yet been compiled or run on macOS. Regenerate `iosApp.xcodeproj`
-> with `xcodegen generate` on macOS and verify the build in Xcode before relying
-> on `iosApp`.
+> [!NOTE]
+> iOS targets (`iosApp/` and `ios*` source sets) are opt-in in Gradle via
+> `-Pcollectone.ios=true` so default Linux builds don't require Xcode. On macOS,
+> regenerate `iosApp.xcodeproj` from `project.yml` with `xcodegen generate` and
+> build in Xcode or via `iosApp/scripts/build-ipa.sh` (also built in CI by the
+> `iOS Simulator IPA` and `iOS Device IPA (Unsigned)` workflows).
 
 This directory is the iOS application entry point (`Xcode` project) for Collect
-One (not yet runnable; see status note above).
+One.
 
 ## Architecture
 
