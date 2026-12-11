@@ -22,6 +22,7 @@ import okio.ByteString.Companion.toByteString
 import openforis.collectone.v1.feedback.DeviceDiagnostics as ProtoDeviceDiagnostics
 import openforis.collectone.v1.feedback.FeedbackCategory as ProtoFeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.FeedbackPlatform as ProtoFeedbackPlatform
 import openforis.collectone.v1.feedback.FeedbackPriority as ProtoFeedbackPriority
 import openforis.collectone.v1.feedback.FeedbackReportEntry
 import openforis.collectone.v1.feedback.FeedbackReviewStatus as ProtoFeedbackReviewStatus
@@ -37,6 +38,7 @@ import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.model.FeedbackPriority
 import org.openforis.collectone.app.domain.model.FeedbackReportItem
 import org.openforis.collectone.app.domain.model.FeedbackReviewStatus
@@ -108,6 +110,8 @@ class FeedbackRepositoryImpl(
             device_name = draft.diagnostics.deviceName,
             os_version = draft.diagnostics.osVersion,
             app_version = draft.diagnostics.appVersion,
+            platform = draft.diagnostics.platform.toProto(),
+            build_number = draft.diagnostics.buildNumber,
           ),
         screenshot_sha256 = screenshotSha256,
         screenshot_mime_type = screenshotMimeType,
@@ -213,6 +217,8 @@ private fun FeedbackReportEntry.toDomain(): FeedbackReportItem? {
         deviceName = r.diagnostics?.device_name.orEmpty(),
         osVersion = r.diagnostics?.os_version.orEmpty(),
         appVersion = r.diagnostics?.app_version.orEmpty(),
+        platform = r.diagnostics?.platform?.toDomain(),
+        buildNumber = r.diagnostics?.build_number.orEmpty(),
       ),
     submittedAtEpochMillis = submittedInstant?.toKotlinInstant()?.toEpochMilliseconds() ?: 0L,
     anonymous = r.anonymous,
@@ -251,4 +257,22 @@ private fun FeedbackPriority?.toProto(): ProtoFeedbackPriority =
     FeedbackPriority.P1 -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_P1
     FeedbackPriority.P2 -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_P2
     null -> ProtoFeedbackPriority.FEEDBACK_PRIORITY_UNSPECIFIED
+  }
+
+private fun FeedbackPlatform?.toProto(): ProtoFeedbackPlatform =
+  when (this) {
+    FeedbackPlatform.WEB -> ProtoFeedbackPlatform.FEEDBACK_PLATFORM_WEB
+    FeedbackPlatform.MOBILE_WEB -> ProtoFeedbackPlatform.FEEDBACK_PLATFORM_MOBILE_WEB
+    FeedbackPlatform.IOS -> ProtoFeedbackPlatform.FEEDBACK_PLATFORM_IOS
+    FeedbackPlatform.ANDROID -> ProtoFeedbackPlatform.FEEDBACK_PLATFORM_ANDROID
+    null -> ProtoFeedbackPlatform.FEEDBACK_PLATFORM_UNSPECIFIED
+  }
+
+private fun ProtoFeedbackPlatform.toDomain(): FeedbackPlatform? =
+  when (this) {
+    ProtoFeedbackPlatform.FEEDBACK_PLATFORM_WEB -> FeedbackPlatform.WEB
+    ProtoFeedbackPlatform.FEEDBACK_PLATFORM_MOBILE_WEB -> FeedbackPlatform.MOBILE_WEB
+    ProtoFeedbackPlatform.FEEDBACK_PLATFORM_IOS -> FeedbackPlatform.IOS
+    ProtoFeedbackPlatform.FEEDBACK_PLATFORM_ANDROID -> FeedbackPlatform.ANDROID
+    ProtoFeedbackPlatform.FEEDBACK_PLATFORM_UNSPECIFIED -> null
   }

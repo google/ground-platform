@@ -417,9 +417,15 @@ private fun WebFeedbackDiagnosticsCard(
             WebDiagnosticLine(label = "Email", value = reporterEmail)
           }
           WebDiagnosticLine(label = "Element", value = uiElementId)
+          diagnostics.platform?.let {
+            WebDiagnosticLine(label = "Platform", value = it.displayName)
+          }
           WebDiagnosticLine(label = "Device", value = diagnostics.deviceName)
           WebDiagnosticLine(label = "OS", value = diagnostics.osVersion)
           WebDiagnosticLine(label = "App version", value = diagnostics.appVersion)
+          if (diagnostics.buildNumber.isNotBlank()) {
+            WebDiagnosticLine(label = "Build", value = diagnostics.buildNumber)
+          }
         }
       }
     }

@@ -59,11 +59,24 @@ enum FeedbackPriority {
   FEEDBACK_PRIORITY_P2 = 3;
 }
 
+// Client platform that submitted a feedback report.
+enum FeedbackPlatform {
+  FEEDBACK_PLATFORM_UNSPECIFIED = 0;
+  FEEDBACK_PLATFORM_WEB = 1;
+  FEEDBACK_PLATFORM_MOBILE_WEB = 2;
+  FEEDBACK_PLATFORM_IOS = 3;
+  FEEDBACK_PLATFORM_ANDROID = 4;
+}
+
 // Device and build metadata captured alongside a feedback report.
 message DeviceDiagnostics {
   string device_name = 1;
   string os_version = 2;
   string app_version = 3;
+  FeedbackPlatform platform = 4;
+
+  // Build number for release builds, or short git commit hash for dev/staging builds.
+  string build_number = 5;
 }
 
 // Persisted server-side representation of a user feedback report.

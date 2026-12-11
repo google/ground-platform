@@ -19,12 +19,55 @@ enum class FeedbackCategory {
   IMPROVEMENT,
 }
 
+/** Client platform from which a user feedback report was submitted. */
+enum class FeedbackPlatform(val displayName: String) {
+  WEB("Web"),
+  MOBILE_WEB("Mobile web"),
+  IOS("iOS"),
+  ANDROID("Android"),
+}
+
+/**
+ * Resolves the build identifier attached to feedback diagnostics:
+ * - For [AppEnvironment.DEV] and [AppEnvironment.STAGING] builds, prefers the git [commitHash]
+ *   (falling back to [buildNumber] if no commit hash is embedded).
+ * - For [AppEnvironment.PROD] builds, prefers [buildNumber] (falling back to [commitHash] if
+ *   blank).
+ */
+fun resolveFeedbackBuildIdentifier(
+  environment: AppEnvironment,
+  buildNumber: String = AppBuildConfig.APP_BUILD_NUMBER,
+  commitHash: String = AppBuildConfig.APP_COMMIT_HASH,
+): String {
+  val trimmedBuild = buildNumber.trim()
+  val trimmedCommit = commitHash.trim()
+  return if (environment.isNonProduction) {
+    trimmedCommit.ifEmpty { trimmedBuild }
+  } else {
+    trimmedBuild.ifEmpty { trimmedCommit }
+  }
+}
+
 /** Device and build diagnostics shown in the feedback bottom sheet and sent with the report. */
 data class DeviceDiagnostics(
   val deviceName: String,
   val osVersion: String,
   val appVersion: String,
-)
+  val platform: FeedbackPlatform? = null,
+  val buildNumber: String = "",
+) {
+  /** Formats [appVersion] with [buildNumber] appended in parentheses when both are non-blank. */
+  fun formattedAppVersion(): String {
+    val version = appVersion.trim()
+    val build = buildNumber.trim()
+    return when {
+      version.isNotEmpty() && build.isNotEmpty() -> "$version ($build)"
+      version.isNotEmpty() -> version
+      build.isNotEmpty() -> build
+      else -> ""
+    }
+  }
+}
 
 /** Compressed screenshot captured immediately before opening the feedback bottom sheet. */
 data class CapturedScreenshot(

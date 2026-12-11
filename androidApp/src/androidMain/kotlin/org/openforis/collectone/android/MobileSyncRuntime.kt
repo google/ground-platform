@@ -39,6 +39,10 @@ import org.openforis.collectone.app.client.storage.SYNC_STATE_FILE_PROPERTY
 import org.openforis.collectone.app.client.storage.androidSubmissionAttachmentRepository
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
+import org.openforis.collectone.app.domain.model.AppBuildConfig
+import org.openforis.collectone.app.domain.model.AppEnvironment
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
+import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
 import org.openforis.collectone.app.logging.configureAppLogging
 import org.openforis.collectone.mobile.di.mobileModules
 
@@ -161,7 +165,32 @@ object MobileSyncRuntime {
           offlineRegionClient = { isOnline -> offlineRegionClient(appContext, isOnline) },
           localDatabase = { AndroidSqlDriverFactory(appContext) },
           deviceInfoProvider = {
-            defaultDeviceInfoProvider(appContext.getString(R.string.app_version_name).trim())
+            val isDebuggable =
+              appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            val appEnv =
+              AppEnvironment.parse(appContext.getString(R.string.app_environment))
+                ?: AppEnvironment.parse(
+                  System.getProperty("collectone.environment") ?: System.getenv("APP_ENV")
+                )
+                ?: if (isDebuggable) AppEnvironment.DEV else AppEnvironment.PROD
+            val versionName =
+              appContext.getString(R.string.app_version_name).trim().ifBlank {
+                AppBuildConfig.APP_VERSION
+              }
+            val versionCode =
+              appContext.getString(R.string.app_version_code).trim().ifBlank {
+                AppBuildConfig.APP_BUILD_NUMBER
+              }
+            defaultDeviceInfoProvider(
+              appVersion = versionName,
+              platform = FeedbackPlatform.ANDROID,
+              buildNumber =
+                resolveFeedbackBuildIdentifier(
+                  environment = appEnv,
+                  buildNumber = versionCode,
+                  commitHash = AppBuildConfig.APP_COMMIT_HASH,
+                ),
+            )
           },
           submissionAttachments = { androidSubmissionAttachmentRepository(appContext) },
         )

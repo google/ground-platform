@@ -13,15 +13,27 @@
  */
 package org.openforis.collectone.app.client.device
 
+import org.openforis.collectone.app.domain.model.AppBuildConfig
+import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
+import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 
-actual fun defaultDeviceInfoProvider(appVersion: String): DeviceInfoProvider = DeviceInfoProvider {
+actual fun defaultDeviceInfoProvider(
+  appVersion: String,
+  platform: FeedbackPlatform?,
+  buildNumber: String,
+): DeviceInfoProvider = DeviceInfoProvider {
   val osName = System.getProperty("os.name").orEmpty().ifBlank { "JVM" }
   val osVersion = System.getProperty("os.version").orEmpty().ifBlank { "unknown" }
+  val explicitEnv = System.getProperty("collectone.environment") ?: System.getenv("APP_ENV")
+  val environment = AppEnvironment.parse(explicitEnv) ?: AppEnvironment.DEV
   DeviceDiagnostics(
     deviceName = "JVM ($osName)",
     osVersion = "$osName $osVersion",
-    appVersion = appVersion.ifBlank { "dev" },
+    appVersion = appVersion.trim().ifBlank { AppBuildConfig.APP_VERSION.ifBlank { "dev" } },
+    platform = platform,
+    buildNumber = buildNumber.trim().ifBlank { resolveFeedbackBuildIdentifier(environment) },
   )
 }

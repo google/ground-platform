@@ -14,10 +14,18 @@
 package org.openforis.collectone.app.client.device
 
 import android.os.Build
+import org.openforis.collectone.app.domain.model.AppBuildConfig
+import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
+import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 
-actual fun defaultDeviceInfoProvider(appVersion: String): DeviceInfoProvider = DeviceInfoProvider {
+actual fun defaultDeviceInfoProvider(
+  appVersion: String,
+  platform: FeedbackPlatform?,
+  buildNumber: String,
+): DeviceInfoProvider = DeviceInfoProvider {
   val manufacturer = Build.MANUFACTURER.orEmpty().trim()
   val model = Build.MODEL.orEmpty().trim()
   val deviceName =
@@ -27,9 +35,13 @@ actual fun defaultDeviceInfoProvider(appVersion: String): DeviceInfoProvider = D
       else -> "$manufacturer $model"
     }
   val osRelease = Build.VERSION.RELEASE.orEmpty().ifBlank { "unknown" }
+  val explicitEnv = System.getProperty("collectone.environment") ?: System.getenv("APP_ENV")
+  val environment = AppEnvironment.parse(explicitEnv) ?: AppEnvironment.PROD
   DeviceDiagnostics(
     deviceName = deviceName,
     osVersion = "Android $osRelease (API ${Build.VERSION.SDK_INT})",
-    appVersion = appVersion.ifBlank { "unknown" },
+    appVersion = appVersion.trim().ifBlank { AppBuildConfig.APP_VERSION.ifBlank { "unknown" } },
+    platform = platform ?: FeedbackPlatform.ANDROID,
+    buildNumber = buildNumber.trim().ifBlank { resolveFeedbackBuildIdentifier(environment) },
   )
 }

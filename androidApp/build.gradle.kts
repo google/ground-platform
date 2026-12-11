@@ -220,6 +220,7 @@ android {
     resValue("string", "user_data_service_url", userDataServiceUrl)
     resValue("string", "app_environment", appEnvironment)
     resValue("string", "app_version_name", appVersionName)
+    resValue("string", "app_version_code", appVersionCodeValue.toString())
     resValue("string", "crashlytics_enabled", crashlyticsEnabled)
     resValue("string", "google_web_client_id", googleWebClientId)
     resValue(

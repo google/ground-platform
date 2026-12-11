@@ -20,6 +20,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.toByteString
 import openforis.collectone.v1.feedback.FeedbackCategory as ProtoFeedbackCategory
+import openforis.collectone.v1.feedback.FeedbackPlatform as ProtoFeedbackPlatform
 import openforis.collectone.v1.feedback.FeedbackServiceServer
 import openforis.collectone.v1.feedback.ListFeedbackRequest
 import openforis.collectone.v1.feedback.ListFeedbackResponse
@@ -41,6 +42,7 @@ import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.repository.FEEDBACK_MEDIA_SURVEY_ID
 import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
@@ -102,6 +104,8 @@ class FeedbackRepositoryImplTest {
               deviceName = "Pixel 8",
               osVersion = "Android 15 (API 35)",
               appVersion = "2.1.0",
+              platform = FeedbackPlatform.ANDROID,
+              buildNumber = "a1b2c3d",
             ),
           screenshot = CapturedScreenshot(bytes = screenshotBytes, mimeType = "image/jpeg"),
         )
@@ -122,6 +126,11 @@ class FeedbackRepositoryImplTest {
     assertEquals(expectedSha, payload.mutation.screenshot_sha256)
     assertEquals("image/jpeg", payload.mutation.screenshot_mime_type)
     assertEquals("Pixel 8", payload.mutation.diagnostics?.device_name)
+    assertEquals(
+      ProtoFeedbackPlatform.FEEDBACK_PLATFORM_ANDROID,
+      payload.mutation.diagnostics?.platform,
+    )
+    assertEquals("a1b2c3d", payload.mutation.diagnostics?.build_number)
 
     assertEquals(1, attachments.saved.size)
     val (savedId, savedSurveyId, savedFiles) = attachments.saved.single()

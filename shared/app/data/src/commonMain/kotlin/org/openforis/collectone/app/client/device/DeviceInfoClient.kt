@@ -13,7 +13,16 @@
  */
 package org.openforis.collectone.app.client.device
 
+import org.openforis.collectone.app.domain.model.AppBuildConfig
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 
-/** Default platform [DeviceInfoProvider] reporting device model, OS version, and [appVersion]. */
-expect fun defaultDeviceInfoProvider(appVersion: String = ""): DeviceInfoProvider
+/**
+ * Default platform [DeviceInfoProvider] reporting device model, OS version, [platform],
+ * [appVersion], and [buildNumber] (build number in prod, or commit hash in dev/staging).
+ */
+expect fun defaultDeviceInfoProvider(
+  appVersion: String = AppBuildConfig.APP_VERSION,
+  platform: FeedbackPlatform? = null,
+  buildNumber: String = "",
+): DeviceInfoProvider

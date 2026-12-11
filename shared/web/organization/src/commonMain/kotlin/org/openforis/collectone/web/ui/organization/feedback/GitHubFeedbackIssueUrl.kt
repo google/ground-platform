@@ -125,8 +125,14 @@ internal fun buildGitHubIssueBody(
   if (report.submittedAtEpochMillis > 0L) {
     appendLine("- **Submitted**: ${formatUtcDate(report.submittedAtEpochMillis)}")
   }
+  report.diagnostics.platform?.let {
+    appendLine("- **Platform**: ${it.displayName}")
+  }
   if (report.diagnostics.appVersion.isNotBlank()) {
     appendLine("- **App Version**: ${report.diagnostics.appVersion.trim()}")
+  }
+  if (report.diagnostics.buildNumber.isNotBlank()) {
+    appendLine("- **Build**: ${report.diagnostics.buildNumber.trim()}")
   }
   if (report.diagnostics.osVersion.isNotBlank()) {
     appendLine("- **OS**: ${report.diagnostics.osVersion.trim()}")

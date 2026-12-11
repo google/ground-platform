@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
 package org.openforis.collectone.mobileweb
 
 import androidx.compose.runtime.Composable
@@ -34,10 +36,17 @@ import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
+import org.openforis.collectone.app.client.auth.platformDevSignIn
+import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.client.offline.SimulatedOfflineRegionClient
 import org.openforis.collectone.app.client.storage.BrowserSqlDriverFactory
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
+import org.openforis.collectone.app.domain.model.AppBuildConfig
+import org.openforis.collectone.app.domain.model.AppEnvironment
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
+import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
+import org.openforis.collectone.app.domain.model.resolveWebEnvironment
 import org.openforis.collectone.app.logging.BrowserCrashReporter
 import org.openforis.collectone.app.logging.configureAppLogging
 import org.openforis.collectone.app.ui.session.RequireUserDataService
@@ -55,6 +64,15 @@ import org.openforis.collectone.workbench.ui.MobileWorkbenchApp
 import org.openforis.collectone.workbench.ui.WorkbenchState
 import org.openforis.collectone.workbench.ui.shouldShowWorkbenchChrome
 
+@JsFun(
+  """() => {
+    if (typeof window === 'undefined') return '';
+    const env = window.COLLECT_ONE_ENV;
+    return typeof env === 'string' ? env : '';
+  }"""
+)
+private external fun jsConfiguredAppEnv(): String
+
 /**
  * Mounts the mobile app. On desktop browsers (or with `?chrome=1` in the URL) it runs inside the
  * workbench's preview device; on mobile browsers (or with `?chrome=0` in the URL) the workbench
@@ -65,9 +83,17 @@ import org.openforis.collectone.workbench.ui.shouldShowWorkbenchChrome
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
+  val environment =
+    resolveWebEnvironment(
+      configuredEnv = jsConfiguredAppEnv(),
+      hostname = window.location.hostname,
+      port = window.location.port,
+      isDevSignIn = platformDevSignIn(),
+    )
   configureAppLogging(
     isDevelopmentBuild = true,
-    crashReporter = BrowserCrashReporter(client = "mobile-web"),
+    crashReporter =
+      BrowserCrashReporter(client = "mobile-web", environment = environment.name.lowercase()),
   )
   val container =
     checkNotNull(document.getElementById("ComposeTarget") ?: document.body) {
@@ -79,12 +105,16 @@ fun main() {
   val authClient = defaultAuthClient()
   MainScope().launch {
     authClient.awaitInitialState()
-    mount(container, authClient)
+    mount(container, authClient, environment)
   }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
+private fun mount(
+  container: org.w3c.dom.Element,
+  authClient: AuthClient,
+  environment: AppEnvironment,
+) {
   val showChrome =
     shouldShowWorkbenchChrome(
       search = window.location.search,
@@ -101,6 +131,13 @@ private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
           val platform =
             platformModule(
               authClient = { authClient },
+              deviceInfoProvider = {
+                defaultDeviceInfoProvider(
+                  appVersion = AppBuildConfig.APP_VERSION,
+                  platform = FeedbackPlatform.MOBILE_WEB,
+                  buildNumber = resolveFeedbackBuildIdentifier(environment),
+                )
+              },
               // Offline edits and the last synced data survive reloads, as on a device.
               localDatabase = ::BrowserSqlDriverFactory,
               // Mapbox GL JS v1 has no offline storage: saving map areas is mocked (and the app

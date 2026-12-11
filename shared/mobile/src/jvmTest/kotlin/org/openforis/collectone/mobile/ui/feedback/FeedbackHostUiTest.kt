@@ -43,6 +43,7 @@ import org.openforis.collectone.app.domain.model.CapturedScreenshot
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.domain.repository.ScreenCaptureClient
@@ -57,6 +58,8 @@ class FeedbackHostUiTest {
       deviceName = "Pixel 8",
       osVersion = "Android 15 (API 35)",
       appVersion = "2.1.0",
+      platform = FeedbackPlatform.ANDROID,
+      buildNumber = "a1b2c3d",
     )
 
   @Test
@@ -116,15 +119,10 @@ class FeedbackHostUiTest {
     onNodeWithText("Pixel 8").assertDoesNotExist()
     onNodeWithText("Maya Lin").assertDoesNotExist()
 
-    // Expanding diagnostics reveals Name, Email, Element, Device, OS, and App version.
+    // Expanding diagnostics reveals Name, Email, Element, Platform, Device, OS, App version, Build.
     onNodeWithTag("feedback_diagnostics_toggle").performScrollTo().performClick()
     waitForIdle()
-    onNodeWithText("Maya Lin").performScrollTo().assertIsDisplayed()
-    onNodeWithText("maya.lin@collect-one.example.org").performScrollTo().assertIsDisplayed()
-    onNodeWithText("mobile.map.layers_button").performScrollTo().assertIsDisplayed()
-    onNodeWithText("Pixel 8").performScrollTo().assertIsDisplayed()
-    onNodeWithText("Android 15 (API 35)").performScrollTo().assertIsDisplayed()
-    onNodeWithText("2.1.0").performScrollTo().assertIsDisplayed()
+    assertExpandedDiagnosticsDisplayed()
 
     // Toggling anonymous hides Name and Email from the diagnostics table, then toggling back shows
     // them.
@@ -220,6 +218,17 @@ class FeedbackHostUiTest {
       expandedTop < initialTop - 40.dp,
       "Expected swiping up to expand the sheet (initialTop=$initialTop, expandedTop=$expandedTop)",
     )
+  }
+
+  private fun androidx.compose.ui.test.ComposeUiTest.assertExpandedDiagnosticsDisplayed() {
+    onNodeWithText("Maya Lin").performScrollTo().assertIsDisplayed()
+    onNodeWithText("maya.lin@collect-one.example.org").performScrollTo().assertIsDisplayed()
+    onNodeWithText("mobile.map.layers_button").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Android").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Pixel 8").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Android 15 (API 35)").performScrollTo().assertIsDisplayed()
+    onNodeWithText("2.1.0").performScrollTo().assertIsDisplayed()
+    onNodeWithText("a1b2c3d").performScrollTo().assertIsDisplayed()
   }
 
   private fun androidx.compose.ui.test.ComposeUiTest.expandFeedbackSheet() {

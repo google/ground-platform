@@ -19,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.model.FeedbackPriority
 import org.openforis.collectone.app.domain.model.FeedbackReportItem
 import org.openforis.collectone.app.domain.model.FeedbackReviewStatus
@@ -37,6 +38,8 @@ class GitHubFeedbackIssueUrlTest {
           deviceName = "Linux x86_64",
           osVersion = "Chrome 130",
           appVersion = "1.4.0",
+          platform = FeedbackPlatform.WEB,
+          buildNumber = "a1b2c3d",
         ),
       submittedAtEpochMillis = 1_765_411_200_000L, // 2025-12-11T00:00:00Z
       anonymous = false,
@@ -70,6 +73,18 @@ class GitHubFeedbackIssueUrlTest {
     assertTrue(
       url.contains(percentEncodeQueryComponent("2025-12-11")),
       "Expected submission date in body: $url",
+    )
+    assertTrue(
+      url.contains(percentEncodeQueryComponent("- **Platform**: Web")),
+      "Expected platform in body: $url",
+    )
+    assertTrue(
+      url.contains(percentEncodeQueryComponent("- **App Version**: 1.4.0")),
+      "Expected app version in body: $url",
+    )
+    assertTrue(
+      url.contains(percentEncodeQueryComponent("- **Build**: a1b2c3d")),
+      "Expected build number in body: $url",
     )
 
     // Strictly no PII or screenshot URL anywhere in the generated URL.

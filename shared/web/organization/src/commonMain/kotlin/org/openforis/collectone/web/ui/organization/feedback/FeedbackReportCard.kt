@@ -237,8 +237,10 @@ private fun FeedbackCardBody(report: FeedbackReportItem, onOpenUri: (String) -> 
     }
   val metadataParts = buildList {
     add(stringResource(Res.string.org_feedback_reporter_label, reporterDisplay))
+    report.diagnostics.platform?.let { add("Platform: ${it.displayName}") }
     if (report.uiElementId.isNotBlank()) add("UI: ${report.uiElementId}")
-    if (report.diagnostics.appVersion.isNotBlank()) add("App: ${report.diagnostics.appVersion}")
+    val appDisplay = report.diagnostics.formattedAppVersion()
+    if (appDisplay.isNotBlank()) add("App: $appDisplay")
     if (report.diagnostics.osVersion.isNotBlank()) add("OS: ${report.diagnostics.osVersion}")
     if (report.diagnostics.deviceName.isNotBlank()) add("Device: ${report.diagnostics.deviceName}")
   }

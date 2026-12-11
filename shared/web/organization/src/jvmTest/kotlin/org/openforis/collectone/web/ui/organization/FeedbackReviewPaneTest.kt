@@ -33,6 +33,7 @@ import kotlin.time.Instant
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.model.FeedbackPriority
 import org.openforis.collectone.app.domain.model.FeedbackReportItem
 import org.openforis.collectone.app.domain.model.FeedbackReviewStatus
@@ -84,7 +85,14 @@ class FeedbackReviewPaneTest {
       category = FeedbackCategory.BUG,
       description = "Survey export button does not respond",
       uiElementId = "web.dashboard.export_button",
-      diagnostics = DeviceDiagnostics("Linux", "Chrome 130", "1.4.0"),
+      diagnostics =
+        DeviceDiagnostics(
+          deviceName = "Linux",
+          osVersion = "Chrome 130",
+          appVersion = "1.4.0",
+          platform = FeedbackPlatform.WEB,
+          buildNumber = "a1b2c3d",
+        ),
       submittedAtEpochMillis = 1_765_324_800_000L, // 2025-12-10
       reporterName = "Sam Reporter",
       reporterEmail = "sam@example.org",
@@ -119,8 +127,10 @@ class FeedbackReviewPaneTest {
       }
     }
 
-    // Both reports are shown initially.
+    // Both reports are shown initially, including platform and app version with build.
     onNodeWithText("Survey export button does not respond").assertIsDisplayed()
+    onNodeWithText("Platform: Web", substring = true).assertIsDisplayed()
+    onNodeWithText("App: 1.4.0 (a1b2c3d)", substring = true).assertIsDisplayed()
     onNodeWithText("Add keyboard shortcut for zoom").assertIsDisplayed()
 
     // Filter to Last 7 days hides the old report.

@@ -27,10 +27,15 @@ import org.koin.core.context.startKoin
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
 import org.openforis.collectone.app.client.auth.platformDevSignIn
+import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.data.datasource.local.session.webConsoleSignedInSessionStore
 import org.openforis.collectone.app.di.AppConfig
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
+import org.openforis.collectone.app.domain.model.AppBuildConfig
+import org.openforis.collectone.app.domain.model.AppEnvironment
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
+import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
 import org.openforis.collectone.app.domain.model.resolveMobileRedirectUrl
 import org.openforis.collectone.app.domain.model.resolveWebEnvironment
 import org.openforis.collectone.app.logging.BrowserCrashReporter
@@ -109,12 +114,16 @@ fun main() {
   val authClient = defaultAuthClient()
   MainScope().launch {
     authClient.awaitInitialState()
-    mount(container, authClient)
+    mount(container, authClient, environment)
   }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
+private fun mount(
+  container: org.w3c.dom.Element,
+  authClient: AuthClient,
+  environment: AppEnvironment,
+) {
   ComposeViewport(container) {
     // Without a configured user data service, shows setup instructions instead of the console.
     RequireUserDataService { serviceUrl ->
@@ -124,6 +133,13 @@ private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
           val platform =
             platformModule(
               authClient = { authClient },
+              deviceInfoProvider = {
+                defaultDeviceInfoProvider(
+                  appVersion = AppBuildConfig.APP_VERSION,
+                  platform = FeedbackPlatform.WEB,
+                  buildNumber = resolveFeedbackBuildIdentifier(environment),
+                )
+              },
               // Keeps the Terms of Service acceptance across page reloads, until signing out.
               signedInSessionStore = ::webConsoleSignedInSessionStore,
             )

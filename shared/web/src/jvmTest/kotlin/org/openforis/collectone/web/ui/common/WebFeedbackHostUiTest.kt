@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -38,6 +39,7 @@ import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.model.DeviceDiagnostics
 import org.openforis.collectone.app.domain.model.FeedbackCategory
 import org.openforis.collectone.app.domain.model.FeedbackDraft
+import org.openforis.collectone.app.domain.model.FeedbackPlatform
 import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.ui.AppTheme
@@ -52,6 +54,8 @@ class WebFeedbackHostUiTest {
       deviceName = "Chrome 132",
       osVersion = "macOS 15",
       appVersion = "2.1.0",
+      platform = FeedbackPlatform.WEB,
+      buildNumber = "a1b2c3d",
     )
 
   private fun fakeFeedbackRepository(
@@ -106,11 +110,16 @@ class WebFeedbackHostUiTest {
     onNodeWithTag(WEB_FEEDBACK_DIALOG_TAG).assertIsDisplayed()
     onNodeWithTag("web_feedback_diagnostics_toggle").performClick()
     waitForIdle()
-    onNodeWithText("web.surveys.new_survey_button").assertIsDisplayed()
-    onNodeWithText("Maya Lin").assertIsDisplayed()
+    onNodeWithText("web.surveys.new_survey_button").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Web").performScrollTo().assertIsDisplayed()
+    onNodeWithText("2.1.0").performScrollTo().assertIsDisplayed()
+    onNodeWithText("a1b2c3d").performScrollTo().assertIsDisplayed()
+    onNodeWithText("Maya Lin").performScrollTo().assertIsDisplayed()
 
     onNodeWithTag("web_feedback_submit_button").assertIsNotEnabled()
-    onNodeWithTag("web_feedback_description_field").performTextInput("Button label clipped")
+    onNodeWithTag("web_feedback_description_field")
+      .performScrollTo()
+      .performTextInput("Button label clipped")
     onNodeWithTag("web_feedback_submit_button").assertIsEnabled().performClick()
     waitForIdle()
 

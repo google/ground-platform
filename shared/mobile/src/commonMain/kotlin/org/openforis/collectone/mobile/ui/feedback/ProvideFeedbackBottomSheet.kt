@@ -384,9 +384,13 @@ private fun DiagnosticsCard(
             DiagnosticLine(label = "Email", value = reporterEmail)
           }
           DiagnosticLine(label = "Element", value = uiElementId)
+          diagnostics.platform?.let { DiagnosticLine(label = "Platform", value = it.displayName) }
           DiagnosticLine(label = "Device", value = diagnostics.deviceName)
           DiagnosticLine(label = "OS", value = diagnostics.osVersion)
           DiagnosticLine(label = "App version", value = diagnostics.appVersion)
+          if (diagnostics.buildNumber.isNotBlank()) {
+            DiagnosticLine(label = "Build", value = diagnostics.buildNumber)
+          }
         }
       }
     }

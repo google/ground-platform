@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import openforis.collectone.v1.feedback.DeviceDiagnostics
 import openforis.collectone.v1.feedback.FeedbackCategory
 import openforis.collectone.v1.feedback.FeedbackMutation
+import openforis.collectone.v1.feedback.FeedbackPlatform
 import openforis.collectone.v1.feedback.FeedbackPriority
 import openforis.collectone.v1.feedback.FeedbackReviewStatus
 import openforis.collectone.v1.feedback.ListFeedbackRequest
@@ -84,6 +85,8 @@ class FeedbackServiceImplTest {
           device_name = "Pixel 8",
           os_version = "Android 15 (API 35)",
           app_version = "2.1.0",
+          platform = FeedbackPlatform.FEEDBACK_PLATFORM_ANDROID,
+          build_number = "a1b2c3d",
         ),
       screenshot_sha256 = screenshotSha256,
       screenshot_mime_type = screenshotMimeType,
