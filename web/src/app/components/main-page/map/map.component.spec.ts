@@ -1078,5 +1078,44 @@ describe('MapComponent', () => {
         ],
       ]);
     });
+
+    it('labels submission pins by geometry number, not task index', async () => {
+      const textTask = new Task('text', TaskType.TEXT, 'Text', false, 0);
+      const photoTask = new Task('photo', TaskType.PHOTO, 'Photo', false, 1);
+      const pinTask = new Task('pin', TaskType.DROP_PIN, 'Pin', false, 2);
+      const job = new Job(
+        jobId1,
+        -1,
+        jobColor1,
+        'job001 name',
+        OrderedMap({ text: textTask, photo: photoTask, pin: pinTask })
+      );
+      submissionServiceSpy.getSubmission$.and.returnValue(
+        of(
+          new Submission(
+            submissionId,
+            poiId1,
+            job,
+            auditInfo,
+            auditInfo,
+            Map({
+              text: new Result('text'),
+              photo: new Result('photo.jpg'),
+              pin: new Result(new Point(new Coordinate(1.23, 4.56))),
+            })
+          )
+        )
+      );
+      fixture.componentRef.setInput('activeSurvey', mockSurvey);
+      fixture.componentRef.setInput('lois', mockLois$.getValue());
+      mockLocationOfInterestId$.next(poiId1);
+      mockSubmissionId$.next(submissionId);
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const pin = component.markers.get('pin')!;
+      expect(pin.element.textContent?.trim()).toBe('1');
+    });
   });
 });

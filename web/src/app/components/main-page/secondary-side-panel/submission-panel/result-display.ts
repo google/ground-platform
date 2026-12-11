@@ -18,6 +18,7 @@ import { Geometry } from 'app/models/geometry/geometry';
 import { Point } from 'app/models/geometry/point';
 import { MultipleSelection } from 'app/models/submission/multiple-selection';
 import { ResultValue } from 'app/models/submission/result.model';
+import { Submission } from 'app/models/submission/submission.model';
 import { TaskType } from 'app/models/task/task.model';
 
 function isGeometry(value: unknown): value is Geometry {
@@ -55,6 +56,31 @@ export function isResultCompatible(
     default:
       return true;
   }
+}
+
+const GEOMETRY_TASK_TYPES = [
+  TaskType.DROP_PIN,
+  TaskType.CAPTURE_LOCATION,
+  TaskType.DRAW_AREA,
+];
+
+/** Numbers a submission's shown geometries 1, 2, etc. in task order. */
+export function numberGeometries(submission: Submission): Map<string, number> {
+  const numbers = new Map<string, number>();
+  submission.job
+    ?.getTasksSorted()
+    .filter(task => !task.addLoiTask && GEOMETRY_TASK_TYPES.includes(task.type))
+    .forEach(task => {
+      const result = submission.data.get(task.id);
+      if (
+        result &&
+        !result.skipped &&
+        isResultCompatible(task.type, result.value)
+      ) {
+        numbers.set(task.id, numbers.size + 1);
+      }
+    });
+  return numbers;
 }
 
 /** Returns a readable text for a result of any kind. */
