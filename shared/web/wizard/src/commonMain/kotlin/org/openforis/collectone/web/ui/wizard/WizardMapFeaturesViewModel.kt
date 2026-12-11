@@ -87,9 +87,9 @@ internal constructor(
     val nextMode = SurveyWizardRules.defaultCollectionMode(purposeIds, source)
     wizardSession.update {
       it.copy(
-        mapFeatureSource = source,
-        collectionMode = nextMode,
-        isMapFeatureSourceOverridden = true,
+        mapFeatures =
+          it.mapFeatures.copy(mapFeatureSource = source, isMapFeatureSourceOverridden = true),
+        purpose = it.purpose.copy(collectionMode = nextMode),
       )
     }
     val draft = wizardSession.draft
@@ -111,11 +111,12 @@ internal constructor(
             SurveyWizardRules.defaultGeometryType(
               purposeIds = draft.details.purposeIds,
               mapFeatureSource = source,
-              eudrPlotsUnderFourHaConfirmed = session.value.isEudrPlotsUnderFourHaConfirmed,
+              eudrPlotsUnderFourHaConfirmed =
+                session.value.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
               starterTemplateIds =
                 seeder.starterTemplateIds(
                   draft.details.purposeIds,
-                  session.value.starterTemplateId,
+                  session.value.purpose.starterTemplateId,
                 ),
             )
           updateDataset(primaryLayer.key) { layer ->
@@ -153,14 +154,16 @@ internal constructor(
   }
 
   override fun confirmEudrPlotsUnderFourHa(confirmed: Boolean) {
-    wizardSession.update { it.copy(isEudrPlotsUnderFourHaConfirmed = confirmed) }
+    wizardSession.update {
+      it.copy(mapFeatures = it.mapFeatures.copy(isEudrPlotsUnderFourHaConfirmed = confirmed))
+    }
     if (
       !confirmed &&
         SurveyWizardRules.requiresEudrPolygonGuardrail(
           wizardSession.draft.details.purposeIds,
           seeder.starterTemplateIds(
             wizardSession.draft.details.purposeIds,
-            session.value.starterTemplateId,
+            session.value.purpose.starterTemplateId,
           ),
         )
     ) {
@@ -181,7 +184,11 @@ internal constructor(
     if (existingEmpty != null && existingEmpty.key != importedKey) {
       wizardSession.editDraft { SurveyDraftDatasets.delete(it, existingEmpty.key) }
     }
-    wizardSession.update { it.copy(mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE) }
+    wizardSession.update {
+      it.copy(
+        mapFeatures = it.mapFeatures.copy(mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE)
+      )
+    }
   }
 
   override fun createDatasetForChoiceQuestion(questionIndex: Int, kind: DatasetKind) {

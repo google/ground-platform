@@ -45,7 +45,7 @@ internal constructor(
   init {
     viewModelScope.launch {
       session
-        .map { it.step }
+        .map { it.progress.step }
         .distinctUntilChanged()
         .filter { it == CreateSurveyWizardStep.SHARING }
         .collect { maybeApplyCareDefaultsOnSharingStep() }
@@ -53,20 +53,25 @@ internal constructor(
   }
 
   private fun maybeApplyCareDefaultsOnSharingStep() {
-    if (session.value.isCareSovereigntyApplied) return
+    if (session.value.sharing.isCareSovereigntyApplied) return
     val draft = wizardSession.draft
     val org = uiState.value.selectedOrganization
     val conceptIds = evaluateImpactReadiness.extractLinkedConceptIds(draft)
     val reason = SurveyWizardRules.careDefaultsReason(org?.organizationType, conceptIds) ?: return
     applyCareSovereigntyDefaults()
-    wizardSession.update { it.copy(careDefaultsAutoReason = reason, isCareCardExpanded = true) }
+    wizardSession.update {
+      it.copy(sharing = it.sharing.copy(careDefaultsAutoReason = reason, isCareCardExpanded = true))
+    }
   }
 
   override fun updateCollectorConsentRequired(required: Boolean) {
     val defaultText =
-      SurveyWizardRules.collectorConsentNotice(required, session.value.collectorConsentText)
+      SurveyWizardRules.collectorConsentNotice(required, session.value.sharing.collectorConsentText)
     wizardSession.update {
-      it.copy(isCollectorConsentRequired = required, collectorConsentText = defaultText)
+      it.copy(
+        sharing =
+          it.sharing.copy(isCollectorConsentRequired = required, collectorConsentText = defaultText)
+      )
     }
     wizardSession.editDraft {
       it.copy(sharing = WizardDraftEdits.withCollectorConsent(it.sharing, required, defaultText))
@@ -74,27 +79,32 @@ internal constructor(
   }
 
   override fun updateCollectorConsentText(text: String) {
-    wizardSession.update { it.copy(collectorConsentText = text) }
+    wizardSession.update { it.copy(sharing = it.sharing.copy(collectorConsentText = text)) }
     wizardSession.editDraft { it.copy(sharing = it.sharing.copy(collectorConsentText = text)) }
   }
 
   override fun applyCareSovereigntyDefaults() {
     val nextConsentText =
-      session.value.collectorConsentText.ifBlank { SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT }
+      session.value.sharing.collectorConsentText.ifBlank {
+        SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT
+      }
     wizardSession.editDraft {
       it.copy(sharing = WizardDraftEdits.careSovereigntySharing(it.sharing, nextConsentText))
     }
     wizardSession.update {
       it.copy(
-        isCareSovereigntyApplied = true,
-        isCollectorConsentRequired = true,
-        collectorConsentText = nextConsentText,
-        careDefaultsAutoReason = null,
+        sharing =
+          it.sharing.copy(
+            isCareSovereigntyApplied = true,
+            isCollectorConsentRequired = true,
+            collectorConsentText = nextConsentText,
+            careDefaultsAutoReason = null,
+          )
       )
     }
   }
 
   override fun setCareCardExpanded(expanded: Boolean) {
-    wizardSession.update { it.copy(isCareCardExpanded = expanded) }
+    wizardSession.update { it.copy(sharing = it.sharing.copy(isCareCardExpanded = expanded)) }
   }
 }

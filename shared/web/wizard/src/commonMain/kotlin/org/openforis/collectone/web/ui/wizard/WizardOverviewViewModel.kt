@@ -42,7 +42,12 @@ internal constructor(
     get() = wizardSession.session
 
   override fun updateTitle(title: String) {
-    wizardSession.update { it.copy(title = title, showOverviewValidationErrors = true) }
+    wizardSession.update {
+      it.copy(
+        start = it.start.copy(title = title),
+        validation = it.validation.copy(showOverviewValidationErrors = true),
+      )
+    }
     wizardSession.editDraft { it.copy(details = it.details.copy(title = title)) }
   }
 
@@ -52,27 +57,35 @@ internal constructor(
 
   override fun selectOrganization(organizationId: String?) {
     wizardSession.cancelDefaultOrganizationJob()
-    wizardSession.update { it.copy(isOrganizationChosen = true) }
+    wizardSession.update { it.copy(start = it.start.copy(isOrganizationChosen = true)) }
     wizardSession.applyOrganization(organizationId)
   }
 
   override fun selectStartMethod(method: WizardStartMethod) {
-    wizardSession.update { it.copy(startMethod = method, importErrorMessage = null) }
+    wizardSession.update {
+      it.copy(
+        start = it.start.copy(startMethod = method),
+        progress = it.progress.copy(importErrorMessage = null),
+      )
+    }
   }
 
   override fun selectCopySourceSurvey(surveyId: String?) {
-    wizardSession.update { it.copy(copySourceSurveyId = surveyId) }
+    wizardSession.update { it.copy(start = it.start.copy(copySourceSurveyId = surveyId)) }
   }
 
   override fun importXFormsXml(fileName: String, xmlText: String) {
-    val availability = session.value.collectionMode.formAvailability
+    val availability = session.value.purpose.collectionMode.formAvailability
     when (val result = importWizardForm(fileName, xmlText, availability)) {
       is ImportWizardFormUseCase.Result.CollectEarthProjects -> {
         val firstProject = result.projects.first()
         wizardSession.update {
           it.copy(
-            importedCepProjects = result.projects,
-            selectedCepProject = firstProject,
+            start =
+              it.start.copy(
+                importedCepProjects = result.projects,
+                selectedCepProject = firstProject,
+              )
           )
         }
         applySelectedCepProject(firstProject)
@@ -80,11 +93,17 @@ internal constructor(
       ImportWizardFormUseCase.Result.Unreadable ->
         wizardSession.update {
           it.copy(
-            importedXFormsFileName = fileName,
-            importedXForms = null,
-            importedCepProjects = emptyList(),
-            selectedCepProject = null,
-            importErrorMessage = Res.string.wizard_import_parse_failed.toUiText(fileName),
+            start =
+              it.start.copy(
+                importedXFormsFileName = fileName,
+                importedXForms = null,
+                importedCepProjects = emptyList(),
+                selectedCepProject = null,
+              ),
+            progress =
+              it.progress.copy(
+                importErrorMessage = Res.string.wizard_import_parse_failed.toUiText(fileName)
+              ),
           )
         }
       is ImportWizardFormUseCase.Result.Form -> applyImportedForm(fileName, result.imported)
@@ -95,12 +114,15 @@ internal constructor(
     val shouldUpdateTitle = wizardSession.draft.details.title.isBlank()
     wizardSession.update {
       it.copy(
-        title = if (shouldUpdateTitle) imported.form.title else it.title,
-        importedXFormsFileName = fileName,
-        importedXForms = imported,
-        importedCepProjects = emptyList(),
-        selectedCepProject = null,
-        importErrorMessage = null,
+        start =
+          it.start.copy(
+            title = if (shouldUpdateTitle) imported.form.title else it.start.title,
+            importedXFormsFileName = fileName,
+            importedXForms = imported,
+            importedCepProjects = emptyList(),
+            selectedCepProject = null,
+          ),
+        progress = it.progress.copy(importErrorMessage = null),
       )
     }
     if (shouldUpdateTitle) {
@@ -110,7 +132,7 @@ internal constructor(
 
   override fun selectImportedCepProject(fileName: String) {
     val project =
-      session.value.importedCepProjects.firstOrNull { it.fileName == fileName } ?: return
+      session.value.start.importedCepProjects.firstOrNull { it.fileName == fileName } ?: return
     applySelectedCepProject(project)
   }
 
@@ -118,18 +140,30 @@ internal constructor(
     val hasPlotGrid = project.plotDataset != null
     wizardSession.update {
       it.copy(
-        title = project.projectTitle,
-        importedXFormsFileName = project.fileName,
-        importedXForms = project.importedForm,
-        selectedCepProject = project,
-        importErrorMessage = null,
-        collectionMode =
-          if (hasPlotGrid) SurveyCollectionMode.VISUAL_CLASSIFICATION else it.collectionMode,
-        mapFeatureSource =
-          if (hasPlotGrid) WizardMapFeatureSource.IMPORT_FILE else it.mapFeatureSource,
-        isMapFeatureSourceOverridden = hasPlotGrid || it.isMapFeatureSourceOverridden,
-        isGeometryTypeOverridden = hasPlotGrid || it.isGeometryTypeOverridden,
-        appliedImportedXFormsFileName = null,
+        start =
+          it.start.copy(
+            title = project.projectTitle,
+            importedXFormsFileName = project.fileName,
+            importedXForms = project.importedForm,
+            selectedCepProject = project,
+            appliedImportedXFormsFileName = null,
+          ),
+        progress = it.progress.copy(importErrorMessage = null),
+        purpose =
+          it.purpose.copy(
+            collectionMode =
+              if (hasPlotGrid) SurveyCollectionMode.VISUAL_CLASSIFICATION
+              else it.purpose.collectionMode
+          ),
+        mapFeatures =
+          it.mapFeatures.copy(
+            mapFeatureSource =
+              if (hasPlotGrid) WizardMapFeatureSource.IMPORT_FILE
+              else it.mapFeatures.mapFeatureSource,
+            isMapFeatureSourceOverridden =
+              hasPlotGrid || it.mapFeatures.isMapFeatureSourceOverridden,
+            isGeometryTypeOverridden = hasPlotGrid || it.mapFeatures.isGeometryTypeOverridden,
+          ),
       )
     }
     wizardSession.editDraft {
@@ -140,11 +174,14 @@ internal constructor(
   override fun clearImportedXForms() {
     wizardSession.update {
       it.copy(
-        importedXFormsFileName = null,
-        importedXForms = null,
-        importedCepProjects = emptyList(),
-        selectedCepProject = null,
-        importErrorMessage = null,
+        start =
+          it.start.copy(
+            importedXFormsFileName = null,
+            importedXForms = null,
+            importedCepProjects = emptyList(),
+            selectedCepProject = null,
+          ),
+        progress = it.progress.copy(importErrorMessage = null),
       )
     }
   }

@@ -44,9 +44,12 @@ internal constructor(
   override fun selectCollectionMode(mode: SurveyCollectionMode) {
     wizardSession.update {
       it.copy(
-        collectionMode = mode,
-        mapFeatureSource = mode.defaultFeatureSource,
-        isMapFeatureSourceOverridden = true,
+        purpose = it.purpose.copy(collectionMode = mode),
+        mapFeatures =
+          it.mapFeatures.copy(
+            mapFeatureSource = mode.defaultFeatureSource,
+            isMapFeatureSourceOverridden = true,
+          ),
       )
     }
   }
@@ -64,26 +67,32 @@ internal constructor(
       )
     }
     wizardSession.update {
-      it.copy(pendingStarterTemplateId = null, starterTemplateId = selection.starterTemplateId)
+      it.copy(
+        purpose =
+          it.purpose.copy(
+            pendingStarterTemplateId = null,
+            starterTemplateId = selection.starterTemplateId,
+          )
+      )
     }
     wizardSession.update { current ->
       val (nextSource, nextMode) =
         SurveyWizardRules.sourceAndModeFor(
           newPurposeIds,
-          isOverridden = current.isMapFeatureSourceOverridden,
-          source = current.mapFeatureSource,
-          mode = current.collectionMode,
+          isOverridden = current.mapFeatures.isMapFeatureSourceOverridden,
+          source = current.mapFeatures.mapFeatureSource,
+          mode = current.purpose.collectionMode,
         )
       current.copy(
-        mapFeatureSource = nextSource,
-        collectionMode = nextMode,
-        isGeometryTypeOverridden = false,
+        mapFeatures =
+          current.mapFeatures.copy(mapFeatureSource = nextSource, isGeometryTypeOverridden = false),
+        purpose = current.purpose.copy(collectionMode = nextMode),
       )
     }
     if (
       !alreadySelected &&
         packId == SurveyWizardRules.EUDR_PURPOSE_ID &&
-        !session.value.isEudrPlotsUnderFourHaConfirmed
+        !session.value.mapFeatures.isEudrPlotsUnderFourHaConfirmed
     ) {
       seeder.updatePrimaryLayerGeometryType(GeometryType.POLYGON)
     }
@@ -101,17 +110,19 @@ internal constructor(
   }
 
   override fun selectStarterTemplate(starterTemplateId: String) {
-    if (starterTemplateId == session.value.starterTemplateId) return
+    if (starterTemplateId == session.value.purpose.starterTemplateId) return
     if (haveSeededFormsBeenEdited()) {
-      wizardSession.update { it.copy(pendingStarterTemplateId = starterTemplateId) }
+      wizardSession.update {
+        it.copy(purpose = it.purpose.copy(pendingStarterTemplateId = starterTemplateId))
+      }
     } else {
       applyStarterTemplate(starterTemplateId, replaceForms = true)
     }
   }
 
   override fun resolveStarterTemplateChange(replaceForms: Boolean?) {
-    val pending = session.value.pendingStarterTemplateId ?: return
-    wizardSession.update { it.copy(pendingStarterTemplateId = null) }
+    val pending = session.value.purpose.pendingStarterTemplateId ?: return
+    wizardSession.update { it.copy(purpose = it.purpose.copy(pendingStarterTemplateId = null)) }
     if (replaceForms != null) applyStarterTemplate(pending, replaceForms)
   }
 
@@ -120,16 +131,20 @@ internal constructor(
     val pack = details.purposeIds.firstNotNullOfOrNull(uiState.value.library::purposePack) ?: return
     val starter = pack.starterTemplate(starterTemplateId)
     wizardSession.editDraft { it.copy(details = it.details.copy(programIds = starter.programIds)) }
-    wizardSession.update { it.copy(starterTemplateId = starterTemplateId) }
+    wizardSession.update {
+      it.copy(purpose = it.purpose.copy(starterTemplateId = starterTemplateId))
+    }
     if (!replaceForms) {
-      wizardSession.update { it.copy(seededStarterTemplateId = starterTemplateId) }
+      wizardSession.update {
+        it.copy(purpose = it.purpose.copy(seededStarterTemplateId = starterTemplateId))
+      }
       return
     }
     if (
       SurveyWizardRules.requiresEudrPolygonGuardrail(
         details.purposeIds,
         seeder.starterTemplateIds(details.purposeIds, starterTemplateId),
-      ) && !session.value.isEudrPlotsUnderFourHaConfirmed
+      ) && !session.value.mapFeatures.isEudrPlotsUnderFourHaConfirmed
     ) {
       seeder.updatePrimaryLayerGeometryType(GeometryType.POLYGON)
     }
@@ -141,6 +156,6 @@ internal constructor(
   private fun haveSeededFormsBeenEdited(): Boolean =
     WizardDraftEdits.haveSeededFormsBeenEdited(
       wizardSession.draft,
-      session.value.seededFormKeys,
+      session.value.purpose.seededFormKeys,
     )
 }

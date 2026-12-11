@@ -120,7 +120,7 @@ internal constructor(
       val ownerEmail = auth.profile.email
 
       val currentSession = session.value
-      val currentWorkingId = currentSession.workingSurveyId
+      val currentWorkingId = currentSession.progress.workingSurveyId
       var discardedId = currentWorkingId
       if (currentWorkingId.isNotBlank() && existingSurveys.any { it.id == currentWorkingId }) {
         // Only what the organizer entered counts: a fresh session fills in the organization, its
@@ -129,10 +129,10 @@ internal constructor(
         val editorDraft =
           wizardSession.draft.takeIf { wizardSession.draftEditing.surveyId == currentWorkingId }
         val hasInMemoryEdits =
-          currentSession.title.isNotBlank() ||
-            currentSession.step != CreateSurveyWizardStep.OVERVIEW ||
-            currentSession.startMethod != WizardStartMethod.FROM_SCRATCH ||
-            currentSession.importedXForms != null ||
+          currentSession.start.title.isNotBlank() ||
+            currentSession.progress.step != CreateSurveyWizardStep.OVERVIEW ||
+            currentSession.start.startMethod != WizardStartMethod.FROM_SCRATCH ||
+            currentSession.start.importedXForms != null ||
             editorDraft?.let(WizardDraftEdits::hasOrganizerInput) == true ||
             surveyEditorRepository
               .getWorkingCopyDraft(currentWorkingId)
@@ -144,9 +144,12 @@ internal constructor(
           wizardSession.draftEditing.update { it.copy(isPromptingWorkingCopy = false) }
           wizardSession.update {
             it.copy(
-              isPromptingUnsavedDraft = true,
-              pendingOrganizationId = defaultOrganizationId,
-              pendingPersonal = personal,
+              progress =
+                it.progress.copy(
+                  isPromptingUnsavedDraft = true,
+                  pendingOrganizationId = defaultOrganizationId,
+                  pendingPersonal = personal,
+                )
             )
           }
           return@launch
@@ -199,9 +202,12 @@ internal constructor(
     wizardSession.draftEditing.update { it.copy(isPromptingWorkingCopy = false) }
     wizardSession.update {
       it.copy(
-        isPromptingUnsavedDraft = false,
-        pendingOrganizationId = null,
-        pendingPersonal = false,
+        progress =
+          it.progress.copy(
+            isPromptingUnsavedDraft = false,
+            pendingOrganizationId = null,
+            pendingPersonal = false,
+          )
       )
     }
   }
@@ -209,10 +215,10 @@ internal constructor(
   override fun discardUnsavedDraft() {
     viewModelScope.launch {
       val currentSession = session.value
-      val workingId = currentSession.workingSurveyId
-      val previousId = currentSession.previousActiveSurveyId
-      val pendingOrgId = currentSession.pendingOrganizationId
-      val pendingPersonal = currentSession.pendingPersonal
+      val workingId = currentSession.progress.workingSurveyId
+      val previousId = currentSession.progress.previousActiveSurveyId
+      val pendingOrgId = currentSession.progress.pendingOrganizationId
+      val pendingPersonal = currentSession.progress.pendingPersonal
       discardDraftAndWorkingCopy()
       if (workingId.isNotBlank()) {
         deleteSurvey.deleteUnfinished(workingId)
@@ -236,11 +242,17 @@ internal constructor(
     draftSession.open(surveyId, blank.draft)
     wizardSession.update {
       CreateSurveyWizardSession(
-        step = CreateSurveyWizardStep.OVERVIEW,
-        workingSurveyId = surveyId,
-        previousActiveSurveyId = previousActiveId,
-        copySourceSurveyId = blank.existingSurveys.firstOrNull()?.id,
-        isOrganizationChosen = personal,
+        progress =
+          WizardSessionProgress(
+            step = CreateSurveyWizardStep.OVERVIEW,
+            workingSurveyId = surveyId,
+            previousActiveSurveyId = previousActiveId,
+          ),
+        start =
+          WizardStartChoice(
+            copySourceSurveyId = blank.existingSurveys.firstOrNull()?.id,
+            isOrganizationChosen = personal,
+          ),
       )
     }
     if (!personal && blank.organization == null) {
@@ -272,7 +284,7 @@ internal constructor(
           .first()
       val current = session.value
       val isUntouchedWizardSession =
-        current.workingSurveyId == surveyId && !current.isOrganizationChosen
+        current.progress.workingSurveyId == surveyId && !current.start.isOrganizationChosen
       if (
         isUntouchedWizardSession &&
           wizardSession.draftEditing.surveyId == surveyId &&
@@ -285,7 +297,7 @@ internal constructor(
   }
 
   override fun selectStep(step: CreateSurveyWizardStep) {
-    val current = session.value.step
+    val current = session.value.progress.step
     if (step == current) return
     if (step.ordinal > current.ordinal && !uiState.value.canProceedFromCurrentStep) {
       wizardSession.flagCurrentStepValidationErrors(current)
@@ -295,7 +307,7 @@ internal constructor(
   }
 
   override fun nextStep() {
-    val current = session.value.step
+    val current = session.value.progress.step
     if (!uiState.value.canProceedFromCurrentStep) {
       wizardSession.flagCurrentStepValidationErrors(current)
       return
@@ -306,10 +318,10 @@ internal constructor(
   }
 
   override fun previousStep() {
-    val current = session.value.step
+    val current = session.value.progress.step
     val prevIndex = current.ordinal - 1
     val prev = CreateSurveyWizardStep.entries.getOrNull(prevIndex) ?: return
-    wizardSession.update { it.copy(step = prev) }
+    wizardSession.update { it.copy(progress = it.progress.copy(step = prev)) }
   }
 
   override fun skipStep() {
@@ -325,7 +337,7 @@ internal constructor(
    * (`SHARING`).
    */
   private fun transitionToStep(target: CreateSurveyWizardStep) {
-    val current = session.value.step
+    val current = session.value.progress.step
     viewModelScope.launch {
       if (current == CreateSurveyWizardStep.OVERVIEW && target.ordinal > current.ordinal) {
         applyOverviewStartMethodIfNeeded()
@@ -339,7 +351,7 @@ internal constructor(
           val previewTarget =
             SurveyWizardRules.previewTarget(
               primaryForm.form.availability,
-              session.value.collectionMode,
+              session.value.purpose.collectionMode,
             )
           wizardSession.selectSection(SurveyEditorSection.Form(primaryForm.key))
           wizardSession.draftEditing.update { s ->
@@ -351,7 +363,7 @@ internal constructor(
           }
         }
       }
-      wizardSession.update { it.copy(step = target) }
+      wizardSession.update { it.copy(progress = it.progress.copy(step = target)) }
     }
   }
 
@@ -375,13 +387,15 @@ internal constructor(
    * .importErrorMessage]); the edits are kept locally, and finishing again resends them.
    */
   private fun commitAndOpenEditor(openDashboard: Boolean) {
-    if (session.value.isFinishing) return
-    wizardSession.update { it.copy(isFinishing = true, importErrorMessage = null) }
+    if (session.value.progress.isFinishing) return
+    wizardSession.update {
+      it.copy(progress = it.progress.copy(isFinishing = true, importErrorMessage = null))
+    }
     viewModelScope.launch {
       try {
         commitAndOpenEditorNow(openDashboard)
       } finally {
-        wizardSession.update { it.copy(isFinishing = false) }
+        wizardSession.update { it.copy(progress = it.progress.copy(isFinishing = false)) }
       }
     }
   }
@@ -397,9 +411,12 @@ internal constructor(
       wizardSession.selectFirstFormVariantIssueQuestion()
       wizardSession.update {
         it.copy(
-          showFormQuestionsValidationErrors = true,
-          validationAttemptCount = it.validationAttemptCount + 1,
-          importErrorMessage = firstVariantIssue.message.toUiText(),
+          validation =
+            it.validation.copy(
+              showFormQuestionsValidationErrors = true,
+              validationAttemptCount = it.validation.validationAttemptCount + 1,
+            ),
+          progress = it.progress.copy(importErrorMessage = firstVariantIssue.message.toUiText()),
         )
       }
       return
@@ -410,10 +427,12 @@ internal constructor(
         organizations = organizations,
         existingSurveys = surveyRepository.observeSurveys().first(),
         signedInUserEmail = email,
-        workingSurveyId = session.value.workingSurveyId,
+        workingSurveyId = session.value.progress.workingSurveyId,
       )
     if (quotaCheck is QuotaCheckResult.Exceeded) {
-      wizardSession.update { it.copy(importErrorMessage = quotaCheck.message.toUiText()) }
+      wizardSession.update {
+        it.copy(progress = it.progress.copy(importErrorMessage = quotaCheck.message.toUiText()))
+      }
       return
     }
 
@@ -422,7 +441,8 @@ internal constructor(
     val finalTitle = finishWizardSurvey.finalTitle(draft)
 
     wizardSession.editDraft { it.copy(details = it.details.copy(title = finalTitle)) }
-    val surveyId = session.value.workingSurveyId.ifBlank { surveyRepository.getActiveSurveyId() }
+    val surveyId =
+      session.value.progress.workingSurveyId.ifBlank { surveyRepository.getActiveSurveyId() }
     val saveError =
       finishWizardSurvey(surveyId, finalTitle, draft, finalOrg) {
         draftSession.saveNow() ?: wizardSession.draft
@@ -430,8 +450,11 @@ internal constructor(
     if (saveError != null) {
       wizardSession.update {
         it.copy(
-          importErrorMessage =
-            Res.string.wizard_save_failed.toUiText(ErrorMessages.reason(saveError))
+          progress =
+            it.progress.copy(
+              importErrorMessage =
+                Res.string.wizard_save_failed.toUiText(ErrorMessages.reason(saveError))
+            )
         )
       }
       return
@@ -448,8 +471,8 @@ internal constructor(
 
   override fun cancelWizard() {
     viewModelScope.launch {
-      val workingId = session.value.workingSurveyId
-      val previousId = session.value.previousActiveSurveyId
+      val workingId = session.value.progress.workingSurveyId
+      val previousId = session.value.progress.previousActiveSurveyId
       wizardSession.update { CreateSurveyWizardSession() }
       discardDraftAndWorkingCopy()
       if (workingId.isNotBlank()) {

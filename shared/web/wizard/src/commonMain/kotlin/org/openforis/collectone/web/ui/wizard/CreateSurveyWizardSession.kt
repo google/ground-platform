@@ -45,29 +45,76 @@ import org.openforis.collectone.web.domain.usecase.EvaluateWizardImpactReadiness
  * lives in the Survey editor; this holds only what the draft can't record.
  */
 internal data class CreateSurveyWizardSession(
+  val progress: WizardSessionProgress = WizardSessionProgress(),
+  val validation: WizardValidationFlags = WizardValidationFlags(),
+  val start: WizardStartChoice = WizardStartChoice(),
+  val purpose: WizardPurposeChoice = WizardPurposeChoice(),
+  val mapFeatures: WizardMapFeatureChoice = WizardMapFeatureChoice(),
+  val sharing: WizardSharingChoice = WizardSharingChoice(),
+) {
+  /**
+   * The collection mode the purposes and map feature source call for, unless the user chose one
+   * (picking a mode or a map feature source by hand overrides the purposes' defaults).
+   */
+  fun effectiveCollectionMode(purposeIds: List<String>): SurveyCollectionMode =
+    if (mapFeatures.isMapFeatureSourceOverridden) {
+      purpose.collectionMode
+    } else {
+      SurveyWizardRules.defaultCollectionMode(purposeIds, mapFeatures.mapFeatureSource)
+    }
+}
+
+/** Where the organizer is in the wizard, and what it is waiting for or asking them. */
+internal data class WizardSessionProgress(
   val step: CreateSurveyWizardStep = CreateSurveyWizardStep.OVERVIEW,
   val workingSurveyId: String = "",
   val previousActiveSurveyId: String = "",
-  val title: String = "",
+  val importErrorMessage: UiText? = null,
+  /** Whether finishing is saving the survey and waiting for the server to accept it. */
+  val isFinishing: Boolean = false,
+  /** Whether to ask if the previous unfinished survey should be continued or discarded. */
+  val isPromptingUnsavedDraft: Boolean = false,
+  /** Organization to start a fresh survey in if the organizer discards the unfinished one. */
+  val pendingOrganizationId: String? = null,
+  /** Whether a fresh survey after discarding an unfinished one should be personal (no org). */
+  val pendingPersonal: Boolean = false,
+)
+
+/**
+ * Which steps show their validation errors: those the organizer tried to leave before completing.
+ */
+internal data class WizardValidationFlags(
   val showOverviewValidationErrors: Boolean = false,
   val showPurposeValidationErrors: Boolean = false,
   val showSurveyAreaValidationErrors: Boolean = false,
   val showFormQuestionsValidationErrors: Boolean = false,
   val validationAttemptCount: Int = 0,
+)
+
+/** Step 1's choices: the title, and what the survey starts from. */
+internal data class WizardStartChoice(
+  val title: String = "",
+  /** Whether the organizer picked the organization (or none) themselves in Step 1. */
+  val isOrganizationChosen: Boolean = false,
   val startMethod: WizardStartMethod = WizardStartMethod.FROM_SCRATCH,
   val copySourceSurveyId: String? = null,
   val importedXFormsFileName: String? = null,
   val importedXForms: ImportedForm? = null,
   val importedCepProjects: List<CollectEarthProjectImport> = emptyList(),
   val selectedCepProject: CollectEarthProjectImport? = null,
-  val importErrorMessage: UiText? = null,
+  /**
+   * The start method (and its copy source or imported file) last applied to the draft on leaving
+   * Step 1. Leaving it again re-applies only when the choice changed, so going back to Step 1 and
+   * forward doesn't wipe edits made in later steps.
+   */
+  val appliedStartMethod: WizardStartMethod? = null,
+  val appliedCopySourceId: String? = null,
+  val appliedImportedXFormsFileName: String? = null,
+)
+
+/** Step 2's choices, and what was seeded into the draft from them. */
+internal data class WizardPurposeChoice(
   val collectionMode: SurveyCollectionMode = SurveyCollectionMode.FIELD_SURVEY,
-  val mapFeatureSource: WizardMapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-  val isMapFeatureSourceOverridden: Boolean = false,
-  val isGeometryTypeOverridden: Boolean = false,
-  val isEudrPlotsUnderFourHaConfirmed: Boolean = false,
-  val isCollectorConsentRequired: Boolean = false,
-  val collectorConsentText: String = "",
   val seededPurposeIds: Set<String> = emptySet(),
   /**
    * Starter template chosen for the selected purpose. Only used to seed Forms; the survey records
@@ -80,14 +127,20 @@ internal data class CreateSurveyWizardSession(
   val seededFormKeys: Set<String> = emptySet(),
   /** Starter template awaiting the user's answer on whether to replace edited Forms. */
   val pendingStarterTemplateId: String? = null,
-  /**
-   * The start method (and its copy source or imported file) last applied to the draft on leaving
-   * Step 1. Leaving it again re-applies only when the choice changed, so going back to Step 1 and
-   * forward doesn't wipe edits made in later steps.
-   */
-  val appliedStartMethod: WizardStartMethod? = null,
-  val appliedCopySourceId: String? = null,
-  val appliedImportedXFormsFileName: String? = null,
+)
+
+/** Step 4's choices, and whether the organizer made them by hand. */
+internal data class WizardMapFeatureChoice(
+  val mapFeatureSource: WizardMapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
+  val isMapFeatureSourceOverridden: Boolean = false,
+  val isGeometryTypeOverridden: Boolean = false,
+  val isEudrPlotsUnderFourHaConfirmed: Boolean = false,
+)
+
+/** Step 6's choices: collector consent and the CARE defaults. */
+internal data class WizardSharingChoice(
+  val isCollectorConsentRequired: Boolean = false,
+  val collectorConsentText: String = "",
   /** Whether CARE data sovereignty defaults were applied, so they're applied at most once. */
   val isCareSovereigntyApplied: Boolean = false,
   /**
@@ -100,28 +153,7 @@ internal data class CreateSurveyWizardSession(
    * automatically (so the organizer sees what changed on their behalf); then it's their choice.
    */
   val isCareCardExpanded: Boolean = false,
-  /** Whether to ask if the previous unfinished survey should be continued or discarded. */
-  val isPromptingUnsavedDraft: Boolean = false,
-  /** Organization to start a fresh survey in if the organizer discards the unfinished one. */
-  val pendingOrganizationId: String? = null,
-  /** Whether a fresh survey after discarding an unfinished one should be personal (no org). */
-  val pendingPersonal: Boolean = false,
-  /** Whether the organizer picked the organization (or none) themselves in Step 1. */
-  val isOrganizationChosen: Boolean = false,
-  /** Whether finishing is saving the survey and waiting for the server to accept it. */
-  val isFinishing: Boolean = false,
-) {
-  /**
-   * The collection mode the purposes and map feature source call for, unless the user chose one
-   * (picking a mode or a map feature source by hand overrides the purposes' defaults).
-   */
-  fun effectiveCollectionMode(purposeIds: List<String>): SurveyCollectionMode =
-    if (isMapFeatureSourceOverridden) {
-      collectionMode
-    } else {
-      SurveyWizardRules.defaultCollectionMode(purposeIds, mapFeatureSource)
-    }
-}
+)
 
 /**
  * The session of a wizard resumed on [workingCopy], the unsaved draft of a survey left unfinished
@@ -178,29 +210,46 @@ internal fun resumedWizardSession(
               .orEmpty(),
         )
   return CreateSurveyWizardSession(
-    step = CreateSurveyWizardStep.OVERVIEW,
-    workingSurveyId = workingSurveyId,
-    previousActiveSurveyId = previousActiveSurveyId,
-    title = workingCopy.details.title.takeIf { it != CreateSurveyUseCase.DEFAULT_TITLE }.orEmpty(),
-    copySourceSurveyId = copySourceSurveyId,
-    collectionMode = collectionMode,
-    mapFeatureSource = mapFeatureSource,
-    isMapFeatureSourceOverridden =
-      mapFeatureSource != purposeSource || collectionMode != defaultMode,
-    isGeometryTypeOverridden = isGeometryTypeOverridden,
-    isCollectorConsentRequired = workingCopy.sharing.collectorConsentRequired,
-    collectorConsentText = workingCopy.sharing.collectorConsentText,
-    seededPurposeIds = purposeIds.toSet(),
-    starterTemplateId = starterTemplateId,
-    seededStarterTemplateId = starterTemplateId,
-    seededFormKeys =
-      workingCopy.forms.filter { it.form.templateOrigin != null }.map { it.key }.toSet(),
-    // The draft already holds whatever the start method put in it.
-    appliedStartMethod = WizardStartMethod.FROM_SCRATCH.takeIf { workingCopy.forms.isNotEmpty() },
-    isOrganizationChosen = true,
-    isPromptingUnsavedDraft = true,
-    pendingOrganizationId = pendingOrganizationId,
-    pendingPersonal = pendingPersonal,
+    progress =
+      WizardSessionProgress(
+        step = CreateSurveyWizardStep.OVERVIEW,
+        workingSurveyId = workingSurveyId,
+        previousActiveSurveyId = previousActiveSurveyId,
+        isPromptingUnsavedDraft = true,
+        pendingOrganizationId = pendingOrganizationId,
+        pendingPersonal = pendingPersonal,
+      ),
+    start =
+      WizardStartChoice(
+        title =
+          workingCopy.details.title.takeIf { it != CreateSurveyUseCase.DEFAULT_TITLE }.orEmpty(),
+        copySourceSurveyId = copySourceSurveyId,
+        // The draft already holds whatever the start method put in it.
+        appliedStartMethod =
+          WizardStartMethod.FROM_SCRATCH.takeIf { workingCopy.forms.isNotEmpty() },
+        isOrganizationChosen = true,
+      ),
+    purpose =
+      WizardPurposeChoice(
+        collectionMode = collectionMode,
+        seededPurposeIds = purposeIds.toSet(),
+        starterTemplateId = starterTemplateId,
+        seededStarterTemplateId = starterTemplateId,
+        seededFormKeys =
+          workingCopy.forms.filter { it.form.templateOrigin != null }.map { it.key }.toSet(),
+      ),
+    mapFeatures =
+      WizardMapFeatureChoice(
+        mapFeatureSource = mapFeatureSource,
+        isMapFeatureSourceOverridden =
+          mapFeatureSource != purposeSource || collectionMode != defaultMode,
+        isGeometryTypeOverridden = isGeometryTypeOverridden,
+      ),
+    sharing =
+      WizardSharingChoice(
+        isCollectorConsentRequired = workingCopy.sharing.collectorConsentRequired,
+        collectorConsentText = workingCopy.sharing.collectorConsentText,
+      ),
   )
 }
 
@@ -239,39 +288,40 @@ internal fun buildCreateSurveyWizardUiState(
   val primaryLayer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = draft.forms.firstOrNull()
   return CreateSurveyWizardUiState(
-    currentStep = s.step,
-    workingSurveyId = s.workingSurveyId,
-    previousActiveSurveyId = s.previousActiveSurveyId,
-    title = s.title,
-    showOverviewValidationErrors = s.showOverviewValidationErrors,
+    currentStep = s.progress.step,
+    workingSurveyId = s.progress.workingSurveyId,
+    previousActiveSurveyId = s.progress.previousActiveSurveyId,
+    title = s.start.title,
+    showOverviewValidationErrors = s.validation.showOverviewValidationErrors,
     description = details.description,
     organizationId = details.organizationId,
-    startMethod = s.startMethod,
-    copySourceSurveyId = s.copySourceSurveyId ?: resolved.existingSurveys.firstOrNull()?.id,
-    importedXFormsFileName = s.importedXFormsFileName,
-    importedXForms = s.importedXForms,
-    importedCepProjects = s.importedCepProjects,
-    selectedCepProject = s.selectedCepProject,
-    importErrorMessage = s.importErrorMessage,
-    isFinishing = s.isFinishing,
-    collectionMode = s.collectionMode,
+    startMethod = s.start.startMethod,
+    copySourceSurveyId = s.start.copySourceSurveyId ?: resolved.existingSurveys.firstOrNull()?.id,
+    importedXFormsFileName = s.start.importedXFormsFileName,
+    importedXForms = s.start.importedXForms,
+    importedCepProjects = s.start.importedCepProjects,
+    selectedCepProject = s.start.selectedCepProject,
+    importErrorMessage = s.progress.importErrorMessage,
+    isFinishing = s.progress.isFinishing,
+    collectionMode = s.purpose.collectionMode,
     purposeIds = details.purposeIds,
     otherPurpose = details.otherPurpose,
-    showPurposeValidationErrors = s.showPurposeValidationErrors,
+    showPurposeValidationErrors = s.validation.showPurposeValidationErrors,
     surveyArea = details.surveyArea,
-    showSurveyAreaValidationErrors = s.showSurveyAreaValidationErrors,
+    showSurveyAreaValidationErrors = s.validation.showSurveyAreaValidationErrors,
     hasFormVariantIncompatibility =
       draft.forms.any { it.form.googleEarthIncompatibleQuestions().isNotEmpty() },
-    showFormQuestionsValidationErrors = s.showFormQuestionsValidationErrors,
-    validationAttemptCount = s.validationAttemptCount,
-    mapFeatureSource = s.mapFeatureSource,
+    showFormQuestionsValidationErrors = s.validation.showFormQuestionsValidationErrors,
+    validationAttemptCount = s.validation.validationAttemptCount,
+    mapFeatureSource = s.mapFeatures.mapFeatureSource,
     mapFeatureSourcePreselected =
-      s.isMapFeatureSourceOverridden ||
+      s.mapFeatures.isMapFeatureSourceOverridden ||
         SurveyWizardRules.purposeMapFeatureSource(details.purposeIds) != null,
-    eudrPlotsUnderFourHaConfirmed = s.isEudrPlotsUnderFourHaConfirmed,
+    eudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
     collectorConsentRequired =
-      draft.sharing.collectorConsentRequired || s.isCollectorConsentRequired,
-    collectorConsentText = draft.sharing.collectorConsentText.ifBlank { s.collectorConsentText },
+      draft.sharing.collectorConsentRequired || s.sharing.isCollectorConsentRequired,
+    collectorConsentText =
+      draft.sharing.collectorConsentText.ifBlank { s.sharing.collectorConsentText },
     existingSurveys = resolved.existingSurveys,
     memberOrganizations = resolved.memberOrgs,
     selectedOrganization = resolved.selectedOrg,
@@ -279,23 +329,23 @@ internal fun buildCreateSurveyWizardUiState(
     sortedPurposePacks = resolved.sortedPacks,
     offeredProgramIds = resolved.offeredPrograms,
     selectedPurposePack = resolved.selectedPacks.singleOrNull(),
-    starterTemplateId = s.starterTemplateId,
-    pendingStarterTemplateId = s.pendingStarterTemplateId,
+    starterTemplateId = s.purpose.starterTemplateId,
+    pendingStarterTemplateId = s.purpose.pendingStarterTemplateId,
     primaryMapLayer = primaryLayer,
     primaryForm = primaryForm,
     offersPlotFieldValidation =
       primaryLayer?.isGenerated == true &&
         primaryForm != null &&
         SurveyWizardRules.offersPlotFieldValidation(
-          s.mapFeatureSource,
+          s.mapFeatures.mapFeatureSource,
           s.effectiveCollectionMode(details.purposeIds),
         ),
     plotReview = primaryLayer?.let { PlotReviewWorkflow.setup(draft, it.key) },
     impactReadiness = resolved.readiness,
     careDefaultsAutoReason =
-      s.careDefaultsAutoReason.takeIf { resolved.readiness.careSovereigntyApplied },
-    isCareCardExpanded = s.isCareCardExpanded,
-    isPromptingUnsavedDraft = s.isPromptingUnsavedDraft,
+      s.sharing.careDefaultsAutoReason.takeIf { resolved.readiness.careSovereigntyApplied },
+    isCareCardExpanded = s.sharing.isCareCardExpanded,
+    isPromptingUnsavedDraft = s.progress.isPromptingUnsavedDraft,
   )
 }
 
@@ -326,7 +376,7 @@ private fun resolveWizardCatalogState(
   val memberOrgs = organizations.filter { !it.isSynthetic && it.isMember(email) }
   val selectedOrg = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
   val library = resolveLibraryUseCase.forOrganization(libraries, selectedOrg?.id)
-  val sortedPacks = SurveyWizardRules.sortPurposePacks(library, s.collectionMode)
+  val sortedPacks = SurveyWizardRules.sortPurposePacks(library, s.purpose.collectionMode)
   val selectedPacks = sortedPacks.filter { it.id in details.purposeIds }
   return ResolvedWizardCatalogState(
     memberOrgs = memberOrgs,
@@ -336,15 +386,15 @@ private fun resolveWizardCatalogState(
     selectedPacks = selectedPacks,
     offeredPrograms = LibraryPrograms.offeredFor(selectedPacks, details.programIds),
     existingSurveys =
-      surveys.filter { it.id != s.workingSurveyId }.sortedBy { it.title.lowercase() },
+      surveys.filter { it.id != s.progress.workingSurveyId }.sortedBy { it.title.lowercase() },
     readiness =
       evaluateImpactReadiness(
         draft = draft,
         library = library,
         selectedOrganization = selectedOrg,
         language = details.defaultLanguage.ifBlank { "en" },
-        isCareSovereigntyApplied = s.isCareSovereigntyApplied,
-        isCollectorConsentRequired = s.isCollectorConsentRequired,
+        isCareSovereigntyApplied = s.sharing.isCareSovereigntyApplied,
+        isCollectorConsentRequired = s.sharing.isCollectorConsentRequired,
       ),
   )
 }

@@ -56,16 +56,18 @@ internal class WizardDraftSeeder(
 
   suspend fun applyOverviewStartMethodIfNeeded() {
     val s = session.value
-    when (s.startMethod) {
+    when (s.start.startMethod) {
       WizardStartMethod.FROM_SCRATCH -> {
-        wizardSession.update { it.copy(appliedStartMethod = WizardStartMethod.FROM_SCRATCH) }
+        wizardSession.update {
+          it.copy(start = it.start.copy(appliedStartMethod = WizardStartMethod.FROM_SCRATCH))
+        }
       }
       WizardStartMethod.COPY_EXISTING -> {
-        val sourceId = s.copySourceSurveyId ?: uiState.value.existingSurveys.firstOrNull()?.id
+        val sourceId = s.start.copySourceSurveyId ?: uiState.value.existingSurveys.firstOrNull()?.id
         if (
           sourceId != null &&
-            (s.appliedStartMethod != WizardStartMethod.COPY_EXISTING ||
-              s.appliedCopySourceId != sourceId)
+            (s.start.appliedStartMethod != WizardStartMethod.COPY_EXISTING ||
+              s.start.appliedCopySourceId != sourceId)
         ) {
           val sourceDraft = surveyEditorRepository.getDraft(sourceId)
           wizardSession.replaceWorkingDraft({ current ->
@@ -73,20 +75,23 @@ internal class WizardDraftSeeder(
           })
           wizardSession.update {
             it.copy(
-              appliedStartMethod = WizardStartMethod.COPY_EXISTING,
-              appliedCopySourceId = sourceId,
-              seededPurposeIds = sourceDraft.details.purposeIds.toSet(),
+              start =
+                it.start.copy(
+                  appliedStartMethod = WizardStartMethod.COPY_EXISTING,
+                  appliedCopySourceId = sourceId,
+                ),
+              purpose = it.purpose.copy(seededPurposeIds = sourceDraft.details.purposeIds.toSet()),
             )
           }
         }
       }
       WizardStartMethod.IMPORT_XFORMS -> {
-        val imported = s.importedXForms
-        val selectedCep = s.selectedCepProject
+        val imported = s.start.importedXForms
+        val selectedCep = s.start.selectedCepProject
         if (
           imported != null &&
-            (s.appliedStartMethod != WizardStartMethod.IMPORT_XFORMS ||
-              s.appliedImportedXFormsFileName != s.importedXFormsFileName)
+            (s.start.appliedStartMethod != WizardStartMethod.IMPORT_XFORMS ||
+              s.start.appliedImportedXFormsFileName != s.start.importedXFormsFileName)
         ) {
           wizardSession.replaceWorkingDraft(configureWizardSurveyDraft::clearedForImport)
           val formKey = importFormIntoSession(imported)
@@ -98,8 +103,11 @@ internal class WizardDraftSeeder(
           wizardSession.selectSection(SurveyEditorSection.Form(formKey))
           wizardSession.update {
             it.copy(
-              appliedStartMethod = WizardStartMethod.IMPORT_XFORMS,
-              appliedImportedXFormsFileName = s.importedXFormsFileName,
+              start =
+                it.start.copy(
+                  appliedStartMethod = WizardStartMethod.IMPORT_XFORMS,
+                  appliedImportedXFormsFileName = s.start.importedXFormsFileName,
+                )
             )
           }
         }
@@ -152,12 +160,13 @@ internal class WizardDraftSeeder(
     val currentPurposeIds = wizardSession.draft.details.purposeIds
     val effectiveMode = s.effectiveCollectionMode(currentPurposeIds)
     val hasPurposeSelectionChanged =
-      currentPurposeIds.toSet() != s.seededPurposeIds ||
-        s.starterTemplateId != s.seededStarterTemplateId
-    var seededFormKeys = s.seededFormKeys
+      currentPurposeIds.toSet() != s.purpose.seededPurposeIds ||
+        s.purpose.starterTemplateId != s.purpose.seededStarterTemplateId
+    var seededFormKeys = s.purpose.seededFormKeys
 
     val review = activePlotReview()
-    val keepsReview = SurveyWizardRules.offersPlotFieldValidation(s.mapFeatureSource, effectiveMode)
+    val keepsReview =
+      SurveyWizardRules.offersPlotFieldValidation(s.mapFeatures.mapFeatureSource, effectiveMode)
     if (review != null && !keepsReview) {
       wizardSession.replaceWorkingDraft({ removePlotReview(it, review.first, effectiveMode) })
     }
@@ -167,14 +176,14 @@ internal class WizardDraftSeeder(
         configureWizardSurveyDraft.synchronizePrimaryLayerAndForms(
           current = current,
           library = library,
-          startMethod = s.startMethod,
+          startMethod = s.start.startMethod,
           effectiveMode = effectiveMode,
-          mapFeatureSource = s.mapFeatureSource,
-          isGeometryTypeOverridden = s.isGeometryTypeOverridden,
-          isEudrPlotsUnderFourHaConfirmed = s.isEudrPlotsUnderFourHaConfirmed,
+          mapFeatureSource = s.mapFeatures.mapFeatureSource,
+          isGeometryTypeOverridden = s.mapFeatures.isGeometryTypeOverridden,
+          isEudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
           hasPurposeSelectionChanged = hasPurposeSelectionChanged,
-          previousSeededFormKeys = s.seededFormKeys,
-          starterTemplateIds = starterTemplateIds(currentPurposeIds, s.starterTemplateId),
+          previousSeededFormKeys = s.purpose.seededFormKeys,
+          starterTemplateIds = starterTemplateIds(currentPurposeIds, s.purpose.starterTemplateId),
         )
       seededFormKeys = syncResult.seededFormKeys
       syncResult.draft
@@ -183,9 +192,12 @@ internal class WizardDraftSeeder(
     if (hasPurposeSelectionChanged) {
       wizardSession.update {
         it.copy(
-          seededPurposeIds = currentPurposeIds.toSet(),
-          seededStarterTemplateId = s.starterTemplateId,
-          seededFormKeys = seededFormKeys,
+          purpose =
+            it.purpose.copy(
+              seededPurposeIds = currentPurposeIds.toSet(),
+              seededStarterTemplateId = s.purpose.starterTemplateId,
+              seededFormKeys = seededFormKeys,
+            )
         )
       }
     }
@@ -217,7 +229,9 @@ internal class WizardDraftSeeder(
   ): Map<String, String> = SurveyWizardRules.starterTemplateIds(purposeIds, starterTemplateId)
 
   fun updatePrimaryLayerGeometryType(kind: GeometryType) {
-    wizardSession.update { it.copy(isGeometryTypeOverridden = true) }
+    wizardSession.update {
+      it.copy(mapFeatures = it.mapFeatures.copy(isGeometryTypeOverridden = true))
+    }
     val draft = wizardSession.draft
     val primary = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
     wizardSession.editDraft {
