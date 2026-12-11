@@ -152,6 +152,7 @@ jobs:
           WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
           PASSLIST: ${{ secrets.COLLECT_ONE_STAGING_PASSLIST }}
           ADMIN_EMAILS: ${{ secrets.COLLECT_ONE_STAGING_ADMIN_EMAILS || '' }}
+          FIREBASE_WEB_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG || '' }}
           EE_SA_JSON_B64: ${{ secrets.COLLECT_ONE_STAGING_EE_SERVICE_ACCOUNT_JSON_B64 || '' }}
           BREVO_API_KEY: ${{ secrets.COLLECT_ONE_STAGING_BREVO_API_KEY || '' }}
           EMAIL_FROM: ${{ secrets.COLLECT_ONE_STAGING_EMAIL_FROM || '' }}
@@ -197,6 +198,7 @@ jobs:
           email_from = os.environ.get("EMAIL_FROM", "").strip()
           whisp_key = os.environ.get("WHISP_API_KEY", "").strip()
           admin_emails = os.environ.get("ADMIN_EMAILS", "").strip()
+          firebase_web_config = os.environ.get("FIREBASE_WEB_CONFIG", "").strip()
           data = {
               "SPANNER_PROJECT_ID": project_id,
               "SPANNER_INSTANCE_ID": os.environ["SPANNER_INSTANCE_ID"],
@@ -215,6 +217,8 @@ jobs:
               data["EMAIL_FROM"] = email_from
           if admin_emails:
               data["ADMIN_EMAILS"] = admin_emails
+          if firebase_web_config:
+              data["FIREBASE_WEB_CONFIG"] = firebase_web_config
           if has_ee_key == "true":
               data["EE_SERVICE_ACCOUNT_FILE"] = "/app/secrets/ee-service-account.json"
           if brevo_key:
@@ -280,6 +284,7 @@ jobs:
       - name: Build webApp Wasm distribution
         env:
           SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
+          WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
           MOBILE_SITE: ${{ vars.COLLECT_ONE_STAGING_MOBILE_SITE }}
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           WEB_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG }}
@@ -288,6 +293,7 @@ jobs:
           ./gradlew :webApp:wasmJsBrowserDistribution --no-daemon --console=plain \
             -PAPP_BUILD_NUMBER="${COMMIT_SHA_SHORT}" \
             -PUSER_DATA_SERVICE_URL="${SERVICE_URL}" \
+            -PBACKEND_DEBUG_URL="https://${WEB_SITE}.web.app" \
             -PMOBILE_WEB_URL="https://${MOBILE_SITE}.web.app" \
             -PDEV_SIGN_IN=true \
             -PAPP_ENV=staging \
@@ -312,7 +318,8 @@ jobs:
             .hosting.site = $site
             | .hosting.rewrites = ([
                 {source: "/debug", run: {serviceId: $svc, region: $region}},
-                {source: "/debug/**", run: {serviceId: $svc, region: $region}}
+                {source: "/debug/**", run: {serviceId: $svc, region: $region}},
+                {source: "/health", run: {serviceId: $svc, region: $region}}
               ] + (.hosting.rewrites // []))
           ' webApp/firebase.json > "${CFG_FILE}"
 

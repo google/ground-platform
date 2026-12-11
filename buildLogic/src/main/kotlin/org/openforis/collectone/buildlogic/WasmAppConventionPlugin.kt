@@ -53,12 +53,14 @@ abstract class WasmAppExtension {
  * shared/app/data's) wasmJs actuals, and two generated scripts with this machine's settings (see
  * [LocalSettings]):
  * - `user-data-service-config.js`: `USER_DATA_SERVICE_URL`, the base URL of the Collect One server
- *   (server/). It must be reachable from users' browsers (HTTPS when the bundle is served over
- *   HTTPS). The dev server ignores this copy: it proxies the service and points the app at its own
- *   origin (see webpack.config.d/devServer.js). Empty: the app shows setup instructions instead of
- *   starting. Its origin is also written into the Content-Security-Policy of `balloon-auth.html`
- *   (in place of `@BACKEND_ORIGIN@`), the only other origin besides Firebase Authentication's that
- *   page may connect to.
+ *   (server/), plus optional `BACKEND_DEBUG_URL` (the base URL for `/debug*` consoles when a
+ *   Hosting site rewrites them to the server so they share the console's sign-in) and
+ *   `MOBILE_WEB_URL`. `USER_DATA_SERVICE_URL` must be reachable from users' browsers (HTTPS when
+ *   the bundle is served over HTTPS). The dev server ignores this copy: it proxies the service and
+ *   points the app at its own origin (see webpack.config.d/devServer.js). Empty: the app shows
+ *   setup instructions instead of starting. Its origin is also written into the
+ *   Content-Security-Policy of `balloon-auth.html` (in place of `@BACKEND_ORIGIN@`), the only other
+ *   origin besides Firebase Authentication's that page may connect to.
  * - `firebase-config.js`: `FIREBASE_WEB_CONFIG` (the Firebase web app config object as JSON) for
  *   sign-in (`firebase-auth-bridge.js`); no config is checked in, and unset (or `none`) turns
  *   Firebase off, so the app uses fake sign-in and the server's development user. Also
@@ -229,14 +231,18 @@ class WasmAppConventionPlugin : Plugin<Project> {
   /** Registers the task that writes `user-data-service-config.js`. */
   private fun Project.registerUserDataServiceConfig(settings: LocalSettings): TaskProvider<Task> {
     val url = settings.get("USER_DATA_SERVICE_URL") ?: ""
+    val backendDebugUrl = (settings.get("BACKEND_DEBUG_URL") ?: "").trim()
     val mobileWebUrl = (settings.get("MOBILE_WEB_URL") ?: "").trim()
     val outputDir = layout.buildDirectory.dir("generated/userDataServiceConfig")
     return tasks.register("generateUserDataServiceConfig") {
       inputs.property("userDataServiceUrl", url)
+      inputs.property("backendDebugUrl", backendDebugUrl)
       inputs.property("mobileWebUrl", mobileWebUrl)
       outputs.dir(outputDir)
       doLast {
         val value = if (url.isEmpty()) "null" else JsonOutput.toJson(url)
+        val debugValue =
+          if (backendDebugUrl.isEmpty()) "null" else JsonOutput.toJson(backendDebugUrl)
         val mobileValue = if (mobileWebUrl.isEmpty()) "null" else JsonOutput.toJson(mobileWebUrl)
         outputDir
           .get()
@@ -244,8 +250,9 @@ class WasmAppConventionPlugin : Plugin<Project> {
           .asFile
           .apply { parentFile.mkdirs() }
           .writeText(
-            "// Generated from USER_DATA_SERVICE_URL and MOBILE_WEB_URL by build.gradle.kts; do not edit.\n" +
+            "// Generated from USER_DATA_SERVICE_URL, BACKEND_DEBUG_URL, and MOBILE_WEB_URL by build.gradle.kts; do not edit.\n" +
               "window.COLLECT_ONE_USER_DATA_SERVICE_URL = $value;\n" +
+              "window.COLLECT_ONE_BACKEND_DEBUG_URL = $debugValue;\n" +
               "window.COLLECT_ONE_MOBILE_WEB_URL = $mobileValue;\n"
           )
       }
