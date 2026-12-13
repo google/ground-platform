@@ -360,7 +360,8 @@ class SyncCoordinator(
         // A sync cancelled mid-send (the engine stopping) must not leave the status indicators on.
         mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
         throw e
-      } catch (e: Exception) {
+      } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        // Sync boundary handles heterogeneous KMP transport/storage failures uniformly.
         handleSyncFailure(e, syncEpoch)
       }
     }
@@ -608,7 +609,8 @@ class SyncCoordinator(
       syncDataSource.pushImpactEvents(pending)
     } catch (e: CancellationException) {
       throw e
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // Best-effort telemetry upload; any KMP transport failure retries on the next sync.
       log.w(e) { "Couldn't upload ${pending.size} impact event(s); retrying on the next sync" }
       return
     }

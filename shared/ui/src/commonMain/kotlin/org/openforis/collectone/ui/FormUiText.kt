@@ -41,6 +41,7 @@ sealed interface FormUiText {
 }
 
 /** Resolves this text in the current locale. */
+@Suppress("SpreadOperator") // Compose resource formatters accept arguments only as varargs.
 @Composable
 fun FormUiText.resolve(): String =
   when (this) {

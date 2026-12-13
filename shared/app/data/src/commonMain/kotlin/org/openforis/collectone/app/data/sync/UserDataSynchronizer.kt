@@ -305,7 +305,8 @@ class UserDataSynchronizer(
       mutableState.value = UserDataSyncState.Synced
     } catch (e: CancellationException) {
       throw e
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // Initial sync boundary maps any KMP network/storage failure to DomainError and retries.
       log.w { "Couldn't sync from the user data service at $serviceUrl: $e" }
       mutableHasCompletedInitialSync.value = true
       mutableState.value =

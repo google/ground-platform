@@ -3,8 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>FunctionOnlyReturningConstant:FormDensity.kt$@Suppress("UnusedParameter") fun showNumericSteppers(density: FormDensity): Boolean</ID>
-    <ID>SpreadOperator:FormUiText.kt$(res, *args.toTypedArray())</ID>
-    <ID>SpreadOperator:FormUiText.kt$(res, count, *args.toTypedArray())</ID>
     <ID>TooManyFunctions:FormRunnerViewModel.kt$FormRunnerViewModel : ViewModel</ID>
   </CurrentIssues>
 </SmellBaseline>

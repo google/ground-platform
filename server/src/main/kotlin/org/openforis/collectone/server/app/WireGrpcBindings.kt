@@ -119,7 +119,8 @@ object WireGrpcBindings {
       responses.onCompleted()
     } catch (e: CancellationException) {
       throw e
-    } catch (e: Throwable) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+      // Top-level gRPC unary boundary maps any uncaught failure to a gRPC status.
       val failure = StatusMapper.toStatusException(e)
       if (StatusMapper.isRefusal(e)) {
         refusedRequests.record(call.fullMethodName, failure, call.request, call.caller?.userId)

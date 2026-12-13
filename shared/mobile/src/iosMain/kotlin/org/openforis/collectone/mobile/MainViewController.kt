@@ -23,6 +23,7 @@ import org.openforis.collectone.ui.LocalGeoLocationSource
 import platform.UIKit.UIViewController
 
 /** Entry point invoked by the iOS SwiftUI host app (`iosApp`) to mount `MobileApp`. */
+@Suppress("FunctionNaming") // SwiftUI entry point called as MainViewController() from iosApp.
 fun MainViewController(): UIViewController = ComposeUIViewController {
   val scope = rememberCoroutineScope()
   val geoLocationSource = remember { IosGeoLocationSource(scope) }

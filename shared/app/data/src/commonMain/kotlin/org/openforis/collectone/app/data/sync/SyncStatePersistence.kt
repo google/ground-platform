@@ -161,7 +161,8 @@ class SyncStatePersistence(
       store.storedAccount() != account
     } catch (e: CancellationException) {
       throw e
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // KMP local stores throw platform-specific storage exceptions; unreadable state is non-fatal.
       log.w { "Keeping submission media: the stored account is unreadable: $e" }
       false
     }
@@ -175,7 +176,8 @@ class SyncStatePersistence(
       if (store.storedAccount() == account) store.loadSyncState() else null
     } catch (e: CancellationException) {
       throw e
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // KMP local stores throw platform-specific storage/decode exceptions; treat as absent.
       log.w { "Ignoring unreadable sync state: $e" }
       null
     }
@@ -188,7 +190,8 @@ class SyncStatePersistence(
         ClientSyncState.ADAPTER.decode(bytes)
       } catch (e: CancellationException) {
         throw e
-      } catch (e: Exception) {
+      } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        // Corrupt legacy file on disk must never crash startup; fall back to clean sync.
         log.w { "Ignoring unreadable sync state file: $e" }
         null
       }

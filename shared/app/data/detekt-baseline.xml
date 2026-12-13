@@ -2,10 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>TooGenericExceptionCaught:OutboxDrainer.kt$OutboxDrainer$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncCoordinator.kt$SyncCoordinator$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncStatePersistence.kt$SyncStatePersistence$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:UserDataSynchronizer.kt$UserDataSynchronizer$e: Exception</ID>
     <ID>TooManyFunctions:CollectOneGrpcClient.kt$CollectOneGrpcClient</ID>
     <ID>TooManyFunctions:InMemoryLocalStore.kt$InMemoryLocalStore$Transaction : LocalStoreTransaction</ID>
     <ID>TooManyFunctions:LocalStore.kt$LocalStoreTransaction</ID>

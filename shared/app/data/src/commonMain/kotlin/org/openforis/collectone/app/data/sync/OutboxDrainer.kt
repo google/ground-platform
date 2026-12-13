@@ -291,9 +291,9 @@ class OutboxDrainer(
         .associate { it.scope to it.client_seq }
     } catch (e: CancellationException) {
       throw e
-    } catch (e: Exception) {
-      // Best effort: sending again is safe because the server skips replays. Only scopes with
-      // requeued mutations have to wait for the watermarks.
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // Best effort across KMP transport errors: sending again is safe because the server skips
+      // replays. Only scopes with requeued mutations have to wait for the watermarks.
       log.d { "Skipping applied-mutation check: $e" }
       null
     }
@@ -397,7 +397,8 @@ class OutboxDrainer(
         store.transaction { markBatch(batch, OutboxState.QUEUED, failure = null, notBefore = null) }
       }
       throw e
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+      // Platform KMP transports throw heterogeneous network/RPC exceptions; map all of them.
       onSendFailed(batch, batchIds, e)
     }
   }

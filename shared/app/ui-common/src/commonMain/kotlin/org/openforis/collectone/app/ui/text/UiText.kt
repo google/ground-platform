@@ -49,6 +49,7 @@ sealed interface UiText {
   data class Lowercase(val text: UiText) : UiText
 
   /** The localized text, in the current composition's language. */
+  @Suppress("SpreadOperator") // Compose resource formatters accept arguments only as varargs.
   @Composable
   fun resolve(): String =
     when (this) {
@@ -60,6 +61,7 @@ sealed interface UiText {
     }
 
   /** The localized text, resolved outside composition (e.g. in a coroutine). */
+  @Suppress("SpreadOperator") // Compose resource formatters accept arguments only as varargs.
   suspend fun resolveString(): String =
     when (this) {
       is Plain -> text
