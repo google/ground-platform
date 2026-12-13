@@ -35,9 +35,9 @@ distinction between stateful master tables and immutable encounter logs:
     `save_to`), or **Reference a Data table** (read-only lookup via
     `select_one_from_file` or `instance('<table_name>')/root/item[...]`).
 -   **Forms = Transactions / Events (Encounter Logs)**: Defined by `FormDef`
-    (`openforis.collectone.v1.forms`) and persisted as immutable `SubmissionRecord` /
-    `RecordInstance` event records (`openforis.collectone.v1.data`) preserving GPS,
-    timestamps, and raw inputs. Standalone questionnaires with no `entities`
+    (`openforis.collectone.v1.forms`) and persisted as immutable `SubmissionRecord`
+    event records (`openforis.collectone.v1.data`), each holding a `RecordInstance`
+    (`openforis.collectone.v1.forms`), preserving GPS, timestamps, and raw inputs. Standalone questionnaires with no `entities`
     sheet act as **Log Only** forms.
 -   **Map Layer Categories (`LayerDef.source`)**: Rather than nesting map layers
     under form menus, `MapConfig.layers` separates layers into two
