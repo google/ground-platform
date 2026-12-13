@@ -72,12 +72,13 @@ message OutputFragment {
 // Question or group label/hint text supporting static strings, multi-lingual
 // translation IDs, and dynamic output expressions.
 message LabelDef {
-  // Direct static text content (used when multi-lingual translation tables are
-  // not required).
+  // Direct static text content. Used when multi-lingual translation tables are
+  // not required, and as the fallback when `text_id` has no non-empty entry in
+  // the active language.
   string text = 1;
 
   // Translation dictionary lookup key referencing LocalizedString entries in
-  // ModelDef.translations.
+  // ModelDef.translations. When set, its entry takes precedence over `text`.
   string text_id = 2;
 
   // Dynamic output expressions interpolated into the rendered text string.

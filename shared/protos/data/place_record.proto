@@ -30,7 +30,7 @@ message PlaceRecord {
   string region_subtitle = 4;
 
   // Was `coordinates_label`, a text copy of the position; clients format
-  // `latitude` and `longitude` themselves.
+  // `position` themselves.
   reserved 5;
   reserved "coordinates_label";
 

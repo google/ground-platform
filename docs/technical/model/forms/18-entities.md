@@ -49,8 +49,8 @@ message EntitySyncMetadata {
   // being updated.
   string base_version_expression = 1;
 
-  // Expression evaluating to whether this update builds upon a local offline
-  // branch rather than the latest server head.
+  // Expression evaluating to the trunk version: the server version number of
+  // the entity that this offline branch of updates started from.
   string trunk_version_expression = 2;
 
   // Expression evaluating to the local branch ID for offline entity updates.
