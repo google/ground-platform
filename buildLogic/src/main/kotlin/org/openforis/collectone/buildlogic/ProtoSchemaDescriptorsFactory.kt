@@ -47,15 +47,19 @@ class ProtoSchemaDescriptorsFactory : SchemaHandler.Factory {
     exclusive: Boolean,
     outDirectory: String,
     options: Map<String, String>,
-  ): SchemaHandler =
-    ProtoSchemaDescriptorsHandler(
-      roots = options.require("roots").split(',').map(String::trim).filter(String::isNotEmpty),
+  ): SchemaHandler {
+    val roots = options.require("roots").split(',').map(String::trim).filter(String::isNotEmpty)
+    require(roots.isNotEmpty()) { "Option 'roots' names no message" }
+    return ProtoSchemaDescriptorsHandler(
+      roots = roots,
       packageName = options.require("package"),
       valueName = options.require("name"),
     )
+  }
 
   private fun Map<String, String>.require(key: String): String =
-    get(key) ?: throw IllegalArgumentException("Missing option '$key'")
+    get(key)?.trim()?.takeIf(String::isNotEmpty)
+      ?: throw IllegalArgumentException("Missing option '$key'")
 
   private companion object {
     private const val serialVersionUID = 1L
@@ -161,7 +165,11 @@ private class ProtoSchemaDescriptorsSource(
         }
         wellKnown?.forEach { field -> field.typeName?.let(::visitWellKnown) }
       }
-      else -> throw IllegalArgumentException("Unknown or unsupported proto type $name")
+      null ->
+        throw IllegalArgumentException(
+          "Proto type $name is not in the schema; check the imports and the source paths"
+        )
+      else -> throw IllegalArgumentException("Unsupported proto type $name")
     }
   }
 
