@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>FunctionOnlyReturningConstant:FormDensity.kt$@Suppress("UnusedParameter") fun showNumericSteppers(density: FormDensity): Boolean</ID>
-    <ID>LongMethod:CompactFormRunner.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun CompactFormRunner( controller: FormRunnerViewModel, modifier: Modifier = Modifier, readOnly: Boolean = false, layoutState: CompactFormLayoutState = rememberCompactFormLayoutState(controller, autoCollapseOnAnswer = !readOnly), showHeader: Boolean = true, showFooter: Boolean = !readOnly, selectedPath: String? = null, onSelectQuestion: ((String) -&gt; Unit)? = null, onCancel: (() -&gt; Unit)? = null, onSubmitted: ((FinalizationResult.Success) -&gt; Unit)? = null, contentPadding: PaddingValues = PaddingValues(0.dp), questionFilter: (FormWizardStep.QuestionStep) -&gt; Boolean = { true }, geometryInput: CompactGeometryInput = CompactGeometryInput.Device, focusRequest: CompactFocusRequest? = null, variant: FormVariant = FormVariant.WEB, )</ID>
     <ID>SpreadOperator:FormUiText.kt$(res, *args.toTypedArray())</ID>
     <ID>SpreadOperator:FormUiText.kt$(res, count, *args.toTypedArray())</ID>
     <ID>TooManyFunctions:FormRunnerViewModel.kt$FormRunnerViewModel : ViewModel</ID>

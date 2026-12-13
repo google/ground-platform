@@ -307,22 +307,26 @@ class ComputeWayfindingNavigationUseCase {
   fun resolveActiveNavigationState(
     navigationTargetKind: NavigationTargetKind?,
     navigationTargetId: String?,
-    fromNormalizedX: Float,
-    fromNormalizedY: Float,
-    unitSystem: MeasurementUnitSystem,
+    origin: WayfindingOrigin,
     entities: List<GeospatialEntityItem>,
     allSubmissions: List<SubmissionPreviewItem>,
     submissionGeometries: List<SubmissionGeometryPolygon>,
     findPlaceById: (String) -> SurveyPlaceItem?,
-    anchor: SurveyMapAnchor,
-    fromLatLng: LatLng? = null,
   ): StraightLineNavigationState? {
+    if (!origin.hasLocation) return null
     val kind = navigationTargetKind ?: return null
     val targetId = navigationTargetId ?: return null
-    val origin =
-      fromLatLng ?: anchor.toLatLng(fromNormalizedX.toDouble(), fromNormalizedY.toDouble())
+    val originLatLng =
+      origin.latLng
+        ?: origin.anchor.toLatLng(origin.normalizedX.toDouble(), origin.normalizedY.toDouble())
     val request =
-      NavigationOriginContext(origin, fromNormalizedX, fromNormalizedY, unitSystem, anchor)
+      NavigationOriginContext(
+        origin = originLatLng,
+        fromNormalizedX = origin.normalizedX,
+        fromNormalizedY = origin.normalizedY,
+        unitSystem = origin.unitSystem,
+        anchor = origin.anchor,
+      )
     return when (kind) {
       NavigationTargetKind.ENTITY -> resolveEntityNavigationState(targetId, entities, request)
       NavigationTargetKind.SUBMISSION ->

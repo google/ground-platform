@@ -111,21 +111,31 @@ class ComputeWayfindingNavigationUseCaseTest {
   fun resolveActiveNavigationState_resolvesTargetEntityVector() = runNow {
     val surveyRepo = SurveyRepositoryImpl(seededStore())
     val entities = surveyRepo.getEntities()
+    val geometries = surveyRepo.getSubmissionGeometries()
     val navState =
       useCase.resolveActiveNavigationState(
         navigationTargetKind = NavigationTargetKind.ENTITY,
         navigationTargetId = entities.first().id,
-        fromNormalizedX = 0.50f,
-        fromNormalizedY = 0.50f,
-        unitSystem = MeasurementUnitSystem.METRIC,
+        origin = origin(),
         entities = entities,
         allSubmissions = emptyList(),
-        submissionGeometries = surveyRepo.getSubmissionGeometries(),
+        submissionGeometries = geometries,
         findPlaceById = { null },
-        anchor = anchor,
       )
     assertNotNull(navState)
     assertEquals(NavigationTargetKind.ENTITY, navState.targetKind)
+
+    val noLocationState =
+      useCase.resolveActiveNavigationState(
+        navigationTargetKind = NavigationTargetKind.ENTITY,
+        navigationTargetId = entities.first().id,
+        origin = origin(hasLocation = false),
+        entities = entities,
+        allSubmissions = emptyList(),
+        submissionGeometries = geometries,
+        findPlaceById = { null },
+      )
+    assertNull(noLocationState)
   }
 
   private val anchor = SurveyMapAnchor.DEFAULT

@@ -24,6 +24,7 @@ import org.openforis.collectone.app.domain.repository.NavigationTargetState
 import org.openforis.collectone.app.domain.repository.SelectionState
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
+import org.openforis.collectone.app.domain.usecase.WayfindingOrigin
 
 /**
  * Derives [SurveyMapUiState] from [SurveyMapData], [SurveyMapSession], [SelectionState],
@@ -183,15 +184,19 @@ internal class SurveyMapUiStateBuilder(
     return computeWayfindingNavigation.resolveActiveNavigationState(
       navigationTargetKind = navigationTarget?.kind,
       navigationTargetId = navigationTarget?.targetId,
-      fromNormalizedX = location.normalizedX,
-      fromNormalizedY = location.normalizedY,
-      unitSystem = data.unitSystem,
+      origin =
+        WayfindingOrigin(
+          hasLocation = location.hasLocation,
+          latLng = location.latLngOrNull(),
+          normalizedX = location.normalizedX,
+          normalizedY = location.normalizedY,
+          anchor = data.anchor,
+          unitSystem = data.unitSystem,
+        ),
       entities = data.entities,
       allSubmissions = data.allSubmissions,
       submissionGeometries = data.submissionGeometries,
       findPlaceById = { findPlaceById(it, data, selection, navigationTarget) },
-      anchor = data.anchor,
-      fromLatLng = location.latLngOrNull(),
     )
   }
 }

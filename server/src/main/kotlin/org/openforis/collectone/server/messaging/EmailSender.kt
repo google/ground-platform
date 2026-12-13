@@ -15,6 +15,7 @@ package org.openforis.collectone.server.messaging
 
 import com.squareup.moshi.JsonReader
 import com.squareup.moshi.JsonWriter
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -106,32 +107,45 @@ class BrevoHttpEmailSender(
           .header("api-key", apiKey)
           .POST(HttpRequest.BodyPublishers.ofString(payload))
           .build()
-      val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-      if (response.statusCode() in 200..299) {
-        val messageId =
-          extractMessageId(response.body()).ifBlank { "brevo-${response.statusCode()}" }
-        logger.info("Sent {} email via Brevo (messageId={})", email.kind, messageId)
-        EmailDeliveryOutcome(status = DeliveryStatus.SENT, providerMessageId = messageId)
-      } else {
-        val errorBody = response.body().take(400)
-        logger.warn(
-          "Brevo HTTP {} sending {} email: {}",
-          response.statusCode(),
-          email.kind,
-          errorBody,
-        )
-        EmailDeliveryOutcome(
-          status = DeliveryStatus.FAILED,
-          errorMessage = "Brevo HTTP ${response.statusCode()}: $errorBody",
-        )
-      }
-    } catch (e: Exception) {
-      logger.warn("Failed to send {} email via Brevo", email.kind, e)
+      outcomeFromResponse(email, httpClient.send(request, HttpResponse.BodyHandlers.ofString()))
+    } catch (e: IOException) {
+      failedDelivery(email, e)
+    } catch (e: InterruptedException) {
+      Thread.currentThread().interrupt()
+      failedDelivery(email, e)
+    } catch (e: IllegalArgumentException) {
+      failedDelivery(email, e)
+    }
+  }
+
+  private fun outcomeFromResponse(
+    email: OutboundEmail,
+    response: HttpResponse<String>,
+  ): EmailDeliveryOutcome =
+    if (response.statusCode() in 200..299) {
+      val messageId = extractMessageId(response.body()).ifBlank { "brevo-${response.statusCode()}" }
+      logger.info("Sent {} email via Brevo (messageId={})", email.kind, messageId)
+      EmailDeliveryOutcome(status = DeliveryStatus.SENT, providerMessageId = messageId)
+    } else {
+      val errorBody = response.body().take(400)
+      logger.warn(
+        "Brevo HTTP {} sending {} email: {}",
+        response.statusCode(),
+        email.kind,
+        errorBody,
+      )
       EmailDeliveryOutcome(
         status = DeliveryStatus.FAILED,
-        errorMessage = e.message ?: e.javaClass.simpleName,
+        errorMessage = "Brevo HTTP ${response.statusCode()}: $errorBody",
       )
     }
+
+  private fun failedDelivery(email: OutboundEmail, cause: Exception): EmailDeliveryOutcome {
+    logger.warn("Failed to send {} email via Brevo", email.kind, cause)
+    return EmailDeliveryOutcome(
+      status = DeliveryStatus.FAILED,
+      errorMessage = cause.message ?: cause.javaClass.simpleName,
+    )
   }
 
   companion object {

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.ui.compact.CompactFocusRequest
 import org.openforis.collectone.ui.compact.CompactFormBlock
 import org.openforis.collectone.ui.compact.CompactFormFooter
@@ -129,18 +130,9 @@ fun CompactFormRunner(
   val state = uiState.formState
   val drawingHost = (geometryInput as? CompactGeometryInput.MapDrawing)?.host
   val derived = rememberCompactFormData(uiState.steps, questionFilter, layoutState, variant)
-  var submitAttempted by remember(controller) { mutableStateOf(false) }
-  var heldBackByDrawing by remember(controller) { mutableStateOf<CompactFocusRequest?>(null) }
+  val submitState = remember(controller) { CompactFormSubmitState() }
   val cardGeometryInput =
-    rememberCardGeometryInput(
-      geometryInput = geometryInput,
-      drawingHost = drawingHost,
-      fieldStates = state.fieldStates,
-      heldBackByDrawing = heldBackByDrawing,
-      onClearHeldBack = { heldBackByDrawing = null },
-    )
-  val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form)
-
+    rememberCardGeometryInput(geometryInput, drawingHost, state.fieldStates, submitState)
   val formDensity =
     if (variant == FormVariant.GOOGLE_EARTH) FormDensity.DENSE else FormDensity.COMPACT
   val itemSpacing = if (formDensity == FormDensity.DENSE) 10.dp else 8.dp
@@ -154,43 +146,20 @@ fun CompactFormRunner(
       verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
       if (showHeader) {
-        CompactFormHeader(
-          title = formTitle,
-          progress = derived.progress,
-          languages = state.availableLanguages,
-          activeLanguage = state.activeLanguage,
-          onLanguage = if (readOnly) null else controller::setLanguage,
-          onExpandAll = { layoutState.expandAll(derived.questionPaths) },
-          onCollapseAll = { layoutState.collapseAll(derived.questionPaths) },
-        )
+        CompactFormHeaderSection(state, derived, readOnly, controller, layoutState)
       }
       val itemPresentation =
         CompactItemPresentation(
           selectedPath = selectedPath,
           onSelectQuestion = onSelectQuestion,
           readOnly = readOnly,
-          submitAttempted = submitAttempted,
+          submitAttempted = submitState.submitAttempted,
           cardGeometryInput = cardGeometryInput,
           focusRequest = focusRequest,
-          heldBackByDrawing = heldBackByDrawing,
+          heldBackByDrawing = submitState.heldBackByDrawing,
           variant = variant,
         )
-      CompactBlocks(
-        blocks = derived.blocks,
-        controller = controller,
-        layoutState = layoutState,
-        readOnly = readOnly,
-        renderItem = { item ->
-          CompactFormItemRenderer(
-            item = item,
-            controller = controller,
-            layoutState = layoutState,
-            drawingHost = drawingHost,
-            questionNumbers = derived.questionNumbers,
-            presentation = itemPresentation,
-          )
-        },
-      )
+      CompactFormBody(derived, controller, layoutState, drawingHost, itemPresentation)
       if (showFooter) {
         CompactFormFooter(
           progress = derived.progress,
@@ -198,15 +167,7 @@ fun CompactFormRunner(
           submissionResult = uiState.submissionResult,
           onCancel = onCancel,
           onSubmit = {
-            handleCompactFormSubmit(
-              controller = controller,
-              layoutState = layoutState,
-              drawingHost = drawingHost,
-              heldBackByDrawing = heldBackByDrawing,
-              onHoldBack = { heldBackByDrawing = it },
-              onSubmitAttempted = { submitAttempted = true },
-              onSubmitted = onSubmitted,
-            )
+            handleCompactFormSubmit(controller, layoutState, drawingHost, submitState, onSubmitted)
           },
         )
       }
@@ -214,20 +175,72 @@ fun CompactFormRunner(
   }
 }
 
+private class CompactFormSubmitState {
+  var submitAttempted by mutableStateOf(false)
+  var heldBackByDrawing by mutableStateOf<CompactFocusRequest?>(null)
+}
+
+@Composable
+private fun CompactFormHeaderSection(
+  state: FormState,
+  derived: CompactFormDerivedData,
+  readOnly: Boolean,
+  controller: FormRunnerViewModel,
+  layoutState: CompactFormLayoutState,
+) {
+  CompactFormHeader(
+    title = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form),
+    progress = derived.progress,
+    languages = state.availableLanguages,
+    activeLanguage = state.activeLanguage,
+    onLanguage = if (readOnly) null else controller::setLanguage,
+    onExpandAll = { layoutState.expandAll(derived.questionPaths) },
+    onCollapseAll = { layoutState.collapseAll(derived.questionPaths) },
+  )
+}
+
+@Composable
+private fun CompactFormBody(
+  derived: CompactFormDerivedData,
+  controller: FormRunnerViewModel,
+  layoutState: CompactFormLayoutState,
+  drawingHost: CompactMapDrawingHost?,
+  presentation: CompactItemPresentation,
+) {
+  CompactBlocks(
+    blocks = derived.blocks,
+    controller = controller,
+    layoutState = layoutState,
+    readOnly = presentation.readOnly,
+    renderItem = { item ->
+      CompactFormItemRenderer(
+        item = item,
+        controller = controller,
+        layoutState = layoutState,
+        drawingHost = drawingHost,
+        questionNumbers = derived.questionNumbers,
+        presentation = presentation,
+      )
+    },
+  )
+}
+
 @Composable
 private fun rememberCardGeometryInput(
   geometryInput: CompactGeometryInput,
   drawingHost: CompactMapDrawingHost?,
   fieldStates: Map<String, org.openforis.collectone.core.forms.model.FieldState>,
-  heldBackByDrawing: CompactFocusRequest?,
-  onClearHeldBack: () -> Unit,
+  submitState: CompactFormSubmitState,
 ): CompactGeometryInput {
   val unfinishedDrawing = unfinishedMapDrawing(drawingHost, fieldStates)
   LaunchedEffect(unfinishedDrawing) {
-    if (unfinishedDrawing?.path != heldBackByDrawing?.path) onClearHeldBack()
+    if (unfinishedDrawing?.path != submitState.heldBackByDrawing?.path) {
+      submitState.heldBackByDrawing = null
+    }
   }
   return (geometryInput as? CompactGeometryInput.MapDrawing)?.copy(
-    submitHeldBackPath = heldBackByDrawing?.path?.takeIf { it == unfinishedDrawing?.path }
+    submitHeldBackPath =
+      submitState.heldBackByDrawing?.path?.takeIf { it == unfinishedDrawing?.path }
   ) ?: geometryInput
 }
 
@@ -395,19 +408,18 @@ private fun handleCompactFormSubmit(
   controller: FormRunnerViewModel,
   layoutState: CompactFormLayoutState,
   drawingHost: CompactMapDrawingHost?,
-  heldBackByDrawing: CompactFocusRequest?,
-  onHoldBack: (CompactFocusRequest) -> Unit,
-  onSubmitAttempted: () -> Unit,
+  submitState: CompactFormSubmitState,
   onSubmitted: ((FinalizationResult.Success) -> Unit)?,
 ) {
   val unfinished = unfinishedMapDrawing(drawingHost, controller.formState.fieldStates)
   if (unfinished != null) {
     // A shape still being drawn would be lost by submitting now. Keep drawing it and point the
     // collector at its question, which asks to finish or cancel the drawing.
-    onHoldBack(CompactFocusRequest(unfinished.path, (heldBackByDrawing?.token ?: 0L) - 1))
+    submitState.heldBackByDrawing =
+      CompactFocusRequest(unfinished.path, (submitState.heldBackByDrawing?.token ?: 0L) - 1)
     return
   }
-  onSubmitAttempted()
+  submitState.submitAttempted = true
   // Submitting ends a finished drawing the collector hasn't clicked Done on, keeping it (and, for
   // hosts that don't hold back submitting, ends an unfinished one too).
   drawingHost?.takeIf { it.activeDrawingPath != null }?.stopDrawing()

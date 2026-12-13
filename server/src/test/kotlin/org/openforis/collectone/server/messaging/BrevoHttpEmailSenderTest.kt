@@ -81,4 +81,40 @@ class BrevoHttpEmailSenderTest {
       server.stop(0)
     }
   }
+
+  @Test
+  fun send_mapsInvalidEndpointAndTransportErrorToFailed() {
+    val email =
+      OutboundEmail(
+        idempotencyKey = "survey:s1:user@example.org:tok2",
+        kind = "survey_invite",
+        recipientEmail = "user@example.org",
+        subject = "Invitation to Survey",
+        htmlBody = "<p>Welcome</p>",
+        textBody = "Welcome",
+        ctaUrl = "https://collectone.example.org/#join/s1/tok2",
+      )
+
+    val badUriSender =
+      BrevoHttpEmailSender(
+        apiKey = "test-brevo-key",
+        endpoint = URI.create("mailto:bad@example.org"),
+      )
+    val badUriOutcome = badUriSender.send(email)
+    assertEquals(DeliveryStatus.FAILED, badUriOutcome.status)
+    assertTrue(badUriOutcome.errorMessage.isNotBlank())
+
+    // Bind and close a port so the connection fails with IOException.
+    val closedServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+    val closedPort = closedServer.address.port
+    closedServer.stop(0)
+    val unreachableSender =
+      BrevoHttpEmailSender(
+        apiKey = "test-brevo-key",
+        endpoint = URI.create("http://127.0.0.1:$closedPort/v3/smtp/email"),
+      )
+    val unreachableOutcome = unreachableSender.send(email)
+    assertEquals(DeliveryStatus.FAILED, unreachableOutcome.status)
+    assertTrue(unreachableOutcome.errorMessage.isNotBlank())
+  }
 }

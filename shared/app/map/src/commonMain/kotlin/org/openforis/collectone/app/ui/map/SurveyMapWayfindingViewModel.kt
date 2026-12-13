@@ -347,9 +347,7 @@ class SurveyMapWayfindingViewModel(
       computeWayfindingNavigation.resolveActiveNavigationState(
         navigationTargetKind = target.kind,
         navigationTargetId = target.targetId,
-        fromNormalizedX = loc.normalizedX,
-        fromNormalizedY = loc.normalizedY,
-        unitSystem = current.unitSystem,
+        origin = wayfindingOrigin(),
         entities = current.content.entities,
         allSubmissions = current.allSubmissions,
         submissionGeometries = current.content.submissionGeometries,
@@ -358,8 +356,6 @@ class SurveyMapWayfindingViewModel(
             it.id == id
           }
         },
-        anchor = current.anchor,
-        fromLatLng = loc.latLngOrNull(),
       ) ?: return
     val (nextX, nextY) =
       SimulatedGpsLocation.steppedToward(

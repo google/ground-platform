@@ -306,35 +306,37 @@ class WorkbenchViewModel(
       emit(WorkbenchEvent.CustomFormDefChanged(formDef = null, isPreset = false))
       return
     }
-    try {
-      val parsed = XFormsXmlSerializer.deserializeFormDef(xml)
-      session.update {
-        it.copy(
-          customXFormsXml = xml,
-          selectedWorkbenchExampleForm = matchedExample,
-          xformsXmlError = null,
-          customFormDef = parsed,
+    val parsed =
+      try {
+        XFormsXmlSerializer.deserializeFormDef(xml)
+      } catch (e: IllegalArgumentException) {
+        val errorMsg = e.message ?: "Invalid XForms XML"
+        session.update {
+          it.copy(
+            customXFormsXml = xml,
+            selectedWorkbenchExampleForm = matchedExample,
+            xformsXmlError = errorMsg,
+            customFormDef = null,
+          )
+        }
+        emit(
+          WorkbenchEvent.CustomFormDefChanged(
+            formDef = null,
+            isPreset = false,
+            relaunchOpenForm = false,
+          )
         )
+        return
       }
-      emit(WorkbenchEvent.CustomFormDefChanged(formDef = parsed, isPreset = matchedExample != null))
-    } catch (e: Exception) {
-      val errorMsg = e.message ?: "Invalid XForms XML"
-      session.update {
-        it.copy(
-          customXFormsXml = xml,
-          selectedWorkbenchExampleForm = matchedExample,
-          xformsXmlError = errorMsg,
-          customFormDef = null,
-        )
-      }
-      emit(
-        WorkbenchEvent.CustomFormDefChanged(
-          formDef = null,
-          isPreset = false,
-          relaunchOpenForm = false,
-        )
+    session.update {
+      it.copy(
+        customXFormsXml = xml,
+        selectedWorkbenchExampleForm = matchedExample,
+        xformsXmlError = null,
+        customFormDef = parsed,
       )
     }
+    emit(WorkbenchEvent.CustomFormDefChanged(formDef = parsed, isPreset = matchedExample != null))
   }
 
   override fun selectWorkbenchExampleForm(

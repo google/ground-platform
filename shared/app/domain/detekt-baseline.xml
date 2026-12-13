@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongParameterList:ComputeWayfindingNavigationUseCase.kt$ComputeWayfindingNavigationUseCase$( navigationTargetKind: NavigationTargetKind?, navigationTargetId: String?, fromNormalizedX: Float, fromNormalizedY: Float, unitSystem: MeasurementUnitSystem, entities: List&lt;GeospatialEntityItem&gt;, allSubmissions: List&lt;SubmissionPreviewItem&gt;, submissionGeometries: List&lt;SubmissionGeometryPolygon&gt;, findPlaceById: (String) -&gt; SurveyPlaceItem?, anchor: SurveyMapAnchor, fromLatLng: LatLng? = null, )</ID>
     <ID>TooManyFunctions:SurveyRepository.kt$SurveyRepository</ID>
     <ID>UnusedParameter:QuotaAndCostEnforcer.kt$QuotaAndCostEnforcer$userEmail: String</ID>
   </CurrentIssues>

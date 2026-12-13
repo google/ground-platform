@@ -15,6 +15,7 @@ package org.openforis.collectone.server.geo
 
 import com.squareup.moshi.Types
 import io.grpc.Status
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -158,13 +159,19 @@ internal class GoogleEarthEngineMapFetcher(
   private fun sendMapRequest(request: HttpRequest): HttpResponse<String> =
     try {
       httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-    } catch (e: Exception) {
-      throw Status.UNAVAILABLE.withDescription(
-          "Failed to communicate with Earth Engine API: ${e.message}"
-        )
-        .withCause(e)
-        .asRuntimeException()
+    } catch (e: IOException) {
+      throw unavailableFrom(e)
+    } catch (e: InterruptedException) {
+      Thread.currentThread().interrupt()
+      throw unavailableFrom(e)
     }
+
+  private fun unavailableFrom(cause: Exception) =
+    Status.UNAVAILABLE.withDescription(
+        "Failed to communicate with Earth Engine API: ${cause.message}"
+      )
+      .withCause(cause)
+      .asRuntimeException()
 
   private fun parseMapName(body: String): String {
     val parsed =

@@ -16,10 +16,12 @@ package org.openforis.collectone.server.geo
 import com.squareup.moshi.Types
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.net.http.HttpTimeoutException
 import java.time.Duration
 import openforis.collectone.v1.earthengine.Expression
 import org.openforis.collectone.server.web.protoJsonMoshi
@@ -85,18 +87,17 @@ internal class GoogleEarthEngineValueFetcher(
     val response =
       try {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-      } catch (e: java.net.http.HttpTimeoutException) {
+      } catch (e: HttpTimeoutException) {
         throw Status.DEADLINE_EXCEEDED.withDescription(
             "Earth Engine didn't answer within ${timeout.seconds} s"
           )
           .withCause(e)
           .asRuntimeException()
-      } catch (e: Exception) {
-        throw Status.UNAVAILABLE.withDescription(
-            "Failed to communicate with Earth Engine API: ${e.message}"
-          )
-          .withCause(e)
-          .asRuntimeException()
+      } catch (e: IOException) {
+        throw unavailableFrom(e)
+      } catch (e: InterruptedException) {
+        Thread.currentThread().interrupt()
+        throw unavailableFrom(e)
       }
     if (response.statusCode() !in 200..299) {
       throw earthEngineHttpError(response.statusCode(), response.body())
@@ -107,6 +108,13 @@ internal class GoogleEarthEngineValueFetcher(
           .asRuntimeException()
     return parsed["result"]
   }
+
+  private fun unavailableFrom(cause: Exception): StatusRuntimeException =
+    Status.UNAVAILABLE.withDescription(
+        "Failed to communicate with Earth Engine API: ${cause.message}"
+      )
+      .withCause(cause)
+      .asRuntimeException()
 }
 
 /**
