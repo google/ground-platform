@@ -38,9 +38,20 @@ dependencies** and compiles to **Android/JVM (`jvm`)**, **iOS (`iosArm64`,
     pipeline (`FormEngine`, `FormSession`, `CompiledForm`) supporting dynamic
     repeats, calculations, relevance, constraints, cascading `itemset`s,
     multilingual translations, and XForms Entities.
--   **[`org.openforis.collectone.core.geo.geoid`](src/commonMain/kotlin/org/openforis/collectone/core/geo/geoid/README.md)**:
-    Offline, bit-exact computation of AgStack Asset Registry GeoIDs (SHA-256 of S2 cell tokens),
-    backed by a minimal pure-Kotlin S2 port in `org.openforis.collectone.core.geo.s2`.
+-   **[`org.openforis.collectone.core.geo.geoid`](src/commonMain/kotlin/org/openforis/collectone/core/geo/geoid/README.md)**,
+    **`geo.s2`**, & **`geo.io`**: Offline, bit-exact computation of AgStack
+    Asset Registry GeoIDs (SHA-256 of S2 cell tokens via a pure-Kotlin S2 port)
+    and geospatial I/O (GeoJSON, WKT, KML generation).
+-   **[`org.openforis.collectone.core.impact`](src/commonMain/kotlin/org/openforis/collectone/core/impact/README.md)**:
+    Impact attribution, deduplication, and aggregation helpers.
+-   **Supporting packages**: `access` (role and sharing-policy evaluation),
+    `forms.media` & `forms.temporal` (media attachment references and ISO
+    date/time parsing), `ids` (UUIDv4/UUIDv5 generation), `library`
+    (`LibraryTextProtoSerializer` and library merging), `model` & `proto`
+    (proto helpers), `mutation` (sparse proto patch/merge functions shared by
+    client and server), `sampling` (systematic/random plot and sub-plot
+    sampling), `sync` (sync-token codecs and rebasing helpers), and `version`
+    (semantic client version checks).
 
 ## Building and Running Tests
 

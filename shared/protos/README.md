@@ -98,6 +98,11 @@ distinction between stateful master tables and immutable encounter logs:
     -   `survey_service.proto`: `SurveyService` gRPC definition for survey
         discovery, offline definition retrieval, ACL queries, and idempotent
         batched survey mutations (`MutateSurvey`).
+    -   `organization_service.proto`: `OrganizationService` gRPC definition for
+        organization lifecycle, member management, and quotas.
+    -   `geo_data_service.proto`: `GeoDataService` gRPC definition for Earth
+        Engine spectral time series, elevation/population stats, and imagery
+        tile URLs.
 -   **[`data/`](data/)** (`openforis.collectone.v1.data`):
     -   `entity_record.proto`: Persistent, versioned geospatial/tabular entity
         records (`EntityRecord`).
@@ -141,6 +146,15 @@ distinction between stateful master tables and immutable encounter logs:
         (`CodeList`, `CodeListItem`), multilingual `LocalizedText`, and the
         `Aggregation`, `PrivacyClass`, `Pillar`, and `LibraryStatus` enums.
     -   `template.proto`: Reusable form templates (`FormTemplateDef`).
+    -   `purpose_pack.proto`: Survey-creation purposes (`PurposePackDef`) and
+        export profiles (`ExportProfileDef`).
+    -   `library_settings.proto`: Per-organization settings
+        (`OrganizationLibrarySettings`), such as hidden global entries.
+    -   `library_bundle.proto`: `LibraryBundle`, the top-level message of the
+        global seed files (`shared/assets/library/<vocabulary>.textproto`) and
+        of library imports and exports.
+    -   `library_service.proto`: `LibraryService` gRPC definition for listing
+        and mutating organization library concepts, templates, and settings.
 -   **[`earthengine/`](earthengine/)** (`openforis.collectone.v1.earthengine`):
     -   `expression.proto`: Schema modeling the public
         [Google Earth Engine REST API v1 `Expression`](https://developers.google.com/earth-engine/reference/rest/v1/Expression)
@@ -149,18 +163,22 @@ distinction between stateful master tables and immutable encounter logs:
         `EarthEngineTileSource` and canonical proto3 JSON serialization when
         calling `earthengine.googleapis.com/v1`. Field numbers are local to
         Collect One.
-    -   `purpose_pack.proto`: Survey-creation purposes (`PurposePackDef`) and
-        export profiles (`ExportProfileDef`).
-    -   `library_settings.proto`: Per-organization settings
-        (`OrganizationLibrarySettings`), such as hidden global entries.
-    -   `library_bundle.proto`: `LibraryBundle`, the top-level message of the
-        global seed files (`shared/assets/library/<vocabulary>.textproto`) and
-        of library imports and exports.
 -   **[`sync/`](sync/)** (`openforis.collectone.v1.sync`):
     -   `sync_service.proto`: `SyncService` gRPC definition. `SyncChanges`
         catches up several sync scopes (organizations, libraries, survey
         overviews, each survey's entities and submissions, impact events) in one
         call, with the same sync tokens as the `List*` RPCs.
+-   **[`feedback/`](feedback/)** (`openforis.collectone.v1.feedback`):
+    -   `feedback_service.proto`: `FeedbackService` gRPC definition for
+        in-app feedback submission (including platform/version metadata and
+        optional screenshots) and admin triage.
+-   **[`userdata/`](userdata/)** (`openforis.collectone.v1.userdata`):
+    -   `client_sync_state.proto`: Persisted client sync state and outbox
+        record messages.
+    -   `client_version_service.proto`: `ClientVersionService` gRPC definition
+        for minimum/recommended mobile client version policies.
+    -   `user_data_seed.proto`: `UserDataSeed` bundle format for seeding local
+        and emulator databases.
 
 
 ## gRPC Backend Services (`SurveyService` & `DataService`)

@@ -394,75 +394,14 @@ flowchart TD
 Within Open Foris Collect One, clean layering is mapped across KMP modules. Each module
 keeps the same layer names (`domain/`, `data/`, `client/`, `di/`, `ui/`) for the
 code it owns; code lives in the lowest module that every user of it depends
-on, so each app's build includes only what it uses. `shared/app` is itself
-split by layer into `:shared:app:domain`, `:shared:app:data`, and the
-presentation, which is split again by feature (`:shared:app:resources`,
-`:shared:app:ui-common`, the feature modules `:shared:app:map`,
-`:shared:app:datacollection`, `:shared:app:dashboard`, `:shared:app:onboarding`,
-`:shared:app:settings`, and `:shared:app:listsearch`, and `:shared:app` on top), so the compiler keeps its layers and features apart; see [modules.md](modules.md) for the
-module graph and why the boundaries are where they are.
+on, so each app's build includes only what it uses. `shared/app` and `shared/web` are
+split by layer and feature into separate Gradle modules so the compiler enforces
+the boundaries:
 
-```text
-├── shared/
-│   ├── protos/           # Canonical Protocol Buffer schemas (ProtoForms, SurveyDef, DataRecords)
-│   ├── core/             # Pure KMP runtime: XForms/XPath evaluator, reactive FormEngine, sampling, impact
-│   ├── ui/               # Shared CMP theme (AppTheme), question cards, form wizard
-│   ├── map/              # Shared map rendering (Mapbox)
-│   │   └── geometry/     # :shared:map:geometry: LatLng, LngLatBounds, Geometry (no Compose)
-│   ├── app/              # Code both clients use (org.openforis.collectone.app), by module:
-│   │   ├── domain/       # :shared:app:domain (pure Kotlin)
-│   │   │   └── domain/   # Use cases, domain models, repository contracts
-│   │   │       ├── model/
-│   │   │       ├── repository/
-│   │   │       └── usecase/  # Non-trivial orchestration and business logic
-│   │   ├── data/         # :shared:app:data
-│   │   │   ├── data/     # Repositories, data sources, mappers, sync engine, and the local store
-│   │   │   │   ├── datasource/
-│   │   │   │   │   ├── local/
-│   │   │   │   │   ├── remote/
-│   │   │   │   │   └── device/   ← DeviceLocationDataSource talks to LocationClient
-│   │   │   │   └── repository/
-│   │   │   ├── client/   # System/hardware client interfaces (expect/actual implementations)
-│   │   │   └── di/       # Koin modules of the data layer (platformModule, dataModule)
-│   │   ├── resources/    # :shared:app:resources: the UI strings (9 locales) and their Res
-│   │   ├── ui-common/    # :shared:app:ui-common: ui/text, ui/common, ui/navigation, ui/viewmodel
-│   │   ├── map/          # :shared:app:map: ui/map (survey map ViewModel, state, views), di/mapModule
-│   │   ├── datacollection/  # :shared:app:datacollection: ui/datacollection, client/pdf,
-│   │   │                 #   di/dataCollectionModule
-│   │   ├── dashboard/    # :shared:app:dashboard: ui/dashboard, di/dashboardModule
-│   │   ├── onboarding/   # :shared:app:onboarding: ui/onboarding, di/onboardingModule
-│   │   ├── settings/     # :shared:app:settings: ui/settings, di/settingsModule
-│   │   ├── listsearch/   # :shared:app:listsearch: ui/listsearch, di/listSearchModule
-│   │   ├── testing/      # :shared:app:testing: data-level test fixtures, sample data, and seeds (enforced by SampleDataGuardrailTest)
-│   │   ├── ui-testing/   # :shared:app:ui-testing: app-level test fixtures (the assembled session)
-│   │   ├── di/           # :shared:app: the rest of the composition root (domainModule,
-│   │   │                 #   appModules, AppDataHolder)
-│   │   └── ui/           # :shared:app: the session shell (ui/session) and AppViewModels
-│   ├── mobile/           # The mobile app: MobileAppState, MobileShellViewModel, routes and NavHost, screens,
-│   │                     #   MobileApp(), and its Koin modules (di/MobileModules)
-│   └── web/              # :shared:web, the web console shell: WebAppState, WebShellViewModel, WebConsoleApp(),
-│       │                 #   its routes and NavHost (navigation/), the dashboard and header, and
-│       │                 #   its Koin modules (di/WebModule)
-│       ├── domain/       # :shared:web:domain: web-only domain models and use cases (pure Kotlin)
-│       ├── resources/    # :shared:web:resources: the console's strings (9 locales) and their Res
-│       ├── ui-common/    # :shared:web:ui-common: ui/common, ui/text, ui/surveyoutcome
-│       ├── formeditor/   # Feature modules, each with its ViewModel, UI state, views, and Koin
-│       ├── surveyeditor/ #   module (see modules.md): the Form and Survey editors, the wizard,
-│       ├── wizard/       #   the surveys list, the organization pages, the Impact page, and the
-│       ├── surveys/      #   Time series panel
-│       ├── organization/
-│       ├── impact/
-│       ├── timeseries/
-│       └── testing/      # :shared:web:testing: the web modules' test fixtures
-├── androidApp/           # Thin Android entry point, platform initialization, native permissions
-├── iosApp/               # Thin iOS entry point, Xcode app wrapper (links AppMobile.xcframework)
-├── webApp/               # Wasm host of the web console (WebConsoleApp)
-├── mobileWebApp/         # Wasm host of the mobile app in the browser, for testing
-│   └── workbench/        # Simulated device, XForms editor, and sample data tools around it
-├── balloonFormApp/       # Standalone Wasm form runner for KML placemark balloons (on shared/core and shared/ui only)
-└── devTools/
-    └── launchpad/        # Local dev launchpad for the server, web console, mobile app, and Spanner emulator
-```
+- **Top-level directory index**: [`README.md`](../../../README.md#directory-structure)
+- **Shared KMP modules & layering**: [`shared/README.md`](../../../shared/README.md)
+- **Per-module package inventories**: [`shared/app/README.md`](../../../shared/app/README.md), [`shared/web/README.md`](../../../shared/web/README.md), [`shared/mobile/README.md`](../../../shared/mobile/README.md), and each other subdirectory's `README.md`
+- **Gradle module graphs, boundary rationale, and enforcement**: [modules.md](modules.md)
 
 Dependencies point from the hosts inwards: `webApp` → `shared/web` → `shared/app`;
 `androidApp`, `iosApp`, and `mobileWebApp` (with `workbench`) → `shared/mobile` →

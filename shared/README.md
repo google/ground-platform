@@ -25,14 +25,16 @@ Collect One platform applications (`androidApp`, `iosApp`, `webApp`,
 
 | Directory | Gradle project | Targets | Description |
 | :--- | :--- | :--- | :--- |
-| [`protos/`](protos/) | *(Proto3 Schemas)* | All Platforms | Canonical `.proto` definitions for forms (`openforis.collectone.v1.forms`), survey configuration (`openforis.collectone.v1.survey`), and operational records (`openforis.collectone.v1.data`). |
-| [`core/`](core/) | `:shared:core` | JVM, iOS, JS, WasmJS | Pure KMP domain, serialization (XForms XML, TextProto, Proto3 JSON), XPath 1.0 + XForms evaluator, and 5-stage reactive `FormEngine` (no UI/Compose or Android dependencies; Android consumes the JVM target). |
-| [`ui/`](ui/) | `:shared:ui` | Android/JVM, iOS, JS, WasmJS | Shared Compose Multiplatform theme (`AppTheme`), design tokens, and form rendering library (`MobileFormRunner`, `FormRunnerViewModel`, `QuestionControlCard`, and `ControlWidget`). |
-| [`map/`](map/) | `:shared:map` | Android/JVM, iOS, WasmJS | Compose Multiplatform map (`AppMap`): immutable `MapContent`, hoisted `MapCameraState`, typed `MapEvent`s, and per-platform native renderers behind a single `expect`. No domain dependencies. |
-| [`map/geometry/`](map/geometry/) | `:shared:map:geometry` | Android/JVM, iOS, WasmJS | The map's geometry types (`LatLng`, `LngLatBounds`, `Geometry`) in pure Kotlin, without Compose, so `:shared:app:domain` can use them. `:shared:map` re-exports them. |
-| [`app/`](app/) | `:shared:app` (+ subprojects) | Android/JVM, WasmJS, iOS (opt-in) | Shared application core split by layer (`domain`, `data`, `resources`, `ui-common`, feature modules, and session shell/composition root) used by both mobile and web apps. |
-| [`web/`](web/) | `:shared:web` (+ subprojects) | JVM (tests), WasmJS | Web console domain, resources, feature modules, `WebAppState`, and `WebConsoleApp()` root hosted by `webApp`. |
-| [`mobile/`](mobile/) | `:shared:mobile` | Android/JVM, WasmJS, iOS (opt-in) | Shared mobile application module containing mobile-specific services (`services/`) and mobile Compose screens/ViewModels (`ui/`) shared across `androidApp`, `iosApp`, and `mobileWebApp` (local storage and sync live in `shared/app/data`). Exports the unified `AppMobile` XCFramework for Xcode. |
+| [`protos/`](protos/README.md) | *(Proto3 Schemas)* | All Platforms | Canonical `.proto` contracts for common primitives, forms, surveys, operational data, organizations, libraries, Earth Engine expressions, sync, feedback, and client state. |
+| [`assets/`](assets/README.md) | *(Static Assets)* | All Platforms | Canonical global library `.textproto` seeds (`assets/library/`) and shared visual brand assets. |
+| [`core/`](core/README.md) | `:shared:core` | JVM, iOS, JS, WasmJS | Pure KMP runtime: XForms/TextProto/JSON serialization, XPath 1.0 + XForms evaluator, reactive `FormEngine`, sparse mutations, sampling, GeoID/KML, and impact calculations (no UI/Compose or Android dependencies; Android consumes the JVM target). |
+| [`ui/`](ui/README.md) | `:shared:ui` (+ `testing`) | Android/JVM, iOS, JS, WasmJS | Shared Compose Multiplatform theme (`AppTheme`), design tokens, form runners (`MobileFormRunner`, `CompactFormRunner`), and example form fixtures (`:shared:ui:testing`). |
+| [`map/`](map/README.md) | `:shared:map` (+ `geometry`) | Android/JVM, iOS, WasmJS | Compose Multiplatform map (`AppMap`) with per-platform native renderers and Compose-free geometry types in [`map/geometry/`](map/geometry/) (`:shared:map:geometry`). |
+| [`app/`](app/README.md) | `:shared:app` (+ subprojects) | Android/JVM, WasmJS, iOS (opt-in) | Shared client application core split by Clean Architecture layer (`domain`, `data`, `resources`, `ui-common`), feature modules, test fixtures, and session shell/composition root. |
+| [`web/`](web/README.md) | `:shared:web` (+ subprojects) | JVM (tests), WasmJS | Web Console shell (`WebConsoleApp()`), web domain, resources, shared UI, page feature modules, and test fixtures hosted by `webApp`. |
+| [`mobile/`](mobile/README.md) | `:shared:mobile` | Android/JVM, WasmJS, iOS (opt-in) | Shared mobile screens, navigation, services (`ConnectivityMonitor`), and `MobileApp()` root shared across `androidApp`, `iosApp`, and `mobileWebApp`. Exports `AppMobile` XCFramework for Xcode. |
+
+See [`docs/technical/client/modules.md`](../docs/technical/client/modules.md) for the enforced Gradle dependency graphs across `shared/app` and `shared/web`.
 
 ## Dependency Layering
 

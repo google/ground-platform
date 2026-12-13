@@ -26,122 +26,27 @@ for **Collect One**.
 
 ## Directory Structure
 
-```text
-├── shared/                      # All shared multiplatform schemas & modules
-│   ├── protos/                  # Protocol Buffer (.proto) schemas (forms, survey, data)
-│   ├── core/                    # Pure KMP runtime library (JVM, iOS, JS, WasmJS)
-│   ├── ui/                      # Shared Compose theme & form runner widgets (Android/JVM, iOS, JS, WasmJS)
-│   ├── map/                     # Shared map rendering (Mapbox) & geometry
-│   ├── app/                     # Shared UI state, ViewModels & components for the mobile and web apps (Android/JVM, WasmJS)
-│   │   ├── domain/              # Shared domain models, repository interfaces & use cases (pure Kotlin)
-│   │   └── data/                # Shared data layer: local store (SQLDelight), sync, remote & device clients
-│   ├── web/                     # Web console pages, state & WebConsoleApp() root (JVM for tests, WasmJS)
-│   └── mobile/                  # Mobile app screens, state & MobileApp() root (Android/JVM, WasmJS; iOS opt-in)
-│       └── src/commonMain/.../mobile/
-│           ├── ui/              # Mobile screens, ViewModels & navigation
-│           ├── data/            # Reserved for mobile-only persistence (README only; storage lives in shared/app data/)
-│           └── services/        # Mobile-only host services (ConnectivityMonitor; sync lives in shared/app data/sync/)
-├── androidApp/                  # Runnable Android app wrapper (APK/AAB) -> depends on shared/mobile
-├── iosApp/                      # Runnable iOS Xcode app wrapper (opt-in via -Pcollectone.ios=true) -> embeds shared/mobile
-├── webApp/                      # Runnable Web Console app (Wasm)        -> depends on shared/web
-├── mobileWebApp/                # Runnable mobile app for the browser (Wasm) -> depends on shared/mobile
-│   └── workbench/               # Simulated device, XForms editor & sample data tools around the mobile app
-├── balloonFormApp/              # Standalone form runner for KML placemark balloons (Wasm) -> depends on shared/core & shared/ui
-├── server/                      # Backend server (Kotlin/JVM; gRPC + gRPC-Web, invite emails, FCM, Cloud Run)
-├── devTools/
-│   └── launchpad/               # Browser page for starting, stopping & watching local services
-├── e2eTests/                    # Golden-screenshot tests of the web console & mobile app (Playwright)
-└── docs/                        # System architecture & Protocol Buffer data model specifications
-```
+Each subdirectory documents its own internal modules, packages, and commands in
+its local `README.md`:
 
-### Shared Modules ([`shared/`](shared/))
+| Directory | Purpose |
+| :--- | :--- |
+| [`shared/`](shared/README.md) | Shared Protocol Buffer schemas, assets, and Kotlin/Compose Multiplatform modules (`protos`, `assets`, `core`, `ui`, `map`, `app`, `web`, `mobile`) |
+| [`androidApp/`](androidApp/README.md) | Thin Android application wrapper (APK/AAB) hosting `MobileApp()` from `shared/mobile` |
+| [`iosApp/`](iosApp/README.md) | Thin iOS Xcode / SwiftUI wrapper (opt-in via `-Pcollectone.ios=true`) embedding `AppMobile.framework` from `shared/mobile` |
+| [`webApp/`](webApp/README.md) | Thin Kotlin/Wasm Web Console host (`WebConsoleApp()` from `shared/web`); also bundles `balloonFormApp` under `/balloon/` |
+| [`mobileWebApp/`](mobileWebApp/README.md) | Kotlin/Wasm mobile app in the browser (`MobileApp()`), with its simulated device `workbench/` for testing and UX review |
+| [`balloonFormApp/`](balloonFormApp/README.md) | Standalone Kotlin/Wasm form runner embedded in KML placemark balloons (depends only on `:shared:core` and `:shared:ui`) |
+| [`server/`](server/README.md) | Kotlin/JVM backend (`c1-server`): gRPC / gRPC-Web services, Cloud Spanner store, invite emails, FCM tickles, Earth Engine & Whisp clients, and `/debug` inspectors |
+| [`devTools/`](devTools/README.md) | Local development tooling, including the [`launchpad/`](devTools/launchpad/README.md) orchestration dashboard |
+| [`e2eTests/`](e2eTests/README.md) | Playwright headless Chromium golden-screenshot integration tests against production Wasm bundles and a local server |
+| [`buildLogic/`](buildLogic/README.md) | Gradle convention plugins (`collectone.*`), shared `detekt` rules, and repository formatting/hygiene scripts |
+| [`docs/`](docs/README.md) | Product requirements, UX guidelines, technical architecture, and Protocol Buffer specs — new contributors can start with the [**Engineering Onboarding Guide**](docs/technical/onboarding.md) |
 
--   **[`shared/protos/`](shared/protos/)**: Protocol Buffer (`proto3`) schema
-    definitions for forms (`FormDef`, `RecordInstance`, `RecordSchema`,
-    `FieldBinding`), survey configurations (`SurveyDef`, `AclEntry`), and
-    entity/submission/audit records.
--   **[`shared/core/`](shared/core/)**: Pure Kotlin Multiplatform runtime
-    library (`:shared:core`) targeting JVM, iOS, JS
-    (IR), and WasmJS:
-    -   **XForms XML, TextProto & JSON Serialization**
-        (`org.openforis.collectone.core.forms.serialization`): Bidirectional
-        conversion between XForms XML (`<h:html>` and `<data>`),
-        `openforis.collectone.v1.forms` Protocol Buffer messages, Protocol Buffer Text
-        Format (`textproto`), and Canonical Proto3 JSON (`ProtoJsonSerializer`).
-    -   **XPath 1.0 + XForms Engine**
-        (`org.openforis.collectone.core.forms.xpath`): Full AST compiler and
-        evaluator for XForms expressions against strongly-typed
-        `RecordInstance` and `FormDef` models.
-    -   **Dynamic Form State Model & Evaluation Engine**
-        (`org.openforis.collectone.core.forms.engine` &
-        `org.openforis.collectone.core.forms.model`): Immutable runtime UI state
-        model (`FormState`, `ComponentState`) and reactive 5-stage evaluation
-        engine (`FormEngine`, `FormSession`, `CompiledForm`) for dynamic
-        repeats, calculations, relevance, constraints, cascading `itemset`s,
-        translations, and XForms Entities.
--   **[`shared/ui/`](shared/ui/)**: Compose Multiplatform UI library
-    (`:shared:ui`, package
-    `org.openforis.collectone.ui`) targeting Web (`js` / `wasmJs`),
-    Android/JVM (`jvm`), and iOS (`iosArm64` / `iosSimulatorArm64`). Provides
-    shared Material 3 theming (`AppTheme`) and the single-question-per-screen
-    form experience (`MobileFormRunner`, `FormRunnerViewModel`,
-    `QuestionControlCard`, and `ControlWidget`).
--   **[`shared/app/`](shared/app/)**: Shared application modules targeting
-    Android/JVM and WasmJS, split by layer
-    ([module graph](docs/technical/client/modules.md)): the domain model
-    (`:shared:app:domain`), the data layer and platform clients
-    (`:shared:app:data`), and the UI state, ViewModels, and components that
-    the mobile app and the web console share (`:shared:app`). Test fixtures
-    for them and their dependents are in `shared/app/testing/`
-    (`:shared:app:testing`).
--   **[`shared/mobile/`](shared/mobile/)**: Shared Mobile application module
-    (`:shared:mobile`) targeting Android/JVM and WasmJS, with iOS
-    opt-in (`-Pcollectone.ios=true`). Contains the mobile Compose screens &
-    ViewModels (`ui/`) shared identically by `androidApp` and `iosApp`, and the
-    `ConnectivityMonitor` interface each host implements (`services/`).
-    Local persistence and offline sync live in `shared/app/data`; `data/` is
-    reserved for mobile-only persistence and holds only a README. Exports the
-    `AppMobile` XCFramework for Xcode.
-
-### Platform Applications & Tools
-
--   **[`androidApp/`](androidApp/)**: Thin Android application entry point that
-    hosts `MobileApp()` from `shared/mobile`.
--   **[`iosApp/`](iosApp/)**: Thin Xcode / SwiftUI application entry point that
-    embeds `AppMobile.framework` from `shared/mobile` (opt-in in Gradle via
-    `-Pcollectone.ios=true`; see [`iosApp/README.md`](iosApp/README.md) for
-    macOS Xcode / `xcodegen` setup and simulator/device `.ipa` builds).
--   **[`shared/web/`](shared/web/)**: Web console module
-    (`:shared:web`): the console's pages, `WebAppState`, and the
-    `WebConsoleApp()` root, built on `shared/app`.
--   **[`webApp/`](webApp/)**: Collect One Web Console application (`wasmJs`) for
-    survey administration, map management, and data exploration. A thin host
-    for `WebConsoleApp()` from `shared/web`.
--   **[`mobileWebApp/`](mobileWebApp/)**: The mobile app (`MobileApp()`)
-    running in the browser with Kotlin/Wasm, inside a simulated device
-    workbench by default or full-window with `?chrome=0`, for testing without
-    an Android or iOS build. The workbench lives in its `workbench/` library.
-    The web console and the mobile app are independent Wasm apps, even when
-    they're hosted on the same site.
--   **[`balloonFormApp/`](balloonFormApp/)**: Standalone Kotlin/Wasm form
-    runner (`:balloonFormApp`) embedded in KML placemark balloons, such as
-    those of Google Earth Web. It depends only on `:shared:core` and
-    `:shared:ui`, so the local database and the map stay out of its binary.
-    The `webApp` build bundles it under `/balloon/`.
--   **[`server/`](server/)**: Kotlin/JVM backend server serving the Collect One
-    survey, organization, library, data, geo-data, and sync RPCs over native
-    gRPC and gRPC-Web, plus in-process transactional invitation emails and FCM
-    topic tickles. The web console and mobile apps sync from it; see its README
-    for running it locally and deploying it to Cloud Run.
--   **[`devTools/launchpad/`](devTools/launchpad/)**: Browser page for starting,
-    stopping, and watching the server, web console, and mobile app (plus the
-    Spanner emulator) during local development.
--   **[`e2eTests/`](e2eTests/)**: Golden-screenshot integration tests that drive
-    the production builds of the web console and the mobile app in headless
-    Chromium against a local server.
--   **[`docs/`](docs/)**: Comprehensive architectural design and data model
-    documentation — new contributors can start with the
-    [**Engineering Onboarding Guide**](docs/technical/onboarding.md).
+See [`shared/README.md`](shared/README.md) for the shared KMP module breakdown
+and dependency layering, and
+[`docs/technical/client/modules.md`](docs/technical/client/modules.md) for the
+enforced Gradle module graphs across `shared/app` and `shared/web`.
 
 ## Mental Model & Terminology Mapping to XForms
 

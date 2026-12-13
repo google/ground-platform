@@ -12,6 +12,7 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
+-->
 
 # Collect One Web Console Module
 
@@ -31,44 +32,30 @@ The pages and their behavior are described in
 ## Modules and Packages (`org.openforis.collectone.web`)
 
 The console is split into Gradle modules (see
-[`docs/technical/client/modules.md`](../../docs/technical/client/modules.md#web-console-modules)).
-Packages keep their names across modules.
+[`docs/technical/client/modules.md`](../../docs/technical/client/modules.md#web-console-modules)
+for the enforced dependency graph and boundary rationale). Packages keep their
+names across modules:
 
--   **`:shared:web`** (this directory), the console shell: `WebConsoleApp.kt`
-    (`WebConsoleApp()`, theme and routing), the navigation (`navigation/`),
-    `ui/WebAppState` (the session state and actions only the web console uses,
-    and the store of the ViewModels its pages share), `ui/WebSessionViewModels.kt`
-    (`ProvideWebSession`, `sessionViewModel()`), the dashboard
-    (`ui/dashboard/`, with `ui/datacollection/` and `ui/map/`), the header
-    (`ui/header/`), onboarding (`ui/onboarding/`), and `di/` (`webModules`,
-    `webViewModelModule`, which includes each feature's Koin module).
--   **[`domain/`](domain/)** (`:shared:web:domain`): domain models and use
-    cases only the web console uses (organizations directory, impact
-    summaries, survey outcome prompts, sample plot generation, map layer
-    import, survey editor mutations and wizard rules, and the organization,
-    library, collaborator, concept search, survey lifecycle, and impact use
-    cases). Pure Kotlin; builds only on `:shared:app:domain`.
--   **[`resources/`](resources/)** (`:shared:web:resources`): the console's
-    strings in all 9 locales and their generated `Res` accessors.
--   **[`ui-common/`](ui-common/)** (`:shared:web:ui-common`): shared
-    composables and browser bridges (`ui/common/`), the text mappers of the web
-    domain (`ui/text/`), and the survey outcome card (`ui/surveyoutcome/`).
--   **Feature modules**, each with its ViewModel, UI state, views, tests, and
-    Koin module (in `di/`): [`formeditor/`](formeditor/),
-    [`surveyeditor/`](surveyeditor/), [`wizard/`](wizard/),
-    [`surveys/`](surveys/), [`organization/`](organization/),
-    [`impact/`](impact/) (with the impact PDF report in `client/pdf/`), and
-    [`timeseries/`](timeseries/).
+| Module | Directory | Packages (`org.openforis.collectone.web.…`) & Contents |
+| :--- | :--- | :--- |
+| `:shared:web:domain` | [`domain/`](domain/) | `domain.*`: web-only editor models (including `DataTableImporter.kt` and `MapLayerImporter.kt` in `domain.model.editor`), use cases, and `SurveyDraftEditingRepository` / `OpenOrganizationRepository` contracts. Pure Kotlin (no Compose). |
+| `:shared:web:resources` | [`resources/`](resources/) | Web console strings in all 9 locales and their generated `Res` accessors (`resources`); no Kotlin code. |
+| `:shared:web:ui-common` | [`ui-common/`](ui-common/) | `ui.common` (shared composables and browser bridges), `ui.text` (web domain text mappers, including `ImpactText.resolve`), `ui.surveyoutcome` (survey outcome card). |
+| `:shared:web:formeditor` | [`formeditor/`](formeditor/) | `ui.formeditor`: `FormEditorViewModels` (`FormEditorViewModel`, `FormQuestionsViewModel`, `FormChoicesViewModel`, `FormConceptLinkViewModel`, `FormSaveToViewModel`, `FormPreviewViewModel`), `FormEditorUiState`, and Form editor views (instantiated by Survey editor and Organization Templates tab; no Koin module). |
+| `:shared:web:surveyeditor` | [`surveyeditor/`](surveyeditor/) | `ui.surveyeditor`: `SurveyEditorViewModels` (`SurveyEditorViewModel`, `SurveyDetailsViewModel`, `SurveyFormsViewModel`, `SurveyDatasetsViewModel`, `SurveySharingViewModel`), `SurveyAreaEditorViewModel`, `SurveyEditorUiState`, and Survey editor views; `data.repository`: `InMemorySurveyDraftEditingRepository`; `di.surveyEditorModule`. |
+| `:shared:web:wizard` | [`wizard/`](wizard/) | `ui.wizard`: `CreateSurveyWizardViewModel`, `WizardSessionViewModel`, `WizardOverviewViewModel`, `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, `WizardSharingViewModel`, `CreateSurveyWizardUiState`, and wizard steps; `data.repository`: `WizardSessionRepository`, `WizardDraftSeeder`; `di.wizardModule`. |
+| `:shared:web:surveys` | [`surveys/`](surveys/) | `ui.surveys`: Surveys page, survey cards, create-survey dialog, `SurveyOutcomePromptViewModel`; `di.surveysModule`. |
+| `:shared:web:organization` | [`organization/`](organization/) | `ui.organization`: `OrganizationViewModel`, `OrganizationMembersViewModel`, `OrganizationImageryViewModel`, `OrganizationLibraryViewModel`, `OrganizationNoticeText.kt`, and Organizations, Organization, and Admin panel pages (Admin tabs: `MobileClientVersionPane`, `cost` with `CostControlsPane`/`CostTrackingPane`, `feedback` with `FeedbackReviewPane`/`FeedbackReportCard`/`GitHubFeedbackIssueUrl.kt`); `data.repository`: `InMemoryOpenOrganizationRepository`; `di.organizationModule`. |
+| `:shared:web:impact` | [`impact/`](impact/) | `ui.impact`: `ImpactViewModel`, `ImpactUiState`, Impact page; `client.pdf`: `ImpactPdfReports`; `di.impactModule`. |
+| `:shared:web:timeseries` | [`timeseries/`](timeseries/) | `ui.timeseries`: `TimeSeriesViewModel`, `TimeSeriesUiState`, Time series panel; `client.timeseries`: `PlotImageryRepository`; `di.timeSeriesModule`. |
+| `:shared:web` | this directory | Console shell: `WebConsoleApp`, `destinations`, `navigation`, `ui.shell` (`WebAppState`, `WebShellViewModel`, session ViewModels), `ui.common` (`WebFeedbackHost`, `WebFeedbackDialog`), `ui.dashboard`, `ui.header`, `ui.onboarding`, `ui.datacollection`, and `di` (`webModules`, `webViewModelModule`). |
+| `:shared:web:testing` | [`testing/`](testing/) | Test fixtures: Survey and Form editor ViewModel builders/fakes (`SurveyEditorTestSupport`, `SurveyLifecycleFixture`). |
 
 `ModuleGraphTest` (in `jvmTest`) pins what each web module builds on.
 `LayerDependencyArchitectureTest` checks every web module: no `app.data`
 imports, a pure `domain/`, views that reach neither `app.client` nor importers,
 each ViewModel and UI state in its feature's package, and no imports of the
 mobile app or the workbench.
-
-The `:shared:web:testing` subproject holds test fixtures for the web modules'
-tests (`SurveyEditorTestSupport`, `SurveyLifecycleFixture`); it builds on
-`:shared:web:surveyeditor`.
 
 ## Building and Testing
 

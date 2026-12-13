@@ -18,9 +18,16 @@
 
 A reusable **Compose Multiplatform** UI library
 ([`org.openforis.collectone.ui`](src/commonMain/kotlin/org/openforis/collectone/ui/README.md))
-for rendering and executing ProtoForms / XForms definitions one question at
-a time across **Android (`jvm`)**, **iOS (`iosArm64`, `iosSimulatorArm64`)**,
-and **Web (`js`, `wasmJs`)**.
+providing Collect One's Material Design 3 theme (`AppTheme`, `AppFixedColors`,
+`SurfaceAlphas`), typography (`third_party/` Google Sans Flex and Google Sans
+Code fonts), and form runners (`MobileFormRunner`, `CompactFormRunner`) across
+**Android (`jvm`)**, **iOS (`iosArm64`, `iosSimulatorArm64`)**, and **Web
+(`js`, `wasmJs`)**.
+
+The sibling subproject [`testing/`](testing/) (`:shared:ui:testing`, building
+on `:shared:core`) holds the shared example forms (`WorkbenchExampleForm`,
+`ExampleFormsCatalog.kt`) used by tests and by the `mobileWebApp` workbench's
+XForms presets.
 
 
 ## Overview

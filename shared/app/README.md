@@ -18,28 +18,29 @@
 
 `shared/app` holds the code that the mobile app and the web
 console share: the domain model, the data layer, device and network clients,
-and the UI pieces both apps use. It targets Android, JVM, and WasmJS. iOS
-targets will be added when iOS work resumes.
+and the UI pieces both apps use. It targets Android, JVM, and WasmJS, with
+opt-in iOS targets enabled via `-Pcollectone.ios=true`.
 
 It is split into Gradle modules along its layers, and its presentation layer by
 feature, so the compiler keeps them apart (see
-[`docs/technical/client/modules.md`](../../docs/technical/client/modules.md)):
+[`docs/technical/client/modules.md`](../../docs/technical/client/modules.md) for
+the enforced dependency graph and boundary rationale):
 
-| Module | Directory | Holds |
+| Module | Directory | Packages (`org.openforis.collectone.app.…`) & Contents |
 | :--- | :--- | :--- |
-| `:shared:app:domain` | [`domain/`](domain/) | `domain/`: pure Kotlin, no Compose |
-| `:shared:app:data` | [`data/`](data/) | `data/`, `client/`, and the data-layer Koin graph in `di/` |
-| `:shared:app:resources` | [`resources/`](resources/) | The UI strings of all 9 locales and their `Res` accessors |
-| `:shared:app:ui-common` | [`ui-common/`](ui-common/) | `ui/text/`, `ui/common/`, `ui/navigation/`, and the ViewModel helpers in `ui/viewmodel/` |
-| `:shared:app:map` | [`map/`](map/) | The survey map feature (`ui/map/`) and its Koin module |
-| `:shared:app:datacollection` | [`datacollection/`](datacollection/) | The data collection feature (`ui/datacollection/`), the PDF report rendering (`client/pdf/`), and its Koin module |
-| `:shared:app:dashboard` | [`dashboard/`](dashboard/) | The dashboard feature (`ui/dashboard/`) and its Koin module |
-| `:shared:app:onboarding` | [`onboarding/`](onboarding/) | The onboarding feature (`ui/onboarding/`) and its Koin module |
-| `:shared:app:settings` | [`settings/`](settings/) | The settings feature (`ui/settings/`) and its Koin module |
-| `:shared:app:listsearch` | [`listsearch/`](listsearch/) | The list search feature (`ui/listsearch/`) and its Koin module |
-| `:shared:app` | this directory | The session shell (`ui/session/`) and the rest of `di/` |
-| `:shared:app:testing` | [`testing/`](testing/) | Data-level test fixtures |
-| `:shared:app:ui-testing` | [`ui-testing/`](ui-testing/) | App-level test fixtures (the assembled session) |
+| `:shared:app:domain` | [`domain/`](domain/) | `domain.*`: models, repository interfaces (`SelectionRepository`, `NavigationRepository`, …), use cases, `DomainError`, `DomainMessage`, editor models and XForms generation. Pure Kotlin (no Compose). |
+| `:shared:app:data` | [`data/`](data/) | `data.*` (repository implementations, `LocalStore` and SQLDelight database, sync engine, gRPC remote, mappers), `client.*` (device and platform clients), `logging` (`configureAppLogging`), data-layer Koin graph in `di/` (`AppConfig`, `platformModule`, `dataModule`, `UserDataSynchronizer`, `BackendErrorMonitor`), and browser SQLite worker (`web/sqlite-worker/`). No Compose. |
+| `:shared:app:resources` | [`resources/`](resources/) | UI strings of all 9 locales (`src/commonMain/composeResources`) and their generated `Res` accessors (`resources`); no Kotlin code. |
+| `:shared:app:ui-common` | [`ui-common/`](ui-common/) | `ui.text` (domain text mappers, `UiText`, `DeviceCoordinatesFormat.kt`), `ui.common` (shared composables, foreground platform bridges, media capture JS bridge, `PlatformMediaPlayback.kt`, `ScreenshotCodec.kt`), `ui.navigation` (navigation models and labels), `ui.viewmodel` (saved state and scope helpers). |
+| `:shared:app:map` | [`map/`](map/) | `ui.map`: `SurveyMapViewModel` (`SurveyMapSession`, `SurveyMapData`, `SurveyMapUiStateBuilder`), `SurveyMapWayfindingViewModel`, `SurveyMapImageryViewModel` (`OverlayTileUrlRefresher`), action interfaces, UI states, map views/content builders, `WayfindingBadges`; `di.mapModule`. |
+| `:shared:app:datacollection` | [`datacollection/`](datacollection/) | `ui.datacollection`: `DataCollectionViewModel` (`DataCollectionSession`, `DataCollectionUiStateBuilder.kt`), `RecordSharingViewModel` (`RecordShareActions`), form (`form`), record details (`entity`, `submissions`, `whisp`), media previews (`media`: `MediaFieldPreview.kt`, `MediaFieldRef.kt`), searchable list (`searchablelist`), and form-overlay map views; `client.pdf` (`RecordPdfReportExporter`, `RecordPdfReports`, `PdfReportLayout`, `PdfReportStrings`, `PdfDocumentWriter`); `di.dataCollectionModule`. |
+| `:shared:app:dashboard` | [`dashboard/`](dashboard/) | `ui.dashboard`: `DashboardViewModel` (`DashboardSession`), `DashboardSurveysViewModel`, `DashboardExportsViewModel`, `UploadsViewModel`, and their UI states; `di.dashboardModule` (no views). |
+| `:shared:app:onboarding` | [`onboarding/`](onboarding/) | `ui.onboarding`: `OnboardingViewModel` (`SurveyDirectorySearch`, `OnboardingSurveyFilter.kt`) and `OnboardingUiState`; `di.onboardingModule` (no views). |
+| `:shared:app:settings` | [`settings/`](settings/) | `ui.settings`: `SettingsViewModel`, `SettingsUiState`, `LanguageSelection.kt`; `di.settingsModule` (no views). |
+| `:shared:app:listsearch` | [`listsearch/`](listsearch/) | `ui.listsearch`: `ListSearchViewModel`, `ListSearchUiState`; `di.listSearchModule` (no views). |
+| `:shared:app` | this directory | Session shell (`ui.session`: `SessionCoordinator`, `SurveyRecordsUiStates`, backend/sync banners, developer sign-in dialog), `ui.AppViewModels`, and the rest of `di` (`domainModule`, `appModules`, `AppDataHolder`). |
+| `:shared:app:testing` | [`testing/`](testing/) | Data-level test fixtures: sample stores, `SeedUserDataService`, sample data, seeds (`data/seed/`), editor samples, and fakes. |
+| `:shared:app:ui-testing` | [`ui-testing/`](ui-testing/) | App-level test fixtures: `sampleDataHolder`, `TestAppSession`, ViewModel builders/fakes, and Koin graph assertions. |
 
 Packages are the same in every module, so imports don't say which module a
 class is in.
@@ -58,8 +59,9 @@ workbench sets on any session (`InitialSyncRepository`, `SyncStatusSimulator`).
     interfaces, and use cases. Pure Kotlin with no Compose, data, or platform
     imports.
 -   **`data/`** (`:shared:app:data`): Repository implementations, data sources
-    (local store, remote, device), the SQLDelight database, and sample data
-    (`data/seed/`). Only `data/` and `di/` may import `data.*`.
+    (local store, remote, device), the SQLDelight database, mappers, and sync
+    engine (sample data and seeds live in `:shared:app:testing`, enforced by
+    `SampleDataGuardrailTest`). Only `data/` and `di/` may import `data.*`.
 -   **`client/`** (`:shared:app:data`): Platform clients (auth, location,
     network, PDF export, places search), with `expect`/`actual` implementations
     in `src/<platform>Main/`. The PDF report rendering (`client/pdf/`

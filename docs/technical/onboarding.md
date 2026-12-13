@@ -144,22 +144,11 @@ flowchart TD
 
 ### Repository Layout
 
-| Path | Purpose |
-| :--- | :--- |
-| [`shared/protos/`](../../shared/protos/) | Protocol Buffer (`proto3`) contracts for shared primitives (`common/`), forms, surveys, ACLs, organizations, operational data, libraries, Earth Engine expressions, sync RPCs, in-app feedback (`feedback/`), and client/seed state (`userdata/`) |
-| [`shared/assets/`](../../shared/assets/) | Canonical global library `.textproto` seeds (`shared/assets/library/`) and shared visual brand assets |
-| [`shared/core/`](../../shared/core/) | Pure KMP runtime (`commonMain` → JVM 17, iOS, JS, WasmJS): XForms XML/TextProto/JSON codecs, XPath 1.0 compiler & evaluator, reactive `FormEngine`, sparse proto mutations, sampling engine, and KML generation |
-| [`shared/ui/`](../../shared/ui/) | Material Design 3 `AppTheme` (`Google Sans Flex` & `Google Sans Code`), shared XForms UI runners (`MobileFormRunner`, `CompactFormRunner`), and example form fixtures (`:shared:ui:testing`) |
-| [`shared/map/`](../../shared/map/) | Mapbox map rendering (`:shared:map`) and Compose-free spatial primitives (`:shared:map:geometry`: `LatLng`, `LngLatBounds`, `Geometry`) |
-| [`shared/app/`](../../shared/app/) | Shared client application split by Clean Architecture layer (`domain`, `data`, `resources`, `ui-common`), feature (`map`, `datacollection`, `dashboard`, `onboarding`, `settings`, `listsearch`), and test fixtures (`testing`, `ui-testing`) |
-| [`shared/web/`](../../shared/web/) | Web Console shell (`:shared:web`), web domain (`:shared:web:domain`), shared web UI/resources (`resources`, `ui-common`), page feature modules (`wizard`, `surveyeditor`, `formeditor`, `surveys`, `organization`, `impact`, `timeseries`), and test fixtures (`testing`) |
-| [`shared/mobile/`](../../shared/mobile/) | Mobile navigation, offline maps management, settings, and `MobileApp()` root shared across Android, iOS, and Mobile Web |
-| [`server/`](../../server/) | Single-binary Kotlin/JVM backend (`c1-server`), Cloud Spanner store, Earth Engine & Whisp clients, transactional invite emails, FCM publisher, and `/debug` web inspectors |
-| [`webApp/`](../../webApp/), [`mobileWebApp/`](../../mobileWebApp/), [`balloonFormApp/`](../../balloonFormApp/) | Thin Kotlin/Wasm browser hosts for the Web Console, Mobile Web (+ `workbench/`), and Google Earth KML balloons |
-| [`androidApp/`](../../androidApp/), [`iosApp/`](../../iosApp/) | Thin native mobile wrappers hosting `MobileApp()` (iOS builds are opt-in via `-Pcollectone.ios=true`) |
-| [`devTools/launchpad/`](../../devTools/launchpad/) | Zero-dependency Node.js local orchestration dashboard (`devTools/launchpad.sh`) |
-| [`e2eTests/`](../../e2eTests/) | Playwright headless Chromium golden-screenshot integration suite running production Wasm bundles against `c1-server` and the Spanner emulator |
-| [`buildLogic/`](../../buildLogic/) | Gradle convention plugins (`collectone.*`) centralizing KMP targets, Wire descriptors, `detekt`, `Kover`, and Wasm bundling |
+Detailed directory and module breakdowns live with the code they describe rather than being repeated here:
+
+- **Top-level directories** (`shared/`, platform hosts, `server/`, `devTools/`, `e2eTests/`, `buildLogic/`, `docs/`): [`README.md`](../../README.md#directory-structure) — each entry links to that directory's `README.md`.
+- **Shared KMP modules & layering** (`protos/`, `assets/`, `core/`, `ui/`, `map/`, `app/`, `web/`, `mobile/`): [`shared/README.md`](../../shared/README.md).
+- **Enforced client Gradle module graphs & boundaries**: [Client Modules](client/modules.md).
 
 ## Shared Client Architecture (Kotlin Multiplatform)
 

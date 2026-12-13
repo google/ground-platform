@@ -140,21 +140,28 @@ which also enables the iOS targets of `shared/app`.
 
 ## Internal Package Structure (`org.openforis.collectone.mobile`)
 
+-   **Root (`MobileApp.kt`, `MobileAppSession.kt`, `MobileLaunch.kt`, `MobileLaunchViewModel.kt`, `SurveyLinks.kt`)**:
+    Entry-point composable (`MobileApp()`), session wiring, deep-link handling,
+    and launch version checks.
+-   **`di/`**: Mobile Koin modules (`MobileModules.kt`: `mobileModules`,
+    `mobileViewModelModule`).
+-   **`services/`**: Mobile host service interfaces (`ConnectivityMonitor.kt`).
+    Location, storage, and push clients live in `shared/app/data` (`app.client`).
 -   **`data/`**: Reserved for mobile-only local persistence; it holds only a
-    README today. The local store, outbox and sync engine live in `shared/app`
-    (`app.data`).
--   **`services/`**: Reserved for mobile-specific background services; it holds
-    only a README today. Location, storage and push clients live in
-    `shared/app` (`app.client`).
--   **`ui/`**: Mobile Compose screens (map home screen, survey picker drawer,
-    sync status bottom sheet, form data collection host), navigation graph, and
-    screen ViewModels.
--   **`src/androidMain/`**: Android-specific `actual` implementations
-    (permissions, FusedLocationProvider, WorkManager sync).
--   **`src/iosMain/`**: iOS-specific `actual` implementations (`CoreLocation`,
-    `BGTaskScheduler`) and `MainViewController()` (`ComposeUIViewController`)
-    exported as the unified `AppMobile.framework` consumed by
-    [`../../iosApp/`](../../iosApp/).
+    README today. The local store, outbox, and sync engine live in
+    `shared/app/data` (`app.data`).
+-   **`ui/`**: Mobile Compose screens, navigation graph, and ViewModels
+    (`MobileAppState`, `MobileShellViewModel`, `about/`, `common/`, `debug/`,
+    `drawer/`, `feedback/`, `navigation/`, `offlinemaps/`, `onboarding/`,
+    `permissions/`, `settings/`, `state/`, `surveys/`, `uploads/`, `version/`).
+-   **Platform source sets**:
+    -   `src/androidMain/`, `src/jvmMain/`, `src/wasmJsMain/`: Platform
+        `actual` implementations for feedback screen capture (`ScreenCapture`).
+    -   `src/iosMain/`: `MainViewController()` (`ComposeUIViewController`),
+        `AppMobileSyncIos` (Koin & sync/logging bootstrap for Xcode),
+        `AlwaysOnlineConnectivityMonitor`, and `ScreenCapture.ios.kt`, exported
+        as the unified `AppMobile.framework` consumed by
+        [`../../iosApp/`](../../iosApp/README.md).
 
 ## Building and Testing
 
