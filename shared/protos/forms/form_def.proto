@@ -1,0 +1,63 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.forms;
+
+import "google/protobuf/any.proto";
+import "shared/protos/forms/model_def.proto";
+import "shared/protos/forms/view_def.proto";
+
+option java_package = "org.openforis.collectone.proto.forms";
+
+// Top-level form definition encapsulating schema, logic, translations, and user
+// interface layout.
+message FormDef {
+  // Globally unique identifier for this form definition across all versions.
+  string form_id = 1;
+
+  // Human-readable title of the form displayed in client form listings and
+  // header bars.
+  string title = 2;
+
+  // Version string (e.g. "2026090901") used for tracking revisions and
+  // submission compatibility.
+  string version = 3;
+
+  // Default language code matching an entry in ModelDef.translations (e.g.
+  // "English", "es-MX").
+  string default_language = 4;
+
+  // Data model defining schemas, instances, field bindings, translations,
+  // actions, and submission settings.
+  ModelDef model = 5;
+
+  // View presentation hierarchy defining controls, groups, repeats, and display
+  // order.
+  ViewDef view = 6;
+
+  // Typed extension payloads for custom, vendor, or experimental form-level
+  // metadata. Clients are expected to preserve all metadata and extension
+  // payloads even if they do not support all features of the XForms specification.
+  // Not yet supported by the client codecs: reading and writing `Any` payloads
+  // needs a type registry, so ProtoJSON and textproto drop them, and
+  // `ProtoFieldCoverageTest` excludes them from field coverage.
+  repeated google.protobuf.Any custom_extensions = 7;
+
+  // Display order of this form within its parent survey (0-based).
+  int32 sort_order = 8;
+}
