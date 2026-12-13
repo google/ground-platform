@@ -17,7 +17,7 @@
 # Open Foris Collect One Terminology & Cross-Platform Parity
 
 Authors: [Gino Miceli](https://github.com/gino-m) \
-Last modified: 2026-10-14
+Last modified: 2026-12-13
 
 ## Overview & Mental Model
 
@@ -82,7 +82,7 @@ The following matrix maps Open Foris Collect One terminology against industry-st
 | **Questionnaire** | **Form** | **Survey** / **Survey Questions** | **Form** | **Form** | `survey` sheet | **Form** | **Survey Definition** | **Job** | `openforis.collectone.v1.forms.FormDef` |
 | **Question Section / Card** | **Group** *(rendered as **Card** in web/desktop)* | **Survey Card** | **Group** (`field-list`) | **Group** | `begin group` / `end group` | **Group** / **Page** | **Form Section** | *(N/A)* | `openforis.collectone.v1.forms.GroupDef` |
 | **Individual Entry** | **Question** | **Question** | **Question** | **Question** | Row in `survey` sheet | **Question** | **Node Definition (Attribute)** | **Task** | `openforis.collectone.v1.forms.FieldBinding` & control |
-| **Fixed Guidance / Note** | **Note** *(form-level) / **Survey Guide** (survey-level)* | **Interpretation Key** / **Learning Material** | **Note** | **Note** | `note` question type | **Note** | **Description / Instructions** | **Instructions** | `openforis.collectone.v1.forms.NoteDef` & `SurveyDef` docs |
+| **Fixed Guidance / Note** | **Note** *(form-level) / **Survey Guide** (survey-level)* | **Interpretation Key** / **Learning Material** | **Note** | **Note** | `note` question type | **Note** | **Description / Instructions** | **Instructions** | `openforis.collectone.v1.forms.ControlDef` (read-only `CONTROL_INPUT` with `FieldBinding.read_only = true`, or `CONTROL_TRIGGER`) & `SurveyDef` docs |
 | **Data Record** | **Submission** | **Plot Interpretation** / **Sample Labels** | **Submission** | **Submission** / **Record** | Submission XML / Instance | **Response** / **Feature** | **Record** | **Submission** | `openforis.collectone.v1.data.SubmissionRecord` |
 | **Spatial Master Dataset** | **Map layer** | **Plots** (with Sub-Plot Samples) | **Entity List** (Spatial) | **Dynamic Data Attachment** (Spatial) | `entities` sheet + CSV / GeoJSON | **Hosted Feature Layer** | **Sampling Design** (Spatial) | **Data collection site** (LOI) | `EntityDatasetDef (type = GEOSPATIAL)` |
 | **Non-Spatial Master Dataset** | **Data table** | *(N/A)* | **Entity List** (Tabular) | **Dynamic Data Attachment** (CSV) | `entities` sheet / `select_one_from_file` | **Table** | **Code List** / **Taxonomy** | *(N/A)* | `EntityDatasetDef (type = TABULAR)` |
@@ -91,8 +91,8 @@ The following matrix maps Open Foris Collect One terminology against industry-st
 | **Conditional Follow-up** | **Conditional Question (Skip Logic)** | **Parent / Child Question** | **Skip Logic** (`relevant`) | **Skip Logic** | `relevant` expression | **Skip Logic** | **Applicable Condition** | *(N/A)* | `FieldBinding.relevant_expression` |
 | **Data Quality Rules** | **Validation Rules** | **Survey Rules** *(Sum, Matching Sums, Incompatible, Range, Regex)* | **Constraints** (`constraint`) | **Validation Criteria** | `constraint` + `constraint_message` | **Constraint** | **Validation Rule** | *(N/A)* | `FieldBinding.constraint_expression` |
 | **Choice Map Color** | **Option Color** | **Answer Color Swatch** | *(Styled via external SVG/CSS)* | *(N/A)* | `color` property | *(N/A)* | *(N/A)* | *(N/A)* | `ChoiceItem.properties["color"]` |
-| **Survey Geography** | **Survey Area** *(place name & bounds; AOI in sample designer)* | **Area of Interest (AOI)** | *(N/A)* | *(N/A)* | *(N/A)* | **Study Area** | **Boundary (AOI)** | *(N/A)* | `SurveyDef.survey_area` & `SampleDesignConfig.aoi` |
-| **Historical Image Analysis** | **Time Series & Imagery** | **Geo-Dash** | *(N/A)* | *(N/A)* | *(N/A)* | *(N/A)* | **Collect Earth / TimeSync** | *(N/A)* | `MapConfig.imagery_analytics` |
+| **Survey Geography** | **Survey Area** *(place name & bounds; AOI in sample designer)* | **Area of Interest (AOI)** | *(N/A)* | *(N/A)* | *(N/A)* | **Study Area** | **Boundary (AOI)** | *(N/A)* | `MapConfig.survey_area` (summarized on `SurveyOverview.survey_area`) & `SamplingDesign.area_ref` |
+| **Historical Image Analysis** | **Time Series & Imagery** | **Geo-Dash** | *(N/A)* | *(N/A)* | *(N/A)* | *(N/A)* | **Collect Earth / TimeSync** | *(N/A)* | `GeoDataService` (`GetPlotStatistics`, `GetPlotTimeSeries`, `GetSceneTileUrl`) |
 | **Multi-Analyst Quality Control** | **Consensus & Disagreement Review** | **Convergence of Evidence** (Peer Consensus & SoT) | *(External analysis)* | *(N/A)* | *(N/A)* | *(N/A)* | **Data Quality Assessment** | *(N/A)* | Multi-`SubmissionRecord` consensus evaluation |
 | **Concurrent Disconnected Edits** | **Offline Sync Conflict Queue** | *(N/A — Web only)* | **Server Conflict Resolution** | *(N/A)* | *(N/A)* | *(N/A)* | *(N/A)* | *(N/A)* | Operational write-collision queue |
 
@@ -149,4 +149,4 @@ To align with both CEO and enterprise field governance, Open Foris Collect One a
 2. **`PUBLISHED`**: Active and live for data collection (mobile sync and web interpretation).
 3. **`CLOSED`**: Data collection concluded; read-only; visible on active lists and reporting dashboards, but rejecting new submissions.
 4. **`ARCHIVED`**: Hidden from default active lists; permanently preserved for long-term historical records and auditability.
-5. **`DELETED`**: Soft-deleted; stored in 30-day recovery trash before purge.
+5. **`DELETED`**: Soft-deleted; stored in 30-day recovery trash before purge (`SurveyState.DELETED` is a server-only tombstone on `SurveyOverview.state`, while clients move surveys to Trash via `SurveyDef.trash_time`).

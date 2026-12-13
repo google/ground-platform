@@ -59,14 +59,20 @@ flowchart TD
 
 ## Resolution
 
-When a survey is opened in the Survey Designer, its **resolved library** is
-computed as follows:
+When a survey is opened in the Web Console, its **resolved library** is
+computed client-side by `ResolveLibraryUseCase` as follows:
 
 *   **Survey in an organization**: the organization's entries, followed by the
     global entries, minus any global templates or Purpose Packs the
     organization has hidden (see
-    [Templates and Purpose Packs](02-templates-and-purpose-packs.md#hiding-global-entries)).
+    [Templates and Purpose Packs](02-templates-and-purpose-packs.md#hiding-global-entries)),
+    also hiding global Purpose Packs whose templates are all hidden.
 *   **Personal survey (no organization)**: global entries only.
+
+> **Note on `LibraryService.GetResolvedLibrary`:** The server RPC merges the
+> global `"All users"` bundle followed by the organization's bundle without
+> filtering `hidden_global_entry_ids`; clients apply the full ordering and
+> hiding rules locally via `ResolveLibraryUseCase`.
 
 The following rules keep resolution simple and unambiguous:
 
@@ -82,8 +88,9 @@ The following rules keep resolution simple and unambiguous:
     Editors can copy the referenced concepts into the new organization's
     library to resolve them.
 
-The library is used only by the Web Console's Survey Designer, which is
-online-only. Mobile clients never load the library; they only carry concept
+The library is loaded only by the Web Console (online-only) — in the Survey
+Designer as well as in Dashboard exports (export profiles) and Impact
+dashboards. Mobile clients never load the library; they only carry concept
 references embedded in forms, which the form engine ignores at runtime.
 
 ## Permissions
@@ -91,16 +98,21 @@ references embedded in forms, which the form engine ignores at runtime.
 | Library | Who can edit | Notes |
 | :--- | :--- | :--- |
 | Organization library | Active `MANAGER` members of the organization | Same role that manages members and imagery sources |
-| Global library ("All users") | Active `MANAGER` members of "All users" | These Managers are the deployment's platform admins |
+| Global library ("All users") | Active `MANAGER` members of "All users" | These Managers are the deployment's platform administrators |
 
 "All users" membership has the following special rules:
 
 *   **Implicit membership**: every user is implicitly a read-only member of "All
     users". Users cannot leave, request to join, or be invited with the `MEMBER`
     role, and the organization is not listed in the public directory.
-*   **Limited scope**: "All users" Managers curate global library entries and
-    platform-wide imagery sources only. The role grants no access to other
-    organizations' surveys or data.
+*   **Platform administrator scope**: active `MANAGER` members of "All users"
+    have `isAdmin = true` across the server and clients, granting full platform
+    administrator privileges — including `SURVEY_ORGANIZER` (`OWNER`) access on
+    every survey (across all organizations and personal accounts), management of
+    every organization, read access to every library, curation of global library
+    entries and platform-wide imagery sources, and management of platform-wide
+    `QuotaLimits`, `OrganizationCreationPolicy`, `ClientVersionPolicy`, and
+    `FeedbackService` report triage.
 *   **Bootstrap**: the first "All users" Manager is set by deployment
     configuration. After that, the standard invitation flow and the rule that
     the last Manager cannot be removed or demoted apply.
@@ -109,10 +121,11 @@ references embedded in forms, which the form engine ignores at runtime.
 
 ## Lifecycle and Auditing
 
-*   Concepts and Purpose Packs carry a `status` (`DRAFT`, `STABLE`,
-    `DEPRECATED`). New global entries start as `DRAFT` and are published
-    explicitly. Deprecated entries are hidden from pickers and autocomplete,
-    while existing references keep working.
+*   All four library entry types (`ConceptDef`, `FormTemplateDef`,
+    `PurposePackDef`, and `ExportProfileDef`) carry a `LibraryStatus status`
+    (`DRAFT`, `STABLE`, `DEPRECATED`). New global entries start as `DRAFT` and
+    are published explicitly. Deprecated entries are hidden from pickers and
+    autocomplete, while existing references keep working.
 *   All library mutations are recorded in the audit log
     ([Audit Records and Provenance](../data/03-audit-records.md)).
 *   On a new deployment, the global library is bootstrapped from the seed files
@@ -131,11 +144,17 @@ Library schemas reside under `shared/protos/library/` in the
     `CodeListItem`, `Aggregation`, `PrivacyClass`, `Pillar`, and
     `LibraryStatus`.
 *   **`library/template.proto`**: `FormTemplateDef`.
-*   **`library/purpose_pack.proto`**: `PurposePackDef` and `ExportProfileDef`.
+*   **`library/purpose_pack.proto`**: `PurposePackDef`, `StarterTemplateDef`,
+    and `ExportProfileDef`.
 *   **`library/library_settings.proto`**: `OrganizationLibrarySettings`.
 *   **`library/library_bundle.proto`**: `LibraryBundle`, a set of entries
     exchanged as one unit: the top-level message of each seed file, and of
     library imports and exports.
+*   **`library/library_service.proto`**: `OrganizationLibraryRecord` (combining
+    a `LibraryBundle`, `OrganizationLibrarySettings`, monotonic `version`,
+    `is_deleted`, and `commit_timestamp`), `LibraryMutation`, and the
+    `LibraryService` gRPC service (`GetLibrary`, `GetResolvedLibrary`,
+    `ListLibraries`, `SearchConcepts`, and `MutateLibrary`).
 
 ```protobuf
 message LibraryBundle {
@@ -149,10 +168,19 @@ message LibraryBundle {
 `LibraryTextProtoSerializer` (in `shared/core`) reads and writes bundles and
 library settings as Protocol Buffer Text Format.
 
-Entries are stored as per-organization collections
-(`organizations/{organization_id}/concepts`, `/form_templates`,
-`/purpose_packs`, `/export_profiles`) rather than inline on `Organization`, so
-organization documents stay small.
+On the server (`server/src/main/resources/spanner/schema.sql`), each
+organization's library is stored in Cloud Spanner rather than inline on
+`Organization`:
+
+*   **`OrganizationLibraries`** (`PRIMARY KEY (OrganizationId), INTERLEAVE IN
+    PARENT Organizations ON DELETE CASCADE`): stores one
+    `OrganizationLibraryRecord` proto column per organization alongside its
+    commit timestamp (`CommitTs`).
+*   **`LibraryConcepts`** (`PRIMARY KEY (OrganizationId, ConceptId), INTERLEAVE
+    IN PARENT OrganizationLibraries ON DELETE CASCADE`): fans out each
+    library's `ConceptDef` entries in the same transaction with a
+    `LibraryConceptsSearch` substring search index to serve
+    `LibraryService.SearchConcepts`.
 
 ## Specification Index
 

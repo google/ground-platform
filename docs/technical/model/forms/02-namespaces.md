@@ -48,6 +48,7 @@ package openforis.collectone.v1.forms;
 Standard types are imported from canonical protobuf repositories rather than
 ad-hoc schema URLs:
 
+*   `google/protobuf/any.proto` for typed extension payloads (`custom_extensions`).
 *   `google/protobuf/timestamp.proto` for UTC timestamps and date-times.
 *   `google/type/date.proto` for calendar dates.
 *   `google/type/timeofday.proto` for time values without dates.
@@ -56,43 +57,64 @@ ad-hoc schema URLs:
 
 In legacy XML XForms, multiple namespaces were required due to historical
 evolution (`http://openrosa.org/javarosa` with prefix `jr:`,
-`http://openrosa.org/xforms` with prefix `orx:`, and
-`http://www.opendatakit.org/xforms` with prefix `odk:`).
+`http://openrosa.org/xforms` with prefix `orx:`,
+`http://www.opendatakit.org/xforms` with prefix `odk:`,
+`http://www.opendatakit.org/xforms/entities` with prefix `entities:`, and
+`http://www.w3.org/2001/xml-events` with prefix `ev:`).
 
 In ProtoForms, these concepts are first-class, strongly typed fields within the
 unified schema:
 
-Legacy XML Attribute / Element | Legacy Namespace Prefix | ProtoForms Message & Field
------------------------------- | ----------------------- | --------------------------
-`orx:version`                  | `orx`                   | `FormDef.version`
-`orx:meta/instanceID`          | `orx`                   | `ModelDef.primary_instance.metadata.instance_id_field`
-`jr:preload`                   | `jr`                    | `FieldBinding.preload.type`
-`jr:preloadParams`             | `jr`                    | `FieldBinding.preload.param`
-`jr:constraintMsg`             | `jr`                    | `FieldBinding.constraint_message`
-`jr:requiredMsg`               | `jr`                    | `FieldBinding.required_message`
-`jr:count`                     | `jr`                    | `RepeatDef.count_expression`
-`jr:noAddRemove`               | `jr`                    | `RepeatDef.no_add_remove`
-`orx:max-pixels`               | `orx`                   | `FieldBinding.max_pixels`
-`orx:auto-send`                | `orx`                   | `SubmissionConfig.auto_send`
-`orx:auto-delete`              | `orx`                   | `SubmissionConfig.auto_delete`
-`odk:rank`                     | `odk`                   | `ControlDef.type = CONTROL_RANK`
-`odk:tick-interval`            | `odk`                   | `RangeConfig.tick_interval`
+| Legacy XML Attribute / Element | Legacy Namespace Prefix | ProtoForms Message & Field |
+| ------------------------------ | ----------------------- | -------------------------- |
+| `orx:version` | `orx` | `FormDef.version` |
+| `orx:meta/instanceID` | `orx` | `RecordMetadata.instance_id` (and `FieldBinding` with `field_path: "meta/instanceID"`) |
+| `jr:preload` | `jr` | `FieldBinding.preload` (`PreloadType`) |
+| `jr:preloadParams` | `jr` | `FieldBinding.preload_param` |
+| `jr:constraintMsg` | `jr` | `FieldBinding.constraint_message` |
+| `jr:requiredMsg` | `jr` | `FieldBinding.required_message` |
+| `jr:prefix`, `jr:delimiter`, `jr:smsTag` | `jr` | `RecordSchema.sms_prefix`, `RecordSchema.sms_delimiter`, `FieldBinding.sms_tag` |
+| `jr:count` | `jr` | `RepeatDef.count_expression` |
+| `jr:noAddRemove` | `jr` | `RepeatDef.no_add_remove` |
+| `orx:max-pixels` | `orx` | `FieldBinding.max_pixels` |
+| `orx:auto-send` | `orx` | `SubmissionConfig.auto_send` |
+| `orx:auto-delete` | `orx` | `SubmissionConfig.auto_delete` |
+| `odk:client-editable` | `odk` | `SubmissionConfig.client_editable` |
+| `odk:xforms-version` | `odk` | `ModelDef.xforms_version` |
+| `odk:rank` | `odk` | `ControlDef.type = CONTROL_RANK` |
+| `odk:tick-interval` | `odk` | `RangeConfig.tick_interval` |
+| `odk:setgeopoint` | `odk` | `ActionDef` (`type = ACTION_SET_GEOPOINT`) |
+| `entities:entities-version` | `entities` | `ModelDef.entities_version` |
+| `entities:saveto` | `entities` | `FieldBinding.entity_saveto` |
+| `ev:event` | `ev` | `ActionDef.events` |
 
 ## Custom Options and Extension Ranges
 
-For proprietary or third-party features, ProtoForms recommends
-[Protocol Buffer Options](https://protobuf.dev/programming-guides/proto3/#customoptions)
-and extension ranges. This guarantees that custom metadata remains strictly
-typed and discoverable without risking collisions with core specification
-fields.
+All ProtoForms schemas use `syntax = "proto3"`, which does not support proto2
+message extension ranges (`extensions ...`). For proprietary or third-party
+features, ProtoForms instead supports two proto3 mechanisms:
+
+*   **[Protocol Buffer Custom Options](https://protobuf.dev/programming-guides/proto3/#customoptions)**:
+    Schema-level annotations defined by extending `google.protobuf.*Options` in
+    downstream `.proto` files.
+*   **Typed `custom_extensions` (`repeated google.protobuf.Any`)**: Extension
+    payload fields declared on `FormDef`, `ModelDef`, `FieldBinding`, and
+    `ControlDef` (note: current client codecs drop `custom_extensions` because
+    `Any` requires a type registry; see
+    [Experimental Features](13-experimental.md)).
 
 ## Foreign Namespaces
 
-Attributes on `<bind>` in any other XML namespace (another tool's extension, or
-Collect One's own `http://openforis.org/collect-one/xforms` namespace with
-prefix `collectone:`) are not dropped: they are preserved as
-`FieldBinding.foreign_attributes` and re-declared on the root element on
-serialization. See [Foreign Attributes](04-bindings.md#foreign-attributes).
-Collect One always writes the `collectone:` namespace; on import it also accepts
-the legacy Ground namespace (`http://groundplatform.org/xforms`, prefix
-`ground:`) so forms exported by Ground keep working.
+Unmodeled attributes in any non-XForms XML namespace (another tool's extension,
+or Collect One's own `http://openforis.org/collect-one/xforms` namespace with
+prefix `collectone:`) as well as unprefixed unknown attributes (such as
+`saveIncomplete` or `rows`, stored with an empty `namespace_uri`) are not
+dropped: they are preserved as `repeated ForeignAttribute foreign_attributes` on
+`ModelDef`, `FieldBinding`, `ControlDef`, `GroupDef`, and `RepeatDef`, and
+foreign namespaces are re-declared on the root element on serialization.
+Unmodeled elements inside `<h:body>` (or nested groups/repeats) are preserved
+verbatim in `ViewComponent.raw_element` (`RawXmlElement`). See
+[Foreign Attributes](04-bindings.md#foreign-attributes). Collect One always
+writes the `collectone:` namespace; on import it also accepts the legacy Ground
+namespace (`http://groundplatform.org/xforms`, prefix `ground:`) so forms
+exported by Ground keep working.

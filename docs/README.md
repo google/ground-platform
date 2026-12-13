@@ -77,6 +77,10 @@ open-source platform.
     -   [`testing.md`](technical/testing.md): Testing guide covering how to run
         and write tests, golden screenshots, guardrail tests, test coverage,
         and continuous integration.
+    -   [`sync-engine.md`](technical/sync-engine.md): Offline-first
+        synchronization architecture covering sparse mutations, outbox
+        coalescing, batched `SyncChanges`, rebasing, media uploads, and
+        stateless FCM topic tickles.
     -   [`backend/impact-aggregation.md`](technical/backend/impact-aggregation.md):
         Design for the impact aggregation job and the optional Earth Engine
         spatial overlay pipeline (deduplication, thresholds, attribution score,
@@ -93,6 +97,13 @@ open-source platform.
         Content-Security-Policy of the web console, the mobile web app, and the
         Google Earth balloon form: what is enforced, what is report-only and
         why, and how to add a host.
+    -   [`client/local-data-store.md`](technical/client/local-data-store.md):
+        Local data store design (`LocalStore`, `InMemoryLocalStore`,
+        `PersistentLocalStore`, and SQLDelight sync-state schema).
+    -   [`client/modules.md`](technical/client/modules.md): Gradle module graph
+        and Clean Architecture boundaries across `shared/app` and `shared/web`.
+    -   [`client/web-console.md`](technical/client/web-console.md): Web Console
+        routes, page features, and shared module mapping.
     -   [`model/`](technical/model/README.md): Protocol Buffer data model
         overview.
         -   [`forms/`](technical/model/forms/00-introduction.md): ProtoForms
@@ -102,7 +113,8 @@ open-source platform.
             ACL/quotas.
         -   [`data/`](technical/model/data/01-entity-records.md): Operational
             entity, submission, and audit record specifications, plus
-            [impact events and survey outcomes](technical/model/data/04-impact-events.md).
+            [impact events and survey outcomes](technical/model/data/04-impact-events.md)
+            and [vector geometry](technical/model/data/05-geometry.md).
         -   [`library/`](technical/model/library/00-introduction.md):
             Organization libraries—concepts (the dictionary), form templates,
             Purpose Packs, and export profiles.
@@ -120,7 +132,7 @@ details.
 
 -   **Data tables / Map layers = Current State (Persistent Master Data)**: Flat,
     stateful master datasets (`EntityDatasetDef` / `EntityRecord`) where each
-    row represents a real-world object (site, plot, asset, or participant).
+    row represents a real-world object (plot, parcel, asset, or participant).
 -   **Forms = Transactions / Events (Encounter Logs)**: Questionnaires
     (`FormDef`) filled out in the field. Completed submissions
     (`SubmissionRecord` / `RecordInstance`) are immutable event records
@@ -130,20 +142,20 @@ details.
 
 -   **Automatic Provisioning**: Creating a new spatial form in the Survey
     Designer automatically provisions a backing `EntityDatasetDef` and
-    configures `EntityDeclaration(action = CREATE)` with `save_to` bindings so
-    every submission appends a new Entity on the map.
+    configures `EntityDeclaration` (`create_condition = "true()"`) with
+    `save_to` bindings so every submission appends a new Entity on the map.
 -   **Live Schema Sync**: Adding, renaming, or removing top-level questions in
     the Form Designer automatically synchronizes `FieldBinding.entity_saveto`
     and `EntityDatasetDef.properties`.
 -   **Multi-Form Follow-Ups**: Subsequent forms in the same survey can target an
-    existing `EntityDatasetDef` (`action = UPDATE` / `UPSERT`) via
+    existing `EntityDatasetDef` (`update_condition = "true()"`, or both
+    `create_condition` and `update_condition`) via
     `select_one_from_file <table_name>.csv`.
 
 ### Map UI & Field Workflow (Entity-Only Map)
 
 -   **Entities Only on the Map**: The map exclusively renders **Map features**
-    (`GEOSPATIAL` Entity Lists), never separate raw submission geometry
-    layers.
--   **Submissions in the Site Timeline**: Tapping a site marker opens its
+    (`GEOSPATIAL` Map layers), never separate raw submission geometry layers.
+-   **Submissions in the Feature Timeline**: Tapping a map feature opens its
     current status card, chronological `SubmissionRecord` history, and available
-    follow-up actions (e.g., `[ + Inspect Site ]`, `[ + Update Info ]`).
+    follow-up actions (e.g., `[ + Inspect Plot ]`, `[ + Update Info ]`).

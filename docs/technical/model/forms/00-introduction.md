@@ -61,10 +61,20 @@ loading, editing, and saving form definitions and records:
 *   **Clients are expected to preserve all metadata even if they do not support
     all features of the XForms specification.** For example, Collect One does
     not encrypt submission payloads and does not support SMS submission, but
-    must still
-    preserve `SubmissionConfig.base64_rsa_public_key`, SMS
-    prefixes/delimiters/tags, preload parameters, and custom extension payloads
-    (`custom_extensions`) when reading and writing form definitions.
-*   Unrecognized fields and extension payloads (`google.protobuf.Any`) should be
-    retained intact across round trips so downstream tools and XForms-compatible
-    services continue to function without data loss.
+    still preserves `SubmissionConfig.base64_rsa_public_key`, SMS
+    prefixes/delimiters/tags, and preload parameters when reading and writing
+    form definitions.
+*   **XML-level round-trip preservation** is implemented using
+    `ForeignAttribute` (`foreign_attributes` on `ModelDef`, `FieldBinding`,
+    `ControlDef`, `GroupDef`, and `RepeatDef`) for unmodeled attributes and
+    `RawXmlElement` (`ViewComponent.raw_element`) for unmodeled body elements,
+    so downstream tools and XForms-compatible services continue to function
+    without data loss.
+*   **`custom_extensions` (`google.protobuf.Any`)**: While `FormDef`,
+    `ModelDef`, `FieldBinding`, and `ControlDef` declare `repeated
+    google.protobuf.Any custom_extensions` fields in the schema, the current
+    client codecs (`ProtoJsonSerializer`, `TextProtoSerializer`, and
+    `XFormsXmlSerializer`) drop `custom_extensions` because decoding and
+    encoding `Any` payloads requires a type registry. For XML-level extensions
+    that must round-trip today, use `foreign_attributes` or
+    `ViewComponent.raw_element`.

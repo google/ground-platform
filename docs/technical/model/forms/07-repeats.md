@@ -19,20 +19,41 @@
 Repeats represent sections or question sequences that can be collected multiple
 times in a form.
 
-In Protocol Buffers, repeats correspond directly to `repeated` message fields in
-the generated data model, providing native list semantics and type safety
-without XML cloning workarounds:
+In ProtoForms, repeats are modeled without per-form code generation or protobuf
+reflection. In the schema (`RecordSchema`), a repeat is declared as a
+`FieldDefinition` with `type: TYPE_MESSAGE` and `is_repeated: true`. At runtime,
+its collected entries are stored in `RecordInstance.data` inside a `RecordNode`
+under `FieldValue.repeat_value` (`RecordNodeList`):
 
-```protobuf
-syntax = "proto3";
-
-message FormRecord {
-  repeated Person person = 1;
-  RecordMetadata meta = 2;
-
-  message Person {
-    string name = 1;
-    string relationship = 2;
+```textproto
+# Populated repeat entries inside RecordInstance.data
+data {
+  fields {
+    key: "person"
+    value {
+      repeat_value {
+        nodes {
+          fields {
+            key: "name"
+            value { scalar_value { string_value: "Ada" } }
+          }
+          fields {
+            key: "relationship"
+            value { scalar_value { string_value: "head" } }
+          }
+        }
+        nodes {
+          fields {
+            key: "name"
+            value { scalar_value { string_value: "Grace" } }
+          }
+          fields {
+            key: "relationship"
+            value { scalar_value { string_value: "spouse" } }
+          }
+        }
+      }
+    }
   }
 }
 ```
@@ -44,10 +65,11 @@ In the `view` definition, a repeat is configured with a `RepeatDef` component:
 
 model {
   primary_instance {
-    fields {
-      name: "person"
-      type: REPEAT
-      nested_fields {
+    record_schema {
+      fields {
+        name: "person"
+        type: TYPE_MESSAGE
+        is_repeated: true
         fields {
           name: "name"
           type: TYPE_STRING
@@ -55,7 +77,6 @@ model {
         fields {
           name: "relationship"
           type: TYPE_STRING
-          default_value: "spouse"
         }
       }
     }
@@ -107,7 +128,8 @@ engines support several controls:
     `count_expression: "/data/hh_size"`). The form engine dynamically resizes the list
     of repeats to match the evaluated integer value.
 3.  **Pre-populated Repeats**: The form definition can include initial default
-    repeat instances in `primary_instance.default_repeats`.
+    repeat instances in `primary_instance.default_values` using
+    `FieldValue.repeat_value` (`RecordNodeList`).
 
 ```textproto
 view {
@@ -144,30 +166,49 @@ view {
 
 ## Default Values and Templates
 
-In ProtoForms, default values for newly added repeat instances are specified
-directly within the repeat field definitions in `primary_instance`:
+Initial pre-populated repeat instances are declared in
+`primary_instance.default_values` using `repeat_value` (`RecordNodeList`):
 
 ```textproto
-fields {
-  name: "person"
-  type: REPEAT
-  nested_fields {
+primary_instance {
+  record_schema {
     fields {
-      name: "name"
-      type: STRING
+      name: "person"
+      type: TYPE_MESSAGE
+      is_repeated: true
+      fields {
+        name: "name"
+        type: TYPE_STRING
+      }
+      fields {
+        name: "relationship"
+        type: TYPE_STRING
+      }
     }
+  }
+  default_values {
     fields {
-      name: "relationship"
-      type: STRING
-      default_value: "spouse"
+      key: "person"
+      value {
+        repeat_value {
+          nodes {
+            fields {
+              key: "relationship"
+              value { scalar_value { string_value: "spouse" } }
+            }
+          }
+        }
+      }
     }
   }
 }
 ```
 
-Whenever a user or expression adds a new `Person` instance, `relationship`
-initializes to `"spouse"` and `name` initializes empty. Actions triggered by
-`EVENT_NEW_REPEAT` can also dynamically calculate initial values (see
+`FieldDefinition` does not carry a per-field `default_value`; when a user or
+`count_expression` adds a new repeat instance at runtime, the engine initializes
+its child fields blank according to `record_schema`. To assign static or
+calculated initial values whenever a new repeat instance is inserted, attach
+`ActionDef` rules triggered by `EVENT_REPEAT_INSERT` (see
 [Events and Actions](08-events.md#events-and-actions)).
 
 ## Conditional Repeats and References Within an Entry

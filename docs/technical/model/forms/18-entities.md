@@ -27,79 +27,84 @@ forms can query, create, update, or synchronize offline.
     create, or update.
 -   **Dataset**: A collection of Entities sharing the same schema.
 -   **Entity Property**: A named attribute belonging to an Entity.
--   **Entity Action**: An operation executed upon submission finalization
-    (`CREATE`, `UPDATE`, `UPSERT`).
+-   **Create / Update Conditions**: Boolean expressions (`create_condition` and
+    `update_condition` on `EntityDeclaration`) determining whether a submission
+    creates a new entity, updates an existing entity, or both.
 -   **Offline Entity Sync**: Distributed optimistic concurrency using
     `base_version`, `trunk_version`, and `branch_id`.
 
 ## Entity Declaration Schema
 
 Entities are declared using `EntityDeclaration` messages in `ModelDef.entities`
-or attached to repeating containers:
+(`shared/protos/forms/model_def.proto`):
 
 ```protobuf
 syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
+// Offline synchronization and optimistic concurrency metadata for an entity.
+message EntitySyncMetadata {
+  // Expression evaluating to the base server version number of the entity
+  // being updated.
+  string base_version_expression = 1;
+
+  // Expression evaluating to whether this update builds upon a local offline
+  // branch rather than the latest server head.
+  string trunk_version_expression = 2;
+
+  // Expression evaluating to the local branch ID for offline entity updates.
+  string branch_id_expression = 3;
+}
+
+// Mapping between a form field and a property in an Entity Dataset.
+message EntityPropertyMapping {
+  // Destination property name in the Entity Dataset.
+  string entity_property = 1;
+
+  // Source field path in the form primary instance.
+  string source_field_path = 2;
+
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `entity_property` when unset).
+  string id = 3;
+}
+
+// Configuration declaring how a form submission creates or updates an entity
+// in a persistent server-side or offline Entity Dataset.
 message EntityDeclaration {
-  // Target dataset name (e.g., "clinics", "water_points").
+  // Name of the target Entity Dataset (e.g., "trees", "households").
   string dataset = 1;
 
-  enum EntityAction {
-    ENTITY_ACTION_UNSPECIFIED = 0;
-    CREATE = 1;
-    UPDATE = 2;
-    UPSERT = 3;
-  }
+  // Expression evaluating to the globally unique UUID of the entity being
+  // created or updated.
+  string entity_id_expression = 2;
 
-  // Primary action to perform on form submission.
-  EntityAction action = 2;
+  // Expression evaluating to the human-readable label of the entity.
+  string label_expression = 3;
 
-  // Field reference or expression resolving to the RFC 4122 v4 UUID.
-  string id_expression = 3;
+  // Boolean expression determining whether a new entity should be created upon
+  // submission.
+  string create_condition = 4;
 
-  // Expression computing the human-readable entity label.
-  string label_expression = 4;
-
-  // Boolean condition expression determining whether the entity operation executes.
-  string condition_expression = 5;
+  // Boolean expression determining whether an existing entity should be updated
+  // upon submission.
+  string update_condition = 5;
 
   // Offline optimistic locking and multi-branch synchronization metadata.
   EntitySyncMetadata sync_metadata = 6;
 
-  // Explicit mapping of dataset property names to form field paths.
+  // Explicit mappings transferring form fields to entity dataset properties.
   repeated EntityPropertyMapping property_mappings = 7;
 
-  // Stable identifier for sparse mutation upserts and deletions (defaults to `dataset`).
+  // Stable identifier for sparse mutation addressing (defaults to `dataset`
+  // when unset).
   string id = 8;
-}
-
-message EntitySyncMetadata {
-  // Expression resolving to the revision number observed by the client.
-  string base_version_expression = 1;
-
-  // Expression resolving to the server-provided trunk version.
-  string trunk_version_expression = 2;
-
-  // Expression resolving to the client offline branch UUID.
-  string branch_id_expression = 3;
-}
-
-message EntityPropertyMapping {
-  // Destination property name in the dataset.
-  string property_name = 1;
-
-  // Source field path in the primary instance record.
-  string source_field_path = 2;
-
-  // Stable identifier for sparse mutation upserts and deletions (defaults to `property_name`).
-  string id = 3;
 }
 ```
 
 Alternatively, field bindings in `ModelDef.bindings` can specify `entity_saveto`
-directly:
+directly (excerpt from `FieldBinding` in `shared/protos/forms/field_binding.proto`):
 
 ```protobuf
 message FieldBinding {
@@ -114,6 +119,7 @@ message FieldBinding {
   string required_message = 9;
   string sms_tag = 10;
   string entity_saveto = 11;
+  // ...
 }
 ```
 
@@ -140,10 +146,9 @@ model {
   # Generate UUID upon form creation
   actions {
     events: [EVENT_INSTANCE_FIRST_LOAD]
-    target_ref: "clinic_id"
-    set_value {
-      value_expression: "uuid()"
-    }
+    type: ACTION_SET_VALUE
+    target_field: "clinic_id"
+    value_expression: "uuid()"
   }
 
   # Map field values to entity properties
@@ -153,10 +158,9 @@ model {
   # Declare entity creation
   entities {
     dataset: "clinics"
-    action: CREATE
-    id_expression: "clinic_id"
+    entity_id_expression: "clinic_id"
     label_expression: "facility_name"
-    condition_expression: "true()"
+    create_condition: "true()"
   }
 }
 ```
@@ -193,13 +197,13 @@ model {
 
   entities {
     dataset: "clinics"
-    action: UPDATE
-    id_expression: "target_clinic"
-    label_expression: "concat(bed_count, ' beds - ', instance('clinics')/root/item[name=target_clinic]/facility_name)"
+    entity_id_expression: "target_clinic"
+    label_expression: "concat(bed_count, ' beds - ', instance('clinics')/root/item[name = /clinic_capacity_update/target_clinic]/facility_name)"
+    update_condition: "true()"
     sync_metadata {
-      base_version_expression: "instance('clinics')/root/item[name=target_clinic]/__version"
-      trunk_version_expression: "instance('clinics')/root/item[name=target_clinic]/__trunkVersion"
-      branch_id_expression: "instance('clinics')/root/item[name=target_clinic]/__branchId"
+      base_version_expression: "instance('clinics')/root/item[name = /clinic_capacity_update/target_clinic]/__version"
+      trunk_version_expression: "instance('clinics')/root/item[name = /clinic_capacity_update/target_clinic]/__trunkVersion"
+      branch_id_expression: "instance('clinics')/root/item[name = /clinic_capacity_update/target_clinic]/__branchId"
     }
   }
 }
@@ -222,8 +226,10 @@ Entity datasets are bound via `secondary_instances`:
 
 ## Entities in Repeats and Groups
 
-ProtoForms allows `EntityDeclaration` within repeat blocks
-(`RepeatDef.entities`), enabling a single submission to create or update
-multiple entities (e.g., registering multiple family members or multiple field
-assets within a single interview). Property mappings inside repeated containers
-resolve relative to each repeat instance.
+In the current ProtoForms schema (`model_def.proto` and `view_def.proto`),
+`EntityDeclaration` is modeled only at the top level via `ModelDef.entities`;
+`RepeatDef` does not carry an `entities` field. Top-level declarations can
+reference fields inside non-repeated groups via slash-separated paths (for
+example, `group_name/field_name`). Creating or updating multiple entities from
+within a repeating container is not yet modeled in `RepeatDef` or evaluated by
+the entity runtime.

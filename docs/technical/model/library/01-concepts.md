@@ -98,14 +98,12 @@ message CodeListItem {
   string code = 1;
   LocalizedText label = 2;
 
-  // External identifiers (e.g., HS code, AGROVOC URI).
+  // External identifiers (e.g., HS code, AGROVOC URI), keyed by scheme
+  // (e.g., "hs", "agrovoc").
   map<string, string> external_ids = 3;
 
-  // Stable identifier for sparse mutation upserts and deletions (defaults to `code`).
-  string id = 4;
-
-  // Display sort order within the code list.
-  int32 sort_order = 5;
+  // Display order of this code item within the code list (0-based).
+  int32 sort_order = 4;
 }
 
 enum Aggregation {
@@ -174,7 +172,7 @@ in `GEMINI.md`, they are **not** a typed field of
     round-trips through XForms and XLSForm like any other tool's extension.
 
 ```protobuf
-// openforis.collectone.v1.library
+// openforis.collectone.v1.common (shared/protos/common/concept_ref.proto)
 message ConceptRef {
   // Concept ID, including the `org.<organization_id>.` prefix for
   // organization concepts.
@@ -206,11 +204,17 @@ message ForeignAttribute {
   // "collectone:concept").
   string qualified_name = 2;
   string value = 3;
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `qualified_name` when unset).
+  string id = 4;
 }
 
 message FieldBinding {
   // ... fields 1–16 ...
   repeated ForeignAttribute foreign_attributes = 17;
+  // Stable identifier for sparse mutation addressing (defaults to `field_path`
+  // when unset).
+  string id = 18;
 }
 ```
 

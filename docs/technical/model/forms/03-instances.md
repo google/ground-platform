@@ -116,40 +116,58 @@ user. Default values for binary media fields hold
 ### Form-Level Attributes
 
 In legacy XForms, attributes on the primary instance root node served multiple
-purposes. In ProtoForms, these are first-class fields on `FormDef`:
+purposes. In ProtoForms, form identity fields live directly on `FormDef`, while
+compact SMS representation settings live on `RecordSchema`
+(`FormDef.model.primary_instance.record_schema`):
 
-| Attribute / Field   | Description                                           |
-| ------------------- | ----------------------------------------------------- |
-| `form_id`           | Unique ID identifying the form definition on the      |
-:                     : server. [required]                                    :
-| `version`           | Form version string (e.g., `"2024090101"`), used for  |
-:                     : tracking revisions and submissions.                   :
-| `compact_prefix`    | Optional string prefix included in compact text       |
-:                     : representations (e.g., SMS).                          :
-| `compact_delimiter` | Character separating field tags and values in compact |
-:                     : text encoding (defaults to `" "`).                    :
+| Field | Message | Description |
+| ----- | ------- | ----------- |
+| `form_id` | `FormDef` | Unique ID identifying the form definition on the server. [required] |
+| `version` | `FormDef` | Form version string (e.g., `"2024090101"`), used for tracking revisions and submissions. |
+| `sms_prefix` | `RecordSchema` | Optional string prefix included in compact text representations (e.g., SMS). |
+| `sms_delimiter` | `RecordSchema` | Character separating field tags and values in compact text encoding (defaults to `" "`). |
 
 ### Metadata
 
-Every primary instance includes a metadata block for tracking:
+Standard record metadata is stored in `RecordMetadata` (on `ModelDef.metadata`
+and `RecordInstance.metadata`):
 
-*   `instance_id`: Globally unique identifier (UUID) for this submission record.
-*   `instance_name`: Computed human-readable label for the record.
-*   `audit`: Client audit log reference.
-*   `entity`: Entity create/update declarations (see [Entities](18-entities.md)).
+*   `instance_id`: Globally unique identifier (UUID, typically prefixed with
+    `"uuid:"`) for this submission record.
+*   `start_time`: Timestamp when the form entry session started.
+*   `end_time`: Timestamp when the form entry was completed and finalized.
+*   `today`: Calendar date (`google.type.Date`) when the form was completed.
+*   `device_id`: Unique device or install identifier.
+*   `subscriber_id`: SIM subscriber ID (IMSI), when available.
+*   `sim_serial`: SIM card serial number (ICCID), when available.
+*   `phone_number`: Client device phone number, when available.
+*   `audit_file_uri`: Relative filename or URI referencing the attached audit
+    log file (e.g., `"audit.csv"`).
+*   `audit_config`: Telemetry configuration (`AuditConfig`) governing client
+    audit logging (recorded events live in `RecordInstance.audit_log`; see
+    [Client Audit Logs](17-client-audit-logs.md)).
+
+In XForms forms that define `meta/instanceName`, it is modeled as a regular
+calculated `FieldBinding` inside `ModelDef.bindings` rather than a dedicated
+`RecordMetadata` field. Entity create/update rules are declared in
+`ModelDef.entities` (see [Entities](18-entities.md)).
 
 
 ## Secondary Instances
 
 Secondary instances supply immutable lookup tables accessible from XPath
 expressions via `instance('id')` (for example,
-`instance('regions')/item[country='ca']`).
+`instance('regions')/root/item[country='ca']`).
 
 ### Internal Secondary Instances
 
 An internal secondary instance is embedded directly within
-`FormDef.model.secondary_instances`. Each entry stores key-value row maps and
-may reference [translated strings](09-translations.md) or [media](10-media.md) identifiers.
+`FormDef.model.secondary_instances`. Each `SecondaryInstance` stores structured
+inline `rows` (`repeated RecordNode`, where each row holds `fields` mapping
+column names to `FieldValue` entries) along with optional `root_name` (defaults
+to `"root"`), `item_name` (defaults to `"item"`), and `sort_order` fields. Row
+values may reference [translated strings](09-translations.md) or
+[media](10-media.md) identifiers.
 
 The snippet below defines two embedded lookup tables (`regions` and `districts`)
 in Protocol Buffer text format:
@@ -157,53 +175,49 @@ in Protocol Buffer text format:
 ```textproto
 secondary_instances {
   id: "regions"
-  inline_data {
-    rows {
-      values { key: "code" value: "on" }
-      values { key: "country" value: "ca" }
-      values { key: "text_id" value: "static_instance-regions-0" }
-    }
-    rows {
-      values { key: "code" value: "qc" }
-      values { key: "country" value: "ca" }
-      values { key: "text_id" value: "static_instance-regions-1" }
-    }
-    rows {
-      values { key: "code" value: "by" }
-      values { key: "country" value: "de" }
-      values { key: "text_id" value: "static_instance-regions-2" }
-    }
-    rows {
-      values { key: "code" value: "sn" }
-      values { key: "country" value: "de" }
-      values { key: "text_id" value: "static_instance-regions-3" }
-    }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "on" } } }
+    fields { key: "country" value { scalar_value { string_value: "ca" } } }
+    fields { key: "text_id" value { scalar_value { string_value: "static_instance-regions-0" } } }
+  }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "qc" } } }
+    fields { key: "country" value { scalar_value { string_value: "ca" } } }
+    fields { key: "text_id" value { scalar_value { string_value: "static_instance-regions-1" } } }
+  }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "by" } } }
+    fields { key: "country" value { scalar_value { string_value: "de" } } }
+    fields { key: "text_id" value { scalar_value { string_value: "static_instance-regions-2" } } }
+  }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "sn" } } }
+    fields { key: "country" value { scalar_value { string_value: "de" } } }
+    fields { key: "text_id" value { scalar_value { string_value: "static_instance-regions-3" } } }
   }
 }
 
 secondary_instances {
   id: "districts"
-  inline_data {
-    rows {
-      values { key: "code" value: "ottawa" }
-      values { key: "region" value: "on" }
-      values { key: "country" value: "ca" }
-    }
-    rows {
-      values { key: "code" value: "montreal" }
-      values { key: "region" value: "qc" }
-      values { key: "country" value: "ca" }
-    }
-    rows {
-      values { key: "code" value: "munich" }
-      values { key: "region" value: "by" }
-      values { key: "country" value: "de" }
-    }
-    rows {
-      values { key: "code" value: "leipzig" }
-      values { key: "region" value: "sn" }
-      values { key: "country" value: "de" }
-    }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "ottawa" } } }
+    fields { key: "region" value { scalar_value { string_value: "on" } } }
+    fields { key: "country" value { scalar_value { string_value: "ca" } } }
+  }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "montreal" } } }
+    fields { key: "region" value { scalar_value { string_value: "qc" } } }
+    fields { key: "country" value { scalar_value { string_value: "ca" } } }
+  }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "munich" } } }
+    fields { key: "region" value { scalar_value { string_value: "by" } } }
+    fields { key: "country" value { scalar_value { string_value: "de" } } }
+  }
+  rows {
+    fields { key: "code" value { scalar_value { string_value: "leipzig" } } }
+    fields { key: "region" value { scalar_value { string_value: "sn" } } }
+    fields { key: "country" value { scalar_value { string_value: "de" } } }
   }
 }
 ```
@@ -236,17 +250,21 @@ datasets are managed at the survey level as structured **Entity Datasets**
 
 *   **Implicit Runtime Binding**: When evaluating XPath expressions such as
     `instance('stations')/root/item[code='CH-ZRH']/station_name` or
-    `pulldata('stations', 'station_name', 'code', 'CH-ZRH')`, the client runtime
-    resolves `SecondaryInstance.id` (`"stations"`) directly against its local
-    indexed entity database (e.g., SQLite or IndexedDB) without materializing a
-    CSV file on disk.
+    `pulldata('stations', 'station_name', 'code', 'CH-ZRH')`, the form engine
+    resolves `SecondaryInstance.id` (`"stations"`) through the
+    `SecondaryInstanceProvider` SPI (which supports indexed equality pushdown
+    via `lookupByEquality`) without materializing a CSV file on disk.
+    *Implementation note:* `shared/core` currently ships
+    `InMemorySecondaryInstanceProvider`; a local SQLite / IndexedDB entity
+    provider is planned and not yet wired into client runners.
 *   **XForms / XLSForm Round-Tripping**: The `uri` field (e.g.,
     `jr://file-csv/stations.csv`) acts as a logical binding and serialization
     descriptor. When importing an XLSForm (`select_one_from_file stations.csv`),
-    the platform ingests the attachment into a managed Lookup Table; when
-    exporting to XForms, the platform emits `<instance id="stations"
-    src="jr://file-csv/stations.csv"/>` and dynamically serializes the Lookup
-    Table records into a companion CSV or GeoJSON attachment.
+    the platform ingests the attachment into a managed Data table
+    (`EntityDatasetDef`); when exporting to XForms, the platform emits
+    `<instance id="stations" src="jr://file-csv/stations.csv"/>` and
+    dynamically serializes the Data table records into a companion CSV or
+    GeoJSON attachment.
 
 #### CSV Secondary Instances
 
@@ -272,16 +290,16 @@ This CSV document maps directly to the following structured dataset:
 
 ```textproto
 rows {
-  values { key: "code" value: "CH-ZRH" }
-  values { key: "station_name" value: "Zurich Central" }
-  values { key: "elevation_m" value: "408" }
-  values { key: "location" value: "47.3779 8.5402 408 0" }
+  fields { key: "code" value { scalar_value { string_value: "CH-ZRH" } } }
+  fields { key: "station_name" value { scalar_value { string_value: "Zurich Central" } } }
+  fields { key: "elevation_m" value { scalar_value { string_value: "408" } } }
+  fields { key: "location" value { scalar_value { string_value: "47.3779 8.5402 408 0" } } }
 }
 rows {
-  values { key: "code" value: "CH-GVA" }
-  values { key: "station_name" value: "Geneva Cornavin" }
-  values { key: "elevation_m" value: "375" }
-  values { key: "location" value: "46.2102 6.1424 375 0" }
+  fields { key: "code" value { scalar_value { string_value: "CH-GVA" } } }
+  fields { key: "station_name" value { scalar_value { string_value: "Geneva Cornavin" } } }
+  fields { key: "elevation_m" value { scalar_value { string_value: "375" } } }
+  fields { key: "location" value { scalar_value { string_value: "46.2102 6.1424 375 0" } } }
 }
 ```
 
@@ -297,6 +315,11 @@ secondary_instances {
 }
 ```
 
-GeoJSON `Feature` entries are parsed into structured rows with their
-`properties` and typed geometry (`Point` mapped to `GeoPoint`, `LineString` to
-`GeoTrace`, `Polygon` to `GeoShape`).
+GeoJSON `Feature` entries are parsed into structured rows with their primitive
+`properties` (and top-level `id`, if not already in `properties`) stored as
+`string_value` fields. Feature `geometry` values (`Point`, `LineString`, and
+`Polygon` outer ring) are formatted as ODK coordinate strings (`lat lon alt 0`,
+with `; `-separated vertices for lines and polygons) and stored under the
+`"geometry"` key in `TypedValue.string_value`, matching ODK XForms GeoJSON
+secondary instance semantics so geographic XPath functions can consume them
+directly.

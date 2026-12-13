@@ -82,12 +82,14 @@ module may also declare a module it already reaches through another one
 (`:shared:app` and `:shared:mobile` name `:shared:core`, `:shared:ui`, and
 `:shared:map` directly, for example). The solid edges between the `shared/`
 modules are `api` dependencies, so each module re-exports what it builds on and
-the modules above `:shared:app` keep compiling against the same classes. Three
-are not: `:shared:app:onboarding` depends on `:shared:app:data` with
-`implementation` (only its Koin module reads the initial sync state), in the web
-graph `:shared:web:organization` depends on `:shared:web:formeditor` with
-`implementation`, and the hosts and `:balloonFormApp` use `implementation`
-because nothing builds on them.
+the modules above `:shared:app` keep compiling against the same classes. Four
+groups use `implementation` instead: `:shared:app:onboarding` depends on
+`:shared:app:data` with `implementation` (only its Koin module reads the initial
+sync state), in the web graph `:shared:web:organization` depends on
+`:shared:web:formeditor` with `implementation`, `:mobileWebApp:workbench`
+depends on `:shared:ui:testing` with `implementation` (while re-exporting
+`:shared:mobile` with `api`), and the hosts and `:balloonFormApp` use
+`implementation` because nothing builds on them.
 
 `:balloonFormApp` is the standalone Kotlin/Wasm form runner embedded in KML
 placemark balloons. It builds only on `:shared:core` and `:shared:ui`, which
@@ -107,20 +109,20 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 | Module | Packages (`org.openforis.collectone.app.…`) | Builds on | Compose |
 | :--- | :--- | :--- | :--- |
 | `:shared:app:domain` | `domain.*`: models, repository interfaces (`SelectionRepository`, `NavigationRepository`, ...), use cases, `DomainError`, `DomainMessage`, the editor models and XForms generation | `:shared:core`, `:shared:map:geometry` (geometry types, no Compose) | No |
-| `:shared:app:data` | `data.*` (repository implementations, local store and SQLDelight database, sync engine, gRPC remote, mappers, seeds), `client.*` (device and platform clients), `logging` (the client logger's setup, `configureAppLogging`), and the data-layer graph in `di` (`AppConfig`, `platformModule`, `dataModule`, `UserDataSynchronizer`, `BackendErrorMonitor`); the SQLDelight database and its browser worker (`web/sqlite-worker/`) | `:shared:app:domain` | No |
+| `:shared:app:data` | `data.*` (repository implementations, local store and SQLDelight database, sync engine, gRPC remote, mappers), `client.*` (device and platform clients), `logging` (the client logger's setup, `configureAppLogging`), and the data-layer graph in `di` (`AppConfig`, `platformModule`, `dataModule`, `UserDataSynchronizer`, `BackendErrorMonitor`); the SQLDelight database and its browser worker (`web/sqlite-worker/`) | `:shared:app:domain` | No |
 | `:shared:app:resources` | The UI strings of all 9 locales (`src/commonMain/composeResources`) and their generated `Res` accessors (`resources`); no Kotlin code | — | Resources only |
-| `:shared:app:ui-common` | `ui.text` (domain text mappers, `UiText`, `DeviceCoordinatesFormat.kt`), `ui.common` (shared composables and foreground platform bridges, with the media capture JS bridge), `ui.navigation` (navigation models and labels), `ui.viewmodel` (ViewModel helpers: saved state, scopes) | `:shared:app:domain`, `:shared:app:resources`, `:shared:ui` | Yes |
+| `:shared:app:ui-common` | `ui.text` (domain text mappers, `UiText`, `DeviceCoordinatesFormat.kt`), `ui.common` (shared composables and foreground platform bridges, with the media capture JS bridge, `PlatformMediaPlayback.kt`, and `ScreenshotCodec.kt`), `ui.navigation` (navigation models and labels), `ui.viewmodel` (ViewModel helpers: saved state, scopes) | `:shared:app:domain`, `:shared:app:resources`, `:shared:ui` | Yes |
 | `:shared:app:map` | `ui.map`: `SurveyMapViewModel` (with its internal state types `SurveyMapSession` and `SurveyMapData` and the pure `SurveyMapUiStateBuilder`), `SurveyMapWayfindingViewModel` (straight-line wayfinding), and `SurveyMapImageryViewModel` (basemap and imagery, with `OverlayTileUrlRefresher`), their action interfaces (`SurveyMapActions`, `SurveyMapWayfindingActions`, `SurveyMapImageryActions`), `SurveyMapUiState`, `SurveyMapWayfindingState`, `SurveyMapImageryUiState`, the map views and content builders, `WayfindingBadges`; `di.mapModule` | `:shared:app:ui-common`, `:shared:map` | Yes |
-| `:shared:app:datacollection` | `ui.datacollection`: `DataCollectionViewModel` (the selected record and the open form, with its action interfaces, its session state in `DataCollectionSession`, and the pure state builders in `DataCollectionUiStateBuilder.kt`) and `DataCollectionUiState`; `RecordSharingViewModel` (the GeoID QR code dialog and the record PDF exports, `RecordShareActions`) and `RecordSharingUiState`; `FormWizardLaunch.kt`, `FormGeometryOverlays.kt`, the form (`form`), record details (`entity`, `submissions`, `whisp`), and searchable list (`searchablelist`) views in their subpackages, the survey maps that show the open form; `client.pdf`: `RecordPdfReportExporter` (the domain's `RecordReportExporter`, written as PDF files), the record PDF report layout (`RecordPdfReports`, `PdfReportLayout`, `PdfReportStrings`), and the PDF writer (`PdfDocumentWriter`, `PdfPage`, `PdfFont`, `WinAnsi`); `di.dataCollectionModule` | `:shared:app:map`, `:shared:app:ui-common`, `:shared:app:data` (the `PdfExportClient` that `RecordPdfReportExporter` delivers reports to) | Yes |
+| `:shared:app:datacollection` | `ui.datacollection`: `DataCollectionViewModel` (the selected record and the open form, with its action interfaces, its session state in `DataCollectionSession`, and the pure state builders in `DataCollectionUiStateBuilder.kt`) and `DataCollectionUiState`; `RecordSharingViewModel` (the GeoID QR code dialog and the record PDF exports, `RecordShareActions`) and `RecordSharingUiState`; `FormWizardLaunch.kt`, `FormGeometryOverlays.kt`, the form (`form`), record details (`entity`, `submissions`, `whisp`), media previews (`media`: `MediaFieldPreview.kt`, `MediaFieldRef.kt`), and searchable list (`searchablelist`) views in their subpackages, the survey maps that show the open form; `client.pdf`: `RecordPdfReportExporter` (the domain's `RecordReportExporter`, written as PDF files), the record PDF report layout (`RecordPdfReports`, `PdfReportLayout`, `PdfReportStrings`), and the PDF writer (`PdfDocumentWriter`, `PdfPage`, `PdfFont`, `WinAnsi`); `di.dataCollectionModule` | `:shared:app:map`, `:shared:app:ui-common`, `:shared:app:data` (the `PdfExportClient` that `RecordPdfReportExporter` delivers reports to) | Yes |
 | `:shared:app:dashboard` | `ui.dashboard`: `DashboardViewModel` (panel layout and selection, with its layout session state in `DashboardSession`) and `DashboardUiState`; `DashboardSurveysViewModel` (survey list, creation, and deletion) and `DashboardSurveysUiState`; `DashboardExportsViewModel` (dataset exports, on the domain's `SurveyExportsUseCase`) and `DashboardExportsUiState`; `UploadsViewModel` (the Uploads screen) and `UploadsUiState`; `di.dashboardModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app:onboarding` | `ui.onboarding`: `OnboardingViewModel` (with debounced remote lookup in `SurveyDirectorySearch` and pure filtering in `OnboardingSurveyFilter.kt`), `OnboardingUiState`; `di.onboardingModule` | `:shared:app:ui-common`, `:shared:app:data` (the initial sync state its Koin module reads) | Yes (no views) |
 | `:shared:app:settings` | `ui.settings`: `SettingsViewModel`, `SettingsUiState`, `LanguageSelection.kt`; `di.settingsModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app:listsearch` | `ui.listsearch`: `ListSearchViewModel`, `ListSearchUiState`; `di.listSearchModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app` | The session shell (`ui.session`: `SessionCoordinator`, `SurveyRecordsUiStates`, the backend and sync banners, the developer sign-in dialog), `ui.AppViewModels`, and the rest of `di` (`domainModule`, `appModules`, and the `AppDataHolder` facade, which creates ViewModels) | all of the above | Yes |
-| `:shared:web:domain` | `org.openforis.collectone.web.domain.*`: the web console's own editor models, importers, use cases, and the `SurveyDraftEditingRepository` and `OpenOrganizationRepository` contracts | `:shared:app:domain` | No |
-| `:shared:app:testing` | Data-level test fixtures (sample stores, seeded user data service, sample data, editor samples, fakes) | `:shared:app:data`, `:shared:ui:testing` | — |
+| `:shared:web:domain` | `org.openforis.collectone.web.domain.*`: the web console's own editor models (including `DataTableImporter.kt` and `MapLayerImporter.kt` in `domain.model.editor`), use cases, and the `SurveyDraftEditingRepository` and `OpenOrganizationRepository` contracts | `:shared:app:domain` | No |
+| `:shared:app:testing` | Data-level test fixtures (sample stores, seeded user data service, sample data, seeds, editor samples, fakes) | `:shared:app:data`, `:shared:ui:testing` | — |
 | `:shared:app:ui-testing` | App-level test fixtures (`sampleDataHolder`, `TestAppSession`, ViewModel builders and fakes, the Koin graph assertions) | `:shared:app`, `:shared:app:testing` | — |
-| `:shared:ui:testing` | The example forms (`WorkbenchExampleForm`, package `org.openforis.collectone.ui`), used by tests and by the workbench's XForms presets | — | — |
+| `:shared:ui:testing` | The example forms (`WorkbenchExampleForm`, package `org.openforis.collectone.ui`), used by tests and by the workbench's XForms presets | `:shared:core` | — |
 | `:balloonFormApp` | `org.openforis.collectone.balloon`: the form runner for KML placemark balloons (Kotlin/Wasm app, with a JVM target for its tests) | `:shared:core`, `:shared:ui` | Yes |
 
 Packages keep their names across modules: `di` and `client.pdf` are split
@@ -223,6 +225,8 @@ flowchart TD
   surveys --> dashboard[":shared:app:dashboard"]
   surveys --> appmap
   impact --> datacollection[":shared:app:datacollection"]
+  impact --> appdata[":shared:app:data"]
+  timeseries --> appdata
   formeditor --> webuicommon[":shared:web:ui-common"]
   surveys --> webuicommon
   impact --> webuicommon
@@ -232,21 +236,22 @@ flowchart TD
   webuicommon --> uicommon[":shared:app:ui-common"]
   webdomain --> domain[":shared:app:domain"]
   webtesting[":shared:web:testing"] -.->|editor fixtures| surveyeditor
+  webtesting -.-> apptesting[":shared:app:testing"]
 ```
 
 | Module | Packages (`org.openforis.collectone.web.…`) | Builds on |
 | :--- | :--- | :--- |
-| `:shared:web:domain` | `domain.*`: the web console's own editor models, importers, and use cases (no Compose) | `:shared:app:domain` |
+| `:shared:web:domain` | `domain.*`: the web console's own editor models (including `DataTableImporter.kt` and `MapLayerImporter.kt` in `domain.model.editor`) and use cases (no Compose) | `:shared:app:domain` |
 | `:shared:web:resources` | The web console's strings in all 9 locales and their generated `Res` accessors (`resources`); no Kotlin code | — |
 | `:shared:web:ui-common` | `ui.common` (shared composables and browser bridges), `ui.text` (text mappers of the web domain, including `ImpactText.resolve`), `ui.surveyoutcome` (the survey outcome card) | `:shared:web:domain`, `:shared:web:resources`, `:shared:app:ui-common` |
-| `:shared:web:formeditor` | `ui.formeditor`: `FormEditorViewModel`, `FormEditorUiState`, the Form editor's views (the Survey editor and the organization's Templates tab create it, so no Koin module) | `:shared:web:ui-common` |
-| `:shared:web:surveyeditor` | `ui.surveyeditor`: `SurveyEditorViewModel`, `SurveyAreaEditorViewModel`, `SurveyEditorUiState`, the Survey editor's views; `data.repository`: `InMemorySurveyDraftEditingRepository` (the session's working copy of the survey draft); `di.surveyEditorModule` | `:shared:web:formeditor`, `:shared:app:map` |
+| `:shared:web:formeditor` | `ui.formeditor`: `FormEditorViewModels` (`FormEditorViewModel`, `FormQuestionsViewModel`, `FormChoicesViewModel`, `FormConceptLinkViewModel`, `FormSaveToViewModel`, `FormPreviewViewModel`), `FormEditorUiState`, the Form editor's views (the Survey editor and the organization's Templates tab create it, so no Koin module) | `:shared:web:ui-common` |
+| `:shared:web:surveyeditor` | `ui.surveyeditor`: `SurveyEditorViewModels` (`SurveyEditorViewModel`, `SurveyDetailsViewModel`, `SurveyFormsViewModel`, `SurveyDatasetsViewModel`, `SurveySharingViewModel`), `SurveyAreaEditorViewModel`, `SurveyEditorUiState`, the Survey editor's views; `data.repository`: `InMemorySurveyDraftEditingRepository` (the session's working copy of the survey draft); `di.surveyEditorModule` | `:shared:web:formeditor`, `:shared:app:map` |
 | `:shared:web:wizard` | `ui.wizard`: `CreateSurveyWizardViewModel`, `WizardSessionViewModel`, `WizardOverviewViewModel`, `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, `WizardSharingViewModel`, `CreateSurveyWizardUiState`, and the wizard page and steps; `data.repository`: `WizardSessionRepository`, `WizardDraftSeeder`; `di.wizardModule` | `:shared:web:surveyeditor` |
 | `:shared:web:surveys` | `ui.surveys`: the Surveys page, survey cards, the create survey dialog, `SurveyOutcomePromptViewModel`; `di.surveysModule` | `:shared:web:ui-common`, `:shared:app:dashboard` (the dashboard state), `:shared:app:map` (the survey map thumbnail) |
-| `:shared:web:organization` | `ui.organization`: `OrganizationViewModel`, `OrganizationMembersViewModel`, `OrganizationImageryViewModel`, `OrganizationLibraryViewModel`, their UI states, `OrganizationNoticeText.kt`, and the Organizations and Organization pages (library templates open in the shared Form editor); `data.repository`: `InMemoryOpenOrganizationRepository` (which organization the session's organization page shows); `di.organizationModule` | `:shared:web:surveys`, `:shared:web:formeditor` |
+| `:shared:web:organization` | `ui.organization`: `OrganizationViewModel`, `OrganizationMembersViewModel`, `OrganizationImageryViewModel`, `OrganizationLibraryViewModel`, their UI states, `OrganizationNoticeText.kt`, the Organizations, Organization, and Admin panel pages (library templates open in the shared Form editor; Admin panel tabs include `MobileClientVersionPane`, `cost` with `CostControlsPane` and `CostTrackingPane`, and `feedback` with `FeedbackReviewPane`, `FeedbackReportCard`, and `GitHubFeedbackIssueUrl.kt`); `data.repository`: `InMemoryOpenOrganizationRepository` (which organization the session's organization page shows); `di.organizationModule` | `:shared:web:surveys`, `:shared:web:formeditor` |
 | `:shared:web:impact` | `ui.impact`: `ImpactViewModel`, `ImpactUiState`, the Impact page; `client.pdf`: `ImpactPdfReports`; `di.impactModule` | `:shared:web:ui-common`, `:shared:app:data`, `:shared:app:datacollection` (the PDF report layout) |
 | `:shared:web:timeseries` | `ui.timeseries`: `TimeSeriesViewModel`, `TimeSeriesUiState`, the Time series panel; `client.timeseries`: `PlotImageryRepository` (the plot analyses from the server); `di.timeSeriesModule` | `:shared:web:ui-common`, `:shared:app:data` |
-| `:shared:web` | The console shell: `WebConsoleApp`, the navigation (`navigation`), `WebAppState`, `WebShellViewModel`, and the session ViewModels, `ui.dashboard`, `ui.header`, `ui.onboarding`, `ui.datacollection`, `ui.map`, and `di` (`webModules`, `webViewModelModule`, which includes each feature's Koin module) | all of the above, `:shared:app` |
+| `:shared:web` | The console shell: `WebConsoleApp`, the destinations (`destinations`), navigation (`navigation`), shell (`ui.shell`: `WebAppState`, `WebShellViewModel`, and session ViewModels), `ui.common` (`WebFeedbackHost`, `WebFeedbackDialog`), `ui.dashboard`, `ui.header`, `ui.onboarding`, `ui.datacollection`, and `di` (`webModules`, `webViewModelModule`, which includes each feature's Koin module) | all of the above, `:shared:app` |
 | `:shared:web:testing` | Test fixtures: Survey and Form editor ViewModel builders and fakes, `SurveyLifecycleFixture` | `:shared:web:surveyeditor`, `:shared:app:testing` |
 
 -   **One resources module.** As in `shared/app`, `:shared:web:resources`
@@ -273,7 +278,11 @@ flowchart TD
     `data`, `client`, `di`, `ui`, or `Res`; `data` can't import `ui` or `Res`;
     a feature module can't import `:shared:app` or a feature above it.
 -   **Gradle** rejects dependencies that point back up, as they are cycles.
--   **`ModuleGraphTest`** (in `:shared:app`'s `jvmTest`) pins what each module
+-   **`ModuleGraphTest`** (in `:shared:app`'s `jvmTest`) reads the
+    Gradle-resolved project dependency graph emitted across all included
+    subprojects by the `collectone.module.graph` convention plugin
+    (`ModuleGraphConventionPlugin.kt`, passed via
+    `-Dcollectone.moduleGraphFile`). It pins what each `shared/app` module
     builds on: `:shared:app:domain` only on `:shared:core` and
     `:shared:map:geometry`, `:shared:app:data` only on `:shared:app:domain`
     (neither applies Compose), `:shared:app:resources` on nothing,
@@ -283,27 +292,38 @@ flowchart TD
     and data, `:shared:app:dashboard`, `:shared:app:settings`, and
     `:shared:app:listsearch` on `:shared:app:ui-common` only,
     `:shared:app:onboarding` on `:shared:app:ui-common` and data, and
-    `:shared:app:testing` on data and `:shared:ui:testing` only. `shared/web`'s
-    `ModuleGraphTest` pins the web modules the same way: `:shared:web:domain`
-    only on `:shared:app:domain` (without Compose), `:shared:web:resources` on
-    nothing, `:shared:web:ui-common` on the domain and strings but not data,
-    each feature module on the modules below it, and no module but the hosts
-    on the shell (`:shared:web`). Both read the dependencies by source set and
-    fail when a production source set (not `*Test`) depends on a test fixture
-    module (`:shared:app:testing`, `:shared:app:ui-testing`,
-    `:shared:web:testing`). Neither test reads the build scripts outside
-    `shared/app` and `shared/web`, so `:shared:ui:testing` isn't in that list:
-    `:mobileWebApp:workbench` depends on it from `commonMain`. `ModuleGraphTest`
-    also pins `:balloonFormApp` to `:shared:core` and `:shared:ui`; nothing pins
-    what `:shared:mobile` or the other hosts build on.
+    `:shared:app:testing` on data and `:shared:ui:testing` only. It also pins
+    `:balloonFormApp` to `:shared:core` and `:shared:ui` (nothing pins what
+    `:shared:mobile` or the other hosts build on). `shared/web`'s
+    `ModuleGraphTest` parses the `build.gradle.kts` files under `shared/web` to
+    pin the web modules the same way: `:shared:web:domain` only on
+    `:shared:app:domain` (without Compose), `:shared:web:resources` on nothing,
+    `:shared:web:ui-common` on the domain and strings but not data, each feature
+    module on the modules below it, and no module but the hosts on the shell
+    (`:shared:web`). Both check dependencies by source set and fail when a
+    production source set (not `*Test`) depends on a test fixture module
+    (`:shared:app:testing`, `:shared:app:ui-testing`, `:shared:web:testing`);
+    `:shared:ui:testing` is intentionally excluded because
+    `:mobileWebApp:workbench` depends on it from `commonMain`.
 -   **`LayerDependencyArchitectureTest`** (Konsist) checks the rules that remain
-    inside a module: no Compose imports in `domain` or `data`, no `di` in
-    `data/`, only `di/` imports `data/` in the presentation modules, views
-    reach neither `data/` nor `client/`, and the XML serializer boundaries.
-    `shared/web`'s `LayerDependencyArchitectureTest` checks every web module:
-    no `app.data` imports, a pure `domain/`, views that reach neither clients
-    nor importers, and each ViewModel and UI state in its feature's package
-    (`ui.<feature>`, no shared `ui.viewmodel` or `ui.state`).
+    inside a module: `shared/app`'s checks no Compose imports in `domain` or
+    `data`, no `di` in `data/`, only `di/` imports `data/` in the presentation
+    modules, views reach neither `data/` nor `client/`, and the XML serializer
+    boundaries. `shared/web`'s `LayerDependencyArchitectureTest` checks every
+    web module: no `app.data` imports, a pure `domain/`, views that reach
+    neither clients nor importers, and each ViewModel and UI state in its
+    feature's package (`ui.<feature>`, no shared `ui.viewmodel` or `ui.state`).
+    `shared/mobile`'s `LayerDependencyArchitectureTest` checks that mobile code
+    never imports `app.data`, views never reach `app.client`, and mobile never
+    imports the web console, workbench, or devTools.
+-   **Build configuration flags (`settings.gradle.kts`)**:
+    -   `-Pcollectone.serverOnly=true`: includes only `:shared:core` and
+        `:server`, letting backend builds and container images run without
+        client modules or an Android SDK.
+    -   `-Pcollectone.requireAllModules=true`: fails Gradle configuration if any
+        declared module is missing on disk (used by CI on the full branch).
+    -   `-Pcollectone.ios=true`: opt-in flag that enables the iOS Kotlin/Native
+        targets (used by the macOS iOS CI workflows and Xcode builds).
 
 ## Rules for New Code
 

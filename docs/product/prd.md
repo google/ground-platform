@@ -17,9 +17,11 @@
 # Product Requirements
 
 Authors: [Gino Miceli](https://github.com/gino-m) \
-Last modified: 2026-10-14
+Last modified: 2026-12-13
 
 ## Overview
+
+> **Implementation status**: This document specifies the target product requirements for Open Foris Collect One. For a journey-by-journey breakdown of what is built today versus still planned—including capabilities added beyond this baseline such as **Google Earth KML balloon collection** (`balloonFormApp`), **in-app user feedback with admin triage**, **organization creation policies**, and **mobile client version enforcement**—see [Personas and Critical User Journeys](personas-and-cujs.md).
 
 ### Mission & Strategic Context
 
@@ -54,13 +56,13 @@ The mission of **Open Foris Collect One** (referred to as **Collect One** for sh
 
 1.  **Proportional Complexity (Simple by Default, Powerful on Demand)**:
     *   *Zero Ceremony for Simple Tasks*: Launching a basic survey to drop points or walk plot boundaries takes only a few clicks with sensible defaults. Users never pay a configuration tax for advanced features they do not use.
-    *   *Progressive Disclosure*: Advanced capabilities—such as nested repeat loops, cascading choice filters, custom validation rules, or multi-wave site updates—are tucked behind progressive controls until needed.
+    *   *Progressive Disclosure*: Advanced capabilities—such as nested repeat loops, cascading choice filters, custom validation rules, or multi-wave feature updates—are tucked behind progressive controls until needed.
     *   *Task-Proportional Field UX*: Minimal surveys open directly into map capture in a single tap, while complex socio-economic interviews offer structured, non-linear navigation.
 2.  **Built for Challenging Environments (Offline-First Resilience)**:
     *   *100% Autonomous Field Execution*: Network connectivity is only required for initial survey download and final data synchronization. Once synced, all map rendering, GPS boundary tracking, form logic, table lookups, and PDF receipt generation run completely offline.
     *   *Field Hardiness*: Designed for harsh environments, intermittent connectivity, and sudden battery loss—featuring instant local auto-save, fault-tolerant background sync, storage exhaustion safeguards, and high-contrast sunlight legibility.
 3.  **Built for Our Actual Users (Real-World Digital Literacy)**:
-    *   *No GIS Jargon for Organizers*: Project managers and conservation leads can design sophisticated forms visually, manage sites in spreadsheet-like tables, and review map data without writing code or mastering desktop GIS software.
+    *   *No GIS Jargon for Organizers*: Project managers and conservation leads can design sophisticated forms visually, manage map features in spreadsheet-like tables, and review map data without writing code or mastering desktop GIS software.
     *   *Zero-Assumption Mobile Design*: Built for frontline collectors and community rangers who may be first-time smartphone users—prioritizing large touch targets, clear visual cues, haptic feedback, and forgiving on-device error correction.
 
 
@@ -74,11 +76,11 @@ Open Foris Collect One pairs a browser-based **Web Console** for survey design, 
 | :--- | :--- | :--- |
 | **Primary Personas** | Survey organizers, project supervisors, remote-sensing interpreters, desktop data clerks | Field data collectors, community rangers, agricultural extension agents, field supervisors |
 | **Connectivity** | Online / hybrid desktop workspace (Chrome, Firefox, Safari, Edge) | 100% offline-first execution on phones and tablets with background auto-sync |
-| **Survey & Form Design** | Visual WYSIWYG Form Designer, live Mobile & Web dual previews, starter/org templates, form copy/paste, XLSForm import/export, and `Draft` / `Active` / `Closed` lifecycle controls | Executes published forms offline; automatically adapts UI complexity to the survey |
+| **Survey & Form Design** | Visual WYSIWYG Form Designer, live Mobile & Web dual previews, starter/org templates, form copy/paste, XLSForm import/export, and `Draft` / `Published` / `Closed` / `Archived` lifecycle controls | Executes published forms offline; automatically adapts UI complexity to the survey |
 | **Visual Classification (CEO)** | Integrated satellite photo-interpretation: probabilistic sample design, multi-temporal imagery comparison (Planet NICFI, Sentinel-2, Earth Engine), spectral time series, and multi-interpreter QA/QC | Not supported; satellite visual interpretation is a desktop workflow (flagged plots can be verified in the field) |
 | **Data Collection & Spatial Capture** | In-browser form entry and interactive point, line, and polygon digitizing over satellite imagery | Walk-or-draw perimeter tracking, unified GPS/reticle pin drop, QR code geometry scanning, and organizer-enforced hardware GPS/accuracy rules |
 | **Wayfinding & Real-Time Feedback** | Coordinate display, automated area/perimeter calculation, and vertex snapping | Wayfinding compass (live distance & bearing to target plot), real-time HUD (area in ha/acres, perimeter, GPS accuracy, GeoID), and haptic feedback |
-| **Data Review, QA/QC, & Curation** | Synchronized table and map views (up to 1M features), vertex-level boundary editing, photo EXIF lightbox, conflict resolution queue, revision history diffs, and 30-day recovery trash | On-device submission history and field curation (edit/delete field-created sites and submissions) rendered in the collection-time form version |
+| **Data Review, QA/QC, & Curation** | Synchronized table and map views (up to 1M features), vertex-level boundary editing, photo EXIF lightbox, conflict resolution queue, revision history diffs, and 30-day recovery trash | On-device submission history and field curation (edit/delete field-created map features and submissions) rendered in the collection-time form version |
 | **Exports, Receipts, & Sharing** | Harmonized CSV, GeoJSON, and Shapefile exports; bulk media ZIPs; summary PDF reports; webhooks & partner APIs (FERM, Arena); stepped general access sharing (view and collect sliders; email, link, and QR code invites) | 100% offline on-device summary PDF receipt generation (for WhatsApp, Bluetooth, or portable printing) and on-screen QR code geometry sharing |
 | **Impact Dashboards (MAP)** | Live organization, survey, and public anonymized **MAP (Mitigation, Adaptation, Protection)** dashboards plus automated monthly sponsor digests | Automated local area, perimeter, and GeoID calculations that feed MAP impact aggregations upon sync |
 
@@ -87,17 +89,17 @@ Open Foris Collect One pairs a browser-based **Web Console** for survey design, 
 
 ## Core Concepts & User Mental Model
 
-### Sites on the Map, Submissions in the Timeline
+### Map Features on the Map, Submissions in the Timeline
 
-To support both single-visit surveys and multi-year monitoring campaigns (such as tracking tree survival in Kenya or annual coffee audits in Burundi) without cluttering the user experience, Open Foris Collect One renders **only Map features (Entities) on the map**, while preserving **Submissions as an immutable chronological timeline** attached to each site:
+To support both single-visit surveys and multi-year monitoring campaigns (such as tracking tree survival in Kenya or annual coffee audits in Burundi) without cluttering the user experience, Open Foris Collect One renders **only Map features (Entities) on the map**, while preserving **Submissions as an immutable chronological timeline** attached to each map feature:
 
 1.  **Map features (Entities on the Map)**:
-    *   Every spatial feature rendered on the map represents a real-world subject—such as a farm plot, forest monitoring site, or water point—with a permanent identity and current attributes.
-    *   Sites may be preloaded by the organizer before fieldwork or created on the fly by field collectors.
+    *   Every spatial feature rendered on the map represents a real-world subject—such as a farm plot, forest monitoring plot, or water point—with a permanent identity and current attributes.
+    *   Map features may be preloaded by the organizer before fieldwork or created on the fly by field collectors.
     *   **Automatic Provisioning by Default**: In the Survey Designer, creating a new form automatically creates a backing **Map layer** (`EntityDatasetDef`) and configures the form to append a new Map feature on each submission while keeping the layer schema synchronized as questions are added. Organizers never have to configure Map layers manually for simple surveys.
-2.  **Forms & Submissions (Encounter Logs in the Site Timeline)**:
-    *   Forms represent questionnaires filled out at a specific point in time. Every completed submission is preserved as a time-stamped historical record (`SubmissionRecord`) linked to its target site.
-    *   Additional forms in a survey can be linked to an existing site layer so tapping a site on the map opens its current status card, its full chronological submission timeline, and one-tap follow-up actions (`[ + Inspect Site ]`, `[ + Update Info ]`).
+2.  **Forms & Submissions (Encounter Logs in the Feature Timeline)**:
+    *   Forms represent questionnaires filled out at a specific point in time. Every completed submission is preserved as a time-stamped historical record (`SubmissionRecord`) linked to its target map feature.
+    *   Additional forms in a survey can be linked to an existing map layer so tapping a map feature opens its current status card, its full chronological submission timeline, and one-tap follow-up actions (`[ + Inspect Plot ]`, `[ + Update Info ]`).
 3.  **User-Defined Workflow Progression via `save_to`**:
     *   As forms are submitted against a map feature over time (`1:N` longitudinal history), the feature's marker and boundary styling update dynamically via standard `simplestyle-spec` properties (`marker-symbol`, `marker-color`, `stroke`, `fill`) and custom status fields managed by form `save_to` actions.
     *   *Configurable Template Defaults*: While Collect One does not hardcode an internal enum of workflow states, starter templates provide intuitive defaults:
@@ -113,10 +115,10 @@ To support both single-visit surveys and multi-year monitoring campaigns (such a
 
 *   **Visual WYSIWYG Form Designer**:
     *   Build and reorder questions, nested groups, and repeating loops visually with contextual guidance cards—no coding or spreadsheet editing required.
-    *   **Automatic Entity Sync**: Creating or editing a form automatically provisions and updates its backing Map feature schema (`save_to` bindings) behind the scenes, while allowing multi-form surveys to target shared site layers.
+    *   **Automatic Entity Sync**: Creating or editing a form automatically provisions and updates its backing Map feature schema (`save_to` bindings) behind the scenes, while allowing multi-form surveys to target shared map layers.
     *   **Quick-Start & Organizational Templates**: Launch simple point-drop or boundary-walk surveys in seconds using global starter templates, or save custom organizational templates (with their dictionary links) to standardize surveys across teams. Templates live in organization libraries alongside purposes and dictionary concepts.
     *   **Cross-Survey Form Copy/Paste**: Duplicate entire forms (preserving logic, choices, and styling) within a survey or across different surveys.
-    *   **Custom Map Layer Styling**: Configure layer order, default visibility, fill/stroke colors, and marker symbols for site layers.
+    *   **Custom Map Layer Styling**: Configure layer order, default visibility, fill/stroke colors, and marker symbols for map layers.
 *   **Live Interactive Dual Previews (Mobile & Web)**:
     *   Test forms side by side in simulated **Mobile** and **Web** viewports before publishing.
     *   Interactively verify skip logic, validation constraints, calculated fields, and multi-language translations (e.g., English, French, Vietnamese, Spanish) in real time.
@@ -131,12 +133,12 @@ To support both single-visit surveys and multi-year monitoring campaigns (such a
 ### Field Data Collection (Mobile App — Android & iOS)
 
 *   **Guided Offline Preparation & Storage Guardrails**:
-    *   **Take Offline Workflow**: Collectors select target map areas before leaving connectivity to pre-cache multi-zoom vector and satellite basemaps alongside survey forms and site tables.
+    *   **Take Offline Workflow**: Collectors select target map areas before leaving connectivity to pre-cache multi-zoom vector and satellite basemaps alongside survey forms, map layers, and data tables.
     *   **Storage Protection**: The app monitors available device storage, warns before space is exhausted, and lets users safely clear local copies of photos that have already synced to the cloud.
-*   **Site-First Map Navigation & Wayfinding**:
+*   **Feature-First Map Navigation & Wayfinding**:
     *   **Unified Entity-Only Map**: The map exclusively renders **Map features** (spatial entities with live workflow status badges `○` / `◐` / `✓`), eliminating clutter or duplicate pins from raw form submissions.
-    *   **Line-of-Sight Wayfinding**: Selecting a target site displays a live compass heading, bearing, and "as-the-crow-flies" distance to guide collectors under dense canopy where road routing fails.
-    *   **Direct Action Launch & Submission Timeline**: Tapping a site marker opens its current attributes, chronological submission history, and one-tap buttons to launch linked follow-up forms or register a new site on the spot.
+    *   **Line-of-Sight Wayfinding**: Selecting a target map feature displays a live compass heading, bearing, and "as-the-crow-flies" distance to guide collectors under dense canopy where road routing fails.
+    *   **Direct Action Launch & Submission Timeline**: Tapping a map feature marker opens its current attributes, chronological submission history, and one-tap buttons to launch linked follow-up forms or register a new map feature on the spot.
 *   **Real-Time Spatial HUD & Capture Guardrails**:
     *   Displays live walked perimeter, enclosed area (in metric or imperial units), horizontal GPS accuracy, and elevation during capture.
     *   Provides tactile **haptic vibration feedback** when adding points/vertices, actively prevents **self-intersecting ("bowtie") polygons**, and displays the plot's unique, deterministically computed **GeoID** immediately upon save.
@@ -145,8 +147,8 @@ To support both single-visit surveys and multi-year monitoring campaigns (such a
     *   **Display to Share**: Any captured geometry can be displayed on-screen as a high-contrast QR code for instant, 100% offline peer-to-peer handoff.
 *   **Field Usability & On-Device Curation**:
     *   **Conversational Flexibility**: Jump non-linearly between questions during interviews, switch UI and form languages on the fly, and use split-screen landscape layouts on tablets.
-    *   **On-Device Self-Correction**: Collectors can edit or delete their own field-created sites and submissions directly on-device to fix mistakes immediately.
-    *   **Read-Only Viewer Mode**: Supervisors or guests with `Viewer` access can browse the map, sites, and submissions on mobile without accidentally modifying data.
+    *   **On-Device Self-Correction**: Collectors can edit or delete their own field-created map features and submissions directly on-device to fix mistakes immediately.
+    *   **Read-Only Viewer Mode**: Supervisors or guests with `Viewer` access can browse the map, map features, and submissions on mobile without accidentally modifying data.
 
 ### Visual Classification & Photo-Interpretation (Web Console)
 
@@ -158,7 +160,7 @@ Open Foris Collect One integrates **Collect Earth Online (CEO)** directly into t
     *   Configure project-specific imagery layers—including high-resolution basemaps, Planet NICFI mosaics, Sentinel-2 composites, Google Earth Engine layers, and WMS/WMTS/XYZ services—with side-by-side/swipe date comparison and per-plot spectral time-series charts.
     *   Automatically logs the exact imagery source and date used for every interpreted label.
 *   **High-Throughput Interpretation & Consensus QA/QC**:
-    *   Keyboard-driven plot navigation, embedded reference guides, and plot flagging/skipping for ambiguous sites (which can then be routed to mobile field teams for ground-truthing).
+    *   Keyboard-driven plot navigation, embedded reference guides, and plot flagging/skipping for ambiguous plots (which can then be routed to mobile field teams for ground-truthing).
     *   Assign plots to multiple interpreters, track inter-interpreter agreement on a **Disagreement Dashboard**, resolve conflicts, and import legacy CEO projects without losing completed work.
 
 ### Data Review, Traceability, & Compliance
@@ -167,7 +169,7 @@ Open Foris Collect One integrates **Collect Earth Online (CEO)** directly into t
     *   **Synchronized Table & Map Workspace**: Filter, sort (including by last updated date), search across attributes, and link map features to table rows via matching numerical badges.
     *   **Vertex-Level Boundary Refinement**: Drag, insert, or delete polygon vertices in the browser to correct GPS canopy drift against clear satellite imagery without re-surveying.
     *   **Media Inspection & Bulk Download**: Inspect photos in a high-resolution lightbox displaying embedded camera EXIF metadata (timestamp, device model, GPS coordinates) and bulk-download filtered media as ZIP archives.
-    *   **Offline Conflict Resolution Queue**: When multiple offline collectors update the same site concurrently, all submission logs are preserved and conflicting site attribute updates are routed to a side-by-side review queue for supervisor resolution.
+    *   **Offline Conflict Resolution Queue**: When multiple offline collectors update the same map feature concurrently, all submission logs are preserved and conflicting feature attribute updates are routed to a side-by-side review queue for supervisor resolution.
 *   **End-to-End Versioning, Soft Delete, & Audit Trails**:
     *   **Survey Lifecycle States**: Manage surveys across five states: **`DRAFT`** (design/testing, hidden from field apps), **`PUBLISHED`** (open for collection), **`CLOSED`** (collection ended, read-only), **`ARCHIVED`** (hidden from default lists, preserved for the record), and **`DELETED`** (soft-deleted, recoverable from the trash before purge), with visual diffs before publishing form updates.
     *   **Historical Rendering**: Every submission is always viewed using the exact form version active when it was collected, preventing broken labels or mismatched answers when forms evolve.
@@ -180,7 +182,7 @@ Open Foris Collect One integrates **Collect Earth Online (CEO)** directly into t
     *   Export data as **CSV, GeoJSON, or Shapefile** with custom filenames and dedicated GPS accuracy and altitude columns.
     *   **Automatic Version Harmonization**: Exports automatically align submissions from older form versions to the latest published schema, with a one-click toggle to include or exclude soft-deleted questions.
 *   **Standardized Summary PDFs & Offline Farmer Receipts**:
-    *   Generate clean, publication-ready summary PDFs for any site or submission—featuring a high-contrast map snapshot, GeoID, calculated area/perimeter, and formatted responses.
+    *   Generate clean, publication-ready summary PDFs for any map feature or submission—featuring a high-contrast map snapshot, GeoID, calculated area/perimeter, and formatted responses.
     *   Available as individual or bulk PDF/ZIP downloads in the Web Console, and generated **100% offline on the Mobile App** so data collectors can share digital receipts via WhatsApp/Bluetooth or print physical receipts on portable Bluetooth printers at the farm gate.
 *   **Partner Platform APIs & Webhooks**:
     *   Native bi-directional integration with **FAO FERM** (Framework for Ecosystem Restoration Monitoring) and **Open Foris Arena**, plus configurable real-time **Webhooks** with custom auth headers to stream incoming records into external national registries or enterprise pipelines.
@@ -220,21 +222,23 @@ Usage is governed at the organization and user level across two tiers *(see [Fut
 | **Maximum forms per survey** | 5 | 10 |
 | **Maximum questions per form** | 10 | 50 |
 | **Maximum photo questions per form** | 1 | 10 |
-| **Maximum preloaded sites (entities)** | 1,000 | 10,000 |
+| **Maximum preloaded map features** (`max_predefined_entities`) | 1,000 | 10,000 |
+| **Maximum generated sample plots** (`max_generated_entities`) | 10,000 | 100,000 |
+| **Maximum vertices per polygon ring** (`max_area_vertices`) | 5,000 | 50,000 |
 | **Maximum collaborators in survey ACL** | 10 | 50 |
 
 | Field Collection Scope (Per Data Collector) | Basic Tier (Default) | Sponsored Tier |
 | :--- | :--- | :--- |
 | **Maximum active surveys per user** | 5 | 100 |
-| **Maximum field-created sites per user** | 100 | 200 |
-| **Maximum submissions per preloaded site per user** | 10 | 50 |
+| **Maximum field-created map features per user** | 100 | 200 |
+| **Maximum submissions per preloaded map feature per user** | 10 | 50 |
 
 <!-- mdformat on -->
 
 ### Universal Design & Input Guardrails
 
-*   **Text Length Limits**: Survey/form titles up to **100 characters**; descriptions, choice labels, and site properties up to **255 characters**; instruction notes up to **1,024 characters**; open text responses up to **100 characters**.
-*   **Geometry & Media Limits**: Up to **50 vertices per polygon**; photos automatically scaled up to **48 megapixels** while preserving full camera EXIF and GPS metadata.
+*   **Text Length Limits**: Survey/form titles up to **100 characters**; descriptions, choice labels, and feature properties up to **255 characters**; instruction notes up to **1,024 characters**; open text responses default to **255 characters** (single-line) and **2,000 characters** (multiline), overridable per question via an explicit `string-length(.) <= N` constraint.
+*   **Geometry & Media Limits**: Polygon vertex counts are governed by the tiered `max_area_vertices` quota (**5,000** Basic / **50,000** Sponsored, replacing the former fixed 50-vertex limit); photo downscaling is configured per question via XForms `orx:max-pixels` (long-edge pixel bound; photos are never upscaled), honoring EXIF orientation upright without stripping EXIF metadata.
 
 
 ## Not in Scope & Future Work
@@ -244,4 +248,4 @@ To keep Open Foris Collect One focused on cross-platform reliability, XLSForm co
 *   **Direct Database Streaming (P3)**: Live two-way sync with Google Sheets, BigQuery, or Earth Engine feature tables (use CSV/GeoJSON/Shapefile exports, webhooks, or REST APIs instead).
 *   **Custom Mobile Tile Services & Offline Drone Rasters (P3)**: Custom WMS/XYZ layers are supported in the Web Console for visual classification, while Mobile App offline basemaps standardize on built-in vector and satellite tiles (no sideloaded MBTiles, COGs, or UAV orthomosaics on mobile).
 *   **Dynamic On-Map Heatmaps & Custom BI Charts (P3)**: Beyond the built-in **MAP Impact Dashboards**, **Per-Plot Spectral Time Series**, and **Visual Classification QA/QC Dashboards**, ad-hoc statistical charting is left to external GIS/BI tools.
-*   **Refreshed Public Website**: See the **[Website Outline](website-outline.md)** tab for the proposed `groundplatform.org` structure and copy strategy.
+*   **Refreshed Public Website**: See the **[Website Outline](website-outline.md)** document for the proposed `groundplatform.org` structure and copy strategy.

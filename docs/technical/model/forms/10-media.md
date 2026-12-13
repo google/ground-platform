@@ -38,12 +38,16 @@ message MediaRef {
 }
 ```
 
-Media references can be specified:
+Media references live on `LocalizedString.media` inside `TranslationCatalog`
+(`LabelDef` has no direct `media` field). View controls, groups, repeats, and
+inline `ControlDef.choices` attach media by referencing a translation entry via
+`LabelDef.text_id`.
 
-1.  **Directly on controls or options** via `LabelDef.media` (for unilingual
-    forms).
-2.  **Inside localized translations** via `LocalizedString.media` in
-    `TranslationCatalog` (for multi-lingual forms).
+For self-contained user-authored choice images in the Form editor (without
+separate asset files), Collect One encodes choice images either as inline
+`data:<mimeType>;base64,...` URIs in a choice secondary instance's
+`collectone_image` column or via `jr:itext(...)` entries in
+`TranslationCatalog`.
 
 ## Localized Media in `TranslationCatalog`
 
@@ -71,19 +75,20 @@ model {
 
 ## Direct Media on View Controls and Options
 
+Because `LabelDef` does not carry a `media` field directly, inline options on
+`ControlDef.choices` reference media through `label.text_id` backed by
+`ModelDef.translations`:
+
 ```textproto
-view {
-  components {
-    control {
-      field_ref: "selected_species"
-      type: CONTROL_SELECT_ONE
-      label {
-        text: "Select the observed bird:"
-      }
-      options {
-        value: "golden_eagle"
-        label {
-          text: "Golden Eagle"
+model {
+  translations {
+    languages {
+      language: "English"
+      is_default: true
+      strings {
+        key: "species_golden_eagle"
+        value {
+          value: "Golden Eagle"
           media {
             image_uri: "jr://images/golden_eagle.jpg"
             big_image_uri: "jr://images/golden_eagle_hi_res.jpg"
@@ -93,16 +98,41 @@ view {
     }
   }
 }
+
+view {
+  components {
+    control {
+      field_ref: "selected_species"
+      type: CONTROL_SELECT_ONE
+      label {
+        text: "Select the observed bird:"
+      }
+      choices {
+        value: "golden_eagle"
+        label {
+          text_id: "species_golden_eagle"
+          text: "Golden Eagle"
+        }
+      }
+    }
+  }
+}
 ```
 
 ## Interactive Image Behavior
 
--   When both `image_uri` and `big_image_uri` are specified, clients render the
-    standard image with an interactive zoom indicator. Tapping opens a
-    fullscreen pannable and zoomable viewer.
+-   When both `image_uri` and `big_image_uri` are specified, clients are
+    expected to render the standard image with an interactive zoom indicator so
+    tapping opens a fullscreen pannable and zoomable viewer.
 -   When only `image_uri` is supplied, the image is rendered inline without
     modal zoom.
 -   `big_image_uri` should not be provided without `image_uri`.
+
+> **Implementation note:** In the current Compose UI, choice `image_uri` icons
+> and inline `data:` choice images decode and render inline, while question
+> label media as well as choice `big_image_uri`, `audio_uri`, and `video_uri`
+> attachments currently render as URI badges rather than interactive fullscreen
+> zoom modals or audio/video players.
 
 ## Minimum Client Format Support
 

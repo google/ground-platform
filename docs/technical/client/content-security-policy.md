@@ -43,16 +43,17 @@ Hosting has to send the same headers.
 
 | Path | Enforced | Report-only |
 | :--- | :--- | :--- |
-| Every path of both sites, except the two below | App policy | App policy |
+| Every path of both sites, except the overrides below | App policy | App policy |
+| `/debug`, `/debug/**` (web console site) | Server debug pages policy | App policy |
 | `/balloon/**` (web console site) | Balloon form policy | Balloon form policy |
 | `/balloon-auth.html` (web console site) | Its own header, plus the `<meta>` policy in the page | App policy |
 
 The app policy is on every path, not only on pages, because hosting serves
 `index.html` for any path that has no file. It is the first entry of
-`hosting.headers`, and the entries for `/balloon/**` and `/balloon-auth.html`
-come after it: when several entries set the same header for a path, Firebase
-Hosting sends the value of the last one. Keep that order. After a deployment,
-check it with
+`hosting.headers`, and the entries for `/debug`, `/debug/**`, `/balloon/**`, and
+`/balloon-auth.html` come after it: when several entries set the same header for
+a path, Firebase Hosting sends the value of the last one. Keep that order. After
+a deployment, check it with
 `curl -sI https://<site>/balloon/balloon-form.html | grep -i content-security`,
 which must not show `frame-ancestors`.
 
@@ -122,20 +123,37 @@ worker-src 'none'`.
 
 ### Sign-In Page for Google Earth (`/balloon-auth.html`)
 
-Unchanged: the header `frame-ancestors 'none'; base-uri 'none'; object-src
-'none'` and the page's `<meta>` policy, whose `connect-src` names the backend's
-origin. The build writes that origin, from `USER_DATA_SERVICE_URL`, in place of
+Unchanged: `webApp/firebase.json` sends `Content-Security-Policy:
+frame-ancestors 'none'; base-uri 'none'; object-src 'none'` alongside
+`X-Frame-Options: DENY`, and `webApp/src/wasmJsMain/resources/balloon-auth.html`
+adds `<meta http-equiv="Content-Security-Policy" content="connect-src 'self'
+@BACKEND_ORIGIN@ https://identitytoolkit.googleapis.com
+https://securetoken.googleapis.com; base-uri 'none'; object-src 'none'" />`. The
+build writes the backend's origin, from `USER_DATA_SERVICE_URL`, in place of
 `@BACKEND_ORIGIN@` (`WasmAppConventionPlugin`). This is the mechanism for any
 policy value that differs between deployments: a header in `firebase.json` is
 the same for every deployment, a `<meta>` policy is written by the build.
+`/balloon-auth.html` uses an inline `<script>` block, which runs only because
+its response header omits `script-src`; by contrast, `/balloon/balloon-auth.html`
+(`balloonFormApp/src/wasmJsMain/resources/balloon-auth.html`) is served under
+`/balloon/**` and loads an external `balloon-auth-redirect.js` script to comply
+with the strict Balloon form policy.
 
 ## The Server's Debug Pages
 
 A deployment may route `/debug` and `/debug/**` on the web console's site to the
 server (the staging deploy does). Those pages are the server's own, use inline
-scripts, and load the Firebase SDK, so `webApp/firebase.json` gives those two
-paths a policy that allows inline scripts in place of the console's. They still
-can't be framed.
+scripts, and load the Firebase SDK, so `webApp/firebase.json` overrides the
+enforced `Content-Security-Policy` on both paths to:
+
+```text
+script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+```
+
+They still can't be framed, and the App `Content-Security-Policy-Report-Only`
+header from `**` still applies. Directives not needed by the server's debug
+pages—`worker-src`, `form-action`, `'wasm-unsafe-eval'`, and
+`https://api.mapbox.com`—are omitted from this header.
 
 ## Why `connect-src` and `frame-src` Are Report-Only
 
@@ -186,8 +204,9 @@ header once a deployment confirms it.
     `connect-src` in its own copy of `firebase.json`.
 -   **A new script**: put it in a file next to the page (or in a shared
     `wasmJsMain/resources` directory the build copies) and load it with
-    `<script src>`. Inline `<script>` blocks, `on…` attributes and `eval` don't
-    run.
+    `<script src>`. On App policy and Balloon form policy pages, inline
+    `<script>` blocks, `on…` attributes, and `eval` don't run (`/balloon-auth.html`
+    and `/debug` / `/debug/**` are the only explicit exceptions).
 -   **Checking a change**: the integration tests
     ([`e2eTests/`](../../../e2eTests/README.md)) serve the apps with the headers
     of `firebase.json`. A test fails when the enforced policy blocked

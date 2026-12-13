@@ -23,10 +23,11 @@ may be considered for subsequent milestones:
 
 ## Custom Offline Basemaps
 
-While Open Foris Collect One initially supports downloading Mapbox vector and
-raster tiles on mobile, future milestones will expand mobile offline
-capabilities to support custom basemap sources and user-supplied offline
-imagery:
+While Open Foris Collect One already supports native Mapbox offline vector and
+raster tile downloads on Android and iOS—as well as organization-level custom
+XYZ tile URL configuration (with an `allow_offline_download` flag)—future
+milestones will expand mobile offline capabilities to cache arbitrary
+third-party tile servers and user-supplied offline imagery:
 
 *   **Third-Party Imagery & Tile Services**: Support for configuring and
     downloading offline tile packages from arbitrary tile servers (XYZ, TMS,
@@ -56,9 +57,10 @@ analysis:
 *   **Intelligent Sample Plot & Anomaly Selection**: AI-driven prioritization
     and recommendation of potential sample plots or high-priority field
     inspection targets, combining historical satellite trends, real-time
-    deforestation and canopy disturbance alerts (e.g., WHISP alerts), and
-    existing submissions to identify ambiguous, anomalous, or high-risk areas
-    for targeted ground-truthing.
+    deforestation and canopy disturbance alerts (building on Open Foris Whisp
+    plot screening, which is already integrated), and existing submissions to
+    identify ambiguous, anomalous, or high-risk areas for targeted
+    ground-truthing.
 *   **Automated Results Analysis & Synthesis**: Post-campaign data intelligence
     leveraging LLMs to analyze incoming submission data, detect statistical and
     spatial anomalies or reporting outliers, synthesize qualitative notes and
@@ -90,16 +92,22 @@ actionable operational intelligence without requiring external BI tools:
     templated, print-ready PDF and HTML executive summaries, donor impact
     reports, and regulatory audit dossiers (e.g., EUDR compliance summaries)
     complete with embedded map figures, charts, and key performance indicators.
+    *(Note: Per-feature/submission PDF reports and organization/platform Impact
+    PDF summaries are already built; operational dashboards, heatmaps,
+    cross-tabulations, QA anomaly dashboards, and HTML/regulatory compliance
+    dossiers remain future work.)*
 
 ## QA/QC Controls for Entities and Submissions
 
 While Open Foris Collect One establishes core data review capabilities,
-historical versioning, and immutable audit logging, operationalizing large-scale
-verification for compliance frameworks (such as EUDR, FSC certifications, and
-carbon accounting) requires formal Quality Assurance and Quality Control (QA/QC)
-mechanisms. Future milestones will introduce dedicated review lifecycles,
-verification states, and field-correction feedback loops for both entities and
-submissions:
+historical versioning, immutable audit logging, schema foundations
+(`SubmissionRecord.ReviewStatus`, `is_quarantined`,
+`EntityRecord.unresolved_conflicts`, `AuditRecord`), and the desk-to-field plot
+flagging workflow, operationalizing large-scale verification for compliance
+frameworks (such as EUDR, FSC certifications, and carbon accounting) requires
+formal Quality Assurance and Quality Control (QA/QC) mechanisms. Future
+milestones will introduce dedicated review lifecycles, verification states, and
+field-correction feedback loops for both entities and submissions:
 
 *   **Submission Review & Approval Lifecycle**: Structured status transitions
     for incoming submissions (`Pending Review`, `Approved`, `Flagged / Needs
@@ -168,10 +176,12 @@ resource quota, underpinned by a sustainable foundation-based financial model:
 
 *   **Self-Service Paid Quota Expansion**: Enable non-profit organizations that
     exceed Basic Tier thresholds to purchase additional capacity on demand
-    (e.g., higher caps on predefined geospatial entities beyond the 1,000 limit,
-    expanded survey limits, larger team Access Control Lists, and increased
-    photo storage/bandwidth) at non-profit-friendly, cost-recovery rates,
-    without needing to apply for formal institutional sponsorship.
+    (e.g., higher caps on predefined geospatial entities beyond the Basic 1,000
+    limit—generated sample plots carry a separate `max_generated_entities` quota
+    of 10,000 Basic / 100,000 Sponsored—expanded survey limits, larger team
+    Access Control Lists, and increased photo storage/bandwidth) at
+    non-profit-friendly, cost-recovery rates, without needing to apply for
+    formal institutional sponsorship.
 *   **Foundation Model for Payment Processing**: Leverage an open-source or
     non-profit foundation structure (such as an Open Foris legal entity, a
     501(c)(3) fiscal sponsor, or an established open-source software foundation
@@ -192,6 +202,10 @@ resource quota, underpinned by a sustainable foundation-based financial model:
     reporting.
 
 ## Automated Task Assignment, Management, and Gamified Crowdsourcing
+
+*(Terminology note: "Task" in this section refers to workflow and field dispatch
+assignments, distinct from the deprecated Ground 1.0 "Task" term for form
+questions—see [UX Writing & Content Guidelines](../ux/content-guidelines.md).)*
 
 Building upon Open Foris Collect One's preloaded geospatial entity registries,
 hierarchical submission models, and XLSForm-compliant engine, future iterations

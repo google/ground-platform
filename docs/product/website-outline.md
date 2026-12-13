@@ -81,18 +81,21 @@ of **Open Foris Ground** and **Collect Earth Online (CEO)** co-maintained by
 *   **Traceable Supply Chains (Ghana Cocoa & Burundi Coffee)**: Case study copy
     detailing how 21,000 cocoa polygons and 30,000 coffee plots were mapped to
     comply with EUDR regulations.
-*   **Ecosystem Restoration & M&E (Kenya & Mauritius)**: Highlighting Nandi
-    County's cooperative success, where local farmers achieved 60% mapping
-    coverage of their cooperatives in under two months.
+*   **Ecosystem Restoration & M&E (Kenya)**: Highlighting Nandi County's
+    cooperative success, where local farmers achieved 60% mapping coverage of
+    their cooperatives in under two months.
 
 ## Pricing & Quotas Page
 
 *   **Basic Plan (Free & Self-Service)**: Explicitly details the Basic limits
-    (max 5 surveys, 1,000 predefined entities, 10 ACL users) to manage resource
+    (max 5 surveys, 1,000 predefined entities, 10,000 generated sample plots,
+    5,000 vertices per polygon ring, 10 ACL users) to manage resource
     consumption.
 *   **Sponsored Plan (Managed/Institutional)**: Details the Sponsored limits
-    (max 100 surveys, 10,000 entities, 50 ACL users), custom basemaps, and
-    prioritized support.
+    (max 100 surveys, 10,000 predefined entities, 100,000 generated sample
+    plots, 50,000 vertices per polygon ring, 50 ACL users) and prioritized
+    support. *(Custom XYZ basemap layers are configurable by any organization
+    Manager, not restricted to the Sponsored tier.)*
 *   **Paid Quota Expansion (Roadmap)**: Outlines future self-service options for
     non-profits to purchase additional quota via a foundation-supported payment
     model to scale beyond Basic tier limits.

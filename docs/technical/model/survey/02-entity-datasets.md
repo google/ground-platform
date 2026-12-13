@@ -19,7 +19,7 @@
 Entity Datasets (`EntityDatasetDef` in `entity_dataset_def.proto`) define preloaded and
 field-created XForms Entity Lists (datasets) that data collectors can query,
 create, or update during data collection. Collect One manages Entity Datasets
-internally, which can be populated via CSV or GeoJSON imports.
+internally, which can be populated via CSV, GeoJSON, or KML imports.
 
 ## Entity Classifications (`EntityType`)
 
@@ -51,7 +51,16 @@ message EntityDatasetDef {
   bool field_creation_enabled = 7;
   repeated EntityPropertyDefinition properties = 8;
   openforis.collectone.v1.forms.DataType geometry_type = 9;
-  int32 sort_order = 12;
+  oneof generator {
+    SamplingDesign sampling = 10;
+    ImportProvenance imported = 11;
+  }
+  string editor_key = 12;
+  string linked_form_key = 13;
+  GeometryStyle default_style = 14;
+  bool visible_by_default = 15;
+  repeated DataTableRow rows = 16;
+  int32 sort_order = 17;
 }
 
 message EntityPropertyDefinition {
@@ -63,7 +72,18 @@ message EntityPropertyDefinition {
   string id = 6;
   int32 sort_order = 7;
 }
+
+message DataTableRow {
+  string row_key = 1;
+  map<string, string> values = 2;
+  reserved 3;  // was `repeated forms.GeoPoint` vertices
+  int32 sort_order = 4;
+  openforis.collectone.v1.common.Geometry geometry = 5;
+}
 ```
+
+Media questions (`PHOTO`, `VIDEO`, `AUDIO`) can save attachments to `TYPE_BINARY`
+(`PropertyType.MEDIA` in the Survey Editor) or `TYPE_STRING` entity properties.
 
 ### Reserved System Properties
 
@@ -77,8 +97,10 @@ following reserved system properties mapped from `EntityRecord`:
 *   **`"geometry"`**: Spatial feature geometry (`EntityRecord.geometry`, for
     `GEOSPATIAL` datasets)
 
-> **Note:** Map layer visualization, ordering, visibility, and styling
-> (`GeometryStyle`) for geospatial entity datasets are configured in
+> **Note:** `EntityDatasetDef` stores dataset-level `default_style` (field 14),
+> `visible_by_default` (field 15), and inline `rows` (field 16, used for lookup
+> data tables and editor drafts). Map layer stack ordering, visibility, and
+> presentation for geospatial entity datasets are configured in
 > `SurveyDef.map_config.layers` via `LayerDef`. See
 > [Maps and Layer Styling](03-maps.md).
 
@@ -93,6 +115,7 @@ message EntityDatasetDef {
     SamplingDesign sampling = 10;
     ImportProvenance imported = 11;
   }
+  // ... fields 12–17 above ...
 }
 ```
 
@@ -100,7 +123,8 @@ message EntityDatasetDef {
     deterministic sampling engine in `shared/core`
     (`org.openforis.collectone.core.sampling`).
 *   **`imported`**: the entities came from an uploaded file (`file_name`,
-    `format`, `imported_at`, `input_hash`, `feature_count`).
+    `format` — `"geojson"`, `"kml"`, or `"csv"`, `imported_at`, `input_hash`,
+    `feature_count`).
 
 Either way the entities are stored as ordinary `EntityRecord`s with real
 geometry. The generator is provenance: it makes the dataset auditable, and lets
@@ -164,9 +188,14 @@ altitude and accuracy set to 0 and at most 7 decimals:
 `SampleEncoding` in `shared/core` writes and reads this format
 byte-identically on every platform.
 
-*   `samples` is left out of map tiles and default list responses
-    (`ListEntitiesRequest.field_mask`), avoiding a 25× entity record explosion
-    while keeping all pre-defined sample points on the plot entity.
+*   **`ListEntitiesRequest.field_mask` handling**: when `field_mask` is empty
+    (the default), `ListEntities` returns full `EntityRecord`s unchanged,
+    including `samples` and `sample_ids`. `EntityFieldMask.forLightweightSync()`
+    (used for web console map/workflow syncs) also includes `"samples"` and
+    `"sample_ids"` in `CORE_PROPERTY_KEYS` so plot sample points stay available
+    without loading hundreds of arbitrary tabular columns. Only
+    `EntityFieldMask.forTableTile(propertyKeys)` omits `samples` unless
+    explicitly requested in `propertyKeys`.
 
 ### Interpretation Form Template
 
@@ -192,16 +221,24 @@ Collect and Enketo:
     `translate(samples, ';', ' ')` flattens the geotrace into one
     space-separated list. Because every point has exactly four numbers, point
     *i* starts at token `4 × (i − 1)`.
-*   **Launching from a plot**: when the form is launched from a plot
-    (`FormLaunchConfig.target_entity_dataset_id`), Collect One is expected to
-    pre-fill `plot` with the plot entity's `name`. Interpretation clients
-    still have to implement this.
+*   **Launching from a plot**: general entity-reference pre-filling on form
+    launch is implemented (`FormWizardLaunch.prepopulateEntityReference` for
+    `LaunchFormUseCase.ENTITY_REFERENCE_PATHS`: `/data/target_entity`,
+    `/data/sample_plot_entity`, `/data/past_individual_id`, and
+    `/data/primary_respondent_id`). Pre-filling `/data/plot` specifically for
+    this interpretation template when launched via
+    `FormLaunchConfig.target_entity_dataset_id` is still planned.
 *   **Tests**: the XForms equivalent of this template is
     `InterpretationFormTemplateTest` in `shared/core`. The test checks that the
     shared form engine creates one pre-filled repeat instance per sample, and
     that the form round-trips XML → proto → XML unchanged.
 
 ### Client Map Rendering & Active Question Coloring
+
+> **Status: Planned / Design Specification.** Interactive map rendering of
+> repeat sample points, box-selection bound to `FormSession` repeat indices, and
+> active-question swatch coloring are design specifications not yet implemented
+> in clients.
 
 Once `plot` is set on `FormSession`, the repeat instances `/data/sample[1..M]`
 become the single client-side source of truth for both sample geometry and
@@ -222,14 +259,20 @@ answers:
         question is not relevant are dimmed and non-selectable.
     *   **Unanswered (`fieldState.isEmpty`)**: rendered in the neutral
         unanswered style.
-    *   **Answered Choice (`SELECT_ONE` / `SELECT_MULTIPLE`)**: colored using
-        `ResolvedChoiceOption.properties["color"]` (populated from
+    *   **Answered Choice (`CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`)**:
+        colored using `ResolvedChoiceOption.properties["color"]` (populated from
         `ChoiceItem.properties["color"]` or the `color` column of an
         `<itemset>` secondary instance).
     *   **Answered Input (`CONTROL_INPUT` / `CONTROL_RANGE`)**: colored using a
         single answered accent swatch.
 
 ### Sample-to-Plot Aggregation
+
+> **Status: Planned / Design Specification (except in-form XPath rollups).**
+> Standard XPath 1.0 rollups over `/data/sample` work in the shared form engine
+> today. Schema-driven `RepeatDef` plot summary CSV export and server-side
+> multi-interpreter modal consensus aggregation (`K > 1` submissions per plot)
+> are planned design specifications not yet implemented.
 
 Each interpreter's pass over a plot is stored as a single `SubmissionRecord`
 (`entity_id = plot.entity_id`) containing plot-level fields at the root of
@@ -242,19 +285,19 @@ plot-level questions) and sample-level answers in
     single-interpreter `entity_saveto` bindings use standard XPath 1.0 over
     `/data/sample` (e.g.
     `round(100 * count(/data/sample[land_cover = 'tree']) div /data/sample_count, 2)`).
-*   **Schema-Driven Plot Summary Export**: for plot-level CSV exports without
-    requiring per-option calculated fields in `FormDef`, the aggregator walks
-    the controls inside `RepeatDef`:
-    *   `SELECT_ONE` / `SELECT_MULTIPLE`: emits `<question>:<option>` columns
-        with `100 × matchCount ÷ sampleCount`.
+*   **Schema-Driven Plot Summary Export (planned)**: for plot-level CSV exports
+    without requiring per-option calculated fields in `FormDef`, the aggregator
+    walks the controls inside `RepeatDef`:
+    *   `CONTROL_SELECT_ONE` / `CONTROL_SELECT_MULTIPLE`: emits
+        `<question>:<option>` columns with `100 × matchCount ÷ sampleCount`.
     *   Numeric inputs (`TYPE_INT32`, `TYPE_DOUBLE`): emits plot summary
         statistics (`mean`, `sum`, `min`, `max`).
     *   Text inputs (`TYPE_STRING`): joins distinct non-empty answers with `;`.
-*   **Multi-Interpreter Consensus (`K > 1` submissions per plot)**: groups
-    repeat nodes across non-quarantined `SubmissionRecord`s for the plot by
-    `sample_id`, computes the modal answer per sample question (or `null` on a
-    tie) and disagreement rate, and rolls the consensus sample labels up to the
-    plot's canonical summary and `EntityRecord.properties["status"]`.
+*   **Multi-Interpreter Consensus (`K > 1` submissions per plot, planned)**:
+    groups repeat nodes across non-quarantined `SubmissionRecord`s for the plot
+    by `sample_id`, computes the modal answer per sample question (or `null` on
+    a tie) and disagreement rate, and rolls the consensus sample labels up to
+    the plot's canonical summary and `EntityRecord.properties["status"]`.
 
 ### Plot Review Forms
 

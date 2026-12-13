@@ -95,10 +95,11 @@ outbox.
     file never held real accounts' state for restoring, so it moves in as the
     sample and development accounts' state.
 
-Map areas saved for offline use are stored in the same database
-([Offline Map Areas](#offline-map-areas)). The other device-only collections
-(places, preferences, and the `Uploads` history) aren't
-stored yet.
+Map areas saved for offline use ([Offline Map Areas](#offline-map-areas)),
+debug mode ([Debug Mode](#debug-mode)), and cached satellite thumbnails for
+downloaded surveys ([Survey Thumbnail Cache](#survey-thumbnail-cache)) are
+stored in the same database. The other device-only collections (places,
+preferences, and the `Uploads` history) aren't stored yet.
 
 ## Signed-In Account
 
@@ -220,12 +221,34 @@ that only shows in Settings while it is on turns it off.
     `LocalDatabaseInspector` and, for a new record type, to the roots of
     `StoredRecordsProtoSchema` in `shared/core/build.gradle.kts`.
 
+## Survey Thumbnail Cache
+
+Mobile clients cache Mapbox Static Images satellite thumbnails for downloaded
+surveys in the same database (`survey_thumbnail_tile`, defined in
+`SurveyThumbnailTile.sq`), so survey cards show their satellite map thumbnails
+while offline.
+
+-   **What's stored**: each cached thumbnail's canonical cache key
+    (`cache_key`), encoded image `bytes`, and `saved_at` timestamp.
+    `SurveyMapThumbnailRepositoryImpl` strips pixel dimensions and access tokens
+    to form the canonical URL key, so a thumbnail prefetched on download hits
+    the cache offline at any card size.
+-   **Wiring and sign-out**: `DataModule.kt` wires
+    `SqlDelightSurveyThumbnailTileStore` into `SurveyMapThumbnailRepositoryImpl`
+    whenever the host provides a `LocalDatabaseConnection`. Like
+    `offline_map_area` and `debug_mode`, cached thumbnails belong to the device:
+    `SqlDelightSyncStateStore` does not wipe `survey_thumbnail_tile` when
+    clearing sync state on sign-out.
+
 ## Submission Media
 
-The photos, video, audio, and files that answer media questions are not part of
-the working copy or of the database: a submission's record holds only each
-file's name, and the media itself is kept as files, so that a long video never
-has to fit in memory (`MediaContent` in `shared/core`).
+The binary payloads of photos, video, audio, and files that answer media
+questions are not part of the working copy or of the SQLite database, so a long
+video never has to fit in memory (`MediaContent` in `shared/core`). Each
+submission's record does store attachment metadata in
+`SubmissionRecord.media_attachments` (`SubmissionMediaDef`: file name, MIME
+type, SHA-256 hash, duration, and pixel dimensions), and media questions can
+also save into `PropertyType.MEDIA` entity properties.
 
 -   **While a form is open**: the Android and iOS apps capture into files (and
     copy picked files into files) in a `media_capture` directory, and the
@@ -255,17 +278,27 @@ has to fit in memory (`MediaContent` in `shared/core`).
     under its submission (`PrepareMediaUpload` names the submission), and
     only callers who may read that submission can download it; see "Submission
     media" in `docs/technical/model/survey/04-access-control-and-quotas.md`.
-    The submission's record
-    doesn't name the stored media yet, so nothing can show it; and
-    `delete(submissionId)` is there for deleting a submission, which the
-    apps can't do yet.
+-   **Viewing and playback**: both clients display and play submission media in
+    submission history and entity property panes via `MediaFieldPreview`
+    (`shared/app/datacollection`) backed by `SubmissionMediaLoader`
+    (`SubmissionMediaLoaderImpl`). The loader resolves media locally from
+    `SubmissionAttachmentRepository` first—enabling immediate offline previews
+    after capture—and falls back to `DataService.GetMediaDownloadUrl` by
+    `(survey_id, submission_id, sha256_hash)` once uploaded, rendering upright
+    EXIF-oriented photo thumbnails (with a lightbox), video previews and
+    playback, and audio cards and playback.
+    `SubmissionAttachmentRepository.delete(submissionId)` is ready for
+    submission deletion, which the apps don't offer in the UI yet.
 -   **Deleted with the account's sync state**: like the outbox, the media
     belongs to the account whose sync state is stored. When
     `SyncStatePersistence.start` replaces another account's stored state,
     it deletes that account's submission media too.
--   **Hosts without a file system** (the web console, the mobile app in the
-    browser, tests) register no repository: media stays in memory while its
-    form is open and is dropped when the form closes, as before.
+-   **Browser hosts and tests**: `webApp` and `mobileWebApp` have no local file
+    system, so they register `InMemorySubmissionAttachmentRepository`: media
+    captured in the browser stays in memory after the form closes, uploads
+    through `MediaUploader`, and previews immediately during the session. Hosts
+    that register no repository (such as unit tests leaving
+    `submissionAttachments = null`) drop media when the form closes.
 
 ## Persistent Backend
 
@@ -280,7 +313,7 @@ is asynchronous; the same code runs unchanged on the synchronous drivers.
 | Android  | `AndroidSqlDriverFactory` (`AndroidSqliteDriver`)             | The app's private databases directory      |
 | JVM      | `JdbcSqlDriverFactory` (`JdbcSqliteDriver`)                   | In memory (tests) or a file (desktop)      |
 | Web      | `BrowserSqlDriverFactory` (`WebWorkerDriver`)                 | OPFS, else IndexedDB (see below)           |
-| iOS      | `NativeSqlDriverFactory` (`NativeSqliteDriver`), not built in CI | The app's sandbox                        |
+| iOS      | `NativeSqlDriverFactory` (`NativeSqliteDriver`), opt-in via `-Pcollectone.ios=true` (built in CI by `ios-simulator-ipa.yml` and `ios-device-ipa.yml`) | The app's sandbox |
 
 ### Schema
 
@@ -303,6 +336,7 @@ the keys used to find, replace, or delete them are columns.
 | `offline_map_area`  | `id`                          | `name` (or `name_lat`, `name_lng`), `west`, `south`, `east`, `north`, `created_at` ([Offline Map Areas](#offline-map-areas)) |
 | `offline_map_area_layer` | `area_id`, `imagery_type` | `status`, `size_bytes`                                    |
 | `debug_mode`        | single row (`id = 0`)         | `enabled` ([Debug Mode](#debug-mode))                     |
+| `survey_thumbnail_tile` | `cache_key`               | `bytes`, `saved_at` ([Survey Thumbnail Cache](#survey-thumbnail-cache)) |
 
 The composite keys of the entity and submission bases also serve deleting all
 of a survey's bases when the survey is deleted.
@@ -362,7 +396,9 @@ doesn't pass a database and keeps its outbox in memory by design
     replaces `signed_in_session.has_accepted_terms` with `terms_accepted_email`,
     tying a stored acceptance to the stored account; `4.sqm` (version 4 to 5)
     adds `offline_map_area` and `offline_map_area_layer`; `5.sqm` (version 5
-    to 6) adds `debug_mode`.
+    to 6) adds `debug_mode`; `6.sqm` (version 6 to 7) adds
+    `survey_thumbnail_tile` (schemas `1.db` through `7.db` in
+    `shared/app/data/src/commonMain/sqldelight/databases/`).
 
 ## Sync Engine Handoff
 
@@ -405,7 +441,14 @@ sync state behind it is kept on the device
 -   **Writes**: Repositories (`data/repository/`) write through `suspend`
     functions inside `LocalStore.transaction`, which is atomic and can be
     nested. Use cases that touch several repositories run in one transaction via
-    `TransactionRunner`.
+    `TransactionRunner`. Alongside the core survey, organization, library, and
+    offline-map repositories, `DataModule.kt` wires `FeedbackRepository`
+    (`FeedbackRepositoryImpl`, which queues feedback mutations to the outbox and
+    uploads attachments), `SubmissionMediaLoader` (`SubmissionMediaLoaderImpl`),
+    `EntityTableRepository` (`GrpcEntityTableRepository` for lazy-loaded web
+    tables), `ClientVersionRepository` (`ClientVersionRepositoryImpl`),
+    `SurveyMapThumbnailRepository` (`SurveyMapThumbnailRepositoryImpl`), and
+    `DebugRepository` (`DebugRepositoryImpl`).
 -   **Initial sync**: `data/sync/InitialSyncLoader` fills the store from the
     remote service on first launch and again on **Reset**. Sample datasets live
     only in `shared/app/testing`; `SampleDataGuardrailTest` keeps production
@@ -427,11 +470,14 @@ sync state behind it is kept on the device
     the account from `AuthRepository` (over the platform's `AuthClient`) and the
     survey directory from `SurveyRepository` and `OrganizationRepository`, and
     publishes navigation and notices as `OnboardingEvent`s that the app shell
-    applies. `SettingsViewModel` (Settings, Sign In language selector, Offline
-    maps) reads and writes preferences through `SettingsRepository`, tile
-    packages through `SurveyRepository`, and models the device storage breakdown
-    with `EstimateDeviceStorageUseCase`; the light/dark theme is session state
-    it owns. `SurveyMapViewModel` (the survey map viewport: camera and GPS
+    applies. `SettingsViewModel` (Settings and the Sign In language selector)
+    reads and writes preferences through `SettingsRepository` and computes the
+    device storage breakdown with `EstimateDeviceStorageUseCase` by observing
+    `OfflineMapRepository`, `SurveyRepository`, and `MutationRepository`; the
+    light/dark theme is session state it owns. Offline maps are managed in
+    `shared/mobile` by `OfflineMapsViewModel` and
+    `OfflineAreaSelectionViewModel` backed by `OfflineMapRepository`.
+    `SurveyMapViewModel` (the survey map viewport: camera and GPS
     following, map layers, zoomed-out clustering,
     and the selected map feature, cluster, or place)
     observes survey content and organizations through `SurveyRepository` and
@@ -483,29 +529,37 @@ sync state behind it is kept on the device
     `ManageLibraryUseCase`. Page switches and turning a removed imagery
     source off on the map are `OrganizationEvent`s the shell applies; the
     resizable left panel's width stays with `DashboardViewModel`, shared with
-    the dashboard. `SurveyEditorViewModel` (the Survey editor: the working
-    draft, section navigation and panel width, publishing and discarding,
-    sharing, Map layer / Data table editing, sample plot generation) observes
-    the active survey's draft through `SurveyEditorRepository`, Submission
-    counts through `SurveyRepository`, organizations through
-    `OrganizationRepository`, and the signed-in user through `AuthRepository`;
-    it generates sample plots with `GenerateSamplePlotsUseCase` and handles
-    invites with `InviteCollaboratorUseCase`, and hands each Form to a
-    `FormEditorViewModel` (`FormEditorUiState` / `FormEditorActions.kt`). Leaving
-    the editor after publishing or discarding is a `SurveyEditorEvent` the
-    shell applies. `DataCollectionViewModel` (data collection: the selected
-    record shown in the entity bottom sheet and the dashboard's details card,
-    the open Form and its `entityref` picker step, and the web dashboard's
-    draw-on-map session)
-    observes survey content through `SurveyRepository`, the collector through
-    `AuthRepository`, units through `SettingsRepository`, and the GPS fix
-    through `LocationRepository`; it opens Forms with `LaunchFormUseCase`
-    (resolves the `FormDef`, adds the `entityref` step, pre-fills
-    entity-reference questions) and records them with
-    `CompleteFormSubmissionUseCase`. It is the one owner of record selection
-    (`selectedEntityId` / `selectedSubmissionId`): `SurveyMapViewModel` keeps
-    only the highlighted feature, updated from `DataCollectionEvent`s, and
-    selections made on the map flow back through the shell. Its
+    the dashboard. `SurveyEditorViewModels` (`SurveyEditorViewModel`,
+    `SurveyDetailsViewModel`, `SurveySharingViewModel`,
+    `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`, plus
+    `SurveyAreaEditorViewModel`) drive the Survey editor over a shared
+    `SurveyDraftEditingRepository`: the working draft, section navigation and
+    panel width, lifecycle and publishing/discarding, sharing, Map layer / Data
+    table editing, and sample plot generation. They observe the active survey's
+    draft through `SurveyEditorRepository`, Submission counts through
+    `SurveyRepository`, organizations through `OrganizationRepository`, and the
+    signed-in user through `AuthRepository`; sample plots run with
+    `GenerateSamplePlotsUseCase` and invites with `InviteCollaboratorUseCase`,
+    and `SurveyEditorViewModel.formEditor(key)` hands each Form a
+    `FormEditorViewModels` bundle (`FormEditorViewModel`,
+    `FormQuestionsViewModel`, `FormChoicesViewModel`,
+    `FormConceptLinkViewModel`, `FormSaveToViewModel`, and
+    `FormPreviewViewModel`; `FormEditorUiState` / `FormEditorActions.kt`).
+    Leaving the editor after publishing, discarding, or deleting is a
+    `SurveyEditorEvent` the shell applies. `DataCollectionViewModel` (data
+    collection: the selected record shown in the entity bottom sheet and the
+    dashboard's details card, the open Form and its `entityref` picker step,
+    and the web dashboard's draw-on-map session) observes survey content
+    through `SurveyRepository`, the collector through `AuthRepository`, units
+    through `SettingsRepository`, and the GPS fix through `LocationRepository`;
+    it opens Forms with `LaunchFormUseCase` (resolves the `FormDef`, adds the
+    `entityref` step, pre-fills entity-reference questions) and records them
+    with `CompleteFormSubmissionUseCase`. Record selection (`selectedEntityId`
+    / `selectedSubmissionId`) is shared directly through `SelectionRepository`
+    (`InMemorySelectionRepository`, one per session via
+    `AppDataHolder.newSelectionRepository()`), observed by
+    `DataCollectionViewModel`, `SurveyMapViewModel`, and
+    `SurveyMapWayfindingViewModel`. Its
     `DataCollectionUiState` holds only plain immutable values; the active
     `FormRunnerViewModel` is exposed directly on `DataCollectionViewModel`
     (`activeFormRunner`), and the web console's `WebMapDrawingHost` lives in
@@ -518,6 +572,14 @@ sync state behind it is kept on the device
     `RecordImpactEventUseCase`. One piece of UI infrastructure is allowed in
     its dependencies by exception: `PdfExportClient` (`client/pdf/`), the
     platform file delivery, which it wraps in the `RecordReportExporter`.
+    Additional feature ViewModels follow the same pattern: `ListSearchViewModel`
+    (searchable list query and status filter), mobile's `MainSurveyViewModel`,
+    `MobileLaunchViewModel`, and `DebugViewModel` (backed by `DebugRepository`),
+    and web's `CreateSurveyWizardViewModel` (with its step ViewModels
+    `WizardSessionViewModel`, `WizardOverviewViewModel`,
+    `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, and
+    `WizardSharingViewModel`), `ImpactViewModel`, `TimeSeriesViewModel`, and
+    `SurveyOutcomePromptViewModel`.
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
     switcher, and debug/simulation tools such as cycling sync status and

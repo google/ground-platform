@@ -18,12 +18,15 @@
 
 The top-level `SurveyDef` message (defined in `survey_def.proto`) is the root
 organizational container in Open Foris Collect One. It encapsulates one or more ProtoForms
-form definitions (`openforis.collectone.v1.forms.FormDef`), lookup tables, map
-configurations, and sharing policies.
+form definitions (`openforis.collectone.v1.forms.FormDef`), lookup tables, and map
+configurations. Sharing policies and collaborator permissions are stored separately on
+`SurveyAcl` (`acl.proto`; fields 9 and 10 on `SurveyDef` are reserved) and summarized on
+`SurveyOverview`.
 
 ## Lifecycle States (`SurveyState`)
 
-A survey transitions through five lifecycle states:
+A survey transitions through four authoring/collection lifecycle states, plus a server-only
+tombstone marker:
 
 | State       | Description                                                                                     |
 | ----------- | ----------------------------------------------------------------------------------------------- |
@@ -31,20 +34,26 @@ A survey transitions through five lifecycle states:
 | `PUBLISHED` | Published release active for mobile synchronization and field/desk data collection.             |
 | `CLOSED`    | Closed survey: collection ended; submissions and entities are read-only.                        |
 | `ARCHIVED`  | Retired survey no longer active for new field data collection.                                  |
-| `DELETED`   | Deleted survey, removed from user interfaces.                                                   |
+| `DELETED`   | Server-only tombstone marker on `SurveyOverview.state` indicating the survey was trashed or purged, or that the caller lost access. Clients never set `DELETED`; they move surveys to Trash via `SurveyDef.trash_time` (independent of `state`), which purges automatically after 30 days. |
 
 ## Sharing Policies (`SharingPolicy`) and Visibility (`PeerDataVisibility`)
 
-Survey organizers control general access via `SharingPolicy` (mirroring the
-Google Drive sharing model) and data collector peer visibility via
-`PeerDataVisibility`:
+Survey organizers control general access via `SurveyAcl.sharing_policy` and
+`SurveyAcl.default_role`, and data collector peer visibility via
+`SurveyAcl.peer_data_visibility` (all defined in `survey/acl.proto` and summarized on
+`SurveyOverview`; see [Access Control Lists and Quotas](04-access-control-and-quotas.md)):
 
 *   **`SharingPolicy`**:
-    *   `RESTRICTED`: Only users explicitly invited in `SurveyAcl` can access
+    *   `RESTRICTED`: Only the owner and users explicitly invited in `SurveyAcl` can access
         the survey.
-    *   `ANYONE_WITH_LINK`: Anyone possessing the survey link or QR code can
-        open the survey and collect data.
-    *   `PUBLIC`: Discoverable in the public directory; anyone can collect data.
+    *   `ORGANIZATION`: Every active member of the survey's organization
+        (`SurveyDef.organization_id`) can access the survey with `SurveyAcl.default_role`
+        (`DATA_COLLECTOR` when unset, or `VIEWER`). Invalid for personal surveys.
+    *   `ANYONE_WITH_LINK`: Anyone signed in with the survey link or QR code can
+        open the survey with `SurveyAcl.default_role` (`DATA_COLLECTOR` when unset, or
+        `VIEWER`).
+    *   `PUBLIC`: Discoverable in the public directory; any signed-in user can access the
+        survey with `SurveyAcl.default_role` (`DATA_COLLECTOR` when unset, or `VIEWER`).
 *   **`PeerDataVisibility`**:
     *   `ALL`: Field collectors can view entities and submissions collected by
         all peers on the map to coordinate coverage and avoid duplicate
@@ -56,10 +65,19 @@ Google Drive sharing model) and data collector peer visibility via
 
 While XForms (`FormDef`) defines a single static `<h:title>` and has no
 native concept of a data-collection launch button, Open Foris Collect One layers
-survey-specific form entry points and multilingual Call-to-Action (CTA) labels
-onto `SurveyDef` via `FormLaunchConfig` and `SurveyDef.translations`:
+survey-specific form entry points, platform availability, and multilingual
+Call-to-Action (CTA) labels onto `SurveyDef` via `FormLaunchConfig` (in
+`survey/form_launch_config.proto`) and `SurveyDef.translations`:
 
 ```protobuf
+message FormAvailability {
+  // Whether the form can be opened and submitted in the Web Console.
+  bool web = 1;
+
+  // Whether the form can be opened and submitted in the mobile app.
+  bool mobile = 2;
+}
+
 message FormLaunchConfig {
   // Target form identifier (`FormDef.form_id`).
   string form_id = 1;
@@ -76,18 +94,89 @@ message FormLaunchConfig {
   // Entity Dataset (`EntityDatasetDef.id`), pre-linking new submissions.
   string target_entity_dataset_id = 4;
 
-  // Stable identifier for sparse mutation upserts and deletions (defaults to `form_id`).
-  string id = 5;
+  // Platforms where the form can be opened. Unset means all platforms.
+  FormAvailability availability = 5;
 
-  // Display sort order of this launch CTA button.
-  int32 sort_order = 6;
+  // Human-readable form title, description, and version for catalog/list previews.
+  string title = 6;
+  string description = 7;
+  string version = 8;
+
+  // Human-readable display name of `target_entity_dataset_id`.
+  string target_dataset_name = 9;
+
+  // Number of questions in the form.
+  int32 question_count = 10;
+
+  // Whether collecting this form requires selecting or creating an entity.
+  bool requires_entity = 11;
+
+  // Stable editor key (e.g., "f1") when authored in the Survey Editor.
+  string editor_key = 12;
+
+  // Display order of this launch action within the survey or entity detail
+  // card (0-based).
+  int32 sort_order = 13;
+
+  // Singular noun for features of `target_entity_dataset_id` (e.g., "Coffee Parcel").
+  string target_type_noun = 14;
+
+  // Whether "Open in Google Earth" is enabled for this form when web data
+  // collection is enabled.
+  bool open_in_google_earth = 15;
 }
 ```
+
+`survey/form_launch_config.proto` also defines two survey-level companion messages held on
+`SurveyDef`:
+
+*   **`FormTemplateOrigin`** (`SurveyDef.form_template_origins = 39`): Records the
+    `form_id`, library `template_id`, `template_version`, and whether the form was
+    `modified` after being copied from a template.
+*   **`FormConceptLinks`** (`SurveyDef.form_concept_links = 21`): Authoritative map per
+    `form_id` from field path (e.g., `"/data/commodity"`) to
+    `openforis.collectone.v1.common.ConceptRef` (see
+    [Concepts and the Dictionary](../library/01-concepts.md)).
+
+## Additional `SurveyDef` Fields
+
+Beyond its core identity (`survey_id`, `title`, `description`, `organization_id`,
+`owner_id`, `state`, `version`), forms, entity datasets, map configuration, languages, and
+`common.AuditInfo` (fields 1–15; fields 9 and 10 are reserved), `SurveyDef` carries fields
+16–39:
+
+| Field(s) | Purpose |
+| :--- | :--- |
+| `custom_extensions = 16` | Typed `google.protobuf.Any` extension payloads (reserved for future/vendor extensions; dropped by current ProtoJSON/textproto codecs). |
+| `translations = 17`, `form_launch_configs = 18` | Survey-level multilingual catalog and per-form launch CTAs. |
+| `purpose_ids = 19`, `program_ids = 20`, `other_purpose = 33` | Selected Purpose Packs, reporting programs/frameworks, and free-text description when `"other"` is chosen. |
+| `form_concept_links = 21`, `form_template_origins = 39` | Authoritative dictionary concept links per form and internal template-origin provenance. |
+| `outcome = 22`, `closed_at = 24` | Organizer's `SurveyOutcome` ("What happened with this data?") and close/archive timestamp (`25` reserved). |
+| `commit_timestamp = 23`, `saved_revision_number = 26`, `record_version = 36` | Server commit timestamp (display only), sequential saved-revision counter (collector releases), and monotonic record version shared across saved revision, working copy, and ACL for sync comparison. |
+| `location_label = 27`, `is_downloaded = 30`, `thumbnail_theme = 31`, `entity_count = 32` | Catalog summary metadata and offline default flag (`28` and `29` reserved). |
+| `primary_form_id = 34`, `xforms_xml_by_form_id = 35` | Default runner form ID and serialized XForms XML per form ID for round-trip fidelity across gRPC. |
+| `trash_time = 37` | Server-stamped Trash timestamp (30-day retention before automatic purge); unset when not trashed. |
+| `quota_limits = 38` | Optional per-survey `QuotaLimits` overriding organization and platform defaults. |
+
+## Survey Catalog Overviews (`SurveyOverview` and `SurveyThumbnailFeature`)
+
+To list surveys and render catalog cards without transferring full `FormDef` schemas,
+lookup tables, or working copies, `SurveyService.ListSurveyOverviews`,
+`BatchGetSurveyOverviews`, and `SearchPublicSurveys` return lightweight `SurveyOverview`
+records (`survey_def.proto`). Each overview copies core identity, lifecycle `state`
+(including the server-only `DELETED` tombstone), `version`, `saved_revision_number`,
+`survey_area`, `outcome`, `closed_at`, `has_working_copy`, access summary fields from
+`SurveyAcl` (`sharing_policy`, `peer_data_visibility`, `collector_consent_required`,
+`collector_consent_text`, `default_role`), `record_version`, `trash_time`, `quota_limits`,
+and up to 150 `SurveyThumbnailFeature` items (`entity_id`, `common.Geometry geometry`,
+`color_hex`) for rendering map feature thumbnails before the full survey is downloaded.
 
 ## Complete `SurveyDef` Example
 
 Below is an example of a complete `SurveyDef` in Protocol Buffer text format
-(`textproto`):
+(`textproto`). Access rules (`sharing_policy`, `peer_data_visibility`, `default_role`, and
+collaborator entries) are stored in a companion `SurveyAcl` (see
+[Access Control Lists and Quotas](04-access-control-and-quotas.md)):
 
 ```textproto
 survey_id: "550e8400-e29b-41d4-a716-446655440000"
@@ -97,8 +186,6 @@ organization_id: "org-kenya-forestry-01"
 owner_id: "uid_987654321"
 state: PUBLISHED
 version: "2026091401"
-sharing_policy: RESTRICTED
-peer_data_visibility: ALL
 default_language: "en"
 supported_languages: "en"
 supported_languages: "sw"

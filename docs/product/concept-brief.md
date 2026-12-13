@@ -16,7 +16,7 @@
 
 # Open Foris Collect One Concept Brief
 
-Last modified: 2026-10-14
+Last modified: 2026-12-13
 
 ## Executive Summary
 
@@ -27,14 +27,15 @@ evolution and convergence of **Open Foris Ground** and **Collect Earth Online
 (CEO)**—and the modern cloud- and mobile-native successor to legacy desktop
 **Collect Earth**. By uniting **Collect Earth Online** (desk-based statistical
 sample design and satellite visual classification), **Ground** (offline-first
-mobile field verification), and **cloud + on-device AI** on a single data model,
-Open Foris Collect One creates a continuous **ground-to-cloud feedback loop**
-co-maintained by the **Food and Agriculture Organization of the United Nations
-(FAO)** and **Spatial Informatics Group (SIG)** with engineering, cloud
-infrastructure, and geospatial AI support from **Google**. Cloud intelligence
-scans landscapes and pinpoints where satellite models are uncertain; remote
-interpreters triage those plots from imagery; and field collectors—assisted by
-on-device AI—verify what cannot be seen through the canopy, returning instant
+mobile field verification), and—as longer-term vision beyond the initial
+CEO-parity release—**cloud + on-device AI** on a single data model, Open Foris
+Collect One creates a continuous **ground-to-cloud feedback loop** co-maintained
+by the **Food and Agriculture Organization of the United Nations (FAO)** and
+**Spatial Informatics Group (SIG)** with engineering, cloud infrastructure, and
+geospatial AI support from **Google**. Cloud intelligence scans landscapes and
+pinpoints where satellite models are uncertain; remote interpreters triage those
+plots from imagery; and field collectors—assisted by on-device AI in future
+milestones—verify what cannot be seen through the canopy, returning instant
 proof to local communities while continuously recalibrating global models.
 
 ## Objective
@@ -149,15 +150,15 @@ end-to-end system.
 | # | Dimension | Ground 1.0 | Open Foris Collect One |
 | - | --------- | ---------- | ---------------------- |
 | 1 | **Form model** | Ordered flat list of "tasks"; no groups, no repeats, no logic | Hierarchical XForms tree (Question / Group / Repeat / Note) with offline XPath `relevant`, `constraint`, `choice_filter`, `calculate`, `repeat_count`, `pulldata()`, and aggregate functions |
-| 2 | **Platform coverage** | Separate Android, Web, and backend codebases; no iOS | One shared KMP core (`shared/core`, `shared/ui`, `shared/mobile`) driving Android, iOS, and web; thin platform wrappers only |
+| 2 | **Platform coverage** | Separate Android, Web, and backend codebases; no iOS | Shared KMP modules (`shared/protos`, `shared/core`, `shared/ui`, `shared/map`, `shared/app`, `shared/web`, `shared/mobile`, plus `balloonFormApp` for Google Earth KML balloons): `shared/mobile` drives Android, iOS, and Mobile Web, while `shared/web` drives the Web Console; thin platform wrappers only |
 | 3 | **Data model** | Site-level submissions; no persistent subject identity | **Data tables / Map layers** (tabular and geospatial shared entities) vs. **Forms** (immutable event records), with 1:N longitudinal linking, `save_to` state progression, and on-the-fly field entity creation |
-| 4 | **Traceability** | Overwrite-in-place edits; no history | Immutable survey/form/data revisions, Draft→Active→Closed publishing states, universal soft delete with 30-day trash, and an append-only audit log with field-level deltas |
+| 4 | **Traceability** | Overwrite-in-place edits; no history | Immutable survey/form/data revisions, `DRAFT → PUBLISHED → CLOSED → ARCHIVED` lifecycle states (with server tombstone `DELETED` via `trash_time`), universal soft delete with 30-day trash, and an append-only audit log with field-level deltas |
 | 5 | **Authoring** | Schema-oriented task editor | Visual WYSIWYG Form Designer with live dual (mobile + web) previews, interactive logic testing, translation preview, visual version diffs, templates, and form copy/paste |
-| 6 | **Web console** | Survey design and read-only review | A full desktop workspace: in-browser data entry, vertex-level geometry editing, synchronized table/map views, photo lightbox with EXIF, bulk media export, conflict resolution queue, and 1M-feature rendering |
+| 6 | **Web console** | Survey design and read-only review | A full desktop workspace: in-browser data entry, vertex-level geometry editing, synchronized table/map views, photo lightbox honoring EXIF orientation (EXIF metadata readout, bulk media export, conflict resolution queue, and 1M-feature scale are target milestones) |
 | 7 | **Backend** | Client-enforced rules, direct client writes | Centralized service with authoritative ACLs, quota enforcement, schema-version binding, server-side conflict detection, export harmonization, and high-throughput ingestion workers |
-| 8 | **Interoperability** | Bespoke schema; manual export | Zero-config XLSForm/XForms round-trip plus first-class APIs and webhooks for FERM and Open Foris Arena |
+| 8 | **Interoperability** | Bespoke schema; manual export | Standards-based XForms XML round-trip (`.xlsx` XLSForm import/export and first-class APIs/webhooks for FERM and Open Foris Arena are target milestones) |
 | 9 | **Governance** | Per-survey ACLs only | Multi-tenant Organizations with pooled quotas, Drive-style general access (Restricted / Link & QR / Public), peer visibility controls, and email invitations |
-| 10 | **Field capability** | GPS capture and basic tasks | Unified pin capture, walk-or-draw perimeters and traces, live HUD (area, perimeter, accuracy, GeoID), line-of-sight waypoint navigation (live bearing and distance to target), organizer-enforced accuracy and hardware-GNSS policies, QR geometry exchange, on-device curation, and offline PDF receipts |
+| 10 | **Field capability** | GPS capture and basic tasks | Unified pin capture, walk-or-draw perimeters and traces, live HUD (area, perimeter, accuracy, GeoID), line-of-sight waypoint navigation (live bearing and distance to target), organizer-enforced accuracy and hardware-GNSS policies, GeoID QR code sharing (QR geometry scanning planned), on-device curation, and offline PDF receipts |
 | 11 | **Visual classification** | Field collection only | Collect Earth Online merged with Ground into Collect One: web-based photo-interpretation, sample design, and QA/QC in the Web Console |
 | 12 | **Impact measurement & dashboards** | Manual, post-export reporting | Built-in **MAP (Mitigation, Adaptation, and Protection)** impact framework: survey/indicator tagging and live organization & public dashboards |
 
@@ -248,8 +249,10 @@ photo-interpretation into the same platform as field collection.
   Mapbox vector and raster tiles; user-supplied MBTiles, COGs, and drone
   orthomosaics are not supported.
 - **Visual classification on mobile.** Interpretation is a Web Console workflow.
-- **Automated/AI classification.** No model inference, auto-labeling, or plot
-  recommendation; the platform captures human interpretation.
+- **Automated/AI classification (initial CEO-parity release).** No model
+  inference, auto-labeling, or plot recommendation in the initial release; the
+  platform captures human interpretation first, with AI-assisted sampling and
+  Active Inference tracked in [Future Work](future-work.md).
 - **Direct database streaming integrations** (Earth Engine feature tables,
   BigQuery, Google Sheets) and **general-purpose BI dashboards** beyond the
   visual classification QA/QC views and the **MAP impact dashboards** below.

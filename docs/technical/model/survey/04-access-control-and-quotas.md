@@ -25,18 +25,19 @@ can be managed independently of the `SurveyDef` schema.
 All users are identified by immutable unique user IDs (e.g., Firebase Auth UIDs)
 rather than email addresses. Each collaborator is assigned a `Role`:
 
-| Role               | Permissions                                            |
-| ------------------ | ------------------------------------------------------ |
-| `VIEWER`           | Read-only access enabling map navigation, entity       |
-:                    : inspection, and submission viewing while               :
-:                    : hiding/disabling collection and editing actions.       :
-| `DATA_COLLECTOR`   | Field data collector or desk photo-interpreter authorized to collect submissions and |
-:                    : register ad-hoc geospatial entities.                   :
-| `SURVEY_ORGANIZER` | Project supervisor/manager authorized to edit forms,   |
-:                    : manage ACLs, publish schemas, review conflicts, and    :
-:                    : export data.                                           :
+| Role | Permissions |
+| :--- | :--- |
+| `VIEWER` | Read-only access enabling map navigation, entity inspection, and submission viewing while hiding/disabling collection and editing actions. |
+| `DATA_COLLECTOR` | Field data collector or desk photo-interpreter authorized to collect submissions and register ad-hoc geospatial entities. |
+| `SURVEY_ORGANIZER` | Project supervisor/manager authorized to edit forms, manage ACLs, publish schemas, review conflicts, and export data. |
 
 ```protobuf
+message CachedProfile {
+  string display_name = 1;
+  string avatar_url = 2;
+  google.protobuf.Timestamp cached_on = 3;
+}
+
 message AclEntry {
   string user_id = 1;
   Role role = 2;
@@ -56,8 +57,28 @@ message AclEntry {
 message SurveyAcl {
   string survey_id = 1;
   repeated AclEntry entries = 2;
+  SharingPolicy sharing_policy = 3;
+  PeerDataVisibility peer_data_visibility = 4;
+  string owner_id = 5;
+  CachedProfile owner_profile = 6;
+  bool collector_consent_required = 7;
+  string collector_consent_text = 8;
+  bool care_sovereignty_applied = 9;
+  repeated string quarantined_user_ids = 10;
+  google.protobuf.Timestamp commit_timestamp = 11;
+  int64 record_version = 12;
+  Role default_role = 13;
 }
 ```
+
+In addition to explicit `entries`, `SurveyAcl` holds the survey's `owner_id` and cached
+`owner_profile`, general access rules (`sharing_policy`, `peer_data_visibility`, and
+`default_role`), data-governance flags (`collector_consent_required`,
+`collector_consent_text`, `care_sovereignty_applied`), QA/QC contributor quarantine
+(`quarantined_user_ids`), and sync metadata (`commit_timestamp`, `record_version`).
+`default_role` governs what signed-in users granted access through `ORGANIZATION`,
+`ANYONE_WITH_LINK`, or `PUBLIC` sharing can do (`VIEWER` or `DATA_COLLECTOR`;
+`ROLE_UNSPECIFIED` defaults to `DATA_COLLECTOR`, and `SURVEY_ORGANIZER` is never allowed).
 
 ## Example: `SurveyAcl`
 
@@ -82,38 +103,43 @@ entries {
 
 ## General Access (`SharingPolicy`), Data Visibility (`PeerDataVisibility`), and Organizations
 
-Beyond the explicit ACL, `SurveyAcl.sharing_policy` and
-`SurveyAcl.peer_data_visibility` govern who can open a survey and what data
-participants can see:
+Beyond the explicit ACL, `SurveyAcl.sharing_policy`, `SurveyAcl.default_role`, and
+`SurveyAcl.peer_data_visibility` govern who can open a survey, what role general access
+grants, and what data participants can see:
 
-| Policy             | Who can open the survey and collect data                  |
-| ------------------ | --------------------------------------------------------- |
-| `RESTRICTED`       | Only the owner and accepted ACL entries.                  |
-| `ORGANIZATION`     | Additionally every active member of the survey's          |
-:                    : organization. Invalid when `organization_id` is empty.    :
-| `ANYONE_WITH_LINK` | Anyone with a link or QR code (unlisted).                 |
-| `PUBLIC`           | Anyone; the survey is listed in the directory.            |
+| Policy | Who can open the survey (with `default_role`: `DATA_COLLECTOR` by default, or `VIEWER`) |
+| :--- | :--- |
+| `RESTRICTED` | Only the owner and accepted ACL entries (`default_role` does not apply). |
+| `ORGANIZATION` | Additionally every active member of the survey's organization. Invalid when `organization_id` is empty. |
+| `ANYONE_WITH_LINK` | Any signed-in user with a link or QR code (unlisted). |
+| `PUBLIC` | Any signed-in user; the survey is listed in the public directory. |
 
 To avoid conflating open participation with public data visibility, the Survey
 editor's **General access** card presents two Google Groups-style stepped
 permission sliders across four constant-width audience columns (**Contributors &
 organizers**, **Invited people**, **Anyone in your organization**, and
-**Anyone**), plus a **Hide from survey directory** option when the survey is
-open to **Anyone**:
+**Anyone** — with **Anyone in your organization** hidden on personal surveys),
+plus a **Who can find this survey** dropdown when the survey is open to **Anyone**:
 
 *   **Who can view data**:
     *   Across all sharing policies, contributor identities (names and email
         addresses) on submissions are visible **only to survey organizers** (and
         to each contributor on their own submissions). Non-organizer
         participants see `"Participant (identity hidden)"` on other
-        contributors' submissions. The same rule hides the device identifiers
-        in a submission's metadata (`device_id`, `subscriber_id`, `sim_serial`,
+        contributors' submissions. The same server-side rule hides
+        `collector_name` and `collector_email` (including
+        `geometry_polygons[].collector_name`), `MutationLogRecord.actor_name`,
+        email addresses in `audit_info`, the device identifiers in a
+        submission's metadata (`device_id`, `subscriber_id`, `sim_serial`,
         `phone_number`), the record of the contributor's session (the record's
         `audit_log` and the `audit_file_uri` reference to an attached audit
-        file), and the submission's `raw_payload`, and the server keeps the
-        stored values of the hidden fields when such a caller changes the
-        submission; see "Contributor identity privacy across all tiers" in
-        `docs/product/terminology.md` for every field it covers.
+        file), and the submission's `raw_payload`. The server preserves the
+        stored values of hidden fields when such a caller updates a submission,
+        and `ListSubmissions` rejects `filter` or `order_by` on
+        `collector_name` or `collector_email` with `PERMISSION_DENIED`; see
+        "Contributor identity privacy across all tiers" in
+        [terminology.md](../../../product/terminology.md#anyone-access-who-can-view-data-vs-who-can-collect-data)
+        for every field it covers.
     *   **Contributors & organizers** (`PeerDataVisibility.OWN_ONLY`): Data
         collectors only see their own submissions. Survey organizers can view
         all submissions and contributor identities.
@@ -134,19 +160,22 @@ open to **Anyone**:
     *   **Invited people** (`RESTRICTED`): Only people added to the ACL (and
         survey organizers) can open the survey and collect data.
     *   **Anyone in your organization** (`ORGANIZATION`): Members of the
-        survey's organization can open the survey and collect data; managers of
-        the organization can also edit the survey.
-    *   **Anyone** (`PUBLIC` by default, or `ANYONE_WITH_LINK` when hidden from
-        the directory): Anyone can open the survey and submit data. Expanding
-        **Who can collect data** to **Anyone** defaults **Who can view data** to
-        **Contributors & organizers** (*Private submissions*) so organizers must
-        explicitly slide **Who can view data** to **Anyone** to make collected
-        data public.
-*   **Hide from survey directory** (shown when open to **Anyone**):
-    *   **Unchecked** (`PUBLIC`): The survey is listed in the survey directory
-        so anyone can find and access it.
-    *   **Checked** (`ANYONE_WITH_LINK`): Users need a link or QR code to access
-        the survey. Both modes share identical data visibility, contributor
+        survey's organization can open the survey with `default_role`
+        (`DATA_COLLECTOR` by default, or `VIEWER`); managers of the
+        organization can also edit the survey.
+    *   **Anyone** (`PUBLIC` by default, or `ANYONE_WITH_LINK` when unlisted):
+        Anyone signed in can open the survey with `default_role`
+        (`DATA_COLLECTOR` by default, or `VIEWER`). Expanding **Who can collect
+        data** to **Anyone** defaults **Who can view data** to **Contributors &
+        organizers** (*Private submissions*) so organizers must explicitly slide
+        **Who can view data** to **Anyone** to make collected data public.
+*   **Who can find this survey** (dropdown shown when open to **Anyone**):
+    *   **Public (listed in the survey directory)** (`PUBLIC`): The survey is
+        listed in the survey directory so anyone can find and open it, or use
+        the direct link and QR code.
+    *   **Unlisted (only people with a link or QR code)** (`ANYONE_WITH_LINK`):
+        Only people who have the direct link or scan the QR code can find and
+        open the survey. Both modes share identical data visibility, contributor
         identity hiding, and informed consent behavior.
 
 ### Share Links and QR Codes
@@ -190,14 +219,22 @@ top of per-survey ACLs rather than replacing them:
     every survey in it (edit forms, manage sharing, export data). They are not
     copied into the ACL; clients show them as inherited, read-only entries.
 *   `MEMBER`s see the organization's surveys in their survey list, can open the
-    ones shared with `ORGANIZATION` policy as `DATA_COLLECTOR`s, and can create
-    new surveys in the organization (becoming their owner).
+    ones shared with `ORGANIZATION` policy with `SurveyAcl.default_role`
+    (`DATA_COLLECTOR` by default, or `VIEWER`), and can create new surveys in
+    the organization (becoming their owner).
 *   Memberships are `INVITED` (a Manager sent an invite link), `REQUESTED` (the
     person asked to join a listed organization), or `ACTIVE`. Only `ACTIVE`
     memberships grant access.
 *   There is no organization owner. The last Manager cannot be demoted or
     removed. Deleting an organization clears `organization_id` on its surveys,
     which become personal surveys of their owners; no survey data is deleted.
+*   **Organization creation policy** (`OrganizationCreationPolicy` on the
+    synthetic `"All users"` organization, enforced by
+    `AccessControl.canCreateOrganization`): controls who may create new
+    organizations on the deployment — `ADMINS_ONLY` (platform administrators
+    only), `SPONSORED_USERS` (platform administrators and active members of a
+    Sponsored-tier organization, or anyone when the global default tier is
+    Sponsored), or `ANYONE` (any signed-in user; default when unspecified).
 *   Besides its name, description, website, and logo, an organization's profile
     optionally records its kind (`organization_type`: government agency,
     cooperative, IPLC organization, NGO, company, research institution, or
@@ -210,11 +247,26 @@ top of per-survey ACLs rather than replacing them:
     while its own dashboards are unaffected (see
     [Impact Aggregation](../../backend/impact-aggregation.md)).
 
-A person's effective role in a survey is the strongest of: owner →
-`SURVEY_ORGANIZER`; accepted ACL role; organization Manager →
-`SURVEY_ORGANIZER`; organization member under `ORGANIZATION` policy →
-`DATA_COLLECTOR`; anyone under `ANYONE_WITH_LINK` / `PUBLIC` →
-`DATA_COLLECTOR`.
+A signed-in person's effective role in a survey (`AccessControl.surveyRole`) is
+the strongest of:
+
+*   **Platform administrator** (deployment administrator or active `MANAGER` of
+    the synthetic `"All users"` organization) → `OWNER` (`SURVEY_ORGANIZER` on
+    every survey).
+*   **Survey owner** → `OWNER` (`SURVEY_ORGANIZER`).
+*   **Accepted ACL entry** → the entry's `Role`.
+*   **Active organization `MANAGER`** → `SURVEY_ORGANIZER`.
+*   **Active organization `MEMBER`** under `ORGANIZATION` policy →
+    `SurveyAcl.default_role` (`DATA_COLLECTOR` when `ROLE_UNSPECIFIED`, or
+    `VIEWER`).
+*   **Any signed-in user** under `ANYONE_WITH_LINK` or `PUBLIC` policy →
+    `SurveyAcl.default_role` (`DATA_COLLECTOR` when `ROLE_UNSPECIFIED`, or
+    `VIEWER`).
+
+For links that cannot carry credentials (the KML documents Google Earth fetches
+and the entity status shown in its balloons), `PUBLIC` and `ANYONE_WITH_LINK`
+surveys additionally allow unauthenticated read-only `VIEWER` access
+(`Access.linkReadRole`); every other read requires a signed-in caller.
 
 ## Submission Media
 
@@ -258,29 +310,42 @@ gets one:
     read its submission. A caller without a role on the survey gets
     `PERMISSION_DENIED`, as from every other RPC of the survey.
 
-The server doesn't check that the uploaded bytes match the declared SHA-256,
-and a submission's record doesn't list its media, so the server can't check
-that a submission refers to an object stored under it.
+Although `SubmissionRecord.media_attachments` (field 31) records metadata for
+attached media files (file name, MIME type, SHA-256 hash, dimensions, and
+duration), the server does not currently verify that uploaded bytes match the
+declared SHA-256 or require a requested object's hash to appear in
+`media_attachments`.
 
 ## Tiered Resource Quotas (`QuotaTier` and `QuotaLimits`)
 
-Open Foris Collect One enforces administrative and operational field collection limits
-across two tiers (`BASIC` for community usage, `SPONSORED` for verified partner
-institutions):
+Open Foris Collect One enforces administrative and operational field collection
+limits across two baseline tiers (`BASIC` for community usage, `SPONSORED` for
+verified partner institutions), with hierarchical overrides configured via
+`QuotaLimits`:
 
-Quota Limit                           | Basic Tier | Sponsored Tier
-------------------------------------- | ---------- | --------------
-`max_surveys_per_owner`               | 5          | 100
-`max_forms_per_survey`                | 5          | 10
-`max_questions_per_form`              | 10         | 50
-`max_photo_questions_per_form`        | 1          | 10
-`max_predefined_entities`             | 1,000      | 10,000
-`max_acl_users`                       | 10         | 50
-`max_surveys_per_user`                | 5          | 100
-`max_adhoc_entities_per_user`         | 100        | 200
-`max_submissions_per_entity_per_user` | 10         | 50
-`max_generated_entities`              | 10,000     | 100,000
-`max_area_vertices`                   | 5,000      | 50,000
+*   **Override cascade**: effective limits are resolved field-by-field in order
+    **Survey (`SurveyDef.quota_limits`) → Organization
+    (`Organization.quota_limits`) → Global (`"All users"`
+    `Organization.quota_limits`) → Tier baseline** (any positive integer
+    overrides lower layers).
+*   **Effective tier**: resolved in order Survey tier → Organization tier →
+    `SPONSORED` when the survey belongs to an organization → Global tier →
+    `BASIC` baseline. Surveys inside an organization therefore default to the
+    `SPONSORED` tier unless overridden.
+
+| Quota Limit | Basic Tier | Sponsored Tier |
+| :--- | :---: | :---: |
+| `max_surveys_per_owner` | 5 | 100 |
+| `max_forms_per_survey` | 5 | 10 |
+| `max_questions_per_form` | 10 | 50 |
+| `max_photo_questions_per_form` | 1 | 10 |
+| `max_predefined_entities` | 1,000 | 10,000 |
+| `max_acl_users` | 10 | 50 |
+| `max_surveys_per_user` | 5 | 100 |
+| `max_adhoc_entities_per_user` | 100 | 200 |
+| `max_submissions_per_entity_per_user` | 10 | 50 |
+| `max_generated_entities` | 10,000 | 100,000 |
+| `max_area_vertices` | 5,000 | 50,000 |
 
 ### Surveys per Owner, Deleted Surveys, and Administrators
 
@@ -305,11 +370,14 @@ Quota Limit                           | Basic Tier | Sponsored Tier
     Generated plots are counted separately from `max_predefined_entities`, so
     a CEO-scale design (100,000 plots) fits the Sponsored tier. The server
     enforces it when generated plots are published.
-*   **`max_area_vertices`** caps the vertices of each polygon ring: survey area
-    boundaries (`SurveyArea.boundary`) and polygon entity geometries
-    (`EntityRecord.geometry`). It replaces the former fixed 50-vertex guardrail on
-    entity polygons, which was a schema rule; as a per-tier quota it lets
-    organizers upload country boundaries while keeping hand-drawn field
-    geometries small on the Basic tier.
-
-The Basic tier values for these two quotas are proposed defaults.
+*   **`max_area_vertices`** caps the total vertex count across an entire
+    geometry (all polygons and rings combined, not per ring): survey area
+    boundaries (`SurveyArea.boundary`), inline dataset rows
+    (`DataTableRow.geometry`, checked with `GeometryProtos.vertexCount` on
+    survey writes), and polygon entity geometries (`EntityRecord.geometry`,
+    checked with `GeometryProtos.polygonVertexCount`, including closing
+    vertices, on data mutations). It replaces the former fixed 50-vertex
+    guardrail on entity polygons, which was a schema rule; as a per-tier quota
+    it lets organizers upload country boundaries while keeping hand-drawn field
+    geometries small on the Basic tier. Both Basic and Sponsored defaults are
+    implemented and enforced server-side.

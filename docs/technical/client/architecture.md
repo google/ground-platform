@@ -162,6 +162,7 @@ sequenceDiagram
 1. **Views are Declarative and Passive**: Compose screens observe state via `collectAsState()` and dispatch user intents to ViewModel functions. Views contain no business decisions or algorithmic calculations.
 2. **ViewModels Orchestrate Screen State**: ViewModels manage UI state and handle events. They delegate business rules to Use Cases and simple data storage/retrieval to Repositories. ViewModels never talk directly to Data Sources, Databases, or Device Clients.
 3. **State Flows Down, Events Flow Up**: ViewModels expose immutable `StateFlow<ScreenUiState>` representations of screen state. Side effects (e.g., snackbars, navigation) use shared channels or single-event flows.
+4. **Group Complex Screen State into Sub-States**: Complex feature states (`SurveyMapUiState`, `DataCollectionUiState`, `DashboardUiState`, `SurveyEditorUiState`, `CreateSurveyWizardUiState`) group related fields into cohesive nested immutable sub-state data classes (such as `survey`, `layout`, `camera`, `selection`, `openForm`, or per-wizard-step sub-states) instead of exposing flat 20+ field bags. Pass each child view only the sub-state and focused action interface it needs rather than threading the whole screen state. `ComposableParameterCountGuardrailTest` reinforces this by capping `@Composable` functions in production source sets at 12 non-default parameters.
 
 ### Screens, ViewModels, and the Session Shell
 
@@ -196,7 +197,7 @@ flowchart LR
 
 Operations that can fail for a reason the user should hear about (sign-in, directory lookups, invitations, imagery tile URLs, and other calls to the user data service) return a `DomainResult<T>` from their repository or use case instead of throwing:
 
-- **`DomainError`** (`domain/error/`): a small sealed set of reasons: `Network`, `Unauthenticated`, `PermissionDenied`, `NotFound`, `Conflict`, `Validation`, `QuotaExceeded`, `Cancelled` (the user dismissed it), and `Unknown(cause)`. Add a case only when some caller handles it differently.
+- **`DomainError`** (`domain/error/`): a small sealed set of reasons: `Network`, `Unauthenticated`, `PermissionDenied`, `NotFound`, `Conflict`, `NotEditable` (for example, mutations targeting a closed or archived survey, where retrying won't help until that state changes), `Validation`, `QuotaExceeded`, `Cancelled` (the user dismissed it), and `Unknown(cause)`. Add a case only when some caller handles it differently.
 - **`DomainResult<T>`** (`domain/error/`): `Success(value)` or `Failure(error)`. It's used instead of `kotlin.Result`, whose failure is an untyped `Throwable` and whose `runCatching` also catches coroutine cancellation.
 - **One mapping point** (`data/error/DomainErrorMapping.kt`): repositories wrap remote calls in `domainResultOf { … }`, which maps gRPC statuses and auth client error codes to `DomainError` and always rethrows `CancellationException`. Repositories, use cases, and ViewModels don't catch exceptions themselves.
 - **One presentation mapper** (`ui/text/ErrorMessages.kt`): ViewModels turn a `DomainError` into localized `UiText` there, never into raw exception text.
@@ -207,7 +208,7 @@ Operations that can fail for a reason the user should hear about (sign-in, direc
 The client apps log with [Kermit](https://kermit.touchlab.co/) (`co.touchlab:kermit`), never with `println` or the browser console directly:
 
 - **Tagged loggers**: each file that logs declares `private val log = Logger.withTag("SyncCoordinator")` (the class or area as the tag) and logs at a sensible severity: `d` for developer detail (a file saved in the temp directory), `i` for notable events, `w` for failures the app recovers from (a sync or send that will be retried, a map layer that couldn't be added), and `e` for broken setups (a missing JS bridge). Pass the exception (`log.w(e) { … }`) when its stack trace helps.
-- **One configuration**: each host calls `configureAppLogging(isDevelopmentBuild)` (`app/logging/` in `shared/app/data`) at startup. Development builds log from `Debug` up, builds served to real users from `Info` up: the Android app follows the build's `debuggable` flag, the web console its `DEV_SIGN_IN` setting, and the mobile app in the browser (a testing host) always logs debug messages. Messages go to the platform's writer: Logcat on Android, the browser console on Wasm, standard output on the JVM.
+- **One configuration**: each host calls `configureAppLogging(isDevelopmentBuild, writer = ..., crashReporter = ...)` (`app/logging/` in `shared/app/data`) at startup (`writer` defaults to the platform writer, `crashReporter` to `NoOpCrashReporter`). Development builds log from `Debug` up, builds served to real users from `Info` up: the Android app follows the build's `debuggable` flag, the web console its `DEV_SIGN_IN` setting, and the mobile app in the browser (a testing host) always logs debug messages. Messages go to the platform's writer—Logcat on Android, OSLog on iOS, the browser console on Wasm, and standard output on the JVM—wrapped in `RedactingLogWriter`. When a host supplies a crash reporter (`BrowserCrashReporter` on `webApp` and `mobileWebApp`, `IosBridgedCrashReporter` through `AppMobileSyncIos.configureLogging` on iOS, and Firebase Crashlytics on Android), `configureAppLogging` also attaches `CrashReportingLogWriter`.
 - **No personal data or secrets**: `RedactingLogWriter` replaces email addresses, bearer tokens, and JWTs in every message (and in the stack trace of a logged exception). Still, don't put user data (answers, names, locations) in log messages; log identifiers and counts instead.
 - **Enforced**: `ClientLoggingGuardrailTest` (`shared/app` `jvmTest`) fails on `println`, `print`, `System.out`/`System.err`, `printStackTrace()`, `console.*`, or `android.util.Log` in the production source sets of the client modules. The server logs with SLF4J.
 
@@ -217,18 +218,18 @@ Both clients build their object graph with [Koin](https://insert-koin.io/). The 
 
 | Module | Where | Contents | Scope |
 | --- | --- | --- | --- |
-| `platformModule(...)` | `shared/app/data` `di/` | Platform services: `AuthClient`, `PushSubscriptionClient`, `PdfExportClient`, `OfflineRegionClient` (saving map areas for offline use; simulated in the browser), `DeviceStorageClient`, the wall `Clock`, and optionally the device's local database (`SqlDriverFactory`). Each host passes its own (for example the auth client it restored the session with; the Android app and the mobile app in the browser pass their database) | App singletons |
+| `platformModule(...)` | `shared/app/data` `di/` | Platform services: `AuthClient`, `PushSubscriptionClient`, `PdfExportClient`, `OfflineRegionClient` (saving map areas for offline use: `MapboxAndroidOfflineRegionClient` on Android, `IosOfflineRegionBridge` on iOS, simulated in the browser), `DeviceStorageClient`, `DeviceInfoProvider`, the wall `Clock`, and optionally a `SignedInSessionStore` (e.g. `webConsoleSignedInSessionStore` on the web console), `SubmissionAttachmentRepository` (file-backed on Android and iOS, `InMemorySubmissionAttachmentRepository` on `webApp` and `mobileWebApp`), and the device's local database (`SqlDriverFactory`). Each host passes its own (for example the auth client it restored the session with; `androidApp`, `iosApp` via `NativeSqlDriverFactory`, and `mobileWebApp` pass their database) | App singletons |
 | `dataModule(config)` | `shared/app/data` `di/` | App scope, `LocalStore` (a `PersistentLocalStore` when the platform module provides a database, else an `InMemoryLocalStore`), user data service client, sync engine, Repository implementations, `UserDataSynchronizer`, `BackendErrorMonitor` | App singletons |
 | `domainModule` | `shared/app` `di/` | Use cases both clients use | Factories (use cases hold no state) |
 | `mapModule`, `dataCollectionModule`, `dashboardModule`, `onboardingModule`, `settingsModule`, `listSearchModule` | Each feature module's `di/` (`shared/app/map`, `shared/app/datacollection`, `shared/app/dashboard`, ...) | The feature's ViewModels (`SurveyMapViewModel`, `SurveyMapWayfindingViewModel`, `SurveyMapImageryViewModel`, `DataCollectionViewModel`, the dashboard's `DashboardViewModel`, `DashboardSurveysViewModel`, `DashboardExportsViewModel`, and `UploadsViewModel`, ...) | `viewModel { }` |
-| `webDomainModule`, `webViewModelModule` | `shared/web` `di/` (each feature's ViewModel module in its own module's `di/`) | Web-only use cases and ViewModels, and the session's `SurveyDraftEditingRepository` | Factories, `viewModel { }`; one `single` (the draft's working copy), in a module that is created anew for each graph |
-| `mobileViewModelModule` | `shared/mobile` `di/` | Mobile-only ViewModels (`MainSurveyViewModel`, `MobileShellViewModel`) | `viewModel { }` |
+| `webDomainModule`, `webViewModelModule` | `shared/web` `di/` (each feature's ViewModel module in its own module's `di/`) | Web-only use cases, ViewModels, and per-graph session state (`SurveyDraftEditingRepository` and `DraftSamplePlotGenerator` in `surveyEditorModule`, `OpenOrganizationRepository` in `organizationModule`, and `WizardSessionRepository` and `WizardDraftSeeder` in `wizardModule`) | Factories, `viewModel { }`, and per-graph `single`s in modules created anew for each graph |
+| `mobileViewModelModule` | `shared/mobile` `di/` | Mobile-only ViewModels (`MainSurveyViewModel`, `DebugViewModel`, `OfflineAreaSelectionViewModel`, `OfflineMapsViewModel`, `MobileLaunchViewModel`; `MobileShellViewModel` is constructed directly inside `MobileAppState` rather than registered in Koin) | `viewModel { }` |
 
 `AppConfig` tells `dataModule` which user data service to talk to and how to sync. Definitions that need a user data service exist only when the config has one, so their consumers resolve them with `getOrNull()`. `appModules(config, platform)`, `webModules(...)`, and `mobileModules(...)` assemble each client's graph.
 
 Rules:
 
-1. **Hosts start Koin.** `androidApp` (through `MobileSyncRuntime`, which the push service and sync worker share), `webApp`, and `mobileWebApp` start the global Koin application with their modules in their entry point. Shared code never starts or stops Koin.
+1. **Hosts start Koin.** `androidApp` (through `MobileSyncRuntime`, which the push service and sync worker share), `iosApp` (through `AppMobileSyncIos.getOrCreateDataHolder`), `webApp`, and `mobileWebApp` start the global Koin application with their modules in their entry point. Shared code never starts or stops Koin.
 2. **Classes take dependencies through their constructors.** Only Koin modules call `get()`. ViewModels, use cases, and repositories never look anything up themselves.
 3. **Unit tests don't use Koin.** They construct the class under test directly with fakes. Each graph has one test that creates every definition (`AppModulesTest`, `WebModulesTest`, `MobileModulesTest`), so a missing binding fails in CI, not at runtime.
 4. **`AppDataHolder` is a migration facade.** It wires nothing: it resolves its members from the Koin graph for the client shells (`MobileAppState`, `WebAppState`, `WorkbenchState`) and tests that still read their dependencies from one object. Don't add members to it. New code takes its dependencies through its constructor.
@@ -252,7 +253,7 @@ Both apps move between their screens with type-safe [Compose Multiplatform navig
 flowchart LR
     SignIn["sign-in"] --> Terms["terms"] --> Download["download-survey"] --> Survey["survey"]
     Survey --> Form["form"]
-    Survey --> Pages["surveys / uploads / offline-maps / settings / about"]
+    Survey --> Pages["surveys / uploads / local-database / offline-maps / settings / about"]
     Pages -->|"Download more"| Download
 ```
 
@@ -307,7 +308,7 @@ Android can kill the app's process in the background and later restore its scree
 | --- | --- | --- |
 | Main Survey map or list | `MainSurveyViewModel` | `mainViewMode` |
 | Survey search query | `OnboardingViewModel` | `searchQuery` |
-| Searchable list query | `DashboardViewModel` | `listSearchQuery` |
+| Searchable list query and status filter | `ListSearchViewModel` | `listSearchQuery`, `listSearchStatusFilter` |
 | Selected map feature and submission | `DataCollectionViewModel` | `selectedEntityId`, `selectedSubmissionId` |
 
 1. **Save identifiers and short strings, never data.** Surveys, records, and drafts come back from the local data store, which also keeps the active survey; don't copy them into saved state.
@@ -347,7 +348,7 @@ flowchart LR
 
 ### Why We Standardize on Data Sources (and Avoid "Providers")
 
-1. **Avoid "Provider" Ambiguity**: We intentionally avoid the term `Provider` (e.g., `LocationProvider`) because it is overloaded with design pattern baggage (the Provider pattern, ContentProvider, dependency injection provider factories). We prefer concrete, descriptive names:
+1. **Avoid "Provider" Ambiguity**: We intentionally avoid the term `Provider` (e.g., `LocationProvider`) because it is overloaded with design pattern baggage (the Provider pattern, ContentProvider, dependency injection provider factories). We prefer concrete, descriptive names (with `DeviceInfoProvider` as a narrow existing exception for static device metadata):
    - System/Hardware Wrapper: `LocationClient`, `NetworkClient`, `DeviceStorageClient`.
    - Data Source Adapter: `DeviceLocationDataSource`, `DeviceNetworkDataSource`.
 2. **Data Mapping & Boundary Isolation**: System services return platform-specific data types (e.g., `android.location.Location` on Android or `CLLocation` on iOS). The presentation and domain layers must never import or observe these types. The **Data Source** acts as the isolation boundary, transforming platform objects into clean Kotlin domain value objects (e.g., `LocationFix(latitude, longitude, altitude, accuracy)`).
@@ -415,13 +416,12 @@ module graph and why the boundaries are where they are.
 │   │   │       ├── repository/
 │   │   │       └── usecase/  # Non-trivial orchestration and business logic
 │   │   ├── data/         # :shared:app:data
-│   │   │   ├── data/     # Repositories, data sources, the local store, sample data
+│   │   │   ├── data/     # Repositories, data sources, mappers, sync engine, and the local store
 │   │   │   │   ├── datasource/
 │   │   │   │   │   ├── local/
 │   │   │   │   │   ├── remote/
 │   │   │   │   │   └── device/   ← DeviceLocationDataSource talks to LocationClient
-│   │   │   │   ├── repository/
-│   │   │   │   └── seed/
+│   │   │   │   └── repository/
 │   │   │   ├── client/   # System/hardware client interfaces (expect/actual implementations)
 │   │   │   └── di/       # Koin modules of the data layer (platformModule, dataModule)
 │   │   ├── resources/    # :shared:app:resources: the UI strings (9 locales) and their Res
@@ -433,7 +433,7 @@ module graph and why the boundaries are where they are.
 │   │   ├── onboarding/   # :shared:app:onboarding: ui/onboarding, di/onboardingModule
 │   │   ├── settings/     # :shared:app:settings: ui/settings, di/settingsModule
 │   │   ├── listsearch/   # :shared:app:listsearch: ui/listsearch, di/listSearchModule
-│   │   ├── testing/      # :shared:app:testing: data-level test fixtures
+│   │   ├── testing/      # :shared:app:testing: data-level test fixtures, sample data, and seeds (enforced by SampleDataGuardrailTest)
 │   │   ├── ui-testing/   # :shared:app:ui-testing: app-level test fixtures (the assembled session)
 │   │   ├── di/           # :shared:app: the rest of the composition root (domainModule,
 │   │   │                 #   appModules, AppDataHolder)
@@ -478,12 +478,21 @@ at compile time (`ModuleGraphTest` keeps it as designed); each module's
 
 Who owns and changes UI state is checked too. `StateOwnershipArchitectureTest`
 (in `shared/app`, over the `ui` packages of `shared/app`, `shared/web`, and
-`shared/mobile`) fails when a UI state type isn't an immutable data class, when
-a `MutableStateFlow` or `MutableSharedFlow` is reachable from outside the class
-that owns it, when a ViewModel holds Compose mutable state instead of
-publishing a `StateFlow`, and when a `ui` file imports a generated proto type.
-The last rule has a shrink-only allowlist of today's exception: the form
-runner's proto model (`FormDef`, records, and field values) in data collection.
+`shared/mobile`) enforces six rules:
+- UI state types (`…UiState`, `…Session`, `…Data`) must be immutable data classes.
+- `uiStatesHoldNoViewModels`: no `…UiState` or composed `…State` data class may hold a `*ViewModel` or `*DrawingHost` (empty allowlist).
+- A `MutableStateFlow` or `MutableSharedFlow` must stay private to the class that owns it.
+- ViewModels hold no Compose mutable state; they publish `StateFlow`s instead.
+- `ui` files may not import generated proto types (with a shrink-only allowlist for the form runner's proto model—`FormDef`, records, and field values—in data collection).
+- `nonViewModelsDoNotTakeRepositoriesOrUseCases`: outside `…ViewModel.kt`, classes in `ui` packages may not take `*Repository` or `*UseCase` constructor parameters (shrink-only allowlist).
+
+Additional guardrail tests run alongside `LayerDependencyArchitectureTest`, `ModuleGraphTest`, `ClientLoggingGuardrailTest`, and `SampleDataGuardrailTest`:
+- `ComposableParameterCountGuardrailTest` (`shared/app` `jvmTest`) caps `@Composable` functions across all production source sets at 12 non-default parameters.
+- `DocsSymbolGuardrailTest` (`shared/app` `jvmTest`) checks that backticked file paths and PascalCase symbols in `docs/technical/client/*.md` match the codebase.
+- `UnconfinedDispatcherGuardrailTest` (`shared/app` `jvmTest`) forbids unconfined coroutine dispatchers in `commonMain` production sources.
+- `ReservedDomainGuardrailTest` (`shared/app` `jvmTest`) enforces RFC 2606 / RFC 6761 reserved domains for email addresses in seeds and tests.
+- `WebDomainTextGuardrailTest` (`shared/web` `jvmTest`) mirrors `DomainTextGuardrailTest` for `:shared:web:domain`.
+- `shared/ui` `jvmTest` enforces design-system and interaction guardrails: `ThemeColorTokenGuardrailTest`, `ThemeFontSizeGuardrailTest`, `InteractivePointerCursorGuardrailTest`, and `RoundedSurfaceClickableClipGuardrailTest`.
 
 The domain holds no display text: it describes what to show as semantic enums and
 `DomainMessage` keys (with format arguments), and the presentation mappers in

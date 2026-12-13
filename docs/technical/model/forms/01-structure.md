@@ -17,7 +17,8 @@
 # Structure
 
 A ProtoForms definition is organized around a root `FormDef` message containing
-two principal sub-messages:
+form-level metadata (`form_id`, `title`, `version`, `default_language`,
+`custom_extensions`, and `sort_order`) alongside two principal sub-messages:
 
 *   **`model`** (`ModelDef`):
     *   **`primary_instance`**: Defines the typed record schema and default
@@ -35,10 +36,19 @@ two principal sub-messages:
     *   **`metadata`**: Standard form metadata header configuration, preloads,
         and audit parameters.
     *   **`submission`**: Submission endpoint and transmission policies.
+    *   **`custom_extensions`**: Typed `google.protobuf.Any` extension payloads
+        (currently dropped by client codecs; see
+        [Introduction](00-introduction.md#round-trip-compatibility-and-metadata-preservation)).
+    *   **`xforms_version`** and **`entities_version`**: Optional non-default
+        ODK XForms and ODK Entities specification version strings from
+        `<model>`.
+    *   **`foreign_attributes`**: Unmodeled attributes on `<model>`, preserved
+        for XForms round-trip fidelity.
 *   **`view`** (`ViewDef`):
-    *   Contains the display hierarchy and form controls (*inputs, selects,
-        ranges, uploads, triggers, rankings, groups, and repeats*) required to
-        render the form.
+    *   Contains the display hierarchy of `ViewComponent` entries—interactive
+        controls (*inputs, selects, ranges, uploads, triggers, rankings*),
+        groups, repeats, and verbatim `raw_element` (`RawXmlElement`) blocks
+        for unmodeled XML body elements.
 
 ```mermaid
 graph TD
@@ -65,10 +75,12 @@ graph TD
     ControlDef["control (ControlDef)"]
     GroupDef["group (GroupDef)"]
     RepeatDef["repeat (RepeatDef)"]
+    RawXmlElement["raw_element (RawXmlElement)"]
 
     ViewComponents --> ControlDef
     ViewComponents --> GroupDef
     ViewComponents --> RepeatDef
+    ViewComponents --> RawXmlElement
     GroupDef -.->|"nested components"| ViewComponents
     RepeatDef -.->|"nested components"| ViewComponents
   end
@@ -191,8 +203,18 @@ view {
 
 Within this unified schema:
 
-*   The form title, identifier (`form_id`), version, and `sort_order` are first-class fields on `FormDef`. Every repeated collection item across `FormDef` and `RecordInstance` (`FieldDefinition`, `SecondaryInstance`, `DataTableRow`, `FieldBinding`, `ActionDef`, `EntityDeclaration`, `EntityPropertyMapping`, `LanguageTranslation`, `ViewComponent`, `ChoiceItem`, and `RecordNode`) carries a stable `id` (and `sort_order` on ordered items) so sparse `delete` and `upsert` proto mutations can address individual items deterministically without replacing entire lists.
-*   External applications and intents are declared with typed `intent` controls
-    and bindings.
+*   The form title, identifier (`form_id`), `version`, `default_language`,
+    `custom_extensions`, and `sort_order` are first-class fields on `FormDef`.
+    Repeated collection items across `FormDef` and `RecordInstance`
+    (`FieldDefinition`, `SecondaryInstance`, `FieldBinding`,
+    `ForeignAttribute`, `ActionDef`, `EntityDeclaration`,
+    `EntityPropertyMapping`, `ViewComponent`, `ChoiceItem`, `OutputFragment`,
+    and `RecordNode`) carry a stable `id` (and `sort_order` on ordered items)
+    so sparse `delete` and `upsert` proto mutations can address individual
+    items deterministically without replacing entire lists.
+    `LanguageTranslation` has no `id` field and is instead keyed by `language`
+    (with `sort_order` for display ordering).
+*   External applications and intents are declared with typed `intent`
+    (`IntentConfig`) fields on `ControlDef` and `GroupDef`.
 *   Multi-lingual dictionaries are encapsulated inside `model.translations` (see
-    [Languages](09-translations.md)).
+    [Translations](09-translations.md)).

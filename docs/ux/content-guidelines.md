@@ -159,7 +159,7 @@ Example:
 ### Status Badges & Connectivity Messaging
 Use standard, short status descriptors:
 * **Connectivity & Sync**: *"Online"*, *"Offline"*, *"Saved on device"*, *"Syncing 2 submissions..."*, *"All changes synced"*, *"Sync paused"*.
-* **Survey & Form State**: *"Draft"*, *"Published"*, *"Archived"*.
+* **Survey & Form State**: *"Draft"*, *"Published"*, *"Closed"*, *"Archived"*.
 * **Feature Status**: *"Pending"*, *"In progress"*, *"Completed"*, *"Needs review"*.
 
 

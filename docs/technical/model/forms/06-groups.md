@@ -20,9 +20,9 @@ A `GroupDef` organizes form controls and sub-groups into structured sections.
 
 *   **Presentation Group**: When a group defines a `label`, it renders as a
     visual container (such as a card, section header, or screen page).
-*   **Logical Group**: When a group defines a `field_path`, it maps to a nested
+*   **Logical Group**: When a group defines a `field_ref`, it maps to a nested
     message or field namespace in the primary record schema. Descendant controls
-    resolve relative field paths against the group's `field_path`.
+    resolve relative field paths against the group's `field_ref`.
 *   A single `GroupDef` can serve simultaneously as a logical namespace and a
     visual container.
 *   Group containers support arbitrary nesting depth.
@@ -40,39 +40,37 @@ logical + presentation group (`district_info`):
 
 model {
   primary_instance {
-    fields {
-      name: "applicant"
-      type: GROUP
-      nested_fields {
+    record_schema {
+      fields {
+        name: "applicant"
+        type: TYPE_MESSAGE
         fields {
           name: "given_name"
-          type: STRING
+          type: TYPE_STRING
         }
         fields {
           name: "family_name"
-          type: STRING
+          type: TYPE_STRING
         }
         fields {
           name: "years_active"
-          type: INT32
+          type: TYPE_INT32
         }
       }
-    }
-    fields {
-      name: "district_info"
-      type: GROUP
-      nested_fields {
+      fields {
+        name: "district_info"
+        type: TYPE_MESSAGE
         fields {
           name: "coordinates"
-          type: STRING
+          type: TYPE_STRING
         }
         fields {
           name: "municipality"
-          type: STRING
+          type: TYPE_STRING
         }
         fields {
           name: "resident_count"
-          type: INT32
+          type: TYPE_INT32
         }
       }
     }
@@ -80,7 +78,7 @@ model {
 
   bindings {
     field_path: "district_info"
-    relevant_expression: "string-length(applicant/given_name) > 0 && string-length(applicant/family_name) > 0"
+    relevant_expression: "string-length(applicant/given_name) > 0 and string-length(applicant/family_name) > 0"
   }
 }
 
@@ -128,7 +126,7 @@ view {
           field_ref: "coordinates"
           type: CONTROL_INPUT
           label {
-            text: "Capture site coordinates"
+            text: "Capture plot coordinates"
           }
         }
       }

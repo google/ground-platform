@@ -30,8 +30,8 @@ stacks (`LayerDef`), and visual geometry styling (`GeometryStyle`) inside
 ## Map Configuration & Layer Stack (`MapConfig` and `LayerDef`)
 
 `MapConfig` defines the default initial viewport center coordinate, zoom level,
-the survey area, and the ordered stack of map layers (`LayerDef`, rendered in
-bottom-to-top z-order):
+the survey area, the ordered stack of map layers (`LayerDef`, rendered in
+bottom-to-top z-order), and optional custom imagery source IDs (`imagery_source_ids`):
 
 ```protobuf
 message MapConfig {
@@ -39,7 +39,16 @@ message MapConfig {
   double initial_zoom = 2;
   repeated LayerDef layers = 3;
   SurveyArea survey_area = 4;
+
+  // Deprecated: clients ignore this field since collectors save map areas on
+  // their own devices.
+  repeated OfflineTilePackageDef offline_tile_packages = 5;
+
   openforis.collectone.v1.common.Position initial_center = 6;
+
+  // IDs of platform ("All users") or organization `ImagerySource`s made
+  // available in the survey's map layers selector.
+  repeated string imagery_source_ids = 7;
 }
 
 message LayerDef {
@@ -61,6 +70,9 @@ message LayerDef {
   string singular_item_label = 9;
   string plural_item_label = 10;
 
+  // Optional form title when linked to a form geometry source.
+  string form_title = 11;
+
   int32 sort_order = 12;
 
   // Type of the geometries the layer draws; clients name it in the user's
@@ -74,6 +86,16 @@ message FormGeometrySource {
 }
 ```
 
+Custom imagery sources referenced by `MapConfig.imagery_source_ids` are defined as
+`ImagerySource` entries (`XyzTileSource` for Web Mercator XYZ tiles, or admin-only
+`EarthEngineTileSource` backed by `openforis.collectone.v1.earthengine.Expression`) on an
+`Organization` (or the synthetic `"All users"` organization for platform-wide sources) in
+`shared/protos/survey/organization.proto`. At runtime, `GeoDataService`
+(`shared/protos/survey/geo_data_service.proto`) resolves dynamic overlay tile URLs
+(`GetOverlayTileUrl`) and serves plot statistics, spectral time series, and historical
+scene tiles (`GetPlotStatistics`, `GetPlotTimeSeries`, `GetSceneTileUrl`) for the **Time
+Series & Imagery** panel.
+
 ## Survey Area (`SurveyArea`)
 
 The survey area is the geographic extent of the survey. It is the default area
@@ -86,10 +108,20 @@ message SurveyArea {
   // Human-readable name (e.g. a place name or the uploaded file name).
   string name = 1;
 
+  reserved 2;  // was `repeated forms.GeoShape parts`
+  reserved "parts";
   reserved 3;  // was the English `source` text, e.g. "Drawn on map"
+  reserved "source";
+  reserved 4;  // was `forms.GeoPoint center`
+
+  // Explicit camera zoom level for framing the survey area.
+  double zoom = 5;
 
   // The polygon parts: a MultiPolygon, one polygon per part.
   openforis.collectone.v1.common.Geometry boundary = 6;
+
+  // Explicit center point of the survey area, in WGS 84.
+  openforis.collectone.v1.common.Position center = 7;
 
   // How the area was defined; clients name it in the user's language.
   SurveyAreaSource area_source = 8;
@@ -114,7 +146,7 @@ message SurveyAreaSource {
 *   **One geometry format everywhere**: the boundary is the canonical
     `Geometry` (see [Geometry](../data/05-geometry.md)) that map features use.
     The former `parts` field (`forms.GeoShape` rings) is reserved.
-*   **Several parts**: a country with islands, or two disjoint project sites,
+*   **Several parts**: a country with islands, or two disjoint project areas,
     is expressed as several polygons of the MultiPolygon. Parts should not
     overlap.
 *   **No holes**: interior rings are out of scope. Importers drop them and show
@@ -136,7 +168,8 @@ message SurveyAreaSource {
 ## Map Geometry Styling (`GeometryStyle`)
 
 Visual styling for form geometry questions and geospatial entity layers is
-defined via `GeometryStyle`:
+defined via `GeometryStyle` (in `shared/protos/survey/entity_dataset_def.proto`,
+imported by `map_config.proto`):
 
 ```protobuf
 message GeometryStyle {

@@ -17,13 +17,15 @@
 # Impact Measurement
 
 Authors: [Gino Miceli](https://github.com/gino-m) \
-Last modified: 2026-10-09
+Last modified: 2026-12-13
 
 ## Summary
 
 Ask about *purpose* once, when an organizer creates a survey, and give them something useful in return: a template, validation rules, an export profile, and a dashboard. Everything else can be worked out with **no extra questions in the field**. That means questions linked to a shared dictionary of standard fields, spatial overlays done on the server, "data was used" events (exports, FERM and Whisp pushes, receipts, DOIs), and checking our numbers against partner registries. Each survey then gets a 1–5 attribution score, so numbers move up a ladder: hectares mapped (output) → data used for a decision or report (outcome) → avoided loss, restored hectares, ecological integrity (impact).
 
 This document expands on the **Built-In Impact Measurement (MAP Framework)** requirement in the [Product Requirements](prd.md#governance-sharing--map-impact-dashboards).
+
+> **Implementation status**: **Built today**: the 9 global Purpose Packs, organization libraries and dictionary concepts with label autocomplete, `ImpactEvent` logging, the `SurveyOutcome` close-out prompt (`"What happened with this data?"`), 1–5 attribution rules (`ImpactAttributionRules`), `Organization.exclude_from_platform_aggregates`, GeoID-deduplicated client-side aggregation (`ImpactAggregator`), and the standalone Web Console Impact dashboard (`/impact` and `/impact/<organizationId>`, with PDF summary export). **Planned**: server-side Earth Engine spatial overlays, the backend precomputed aggregation job (the server `impactAggregates` RPC currently returns a simple live count/area stub while the Web Console aggregates client-side), additional partner export profiles/pushes (FERM API, GD-PAME, Zenodo DOI), and automated partner-ledger reconciliation.
 
 ## Goals in Scope
 
@@ -50,7 +52,7 @@ flowchart LR
   A["Declare purpose (survey creation)"] --> B["Outputs: ha mapped, plots, farmers, samples labeled"]
   B --> C["Outcomes: EUDR export, FERM push, receipt shared, model trained, PAME assessment filed"]
   C --> D["Impact: avoided deforestation, ha restored, EII change, market access"]
-  E["Spatial overlays: WDPCA, forest baseline, IPLC lands"] --> B
+  E["Spatial overlays: WDPA / WDOECM, forest baseline, IPLC lands"] --> B
   F["Partner ledgers: FERM, Whisp, UNFCCC, Zenodo"] --> C
   G["Attribution rubric 1–5"] --> D
 ```
@@ -65,17 +67,19 @@ One multi-select step in the Survey Designer: **"What will this data be used for
 
 | Purpose Pack | What the organizer gets | Hidden pillar / goal |
 | :--- | :--- | :--- |
-| EUDR / UK FRC due diligence | Plot template (commodity, producer, harvest year), check that plots over 4 ha are polygons, 6-decimal coordinates, TRACES-ready GeoJSON, Whisp risk check | Mitigation (sustainable supply chains) |
-| Timber traceability | Concession and harvest-unit layers, chain-of-custody forms, link from log or stump to plot | Mitigation (sustainable supply chains) |
-| Deforestation & land-use change (Activity Data) | Stratified sample design, IPCC land-use transition & disturbance interpretation form, ART-TREES Activity Data GeoJSON export | Mitigation (reported separately; see below) |
-| Forest carbon & biomass inventory (Emission Factors) | Ground sample plot form (stratum, stand age, species, DBH, tree height, basal area, deadwood, peat depth), ART-TREES Biomass Inventory GeoJSON export | Mitigation / Protection |
-| Restoration monitoring (FERM) | Intervention-area template, multi-wave survival forms, FERM API push | Target 2 / Mitigation |
-| Protected area management (PAME) | Patrol and threat forms, METT-4 / IMET-style assessment, export ready for GD-PAME | Protection |
-| Community land and resource mapping | Boundary, tenure, and resource-use templates, FPIC consent block, data-sovereignty defaults | Adaptation / IPLC |
-| Producer registration / market access | Farmer and plot registry, offline PDF receipts | Adaptation / IPLC |
-| Land cover training and validation data | CEO interpretation plus field reference forms, Zenodo DOI export | Better LULC maps |
+| **Deforestation compliance** (`eudr_due_diligence`) | EUDR and UK FRC plot starter templates (commodity, producer, harvest date range), check that plots over 4 ha are polygons, 6-decimal coordinates, `eudr_geojson` export profile, Whisp risk check | `MITIGATION` (sustainable supply chains) |
+| **Timber traceability** (`timber_traceability`) | Harvest compartments, felling permits, stump coordinates, log tags, timber volumes, `eudr_geojson` export profile | `MITIGATION` (sustainable supply chains) |
+| **Deforestation & land-use change (Activity Data)** (`deforestation_activity_data`) | Stratified sample design, IPCC land-use transition & disturbance interpretation form, `art_trees_activity_data_geojson` export profile | `MITIGATION` (reported separately; see below) |
+| **Forest carbon & biomass inventory (Emission Factors)** (`forest_carbon_inventory`) | Ground sample plot form (stratum, stand age, species, DBH, tree height, basal area, deadwood, peat depth), `art_trees_biomass_inventory_geojson` export profile | `MITIGATION` |
+| **Ecosystem restoration** (`ferm_restoration`) | Intervention-area template, multi-wave survival forms *(FERM API push planned)* | `MITIGATION` (Target 2) |
+| **Protected area management** (`protected_area_management`) | Patrol, threat, wildlife observation, and management action forms *(GD-PAME export profile planned)* | `PROTECTION` |
+| **Community land & resource mapping** (`iplc_land_mapping`) | Boundary, tenure, and resource-use templates, FPIC consent block, data-sovereignty defaults | `PROTECTION` (IPLC) |
+| **Producer registration & market access** (`producer_registration`) | Farmer, cooperative, and plot registry, offline PDF receipts | `ADAPTATION` (IPLC / smallholders) |
+| **Land cover & crop mapping** (`lulc_training_data`) | Ground-truth and visual interpretation forms for land cover, perennial crops, and shade trees *(Zenodo DOI export planned)* | `MITIGATION` (better LULC maps) |
 
 <!-- mdformat on -->
+
+Three export profiles ship in the global library today (`eudr_geojson`, `art_trees_activity_data_geojson`, and `art_trees_biomass_inventory_geojson`); FERM API push, GD-PAME export, and Zenodo DOI publishing are planned.
 
 ### Dictionary-Linked Questions
 
@@ -104,7 +108,7 @@ Intersect each map feature's footprint (with duplicates removed by GeoID) with a
 
 | Overlay | Metric it produces |
 | :--- | :--- |
-| WDPA / WDCA (protectedplanet.net) | ha monitored inside protected or conserved areas; protected areas with active Collect One monitoring (protection tier 2) |
+| WDPA / WDOECM (protectedplanet.net) | ha monitored inside protected or conserved areas; protected areas with active Collect One monitoring (protection tier 2) |
 | JRC TMF / Hansen GFC / Forest Data Partnership commodity models / Natural Forests 2020 | Plots and ha in high-risk forest frontiers; share verified deforestation-free after the 2020 cutoff |
 | LandMark / IPLC territories | ha of IPLC land mapped by IPLC-led organizations |
 | Restoration opportunity / degraded land maps | ha of restoration in priority areas |
@@ -167,7 +171,7 @@ The [client audit logs](../technical/model/forms/17-client-audit-logs.md) and su
 | Timber supply chains | Harvest units and logs traced | Chain-of-custody exports | Volume or ha under traceable, legal harvest | |
 | IPLC | IPLC-led organizations, ha of community land mapped, producers with receipts | Receipts shared, land titling, market listings | Producers with market access; income or price premium (sampled case studies) | Respect CARE and data-sovereignty defaults |
 | LULC maps | Reference samples (desk and field) | DOI minted, model trained | Accuracy gain in Forest Data Partnership or national maps | |
-| GD-PAME / Protection | ha of protected area with recurring patrols or monitoring | PAME assessment filed | Tier 1: WDPCA ha designated · Tier 2: active management via Collect One · Tier 3: EII vs counterfactual | Follows a three-tier protection rubric (designation → management → ecological outcome) |
+| GD-PAME / Protection | ha of protected area with recurring patrols or monitoring | PAME assessment filed | Tier 1: WDPA / WDOECM ha designated · Tier 2: active management via Collect One · Tier 3: EII vs counterfactual | Follows a three-tier protection rubric (designation → management → ecological outcome) |
 
 <!-- mdformat on -->
 
@@ -198,11 +202,11 @@ The exact conditions, and how scores are counted platform-wide (only surveys wit
 
 ## Recommended Short List for Open Foris Collect One
 
-1.  **Purpose Packs** at survey creation, mapped to pillars behind the scenes. This replaces "organizers tag MAP pillars".
-2.  **Organization libraries and the dictionary**: global and organization-level concepts, templates, and packs; dictionary-linked questions with label autocomplete; GeoID-deduplicated aggregation.
-3.  **Server-side overlays** (WDPCA, forest baseline, IPLC lands, admin boundaries) computed in Earth Engine.
-4.  **Outcome event logging** plus the one-tap **close-out question**.
-5.  **Quarterly partner-ledger check** (FERM, Whisp, UNFCCC / FRA, Zenodo) and the 1–5 attribution score.
+1.  **Purpose Packs** at survey creation, mapped to pillars behind the scenes. This replaces "organizers tag MAP pillars". *(Built.)*
+2.  **Organization libraries and the dictionary**: global and organization-level concepts, templates, and packs; dictionary-linked questions with label autocomplete; GeoID-deduplicated aggregation. *(Built client-side; backend precomputed aggregation job planned.)*
+3.  **Server-side overlays** (WDPA / WDOECM, forest baseline, IPLC lands, admin boundaries) computed in Earth Engine. *(Planned.)*
+4.  **Outcome event logging** plus the one-tap **close-out question**. *(Built.)*
+5.  **Quarterly partner-ledger check** (FERM, Whisp, UNFCCC / FRA, Zenodo) and the 1–5 attribution score. *(1–5 attribution rules built; quarterly partner-ledger checks are an operational process.)*
 
 ## Future Research
 

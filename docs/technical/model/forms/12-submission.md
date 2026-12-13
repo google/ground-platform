@@ -22,7 +22,9 @@ how to handle and dispatch finalized form records.
 > **Note on Client Compatibility:** Clients and form editors are expected to
 > preserve all submission metadata, including `base64_rsa_public_key`, for
 > round-trip compatibility with XForms. Collect One does not encrypt submission
-> payloads; it relies on secure wire transport (TLS/HTTPS or gRPC).
+> payloads; it relies on secure wire transport (TLS/HTTPS or gRPC) and
+> dispatches submissions through its own `DataService` / `SyncService` sync
+> engine rather than `action_url`, `auto_send`, or `auto_delete`.
 
 ## `SubmissionConfig` Message Definition
 
@@ -50,31 +52,14 @@ message SubmissionConfig {
 
 ## Submission Configuration Fields
 
-| Field                   | XForms XML Equivalent | Description                |
-| ----------------------- | --------------------- | -------------------------- |
-| `action_url`            | `action`              | Custom URL or gRPC service |
-:                         :                       : destination for            :
-:                         :                       : submissions.               :
-| `method`                | `method`              | HTTP method (`POST`) or    |
-:                         :                       : protocol identifier        :
-:                         :                       : (`GRPC`).                  :
-| `base64_rsa_public_key` | `base64RsaPublicKey`  | Base64 RSA public key.     |
-:                         :                       : Preserved for round-trip   :
-:                         :                       : fidelity; Collect One does :
-:                         :                       : not encrypt submissions.   :
-| `auto_send`             | `orx:auto-send`       | Boolean flag to            |
-:                         :                       : automatically send         :
-:                         :                       : finalized records when an  :
-:                         :                       : internet connection is     :
-:                         :                       : established.               :
-| `auto_delete`           | `orx:auto-delete`     | Boolean flag to delete     |
-:                         :                       : local records and          :
-:                         :                       : attachments upon verified  :
-:                         :                       : submission.                :
-| `client_editable`       | `odk:client-editable` | Boolean flag allowing or   |
-:                         :                       : forbidding                 :
-:                         :                       : post-finalization record   :
-:                         :                       : editing.                   :
+| Field | XForms XML Equivalent | Description |
+| :--- | :--- | :--- |
+| `action_url` | `action` | Custom URL or gRPC service destination for submissions. |
+| `method` | `method` | HTTP method (`POST`) or protocol identifier (`GRPC`). |
+| `base64_rsa_public_key` | `base64RsaPublicKey` | Base64 RSA public key. Preserved for round-trip fidelity; Collect One does not encrypt submissions. |
+| `auto_send` | `orx:auto-send` | Boolean flag to automatically send finalized records when an internet connection is established. |
+| `auto_delete` | `orx:auto-delete` | Boolean flag to delete local records and attachments upon verified submission. |
+| `client_editable` | `odk:client-editable` | Boolean flag allowing or forbidding post-finalization record editing. |
 
 ## Submission Record Format (`RecordInstance`)
 

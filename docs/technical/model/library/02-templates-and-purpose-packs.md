@@ -44,6 +44,24 @@ message FormTemplateDef {
   LibraryStatus status = 7;
   openforis.collectone.v1.common.AuditInfo audit_info = 8;
   int32 sort_order = 9;
+
+  // Version of the template, increased when its form changes. Surveys record
+  // the version their forms were copied from (`FormTemplateOrigin`).
+  int32 version = 10;
+}
+```
+
+When a survey form is created from a template, `SurveyDef.form_template_origins`
+(field 39) records its provenance using `FormTemplateOrigin` (in
+`shared/protos/survey/form_launch_config.proto`):
+
+```protobuf
+// openforis.collectone.v1.survey
+message FormTemplateOrigin {
+  string form_id = 1;
+  string template_id = 2;
+  int32 template_version = 3;
+  bool modified = 4;
 }
 ```
 
@@ -84,10 +102,10 @@ traceability*, *Protected area management*, *Community land & resource mapping*,
 *Producer registration & market access*, and *Land cover & crop mapping*), while
 individual regulations, registries, and standards are listed under **Reporting
 programs & frameworks** (`program_ids`, such as `eudr`, `uk_frc`, `ferm`,
-`gbf_target_2`, `gd_pame`, `mett`, `imet`, `smart`, `landmark`, `icca`, `vggt`,
-`redd_plus`, `tfff`, `art_trees`, `vcs`, `fsc`, `pefc`, `flegt`,
-`rainforest_alliance`, `fairtrade`, `agstack`, `fdap`, `fao_lccs`, `fao_fra`,
-and `open_foris`).
+`gbf_target_2`, `bonn_challenge`, `gd_pame`, `mett`, `imet`, `smart`,
+`gbf_target_3`, `pame`, `landmark`, `icca`, `vggt`, `redd_plus`, `tfff`,
+`art_trees`, `vcs`, `fsc`, `pefc`, `flegt`, `rainforest_alliance`, `fairtrade`,
+`organic`, `agstack`, `fdap`, `fao_lccs`, `fao_fra`, and `open_foris`).
 
 ```protobuf
 message PurposePackDef {
@@ -117,27 +135,50 @@ message PurposePackDef {
   LibraryStatus status = 11;
   openforis.collectone.v1.common.AuditInfo audit_info = 12;
   int32 sort_order = 13;
+
+  // Starter templates the organizer chooses from after picking this purpose
+  // (e.g., EUDR or UK FRC), each with its own forms, export profiles, and
+  // preset programs. When empty, the pack's own `form_template_ids` and
+  // `export_profile_ids` are its only (default) template.
+  repeated StarterTemplateDef starter_templates = 14;
+}
+
+message StarterTemplateDef {
+  // Unique within the pack (e.g., "eudr", "uk_frc").
+  string id = 1;
+  LocalizedText title = 2;
+  LocalizedText description = 3;
+  repeated string form_template_ids = 4;
+  repeated string export_profile_ids = 5;
+  repeated string program_ids = 6;
 }
 ```
 
 *   **Survey creation**: the dialog lists the organization's packs first, then
     global packs, and refreshes when the selected organization changes. The step
     is skippable. Selecting one or more packs seeds the survey draft with their
-    templates.
+    templates — or with a specific `StarterTemplateDef` chosen under a pack that
+    defines multiple starter templates (such as `eudr` and `uk_frc` under
+    *Deforestation compliance* in `shared/assets/library/eudr.textproto`).
 *   **Validation presets**: a pack's templates carry their own constraints (for
     example, requiring a polygon for EUDR plots over 4 ha), so no separate
     preset object is needed.
 
 ### Survey Purposes
 
-`SurveyDef` records the selected purposes and programs. Both remain editable in
-Survey details.
+`SurveyDef` records the selected purposes, programs, optional free-text
+`"other"` purpose description, and form template origins. Purposes and programs
+remain editable in Survey details.
 
 ```protobuf
 message SurveyDef {
   // ... fields 1–18 ...
   repeated string purpose_ids = 19;
   repeated string program_ids = 20;
+  // ... fields 21–32 ...
+  string other_purpose = 33;
+  // ... fields 34–38 ...
+  repeated FormTemplateOrigin form_template_origins = 39;
 }
 ```
 
@@ -164,8 +205,16 @@ message ExportProfileDef {
 }
 ```
 
-The first global profile is **EUDR GeoJSON**, producing geolocation files
-suitable for EU due diligence statements.
+Three global export profiles ship in `shared/assets/library/`:
+
+*   **EUDR GeoJSON** (`eudr_geojson`, in `eudr.textproto`): geolocation files
+    suitable for EU due diligence statements.
+*   **ART-TREES Activity Data GeoJSON** (`art_trees_activity_data_geojson`, in
+    `lulc.textproto`): GeoJSON export for ART-TREES deforestation and land-use
+    change reporting.
+*   **ART-TREES Biomass Inventory GeoJSON**
+    (`art_trees_biomass_inventory_geojson`, in `lulc.textproto`): GeoJSON export
+    for ART-TREES forest carbon and biomass inventory reporting.
 
 ## Hiding Global Entries
 

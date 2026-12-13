@@ -17,13 +17,16 @@
 # Server: Cloud Spanner Schema
 
 Authors: [Gino Miceli](https://github.com/gino-m) \
-Status: Draft for review \
-Last modified: 2026-10-18
+Status: Implemented (partial — live on Cloud Spanner; see [Status](#status)) \
+Last modified: 2026-12-13
 
 ## Summary
 
-Back the user data RPCs with Spanner, with a small set of contract changes
-listed under [Implementation Plan](#implementation-plan). Each synced record is
+This document specifies the Cloud Spanner schema backing the user data service
+([schema.sql](../../../server/src/main/resources/spanner/schema.sql), applied by
+[SpannerSchema.kt](../../../server/src/main/kotlin/org/openforis/collectone/server/data/SpannerSchema.kt)),
+along with planned second-stage tables and query indexes tracked under
+[Implementation Plan](#implementation-plan). Each synced record is
 stored in a typed `PROTO` column. Every column Spanner keys, filters, or sorts
 on is a `STORED` generated column derived from that proto. Primary keys are
 client-generated UUIDs stored in the native `UUID` type, and surveys are the
@@ -46,17 +49,17 @@ This design builds on [sync-engine.md](../sync-engine.md),
 | Topic                        | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth identity                | **Firebase Auth**. `UserId` is the Firebase `uid`.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Environment                  | **Cloud Spanner emulator for now.** No region or instance sizing yet. The schema is region-agnostic, and deployment choices are deferred until a real instance is needed.                                                                                                                                                                                                                                                                                               |
-| Survey deletion              | **No hard deletes.** Deleting moves a survey to **Trash**. It can be restored for 30 days, then it's purged automatically. The proto changes accordingly.                                                                                                                                                                                                                                                                                                               |
-| Record storage               | **`PROTO` columns** with generated columns.                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Replay detection             | **Watermark only**: `ClientMutationWatermarks`. No mutation log, no `AppliedMutations`.                                                                                                                                                                                                                                                                                                                                                                                 |
-| Share links                  | **The link is the survey URL**, `https://<host>/s/<survey_id>`, which opens in any browser (and in the app through App Links / Universal Links when installed). No separate link token or header: under `ANYONE_WITH_LINK`, knowing the survey's UUID is the link.                                                                                                                                                                                                      |
-| IDs                          | **Every record ID is a UUID**: surveys, organizations (the global one has the reserved ID `00000000-0000-4000-8000-000000000001`), entities, submissions, impact events, and clients. Clients generate v4 (or v5) IDs offline. Dataset, form, and library entry IDs stay human-readable keys inside their survey or library, because XLSForm/ODK reference datasets and forms by name and library IDs are namespaced (`eudr.commodity`, `org.<organizationId>.<name>`). |
-| Tombstones                   | **Permanent.** Deleted records keep a minimal row (keys, revision, `is_deleted`, `CommitTs`); their payload is pruned. Sync tokens never expire because tombstones are gone.                                                                                                                                                                                                                                                                                            |
-| Upload watermarks            | **One-year TTL since last write**, and the web app keeps its `client_id` in `localStorage`.                                                                                                                                                                                                                                                                                                                                                                             |
-| Failed uploads               | **Retry** or **Download PDF** in Uploads; no data export.                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Orgs and libraries on mobile | **Not on mobile.** Downloads store only the organization settings they need, such as imagery sources.                                                                                                                                                                                                                                                                                                                                                                   |
-| Sharing role                 | **`SurveyAcl.sharing_role`** (`VIEWER` / `DATA_COLLECTOR`, default collector) for everyone with access through `sharing_policy`.                                                                                                                                                                                                                                                                                                                                        |
+| Environment                  | **Cloud Spanner in staging/production; Spanner emulator for local development and tests.** The schema is region-agnostic. Staging runs on real Cloud Spanner; Cloud Run still deploys with `--max-instances 1` until remaining in-process state moves out of the server (see [Operational Notes](#operational-notes)). |
+| Survey deletion              | **No hard deletes.** Deleting moves a survey to **Trash** (`trash_time`). It can be restored for 30 days, then it's purged automatically.                                                                                                                                                                                   |
+| Record storage               | **`PROTO` columns** with generated columns.                                                                                                                                                                                                                                                                                   |
+| Replay detection             | **Watermark only**: `ClientMutationWatermarks`. No mutation log, no `AppliedMutations`.                                                                                                                                                                                                                                       |
+| Share links                  | **The link is the survey URL**, `https://<host>/surveys/<survey_id>`, which opens in any browser (and on mobile browsers redirects via `/open-survey.html?survey=<survey_id>` to the `collectone://surveys/<survey_id>` custom URL scheme / Android `intent://` URI). No separate link token or header: under `ANYONE_WITH_LINK`, knowing the survey's UUID is the link. |
+| IDs                          | **Every record ID is a UUID**: surveys, organizations (the global one has the reserved ID `00000000-0000-4000-8000-000000000001`), entities, submissions, impact events, and feedback reports. Clients generate v4 (or v5) IDs offline; the server currently accepts any RFC 4122 8-4-4-4-12 UUID. Dataset, form, and library entry IDs stay human-readable keys inside their survey or library, because XLSForm/ODK reference datasets and forms by name and library IDs are namespaced (`eudr.commodity`, `org.<organizationId>.<name>`). |
+| Tombstones                   | **Permanent.** Deleted records keep a minimal row (keys, revision, `is_deleted`, `CommitTs`); their payload is pruned. Sync tokens never expire because tombstones are gone.                                                                                                                                                  |
+| Upload watermarks            | **One-year TTL since last write.** Mobile installs keep `client_id` in `ClientSyncState`; the web console currently uses `InMemoryLocalStore` and creates a fresh `client_id` in memory per page load (not persisted in `localStorage`).                                                                                       |
+| Failed uploads               | **Retry** in Uploads, or tap a failed record to open its detail view (where **View/Download PDF** is available); no data export.                                                                                                                                                                                              |
+| Orgs and libraries on mobile | **Libraries are not synced on mobile; organizations still sync** (`organizations` scope persisted in `ClientSyncState`), supplying organization settings such as imagery sources.                                                                                                                                             |
+| Sharing role                 | **`SurveyAcl.default_role`** (`VIEWER` / `DATA_COLLECTOR`, default `DATA_COLLECTOR`) for everyone with access through `sharing_policy`.                                                                                                                                                                                       |
 | Accounts                     | **Signed-in Firebase accounts required** for every RPC, including public and link surveys; no anonymous users. Email/password sign-up is enabled for participants without Google accounts.                                                                                                                                                                                                                                                                              |
 | ACL ownership                | **Only organizers add or remove ACL entries.** `PUBLIC` and `ANYONE_WITH_LINK` grant access by policy, checked on every request, and never create ACL rows.                                                                                                                                                                                                                                                                                                             |
 | Mobile sync scope            | **Explicit Download, per-survey scope.** Only downloaded surveys sync, each in full (definition, entities, submissions); no area or dataset sub-scopes. The survey list syncs only while its page is open.                                                                                                                                                                                                                                                              |
@@ -68,13 +71,13 @@ This design builds on [sync-engine.md](../sync-engine.md),
 | :------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Client-defined IDs (`SurveyDef.survey_id` "RFC 4122 v4", entity/submission/event IDs created offline)               | `UUID` key columns, server-side validation, and existence checks inside the write transaction                                                    |
 | Delta mode: every record in scope changed after `(commit_ts, id)`, in commit order, tombstones included             | A commit-timestamp column per synced row, plus an index led by scope fields and then `(CommitTs, Id)`                                            |
-| Query mode: every page reads the same pinned snapshot                                                               | Stale reads at a pinned read timestamp, within `version_retention_period`                                                                        |
-| Tombstones for deleted records; lost access detected                                                                | Permanent tombstone rows with pruned payloads, per-user `AccessEpoch` for list tokens, and `BatchGetSurveyOverviews` for downloaded surveys |     
-| Each mutation applied at most once; highest applied `client_seq` per `(client_id, scope)` for `GetAppliedMutations` | One `ClientMutationWatermarks` row per client and scope, updated in the same transaction as the mutation                                         |
-| Strictly increasing versions (`revision`, `version`, `record_version`)                                              | Proto fields incremented inside each read-write transaction                                                                                      |
-| Last-writer-wins field patches using the shared `org.openforis.collectone.core.mutation` functions                     | Read the proto, apply the patches, write it back, all in one read-write transaction (no patch logic in SQL)                                      |
-| `FAILED_PRECONDITION` when a token can't be served                                                                  | Data epoch and per-user / per-survey access epochs, carried in the token; tombstones are permanent, so tokens never expire                       |
-| Stateless, any instance serves any request (Cloud Run)                                                              | No in-process state; drop `--max-instances 1`                                                                                                    |
+| Query mode: every page reads the same pinned snapshot                                                               | Planned: stale reads at a pinned read timestamp (`TimestampBound.ofReadTimestamp(R)`). Currently uses strong read-only transactions with the first page's snapshot timestamp carried in the keyset page token |
+| Tombstones for deleted records; lost access detected                                                                | Permanent tombstone rows with pruned payloads, per-user `AccessEpoch` for list tokens, and `BatchGetSurveyOverviews` for downloaded surveys                                                                   |
+| Each mutation applied at most once; highest applied `client_seq` per `(client_id, scope)` for `GetAppliedMutations` | One `ClientMutationWatermarks` row per client and scope, updated in the same transaction as the mutation                                                                                                      |
+| Strictly increasing versions (`revision`, `version`, `record_version`)                                              | Proto fields incremented inside each read-write transaction                                                                                                                                                   |
+| Last-writer-wins field patches using the shared `org.openforis.collectone.core.mutation` functions                     | Read the proto, apply the patches, write it back, all in one read-write transaction (no patch logic in SQL)                                                                                                   |
+| `FAILED_PRECONDITION` when a token can't be served                                                                  | Data epoch, per-user `Users.AccessEpoch`, and caller visibility keys carried in tokens; tombstones are permanent, so tokens never expire                                                                      |
+| Stateless, any instance serves any request (Cloud Run)                                                              | Mutation correctness is stateless in Spanner; Cloud Run still runs `--max-instances 1` until remaining in-process state moves out of the server                                                               |
 
 ## Key Design Decisions
 
@@ -89,20 +92,24 @@ those IDs blindly.
   most in survey-scoped indexes, which repeat `SurveyId` plus `EntityId` or
   `SubmissionId` in every entry. Protos keep IDs as strings, and the server
   converts at the storage boundary.
-- **Validate the version.** Accept only random or hash-based UUIDs from clients
-  and server alike: **v4** for IDs created offline, and **v5** for deterministic
-  IDs derived from external keys (for example, CEO plot IDs on import, so
-  re-imports are idempotent). Reject v1, v6, v7, and anything malformed with
-  `INVALID_ARGUMENT`. Time-ordered IDs leading a top-level key (`Surveys`,
-  `ImpactEvents`) would concentrate writes on one split.
-- **Normalize to lowercase canonical text** whenever an ID is copied back into a
-  proto or a sync token, so equality checks never depend on how the client
-  formatted it.
+- **UUID format and version hygiene.** Clients generate random **v4** UUIDs for
+  offline creates and deterministic **v5** UUIDs for external-key imports and
+  seeds (so re-imports are idempotent and top-level keys stay distributed across
+  splits). Currently, both the server (`UUID.fromString` in `SpannerRows.kt`)
+  and clients (`RecordIds.isUuid`) accept any RFC 4122-shaped 8-4-4-4-12 UUID
+  regardless of version — malformed non-UUIDs fail writes with
+  `INVALID_ARGUMENT` (and read as absent), while rejecting time-ordered UUID
+  versions (v1, v6, v7) is not yet enforced.
+- **ID casing.** Spanner normalizes its `UUID` key columns, while
+  `SpannerDataReader` decodes the stored `Record` proto directly without
+  rewriting ID strings from the key column. Normalizing incoming IDs to
+  lowercase canonical text on write/read remains a planned tightening so string
+  equality never depends on client formatting.
 - **Survey-scoped uniqueness.** Entities and submissions are keyed
   `(SurveyId, EntityId)` and `(SurveyId, SubmissionId)`, so a client ID only
   needs to be unique within its survey. Top-level IDs (`SurveyId`,
-  `OrganizationId`, `EventId`) need global uniqueness, which v4 provides in
-  practice.
+  `OrganizationId`, `EventId`, `FeedbackId`) need global uniqueness, which v4
+  provides in practice.
 - **Server-generated IDs stay server-side.** `AuditId` is server-generated.
   Revision numbers are server-assigned.
 - **Invite tokens are client-generated.** The organizer's or manager's client
@@ -122,7 +129,7 @@ A client-chosen ID never decides on its own whether a write is a create. Every
 | Target row                          | Operation                                      | Rule                                                                                                                                                                                                                                                                                                                        |
 | :---------------------------------- | :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Absent                              | Patch or upsert                                | **Create**. Requires create permission on the parent: survey write access for entities and submissions, quota checks for surveys and organizations. The server sets `created_by` from the authenticated caller.                                                                                                             |
-| Present, same parent                | Patch                                          | **Update**. Requires the caller's role on the existing record (organizer for surveys, write access plus `OWN_ONLY` ownership for data).                                                                                                                                                                                     |
+| Present, same parent                | Patch                                          | **Update**. Requires the caller's role on the existing record (organizer for surveys; for data, see `DataMutationPermissionChecks.kt`: organizers may edit or delete any record, whereas below organizer — even under `PeerDataVisibility.ALL` — collectors can only modify or delete their own submissions, can only delete their own field-created entities, and can only apply properties-only patches such as status/marker/`save_to` updates to predefined entities; under `OWN_ONLY`, collectors also cannot edit other collectors' field-created entities). |
 | Present, same parent                | Upsert with `base_revision`/`base_version` = 0 | **Same as any write: permission decides.** `0` means unconditional, so a caller allowed to write the record replaces it. With random v4 IDs, a create landing on an existing row is a retry (already stopped by the watermark) or a deliberate v5 re-import. A non-zero, stale base still fails with `FAILED_PRECONDITION`. |
 | Present under another survey or org | Any                                            | Impossible for survey-scoped tables, because the key includes `SurveyId`. Top-level `MutateSurvey`/`MutateOrganization` on an ID the caller can't access returns `PERMISSION_DENIED` (or `NOT_FOUND`, so existence isn't leaked).                                                                                           |
 
@@ -139,37 +146,56 @@ Each record's canonical proto is stored in a typed column (for example,
   fields are declared as `STORED` generated columns, such as
   `DatasetId STRING(128) AS (Record.dataset_id) STORED`, and then indexed. They
   can't drift from the proto, and the app writes only the key, the proto, and a
-  few non-derivable columns: `CommitTs`, `DeletedAt`, S2 cell IDs, and epochs.
-- **No `protobuf-java` dependency.** Spanner converts between `BYTES` and
-  `PROTO`, so Wire-generated Kotlin keeps writing serialized bytes, e.g.
-  `CAST(@record AS openforis.collectone.v1.data.EntityRecord)`, and reads
-  `CAST(Record AS BYTES)`.
-- **Bundle updates are cheap.** `ALTER PROTO BUNDLE` has no DDL fee and runs
-  online without downtime. It's needed only when SQL must see new fields or new
-  message types; rows written with newer fields still round-trip unchanged. The
-  build adds a `protoc --descriptor_set_out` step next to Wire, including the
-  `google/protobuf/*` imports, and the migration tool applies the bundle update.
+  few non-derivable columns: `CommitTs`, `AclCommitTs`, `DeletedAt`, `PurgedAt`,
+  `Position`, `SearchText`, and `AccessEpoch` (with S2 cell IDs planned).
+- **Wire encoding with `Value.protoMessage`.** Domain records are encoded and
+  decoded with Wire (`com.squareup.wire`), written through Spanner's Mutation
+  API with `Value.protoMessage(ByteArray.copyFrom(adapter.encode(message)), type)`,
+  and read back directly with `rs.getBytes("Record")` (no SQL `CAST(...)`).
+  `protobuf-java` is still used at build time (`protoIncludes`) and in
+  `SpannerSchema.kt` to parse `descriptors.pb` (`FileDescriptorSet` /
+  `DescriptorProto`) when computing the proto bundle closure.
+- **Bundle updates and transitive expansion.** `ALTER PROTO BUNDLE` has no DDL
+  fee and runs online without downtime on real Cloud Spanner. It's needed only
+  when SQL must see new fields or new message types; rows written with newer
+  fields still round-trip unchanged. `server/build.gradle.kts` adds a
+  `protoc --descriptor_set_out` step next to Wire, packaging `shared/protos`
+  along with both `google/protobuf/*.proto` and `google/type/*.proto` into
+  `spanner/descriptors.pb`. At DDL time, `SpannerSchema.expandProtoBundle`
+  rewrites `CREATE PROTO BUNDLE` to include the full transitive closure of every
+  referenced message and enum (excluding synthetic protobuf `map_entry`
+  messages), which real Cloud Spanner requires even though the local emulator
+  does not. On the local emulator, `SpannerSchema.apply` drops and recreates the
+  in-memory database when the proto bundle changes, because the emulator breaks
+  existing generated columns on `ALTER PROTO BUNDLE`.
 - **Real cost lives elsewhere.** Adding a new `STORED` generated column
   backfills every existing row, the same as adding any new column. Fields used
   in index keys can't change type incompatibly.
-- **Server-owned fields aren't stored in the proto.** `commit_timestamp` comes
-  from `CommitTs` on read, so the stored proto never disagrees with Spanner.
-  Presentation-only fields (`coordinates_label`, `normalized_x/y`, `color_hex`,
-  `*_label`, `sync_status_key`, `area_hectares`) are stripped before writing and
-  derived on read or on the client.
+- **Server-owned and split fields aren't stored inside the parent proto.**
+  `commit_timestamp` is cleared before writing and restored from `CommitTs` (or
+  `AclCommitTs`) on read, so the stored proto never disagrees with Spanner;
+  `Organization.members` and `SurveyAcl.entries` are cleared because they live
+  in `OrganizationMembers` and `SurveyAclEntries`. Legacy presentation-only
+  fields (`coordinates_label`, `normalized_x`, `normalized_y`) were removed
+  (`reserved`) from `EntityRecord` altogether. Other fields (`color_hex`,
+  `singular_type_label`, `target_type_label`, `sync_status_key`,
+  `area_hectares`) are currently stored as written rather than stripped.
 
 ### Interleaving Roots
 
 - **`Surveys` is top-level, not interleaved under `Organizations`.** Surveys can
   be personal and can move between organizations (soft-deleting an organization
-  with `upsert.is_deleted = true` unlinks its surveys to personal), and
-  interleaved parent keys are immutable.
+  with `upsert.is_deleted = true` is designed to allow unlinking its surveys to
+  personal, though automatic unlinking is not yet implemented), and interleaved
+  parent keys are immutable.
 - **Survey-scoped data is interleaved in `Surveys`:** ACL entries, revisions,
-  working copy, entities, submissions, audit records, and media.
+  working copy, entities, plot locks (`PlotLocks`), submissions, audit records,
+  and (planned) media metadata.
 - **Org-scoped data is interleaved in `Organizations`:** members, library, and
   library concepts.
-- **Client-keyed global tables stay top-level** and rely on random UUIDs for
-  distribution: `ImpactEvents` and `ClientMutationWatermarks`.
+- **Client- and event-keyed global tables stay top-level** and rely on random
+  UUIDs for distribution: `ImpactEvents`, `FeedbackReports`, and
+  `ClientMutationWatermarks`.
 
 ### Gap-Free Sync Tokens on Spanner
 
@@ -189,12 +215,17 @@ Each record's canonical proto is stored in a typed column (for example,
   ORDER BY CommitTs, EntityId
   LIMIT @pageSize
   ```
-- **Query-mode page tokens** pin `R` and read at
-  `TimestampBound.ofReadTimestamp(R)`. If `R` is older than
-  `version_retention_period`, the server returns `FAILED_PRECONDITION` and the
-  client restarts the query.
-- **Token contents:** `{format, scopeKey, position, dataEpoch, accessEpoch?}`,
-  base64url-encoded and HMAC-signed so clients can't forge positions.
+- **Query-mode page tokens** carry the first page's snapshot timestamp `R` and
+  the keyset cursor. Currently, `SpannerDataStore.read()` always opens a strong
+  `client.readOnlyTransaction()` and applies keyset paging against the current
+  read. Reading subsequent pages at a pinned stale timestamp
+  (`TimestampBound.ofReadTimestamp(R)`, returning `FAILED_PRECONDITION` when
+  older than `version_retention_period`) is planned for later.
+- **Token contents:** NUL-separated `{format, scopeKey, position, dataEpoch,
+  accessEpoch?}` fields (`v1\0S\0…` for sync tokens, `v1\0Q\0…` for query page
+  tokens), Base64URL-encoded in `SyncLists`. Tokens are currently **not**
+  HMAC-signed; adding HMAC signing to prevent client-forged positions is
+  planned.
 
 ### Commit Timestamps
 
@@ -224,18 +255,25 @@ bump revisions for nothing and duplicate audit records.
 - **Same transaction.** The watermark row is read and advanced in the
   transaction that applies the batch, so the patch and the acknowledgment commit
   together. Mutations rejected with `INVALID_ARGUMENT`, `PERMISSION_DENIED`, or
-  `NOT_FOUND` still advance it, because the client drops them.
-- **Serves `GetAppliedMutations`** directly, as a prefix scan on `ClientId`.
+  `NOT_FOUND` throw inside `store.write { … }`, rolling back the transaction, so
+  they do **not** advance `ClientMutationWatermarks`.
+- **Serves `GetAppliedMutations`** directly, as a prefix scan on `ClientId`
+  (filtered to scopes where the caller is permitted to send mutations).
 - **Bounded growth.** Mobile installs keep their `client_id` in
-  `ClientSyncState`, and the web app keeps its `client_id` in `localStorage`, so
-  reloads reuse it. Rows are tiny (about 100 bytes) and expire a year after
-  their last write, so abandoned installs and browsers clean up after
-  themselves.
+  `ClientSyncState`; the web console currently uses `InMemoryLocalStore` (no
+  `localStorage` persistence for `client_id`), so each web page load creates a
+  new `client_id` in memory. `ClientId` is stored as `STRING(64)` and covers
+  five scopes (`surveys/<id>`, `surveys/<id>/data`, `organizations/<id>`,
+  `libraries/<id>`, and `feedback`). Rows are tiny (about 100 bytes) and expire
+  a year after their last write, so abandoned installs and sessions clean up
+  after themselves.
 - **Requirement on clients**, already in the sync spec: never reorder or resend
   an older `client_seq` after a newer one for the same scope has been
   acknowledged.
 - **Impact events** need no watermark: `ImpactEvents` is keyed by the client's
-  `EventId` and written with insert-or-ignore.
+  `EventId` and currently written with insert-or-update (upsert) in
+  `SpannerRows.impactEventRow` (overwriting on duplicate `EventId` and bumping
+  `CommitTs`; switching to insert-or-ignore is optional).
 
 ### Tombstones and Retention
 
@@ -259,7 +297,7 @@ this splits mobile sync into two independent parts:
 
 | Part                      | Lifetime                                                                       | RPCs                                                                                                                          | Tokens                                                                                                                    |
 | :------------------------ | :----------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| **Survey list** (catalog) | Only while the list page is visible, on mobile and web                         | `ListSurveyOverviews`: query mode on open, then delta polling every ~10–60 s until the page closes                            | **In memory only.** Each open starts with a fresh query, so `ClientSyncState.sync_tokens.surveys` is no longer persisted. |
+| **Survey list** (catalog) | Only while the list page is visible, on mobile and web                         | `ListSurveyOverviews`: query mode on open, then delta polling every ~10–60 s until the page closes                            | On mobile (`downloadedSurveysOnly = true`), `ClientSyncState.sync_tokens.surveys` is persisted as `""` and each open starts fresh; non-downloaded-only sessions still persist `sync_tokens.surveys` (mobile also continues syncing `organizations` and skips only `libraries`). |
 | **Downloaded surveys**    | From Download until Remove download; FCM topic tickles (`survey_<id>_def`, `survey_<id>_entities`) plus foreground/reconnect catch-up sweeps | `GetSurvey`, `ListEntities`, `ListSubmissions` (scoped by `survey_id`), plus `BatchGetSurveyOverviews` for survey-level state | Persisted per survey (`entities_by_survey`, `submissions_by_survey`)                                                      |
 
 **Download:** In one flow, the client fetches the saved revision with
@@ -292,28 +330,34 @@ pending edits).
   client and FCM directly from `ClientSyncState.downloaded_survey_ids`, Cloud
   Spanner stores no device tokens or topic subscriptions.
 
-**Survey-level state for downloaded surveys:** Today a downloaded survey learns
-about a new saved revision, lost access, or trash through the catalog delta.
-That no longer works, because the list page usually isn't open. **Proposed new
-RPC: `BatchGetSurveyOverviews(survey_ids)`**, polled together with the data
-scopes:
+**Survey-level state for downloaded surveys:** A downloaded survey needs to
+learn about a new saved revision, lost access, or trash even when the survey
+list page isn't open. **`BatchGetSurveyOverviews(survey_ids)`** is polled
+together with the data scopes:
 
-- **Stateless point reads** on `Surveys` by primary key: at most 100 per user
-  under quota, with no token.
+- **Stateless point reads** on `Surveys` by primary key: at most 100 per request
+  (`MAX_BATCH_SURVEY_IDS`), with no token.
 - **One result per ID**: the caller's `SurveyOverview`, or a status. `NOT_FOUND`
-  means purged; `PERMISSION_DENIED` means lost access; `trash_time` set means
-  trashed.
+  means no row exists in `Surveys`; `PERMISSION_DENIED` means lost access;
+  `trash_time` set means trashed; and a purged survey returns an `overview`
+  tombstone with `state == SurveyState.DELETED` (empty `title`, unset
+  `trash_time`), because purged rows remain permanently in `Surveys`.
 - **Client reactions:**
-  - A higher `version` triggers `GetSurvey` and re-downloads the definition.
+  - A higher `record_version` triggers `GetSurvey` and re-downloads the
+    definition.
   - `trash_time` set removes the survey from the list and drops its local data
     once pending uploads have drained.
-  - `PERMISSION_DENIED` or `NOT_FOUND` marks the survey unavailable. Unsent
-    edits stay in Uploads, where the user can **Retry** (it succeeds if access
-    comes back) or **Download PDF** of the record, so field data is never
-    silently discarded.
-- **Fallback:** `ListEntities` and `ListSubmissions` also return
-  `PERMISSION_DENIED` (lost access) or `NOT_FOUND` (purged), so a client that
-  skips the batch call still finds out.
+  - `PERMISSION_DENIED`, `NOT_FOUND`, or `state == SurveyState.DELETED` marks
+    the survey unavailable. Unsent edits stay in Uploads, where the user can
+    **Retry** (it succeeds if access comes back) or tap the record to open its
+    detail view (where **View/Download PDF** is available), so field data is
+    never silently discarded.
+- **Fallback:** `ListEntities` and `ListSubmissions` return `PERMISSION_DENIED`
+  when the caller lost access (including non-owners of a purged survey whose ACL
+  was deleted on purge) and `FAILED_PRECONDITION` when the survey is trashed or
+  purged (for callers who still pass the role check, such as owners,
+  organization managers, or administrators), so a client that skips the batch
+  call still finds out. (They do not return `NOT_FOUND` for purged surveys.)
 
 **Effects on the backend:**
 
@@ -331,26 +375,47 @@ cheap, a change to one user's own access invalidates that user's tokens instead
 of producing fine-grained lost-access tombstones. This avoids per-user fan-out
 and soft-deleted ACL and membership rows.
 
-| Change                                                                                                            | How clients find out                                                                                                                                                                                                                                       |
-| :---------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A user's ACL entry granted, changed, or revoked; org membership joined, changed, or left; invite bound at sign-in | The same transaction bumps `Users.AccessEpoch` for that user. `ListSurveyOverviews` and `ListOrganizations` tokens carry it, so a mismatch returns `FAILED_PRECONDITION` and the client re-runs the query. ACL and member rows are hard-deleted on revoke. |
-| Survey `sharing_policy` change (affects many users)                                                               | The survey row's `CommitTs` bumps, so the survey appears in each open list's delta. Access is re-evaluated per caller, producing either an overview or a tombstone.                                                                                        |
-| Survey trashed, restored, or purged                                                                               | Same as a survey row change for the list. Downloaded copies find out through `BatchGetSurveyOverviews`.                                                                                                                                                    |
-| `PeerDataVisibility` flip (`OWN_ONLY` ↔ `ALL`)                                                                    | Bump `Surveys.DataAccessEpoch`. Entity and submission tokens carry it, so a mismatch returns `FAILED_PRECONDITION` and the client runs a full sync of that survey.                                                                                         |
-| User loses a downloaded survey                                                                                    | `BatchGetSurveyOverviews` returns `PERMISSION_DENIED`. Data scopes also return `PERMISSION_DENIED`.                                                                                                                                                        |
+| Change                                                                                                            | How clients find out                                                                                                                                                                                                                                                                                     |
+| :---------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A user's ACL entry granted, changed, or revoked; org membership joined, changed, or left; invite bound at sign-in | The same transaction bumps `Users.AccessEpoch` for that user. `ListSurveyOverviews`, `ListOrganizations`, `ListLibraries`, `ListImpactEvents`, `ListAuditRecords`, and `ListMutationLogs` tokens carry it, so a mismatch returns `FAILED_PRECONDITION` and the client re-runs the query. ACL and member rows are hard-deleted on revoke. |
+| Survey `sharing_policy` change (affects many users)                                                               | The survey row's `AclCommitTs` bumps (reflected in `SurveyOverview.commit_timestamp`), so the survey appears in each open list's delta. Access is re-evaluated per caller, producing either an overview or a tombstone.                                                                                  |
+| Survey trashed, restored, or purged                                                                               | Same as a survey row change for the list. Downloaded copies find out through `BatchGetSurveyOverviews`.                                                                                                                                                                                                  |
+| `PeerDataVisibility` flip (`OWN_ONLY` ↔ `ALL`) or role change affecting contributor-identity visibility           | Entity and submission tokens carry the caller's effective visibility key (`"all"` vs `"own:<userId>"`, and for submissions also `"all:own-identities:<userId>"` when other collectors' identities are redacted). Any visibility or redaction change mismatches the token and returns `FAILED_PRECONDITION`, triggering a full sync without needing a `Surveys.DataAccessEpoch` column. |
+| User loses a downloaded survey                                                                                    | `BatchGetSurveyOverviews` returns `PERMISSION_DENIED`. Data scopes also return `PERMISSION_DENIED`.                                                                                                                                                                                                      |
 
 The list delta is a union of bounded scans over the caller's accessible surveys:
-`SurveysByOrganization` for the caller's organizations, `SurveysByOwner`, and
-survey rows reached through `AclByUser`, merged in `(CommitTs, SurveyId)` order.
-Quotas (5 or 100 surveys per user) keep it small.
+`SurveysByOrganization` for the caller's organizations (via `MembersByUser` and
+`MembersByEmail`), `SurveysByOwner`, `SurveysByOwnerEmail`, and survey rows
+reached through `AclByUser` and `AclByEmail`, merged in `(CommitTs, SurveyId)`
+order (administrators scan all `Surveys`). Quotas (5 or 100 surveys per owner)
+keep it small.
 
 ### Authentication (Firebase Auth)
 
-- **Verification:** An Armeria decorator verifies the Firebase ID token
-  (`Authorization: Bearer …`) with the Firebase Admin SDK on every gRPC and
-  gRPC-Web call. The token's `uid` becomes `UserId`. Request fields such as
+- **Verification:** A gRPC `ServerInterceptor` (`Authenticator.interceptor()`,
+  in `server/.../auth/Authentication.kt`) verifies the Firebase ID token
+  (`Authorization: Bearer …`) on every gRPC and gRPC-Web call using
+  `com.google.auth.oauth2.TokenVerifier` (`google-auth-library`) against
+  Google's published X.509 certificates
+  (`https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com`),
+  without the Firebase Admin SDK. The token's
+  `uid` becomes `UserId`. In `AUTH_MODE=firebase`, request fields such as
   `AcquirePlotLockRequest.user_id` and `AcceptSurveyInviteRequest.user_id` are
   ignored in favor of the token.
+- **Passlist (`PASSLIST`), administrators (`ADMIN_EMAILS`), and `dev` mode:**
+  Deployments can restrict sign-in to verified email addresses or domain
+  wildcards via `PASSLIST` (`EmailPasslist`); accounts not on the passlist
+  receive `PERMISSION_DENIED`. Platform administrators include verified emails
+  in `ADMIN_EMAILS` (who can always sign in even when a passlist is configured),
+  active `MANAGER`s of the `"All users"` organization
+  (`ALL_USERS_ORGANIZATION_ID`), and signed-in callers in `AUTH_MODE=dev` unless
+  `x-dev-role: user` is sent. In `AUTH_MODE=dev` without an `Authorization`
+  header or `x-dev-user-id`, the server falls back to a default sample organizer
+  (`Caller.isDefault`), where request `user_id`/`email` fields still apply so
+  local test clients keep working.
+- **Organization creation policy:** `Access.canCreateOrganization` enforces the
+  platform `OrganizationCreationPolicy` (`ANYONE`, `SPONSORED_USERS`,
+  `ADMINS_ONLY`) stored on the `"All users"` organization.
 - **First sign-in:** The server upserts `Users`, then binds pending invites.
   Using `AclByEmail` and `MembersByEmail`, it sets `UserId` on
   `SurveyAclEntries` and `OrganizationMembers` rows matching the token's email,
@@ -390,23 +455,23 @@ Trash. It stays restorable for 30 days and is then purged by a background job.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Active
-    Active --> Trashed: upsert.trash_time
-    Trashed --> Active: delete.trash_time (within 30 d)
+    [*] --> Live: Draft / Published / Closed / Archived
+    Live --> Trashed: upsert.trash_time
+    Trashed --> Live: delete.trash_time (within 30 d)
     Trashed --> Purged: purge job (trash_time + 30 d)
 ```
 
-**Proto changes** (`survey_service.proto`, `survey_def.proto`):
+**Proto contract** (`survey_service.proto`, `survey_def.proto`):
 
 - Move a survey to Trash with `SurveyMutation.upsert.trash_time` and restore it
   with `SurveyMutation.delete.trash_time` (clearing `trash_time`).
-- Add `SurveyDef.trash_time` and `SurveyOverview.trash_time`
+- `SurveyDef.trash_time` and `SurveyOverview.trash_time`
   (`google.protobuf.Timestamp`; unset means not trashed). Trash is independent
-  of lifecycle state, so a survey restores to `DRAFT`, `PUBLISHED`, or `CLOSED`
-  exactly as it was.
-- Narrow `SurveyState.DELETED` to a **server-only tombstone marker**. Overview
-  deltas already use `state == DELETED` for tombstones (purged surveys and lost
-  access). Clients can no longer set it through `upsert`.
+  of lifecycle state, so a survey restores to `DRAFT`, `PUBLISHED`, `CLOSED`, or
+  `ARCHIVED` exactly as it was.
+- `SurveyState.DELETED` is a **server-only tombstone marker**. Overview
+  deltas use `state == DELETED` for tombstones (trashed surveys, purged surveys,
+  and lost access). Clients cannot set it through `upsert`.
 
 **Behavior while trashed:**
 
@@ -419,20 +484,34 @@ stateDiagram-v2
   survey disappears from the device's list. Its local data is removed **after
   its outbox drains**. `MutateData` is still accepted for trashed surveys, so
   field data recorded before the trash reaches the server and survives a
-  restore. Reads and new downloads return `FAILED_PRECONDITION`.
+  restore. `GetSurvey`, `ListEntities`, `ListSubmissions`, and
+  `GetMediaDownloadUrl` return `FAILED_PRECONDITION` (`GetEntity`,
+  `GetSubmission`, and `GetSurveyAcl` do not currently check `trash_time`).
 - **Data is untouched**, so restore is a single write that clears `trash_time`
   and bumps `record_version`.
 
 **Purge:**
 
-- A daily job reads `SurveysByTrashTime` for rows with `TrashedAt < now − 30 d`.
-- It deletes child rows with Partitioned DML (entities, submissions, audit,
-  media, ACL, revisions) and deletes media objects from GCS.
-- It then rewrites the `Surveys` row as a minimal tombstone (keys and
-  `record_version + 1`; definition cleared) with `PurgedAt` set. Clients still
-  holding the survey receive an overview tombstone in their next delta.
+- Currently, an in-process daily task (`TrashPurgeJob`) calls
+  `CollectOneBackend.purgeTrashedSurveys(now − 30 d)`:
+  - Scans surveys in memory (`tx.surveys()`), because `TrashedAt` and
+    `SurveysByTrashTime` are not yet in `schema.sql`.
+  - Deletes child rows (`SurveyWorkingCopies`, `SurveyRevisions`,
+    `SurveyAclEntries`, `PlotLocks`, `Entities`, `Submissions`, `AuditRecords`)
+    inside a normal read-write transaction using
+    `Mutation.delete(child, KeySet.prefixRange(Key.of(id)))` (not Partitioned
+    DML), and does **not** yet delete media objects from GCS.
+  - Rewrites the `Surveys` row as a minimal tombstone (`state = DELETED`,
+    `record_version + 1`, definition cleared, `AclRules = NULL`,
+    `AclCommitTs = NULL`, `PurgedAt = PENDING_COMMIT_TIMESTAMP()`) and publishes
+    a `survey_<id>_def` FCM tickle.
+- **Planned for scale:** add `Surveys.TrashedAt` and `SurveysByTrashTime`, move
+  purge to an external scheduled job (Cloud Scheduler / Cloud Run job), switch
+  large child-row deletes to Partitioned DML, and delete associated GCS media
+  objects.
 - The tombstone row is **permanent**, like record tombstones, so stale downloads
-  always get a definite answer.
+  always get a definite answer (`BatchGetSurveyOverviews` returns an `overview`
+  with `state == SurveyState.DELETED`).
 - Audit records are purged with the survey. If compliance later needs them to
   outlive it, move `AuditRecords` to a top-level table keyed by a random
   `AuditId`.
@@ -454,28 +533,39 @@ each user's next request without any per-user writes.
 Access always needs a signed-in user, with one exception for links that can't
 carry credentials (see "Links That Cannot Carry Credentials" below).
 
-**Access check** (shared by every survey-scoped RPC, and by
-`BatchGetSurveyOverviews` for each ID):
+**Access check** (`AccessControl.surveyRole`, shared by every survey-scoped RPC
+and by `BatchGetSurveyOverviews` for each ID):
 
 ```text
-role(user, survey) = max(
-  OWNER                 if survey.OwnerId == user,
-  entry.role            if SurveyAclEntries has (survey, user),
-  sharingRole           if SharingPolicy == ORGANIZATION and user is an ACTIVE member of survey.OrganizationId,
-  sharingRole           if SharingPolicy == PUBLIC,
-  sharingRole           if SharingPolicy == ANYONE_WITH_LINK,   -- the caller knows the survey ID
-  none)
+role(user, survey) =
+  OWNER                  if user is a platform admin (ADMIN_EMAILS, active MANAGER of ALL_USERS_ORGANIZATION_ID, or dev admin)
+  OWNER                  if survey.OwnerId == user or acl.owner_id matches user (by userId or verified email)
+  else max(
+    entry.role           if SurveyAclEntries has an accepted entry (invitation_status != PENDING) matching user (userId or verified email),
+    SURVEY_ORGANIZER     if survey.OrganizationId is set and user is an ACTIVE MANAGER of survey.OrganizationId,
+    defaultRole          if SharingPolicy == ORGANIZATION and user is an ACTIVE member of survey.OrganizationId,
+    defaultRole          if SharingPolicy == PUBLIC,
+    defaultRole          if SharingPolicy == ANYONE_WITH_LINK,   -- the caller knows the survey ID
+    NONE)
 ```
+
+where `defaultRole` is `SurveyAcl.default_role` (`VIEWER` or `DATA_COLLECTOR`,
+defaulting to `DATA_COLLECTOR` when unspecified). Below `SURVEY_ORGANIZER`,
+`ContributorIdentities` also redacts other collectors' identity fields on
+submissions and mutation logs.
 
 **How link and public users fit the download model:**
 
 - **Discovery:** The share link and QR code are a plain URL,
-  `https://<host>/s/<survey_id>`. In a browser it opens the web app's survey
-  page (sign in, preview, Download prompts to install the app). On a phone with
-  the app installed, App Links / Universal Links open it directly. Public
-  surveys are also found through a new directory RPC, `SearchPublicSurveys`, the
-  survey counterpart of `SearchOrganizations`, backed by a search index on title
-  and description filtered to `PUBLIC`.
+  `https://<host>/surveys/<survey_id>`. In a browser it opens the web app's
+  survey page (sign in, preview, Download prompts to install the app). On a
+  mobile browser, `survey-link-redirect.js` redirects to
+  `/open-survey.html?survey=<survey_id>`, which launches the installed app via
+  the `collectone://surveys/<survey_id>` custom URL scheme (or Android
+  `intent://surveys/<survey_id>#Intent;scheme=collectone;…`). Public surveys are
+  also found through the directory RPC `SearchPublicSurveys`, the survey
+  counterpart of `SearchOrganizations`, backed by `SurveysSearch` on title and
+  description filtered to `PUBLIC`.
 - **Download:** The user previews the survey and taps Download. The survey
   becomes part of the device's downloaded set, which is client state; nothing is
   written on the server.
@@ -510,22 +600,18 @@ role(user, survey) = max(
   because both use `CreatedBy`. A per-collector `max_surveys_per_user` quota
   can't be enforced for policy-based access; per-survey and per-user write rate
   limits replace it if abuse becomes a concern.
-- **Sharing role (decided):** Add **`SurveyAcl.sharing_role`** (`Role`, limited
-  to `VIEWER` or `DATA_COLLECTOR`). It pairs with `sharing_policy`: the policy
-  says **who** gets access beyond the ACL, and the role says **what they can
-  do**.
+- **Default sharing role (`SurveyAcl.default_role`):** **`SurveyAcl.default_role`**
+  (field 13 of `SurveyAcl`, `Role`, limited to `VIEWER` or `DATA_COLLECTOR`)
+  pairs with `sharing_policy`: the policy says **who** gets access beyond the
+  ACL, and the role says **what they can do**.
   - Applies to all three non-restricted policies: `ORGANIZATION`,
     `ANYONE_WITH_LINK`, and `PUBLIC`.
-  - `ROLE_UNSPECIFIED` reads as `DATA_COLLECTOR`, matching today's implicit
-    behavior. `SURVEY_ORGANIZER` is rejected with `INVALID_ARGUMENT`, because
-    organizers must be named on the ACL.
+  - `ROLE_UNSPECIFIED` reads as `DATA_COLLECTOR`. `SURVEY_ORGANIZER` is rejected
+    with `INVALID_ARGUMENT`, because organizers must be named on the ACL.
   - Set through `SurveyMutation.acl_upsert.default_role` and exposed on
     `SurveyOverview.default_role`, so clients can hide collection UI for
     view-only surveys.
   - Suggested UI copy: "Anyone with the link can: **View** / **Collect data**".
-  - Names considered: `general_access_role` (vague), `policy_role` (internal
-    jargon), `audience_role`, `default_role` (sounds like it applies to ACL
-    entries too).
 
 #### Links That Cannot Carry Credentials
 
@@ -577,27 +663,33 @@ this way (`ClientSyncState.sync_tokens.entities_by_survey` and
 scope field, meant for collectors working in one district of a very large
 survey. Quotas cap surveys well below the size where that matters:
 
-- 1,000 (Basic) or 10,000 (Sponsored) predefined entities per survey;
-- 100 or 200 field-created entities per user.
+- 1,000 (Basic) or 10,000 (Sponsored) predefined entities per survey
+  (`max_predefined_entities`);
+- 10,000 (Basic) or 100,000 (Sponsored) generated sample plots per survey
+  (`max_generated_entities`);
+- 100 (Basic) or 200 (Sponsored) field-created entities per user
+  (`max_adhoc_entities_per_user`).
 
 Even 10,000 polygons with properties is in the tens of MB, which fits
 comfortably on a phone and syncs once at Download; after that only deltas move.
 Area scopes would also create the "ghost entity" problem: an entity that moves
 out of the area never gets an update or removal.
 
-**Contract changes:** Fields that used to be optional delta scopes become
-**query-only** filters, rejected in delta mode like other query-only fields:
+**Query-only contract (implemented):** Fields that used to be optional delta
+scopes are **query-only** filters, rejected in delta mode like other query-only
+fields:
 
 - `ListEntitiesRequest.s2_cell_tokens` and `dataset_id`;
 - `ListSubmissionsRequest.form_id` and `entity_id`.
 
 The web console still uses them in query mode for map viewports, data tables,
 and "submissions for this feature", and keeps the visible rows fresh by polling
-the survey-wide delta (as `sync-engine.md` already describes for large surveys).
+the survey-wide delta (as [sync-engine.md](../sync-engine.md) already describes
+for large surveys).
 
 **Schema effect:** One delta index per synced table (`EntitiesDelta`,
-`SubmissionsDelta`). The per-dataset, per-form, and per-entity delta indexes
-become plain query indexes without `CommitTs`.
+`SubmissionsDelta`, both live in `schema.sql`). The planned per-dataset,
+per-form, and per-entity indexes are plain query indexes without `CommitTs`.
 
 **If surveys ever outgrow a device** (for example, raised quotas for national
 inventories), add area scopes back with out-of-scope tombstones: scan the survey
@@ -618,39 +710,57 @@ change would be needed.
 `UUID` keys are client-generated unless noted. Generated columns are read-only
 to the app.
 
+### Live Schema (`schema.sql`)
+
+This section matches
+[`server/src/main/resources/spanner/schema.sql`](../../../server/src/main/resources/spanner/schema.sql)
+as deployed by `SpannerSchema.apply`. At DDL time,
+`SpannerSchema.expandProtoBundle` rewrites `CREATE PROTO BUNDLE` to include the
+full transitive closure of all referenced messages and enums (such as
+`openforis.collectone.v1.library.LibraryStatus`, nested messages/enums, and
+`google.protobuf.*` / `google.type.*`, excluding synthetic protobuf `map_entry`
+messages).
+
 ```sql
 CREATE PROTO BUNDLE (
-  openforis.collectone.v1.data.EntityRecord,
-  openforis.collectone.v1.data.SubmissionRecord,
-  openforis.collectone.v1.data.ReviewStatus,
+  openforis.collectone.v1.common.AuditInfo,
   openforis.collectone.v1.data.AuditRecord,
+  openforis.collectone.v1.data.EntityRecord,
   openforis.collectone.v1.data.ImpactEvent,
   openforis.collectone.v1.data.ImpactEventType,
-  openforis.collectone.v1.data.ImpactAggregate,
-  openforis.collectone.v1.survey.SurveyDef,
-  openforis.collectone.v1.survey.SurveyState,
-  openforis.collectone.v1.survey.SurveyAcl,
+  openforis.collectone.v1.data.PlotLock,
+  openforis.collectone.v1.data.ReviewStatus,
+  openforis.collectone.v1.data.SubmissionRecord,
+  openforis.collectone.v1.feedback.FeedbackCategory,
+  openforis.collectone.v1.feedback.FeedbackReport,
+  openforis.collectone.v1.forms.DataType,
+  openforis.collectone.v1.library.ConceptDef,
+  openforis.collectone.v1.library.OrganizationLibraryRecord,
   openforis.collectone.v1.survey.AclEntry,
-  openforis.collectone.v1.survey.Role,
-  openforis.collectone.v1.survey.SharingPolicy,
-  openforis.collectone.v1.survey.PeerDataVisibility,
   openforis.collectone.v1.survey.CachedProfile,
+  openforis.collectone.v1.survey.MembershipStatus,
   openforis.collectone.v1.survey.Organization,
   openforis.collectone.v1.survey.OrganizationMember,
   openforis.collectone.v1.survey.OrganizationRole,
-  openforis.collectone.v1.survey.MembershipStatus,
-  openforis.collectone.v1.library.OrganizationLibraryRecord,
-  openforis.collectone.v1.library.ConceptDef,
-  openforis.collectone.v1.library.LibraryStatus,
-  openforis.collectone.v1.forms.DataType
+  openforis.collectone.v1.survey.PeerDataVisibility,
+  openforis.collectone.v1.survey.Role,
+  openforis.collectone.v1.survey.SharingPolicy,
+  openforis.collectone.v1.survey.SurveyAcl,
+  openforis.collectone.v1.survey.SurveyDef,
+  openforis.collectone.v1.survey.SurveyState
 );
 
--- Deployment-wide metadata. DataEpoch rotates only on an intentional reset.
+-- Deployment-wide metadata. DataEpoch rotates when the data is reset.
+-- Mobile version policy columns back ClientVersionService and ClientVersionInterceptor.
 CREATE TABLE ServiceMetadata (
-  Singleton  BOOL NOT NULL,
-  DataEpoch  UUID NOT NULL,                    -- server-generated
+  Singleton                 BOOL NOT NULL,
+  DataEpoch                 STRING(36) NOT NULL,   -- server-generated UUID text
+  LatestMobileVersion       STRING(64),
+  MinRequiredMobileVersion  STRING(64),
+  MobileUpdateUrl           STRING(512),
 ) PRIMARY KEY (Singleton);
 
+-- Signed-in users. AccessEpoch increases when the user's ACL entries or memberships change.
 CREATE TABLE Users (
   UserId           STRING(128) NOT NULL,       -- auth subject (not client-chosen)
   EmailNormalized  STRING(320),                -- NULL for providers without an email
@@ -670,16 +780,16 @@ CREATE TABLE Organizations (
   Name             STRING(MAX) AS (Record.name) STORED,
   Listed           BOOL AS (Record.listed) STORED,
   IsDeleted        BOOL AS (Record.is_deleted) STORED,
-  SearchTokens     TOKENLIST AS (TOKENIZE_FULLTEXT(CONCAT(Record.name, ' ', Record.description))) HIDDEN,
+  SearchTokens     TOKENLIST AS (TOKENIZE_SUBSTRING(CONCAT(IFNULL(Record.name, ''), ' ', IFNULL(Record.description, '')))) HIDDEN,
   CommitTs         TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-  DeletedAt        TIMESTAMP OPTIONS (allow_commit_timestamp = true),   -- tombstone kept permanently
 ) PRIMARY KEY (OrganizationId);
+-- SearchOrganizations: case-insensitive substring search on name and description.
 CREATE SEARCH INDEX OrganizationsSearch ON Organizations(SearchTokens)
-  STORING (Listed, IsDeleted);                                       -- SearchOrganizations
+  STORING (Listed, IsDeleted);
 
 CREATE TABLE OrganizationMembers (
   OrganizationId   UUID NOT NULL,
-  EmailNormalized  STRING(320) NOT NULL,       -- patch key "members/<email>"
+  EmailNormalized  STRING(320) NOT NULL,       -- lowercased email, falling back to user_id when email is empty
   Record           openforis.collectone.v1.survey.OrganizationMember NOT NULL,
   UserId           STRING(128) AS (NULLIF(Record.user_id, '')) STORED,   -- NULL until invite redeemed
   Role             openforis.collectone.v1.survey.OrganizationRole AS (Record.role) STORED,
@@ -700,44 +810,45 @@ CREATE TABLE OrganizationLibraries (
 ) PRIMARY KEY (OrganizationId),
   INTERLEAVE IN PARENT Organizations ON DELETE CASCADE;
 
--- Fanned out from the library Record in the same transaction, for SearchConcepts.
+-- Fanned out from each library's bundle in the same transaction, for SearchConcepts.
+-- Position is the concept's index in its bundle, so resolved order matches the bundle order.
 CREATE TABLE LibraryConcepts (
   OrganizationId   UUID NOT NULL,
   ConceptId        STRING(256) NOT NULL,       -- namespaced library ID, e.g. org.<uuid>.cherry_kg
   Concept          openforis.collectone.v1.library.ConceptDef NOT NULL,
+  Position         INT64 NOT NULL,
   DataType         openforis.collectone.v1.forms.DataType AS (Concept.data_type) STORED,
-  Status           openforis.collectone.v1.library.LibraryStatus AS (Concept.status) STORED,
-  SearchText       STRING(MAX) NOT NULL,       -- labels, keywords, codes (app-built from localized fields)
-  SearchTokens     TOKENLIST AS (TOKENIZE_FULLTEXT(SearchText)) HIDDEN,
+  SearchText       STRING(MAX) NOT NULL,       -- concept.id + localized concept.label values (app-built)
+  SearchTokens     TOKENLIST AS (TOKENIZE_SUBSTRING(SearchText)) HIDDEN,
 ) PRIMARY KEY (OrganizationId, ConceptId),
   INTERLEAVE IN PARENT OrganizationLibraries ON DELETE CASCADE;
-CREATE SEARCH INDEX LibraryConceptsSearch ON LibraryConcepts(SearchTokens) STORING (DataType, Status);
+CREATE SEARCH INDEX LibraryConceptsSearch ON LibraryConcepts(SearchTokens) STORING (DataType);
 
 -- Surveys ---------------------------------------------------------------------
 
 CREATE TABLE Surveys (
   SurveyId             UUID NOT NULL,
   SavedDef             openforis.collectone.v1.survey.SurveyDef NOT NULL,   -- saved head, patchable in place
-  AclRules             openforis.collectone.v1.survey.SurveyAcl NOT NULL,   -- entries stripped
+  AclRules             openforis.collectone.v1.survey.SurveyAcl,            -- entries stripped; NULL on purged tombstones
+  -- When AclRules last changed; sharing changes don't restamp the survey definition.
+  AclCommitTs          TIMESTAMP OPTIONS (allow_commit_timestamp = true),
   OrganizationId       UUID AS (CAST(NULLIF(SavedDef.organization_id, '') AS UUID)) STORED,  -- NULL = personal
-  OwnerId              STRING(128) AS (SavedDef.owner_id) STORED,
+  OwnerId              STRING(MAX) AS (SavedDef.owner_id) STORED,
+  OwnerEmail           STRING(320) AS (LOWER(AclRules.owner_id)) STORED,
   State                openforis.collectone.v1.survey.SurveyState AS (SavedDef.state) STORED,
-  SavedVersion         STRING(64) AS (SavedDef.version) STORED,
-  RecordVersion        INT64 AS (SavedDef.record_version) STORED,
   SharingPolicy        openforis.collectone.v1.survey.SharingPolicy AS (AclRules.sharing_policy) STORED,
   PeerDataVisibility   openforis.collectone.v1.survey.PeerDataVisibility AS (AclRules.peer_data_visibility) STORED,
-  SearchTokens         TOKENLIST AS (TOKENIZE_FULLTEXT(CONCAT(SavedDef.title, ' ', SavedDef.description))) HIDDEN,
-  HasWorkingCopy       BOOL NOT NULL,
-  DataAccessEpoch      INT64 NOT NULL,         -- bumped on PeerDataVisibility change
-  TrashedAt            TIMESTAMP,              -- mirrors SavedDef.trash_time; NULL = not trashed
   PurgedAt             TIMESTAMP OPTIONS (allow_commit_timestamp = true),  -- set by purge job; row is a tombstone
+  SearchTokens         TOKENLIST AS (TOKENIZE_SUBSTRING(CONCAT(IFNULL(SavedDef.title, ''), ' ', IFNULL(SavedDef.description, '')))) HIDDEN,
   CommitTs             TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (SurveyId);
+-- SearchPublicSurveys: case-insensitive substring search on title and description.
+CREATE SEARCH INDEX SurveysSearch ON Surveys(SearchTokens) STORING (SharingPolicy, State);
 CREATE NULL_FILTERED INDEX SurveysByOrganization ON Surveys(OrganizationId, CommitTs)
   STORING (SharingPolicy, State, OwnerId);
-CREATE INDEX SurveysByOwner ON Surveys(OwnerId, CommitTs);
-CREATE NULL_FILTERED INDEX SurveysByTrashTime ON Surveys(TrashedAt);   -- purge job
-CREATE SEARCH INDEX SurveysSearch ON Surveys(SearchTokens) STORING (SharingPolicy, State, TrashedAt);  -- SearchPublicSurveys (filter SharingPolicy = PUBLIC)
+-- A caller's own surveys, for survey lists and the per-owner survey quota.
+CREATE INDEX SurveysByOwner ON Surveys(OwnerId);
+CREATE NULL_FILTERED INDEX SurveysByOwnerEmail ON Surveys(OwnerEmail);
 
 -- 0..1 row; autosave rewrites only this row, not Surveys.SavedDef.
 CREATE TABLE SurveyWorkingCopies (
@@ -760,7 +871,7 @@ CREATE TABLE SurveyRevisions (
 
 CREATE TABLE SurveyAclEntries (
   SurveyId          UUID NOT NULL,
-  EmailNormalized   STRING(320) NOT NULL,
+  EmailNormalized   STRING(320) NOT NULL,     -- lowercased email, falling back to user_id when email is empty
   Record            openforis.collectone.v1.survey.AclEntry NOT NULL,
   UserId            STRING(128) AS (NULLIF(Record.user_id, '')) STORED,   -- Firebase uid; set when the invite binds
   Role              openforis.collectone.v1.survey.Role AS (Record.role) STORED,
@@ -772,7 +883,7 @@ CREATE NULL_FILTERED INDEX AclByUser ON SurveyAclEntries(UserId) STORING (Role);
 CREATE INDEX AclByEmail ON SurveyAclEntries(EmailNormalized);
 CREATE UNIQUE NULL_FILTERED INDEX AclByInvite ON SurveyAclEntries(InviteToken);
 
--- Entities (map features) ----------------------------------------------------
+-- Entities (map features) and plot locks --------------------------------------
 
 CREATE TABLE Entities (
   SurveyId        UUID NOT NULL,
@@ -782,19 +893,20 @@ CREATE TABLE Entities (
   IsDeleted       BOOL AS (Record.is_deleted) STORED,
   CreatedBy       STRING(128) AS (Record.audit_info.created_by) STORED,   -- OWN_ONLY filtering
   Label           STRING(MAX) AS (Record.label) STORED,
-  S2CellId        INT64,                       -- app-computed leaf cell of the centroid (no S2 in SQL)
-  S2CellL10       INT64,                       -- app-computed parents for clustering
-  S2CellL14       INT64,
   CommitTs        TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
   DeletedAt       TIMESTAMP OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (SurveyId, EntityId),
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
-CREATE INDEX EntitiesDelta        ON Entities(SurveyId, CommitTs, EntityId), INTERLEAVE IN Surveys;
-CREATE INDEX EntitiesByDataset    ON Entities(SurveyId, DatasetId, EntityId), INTERLEAVE IN Surveys;
-CREATE INDEX EntitiesBySpace      ON Entities(SurveyId, DatasetId, S2CellId) STORING (IsDeleted), INTERLEAVE IN Surveys;
-CREATE INDEX EntitiesClusterL10   ON Entities(SurveyId, DatasetId, S2CellL10) STORING (IsDeleted), INTERLEAVE IN Surveys;
-CREATE INDEX EntitiesClusterL14   ON Entities(SurveyId, DatasetId, S2CellL14) STORING (IsDeleted), INTERLEAVE IN Surveys;
-CREATE INDEX EntitiesByLabel      ON Entities(SurveyId, DatasetId, Label, EntityId), INTERLEAVE IN Surveys;
+CREATE INDEX EntitiesDelta ON Entities(SurveyId, CommitTs, EntityId), INTERLEAVE IN Surveys;
+
+-- Active plot locks acquired via AcquirePlotLock / released via ReleasePlotLock.
+-- Also mirrored into Entities.Record.active_lock so locks sync to clients.
+CREATE TABLE PlotLocks (
+  SurveyId        UUID NOT NULL,
+  EntityId        UUID NOT NULL,
+  Lock            openforis.collectone.v1.data.PlotLock NOT NULL,
+) PRIMARY KEY (SurveyId, EntityId),
+  INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
 
 -- Submissions -----------------------------------------------------------------
 
@@ -803,25 +915,19 @@ CREATE TABLE Submissions (
   SubmissionId     UUID NOT NULL,
   Record           openforis.collectone.v1.data.SubmissionRecord NOT NULL,   -- media referenced by URI
   FormId           STRING(128) AS (Record.form_id) STORED,
-  EntityId         UUID AS (CAST(NULLIF(Record.entity_id, '') AS UUID)) STORED,
   IsDeleted        BOOL AS (Record.is_deleted) STORED,
   CreatedBy        STRING(128) AS (Record.audit_info.created_by) STORED,
-  CollectorEmail   STRING(320) AS (NULLIF(Record.collector_email, '')) STORED,
   ReviewStatus     openforis.collectone.v1.data.ReviewStatus AS (Record.review_status) STORED,
   CommitTs         TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
   DeletedAt        TIMESTAMP OPTIONS (allow_commit_timestamp = true),
 ) PRIMARY KEY (SurveyId, SubmissionId),
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
-CREATE INDEX SubmissionsDelta     ON Submissions(SurveyId, CommitTs, SubmissionId), INTERLEAVE IN Surveys;
-CREATE INDEX SubmissionsByForm    ON Submissions(SurveyId, FormId, SubmissionId), INTERLEAVE IN Surveys;
-CREATE NULL_FILTERED INDEX SubmissionsByEntity
-                                  ON Submissions(SurveyId, EntityId, SubmissionId), INTERLEAVE IN Surveys;
-CREATE INDEX SubmissionsByCollector ON Submissions(SurveyId, CollectorEmail, SubmissionId), INTERLEAVE IN Surveys;
-CREATE INDEX SubmissionsByReview    ON Submissions(SurveyId, ReviewStatus, SubmissionId), INTERLEAVE IN Surveys;
+CREATE INDEX SubmissionsDelta ON Submissions(SurveyId, CommitTs, SubmissionId), INTERLEAVE IN Surveys;
 
--- Audit, media, impact --------------------------------------------------------
+-- Audit, impact, watermarks, feedback -----------------------------------------
 
--- Written in the same transaction as the mutation it describes. PK order = delta order.
+-- Table exists and is read by ListAuditRecords / cleared by purgeSurvey,
+-- but mutations do not currently write AuditRecords rows.
 CREATE TABLE AuditRecords (
   SurveyId    UUID NOT NULL,
   CommitTs    TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
@@ -830,14 +936,81 @@ CREATE TABLE AuditRecords (
   TargetId    STRING(64) AS (Record.target_id) STORED,
 ) PRIMARY KEY (SurveyId, CommitTs, AuditId),
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
-CREATE INDEX AuditByTarget ON AuditRecords(SurveyId, TargetId, CommitTs, AuditId), INTERLEAVE IN Surveys;
 
--- Content-addressed media in GCS; tracks upload state per survey.
--- Not created yet: the server reads upload state from storage, and names each
--- object after its submission (`surveys/<survey>/submissions/<submission>/<sha256>`),
--- which decides who may download it (see "Submission Media" in
--- docs/technical/model/survey/04-access-control-and-quotas.md). This table needs
--- the submission in its key before it is created.
+-- Written with insert-or-update (upsert) on EventId.
+CREATE TABLE ImpactEvents (
+  EventId          UUID NOT NULL,
+  Record           openforis.collectone.v1.data.ImpactEvent NOT NULL,
+  SurveyId         STRING(36) AS (NULLIF(Record.survey_id, '')) STORED,
+  OrganizationId   STRING(36) AS (NULLIF(Record.organization_id, '')) STORED,
+  Type             openforis.collectone.v1.data.ImpactEventType AS (Record.type) STORED,
+  CommitTs         TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (EventId);
+CREATE NULL_FILTERED INDEX ImpactBySurvey ON ImpactEvents(SurveyId, CommitTs, EventId);
+
+-- Replay detection: the highest applied client_seq per client and scope.
+CREATE TABLE ClientMutationWatermarks (
+  ClientId     STRING(64) NOT NULL,           -- per install / web page load
+  Scope        STRING(128) NOT NULL,          -- "surveys/<id>", "surveys/<id>/data", "organizations/<id>", "libraries/<id>", "feedback"
+  MaxClientSeq INT64 NOT NULL,
+  CommitTs     TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (ClientId, Scope),
+  ROW DELETION POLICY (OLDER_THAN(CommitTs, INTERVAL 365 DAY));
+
+-- In-app feedback reports submitted by users via FeedbackService.
+CREATE TABLE FeedbackReports (
+  FeedbackId      UUID NOT NULL,
+  Record          openforis.collectone.v1.feedback.FeedbackReport NOT NULL,
+  Category        openforis.collectone.v1.feedback.FeedbackCategory AS (Record.category) STORED,
+  UiElementId     STRING(256) AS (Record.ui_element_id) STORED,
+  ReporterUserId  STRING(128) AS (Record.reporter_user_id) STORED,
+  CommitTs        TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
+) PRIMARY KEY (FeedbackId);
+CREATE INDEX FeedbackByCommitTs ON FeedbackReports(CommitTs DESC, FeedbackId);
+```
+
+### Planned Schema Additions (Not Yet in `schema.sql`)
+
+The following tables, columns, and secondary indexes are part of the target
+second-stage design and are **not yet created** in `schema.sql`:
+
+```sql
+-- Planned / not yet created in schema.sql: add to CREATE PROTO BUNDLE when ImpactAggregates ships.
+-- openforis.collectone.v1.data.ImpactAggregate
+
+-- Planned / not yet created in schema.sql: trash-time index for the purge job.
+-- ALTER TABLE Surveys ADD COLUMN TrashedAt TIMESTAMP;
+-- CREATE NULL_FILTERED INDEX SurveysByTrashTime ON Surveys(TrashedAt);
+
+-- Planned / not yet created in schema.sql: S2 cell columns and query/cluster indexes on Entities.
+-- ALTER TABLE Entities ADD COLUMN S2CellId INT64;
+-- ALTER TABLE Entities ADD COLUMN S2CellL10 INT64;
+-- ALTER TABLE Entities ADD COLUMN S2CellL14 INT64;
+-- CREATE INDEX EntitiesByDataset  ON Entities(SurveyId, DatasetId, EntityId), INTERLEAVE IN Surveys;
+-- CREATE INDEX EntitiesBySpace    ON Entities(SurveyId, DatasetId, S2CellId) STORING (IsDeleted), INTERLEAVE IN Surveys;
+-- CREATE INDEX EntitiesClusterL10 ON Entities(SurveyId, DatasetId, S2CellL10) STORING (IsDeleted), INTERLEAVE IN Surveys;
+-- CREATE INDEX EntitiesClusterL14 ON Entities(SurveyId, DatasetId, S2CellL14) STORING (IsDeleted), INTERLEAVE IN Surveys;
+-- CREATE INDEX EntitiesByLabel    ON Entities(SurveyId, DatasetId, Label, EntityId), INTERLEAVE IN Surveys;
+
+-- Planned / not yet created in schema.sql: secondary query columns and indexes on Submissions.
+-- ALTER TABLE Submissions ADD COLUMN EntityId UUID AS (CAST(NULLIF(Record.entity_id, '') AS UUID)) STORED;
+-- ALTER TABLE Submissions ADD COLUMN CollectorEmail STRING(320) AS (NULLIF(Record.collector_email, '')) STORED;
+-- CREATE INDEX SubmissionsByForm      ON Submissions(SurveyId, FormId, SubmissionId), INTERLEAVE IN Surveys;
+-- CREATE NULL_FILTERED INDEX SubmissionsByEntity
+--                                     ON Submissions(SurveyId, EntityId, SubmissionId), INTERLEAVE IN Surveys;
+-- CREATE INDEX SubmissionsByCollector ON Submissions(SurveyId, CollectorEmail, SubmissionId), INTERLEAVE IN Surveys;
+-- CREATE INDEX SubmissionsByReview    ON Submissions(SurveyId, ReviewStatus, SubmissionId), INTERLEAVE IN Surveys;
+
+-- Planned / not yet created in schema.sql: secondary indexes on AuditRecords and ImpactEvents.
+-- CREATE INDEX AuditByTarget ON AuditRecords(SurveyId, TargetId, CommitTs, AuditId), INTERLEAVE IN Surveys;
+-- CREATE NULL_FILTERED INDEX ImpactByOrg ON ImpactEvents(OrganizationId, CommitTs, EventId);
+
+-- Planned / not yet created in schema.sql: content-addressed media metadata in GCS.
+-- Today the server reads upload state directly from storage, naming each object after its
+-- submission (`surveys/<survey>/submissions/<submission>/<sha256>`), which decides who may
+-- download it (see "Submission Media" in
+-- docs/technical/model/survey/04-access-control-and-quotas.md). This table needs the
+-- submission in its key before it is created.
 CREATE TABLE MediaObjects (
   SurveyId     UUID NOT NULL,
   Sha256       BYTES(32) NOT NULL,
@@ -849,19 +1022,8 @@ CREATE TABLE MediaObjects (
 ) PRIMARY KEY (SurveyId, Sha256),
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
 
--- Append-only; idempotent via insert-or-ignore on the client's EventId.
-CREATE TABLE ImpactEvents (
-  EventId          UUID NOT NULL,
-  Record           openforis.collectone.v1.data.ImpactEvent NOT NULL,
-  SurveyId         UUID AS (CAST(NULLIF(Record.survey_id, '') AS UUID)) STORED,
-  OrganizationId   UUID AS (CAST(NULLIF(Record.organization_id, '') AS UUID)) STORED,
-  Type             openforis.collectone.v1.data.ImpactEventType AS (Record.type) STORED,
-  CommitTs         TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (EventId);
-CREATE NULL_FILTERED INDEX ImpactBySurvey ON ImpactEvents(SurveyId, CommitTs, EventId);
-CREATE NULL_FILTERED INDEX ImpactByOrg    ON ImpactEvents(OrganizationId, CommitTs, EventId);
-
--- Written by the aggregation job; published atomically by flipping the run pointer.
+-- Planned / not yet created in schema.sql: written by the scheduled impact aggregation job
+-- and published atomically by flipping CurrentRunId.
 CREATE TABLE ImpactAggregateRuns (
   ScopeType    INT64 NOT NULL,                -- ImpactAggregate.ScopeType
   ScopeId      STRING(64) NOT NULL,           -- survey/org UUID text, ISO code, S2 token, or ''
@@ -876,66 +1038,100 @@ CREATE TABLE ImpactAggregates (
   Record     openforis.collectone.v1.data.ImpactAggregate NOT NULL,
 ) PRIMARY KEY (ScopeType, ScopeId, RunId, RowIndex),
   INTERLEAVE IN PARENT ImpactAggregateRuns ON DELETE CASCADE;
-
--- Replay detection (no mutation log) -----------------------------------------
-
-CREATE TABLE ClientMutationWatermarks (
-  ClientId     UUID NOT NULL,                 -- per install / page load
-  Scope        STRING(128) NOT NULL,          -- "surveys/<id>", "surveys/<id>/data", "organizations/<id>", "libraries/<id>"
-  MaxClientSeq INT64 NOT NULL,
-  CommitTs     TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (ClientId, Scope),
-  ROW DELETION POLICY (OLDER_THAN(CommitTs, INTERVAL 365 DAY));
 ```
+
+Note also that `Organizations.DeletedAt`, `LibraryConcepts.Status`, and
+`Surveys.{SavedVersion, RecordVersion, HasWorkingCopy, DataAccessEpoch}` from
+the initial draft were intentionally omitted from `schema.sql` (working-copy
+presence is read from `SurveyWorkingCopies`, and effective visibility keys in
+tokens replace `DataAccessEpoch`). For the media authorization rules mentioned
+above, see "Submission Media" in
+[04-access-control-and-quotas.md](../model/survey/04-access-control-and-quotas.md).
 
 ## RPC → Access Pattern Map
 
-| RPC                                                                    | Transaction                                                 | Reads and writes                                                                                                                                                                                                                     |
-| :--------------------------------------------------------------------- | :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ListEntities` / `ListSubmissions` (delta)                             | Strong read-only; last page's token uses its read timestamp | `EntitiesDelta` / `SubmissionsDelta` range scan (survey scope only); `CreatedBy` post-filter for `OWN_ONLY`                                                                                                                          |
-| `ListEntities` (query)                                                 | Read-only at pinned `R`                                     | `EntitiesBySpace` (bbox → S2 covering → ranges), `EntitiesByLabel`; property filters via proto field access                                                                                                                          |
-| `ListEntityClusters`                                                   | Strong read-only                                            | `GROUP BY S2CellL10/L14` on the cluster indexes                                                                                                                                                                                      |
-| `MutateData`                                                           | Read-write                                                  | Read the watermark and target rows → authorize create vs. update → apply `shared/core` patches → write rows, `AuditRecords`, and the watermark                                                                                       |
-| `AcquirePlotLock` / `ReleasePlotLock`                                  | Read-write                                                  | Read entity → check `Record.active_lock` expiry → write `Record` with `revision + 1`                                                                                                                                                 |
-| `ListSurveyOverviews`                                                  | Strong read-only; list page only, tokens in memory          | Check `Users.AccessEpoch` → union of `SurveysByOrganization` (caller's orgs via `MembersByUser`), `SurveysByOwner`, and surveys reached through `AclByUser` → build `SurveyOverview` from `SavedDef` + `AclRules` + `HasWorkingCopy` |
-| `BatchGetSurveyOverviews` (new)                                        | Strong read-only                                            | Point reads on `Surveys` by key + caller's access check → overview or `NOT_FOUND` / `PERMISSION_DENIED` per ID                                                                                                                       |
-| `GetSurvey`                                                            | Strong read-only                                            | `Surveys.SavedDef`, `SurveyWorkingCopies`, or `SurveyRevisions` by `Version`                                                                                                                                                         |
-| `MutateSurvey`                                                         | Read-write                                                  | Watermark + `Surveys` (+ `SurveyWorkingCopies`, `SurveyAclEntries`); `save_working_copy` appends to `SurveyRevisions`; `record_version + 1`                                                                                          |
-| `ListOrganizations`                                                    | Strong read-only                                            | Check `Users.AccessEpoch` → `MembersByUser` → `Organizations` changed after the position                                                                                                                                             |
-| `SearchOrganizations` / `SearchConcepts` / `SearchPublicSurveys` (new) | Strong read-only                                            | `SEARCH(SearchTokens, @q)` on the search indexes                                                                                                                                                                                     |
-| `ListLibraries` / `MutateLibrary`                                      | Read-only / read-write                                      | `OrganizationLibraries`; `MutateLibrary` also rewrites `LibraryConcepts` and the watermark                                                                                                                                           |
-| `RecordImpactEvents` / `ListImpactEvents`                              | Read-write insert-or-ignore / read-only                     | `ImpactEvents`, `ImpactBy*`                                                                                                                                                                                                          |
-| `GetAppliedMutations`                                                  | Strong read-only                                            | `ClientMutationWatermarks` prefix scan on `ClientId`                                                                                                                                                                                 |
-| `ListPlaces`, `ListMutationLogs`                                       | n/a                                                         | Not in Spanner: places come from an external geocoder; mutation logs are a client-side Uploads concept                                                                                                                               |
+| RPC                                                                               | Transaction                                                 | Reads and writes                                                                                                                                                                                                                                   |
+| :-------------------------------------------------------------------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GetEntity` / `GetSubmission`                                                     | Strong read-only                                            | Primary-key lookup on `Entities` / `Submissions` with `dataVisibility` (`OWN_ONLY` filter; contributor-identity redaction on `GetSubmission`)                                                                                                      |
+| `ListEntities` / `ListSubmissions` (delta)                                        | Strong read-only; last page's token uses its read timestamp | `EntitiesDelta` / `SubmissionsDelta` range scan (survey scope only); `CreatedBy` post-filter for `OWN_ONLY`; contributor-identity redaction on submissions                                                                                         |
+| `ListEntities` / `ListSubmissions` (query)                                        | Strong read-only (pinned stale reads planned)               | Narrows on `DatasetId` / `FormId` and `IsDeleted` in SQL, then filters, sorts, and pages in memory (`entitiesByIds` primary-key `ctx.read` when `entity_ids` is set; planned S2/label/form/entity indexes will push more filtering to SQL)         |
+| `ListEntityClusters`                                                              | Strong read-only access check                               | Currently throws `UnsupportedOperationException` (`UNIMPLEMENTED`; planned `GROUP BY S2CellL10/L14` once S2 columns and cluster indexes exist)                                                                                                     |
+| `MutateData`                                                                      | Read-write                                                  | Read watermark and target rows → authorize create vs. update (`DataMutationPermissionChecks`) → apply `shared/core` patches → write `Entities`/`Submissions` and watermark (does not write `AuditRecords`); post-commit triggers `DebouncedSurveyTopicNotifier` (`survey_<id>_entities`), `WhispEntityEnricher`, and `AgStackEntityRegistrar` |
+| `AcquirePlotLock` / `ReleasePlotLock`                                             | Read-write                                                  | Read/write dedicated `PlotLocks` table and mirror/clear `Entities.Record.active_lock` (bumping `revision`); post-commit publishes `survey_<id>_entities` tickle                                                                                    |
+| `PrepareMediaUpload` / `GetMediaDownloadUrl`                                      | Strong read-only                                            | Check survey role (`DATA_COLLECTOR` / `VIEWER`), `checkNotTrashed` (on download), and submission ownership/visibility/contributor-identity rules (`SubmissionMedia.kt`), then issue signed URLs via `MediaStore` (GCS or local; no `MediaObjects` table yet) |
+| `ListSurveyOverviews`                                                             | Strong read-only (`Users.AccessEpoch` checked)              | Union of `SurveysByOwner`, `SurveysByOwnerEmail`, `AclByUser`, `AclByEmail`, and `MembersByUser`/`MembersByEmail` → `SurveysByOrganization` (admins read all `Surveys`); reads `SurveyWorkingCopies` and `Entities` (for `has_working_copy`, `entity_count`, `thumbnail_features`) and pages in memory |
+| `BatchGetSurveyOverviews`                                                         | Strong read-only                                            | Point reads on `Surveys` by key (up to 100 IDs) + caller access check → returns `SurveyOverview` (with `state == SurveyState.DELETED` for purged tombstones) or `NOT_FOUND` (no row) / `PERMISSION_DENIED` per ID                                  |
+| `GetSurvey` / `GetSurveyAcl`                                                      | Strong read-only                                            | `GetSurvey` reads `Surveys.SavedDef`, `SurveyWorkingCopies`, or `SurveyRevisions` by `Version` (rejecting trashed surveys) plus role-filtered `AclRules` / `SurveyAclEntries`; `GetSurveyAcl` reads role-filtered `AclRules` / `SurveyAclEntries`  |
+| `MutateSurvey`                                                                    | Read-write                                                  | Watermark + `Surveys` (+ `SurveyWorkingCopies`, `SurveyAclEntries`); bumps `Users.AccessEpoch` on ACL changes; `save_working_copy` appends to `SurveyRevisions`; bumps `record_version`; post-commit publishes `survey_<id>_def` (for non-working-copy writes) and invite emails |
+| `AcceptSurveyInvite`                                                              | Read-write                                                  | Verifies caller's verified email matches pending `SurveyAclEntries` row, binds `user_id` and marks `ACCEPTED`, bumps `record_version` and `Users.AccessEpoch`, publishes `survey_<id>_def`                                                         |
+| `GetOrganization` / `ListOrganizations`                                           | Strong read-only                                            | `GetOrganization` reads `Organizations` + `OrganizationMembers` filtered by `Access.viewOf`; `ListOrganizations` checks `Users.AccessEpoch` → `MembersByUser` / `MembersByEmail` → `Organizations`, filtered and paged in memory                   |
+| `MutateOrganization` / `JoinOrganization`                                         | Read-write                                                  | `MutateOrganization` checks management / `OrganizationCreationPolicy`, watermark, writes `Organizations` + `OrganizationMembers`, bumps `Users.AccessEpoch`, sends invite emails; `JoinOrganization` verifies email, joins via invite or request, updates `OrganizationMembers` and `Users.AccessEpoch` |
+| `GetLibrary` / `GetResolvedLibrary` / `ListLibraries` / `MutateLibrary`           | Strong read-only / read-write                               | Reads `OrganizationLibraries` (merging `ALL_USERS_ORGANIZATION_ID` + org library for `GetResolvedLibrary`; `ListLibraries` checks `Users.AccessEpoch`); `MutateLibrary` rewrites `OrganizationLibraries`, fans out `LibraryConcepts`, and updates the watermark |
+| `SearchOrganizations` / `SearchConcepts` / `SearchPublicSurveys`                  | Strong read-only                                            | `SEARCH_SUBSTRING(SearchTokens, @q)` on `OrganizationsSearch` / `LibraryConceptsSearch` / `SurveysSearch`, followed by exact in-memory filtering and sorting                                                                                       |
+| `RecordImpactEvents` / `ListImpactEvents` / `GetImpactAggregates` / `ListAuditRecords` | Read-write upsert / strong read-only                   | `RecordImpactEvents` upserts `ImpactEvents`; `ListImpactEvents` and `ListAuditRecords` check `Users.AccessEpoch` and filter in memory (admins/organizers/managers); `GetImpactAggregates` is a temporary live `FEATURES`-only stub reading `Surveys` and `Entities` |
+| `SyncService.SyncChanges`                                                         | Delegates per scope                                         | `ListBackedSyncService` dispatches each cursor to its `List*` handler, sharing the same tokens, transactions, and access checks                                                                                                                    |
+| `FeedbackService` (`SubmitFeedback`, `PrepareFeedbackMediaUpload`, `ListFeedback`, `UpdateFeedbackReview`) | Read-write / strong read-only | `SubmitFeedback` writes `FeedbackReports` + `ClientMutationWatermarks` (`"feedback"` scope); `PrepareFeedbackMediaUpload` issues signed URLs under `feedback/<sha256>` in `MediaStore`; `ListFeedback` (`FeedbackByCommitTs` order) and `UpdateFeedbackReview` are admin-only |
+| `ClientVersionService` (`GetClientVersionPolicy`, `UpdateClientVersionPolicy`)    | Strong read-only / read-write                               | Reads/writes mobile version policy columns on `ServiceMetadata` (admin-only writes) and refreshes the in-process cache used by `ClientVersionInterceptor`                                                                                          |
+| `GeoDataService` (`GetOverlayTileUrl`, `GetPlotStatistics`, `GetPlotTimeSeries`, `GetSceneTileUrl`) | Strong read-only (outside EE calls) | Checks `VIEWER` access on `Surveys` and resolves imagery sources (`Organizations`) or plot geometry (`Entities`), then calls Earth Engine outside the Spanner transaction                                                                          |
+| `GetAppliedMutations`                                                             | Strong read-only                                            | `ClientMutationWatermarks` prefix scan on `ClientId`, filtered to scopes where the caller may send mutations                                                                                                                                       |
+| `ListPlaces`, `ListMutationLogs`                                                  | n/a (bundled seed)                                          | Served from the bundled `UserDataSeed` rather than Spanner (`ListMutationLogs` checks `VIEWER` access and `Users.AccessEpoch`, redacting actor names via `ContributorIdentities`; client map search separately calls Mapbox geocoding)             |
 
 ## Operational Notes
 
 - **Limits:** 10 MiB per cell (watch `SurveyDef` with translations and
-  `xforms_xml_by_form_id`) and 80k mutations per commit (cap `MutateData`
-  batches at, say, 500 records).
+  `xforms_xml_by_form_id`) and 80k mutations per commit. No per-request record
+  cap (such as 500 records) is currently enforced in `DataServiceImpl.MutateData`;
+  adding one is a recommended safeguard if client batch sizes grow.
 
-- **Survey purge:** Only the trash purge job removes survey data, using
-  Partitioned DML for child rows (see
-  [Survey Trash Lifecycle](#survey-trash-lifecycle)). No user-facing RPC
-  hard-deletes.
+- **Survey purge:** Only the trash purge job removes survey data. Today
+  `SpannerDataWriter.purgeSurvey` deletes child rows inside a normal read-write
+  transaction with `Mutation.delete(child, KeySet.prefixRange(Key.of(id)))` and
+  does not delete GCS media objects (see
+  [Survey Trash Lifecycle](#survey-trash-lifecycle)); Partitioned DML and GCS
+  media cleanup are planned for larger surveys. No user-facing RPC hard-deletes.
 
-- **Organization delete:** Re-parenting surveys to personal runs as a batched
-  background job.
+- **Organization delete:** Neither `OrganizationServiceImpl` nor a background
+  job currently unlinks or re-parents an organization's surveys to personal when
+  `is_deleted = true`; a batched background job remains planned.
 
-- **Sizing (deferred):** Development runs on the emulator. For a real instance
-  later: regional, 100 processing units with autoscaling, and
-  `version_retention_period` of about 1 day so query-mode page tokens survive
-  long paging sessions.
+- **Staging / production vs. local emulator:**
+  - **Staging runs on real Cloud Spanner** behind `SpannerDataStore`, while
+    local development and tests run against the Cloud Spanner emulator.
+  - **`InMemoryDataStore`** lives in production code (`server/src/main/kotlin/.../data/`)
+    — not just tests — because **`StagedOverlayDataStore`** wraps it around live
+    Spanner for staged `--no-traffic` Cloud Run revisions
+    (`SEED_AREA_BACKFILL_ENABLED=false`). Missing sample surveys and
+    organizations from `UserDataSeed` are served and mutated in memory without
+    writing to the shared live Spanner database.
+  - **Startup seed syncing:** On normal startup (`syncSeedMutations = true`),
+    `spannerStore` calls `reset()` if `ServiceMetadata.DataEpoch` is unset;
+    otherwise it incrementally runs `syncGlobalLibraryFromSeed()`,
+    `syncMissingOrganizationsFromSeed()`, and `syncMissingSurveysFromSeed()`,
+    followed by `SeedSurveyAreaBackfill`, without wiping user data.
+  - **Single-instance Cloud Run (`--max-instances 1`):** Mutation correctness is
+    already stateless across instances (replay checks, versions, and quotas run
+    inside Spanner read-write transactions), but staging still deploys with
+    `--max-instances 1` because several pieces of state remain in-process
+    (`TrashPurgeJob`, `SseBroadcaster`, `BalloonAuthStore`, `BalloonDraftStore`,
+    `DebouncedSurveyTopicNotifier`, and `ClientVersionServiceImpl`'s policy
+    cache). Moving those out of the server process is required before scaling
+    beyond one instance.
+  - **Spanner sizing and `version_retention_period`:** Regional Cloud Spanner
+    deployment; once pinned-snapshot query reads
+    (`TimestampBound.ofReadTimestamp(R)`) are enabled, configure
+    `version_retention_period` (e.g., ~1 day) so long paging sessions survive.
 
-- **Change streams (later):** On `Entities`, `Submissions`, and `Surveys`,
+- **Change streams (planned):** On `Entities`, `Submissions`, and `Surveys`,
   feeding BigQuery export, the impact aggregation job, and async counters.
 
-- **Emulator (current target):** Run the Spanner emulator behind a
-  `CollectOneStore` interface, with the in-memory store kept as a test fake.
-  Things to know:
+- **Emulator notes (local dev and tests):**
 
   - The emulator keeps data in memory, so a restart wipes it. Rotate `DataEpoch`
-    on startup so old tokens fail cleanly, as they do today.
+    on startup so old tokens fail cleanly.
+
+  - When the proto bundle changes against an existing emulator database,
+    `SpannerSchema.apply` drops and recreates the database (since the emulator
+    breaks existing generated columns on `ALTER PROTO BUNDLE`).
 
   - It allows only one read-write transaction at a time, so concurrency and
     contention behavior can't be tested on it.
@@ -944,7 +1140,7 @@ CREATE TABLE ClientMutationWatermarks (
 
     | Feature                                                  | Emulator                                                                                    | Impact                                                                                                           |
     | :------------------------------------------------------- | :------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- |
-    | `PROTO` columns and `CREATE`/`ALTER`/`DROP PROTO BUNDLE` | Supported                                                                                   | None                                                                                                             |
+    | `PROTO` columns and `CREATE`/`ALTER`/`DROP PROTO BUNDLE` | Supported (bundle changes break generated columns on existing DBs)                          | `SpannerSchema.apply` recreates the emulator DB when the bundle changes; real Cloud Spanner runs `ALTER` online  |
     | Native `UUID` type                                       | Supported                                                                                   | None                                                                                                             |
     | Search indexes                                           | Partial: Create and drop only; `ALTER SEARCH INDEX` and some options unsupported or ignored | Change a search index by dropping and recreating it in a migration. Rank and quality tests need a real instance. |
     | Row deletion policies (TTL)                              | Not supported: Accepted in DDL, never executed                                              | See "TTL is best-effort garbage collection" below                                                                |
@@ -957,12 +1153,11 @@ CREATE TABLE ClientMutationWatermarks (
     policy at all.
   - **Expired watermark rows** that linger only make replay detection stricter,
     which is harmless.
-  - **Purged-survey tombstone rows** that linger keep reporting `NOT_FOUND`,
-    which is the same answer.
-  - **`RetentionSweeper` for the emulator:** an optional dev task, behind a
-    flag, that deletes expired `ClientMutationWatermarks` rows with Partitioned
-    DML (the only remaining deletion policy). Tests run it with an injected
-    clock. It stays off in production.
+  - **Purged-survey tombstone rows** stay in `Surveys` permanently and keep
+    reporting `state == SurveyState.DELETED` in `BatchGetSurveyOverviews`.
+  - **`RetentionSweeper` (planned / not implemented):** A hypothetical optional
+    emulator dev task to delete expired `ClientMutationWatermarks` rows with
+    Partitioned DML does not exist in the codebase today.
 
 - **Seed and fixtures:** Sample record IDs are deterministic version 5 UUIDs
   derived from the former readable IDs, and the global organization uses the
@@ -971,90 +1166,134 @@ CREATE TABLE ClientMutationWatermarks (
 
 ## Implementation Plan
 
-- **Storage seam:** Split `CollectOneBackend` into RPC handling plus a
-  `CollectOneStore` interface, keeping `InMemoryDataStore` (today's maps) as
-  the default.
-- **Proto changes:** `upsert.trash_time` and `delete.trash_time` move surveys to
-  Trash and restore them; add `trash_time` on `SurveyDef`/`SurveyOverview`;
-  deprecate `SurveyState.DELETED` as a client-settable state (kept as the
-  overview tombstone marker); add `SurveyAcl.default_role` and
-  `SurveyOverview.default_role`; add `BatchGetSurveyOverviews` and
-  `SearchPublicSurveys`; make `s2_cell_tokens`/`dataset_id` (entities) and
-  `form_id`/`entity_id` (submissions) query-only; restrict `AcceptSurveyInvite`
-  to organizer-created email invites; stop persisting
-  `ClientSyncState.sync_tokens.surveys`. Update `sync-engine.md` ("Survey
-  Downloads & Working Copies", "Foreground Polling"), the in-memory backend, and
-  clients to match before the Spanner work.
-- **Auth:** Armeria decorator for Firebase ID tokens, `Users` upsert, and
-  binding invites to verified emails.
-- **ID hygiene:** Add a shared UUID validator and normalizer in `shared/core`,
-  used by both clients and server. Migrate fixtures and the seed to UUIDs, and
-  replace `org-all-users` with the reserved global-organization UUID
-  (`00000000-0000-4000-8000-000000000001`).
-- **Schema and build:** Add the `protoc` descriptor-set step, versioned DDL
-  migrations (proto bundle first), an emulator-backed test base, and seed
-  loading from `UserDataSeed`.
-- **Spanner sync primitives:** Port `SyncLists` to Spanner (read-timestamp
-  tokens, pinned-snapshot query pages, epochs). Run `CollectOneServerTest`,
-  `MutationIdempotencyTest`, and `RecordVersionTest` against both stores.
-- **Data plane:** `Entities`, `Submissions`, `MutateData` with create-vs-update
-  authorization, plot locks, watermarks, and audit.
-- **Control plane:** Surveys (revisions, working copy, ACL), organizations,
-  libraries, and search.
-- **Access-change deltas:** `Users.AccessEpoch`, `DataAccessEpoch`.
-- **Trash purge job:** Daily Cloud Run job or Cloud Scheduler task (an
-  in-process scheduled task while on the emulator), plus the emulator-only
-  `RetentionSweeper`.
-- **Deploy (later):** Terraform for a real instance, database, and IAM; Cloud
-  Run with a service account; remove `--max-instances 1`. Until then, the
-  service runs against the emulator.
+- **Storage seam (done):** Split `CollectOneBackend` into RPC handling plus a
+  `CollectOneStore` interface, with `SpannerDataStore` as the production store
+  and `InMemoryDataStore` used for tests and `StagedOverlayDataStore`.
+- **Proto changes (done):** `upsert.trash_time` and `delete.trash_time` move
+  surveys to Trash and restore them; `trash_time` on `SurveyDef`/`SurveyOverview`;
+  `SurveyState.DELETED` narrowed to a server-only tombstone marker;
+  `SurveyAcl.default_role` and `SurveyOverview.default_role`;
+  `BatchGetSurveyOverviews` and `SearchPublicSurveys`; query-only
+  `s2_cell_tokens`/`dataset_id` (entities) and `form_id`/`entity_id`
+  (submissions); `AcceptSurveyInvite` restricted to organizer-created verified
+  email invites; [sync-engine.md](../sync-engine.md) ("Survey Downloads &
+  Working Copies", "Foreground Polling") updated. (`ClientSyncState.sync_tokens.surveys`
+  still exists in the proto and is persisted as `""` on mobile.)
+- **Auth (done):** gRPC `ServerInterceptor` (`Authenticator.interceptor()`)
+  verifying Firebase ID tokens with `google-auth-library` `TokenVerifier`,
+  `PASSLIST` (`EmailPasslist`), `ADMIN_EMAILS`, `Users` upsert, binding invites
+  to verified emails, `OrganizationCreationPolicy`, and `ContributorIdentities`.
+- **ID hygiene (partial):** Shared `RecordIds` UUID helpers and seed/fixture
+  migration to deterministic v5 UUIDs + `ALL_USERS_ORGANIZATION_ID`
+  (`00000000-0000-4000-8000-000000000001`) are done. Strict UUID v4/v5 version
+  rejection and lowercase normalization on decode remain planned.
+- **Schema and build (done):** `protoc` descriptor-set generation (including
+  `google/protobuf/*` and `google/type/*`), `SpannerSchema` additive DDL apply
+  with transitive `expandProtoBundle`, emulator-backed tests, incremental
+  startup seed syncing, and `StagedOverlayDataStore`.
+- **Spanner sync primitives (partial):** `SyncLists` read-timestamp delta
+  tokens, `Users.AccessEpoch`, and caller visibility keys are done; pinned stale
+  reads (`TimestampBound.ofReadTimestamp(R)`) and HMAC token signing remain
+  planned.
+- **Data plane (partial):** `Entities`, `PlotLocks`, `Submissions`, `MutateData`
+  with create-vs-update authorization, watermarks, post-commit
+  `WhispEntityEnricher` / `AgStackEntityRegistrar` / FCM tickles, and
+  `FeedbackReports` are done. Writing `AuditRecords` from mutations, S2 columns
+  + `ListEntityClusters`, `MediaObjects`, and secondary query indexes remain
+  planned.
+- **Control plane (done):** Surveys (revisions, working copy, ACL,
+  `AclCommitTs`, `OwnerEmail`), organizations, libraries (`LibraryConcepts` with
+  `Position`), substring search, and `ServiceMetadata` mobile client version
+  policy (`ClientVersionService`).
+- **Access-change deltas (done):** `Users.AccessEpoch` in list tokens and
+  effective visibility keys (including contributor-identity visibility) in
+  entity/submission tokens (replacing `Surveys.DataAccessEpoch`).
+- **Trash purge job (partial):** Daily in-process `TrashPurgeJob` is live;
+  moving it to an external scheduled job, adding `Surveys.TrashedAt` /
+  `SurveysByTrashTime`, Partitioned DML deletes, and GCS media cleanup remain
+  planned.
+- **Deploy & scale-out (partial):** Cloud Spanner is live in staging on Cloud
+  Run; lifting `--max-instances 1` remains planned pending migration of
+  in-process state (`TrashPurgeJob`, `SseBroadcaster`, `BalloonAuthStore`,
+  `BalloonDraftStore`, `DebouncedSurveyTopicNotifier`, `ClientVersionServiceImpl`
+  cache).
 
 ### Status
 
-The storage seam, proto changes, and ID hygiene are done.
-`SpannerDataStore`, the service's only store (the in-memory store is now a
-test fake), implements the store interface on a subset of this schema
-(`server/src/main/resources/spanner/schema.sql`), and the
-backend tests run against it on the emulator. It differs from the design above
-in these ways, to be closed in later steps:
+Cloud Spanner is **live in staging** (`SpannerDataStore`), with
+`InMemoryDataStore` serving both unit tests and `StagedOverlayDataStore` (for
+`--no-traffic` Cloud Run staging revisions sharing the live database). The
+implemented schema in
+[`server/src/main/resources/spanner/schema.sql`](../../../server/src/main/resources/spanner/schema.sql)
+includes all core tables plus `PlotLocks`, `FeedbackReports`
+(`FeedbackByCommitTs`), `ServiceMetadata` mobile version policy columns,
+`Surveys.AclCommitTs`, `Surveys.OwnerEmail` (`SurveysByOwnerEmail`), and
+`LibraryConcepts.Position`, along with startup seed syncing
+(`syncGlobalLibraryFromSeed`, `syncMissingOrganizationsFromSeed`,
+`syncMissingSurveysFromSeed`, `SeedSurveyAreaBackfill`) and post-commit entity
+hooks (`WhispEntityEnricher`, `AgStackEntityRegistrar`,
+`DebouncedSurveyTopicNotifier`).
 
-- Delta-mode `ListEntities` and `ListSubmissions` read through the
-  `EntitiesDelta` and `SubmissionsDelta` indexes, and query mode narrows by
-  dataset or form and by `IsDeleted` in SQL. Query-mode sorting and paging, and
-  libraries, impact events, and audit records, still work on whole collections
-  in memory.
-- `ListSurveyOverviews` and `ListOrganizations` read only the caller's
-  candidates: owned surveys (`SurveysByOwner`, plus `SurveysByOwnerEmail` on
-  the ACL's owner email), surveys reached through `AclByUser` and `AclByEmail`,
-  and the surveys of the caller's organizations (`MembersByUser` /
-  `MembersByEmail`, then `SurveysByOrganization`). The backend then pages them
-  in memory. Administrators still read every survey and organization. A survey
-  purged while the caller had access only through its ACL leaves an open list
-  without a tombstone, which the next fresh query corrects. The per-owner survey
-  quota counts through `SurveysByOwner`; the daily trash purge still scans all
-  surveys (there's no `SurveysByTrashTime` yet).
-- `SpannerSchema` adds new bundled proto types, tables, columns, and indexes to
-  an existing database, and updates changed proto descriptors, rather than
-  running numbered migration files. It doesn't change existing columns or
-  indexes.
-- The search indexes use `TOKENIZE_SUBSTRING` and `SEARCH_SUBSTRING` (substring
-  rather than full-text matching), as candidates the backend filters with its
-  exact match, so both stores return the same results. `LibraryConcepts` keeps
-  each concept's bundle position so resolved order matches `GetResolvedLibrary`.
-- Authentication (`AUTH_MODE=firebase`, or a development mode), the `Users`
-  table, invite binding on verified emails, and `Users.AccessEpoch` in list
-  tokens are done. `UsersByEmail` isn't unique, since providers without an
-  email and re-created accounts can share one.
-- Per-caller authorization (role checks, `PERMISSION_DENIED`, caller-specific
-  lists, `OWN_ONLY` filtering) is done in the backend, on the candidates above
-  for survey and organization lists. Administrators are active managers of the
-  all-users organization.
-- There's no `Surveys.DataAccessEpoch`. Entity and submission tokens carry the
-  caller's effective visibility instead (all records, or only those created by
-  the caller under `OWN_ONLY`), so a `PeerDataVisibility` flip, a role change,
-  or another account's token fails with `FAILED_PRECONDITION` without writing
-  an epoch, and organizers' tokens survive flips that don't change what they
-  see.
+Key differences between the live implementation and the full target design, to
+be closed in later stages:
+
+- **Query indexes, S2 clustering, and second-stage tables:** Delta-mode
+  `ListEntities` and `ListSubmissions` read through `EntitiesDelta` and
+  `SubmissionsDelta`, and query mode narrows by `DatasetId` / `FormId` and
+  `IsDeleted` in SQL (`entitiesByIds` uses primary-key reads). Query-mode
+  sorting/paging, `ListLibraries`, `ListImpactEvents`, and `ListAuditRecords`
+  still process collections in memory; `ListEntityClusters` is unimplemented;
+  and `MediaObjects`, `ImpactAggregateRuns`, `ImpactAggregates`, S2 columns on
+  `Entities`, secondary query indexes, `AuditByTarget`, `ImpactByOrg`, and
+  `Surveys.TrashedAt` / `SurveysByTrashTime` are not yet created in `schema.sql`.
+- **Survey and organization lists:** `ListSurveyOverviews` and
+  `ListOrganizations` read only the caller's candidates: owned surveys
+  (`SurveysByOwner`, plus `SurveysByOwnerEmail` on `AclRules.owner_id`), surveys
+  reached through `AclByUser` and `AclByEmail`, and the surveys of the caller's
+  organizations (`MembersByUser` / `MembersByEmail`, then
+  `SurveysByOrganization`), then page in memory. Administrators read every
+  survey and organization. A survey purged while the caller had access only
+  through its ACL leaves an open list without a tombstone, which the next fresh
+  query corrects. The per-owner survey quota counts through `SurveysByOwner` /
+  `SurveysByOwnerEmail`; the daily trash purge still scans all surveys in
+  memory, uses regular transaction prefix deletes, and does not delete GCS
+  media.
+- **Schema upgrades:** `SpannerSchema.apply` transitively expands
+  `CREATE PROTO BUNDLE` (`expandProtoBundle`) and applies additive upgrades (new
+  bundled proto types, updated proto descriptors, new tables, columns, and
+  indexes) rather than running numbered migration files. It doesn't alter
+  existing columns or indexes, and recreates local emulator databases when the
+  proto bundle changes.
+- **Search indexes:** Search indexes use `TOKENIZE_SUBSTRING` and
+  `SEARCH_SUBSTRING` (substring rather than full-text matching), as candidates
+  the backend filters with exact matching so both stores return identical
+  results. `LibraryConcepts` stores each concept's bundle `Position` so resolved
+  order matches `GetResolvedLibrary`, and builds `SearchText` from `concept.id`
+  and localized `concept.label` values.
+- **Authentication and authorization:** Firebase ID token verification runs in a
+  gRPC `ServerInterceptor` using `google-auth-library` `TokenVerifier`
+  (`AUTH_MODE=firebase` or `dev`), with `PASSLIST` (`EmailPasslist`),
+  `ADMIN_EMAILS`, `OrganizationCreationPolicy`, `Users` upsert, verified-email
+  invite binding, `Users.AccessEpoch` across list tokens, per-caller
+  authorization (`DataMutationPermissionChecks`), and contributor-identity
+  redaction (`ContributorIdentities`). Platform administrators include verified
+  emails in `ADMIN_EMAILS`, active `MANAGER`s of `ALL_USERS_ORGANIZATION_ID`,
+  and signed-in callers in `AUTH_MODE=dev` unless `x-dev-role: user`.
+  `UsersByEmail` isn't unique, since providers without an email and re-created
+  accounts can share one.
+- **Effective visibility keys instead of `Surveys.DataAccessEpoch`:** There is
+  no `Surveys.DataAccessEpoch` column. Entity tokens carry the caller's
+  effective visibility (`"all"` vs `"own:<userId>"`), and submission tokens also
+  encode contributor-identity visibility (`"all:own-identities:<userId>"` vs
+  `"all"`), so a `PeerDataVisibility` flip, a role change affecting visibility
+  or contributor-identity redaction, or another account's token fails with
+  `FAILED_PRECONDITION` without writing an epoch — while organizers' tokens
+  survive flips that don't change what they see.
+- **Remaining operational/hardening items:** Writing `AuditRecords` from
+  mutations, pinned stale query reads (`TimestampBound.ofReadTimestamp(R)`),
+  HMAC-signed sync tokens, strict UUID v4/v5 version validation, org-delete
+  survey unlinking, and moving in-process state out of the server to remove
+  Cloud Run `--max-instances 1`.
 
 ## Open Questions
 

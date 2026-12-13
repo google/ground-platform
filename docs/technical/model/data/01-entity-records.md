@@ -22,6 +22,31 @@ versioned entity instance within an Entity Dataset (`EntityDatasetDef`).
 ## Schema Definition
 
 ```protobuf
+message PlotLock {
+  string entity_id = 1;
+  string locked_by_user_id = 2;
+  google.protobuf.Timestamp locked_at = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message QualityRollup {
+  int32 completed_reviews = 1;
+  int32 required_reviews = 2;
+  double agreement_score = 3;
+  bool has_disagreement = 4;
+}
+
+message EntityConflict {
+  string conflict_id = 1;
+  string field_key = 2;
+  int64 base_revision = 3;
+  int64 conflicting_revision = 4;
+  openforis.collectone.v1.forms.TypedValue incoming_value = 5;
+  string incoming_user_id = 6;
+  string source_submission_id = 7;
+  google.protobuf.Timestamp incoming_timestamp = 8;
+}
+
 message EntityRecord {
   string entity_id = 1;
   string dataset_id = 2;
@@ -36,15 +61,29 @@ message EntityRecord {
   }
 
   map<string, openforis.collectone.v1.forms.TypedValue> properties = 8;
-  AuditInfo audit_info = 9;
+  openforis.collectone.v1.common.AuditInfo audit_info = 9;
   bool is_field_created = 10;
   bool is_deleted = 11;
   string s2_cell_token = 12;
-  // …
+  string survey_id = 13;
+  google.protobuf.Timestamp commit_timestamp = 14;
+  PlotLock active_lock = 15;
+  QualityRollup quality_rollup = 16;
+  repeated EntityConflict unresolved_conflicts = 17;
+  string dataset_name = 18;
+  string layer_id = 19;
+  string geo_id = 20;
+  reserved 21;  // geometry_type_label
+  double area_hectares = 22;
+  int32 perimeter_meters = 23;
+  reserved 24, 25, 26;  // coordinates_label, normalized_x, normalized_y
+  int64 color_hex = 27;
+  string singular_type_label = 28;
+  string sync_status_key = 29;
 
   // Exposed to XForms / ProtoForms XPath expressions and `entity_saveto` bindings
   // under the reserved system property name "geometry".
-  Geometry geometry = 30;
+  openforis.collectone.v1.common.Geometry geometry = 30;
 }
 ```
 
@@ -58,6 +97,31 @@ alongside custom `properties`:
 *   **`"__version"`**: Maps to `revision`
 *   **`"geometry"`**: Maps to `geometry`, the canonical GeoJSON geometry described
     in [Geometry](05-geometry.md)
+
+## Collaborative Interpretation, QA/QC, and Spatial Identity
+
+Beyond core attributes and geometry, `EntityRecord` fields 13–29 carry operational
+bookkeeping and workflow state:
+
+*   **Collaborative Plot Locks (`active_lock = 15`)**: `PlotLock` tracks an active
+    5-minute desk interpretation lease acquired or renewed via
+    `DataService.AcquirePlotLock` and released via `DataService.ReleasePlotLock`
+    (`shared/protos/data/plot_lock.proto`).
+*   **Quality Rollup (`quality_rollup = 16`)**: `QualityRollup` summarizes
+    multi-interpreter QA/QC progress (`completed_reviews`, `required_reviews`,
+    `agreement_score`, `has_disagreement`).
+*   **Offline Edit Conflicts (`unresolved_conflicts = 17`)**: `EntityConflict`
+    preserves non-destructive property-level conflicts recorded when a client mutates an
+    entity property against a stale `base_revision`, awaiting organizer resolution.
+*   **AgStack GeoID (`geo_id = 20`)**: Deterministic spatial asset identifier for plot
+    deduplication and supply-chain traceability. Like `s2_cell_token`, the server
+    validates and recomputes `geo_id` from `geometry` on write rather than trusting
+    client-supplied values.
+*   **Sync & Display Metadata**: `survey_id = 13`, `commit_timestamp = 14`,
+    `dataset_name = 18`, `layer_id = 19`, `area_hectares = 22`,
+    `perimeter_meters = 23`, `color_hex = 27`, `singular_type_label = 28`, and
+    `sync_status_key = 29` (fields `21`, `24`, `25`, and `26` are reserved legacy
+    display/normalized fields).
 
 ## Geometry Size
 
@@ -78,6 +142,7 @@ representative point:
 | Point | The point itself |
 | LineString | The first vertex |
 | Polygon | The average of the exterior ring's vertices, excluding the closing vertex |
+| Multi-part (`MultiPoint`, `MultiLineString`, `MultiPolygon`) | The representative point of the first part |
 
 The token is the hex cell ID with trailing zeros removed (`S2CellId::ToToken`).
 `shared/core` computes it with `s2CellToken(lat, lng)` in

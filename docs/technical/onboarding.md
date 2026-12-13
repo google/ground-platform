@@ -73,10 +73,10 @@ If you are coming from Ground 1.0, Collect Earth Online, or Open Foris Arena, us
 | **Map layer** / **Data table** | `EntityDatasetDef` | Job site layer | Plot set / ODK Entity List | Schema for stateful spatial features (`GEOSPATIAL`) or non-spatial reference rows (`TABULAR`) |
 | **Map feature** / **Table row** | `EntityRecord` | Location of Interest (LOI) | Sample plot / ODK Entity | Persistent real-world object (point, line, polygon, or plot with sub-plots) rendered on the map |
 | **Form** | `FormDef` | Job (tasks list) | Survey questionnaire / XForm | Questionnaire defining questions, groups, repeats, XPath logic, and entity `save_to` bindings |
-| **Question / Group / Repeat** | `ControlDef` | Task | Question / Group / Repeat | Nodes in the hierarchical form tree |
+| **Question / Group / Repeat** | `ViewComponent` (`ControlDef` / `GroupDef` / `RepeatDef`) | Task | Question / Group / Repeat | Nodes in the hierarchical form tree |
 | **Submission** | `SubmissionRecord` | Submission | Plot interpretation / Submission | Immutable timestamped event record linked `N:1` to an `EntityRecord` timeline |
 
-### Entity-First Data Model (`Sites on the Map, Submissions in the Timeline`)
+### Entity-First Data Model (`Map Features on the Map, Submissions in the Timeline`)
 
 Collect One cleanly separates **Current State** (`EntityDatasetDef` / `EntityRecord`) from **Immutable Transactions** (`FormDef` / `SubmissionRecord`):
 
@@ -97,7 +97,7 @@ flowchart LR
 ```
 
 - **Entity-only map**: The map renders **Map features** (`GEOSPATIAL` `EntityRecord`s) exclusively—never raw submission geometries—so longitudinal revisits and multi-interpreter checks never duplicate pins on the map.
-- **Automatic `1 Form → 1 Map Layer` provisioning**: When an organizer creates a spatial form in the Survey Designer, Collect One automatically provisions a backing `EntityDatasetDef` (`action = CREATE`) and keeps top-level question `save_to` bindings synchronized with dataset properties.
+- **Automatic `1 Form → 1 Map Layer` provisioning**: When an organizer creates a spatial form in the Survey Designer, Collect One automatically provisions a backing `EntityDatasetDef`, configures the form's `EntityDeclaration` (`create_condition`), and keeps top-level question `save_to` bindings synchronized with dataset properties.
 - **Desk-to-field plot review loop**: Sample plots generated in the wizard or Survey Editor live in a geospatial `EntityDatasetDef`. Desk interpreters classify plots on imagery in the Web Console or Google Earth (`✓` desk verified), and low-confidence or ambiguous plots are automatically or manually flagged (`!`) for **field data collectors** to verify offline on mobile.
 
 ## End-to-End System Architecture
@@ -146,12 +146,13 @@ flowchart TD
 
 | Path | Purpose |
 | :--- | :--- |
-| [`shared/protos/`](../../shared/protos/) | Protocol Buffer (`proto3`) contracts for forms, surveys, ACLs, organizations, operational data, libraries, Earth Engine expressions, and sync RPCs |
+| [`shared/protos/`](../../shared/protos/) | Protocol Buffer (`proto3`) contracts for shared primitives (`common/`), forms, surveys, ACLs, organizations, operational data, libraries, Earth Engine expressions, sync RPCs, in-app feedback (`feedback/`), and client/seed state (`userdata/`) |
+| [`shared/assets/`](../../shared/assets/) | Canonical global library `.textproto` seeds (`shared/assets/library/`) and shared visual brand assets |
 | [`shared/core/`](../../shared/core/) | Pure KMP runtime (`commonMain` → JVM 17, iOS, JS, WasmJS): XForms XML/TextProto/JSON codecs, XPath 1.0 compiler & evaluator, reactive `FormEngine`, sparse proto mutations, sampling engine, and KML generation |
-| [`shared/ui/`](../../shared/ui/) | Material Design 3 `AppTheme` (`Google Sans Flex` & `Google Sans Code`) and shared XForms UI runners (`MobileFormRunner`, `CompactFormRunner`) |
+| [`shared/ui/`](../../shared/ui/) | Material Design 3 `AppTheme` (`Google Sans Flex` & `Google Sans Code`), shared XForms UI runners (`MobileFormRunner`, `CompactFormRunner`), and example form fixtures (`:shared:ui:testing`) |
 | [`shared/map/`](../../shared/map/) | Mapbox map rendering (`:shared:map`) and Compose-free spatial primitives (`:shared:map:geometry`: `LatLng`, `LngLatBounds`, `Geometry`) |
-| [`shared/app/`](../../shared/app/) | Shared client application split by Clean Architecture layer (`domain`, `data`, `resources`, `ui-common`) and feature (`map`, `datacollection`, `dashboard`, `onboarding`, `settings`, `listsearch`) |
-| [`shared/web/`](../../shared/web/) | Web Console shell (`:shared:web`), web domain (`:shared:web:domain`), and page feature modules (`wizard`, `surveyeditor`, `formeditor`, `surveys`, `organization`, `impact`, `timeseries`) |
+| [`shared/app/`](../../shared/app/) | Shared client application split by Clean Architecture layer (`domain`, `data`, `resources`, `ui-common`), feature (`map`, `datacollection`, `dashboard`, `onboarding`, `settings`, `listsearch`), and test fixtures (`testing`, `ui-testing`) |
+| [`shared/web/`](../../shared/web/) | Web Console shell (`:shared:web`), web domain (`:shared:web:domain`), shared web UI/resources (`resources`, `ui-common`), page feature modules (`wizard`, `surveyeditor`, `formeditor`, `surveys`, `organization`, `impact`, `timeseries`), and test fixtures (`testing`) |
 | [`shared/mobile/`](../../shared/mobile/) | Mobile navigation, offline maps management, settings, and `MobileApp()` root shared across Android, iOS, and Mobile Web |
 | [`server/`](../../server/) | Single-binary Kotlin/JVM backend (`c1-server`), Cloud Spanner store, Earth Engine & Whisp clients, transactional invite emails, FCM publisher, and `/debug` web inspectors |
 | [`webApp/`](../../webApp/), [`mobileWebApp/`](../../mobileWebApp/), [`balloonFormApp/`](../../balloonFormApp/) | Thin Kotlin/Wasm browser hosts for the Web Console, Mobile Web (+ `workbench/`), and Google Earth KML balloons |
@@ -211,7 +212,7 @@ sequenceDiagram
 
 Key mechanics to understand when working on data or sync code:
 
-- **Mobile vs. Web persistence**: Both clients read reactive `Flow`s from `InMemoryLocalStore`. Mobile hosts (`androidApp`, `iosApp`, `mobileWebApp`) wrap it in `PersistentLocalStore` (SQLDelight/SQLite), persisting downloaded surveys, server bases, pending outbox mutations, sync tokens, offline map regions, and the signed-in account across app restarts and airplane mode. The Web Console is online-only and keeps its store in memory for the active screen.
+- **Mobile vs. Web persistence**: Both clients read reactive `Flow`s from `InMemoryLocalStore`. Mobile hosts (`androidApp`, `iosApp`, `mobileWebApp`) wrap it in `PersistentLocalStore` (SQLDelight/SQLite), persisting downloaded surveys, server bases, pending outbox mutations, sync tokens, offline map regions, and the signed-in account across app restarts and airplane mode. The Web Console is online-only and keeps its synced store in memory (`InMemoryLocalStore`, initialized with `lazyLoadEntityProperties = true`), syncing accessible organizations, libraries, survey overviews, definitions, submissions, and lightweight entities while lazy-loading bulk table columns on demand via `GrpcEntityTableRepository` (and persisting only signed-in Terms-of-Service session state in `localStorage`).
 - **Sparse idempotent mutations & rebasing**: Edits are recorded as sparse domain protos (`delete` mask applied first, then `upsert` merged) using patch functions in `:shared:core` shared identically by client and server. `LocalStore` keeps the last server-confirmed **base** plus pending outbox mutations; when remote deltas arrive, `Rebaser` swaps in the newer base and replays unconfirmed local patches on top.
 - **Batched delta pulls & stateless FCM tickles**: `SyncService.SyncChanges` batches all synced scopes (`ListSurveyOverviews`, `ListEntities`, `ListSubmissions`, `ListOrganizations`, `ListLibraries`, `ListImpactEvents`) into a single unary gRPC-Web round trip using opaque `sync_token`s. On mobile, devices subscribe directly to two Firebase Cloud Messaging topics per downloaded survey (`survey_<id>_def` and `survey_<id>_entities`) so the server stays 100% stateless—holding neither open streams nor device push token tables—while waking devices for targeted delta pulls when definitions or map features change.
 
@@ -220,7 +221,7 @@ Key mechanics to understand when working on data or sync code:
 The backend ([`server/README.md`](../../server/README.md)) is a single self-contained Kotlin/JVM application (`c1-server`) that compiles and runs on JDK 21 without requiring an Android SDK (`-Pcollectone.serverOnly=true`).
 
 - **Transport (`app/`)**: **Armeria** serves native HTTP/2 gRPC, browser `gRPC-Web`, KML NetworkLink endpoints, PKCE balloon auth routes, `/health`, and developer debug UIs on a single `$PORT` (default `8080`). `WireGrpcBindings` bridges Wire-generated `@WireRpc` interfaces directly to `grpc-java` without extra codegen.
-- **RPC Services (`service/`)**: `CollectOneBackend` composes `SurveyServiceImpl`, `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl` (with `PlotLocks` and `DataReports`), `GeoDataServiceImpl`, `ListBackedSyncService`, and `ClientVersionServiceImpl`. Server-owned fields (`audit_info`, `saved_revision_number`, `record_version`) and role/quota checks are enforced inside atomic transactions.
+- **RPC Services (`service/`)**: `CollectOneBackend` composes `SurveyServiceImpl`, `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl` (with `PlotLocks`, `DataReports`, and `SubmissionMedia` for signed-URL `PrepareMediaUpload` / `GetMediaDownloadUrl` backed by `GcsMediaStore` or `LocalMediaStore`), `GeoDataServiceImpl`, `ListBackedSyncService`, `ClientVersionServiceImpl`, and `FeedbackServiceImpl`. Server-owned fields (`audit_info`, `saved_revision_number`, `record_version`) and role/quota checks are enforced inside atomic transactions.
 - **Cloud Spanner Schema (`data/` & [spanner-schema.md](backend/spanner-schema.md))**:
   - Domain records are stored in typed Spanner `PROTO` columns alongside `STORED` generated columns used for keys, secondary indexes, and filtering.
   - Primary keys use client-generated `UUID`v4 (or deterministic `UUID`v5 on import), interleaved under `Surveys` where survey-scoped.
@@ -229,7 +230,7 @@ The backend ([`server/README.md`](../../server/README.md)) is a single self-cont
   - **Google Earth Engine**: Computes per-plot spectral time series (Sentinel-2, Sentinel-1, Landsat NDFI), elevation/population statistics, and scene tile URLs (`GeoDataService`).
   - **Open Foris Whisp & AgStack GeoID**: Enriches geospatial entities with deforestation-risk indicators via `WhispClient` and registers deterministic plot boundary `GeoID`s.
   - **Messaging**: Dispatches transactional survey/organization invitation emails (Brevo HTTP or local log mode) and debounced FCM topic tickles.
-- **Built-In Debug Inspectors**: In local `dev` mode (`DEBUG_UI_ENABLED=true`), open `http://localhost:8080/debug` (live gRPC call inspector), `/debug/spanner` (tables, DDL, OTel operations, and read-only SQL), and `/debug/messages` (captured invite emails and FCM tickles).
+- **Built-In Debug Inspectors**: In local `dev` mode (`DEBUG_UI_ENABLED=true`), open `http://localhost:8080/debug` (live gRPC call inspector), `/debug/spanner` (tables, DDL, OTel operations, and read-only SQL), and `/debug/messages` (captured invitation emails).
 
 ## Quickstart: Running Collect One Locally
 
@@ -249,7 +250,7 @@ No API keys or cloud credentials are needed to boot and explore Collect One loca
 bash devTools/launchpad.sh --start-all
 ```
 
-Then open **`http://localhost:8099`**. The Launchpad ([`devTools/launchpad/README.md`](../../devTools/launchpad/README.md)) builds modules sequentially so Gradle tasks do not contend, starts the entire local fleet (the server loads the bundled sample surveys and organizations from [`user_data_seed.json`](../../server/src/main/resources/seed/) into the empty emulator database), and embeds live logs and debug inspectors:
+Then open **`http://localhost:8099`**. The Launchpad ([`devTools/launchpad/README.md`](../../devTools/launchpad/README.md)) builds modules sequentially so Gradle tasks do not contend, starts the entire local fleet (the server loads the bundled sample surveys and organizations from [`user_data_seed.json`](../../server/src/main/resources/seed/user_data_seed.json) into the empty emulator database), and embeds live logs and debug inspectors:
 
 | Local Service | Default URL / Port | Underlying Command |
 | :--- | :--- | :--- |
@@ -273,6 +274,8 @@ Collect One is a **single root Gradle build**—always invoke `./gradlew` from t
 | Format Kotlin & Gradle files (`ktfmt`) | `bash buildLogic/scripts/ktfmt.sh --fix` |
 | Format Protocol Buffers (`buf`) | `bash buildLogic/scripts/buf-format.sh --fix` |
 | Verify Apache 2.0 license headers | `bash buildLogic/scripts/license-check.sh --check` |
+| Verify detekt baselines did not grow | `bash buildLogic/scripts/detekt-baseline-guard.sh --check` |
+| Verify no `!!` in production Kotlin sources | `bash buildLogic/scripts/no-non-null-assert-check.sh --check` |
 | Run all KMP JVM unit & architecture tests | `./gradlew jvmTest` (other suites: [Testing Guide](testing.md#quick-reference)) |
 | Run `detekt` static analysis | `./gradlew detekt` |
 | Build Android debug APK | `./gradlew :androidApp:assembleDebug` |
@@ -280,7 +283,7 @@ Collect One is a **single root Gradle build**—always invoke `./gradlew` from t
 
 ### Testing and Automated Guardrails
 
-The [Testing Guide](testing.md) covers running and writing tests (JVM unit tests, Compose Desktop and Playwright golden-screenshot tests, and the server's Spanner tests), test coverage, and what CI ([`.github/workflows/check.yml`](../../.github/workflows/check.yml) and [`goldens.yml`](../../.github/workflows/goldens.yml)) runs. CI also enforces architectural invariants through [guardrail tests](testing.md#guardrail-tests) (module and layer boundaries, theme color tokens, 9-locale completeness, and client logging) and through `license-check.sh`, which requires Apache 2.0 headers on all source files. Never check credentials or proprietary endpoints into the repository (see [`GEMINI.md`](../../GEMINI.md)).
+The [Testing Guide](testing.md) covers running and writing tests (JVM unit tests, Compose Desktop and Playwright golden-screenshot tests, and the server's Spanner tests), test coverage, and what CI ([`.github/workflows/check.yml`](../../.github/workflows/check.yml) and [`goldens.yml`](../../.github/workflows/goldens.yml), alongside the packaging and deployment workflows `android-apk.yml`, `ios-simulator-ipa.yml`, `ios-device-ipa.yml`, and `deploy-staging.yml`) runs. CI also enforces architectural invariants through [guardrail tests](testing.md#guardrail-tests) (module and layer boundaries, UI state ownership, theme tokens, 9-locale completeness, client logging, and server environment access) and through `license-check.sh`, `detekt-baseline-guard.sh`, and `no-non-null-assert-check.sh`. Never check credentials or proprietary endpoints into the repository (see [`GEMINI.md`](../../GEMINI.md)).
 
 ## Next Steps
 
@@ -292,11 +295,14 @@ Once you have read through the architecture above, complete these two hands-on m
 2. **Start the local full stack**: Launch the Spanner emulator, server, Web Console, and Mobile Workbench together with `bash devTools/launchpad.sh --start-all` (see [Start the Full Stack with the Dev Launchpad](#start-the-full-stack-with-the-dev-launchpad)) and open `http://localhost:8099`. Confirm `curl -fsS http://localhost:8080/health` returns `200` and both `http://localhost:8092` and `http://localhost:8093` load.
 3. **Exercise an end-to-end sync loop**: Sign in using the local development sign-in dialog, create or edit a survey in the Web Console, download it and submit a record in the Mobile Workbench, and inspect the live gRPC-Web calls and Spanner rows at `http://localhost:8080/debug` and `http://localhost:8080/debug/spanner`.
 4. **Add optional local configuration and mobile builds**: Add `MAPBOX_ACCESS_TOKEN` to a gitignored root `local.properties` to enable live Mapbox basemaps and Places search (see [`README.md`](../../README.md#local-configuration--api-keys)). If you are targeting native mobile, build the Android debug APK (`./gradlew :androidApp:assembleDebug`; see [`androidApp/README.md`](../../androidApp/README.md)) or, on macOS, the iOS Simulator framework (`./gradlew -Pcollectone.ios=true :shared:mobile:linkDebugFrameworkIosSimulatorArm64`; see [`iosApp/README.md`](../../iosApp/README.md)).
-5. **Run contributor checks**: Confirm formatting, license headers, and static analysis pass locally before opening your first pull request:
+5. **Run contributor checks**: Confirm formatting, license headers, baseline/safety guards, and static analysis pass locally before opening your first pull request:
 
 ```bash
 bash buildLogic/scripts/ktfmt.sh --check
+bash buildLogic/scripts/buf-format.sh --check
 bash buildLogic/scripts/license-check.sh --check
+bash buildLogic/scripts/detekt-baseline-guard.sh --check
+bash buildLogic/scripts/no-non-null-assert-check.sh --check
 ./gradlew detekt
 ```
 
@@ -304,17 +310,17 @@ bash buildLogic/scripts/license-check.sh --check
 
 To test changes with real Firebase Authentication, Cloud Spanner, Cloud Run, and shareable HTTPS URLs, stand up an isolated staging environment in your own Google Cloud and Firebase project:
 
-1. **Create a Google Cloud and Firebase project**: Create a dedicated GCP project (for example, `<your-staging-project>`), enable billing, and add Firebase to it in the Firebase Console. Enable the **Cloud Spanner**, **Cloud Run**, **Artifact Registry**, **Identity Toolkit (Firebase Authentication)**, **Firebase Hosting**, and **Firebase Cloud Messaging** APIs.
+1. **Create a Google Cloud and Firebase project**: Create a dedicated GCP project (for example, `<your-staging-project>`), enable billing, and add Firebase to it in the Firebase Console. Enable the **Cloud Spanner**, **Cloud Run**, **Artifact Registry**, **Cloud Storage** (for submission and feedback media), **Identity Toolkit (Firebase Authentication)**, **Firebase Hosting**, and **Firebase Cloud Messaging** APIs.
 2. **Provision Cloud Spanner and Artifact Registry**:
    - Create a Cloud Spanner instance and an empty database (for example, instance `c1-staging-spanner`, database `user-data`). You do not need to apply DDL manually: `c1-server` applies [`server/src/main/resources/spanner/schema.sql`](../../server/src/main/resources/spanner/schema.sql) and loads the initial sample seed automatically when it connects to an empty database.
    - Create a Docker repository in Artifact Registry in your target region for `c1-server` container images.
 3. **Configure Firebase Authentication, Hosting, and IAM**:
    - In **Firebase Authentication**, enable the **Google** sign-in provider and add your Firebase Hosting domain(s) under **Authorized domains**.
    - Register Firebase **Web** apps for the Web Console and Mobile Web app to obtain each app's `FIREBASE_WEB_CONFIG` JSON object (and optionally register Android/iOS apps for `google-services.json` and `GoogleService-Info.plist`).
-   - Grant the Cloud Run runtime service account **Cloud Spanner Database User** (`roles/spanner.databaseUser`) on the staging database and **Firebase Cloud Messaging API Admin** (`roles/cloudmessaging.messages.create`) on the project so mobile clients receive survey sync tickles.
+   - Grant the Cloud Run runtime service account **Cloud Spanner Database User** (`roles/spanner.databaseUser`) on the staging database, **Firebase Cloud Messaging API Admin** (`roles/firebasecloudmessaging.admin`, which grants `cloudmessaging.messages.create`) on the project so mobile clients receive survey sync tickles, and object read/write plus URL-signing access on your media bucket if configuring `MEDIA_BUCKET`.
 4. **Deploy `c1-server` to Cloud Run**:
    - Build and push `server/Dockerfile` to Artifact Registry and deploy it to Cloud Run with `--use-http2`, `--max-instances 1`, and `--allow-unauthenticated` (see [`server/README.md`](../../server/README.md#deploying-to-cloud-run) for the exact command and scaling notes).
-   - Set `SPANNER_PROJECT_ID`, `SPANNER_INSTANCE_ID`, `SPANNER_DATABASE_ID`, `FIREBASE_PROJECT_ID`, `AUTH_MODE=firebase`, `ADMIN_EMAILS`, optional `PASSLIST`, and `DEBUG_UI_ENABLED=false` (never enable the debug UI on real data). `AUTH_MODE` is required: the server refuses to start without it, and refuses `AUTH_MODE=dev` on Cloud Run. Add optional integration variables (`EE_SERVICE_ACCOUNT_FILE` / `EE_PROJECT_ID`, `BREVO_API_KEY`, `WHISP_API_KEY`, `AGSTACK_*`) as needed; see [`README.md`](../../README.md#reference-of-configuration-keys).
+   - Set `SPANNER_PROJECT_ID`, `SPANNER_INSTANCE_ID`, `SPANNER_DATABASE_ID`, `FIREBASE_PROJECT_ID`, `AUTH_MODE=firebase`, `ADMIN_EMAILS`, optional `PASSLIST`, `PUBLIC_WEB_URL`, `PUBLIC_SERVER_URL`, `DEBUG_UI_ENABLED=false` (never enable the debug UI on real data), and `DEBUG_RESET_ENABLED=false`. `AUTH_MODE` is required: the server refuses to start without it, and refuses `AUTH_MODE=dev` on Cloud Run. Add `MEDIA_BUCKET` (and optional `MEDIA_PREFIX`) to enable Cloud Storage submission and feedback media, plus optional integration variables (`EE_SERVICE_ACCOUNT_FILE` / `EE_PROJECT_ID`, `BREVO_API_KEY`, `WHISP_API_KEY`, `AGSTACK_*`) as needed; see [`README.md`](../../README.md#reference-of-configuration-keys).
    - Verify the service is healthy with `curl -fsS https://<your-cloud-run-url>/health`.
 5. **Deploy the Web Console and Mobile Web App to Firebase Hosting**:
    - Configure your gitignored root `local.properties` (or pass Gradle `-P` properties / environment variables) with `USER_DATA_SERVICE_URL=https://<your-cloud-run-url>`, `FIREBASE_WEB_CONFIG`, `MAPBOX_ACCESS_TOKEN`, `FIREBASE_PROJECT_ID`, `FIREBASE_SA_EMAIL`, `APP_ENV=staging`, and (optionally) `MOBILE_WEB_URL`.
@@ -327,7 +333,7 @@ Pick the deep-dive specification that matches the area you are working on:
 
 - **Product & User Journeys**:
   - [Concept Brief](../product/concept-brief.md) and [Product Requirements (PRD)](../product/prd.md) — Strategic context, Ground 1.0 & CEO deltas, and end-to-end feature specs.
-  - [Personas and Critical User Journeys](../product/personas-and-cujs.md) — The 10 user personas, role matrix, and implementation status of all 38 CUJs.
+  - [Personas and Critical User Journeys](../product/personas-and-cujs.md) — User personas, role matrix, and implementation status of all CUJs.
   - [Terminology](../product/terminology.md) and [UX Content Guidelines](../ux/content-guidelines.md) — Canonical vocabulary and UI copy rules.
 - **Forms, Entities, and Data Model**:
   - [XForms Integration & Entity-First Map Model](../product/xforms-integration.md) — How forms create and update map features via `save_to`.

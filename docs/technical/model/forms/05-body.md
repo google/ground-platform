@@ -56,65 +56,49 @@ view {
 
 The `ControlType` enum specifies the interactive widget used to gather input:
 
-| `ControlType`             | Description                                           |
-| ------------------------- | ----------------------------------------------------- |
-| `CONTROL_INPUT`           | Text, integer, decimal, date, time, and geo entry     |
-:                           : fields.                                               :
-| `CONTROL_SELECT_ONE`      | Single-select choice list (radio buttons, dropdown,   |
-:                           : quick select).                                        :
-| `CONTROL_SELECT_MULTIPLE` | Multi-select choice list (checkboxes).                |
-| `CONTROL_UPLOAD`          | Media attachment capture (image, audio, video, file). |
-| `CONTROL_TRIGGER`         | Confirmation button or checkbox (records `"OK"` when  |
-:                           : confirmed).                                           :
-| `CONTROL_RANGE`           | Numeric slider widget with bounds (`start`, `end`,    |
-:                           : `step`).                                              :
-| `CONTROL_RANK`            | Ordered ranking widget for sorting choices.           |
+| `ControlType` | Description |
+| ------------- | ----------- |
+| `CONTROL_INPUT` | Text, integer, decimal, date, time, and geo entry fields. |
+| `CONTROL_SELECT_ONE` | Single-select choice list (radio buttons, dropdown, quick select). |
+| `CONTROL_SELECT_MULTIPLE` | Multi-select choice list (checkboxes). |
+| `CONTROL_UPLOAD` | Media attachment capture (image, audio, video, file). |
+| `CONTROL_TRIGGER` | Confirmation button or checkbox (records `"OK"` when confirmed). |
+| `CONTROL_RANGE` | Numeric slider widget with bounds (`start`, `end`, `step`). |
+| `CONTROL_RANK` | Ordered ranking widget for sorting choices. |
 
 ## UI Container Elements
 
-UI components are organized recursively via `ComponentDef`:
+UI components are organized recursively via `ViewComponent` (which also carries
+`id` and `sort_order` for sparse mutations and ordering):
 
-| Element   | Message      | Description                                     |
-| --------- | ------------ | ----------------------------------------------- |
-| `control` | `ControlDef` | Individual input widget tied to a `field_path`. |
-| `group`   | `GroupDef`   | Visual container grouping related controls or   |
-:           :              : sub-groups (see [Groups](06-groups.md)).       :
-| `repeat`  | `RepeatDef`  | Dynamic repeating section (see                  |
-:           :              : [Repeats](07-repeats.md)).                     :
+| Element | Message | Description |
+| ------- | ------- | ----------- |
+| `control` | `ControlDef` | Individual input widget tied to a `field_ref`. |
+| `group` | `GroupDef` | Visual container grouping related controls or sub-groups (see [Groups](06-groups.md)). |
+| `repeat` | `RepeatDef` | Dynamic repeating section (see [Repeats](07-repeats.md)). |
+| `raw_element` | `RawXmlElement` | Unmodeled XML body element (e.g., W3C XForms `<secret>` or a third-party widget) preserved verbatim for XForms round-trip fidelity. |
 
 ## Control Fields
 
 Within each `ControlDef`:
 
-| Field           | Type                  | Description                      |
-| --------------- | --------------------- | -------------------------------- |
-| `field_ref`     | `string`              | Target field path within the     |
-:                 :                       : record schema.                   :
-| `type`          | `ControlType`         | Widget type (`CONTROL_INPUT`,    |
-:                 :                       : `CONTROL_SELECT_ONE`, etc.).     :
-| `label`         | `LocalizedString`     | Primary prompt text, optionally  |
-:                 :                       : localized.                       :
-| `hint`          | `LocalizedString`     | Secondary guidance text,         |
-:                 :                       : optionally localized.            :
-| `appearance`    | `string`              | Space-separated widget styling   |
-:                 :                       : cues (e.g., `"quick"`,           :
-:                 :                       : `"likert"`, `"image-map"`).      :
-| `items`         | repeated `SelectItem` | Inline list of choices for       |
-:                 :                       : selection or ranking.            :
-| `itemset`       | `ItemSetDef`          | Dynamic selection choices        |
-:                 :                       : populated via a [Secondary       :
-:                 :                       : Instance](03-instances.md#secondary-instances). :
-| `range_config`  | `RangeConfig`         | Bounds and tick configuration    |
-:                 :                       : for `RANGE` controls.            :
-| `upload_config` | `UploadConfig`        | Media type and file filter rules |
-:                 :                       : for `UPLOAD` controls.           :
-| `geo_config`    | `GeoConfig`           | Auto-acceptance accuracy         |
-:                 :                       : thresholds for geopoint          :
-:                 :                       : questions.                       :
-| `rows`          | `int32`               | Minimum text rows displayed for  |
-:                 :                       : multi-line string inputs.        :
-| `autoplay`      | `bool`                | Automatically plays associated   |
-:                 :                       : audio or video media on display. :
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| `field_ref` | `string` | Target field path within the record schema. |
+| `type` | `ControlType` | Widget type (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, etc.). |
+| `label` | `LabelDef` | Primary prompt text, translation `text_id`, and dynamic `outputs`. |
+| `hint` | `LabelDef` | Secondary guidance text, translation `text_id`, and dynamic `outputs`. |
+| `appearance` | `string` | Space-separated widget styling cues (e.g., `"quick"`, `"likert"`, `"multiline"`). |
+| `choices` | `repeated ChoiceItem` | Inline list of choices for selection or ranking. |
+| `itemset` | `ItemsetDef` | Dynamic selection choices populated via a [Secondary Instance](03-instances.md#secondary-instances). |
+| `range_config` | `RangeConfig` | Bounds and tick configuration for `CONTROL_RANGE` controls. |
+| `media_type` | `string` | Accepted MIME media type filter for `CONTROL_UPLOAD` controls (e.g., `"image/*"`, `"audio/*"`, `"application/pdf"`). |
+| `intent` | `IntentConfig` | External application intent launch configuration. |
+| `actions` | `repeated ActionDef` | Lifecycle actions triggered by UI interactions on this control (e.g., `EVENT_VALUE_CHANGED`). |
+| `custom_extensions` | `repeated google.protobuf.Any` | Typed extension payloads for custom widget configurations (currently dropped by client codecs; see [Experimental Features](13-experimental.md)). |
+| `geo_config` | `GeoConfig` | Auto-acceptance accuracy thresholds, warning threshold, and mock location settings for geospatial questions. |
+| `parent_question_key` | `string` | Optional parent question data name whose selection controls this question's choice options (cascading select). |
+| `foreign_attributes` | `repeated ForeignAttribute` | Unmodeled attributes on this control element (both foreign-namespace and unprefixed unknown attributes such as `rows`), preserved for XForms round-trip fidelity. |
 
 The following snippet illustrates a group containing a ranking widget populated
 from a dynamic itemset:
@@ -134,22 +118,28 @@ components {
           text: "Order stations by priority"
         }
         hint {
-          text: "Arrange stations from highest to lowest priority."
+          text: "Arrange stations in {region_code} from highest to lowest priority."
           outputs {
-            placeholder: "{region_code}"
-            expr: "/data/region/code"
+            placeholder_id: "{region_code}"
+            value_expression: "/data/region/code"
           }
         }
         itemset {
-          dataset_query: "randomize(instance('stations')/item[region = /data/region/code])"
+          instance_id: "stations"
+          nodeset_filter: "region = /data/region/code"
           value_ref: "code"
           label_ref: "station_name"
+          randomize: true
         }
       }
     }
   }
 }
 ```
+
+`ItemsetDef` also supports `random_seed_expression` for deterministic
+randomization and `nodeset_path` when a secondary instance uses a custom XML
+element hierarchy instead of the default `root/item`.
 
 ### Cascading Selects
 
@@ -184,16 +174,21 @@ itemset rows. On import, `<column> = <parent>` and
 
 ### Range Configuration
 
-For `RANGE` controls, `RangeConfig` defines the slider behavior:
+For `CONTROL_RANGE` controls, `RangeConfig` defines the slider behavior:
 
 ```protobuf
 message RangeConfig {
-  double start = 1;  // Lower bound [required]
-  double end = 2;  // Upper bound [required]
-  double step = 3;  // Value increment [required]
-  double tick_interval = 4;  // Spacing between slider tick marks
-  double placeholder = 5;  // Position when answer is blank
-  repeated SelectItem tick_labels = 6;  // Optional labeled ticks
+  // Minimum bound of the range (inclusive).
+  double start = 1;
+
+  // Maximum bound of the range (inclusive).
+  double end = 2;
+
+  // Increment step size between selectable values.
+  double step = 3;
+
+  // Visual tick mark interval along the slider track.
+  double tick_interval = 4;
 }
 ```
 
@@ -251,14 +246,30 @@ standard XForms bindings and appearances:
     using the XForms XPath `distance()` function: `distance(.,
     /data/target_entity_location) <= 15.0`.
 *   **Hardware GPS Requirement**: Controlled via `ControlDef.appearance` across
-    `GEOPOINT`, `GEOTRACE`, and `GEOSHAPE`. Omitting `placement-map` forces the
-    client to use hardware GNSS sensor readings exclusively (requiring live GPS
-    fixes for points and walked GNSS tracking for lines/polygons), disabling
+    `TYPE_GEOPOINT`, `TYPE_GEOTRACE`, and `TYPE_GEOSHAPE`. Omitting a pannable
+    map appearance (`placement-map`, `map`, `maps`, or `walk-or-draw`) forces
+    the client to use hardware GNSS sensor readings exclusively (requiring live
+    GPS fixes for points and walked GNSS tracking for lines/polygons), disabling
     manual map reticle and vertex placement.
 
 ## Appearances
 
-The visual styling and layout of form controls and groups are customized using
-the `appearance` string. Standard XLSForm appearance keywords (such as
-`compact`, `quick`, `minimal`, `table-list`, `bearing`, `image-map`) are fully
-supported. Appearance attributes can also invoke external applications.
+The visual styling and layout of form controls, groups, and repeats are
+customized using the space-separated `appearance` string. All appearance tokens
+are preserved verbatim on `ControlDef.appearance`, `GroupDef.appearance`, and
+`RepeatDef.appearance` across XForms XML, ProtoJSON, and textproto round trips.
+
+In the current Compose UI, the following appearance keywords have dedicated
+runtime behavior:
+
+*   **Selection**: `quick`, `likert`, `add-entity`
+*   **Groups & layout**: `field-list`
+*   **Text input**: `multiline`
+*   **Geospatial**: `placement-map`, `map`, `maps`, `walk-or-draw`
+*   **Media capture**: `new`, `new-front`, `selfie`
+
+Other standard XLSForm appearance keywords (such as `compact`, `minimal`,
+`table-list`, `bearing`, and `image-map`) round-trip cleanly in the model but do
+not yet have dedicated UI widget implementations. External application launches
+are modeled explicitly through `IntentConfig` (`ControlDef.intent` /
+`GroupDef.intent`) rather than `ex:` appearance strings.

@@ -44,6 +44,9 @@ message ImpactEvent {
   double area_ha = 8;
   google.protobuf.Timestamp occurred_at = 9;
   string actor_user_id = 10;
+  google.protobuf.Timestamp commit_timestamp = 11;
+  reserved 12;
+  reserved "occurred_at_iso";
 }
 
 enum ImpactEventType {
@@ -81,6 +84,12 @@ enum ImpactEventType {
     events locally first. Events recorded offline (for example, receipts on a
     mobile device) upload with the other pending changes, and the server
     ignores duplicate IDs.
+*   **Service RPCs** (`shared/protos/data/impact_queries.proto`): `DataService`
+    exposes `RecordImpactEvents` (idempotent batch upload of client-generated
+    `ImpactEvent`s), `ListImpactEvents` (query or delta sync scoped by
+    `survey_id` and/or `organization_id`), and `GetImpactAggregates`
+    (pre-aggregated `ImpactAggregate` metrics scoped by `organization_id`
+    and/or `survey_id`).
 
 ## Survey Outcomes
 
@@ -113,6 +122,8 @@ message SurveyOutcome {
   EffortComparison effort_comparison = 2;
   google.protobuf.Timestamp answered_at = 3;
   string answered_by = 4;
+  reserved 5;
+  reserved "answered_at_iso";
 }
 ```
 
@@ -138,7 +149,18 @@ question's `save_to` property (which inherits the concept as
 geometry data type map to the feature geometry. Output fields with no linked
 property are listed as a warning before export; the export still runs.
 
-The first global profile, **EUDR GeoJSON**, writes a GeoJSON
-`FeatureCollection` in WGS84 with coordinates rounded to 6 decimal places:
-plot boundaries as polygons, and points for plots mapped as points (with a
-warning for point plots over 4 ha, which EUDR expects as polygons).
+Three global export profiles currently ship in `shared/assets/library/`:
+
+*   **EUDR GeoJSON** (`eudr_geojson`, in `eudr.textproto`): writes a GeoJSON
+    `FeatureCollection` in WGS 84 with coordinates rounded to 6 decimal places —
+    plot boundaries as polygons, and points for plots mapped as points (with a
+    warning for point plots over 4 ha, which EUDR expects as polygons).
+*   **ART-TREES Activity Data GeoJSON** (`art_trees_activity_data_geojson`, in
+    `lulc.textproto`): writes a GeoJSON `FeatureCollection` mapping activity-data
+    concepts (such as `core.area_ha` and `lulc.forest_change_class`) for
+    ART-TREES deforestation and land-use change reporting.
+*   **ART-TREES Biomass Inventory GeoJSON**
+    (`art_trees_biomass_inventory_geojson`, in `lulc.textproto`): writes a
+    GeoJSON `FeatureCollection` mapping biomass inventory concepts (such as
+    `core.area_ha` and `lulc.forest_stratum`) for ART-TREES emission-factor
+    reporting.

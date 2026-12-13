@@ -17,8 +17,9 @@
 # Geometry
 
 Collect One stores vector geometry in one canonical form, `Geometry` (defined in
-`geometry.proto`): a [GeoJSON](https://datatracker.ietf.org/doc/html/rfc7946)
-geometry in WGS 84 longitude and latitude, with an explicit type.
+`shared/protos/common/geometry.proto`, package `openforis.collectone.v1.common`): a
+[GeoJSON](https://datatracker.ietf.org/doc/html/rfc7946) geometry in WGS 84 longitude
+and latitude, with an explicit type.
 
 ## Schema Definition
 
@@ -83,6 +84,7 @@ It maps one to one onto GeoJSON:
 | `SubmissionGeometryPolygonDef.geometry` | A geometry answer recorded in a submission |
 | `DataTableRow.geometry` | A Map layer row of the Survey editor, of its dataset's type (a Point row with several vertices is a MultiPoint) |
 | `SurveyArea.boundary` | A MultiPolygon, one polygon per part, exterior rings only |
+| `SurveyThumbnailFeature.geometry` | A map feature geometry embedded on `SurveyOverview.thumbnail_features` (capped at 150) so catalog card thumbnails render map features before the full survey is downloaded |
 | `PlotRef.geometry` | The Point or Polygon a geo analysis request draws, when the stored feature has none |
 
 Single positions use `Position` (longitude, latitude), the type of a Point's coordinates:

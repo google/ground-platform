@@ -17,12 +17,12 @@
 # Personas and Critical User Journeys
 
 Authors: [Gino Miceli](https://github.com/gino-m) \
-Last modified: 2026-11-21
+Last modified: 2026-12-13
 
 **TL;DR**: Collect One serves ten personas across three surfaces (Web Console,
 Mobile App, and Google Earth via KML balloons). They act through three survey
 roles, two organization roles, and a platform administrator status. This
-document names each persona, maps it to the access model, and lists the 38
+document names each persona, maps it to the access model, and lists the 41
 Critical User Journeys (CUJs) the product has to get right, each with its
 steps, success criteria, and how much of it exists in the code today.
 
@@ -45,7 +45,7 @@ steps, success criteria, and how much of it exists in the code today.
     | **Planned** | Described in the [PRD](prd.md) or [CEO integration](ceo-integration.md) but not found in the client code. |
 
     Status comes from reading the source, UI strings, and existing docs at
-    commit `8e5527880`. It was not confirmed by walking each journey in a
+    commit `b8d63bb56`. It was not confirmed by walking each journey in a
     running build, so treat **Built** as "implemented", not "verified end to
     end". The [End-to-End Coverage](#end-to-end-coverage) section lists the
     journeys that automated tests do exercise.
@@ -62,12 +62,12 @@ and `SurveyAccess.kt`).
 | Scope | Role | How it is granted | What it allows |
 | :--- | :--- | :--- | :--- |
 | Survey | Owner | Creating the survey | Everything a Survey organizer can do; always a Survey organizer |
-| Survey | `SURVEY_ORGANIZER` | Accepted invite, or inherited by Managers of the survey's organization | Edit forms, layers, and tables; manage sharing; publish; close, archive, reopen, and delete; export; see contributor identities |
-| Survey | `DATA_COLLECTOR` | Accepted invite; organization membership under the `ORGANIZATION` policy; anyone under `ANYONE_WITH_LINK` or `PUBLIC` | Open the survey, submit forms, add map features where the dataset allows it |
-| Survey | `VIEWER` | Accepted invite | Browse the map, map features, and submissions; collection and editing actions are hidden |
-| Organization | `MANAGER` | Creating the organization, or invited or promoted by a Manager | Edit the organization, members, imagery sources, and library; Survey organizer on every survey in it |
-| Organization | `MEMBER` | Accepted invite or approved join request | See the organization's surveys, create surveys in it, collect on those shared with the organization |
-| Platform | Administrator | Active Manager of the synthetic "All users" organization, or named by the deployment (`ADMIN_EMAILS`) | Edit the global library and global imagery sources, see platform-wide impact, set quotas and cost weights, create surveys without the per-owner limit |
+| Survey | `SURVEY_ORGANIZER` | Accepted invite (verified email required), or inherited by Managers of the survey's organization | Edit forms, layers, and tables; manage sharing; publish; close, archive, reopen, and delete; export; see contributor identities |
+| Survey | `DATA_COLLECTOR` | Accepted invite (verified email required); organization membership under `ORGANIZATION`, or anyone under `ANYONE_WITH_LINK` / `PUBLIC` when `SurveyAcl.default_role` allows collecting (default) | Open the survey, submit forms, add map features where the dataset allows it |
+| Survey | `VIEWER` | Accepted invite (verified email required); organization membership under `ORGANIZATION`, or anyone under `ANYONE_WITH_LINK` / `PUBLIC` when `SurveyAcl.default_role` is `VIEWER` (and credential-less KML/balloon links on `ANYONE_WITH_LINK` / `PUBLIC` surveys) | Browse the map, map features, and submissions; collection and editing actions are hidden |
+| Organization | `MANAGER` | Creating the organization (governed by `OrganizationCreationPolicy`: `ADMINS_ONLY`, `SPONSORED_USERS`, or `ANYONE`), or invited or promoted by a Manager (verified email required to accept an invite) | Edit the organization, members, XYZ imagery sources, cost controls, and library; Survey organizer on every survey in it |
+| Organization | `MEMBER` | Accepted invite or approved join request (verified email required) | See the organization's surveys, create surveys in it, collect on those shared with the organization |
+| Platform | Administrator | Active Manager of the synthetic "All users" organization, or named by the deployment (`ADMIN_EMAILS`) | Edit the global library and global imagery sources (only role allowed to configure Earth Engine presets), see platform-wide impact, set quota limits and `OrganizationCreationPolicy`, manage mobile client version policy, triage user feedback, and create surveys without the per-owner limit |
 
 <!-- mdformat on -->
 
@@ -82,14 +82,14 @@ contributor identity hiding (only Survey organizers see who submitted what).
 | ID | Persona | Who they are | Surface | Typical role | Top goals |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1 | **Survey organizer** | Project manager, conservation lead, or GIS lead at an NGO, cooperative, agency, or research group. Comfortable with spreadsheets; not necessarily with GIS or XLSForm | Web Console | Owner or `SURVEY_ORGANIZER` | Launch a survey quickly, get the right people collecting, see progress, export data others accept |
-| P2 | **Field data collector** | Enumerator, community ranger, or extension agent. May be a first-time smartphone user; works in sunlight, under canopy, and without a connection | Mobile App | `DATA_COLLECTOR` | Find the right site, capture it correctly once, never lose data, know it was uploaded |
+| P2 | **Field data collector** | Enumerator, community ranger, or extension agent. May be a first-time smartphone user; works in sunlight, under canopy, and without a connection | Mobile App | `DATA_COLLECTOR` | Find the right map feature, capture it correctly once, never lose data, know it was uploaded |
 | P3 | **Desk interpreter** | Remote-sensing analyst who classifies sample plots from imagery, often migrating from Collect Earth or Collect Earth Online | Web Console; Google Earth | `DATA_COLLECTOR` | Work through plots fast, compare imagery over time, record confidence, hand off what can't be decided from above |
 | P4 | **QA/QC supervisor** | Senior analyst or field supervisor who checks the quality of others' work | Web Console | `SURVEY_ORGANIZER` | See what was collected and by whom, spot problems, send plots to the field, correct boundaries |
 | P5 | **Organization manager** | Program or data lead who runs many surveys for an institution (the CEO "institution admin") | Web Console | Organization `MANAGER` | Standardize forms and vocabulary, manage people, report what the organization's work adds up to |
 | P6 | **Organization member** | Staff member or partner affiliated with an organization | Web Console; Mobile App | Organization `MEMBER` | Find the organization's surveys, start new ones under it |
 | P7 | **Viewer** | Donor, auditor, buyer, or government partner who needs to see the data but not change it | Web Console; Mobile App | `VIEWER` | Inspect the map and records with confidence that nothing can be changed by accident |
 | P8 | **Public contributor** | Volunteer or community member joining an open survey from a link, QR code, or the directory | Mobile App; Web Console | `DATA_COLLECTOR` (by policy) | Start contributing in minutes, understand what becomes public |
-| P9 | **Platform administrator** | Steward of a Collect One deployment (FAO or SIG staff on the hosted instance) | Web Console | Platform administrator | Curate the global library, keep usage within quota and budget, report platform-wide impact |
+| P9 | **Platform administrator** | Steward of a Collect One deployment (FAO or SIG staff on the hosted instance) | Web Console | Platform administrator | Curate the global library, manage quotas, mobile client versions, and user feedback, report platform-wide impact |
 | P10 | **Deployment operator** | Engineer who hosts, configures, or develops Collect One | Server, debug UIs, launchpad | None (infrastructure access) | Run the service, control who may sign in, diagnose sync and email problems |
 
 <!-- mdformat on -->
@@ -115,7 +115,7 @@ Shared by every persona; a failure here blocks everything else.
 | :--- | :--- | :--- | :--- | :--- |
 | ACC-1 | Sign in and accept the terms | All | Web, Mobile | Built |
 | ACC-2 | Accept an emailed survey invitation | P2, P3, P4, P7 | Web, Mobile | Built |
-| ACC-3 | Join an open survey and give informed consent | P8 | Mobile, Web | Partial |
+| ACC-3 | Join an open survey and give informed consent | P8 | Mobile, Web | Built |
 | ACC-4 | Join an organization | P6 | Web | Built |
 
 <!-- mdformat on -->
@@ -147,8 +147,12 @@ The invitee has exactly the invited role.
 
 **ACC-3 Join an open survey and give informed consent**
 
-1.  The contributor finds the survey under **Public surveys** in the mobile
-    Download survey screen, or opens a shared link.
+1.  The contributor finds the survey under **Public surveys** on the mobile
+    Download survey screen, pastes a shared survey link into the directory
+    search field, opens a shared link, or scans the survey's share QR code
+    with the phone's system camera (which opens `open-survey.html` and
+    deep-links into Android or iOS via `collectone://`, falling back to staged
+    builds or `mobileWebApp`).
 2.  They download or open the survey.
 3.  Before the first submission, a consent notice explains what is public (map
     features, coordinates, answers, photos), that their identity is hidden from
@@ -159,15 +163,16 @@ The invitee has exactly the invited role.
 submit before accepting. Other participants see "Participant (identity
 hidden)", never a name or email.
 
-*Gaps*: The sharing setting promises access by "link or QR code", and map
-features can show a QR code, but no in-app QR scanner for joining a survey was
-found; mobile joins go through the directory or a link.
+*Note*: QR code joins use the device's OS camera and `collectone://` deep links
+rather than an in-app QR scanner; HTTPS App Links and Universal Links are still
+pending.
 
 **ACC-4 Join an organization**
 
-1.  Open **Manage organizations** from the profile menu.
+1.  Open **Manage organizations** from the header overflow menu (`⋮`).
 2.  Either accept a Manager's invite link (`/#org-join/<organizationId>/<token>`),
-    or find a listed organization and **Request to join**.
+    or find a listed organization and **Request to join** (accepting an invite
+    or join approval requires a verified email address).
 3.  Once a Manager approves (MGR-1), the organization's surveys appear grouped
     under it on the Surveys page.
 
@@ -197,10 +202,13 @@ reachable by invite only. Members can leave; the last Manager cannot.
 
 **ORG-1 Launch a simple survey from a purpose**
 
-1.  On the Surveys page, choose **Create survey**; enter a title and,
+1.  On the Surveys page, choose **Create survey**, which opens the 6-step Survey
+    Creation Wizard (`/surveys/new`; `CreateSurveyDialog` remains only as an
+    internal fallback when the wizard callback is not wired). Enter a title and,
     optionally, an organization.
 2.  Answer **What will this data be used for?** by picking one or more purposes
-    (and programs such as EUDR), or **Skip** for an empty survey.
+    (and programs such as EUDR), or **Skip** for an empty survey, and finish
+    with defaults.
 3.  The survey opens in the Survey editor, seeded with each purpose's form
     templates and a linked map layer or data table.
 4.  **Publish changes**, then share it (ORG-7).
@@ -237,12 +245,14 @@ editing to start collecting.
 2.  Add, reorder, duplicate, and delete questions on the flow canvas; set type,
     label, hint, required, choices, and display logic.
 3.  Add a Point, Line, or Polygon question and choose **GPS only** or **GPS or
-    draw on map**; add photo, video, or audio questions and choose **Capture
-    only** or **Capture or upload**.
+    draw on map**; add photo, video, or audio questions (saved as synced
+    `MEDIA` entity attributes) and choose **Capture only** or **Capture or
+    upload**.
 4.  Accept suggested standard fields as labels are typed.
-5.  Choose where the form is available (mobile, web, or both) and, under
-    **Advanced**, whether a submission adds a map feature or updates an existing
-    one.
+5.  Choose where the form is available (mobile, web, **Google Earth**, or any
+    combination—with question-type compatibility warnings for Google Earth) and,
+    under **Advanced**, whether a submission adds a map feature or updates an
+    existing one.
 6.  Run the **Mobile** and **Web** previews; check the paths the display logic
     produces.
 7.  Resolve flagged issues and **Publish changes**.
@@ -310,6 +320,8 @@ field forms are created and wired to plot status without hand-written logic.
     or renew an invite link.
 3.  Set **Who can collect data** (invited people, the organization, or anyone)
     and **Who can view data**; optionally hide the survey from the directory.
+    For `ANYONE_WITH_LINK` and `PUBLIC` surveys, copy or display the live
+    **survey share link and scannable QR code** card.
 4.  For community or tenure data, apply the CARE defaults (restricted access,
     own submissions only, consent terms).
 5.  Publish.
@@ -324,11 +336,15 @@ Invitees receive an email and can complete ACC-2.
 1.  Open the survey's dashboard.
 2.  Scan the map and the feature list; marker symbols and colors show each
     feature's status.
-3.  Select a feature to see its properties, then its **History** of submissions
-    grouped by form; open one in the document view.
+3.  Select a feature to see its properties (including upright EXIF-oriented
+    photo thumbnails with a lightbox, video thumbnails with playback, and audio
+    cards with playback), then its **History** of submissions grouped by form;
+    open one in the document view.
 4.  Open the data table for a layer; sort, group columns, and jump between row
     and map.
-5.  Switch to the **Impact** tab to see what the data adds up to.
+5.  To see what the data adds up to, open the standalone **Impact** page
+    (`/impact`, via overflow menu `⋮` → **About** → **Live metrics**, or via an
+    organization's **View impact** button) and filter by survey.
 
 *Success*: Synced submissions appear without a reload. Organizers see contributor
 identities; others do not. Every submission renders with the form version it
@@ -337,9 +353,13 @@ clustering and a virtualized table.
 
 **ORG-9 Export data for analysis and compliance**
 
-1.  In the dashboard's data table, open the export menu.
-2.  Choose **Download CSV** or **Download GeoJSON**, a purpose's export profile
-    (such as **EUDR GeoJSON**), or **Download KML (Google Earth)**.
+1.  In the dashboard's data table, open the export menu, which groups options
+    under **All layers** (**Download survey KML (all layers)** and, for
+    `ANYONE_WITH_LINK` / `PUBLIC` surveys only, **Open in Google Earth**) and
+    **Selected layer only** (**Download CSV**, **Download GeoJSON**,
+    **Download KML (Google Earth)**, and any matching purpose export profiles
+    such as **EUDR GeoJSON**).
+2.  Choose the desired export format or profile.
 3.  If a profile needs fields that aren't linked, review the warning and either
     fix the links or **Export anyway**.
 4.  For a single feature or submission, download or share its PDF.
@@ -391,8 +411,11 @@ are planned.
 4.  To remove it, use **Delete survey** in **Survey details** > **Danger zone**.
 
 *Success*: A closed survey is read-only everywhere: no **Collect data** on web,
-no `+` on mobile. Closing never waits on the outcome question. Deleting frees
-the owner's survey quota immediately.
+no `+` on mobile. On web, closed surveys sort last before the Create survey
+card; on mobile, they display a **Closed** badge and can be filtered with
+**All / Open / Closed** chips (defaulting to **Open**) on the Download survey
+screen. Closing never waits on the outcome question. Deleting frees the owner's
+survey quota immediately.
 
 *Gaps*: Restoring a deleted survey from a 30-day trash is planned; the server
 keeps trashed surveys but no restore screen was found.
@@ -403,9 +426,9 @@ keeps trashed surveys but no restore screen was found.
 
 | ID | Journey | Personas | Surface | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| FLD-1 | Prepare for the field | P2 | Mobile | Partial |
-| FLD-2 | Register a new site | P2, P8 | Mobile | Partial |
-| FLD-3 | Find and revisit an existing site | P2 | Mobile | Built |
+| FLD-1 | Prepare for the field | P2 | Mobile | Built |
+| FLD-2 | Register a new map feature | P2, P8 | Mobile | Partial |
+| FLD-3 | Find and revisit an existing map feature | P2 | Mobile | Built |
 | FLD-4 | Sync and confirm uploads | P2 | Mobile | Built |
 | FLD-5 | Hand over a receipt | P2 | Mobile | Built |
 | FLD-6 | Manage the device | P2 | Mobile | Built |
@@ -426,19 +449,23 @@ keeps trashed surveys but no restore screen was found.
 much space is needed and refuses areas that are too large or won't fit.
 Interrupted downloads resume. Everything needed to collect is on the device.
 
-*Gaps*: Saving map areas is simulated in the browser build, and the native
-Android and iOS offline tile clients have not landed. iOS targets are paused.
+*Note*: Native Mapbox TileStore offline region downloads are implemented on
+both Android (`MapboxAndroidOfflineRegionClient`) and iOS
+(`IosMapboxOfflineRegionBridge`); only the browser mobile workbench
+(`mobileWebApp`) simulates tile downloads. iOS builds are active and opt-in via
+`-Pcollectone.ios=true` with CI workflows (`ios-simulator-ipa.yml` and
+`ios-device-ipa.yml`).
 
-**FLD-2 Register a new site**
+**FLD-2 Register a new map feature**
 
 1.  On the survey map, tap `+` and choose a form.
 2.  Accept the consent terms if the survey requires them.
 3.  Answer one question per screen. For a location, capture the GPS fix; for a
     boundary, **Start walking** the perimeter or draw it where the organizer
     allows.
-4.  Take photos where asked.
+4.  Take photos, video, or audio where asked.
 5.  Review and submit.
-6.  The new site appears on the map with its status marker and GeoID.
+6.  The new map feature appears on the map with its status marker and GeoID.
 
 *Success*: Works with no connection from start to finish. A submitted form is
 stored on the device at once and uploaded later (FLD-4). GPS-only questions
@@ -450,23 +477,25 @@ area and perimeter while walking, rejecting mock locations, haptic feedback,
 blocking self-crossing polygons during capture, and importing a geometry by
 scanning a QR code are in the PRD but were not found in the code.
 
-**FLD-3 Find and revisit an existing site**
+**FLD-3 Find and revisit an existing map feature**
 
 1.  Search the list or pan the map; clusters split on zoom.
-2.  Tap a site to see its status, properties, and past submissions.
+2.  Tap a map feature to see its status, properties, and past submissions.
 3.  Tap **Navigate** and follow the bearing and straight-line distance.
-4.  On site, launch the follow-up form from the site's card and submit.
-5.  The site's marker advances (for example `○` → `◐` → `✓`).
+4.  Once at the plot, launch the follow-up form from the map feature's card and
+    submit.
+5.  The map feature's marker advances (for example `○` → `◐` → `✓`).
 
-*Success*: The map shows sites only, never duplicate pins per submission.
-Navigation works offline and off-road. A collector sees peers' data only if the
-organizer allows it. A form already completed for a site is marked as such.
+*Success*: The map shows map features only, never duplicate pins per
+submission. Navigation works offline and off-road. A collector sees peers' data
+only if the organizer allows it. A form already completed for a map feature is
+marked as such.
 
 **FLD-4 Sync and confirm uploads**
 
 1.  Return to coverage; uploads start on their own.
 2.  Open **Uploads** to see what is pending, in progress, uploaded, or failed,
-    for the survey or for one site.
+    for the survey or for one map feature.
 3.  **Retry failed uploads** or **Sync all** if needed.
 
 *Success*: Queued changes are sent within seconds of reconnecting, without the
@@ -476,9 +505,11 @@ hand the device to someone else.
 
 **FLD-5 Hand over a receipt**
 
-1.  Open the site or submission just recorded.
-2.  **Preview PDF**, then **Share PDF** to a messaging app or printer; or show
-    the site's **QR code** carrying its geometry and GeoID.
+1.  Open the map feature or submission just recorded.
+2.  Choose **View PDF** to open the PDF in the native device viewer (Android
+    file viewer or iOS Quick Look), from which it can be shared to a messaging
+    app or printed; or show the map feature's **QR code**, which encodes its
+    GeoID URL for lookup (not the geometry itself).
 
 *Success*: The PDF is created on the device with no connection and includes
 the map snapshot, GeoID, area, and answers. The land holder leaves with proof
@@ -497,7 +528,7 @@ been uploaded. Downloads pause before storage runs out.
 
 **FLD-7 Correct a mistake**
 
-1.  Open a site or submission the collector created.
+1.  Open a map feature or submission the collector created.
 2.  Edit its answers or delete it.
 3.  The correction syncs like any other change.
 
@@ -559,12 +590,17 @@ records stay attached to the same plot.
 
 **DSK-3 Collect in Google Earth**
 
-1.  An organizer downloads the survey's KML (ORG-9) and shares it.
+1.  An organizer exports KML (ORG-9): either an authenticated direct KML
+    download (**Download survey KML (all layers)** or **Download KML (Google
+    Earth)**, available for any readable survey) or, for `ANYONE_WITH_LINK` /
+    `PUBLIC` surveys only, **Open in Google Earth** (a live `<NetworkLink>` KML
+    fetched by Google Earth without credentials).
 2.  The interpreter opens it in Google Earth; each layer is a folder of
     placemarks.
-3.  Clicking a placemark opens its balloon with the survey's web form.
-4.  They sign in once from the balloon, answer, and submit; a confirmation
-    shows.
+3.  Clicking a placemark opens its balloon with the survey's embedded web form
+    (`balloonFormApp`), which renders questions flat.
+4.  They sign in once from the balloon (authenticating balloon state and
+    submission calls), answer, and submit; a confirmation shows.
 
 *Success*: Teams used to Collect Earth keep their imagery tool. Submissions
 land in the same survey as web and mobile ones. Once they have signed in, a
@@ -572,8 +608,8 @@ draft survives closing the balloon.
 
 **DSK-4 Enter data on the web**
 
-1.  On the dashboard, choose **Collect data** in the toolbar or on a feature's
-    card.
+1.  On the dashboard, choose the floating **+ Collect data** button at the
+    bottom-center of the map, or **Collect data** on a feature's details card.
 2.  If the form needs a target, pick the feature on the map or in the list.
 3.  Answer the stacked question cards; for a geometry, **Draw on map**; for
     media, capture or upload as the organizer allows.
@@ -619,8 +655,9 @@ queue, or revert screens were found.
 
 **MGR-1 Create an organization and bring people in**
 
-1.  **Create organization** with a name, description, type, country, and
-    whether it is listed.
+1.  **Create organization** (when permitted by the platform's
+    `OrganizationCreationPolicy`: `ADMINS_ONLY`, `SPONSORED_USERS`, or `ANYONE`)
+    with a name, description, type, country, and whether it is listed.
 2.  On **Members**, invite people by email as Member or Manager; approve or
     decline requests to join.
 3.  Change roles or remove people as the team changes.
@@ -646,7 +683,9 @@ collected. Answers to linked questions add up across surveys and languages.
 
 **MGR-3 Configure imagery for the organization**
 
-1.  On **Imagery sources**, add an XYZ tile URL or an Earth Engine preset.
+1.  On **Imagery**, add an XYZ tile URL template. (Regular Organization
+    Managers can add XYZ tile URLs only; Earth Engine presets are restricted to
+    Platform Administrators on `/admin` and enforced server-side.)
 2.  Decide whether collectors may download it for offline use.
 
 *Success*: The source appears in the layers control of the organization's
@@ -654,9 +693,13 @@ surveys on web and mobile. An invalid URL template is caught before saving.
 
 **MGR-4 Report what the organization's data adds up to**
 
-1.  Open the organization's **Impact** tab; filter by survey or country.
+1.  Open the standalone **Impact** page (`/impact/<organizationId>`) via
+    **View impact** on **Organization details**, or via overflow menu `⋮` →
+    **About** → **Live metrics**; filter by survey or country.
 2.  Review hectares and plots mapped, producers registered, goal indicators,
-    and how the data was used.
+    and how the data was used. Members can switch between the full organization
+    view and the published view that other signed-in users see (and any
+    signed-in user can follow organizations via **More organizations**).
 3.  **Download PDF summary**.
 4.  Optionally turn on **Keep our data out of platform totals**.
 
@@ -683,6 +726,30 @@ platform totals without changing its own numbers.
 surface, and the server refuses them regardless of the client. Contributor
 identities stay hidden.
 
+### User Feedback
+
+<!-- mdformat off -->
+
+| ID | Journey | Personas | Surface | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| FBK-1 | Send in-app feedback | All | Mobile, Web | Built |
+
+<!-- mdformat on -->
+
+**FBK-1 Send in-app feedback**
+
+1.  Extra-long press anywhere in the app, or choose **Send feedback** from the
+    mobile navigation drawer or the web header overflow menu (`⋮`).
+2.  Pick a category (**Bug** or **Improvement**), describe the issue, inspect
+    the automatically captured pre-dialog screenshot, and optionally choose to
+    submit anonymously.
+3.  Submit; when offline on mobile, the report and screenshot queue locally and
+    upload via `FeedbackService` once reconnected.
+
+*Success*: The report automatically includes a pre-dialog screenshot, a static
+UI element ID (never user data), and platform/app version/build diagnostics.
+Anonymous submissions omit reporter identity on the server.
+
 ### Platform Administrator and Operator
 
 <!-- mdformat off -->
@@ -692,6 +759,8 @@ identities stay hidden.
 | ADM-1 | Curate the global library | P9 | Web | Built |
 | ADM-2 | Govern usage, quotas, and cost | P9 | Web | Built |
 | ADM-3 | Report platform-wide impact | P9 | Web | Partial |
+| ADM-4 | Triage user feedback and export to GitHub | P9 | Web | Built |
+| ADM-5 | Manage mobile client version policy | P9 | Web | Built |
 | OPS-1 | Run and diagnose a deployment | P10 | Server | Built |
 
 <!-- mdformat on -->
@@ -700,7 +769,7 @@ identities stay hidden.
 
 1.  Open the admin panel (`/admin`), which is the "All users" organization.
 2.  Add or edit global concepts, form templates, and purposes; add global
-    imagery sources.
+    imagery sources (XYZ tile URLs or Earth Engine presets).
 3.  Add or remove platform administrators.
 
 *Success*: Changes reach every organization's pickers, except where an
@@ -709,17 +778,21 @@ sent to their surveys with a notice.
 
 **ADM-2 Govern usage, quotas, and cost**
 
-1.  On **Cost controls**, choose a quota tier or set individual limits, a
-    budget, and unit cost weights.
-2.  On **Cost tracking**, review usage by organization, survey, and collector,
-    and any budget alerts.
+1.  On **Cost controls**, choose a default quota tier, set
+    `OrganizationCreationPolicy` (`ADMINS_ONLY`, `SPONSORED_USERS`, or
+    `ANYONE`), or adjust individual survey and collector limits. (Regular
+    Organization Managers also have a **Cost controls** tab for their own
+    organization's tier and limits.)
+2.  On **Cost tracking**, review usage counts (surveys, features, submissions,
+    photos) and quota violations by organization, survey, and collector.
 
 *Success*: Limits are enforced on the server, not only in the client. An
 organizer who hits a limit is told which one.
 
 **ADM-3 Report platform-wide impact**
 
-1.  Open the **Impact** tab of "All users".
+1.  Open the standalone **Impact** page (`/impact`, reached via overflow menu
+    `⋮` → **About** → **Live metrics**) and select **All of Collect One**.
 2.  Review totals from global standard fields, by country, with
     organization-suggested indicators shown separately.
 
@@ -727,18 +800,51 @@ organizer who hits a limit is told which one.
 (fewer than 10 map features, or fewer than 2 organizations in an area) never
 appear.
 
-*Gaps*: A public anonymized dashboard and monthly sponsor digests are planned.
+*Gaps*: A public unauthenticated anonymized dashboard and monthly sponsor
+digests are planned.
+
+**ADM-4 Triage user feedback and export to GitHub**
+
+1.  Open `/admin` and go to the **User feedback** tab.
+2.  Filter reports by date range or review status (`Pending`, `Accepted`,
+    `Rejected`) and inspect diagnostics, UI element IDs, and signed screenshot
+    previews.
+3.  Set review status, priority (`P0`, `P1`, `P2`) for accepted items, and
+    admin notes.
+4.  Choose **Export to GitHub issue** on an accepted report to open a
+    pre-filled GitHub issue with screenshots, email, username, and other PII
+    excluded.
+
+*Success*: Reports submitted from mobile and web appear newest-first for triage,
+and GitHub exports never leak reporter PII.
+
+**ADM-5 Manage mobile client version policy**
+
+1.  Open `/admin` and go to the **Mobile app** tab.
+2.  Set **Latest available version** (`latest_mobile_version`), **Minimum
+    required version** (`min_required_mobile_version`), and an optional **Update
+    URL** (`mobile_update_url`).
+3.  **Save policy**.
+
+*Success*: Mobile clients older than `latest_mobile_version` show a dismissible
+update suggestion, while clients older than `min_required_mobile_version` are
+blocked by the server (`ClientVersionInterceptor`) until updated.
 
 **OPS-1 Run and diagnose a deployment**
 
-1.  Deploy the server with its auth mode, sign-in passlist, administrators,
+1.  Deploy the server with an explicit `AUTH_MODE` (strictly required with no
+    default; `dev` is refused on Cloud Run), sign-in passlist, administrators,
     email provider, and optional Earth Engine and Whisp credentials.
-2.  In development, use the launchpad and the development sign-in dialog to
-    act as an administrator or a regular user.
-3.  Diagnose with the RPC, message, and Spanner debug pages.
+2.  In development, use the loopback-only launchpad (which rejects cross-site
+    requests) and the development sign-in dialog to act as an administrator or a
+    regular user.
+3.  Diagnose with refused-RPC server logging, the RPC, message, and Spanner
+    debug pages, and the mobile app's hidden Debug mode (including its local
+    database inspector).
 
-*Success*: A person outside the passlist cannot sign in. Debug pages and data
-reset are off unless explicitly enabled, and are never on in production.
+*Success*: A person outside the passlist cannot sign in. Web apps enforce a
+strict Content-Security-Policy. Debug pages and data reset are off unless
+explicitly enabled, and are never on in production.
 
 ## Journeys That Cross Personas
 
@@ -769,6 +875,7 @@ against a local server. It covers these journeys today:
 | ORG-6 (plots saved before the survey opens) | `webConsoleSampleDesign.spec.ts` |
 | FLD-4 (reconnect, server back, offline relaunch) | `mobileAppOffline.spec.ts` |
 | Switching the web console's language (part of no journey above) | `webConsoleLanguage.spec.ts` |
+| Content-Security-Policy enforcement (production hosting headers) | `cspViolations.ts` via `fixtures.ts` (asserted on every test) |
 
 <!-- mdformat on -->
 

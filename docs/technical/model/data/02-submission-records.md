@@ -32,6 +32,48 @@ To support reflection-free runtime inspection as well as opaque transport,
 2.  **`bytes raw_payload`**: Serialized protobuf primary record bytes.
 
 ```protobuf
+enum ReviewStatus {
+  REVIEW_STATUS_UNSPECIFIED = 0;
+  REVIEW_STATUS_PENDING = 1;
+  REVIEW_STATUS_APPROVED = 2;
+  REVIEW_STATUS_FLAGGED = 3;
+  REVIEW_STATUS_REJECTED = 4;
+}
+
+message SubmissionFieldEntryDef {
+  string question_name = 1;
+  string question_label = 2;
+  string answer_value = 3;
+}
+
+message SubmissionMediaDef {
+  string file_name = 1;
+  string mime_type = 2;
+  string sha256_hash = 3;
+  int64 duration_millis = 4;
+  int32 width_px = 5;
+  int32 height_px = 6;
+}
+
+message SubmissionGeometryPolygonDef {
+  string id = 1;
+  string submission_id = 2;
+  string entity_id = 3;
+  string layer_id = 4;
+  string form_id = 5;
+  string form_title = 6;
+  string field_path = 7;
+  string question_label = 8;
+  string short_map_badge = 9;
+  string collector_name = 10;
+  reserved 11;  // timestamp_label
+  double area_hectares = 12;
+  int32 vertex_count = 13;
+  reserved 14 to 17;  // normalized_x, normalized_y, width_fraction, height_fraction
+  int64 color_hex = 18;
+  openforis.collectone.v1.common.Geometry geometry = 19;
+}
+
 message SubmissionRecord {
   string submission_id = 1;
   string survey_id = 2;
@@ -46,14 +88,55 @@ message SubmissionRecord {
     bytes raw_payload = 9;
   }
 
-  AuditInfo audit_info = 11;
+  openforis.collectone.v1.common.AuditInfo audit_info = 11;
   bool is_deleted = 12;
   google.protobuf.Timestamp commit_timestamp = 13;
-  // …
+  ReviewStatus review_status = 14;
+  bool is_quarantined = 15;
+  string entity_label = 16;
+  string form_title = 17;
+  string collector_name = 18;
+  string collector_email = 19;
+  reserved 20;  // timestamp_label
+  string target_type_label = 21;
+  string sync_status_key = 22;
+  reserved 23 to 25;  // coordinates_label, normalized_x, normalized_y
+  repeated SubmissionFieldEntryDef field_entries = 26;
+  repeated SubmissionGeometryPolygonDef geometry_polygons = 27;
   google.protobuf.Timestamp client_updated_at = 28;
   google.protobuf.Timestamp server_updated_at = 29;
+  openforis.collectone.v1.forms.GeoPoint location = 30;
+  repeated SubmissionMediaDef media_attachments = 31;
 }
 ```
+
+## QA/QC Review, Media Attachments, and Denormalized Fields
+
+*   **Review & Quarantine (`review_status = 14`, `is_quarantined = 15`)**:
+    Organizers assign QA/QC status (`PENDING`, `APPROVED`, `FLAGGED`, `REJECTED`) and
+    may quarantine a submission (or contributor via `SurveyAcl.quarantined_user_ids`)
+    so it is excluded from consensus rollups and exports.
+*   **Denormalized Preview & Sync Fields (`16–22`, `26–27`)**: `entity_label`,
+    `form_title`, `collector_name`, `collector_email`, `target_type_label`,
+    `sync_status_key`, `field_entries` (`SubmissionFieldEntryDef`), and
+    `geometry_polygons` (`SubmissionGeometryPolygonDef`, carrying canonical
+    `openforis.collectone.v1.common.Geometry` overlays captured inside the form)
+    accelerate list cards, map rendering, and offline previews.
+*   **Collector Location (`location = 30`)**: The collector's WGS 84 GPS fix
+    (`openforis.collectone.v1.forms.GeoPoint` with optional `altitude_meters` and
+    `accuracy_meters`) when recording the submission, or unset when unavailable (such
+    as on web).
+*   **Media Attachments (`media_attachments = 31`)**: `SubmissionMediaDef` lists
+    attached photos, video, audio, or files (`file_name`, `mime_type`, `sha256_hash`,
+    `duration_millis`, `width_px`, `height_px`). Binary bytes themselves are stored in
+    object storage and transferred via `PrepareMediaUpload` / `GetMediaDownloadUrl`.
+*   **Contributor Identity Privacy**: When serving submissions to callers below
+    `SURVEY_ORGANIZER`, the server redacts other contributors' identifying fields
+    (`collector_name`, `collector_email`, `geometry_polygons[].collector_name`,
+    device/SIM/phone fields and `audit_file_uri` in `metadata`, `record.audit_log`,
+    `raw_payload`, and email addresses in `audit_info`) and preserves the stored values
+    on edits. See
+    [Access Control Lists and Quotas](../survey/04-access-control-and-quotas.md#general-access-sharingpolicy-data-visibility-peerdatavisibility-and-organizations).
 
 ## Update Times
 

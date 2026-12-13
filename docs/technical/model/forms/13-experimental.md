@@ -21,16 +21,24 @@ capabilities prior to formal standardization. In ProtoForms, such capabilities
 should be defined through standard Protocol Buffer extensibility mechanisms
 rather than ad-hoc string prefixes:
 
-1.  **Protobuf Extension Ranges**: Fields within the extension range `50000` to
-    `99999` are reserved for experimental, vendor-specific, or local deployment
-    extensions.
+1.  **Protobuf Custom Options**: Because ProtoForms uses `syntax = "proto3"`,
+    proto2 message extension ranges are not available. Schema-level vendor or
+    experimental metadata in downstream `.proto` definitions should use
+    [proto3 custom options](https://protobuf.dev/programming-guides/proto3/#customoptions)
+    extending `google.protobuf.*Options`.
 2.  **Experimental Field Naming**: If experimental fields are introduced into
     draft `.proto` files, they must use the `experimental_` prefix (e.g.
     `experimental_offline_biometrics`).
-3.  **`google.protobuf.Any` Custom Metadata**: Messages such as `FormDef`,
+3.  **`google.protobuf.Any` Custom Metadata**: `FormDef`, `ModelDef`,
     `ControlDef`, and `FieldBinding` include a repeated `google.protobuf.Any
-    custom_extensions` field to allow passing arbitrary typed proto payloads
-    without modifying the core schema.
+    custom_extensions` field to carry arbitrary typed proto payloads without
+    modifying the core schema. *(Implementation note: current client codecs —
+    `ProtoJsonSerializer`, `TextProtoSerializer`, and `XFormsXmlSerializer` —
+    drop `custom_extensions` because expanding `Any` requires a type registry.
+    For XML-level extensions that must round-trip today, use `ForeignAttribute`
+    via `foreign_attributes` on `ModelDef`, `FieldBinding`, `ControlDef`,
+    `GroupDef`, and `RepeatDef`, or `RawXmlElement` via
+    `ViewComponent.raw_element`.)*
 4.  **Graduation to Core**: Once an experimental feature has demonstrated
     interoperability and stability across at least two independent
     implementations, it can be proposed for inclusion as a core field in

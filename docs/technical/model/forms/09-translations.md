@@ -33,20 +33,20 @@ message TranslationCatalog {
 }
 
 message LanguageTranslation {
-  // Language name or BCP-47 tag (e.g., "English", "es-MX", "Français").
+  // Language identifier or BCP-47 tag (e.g., "English", "es-MX", "Français",
+  // "sw"). Also serves as the key for sparse mutation addressing.
   string language = 1;
 
-  // Whether this is the default language when the form is opened.
+  // Whether this is the default initial active language when the form is
+  // opened.
   bool is_default = 2;
 
-  // Map of text ID to localized text and media variants.
+  // Translation table mapping text identifier keys (text_id) to localized
+  // string definitions.
   map<string, LocalizedString> strings = 3;
 
-  // Stable identifier for sparse mutation upserts and deletions (defaults to `language`).
-  string id = 4;
-
-  // Display sort order in the language selector.
-  int32 sort_order = 5;
+  // Display order of this language in the translation catalog (0-based).
+  int32 sort_order = 4;
 }
 
 message LocalizedString {
@@ -70,14 +70,16 @@ Controls in `ViewDef` reference the catalog using `text_id`:
 
 ```protobuf
 message LabelDef {
-  // Inline literal text (used when multi-lingual catalogs are not needed).
+  // Direct static text content (used when multi-lingual translation tables are
+  // not required).
   string text = 1;
 
-  // Text identifier referencing strings in TranslationCatalog (replaces jr:itext()).
+  // Translation dictionary lookup key referencing LocalizedString entries in
+  // ModelDef.translations.
   string text_id = 2;
 
-  // Direct media attachments.
-  MediaRef media = 3;
+  // Dynamic output expressions interpolated into the rendered text string.
+  repeated OutputFragment outputs = 3;
 }
 ```
 
@@ -155,16 +157,11 @@ model {
 
 ## Localized String Variants
 
-| Field            | Form Equivalent | Description                            |
-| ---------------- | --------------- | -------------------------------------- |
-| `value`          | *(none)*        | Default text displayed for question    |
-:                  :                 : labels and hints.                      :
-| `short_value`    | `short`         | Shorter label phrasing for mobile      |
-:                  :                 : summary lists, review pages, or column :
-:                  :                 : headers in exports.                    :
-| `guidance_value` | `guidance`      | In-depth instructions or training      |
-:                  :                 : prompts for data collectors, typically :
-:                  :                 : rendered behind an info/expand toggle. :
+| Field | Form Equivalent | Description |
+| ----- | --------------- | ----------- |
+| `value` | *(none)* | Default text displayed for question labels and hints. |
+| `short_value` | `short` | Shorter label phrasing for mobile summary lists, review pages, or column headers in exports. |
+| `guidance_value` | `guidance` | In-depth instructions or training prompts for data collectors, typically rendered behind an info/expand toggle. |
 
 Multi-media attachments (images, audio prompts, and video clips) can also be
 localized per language by attaching `MediaRef` directly inside

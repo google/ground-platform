@@ -16,18 +16,23 @@
 
 # Audit Records and Provenance
 
-Open Foris Collect One maintains two levels of audit tracking defined in
-`audit_record.proto`:
+Open Foris Collect One maintains two levels of server-side audit tracking across two
+proto files:
 
-1.  **`AuditInfo`**: Resource-level creation and modification timestamps and
-    actor UIDs attached to `SurveyDef`, `EntityRecord`, and `SubmissionRecord`.
-2.  **`AuditRecord`**: Platform-wide append-only audit log entries recording
-    mutations (`CREATE`, `UPDATE`, `SOFT_DELETE`, `RESTORE`, `PUBLISH`) along
-    with attribute-level before-and-after snapshots (`FieldDelta`).
+1.  **`AuditInfo`** (`shared/protos/common/audit_info.proto`, package
+    `openforis.collectone.v1.common`): Resource-level creation and modification
+    timestamps and actor UIDs embedded on `SurveyDef`, `EntityRecord`,
+    `SubmissionRecord`, and library entries (`ConceptDef`, `FormTemplateDef`,
+    `PurposePackDef`).
+2.  **`AuditRecord`** (`shared/protos/data/audit_record.proto`, package
+    `openforis.collectone.v1.data`): Platform-wide append-only audit log entries
+    recording mutations (`CREATE`, `UPDATE`, `SOFT_DELETE`, `RESTORE`, `PUBLISH`)
+    along with attribute-level before-and-after snapshots (`FieldDelta`).
 
 ## Schema Definitions
 
 ```protobuf
+// shared/protos/common/audit_info.proto (openforis.collectone.v1.common)
 message AuditInfo {
   string created_by = 1;
   google.protobuf.Timestamp create_time = 2;
@@ -35,6 +40,7 @@ message AuditInfo {
   google.protobuf.Timestamp last_modify_time = 4;
 }
 
+// shared/protos/data/audit_record.proto (openforis.collectone.v1.data)
 message FieldDelta {
   string old_value = 1;
   string new_value = 2;
@@ -62,8 +68,23 @@ message AuditRecord {
   map<string, FieldDelta> field_deltas = 9;
   string client_platform = 10;
   string client_version = 11;
+  google.protobuf.Timestamp commit_timestamp = 12;
 }
 ```
+
+## Queries, Mutation Logs, and Client Session Audits
+
+*   **Querying audit records**: `DataService.ListAuditRecords`
+    (`shared/protos/data/audit_queries.proto`) lists `AuditRecord` entries in query or
+    delta sync mode scoped by optional `survey_id` and `target_id`.
+*   **Upload queue & idempotency watermarks**: `shared/protos/data/mutation_log.proto`
+    defines `MutationLogRecord` (queried via `DataService.ListMutationLogs` for the
+    unified Uploads queue) and `AppliedMutationWatermark` (returned by
+    `DataService.GetAppliedMutations` per client install and mutation scope to confirm
+    applied offline mutations).
+*   **Client-side question telemetry**: Question-level interaction timing and location
+    breadcrumbs recorded while filling out a form are modeled separately in ProtoForms;
+    see [Client Audit Logs](../forms/17-client-audit-logs.md).
 
 ## Example: `AuditRecord` for a Submission Edit
 

@@ -23,38 +23,38 @@ within a client's sandboxed environment. ProtoForms retains the `jr://`
 ## File Endpoints
 
 File endpoint URIs point to packaged or synchronized assets on the local device
-or runtime sandbox:
+or runtime sandbox, or embed self-contained choice images inline:
 
-| URI Format                               | Description                      |
-| ---------------------------------------- | -------------------------------- |
-| `jr://images/<asset_path>.png`           | Image resource (PNG, JPEG, SVG,  |
-:                                          : WebP)                            :
-| `jr://audio/<asset_path>.mp3`            | Audio clip or voice prompt (MP3, |
-:                                          : AAC, OGG, WAV)                   :
-| `jr://video/<asset_path>.mp4`            | Video resource (MP4, WebM)       |
-| `jr://file-csv/<asset_path>.csv`         | Delimited CSV table resource     |
-| `jr://file-geojson/<asset_path>.geojson` | GeoJSON feature collection for   |
-:                                          : spatial queries                  :
-| `jr://file/<asset_path>.xml`             | Legacy XML resource (supported   |
-:                                          : for backward compatibility)      :
+| URI Format | Description |
+| ---------- | ----------- |
+| `jr://images/<asset_path>.png` | Image resource (PNG, JPEG, GIF, SVG, WebP). |
+| `data:<mimeType>;base64,<base64>` | Inline base64 data URI used by Collect One for self-contained user-authored choice images stored in a form's choice secondary instance. |
+| `jr://audio/<asset_path>.mp3` | Audio clip or voice prompt (MP3, AAC, OGG, WAV). |
+| `jr://video/<asset_path>.mp4` | Video resource (MP4, WebM). |
+| `jr://file-csv/<asset_path>.csv` | Delimited CSV table resource. |
+| `jr://file/<asset_path>.geojson` or `jr://file-geojson/<asset_path>.geojson` | GeoJSON feature collection for spatial queries. |
+| `jr://file/<asset_path>.xml` | Legacy XML resource (supported for backward compatibility). |
 
 In hosted, database-backed survey runtimes (such as Collect One), dataset URIs
 like `jr://file-csv/<id>.csv` and `jr://file-geojson/<id>.geojson` act as
 logical serialization bindings for XForms round-tripping; at runtime,
-expressions referencing `instance('<id>')` resolve directly against the local
-indexed Entity Dataset (`EntityDatasetDef` / `EntityRecord`) without reading
-static files from disk.
+expressions referencing `instance('<id>')` resolve through the
+`SecondaryInstanceProvider` SPI against the form's lookup datasets without
+reading static files from disk. *(Implementation note: `shared/core` currently
+provides `InMemorySecondaryInstanceProvider`; a local SQLite / IndexedDB
+provider backed by `EntityDatasetDef` / `EntityRecord` is planned and not yet
+wired into client runners.)*
 
 ## Virtual Endpoints
 
 Virtual endpoints represent dynamic or computed data structures maintained by
 the form runtime rather than static files on disk:
 
-| URI Format                 | Description                                    |
-| -------------------------- | ---------------------------------------------- |
-| `jr://instance/last-saved` | Resolves to the most recently finalized or     |
-:                            : saved record instance for this form. This is   :
-:                            : commonly referenced in initial calculations or :
-:                            : `EVENT_INSTANCE_FIRST_LOAD` actions to         :
-:                            : auto-fill repetitive fields across consecutive :
-:                            : form entries.                                  :
+| URI Format | Description |
+| ---------- | ----------- |
+| `jr://instance/last-saved` | Resolves to the most recently finalized or saved record instance for this form. Commonly referenced in initial calculations or `EVENT_INSTANCE_FIRST_LOAD` actions to auto-fill repetitive fields across consecutive form entries. |
+
+*(Implementation note: `FormEngine` supports evaluating
+`instance('last-saved')/data/...` when the caller supplies a `"last-saved"`
+table in `SecondaryInstanceProvider`, though client form runners do not yet
+automatically inject the prior saved submission.)*

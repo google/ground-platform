@@ -23,10 +23,16 @@ clients when `AuditConfig` is enabled in `RecordMetadata`. Audit logs track
 data collector interactions, question timing, edits, and location breadcrumbs for
 quality assurance and verification.
 
+> **Implementation status:** The `AuditConfig`, `AuditEvent`, and `AuditLog`
+> protobuf schemas, ProtoJSON/textproto codecs, submission sync mutations, and
+> contributor privacy redaction are implemented. Client-side telemetry
+> recording, `AuditConfig` XForms XML serialization, and CSV export are not yet
+> implemented.
+
 ## Audit Log Protobuf Schema
 
 In ProtoForms, audit trails are represented natively as structured `AuditLog`
-protocol buffers:
+protocol buffers (`shared/protos/forms/audit_log.proto`):
 
 ```protobuf
 syntax = "proto3";
@@ -34,32 +40,38 @@ syntax = "proto3";
 package openforis.collectone.v1.forms;
 
 import "google/protobuf/timestamp.proto";
-
-message AuditLog {
-  repeated AuditEvent events = 1;
-}
+import "shared/protos/forms/types.proto";
 
 message AuditEvent {
-  // Event identifier (e.g. "form_start", "question", "group", "form_exit", "form_save", "form_finalize").
+  // Event identifier (e.g. "form start", "form exit", "question", "group",
+  // "form save", "form finalize").
   string event = 1;
 
-  // Target field path in the primary instance (e.g. "household.person[0].age").
+  // Dot- or slash-separated field path of the active question or group (e.g.
+  // "household.person[0].age").
   string field_path = 2;
 
-  // Timestamp when interaction began.
+  // Timestamp when interaction with this question/group began or focus was
+  // gained.
   google.protobuf.Timestamp start_time = 3;
 
-  // Timestamp when interaction finished or focus changed.
+  // Timestamp when interaction concluded or focus moved to another question.
   google.protobuf.Timestamp end_time = 4;
 
-  // Geospatial coordinate recorded during this event (if location tracking is enabled).
+  // Geospatial coordinate recorded during this event, if location tracking is
+  // active.
   GeoPoint location = 5;
 
-  // Value before edit (if track_changes is enabled in AuditConfig).
+  // Value before edit, recorded if track_changes is enabled in AuditConfig.
   string old_value = 6;
 
-  // Value after edit (if track_changes is enabled in AuditConfig).
+  // Value after edit, recorded if track_changes is enabled in AuditConfig.
   string new_value = 7;
+}
+
+message AuditLog {
+  // Chronological list of recorded audit telemetry events.
+  repeated AuditEvent events = 1;
 }
 ```
 
@@ -75,32 +87,14 @@ export `AuditLog` messages to CSV according to the following conventions:
 
 ### Header Columns
 
-| Column Name | Protobuf Field                        | Description            |
-| ----------- | ------------------------------------- | ---------------------- |
-| `event`     | `AuditEvent.event`                    | Standard event name    |
-:             :                                       : (e.g., `form start`,   :
-:             :                                       : `question`, `group`).  :
-| `node`      | `AuditEvent.field_path`               | Dot-separated field    |
-:             :                                       : path within the        :
-:             :                                       : record.                :
-| `start`     | `AuditEvent.start_time`               | Milliseconds since     |
-:             :                                       : Unix epoch UTC.        :
-| `end`       | `AuditEvent.end_time`                 | Milliseconds since     |
-:             :                                       : Unix epoch UTC.        :
-| `latitude`  | `AuditEvent.location.latitude`        | Latitude in decimal    |
-:             :                                       : degrees (when location :
-:             :                                       : tracking enabled).     :
-| `longitude` | `AuditEvent.location.longitude`       | Longitude in decimal   |
-:             :                                       : degrees (when location :
-:             :                                       : tracking enabled).     :
-| `accuracy`  | `AuditEvent.location.accuracy_meters` | Estimated accuracy in  |
-:             :                                       : meters (when location  :
-:             :                                       : tracking enabled).     :
-| `old-value` | `AuditEvent.old_value`                | Field value at start   |
-:             :                                       : of interaction (when   :
-:             :                                       : change tracking        :
-:             :                                       : enabled).              :
-| `new-value` | `AuditEvent.new_value`                | Field value at end of  |
-:             :                                       : interaction (when      :
-:             :                                       : change tracking        :
-:             :                                       : enabled).              :
+| Column Name | Protobuf Field | Description |
+| ----------- | -------------- | ----------- |
+| `event` | `AuditEvent.event` | Standard event name (e.g., `form start`, `question`, `group`). |
+| `node` | `AuditEvent.field_path` | Dot- or slash-separated field path within the record. |
+| `start` | `AuditEvent.start_time` | Milliseconds since Unix epoch UTC. |
+| `end` | `AuditEvent.end_time` | Milliseconds since Unix epoch UTC. |
+| `latitude` | `AuditEvent.location.latitude` | Latitude in decimal degrees (when location tracking enabled). |
+| `longitude` | `AuditEvent.location.longitude` | Longitude in decimal degrees (when location tracking enabled). |
+| `accuracy` | `AuditEvent.location.accuracy_meters` | Estimated accuracy in meters (when location tracking enabled). |
+| `old-value` | `AuditEvent.old_value` | Field value at start of interaction (when change tracking enabled). |
+| `new-value` | `AuditEvent.new_value` | Field value at end of interaction (when change tracking enabled). |

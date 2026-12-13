@@ -17,20 +17,39 @@
 # Impact Aggregation and Spatial Overlays
 
 Authors: [Gino Miceli](https://github.com/gino-m) \
-Status: Draft for review \
-Last modified: 2026-10-10
+Status: Implemented (partial — shared aggregation and web dashboards shipped; backend job, Spanner tables, and overlays planned) \
+Last modified: 2026-12-13
 
 ## Summary
 
-This document designs the backend that turns Collect One's field data into
-impact figures: a scheduled **aggregation job** that rolls up dictionary-linked
-answers, impact events, and survey outcomes into privacy-safe aggregates, and an
-optional **spatial overlay pipeline** that intersects deduplicated map features
-with authoritative reference layers (protected areas, forest baselines,
-Indigenous and community lands, administrative boundaries, ecosystem integrity)
-using Google Earth Engine. Aggregates power the organization, survey, and global
-impact dashboards described in
+This document specifies how Collect One turns field data into impact figures:
+deterministic **aggregation logic** that rolls up dictionary-linked answers,
+impact events, and survey outcomes into privacy-safe aggregates, a planned
+scheduled **backend aggregation job** storing precomputed rows in Cloud Spanner,
+and a planned optional **spatial overlay pipeline** that intersects deduplicated
+map features with authoritative reference layers (protected areas, forest
+baselines, Indigenous and community lands, administrative boundaries, ecosystem
+integrity) using Google Earth Engine. Aggregates power the organization, survey,
+and global impact dashboards described in
 [Impact Measurement](../../product/impact-measurement.md).
+
+**Current implementation status:**
+
+*   **Shipped:** The shared Kotlin Multiplatform aggregation engine
+    (`:shared:core`, `ImpactAggregator.run`), the `ImpactAggregate` /
+    `GetImpactAggregates` protos, `Organization.exclude_from_platform_aggregates`,
+    and the web console Impact views and PDF summaries (`:shared:web:domain`
+    and `:shared:web:impact`, computing client-side over synced data).
+*   **Temporary backend stub:** `DataService.GetImpactAggregates` currently runs
+    a live `FEATURES`-only sum (`run_id = "run-static-1"`) restricted to
+    platform administrators, survey organizers, and organization managers.
+*   **Planned (not yet implemented):** The scheduled backend aggregation job,
+    Spanner `ImpactAggregateRuns` / `ImpactAggregates` tables, and the Earth
+    Engine spatial overlay pipeline. (Collect One's existing Earth Engine
+    integration in `GeoDataService` serves on-demand map imagery overlays,
+    elevation, population, and Landsat/Sentinel time series for the **Time
+    Series & Imagery** panel — separate from the planned batch impact overlays
+    below.)
 
 The design keeps raw geometries and answers inside each organization's scope,
 publishes only thresholded aggregates beyond it, and leaves hosting, data
@@ -69,14 +88,14 @@ processing terms, and reference-layer licensing as explicit decisions.
 | Map features (current state) | `EntityRecord` (`openforis.collectone.v1.data`) | Geometry, GeoID, property values |
 | Concept links | `SurveyDef.form_concept_links`, `EntityPropertyDefinition.concept_ref` | Which properties carry which concepts |
 | Concept definitions | Organization libraries (`ConceptDef`) | Aggregation rule, privacy class, goals, code lists |
-| Survey context | `SurveyDef` (`organization_id`, `purpose_ids`, `program_ids`, `outcome`, state) | Scope, purposes, outcomes |
-| Organization context | `Organization` (`organization_type`, `country_code`, aggregation opt-out) | Breakdowns and exclusions |
+| Survey context | `SurveyDef` (`organization_id`, `purpose_ids`, `outcome`, closed/archived state) | Scope, purposes, outcomes (`SurveyDef.program_ids` is not currently consumed by `ImpactAggregator`) |
+| Organization context | `Organization` (`country_code`, `exclude_from_platform_aggregates`) | Country fallback and platform opt-out (`Organization.organization_type` is displayed as a UI label in web views and is not consumed by `ImpactAggregator`) |
 | Impact events | `ImpactEvent` | Outcome signals (exports, receipts, closes) |
-| Reference layers | Earth Engine assets (see [Reference Layers](#reference-layers-and-licensing)) | Overlay statistics |
+| Reference layers (planned) | Earth Engine assets (see [Reference Layers](#reference-layers-and-licensing)) | Overlay statistics |
 
 <!-- mdformat on -->
 
-A new boolean, `Organization.exclude_from_platform_aggregates` (field 12),
+`Organization.exclude_from_platform_aggregates` (field 12, implemented)
 records the organization-level opt-out described in the product doc. An
 opted-out organization's surveys are kept out of global, country, and grid cell
 aggregates and organization-suggested indicators; its own survey and
@@ -116,10 +135,26 @@ flowchart LR
   J2 --> O1 --> O2 --> O3 --> J3
 ```
 
-The job runs once per day per deployment, plus on-demand recomputation for a
-single survey (for example, when an organizer opens a dashboard after closing a
-survey). Each run is identified by a `run_id` and a `pipeline_version`; outputs
-are written atomically per scope so dashboards never read a partial run.
+**Planned backend execution:** The scheduled aggregation job is designed to run
+once per day per deployment, plus on-demand recomputation for a single survey
+(for example, when an organizer opens a dashboard after closing a survey). Each
+run is identified by a `run_id` and a `pipeline_version`; outputs are written
+atomically per scope (into the planned Spanner `ImpactAggregateRuns` and
+`ImpactAggregates` tables) so dashboards never read a partial run.
+
+**Current implementation:** The scheduled backend job and Spanner aggregate
+tables are **not yet built**. Today:
+
+*   The web console runs the full shared aggregation logic client-side via
+    `ComputeImpactUseCase` (`:shared:web:domain`) and `ImpactViewModel`
+    (`:shared:web:impact`) over the caller's locally synced data.
+*   `DataService.GetImpactAggregates` (`server/.../service/DataReports.kt`) is a
+    temporary live-computation stub that sums raw entity counts and
+    `area_hectares` across matching surveys **without** GeoID deduplication,
+    concept aggregation, events, outcomes, attribution, or thresholding,
+    returning a single `ImpactAggregate(run_id = "run-static-1",
+    pipeline_version = 1, metric = FEATURES, …)` row restricted to platform
+    administrators, survey organizers, and organization managers.
 
 ## Aggregation Job
 
@@ -158,8 +193,10 @@ are written atomically per scope so dashboards never read a partial run.
 *   Area is the geodesic area of the winning geometry (WGS84; a polygon's
     exterior ring minus its holes; points and lines have none). When the
     geometry is missing or has no area, the feature's precomputed area is
-    used. If the survey links `core.area_ha`, the linked value is reported
-    alongside the computed area for comparison.
+    used. If the survey links `core.area_ha`, it is aggregated as a standard
+    `CONCEPT` (`SUM`, unit `har`) row; neither `ImpactAggregator` nor the web UI
+    special-cases a side-by-side comparison against computed geodesic
+    `FEATURES.area_ha`.
 
 ### Concept Aggregation
 
@@ -173,7 +210,7 @@ Each concept's `aggregation` rule determines the computation:
 | `COUNT_BY_CODE` | Deduplicated features per code-list value (`collectone_code`); a select-multiple value counts once for each of its space-separated codes | One row per code (`feature_count`, `area_ha`), ordered by code |
 | `SHARE_BY_CODE` | As above, divided by features with any value | One row per code; `value` is the share (0–1) |
 | `SUM` | Sum of numeric values over deduplicated features | `value`; `feature_count` and `area_ha` of contributing features |
-| `MEAN` | Mean of numeric values over deduplicated features | `value` (0 without values), `feature_count` |
+| `MEAN` | Mean of numeric values over deduplicated features | `value` (0 without values); `feature_count` and `area_ha` of contributing features |
 | `NONE` | Not aggregated (names, identifiers) | — |
 
 <!-- mdformat on -->
@@ -256,21 +293,22 @@ opt out, count toward the platform-wide distribution.
 
 ### Grid Cells and Thresholding
 
-*   Cell aggregates use S2 cells (reusing the shared S2 implementation in
-    `shared/core`). Proposed levels: **level 10** (cells of roughly 80 km²) for
-    organization dashboards and **level 7** (roughly 5,000 km²) for public
-    views.
+*   Cell aggregates (`CELL` scope) use S2 cells (reusing the shared S2
+    implementation in `shared/core`) and are computed **only at global scope**
+    from global winners (there are no per-organization cell rows). Two levels
+    are used: **level 10** (`fineCellLevel = 10`, roughly 80 km²) and **level
+    7** (`coarseCellLevel = 7`, roughly 5,000 km²).
 *   Each global winner with a geometry falls in the cell containing its
     representative point: a point's position, the mean of a line's vertices, or
     the mean of a polygon's exterior ring vertices (without the closing
     vertex).
-*   A fine (level 10) cell is published beyond the organization only if it
-    covers at least **k = 10 features from at least 2 organizations**, counting
+*   A fine (level 10) cell is published in public/global views whenever it covers
+    at least **k = 10 features from at least 2 organizations**, counting
     each winner's organization (personal surveys share one organization key).
-    Features of unpublished fine cells merge into their level-7 ancestor, which
-    is published under the same thresholds or else emitted as one suppressed
-    row. Published cell feature counts plus suppressed cell features always
-    equal the features with a geometry.
+    Features of unpublished level-10 cells merge upward into their level-7
+    ancestor, which is published under the same thresholds or else emitted as
+    one suppressed row. Published cell feature counts plus suppressed cell
+    features always equal the features with a geometry.
 *   Country aggregates require at least 10 features. A country below the
     threshold has only a suppressed `FEATURES` row.
 *   Suppressed rows have `suppressed` set and zeroed counts; dashboards show
@@ -333,6 +371,19 @@ concept ID and code), organization-suggested rows, `DISTINCT_VALUES`, events
 
 ## Spatial Overlay Pipeline
 
+> **Status: Planned (not yet implemented).** None of the batch spatial overlay
+> pipeline below (transient footprint assets, `reduceRegions` batching, or
+> reference-layer metrics) is implemented yet.
+>
+> **Note on existing Earth Engine integration:** Collect One already uses Google
+> Earth Engine in `server/.../geo/` (`EarthEngineTileClient`,
+> `EarthEngineValueClient`, `ImageryAnalytics`) and `GeoDataService`
+> (`shared/protos/earthengine/expression.proto`) for **on-demand map imagery
+> overlays, Copernicus DEM elevation, WorldPop population, and
+> Landsat/Sentinel time series** in the **Time Series & Imagery** panel. That
+> live per-plot service is separate from the planned batch impact overlay
+> pipeline specified below.
+
 ### Flow
 
 1.  **Footprint table**: after deduplication, the job writes a transient table
@@ -392,16 +443,25 @@ redistribution of derived products.
     organization's scope. Footprints sent to the overlay pipeline carry no
     attributes and are deleted after each run.
 *   **Sensitive data**: `SENSITIVE` concepts never appear outside the owning
-    organization. Patrol routes and threat reports are excluded from public
-    cells regardless of thresholds.
-*   **IPLC data**: IPLC land overlays follow CARE principles; results are shown
-    only to the mapping organization unless it opts in to wider reporting.
+    organization (`ORG_ONLY` concept rows are also omitted from published
+    views). **Planned (not yet implemented in `CellAggregation.kt`):**
+    excluding patrol routes, threat reports, or other sensitive feature types
+    from public S2 `CELL` rows regardless of thresholds. Today,
+    `cellAggregation` counts every located feature from non-opted-out surveys
+    in `CELL` feature totals.
+*   **IPLC data**: IPLC land overlays (planned) follow CARE principles; results
+    are shown only to the mapping organization unless it opts in to wider
+    reporting.
 *   **Opt-out**: honored at every run; opting out
     (`exclude_from_platform_aggregates`) removes the organization from all
     subsequent platform-wide aggregates: global, country, and grid cell rows,
     and organization-suggested indicators.
-*   **Auditability**: each run records inputs counts, skipped links, suppressed
-    cells, and pipeline version, so any published number can be traced.
+*   **Auditability**: `ImpactDiagnostics` records `skippedLinks`,
+    `unnormalizableValues`, `suppressedCellCount`,
+    `suppressedCellFeatureCount`, and `suppressedCountryCount`, while
+    `pipeline_version` (along with `run_id` and `computed_at`) is recorded on
+    `ImpactConfig` and each emitted `ImpactAggregate` row. (Raw input counts are
+    not currently fields of `ImpactDiagnostics`.)
 *   **Published organization numbers**: every organization's `ORGANIZATION`
     scope rows are published to everyone signed in (the web **Impact** page),
     with no opt-out, under these rules: only `CONCEPT` rows of
@@ -413,9 +473,19 @@ redistribution of derived products.
     everyone likewise keep only `AGGREGATE_PUBLIC` concept rows. Unlisted
     organizations' numbers are visible only to their members. Overlay results
     for IPLC lands are not part of published numbers (see above).
-*   **Access**: aggregates inherit the read permissions of their scope
-    (survey ACL, organization membership, or public). Organization members read
-    all of their organization's rows; everyone else reads its published rows.
+*   **Access**:
+    *   **Target design:** Precomputed aggregates inherit the read permissions
+        of their scope (survey ACL, organization membership, or public):
+        organization members read all of their organization's rows, and everyone
+        else reads its published rows.
+    *   **Current implementation:** The temporary
+        `DataService.GetImpactAggregates` stub restricts access via
+        `ReportAccess` to **platform administrators, survey organizers, and
+        organization managers only** (regular members and signed-in non-members
+        cannot read organization or published aggregates from the backend RPC
+        yet). In the web console (`#impact`), member and published views are
+        currently computed client-side in `ImpactViewModel` over the data
+        already synced to the caller's session.
 
 ## Hosting Options
 
@@ -437,16 +507,29 @@ deployment once hosting, terms, and licenses are settled.
 
 *   Aggregation rules, deduplication, scope rules, thresholding, and the
     attribution score are implemented as pure Kotlin Multiplatform functions in
-    `shared/core` (`ImpactAggregator.run` in
-    `org.openforis.collectone.core.impact`), used by both the backend job (JVM)
-    and the web console, so dashboards match across environments. A run is
-    deterministic (same input, same rows in the same order) and runs in
+    `:shared:core` (`ImpactAggregator.run` in
+    `org.openforis.collectone.core.impact`), shared between the web console and
+    the planned backend job (JVM), so dashboards match across environments. A
+    run is deterministic (same input, same rows in the same order) and runs in
     O(n log n) in the number of features, so clients can recompute on every
-    change. The web console (`shared/web`, `ComputeImpactUseCase`)
-    recomputes shortly after its data changes and backs the survey,
-    organization, and platform-wide Impact views and PDF summaries with it.
-*   Golden fixtures: the clients' sample surveys (Kenya coffee, EUDR
-    plots, restoration monitoring) with expected aggregates at each scope.
+    change. In the web console:
+    *   **`:shared:web:domain`** provides `ComputeImpactUseCase`,
+        `ImpactInputBuilder`, `ImpactIndicators`, and `ImpactDiagnosticNotes`.
+        Note that `ImpactInputBuilder` currently filters to geospatial map
+        features (`geometryType != null`, excluding tabular rows) and passes
+        each feature's representative point (`ImpactGeometry.Point`) plus its
+        precomputed `areaHectares` rather than full polygon outlines.
+    *   **`:shared:web:impact`** provides `ImpactViewModel` (recomputing with a
+        300 ms debounce and supporting a member/published preview toggle), the
+        `#impact` dashboard views (`ImpactDashboardPage`, `ImpactOverviewPane`,
+        `ImpactPublishingNotices`), and PDF summaries (`ImpactPdfReports`).
+*   Golden and sample-store tests:
+    *   `ImpactGoldenTest` in `:shared:core` verifies expected rows across all
+        scopes (`SURVEY`, `ORGANIZATION`, `COUNTRY`, `GLOBAL`, `CELL`) using a
+        synthetic 3-survey fixture (`kenya-eudr`, `buyer-audit`, and an
+        opted-out `private-monitoring` survey).
+    *   `ComputeImpactUseCaseTest` in `:shared:web:domain` tests end-to-end
+        computation against the seeded sample store.
 *   Property tests (seeded random inputs): deduplication is idempotent (copying
     every GeoID feature into another survey of the same organization leaves
     organization and platform-wide feature rows unchanged); totals never
@@ -454,18 +537,27 @@ deployment once hosting, terms, and licenses are settled.
     cell features equal the located features); opted-out organizations never
     appear in global outputs (removing their surveys leaves global, country,
     and cell rows unchanged).
-*   Overlay pipeline: integration tests against small synthetic layers, plus a
-    dry-run mode that reports quotas and batch sizes without writing results.
+*   Overlay pipeline (planned, not yet implemented): integration tests against
+    small synthetic layers, plus a dry-run mode that reports quotas and batch
+    sizes without writing results.
 
 ## Rollout
 
-1.  Implement shared aggregation logic and golden tests in `shared/core`.
-2.  Ship the aggregation job (no overlays) and survey and organization
-    dashboards.
-3.  Settle hosting, data processing terms, and licenses; enable overlays in
-    the reference deployment.
-4.  Enable thresholded global and public views, including published
-    organization numbers on the Impact page.
+1.  **Done:** Implement shared aggregation logic, `ImpactAggregate` /
+    `GetImpactAggregates` protos, `Organization.exclude_from_platform_aggregates`,
+    and golden/property tests in `:shared:core`.
+2.  **Partial:** Survey, organization, and global Impact dashboards plus PDF
+    summaries are shipped in `:shared:web:domain` and `:shared:web:impact`
+    (computed client-side). The scheduled backend aggregation job, Spanner
+    `ImpactAggregateRuns` / `ImpactAggregates` tables, and full
+    `DataService.GetImpactAggregates` RPC remain **planned**.
+3.  **Planned:** Settle hosting, data processing terms, and licenses; build and
+    enable the Earth Engine spatial overlay pipeline in the reference
+    deployment.
+4.  **Partial:** Thresholded global/public views and published organization
+    numbers (with member/published preview toggle) are shipped client-side in
+    `:shared:web:impact`; cross-organization public views for non-members
+    depend on the planned backend precomputed aggregates (Step 2).
 
 ## Open Questions
 
