@@ -110,14 +110,6 @@
   <string name="app_geo_id_label">GeoID: %1$s</string>
   <!-- Fallback title of a data collection form that has no title. -->
   <string name="app_data_collection_form_fallback_title">แบบฟอร์มเก็บข้อมูล</string>
-  <!-- Form context banner for a submission without a map feature. %1$s = GPS coordinates. -->
-  <string name="app_standalone_field_log_with_location">บันทึกภาคสนามแบบอิสระ • %1$s</string>
-  <!-- Form context banner prompting to pick a map feature. %1$s = map feature type (e.g. Coffee parcel), %2$s = map layer name or “Required”. -->
-  <string name="app_select_target_with_dataset">เลือก %1$s (%2$s)</string>
-  <!-- Fallback name of a map feature type when the form doesn't define one. -->
-  <string name="app_target_type_fallback">ฟีเจอร์</string>
-  <!-- Marks a step or field as required. -->
-  <string name="app_required">จำเป็นต้องระบุ</string>
   <!-- Title of the screen shown after a form is submitted. -->
   <string name="app_submission_saved_title">การเก็บข้อมูลเสร็จสมบูรณ์</string>
   <!-- Body of the screen shown after a form is submitted: the data is stored locally and uploads on its own. -->
@@ -143,20 +135,7 @@
   <!-- Empty search result. %1$s = map layer name in lowercase. -->
   <string name="app_no_matching_dataset">ไม่พบ %1$s ที่ตรงกัน</string>
   <string name="app_no_dataset_items_yet">ยังไม่มี %1$s</string>
-  <!-- Button to continue the form with the selected map feature. %1$s = map feature name. -->
-  <string name="app_continue_with_entity">ดำเนินการต่อด้วย %1$s</string>
-  <!-- Disabled button label. %1$s = map feature type in lowercase. -->
-  <string name="app_select_target_to_continue">เลือก %1$s เพื่อดำเนินการต่อ</string>
-  <!-- Number of submissions for a map feature. -->
-  <plurals name="app_submission_count">
-    <item quantity="other">การส่งข้อมูล %1$d รายการ</item>
-  </plurals>
-  <!-- Badge on the selected map feature option. -->
-  <string name="app_selected_check">เลือกแล้ว ✓</string>
-  <!-- Chip label to select a map feature option. -->
-  <string name="app_select">เลือก</string>
   <!-- Badge: data was already collected for this map feature. -->
-  <string name="app_completed">เสร็จสิ้นแล้ว</string>
   <string name="app_public_data_banner">แบบสำรวจข้อมูลสาธารณะ: ทุกคนสามารถดูคำตอบ รูปภาพ และตำแหน่งได้ กรุณาอย่าใส่ข้อมูลส่วนบุคคลหรือข้อมูลที่ละเอียดอ่อน</string>
   <!-- Title of the consent dialog for a public data survey. -->
   <string name="app_consent_public_title">ข้อมูลในแบบสำรวจนี้เป็นข้อมูลสาธารณะ</string>
@@ -193,7 +172,6 @@
   <!-- Field label: the map feature's GeoID registry identifier. -->
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
-  <string name="app_details_properties">คุณสมบัติ</string>
   <string name="app_details_other_properties">คุณสมบัติอื่นๆ</string>
   <string name="app_details_show_all_properties">แสดงทั้งหมด (%1$d)</string>
   <string name="app_details_show_fewer_properties">แสดงน้อยลง</string>
@@ -207,18 +185,8 @@
   <string name="app_share_pdf">แชร์ PDF</string>
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">ดู PDF</string>
-  <!-- Short chip label to stop navigating to a map feature. -->
-  <string name="app_stop_navigation_short">หยุดนำทาง</string>
   <!-- Label to start straight-line navigation to a location. -->
   <string name="app_navigate">นำทาง</string>
-  <!-- Action that shows the map feature's QR code. -->
-  <string name="app_qr_code">รหัส QR</string>
-  <!-- Chip label: number of media uploads not yet sent. -->
-  <plurals name="app_pending_uploads">
-    <item quantity="other">รออัปโหลด %1$d รายการ</item>
-  </plurals>
-  <!-- Chip label opening the uploads list. %1$d = number of uploads. -->
-  <string name="app_uploads_count">การอัปโหลด (%1$d)</string>
   <!-- Section heading above the buttons that open data collection forms. -->
   <string name="app_collect_data">เก็บข้อมูล</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
@@ -283,8 +251,6 @@
   <string name="app_clear_search_title_case">ล้างการค้นหา</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">ยุบแผงรายการกลับไปที่แผนที่</string>
-  <!-- Accessibility label. -->
-  <string name="app_expand_list_sheet">ขยายแผงรายการที่ค้นหาได้</string>
   <!-- Accessibility label of the offline icon. -->
   <string name="app_device_offline">อุปกรณ์ออฟไลน์</string>
   <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
@@ -307,8 +273,6 @@
   <string name="app_places_heading">สถานที่</string>
   <!-- Accessibility label. -->
   <string name="app_fly_to_place">ไปยังสถานที่บนแผนที่</string>
-  <!-- Chip label to stop navigating to a place. -->
-  <string name="app_stop_navigation">หยุดนำทาง</string>
   <!-- %1$s = search query. -->
   <string name="app_no_local_layers_match">ไม่มีชั้นข้อมูลแผนที่ในเครื่องที่ตรงกับ “%1$s” การค้นหาสถานที่ใช้งานไม่ได้ขณะออฟไลน์</string>
   <!-- %1$s = search query. -->
@@ -317,8 +281,6 @@
   <string name="app_no_map_features_yet">ยังไม่มีฟีเจอร์แผนที่</string>
   <!-- Accessibility label of the overflow menu. -->
   <string name="app_more_submission_actions">การดำเนินการเพิ่มเติมสำหรับการส่งข้อมูล</string>
-  <!-- Accessibility label of the share icon. -->
-  <string name="app_share_submission_pdf">แชร์ PDF ของการส่งข้อมูล</string>
   <!-- %1$s = form version. -->
   <string name="app_schema_version">สคีมา: %1$s</string>
   <!-- %1$s = name of the person who collected the data. -->
@@ -524,7 +486,6 @@
   <string name="app_unit_terabyte">TB</string>
   <string name="app_gnss_accuracy">±%1$s</string>
   <string name="app_wayfinding_badge">%1$s • %2$s</string>
-  <string name="app_risk_analysis_title">การวิเคราะห์ความเสี่ยง</string>
   <string name="app_risk_analysis_whisp_intro">การคัดกรองความเสี่ยงการตัดไม้ทำลายป่าและการใช้ที่ดินด้วย Open Foris Whisp</string>
   <string name="app_risk_level_high">ความเสี่ยงสูง</string>
   <string name="app_risk_level_more_info">ต้องการข้อมูลเพิ่มเติม</string>

@@ -160,10 +160,6 @@ class FormRunnerViewModel(
   val canGoBack: Boolean
     get() = currentStepIndex > 0
 
-  /** Returns true if there is a subsequent screen after [currentStepIndex]. */
-  val canGoNext: Boolean
-    get() = currentStepIndex < steps.lastIndex
-
   /** Validation errors applicable to the controls on the [currentStep]. */
   val currentStepErrors: List<ValidationError>
     get() =
@@ -663,9 +659,5 @@ class FormRunnerViewModel(
      * mobile wizard screens; see [FormWizardSteps.buildSteps].
      */
     fun buildSteps(state: FormState): List<FormWizardStep> = FormWizardSteps.buildSteps(state)
-
-    /** Short preview of [control]'s answer; see [FormWizardSteps.formatControlPreview]. */
-    fun formatControlPreview(control: ComponentState.ControlState): FormUiText? =
-      FormWizardSteps.formatControlPreview(control)
   }
 }

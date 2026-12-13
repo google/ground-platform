@@ -69,7 +69,6 @@ class FormEditorViewModel(
   TemplateActions {
 
   private data class PanelsState(
-    val isXmlViewerOpen: Boolean = false,
     val isAdvancedExpanded: Boolean = false,
     val sidePanelWidthDp: Float = FormEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
   )
@@ -116,7 +115,6 @@ class FormEditorViewModel(
           selectedSectionId = editing.selectedSectionId,
           selectedLanguage = editing.selectedLanguage,
           previewTarget = editing.previewTarget,
-          isXmlViewerOpen = panelState.isXmlViewerOpen,
           isAdvancedExpanded = panelState.isAdvancedExpanded,
           sidePanelWidthDp = panelState.sidePanelWidthDp,
           undoStack = editing.undoRedo.undoStack,
@@ -174,10 +172,6 @@ class FormEditorViewModel(
   override fun selectLanguage(language: String) {
     val trimmed = language.trim()
     draftEditing.updateFormEditing(formKey) { it.copy(selectedLanguage = trimmed.ifEmpty { null }) }
-  }
-
-  override fun setXmlViewerOpen(open: Boolean) {
-    panels.update { it.copy(isXmlViewerOpen = open) }
   }
 
   override fun setAdvancedExpanded(expanded: Boolean) {

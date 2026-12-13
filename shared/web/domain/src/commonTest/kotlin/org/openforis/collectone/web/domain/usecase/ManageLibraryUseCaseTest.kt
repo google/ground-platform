@@ -92,7 +92,8 @@ class ManageLibraryUseCaseTest {
     // A new translation increments the version; a status-only change doesn't.
     f.useCase.saveConcept(saved.copy(label = saved.label.with("sw", "Siku za kukausha")))
     assertEquals(2, f.libraries.getLibrary(kfs).concept(concept.id)!!.version)
-    f.useCase.setConceptStatus(kfs, concept.id, LibraryStatus.STABLE)
+    val translated = f.libraries.getLibrary(kfs).concept(concept.id)!!
+    f.useCase.saveConcept(translated.copy(status = LibraryStatus.STABLE))
     val stable = f.libraries.getLibrary(kfs).concept(concept.id)!!
     assertEquals(LibraryStatus.STABLE, stable.status)
     assertEquals(2, stable.version)
@@ -211,12 +212,23 @@ class ManageLibraryUseCaseTest {
     val templateId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_member_plot_audit"
     val packId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_certification_audit"
     assertEquals(ManageLibraryUseCase.TitleError.TITLE_REQUIRED, f.useCase.titleError(" "))
-    f.useCase.renameTemplate(kfs, templateId, " Plot audit ", "New description")
+    f.useCase.updateTemplateDetails(kfs, templateId, " Plot audit ", "New description")
     val renamed = f.libraries.getLibrary(kfs).formTemplate(templateId)!!
     assertEquals("Plot audit", renamed.title.text)
     assertEquals("New description", renamed.description.text)
 
-    f.useCase.renamePurposePack(kfs, packId, "Certification", "")
+    val existingPack = f.libraries.getLibrary(kfs).purposePack(packId)!!
+    f.useCase.savePurposePack(
+      f.useCase.editedPurposePack(
+        pack = existingPack,
+        title = "Certification",
+        description = "",
+        icon = existingPack.icon,
+        pillar = existingPack.pillar,
+        status = existingPack.status,
+        formTemplateIds = existingPack.formTemplateIds,
+      )
+    )
     assertEquals("Certification", f.libraries.getLibrary(kfs).purposePack(packId)!!.title.text)
 
     // Deleting a template removes it from the organization's packs.

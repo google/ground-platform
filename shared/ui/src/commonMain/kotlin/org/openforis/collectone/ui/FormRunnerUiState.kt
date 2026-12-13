@@ -60,10 +60,6 @@ data class FormRunnerUiState(
   val canGoBack: Boolean
     get() = currentStepIndex > 0
 
-  /** Returns true if there is a subsequent screen after [currentStepIndex]. */
-  val canGoNext: Boolean
-    get() = currentStepIndex < steps.lastIndex
-
   /** Validation errors applicable to the controls on the [currentStep]. */
   val currentStepErrors: List<ValidationError>
     get() =
@@ -81,12 +77,6 @@ data class FormRunnerUiState(
    */
   val isCurrentStepWaitingForLocationCapture: Boolean
     get() = isWaitingForGeometryCapture(currentStep, variant)
-
-  /**
-   * Whether the [currentStep] is an optional question (all its input controls are not required).
-   */
-  val isCurrentStepOptional: Boolean
-    get() = isStepOptional(currentStep)
 
   private fun errorsForControl(control: ComponentState.ControlState): List<ValidationError> =
     when (val status = control.fieldState.validationStatus) {

@@ -81,7 +81,6 @@ private val DenseChoiceRowMetrics =
 internal fun ChoiceCardRow(
   option: ResolvedChoiceOption,
   isSelected: Boolean,
-  @Suppress("UnusedParameter") isMultiSelect: Boolean,
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme

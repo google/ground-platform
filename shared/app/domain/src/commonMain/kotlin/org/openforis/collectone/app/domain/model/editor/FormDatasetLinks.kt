@@ -156,7 +156,6 @@ object FormDatasetLinks {
   fun syncedWithForm(
     dataset: EntityDataset,
     form: EditorForm,
-    @Suppress("UNUSED_PARAMETER") previous: EditorForm? = null,
   ): EntityDataset {
     val kind = datasetKindFor(form)
     val formProps = formProperties(form, kind)

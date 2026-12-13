@@ -79,11 +79,6 @@ data class GroupedColumnsLayout<T>(
   fun firstExpandedSlotIndex(groupId: String): Int = displaySlots.indexOfFirst {
     it is GroupedTableColumn.Single && it.groupId == groupId
   }
-
-  /** Returns the index in [displaySlots] of the collapsed slot for [groupId], or `-1`. */
-  fun collapsedSlotIndex(groupId: String): Int = displaySlots.indexOfFirst {
-    it is GroupedTableColumn.CollapsedGroup && it.group.id == groupId
-  }
 }
 
 /**

@@ -29,10 +29,8 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.labelPositionOr
 import org.openforis.collectone.app.domain.model.scaleBarLength
 import org.openforis.collectone.app.domain.model.sum
-import org.openforis.collectone.app.domain.model.typeNounOf
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.app.ui.text.featureTypeText
 import org.openforis.collectone.map.LngLatBounds
 
 /**
@@ -92,38 +90,9 @@ data class SurveyMapUiState(
   /** What the saved layers of imagery [type] take on the device. */
   fun savedSize(type: OfflineImageryType): DataSize = savedAreas(type).mapNotNull { it.size }.sum()
 
-  /** Whether online Places search is currently available (`isOnline`). */
-  val isPlacesSearchAvailable: Boolean
-    get() = selection.isOnline
-
   /** Horizontal GNSS accuracy in the user's unit system, or `null` when no accuracy is known. */
   val gnssAccuracy: Measurement?
     get() = camera.gnssAccuracyMeters?.let(camera.unitSystem::gnssAccuracy)
-
-  /**
-   * Formatted zoom level badge (e.g. `"15.3z"`): the active survey's [SurveyMapAnchor.zoom] plus
-   * [SurveyMapCameraState.mapZoomDelta], clamped to 2–19 and rounded to tenths.
-   */
-  val effectiveMapZoomLabel: String
-    get() {
-      val rawZoom = (survey.anchor.zoom.toFloat() + camera.mapZoomDelta).coerceIn(2.0f, 19.0f)
-      val tenths = (rawZoom * 10f + 0.5f).toInt()
-      return "${tenths / 10}.${tenths % 10}z"
-    }
-
-  /** Total horizontal world-to-viewport shift keeping the user centered while following. */
-  val mapWorldToScreenShiftX: Float
-    get() = (0.50f - camera.userGpsNormalizedX) + camera.mapPanOffsetX
-
-  val mapWorldToScreenShiftY: Float
-    get() = (0.50f - camera.userGpsNormalizedY) + camera.mapPanOffsetY
-
-  /** Normalized screen position of the user's GPS blue dot (`0.50f` when centered). */
-  val userScreenNormalizedX: Float
-    get() = 0.50f + camera.mapPanOffsetX
-
-  val userScreenNormalizedY: Float
-    get() = 0.50f + camera.mapPanOffsetY
 
   /**
    * A cluster's feature count with [SurveyMapDataState.activeEntitiesCountNoun], e.g. `"5 coffee
@@ -131,10 +100,6 @@ data class SurveyMapUiState(
    */
   fun clusterCountText(featureCount: Int): UiText =
     survey.activeEntitiesCountNoun.countText(featureCount)
-
-  /** Type of the map feature with [entityId] (e.g. `"Coffee Parcel"`). */
-  fun entityTypeText(entityId: String?): UiText =
-    featureTypeText(survey.entities.typeNounOf(entityId))
 
   /**
    * Maximum camera zoom used when framing [entity]: zooms closer for polygon plots with sub-plots

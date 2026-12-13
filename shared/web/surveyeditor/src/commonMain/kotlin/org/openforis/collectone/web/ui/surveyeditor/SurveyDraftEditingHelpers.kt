@@ -82,11 +82,6 @@ internal fun observeDefaultNames(
     ?.distinctUntilChanged()
     ?.map(loadDefaultNames) ?: flowOf(EditorDefaultNames.ENGLISH)
 
-internal fun SurveyDraftEditingSession.isReadOnlyState(
-  lifecycleState: SurveyLifecycleState
-): Boolean =
-  lifecycleState == SurveyLifecycleState.CLOSED || lifecycleState == SurveyLifecycleState.ARCHIVED
-
 internal fun resolveLibraryContextFor(
   details: SurveyDetails,
   organizations: List<Organization>,

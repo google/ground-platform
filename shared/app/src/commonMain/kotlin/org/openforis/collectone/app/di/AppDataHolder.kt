@@ -42,7 +42,6 @@ import org.openforis.collectone.app.client.storage.defaultDeviceStorageClient
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
-import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.sync.BackendErrorMonitor
@@ -67,31 +66,18 @@ import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.MediaCacheInfo
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
-import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
-import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.domain.repository.TransactionRunner
-import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
-import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
-import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.app.domain.usecase.EstimateDeviceStorageUseCase
-import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
-import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.SearchPlacesUseCase
-import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 
 /**
@@ -144,17 +130,12 @@ class AppDataHolder(
   val userDataServiceUrl: String?
     get() = config.userDataServiceUrl
 
-  /** See [AppConfig.syncDownloadedSurveysOnly]. */
-  val syncDownloadedSurveysOnly: Boolean
-    get() = config.syncDownloadedSurveysOnly
-
   /** See [AppConfig.enableSyncEngine]. */
   val enableSyncEngine: Boolean
     get() = config.enableSyncEngine
 
   val authClient: AuthClient = koin.get()
   val grpcClient: CollectOneGrpcClient? = koin.getOrNull()
-  val grpcSyncDataSource: GrpcSyncDataSource? = koin.getOrNull()
   val connectivityRepository: ConnectivityRepository = koin.get()
   val pushSubscriptionClient: PushSubscriptionClient = koin.get()
   /**
@@ -171,33 +152,18 @@ class AppDataHolder(
   val settingsRepository: SettingsRepository = koin.get()
   val placeRepository: PlaceRepository = koin.get()
   val organizationRepository: OrganizationRepository = koin.get()
-  val libraryRepository: LibraryRepository = koin.get()
-  /** Finds public and link-shared surveys to download; null without a user data service. */
-  val surveyDirectoryRepository: SurveyDirectoryRepository? = koin.getOrNull()
   val locationRepository: LocationRepository = koin.get()
   val authRepository: AuthRepository = koin.get()
   val clientVersionRepository: ClientVersionRepository = koin.get()
   val feedbackRepository: FeedbackRepository = koin.get()
   val initialSyncRepository: InitialSyncRepository = koin.get()
   val surveyEditorRepository: SurveyEditorRepository = koin.get()
-  val transactionRunner: TransactionRunner = koin.get()
   val impactEventRepository: ImpactEventRepository = koin.get()
-  /** Tile URLs of Earth Engine imagery overlays, when connected to the user data service. */
-  val overlayTileUrlRepository: OverlayTileUrlRepository? = koin.getOrNull()
   /** Redeems survey and organization invitations with the user data service. */
   val inviteRepository: InviteRepository = koin.get()
-  val recordImpactEventUseCase: RecordImpactEventUseCase = koin.get()
-  val exportSurveyDataUseCase: ExportSurveyDataUseCase = koin.get()
-  val resolveFormDefForLaunchUseCase: ResolveFormDefForLaunchUseCase = koin.get()
   val launchFormUseCase: LaunchFormUseCase = koin.get()
   val completeFormSubmissionUseCase: CompleteFormSubmissionUseCase = koin.get()
-  val syncMutationsUseCase: SyncMutationsUseCase = koin.get()
-  val createSurveyUseCase: CreateSurveyUseCase = koin.get()
-  val resolveLibraryUseCase: ResolveLibraryUseCase = koin.get()
-  val computeWayfindingNavigationUseCase: ComputeWayfindingNavigationUseCase = koin.get()
-  val clusterMapFeaturesUseCase: ClusterMapFeaturesUseCase = koin.get()
   val searchPlacesUseCase: SearchPlacesUseCase = koin.get()
-  val estimateDeviceStorageUseCase: EstimateDeviceStorageUseCase = koin.get()
   /** Delivers generated PDFs (records and receipts) on this platform. */
   val pdfExportClient: PdfExportClient = koin.get()
 
@@ -224,7 +190,7 @@ class AppDataHolder(
     get() = userDataSync.lastSyncedAt
 
   /** Surfaces backend errors to the UI; see [BackendErrorMonitor]. */
-  val backendErrors: BackendErrorMonitor = koin.get()
+  private val backendErrors: BackendErrorMonitor = koin.get()
 
   /** See [BackendErrorMonitor.error]. */
   val backendError: StateFlow<BackendOperationError?>

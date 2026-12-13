@@ -13,15 +13,11 @@
  */
 package org.openforis.collectone.web.ui.formeditor
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.app.domain.model.editor.withModificationFrom
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
@@ -42,11 +38,6 @@ internal fun SurveyDraftEditingRepository.datasetsForForm(formKey: String): List
 
 internal fun SurveyDraftEditingRepository.formEditing(formKey: String): FormEditingState =
   session.value.forms[formKey] ?: FormEditingState()
-
-internal fun SurveyDraftEditingRepository.observeFormEditing(
-  formKey: String
-): Flow<FormEditingState> =
-  session.map { it.forms[formKey] ?: FormEditingState() }.distinctUntilChanged()
 
 internal fun SurveyDraftEditingRepository.activeLanguage(
   formKey: String,
@@ -78,17 +69,6 @@ internal fun SurveyDraftEditingRepository.mutateForm(
     else edit.copy(draft = edit.draft.withForm(formKey) { updatedForm })
   }
 }
-
-/**
- * Applies [transform] to the survey draft on behalf of Form [formKey], for Form settings stored
- * outside the Form itself (such as the label of the dataset it adds to), and atomically records the
- * resulting mutation on that Form's undo history. Ignored while read-only or when [transform]
- * changes nothing.
- */
-internal fun SurveyDraftEditingRepository.mutateDraftForForm(
-  formKey: String,
-  transform: (SurveyEditorDraft) -> SurveyEditorDraft,
-) = editForForm(formKey) { it.copy(draft = transform(it.draft)) }
 
 /** Replaces question [key] in Form [formKey] with [transform] of it. */
 internal fun SurveyDraftEditingRepository.updateFormQuestion(

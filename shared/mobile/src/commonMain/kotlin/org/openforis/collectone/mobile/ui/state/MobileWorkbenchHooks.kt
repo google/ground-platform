@@ -24,9 +24,6 @@ interface MobileWorkbenchHooks {
   /** The app made survey [surveyId] active (the workbench loads its primary form). */
   fun onSurveyActivated(surveyId: String)
 
-  /** Cycles the mock sync status of map feature [entityId] from its sync status badge. */
-  fun cycleEntitySyncStatus(entityId: String)
-
   /** Cycles the mock sync status of submission [submissionId] from its sync status badge. */
   fun cycleSubmissionSyncStatus(submissionId: String)
 

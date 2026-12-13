@@ -28,7 +28,6 @@ import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
-import org.openforis.collectone.web.ui.surveyeditor.care.CareGovernanceRubric
 
 /** The English labels of the Survey Creation Wizard's choices and readiness summary. */
 class WizardTextTest {
@@ -44,17 +43,6 @@ class WizardTextTest {
     assertEquals(
       listOf("Overview", "Purpose", "Survey area", "Map features", "Forms", "Sharing"),
       english(CreateSurveyWizardStep.entries.map { it.labelRes }),
-    )
-    assertEquals(
-      listOf(
-        "Title, organization, languages, and start method",
-        "Survey goal, purpose pack, and reporting programs",
-        "Study boundary and offline/web basemap imagery",
-        "Primary map layer, sample plots, or imported features",
-        "Questionnaires, library concepts, and export mapping",
-        "Access, CARE data sovereignty, and impact readiness",
-      ),
-      english(CreateSurveyWizardStep.entries.map { it.subtitleRes }),
     )
   }
 
@@ -80,14 +68,6 @@ class WizardTextTest {
       listOf("Field survey", "Visual classification", "Both"),
       english(SurveyCollectionMode.entries.map { it.labelRes }),
     )
-    assertEquals(
-      listOf(
-        "Mobile offline/online field data collection by data collectors on the ground.",
-        "Desk-based visual classification of sample plots over satellite and basemap imagery.",
-        "Combined desk-based visual classification and mobile field data collection.",
-      ),
-      english(SurveyCollectionMode.entries.map { it.summaryRes }),
-    )
   }
 
   @Test
@@ -107,44 +87,6 @@ class WizardTextTest {
         "Upload pre-defined plot boundaries, parcels, or points from a file.",
       ),
       english(WizardMapFeatureSource.entries.map { it.descriptionRes }),
-    )
-  }
-
-  @Test
-  fun careGovernanceCriteria() {
-    val criteria = CareGovernanceRubric.DEFAULT_CRITERIA
-    assertEquals(listOf("C", "A", "R", "E", "FPIC"), criteria.map { it.code })
-    assertEquals(
-      listOf(
-        "Collective Benefit",
-        "Authority to Control",
-        "Responsibility",
-        "Ethics",
-        "Free, Prior and Informed Consent",
-      ),
-      english(criteria.map { it.title }),
-    )
-    assertEquals(
-      listOf(
-        "CARE & FAO Indigenous Data Policy",
-        "CARE & FAO VGGT Tenure Governance",
-        "CARE Principles",
-        "CARE Principles",
-        "FAO FPIC Manual",
-      ),
-      english(criteria.map { it.standard }),
-    )
-    assertEquals(
-      listOf(
-        "Ecosystem and community indicators use shared library concepts for community-owned " +
-          "evidence.",
-        "Access is Restricted so community stewards control who can view or collect survey " +
-          "records.",
-        "Peer visibility is limited to each contributor's own submissions plus survey organizers.",
-        "Sensitive community data is protected from unapproved external aggregation.",
-        "Explicit collector/participant consent is required before recording field data.",
-      ),
-      english(criteria.map { it.description }),
     )
   }
 

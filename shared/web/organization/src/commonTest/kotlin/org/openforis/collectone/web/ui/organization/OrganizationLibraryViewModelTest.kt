@@ -91,7 +91,9 @@ class OrganizationLibraryViewModelTest {
     val library = f.library
     assertFalse(library.canEdit)
     assertTrue(library.formTemplates.none { it.canEdit || it.canHide })
-    assertNotNull(f.libraryViewModel.renameTemplate(mekong, "eudr_plot_registration", "Mine", ""))
+    assertNotNull(
+      f.libraryViewModel.updateTemplateDetails(mekong, "eudr_plot_registration", "Mine", "")
+    )
     f.libraryViewModel.setGlobalEntryHidden(mekong, "eudr_plot_registration", true)
     assertTrue(f.library.formTemplates.none { it.isHidden })
   }
@@ -157,11 +159,11 @@ class OrganizationLibraryViewModelTest {
     f.viewModel.openOrganization(f.kfs.id)
     assertEquals(
       organizationMessage(Res.string.org_error_enter_title),
-      f.libraryViewModel.renameTemplate(f.kfs.id, templateId, " ", ""),
+      f.libraryViewModel.updateTemplateDetails(f.kfs.id, templateId, " ", ""),
     )
-    assertNull(f.libraryViewModel.renameTemplate(f.kfs.id, templateId, "Plot audit", ""))
+    assertNull(f.libraryViewModel.updateTemplateDetails(f.kfs.id, templateId, "Plot audit", ""))
     assertEquals("Plot audit", f.library.templateTitles[templateId])
-    assertNull(f.libraryViewModel.renamePurposePack(f.kfs.id, packId, "Certification", "Yearly"))
+    assertNull(f.libraryViewModel.updatePurposePack(f.kfs.id, packId, "Certification", "Yearly"))
     assertEquals(
       "Certification",
       f.library.purposePacks.first { it.entry.id == packId }.entry.title.text,

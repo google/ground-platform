@@ -90,7 +90,6 @@
   <string name="org_create_publish_help">Mọi tổ chức đều công bố số liệu tổng hợp ẩn danh từ các khảo sát của mình, chẳng hạn như số hecta đã lập bản đồ, cho bất kỳ ai đã đăng nhập vào Collect One. Bài gửi, đối tượng bản đồ, vị trí và câu trả lời không bao giờ được công bố.</string>
   <string name="org_create">Tạo</string>
 
-  <!-- Organization type and country fields -->
   <!-- Organization type field label. -->
   <string name="org_field_type">Loại</string>
   <string name="org_field_country">Quốc gia</string>
@@ -152,7 +151,6 @@
   <!-- Surveys section -->
   <string name="org_surveys_empty">Chưa có khảo sát nào.</string>
 
-  <!-- Members section -->
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">Rời khỏi %1$s?</string>
   <string name="org_leave_body">Bạn sẽ mất quyền truy cập vào các khảo sát của tổ chức, trừ khi chúng được chia sẻ trực tiếp với bạn. Các khảo sát bạn sở hữu vẫn thuộc về bạn.</string>
@@ -267,10 +265,6 @@
   <string name="org_creation_policy_admins">Chỉ quản trị viên</string>
   <string name="org_creation_policy_sponsored">Người dùng gói tài trợ</string>
   <string name="org_creation_policy_anyone">Bất kỳ ai</string>
-  <string name="org_budget_title">Mức trần ngân sách hằng tháng</string>
-  <string name="org_budget_body">Giới hạn cứng bằng USD cho chi phí ước tính của khảo sát và thu thập dữ liệu. Nhập 0 để không giới hạn ngân sách.</string>
-  <string name="org_budget_field">Mức trần ngân sách hằng tháng ($ USD)</string>
-  <string name="org_budget_placeholder">0.00 (Không giới hạn)</string>
   <string name="org_limits_survey_title">Giới hạn khảo sát &amp; biểu mẫu</string>
   <string name="org_limit_surveys_per_owner">Số khảo sát tối đa / chủ sở hữu</string>
   <string name="org_limit_forms_per_survey">Số biểu mẫu tối đa / khảo sát</string>
@@ -284,28 +278,16 @@
   <string name="org_limit_active_surveys_per_user">Số khảo sát đang hoạt động tối đa / người dùng</string>
   <string name="org_limit_adhoc_features_per_user">Số đối tượng tự thêm tối đa / người dùng</string>
   <string name="org_limit_submissions_per_feature">Số bài gửi tối đa / đối tượng / người dùng</string>
-  <string name="org_cost_weights_title">Trọng số chi phí đơn vị của nền tảng ($ USD)</string>
-  <string name="org_cost_weight_survey_month">USD / khảo sát / tháng</string>
-  <string name="org_cost_weight_entities">USD / 1.000 đối tượng</string>
-  <string name="org_cost_weight_submissions">USD / 1.000 bài gửi</string>
-  <string name="org_cost_weight_photo">USD / ảnh</string>
   <string name="org_cost_controls_save">Lưu kiểm soát chi phí</string>
   <string name="org_cost_controls_saved">Đã lưu kiểm soát chi phí.</string>
 
-  <!-- Cost tracking section -->
-  <string name="org_cost_total">Tổng chi phí ước tính</string>
-  <!-- Monthly cost. %1$s: formatted amount, e.g. $12.50. -->
-  <string name="org_cost_per_month">%1$s / tháng</string>
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_budget_cap">Mức trần ngân sách: %1$s / tháng</string>
   <string name="org_cost_tracked_surveys">Khảo sát được theo dõi</string>
   <string name="org_cost_total_entities">Tổng số đối tượng</string>
   <string name="org_cost_submissions">Bài gửi</string>
   <string name="org_cost_photos">Ảnh đã ghi lại</string>
   <!-- %1$d: number of alerts. -->
   <string name="org_cost_budget_alerts">Cảnh báo ngân sách (%1$d)</string>
-  <!-- %1$s: organization or survey name; %2$s: estimated monthly cost; %3$s: monthly budget. -->
-  <string name="org_cost_budget_alert">%1$s vượt ngân sách hằng tháng (%2$s &gt; %3$s)</string>
   <!-- Filter chips. %1$d: number of rows. -->
   <string name="org_cost_by_organization">Theo tổ chức (%1$d)</string>
   <string name="org_cost_by_survey">Theo khảo sát (%1$d)</string>
@@ -330,7 +312,6 @@
     <item quantity="other">Hoạt động trong %1$d khảo sát</item>
   </plurals>
 
-  <!-- Notices -->
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">Không thể tạo "%1$s".</string>
   <!-- %1$s: organization name. -->
@@ -473,14 +454,6 @@
   <!-- Label before the purposes a template belongs to. -->
   <string name="org_template_purposes_label">Mục đích:</string>
   <string name="org_template_associated_purposes">Mục đích liên quan</string>
-
-  <!-- Template questions dialog -->
-  <!-- %1$s: template title. -->
-  <!-- Default label of a new question. %1$d: its position. -->
-  <!-- Heading of a question card. %1$d: its position. -->
-  <!-- Code of a choice. -->
-  <!-- Label of a choice. -->
-  <!-- Default label of a new choice. %1$d: its position. -->
 
   <!-- Purposes -->
   <string name="org_purpose_new_title">Mục đích mới</string>

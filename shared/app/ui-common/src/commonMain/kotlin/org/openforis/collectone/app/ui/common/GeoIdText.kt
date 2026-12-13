@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.em
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_geo_id_label
 import org.openforis.collectone.app.resources.app_geo_id_pending_sync
 
 /** Inline content ID of the pending-sync icon that [appendGeoId] places after a GeoID. */
@@ -99,19 +98,6 @@ fun geoIdInlineContent(tint: Color): Map<String, InlineTextContent> =
         )
       }
   )
-
-/**
- * Text before and after the GeoID in the localized `“GeoID: <id>”` label, for [GeoIdText]'s
- * `prefix` and `suffix` (the GeoID itself is drawn separately to append the pending-sync icon).
- */
-@Composable
-fun geoIdLabelAffixes(): Pair<String, String> {
-  val label = stringResource(Res.string.app_geo_id_label, GEO_ID_PLACEHOLDER)
-  return label.substringBefore(GEO_ID_PLACEHOLDER) to label.substringAfter(GEO_ID_PLACEHOLDER, "")
-}
-
-/** Stand-in for the GeoID when splitting the localized GeoID label around it. */
-private const val GEO_ID_PLACEHOLDER = "\u0000"
 
 /**
  * Text containing [entity]'s GeoID between [prefix] and [suffix], with a [GeoIdPendingSyncIcon]

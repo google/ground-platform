@@ -203,12 +203,11 @@ class SessionCoordinatorTest {
   fun syncingAnUpload_showsItsNotice() {
     val notices = holder.koin.get<NoticeRepository>()
     SessionCoordinator(holder, viewModels, notices, RecordingShell())
-    val mutation = viewModels.uploads.uiState.value.outboxMutations.first()
 
-    viewModels.uploads.syncMutationNow(mutation.id)
+    viewModels.uploads.syncAllOutboxMutations()
 
     val notice = checkNotNull(notices.notice.value)
-    assertTrue(notice.startsWith("Uploading "), notice)
+    assertTrue(notice.startsWith("Uploaded all "), notice)
   }
 
   @Test

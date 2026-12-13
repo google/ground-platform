@@ -34,17 +34,8 @@ class SyncMutationsUseCaseOutboxTest {
       calls += "syncNow"
     }
 
-    override suspend fun retryRecord(surveyId: String, entityId: String, submissionId: String?) =
-      0.also { calls += "retryRecord($entityId)" }
-
     override suspend fun retryRejected(surveyId: String) =
       1.also { calls += "retryRejected($surveyId)" }
-
-    override suspend fun discardRejected(
-      surveyId: String,
-      entityId: String,
-      submissionId: String?,
-    ) = 0
   }
 
   private val store = seededStore()
@@ -91,7 +82,6 @@ class SyncMutationsUseCaseOutboxTest {
       )
     val mutation = runNow { mutationRepository.getMutations().first { it.isOutbox } }
 
-    assertFailsWith<IllegalStateException> { runNow { unbound.syncSingleMutation(mutation.id) } }
     assertFailsWith<IllegalStateException> {
       runNow { unbound.syncAllOutboxMutations(mutation.surveyId) }
     }

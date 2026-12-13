@@ -253,7 +253,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.GeoGeometryMapViewpor
     GeoMapStatusChip(
       isPanned = isPanned,
       accuracyMeters = accuracyMeters,
-      zoomLevel = editState.zoomLevel,
       onRecenter = editState::recenter,
       lockedDescription =
         if (panAllowed) null else stringResource(Res.string.forms_geometry_gps_stream_only),

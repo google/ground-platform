@@ -110,14 +110,6 @@
   <string name="app_geo_id_label">GeoID៖ %1$s</string>
   <!-- Fallback title of a data collection form that has no title. -->
   <string name="app_data_collection_form_fallback_title">សំណុំបែបបទប្រមូលទិន្នន័យ</string>
-  <!-- Form context banner for a submission without a map feature. %1$s = GPS coordinates. -->
-  <string name="app_standalone_field_log_with_location">កំណត់ហេតុវាលដាច់ដោយឡែក • %1$s</string>
-  <!-- Form context banner prompting to pick a map feature. %1$s = map feature type (e.g. Coffee parcel), %2$s = map layer name or “Required”. -->
-  <string name="app_select_target_with_dataset">ជ្រើសរើស %1$s (%2$s)</string>
-  <!-- Fallback name of a map feature type when the form doesn't define one. -->
-  <string name="app_target_type_fallback">ធាតុ</string>
-  <!-- Marks a step or field as required. -->
-  <string name="app_required">ចាំបាច់</string>
   <!-- Title of the screen shown after a form is submitted. -->
   <string name="app_submission_saved_title">ការប្រមូលទិន្នន័យបានបញ្ចប់</string>
   <!-- Body of the screen shown after a form is submitted: the data is stored locally and uploads on its own. -->
@@ -143,20 +135,7 @@
   <!-- Empty search result. %1$s = map layer name in lowercase. -->
   <string name="app_no_matching_dataset">រកមិនឃើញ %1$s ដែលត្រូវគ្នាទេ។</string>
   <string name="app_no_dataset_items_yet">មិនទាន់មាន %1$s នៅឡើយទេ។</string>
-  <!-- Button to continue the form with the selected map feature. %1$s = map feature name. -->
-  <string name="app_continue_with_entity">បន្តជាមួយ %1$s</string>
-  <!-- Disabled button label. %1$s = map feature type in lowercase. -->
-  <string name="app_select_target_to_continue">ជ្រើសរើស %1$s ដើម្បីបន្ត</string>
-  <!-- Number of submissions for a map feature. -->
-  <plurals name="app_submission_count">
-    <item quantity="other">%1$d ការដាក់ស្នើ</item>
-  </plurals>
-  <!-- Badge on the selected map feature option. -->
-  <string name="app_selected_check">បានជ្រើសរើស ✓</string>
-  <!-- Chip label to select a map feature option. -->
-  <string name="app_select">ជ្រើសរើស</string>
   <!-- Badge: data was already collected for this map feature. -->
-  <string name="app_completed">បានបញ្ចប់</string>
   <string name="app_public_data_banner">ការស្ទង់មតិទិន្នន័យសាធារណៈ៖ អ្នកណាក៏អាចមើលចម្លើយ រូបថត និងទីតាំងបាន។ កុំបញ្ចូលព័ត៌មានផ្ទាល់ខ្លួន ឬព័ត៌មានរសើប។</string>
   <!-- Title of the consent dialog for a public data survey. -->
   <string name="app_consent_public_title">ទិន្នន័យក្នុងការស្ទង់មតិនេះជាសាធារណៈ</string>
@@ -193,7 +172,6 @@
   <!-- Field label: the map feature's GeoID registry identifier. -->
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
-  <string name="app_details_properties">លក្ខណៈសម្បត្តិ</string>
   <string name="app_details_other_properties">លក្ខណៈសម្បត្តិផ្សេងទៀត</string>
   <string name="app_details_show_all_properties">បង្ហាញទាំងអស់ (%1$d)</string>
   <string name="app_details_show_fewer_properties">បង្ហាញតិច</string>
@@ -207,18 +185,8 @@
   <string name="app_share_pdf">ចែករំលែក PDF</string>
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">មើល PDF</string>
-  <!-- Short chip label to stop navigating to a map feature. -->
-  <string name="app_stop_navigation_short">ឈប់នាំផ្លូវ</string>
   <!-- Label to start straight-line navigation to a location. -->
   <string name="app_navigate">នាំផ្លូវ</string>
-  <!-- Action that shows the map feature's QR code. -->
-  <string name="app_qr_code">កូដ QR</string>
-  <!-- Chip label: number of media uploads not yet sent. -->
-  <plurals name="app_pending_uploads">
-    <item quantity="other">%1$d ការផ្ទុកឡើងកំពុងរង់ចាំ</item>
-  </plurals>
-  <!-- Chip label opening the uploads list. %1$d = number of uploads. -->
-  <string name="app_uploads_count">ការផ្ទុកឡើង (%1$d)</string>
   <!-- Section heading above the buttons that open data collection forms. -->
   <string name="app_collect_data">ប្រមូលទិន្នន័យ</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
@@ -283,8 +251,6 @@
   <string name="app_clear_search_title_case">សម្អាតការស្វែងរក</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">បង្រួមផ្ទាំងបញ្ជីទៅផែនទី</string>
-  <!-- Accessibility label. -->
-  <string name="app_expand_list_sheet">ពង្រីកផ្ទាំងបញ្ជីដែលអាចស្វែងរកបាន</string>
   <!-- Accessibility label of the offline icon. -->
   <string name="app_device_offline">ឧបករណ៍នៅក្រៅបណ្ដាញ</string>
   <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
@@ -307,8 +273,6 @@
   <string name="app_places_heading">ទីកន្លែង</string>
   <!-- Accessibility label. -->
   <string name="app_fly_to_place">ហោះទៅទីកន្លែងលើផែនទី</string>
-  <!-- Chip label to stop navigating to a place. -->
-  <string name="app_stop_navigation">ឈប់នាំផ្លូវ</string>
   <!-- %1$s = search query. -->
   <string name="app_no_local_layers_match">គ្មានស្រទាប់ផែនទីក្នុងឧបករណ៍ត្រូវនឹង "%1$s" ទេ។ ការស្វែងរកទីកន្លែងមិនអាចប្រើបាននៅក្រៅបណ្ដាញទេ។</string>
   <!-- %1$s = search query. -->
@@ -317,8 +281,6 @@
   <string name="app_no_map_features_yet">មិនទាន់មានធាតុផែនទីនៅឡើយទេ។</string>
   <!-- Accessibility label of the overflow menu. -->
   <string name="app_more_submission_actions">សកម្មភាពការដាក់ស្នើបន្ថែម</string>
-  <!-- Accessibility label of the share icon. -->
-  <string name="app_share_submission_pdf">ចែករំលែក PDF នៃការដាក់ស្នើ</string>
   <!-- %1$s = form version. -->
   <string name="app_schema_version">គ្រោងការណ៍៖ %1$s</string>
   <!-- %1$s = name of the person who collected the data. -->
@@ -524,7 +486,6 @@
   <string name="app_unit_terabyte">TB</string>
   <string name="app_gnss_accuracy">±%1$s</string>
   <string name="app_wayfinding_badge">%1$s • %2$s</string>
-  <string name="app_risk_analysis_title">ការវិភាគហានិភ័យ</string>
   <string name="app_risk_analysis_whisp_intro">ការត្រួតពិនិត្យហានិភ័យការកាប់បំផ្លាញព្រៃឈើ និងការប្រើប្រាស់ដីដោយ Open Foris Whisp។</string>
   <string name="app_risk_level_high">ហានិភ័យខ្ពស់</string>
   <string name="app_risk_level_more_info">ត្រូវការព័ត៌មានបន្ថែម</string>

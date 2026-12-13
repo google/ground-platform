@@ -56,17 +56,11 @@ data class UploadsUiState(
   val outboxMutationCount: Int
     get() = outboxMutations.size
 
-  val uploadedMutationCount: Int
-    get() = uploadedMutations.size
-
   /** Count of mutations matching [filter] (and the entity filter) on the `Uploads` screen. */
   fun uploadCountForFilter(filter: UploadStatusFilter): Int = mutations.count {
     it.uploadStatusFilter == filter &&
       (uploadsEntityFilterId == null || it.entityId == uploadsEntityFilterId)
   }
-
-  /** Number of local mutations (any upload state) recorded for the entity with [entityId]. */
-  fun uploadCountForEntity(entityId: String): Int = mutations.count { it.entityId == entityId }
 
   /** Upload transaction counts (uploading, synced, failed) for the entity with [entityId]. */
   fun uploadStatusCountsForEntity(entityId: String): UploadStatusCounts =

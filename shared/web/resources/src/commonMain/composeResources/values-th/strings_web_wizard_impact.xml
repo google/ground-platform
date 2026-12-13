@@ -175,7 +175,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">เพราะอะไร</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">สรุปผลกระทบ • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -298,15 +297,12 @@
   <string name="wizard_outcome_effort_same">พอๆ กัน</string>
   <string name="wizard_outcome_effort_more">เวลาและค่าใช้จ่ายมากกว่า</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">ข้อผิดพลาด</string>
   <string name="wizard_validation_purpose_required">เลือกวัตถุประสงค์ (หรือเลือก "อื่นๆ" และอธิบายเป้าหมายของคุณ) เพื่อดำเนินการต่อ</string>
   <string name="wizard_validation_other_purpose_required">กรุณาอธิบายวัตถุประสงค์ของแบบสำรวจนี้เพื่อดำเนินการต่อ</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">องค์กร</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">ส่วนกลาง</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">อธิบายวัตถุประสงค์ของแบบสำรวจนี้ *</string>
   <string name="wizard_purpose_other_placeholder">เช่น การติดตามการฟื้นฟูลุ่มน้ำโดยชุมชน</string>
@@ -349,17 +345,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ภาพรวม</string>
-  <string name="wizard_step_overview_subtitle">ชื่อ องค์กร ภาษา และวิธีเริ่มต้น</string>
   <string name="wizard_step_purpose">วัตถุประสงค์</string>
-  <string name="wizard_step_purpose_subtitle">เป้าหมายของแบบสำรวจ ชุดวัตถุประสงค์ และโปรแกรมการรายงาน</string>
   <string name="wizard_step_survey_area">พื้นที่สำรวจ</string>
-  <string name="wizard_step_survey_area_subtitle">ขอบเขตการศึกษาและภาพแผนที่ฐานแบบออฟไลน์/เว็บ</string>
   <string name="wizard_step_map_features">ฟีเจอร์แผนที่</string>
-  <string name="wizard_step_map_features_subtitle">ชั้นข้อมูลแผนที่หลัก แปลงตัวอย่าง หรือฟีเจอร์ที่นำเข้า</string>
   <string name="wizard_step_forms">แบบฟอร์ม</string>
-  <string name="wizard_step_forms_subtitle">แบบสอบถาม แนวคิดในคลัง และการจับคู่สำหรับส่งออก</string>
   <string name="wizard_step_sharing">การแชร์</string>
-  <string name="wizard_step_sharing_subtitle">การเข้าถึง อธิปไตยทางข้อมูลตาม CARE และความพร้อมด้านผลกระทบ</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">ตั้งชื่อแบบสำรวจ เลือกองค์กรที่ดำเนินการ กำหนดค่าภาษา และเลือกวิธีที่คุณต้องการเริ่มต้น</string>
@@ -487,17 +477,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">การสำรวจภาคสนาม</string>
-  <string name="wizard_mode_field_survey_summary">การเก็บข้อมูลภาคสนามบนมือถือแบบออฟไลน์/ออนไลน์โดยผู้เก็บข้อมูลในพื้นที่</string>
   <string name="wizard_mode_visual_classification">การจำแนกด้วยสายตา</string>
-  <string name="wizard_mode_visual_classification_summary">การจำแนกแปลงตัวอย่างด้วยสายตาจากโต๊ะทำงาน โดยใช้ภาพดาวเทียมและภาพแผนที่ฐาน</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">ทั้งสองแบบ</string>
-  <string name="wizard_mode_both_summary">การจำแนกด้วยสายตาจากโต๊ะทำงานร่วมกับการเก็บข้อมูลภาคสนามบนมือถือ</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">แสดงแบบฟอร์มและชั้นข้อมูลทั้งหมด</string>
   <string name="wizard_hide_forms_and_layers">ซ่อนแบบฟอร์มและชั้นข้อมูล</string>
-  <string name="wizard_add_another_form">เพิ่มแบบฟอร์มอื่น</string>
   <string name="wizard_add_form">เพิ่มแบบฟอร์ม</string>
   <string name="wizard_untitled_form">แบบฟอร์มที่ไม่มีชื่อ</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -530,7 +516,6 @@
   <string name="wizard_readiness_mapped">จับคู่แล้ว %1$d/%2$d</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">หลักการ CARE และอธิปไตยทางข้อมูลของชนพื้นเมือง / ชุมชน</string>
   <string name="wizard_care_applied_body">การเข้าถึงแบบจำกัด การมองเห็นระหว่างผู้เก็บข้อมูลแบบ "เฉพาะการส่งข้อมูลของตนเอง" และเงื่อนไขผู้เก็บข้อมูลตามหลักความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว (FPIC) ของ FAO เปิดใช้อยู่ เพื่อคุ้มครองข้อมูลชุมชนและการถือครองที่ดิน</string>
   <string name="wizard_care_not_applied_body">ทำงานกับชนพื้นเมือง ชุมชนท้องถิ่น หรือข้อมูลการถือครองที่ดินที่ละเอียดอ่อนใช่ไหม ใช้ค่าเริ่มต้นด้านอธิปไตยตาม CARE และ FAO FPIC (การเข้าถึงแบบจำกัด + ผู้เก็บข้อมูลเห็นเฉพาะการส่งข้อมูลของตนเอง + เงื่อนไขความยินยอมตาม FPIC)</string>
   <!-- %1$s: the organization name. -->
@@ -539,27 +524,17 @@
   <string name="wizard_care_apply_defaults">ใช้ค่าเริ่มต้นตาม CARE</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">ประโยชน์ร่วมกัน</string>
-  <string name="wizard_care_collective_benefit_description">ตัวชี้วัดด้านระบบนิเวศและชุมชนใช้แนวคิดในคลังที่แชร์ร่วมกัน เพื่อเป็นหลักฐานที่ชุมชนเป็นเจ้าของ</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">อำนาจในการควบคุม</string>
-  <string name="wizard_care_authority_to_control_description">การเข้าถึงเป็นแบบจำกัด เพื่อให้ผู้ดูแลชุมชนควบคุมได้ว่าใครดูหรือเก็บระเบียนแบบสำรวจได้</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">ความรับผิดชอบ</string>
-  <string name="wizard_care_responsibility_description">การมองเห็นระหว่างผู้ร่วมงานจำกัดเฉพาะการส่งข้อมูลของผู้มีส่วนร่วมแต่ละคนและผู้จัดทำแบบสำรวจ</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">จริยธรรม</string>
-  <string name="wizard_care_ethics_description">ข้อมูลชุมชนที่ละเอียดอ่อนได้รับการคุ้มครองจากการรวบรวมโดยภายนอกที่ไม่ได้รับอนุมัติ</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">จริยธรรมและการคุ้มครองข้อมูลรวม</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">ระเบียนการถือครองที่ดินและครัวเรือนรายบุคคลจะไม่ถูกเปิดเผยในการสรุปข้อมูลสาธารณะของแพลตฟอร์ม</string>
   <string name="wizard_care_fpic">ความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว</string>
-  <string name="wizard_care_fpic_description">ต้องได้รับความยินยอมอย่างชัดแจ้งจากผู้เก็บข้อมูล/ผู้เข้าร่วมก่อนบันทึกข้อมูลภาคสนาม</string>
-  <string name="wizard_care_fpic_wizard_description">ผู้เก็บข้อมูลต้องอ่านและยอมรับเงื่อนไขความยินยอมของชุมชนอย่างชัดแจ้งก่อนเก็บข้อมูล</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE และนโยบายข้อมูลชนพื้นเมืองของ FAO</string>
   <string name="wizard_care_standard_care_fao_vggt">CARE และธรรมาภิบาลการถือครองที่ดินตาม VGGT ของ FAO</string>
   <string name="wizard_care_standard_care_principles">หลักการ CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">คู่มือ FPIC ของ FAO</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">แนวทางปฏิบัติ FPIC ของ FAO</string>
   <string name="wizard_care_criterion_met">ผ่าน</string>
   <string name="wizard_care_criterion_not_met">ไม่ผ่าน</string>

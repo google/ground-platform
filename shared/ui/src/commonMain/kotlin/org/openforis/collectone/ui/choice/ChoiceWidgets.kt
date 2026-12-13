@@ -164,7 +164,6 @@ internal fun SelectOneWidget(
         ChoiceCardRow(
           option = option,
           isSelected = isSelected,
-          isMultiSelect = false,
           onClick = {
             controller.updateString(path, option.value)
             if (isQuick) controller.nextStep()
@@ -237,7 +236,6 @@ internal fun SelectMultipleWidget(
       ChoiceCardRow(
         option = option,
         isSelected = isSelected,
-        isMultiSelect = true,
         onClick = {
           val nextList =
             if (isSelected) {

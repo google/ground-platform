@@ -92,11 +92,9 @@ fun BalloonFormScreen(
     ) -> Unit =
     { _, _, _, _, _ ->
     },
-  embeddedInBalloon: Boolean = false,
   onCopyText: (String) -> Boolean = { false },
   darkTheme: Boolean = false,
 ) {
-  @Suppress("UNUSED_VARIABLE") val unusedEmbedded = embeddedInBalloon
   val client = remember {
     CallbackBalloonClient(
       onSubmitRecord = onSubmitRecord,

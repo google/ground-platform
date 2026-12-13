@@ -20,7 +20,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 
 /** The `Uploads` screen's filters, lists, counts and sync, on [DashboardFixture]. */
@@ -49,7 +48,7 @@ class UploadsViewModelTest {
 
       val entityId = f.uploadsState.mutations.first().entityId
       val expected = f.uploadsState.mutations.count { it.entityId == entityId }
-      f.uploads.selectUploadStatusFilter(UploadStatusFilter.UPLOADED)
+      f.uploads.toggleUploadStatusFilter(UploadStatusFilter.UPLOADED)
       f.uploads.openUploadsForEntity(entityId)
       assertEquals(UploadsEvent.Opened, expectMostRecentItem())
       assertNull(
@@ -58,7 +57,6 @@ class UploadsViewModelTest {
       )
       assertEquals(entityId, f.uploadsState.uploadsEntityFilter?.id)
       assertEquals(expected, f.uploadsState.filteredUploadMutations.size)
-      assertEquals(expected, f.uploadsState.uploadCountForEntity(entityId))
       assertTrue(
         f.uploadsState.pendingUploadEntityIds.contains("00000008-15d0-51f2-84eb-a72dfea5a747")
       )
@@ -80,17 +78,9 @@ class UploadsViewModelTest {
   fun syncMutations_moveOutboxToUploaded_andEmitNotices() = runTest {
     val f = DashboardFixture()
     f.uploads.events.test {
-      f.uploads.syncMutationNow("mut-outbox-04")
-      assertEquals(3, f.uploadsState.outboxMutationCount)
-      assertEquals(6, f.uploadsState.uploadedMutationCount)
-      assertEquals("mut-outbox-04", f.uploadsState.uploadedMutations.first().id)
-      assertEquals(MutationSyncState.UPLOADED, f.uploadsState.uploadedMutations.first().state)
-      val notice = assertIs<UploadsEvent.Notice>(expectMostRecentItem())
-      assertTrue(notice.message.startsWith("Uploading "))
-
       f.uploads.syncAllOutboxMutations()
       assertEquals(0, f.uploadsState.outboxMutationCount)
-      assertEquals(9, f.uploadsState.uploadedMutationCount)
+      assertEquals(9, f.uploadsState.uploadedMutations.size)
       assertTrue(f.uploadsState.pendingUploadEntityIds.isEmpty())
       assertTrue(
         assertIs<UploadsEvent.Notice>(expectMostRecentItem()).message.startsWith("Uploaded all ")
@@ -115,7 +105,7 @@ class UploadsViewModelTest {
     assertTrue(f.uploadsState.mutations.isEmpty())
     assertTrue(f.uploadsState.filteredUploadMutations.isEmpty())
     assertEquals(0, f.uploadsState.outboxMutationCount)
-    assertEquals(0, f.uploadsState.uploadedMutationCount)
+    assertEquals(0, f.uploadsState.uploadedMutations.size)
     assertTrue(f.uploadsState.pendingUploadEntityIds.isEmpty())
   }
 }

@@ -20,9 +20,6 @@ package org.openforis.collectone.web.ui.common
  */
 typealias TextFilePicker = (accept: String, onResult: (TextFilePickResult) -> Unit) -> Unit
 
-/** Whether this platform has a real file picker for [openPlatformTextFilePicker]. */
-internal expect val isPlatformTextFilePickerAvailable: Boolean
-
 /** Opens the platform file picker and reads the chosen file as UTF-8 text. */
 expect fun openPlatformTextFilePicker(
   accept: String,

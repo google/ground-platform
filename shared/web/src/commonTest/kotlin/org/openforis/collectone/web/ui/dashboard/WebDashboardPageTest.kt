@@ -188,14 +188,15 @@ class WebDashboardPageTest {
     val (lng, lat) = testState.viewModels.surveyMap.uiState.value.resolveEntityLngLat(entity)
     val (entityX, entityY) =
       testState.viewModels.surveyMap.uiState.value.survey.anchor.positionOf(LatLng(lat, lng))
+    val camera = testState.viewModels.surveyMap.uiState.value.camera
     assertEquals(
       0.50f,
-      entityX + testState.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
+      entityX + (0.50f - camera.userGpsNormalizedX) + camera.mapPanOffsetX,
       0.0001f,
     )
     assertEquals(
       targetScreenY,
-      entityY + testState.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
+      entityY + (0.50f - camera.userGpsNormalizedY) + camera.mapPanOffsetY,
       0.0001f,
     )
   }
@@ -306,14 +307,8 @@ class WebDashboardPageTest {
   }
 
   @Test
-  fun toggleDetailsPanel_togglesBetweenExpandedAndCollapsed() {
+  fun detailsPanel_collapsesAndExpandsExplicitly() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
-
-    testState.viewModels.dashboard.toggleDetailsPanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
-
-    testState.viewModels.dashboard.toggleDetailsPanel()
     assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.collapseDetailsPanel()

@@ -66,15 +66,6 @@ class MutationRepositoryImpl(
     store.transaction { putMutations(newMutations + mutations()) }
   }
 
-  override suspend fun updateMutation(
-    mutationId: String,
-    transform: (MutationLogItem) -> MutationLogItem,
-  ) {
-    store.transaction {
-      putMutations(mutations().map { if (it.id == mutationId) transform(it) else it })
-    }
-  }
-
   private fun reconcileWithOutbox(
     log: List<MutationLogItem>,
     outbox: List<PendingMutation>,

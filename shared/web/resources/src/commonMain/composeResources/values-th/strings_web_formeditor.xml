@@ -32,8 +32,6 @@
   <string name="formeditor_pick_a_choice">เลือกตัวเลือก</string>
   <!-- Dropdown option meaning "no selection". -->
   <string name="formeditor_none">ไม่มี</string>
-  <!-- Button that fixes every listed problem at once. -->
-  <string name="formeditor_fix_all">แก้ไขทั้งหมด</string>
   <!-- Heading of a collapsible section with advanced settings. -->
   <string name="formeditor_advanced">ขั้นสูง</string>
   <!-- Last screen of a form, where the collector reviews answers and submits. -->
@@ -79,7 +77,6 @@
   <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
   <string name="formeditor_list_and">%1$s และ %2$s</string>
 
-  <!-- Form editor page: header, menus, flow canvas, and question cards. -->
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">เพิ่มคำถาม</string>
   <!-- Title of the dialog confirming deletion of a form. -->
@@ -219,8 +216,6 @@
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">หมายเหตุแบบอ่านอย่างเดียว</string>
 
-  <!-- Question and section properties, choices, display logic, and flow preview. -->
-  <!-- Question properties panel. -->
   <!-- Panel title. %1$d: position of the selected question; %2$d: total number of questions. -->
   <string name="formeditor_question_position">คำถามที่ %1$d จาก %2$d</string>
   <!-- Button that selects the previous question. -->
@@ -240,7 +235,6 @@
   <string name="formeditor_notes_cant_be_required">ไม่สามารถตั้งหมายเหตุเป็นข้อบังคับได้</string>
   <string name="formeditor_required_description">ผู้เก็บข้อมูลต้องตอบก่อนดำเนินการต่อ</string>
 
-  <!-- Section properties panel. -->
   <!-- Section that collectors can fill in multiple times. -->
   <string name="formeditor_repeated_section">ส่วนที่ทำซ้ำ</string>
   <!-- Panel title for a (non-repeated) group of questions. -->
@@ -282,7 +276,6 @@
     <item quantity="other">ทศนิยมสูงสุด %1$d ตำแหน่ง</item>
   </plurals>
 
-  <!-- Geometry question settings. -->
   <!-- Field label: how a geometry (location) answer is captured. -->
   <string name="formeditor_capture">วิธีบันทึก</string>
   <!-- Capture mode of a polygon question: the collector walks the boundary while GPS points are recorded every 5 seconds. -->
@@ -348,7 +341,6 @@
   <!-- Date picker confirmation button. -->
   <string name="formeditor_ok">ตกลง</string>
 
-  <!-- Choices editor. -->
   <!-- Heading and field label: the answer choices of a select question, and where they come from. -->
   <string name="formeditor_choices">ตัวเลือก</string>
   <!-- Visual style of choices: plain text. -->
@@ -460,7 +452,6 @@
   <string name="formeditor_restart">เริ่มใหม่</string>
   <string name="formeditor_back_to_editor">กลับไปที่เครื่องมือแก้ไข</string>
 
-  <!-- Form properties: availability, where submissions are saved, and status markers. -->
   <!-- Form properties panel (form-level settings, availability, and where submissions are saved). -->
   <string name="formeditor_form_properties">คุณสมบัติของแบบฟอร์ม</string>
   <!-- Part of the form properties subtitle. %1$d: number of questions in the form. -->
@@ -505,14 +496,7 @@
   <string name="formeditor_availability_web_on">ผู้เก็บข้อมูลเปิดแบบฟอร์มนี้ในแดชบอร์ดเว็บได้</string>
   <string name="formeditor_availability_web_off">ซ่อนจากผู้เก็บข้อมูลในแดชบอร์ดเว็บ</string>
   <string name="formeditor_availability_none_warning">ผู้เก็บข้อมูลจะเปิดแบบฟอร์มนี้ไม่ได้เลยจนกว่าจะเปิดใช้ตัวเลือกใดตัวเลือกหนึ่งเหล่านี้</string>
-  <!-- Error: some location questions can only use GPS, which the web dashboard can't capture. %1$d: number of such questions; %2$s: name of the capture option that also allows drawing on the map (e.g. "GPS or map"). -->
-  <plurals name="formeditor_web_incompatible_geometry_summary">
-    <item quantity="other">คำถามเชิงเรขาคณิต %1$d ข้อใช้ GPS เท่านั้นและตอบบนเว็บไม่ได้ กรุณาเปลี่ยนเป็น “%2$s”</item>
-  </plurals>
-  <!-- Accessibility action label for expanding a collapsible section. -->
-  <string name="formeditor_expand_section">ขยาย</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
-  <string name="formeditor_collapse_section">ยุบ</string>
   <string name="formeditor_when_form_submitted">เมื่อส่งแบบฟอร์ม</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">การส่งข้อมูลแต่ละครั้งจะถูกเพิ่มลงใน %1$s</string>
@@ -618,12 +602,6 @@
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->
   <string name="formeditor_save_to_summary_with_status">%1$s • สถานะ: %2$s</string>
 
-  <!-- Web preview, Save as template, and standard-field (concept) linking. -->
-  <!-- Web preview: platform banners. -->
-  <!-- Short name of the mobile platform, used inside sentences. -->
-  <string name="formeditor_preview_target_mobile_sentence">แอปมือถือ</string>
-  <!-- Short name of the web platform, used inside sentences. -->
-  <string name="formeditor_preview_target_web_sentence">แดชบอร์ดเว็บ</string>
   <!-- Banner title when the form is switched off for the mobile app. -->
   <string name="formeditor_not_available_on_mobile">ไม่พร้อมใช้งานบนมือถือ</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
@@ -632,11 +610,7 @@
   <string name="formeditor_not_available_on_web_body">ผู้เก็บข้อมูลจะไม่เห็นแบบฟอร์มนี้ในแดชบอร์ดเว็บ เปิดใช้งานเพื่อให้ใช้ได้บนเว็บ (ตั้งค่าได้ในการตั้งค่าแบบฟอร์มเช่นกัน)</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
   <string name="formeditor_enable_on_platform">เปิดใช้งาน</string>
-  <string name="formeditor_cant_be_used_on_web_title">ยังใช้งานบนเว็บไม่ได้</string>
-  <!-- %1$s: sentence summarizing how many geometry questions are GPS only. -->
-  <string name="formeditor_cant_be_used_on_web_body">แบบฟอร์มนี้จะใช้งานบนเว็บไม่ได้จนกว่าคำถามที่ใช้ GPS เท่านั้นจะอนุญาตให้วาดบนแผนที่ %1$s</string>
 
-  <!-- Web preview: wireframe and mock dashboard. -->
   <!-- Wireframe summary of a whole-number question's input. -->
   <string name="formeditor_integer_input">ช่องกรอกจำนวนเต็ม</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
@@ -645,10 +619,6 @@
   <string name="formeditor_add_question_at_end_of_web_form">เพิ่มคำถามที่ท้ายแบบฟอร์มเว็บ</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
   <string name="formeditor_answered_progress">ตอบแล้ว 0 จาก %1$d</string>
-  <!-- Fallback name of the dataset shown in the mock web dashboard. -->
-  <string name="formeditor_sample_plots">แปลงตัวอย่าง</string>
-  <!-- Placeholder of the mock feature search box in the web preview. -->
-  <string name="formeditor_search_features">ค้นหาฟีเจอร์…</string>
   <!-- Title of the web preview window. %1$s: form title. -->
   <string name="formeditor_preview_title_web">ตัวอย่าง • %1$s • เว็บ</string>
   <!-- Web preview button that zooms the map back out. -->
@@ -695,7 +665,6 @@
   </plurals>
   <string name="formeditor_save_template">บันทึกเทมเพลต</string>
 
-  <!-- Concept (standard field) linking. -->
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">ข้อความหมายเหตุ</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
@@ -727,10 +696,7 @@
   <string name="formeditor_no_standard_fields_available">ยังไม่มีฟิลด์มาตรฐานในพจนานุกรมนี้</string>
   <!-- %1$s: search text. -->
   <string name="formeditor_no_standard_fields_match">ไม่มีฟิลด์มาตรฐานที่ตรงกับ “%1$s”</string>
-  <!-- Field label: the standard code-list value a choice maps to. -->
-  <string name="formeditor_standard_value">ค่ามาตรฐาน</string>
   <!-- A choice not mapped to any standard code-list value. -->
-  <string name="formeditor_not_matched">ไม่ตรงกัน</string>
   <string name="formeditor_delete_question">ลบคำถาม</string>
   <string name="formeditor_delete_question_title">ลบคำถามหรือไม่?</string>
   <string name="formeditor_delete_question_message">คำถามนี้จะถูกทำเครื่องหมายว่าลบแล้ว ผู้ใช้จะไม่เห็นคำถามนี้อีกเมื่อซิงค์อุปกรณ์ และข้อมูลที่เก็บรวบรวมไว้แล้วจะถูกเก็บรักษาไว้</string>

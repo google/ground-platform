@@ -83,9 +83,6 @@ class WebAppStateTest {
     assertEquals(first.path, second.path)
     assertTrue(second.token > first.token)
 
-    state.formMap.consumeFormFocusRequest()
-    assertNull(state.formMap.uiState.value.focusRequest)
-
     state.formMap.focusFormQuestion("/data/plot_center_gps")
     assertNotNull(state.formMap.uiState.value.focusRequest)
     state.viewModels.dataCollection.closeActiveFormRunner()

@@ -124,8 +124,6 @@
   <string name="web_no_description_yet">No description yet.</string>
   <string name="web_public_data">Public data</string>
   <string name="web_private_submissions">Private submissions</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">Open now</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">Was this data used?</string>
   <string name="web_collect_data">Collect data</string>
@@ -152,8 +150,6 @@
   <string name="web_survey_has_no_forms">This survey has no forms yet.</string>
   <string name="web_no_forms_available_on_web">No forms in this survey are available on web.</string>
   <string name="web_qr_code">QR code</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">More %1$s actions</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Data</string>
   <!-- Map feature details tab listing the feature's submissions. -->
@@ -161,10 +157,6 @@
   <!-- Map feature details tab showing Open Foris Whisp risk analysis. -->
   <string name="web_entity_tab_risk_analysis">Risk analysis</string>
   <!-- Data table header toggle for expanding or collapsing Whisp columns. %1$d = count of Whisp columns. -->
-  <string name="web_table_whisp_expand">Show Whisp columns (%1$d)</string>
-  <string name="web_table_whisp_collapse">Roll up Whisp columns</string>
-  <string name="web_table_whisp_fields_count">%1$d Whisp fields</string>
-  <string name="web_back_to_submissions">Back to submissions</string>
   <string name="web_more_submission_actions">More submission actions</string>
   <string name="web_close_form">Close form</string>
   <string name="web_discard_form_title">Discard form responses?</string>

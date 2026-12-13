@@ -32,8 +32,6 @@
   <string name="formeditor_pick_a_choice">ເລືອກຕົວເລືອກ</string>
   <!-- Dropdown option meaning "no selection". -->
   <string name="formeditor_none">ບໍ່ມີ</string>
-  <!-- Button that fixes every listed problem at once. -->
-  <string name="formeditor_fix_all">ແກ້ໄຂທັງໝົດ</string>
   <!-- Heading of a collapsible section with advanced settings. -->
   <string name="formeditor_advanced">ຂັ້ນສູງ</string>
   <!-- Last screen of a form, where the collector reviews answers and submits. -->
@@ -79,7 +77,6 @@
   <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
   <string name="formeditor_list_and">%1$s ແລະ %2$s</string>
 
-  <!-- Form editor page: header, menus, flow canvas, and question cards. -->
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">ເພີ່ມຄຳຖາມ</string>
   <!-- Title of the dialog confirming deletion of a form. -->
@@ -219,8 +216,6 @@
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">ບັນທຶກແບບອ່ານຢ່າງດຽວ</string>
 
-  <!-- Question and section properties, choices, display logic, and flow preview. -->
-  <!-- Question properties panel. -->
   <!-- Panel title. %1$d: position of the selected question; %2$d: total number of questions. -->
   <string name="formeditor_question_position">ຄຳຖາມ %1$d ຈາກ %2$d</string>
   <!-- Button that selects the previous question. -->
@@ -240,7 +235,6 @@
   <string name="formeditor_notes_cant_be_required">ບັນທຶກບໍ່ສາມາດຕັ້ງເປັນຈຳເປັນໄດ້.</string>
   <string name="formeditor_required_description">ຜູ້ເກັບຂໍ້ມູນຕ້ອງຕອບກ່ອນດຳເນີນການຕໍ່.</string>
 
-  <!-- Section properties panel. -->
   <!-- Section that collectors can fill in multiple times. -->
   <string name="formeditor_repeated_section">ພາກສ່ວນທີ່ເຮັດຊ້ຳ</string>
   <!-- Panel title for a (non-repeated) group of questions. -->
@@ -282,7 +276,6 @@
     <item quantity="other">ສູງສຸດ %1$d ຕຳແໜ່ງທົດສະນິຍົມ.</item>
   </plurals>
 
-  <!-- Geometry question settings. -->
   <!-- Field label: how a geometry (location) answer is captured. -->
   <string name="formeditor_capture">ວິທີບັນທຶກ</string>
   <!-- Capture mode of a polygon question: the collector walks the boundary while GPS points are recorded every 5 seconds. -->
@@ -348,7 +341,6 @@
   <!-- Date picker confirmation button. -->
   <string name="formeditor_ok">ຕົກລົງ</string>
 
-  <!-- Choices editor. -->
   <!-- Heading and field label: the answer choices of a select question, and where they come from. -->
   <string name="formeditor_choices">ຕົວເລືອກ</string>
   <!-- Visual style of choices: plain text. -->
@@ -460,7 +452,6 @@
   <string name="formeditor_restart">ເລີ່ມໃໝ່</string>
   <string name="formeditor_back_to_editor">ກັບໄປຫາຕົວແກ້ໄຂ</string>
 
-  <!-- Form properties: availability, where submissions are saved, and status markers. -->
   <!-- Form properties panel (form-level settings, availability, and where submissions are saved). -->
   <string name="formeditor_form_properties">ຄຸນສົມບັດແບບຟອມ</string>
   <!-- Part of the form properties subtitle. %1$d: number of questions in the form. -->
@@ -505,14 +496,7 @@
   <string name="formeditor_availability_web_on">ຜູ້ເກັບຂໍ້ມູນສາມາດເປີດແບບຟອມນີ້ໃນແດຊບອດເວັບໄດ້.</string>
   <string name="formeditor_availability_web_off">ເຊື່ອງຈາກຜູ້ເກັບຂໍ້ມູນໃນແດຊບອດເວັບ.</string>
   <string name="formeditor_availability_none_warning">ຜູ້ເກັບຂໍ້ມູນຈະບໍ່ສາມາດເປີດແບບຟອມນີ້ໄດ້ຢູ່ບ່ອນໃດເລີຍ ຈົນກວ່າຈະເປີດໃຊ້ຕົວເລືອກໃດໜຶ່ງເຫຼົ່ານີ້.</string>
-  <!-- Error: some location questions can only use GPS, which the web dashboard can't capture. %1$d: number of such questions; %2$s: name of the capture option that also allows drawing on the map (e.g. "GPS or map"). -->
-  <plurals name="formeditor_web_incompatible_geometry_summary">
-    <item quantity="other">%1$d ຄຳຖາມຮູບເລຂາຄະນິດໃຊ້ໄດ້ສະເພາະ GPS ແລະ ບໍ່ສາມາດຕອບໃນເວັບໄດ້. ກະລຸນາປ່ຽນເປັນ "%2$s".</item>
-  </plurals>
-  <!-- Accessibility action label for expanding a collapsible section. -->
-  <string name="formeditor_expand_section">ຂະຫຍາຍ</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
-  <string name="formeditor_collapse_section">ຫຍໍ້</string>
   <string name="formeditor_when_form_submitted">ເມື່ອສົ່ງແບບຟອມ</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">ການສົ່ງຂໍ້ມູນແຕ່ລະຄັ້ງຈະຖືກເພີ່ມໃສ່ %1$s.</string>
@@ -618,12 +602,6 @@
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->
   <string name="formeditor_save_to_summary_with_status">%1$s • ສະຖານະ: %2$s</string>
 
-  <!-- Web preview, Save as template, and standard-field (concept) linking. -->
-  <!-- Web preview: platform banners. -->
-  <!-- Short name of the mobile platform, used inside sentences. -->
-  <string name="formeditor_preview_target_mobile_sentence">ແອັບມືຖື</string>
-  <!-- Short name of the web platform, used inside sentences. -->
-  <string name="formeditor_preview_target_web_sentence">ແດຊບອດເວັບ</string>
   <!-- Banner title when the form is switched off for the mobile app. -->
   <string name="formeditor_not_available_on_mobile">ບໍ່ສາມາດໃຊ້ໃນມືຖືໄດ້</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
@@ -632,11 +610,7 @@
   <string name="formeditor_not_available_on_web_body">ຜູ້ເກັບຂໍ້ມູນຈະບໍ່ພົບແບບຟອມນີ້ໃນແດຊບອດເວັບ. ເປີດໃຊ້ເພື່ອໃຫ້ມີຢູ່ໃນນັ້ນ (ຫຼື ໃນການຕັ້ງຄ່າແບບຟອມ).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
   <string name="formeditor_enable_on_platform">ເປີດໃຊ້</string>
-  <string name="formeditor_cant_be_used_on_web_title">ຍັງບໍ່ສາມາດໃຊ້ໃນເວັບໄດ້</string>
-  <!-- %1$s: sentence summarizing how many geometry questions are GPS only. -->
-  <string name="formeditor_cant_be_used_on_web_body">ແບບຟອມນີ້ບໍ່ສາມາດໃຊ້ໃນເວັບໄດ້ ຈົນກວ່າຄຳຖາມທີ່ໃຊ້ສະເພາະ GPS ຈະອະນຸຍາດໃຫ້ວາດເທິງແຜນທີ່. %1$s</string>
 
-  <!-- Web preview: wireframe and mock dashboard. -->
   <!-- Wireframe summary of a whole-number question's input. -->
   <string name="formeditor_integer_input">ປ້ອນຈຳນວນເຕັມ</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
@@ -645,10 +619,6 @@
   <string name="formeditor_add_question_at_end_of_web_form">ເພີ່ມຄຳຖາມໃນທ້າຍແບບຟອມເວັບ</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
   <string name="formeditor_answered_progress">ຕອບແລ້ວ 0 ຈາກ %1$d</string>
-  <!-- Fallback name of the dataset shown in the mock web dashboard. -->
-  <string name="formeditor_sample_plots">ແປງຕົວຢ່າງ</string>
-  <!-- Placeholder of the mock feature search box in the web preview. -->
-  <string name="formeditor_search_features">ຊອກຫາອົງປະກອບ…</string>
   <!-- Title of the web preview window. %1$s: form title. -->
   <string name="formeditor_preview_title_web">ສະແດງຕົວຢ່າງ • %1$s • ເວັບ</string>
   <!-- Web preview button that zooms the map back out. -->
@@ -695,7 +665,6 @@
   </plurals>
   <string name="formeditor_save_template">ບັນທຶກແມ່ແບບ</string>
 
-  <!-- Concept (standard field) linking. -->
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">ຂໍ້ຄວາມບັນທຶກ</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
@@ -727,10 +696,7 @@
   <string name="formeditor_no_standard_fields_available">ຍັງບໍ່ມີຊ່ອງຂໍ້ມູນມາດຕະຖານໃນວັດຈະນານຸກົມນີ້.</string>
   <!-- %1$s: search text. -->
   <string name="formeditor_no_standard_fields_match">ບໍ່ມີຊ່ອງຂໍ້ມູນມາດຕະຖານທີ່ກົງກັບ "%1$s".</string>
-  <!-- Field label: the standard code-list value a choice maps to. -->
-  <string name="formeditor_standard_value">ຄ່າມາດຕະຖານ</string>
   <!-- A choice not mapped to any standard code-list value. -->
-  <string name="formeditor_not_matched">ບໍ່ກົງກັນ</string>
   <string name="formeditor_delete_question">ລຶບຄຳຖາມ</string>
   <string name="formeditor_delete_question_title">ລຶບຄຳຖາມບໍ?</string>
   <string name="formeditor_delete_question_message">ຄຳຖາມນີ້ຈະຖືກໝາຍວ່າລຶບແລ້ວ. ຜູ້ໃຊ້ຈະບໍ່ເຫັນມັນອີກເມື່ອອຸປະກອນຂອງເຂົາເຈົ້າຊິ້ງຂໍ້ມູນ, ແລະຂໍ້ມູນໃດໆທີ່ເກັບກຳມາແລ້ວຈະຖືກຮັກສາໄວ້.</string>

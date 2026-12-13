@@ -55,8 +55,6 @@ class OfflineAreaSelectionOverlayTest {
     val settledBounds = mutableListOf<LngLatBounds>()
     val actions =
       object : OfflineAreaSelectionActions {
-        override fun onFrameMoving() = Unit
-
         override fun onFrameSettled(bounds: LngLatBounds, zoom: Double) {
           settledBounds += bounds
         }
@@ -122,8 +120,6 @@ class OfflineAreaSelectionOverlayTest {
       )
     val actions =
       object : OfflineAreaSelectionActions {
-        override fun onFrameMoving() = Unit
-
         override fun onFrameSettled(bounds: LngLatBounds, zoom: Double) {
           settledCount++
         }

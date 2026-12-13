@@ -33,8 +33,6 @@ data class SettingsUiState(
   val storage: DeviceStorageInfo? = null,
   /** Last URL opened from the Help section, shown as a notice on the Settings screen. */
   val visitedWebsiteUrl: String? = null,
-  /** True once uploaded media attachments were evicted from the device cache. */
-  val mediaCacheCleared: Boolean = false,
   /** Light vs. dark Collect One Material 3 theme (session preference, not persisted yet). */
   val isDarkTheme: Boolean = false,
 ) {

@@ -23,9 +23,8 @@ import androidx.compose.runtime.compositionLocalOf
  * - [COMFORTABLE]: the mobile one-question-per-screen runner ([MobileFormRunner]), where a single
  *   question owns the screen and touch targets are generous. This is the default.
  * - [COMPACT]: the stacked web layout ([CompactFormRunner]), where many question cards share a side
- *   panel and a pointer is the usual input. Numeric and range questions drop their stepper buttons
- *   ([showNumericSteppers]) and free-text fields are slightly shorter ([FormOutlinedTextField]);
- *   everything else renders exactly as on mobile.
+ *   panel and a pointer is the usual input. Free-text fields are slightly shorter
+ *   ([FormOutlinedTextField]); everything else renders exactly as on mobile.
  * - [DENSE]: embedded KML balloon forms inside Google Earth's narrow inspector panel
  *   (`FormVariant.GOOGLE_EARTH`), matching Google Earth's Terrarium desktop inspector density with
  *   tighter card/option padding, shorter text fields, and smaller vertical gaps.
@@ -44,13 +43,6 @@ enum class FormDensity {
 val LocalFormDensity: ProvidableCompositionLocal<FormDensity> = compositionLocalOf {
   FormDensity.COMFORTABLE
 }
-
-/**
- * Whether numeric questions show stepper buttons (`-1` / `+1`, `-0.5` / `+0.5`) beside the text
- * field, and range questions the `- step` / `+ step` buttons under the slider. Both mobile and
- * compact web layouts rely on standard numeric keyboard entry or slider drag directly.
- */
-@Suppress("UnusedParameter") fun showNumericSteppers(density: FormDensity): Boolean = false
 
 /** Returns [compact] under [FormDensity.COMPACT] or [FormDensity.DENSE], else [comfortable]. */
 fun <T> FormDensity.select(compact: T, comfortable: T): T =

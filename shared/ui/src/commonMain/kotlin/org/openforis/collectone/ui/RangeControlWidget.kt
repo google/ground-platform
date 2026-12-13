@@ -25,13 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.path
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.DataType
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.ComponentState
-import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.Slider
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_range_max
@@ -113,21 +111,6 @@ internal fun RangeControlWidget(
       valueRange = spec.min.toFloat()..spec.max.toFloat(),
       thumbWidth = RangeThumbWidth,
     )
-    // Like the number fields, the compact web layout relies on the slider alone.
-    if (showNumericSteppers(LocalFormDensity.current)) {
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        OutlinedButton(
-          onClick = { applyRangeValue(control, controller, spec, currentVal - spec.step) }
-        ) {
-          Text("- ${spec.step}", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-        }
-        OutlinedButton(
-          onClick = { applyRangeValue(control, controller, spec, currentVal + spec.step) }
-        ) {
-          Text("+ ${spec.step}", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-        }
-      }
-    }
   }
 }
 

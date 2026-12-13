@@ -32,14 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.DataType
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.FieldState
-import org.openforis.collectone.ui.controls.FilledTonalButton
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_clear
@@ -128,9 +124,7 @@ internal const val TEXT_CHAR_COUNT_TAG = "form-text-char-count"
 
 /**
  * Shared layout of the integer and decimal inputs: a single-line text field
- * ([FormOutlinedTextField]), flanked by decrement / increment stepper buttons when
- * [showNumericSteppers] allows (the mobile layout), and the parse error underneath. Under
- * [FormDensity.COMPACT] there are no steppers and the text field takes the full width.
+ * ([FormOutlinedTextField]) and the parse error underneath.
  */
 @Composable
 private fun NumberField(
@@ -138,54 +132,24 @@ private fun NumberField(
   onValueChange: (String) -> Unit,
   placeholder: String,
   parseError: FormUiText?,
-  decrementLabel: String,
-  onDecrement: () -> Unit,
-  incrementLabel: String,
-  onIncrement: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
   val dense = isDenseDensity()
-  val steppers = showNumericSteppers(LocalFormDensity.current)
   Column(verticalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp)) {
-    Row(
+    FormOutlinedTextField(
+      value = text,
+      onValueChange = onValueChange,
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      if (steppers) {
-        NumberStepperButton(label = decrementLabel, onClick = onDecrement)
-      }
-      FormOutlinedTextField(
-        value = text,
-        onValueChange = onValueChange,
-        modifier = Modifier.weight(1f),
-        singleLine = true,
-        isError = parseError != null,
-        placeholder = { Text(placeholder) },
-      )
-      if (steppers) {
-        NumberStepperButton(label = incrementLabel, onClick = onIncrement)
-      }
-    }
+      singleLine = true,
+      isError = parseError != null,
+      placeholder = { Text(placeholder) },
+    )
     if (parseError != null) {
       Text(
         text = parseError.resolve(),
         style = MaterialTheme.typography.labelSmall.copy(color = colors.error),
       )
     }
-  }
-}
-
-@Composable
-private fun NumberStepperButton(label: String, onClick: () -> Unit) {
-  FilledTonalButton(onClick = onClick, modifier = Modifier.height(52.dp)) {
-    Text(
-      label,
-      fontWeight = FontWeight.Bold,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-      softWrap = false,
-    )
   }
 }
 
@@ -199,16 +163,6 @@ internal fun IntegerInputWidget(
   val initialNumber: Long? = scalar?.int64_value ?: scalar?.int32_value?.toLong()
   var text by remember(path, initialNumber) { mutableStateOf(initialNumber?.toString() ?: "") }
   var parseError by remember(path) { mutableStateOf<FormUiText?>(null) }
-
-  fun applyNumber(newLong: Long?) {
-    parseError = null
-    text = newLong?.toString() ?: ""
-    if (fieldState.dataType == DataType.TYPE_INT64) {
-      controller.updateLong(path, newLong)
-    } else {
-      controller.updateInt(path, newLong?.toInt())
-    }
-  }
 
   NumberField(
     text = text,
@@ -234,10 +188,6 @@ internal fun IntegerInputWidget(
     },
     placeholder = "0",
     parseError = parseError,
-    decrementLabel = "-1",
-    onDecrement = { applyNumber((initialNumber ?: 0L) - 1L) },
-    incrementLabel = "+1",
-    onIncrement = { applyNumber((initialNumber ?: 0L) + 1L) },
   )
 }
 
@@ -260,13 +210,6 @@ internal fun DecimalInputWidget(
     }
   }
 
-  fun step(delta: Double) {
-    val next = (((initialDouble ?: 0.0) + delta) * 100.0).roundToInt() / 100.0
-    text = next.toString()
-    parseError = null
-    controller.updateDouble(path, next)
-  }
-
   NumberField(
     text = text,
     onValueChange = { raw ->
@@ -286,9 +229,5 @@ internal fun DecimalInputWidget(
     },
     placeholder = "0.0",
     parseError = parseError,
-    decrementLabel = "-0.5",
-    onDecrement = { step(-0.5) },
-    incrementLabel = "+0.5",
-    onIncrement = { step(0.5) },
   )
 }

@@ -14,12 +14,10 @@
  */
 package org.openforis.collectone.ui
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font as UiFont
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -133,8 +131,3 @@ fun earthTypography(fontFamily: FontFamily = appFontFamily()): Typography {
     labelSmall = baseline.labelSmall.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
   )
 }
-
-/** Returns [baseStyle] styled with the Collect One brand [FontFamily] (**Google Sans Flex**). */
-@Composable
-fun appBrandTextStyle(baseStyle: TextStyle = MaterialTheme.typography.titleLarge): TextStyle =
-  baseStyle.copy(fontFamily = LocalAppBrandFontFamily.current)

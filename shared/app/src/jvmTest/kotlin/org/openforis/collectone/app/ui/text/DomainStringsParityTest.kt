@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.InvitationStatus
-import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnit
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -72,7 +71,6 @@ class DomainStringsParityTest {
       ),
       { it.labelRes },
     )
-    assertEnglish(mapOf(LayerSourceType.ENTITY_DATASET to "Survey Layer"), { it.badgeLabelRes })
     assertEnglish(
       mapOf(BasemapType.NORMAL to "Terrain", BasemapType.SATELLITE to "Satellite"),
       { it.labelRes },
@@ -90,10 +88,6 @@ class DomainStringsParityTest {
         MeasurementUnitSystem.IMPERIAL to "Imperial (acres, ft)",
       ),
       { it.labelRes },
-    )
-    assertEnglish(
-      mapOf(MeasurementUnitSystem.METRIC to "Metric", MeasurementUnitSystem.IMPERIAL to "Imperial"),
-      { it.shortLabelRes },
     )
   }
 

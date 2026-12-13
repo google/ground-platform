@@ -168,7 +168,7 @@ class SurveyMapViewModelIntentsTest {
     assertFalse(entity.layerId in f.uiState.visibleLayerIds)
 
     f.wayfinding.events.test {
-      f.wayfinding.toggleNavigationToSubmission(submission.id)
+      f.wayfinding.startNavigationToSubmission(submission.id)
       val started = assertIs<SurveyMapEvent.NavigationStarted>(awaitItem())
       assertEquals(submission.id, started.submissionId)
       assertEquals(
@@ -184,7 +184,7 @@ class SurveyMapViewModelIntentsTest {
       )
       assertNotNull(f.wayfinding.distanceAndBearingToSubmission(submission.id))
 
-      f.wayfinding.toggleNavigationToSubmission(submission.id)
+      f.wayfinding.stopNavigation()
       assertEquals(SurveyMapEvent.NavigationStopped, awaitItem())
       assertNull(f.uiState.wayfinding.navigationTargetKind)
     }

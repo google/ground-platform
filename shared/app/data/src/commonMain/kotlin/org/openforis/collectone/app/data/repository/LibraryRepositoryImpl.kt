@@ -14,8 +14,6 @@
 package org.openforis.collectone.app.data.repository
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.repository.LibraryRepository
@@ -23,12 +21,6 @@ import org.openforis.collectone.app.domain.repository.LibraryRepository
 /** [LibraryRepository] backed by the [LocalStore], one library per organization. */
 class LibraryRepositoryImpl(private val store: LocalStore) : LibraryRepository {
   override fun observeLibraries(): Flow<Map<String, OrganizationLibrary>> = store.observeLibraries()
-
-  override fun observeLibrary(organizationId: String): Flow<OrganizationLibrary> =
-    store
-      .observeLibraries()
-      .map { it[organizationId] ?: OrganizationLibrary(organizationId) }
-      .distinctUntilChanged()
 
   override suspend fun getLibrary(organizationId: String): OrganizationLibrary = store.transaction {
     library(organizationId) ?: OrganizationLibrary(organizationId)

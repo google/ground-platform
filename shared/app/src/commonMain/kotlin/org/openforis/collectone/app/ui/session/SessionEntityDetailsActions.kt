@@ -19,12 +19,11 @@ import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 
 /**
  * Intents of the map feature details surfaces, applied to the session's [viewModels]. Cycling sync
- * statuses only does something where the client simulates uploads ([onCycleEntitySyncStatus] and
- * [onCycleSubmissionSyncStatus], as in the workbench).
+ * statuses only does something where the client simulates uploads ([onCycleSubmissionSyncStatus],
+ * as in the workbench).
  */
 class SessionEntityDetailsActions(
   private val viewModels: AppViewModels,
-  private val onCycleEntitySyncStatus: (entityId: String) -> Unit = {},
   private val onCycleSubmissionSyncStatus: (submissionId: String) -> Unit = {},
 ) : EntityDetailsActions {
   private val dataCollection = viewModels.dataCollection
@@ -52,8 +51,6 @@ class SessionEntityDetailsActions(
 
   override fun launchFormForEntity(entityId: String, formId: String) =
     dataCollection.launchFormForEntity(entityId, formId)
-
-  override fun cycleEntitySyncStatus(entityId: String) = onCycleEntitySyncStatus(entityId)
 
   override fun cycleSubmissionSyncStatus(submissionId: String) =
     onCycleSubmissionSyncStatus(submissionId)

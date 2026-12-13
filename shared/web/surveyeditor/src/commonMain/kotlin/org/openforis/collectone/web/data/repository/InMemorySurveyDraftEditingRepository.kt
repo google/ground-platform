@@ -196,20 +196,6 @@ class InMemorySurveyDraftEditingRepository(
     }
   }
 
-  override fun restoreDraft(draft: SurveyEditorDraft) {
-    if (isReadOnly) return
-    val openedBefore = opened
-    val editedSurveyId = surveyId
-    mutableSession.update {
-      it.copy(
-        surveyId = editedSurveyId,
-        opened = openedBefore,
-        draft = draft,
-        isPromptingWorkingCopy = false,
-      )
-    }
-  }
-
   override fun replaceDraft(
     transform: (SurveyEditorDraft) -> SurveyEditorDraft,
     section: SurveyEditorSection?,

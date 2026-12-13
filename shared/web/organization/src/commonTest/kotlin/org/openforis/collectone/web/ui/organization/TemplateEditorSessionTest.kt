@@ -230,21 +230,7 @@ class TemplateEditorSessionTest {
     override fun deleteConcept(organizationId: String, conceptId: String): OrganizationMessage? =
       null
 
-    override fun renameTemplate(
-      organizationId: String,
-      templateId: String,
-      title: String,
-      description: String,
-    ): OrganizationMessage? = null
-
     override fun deleteTemplate(organizationId: String, templateId: String) = Unit
-
-    override fun renamePurposePack(
-      organizationId: String,
-      packId: String,
-      title: String,
-      description: String,
-    ): OrganizationMessage? = null
 
     override fun deletePurposePack(organizationId: String, packId: String) = Unit
 

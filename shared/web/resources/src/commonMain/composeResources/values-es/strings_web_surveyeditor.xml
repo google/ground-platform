@@ -78,8 +78,6 @@
     <item quantity="other">La regeneración está desactivada porque %1$d envíos hacen referencia a estas parcelas de muestreo. Para probar un diseño diferente, añada una nueva capa de mapa de parcelas de muestreo.</item>
   </plurals>
 
-  <!-- Survey editor page: header, lifecycle, navigation, survey details, sharing. -->
-  <!-- Survey editor page: header. -->
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Encuesta sin título</string>
   <!-- Header context label identifying the survey editor page. -->
@@ -111,7 +109,6 @@
   <string name="surveyeditor_working_copy_continue">Continuar editando</string>
   <string name="surveyeditor_working_copy_discard">Descartar borrador</string>
 
-  <!-- Survey lifecycle (status) controls. -->
   <!-- Button that reopens a closed or archived survey. -->
   <string name="surveyeditor_lifecycle_reopen">Volver a abrir</string>
   <string name="surveyeditor_lifecycle_draft_description">Los organizadores pueden editarla. Oculta para los recolectores de datos móviles hasta que se publique.</string>
@@ -149,7 +146,6 @@
   <!-- Button that confirms archiving the survey. -->
   <string name="surveyeditor_lifecycle_archive">Archivar</string>
 
-  <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Detalles de la encuesta</string>
   <string name="surveyeditor_nav_purposes">Propósitos</string>
@@ -203,7 +199,6 @@
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Descartar</string>
   <string name="surveyeditor_details_cost_title">Controles de costo y cuota</string>
-  <string name="surveyeditor_details_cost_estimated">Costo mensual estimado</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <plurals name="surveyeditor_details_cost_forms">
     <item quantity="one">%1$d formulario</item>
@@ -231,8 +226,6 @@
   <string name="surveyeditor_details_cost_tier_basic">Básico</string>
   <!-- Quota tier option. -->
   <string name="surveyeditor_details_cost_tier_sponsored">Patrocinado</string>
-  <string name="surveyeditor_details_cost_budget_cap">Límite de presupuesto mensual de la encuesta ($ USD)</string>
-  <string name="surveyeditor_details_cost_budget_placeholder">0.00 (Ilimitado)</string>
   <string name="surveyeditor_details_cost_hide_limits">Ocultar límites detallados de recursos</string>
   <string name="surveyeditor_details_cost_customize_limits">Personalizar límites detallados de recursos</string>
   <string name="surveyeditor_details_cost_max_forms">Máx. de formularios</string>
@@ -242,7 +235,6 @@
   <string name="surveyeditor_details_cost_max_sample_plots">Máx. de parcelas de muestreo</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Máx. de vértices del área</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Máx. de colaboradores en la ACL</string>
-  <string name="surveyeditor_details_purpose_title">Finalidades</string>
   <string name="surveyeditor_details_purpose_hint">Para qué se usarán los datos de esta encuesta; una encuesta puede tener varias finalidades. Los campos estándar de sus finalidades se sugieren primero al escribir preguntas. Cambiar las finalidades aquí no agrega ni elimina formularios; para agregar los formularios iniciales de una finalidad, use Agregar formulario &gt; Para una finalidad.</string>
   <string name="surveyeditor_details_purpose_none">No hay propósitos disponibles para esta encuesta.</string>
   <string name="surveyeditor_details_purpose_unavailable">Ya no disponible en la biblioteca de esta encuesta:</string>
@@ -272,7 +264,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Añadido</string>
 
-  <!-- Survey area section of the survey details pane. -->
   <!-- Fallback location label for an untitled survey in the survey area editor. -->
   <string name="surveyeditor_details_area_default_location">Encuesta</string>
   <!-- Title of the required survey area section; * marks a required field. -->
@@ -345,8 +336,6 @@
   <string name="surveyeditor_access_unlisted_hint">No listada: solo las personas que tienen el enlace directo o escanean el código QR de abajo pueden encontrar y abrir esta encuesta.</string>
   <string name="surveyeditor_access_public_hint">Pública: cualquier persona que explore el directorio de encuestas puede descubrir y abrir esta encuesta, o usar el enlace directo y el código QR de abajo.</string>
 
-  <!-- Data tables, map layers, add dialogs, people. -->
-  <!-- Map layer / data table editor (EntityDatasetEditor). -->
   <!-- Shown in place of a map layer or data table name when it is blank. -->
   <string name="surveyeditor_dataset_untitled">Sin título</string>
   <!-- Count in a data table summary, e.g. "3 rows • 2 properties". -->
@@ -459,10 +448,7 @@
   <string name="surveyeditor_dataset_visible_by_default_description">Mostrar esta capa cuando se abre el mapa por primera vez.</string>
   <!-- Field for the display label of a dataset property. -->
   <string name="surveyeditor_dataset_property_label">Etiqueta</string>
-  <!-- Button that hides a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_hide_id">Ocultar ID</string>
   <!-- Button that shows a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_advanced">Avanzado</string>
   <string name="surveyeditor_dataset_property_internal_id">ID interno</string>
   <string name="surveyeditor_dataset_property_internal_id_supporting">Se usa en expresiones de XForms y exportaciones GeoJSON.</string>
   <!-- Field for the data type of a dataset property. -->
@@ -547,7 +533,6 @@
     <item quantity="other">%1$s · %2$d vinculadas a campos estándar</item>
   </plurals>
 
-  <!-- Map layer pin icon picker. -->
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Icono del marcador: %1$s</string>
   <!-- Shown as the pin icon name when no icon is chosen. -->
@@ -570,7 +555,6 @@
   <!-- Sample point layout: one point at the plot center. -->
   <string name="surveyeditor_thumbnail_center">Centro</string>
 
-  <!-- People with access and invite acceptance. -->
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Invitado</string>
   <!-- Shown on the copy button after the invite link was copied. -->
@@ -578,8 +562,6 @@
   <string name="surveyeditor_people_copy_link">Copiar enlace</string>
   <string name="surveyeditor_people_new_link">Nuevo enlace</string>
 
-  <!-- Interactive layer map, survey area editor, sampling design panel. -->
-  <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">Mapa</string>
   <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
@@ -640,7 +622,6 @@
   <string name="surveyeditor_area_search_label">Busque lugares o introduzca coordenadas</string>
   <!-- Example place names are from the default survey region. -->
   <string name="surveyeditor_area_search_placeholder">p. ej., Nairobi, Othaya, Chinga Dam o -0.419, 36.950</string>
-  <string name="surveyeditor_area_suggested_locations">Ubicaciones sugeridas para la encuesta:</string>
   <plurals name="surveyeditor_area_locations_found">
     <item quantity="one">Se encontró %1$d ubicación:</item>
     <item quantity="other">Se encontraron %1$d ubicaciones:</item>

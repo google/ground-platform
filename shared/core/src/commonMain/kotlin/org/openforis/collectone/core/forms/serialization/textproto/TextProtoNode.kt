@@ -19,19 +19,10 @@ import okio.ByteString.Companion.toByteString
 /**
  * Reinterprets each character in `0..255` as a single byte (ISO-8859-1 / Latin-1).
  *
- * This is the inverse of [ByteString.toLatin1String] and is lossless for any string produced by it.
  * Characters above `U+00FF` cannot originate from a byte field and are masked to their low byte.
  */
 internal fun String.latin1ToByteString(): ByteString =
   ByteArray(length) { i -> (this[i].code and 0xFF).toByte() }.toByteString()
-
-/**
- * Maps each byte to the character with the same code point, so no byte is lost to UTF-8 decoding.
- */
-internal fun ByteString.toLatin1String(): String {
-  val bytes = toByteArray()
-  return buildString(bytes.size) { for (b in bytes) append(((b.toInt()) and 0xFF).toChar()) }
-}
 
 /** Represents a parsed Protocol Buffer Text Format (`textproto`) message AST. */
 internal data class TextProtoMessage(val fields: List<TextProtoField> = emptyList()) {

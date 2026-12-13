@@ -31,7 +31,6 @@ import org.openforis.collectone.app.domain.model.PlaceSource
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.parsePlaceCoordinates
-import org.openforis.collectone.app.domain.model.typeNounOf
 import org.openforis.collectone.app.ui.listsearch.awaitPlacesSearchIdle
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
@@ -111,14 +110,17 @@ class WorkbenchMobileStateTest {
       state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
     )
     val entities = state.viewModels.dataCollection.uiState.value.survey.entities
-    assertEquals("Coffee Parcel", entities.typeNounOf("00000007-640e-5ed7-9874-4d6b6717f21d"))
+    assertEquals(
+      "Coffee Parcel",
+      entities.first { it.id == "00000007-640e-5ed7-9874-4d6b6717f21d" }.typeNoun,
+    )
     assertEquals(
       "Shade Tree Monitoring Plot",
-      entities.typeNounOf("0000000a-56d7-5c1d-9457-7457267120a3"),
+      entities.first { it.id == "0000000a-56d7-5c1d-9457-7457267120a3" }.typeNoun,
     )
     assertEquals(
       "Cooperative Washing Station",
-      entities.typeNounOf("0000000b-7633-5116-9d6d-50581002d8cf"),
+      entities.first { it.id == "0000000b-7633-5116-9d6d-50581002d8cf" }.typeNoun,
     )
 
     // When filtered down to a single visible entity dataset layer, dynamic domain naming activates
@@ -242,7 +244,6 @@ class WorkbenchMobileStateTest {
     workbench.updateAirplaneMode(true)
     assertTrue(workbench.viewModel.uiState.value.isAirplaneMode)
     assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isPlacesSearchAvailable)
     assertTrue(state.viewModels.listSearch.uiState.value.places.isEmpty())
 
     // Searching local features ("Kamau") works while offline
@@ -259,7 +260,6 @@ class WorkbenchMobileStateTest {
     workbench.toggleAirplaneMode()
     assertFalse(workbench.viewModel.uiState.value.isAirplaneMode)
     assertTrue(state.viewModels.surveyMap.uiState.value.selection.isOnline)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isPlacesSearchAvailable)
     state.searchableListActions.clearListSearchQuery()
     assertEquals(0, state.viewModels.listSearch.uiState.value.places.size)
     state.searchableListActions.updateListSearchQuery("36.9")
@@ -498,8 +498,6 @@ class WorkbenchMobileStateTest {
 
     // 1. Outbox uploads are prevented while offline
     val initialOutboxCount = state.viewModels.uploads.uiState.value.outboxMutationCount
-    state.viewModels.uploads.syncMutationNow("mut-outbox-04")
-    assertEquals(initialOutboxCount, state.viewModels.uploads.uiState.value.outboxMutationCount)
     state.viewModels.uploads.syncAllOutboxMutations()
     assertEquals(initialOutboxCount, state.viewModels.uploads.uiState.value.outboxMutationCount)
     assertTrue(state.notices.notice.value?.contains("offline", ignoreCase = true) == true)
@@ -579,18 +577,16 @@ class WorkbenchMobileStateTest {
   @Test
   fun retryFailedUploads_cyclesTheFailedRecordsOnly() {
     val dataHolder = sampleDataHolder()
-    val state =
+    val workbench =
       WorkbenchState(MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = dataHolder))
-        .mobile
+    val state = workbench.mobile
     val failedEntity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     val syncedEntity =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id != failedEntity.id
       }
-    dataHolder.launch {
-      dataHolder.surveyRepository.updateEntitySyncStatus(failedEntity.id, SyncStatus.FAILED)
-      dataHolder.surveyRepository.updateEntitySyncStatus(syncedEntity.id, SyncStatus.SYNCED)
-    }
+    workbench.viewModel.updateEntitySyncStatus(failedEntity.id, SyncStatus.FAILED)
+    workbench.viewModel.updateEntitySyncStatus(syncedEntity.id, SyncStatus.SYNCED)
 
     state.retryFailedUploads()
 
@@ -628,9 +624,6 @@ class WorkbenchMobileStateTest {
         .mobile
     try {
       state.retryFailedUploads()
-      state.entityDetailsActions.cycleEntitySyncStatus(
-        state.viewModels.dataCollection.uiState.value.survey.entities.first().id
-      )
 
       assertTrue(
         state.viewModels.dataCollection.uiState.value.survey.entities.all {

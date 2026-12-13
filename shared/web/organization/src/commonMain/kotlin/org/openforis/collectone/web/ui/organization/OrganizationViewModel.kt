@@ -262,7 +262,6 @@ class OrganizationViewModel(
         name = name,
         description = description,
         isListed = isListed,
-        existingOrganizations = data.value.organizations,
         organizationType = organizationType,
         countryCode = countryCode,
       )

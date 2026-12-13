@@ -78,8 +78,6 @@
     <item quantity="other">Kuzalisha upya kumezimwa kwa sababu mawasilisho %1$d yanarejelea viwanja hivi vya sampuli. Ili kujaribu muundo tofauti, ongeza tabaka jipya la ramani la viwanja vya sampuli.</item>
   </plurals>
 
-  <!-- Survey editor page: header, lifecycle, navigation, survey details, sharing. -->
-  <!-- Survey editor page: header. -->
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Utafiti usio na jina</string>
   <!-- Header context label identifying the survey editor page. -->
@@ -111,7 +109,6 @@
   <string name="surveyeditor_working_copy_continue">Endelea kuhariri</string>
   <string name="surveyeditor_working_copy_discard">Tupa rasimu</string>
 
-  <!-- Survey lifecycle (status) controls. -->
   <!-- Button that reopens a closed or archived survey. -->
   <string name="surveyeditor_lifecycle_reopen">Fungua upya</string>
   <string name="surveyeditor_lifecycle_draft_description">Inaweza kuhaririwa na waratibu. Imefichwa kwa wakusanyaji data wa simu hadi ichapishwe.</string>
@@ -149,7 +146,6 @@
   <!-- Button that confirms archiving the survey. -->
   <string name="surveyeditor_lifecycle_archive">Weka kumbukumbu</string>
 
-  <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Maelezo ya utafiti</string>
   <string name="surveyeditor_nav_purposes">Madhumuni</string>
@@ -203,7 +199,6 @@
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Ondoa</string>
   <string name="surveyeditor_details_cost_title">Udhibiti wa gharama na kiwango</string>
-  <string name="surveyeditor_details_cost_estimated">Makadirio ya gharama ya kila mwezi</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <plurals name="surveyeditor_details_cost_forms">
     <item quantity="one">fomu %1$d</item>
@@ -231,8 +226,6 @@
   <string name="surveyeditor_details_cost_tier_basic">Msingi</string>
   <!-- Quota tier option. -->
   <string name="surveyeditor_details_cost_tier_sponsored">Kinachofadhiliwa</string>
-  <string name="surveyeditor_details_cost_budget_cap">Kikomo cha bajeti ya kila mwezi ya utafiti ($ USD)</string>
-  <string name="surveyeditor_details_cost_budget_placeholder">0.00 (Bila kikomo)</string>
   <string name="surveyeditor_details_cost_hide_limits">Ficha vikomo vya kina vya rasilimali</string>
   <string name="surveyeditor_details_cost_customize_limits">Weka mapendeleo ya vikomo vya kina vya rasilimali</string>
   <string name="surveyeditor_details_cost_max_forms">Idadi ya juu ya fomu</string>
@@ -242,7 +235,6 @@
   <string name="surveyeditor_details_cost_max_sample_plots">Idadi ya juu ya viwanja vya sampuli</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Idadi ya juu ya vipeo vya eneo</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Idadi ya juu ya washirika wa ACL</string>
-  <string name="surveyeditor_details_purpose_title">Madhumuni</string>
   <string name="surveyeditor_details_purpose_hint">Data ya utafiti huu itatumika kwa nini; utafiti unaweza kuwa na madhumuni kadhaa. Sehemu za kawaida za madhumuni yake hupendekezwa kwanza unapoandika maswali. Kubadilisha madhumuni hapa hakuongezi wala kuondoa fomu; ili kuongeza fomu za kuanzia za madhumuni, tumia Ongeza fomu &gt; Kwa madhumuni.</string>
   <string name="surveyeditor_details_purpose_none">Hakuna malengo yanayopatikana kwa utafiti huu.</string>
   <string name="surveyeditor_details_purpose_unavailable">Hayapatikani tena katika maktaba ya utafiti huu:</string>
@@ -272,7 +264,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Imeongezwa</string>
 
-  <!-- Survey area section of the survey details pane. -->
   <!-- Fallback location label for an untitled survey in the survey area editor. -->
   <string name="surveyeditor_details_area_default_location">Utafiti</string>
   <!-- Title of the required survey area section; * marks a required field. -->
@@ -345,8 +336,6 @@
   <string name="surveyeditor_access_unlisted_hint">Haijaorodheshwa: ni watu walio na kiungo cha moja kwa moja au wanaochanganua msimbo wa QR ulio hapa chini pekee wanaoweza kupata na kufungua utafiti huu.</string>
   <string name="surveyeditor_access_public_hint">Wa umma: mtu yeyote anayevinjari saraka ya tafiti anaweza kugundua na kufungua utafiti huu, au kutumia kiungo cha moja kwa moja na msimbo wa QR ulio hapa chini.</string>
 
-  <!-- Data tables, map layers, add dialogs, people. -->
-  <!-- Map layer / data table editor (EntityDatasetEditor). -->
   <!-- Shown in place of a map layer or data table name when it is blank. -->
   <string name="surveyeditor_dataset_untitled">Bila jina</string>
   <!-- Count in a data table summary, e.g. "3 rows • 2 properties". -->
@@ -459,10 +448,7 @@
   <string name="surveyeditor_dataset_visible_by_default_description">Onyesha tabaka hili ramani inapofunguliwa mara ya kwanza.</string>
   <!-- Field for the display label of a dataset property. -->
   <string name="surveyeditor_dataset_property_label">Lebo</string>
-  <!-- Button that hides a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_hide_id">Ficha kitambulisho</string>
   <!-- Button that shows a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_advanced">Mipangilio ya kina</string>
   <string name="surveyeditor_dataset_property_internal_id">Kitambulisho cha ndani</string>
   <string name="surveyeditor_dataset_property_internal_id_supporting">Hutumika katika semi za XForms na uhamishaji wa GeoJSON.</string>
   <!-- Field for the data type of a dataset property. -->
@@ -547,7 +533,6 @@
     <item quantity="other">%1$s · %2$d yameunganishwa na sehemu sanifu</item>
   </plurals>
 
-  <!-- Map layer pin icon picker. -->
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Aikoni ya pini: %1$s</string>
   <!-- Shown as the pin icon name when no icon is chosen. -->
@@ -570,7 +555,6 @@
   <!-- Sample point layout: one point at the plot center. -->
   <string name="surveyeditor_thumbnail_center">Katikati</string>
 
-  <!-- People with access and invite acceptance. -->
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Amealikwa</string>
   <!-- Shown on the copy button after the invite link was copied. -->
@@ -578,8 +562,6 @@
   <string name="surveyeditor_people_copy_link">Nakili kiungo</string>
   <string name="surveyeditor_people_new_link">Kiungo kipya</string>
 
-  <!-- Interactive layer map, survey area editor, sampling design panel. -->
-  <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">Ramani</string>
   <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
@@ -640,7 +622,6 @@
   <string name="surveyeditor_area_search_label">Tafuta maeneo au weka viwianishi</string>
   <!-- Example place names are from the default survey region. -->
   <string name="surveyeditor_area_search_placeholder">k.m. Nairobi, Othaya, Bwawa la Chinga, au -0.419, 36.950</string>
-  <string name="surveyeditor_area_suggested_locations">Maeneo ya utafiti yanayopendekezwa:</string>
   <plurals name="surveyeditor_area_locations_found">
     <item quantity="one">Limepatikana eneo %1$d:</item>
     <item quantity="other">Yamepatikana maeneo %1$d:</item>

@@ -42,9 +42,6 @@ import org.openforis.collectone.map.LngLatBounds
 
 /** User intents of the area selection mode. Implemented by [OfflineAreaSelectionViewModel]. */
 interface OfflineAreaSelectionActions {
-  /** The map is moving: the frame's estimate and name are stale, and work on them stops. */
-  fun onFrameMoving()
-
   /** The map settled with the frame on [bounds] at [zoom]. */
   fun onFrameSettled(bounds: LngLatBounds, zoom: Double)
 
@@ -110,11 +107,6 @@ class OfflineAreaSelectionViewModel(
   private fun stopWork() {
     frameJob?.cancel()
     saveJob?.cancel()
-  }
-
-  override fun onFrameMoving() {
-    if (_uiState.value.phase != OfflineAreaSelectionPhase.FRAMING) return
-    frameJob?.cancel()
   }
 
   override fun onFrameSettled(bounds: LngLatBounds, zoom: Double) {

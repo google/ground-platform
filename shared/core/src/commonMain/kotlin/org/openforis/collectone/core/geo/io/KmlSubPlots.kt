@@ -112,12 +112,6 @@ internal object KmlSubPlots {
     )
   }
 
-  /**
-   * Ground side length in meters of each hollow square subplot box (delegates to
-   * [PlotGeometry.subPlotSizeM] so Google Earth and Collect One draw identical boxes).
-   */
-  fun subPlotSizeM(design: SampleDesign?): Double = PlotGeometry.subPlotSizeM(design)
-
   /** Camera `<LookAt><range>` framing both the plot boundary and its internal subplots. */
   fun lookAtRange(design: SampleDesign?): Int {
     val sizeM = design?.plotSizeM?.takeIf { it.isFinite() && it > 0.0 }

@@ -17,9 +17,6 @@ import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_file_upload_unavailable
 
-/** The JVM target backs unit tests only, which inject file contents instead of picking files. */
-internal actual val isPlatformTextFilePickerAvailable: Boolean = true
-
 var jvmTextFilePickerOverride: ((accept: String, onResult: (TextFilePickResult) -> Unit) -> Unit)? =
   null
 

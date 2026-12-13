@@ -96,10 +96,6 @@ public object AccessControl {
   public fun effectiveSharingRole(defaultRole: Role?): Role =
     defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR
 
-  /** Resolves the effective sharing role as a [SurveyRole]. */
-  public fun effectiveSharingSurveyRole(defaultRole: Role?): SurveyRole =
-    effectiveSharingRole(defaultRole).toSurveyRole()
-
   /** The caller's membership in [organization], if any. */
   public fun membership(organization: Organization?, caller: AccessCaller): OrganizationMember? =
     organization?.members.orEmpty().firstOrNull { caller.matches(it.user_id, it.email) }
@@ -121,10 +117,6 @@ public object AccessControl {
    */
   public fun belongsToOrganization(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin || membership(organization, caller) != null
-
-  /** Whether the caller can view the public or private details of [organization]. */
-  public fun readsOrganization(organization: Organization?, caller: AccessCaller): Boolean =
-    caller.isAdmin || organization?.listed == true || belongsToOrganization(organization, caller)
 
   /** Whether the caller can read the library of organization [organizationId]. */
   public fun readsLibrary(

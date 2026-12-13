@@ -114,8 +114,19 @@ class WorkbenchStateTest {
     )
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
 
-    // 1. Update with valid Baobab Biometrics XForms XML -> refreshes open FormRunnerViewModel
-    workbench.updateCustomXFormsXml(BAOBAB_BIOMETRICS_SAMPLE_XFORMS_XML)
+    // 1. Update with valid custom XForms XML -> refreshes open FormRunnerViewModel
+    workbench.updateCustomXFormsXml(
+      """<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+        <h:head>
+          <h:title>Shade Tree &amp; Baobab Biometrics</h:title>
+          <model>
+            <instance><data id="baobab_biometrics" version="1"><species/></data></instance>
+            <bind nodeset="/data/species" type="string"/>
+          </model>
+        </h:head>
+        <h:body><input ref="/data/species"><label>Tree Species</label></input></h:body>
+      </h:html>"""
+    )
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
     assertEquals(
       "Shade Tree & Baobab Biometrics",
@@ -406,7 +417,6 @@ class WorkbenchStateTest {
 
     workbench.updateAirplaneMode(true)
     assertFalse(mobile.viewModels.surveyMap.uiState.value.selection.isOnline)
-    assertFalse(mobile.viewModels.surveyMap.uiState.value.isPlacesSearchAvailable)
     assertTrue(mobile.viewModels.listSearch.uiState.value.places.isEmpty())
   }
 

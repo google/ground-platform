@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.formeditor.canvas
 
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.FlowEdge
@@ -238,8 +237,6 @@ class FlowLayout(
   fun x(slot: Int): Dp = slotX(slot)
 
   fun top(slot: Int): Dp = slotY(slot)
-
-  fun slotPosition(slot: Int): DpOffset = DpOffset(slotX(slot), slotY(slot))
 
   val ghostX: Dp = colX(ghostCol)
   val ghostY: Dp = rowY(0)

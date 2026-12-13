@@ -44,9 +44,6 @@ class SurveyTopicSubscriptionManager(
   private var subscribedSurveyIds: Set<String> = emptySet()
   private var job: Job? = null
 
-  /** Currently subscribed survey IDs (each subscribed to both `_def` and `_entities` topics). */
-  fun currentSubscribedSurveyIds(): Set<String> = subscribedSurveyIds
-
   /** Starts observing downloaded surveys and updating FCM topic subscriptions. */
   fun start() {
     coordinator.setPushSubscriptionsActive(pushClient.isAvailable)

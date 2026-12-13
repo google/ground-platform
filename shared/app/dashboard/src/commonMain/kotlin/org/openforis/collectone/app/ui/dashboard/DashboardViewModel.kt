@@ -50,8 +50,6 @@ interface DashboardSidePanelActions {
 
 /** The right-hand details panel. */
 interface DashboardDetailsPanelActions {
-  fun toggleDetailsPanel()
-
   fun expandDetailsPanel() = updateDetailsPanelExpanded(true)
 
   fun collapseDetailsPanel() = updateDetailsPanelExpanded(false)
@@ -247,10 +245,6 @@ class DashboardViewModel(
   }
 
   // --- Right-hand details panel ---
-
-  override fun toggleDetailsPanel() {
-    session.update { it.withDetailsPanelExpanded(!it.isDetailsPanelExpanded) }
-  }
 
   override fun updateDetailsPanelExpanded(expanded: Boolean) {
     session.update { it.withDetailsPanelExpanded(expanded) }

@@ -90,7 +90,6 @@
   <string name="org_create_publish_help">ทุกองค์กรจะเผยแพร่ยอดรวมแบบไม่ระบุตัวตนจากแบบสำรวจของตน เช่น จำนวนเฮกตาร์ที่ทำแผนที่แล้ว ให้ทุกคนที่ลงชื่อเข้าใช้ Collect One เห็น โดยจะไม่เผยแพร่การส่งข้อมูล ฟีเจอร์แผนที่ ตำแหน่ง และคำตอบเด็ดขาด</string>
   <string name="org_create">สร้าง</string>
 
-  <!-- Organization type and country fields -->
   <!-- Organization type field label. -->
   <string name="org_field_type">ประเภท</string>
   <string name="org_field_country">ประเทศ</string>
@@ -152,7 +151,6 @@
   <!-- Surveys section -->
   <string name="org_surveys_empty">ยังไม่มีแบบสำรวจ</string>
 
-  <!-- Members section -->
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">ออกจาก %1$s ใช่ไหม</string>
   <string name="org_leave_body">คุณจะเสียสิทธิ์เข้าถึงแบบสำรวจขององค์กร เว้นแต่จะมีการแชร์แบบสำรวจกับคุณโดยตรง แบบสำรวจที่คุณเป็นเจ้าของจะยังคงเป็นของคุณ</string>
@@ -267,10 +265,6 @@
   <string name="org_creation_policy_admins">ผู้ดูแลระบบเท่านั้น</string>
   <string name="org_creation_policy_sponsored">ผู้ใช้ระดับสนับสนุน</string>
   <string name="org_creation_policy_anyone">ทุกคน</string>
-  <string name="org_budget_title">เพดานงบประมาณรายเดือน</string>
-  <string name="org_budget_body">ขีดจำกัดสูงสุดเป็น USD สำหรับค่าใช้จ่ายโดยประมาณของแบบสำรวจและการเก็บข้อมูล ป้อน 0 หากไม่จำกัดงบประมาณ</string>
-  <string name="org_budget_field">เพดานงบประมาณรายเดือน ($ USD)</string>
-  <string name="org_budget_placeholder">0.00 (ไม่จำกัด)</string>
   <string name="org_limits_survey_title">ขีดจำกัดของแบบสำรวจและแบบฟอร์ม</string>
   <string name="org_limit_surveys_per_owner">แบบสำรวจสูงสุด / เจ้าของ</string>
   <string name="org_limit_forms_per_survey">แบบฟอร์มสูงสุด / แบบสำรวจ</string>
@@ -284,28 +278,16 @@
   <string name="org_limit_active_surveys_per_user">แบบสำรวจที่ใช้งานอยู่สูงสุด / ผู้ใช้</string>
   <string name="org_limit_adhoc_features_per_user">ฟีเจอร์เฉพาะกิจสูงสุด / ผู้ใช้</string>
   <string name="org_limit_submissions_per_feature">การส่งข้อมูลสูงสุด / ฟีเจอร์ / ผู้ใช้</string>
-  <string name="org_cost_weights_title">น้ำหนักต้นทุนต่อหน่วยของแพลตฟอร์ม ($ USD)</string>
-  <string name="org_cost_weight_survey_month">USD / แบบสำรวจ / เดือน</string>
-  <string name="org_cost_weight_entities">USD / 1,000 ฟีเจอร์</string>
-  <string name="org_cost_weight_submissions">USD / 1,000 การส่งข้อมูล</string>
-  <string name="org_cost_weight_photo">USD / รูปภาพ</string>
   <string name="org_cost_controls_save">บันทึกการควบคุมค่าใช้จ่าย</string>
   <string name="org_cost_controls_saved">บันทึกการควบคุมค่าใช้จ่ายแล้ว</string>
 
-  <!-- Cost tracking section -->
-  <string name="org_cost_total">ค่าใช้จ่ายรวมโดยประมาณ</string>
-  <!-- Monthly cost. %1$s: formatted amount, e.g. $12.50. -->
-  <string name="org_cost_per_month">%1$s / เดือน</string>
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_budget_cap">เพดานงบประมาณ: %1$s / เดือน</string>
   <string name="org_cost_tracked_surveys">แบบสำรวจที่ติดตาม</string>
   <string name="org_cost_total_entities">ฟีเจอร์ทั้งหมด</string>
   <string name="org_cost_submissions">การส่งข้อมูล</string>
   <string name="org_cost_photos">รูปภาพที่บันทึก</string>
   <!-- %1$d: number of alerts. -->
   <string name="org_cost_budget_alerts">การแจ้งเตือนงบประมาณ (%1$d)</string>
-  <!-- %1$s: organization or survey name; %2$s: estimated monthly cost; %3$s: monthly budget. -->
-  <string name="org_cost_budget_alert">%1$s เกินงบประมาณรายเดือน (%2$s > %3$s)</string>
   <!-- Filter chips. %1$d: number of rows. -->
   <string name="org_cost_by_organization">ตามองค์กร (%1$d)</string>
   <string name="org_cost_by_survey">ตามแบบสำรวจ (%1$d)</string>
@@ -330,7 +312,6 @@
     <item quantity="other">ใช้งานอยู่ในแบบสำรวจ %1$d รายการ</item>
   </plurals>
 
-  <!-- Notices -->
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">สร้าง "%1$s" ไม่ได้</string>
   <!-- %1$s: organization name. -->
@@ -473,14 +454,6 @@
   <!-- Label before the purposes a template belongs to. -->
   <string name="org_template_purposes_label">วัตถุประสงค์:</string>
   <string name="org_template_associated_purposes">วัตถุประสงค์ที่เกี่ยวข้อง</string>
-
-  <!-- Template questions dialog -->
-  <!-- %1$s: template title. -->
-  <!-- Default label of a new question. %1$d: its position. -->
-  <!-- Heading of a question card. %1$d: its position. -->
-  <!-- Code of a choice. -->
-  <!-- Label of a choice. -->
-  <!-- Default label of a new choice. %1$d: its position. -->
 
   <!-- Purposes -->
   <string name="org_purpose_new_title">วัตถุประสงค์ใหม่</string>

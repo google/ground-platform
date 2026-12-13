@@ -111,7 +111,6 @@ class ComputeWayfindingNavigationUseCaseTest {
   fun resolveActiveNavigationState_resolvesTargetEntityVector() = runNow {
     val surveyRepo = SurveyRepositoryImpl(seededStore())
     val entities = surveyRepo.getEntities()
-    val geometries = surveyRepo.getSubmissionGeometries()
     val navState =
       useCase.resolveActiveNavigationState(
         navigationTargetKind = NavigationTargetKind.ENTITY,
@@ -119,7 +118,7 @@ class ComputeWayfindingNavigationUseCaseTest {
         origin = origin(),
         entities = entities,
         allSubmissions = emptyList(),
-        submissionGeometries = geometries,
+        submissionGeometries = emptyList(),
         findPlaceById = { null },
       )
     assertNotNull(navState)
@@ -132,7 +131,7 @@ class ComputeWayfindingNavigationUseCaseTest {
         origin = origin(hasLocation = false),
         entities = entities,
         allSubmissions = emptyList(),
-        submissionGeometries = geometries,
+        submissionGeometries = emptyList(),
         findPlaceById = { null },
       )
     assertNull(noLocationState)

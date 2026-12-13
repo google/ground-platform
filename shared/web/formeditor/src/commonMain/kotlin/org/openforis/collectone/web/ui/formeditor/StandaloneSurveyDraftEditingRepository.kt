@@ -161,10 +161,6 @@ class StandaloneSurveyDraftEditingRepository(
     }
   }
 
-  override fun restoreDraft(draft: SurveyEditorDraft) {
-    mutableSession.update { it.copy(draft = draft) }
-  }
-
   override fun replaceDraft(
     transform: (SurveyEditorDraft) -> SurveyEditorDraft,
     section: SurveyEditorSection?,

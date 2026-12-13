@@ -52,15 +52,11 @@
   <string name="domain_quota_tier_sponsored">Được tài trợ</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">Hệ mét (ha, m)</string>
-  <string name="domain_measurement_unit_system_metric_short">Hệ mét</string>
   <string name="domain_measurement_unit_system_imperial">Hệ Anh (mẫu Anh, ft)</string>
-  <string name="domain_measurement_unit_system_imperial_short">Hệ Anh</string>
   <!-- State of the map camera relative to the GPS location. -->
   <string name="domain_location_lock_state_locked">Tự căn giữa theo GPS</string>
   <string name="domain_location_lock_state_locked_3d">GPS 3D</string>
   <string name="domain_location_lock_state_panned">Đã kéo bản đồ</string>
-  <!-- Badge shown on a map layer that comes from the survey. -->
-  <string name="domain_layer_source_type_entity_dataset">Lớp khảo sát</string>
   <!-- Basemap option in the map layers panel. -->
   <string name="domain_basemap_type_normal">Địa hình</string>
   <string name="domain_basemap_type_normal_description">Bản đồ địa hình có đường đồng mức, bóng địa hình và đường sá</string>
@@ -111,18 +107,6 @@
   <string name="domain_geometry_polygon">Đa giác</string>
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">Không có hình học</string>
-  <!-- Title or subtitle of a mobile app screen in the screen navigator. -->
-  <string name="domain_app_screen_sign_in_title">Đăng nhập</string>
-  <string name="domain_app_screen_sign_in_subtitle">Điểm truy cập xác thực Google</string>
-  <string name="domain_app_screen_terms_of_service_title">Điều khoản dịch vụ</string>
-  <string name="domain_app_screen_terms_of_service_subtitle">Chấp nhận điều khoản quản trị dữ liệu và nền tảng</string>
-  <string name="domain_app_screen_download_survey_title">Tải xuống khảo sát</string>
-  <string name="domain_app_screen_download_survey_subtitle">Duyệt các khảo sát được chia sẻ hoặc tìm theo tên/vị trí</string>
-  <string name="domain_app_screen_main_survey_title">Khảo sát chính (Bản đồ và Danh sách)</string>
-  <string name="domain_app_screen_main_survey_subtitle">Bản đồ khảo sát, lớp bản đồ, bảng dưới cùng về vị trí và bài gửi, danh sách tìm kiếm và ngăn điều hướng</string>
-  <!-- Tab: show the survey as a map or as a list. -->
-  <string name="domain_main_survey_view_mode_map">Bản đồ</string>
-  <string name="domain_main_survey_view_mode_list">Danh sách</string>
   <!-- Lifecycle status of a library entry. -->
   <string name="domain_library_status_draft">Bản nháp</string>
   <string name="domain_library_status_stable">Ổn định</string>
@@ -319,19 +303,6 @@
   <string name="domain_issue_custom_pattern_quotes">Mẫu tùy chỉnh không được chứa cả ' và ".</string>
   <string name="domain_issue_date_range_missing">Chọn ngày sớm nhất hoặc muộn nhất.</string>
   <string name="domain_issue_date_range_reversed">Ngày sớm nhất không được sau ngày muộn nhất.</string>
-  <!-- Form editor: summary of a map feature status rule's condition. -->
-  <string name="domain_status_rule_when_submitted">Khi biểu mẫu được gửi</string>
-  <!-- %1$d: minimum number of submissions. -->
-  <plurals name="domain_status_rule_min_submissions">
-    <item quantity="other">Ít nhất %1$d bài gửi</item>
-  </plurals>
-  <string name="domain_status_rule_missing_question">Thiếu câu hỏi</string>
-  <!-- Placeholder for a property name in a status rule summary when none is chosen. -->
-  <string name="domain_status_rule_property_fallback">thuộc tính</string>
-  <!-- Status rule condition without a value. %1$s: question or property name; %2$s: operator (e.g. "is answered"). -->
-  <string name="domain_status_rule_condition">%1$s %2$s</string>
-  <!-- Status rule condition with a value. %1$s: question or property name; %2$s: operator (e.g. "equals"); %3$s: value. -->
-  <string name="domain_status_rule_condition_value">%1$s %2$s "%3$s"</string>
   <!-- Form editor: issues with how a form updates map features or table rows. -->
   <string name="domain_issue_save_to_target_missing">Chọn lớp bản đồ hoặc bảng dữ liệu mà biểu mẫu này cập nhật.</string>
   <!-- %1$s: ID of the deleted map layer or data table. -->
@@ -376,7 +347,6 @@
   <string name="domain_issue_status_rule_property_value_missing">Quy tắc trạng thái cho thuộc tính "%1$s" cần một giá trị để so sánh.</string>
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">Giá trị quy tắc trạng thái cho thuộc tính "%1$s" phải là số.</string>
-  <!-- Form editor: warnings about a question's link to a standard field (concept). -->
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
   <string name="domain_warning_concept_not_in_dictionary">Được liên kết với "%1$s", nhưng trường này không có trong từ điển của khảo sát.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
@@ -411,13 +381,8 @@
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">"%1$s" cần ít nhất %2$d đỉnh.</item>
   </plurals>
-  <!-- Quota and budget limits: why an action is blocked. -->
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
   <string name="domain_quota_max_surveys_per_owner">Đã đạt giới hạn số khảo sát tối đa cho mỗi chủ sở hữu (%1$d/%2$d). Hãy nâng cấp gói hoặc xóa các khảo sát cũ.</string>
-  <!-- %1$s: budget amount in US dollars, e.g. "$50.00". -->
-  <string name="domain_quota_org_budget_exceeded">Tạo thêm khảo sát sẽ vượt quá hạn mức ngân sách hằng tháng của tổ chức (%1$s).</string>
-  <!-- %1$s: estimated cost in US dollars; %2$s: budget in US dollars. -->
-  <string name="domain_quota_survey_budget_exceeded">Chi phí hằng tháng ước tính của thiết kế khảo sát (%1$s) vượt quá hạn mức ngân sách hằng tháng của khảo sát (%2$s).</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">Khảo sát có %1$d biểu mẫu, vượt quá giới hạn %2$d của gói %3$s.</item>
@@ -461,7 +426,6 @@
   <plurals name="domain_quota_max_submissions_per_entity">
     <item quantity="other">Người dùng đã ghi %1$d bài gửi cho đối tượng này, đạt giới hạn %2$d.</item>
   </plurals>
-  <!-- Notices shown after a data collector submits a form. -->
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">Đã tạo đối tượng mới "%1$s" qua save_to (✓ Đã hoàn thành)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
@@ -475,7 +439,6 @@
   <string name="domain_geometry_summary_line">Đường • %1$s</string>
   <!-- Geometry summary of a point map feature. %1$s: coordinates. -->
   <string name="domain_geometry_summary_point">Điểm • %1$s</string>
-  <!-- PDF reports of map features and submissions. -->
   <!-- Summary of a generated PDF file. %1$d: number of pages; %2$s: file size (e.g. "14 KB"). -->
   <plurals name="domain_pdf_summary">
     <item quantity="other">%1$d trang • %2$s</item>

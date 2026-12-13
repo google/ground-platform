@@ -324,15 +324,6 @@ class SurveyMapWayfindingViewModel(
     }
   }
 
-  override fun toggleNavigationToSubmission(submissionId: String) {
-    val target = navigationRepository.target.value
-    if (target?.kind == NavigationTargetKind.SUBMISSION && target.targetId == submissionId) {
-      stopNavigation()
-    } else {
-      startNavigationToSubmission(submissionId)
-    }
-  }
-
   override fun stopNavigation() {
     navigationRepository.clear()
     emit(SurveyMapEvent.NavigationStopped)

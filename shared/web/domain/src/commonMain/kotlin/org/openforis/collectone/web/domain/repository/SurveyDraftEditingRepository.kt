@@ -32,8 +32,8 @@ import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
  * unpublished changes. The Survey editor, its Form editors, and the Survey Creation Wizard all read
  * and change the same working copy here.
  *
- * Every change of the draft goes through [edit], [editForDataset], [rewindDataset], [restoreDraft],
- * or [replaceDraft], each of which is one update of [session] and is ignored while the survey
+ * Every change of the draft goes through [edit], [editForDataset], [rewindDataset], or
+ * [replaceDraft], each of which is one update of [session] and is ignored while the survey
  * [isReadOnly]. While a session has an edited draft, it's autosaved to the survey's stored working
  * copy on every change, except while it's being saved, while the organizer is asked whether to
  * continue a restored working copy, and while the survey is read-only.
@@ -151,13 +151,6 @@ interface SurveyDraftEditingRepository {
       s.copy(forms = s.forms + (formKey to transform(current)))
     }
   }
-
-  /**
-   * Stores [draft], a whole draft recorded earlier in this session (by an undo history), as the
-   * edited draft. Unlike [edit] it derives nothing (such as suggested grid spacing): the draft was
-   * already derived when it was first recorded.
-   */
-  fun restoreDraft(draft: SurveyEditorDraft)
 
   /**
    * Replaces the edited draft with [transform] of it (with its suggested grid spacing applied),

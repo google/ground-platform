@@ -55,7 +55,6 @@ import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModels
-import org.openforis.collectone.web.ui.surveyeditor.care.CareGovernanceRubric
 
 class CreateSurveyWizardViewModelUnitTest {
   private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
@@ -247,7 +246,6 @@ class CreateSurveyWizardViewModelUnitTest {
     )
 
     wizard.createDatasetForChoiceQuestion(0, DatasetKind.DATA_TABLE)
-    assertEquals(5, CareGovernanceRubric.DEFAULT_CRITERIA.size)
   }
 
   @Test
@@ -317,18 +315,10 @@ class CreateSurveyWizardViewModelUnitTest {
 
     override suspend fun syncNow() = Unit
 
-    override suspend fun retryRecord(surveyId: String, entityId: String, submissionId: String?) = 0
-
     override suspend fun retryRejected(surveyId: String): Int {
       retried += surveyId
       return 0
     }
-
-    override suspend fun discardRejected(
-      surveyId: String,
-      entityId: String,
-      submissionId: String?,
-    ) = 0
 
     override suspend fun awaitSurveySaved(surveyId: String): DomainError? {
       awaited += surveyId

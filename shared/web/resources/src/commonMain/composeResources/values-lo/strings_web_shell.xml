@@ -118,8 +118,6 @@
   <string name="web_no_description_yet">ຍັງບໍ່ມີຄຳອະທິບາຍ.</string>
   <string name="web_public_data">ຂໍ້ມູນສາທາລະນະ</string>
   <string name="web_private_submissions">ການສົ່ງຂໍ້ມູນແບບສ່ວນຕົວ</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">ເປີດຢູ່</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">ຂໍ້ມູນນີ້ຖືກນຳໃຊ້ບໍ?</string>
   <string name="web_collect_data">ເກັບຂໍ້ມູນ</string>
@@ -145,13 +143,10 @@
   <string name="web_survey_has_no_forms">ແບບສຳຫຼວດນີ້ຍັງບໍ່ມີແບບຟອມ.</string>
   <string name="web_no_forms_available_on_web">ບໍ່ມີແບບຟອມໃດໃນແບບສຳຫຼວດນີ້ທີ່ໃຊ້ໄດ້ເທິງເວັບ.</string>
   <string name="web_qr_code">QR code</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">ການດຳເນີນການເພີ່ມເຕີມສຳລັບ %1$s</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">ຂໍ້ມູນ</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">ປະຫວັດ</string>
-  <string name="web_back_to_submissions">ກັບໄປທີ່ການສົ່ງຂໍ້ມູນ</string>
   <string name="web_more_submission_actions">ການດຳເນີນການເພີ່ມເຕີມສຳລັບການສົ່ງຂໍ້ມູນ</string>
   <string name="web_close_form">ປິດແບບຟອມ</string>
   <string name="web_sign_in">ເຂົ້າລະບົບ</string>
@@ -195,9 +190,6 @@
   <string name="web_expand_column_group">ຂະຫຍາຍ %1$d ຖັນ %2$s</string>
   <string name="web_collapse_column_group">ຫຍໍ້ %1$d ຖັນ %2$s</string>
   <string name="web_entity_tab_risk_analysis">ການວິເຄາະຄວາມສ່ຽງ</string>
-  <string name="web_table_whisp_expand">ສະແດງຖັນ Whisp (%1$d)</string>
-  <string name="web_table_whisp_collapse">ຫຍໍ້ຖັນ Whisp</string>
-  <string name="web_table_whisp_fields_count">%1$d ຟິວ Whisp</string>
   <string name="web_discard_form_title">ຍົກເລີກຄຳຕອບແບບຟອມບໍ?</string>
   <string name="web_discard_form_message">ທ່ານກຳລັງຕື່ມແບບຟອມຢູ່. ການອອກຕອນນີ້ຈະຍົກເລີກຄຳຕອບທີ່ຍັງບໍ່ໄດ້ບັນທຶກ.</string>
   <string name="web_discard_form_confirm">ຍົກເລີກ</string>

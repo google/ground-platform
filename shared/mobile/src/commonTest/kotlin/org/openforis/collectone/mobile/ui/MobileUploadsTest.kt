@@ -39,10 +39,6 @@ class MobileUploadsTest {
       calls += "activated $surveyId"
     }
 
-    override fun cycleEntitySyncStatus(entityId: String) {
-      calls += "cycle entity $entityId"
-    }
-
     override fun cycleSubmissionSyncStatus(submissionId: String) {
       calls += "cycle submission $submissionId"
     }
@@ -85,16 +81,6 @@ class MobileUploadsTest {
   }
 
   @Test
-  fun cycleEntitySyncStatus_inTheWorkbench_isForwardedToTheWorkbench() {
-    val hooks = RecordingWorkbenchHooks()
-    state.workbenchHooks = hooks
-
-    state.entityDetailsActions.cycleEntitySyncStatus("entity-1")
-
-    assertEquals(listOf("cycle entity entity-1"), hooks.calls)
-  }
-
-  @Test
   fun lastSyncedAt_withoutTheSyncEngine_isUnknown() {
     assertNull(state.dataHolder.lastSyncedAt.value)
   }
@@ -113,15 +99,6 @@ class MobileUploadsTest {
       initial.uploadStatusCounts.uploading + initial.uploadStatusCounts.failed,
       initial.drawer.pendingUploadCount,
     )
-
-    // Syncing the single failed mutation clears the failed count while keeping 3 uploading.
-    state.viewModels.uploads.syncMutationNow("mut-outbox-01")
-    val afterRetryOne = state.currentMainSurveyUiState()
-    assertEquals(
-      UploadStatusCounts(uploading = 3, synced = 4, failed = 0),
-      afterRetryOne.uploadStatusCounts,
-    )
-    assertEquals(3, afterRetryOne.drawer.pendingUploadCount)
 
     // Syncing all remaining outbox mutations transitions everything to synced (0 uploading, 0
     // failed).

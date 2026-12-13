@@ -200,8 +200,6 @@ class CompactFormRunnerTest {
     layout.skip("/data/height_m")
     assertTrue(layout.isSkipped("/data/height_m"))
     assertFalse(layout.isExpanded("/data/height_m"))
-    layout.unskip("/data/height_m")
-    assertFalse(layout.isSkipped("/data/height_m"))
 
     layout.expandAll(listOf("/data/a", "/data/b"))
     assertTrue(layout.isExpanded("/data/a") && layout.isExpanded("/data/b"))

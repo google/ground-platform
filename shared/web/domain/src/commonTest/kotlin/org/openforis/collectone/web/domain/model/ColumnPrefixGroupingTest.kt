@@ -68,7 +68,6 @@ class ColumnPrefixGroupingTest {
     assertEquals(5, collapsed.displaySlots.size)
     val placeholder = assertIs<GroupedTableColumn.CollapsedGroup<String>>(collapsed.displaySlots[4])
     assertEquals(230, placeholder.group.size)
-    assertEquals(4, collapsed.collapsedSlotIndex("whisp_"))
     assertEquals(-1, collapsed.firstExpandedSlotIndex("whisp_"))
 
     val expanded =

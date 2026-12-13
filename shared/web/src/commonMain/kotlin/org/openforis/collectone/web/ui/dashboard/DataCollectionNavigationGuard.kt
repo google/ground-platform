@@ -21,11 +21,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.map.SurveyMapActions
-import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.navigation.WebRoute
@@ -166,19 +164,6 @@ internal class GuardedWebPageNavigation(
   }
 
   override fun update(route: WebRoute) = delegate.update(route)
-}
-
-internal class GuardedDataCollectionActions(
-  private val delegate: DataCollectionActions,
-  private val guard: DataCollectionExitGuard,
-) : DataCollectionActions by delegate {
-  override fun launchFormFromFab(formId: String, pickerMode: MainSurveyViewMode) {
-    guard.guardNavigation { delegate.launchFormFromFab(formId, pickerMode) }
-  }
-
-  override fun launchFormForEntity(entityId: String, formId: String) {
-    guard.guardNavigation { delegate.launchFormForEntity(entityId, formId) }
-  }
 }
 
 /** Confirmation dialog shown when the user tries to close or navigate away from an active form. */

@@ -21,11 +21,8 @@ import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_mode_both
-import org.openforis.collectone.web.resources.wizard_mode_both_summary
 import org.openforis.collectone.web.resources.wizard_mode_field_survey
-import org.openforis.collectone.web.resources.wizard_mode_field_survey_summary
 import org.openforis.collectone.web.resources.wizard_mode_visual_classification
-import org.openforis.collectone.web.resources.wizard_mode_visual_classification_summary
 import org.openforis.collectone.web.resources.wizard_source_field_freeform
 import org.openforis.collectone.web.resources.wizard_source_field_freeform_description
 import org.openforis.collectone.web.resources.wizard_source_import_file
@@ -39,17 +36,11 @@ import org.openforis.collectone.web.resources.wizard_start_from_scratch_descript
 import org.openforis.collectone.web.resources.wizard_start_import
 import org.openforis.collectone.web.resources.wizard_start_import_description
 import org.openforis.collectone.web.resources.wizard_step_forms
-import org.openforis.collectone.web.resources.wizard_step_forms_subtitle
 import org.openforis.collectone.web.resources.wizard_step_map_features
-import org.openforis.collectone.web.resources.wizard_step_map_features_subtitle
 import org.openforis.collectone.web.resources.wizard_step_overview
-import org.openforis.collectone.web.resources.wizard_step_overview_subtitle
 import org.openforis.collectone.web.resources.wizard_step_purpose
-import org.openforis.collectone.web.resources.wizard_step_purpose_subtitle
 import org.openforis.collectone.web.resources.wizard_step_sharing
-import org.openforis.collectone.web.resources.wizard_step_sharing_subtitle
 import org.openforis.collectone.web.resources.wizard_step_survey_area
-import org.openforis.collectone.web.resources.wizard_step_survey_area_subtitle
 
 /** The step's name in the wizard's stepper. */
 val CreateSurveyWizardStep.labelRes: StringResource
@@ -61,18 +52,6 @@ val CreateSurveyWizardStep.labelRes: StringResource
       CreateSurveyWizardStep.MAP_FEATURES -> Res.string.wizard_step_map_features
       CreateSurveyWizardStep.FORM_QUESTIONS -> Res.string.wizard_step_forms
       CreateSurveyWizardStep.SHARING -> Res.string.wizard_step_sharing
-    }
-
-/** What the step covers, shown under its name. */
-val CreateSurveyWizardStep.subtitleRes: StringResource
-  get() =
-    when (this) {
-      CreateSurveyWizardStep.OVERVIEW -> Res.string.wizard_step_overview_subtitle
-      CreateSurveyWizardStep.MODE_AND_PURPOSE -> Res.string.wizard_step_purpose_subtitle
-      CreateSurveyWizardStep.SURVEY_AREA -> Res.string.wizard_step_survey_area_subtitle
-      CreateSurveyWizardStep.MAP_FEATURES -> Res.string.wizard_step_map_features_subtitle
-      CreateSurveyWizardStep.FORM_QUESTIONS -> Res.string.wizard_step_forms_subtitle
-      CreateSurveyWizardStep.SHARING -> Res.string.wizard_step_sharing_subtitle
     }
 
 val WizardStartMethod.labelRes: StringResource
@@ -97,15 +76,6 @@ val SurveyCollectionMode.labelRes: StringResource
       SurveyCollectionMode.FIELD_SURVEY -> Res.string.wizard_mode_field_survey
       SurveyCollectionMode.VISUAL_CLASSIFICATION -> Res.string.wizard_mode_visual_classification
       SurveyCollectionMode.BOTH -> Res.string.wizard_mode_both
-    }
-
-val SurveyCollectionMode.summaryRes: StringResource
-  get() =
-    when (this) {
-      SurveyCollectionMode.FIELD_SURVEY -> Res.string.wizard_mode_field_survey_summary
-      SurveyCollectionMode.VISUAL_CLASSIFICATION ->
-        Res.string.wizard_mode_visual_classification_summary
-      SurveyCollectionMode.BOTH -> Res.string.wizard_mode_both_summary
     }
 
 val WizardMapFeatureSource.labelRes: StringResource

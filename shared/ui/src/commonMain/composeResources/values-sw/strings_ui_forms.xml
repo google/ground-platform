@@ -38,7 +38,6 @@
   <string name="forms_yes">Ndiyo</string>
   <string name="forms_no">Hapana</string>
 
-  <!-- Form header, navigation, and progress -->
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
   <string name="forms_untitled_form">Fomu</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
@@ -83,11 +82,8 @@
   <string name="forms_blocker_location">Tafadhali rekodi mahali au weka pini kabla ya kuendelea.</string>
   <string name="forms_blocker_required">Tafadhali rekebisha makosa ya uthibitishaji yaliyo hapo juu ili kuendelea.</string>
 
-  <!-- Question cards -->
   <!-- Question label with a required marker. %1$s = question label. -->
   <string name="forms_required_label">%1$s *</string>
-  <!-- Badge on a required question. -->
-  <string name="forms_badge_required">Inahitajika *</string>
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">Imekokotolewa</string>
   <string name="forms_badge_read_only">Kusoma tu</string>
@@ -116,7 +112,6 @@
     <item quantity="other">Maswali %1$d yanahitaji kushughulikiwa kabla ya kuwasilisha.</item>
   </plurals>
 
-  <!-- Repeated sections -->
   <!-- Number of entries of a repeated section. %1$d = number of entries. -->
   <plurals name="forms_repeat_section_entries">
     <item quantity="one">ingizo %1$d</item>
@@ -125,14 +120,10 @@
   <!-- %1$s = repeated section label. -->
   <string name="forms_repeat_add_entries_hint">Ongeza ingizo moja au zaidi la '%1$s' hapa chini.</string>
   <string name="forms_repeat_no_entries">Bado hakuna maingizo yaliyoongezwa.</string>
-  <!-- Fallback title of one repeat entry. %1$s = repeated section label, %2$d = entry number. -->
-  <string name="forms_repeat_instance_title">%1$s #%2$d</string>
   <!-- Preview of a repeat entry that has no answers yet. -->
   <string name="forms_repeat_tap_to_fill">Gusa ili kujaza maelezo</string>
   <!-- %1$s = repeated section label. -->
   <string name="forms_repeat_add_entry">Ongeza ingizo la %1$s</string>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_named">Ongeza %1$s</string>
   <!-- Delete action of one repeat entry. %1$s = entry title. -->
   <string name="forms_repeat_delete_entry">Futa %1$s</string>
   <!-- Ordinal number badge of a repeat entry or ranked item. %1$d = number. -->
@@ -180,7 +171,6 @@
   <!-- Badge on a review card whose answer is invalid. -->
   <string name="forms_invalid_badge">Si sahihi</string>
 
-  <!-- Answer summaries -->
   <!-- Shown in place of an answer for a question that has none. -->
   <string name="forms_unanswered">(Halijajibiwa)</string>
   <!-- Summary of a line (geotrace) answer. %1$d = number of points. -->
@@ -220,26 +210,14 @@
   <string name="forms_no_timestamp">(Hakuna muhuri wa muda uliorekodiwa)</string>
   <string name="forms_capture_timestamp">Rekodi muhuri wa muda</string>
 
-  <!-- Location (geopoint) questions -->
   <!-- Button that records the point under the map crosshair. -->
   <string name="forms_add_point">Ongeza nukta</string>
   <!-- Button that records the device's current GPS position. -->
   <string name="forms_capture_location">Rekodi mahali</string>
-  <string name="forms_map_pan_allowed">Kusogeza ramani kunaruhusiwa</string>
-  <string name="forms_gps_only_no_pan">GPS pekee (bila kusogeza)</string>
   <!-- Required GPS accuracy. %1$s = accuracy in meters. -->
   <string name="forms_accuracy_required">Inahitajika ≤ %1$s m</string>
   <!-- Location capture status badges. -->
-  <string name="forms_geo_status_panned">Imesogezwa</string>
   <string name="forms_geo_status_captured">Imerekodiwa</string>
-  <string name="forms_geo_status_ready">Tayari</string>
-  <string name="forms_geo_target_coordinates">Viwianishi lengwa (alama ya kulenga iliyosogezwa)</string>
-  <string name="forms_geo_captured_coordinates">Viwianishi vilivyorekodiwa</string>
-  <string name="forms_geo_current_coordinates">Viwianishi vya sasa vya GPS</string>
-  <!-- Raw coordinates with altitude. %1$s = latitude, %2$s = longitude, %3$d = altitude in meters. -->
-  <string name="forms_geo_coordinates_with_altitude">%1$s, %2$s • Mwinuko %3$d m</string>
-  <!-- Label of the GPS accuracy readout. -->
-  <string name="forms_accuracy">Usahihi</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
   <string name="forms_geo_saved_point">Nukta iliyohifadhiwa: %1$s, %2$s (%3$s) — gusa "%4$s" ili kusasisha, au tumia Tendua / Rudia</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). "Next →" is the Next button. -->
@@ -249,9 +227,6 @@
   <!-- %1$s = label of the Capture location button. -->
   <string name="forms_geo_capture_hint">Gusa "%1$s" hapa chini ili kurekodi viwianishi vyako vya sasa vya GPS</string>
   <string name="forms_recenter_on_gps">Rudisha katikati kwenye GPS</string>
-  <string name="forms_geo_pan_disabled">Kusogeza ramani kumezimwa kwa swali hili. Viwianishi vinarekodiwa moja kwa moja kutoka mahali pako pa GPS.</string>
-  <!-- %1$s = required accuracy in meters. -->
-  <string name="forms_geo_pan_disabled_with_accuracy">Kusogeza ramani kumezimwa kwa swali hili. Viwianishi vinarekodiwa moja kwa moja kutoka mahali pako pa GPS (usahihi wa ≤ %1$s m unahitajika).</string>
   <!-- Map overlay status. -->
   <string name="forms_gps_locked">GPS imefungwa</string>
   <string name="forms_geo_waiting_for_location">Inasubiri eneo la GPS…</string>
@@ -259,17 +234,10 @@
   <string name="forms_map_panned_recenter">Imesogezwa • Rudisha katikati</string>
   <string name="forms_zoom_in">Kuza</string>
   <string name="forms_zoom_out">Punguza</string>
-  <!-- Map overlay. %1$s = GPS accuracy (e.g. ±3.2 m), %2$s = map zoom level; "z" abbreviates zoom. -->
-  <string name="forms_gps_accuracy_zoom">GPS %1$s • %2$sz</string>
 
-  <!-- Line (geotrace) and polygon (geoshape) questions -->
   <!-- Button that records the device's current GPS position as a new vertex. -->
   <string name="forms_capture_vertex">Rekodi kipeo</string>
   <!-- "pts" abbreviates points. -->
-  <string name="forms_geometry_polygon_min">Poligoni (nukta ≥3)</string>
-  <string name="forms_geometry_line_min">Mstari (nukta ≥2)</string>
-  <string name="forms_geometry_walk_or_draw">Tembea au chora (kusogeza kunaruhusiwa)</string>
-  <string name="forms_geometry_gps_walk_only">Kutembea na GPS pekee (imefungwa)</string>
   <string name="forms_geometry_gps_stream_only">Mtiririko wa GPS pekee (kusogeza kumefungwa)</string>
   <!-- %1$d = number of vertices. -->
   <plurals name="forms_vertex_count">
@@ -281,13 +249,6 @@
     <item quantity="one">Unatembea • Inarekodi nukta ya GPS kila sekunde 5 (nukta %1$d)</item>
     <item quantity="other">Unatembea • Inarekodi nukta ya GPS kila sekunde 5 (nukta %1$d)</item>
   </plurals>
-  <!-- %1$d = number of points logged so far, %2$s = label of the Stop walking button. -->
-  <plurals name="forms_geometry_walking_stop_hint">
-    <item quantity="one">Unatembea • Inarekodi nukta ya GPS kila sekunde 5 (nukta %1$d). Gusa "%2$s" ukimaliza.</item>
-    <item quantity="other">Unatembea • Inarekodi nukta ya GPS kila sekunde 5 (nukta %1$d). Gusa "%2$s" ukimaliza.</item>
-  </plurals>
-  <string name="forms_geo_target_point_coordinates">Viwianishi vya nukta lengwa</string>
-  <string name="forms_gps_location">Mahali pa GPS</string>
   <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
   <plurals name="forms_geometry_polygon_ready">
     <item quantity="one">Kipeo %1$d kimerekodiwa • Poligoni iliyofungwa iko tayari — gusa "Ifuatayo →" ili kuendelea au ongeza vipeo zaidi</item>
@@ -311,8 +272,6 @@
   <string name="forms_stop_walking">Acha kutembea</string>
   <string name="forms_start_walking">Anza kutembea</string>
   <string name="forms_clear_all_vertices">Futa vipeo vyote</string>
-  <!-- %1$s = label of the Start walking button, %2$s = label of the Add point button. -->
-  <string name="forms_geometry_pan_disabled_hint">Kusogeza ramani kumezimwa kwa swali hili. Gusa "%1$s" ili kurekodi nukta za GPS kila sekunde 5, au "%2$s" ili kurekodi mwenyewe.</string>
 
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Bofya ramani ili kuweka nukta hii.</string>
@@ -328,7 +287,6 @@
   <string name="forms_redraw">Chora upya</string>
   <string name="forms_zoom_to_fit">Kuza ili kutoshea</string>
 
-  <!-- Choice questions -->
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">Chagua jibu la '%1$s' kwanza</string>
   <string name="forms_no_matching_options">(Hakuna chaguo zinazolingana na kichujio cha sasa)</string>
@@ -336,7 +294,6 @@
   <string name="forms_add_new">Ongeza mpya</string>
   <string name="forms_new_item_placeholder">Lebo ya kipengee kipya</string>
 
-  <!-- Range, rank, and acknowledge questions -->
   <!-- %1$s = minimum value of the range. -->
   <string name="forms_range_min">Chini: %1$s</string>
   <!-- %1$s = currently selected value. -->
@@ -350,7 +307,6 @@
   <string name="forms_trigger_acknowledged">Imethibitishwa (Sawa)</string>
   <string name="forms_trigger_acknowledge">Kubali / Thibitisha</string>
 
-  <!-- Photo, video, audio, and file questions -->
   <!-- %1$s = file name of the missing attachment, on its own line. -->
   <string name="forms_media_file_unavailable_capture">%1$s\nFaili hii haipatikani kwenye kifaa hiki. Irekodi tena ili kuibadilisha.</string>
   <!-- %1$s = file name of the missing attachment, on its own line. -->
@@ -398,9 +354,6 @@
   <!-- Variant-incompatible question fallback warnings -->
   <string name="forms_variant_web">wavuti</string>
   <string name="forms_variant_google_earth">Google Earth</string>
-  <string name="forms_incompatible_type_gps_location">Eneo la GPS pekee</string>
-  <string name="forms_incompatible_type_gps_line">Mstari wa GPS pekee</string>
-  <string name="forms_incompatible_type_gps_polygon">Pembenyingi ya GPS pekee</string>
   <string name="forms_incompatible_type_location">Eneo</string>
   <string name="forms_incompatible_type_line">Mstari</string>
   <string name="forms_incompatible_type_polygon">Pembenyingi</string>

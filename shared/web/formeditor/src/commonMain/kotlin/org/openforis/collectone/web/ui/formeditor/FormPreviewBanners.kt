@@ -62,8 +62,6 @@ import org.openforis.collectone.web.resources.formeditor_not_available_on_mobile
 import org.openforis.collectone.web.resources.formeditor_not_available_on_mobile_body
 import org.openforis.collectone.web.resources.formeditor_not_available_on_web
 import org.openforis.collectone.web.resources.formeditor_not_available_on_web_body
-import org.openforis.collectone.web.resources.formeditor_preview_target_mobile_sentence
-import org.openforis.collectone.web.resources.formeditor_preview_target_web_sentence
 
 /** Icon of each [FormPreviewTarget] in the editor's toggle. */
 fun previewTargetIcon(target: FormPreviewTarget): ImageVector =
@@ -100,14 +98,6 @@ internal fun PreviewTargetToggle(
     }
   }
 }
-
-/** Short name of the platform a [FormPreviewTarget] stands for, for use in sentences. */
-@Composable
-internal fun FormPreviewTarget.sentenceName(): String =
-  when (this) {
-    FormPreviewTarget.MOBILE -> stringResource(Res.string.formeditor_preview_target_mobile_sentence)
-    FormPreviewTarget.WEB -> stringResource(Res.string.formeditor_preview_target_web_sentence)
-  }
 
 /**
  * Banner shown above the canvas when the Form is switched off for the platform being previewed.

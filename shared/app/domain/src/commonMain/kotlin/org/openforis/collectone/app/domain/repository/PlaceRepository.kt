@@ -31,8 +31,6 @@ interface PlaceRepository {
 
   suspend fun getLocalPlaces(): List<SurveyPlaceItem>
 
-  suspend fun setLocalPlaces(places: List<SurveyPlaceItem>)
-
   fun searchRemotePlaces(
     surveyId: String,
     query: String,

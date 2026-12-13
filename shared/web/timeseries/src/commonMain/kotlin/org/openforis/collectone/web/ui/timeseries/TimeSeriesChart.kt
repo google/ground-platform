@@ -187,7 +187,7 @@ private constructor(
 
 /** Pixel layout of a chart: plot area inside label margins, and data-to-pixel mapping. */
 internal class ChartLayout(
-  val size: Size,
+  size: Size,
   val points: ChartPoints,
   density: androidx.compose.ui.unit.Density,
 ) {

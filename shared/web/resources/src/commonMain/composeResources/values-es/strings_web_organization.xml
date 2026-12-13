@@ -94,7 +94,6 @@
   <string name="org_create_publish_help">Cada organización publica totales anónimos de sus encuestas, como las hectáreas mapeadas, para cualquier persona que haya iniciado sesión en Collect One. Los envíos, los elementos del mapa, las ubicaciones y las respuestas nunca se publican.</string>
   <string name="org_create">Crear</string>
 
-  <!-- Organization type and country fields -->
   <!-- Organization type field label. -->
   <string name="org_field_type">Tipo</string>
   <string name="org_field_country">País</string>
@@ -156,7 +155,6 @@
   <!-- Surveys section -->
   <string name="org_surveys_empty">Aún no hay encuestas.</string>
 
-  <!-- Members section -->
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">¿Salir de %1$s?</string>
   <string name="org_leave_body">Perderá el acceso a sus encuestas, a menos que se compartan con usted directamente. Las encuestas de las que es propietario siguen siendo suyas.</string>
@@ -272,10 +270,6 @@
   <string name="org_creation_policy_admins">Solo administradores</string>
   <string name="org_creation_policy_sponsored">Usuarios del nivel patrocinado</string>
   <string name="org_creation_policy_anyone">Cualquiera</string>
-  <string name="org_budget_title">Tope de presupuesto mensual</string>
-  <string name="org_budget_body">Límite estricto en USD para los costos estimados de encuestas y recolección de datos. Ingrese 0 para un presupuesto ilimitado.</string>
-  <string name="org_budget_field">Tope de presupuesto mensual ($ USD)</string>
-  <string name="org_budget_placeholder">0.00 (Ilimitado)</string>
   <string name="org_limits_survey_title">Límites de encuestas y formularios</string>
   <string name="org_limit_surveys_per_owner">Máx. de encuestas / propietario</string>
   <string name="org_limit_forms_per_survey">Máx. de formularios / encuesta</string>
@@ -289,28 +283,16 @@
   <string name="org_limit_active_surveys_per_user">Máx. de encuestas activas / usuario</string>
   <string name="org_limit_adhoc_features_per_user">Máx. de elementos ad hoc / usuario</string>
   <string name="org_limit_submissions_per_feature">Máx. de envíos / elemento / usuario</string>
-  <string name="org_cost_weights_title">Ponderaciones de costo unitario de la plataforma ($ USD)</string>
-  <string name="org_cost_weight_survey_month">USD / encuesta / mes</string>
-  <string name="org_cost_weight_entities">USD / 1k elementos</string>
-  <string name="org_cost_weight_submissions">USD / 1k envíos</string>
-  <string name="org_cost_weight_photo">USD / foto</string>
   <string name="org_cost_controls_save">Guardar control de costos</string>
   <string name="org_cost_controls_saved">Control de costos guardado.</string>
 
-  <!-- Cost tracking section -->
-  <string name="org_cost_total">Costo total estimado</string>
-  <!-- Monthly cost. %1$s: formatted amount, e.g. $12.50. -->
-  <string name="org_cost_per_month">%1$s / mes</string>
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_budget_cap">Tope de presupuesto: %1$s / mes</string>
   <string name="org_cost_tracked_surveys">Encuestas con seguimiento</string>
   <string name="org_cost_total_entities">Total de elementos</string>
   <string name="org_cost_submissions">Envíos</string>
   <string name="org_cost_photos">Fotos registradas</string>
   <!-- %1$d: number of alerts. -->
   <string name="org_cost_budget_alerts">Alertas de presupuesto (%1$d)</string>
-  <!-- %1$s: organization or survey name; %2$s: estimated monthly cost; %3$s: monthly budget. -->
-  <string name="org_cost_budget_alert">%1$s supera el presupuesto mensual (%2$s &gt; %3$s)</string>
   <!-- Filter chips. %1$d: number of rows. -->
   <string name="org_cost_by_organization">Por organización (%1$d)</string>
   <string name="org_cost_by_survey">Por encuesta (%1$d)</string>
@@ -339,7 +321,6 @@
     <item quantity="other">Activo en %1$d encuestas</item>
   </plurals>
 
-  <!-- Notices -->
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">No se pudo crear "%1$s".</string>
   <!-- %1$s: organization name. -->
@@ -486,14 +467,6 @@
   <!-- Label before the purposes a template belongs to. -->
   <string name="org_template_purposes_label">Propósitos:</string>
   <string name="org_template_associated_purposes">Propósitos asociados</string>
-
-  <!-- Template questions dialog -->
-  <!-- %1$s: template title. -->
-  <!-- Default label of a new question. %1$d: its position. -->
-  <!-- Heading of a question card. %1$d: its position. -->
-  <!-- Code of a choice. -->
-  <!-- Label of a choice. -->
-  <!-- Default label of a new choice. %1$d: its position. -->
 
   <!-- Purposes -->
   <string name="org_purpose_new_title">Nuevo propósito</string>

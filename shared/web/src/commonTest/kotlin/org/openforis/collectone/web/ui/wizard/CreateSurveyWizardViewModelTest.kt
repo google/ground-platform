@@ -39,7 +39,6 @@ import org.openforis.collectone.web.resources.wizard_step_purpose
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
 import org.openforis.collectone.web.ui.surveyEditor
-import org.openforis.collectone.web.ui.surveyeditor.care.CareGovernanceRubric
 import org.openforis.collectone.web.ui.surveyeditor.ui
 import org.openforis.collectone.web.ui.text.labelRes
 
@@ -443,7 +442,6 @@ class CreateSurveyWizardViewModelTest {
       )
     )
     assertFalse(SurveyWizardRules.usesIplcCareDefaults(OrganizationType.NGO, emptySet()))
-    assertEquals(5, CareGovernanceRubric.DEFAULT_CRITERIA.size)
 
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)

@@ -90,7 +90,7 @@ object ClientErrorWebService {
           .get(HttpHeaderNames.of("x-forwarded-for"))
           ?.substringBefore(',')
           ?.trim()
-          ?.takeIf { it.isNotEmpty() } ?: ctx.remoteAddress()?.address?.hostAddress ?: "unknown"
+          ?.takeIf { it.isNotEmpty() } ?: ctx.remoteAddress().address?.hostAddress ?: "unknown"
       if (!rateLimiter.tryAcquire(clientIp)) {
         return@HttpService HttpResponse.of(
           HttpStatus.TOO_MANY_REQUESTS,

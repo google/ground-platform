@@ -118,8 +118,6 @@
   <string name="web_no_description_yet">Aún no hay descripción.</string>
   <string name="web_public_data">Datos públicos</string>
   <string name="web_private_submissions">Envíos privados</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">Abierta ahora</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">¿Se usaron estos datos?</string>
   <string name="web_collect_data">Recolectar datos</string>
@@ -145,13 +143,10 @@
   <string name="web_survey_has_no_forms">Esta encuesta aún no tiene formularios.</string>
   <string name="web_no_forms_available_on_web">Ningún formulario de esta encuesta está disponible en la web.</string>
   <string name="web_qr_code">Código QR</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">Más acciones (%1$s)</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Datos</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Historial</string>
-  <string name="web_back_to_submissions">Volver a los envíos</string>
   <string name="web_more_submission_actions">Más acciones del envío</string>
   <string name="web_close_form">Cerrar formulario</string>
   <string name="web_sign_in">Iniciar sesión</string>
@@ -200,9 +195,6 @@
   <string name="web_expand_column_group">Expandir %1$d columnas de %2$s</string>
   <string name="web_collapse_column_group">Contraer %1$d columnas de %2$s</string>
   <string name="web_entity_tab_risk_analysis">Análisis de riesgo</string>
-  <string name="web_table_whisp_expand">Mostrar columnas de Whisp (%1$d)</string>
-  <string name="web_table_whisp_collapse">Agrupar columnas de Whisp</string>
-  <string name="web_table_whisp_fields_count">%1$d campos de Whisp</string>
   <string name="web_discard_form_title">¿Descartar respuestas del formulario?</string>
   <string name="web_discard_form_message">Actualmente estás completando un formulario. Si sales ahora, se descartarán las respuestas no guardadas.</string>
   <string name="web_discard_form_confirm">Descartar</string>

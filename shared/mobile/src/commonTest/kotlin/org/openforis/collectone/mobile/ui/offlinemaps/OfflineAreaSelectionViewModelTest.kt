@@ -124,11 +124,10 @@ class OfflineAreaSelectionViewModelTest {
   }
 
   @Test
-  fun movingTheMap_restartsTheWait() = runTest {
+  fun settlingANewFrame_restartsTheWait() = runTest {
     val f = started()
     f.viewModel.onFrameSettled(small, 14.0)
     advanceTimeBy(delay - 100)
-    f.viewModel.onFrameMoving()
     f.viewModel.onFrameSettled(other, 14.0)
     advanceTimeBy(delay - 100)
     runCurrent()
@@ -137,22 +136,6 @@ class OfflineAreaSelectionViewModelTest {
     advanceTimeBy(101)
     runCurrent()
     assertEquals(listOf(other), f.repository.estimateRequests)
-  }
-
-  @Test
-  fun movingTheMap_cancelsWorkInFlight() = runTest {
-    val f = started()
-    f.repository.estimateDelayMillis = 1_000
-    f.viewModel.onFrameSettled(small, 14.0)
-    advanceTimeBy(delay + 1)
-    runCurrent()
-    assertEquals(listOf(small), f.repository.estimateRequests)
-
-    f.viewModel.onFrameMoving()
-    advanceTimeBy(2_000)
-    runCurrent()
-    assertNull(f.uiState.estimate)
-    assertNull(f.uiState.name)
   }
 
   @Test

@@ -57,12 +57,6 @@ class SettingsRepositoryImpl(private val store: LocalStore) : SettingsRepository
       it.copy(shouldUploadPhotosOnWifiOnly = wifiOnly)
     }
 
-  override suspend fun evictUploadedMediaCache(): MediaCacheInfo = store.transaction {
-    val before = preferences()
-    updatePreferences { it.copy(uploadedMediaCacheSizeLabel = "0 MB", uploadedMediaFileCount = 0) }
-    MediaCacheInfo(before.uploadedMediaCacheSizeLabel, before.uploadedMediaFileCount)
-  }
-
   private suspend fun updateSettings(transform: (UserSettings) -> UserSettings): UserSettings =
     store.transaction {
       updatePreferences { it.copy(userSettings = transform(it.userSettings)) }.userSettings

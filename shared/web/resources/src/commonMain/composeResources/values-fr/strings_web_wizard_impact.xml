@@ -183,7 +183,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">Pourquoi ?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">Résumé d’impact • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -310,15 +309,12 @@
   <string name="wizard_outcome_effort_same">À peu près autant</string>
   <string name="wizard_outcome_effort_more">Plus de temps et de coûts</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Erreur</string>
   <string name="wizard_validation_purpose_required">Sélectionnez une finalité (ou choisissez « Autre » et décrivez votre objectif) pour continuer.</string>
   <string name="wizard_validation_other_purpose_required">Veuillez décrire la finalité de cette enquête pour continuer.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">Organisation</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">Global</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">Décrivez la finalité de cette enquête *</string>
   <string name="wizard_purpose_other_placeholder">ex. Suivi communautaire de la restauration d’un bassin versant</string>
@@ -363,17 +359,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Vue d’ensemble</string>
-  <string name="wizard_step_overview_subtitle">Titre, organisation, langues et méthode de démarrage</string>
   <string name="wizard_step_purpose">Finalité</string>
-  <string name="wizard_step_purpose_subtitle">Objectif de l’enquête, pack de finalités et programmes de reporting</string>
   <string name="wizard_step_survey_area">Zone d’enquête</string>
-  <string name="wizard_step_survey_area_subtitle">Limite de la zone d’étude et imagerie de la carte de base hors ligne/web</string>
   <string name="wizard_step_map_features">Entités cartographiques</string>
-  <string name="wizard_step_map_features_subtitle">Couche cartographique principale, placettes d’échantillonnage ou entités importées</string>
   <string name="wizard_step_forms">Formulaires</string>
-  <string name="wizard_step_forms_subtitle">Questionnaires, concepts de la bibliothèque et correspondance d’export</string>
   <string name="wizard_step_sharing">Partage</string>
-  <string name="wizard_step_sharing_subtitle">Accès, souveraineté des données CARE et préparation à l’impact</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">Nommez votre enquête, choisissez l’organisation qui la mène, configurez les langues et choisissez comment démarrer.</string>
@@ -505,17 +495,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Enquête de terrain</string>
-  <string name="wizard_mode_field_survey_summary">Collecte de données de terrain sur mobile, hors ligne ou en ligne, par des collecteurs de données sur place.</string>
   <string name="wizard_mode_visual_classification">Classification visuelle</string>
-  <string name="wizard_mode_visual_classification_summary">Classification visuelle au bureau de placettes d’échantillonnage sur de l’imagerie satellite et de carte de base.</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">Les deux</string>
-  <string name="wizard_mode_both_summary">Classification visuelle au bureau combinée à la collecte de données de terrain sur mobile.</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Afficher tous les formulaires et couches</string>
   <string name="wizard_hide_forms_and_layers">Masquer les formulaires et couches</string>
-  <string name="wizard_add_another_form">Ajouter un autre formulaire</string>
   <string name="wizard_add_form">Ajouter un formulaire</string>
   <string name="wizard_untitled_form">Formulaire sans titre</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -548,7 +534,6 @@
   <string name="wizard_readiness_mapped">%1$d/%2$d mis en correspondance</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">Principes CARE et souveraineté des données autochtones / communautaires</string>
   <string name="wizard_care_applied_body">L’accès restreint, la visibilité entre pairs « Uniquement leurs propres soumissions » et les conditions de consentement préalable, libre et éclairé (CPLE) de la FAO pour les collecteurs sont actifs afin de protéger les données communautaires et foncières.</string>
   <string name="wizard_care_not_applied_body">Vous travaillez avec des peuples autochtones, des communautés locales ou des données foncières sensibles ? Appliquez les paramètres par défaut de souveraineté CARE et CPLE de la FAO (accès restreint + les collecteurs ne voient que leurs propres soumissions + conditions de consentement CPLE).</string>
   <!-- %1$s: the organization name. -->
@@ -557,27 +542,17 @@
   <string name="wizard_care_apply_defaults">Appliquer les paramètres CARE par défaut</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">Bénéfice collectif</string>
-  <string name="wizard_care_collective_benefit_description">Les indicateurs écosystémiques et communautaires utilisent des concepts partagés de la bibliothèque pour des preuves appartenant aux communautés.</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">Autorité de contrôle</string>
-  <string name="wizard_care_authority_to_control_description">L’accès est restreint afin que les gardiens communautaires contrôlent qui peut consulter ou collecter les enregistrements de l’enquête.</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">Responsabilité</string>
-  <string name="wizard_care_responsibility_description">La visibilité entre pairs est limitée aux propres soumissions de chaque contributeur, ainsi qu’aux organisateurs de l’enquête.</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">Éthique</string>
-  <string name="wizard_care_ethics_description">Les données communautaires sensibles sont protégées contre toute agrégation externe non approuvée.</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">Éthique et protection des agrégats</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">Les enregistrements fonciers et des ménages individuels ne sont jamais exposés dans les synthèses publiques de la plateforme.</string>
   <string name="wizard_care_fpic">Consentement préalable, libre et éclairé</string>
-  <string name="wizard_care_fpic_description">Le consentement explicite du collecteur ou du participant est requis avant d’enregistrer des données de terrain.</string>
-  <string name="wizard_care_fpic_wizard_description">Les collecteurs de données doivent lire et accepter des conditions explicites de consentement communautaire avant de collecter des données.</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE et politique de la FAO sur les données autochtones</string>
   <string name="wizard_care_standard_care_fao_vggt">CARE et gouvernance foncière VGGT de la FAO</string>
   <string name="wizard_care_standard_care_principles">Principes CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">Manuel CPLE de la FAO</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">Lignes directrices opérationnelles CPLE de la FAO</string>
   <string name="wizard_care_criterion_met">Respecté</string>
   <string name="wizard_care_criterion_not_met">Non respecté</string>

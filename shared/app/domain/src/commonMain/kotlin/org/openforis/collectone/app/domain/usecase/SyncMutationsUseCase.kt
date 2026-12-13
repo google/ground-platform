@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.usecase
 
-import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
@@ -21,7 +20,7 @@ import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 
 /**
  * Domain use case coordinating [MutationRepository], [ConnectivityRepository], and
- * [OutboxSyncRepository] to trigger single-record or survey-wide uploads.
+ * [OutboxSyncRepository] to trigger survey-wide uploads.
  *
  * Rejected changes are requeued in [outboxSyncRepository] and the sync engine runs immediately;
  * states shown in the `Uploads` view follow the outbox. When the Koin graph is assembled without a
@@ -36,22 +35,6 @@ class SyncMutationsUseCase(
   /** The sync engine's outbox, when connected to the user data service. */
   private val outboxSyncRepository: OutboxSyncRepository? = null,
 ) {
-  /**
-   * Requeues a single Outbox mutation ([mutationId]) if rejected and triggers an immediate sync,
-   * transitioning its state toward [MutationSyncState.UPLOADED] through [outboxSyncRepository].
-   * Returns the notice message if triggered (or offline), or `null` if not found.
-   */
-  suspend fun syncSingleMutation(mutationId: String): String? {
-    val outbox = requireOutbox()
-    val target =
-      mutationRepository.getMutations().firstOrNull { it.id == mutationId } ?: return null
-    if (!connectivityRepository.isOnline()) return OFFLINE_UPLOAD_NOTICE
-    val submissionId = target.submissionId.takeUnless { target.operationKind.isEntityOperation }
-    outbox.retryRecord(target.surveyId, target.entityId, submissionId)
-    outbox.syncNow()
-    return "Uploading \"${target.title}\""
-  }
-
   /**
    * Requeues all rejected mutations in the Outbox for [activeSurveyId] and triggers an immediate
    * sync through [outboxSyncRepository]. Returns the notice message if any outbox mutations or

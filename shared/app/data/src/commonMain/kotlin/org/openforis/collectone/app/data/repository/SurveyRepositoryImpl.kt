@@ -27,7 +27,6 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransa
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -35,7 +34,6 @@ import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.SyncStatus
-import org.openforis.collectone.app.domain.model.deriveEntitySyncStatus
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
@@ -183,10 +181,6 @@ class SurveyRepositoryImpl(
     surveyConfig(surveyId)
   }
 
-  override suspend fun setSurveyConfig(surveyId: String, config: SurveyConfig) {
-    store.transaction { putSurveyConfig(surveyId, config) }
-  }
-
   override suspend fun getMapLayers(): List<MapLayerItem> = active { mapLayers(it) }
 
   override suspend fun setMapLayers(layers: List<MapLayerItem>) = active {
@@ -199,11 +193,6 @@ class SurveyRepositoryImpl(
       id,
       mapLayers(id).map { if (it.id == layerId) it.copy(isVisible = !it.isVisible) else it },
     )
-    refreshSurveyThumbnail(id)
-  }
-
-  override suspend fun setAllLayersVisible(visible: Boolean) = active { id ->
-    putMapLayers(id, mapLayers(id).map { it.copy(isVisible = visible) })
     refreshSurveyThumbnail(id)
   }
 
@@ -229,68 +218,6 @@ class SurveyRepositoryImpl(
 
   override suspend fun setStandaloneSubmissions(submissions: List<SubmissionPreviewItem>) = active {
     putStandaloneSubmissions(it, submissions)
-  }
-
-  override suspend fun getSubmissionGeometries(): List<SubmissionGeometryPolygon> = active {
-    submissionGeometries(it)
-  }
-
-  override suspend fun updateEntitySyncStatus(entityId: String, status: SyncStatus) = active { id ->
-    val entity = entity(id, entityId) ?: return@active
-    upsertEntity(
-      id,
-      entity.copy(
-        syncStatus = status,
-        submissions = entity.submissions.map { it.copy(syncStatus = status) },
-      ),
-    )
-  }
-
-  /**
-   * Marks a standalone submission, or a map feature's submission and then the feature, whose status
-   * is re-derived from its submissions (a failed one wins over an uploading one).
-   */
-  override suspend fun updateSubmissionSyncStatus(submissionId: String, status: SyncStatus) =
-    active { id ->
-      val standalone = standaloneSubmissions(id)
-      if (standalone.any { it.id == submissionId }) {
-        putStandaloneSubmissions(
-          id,
-          standalone.map { if (it.id == submissionId) it.copy(syncStatus = status) else it },
-        )
-        return@active
-      }
-      val entity = entities(id).firstOrNull { e -> e.submissions.any { it.id == submissionId } }
-      if (entity != null) {
-        val updated =
-          entity.submissions.map { if (it.id == submissionId) it.copy(syncStatus = status) else it }
-        upsertEntity(
-          id,
-          entity.copy(
-            submissions = updated,
-            syncStatus = deriveEntitySyncStatus(updated, fallback = entity.syncStatus),
-          ),
-        )
-      }
-    }
-
-  /**
-   * Shows a map feature's failed uploads as uploading again. It doesn't touch the outbox: with the
-   * sync engine, [OutboxSyncRepositoryImpl.retryRecord] requeues the mutations themselves.
-   */
-  override suspend fun retryFailedUploadsForEntity(entityId: String) = active { id ->
-    val entity = entity(id, entityId) ?: return@active
-    val updated =
-      entity.submissions.map {
-        if (it.syncStatus == SyncStatus.FAILED) it.copy(syncStatus = SyncStatus.UPLOADING) else it
-      }
-    val nextStatus =
-      if (entity.syncStatus == SyncStatus.FAILED) {
-        SyncStatus.UPLOADING
-      } else {
-        deriveEntitySyncStatus(updated, fallback = entity.syncStatus)
-      }
-    upsertEntity(id, entity.copy(submissions = updated, syncStatus = nextStatus))
   }
 
   override suspend fun markAllSynced() = active { id ->

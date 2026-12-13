@@ -32,8 +32,6 @@
   <string name="formeditor_pick_a_choice">Pick a choice</string>
   <!-- Dropdown option meaning "no selection". -->
   <string name="formeditor_none">None</string>
-  <!-- Button that fixes every listed problem at once. -->
-  <string name="formeditor_fix_all">Fix all</string>
   <!-- Heading of a collapsible section with advanced settings. -->
   <string name="formeditor_advanced">Advanced</string>
   <!-- Last screen of a form, where the collector reviews answers and submits. -->
@@ -79,7 +77,6 @@
   <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
   <string name="formeditor_list_and">%1$s and %2$s</string>
 
-  <!-- Form editor page: header, menus, flow canvas, and question cards. -->
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Add question</string>
   <!-- Title of the dialog confirming deletion of a form. -->
@@ -224,8 +221,6 @@
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">Read-only note</string>
 
-  <!-- Question and section properties, choices, display logic, and flow preview. -->
-  <!-- Question properties panel. -->
   <!-- Panel title. %1$d: position of the selected question; %2$d: total number of questions. -->
   <string name="formeditor_question_position">Question %1$d of %2$d</string>
   <!-- Button that selects the previous question. -->
@@ -245,7 +240,6 @@
   <string name="formeditor_notes_cant_be_required">Notes can't be required.</string>
   <string name="formeditor_required_description">Collectors must answer before continuing.</string>
 
-  <!-- Section properties panel. -->
   <!-- Section that collectors can fill in multiple times. -->
   <string name="formeditor_repeated_section">Repeated section</string>
   <!-- Panel title for a (non-repeated) group of questions. -->
@@ -293,7 +287,6 @@
     <item quantity="other">Up to %1$d decimal places.</item>
   </plurals>
 
-  <!-- Geometry question settings. -->
   <!-- Field label: how a geometry (location) answer is captured. -->
   <string name="formeditor_capture">Capture</string>
   <!-- Capture mode of a polygon question: the collector walks the boundary while GPS points are recorded every 5 seconds. -->
@@ -359,7 +352,6 @@
   <!-- Date picker confirmation button. -->
   <string name="formeditor_ok">OK</string>
 
-  <!-- Choices editor. -->
   <!-- Heading and field label: the answer choices of a select question, and where they come from. -->
   <string name="formeditor_choices">Choices</string>
   <!-- Visual style of choices: plain text. -->
@@ -473,7 +465,6 @@
   <string name="formeditor_restart">Restart</string>
   <string name="formeditor_back_to_editor">Back to editor</string>
 
-  <!-- Form properties: availability, where submissions are saved, and status markers. -->
   <!-- Form properties panel (form-level settings, availability, and where submissions are saved). -->
   <string name="formeditor_form_properties">Form properties</string>
   <!-- Part of the form properties subtitle. %1$d: number of questions in the form. -->
@@ -520,15 +511,7 @@
   <string name="formeditor_availability_web_on">Collectors can open this form in the web dashboard.</string>
   <string name="formeditor_availability_web_off">Hidden from collectors in the web dashboard.</string>
   <string name="formeditor_availability_none_warning">Collectors can't open this form anywhere until one of these is turned on.</string>
-  <!-- Error: some location questions can only use GPS, which the web dashboard can't capture. %1$d: number of such questions; %2$s: name of the capture option that also allows drawing on the map (e.g. "GPS or map"). -->
-  <plurals name="formeditor_web_incompatible_geometry_summary">
-    <item quantity="one">%1$d geometry question is GPS only and can't be answered on web. Switch them to "%2$s".</item>
-    <item quantity="other">%1$d geometry questions are GPS only and can't be answered on web. Switch them to "%2$s".</item>
-  </plurals>
-  <!-- Accessibility action label for expanding a collapsible section. -->
-  <string name="formeditor_expand_section">Expand</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
-  <string name="formeditor_collapse_section">Collapse</string>
   <string name="formeditor_when_form_submitted">When the form is submitted</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">Each submission adds to %1$s.</string>
@@ -637,12 +620,6 @@
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->
   <string name="formeditor_save_to_summary_with_status">%1$s • Status: %2$s</string>
 
-  <!-- Web preview, Save as template, and standard-field (concept) linking. -->
-  <!-- Web preview: platform banners. -->
-  <!-- Short name of the mobile platform, used inside sentences. -->
-  <string name="formeditor_preview_target_mobile_sentence">the mobile app</string>
-  <!-- Short name of the web platform, used inside sentences. -->
-  <string name="formeditor_preview_target_web_sentence">the web dashboard</string>
   <!-- Banner title when the form is switched off for the mobile app. -->
   <string name="formeditor_not_available_on_mobile">Not available on mobile</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
@@ -651,11 +628,7 @@
   <string name="formeditor_not_available_on_web_body">Collectors won't find this form in the web dashboard. Enable it to offer it there (also in Form settings).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
   <string name="formeditor_enable_on_platform">Enable</string>
-  <string name="formeditor_cant_be_used_on_web_title">Can't be used on web yet</string>
-  <!-- %1$s: sentence summarizing how many geometry questions are GPS only. -->
-  <string name="formeditor_cant_be_used_on_web_body">This form can't be used on web until its GPS-only questions allow drawing on the map. %1$s</string>
 
-  <!-- Web preview: wireframe and mock dashboard. -->
   <!-- Wireframe summary of a whole-number question's input. -->
   <string name="formeditor_integer_input">Integer input</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
@@ -664,10 +637,6 @@
   <string name="formeditor_add_question_at_end_of_web_form">Add a question at end of web form</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
   <string name="formeditor_answered_progress">0 of %1$d answered</string>
-  <!-- Fallback name of the dataset shown in the mock web dashboard. -->
-  <string name="formeditor_sample_plots">Sample plots</string>
-  <!-- Placeholder of the mock feature search box in the web preview. -->
-  <string name="formeditor_search_features">Search features…</string>
   <!-- Title of the web preview window. %1$s: form title. -->
   <string name="formeditor_preview_title_web">Preview • %1$s • Web</string>
   <!-- Web preview button that zooms the map back out. -->
@@ -718,7 +687,6 @@
   </plurals>
   <string name="formeditor_save_template">Save template</string>
 
-  <!-- Concept (standard field) linking. -->
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">Note text</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
@@ -750,10 +718,7 @@
   <string name="formeditor_no_standard_fields_available">No standard fields are available in this dictionary yet.</string>
   <!-- %1$s: search text. -->
   <string name="formeditor_no_standard_fields_match">No standard fields match "%1$s".</string>
-  <!-- Field label: the standard code-list value a choice maps to. -->
-  <string name="formeditor_standard_value">Standard value</string>
   <!-- A choice not mapped to any standard code-list value. -->
-  <string name="formeditor_not_matched">Not matched</string>
   <string name="formeditor_delete_question">Delete question</string>
   <string name="formeditor_delete_question_title">Delete question?</string>
   <string name="formeditor_delete_question_message">This question will be flagged as deleted. Users will no longer see it once their devices sync, and any data already collected will be preserved.</string>

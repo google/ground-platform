@@ -28,7 +28,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -48,74 +47,9 @@ import org.openforis.collectone.web.ui.common.table.columnGroupChipTestTag
 import org.openforis.collectone.web.ui.common.table.columnGroupCollapseButtonTestTag
 import org.openforis.collectone.web.ui.common.table.columnGroupHeaderTestTag
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
-import org.openforis.collectone.web.ui.surveyeditor.dataset.visibleColumnRange
 
 @OptIn(ExperimentalTestApi::class)
 class EntityDatasetEditorTest {
-
-  @Test
-  fun visibleColumnRange_handlesEmptyNarrowAndScrolledWideTables() {
-    assertEquals(
-      IntRange.EMPTY,
-      visibleColumnRange(
-        columnCount = 0,
-        scrollPx = 0,
-        viewportWidthPx = 900,
-        leadingWidthPx = 44f,
-        columnWidthPx = 160f,
-      ),
-    )
-    assertEquals(
-      0..3,
-      visibleColumnRange(
-        columnCount = 4,
-        scrollPx = 0,
-        viewportWidthPx = 900,
-        leadingWidthPx = 44f,
-        columnWidthPx = 160f,
-      ),
-    )
-    assertEquals(
-      0..7,
-      visibleColumnRange(
-        columnCount = 246,
-        scrollPx = 0,
-        viewportWidthPx = 900,
-        leadingWidthPx = 44f,
-        columnWidthPx = 160f,
-      ),
-    )
-    assertEquals(
-      8..18,
-      visibleColumnRange(
-        columnCount = 246,
-        scrollPx = 1644,
-        viewportWidthPx = 960,
-        leadingWidthPx = 44f,
-        columnWidthPx = 160f,
-      ),
-    )
-    assertEquals(
-      240..245,
-      visibleColumnRange(
-        columnCount = 246,
-        scrollPx = 38_800,
-        viewportWidthPx = 900,
-        leadingWidthPx = 44f,
-        columnWidthPx = 160f,
-      ),
-    )
-    assertEquals(
-      245..245,
-      visibleColumnRange(
-        columnCount = 246,
-        scrollPx = 40_000,
-        viewportWidthPx = 900,
-        leadingWidthPx = 44f,
-        columnWidthPx = 160f,
-      ),
-    )
-  }
 
   @Test
   fun largeWideMapLayer_virtualizesRowsAndColumns_andEditsCellOnClick() =

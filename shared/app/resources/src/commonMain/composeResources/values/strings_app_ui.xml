@@ -118,14 +118,6 @@
   <string name="app_geo_id_label">GeoID: %1$s</string>
   <!-- Fallback title of a data collection form that has no title. -->
   <string name="app_data_collection_form_fallback_title">Data collection form</string>
-  <!-- Form context banner for a submission without a map feature. %1$s = GPS coordinates. -->
-  <string name="app_standalone_field_log_with_location">Standalone field log • %1$s</string>
-  <!-- Form context banner prompting to pick a map feature. %1$s = map feature type (e.g. Coffee parcel), %2$s = map layer name or “Required”. -->
-  <string name="app_select_target_with_dataset">Select %1$s (%2$s)</string>
-  <!-- Fallback name of a map feature type when the form doesn't define one. -->
-  <string name="app_target_type_fallback">Feature</string>
-  <!-- Marks a step or field as required. -->
-  <string name="app_required">Required</string>
   <!-- Title of the screen shown after a form is submitted. -->
   <string name="app_submission_saved_title">Data collection complete</string>
   <!-- Body of the screen shown after a form is submitted: the data is stored locally and uploads on its own. -->
@@ -152,21 +144,7 @@
   <string name="app_no_matching_dataset">No matching %1$s found.</string>
   <!-- Empty dataset before any filter is typed. %1$s = map layer name in lowercase. -->
   <string name="app_no_dataset_items_yet">No %1$s yet.</string>
-  <!-- Button to continue the form with the selected map feature. %1$s = map feature name. -->
-  <string name="app_continue_with_entity">Continue with %1$s</string>
-  <!-- Disabled button label. %1$s = map feature type in lowercase. -->
-  <string name="app_select_target_to_continue">Select a %1$s to continue</string>
-  <!-- Number of submissions for a map feature. -->
-  <plurals name="app_submission_count">
-    <item quantity="one">%1$d submission</item>
-    <item quantity="other">%1$d submissions</item>
-  </plurals>
-  <!-- Badge on the selected map feature option. -->
-  <string name="app_selected_check">Selected ✓</string>
-  <!-- Chip label to select a map feature option. -->
-  <string name="app_select">Select</string>
   <!-- Badge: data was already collected for this map feature. -->
-  <string name="app_completed">Completed</string>
   <string name="app_public_data_banner">Public data survey: Anyone can view answers, photos, and locations. Don't include personal or sensitive details.</string>
   <!-- Title of the consent dialog for a public data survey. -->
   <string name="app_consent_public_title">Data in this survey is public</string>
@@ -204,8 +182,6 @@
   <string name="app_details_geometry">Geometry</string>
   <!-- Field label: the map feature's GeoID registry identifier. -->
   <string name="app_details_geo_id">GeoID</string>
-  <!-- Section heading listing a map feature's attribute values. -->
-  <string name="app_details_properties">Properties</string>
   <!-- Section heading in map feature details: static/imported properties not written by forms. -->
   <string name="app_details_other_properties">Other properties</string>
   <!-- Action to expand a truncated table of static map feature properties. %1$d is total count. -->
@@ -222,19 +198,8 @@
   <string name="app_share_pdf">Share PDF</string>
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">View PDF</string>
-  <!-- Short chip label to stop navigating to a map feature. -->
-  <string name="app_stop_navigation_short">End</string>
   <!-- Label to start straight-line navigation to a location. -->
   <string name="app_navigate">Navigate</string>
-  <!-- Action that shows the map feature's QR code. -->
-  <string name="app_qr_code">QR code</string>
-  <!-- Chip label: number of media uploads not yet sent. -->
-  <plurals name="app_pending_uploads">
-    <item quantity="one">%1$d pending upload</item>
-    <item quantity="other">%1$d pending uploads</item>
-  </plurals>
-  <!-- Chip label opening the uploads list. %1$d = number of uploads. -->
-  <string name="app_uploads_count">Uploads (%1$d)</string>
   <!-- Section heading above the buttons that open data collection forms. -->
   <string name="app_collect_data">Collect data</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
@@ -300,8 +265,6 @@
   <string name="app_clear_search_title_case">Clear Search</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">Collapse list sheet to map</string>
-  <!-- Accessibility label. -->
-  <string name="app_expand_list_sheet">Expand searchable list sheet</string>
   <!-- Accessibility label of the offline icon. -->
   <string name="app_device_offline">Device offline</string>
   <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
@@ -325,8 +288,6 @@
   <string name="app_places_heading">PLACES</string>
   <!-- Accessibility label. -->
   <string name="app_fly_to_place">Fly to place on map</string>
-  <!-- Chip label to stop navigating to a place. -->
-  <string name="app_stop_navigation">End</string>
   <!-- %1$s = search query. -->
   <string name="app_no_local_layers_match">No local map layers match "%1$s". Places search is not available offline.</string>
   <!-- %1$s = search query. -->
@@ -337,8 +298,6 @@
   <string name="app_no_map_features_yet">No map features yet.</string>
   <!-- Accessibility label of the overflow menu. -->
   <string name="app_more_submission_actions">More submission actions</string>
-  <!-- Accessibility label of the share icon. -->
-  <string name="app_share_submission_pdf">Share Submission PDF</string>
   <!-- %1$s = form version. -->
   <string name="app_schema_version">Schema: %1$s</string>
   <!-- %1$s = name of the person who collected the data. -->
@@ -574,7 +533,6 @@
   <!-- Distance and bearing to a wayfinding target. %1$s = a distance such as “495 m”; %2$s = a bearing such as “319° NW”. -->
   <string name="app_wayfinding_badge">%1$s • %2$s</string>
   <!-- Risk analysis (Open Foris Whisp) UI strings. -->
-  <string name="app_risk_analysis_title">Risk analysis</string>
   <string name="app_risk_analysis_whisp_intro">Deforestation and land-use risk screening powered by Open Foris Whisp.</string>
   <string name="app_risk_level_high">High risk</string>
   <string name="app_risk_level_more_info">More info needed</string>

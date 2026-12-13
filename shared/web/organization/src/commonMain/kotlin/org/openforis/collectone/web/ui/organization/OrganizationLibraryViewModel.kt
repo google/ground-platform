@@ -330,21 +330,6 @@ class OrganizationLibraryViewModel(
     }
   }
 
-  override fun renameTemplate(
-    organizationId: String,
-    templateId: String,
-    title: String,
-    description: String,
-  ): OrganizationMessage? {
-    (libraryEditError(organizationId) ?: titleError(title))?.let {
-      return it
-    }
-    launchSaving {
-      manageLibraryUseCase.renameTemplate(organizationId, templateId, title, description)
-    }
-    return null
-  }
-
   override fun deleteTemplate(organizationId: String, templateId: String) {
     if (!checkLibraryEditable(organizationId)) return
     launchSaving { manageLibraryUseCase.deleteTemplate(organizationId, templateId) }
@@ -402,21 +387,6 @@ class OrganizationLibraryViewModel(
         formTemplateIds = formTemplateIds,
       )
     launchSaving { manageLibraryUseCase.savePurposePack(pack) }
-    return null
-  }
-
-  override fun renamePurposePack(
-    organizationId: String,
-    packId: String,
-    title: String,
-    description: String,
-  ): OrganizationMessage? {
-    (libraryEditError(organizationId) ?: titleError(title))?.let {
-      return it
-    }
-    launchSaving {
-      manageLibraryUseCase.renamePurposePack(organizationId, packId, title, description)
-    }
     return null
   }
 

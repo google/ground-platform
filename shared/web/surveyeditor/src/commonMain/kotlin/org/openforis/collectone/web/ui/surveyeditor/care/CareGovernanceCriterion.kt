@@ -15,21 +15,6 @@
 package org.openforis.collectone.web.ui.surveyeditor.care
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.wizard_care_authority_to_control
-import org.openforis.collectone.web.resources.wizard_care_authority_to_control_description
-import org.openforis.collectone.web.resources.wizard_care_collective_benefit
-import org.openforis.collectone.web.resources.wizard_care_collective_benefit_description
-import org.openforis.collectone.web.resources.wizard_care_ethics
-import org.openforis.collectone.web.resources.wizard_care_ethics_description
-import org.openforis.collectone.web.resources.wizard_care_fpic
-import org.openforis.collectone.web.resources.wizard_care_fpic_description
-import org.openforis.collectone.web.resources.wizard_care_responsibility
-import org.openforis.collectone.web.resources.wizard_care_responsibility_description
-import org.openforis.collectone.web.resources.wizard_care_standard_care_fao_indigenous_data_policy
-import org.openforis.collectone.web.resources.wizard_care_standard_care_fao_vggt
-import org.openforis.collectone.web.resources.wizard_care_standard_care_principles
-import org.openforis.collectone.web.resources.wizard_care_standard_fao_fpic_manual
 
 /**
  * One CARE Principle or FAO Indigenous Peoples' data governance & FPIC criterion displayed in the
@@ -43,46 +28,3 @@ data class CareGovernanceCriterion(
   val description: StringResource,
   val isSatisfied: Boolean,
 )
-
-/** CARE and FAO FPIC governance criteria of the wizard's Sharing step. */
-object CareGovernanceRubric {
-  /** The default 5-criterion CARE & FAO FPIC governance rubric shown in Step 6 (`Sharing`). */
-  val DEFAULT_CRITERIA: List<CareGovernanceCriterion> =
-    listOf(
-      CareGovernanceCriterion(
-        code = "C",
-        title = Res.string.wizard_care_collective_benefit,
-        standard = Res.string.wizard_care_standard_care_fao_indigenous_data_policy,
-        description = Res.string.wizard_care_collective_benefit_description,
-        isSatisfied = true,
-      ),
-      CareGovernanceCriterion(
-        code = "A",
-        title = Res.string.wizard_care_authority_to_control,
-        standard = Res.string.wizard_care_standard_care_fao_vggt,
-        description = Res.string.wizard_care_authority_to_control_description,
-        isSatisfied = true,
-      ),
-      CareGovernanceCriterion(
-        code = "R",
-        title = Res.string.wizard_care_responsibility,
-        standard = Res.string.wizard_care_standard_care_principles,
-        description = Res.string.wizard_care_responsibility_description,
-        isSatisfied = true,
-      ),
-      CareGovernanceCriterion(
-        code = "E",
-        title = Res.string.wizard_care_ethics,
-        standard = Res.string.wizard_care_standard_care_principles,
-        description = Res.string.wizard_care_ethics_description,
-        isSatisfied = true,
-      ),
-      CareGovernanceCriterion(
-        code = "FPIC",
-        title = Res.string.wizard_care_fpic,
-        standard = Res.string.wizard_care_standard_fao_fpic_manual,
-        description = Res.string.wizard_care_fpic_description,
-        isSatisfied = true,
-      ),
-    )
-}

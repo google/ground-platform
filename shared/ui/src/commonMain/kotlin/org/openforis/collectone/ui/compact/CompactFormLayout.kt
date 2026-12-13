@@ -14,11 +14,8 @@
 package org.openforis.collectone.ui.compact
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.ValidationStatus
 import org.openforis.collectone.ui.FormRunnerViewModel
@@ -87,7 +84,7 @@ class CompactFormLayoutState(
    * expanded. True for both the read-only designer preview and interactive sessions, which then
    * rely on [autoCollapseOnAnswer] to tidy answered cards away.
    */
-  var expandAllByDefault: Boolean by mutableStateOf(initiallyExpandAll)
+  private val expandAllByDefault: Boolean = initiallyExpandAll
 
   fun isExpanded(path: String): Boolean = expanded[path] ?: expandAllByDefault
 
@@ -136,11 +133,6 @@ class CompactFormLayoutState(
   fun skip(path: String) {
     skipped[path] = true
     expanded[path] = false
-  }
-
-  /** Clears the skipped mark on [path], e.g. once it receives a value. */
-  fun unskip(path: String) {
-    skipped.remove(path)
   }
 
   fun expandAll(paths: List<String>) = paths.forEach { expanded[it] = true }

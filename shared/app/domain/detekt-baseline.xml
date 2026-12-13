@@ -1,8 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>TooManyFunctions:SurveyRepository.kt$SurveyRepository</ID>
-    <ID>UnusedParameter:QuotaAndCostEnforcer.kt$QuotaAndCostEnforcer$userEmail: String</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

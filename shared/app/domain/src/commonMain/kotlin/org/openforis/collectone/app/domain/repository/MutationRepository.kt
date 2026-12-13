@@ -26,6 +26,4 @@ interface MutationRepository {
 
   /** Adds [newMutations] to the front of the log (newest first). */
   suspend fun prependMutations(newMutations: List<MutationLogItem>)
-
-  suspend fun updateMutation(mutationId: String, transform: (MutationLogItem) -> MutationLogItem)
 }

@@ -105,7 +105,7 @@ class SampleGenerationTest {
   @Test
   fun addSamplePlotsLayer_usesSurveyAreaAndReservedSchema() {
     val state = newState()
-    assertTrue(state.ui.canGenerateSamplePlots)
+    assertTrue(state.datasets.uiState.value.canGenerateSamplePlots)
     val key = state.addSamplePlotsLayer()
     val dataset = state.dataset(key)
     assertEquals(SurveyEditorSection.Dataset(key), state.ui.session.section)
@@ -197,7 +197,7 @@ class SampleGenerationTest {
     val row = state.dataset(key).rows.first()
     state.updateCell(key, row.key, "notes", "Steep slope")
 
-    assertIs<SampleGenerationOutcome.Generated>(runDirect { state.regenerateSample(key) })
+    assertIs<SampleGenerationOutcome.Generated>(runDirect { state.generateSample(key) })
 
     val regenerated = state.dataset(key).rows.first { it.key == row.key }
     assertEquals("Steep slope", regenerated.values["notes"])
@@ -244,8 +244,8 @@ class SampleGenerationTest {
     val before = state.dataset(key).rows
     submissions.value = state.dataset(key).id to 2
 
-    assertNotNull(state.ui.regenerateBlockedReason(state.dataset(key)))
-    val outcome = runDirect { state.regenerateSample(key) }
+    assertNotNull(state.datasets.uiState.value.regenerateBlockedReason(state.dataset(key)))
+    val outcome = runDirect { state.generateSample(key) }
 
     assertIs<SampleGenerationOutcome.Blocked>(outcome)
     assertEquals(EditorText.Plural(Res.plurals.surveyeditor_regenerate_blocked, 2), outcome.message)
@@ -275,7 +275,7 @@ class SampleGenerationTest {
 
     val error = EditorText.Verbatim("Can't fit 50 plots 900 m apart.")
     assertEquals(SampleGenerationOutcome.Failed(error), outcome)
-    assertEquals(error, state.ui.generationError(key))
+    assertEquals(error, state.datasets.uiState.value.generationError(key))
     assertEquals(
       state.ui.datasetIssues(state.dataset(key)).size + 1,
       state.ui.datasetIssueCount(state.dataset(key)),
@@ -342,7 +342,7 @@ class SampleGenerationTest {
     assertEquals(3, dataset.rows.first().geometry.size)
     assertEquals(SurveyEditorSection.Dataset(key), state.ui.session.section)
     // The imported polygons can now provide strata.
-    assertTrue(state.ui.strataLayers.any { it.key == key })
+    assertTrue(state.datasets.uiState.value.strataLayers.any { it.key == key })
   }
 
   @Test

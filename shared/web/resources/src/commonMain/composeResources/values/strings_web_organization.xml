@@ -94,7 +94,6 @@
   <string name="org_create_publish_help">Every organization publishes anonymous totals from its surveys, like hectares mapped, for anyone signed in to Collect One. Submissions, map features, locations, and answers are never published.</string>
   <string name="org_create">Create</string>
 
-  <!-- Organization type and country fields -->
   <!-- Organization type field label. -->
   <string name="org_field_type">Type</string>
   <string name="org_field_country">Country</string>
@@ -156,7 +155,6 @@
   <!-- Surveys section -->
   <string name="org_surveys_empty">No surveys yet.</string>
 
-  <!-- Members section -->
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">Leave %1$s?</string>
   <string name="org_leave_body">You'll lose access to its surveys unless they're shared with you directly. Surveys you own stay yours.</string>
@@ -275,10 +273,6 @@
   <string name="org_creation_policy_admins">Admins only</string>
   <string name="org_creation_policy_sponsored">Sponsored tier users</string>
   <string name="org_creation_policy_anyone">Anyone</string>
-  <string name="org_budget_title">Monthly budget cap</string>
-  <string name="org_budget_body">Hard limit in USD for estimated survey and data collection costs. Enter 0 for unlimited budget.</string>
-  <string name="org_budget_field">Monthly budget cap ($ USD)</string>
-  <string name="org_budget_placeholder">0.00 (Unlimited)</string>
   <string name="org_limits_survey_title">Survey &amp; form limits</string>
   <string name="org_limit_surveys_per_owner">Max surveys / owner</string>
   <string name="org_limit_forms_per_survey">Max forms / survey</string>
@@ -292,28 +286,16 @@
   <string name="org_limit_active_surveys_per_user">Max active surveys / user</string>
   <string name="org_limit_adhoc_features_per_user">Max ad-hoc features / user</string>
   <string name="org_limit_submissions_per_feature">Max submissions / feature / user</string>
-  <string name="org_cost_weights_title">Platform unit cost weights ($ USD)</string>
-  <string name="org_cost_weight_survey_month">USD / survey / month</string>
-  <string name="org_cost_weight_entities">USD / 1k features</string>
-  <string name="org_cost_weight_submissions">USD / 1k submissions</string>
-  <string name="org_cost_weight_photo">USD / photo</string>
   <string name="org_cost_controls_save">Save cost controls</string>
   <string name="org_cost_controls_saved">Cost controls saved.</string>
 
-  <!-- Cost tracking section -->
-  <string name="org_cost_total">Total estimated cost</string>
-  <!-- Monthly cost. %1$s: formatted amount, e.g. $12.50. -->
-  <string name="org_cost_per_month">%1$s / mo</string>
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_budget_cap">Budget cap: %1$s / mo</string>
   <string name="org_cost_tracked_surveys">Tracked surveys</string>
   <string name="org_cost_total_entities">Total features</string>
   <string name="org_cost_submissions">Submissions</string>
   <string name="org_cost_photos">Photos recorded</string>
   <!-- %1$d: number of alerts. -->
   <string name="org_cost_budget_alerts">Budget alerts (%1$d)</string>
-  <!-- %1$s: organization or survey name; %2$s: estimated monthly cost; %3$s: monthly budget. -->
-  <string name="org_cost_budget_alert">%1$s exceeds monthly budget (%2$s > %3$s)</string>
   <!-- Filter chips. %1$d: number of rows. -->
   <string name="org_cost_by_organization">By Organization (%1$d)</string>
   <string name="org_cost_by_survey">By Survey (%1$d)</string>
@@ -342,7 +324,6 @@
     <item quantity="other">Active in %1$d surveys</item>
   </plurals>
 
-  <!-- Notices -->
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">Couldn't create "%1$s".</string>
   <!-- %1$s: organization name. -->
@@ -489,14 +470,6 @@
   <!-- Label before the purposes a template belongs to. -->
   <string name="org_template_purposes_label">Purposes:</string>
   <string name="org_template_associated_purposes">Associated purposes</string>
-
-  <!-- Template questions dialog -->
-  <!-- %1$s: template title. -->
-  <!-- Default label of a new question. %1$d: its position. -->
-  <!-- Heading of a question card. %1$d: its position. -->
-  <!-- Code of a choice. -->
-  <!-- Label of a choice. -->
-  <!-- Default label of a new choice. %1$d: its position. -->
 
   <!-- Purposes -->
   <string name="org_purpose_new_title">New purpose</string>

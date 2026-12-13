@@ -260,7 +260,6 @@ object QuotaAndCostEnforcer {
     }
     val org = survey.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
     return checkCanCollectSubmission(
-      userEmail = userEmail,
       survey = survey,
       isNewAdhocEntity = wasFormLaunchedWithoutEntity && activeEntityId == null,
       userSubmissionsForEntityCount = userSubmissionsForEntity,
@@ -271,11 +270,10 @@ object QuotaAndCostEnforcer {
   }
 
   /**
-   * Validates whether [userEmail] can collect another submission or create an ad-hoc entity in
+   * Validates whether a collector can collect another submission or create an ad-hoc entity in
    * [survey].
    */
   fun checkCanCollectSubmission(
-    userEmail: String,
     survey: SurveyPreviewItem,
     isNewAdhocEntity: Boolean = false,
     userSubmissionsForEntityCount: Int = 0,

@@ -59,12 +59,6 @@ interface ListSearchActions {
   fun clearQuery()
 
   /**
-   * Filters the entities of every dataset to those whose workflow status has the label [status], or
-   * shows all statuses when `null` or blank.
-   */
-  fun updateStatusFilter(status: String?)
-
-  /**
    * Toggles filtering the entities of every dataset by the status label [status] (selecting it, or
    * clearing the filter if it is already the active one).
    */
@@ -294,11 +288,6 @@ class ListSearchViewModel(
   override fun clearQuery() {
     updateSession { it.copy(query = "") }
     clearGeocoderResults()
-  }
-
-  override fun updateStatusFilter(status: String?) {
-    val resolved = resolveStatusLabel(status)
-    updateSession { it.copy(selectedStatuses = setOfNotNull(resolved)) }
   }
 
   override fun toggleStatusFilter(status: String) {

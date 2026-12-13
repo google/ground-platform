@@ -76,8 +76,6 @@
     <item quantity="other">ปิดการสร้างใหม่แล้ว เนื่องจากมีการส่งข้อมูล %1$d รายการอ้างอิงแปลงตัวอย่างเหล่านี้ หากต้องการลองแบบแผนอื่น ให้เพิ่มชั้นข้อมูลแผนที่แปลงตัวอย่างใหม่</item>
   </plurals>
 
-  <!-- Survey editor page: header, lifecycle, navigation, survey details, sharing. -->
-  <!-- Survey editor page: header. -->
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">แบบสำรวจที่ไม่มีชื่อ</string>
   <!-- Header context label identifying the survey editor page. -->
@@ -107,7 +105,6 @@
   <string name="surveyeditor_working_copy_continue">แก้ไขต่อ</string>
   <string name="surveyeditor_working_copy_discard">ละทิ้งฉบับร่าง</string>
 
-  <!-- Survey lifecycle (status) controls. -->
   <!-- Button that reopens a closed or archived survey. -->
   <string name="surveyeditor_lifecycle_reopen">เปิดอีกครั้ง</string>
   <string name="surveyeditor_lifecycle_draft_description">ผู้จัดทำแก้ไขได้ ซ่อนจากผู้เก็บข้อมูลบนมือถือจนกว่าจะเผยแพร่</string>
@@ -145,7 +142,6 @@
   <!-- Button that confirms archiving the survey. -->
   <string name="surveyeditor_lifecycle_archive">เก็บถาวร</string>
 
-  <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">รายละเอียดแบบสำรวจ</string>
   <string name="surveyeditor_nav_purposes">วัตถุประสงค์</string>
@@ -198,7 +194,6 @@
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">ปิด</string>
   <string name="surveyeditor_details_cost_title">การควบคุมค่าใช้จ่ายและโควต้า</string>
-  <string name="surveyeditor_details_cost_estimated">ค่าใช้จ่ายรายเดือนโดยประมาณ</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <plurals name="surveyeditor_details_cost_forms">
     <item quantity="other">%1$d แบบฟอร์ม</item>
@@ -222,8 +217,6 @@
   <string name="surveyeditor_details_cost_tier_basic">พื้นฐาน</string>
   <!-- Quota tier option. -->
   <string name="surveyeditor_details_cost_tier_sponsored">ได้รับการสนับสนุน</string>
-  <string name="surveyeditor_details_cost_budget_cap">วงเงินงบประมาณรายเดือนของแบบสำรวจ ($ USD)</string>
-  <string name="surveyeditor_details_cost_budget_placeholder">0.00 (ไม่จำกัด)</string>
   <string name="surveyeditor_details_cost_hide_limits">ซ่อนขีดจำกัดทรัพยากรแบบละเอียด</string>
   <string name="surveyeditor_details_cost_customize_limits">ปรับแต่งขีดจำกัดทรัพยากรแบบละเอียด</string>
   <string name="surveyeditor_details_cost_max_forms">แบบฟอร์มสูงสุด</string>
@@ -233,7 +226,6 @@
   <string name="surveyeditor_details_cost_max_sample_plots">แปลงตัวอย่างสูงสุด</string>
   <string name="surveyeditor_details_cost_max_area_vertices">จุดยอดของพื้นที่สูงสุด</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
-  <string name="surveyeditor_details_purpose_title">วัตถุประสงค์</string>
   <string name="surveyeditor_details_purpose_hint">ข้อมูลของแบบสำรวจนี้จะนำไปใช้ทำอะไร แบบสำรวจหนึ่งมีได้หลายวัตถุประสงค์ ฟิลด์มาตรฐานของวัตถุประสงค์เหล่านั้นจะแนะนำก่อนเมื่อคุณเขียนคำถาม การเปลี่ยนวัตถุประสงค์ที่นี่ไม่ได้เพิ่มหรือลบแบบฟอร์ม หากต้องการเพิ่มแบบฟอร์มเริ่มต้นของวัตถุประสงค์ ให้ใช้ เพิ่มแบบฟอร์ม &gt; สำหรับวัตถุประสงค์</string>
   <string name="surveyeditor_details_purpose_none">ไม่มีวัตถุประสงค์ที่ใช้ได้สำหรับแบบสำรวจนี้</string>
   <string name="surveyeditor_details_purpose_unavailable">ไม่มีในคลังของแบบสำรวจนี้แล้ว:</string>
@@ -262,7 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">เพิ่มแล้ว</string>
 
-  <!-- Survey area section of the survey details pane. -->
   <!-- Fallback location label for an untitled survey in the survey area editor. -->
   <string name="surveyeditor_details_area_default_location">แบบสำรวจ</string>
   <!-- Title of the required survey area section; * marks a required field. -->
@@ -335,8 +326,6 @@
   <string name="surveyeditor_access_unlisted_hint">ไม่แสดงสาธารณะ: เฉพาะผู้ที่มีลิงก์โดยตรงหรือสแกนรหัส QR ด้านล่างเท่านั้นที่ค้นหาและเปิดแบบสำรวจนี้ได้</string>
   <string name="surveyeditor_access_public_hint">สาธารณะ: ทุกคนที่เรียกดูไดเรกทอรีแบบสำรวจจะค้นพบและเปิดแบบสำรวจนี้ได้ หรือใช้ลิงก์โดยตรงและรหัส QR ด้านล่าง</string>
 
-  <!-- Data tables, map layers, add dialogs, people. -->
-  <!-- Map layer / data table editor (EntityDatasetEditor). -->
   <!-- Shown in place of a map layer or data table name when it is blank. -->
   <string name="surveyeditor_dataset_untitled">ไม่มีชื่อ</string>
   <!-- Count in a data table summary, e.g. "3 rows • 2 properties". -->
@@ -441,10 +430,7 @@
   <string name="surveyeditor_dataset_visible_by_default_description">แสดงชั้นข้อมูลนี้เมื่อเปิดแผนที่ครั้งแรก</string>
   <!-- Field for the display label of a dataset property. -->
   <string name="surveyeditor_dataset_property_label">ป้ายกำกับ</string>
-  <!-- Button that hides a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_hide_id">ซ่อน ID</string>
   <!-- Button that shows a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_advanced">ขั้นสูง</string>
   <string name="surveyeditor_dataset_property_internal_id">ID ภายใน</string>
   <string name="surveyeditor_dataset_property_internal_id_supporting">ใช้ในนิพจน์ XForms และการส่งออก GeoJSON</string>
   <!-- Field for the data type of a dataset property. -->
@@ -525,7 +511,6 @@
     <item quantity="other">%1$s · ลิงก์กับฟิลด์มาตรฐาน %2$d ข้อ</item>
   </plurals>
 
-  <!-- Map layer pin icon picker. -->
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">ไอคอนหมุด: %1$s</string>
   <!-- Shown as the pin icon name when no icon is chosen. -->
@@ -548,7 +533,6 @@
   <!-- Sample point layout: one point at the plot center. -->
   <string name="surveyeditor_thumbnail_center">กึ่งกลาง</string>
 
-  <!-- People with access and invite acceptance. -->
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">ได้รับเชิญแล้ว</string>
   <!-- Shown on the copy button after the invite link was copied. -->
@@ -556,8 +540,6 @@
   <string name="surveyeditor_people_copy_link">คัดลอกลิงก์</string>
   <string name="surveyeditor_people_new_link">ลิงก์ใหม่</string>
 
-  <!-- Interactive layer map, survey area editor, sampling design panel. -->
-  <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">แผนที่</string>
   <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
@@ -616,7 +598,6 @@
   <string name="surveyeditor_area_search_label">ค้นหาสถานที่หรือกรอกพิกัด</string>
   <!-- Example place names are from the default survey region. -->
   <string name="surveyeditor_area_search_placeholder">เช่น Nairobi, Othaya, Chinga Dam หรือ -0.419, 36.950</string>
-  <string name="surveyeditor_area_suggested_locations">ตำแหน่งสำรวจที่แนะนำ:</string>
   <plurals name="surveyeditor_area_locations_found">
     <item quantity="other">พบ %1$d ตำแหน่ง:</item>
   </plurals>

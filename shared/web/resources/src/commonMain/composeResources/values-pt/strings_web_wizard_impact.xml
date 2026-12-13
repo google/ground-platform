@@ -183,7 +183,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">Por quê?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">Resumo de impacto • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -310,15 +309,12 @@
   <string name="wizard_outcome_effort_same">Mais ou menos o mesmo</string>
   <string name="wizard_outcome_effort_more">Mais tempo e custo</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Erro</string>
   <string name="wizard_validation_purpose_required">Selecione uma finalidade (ou escolha "Outra" e descreva sua meta) para continuar.</string>
   <string name="wizard_validation_other_purpose_required">Descreva a finalidade desta pesquisa para continuar.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">Organização</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">Global</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">Descreva a finalidade desta pesquisa *</string>
   <string name="wizard_purpose_other_placeholder">ex.: Monitoramento comunitário da restauração de bacias hidrográficas</string>
@@ -363,17 +359,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Visão geral</string>
-  <string name="wizard_step_overview_subtitle">Título, organização, idiomas e forma de início</string>
   <string name="wizard_step_purpose">Finalidade</string>
-  <string name="wizard_step_purpose_subtitle">Meta da pesquisa, pacote de finalidade e programas de relatórios</string>
   <string name="wizard_step_survey_area">Área da pesquisa</string>
-  <string name="wizard_step_survey_area_subtitle">Limite do estudo e imagens do mapa base off-line/Web</string>
   <string name="wizard_step_map_features">Elementos do mapa</string>
-  <string name="wizard_step_map_features_subtitle">Camada do mapa principal, parcelas amostrais ou elementos importados</string>
   <string name="wizard_step_forms">Formulários</string>
-  <string name="wizard_step_forms_subtitle">Questionários, conceitos da biblioteca e mapeamento de exportação</string>
   <string name="wizard_step_sharing">Compartilhamento</string>
-  <string name="wizard_step_sharing_subtitle">Acesso, soberania de dados CARE e preparação para impacto</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">Dê um nome à pesquisa, escolha a organização responsável, configure os idiomas e escolha como deseja começar.</string>
@@ -505,17 +495,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Pesquisa de campo</string>
-  <string name="wizard_mode_field_survey_summary">Coleta de dados em campo no celular, off-line ou on-line, por coletores de dados no local.</string>
   <string name="wizard_mode_visual_classification">Classificação visual</string>
-  <string name="wizard_mode_visual_classification_summary">Classificação visual em escritório de parcelas amostrais sobre imagens de satélite e do mapa base.</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">Ambos</string>
-  <string name="wizard_mode_both_summary">Classificação visual em escritório combinada com coleta de dados em campo no celular.</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Mostrar todos os formulários e camadas</string>
   <string name="wizard_hide_forms_and_layers">Ocultar formulários e camadas</string>
-  <string name="wizard_add_another_form">Adicionar outro formulário</string>
   <string name="wizard_add_form">Adicionar formulário</string>
   <string name="wizard_untitled_form">Formulário sem título</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -548,7 +534,6 @@
   <string name="wizard_readiness_mapped">%1$d/%2$d mapeados</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">Princípios CARE e soberania de dados indígenas / comunitários</string>
   <string name="wizard_care_applied_body">Acesso restrito, visibilidade entre pares "Somente os próprios envios" e termos de Consentimento Livre, Prévio e Informado (CLPI) da FAO para coletores estão ativos para proteger os dados comunitários e fundiários.</string>
   <string name="wizard_care_not_applied_body">Trabalha com povos indígenas, comunidades locais ou dados fundiários sensíveis? Aplique os padrões de soberania CARE e CLPI da FAO (acesso restrito + coletores veem apenas os próprios envios + termos de consentimento CLPI).</string>
   <!-- %1$s: the organization name. -->
@@ -557,27 +542,17 @@
   <string name="wizard_care_apply_defaults">Aplicar padrões CARE</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">Benefício coletivo</string>
-  <string name="wizard_care_collective_benefit_description">Os indicadores ecossistêmicos e comunitários usam conceitos compartilhados da biblioteca para evidências de propriedade da comunidade.</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">Autoridade para controlar</string>
-  <string name="wizard_care_authority_to_control_description">O acesso é restrito para que os guardiões da comunidade controlem quem pode ver ou coletar os registros da pesquisa.</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">Responsabilidade</string>
-  <string name="wizard_care_responsibility_description">A visibilidade entre pares é limitada aos próprios envios de cada colaborador, além dos organizadores da pesquisa.</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">Ética</string>
-  <string name="wizard_care_ethics_description">Os dados comunitários sensíveis são protegidos contra agregação externa não aprovada.</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">Ética e proteção de agregados</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">Registros individuais fundiários e de domicílios nunca são expostos nas consolidações públicas da plataforma.</string>
   <string name="wizard_care_fpic">Consentimento Livre, Prévio e Informado</string>
-  <string name="wizard_care_fpic_description">O consentimento explícito do coletor/participante é obrigatório antes de registrar dados de campo.</string>
-  <string name="wizard_care_fpic_wizard_description">Os coletores de dados devem revisar e aceitar termos explícitos de consentimento comunitário antes de coletar dados.</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE e Política de Dados Indígenas da FAO</string>
   <string name="wizard_care_standard_care_fao_vggt">CARE e Governança Fundiária VGGT da FAO</string>
   <string name="wizard_care_standard_care_principles">Princípios CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">Manual de CLPI da FAO</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">Diretrizes operacionais de CLPI da FAO</string>
   <string name="wizard_care_criterion_met">Atendido</string>
   <string name="wizard_care_criterion_not_met">Não atendido</string>

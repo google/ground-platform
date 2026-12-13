@@ -52,15 +52,11 @@
   <string name="domain_quota_tier_sponsored">ได้รับการสนับสนุน</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">เมตริก (ha, m)</string>
-  <string name="domain_measurement_unit_system_metric_short">เมตริก</string>
   <string name="domain_measurement_unit_system_imperial">อิมพีเรียล (acres, ft)</string>
-  <string name="domain_measurement_unit_system_imperial_short">อิมพีเรียล</string>
   <!-- State of the map camera relative to the GPS location. -->
   <string name="domain_location_lock_state_locked">GPS จัดกึ่งกลางอัตโนมัติ</string>
   <string name="domain_location_lock_state_locked_3d">GPS 3 มิติ</string>
   <string name="domain_location_lock_state_panned">เลื่อนแผนที่แล้ว</string>
-  <!-- Badge shown on a map layer that comes from the survey. -->
-  <string name="domain_layer_source_type_entity_dataset">ชั้นข้อมูลแบบสำรวจ</string>
   <!-- Basemap option in the map layers panel. -->
   <string name="domain_basemap_type_normal">ภูมิประเทศ</string>
   <string name="domain_basemap_type_normal_description">แผนที่ภูมิประเทศพร้อมเส้นชั้นความสูง เงาภูเขา และถนน</string>
@@ -111,18 +107,6 @@
   <string name="domain_geometry_polygon">รูปหลายเหลี่ยม</string>
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">ไม่มีรูปทรงเรขาคณิต</string>
-  <!-- Title or subtitle of a mobile app screen in the screen navigator. -->
-  <string name="domain_app_screen_sign_in_title">ลงชื่อเข้าใช้</string>
-  <string name="domain_app_screen_sign_in_subtitle">จุดเริ่มต้นการยืนยันตัวตนด้วย Google</string>
-  <string name="domain_app_screen_terms_of_service_title">ข้อกำหนดในการให้บริการ</string>
-  <string name="domain_app_screen_terms_of_service_subtitle">การยอมรับข้อกำหนดด้านธรรมาภิบาลข้อมูลและแพลตฟอร์ม</string>
-  <string name="domain_app_screen_download_survey_title">ดาวน์โหลดแบบสำรวจ</string>
-  <string name="domain_app_screen_download_survey_subtitle">เรียกดูแบบสำรวจที่แชร์ หรือค้นหาตามชื่อ/ตำแหน่ง</string>
-  <string name="domain_app_screen_main_survey_title">แบบสำรวจหลัก (แผนที่และรายการ)</string>
-  <string name="domain_app_screen_main_survey_subtitle">แผนที่แบบสำรวจ ชั้นข้อมูลแผนที่ ชีตด้านล่างของตำแหน่งและการส่งข้อมูล รายการที่ค้นหาได้ และลิ้นชักเมนู</string>
-  <!-- Tab: show the survey as a map or as a list. -->
-  <string name="domain_main_survey_view_mode_map">แผนที่</string>
-  <string name="domain_main_survey_view_mode_list">รายการ</string>
   <!-- Lifecycle status of a library entry. -->
   <string name="domain_library_status_draft">ฉบับร่าง</string>
   <string name="domain_library_status_stable">เสถียร</string>
@@ -319,19 +303,6 @@
   <string name="domain_issue_custom_pattern_quotes">รูปแบบที่กำหนดเองต้องไม่มีทั้ง ' และ " พร้อมกัน</string>
   <string name="domain_issue_date_range_missing">เลือกวันที่เร็วที่สุดหรือช้าที่สุด</string>
   <string name="domain_issue_date_range_reversed">วันที่เร็วที่สุดต้องไม่อยู่หลังวันที่ช้าที่สุด</string>
-  <!-- Form editor: summary of a map feature status rule's condition. -->
-  <string name="domain_status_rule_when_submitted">เมื่อส่งแบบฟอร์ม</string>
-  <!-- %1$d: minimum number of submissions. -->
-  <plurals name="domain_status_rule_min_submissions">
-    <item quantity="other">การส่งข้อมูลอย่างน้อย %1$d รายการ</item>
-  </plurals>
-  <string name="domain_status_rule_missing_question">ไม่มีคำถาม</string>
-  <!-- Placeholder for a property name in a status rule summary when none is chosen. -->
-  <string name="domain_status_rule_property_fallback">คุณสมบัติ</string>
-  <!-- Status rule condition without a value. %1$s: question or property name; %2$s: operator (e.g. "is answered"). -->
-  <string name="domain_status_rule_condition">%1$s %2$s</string>
-  <!-- Status rule condition with a value. %1$s: question or property name; %2$s: operator (e.g. "equals"); %3$s: value. -->
-  <string name="domain_status_rule_condition_value">%1$s %2$s “%3$s”</string>
   <!-- Form editor: issues with how a form updates map features or table rows. -->
   <string name="domain_issue_save_to_target_missing">เลือกชั้นข้อมูลแผนที่หรือตารางข้อมูลที่แบบฟอร์มนี้อัปเดต</string>
   <!-- %1$s: ID of the deleted map layer or data table. -->
@@ -376,7 +347,6 @@
   <string name="domain_issue_status_rule_property_value_missing">กฎสถานะของคุณสมบัติ “%1$s” ต้องมีค่าสำหรับเปรียบเทียบ</string>
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">ค่าของกฎสถานะสำหรับคุณสมบัติ “%1$s” ต้องเป็นตัวเลข</string>
-  <!-- Form editor: warnings about a question's link to a standard field (concept). -->
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
   <string name="domain_warning_concept_not_in_dictionary">ลิงก์กับ “%1$s” ซึ่งไม่อยู่ในพจนานุกรมของแบบสำรวจนี้</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
@@ -411,13 +381,8 @@
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">“%1$s” ต้องมีจุดยอดอย่างน้อย %2$d จุด</item>
   </plurals>
-  <!-- Quota and budget limits: why an action is blocked. -->
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
   <string name="domain_quota_max_surveys_per_owner">ถึงขีดจำกัดจำนวนแบบสำรวจสูงสุดต่อเจ้าของแล้ว (%1$d จาก %2$d) กรุณาอัปเกรดระดับหรือลบแบบสำรวจเก่า</string>
-  <!-- %1$s: budget amount in US dollars, e.g. "$50.00". -->
-  <string name="domain_quota_org_budget_exceeded">การสร้างแบบสำรวจเพิ่มจะเกินเพดานงบประมาณรายเดือนขององค์กร (%1$s)</string>
-  <!-- %1$s: estimated cost in US dollars; %2$s: budget in US dollars. -->
-  <string name="domain_quota_survey_budget_exceeded">ค่าใช้จ่ายรายเดือนโดยประมาณของการออกแบบแบบสำรวจ (%1$s) เกินเพดานงบประมาณรายเดือนของแบบสำรวจ (%2$s)</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">แบบสำรวจมีแบบฟอร์ม %1$d รายการ ซึ่งเกินขีดจำกัด %2$d รายการของระดับ %3$s</item>
@@ -461,7 +426,6 @@
   <plurals name="domain_quota_max_submissions_per_entity">
     <item quantity="other">ผู้ใช้บันทึกการส่งข้อมูลสำหรับฟีเจอร์แผนที่นี้ %1$d รายการ ซึ่งถึงขีดจำกัด %2$d รายการแล้ว</item>
   </plurals>
-  <!-- Notices shown after a data collector submits a form. -->
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">สร้างฟีเจอร์แผนที่ใหม่ “%1$s” ผ่าน save_to แล้ว (✓ เสร็จสมบูรณ์)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
@@ -475,7 +439,6 @@
   <string name="domain_geometry_summary_line">เส้น • %1$s</string>
   <!-- Geometry summary of a point map feature. %1$s: coordinates. -->
   <string name="domain_geometry_summary_point">จุด • %1$s</string>
-  <!-- PDF reports of map features and submissions. -->
   <!-- Summary of a generated PDF file. %1$d: number of pages; %2$s: file size (e.g. "14 KB"). -->
   <plurals name="domain_pdf_summary">
     <item quantity="other">%1$d หน้า • %2$s</item>

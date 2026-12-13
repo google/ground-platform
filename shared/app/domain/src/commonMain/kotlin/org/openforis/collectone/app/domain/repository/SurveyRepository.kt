@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
-import org.openforis.collectone.app.domain.model.SyncStatus
 
 /** Everything stored for one survey. */
 data class SurveyContent(
@@ -117,8 +116,6 @@ interface SurveyRepository {
 
   suspend fun getSurveyConfig(surveyId: String): SurveyConfig?
 
-  suspend fun setSurveyConfig(surveyId: String, config: SurveyConfig)
-
   // Active survey content -------------------------------------------------------------------------
 
   suspend fun getMapLayers(): List<MapLayerItem>
@@ -126,8 +123,6 @@ interface SurveyRepository {
   suspend fun setMapLayers(layers: List<MapLayerItem>)
 
   suspend fun toggleLayerVisibility(layerId: String)
-
-  suspend fun setAllLayersVisible(visible: Boolean)
 
   suspend fun getForms(): List<FormPreviewItem>
 
@@ -144,14 +139,6 @@ interface SurveyRepository {
   suspend fun getStandaloneSubmissions(): List<SubmissionPreviewItem>
 
   suspend fun setStandaloneSubmissions(submissions: List<SubmissionPreviewItem>)
-
-  suspend fun getSubmissionGeometries(): List<SubmissionGeometryPolygon>
-
-  suspend fun updateEntitySyncStatus(entityId: String, status: SyncStatus)
-
-  suspend fun updateSubmissionSyncStatus(submissionId: String, status: SyncStatus)
-
-  suspend fun retryFailedUploadsForEntity(entityId: String)
 
   /** Marks every submission and map feature in the active survey as synced. */
   suspend fun markAllSynced()

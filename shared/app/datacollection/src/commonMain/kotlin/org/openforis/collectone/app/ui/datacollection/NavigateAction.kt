@@ -13,9 +13,7 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,56 +23,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_navigate
-import org.openforis.collectone.app.ui.text.wayfindingBadge
 import org.openforis.collectone.ui.controls.Button
-
-/**
- * Mobile wayfinding action of a map feature or place: the distance and heading to it ([wayfinding])
- * in the theme's green (the primary color), followed by a filled pill button that starts
- * straight-line navigation to it (`Navigate`) and is disabled while [isNavigating].
- */
-@Composable
-internal fun NavigateAction(
-  isNavigating: Boolean,
-  wayfinding: StraightLineVector?,
-  onToggle: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Row(
-    modifier = modifier,
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
-  ) {
-    WayfindingDistanceText(wayfinding = wayfinding)
-    NavigateButton(isNavigating = isNavigating, onClick = onToggle)
-  }
-}
-
-/** Distance and heading to a target in the theme's primary color, or nothing when unavailable. */
-@Composable
-internal fun WayfindingDistanceText(
-  wayfinding: StraightLineVector?,
-  modifier: Modifier = Modifier,
-) {
-  val distanceAndHeading = wayfindingBadge(wayfinding)
-  if (distanceAndHeading.isNotEmpty()) {
-    Text(
-      text = distanceAndHeading,
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.primary,
-      maxLines = 1,
-      softWrap = false,
-      modifier = modifier,
-    )
-  }
-}
 
 /**
  * Filled pill button that starts straight-line navigation (`Navigate`), disabled while

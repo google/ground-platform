@@ -32,8 +32,8 @@ class CreateOrganizationUseCaseTest {
   fun newOrganization_getsANewRandomUuid_whateverTheName() {
     val useCase = CreateOrganizationUseCase(OrganizationRepositoryImpl(seededStore()))
 
-    val first = useCase.newOrganization("Labs", "", true, emptyList())
-    val second = useCase.newOrganization("Labs", "", true, listOf(first))
+    val first = useCase.newOrganization("Labs", "", true)
+    val second = useCase.newOrganization("Labs", "", true)
 
     val uuid = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
     assertTrue(uuid.matches(first.id), first.id)
@@ -43,16 +43,14 @@ class CreateOrganizationUseCaseTest {
   @Test
   fun newOrganization_trimsFields_defaultsTheName_andLeavesLogoNull() {
     val useCase = CreateOrganizationUseCase(OrganizationRepositoryImpl(seededStore()))
-    val existing = List(10) { Organization(id = "org-$it", name = "Org $it") }
-
-    val org = useCase.newOrganization("  Mangrove Watch ", " Coastal ", false, existing)
+    val org = useCase.newOrganization("  Mangrove Watch ", " Coastal ", false)
     assertEquals("Mangrove Watch", org.name)
     assertEquals("Coastal", org.description)
     assertFalse(org.isListed)
     assertNull(org.logoUrl)
     assertTrue(org.members.isEmpty())
 
-    val untitled = useCase.newOrganization("   ", "", true, existing + org)
+    val untitled = useCase.newOrganization("   ", "", true)
     assertEquals(CreateOrganizationUseCase.DEFAULT_NAME, untitled.name)
     assertNull(untitled.logoUrl)
   }
@@ -62,7 +60,7 @@ class CreateOrganizationUseCaseTest {
     val repository = OrganizationRepositoryImpl(seededStore())
     val useCase = CreateOrganizationUseCase(repository)
     val existing = runNow { repository.getOrganizations() }
-    val org = useCase.newOrganization("Mangrove Watch", "", true, existing)
+    val org = useCase.newOrganization("Mangrove Watch", "", true)
 
     val stored = runNow { useCase(org, "maya@example.org", CachedProfile("Maya Lin")) }
     assertNotNull(stored)
@@ -78,29 +76,26 @@ class CreateOrganizationUseCaseTest {
   fun newOrganization_keepsTheType_andNormalizesTheCountryCode() {
     val useCase = CreateOrganizationUseCase(OrganizationRepositoryImpl(seededStore()))
 
-    val org =
-      useCase.newOrganization("Co-op", "", true, emptyList(), OrganizationType.COOPERATIVE, " ke ")
+    val org = useCase.newOrganization("Co-op", "", true, OrganizationType.COOPERATIVE, " ke ")
     assertEquals(OrganizationType.COOPERATIVE, org.organizationType)
     assertEquals("KE", org.countryCode)
 
-    val unspecified = useCase.newOrganization("Lab", "", true, emptyList(), null, "   ")
+    val unspecified = useCase.newOrganization("Lab", "", true, null, "   ")
     assertNull(unspecified.organizationType)
     assertNull(unspecified.countryCode)
     // Both default to not specified.
-    assertNull(useCase.newOrganization("Lab", "", true, emptyList()).countryCode)
+    assertNull(useCase.newOrganization("Lab", "", true).countryCode)
   }
 
   @Test
   fun invoke_persistsTheTypeAndCountry() {
     val repository = OrganizationRepositoryImpl(seededStore())
     val useCase = CreateOrganizationUseCase(repository)
-    val existing = runNow { repository.getOrganizations() }
     val org =
       useCase.newOrganization(
         "Andes Research",
         "",
         true,
-        existing,
         OrganizationType.RESEARCH,
         countryCode = "pe",
       )

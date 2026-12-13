@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.repository.MediaCacheInfo
 
 /** [SettingsRepositoryImpl] keeps the user's settings in the store's preferences. */
 class SettingsRepositoryImplTest {
@@ -46,21 +45,5 @@ class SettingsRepositoryImplTest {
     assertEquals("fr", runNow { repository.updateLanguage("fr") }.language)
     assertEquals("fr", runNow { repository.updateLanguage("xx-unknown") }.language)
     assertEquals(original.copy(language = "fr"), runNow { repository.getUserSettings() })
-  }
-
-  @Test
-  fun evictingTheMediaCache_returnsWhatWasCachedAndEmptiesIt() {
-    runNow {
-      store.transaction {
-        updatePreferences {
-          it.copy(uploadedMediaCacheSizeLabel = "12 MB", uploadedMediaFileCount = 3)
-        }
-      }
-    }
-
-    val evicted = runNow { repository.evictUploadedMediaCache() }
-
-    assertEquals(MediaCacheInfo("12 MB", 3), evicted)
-    assertEquals(MediaCacheInfo("0 MB", 0), runNow { repository.observeMediaCache().first() })
   }
 }

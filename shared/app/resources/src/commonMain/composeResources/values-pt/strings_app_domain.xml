@@ -52,15 +52,11 @@
   <string name="domain_quota_tier_sponsored">Patrocinado</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">Métrico (ha, m)</string>
-  <string name="domain_measurement_unit_system_metric_short">Métrico</string>
   <string name="domain_measurement_unit_system_imperial">Imperial (acres, pés)</string>
-  <string name="domain_measurement_unit_system_imperial_short">Imperial</string>
   <!-- State of the map camera relative to the GPS location. -->
   <string name="domain_location_lock_state_locked">Centralização automática no GPS</string>
   <string name="domain_location_lock_state_locked_3d">GPS 3D</string>
   <string name="domain_location_lock_state_panned">Mapa movido</string>
-  <!-- Badge shown on a map layer that comes from the survey. -->
-  <string name="domain_layer_source_type_entity_dataset">Camada da pesquisa</string>
   <!-- Basemap option in the map layers panel. -->
   <string name="domain_basemap_type_normal">Terreno</string>
   <string name="domain_basemap_type_normal_description">Mapa de terreno com curvas de nível, sombreamento e estradas</string>
@@ -111,18 +107,6 @@
   <string name="domain_geometry_polygon">Polígono</string>
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">Sem geometria</string>
-  <!-- Title or subtitle of a mobile app screen in the screen navigator. -->
-  <string name="domain_app_screen_sign_in_title">Entrar</string>
-  <string name="domain_app_screen_sign_in_subtitle">Ponto de entrada da autenticação do Google</string>
-  <string name="domain_app_screen_terms_of_service_title">Termos de serviço</string>
-  <string name="domain_app_screen_terms_of_service_subtitle">Aceitação dos termos da plataforma e de governança de dados</string>
-  <string name="domain_app_screen_download_survey_title">Baixar pesquisa</string>
-  <string name="domain_app_screen_download_survey_subtitle">Navegue pelas pesquisas compartilhadas ou busque por nome/local</string>
-  <string name="domain_app_screen_main_survey_title">Pesquisa principal (mapa e lista)</string>
-  <string name="domain_app_screen_main_survey_subtitle">Mapa da pesquisa, camadas do mapa, painéis inferiores de localização e submissão, lista pesquisável e menu lateral</string>
-  <!-- Tab: show the survey as a map or as a list. -->
-  <string name="domain_main_survey_view_mode_map">Mapa</string>
-  <string name="domain_main_survey_view_mode_list">Lista</string>
   <!-- Lifecycle status of a library entry. -->
   <string name="domain_library_status_draft">Rascunho</string>
   <string name="domain_library_status_stable">Estável</string>
@@ -319,21 +303,6 @@
   <string name="domain_issue_custom_pattern_quotes">O padrão personalizado não pode conter ' e " ao mesmo tempo.</string>
   <string name="domain_issue_date_range_missing">Escolha uma data inicial ou final.</string>
   <string name="domain_issue_date_range_reversed">A data inicial não pode ser posterior à data final.</string>
-  <!-- Form editor: summary of a map feature status rule's condition. -->
-  <string name="domain_status_rule_when_submitted">Quando o formulário for enviado</string>
-  <!-- %1$d: minimum number of submissions. -->
-  <plurals name="domain_status_rule_min_submissions">
-    <item quantity="one">Pelo menos %1$d submissão</item>
-    <item quantity="many">Pelo menos %1$d submissões</item>
-    <item quantity="other">Pelo menos %1$d submissões</item>
-  </plurals>
-  <string name="domain_status_rule_missing_question">Pergunta ausente</string>
-  <!-- Placeholder for a property name in a status rule summary when none is chosen. -->
-  <string name="domain_status_rule_property_fallback">propriedade</string>
-  <!-- Status rule condition without a value. %1$s: question or property name; %2$s: operator (e.g. "is answered"). -->
-  <string name="domain_status_rule_condition">%1$s %2$s</string>
-  <!-- Status rule condition with a value. %1$s: question or property name; %2$s: operator (e.g. "equals"); %3$s: value. -->
-  <string name="domain_status_rule_condition_value">%1$s %2$s "%3$s"</string>
   <!-- Form editor: issues with how a form updates map features or table rows. -->
   <string name="domain_issue_save_to_target_missing">Escolha a camada do mapa ou tabela de dados que este formulário atualiza.</string>
   <!-- %1$s: ID of the deleted map layer or data table. -->
@@ -378,7 +347,6 @@
   <string name="domain_issue_status_rule_property_value_missing">A regra de status da propriedade "%1$s" precisa de um valor para comparação.</string>
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">O valor da regra de status da propriedade "%1$s" precisa ser um número.</string>
-  <!-- Form editor: warnings about a question's link to a standard field (concept). -->
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
   <string name="domain_warning_concept_not_in_dictionary">Vinculada a "%1$s", que não está no dicionário desta pesquisa.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
@@ -417,13 +385,8 @@
     <item quantity="many">"%1$s" precisa de pelo menos %2$d vértices.</item>
     <item quantity="other">"%1$s" precisa de pelo menos %2$d vértices.</item>
   </plurals>
-  <!-- Quota and budget limits: why an action is blocked. -->
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
   <string name="domain_quota_max_surveys_per_owner">Limite máximo de pesquisas por proprietário atingido (%1$d de %2$d). Faça upgrade do plano ou exclua pesquisas antigas.</string>
-  <!-- %1$s: budget amount in US dollars, e.g. "$50.00". -->
-  <string name="domain_quota_org_budget_exceeded">Criar outra pesquisa ultrapassaria o limite de orçamento mensal da organização (%1$s).</string>
-  <!-- %1$s: estimated cost in US dollars; %2$s: budget in US dollars. -->
-  <string name="domain_quota_survey_budget_exceeded">O custo mensal estimado do design da pesquisa (%1$s) ultrapassa o limite de orçamento mensal da pesquisa (%2$s).</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="one">A pesquisa contém %1$d formulário, ultrapassando o limite de %2$d do plano %3$s.</item>
@@ -489,7 +452,6 @@
     <item quantity="many">O usuário registrou %1$d submissões para este elemento, atingindo o limite de %2$d.</item>
     <item quantity="other">O usuário registrou %1$d submissões para este elemento, atingindo o limite de %2$d.</item>
   </plurals>
-  <!-- Notices shown after a data collector submits a form. -->
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">Novo elemento "%1$s" criado via save_to (✓ Concluído)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
@@ -503,7 +465,6 @@
   <string name="domain_geometry_summary_line">Linha • %1$s</string>
   <!-- Geometry summary of a point map feature. %1$s: coordinates. -->
   <string name="domain_geometry_summary_point">Ponto • %1$s</string>
-  <!-- PDF reports of map features and submissions. -->
   <!-- Summary of a generated PDF file. %1$d: number of pages; %2$s: file size (e.g. "14 KB"). -->
   <plurals name="domain_pdf_summary">
     <item quantity="one">%1$d página • %2$s</item>

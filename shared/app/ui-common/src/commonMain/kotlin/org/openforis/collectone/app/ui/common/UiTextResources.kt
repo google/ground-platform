@@ -15,7 +15,6 @@
 package org.openforis.collectone.app.ui.common
 
 import androidx.compose.runtime.Composable
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.editor.DatasetIssue
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.ui.text.toUiText
@@ -25,7 +24,3 @@ import org.openforis.collectone.app.ui.text.toUiText
 
 /** The issue in the UI language. */
 @Composable fun DatasetIssue.displayMessage(): String = message.toUiText().resolve()
-
-/** Why the check failed in the UI language, or `null`. */
-@Composable
-fun QuotaCheckResult.displayErrorOrNull(): String? = errorMessageOrNull()?.toUiText()?.resolve()

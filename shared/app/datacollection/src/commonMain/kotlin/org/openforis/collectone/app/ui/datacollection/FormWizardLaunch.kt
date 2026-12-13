@@ -56,25 +56,6 @@ fun ensureEntityRefStepInFormDef(
     )
 
 /**
- * Resolves the [FormDef] to execute in [FormRunnerViewModel] for a given [form] via
- * [ResolveFormDefForLaunchUseCase].
- */
-fun resolveFormDefForLaunch(
-  customFormDef: FormDef?,
-  form: FormPreviewItem,
-  candidateEntities: List<GeospatialEntityItem> = emptyList(),
-  defaultSelectedEntityId: String = "",
-  includeEntityRefStep: Boolean = false,
-): FormDef =
-  ResolveFormDefForLaunchUseCase()(
-    customFormDef = customFormDef,
-    form = form,
-    candidateEntities = candidateEntities,
-    defaultSelectedEntityId = defaultSelectedEntityId,
-    includeEntityRefStep = includeEntityRefStep,
-  )
-
-/**
  * The form wizard that runs [launch] in [environment] (the device's clock and time zone, see
  * [deviceFormEnvironment]), with its entity-reference questions filled in.
  */
@@ -119,6 +100,3 @@ private fun controlsOf(step: FormWizardStep?) =
 
 /** Returns `true` if [step] is an `entityref` question step; see [isEntityRefStep]. */
 fun isWizardStepEntityRef(step: FormWizardStep?): Boolean = isEntityRefStep(step)
-
-/** Returns `true` if [step] contains a geometry question; see [isGeometryStep]. */
-fun isWizardStepGeoPoint(step: FormWizardStep?): Boolean = isGeometryStep(step)

@@ -71,7 +71,6 @@ data class FormEditorUiState(
    * ([FormPreviewTarget.WEB]).
    */
   val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
-  val isXmlViewerOpen: Boolean = false,
   /**
    * Whether the question panel's "Advanced" section is open. Kept here, like the app's other panel
    * expansion flags, so it stays open or closed as the author moves between questions.

@@ -32,8 +32,6 @@
   <string name="formeditor_pick_a_choice">Chagua chaguo</string>
   <!-- Dropdown option meaning "no selection". -->
   <string name="formeditor_none">Hakuna</string>
-  <!-- Button that fixes every listed problem at once. -->
-  <string name="formeditor_fix_all">Rekebisha yote</string>
   <!-- Heading of a collapsible section with advanced settings. -->
   <string name="formeditor_advanced">Mipangilio ya kina</string>
   <!-- Last screen of a form, where the collector reviews answers and submits. -->
@@ -79,7 +77,6 @@
   <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
   <string name="formeditor_list_and">%1$s na %2$s</string>
 
-  <!-- Form editor page: header, menus, flow canvas, and question cards. -->
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Ongeza swali</string>
   <!-- Title of the dialog confirming deletion of a form. -->
@@ -224,8 +221,6 @@
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">Dokezo la kusoma tu</string>
 
-  <!-- Question and section properties, choices, display logic, and flow preview. -->
-  <!-- Question properties panel. -->
   <!-- Panel title. %1$d: position of the selected question; %2$d: total number of questions. -->
   <string name="formeditor_question_position">Swali %1$d kati ya %2$d</string>
   <!-- Button that selects the previous question. -->
@@ -245,7 +240,6 @@
   <string name="formeditor_notes_cant_be_required">Madokezo hayawezi kuwa ya lazima.</string>
   <string name="formeditor_required_description">Wakusanyaji data lazima wajibu kabla ya kuendelea.</string>
 
-  <!-- Section properties panel. -->
   <!-- Section that collectors can fill in multiple times. -->
   <string name="formeditor_repeated_section">Kifungu kinachorudiwa</string>
   <!-- Panel title for a (non-repeated) group of questions. -->
@@ -288,7 +282,6 @@
     <item quantity="other">Hadi nafasi %1$d za desimali.</item>
   </plurals>
 
-  <!-- Geometry question settings. -->
   <!-- Field label: how a geometry (location) answer is captured. -->
   <string name="formeditor_capture">Unasaji</string>
   <!-- Capture mode of a polygon question: the collector walks the boundary while GPS points are recorded every 5 seconds. -->
@@ -354,7 +347,6 @@
   <!-- Date picker confirmation button. -->
   <string name="formeditor_ok">Sawa</string>
 
-  <!-- Choices editor. -->
   <!-- Heading and field label: the answer choices of a select question, and where they come from. -->
   <string name="formeditor_choices">Machaguo</string>
   <!-- Visual style of choices: plain text. -->
@@ -468,7 +460,6 @@
   <string name="formeditor_restart">Anza upya</string>
   <string name="formeditor_back_to_editor">Rudi kwenye kihariri</string>
 
-  <!-- Form properties: availability, where submissions are saved, and status markers. -->
   <!-- Form properties panel (form-level settings, availability, and where submissions are saved). -->
   <string name="formeditor_form_properties">Sifa za fomu</string>
   <!-- Part of the form properties subtitle. %1$d: number of questions in the form. -->
@@ -515,15 +506,7 @@
   <string name="formeditor_availability_web_on">Wakusanyaji data wanaweza kufungua fomu hii kwenye dashibodi ya wavuti.</string>
   <string name="formeditor_availability_web_off">Imefichwa kwa wakusanyaji data kwenye dashibodi ya wavuti.</string>
   <string name="formeditor_availability_none_warning">Wakusanyaji data hawawezi kufungua fomu hii popote hadi mojawapo ya hizi iwashwe.</string>
-  <!-- Error: some location questions can only use GPS, which the web dashboard can't capture. %1$d: number of such questions; %2$s: name of the capture option that also allows drawing on the map (e.g. "GPS or map"). -->
-  <plurals name="formeditor_web_incompatible_geometry_summary">
-    <item quantity="one">Swali %1$d la jiometri ni la GPS pekee na haliwezi kujibiwa kwenye wavuti. Libadilishe kuwa "%2$s".</item>
-    <item quantity="other">Maswali %1$d ya jiometri ni ya GPS pekee na hayawezi kujibiwa kwenye wavuti. Yabadilishe kuwa "%2$s".</item>
-  </plurals>
-  <!-- Accessibility action label for expanding a collapsible section. -->
-  <string name="formeditor_expand_section">Panua</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
-  <string name="formeditor_collapse_section">Kunja</string>
   <string name="formeditor_when_form_submitted">Fomu inapowasilishwa</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">Kila wasilisho huongezwa kwenye %1$s.</string>
@@ -632,12 +615,6 @@
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->
   <string name="formeditor_save_to_summary_with_status">%1$s • Hali: %2$s</string>
 
-  <!-- Web preview, Save as template, and standard-field (concept) linking. -->
-  <!-- Web preview: platform banners. -->
-  <!-- Short name of the mobile platform, used inside sentences. -->
-  <string name="formeditor_preview_target_mobile_sentence">programu ya simu</string>
-  <!-- Short name of the web platform, used inside sentences. -->
-  <string name="formeditor_preview_target_web_sentence">dashibodi ya wavuti</string>
   <!-- Banner title when the form is switched off for the mobile app. -->
   <string name="formeditor_not_available_on_mobile">Haipatikani kwenye simu</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
@@ -646,11 +623,7 @@
   <string name="formeditor_not_available_on_web_body">Wakusanyaji data hawataiona fomu hii kwenye dashibodi ya wavuti. Iwezeshe ili kuitoa huko (pia katika Mipangilio ya fomu).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
   <string name="formeditor_enable_on_platform">Wezesha</string>
-  <string name="formeditor_cant_be_used_on_web_title">Bado haiwezi kutumika kwenye wavuti</string>
-  <!-- %1$s: sentence summarizing how many geometry questions are GPS only. -->
-  <string name="formeditor_cant_be_used_on_web_body">Fomu hii haiwezi kutumika kwenye wavuti hadi maswali yake ya GPS pekee yaruhusu kuchora kwenye ramani. %1$s</string>
 
-  <!-- Web preview: wireframe and mock dashboard. -->
   <!-- Wireframe summary of a whole-number question's input. -->
   <string name="formeditor_integer_input">Ingizo la namba kamili</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
@@ -659,10 +632,6 @@
   <string name="formeditor_add_question_at_end_of_web_form">Ongeza swali mwishoni mwa fomu ya wavuti</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
   <string name="formeditor_answered_progress">0 kati ya %1$d yamejibiwa</string>
-  <!-- Fallback name of the dataset shown in the mock web dashboard. -->
-  <string name="formeditor_sample_plots">Viwanja vya sampuli</string>
-  <!-- Placeholder of the mock feature search box in the web preview. -->
-  <string name="formeditor_search_features">Tafuta vipengele…</string>
   <!-- Title of the web preview window. %1$s: form title. -->
   <string name="formeditor_preview_title_web">Onyesho la kukagua • %1$s • Wavuti</string>
   <!-- Web preview button that zooms the map back out. -->
@@ -713,7 +682,6 @@
   </plurals>
   <string name="formeditor_save_template">Hifadhi kiolezo</string>
 
-  <!-- Concept (standard field) linking. -->
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">Maandishi ya dokezo</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
@@ -745,10 +713,7 @@
   <string name="formeditor_no_standard_fields_available">Bado hakuna sehemu sanifu zinazopatikana katika kamusi hii.</string>
   <!-- %1$s: search text. -->
   <string name="formeditor_no_standard_fields_match">Hakuna sehemu sanifu zinazolingana na "%1$s".</string>
-  <!-- Field label: the standard code-list value a choice maps to. -->
-  <string name="formeditor_standard_value">Thamani sanifu</string>
   <!-- A choice not mapped to any standard code-list value. -->
-  <string name="formeditor_not_matched">Haijalinganishwa</string>
   <string name="formeditor_delete_question">Futa swali</string>
   <string name="formeditor_delete_question_title">Ungependa kufuta swali?</string>
   <string name="formeditor_delete_question_message">Swali hili litawekewa alama kuwa limefutwa. Watumiaji hawataliona tena mara tu vifaa vyao vitakaposawazishwa, na data yoyote ambayo tayari imekusanywa itahifadhiwa.</string>

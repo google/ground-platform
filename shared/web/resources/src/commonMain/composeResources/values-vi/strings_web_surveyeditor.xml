@@ -76,8 +76,6 @@
     <item quantity="other">Tính năng tạo lại đã bị tắt vì có %1$d bài gửi tham chiếu đến các lô mẫu này. Để thử thiết kế khác, hãy thêm một lớp bản đồ lô mẫu mới.</item>
   </plurals>
 
-  <!-- Survey editor page: header, lifecycle, navigation, survey details, sharing. -->
-  <!-- Survey editor page: header. -->
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Khảo sát chưa đặt tên</string>
   <!-- Header context label identifying the survey editor page. -->
@@ -107,7 +105,6 @@
   <string name="surveyeditor_working_copy_continue">Tiếp tục chỉnh sửa</string>
   <string name="surveyeditor_working_copy_discard">Hủy bỏ bản nháp</string>
 
-  <!-- Survey lifecycle (status) controls. -->
   <!-- Button that reopens a closed or archived survey. -->
   <string name="surveyeditor_lifecycle_reopen">Mở lại</string>
   <string name="surveyeditor_lifecycle_draft_description">Người tổ chức có thể chỉnh sửa. Ẩn với người thu thập dữ liệu trên di động cho đến khi xuất bản.</string>
@@ -145,7 +142,6 @@
   <!-- Button that confirms archiving the survey. -->
   <string name="surveyeditor_lifecycle_archive">Lưu trữ</string>
 
-  <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Chi tiết khảo sát</string>
   <string name="surveyeditor_nav_purposes">Mục đích</string>
@@ -198,7 +194,6 @@
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Đóng lại</string>
   <string name="surveyeditor_details_cost_title">Kiểm soát chi phí và hạn mức</string>
-  <string name="surveyeditor_details_cost_estimated">Chi phí ước tính hằng tháng</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <plurals name="surveyeditor_details_cost_forms">
     <item quantity="other">%1$d biểu mẫu</item>
@@ -222,8 +217,6 @@
   <string name="surveyeditor_details_cost_tier_basic">Cơ bản</string>
   <!-- Quota tier option. -->
   <string name="surveyeditor_details_cost_tier_sponsored">Được tài trợ</string>
-  <string name="surveyeditor_details_cost_budget_cap">Ngân sách tối đa hằng tháng của khảo sát ($ USD)</string>
-  <string name="surveyeditor_details_cost_budget_placeholder">0.00 (Không giới hạn)</string>
   <string name="surveyeditor_details_cost_hide_limits">Ẩn giới hạn tài nguyên chi tiết</string>
   <string name="surveyeditor_details_cost_customize_limits">Tùy chỉnh giới hạn tài nguyên chi tiết</string>
   <string name="surveyeditor_details_cost_max_forms">Số biểu mẫu tối đa</string>
@@ -233,7 +226,6 @@
   <string name="surveyeditor_details_cost_max_sample_plots">Số lô mẫu tối đa</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Số đỉnh khu vực tối đa</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Số cộng tác viên ACL tối đa</string>
-  <string name="surveyeditor_details_purpose_title">Mục đích</string>
   <string name="surveyeditor_details_purpose_hint">Dữ liệu của khảo sát này sẽ được dùng để làm gì; một khảo sát có thể có nhiều mục đích. Các trường chuẩn của những mục đích này được gợi ý trước khi bạn viết câu hỏi. Thay đổi mục đích ở đây không thêm hay xóa biểu mẫu; để thêm biểu mẫu khởi đầu của một mục đích, hãy dùng Thêm biểu mẫu &gt; Cho một mục đích.</string>
   <string name="surveyeditor_details_purpose_none">Không có mục đích nào cho khảo sát này.</string>
   <string name="surveyeditor_details_purpose_unavailable">Không còn có trong thư viện của khảo sát này:</string>
@@ -262,7 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">Đã thêm</string>
 
-  <!-- Survey area section of the survey details pane. -->
   <!-- Fallback location label for an untitled survey in the survey area editor. -->
   <string name="surveyeditor_details_area_default_location">Khảo sát</string>
   <!-- Title of the required survey area section; * marks a required field. -->
@@ -335,8 +326,6 @@
   <string name="surveyeditor_access_unlisted_hint">Không công khai: chỉ những người có liên kết trực tiếp hoặc quét mã QR bên dưới mới có thể tìm và mở khảo sát này.</string>
   <string name="surveyeditor_access_public_hint">Công khai: bất kỳ ai duyệt danh bạ khảo sát đều có thể tìm thấy và mở khảo sát này, hoặc dùng liên kết trực tiếp và mã QR bên dưới.</string>
 
-  <!-- Data tables, map layers, add dialogs, people. -->
-  <!-- Map layer / data table editor (EntityDatasetEditor). -->
   <!-- Shown in place of a map layer or data table name when it is blank. -->
   <string name="surveyeditor_dataset_untitled">Chưa đặt tên</string>
   <!-- Count in a data table summary, e.g. "3 rows • 2 properties". -->
@@ -441,10 +430,7 @@
   <string name="surveyeditor_dataset_visible_by_default_description">Hiển thị lớp này khi bản đồ mở lần đầu.</string>
   <!-- Field for the display label of a dataset property. -->
   <string name="surveyeditor_dataset_property_label">Nhãn</string>
-  <!-- Button that hides a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_hide_id">Ẩn ID</string>
   <!-- Button that shows a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_advanced">Nâng cao</string>
   <string name="surveyeditor_dataset_property_internal_id">ID nội bộ</string>
   <string name="surveyeditor_dataset_property_internal_id_supporting">Được dùng trong biểu thức XForms và tệp xuất GeoJSON.</string>
   <!-- Field for the data type of a dataset property. -->
@@ -525,7 +511,6 @@
     <item quantity="other">%1$s · %2$d câu được liên kết với trường chuẩn</item>
   </plurals>
 
-  <!-- Map layer pin icon picker. -->
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Biểu tượng ghim: %1$s</string>
   <!-- Shown as the pin icon name when no icon is chosen. -->
@@ -548,7 +533,6 @@
   <!-- Sample point layout: one point at the plot center. -->
   <string name="surveyeditor_thumbnail_center">Tâm</string>
 
-  <!-- People with access and invite acceptance. -->
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Đã mời</string>
   <!-- Shown on the copy button after the invite link was copied. -->
@@ -556,8 +540,6 @@
   <string name="surveyeditor_people_copy_link">Sao chép liên kết</string>
   <string name="surveyeditor_people_new_link">Liên kết mới</string>
 
-  <!-- Interactive layer map, survey area editor, sampling design panel. -->
-  <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">Bản đồ</string>
   <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
@@ -616,7 +598,6 @@
   <string name="surveyeditor_area_search_label">Tìm địa điểm hoặc nhập tọa độ</string>
   <!-- Example place names are from the default survey region. -->
   <string name="surveyeditor_area_search_placeholder">VD: Nairobi, Othaya, Chinga Dam hoặc -0.419, 36.950</string>
-  <string name="surveyeditor_area_suggested_locations">Địa điểm khảo sát được đề xuất:</string>
   <plurals name="surveyeditor_area_locations_found">
     <item quantity="other">Tìm thấy %1$d địa điểm:</item>
   </plurals>

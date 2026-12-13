@@ -108,16 +108,6 @@ internal fun DeleteQuestionDialog(
   )
 }
 
-/** Soft confirmation before deleting a linked question; [warning] says what it feeds. */
-@Composable
-internal fun DeleteLinkedQuestionDialog(
-  warning: LinkedQuestionDeleteWarning,
-  onConfirm: () -> Unit,
-  onDismiss: () -> Unit,
-) {
-  DeleteQuestionDialog(warning = warning, onConfirm = onConfirm, onDismiss = onDismiss)
-}
-
 /**
  * After an import: "We found N fields that match standard definitions", with strong matches
  * pre-checked. Linking is always the designer's choice.

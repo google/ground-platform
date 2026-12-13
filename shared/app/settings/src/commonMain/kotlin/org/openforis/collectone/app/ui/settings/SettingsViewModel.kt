@@ -62,8 +62,6 @@ interface SettingsActions {
   /** Records a click on "Visit website" in the Help section. */
   fun visitWebsite(url: String = WEBSITE_URL)
 
-  fun evictUploadedMediaCache()
-
   fun toggleDarkTheme()
 }
 
@@ -91,7 +89,6 @@ class SettingsViewModel(
   private data class Session(
     val isDarkTheme: Boolean = false,
     val visitedWebsiteUrl: String? = null,
-    val mediaCacheCleared: Boolean = false,
   )
 
   private val session = MutableStateFlow(Session())
@@ -138,7 +135,6 @@ class SettingsViewModel(
       settings = settings,
       storage = storage,
       visitedWebsiteUrl = session.visitedWebsiteUrl,
-      mediaCacheCleared = session.mediaCacheCleared,
       isDarkTheme = session.isDarkTheme,
     )
 
@@ -171,11 +167,6 @@ class SettingsViewModel(
     }
     session.update { it.copy(visitedWebsiteUrl = url) }
     _events.tryEmit(SettingsEvent.Notice("Opened $url"))
-  }
-
-  override fun evictUploadedMediaCache() {
-    session.update { it.copy(mediaCacheCleared = true) }
-    viewModelScope.launch { settingsRepository.evictUploadedMediaCache() }
   }
 
   override fun toggleDarkTheme() {

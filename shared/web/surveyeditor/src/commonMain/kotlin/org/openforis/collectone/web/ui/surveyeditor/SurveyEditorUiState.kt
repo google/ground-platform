@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.SaveToValidator
-import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SampleGenerationProgress
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.SurveyUndoRedoStack
@@ -197,7 +196,7 @@ data class SurveyEditorUiState(
 
   /**
    * Validation issues of [dataset]. Its last sample generation error, if any, isn't included; see
-   * [generationError] and [datasetIssueCount].
+   * [datasetIssueCount].
    */
   fun datasetIssues(dataset: EntityDataset): List<DatasetIssue> =
     datasetIssuesByKey[dataset.key]?.takeIf { dataset(dataset.key) === dataset }
@@ -206,14 +205,6 @@ data class SurveyEditorUiState(
         datasets.map { it.id },
         context.lazyLoadedProperties,
       )
-
-  /** Whether dataset [key] has an edit on its undo stack and the survey is editable. */
-  fun canUndoDataset(key: String): Boolean =
-    !isReadOnly && session.datasetUndoRedo[key]?.canUndo == true
-
-  /** Whether dataset [key] has a rewound edit on its redo stack and the survey is editable. */
-  fun canRedoDataset(key: String): Boolean =
-    !isReadOnly && session.datasetUndoRedo[key]?.canRedo == true
 
   /** Number of validation issues of [dataset], plus its last sample generation error, if any. */
   fun datasetIssueCount(dataset: EntityDataset): Int =
@@ -225,46 +216,11 @@ data class SurveyEditorUiState(
     saveTo.mode == SaveToMode.UPDATE && saveTo.targetDatasetId == dataset.id
   }
 
-  // --- Sample plots ---
-
-  /** Polygon Map layers that can provide strata (generated sample plots and form layers can't). */
-  val strataLayers: List<EntityDataset>
-    get() = mapLayers.filter {
-      it.geometryType == GeometryType.POLYGON &&
-        !it.isGenerated &&
-        it.linkedFormKey == null &&
-        formsUpdating(it).isEmpty() &&
-        it.rows.isNotEmpty()
-    }
-
-  /** Whether sample plots can be generated: there's a survey area or a polygon Map layer. */
-  val canGenerateSamplePlots: Boolean
-    get() = !details.surveyArea?.parts.isNullOrEmpty() || strataLayers.isNotEmpty()
-
-  /** The last generation error for dataset [key], if any. */
-  fun generationError(key: String): EditorText? = sampling.generationErrors[key]
-
-  /** Number of submissions that reference [dataset]'s features. */
-  fun submissionsReferencing(dataset: EntityDataset): Int =
-    survey.submissionCountByDatasetId[dataset.id] ?: 0
-
-  /** Why [dataset]'s sample plots can't be regenerated, or `null` if they can. */
-  fun regenerateBlockedReason(dataset: EntityDataset): EditorText? {
-    if (dataset.generator?.lastRun == null) return null
-    val n = submissionsReferencing(dataset)
-    if (n == 0) return null
-    return regenerateBlockedText(n)
-  }
-
   // --- Organizations ---
 
   fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
     context.organizations.firstOrNull { it.id == id }
   }
-
-  /** Organizations the signed-in user is an active member of. */
-  val signedInUserOrganizations: List<Organization>
-    get() = context.organizations.filter { it.isMember(context.signedInUserEmail) }
 
   companion object {
     /** Default width of the Survey editor's left-hand navigation panel, in dp. */

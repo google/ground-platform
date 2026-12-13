@@ -34,7 +34,6 @@ import org.openforis.collectone.ui.distinctMapDrawingVertexCount
 import org.openforis.collectone.ui.isMapDrawingComplete
 import org.openforis.collectone.ui.mapDrawingVertices
 import org.openforis.collectone.ui.setMapDrawingVertices
-import org.openforis.collectone.ui.undoMapDrawingVertex
 
 /**
  * A request to bring the question at [path] into view in the web form panel; [token] increases with
@@ -278,14 +277,6 @@ class WebMapDrawingHost(
     if (!isRingClosed) return false
     closedRing = null
     return true
-  }
-
-  /** Undoes the last drawing step: reopens a closed polygon, or else removes the last vertex. */
-  fun undoVertex() {
-    val path = activeDrawingPath ?: return
-    val kind = activeDrawingKind ?: return
-    if (undoDrawingStep()) return
-    controller()?.undoMapDrawingVertex(path, kind)
   }
 
   /** The vertices currently drawn for the active question, or `null` when not drawing. */

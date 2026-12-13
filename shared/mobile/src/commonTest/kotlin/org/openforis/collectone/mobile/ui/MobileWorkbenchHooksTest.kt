@@ -30,10 +30,6 @@ class MobileWorkbenchHooksTest {
       calls += "activated $surveyId"
     }
 
-    override fun cycleEntitySyncStatus(entityId: String) {
-      calls += "cycle entity $entityId"
-    }
-
     override fun cycleSubmissionSyncStatus(submissionId: String) {
       calls += "cycle submission $submissionId"
     }

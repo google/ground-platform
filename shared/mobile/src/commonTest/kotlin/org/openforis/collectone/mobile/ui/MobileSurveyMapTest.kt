@@ -114,54 +114,32 @@ class MobileSurveyMapTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
-    // By default, camera follows user and keeps user's GPS location at center (0.50, 0.50)
+    // By default, camera follows user with zero pan offset
     assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
-    assertEquals(0.50f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedX, 0.0001f)
-    assertEquals(0.50f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedY, 0.0001f)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetX, 0.0001f)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetY, 0.0001f)
 
     // When the user's GPS position moves while isCameraFollowingUser is true,
-    // the map automatically pans so the user's GPS dot stays centered at (0.50, 0.50)
+    // pan offset remains zero so the camera follows the user
     state.viewModels.surveyMapWayfinding.updateUserGpsLocation(
       newNormalizedX = 0.64f,
       newNormalizedY = 0.38f,
     )
     assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
-    assertEquals(
-      0.50f,
-      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedX +
-        state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
-      0.0001f,
-    )
-    assertEquals(
-      0.50f,
-      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedY +
-        state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
-      0.0001f,
-    )
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetX, 0.0001f)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetY, 0.0001f)
 
     // Dragging (panning) the map disengages auto-centering (showing the "Recenter" button)
     state.viewModels.surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f)
     assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
-    assertEquals(0.62f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedX, 0.0001f)
-    assertEquals(0.41f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedY, 0.0001f)
+    assertEquals(0.12f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetX, 0.0001f)
+    assertEquals(-0.09f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetY, 0.0001f)
 
     // Clicking "Recenter" re-engages auto-centering and brings the GPS location back to center
     state.viewModels.surveyMap.recenterMapOnUser()
     assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetX, 0.0001f)
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetY, 0.0001f)
-    assertEquals(
-      0.50f,
-      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedX +
-        state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
-      0.0001f,
-    )
-    assertEquals(
-      0.50f,
-      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedY +
-        state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
-      0.0001f,
-    )
   }
 
   @Test
@@ -189,27 +167,29 @@ class MobileSurveyMapTest {
       LocationLockState.PANNED,
       state.viewModels.surveyMap.uiState.value.camera.locationLockState,
     )
+    val centeredCamera = state.viewModels.surveyMap.uiState.value.camera
     assertEquals(
       0.50f,
-      entityX + state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
+      entityX + (0.50f - centeredCamera.userGpsNormalizedX) + centeredCamera.mapPanOffsetX,
       0.0001f,
     )
     assertEquals(
       0.50f,
-      entityY + state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
+      entityY + (0.50f - centeredCamera.userGpsNormalizedY) + centeredCamera.mapPanOffsetY,
       0.0001f,
     )
 
     // Recenter adjusting for reduced viewport above expanded table (e.g. 0.26f)
     state.viewModels.surveyMap.recenterMapOnEntity(entity, targetScreenY = 0.26f)
+    val adjustedCamera = state.viewModels.surveyMap.uiState.value.camera
     assertEquals(
       0.50f,
-      entityX + state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
+      entityX + (0.50f - adjustedCamera.userGpsNormalizedX) + adjustedCamera.mapPanOffsetX,
       0.0001f,
     )
     assertEquals(
       0.26f,
-      entityY + state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
+      entityY + (0.50f - adjustedCamera.userGpsNormalizedY) + adjustedCamera.mapPanOffsetY,
       0.0001f,
     )
 
@@ -227,15 +207,13 @@ class MobileSurveyMapTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
-    assertEquals("15.3z", state.viewModels.surveyMap.uiState.value.effectiveMapZoomLabel)
     val initialScale = state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec
     assertTrue(initialScale.distanceMeters > 0)
     assertTrue(initialScale.barWidthDp in 44f..114f)
 
-    // Zoom in (+0.75) -> 16.1z
+    // Zoom in (+0.75)
     state.viewModels.surveyMap.zoomInMap()
     assertEquals(0.75f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
-    assertEquals("16.1z", state.viewModels.surveyMap.uiState.value.effectiveMapZoomLabel)
     state.viewModels.surveyMap.zoomInMap()
     state.viewModels.surveyMap.zoomInMap()
     val zoomedInScale = state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec
@@ -248,10 +226,9 @@ class MobileSurveyMapTest {
     val zoomedOutScale = state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec
     assertTrue(zoomedOutScale.distanceMeters > initialScale.distanceMeters)
 
-    // Reset zoom restores 0f delta (15.3z)
+    // Reset zoom restores 0f delta
     state.viewModels.surveyMap.resetMapZoom()
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
-    assertEquals("15.3z", state.viewModels.surveyMap.uiState.value.effectiveMapZoomLabel)
     assertEquals(initialScale, state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec)
   }
 
@@ -333,7 +310,7 @@ class MobileSurveyMapTest {
       "navigation-line" in state.viewModels.mainSurveyMap(showNavigation = true).overlayIds()
     )
 
-    state.viewModels.surveyMapWayfinding.toggleNavigationToSubmission(subId)
+    state.viewModels.surveyMapWayfinding.stopNavigation()
     assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     val stoppedMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertFalse("navigation-line" in stoppedMap.overlayIds())

@@ -162,23 +162,20 @@ class FormWizardAndMapsTest {
     assertFalse(isEntityRefStep(null))
     assertFalse(isWizardStepEntityRef(null))
     assertFalse(isGeometryStep(null))
-    assertFalse(isWizardStepGeoPoint(null))
 
     val targetStep = steps.first { isEntityRefStep(it) }
     assertTrue(isWizardStepEntityRef(targetStep))
     assertFalse(isGeometryStep(targetStep))
 
     val geoStep = steps.first { isGeometryStep(it) }
-    assertTrue(isWizardStepGeoPoint(geoStep))
     assertFalse(isEntityRefStep(geoStep))
 
     val fieldListStep = steps.first { !isEntityRefStep(it) && !isGeometryStep(it) }
     assertFalse(isWizardStepEntityRef(fieldListStep))
-    assertFalse(isWizardStepGeoPoint(fieldListStep))
   }
 
   @Test
-  fun ensureEntityRefStepAndResolveFormDefForLaunch_injectEntityRefStepWhenRequested() {
+  fun ensureEntityRefStep_injectsEntityRefStepWhenRequested() {
     val simpleXml =
       """
       <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
@@ -208,18 +205,6 @@ class FormWizardAndMapsTest {
     assertEquals(
       "p2",
       injectedCtrl.formState.fieldStates[ENTITY_REF_FIELD_PATH]?.value?.scalar_value?.string_value,
-    )
-
-    val resolvedWithoutStep =
-      resolveFormDefForLaunch(
-        customFormDef = base,
-        form = formPreview(requiresEntity = true),
-        candidateEntities = candidates,
-        includeEntityRefStep = false,
-      )
-    assertFalse(
-      ENTITY_REF_FIELD_PATH in
-        FormRunnerViewModel(formDef = resolvedWithoutStep).formState.fieldStates
     )
   }
 

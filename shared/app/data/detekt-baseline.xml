@@ -5,6 +5,5 @@
     <ID>TooManyFunctions:CollectOneGrpcClient.kt$CollectOneGrpcClient</ID>
     <ID>TooManyFunctions:InMemoryLocalStore.kt$InMemoryLocalStore$Transaction : LocalStoreTransaction</ID>
     <ID>TooManyFunctions:LocalStore.kt$LocalStoreTransaction</ID>
-    <ID>TooManyFunctions:SurveyRepositoryImpl.kt$SurveyRepositoryImpl : SurveyRepository</ID>
   </CurrentIssues>
 </SmellBaseline>

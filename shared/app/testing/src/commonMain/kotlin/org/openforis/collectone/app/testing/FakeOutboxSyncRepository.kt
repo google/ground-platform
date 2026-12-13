@@ -39,77 +39,24 @@ class FakeOutboxSyncRepository(
   private val impactEventRepository: ImpactEventRepository? = null,
   private val clock: Clock = Clock.System,
 ) : OutboxSyncRepository {
-  private sealed interface PendingScope {
-    data class Record(val surveyId: String, val entityId: String, val submissionId: String?) :
-      PendingScope
-
-    data class Survey(val surveyId: String) : PendingScope
-  }
-
-  private var pendingScope: PendingScope? = null
-
-  override suspend fun retryRecord(surveyId: String, entityId: String, submissionId: String?): Int {
-    pendingScope = PendingScope.Record(surveyId, entityId, submissionId)
-    return mutationRepository.getMutations().count {
-      it.isOutbox && it.matchesRecord(surveyId, entityId, submissionId)
-    }
-  }
+  private var pendingSurveyId: String? = null
 
   override suspend fun retryRejected(surveyId: String): Int {
-    pendingScope = PendingScope.Survey(surveyId)
+    pendingSurveyId = surveyId
     return mutationRepository.getMutations().count { it.isOutbox && it.surveyId == surveyId }
   }
 
-  override suspend fun discardRejected(
-    surveyId: String,
-    entityId: String,
-    submissionId: String?,
-  ): Int = transactionRunner {
-    val all = mutationRepository.getMutations()
-    val kept = all.filterNot { it.isOutbox && it.matchesRecord(surveyId, entityId, submissionId) }
-    val removed = all.size - kept.size
-    if (removed > 0) {
-      mutationRepository.setMutations(kept)
-    }
-    removed
-  }
-
   override suspend fun awaitSurveySaved(surveyId: String): DomainError? {
-    pendingScope = null
+    pendingSurveyId = null
     return null
   }
 
   override suspend fun syncNow() {
-    val scope = pendingScope
-    pendingScope = null
+    val surveyId = pendingSurveyId
+    pendingSurveyId = null
     transactionRunner {
       val completed = formatMutationTime(clock.now())
-      when (scope) {
-        is PendingScope.Record -> syncRecord(scope, completed)
-        is PendingScope.Survey -> syncSurvey(scope.surveyId, completed)
-        null -> syncSurvey(surveyId = null, completed = completed)
-      }
-    }
-  }
-
-  private suspend fun syncRecord(scope: PendingScope.Record, completed: String) {
-    val target =
-      mutationRepository.getMutations().firstOrNull {
-        it.isOutbox && it.matchesRecord(scope.surveyId, scope.entityId, scope.submissionId)
-      } ?: return
-    mutationRepository.updateMutation(target.id) { item ->
-      item.copy(
-        state = MutationSyncState.UPLOADED,
-        stateDetail = UPLOADED_DETAIL,
-        startedTimestamp = item.startedTimestamp ?: completed,
-        completedTimestamp = completed,
-      )
-    }
-    val subId = target.submissionId
-    if (subId != null) {
-      surveyRepository.updateSubmissionSyncStatus(subId, SyncStatus.SYNCED)
-    } else {
-      surveyRepository.updateEntitySyncStatus(target.entityId, SyncStatus.SYNCED)
+      syncSurvey(surveyId = surveyId, completed = completed)
     }
   }
 
@@ -133,17 +80,6 @@ class FakeOutboxSyncRepository(
       }
     )
     surveyRepository.markAllSynced()
-  }
-
-  private fun MutationLogItem.matchesRecord(
-    surveyId: String,
-    entityId: String,
-    submissionId: String?,
-  ): Boolean {
-    val targetSubmissionId = this.submissionId.takeUnless { operationKind.isEntityOperation }
-    return this.surveyId == surveyId &&
-      this.entityId == entityId &&
-      targetSubmissionId == submissionId
   }
 
   private companion object {

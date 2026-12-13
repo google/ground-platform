@@ -20,7 +20,6 @@ import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.InvitationStatus
-import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.MembershipStatus
@@ -82,7 +81,6 @@ import org.openforis.collectone.app.resources.domain_impact_pillar_mitigation
 import org.openforis.collectone.app.resources.domain_impact_pillar_protection
 import org.openforis.collectone.app.resources.domain_invitation_status_accepted
 import org.openforis.collectone.app.resources.domain_invitation_status_pending
-import org.openforis.collectone.app.resources.domain_layer_source_type_entity_dataset
 import org.openforis.collectone.app.resources.domain_library_status_deprecated
 import org.openforis.collectone.app.resources.domain_library_status_draft
 import org.openforis.collectone.app.resources.domain_library_status_stable
@@ -90,9 +88,7 @@ import org.openforis.collectone.app.resources.domain_location_lock_state_locked
 import org.openforis.collectone.app.resources.domain_location_lock_state_locked_3d
 import org.openforis.collectone.app.resources.domain_location_lock_state_panned
 import org.openforis.collectone.app.resources.domain_measurement_unit_system_imperial
-import org.openforis.collectone.app.resources.domain_measurement_unit_system_imperial_short
 import org.openforis.collectone.app.resources.domain_measurement_unit_system_metric
-import org.openforis.collectone.app.resources.domain_measurement_unit_system_metric_short
 import org.openforis.collectone.app.resources.domain_membership_status_active
 import org.openforis.collectone.app.resources.domain_membership_status_invited
 import org.openforis.collectone.app.resources.domain_membership_status_requested
@@ -233,14 +229,6 @@ val MeasurementUnitSystem.labelRes: StringResource
       MeasurementUnitSystem.IMPERIAL -> Res.string.domain_measurement_unit_system_imperial
     }
 
-/** Short display label of [MeasurementUnitSystem]; resolve with `stringResource`. */
-val MeasurementUnitSystem.shortLabelRes: StringResource
-  get() =
-    when (this) {
-      MeasurementUnitSystem.METRIC -> Res.string.domain_measurement_unit_system_metric_short
-      MeasurementUnitSystem.IMPERIAL -> Res.string.domain_measurement_unit_system_imperial_short
-    }
-
 /** Display label of [LocationLockState]; resolve with `stringResource`. */
 val LocationLockState.labelRes: StringResource
   get() =
@@ -248,13 +236,6 @@ val LocationLockState.labelRes: StringResource
       LocationLockState.LOCKED -> Res.string.domain_location_lock_state_locked
       LocationLockState.LOCKED_3D -> Res.string.domain_location_lock_state_locked_3d
       LocationLockState.PANNED -> Res.string.domain_location_lock_state_panned
-    }
-
-/** Badge label of [LayerSourceType]; resolve with `stringResource`. */
-val LayerSourceType.badgeLabelRes: StringResource
-  get() =
-    when (this) {
-      LayerSourceType.ENTITY_DATASET -> Res.string.domain_layer_source_type_entity_dataset
     }
 
 /** Display label of [BasemapType]; resolve with `stringResource`. */

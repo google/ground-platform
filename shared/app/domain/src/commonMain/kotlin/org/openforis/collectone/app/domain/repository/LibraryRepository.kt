@@ -27,9 +27,6 @@ interface LibraryRepository {
   /** Every stored library, keyed by organization ID. */
   fun observeLibraries(): Flow<Map<String, OrganizationLibrary>>
 
-  /** The library of [organizationId] (empty if none is stored). */
-  fun observeLibrary(organizationId: String): Flow<OrganizationLibrary>
-
   suspend fun getLibrary(organizationId: String): OrganizationLibrary
 
   /**

@@ -54,15 +54,10 @@ interface UploadsActions {
   /** Opens the `Uploads` screen filtered to the mutations of the entity with [entityId]. */
   fun openUploadsForEntity(entityId: String)
 
-  fun selectUploadStatusFilter(filter: UploadStatusFilter?)
-
   /** Toggles [filter] (selecting it, or clearing it if already active). */
   fun toggleUploadStatusFilter(filter: UploadStatusFilter)
 
   fun clearUploadsEntityFilter()
-
-  /** Uploads a single Outbox mutation now. */
-  fun syncMutationNow(mutationId: String)
 
   /** Uploads every pending, in-progress, or failed mutation of the active survey. */
   fun syncAllOutboxMutations()
@@ -175,24 +170,12 @@ class UploadsViewModel(
     mutableEvents.tryEmit(UploadsEvent.Opened)
   }
 
-  override fun selectUploadStatusFilter(filter: UploadStatusFilter?) {
-    filters.update { it.copy(selectedUploadStatusFilter = filter) }
-  }
-
   override fun toggleUploadStatusFilter(filter: UploadStatusFilter) {
     filters.update { it.withUploadStatusFilterToggled(filter) }
   }
 
   override fun clearUploadsEntityFilter() {
     filters.update { it.copy(uploadsEntityFilterId = null) }
-  }
-
-  /** The use case answers with a notice only when there is something to tell the user. */
-  override fun syncMutationNow(mutationId: String) {
-    viewModelScope.launch {
-      val notice = syncMutationsUseCase.syncSingleMutation(mutationId) ?: return@launch
-      mutableEvents.tryEmit(UploadsEvent.Notice(notice))
-    }
   }
 
   override fun syncAllOutboxMutations() {

@@ -38,7 +38,6 @@
   <string name="forms_yes">បាទ/ចាស</string>
   <string name="forms_no">ទេ</string>
 
-  <!-- Form header, navigation, and progress -->
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
   <string name="forms_untitled_form">សំណុំបែបបទ</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
@@ -82,11 +81,8 @@
   <string name="forms_blocker_location">សូមកត់ត្រាទីតាំង ឬកំណត់ទីតាំងលើផែនទី មុនពេលបន្ត។</string>
   <string name="forms_blocker_required">សូមដោះស្រាយកំហុសផ្ទៀងផ្ទាត់ខាងលើ ដើម្បីបន្ត។</string>
 
-  <!-- Question cards -->
   <!-- Question label with a required marker. %1$s = question label. -->
   <string name="forms_required_label">%1$s *</string>
-  <!-- Badge on a required question. -->
-  <string name="forms_badge_required">ចាំបាច់ *</string>
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">បានគណនា</string>
   <string name="forms_badge_read_only">សម្រាប់តែមើល</string>
@@ -114,7 +110,6 @@
     <item quantity="other">មាន %1$d សំណួរ ត្រូវការការយកចិត្តទុកដាក់ មុនពេលដាក់ស្នើ។</item>
   </plurals>
 
-  <!-- Repeated sections -->
   <!-- Number of entries of a repeated section. %1$d = number of entries. -->
   <plurals name="forms_repeat_section_entries">
     <item quantity="other">%1$d ធាតុបញ្ចូល</item>
@@ -122,14 +117,10 @@
   <!-- %1$s = repeated section label. -->
   <string name="forms_repeat_add_entries_hint">បន្ថែមធាតុបញ្ចូល '%1$s' មួយ ឬច្រើនខាងក្រោម។</string>
   <string name="forms_repeat_no_entries">មិនទាន់មានធាតុបញ្ចូលដដែលៗទេ។</string>
-  <!-- Fallback title of one repeat entry. %1$s = repeated section label, %2$d = entry number. -->
-  <string name="forms_repeat_instance_title">%1$s #%2$d</string>
   <!-- Preview of a repeat entry that has no answers yet. -->
   <string name="forms_repeat_tap_to_fill">ចុចដើម្បីបំពេញព័ត៌មានលម្អិត</string>
   <!-- %1$s = repeated section label. -->
   <string name="forms_repeat_add_entry">បន្ថែមធាតុបញ្ចូល %1$s</string>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_named">បន្ថែម %1$s</string>
   <!-- Delete action of one repeat entry. %1$s = entry title. -->
   <string name="forms_repeat_delete_entry">លុប %1$s</string>
   <!-- Ordinal number badge of a repeat entry or ranked item. %1$d = number. -->
@@ -174,7 +165,6 @@
   <!-- Badge on a review card whose answer is invalid. -->
   <string name="forms_invalid_badge">មិនត្រឹមត្រូវ</string>
 
-  <!-- Answer summaries -->
   <!-- Shown in place of an answer for a question that has none. -->
   <string name="forms_unanswered">(មិនទាន់ឆ្លើយ)</string>
   <!-- Summary of a line (geotrace) answer. %1$d = number of points. -->
@@ -212,26 +202,14 @@
   <string name="forms_no_timestamp">(មិនបានកត់ត្រាត្រាពេលវេលា)</string>
   <string name="forms_capture_timestamp">កត់ត្រាត្រាពេលវេលា</string>
 
-  <!-- Location (geopoint) questions -->
   <!-- Button that records the point under the map crosshair. -->
   <string name="forms_add_point">បន្ថែមចំណុច</string>
   <!-- Button that records the device's current GPS position. -->
   <string name="forms_capture_location">កត់ត្រាទីតាំង</string>
-  <string name="forms_map_pan_allowed">អនុញ្ញាតឱ្យរំកិលផែនទី</string>
-  <string name="forms_gps_only_no_pan">GPS តែប៉ុណ្ណោះ (មិនអាចរំកិល)</string>
   <!-- Required GPS accuracy. %1$s = accuracy in meters. -->
   <string name="forms_accuracy_required">ត្រូវការ ≤ %1$s m</string>
   <!-- Location capture status badges. -->
-  <string name="forms_geo_status_panned">បានរំកិល</string>
   <string name="forms_geo_status_captured">បានកត់ត្រា</string>
-  <string name="forms_geo_status_ready">រួចរាល់</string>
-  <string name="forms_geo_target_coordinates">កូអរដោនេគោលដៅ (សញ្ញាកាកបាទដែលបានរំកិល)</string>
-  <string name="forms_geo_captured_coordinates">កូអរដោនេដែលបានកត់ត្រា</string>
-  <string name="forms_geo_current_coordinates">កូអរដោនេ GPS បច្ចុប្បន្ន</string>
-  <!-- Raw coordinates with altitude. %1$s = latitude, %2$s = longitude, %3$d = altitude in meters. -->
-  <string name="forms_geo_coordinates_with_altitude">%1$s, %2$s • រយៈកម្ពស់ %3$d m</string>
-  <!-- Label of the GPS accuracy readout. -->
-  <string name="forms_accuracy">ភាពត្រឹមត្រូវ</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
   <string name="forms_geo_saved_point">ចំណុចដែលបានរក្សាទុក៖ %1$s, %2$s (%3$s) — ចុច "%4$s" ដើម្បីធ្វើបច្ចុប្បន្នភាព ឬប្រើ មិនធ្វើវិញ / ធ្វើឡើងវិញ</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). "Next →" is the Next button. -->
@@ -241,9 +219,6 @@
   <!-- %1$s = label of the Capture location button. -->
   <string name="forms_geo_capture_hint">ចុច "%1$s" ខាងក្រោម ដើម្បីកត់ត្រាកូអរដោនេ GPS បច្ចុប្បន្នរបស់អ្នក</string>
   <string name="forms_recenter_on_gps">កំណត់កណ្ដាលលើ GPS ឡើងវិញ</string>
-  <string name="forms_geo_pan_disabled">ការរំកិលផែនទីត្រូវបានបិទសម្រាប់សំណួរនេះ។ កូអរដោនេត្រូវបានកត់ត្រាដោយផ្ទាល់ពីទីតាំង GPS របស់អ្នក។</string>
-  <!-- %1$s = required accuracy in meters. -->
-  <string name="forms_geo_pan_disabled_with_accuracy">ការរំកិលផែនទីត្រូវបានបិទសម្រាប់សំណួរនេះ។ កូអរដោនេត្រូវបានកត់ត្រាដោយផ្ទាល់ពីទីតាំង GPS របស់អ្នក (ត្រូវការភាពត្រឹមត្រូវ ≤ %1$s m)។</string>
   <!-- Map overlay status. -->
   <string name="forms_gps_locked">GPS បានចាក់សោ</string>
   <string name="forms_geo_waiting_for_location">កំពុងរង់ចាំទីតាំង GPS…</string>
@@ -251,17 +226,10 @@
   <string name="forms_map_panned_recenter">បានរំកិល • កំណត់ទីតាំងឡើងវិញ</string>
   <string name="forms_zoom_in">ពង្រីក</string>
   <string name="forms_zoom_out">បង្រួម</string>
-  <!-- Map overlay. %1$s = GPS accuracy (e.g. ±3.2 m), %2$s = map zoom level; "z" abbreviates zoom. -->
-  <string name="forms_gps_accuracy_zoom">GPS %1$s • %2$sz</string>
 
-  <!-- Line (geotrace) and polygon (geoshape) questions -->
   <!-- Button that records the device's current GPS position as a new vertex. -->
   <string name="forms_capture_vertex">កត់ត្រាចំណុចកំពូល</string>
   <!-- "pts" abbreviates points. -->
-  <string name="forms_geometry_polygon_min">ពហុកោណ (≥3 ចំណុច)</string>
-  <string name="forms_geometry_line_min">បន្ទាត់ (≥2 ចំណុច)</string>
-  <string name="forms_geometry_walk_or_draw">ដើរ ឬគូរ (អនុញ្ញាតឱ្យរំកិល)</string>
-  <string name="forms_geometry_gps_walk_only">ដើរជាមួយ GPS តែប៉ុណ្ណោះ (បានចាក់សោ)</string>
   <string name="forms_geometry_gps_stream_only">ស្ទ្រីម GPS តែប៉ុណ្ណោះ (ការរំកិលបានចាក់សោ)</string>
   <!-- %1$d = number of vertices. -->
   <plurals name="forms_vertex_count">
@@ -271,12 +239,6 @@
   <plurals name="forms_geometry_walking">
     <item quantity="other">កំពុងដើរ • កត់ត្រាចំណុច GPS រៀងរាល់ 5s (%1$d ចំណុច)</item>
   </plurals>
-  <!-- %1$d = number of points logged so far, %2$s = label of the Stop walking button. -->
-  <plurals name="forms_geometry_walking_stop_hint">
-    <item quantity="other">កំពុងដើរ • កត់ត្រាចំណុច GPS រៀងរាល់ 5s (%1$d ចំណុច)។ ចុច "%2$s" នៅពេលរួចរាល់។</item>
-  </plurals>
-  <string name="forms_geo_target_point_coordinates">កូអរដោនេចំណុចគោលដៅ</string>
-  <string name="forms_gps_location">ទីតាំង GPS</string>
   <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
   <plurals name="forms_geometry_polygon_ready">
     <item quantity="other">បានកត់ត្រា %1$d ចំណុចកំពូល • ពហុកោណបិទជិតរួចរាល់ — ចុច "បន្ទាប់ →" ដើម្បីបន្ត ឬបន្ថែមចំណុចកំពូលទៀត</item>
@@ -296,8 +258,6 @@
   <string name="forms_stop_walking">ឈប់ដើរ</string>
   <string name="forms_start_walking">ចាប់ផ្តើមដើរ</string>
   <string name="forms_clear_all_vertices">សម្អាតចំណុចកំពូលទាំងអស់</string>
-  <!-- %1$s = label of the Start walking button, %2$s = label of the Add point button. -->
-  <string name="forms_geometry_pan_disabled_hint">ការរំកិលផែនទីត្រូវបានបិទសម្រាប់សំណួរនេះ។ ចុច "%1$s" ដើម្បីកត់ត្រាចំណុច GPS រៀងរាល់ 5s ឬ "%2$s" ដើម្បីកត់ត្រាដោយដៃ។</string>
 
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">ចុចលើផែនទី ដើម្បីដាក់ចំណុចនេះ។</string>
@@ -313,7 +273,6 @@
   <string name="forms_redraw">គូរឡើងវិញ</string>
   <string name="forms_zoom_to_fit">ពង្រីកឱ្យសមល្មម</string>
 
-  <!-- Choice questions -->
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">ជ្រើសរើសចម្លើយសម្រាប់ '%1$s' ជាមុនសិន</string>
   <string name="forms_no_matching_options">(គ្មានជម្រើសដែលអាចជ្រើសរើសបាន ត្រូវនឹងតម្រងបច្ចុប្បន្នទេ)</string>
@@ -321,7 +280,6 @@
   <string name="forms_add_new">បន្ថែមថ្មី</string>
   <string name="forms_new_item_placeholder">ស្លាកធាតុថ្មី</string>
 
-  <!-- Range, rank, and acknowledge questions -->
   <!-- %1$s = minimum value of the range. -->
   <string name="forms_range_min">អប្បបរមា៖ %1$s</string>
   <!-- %1$s = currently selected value. -->
@@ -335,7 +293,6 @@
   <string name="forms_trigger_acknowledged">បានទទួលស្គាល់ (យល់ព្រម)</string>
   <string name="forms_trigger_acknowledge">ទទួលស្គាល់ / បញ្ជាក់</string>
 
-  <!-- Photo, video, audio, and file questions -->
   <!-- %1$s = file name of the missing attachment, on its own line. -->
   <string name="forms_media_file_unavailable_capture">%1$s\nឯកសារនេះមិនមាននៅលើឧបករណ៍នេះទេ។ សូមថតវាម្តងទៀត ដើម្បីជំនួស។</string>
   <!-- %1$s = file name of the missing attachment, on its own line. -->
@@ -383,9 +340,6 @@
   <!-- Variant-incompatible question fallback warnings -->
   <string name="forms_variant_web">គេហទំព័រ</string>
   <string name="forms_variant_google_earth">Google Earth</string>
-  <string name="forms_incompatible_type_gps_location">ទីតាំង GPS តែប៉ុណ្ណោះ</string>
-  <string name="forms_incompatible_type_gps_line">បន្ទាត់ GPS តែប៉ុណ្ណោះ</string>
-  <string name="forms_incompatible_type_gps_polygon">ពហុកោណ GPS តែប៉ុណ្ណោះ</string>
   <string name="forms_incompatible_type_location">ទីតាំង</string>
   <string name="forms_incompatible_type_line">បន្ទាត់</string>
   <string name="forms_incompatible_type_polygon">ពហុកោណ</string>

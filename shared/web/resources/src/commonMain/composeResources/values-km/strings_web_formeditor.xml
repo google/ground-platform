@@ -32,8 +32,6 @@
   <string name="formeditor_pick_a_choice">ជ្រើសរើសជម្រើសមួយ</string>
   <!-- Dropdown option meaning "no selection". -->
   <string name="formeditor_none">គ្មាន</string>
-  <!-- Button that fixes every listed problem at once. -->
-  <string name="formeditor_fix_all">ជួសជុលទាំងអស់</string>
   <!-- Heading of a collapsible section with advanced settings. -->
   <string name="formeditor_advanced">កម្រិតខ្ពស់</string>
   <!-- Last screen of a form, where the collector reviews answers and submits. -->
@@ -79,7 +77,6 @@
   <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
   <string name="formeditor_list_and">%1$s និង %2$s</string>
 
-  <!-- Form editor page: header, menus, flow canvas, and question cards. -->
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">បន្ថែមសំណួរ</string>
   <!-- Title of the dialog confirming deletion of a form. -->
@@ -219,8 +216,6 @@
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">កំណត់ចំណាំសម្រាប់អានតែប៉ុណ្ណោះ</string>
 
-  <!-- Question and section properties, choices, display logic, and flow preview. -->
-  <!-- Question properties panel. -->
   <!-- Panel title. %1$d: position of the selected question; %2$d: total number of questions. -->
   <string name="formeditor_question_position">សំណួរ %1$d នៃ %2$d</string>
   <!-- Button that selects the previous question. -->
@@ -240,7 +235,6 @@
   <string name="formeditor_notes_cant_be_required">មិនអាចកំណត់កំណត់ចំណាំជាចាំបាច់បានទេ។</string>
   <string name="formeditor_required_description">អ្នកប្រមូលទិន្នន័យត្រូវតែឆ្លើយមុនពេលបន្ត។</string>
 
-  <!-- Section properties panel. -->
   <!-- Section that collectors can fill in multiple times. -->
   <string name="formeditor_repeated_section">ផ្នែកដដែលៗ</string>
   <!-- Panel title for a (non-repeated) group of questions. -->
@@ -282,7 +276,6 @@
     <item quantity="other">រហូតដល់ %1$d ខ្ទង់ទសភាគ។</item>
   </plurals>
 
-  <!-- Geometry question settings. -->
   <!-- Field label: how a geometry (location) answer is captured. -->
   <string name="formeditor_capture">វិធីកត់ត្រា</string>
   <!-- Capture mode of a polygon question: the collector walks the boundary while GPS points are recorded every 5 seconds. -->
@@ -348,7 +341,6 @@
   <!-- Date picker confirmation button. -->
   <string name="formeditor_ok">យល់ព្រម</string>
 
-  <!-- Choices editor. -->
   <!-- Heading and field label: the answer choices of a select question, and where they come from. -->
   <string name="formeditor_choices">ជម្រើស</string>
   <!-- Visual style of choices: plain text. -->
@@ -460,7 +452,6 @@
   <string name="formeditor_restart">ចាប់ផ្តើមឡើងវិញ</string>
   <string name="formeditor_back_to_editor">ត្រឡប់ទៅកម្មវិធីកែសម្រួល</string>
 
-  <!-- Form properties: availability, where submissions are saved, and status markers. -->
   <!-- Form properties panel (form-level settings, availability, and where submissions are saved). -->
   <string name="formeditor_form_properties">លក្ខណៈសម្បត្តិសំណុំបែបបទ</string>
   <!-- Part of the form properties subtitle. %1$d: number of questions in the form. -->
@@ -505,14 +496,7 @@
   <string name="formeditor_availability_web_on">អ្នកប្រមូលទិន្នន័យអាចបើកសំណុំបែបបទនេះក្នុងផ្ទាំងគ្រប់គ្រងលើគេហទំព័រ។</string>
   <string name="formeditor_availability_web_off">លាក់ពីអ្នកប្រមូលទិន្នន័យក្នុងផ្ទាំងគ្រប់គ្រងលើគេហទំព័រ។</string>
   <string name="formeditor_availability_none_warning">អ្នកប្រមូលទិន្នន័យមិនអាចបើកសំណុំបែបបទនេះនៅកន្លែងណាបានទេ រហូតដល់ជម្រើសមួយក្នុងចំណោមទាំងនេះត្រូវបានបើក។</string>
-  <!-- Error: some location questions can only use GPS, which the web dashboard can't capture. %1$d: number of such questions; %2$s: name of the capture option that also allows drawing on the map (e.g. "GPS or map"). -->
-  <plurals name="formeditor_web_incompatible_geometry_summary">
-    <item quantity="other">សំណួរធរណីមាត្រ %1$d ប្រើតែ GPS ប៉ុណ្ណោះ ហើយមិនអាចឆ្លើយលើគេហទំព័របានទេ។ សូមប្តូរពួកវាទៅ "%2$s"។</item>
-  </plurals>
-  <!-- Accessibility action label for expanding a collapsible section. -->
-  <string name="formeditor_expand_section">ពង្រីក</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
-  <string name="formeditor_collapse_section">បង្រួម</string>
   <string name="formeditor_when_form_submitted">នៅពេលសំណុំបែបបទត្រូវបានដាក់ស្នើ</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
   <string name="formeditor_save_to_create_linked_description">ការដាក់ស្នើនីមួយៗត្រូវបានបន្ថែមទៅ %1$s។</string>
@@ -618,12 +602,6 @@
   <!-- Summary of the save-to setting plus status markers. %1$s: save-to summary; %2$s: status badges separated by " / " (e.g. "✓ Surveyed / ○ Pending"). -->
   <string name="formeditor_save_to_summary_with_status">%1$s • ស្ថានភាព៖ %2$s</string>
 
-  <!-- Web preview, Save as template, and standard-field (concept) linking. -->
-  <!-- Web preview: platform banners. -->
-  <!-- Short name of the mobile platform, used inside sentences. -->
-  <string name="formeditor_preview_target_mobile_sentence">កម្មវិធីទូរសព្ទ</string>
-  <!-- Short name of the web platform, used inside sentences. -->
-  <string name="formeditor_preview_target_web_sentence">ផ្ទាំងគ្រប់គ្រងលើគេហទំព័រ</string>
   <!-- Banner title when the form is switched off for the mobile app. -->
   <string name="formeditor_not_available_on_mobile">មិនអាចប្រើលើទូរសព្ទ</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
@@ -632,11 +610,7 @@
   <string name="formeditor_not_available_on_web_body">អ្នកប្រមូលទិន្នន័យនឹងរកមិនឃើញសំណុំបែបបទនេះក្នុងផ្ទាំងគ្រប់គ្រងលើគេហទំព័រទេ។ សូមបើកវាដើម្បីផ្តល់ជូននៅទីនោះ (ក៏មាននៅក្នុង ការកំណត់សំណុំបែបបទ ដែរ)។</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
   <string name="formeditor_enable_on_platform">បើក</string>
-  <string name="formeditor_cant_be_used_on_web_title">មិនទាន់អាចប្រើលើគេហទំព័របានទេ</string>
-  <!-- %1$s: sentence summarizing how many geometry questions are GPS only. -->
-  <string name="formeditor_cant_be_used_on_web_body">សំណុំបែបបទនេះមិនអាចប្រើលើគេហទំព័របានទេ រហូតដល់សំណួរដែលប្រើតែ GPS អនុញ្ញាតឱ្យគូរលើផែនទី។ %1$s</string>
 
-  <!-- Web preview: wireframe and mock dashboard. -->
   <!-- Wireframe summary of a whole-number question's input. -->
   <string name="formeditor_integer_input">ការបញ្ចូលចំនួនគត់</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
@@ -645,10 +619,6 @@
   <string name="formeditor_add_question_at_end_of_web_form">បន្ថែមសំណួរនៅចុងសំណុំបែបបទគេហទំព័រ</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
   <string name="formeditor_answered_progress">បានឆ្លើយ 0 នៃ %1$d</string>
-  <!-- Fallback name of the dataset shown in the mock web dashboard. -->
-  <string name="formeditor_sample_plots">ក្បាលដីគំរូ</string>
-  <!-- Placeholder of the mock feature search box in the web preview. -->
-  <string name="formeditor_search_features">ស្វែងរកធាតុ…</string>
   <!-- Title of the web preview window. %1$s: form title. -->
   <string name="formeditor_preview_title_web">មើលជាមុន • %1$s • គេហទំព័រ</string>
   <!-- Web preview button that zooms the map back out. -->
@@ -695,7 +665,6 @@
   </plurals>
   <string name="formeditor_save_template">រក្សាទុកគំរូ</string>
 
-  <!-- Concept (standard field) linking. -->
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">អត្ថបទកំណត់ចំណាំ</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
@@ -727,10 +696,7 @@
   <string name="formeditor_no_standard_fields_available">មិនទាន់មានវាលស្តង់ដារណាមួយនៅក្នុងវចនានុក្រមនេះនៅឡើយទេ។</string>
   <!-- %1$s: search text. -->
   <string name="formeditor_no_standard_fields_match">គ្មានវាលស្តង់ដារណាផ្គូផ្គងនឹង "%1$s" ទេ។</string>
-  <!-- Field label: the standard code-list value a choice maps to. -->
-  <string name="formeditor_standard_value">តម្លៃស្តង់ដារ</string>
   <!-- A choice not mapped to any standard code-list value. -->
-  <string name="formeditor_not_matched">មិនបានផ្គូផ្គង</string>
   <string name="formeditor_delete_question">លុបសំណួរ</string>
   <string name="formeditor_delete_question_title">លុបសំណួរ?</string>
   <string name="formeditor_delete_question_message">សំណួរនេះនឹងត្រូវបានដាក់ស្លាកថាបានលុប។ អ្នកប្រើប្រាស់នឹងលែងឃើញវាទៀតហើយនៅពេលដែលឧបករណ៍របស់ពួកគេធ្វើសមកាលកម្ម ហើយទិន្នន័យណាមួយដែលបានប្រមូលរួចហើយនឹងត្រូវបានរក្សាទុក។</string>

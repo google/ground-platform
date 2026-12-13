@@ -91,8 +91,8 @@ class FormConceptLinkViewModel(
         val readOnly = session.isReadOnly(active)
         val questionsByKey =
           (session.draft ?: active.saved)
-            ?.forms
-            ?.firstOrNull { it.key == formKey }
+            .forms
+            .firstOrNull { it.key == formKey }
             ?.form
             ?.questions
             ?.associateBy { it.key }

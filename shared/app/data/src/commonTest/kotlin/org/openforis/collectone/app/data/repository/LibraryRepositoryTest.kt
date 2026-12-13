@@ -125,22 +125,22 @@ class LibraryRepositoryTest {
   }
 
   @Test
-  fun observeLibrary_emitsChanges_andDeletingTheOrganizationDeletesItsLibrary() = runTest {
+  fun observeLibraries_emitsChanges_andDeletingTheOrganizationDeletesItsLibrary() = runTest {
     val store = seededStore()
     val repo = LibraryRepositoryImpl(store)
     val organizations = OrganizationRepositoryImpl(store)
-    repo.observeLibrary(kfs).test {
-      assertEquals(2, awaitItem().concepts.size)
+    repo.observeLibraries().test {
+      assertEquals(2, awaitItem()[kfs]?.concepts?.size)
 
       repo.updateLibrary(kfs) {
         it.copy(
           concepts = it.concepts + concept("org.00000013-31cc-5c95-90ea-379f624a5c72.new_one", kfs)
         )
       }
-      assertEquals(3, awaitItem().concepts.size)
+      assertEquals(3, awaitItem()[kfs]?.concepts?.size)
 
       organizations.deleteOrganization(kfs)
-      assertEquals(0, awaitItem().concepts.size)
+      assertEquals(null, awaitItem()[kfs])
     }
     assertTrue(kfs !in store.transaction { libraries() })
   }

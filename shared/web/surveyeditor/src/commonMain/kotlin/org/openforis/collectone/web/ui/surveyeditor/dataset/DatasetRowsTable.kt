@@ -74,30 +74,6 @@ internal data class DatasetTableColumn(
 /** A dataset issue in the UI language, optionally tied to the row with [rowKey]. */
 internal data class DatasetIssueText(val text: String, val rowKey: String?)
 
-private const val HORIZONTAL_COLUMN_OVERSCAN = 2
-
-/**
- * Indices of fixed-width columns intersecting the horizontally scrolled viewport, expanded by
- * [overscan] columns on each side so rapid scrolling doesn't flash blank cells. Returns
- * [IntRange.EMPTY] when [columnCount] is 0.
- */
-internal fun visibleColumnRange(
-  columnCount: Int,
-  scrollPx: Int,
-  viewportWidthPx: Int,
-  leadingWidthPx: Float,
-  columnWidthPx: Float,
-  overscan: Int = HORIZONTAL_COLUMN_OVERSCAN,
-): IntRange {
-  if (columnCount <= 0) return IntRange.EMPTY
-  if (viewportWidthPx <= 0 || columnWidthPx <= 0f) return 0 until columnCount
-  val startPx = (scrollPx - leadingWidthPx).coerceAtLeast(0f)
-  val endPx = (scrollPx + viewportWidthPx - leadingWidthPx).coerceAtLeast(0f)
-  val first = ((startPx / columnWidthPx).toInt() - overscan).coerceIn(0, columnCount - 1)
-  val last = ((endPx / columnWidthPx).toInt() + overscan).coerceIn(first, columnCount - 1)
-  return first..last
-}
-
 @Composable
 internal fun RowsTableCard(
   uiState: SurveyDatasetsUiState,

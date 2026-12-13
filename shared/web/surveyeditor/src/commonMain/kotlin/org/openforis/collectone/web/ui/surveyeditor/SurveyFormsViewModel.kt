@@ -54,18 +54,7 @@ data class SurveyFormsUiState(
   val datasets: List<EntityDataset> = emptyList(),
   val library: FormLibraryContext = FormLibraryContext(),
   val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
-) {
-  val isReadOnly: Boolean
-    get() =
-      lifecycleState == SurveyLifecycleState.CLOSED ||
-        lifecycleState == SurveyLifecycleState.ARCHIVED
-
-  val mapLayers: List<EntityDataset>
-    get() = datasets.filter { it.kind == DatasetKind.MAP_LAYER }
-
-  val dataTables: List<EntityDataset>
-    get() = datasets.filter { it.kind == DatasetKind.DATA_TABLE }
-}
+)
 
 /**
  * ViewModel for Survey-level Form catalog management (adding, importing, deleting, reordering) and

@@ -90,7 +90,6 @@
   <string name="org_create_publish_help">ທຸກອົງກອນຈະເຜີຍແຜ່ຍອດລວມແບບບໍ່ລະບຸຕົວຕົນຈາກແບບສຳຫຼວດຂອງຕົນ ເຊັ່ນ ຈຳນວນເຮັກຕາທີ່ໄດ້ທຳແຜນທີ່ ໃຫ້ທຸກຄົນທີ່ເຂົ້າລະບົບ Collect One ເຫັນ. ການສົ່ງຂໍ້ມູນ, ອົງປະກອບແຜນທີ່, ຕຳແໜ່ງ ແລະ ຄຳຕອບ ຈະບໍ່ຖືກເຜີຍແຜ່ເດັດຂາດ.</string>
   <string name="org_create">ສ້າງ</string>
 
-  <!-- Organization type and country fields -->
   <!-- Organization type field label. -->
   <string name="org_field_type">ປະເພດ</string>
   <string name="org_field_country">ປະເທດ</string>
@@ -152,7 +151,6 @@
   <!-- Surveys section -->
   <string name="org_surveys_empty">ຍັງບໍ່ມີແບບສຳຫຼວດ.</string>
 
-  <!-- Members section -->
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">ອອກຈາກ %1$s ບໍ?</string>
   <string name="org_leave_body">ທ່ານຈະເສຍສິດເຂົ້າເຖິງແບບສຳຫຼວດຂອງອົງກອນ ເວັ້ນເສຍແຕ່ໄດ້ຮັບການແບ່ງປັນໃຫ້ທ່ານໂດຍກົງ. ແບບສຳຫຼວດທີ່ທ່ານເປັນເຈົ້າຂອງຍັງເປັນຂອງທ່ານ.</string>
@@ -267,10 +265,6 @@
   <string name="org_creation_policy_admins">ຜູ້ດູແລລະບົບເທົ່ານັ້ນ</string>
   <string name="org_creation_policy_sponsored">ຜູ້ໃຊ້ລະດັບສະໜັບສະໜູນ</string>
   <string name="org_creation_policy_anyone">ທຸກຄົນ</string>
-  <string name="org_budget_title">ເພດານງົບປະມານລາຍເດືອນ</string>
-  <string name="org_budget_body">ຂີດຈຳກັດສູງສຸດເປັນ USD ສຳລັບຄ່າໃຊ້ຈ່າຍໂດຍປະມານຂອງແບບສຳຫຼວດ ແລະ ການເກັບຂໍ້ມູນ. ປ້ອນ 0 ສຳລັບງົບປະມານບໍ່ຈຳກັດ.</string>
-  <string name="org_budget_field">ເພດານງົບປະມານລາຍເດືອນ ($ USD)</string>
-  <string name="org_budget_placeholder">0.00 (ບໍ່ຈຳກັດ)</string>
   <string name="org_limits_survey_title">ຂີດຈຳກັດແບບສຳຫຼວດ ແລະ ແບບຟອມ</string>
   <string name="org_limit_surveys_per_owner">ແບບສຳຫຼວດສູງສຸດ / ເຈົ້າຂອງ</string>
   <string name="org_limit_forms_per_survey">ແບບຟອມສູງສຸດ / ແບບສຳຫຼວດ</string>
@@ -284,28 +278,16 @@
   <string name="org_limit_active_surveys_per_user">ແບບສຳຫຼວດທີ່ໃຊ້ງານສູງສຸດ / ຜູ້ໃຊ້</string>
   <string name="org_limit_adhoc_features_per_user">ອົງປະກອບທີ່ເພີ່ມເອງສູງສຸດ / ຜູ້ໃຊ້</string>
   <string name="org_limit_submissions_per_feature">ການສົ່ງຂໍ້ມູນສູງສຸດ / ອົງປະກອບ / ຜູ້ໃຊ້</string>
-  <string name="org_cost_weights_title">ນ້ຳໜັກຕົ້ນທຶນຕໍ່ໜ່ວຍຂອງແພລັດຟອມ ($ USD)</string>
-  <string name="org_cost_weight_survey_month">USD / ແບບສຳຫຼວດ / ເດືອນ</string>
-  <string name="org_cost_weight_entities">USD / 1 ພັນອົງປະກອບ</string>
-  <string name="org_cost_weight_submissions">USD / 1 ພັນການສົ່ງຂໍ້ມູນ</string>
-  <string name="org_cost_weight_photo">USD / ຮູບພາບ</string>
   <string name="org_cost_controls_save">ບັນທຶກການຄວບຄຸມຄ່າໃຊ້ຈ່າຍ</string>
   <string name="org_cost_controls_saved">ບັນທຶກການຄວບຄຸມຄ່າໃຊ້ຈ່າຍແລ້ວ.</string>
 
-  <!-- Cost tracking section -->
-  <string name="org_cost_total">ຄ່າໃຊ້ຈ່າຍທັງໝົດໂດຍປະມານ</string>
-  <!-- Monthly cost. %1$s: formatted amount, e.g. $12.50. -->
-  <string name="org_cost_per_month">%1$s / ເດືອນ</string>
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_budget_cap">ເພດານງົບປະມານ: %1$s / ເດືອນ</string>
   <string name="org_cost_tracked_surveys">ແບບສຳຫຼວດທີ່ຕິດຕາມ</string>
   <string name="org_cost_total_entities">ອົງປະກອບທັງໝົດ</string>
   <string name="org_cost_submissions">ການສົ່ງຂໍ້ມູນ</string>
   <string name="org_cost_photos">ຮູບພາບທີ່ບັນທຶກ</string>
   <!-- %1$d: number of alerts. -->
   <string name="org_cost_budget_alerts">ການແຈ້ງເຕືອນງົບປະມານ (%1$d)</string>
-  <!-- %1$s: organization or survey name; %2$s: estimated monthly cost; %3$s: monthly budget. -->
-  <string name="org_cost_budget_alert">%1$s ເກີນງົບປະມານລາຍເດືອນ (%2$s &gt; %3$s)</string>
   <!-- Filter chips. %1$d: number of rows. -->
   <string name="org_cost_by_organization">ຕາມອົງກອນ (%1$d)</string>
   <string name="org_cost_by_survey">ຕາມແບບສຳຫຼວດ (%1$d)</string>
@@ -330,7 +312,6 @@
     <item quantity="other">ເຄື່ອນໄຫວໃນ %1$d ແບບສຳຫຼວດ</item>
   </plurals>
 
-  <!-- Notices -->
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">ບໍ່ສາມາດສ້າງ "%1$s" ໄດ້.</string>
   <!-- %1$s: organization name. -->
@@ -473,14 +454,6 @@
   <!-- Label before the purposes a template belongs to. -->
   <string name="org_template_purposes_label">ຈຸດປະສົງ:</string>
   <string name="org_template_associated_purposes">ຈຸດປະສົງທີ່ກ່ຽວຂ້ອງ</string>
-
-  <!-- Template questions dialog -->
-  <!-- %1$s: template title. -->
-  <!-- Default label of a new question. %1$d: its position. -->
-  <!-- Heading of a question card. %1$d: its position. -->
-  <!-- Code of a choice. -->
-  <!-- Label of a choice. -->
-  <!-- Default label of a new choice. %1$d: its position. -->
 
   <!-- Purposes -->
   <string name="org_purpose_new_title">ຈຸດປະສົງໃໝ່</string>

@@ -76,8 +76,6 @@
     <item quantity="other">ການສ້າງຄືນໃໝ່ຖືກປິດໄວ້ ເນື່ອງຈາກມີ %1$d ການສົ່ງຂໍ້ມູນອ້າງອີງເຖິງແປງຕົວຢ່າງເຫຼົ່ານີ້. ເພື່ອລອງແບບແຜນອື່ນ, ໃຫ້ເພີ່ມຊັ້ນແຜນທີ່ແປງຕົວຢ່າງໃໝ່.</item>
   </plurals>
 
-  <!-- Survey editor page: header, lifecycle, navigation, survey details, sharing. -->
-  <!-- Survey editor page: header. -->
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">ແບບສຳຫຼວດທີ່ບໍ່ມີຊື່</string>
   <!-- Header context label identifying the survey editor page. -->
@@ -107,7 +105,6 @@
   <string name="surveyeditor_working_copy_continue">ສືບຕໍ່ແກ້ໄຂ</string>
   <string name="surveyeditor_working_copy_discard">ຍົກເລີກສະບັບຮ່າງ</string>
 
-  <!-- Survey lifecycle (status) controls. -->
   <!-- Button that reopens a closed or archived survey. -->
   <string name="surveyeditor_lifecycle_reopen">ເປີດຄືນ</string>
   <string name="surveyeditor_lifecycle_draft_description">ຜູ້ຈັດການແກ້ໄຂໄດ້. ເຊື່ອງໄວ້ຈາກຜູ້ເກັບຂໍ້ມູນໃນແອັບມືຖືຈົນກວ່າຈະເຜີຍແຜ່.</string>
@@ -145,7 +142,6 @@
   <!-- Button that confirms archiving the survey. -->
   <string name="surveyeditor_lifecycle_archive">ຈັດເກັບ</string>
 
-  <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">ລາຍລະອຽດແບບສຳຫຼວດ</string>
   <string name="surveyeditor_nav_purposes">ຈຸດປະສົງ</string>
@@ -198,7 +194,6 @@
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">ປິດແຈ້ງເຕືອນ</string>
   <string name="surveyeditor_details_cost_title">ການຄວບຄຸມຄ່າໃຊ້ຈ່າຍ ແລະ ໂຄຕ້າ</string>
-  <string name="surveyeditor_details_cost_estimated">ຄ່າໃຊ້ຈ່າຍຕໍ່ເດືອນໂດຍປະມານ</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <plurals name="surveyeditor_details_cost_forms">
     <item quantity="other">%1$d ແບບຟອມ</item>
@@ -222,8 +217,6 @@
   <string name="surveyeditor_details_cost_tier_basic">ພື້ນຖານ</string>
   <!-- Quota tier option. -->
   <string name="surveyeditor_details_cost_tier_sponsored">ໄດ້ຮັບການສະໜັບສະໜູນ</string>
-  <string name="surveyeditor_details_cost_budget_cap">ເພດານງົບປະມານຕໍ່ເດືອນຂອງແບບສຳຫຼວດ ($ USD)</string>
-  <string name="surveyeditor_details_cost_budget_placeholder">0.00 (ບໍ່ຈຳກັດ)</string>
   <string name="surveyeditor_details_cost_hide_limits">ເຊື່ອງຂີດຈຳກັດຊັບພະຍາກອນແບບລະອຽດ</string>
   <string name="surveyeditor_details_cost_customize_limits">ປັບແຕ່ງຂີດຈຳກັດຊັບພະຍາກອນແບບລະອຽດ</string>
   <string name="surveyeditor_details_cost_max_forms">ແບບຟອມສູງສຸດ</string>
@@ -233,7 +226,6 @@
   <string name="surveyeditor_details_cost_max_sample_plots">ແປງຕົວຢ່າງສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_area_vertices">ຈຸດຍອດຂອງພື້ນທີ່ສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ຜູ້ຮ່ວມງານ ACL ສູງສຸດ</string>
-  <string name="surveyeditor_details_purpose_title">ຈຸດປະສົງ</string>
   <string name="surveyeditor_details_purpose_hint">ຂໍ້ມູນຂອງການສຳຫຼວດນີ້ຈະຖືກນຳໃຊ້ເພື່ອຫຍັງ; ການສຳຫຼວດໜຶ່ງສາມາດມີຫຼາຍຈຸດປະສົງ. ຊ່ອງມາດຕະຖານຂອງຈຸດປະສົງເຫຼົ່ານັ້ນຈະຖືກແນະນຳກ່ອນເມື່ອທ່ານຂຽນຄຳຖາມ. ການປ່ຽນຈຸດປະສົງຢູ່ທີ່ນີ້ບໍ່ໄດ້ເພີ່ມ ຫຼື ລຶບແບບຟອມ; ເພື່ອເພີ່ມແບບຟອມເລີ່ມຕົ້ນຂອງຈຸດປະສົງ, ໃຫ້ໃຊ້ ເພີ່ມແບບຟອມ &gt; ສຳລັບຈຸດປະສົງ.</string>
   <string name="surveyeditor_details_purpose_none">ບໍ່ມີຈຸດປະສົງໃຫ້ເລືອກສຳລັບແບບສຳຫຼວດນີ້.</string>
   <string name="surveyeditor_details_purpose_unavailable">ບໍ່ມີໃນຄັງຂອງແບບສຳຫຼວດນີ້ອີກແລ້ວ:</string>
@@ -262,7 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">ເພີ່ມແລ້ວ</string>
 
-  <!-- Survey area section of the survey details pane. -->
   <!-- Fallback location label for an untitled survey in the survey area editor. -->
   <string name="surveyeditor_details_area_default_location">ແບບສຳຫຼວດ</string>
   <!-- Title of the required survey area section; * marks a required field. -->
@@ -335,8 +326,6 @@
   <string name="surveyeditor_access_unlisted_hint">ບໍ່ສະແດງໃນລາຍການ: ສະເພາະຜູ້ທີ່ມີລິ້ງໂດຍກົງ ຫຼື ສະແກນ QR code ຂ້າງລຸ່ມເທົ່ານັ້ນທີ່ສາມາດຊອກຫາ ແລະ ເປີດແບບສຳຫຼວດນີ້ໄດ້.</string>
   <string name="surveyeditor_access_public_hint">ສາທາລະນະ: ທຸກຄົນທີ່ເບິ່ງລາຍຊື່ແບບສຳຫຼວດສາມາດຄົ້ນພົບ ແລະ ເປີດແບບສຳຫຼວດນີ້ ຫຼື ໃຊ້ລິ້ງໂດຍກົງ ແລະ QR code ຂ້າງລຸ່ມໄດ້.</string>
 
-  <!-- Data tables, map layers, add dialogs, people. -->
-  <!-- Map layer / data table editor (EntityDatasetEditor). -->
   <!-- Shown in place of a map layer or data table name when it is blank. -->
   <string name="surveyeditor_dataset_untitled">ບໍ່ມີຊື່</string>
   <!-- Count in a data table summary, e.g. "3 rows • 2 properties". -->
@@ -441,10 +430,7 @@
   <string name="surveyeditor_dataset_visible_by_default_description">ສະແດງຊັ້ນນີ້ເມື່ອເປີດແຜນທີ່ຄັ້ງທຳອິດ.</string>
   <!-- Field for the display label of a dataset property. -->
   <string name="surveyeditor_dataset_property_label">ປ້າຍຊື່</string>
-  <!-- Button that hides a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_hide_id">ເຊື່ອງ ID</string>
   <!-- Button that shows a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_advanced">ຂັ້ນສູງ</string>
   <string name="surveyeditor_dataset_property_internal_id">ID ພາຍໃນ</string>
   <string name="surveyeditor_dataset_property_internal_id_supporting">ໃຊ້ໃນສຳນວນ XForms ແລະ ການສົ່ງອອກ GeoJSON.</string>
   <!-- Field for the data type of a dataset property. -->
@@ -525,7 +511,6 @@
     <item quantity="other">%1$s · %2$d ເຊື່ອມໂຍງກັບຊ່ອງຂໍ້ມູນມາດຕະຖານ</item>
   </plurals>
 
-  <!-- Map layer pin icon picker. -->
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">ໄອຄອນໝຸດ: %1$s</string>
   <!-- Shown as the pin icon name when no icon is chosen. -->
@@ -548,7 +533,6 @@
   <!-- Sample point layout: one point at the plot center. -->
   <string name="surveyeditor_thumbnail_center">ກາງ</string>
 
-  <!-- People with access and invite acceptance. -->
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">ໄດ້ຮັບເຊີນ</string>
   <!-- Shown on the copy button after the invite link was copied. -->
@@ -556,8 +540,6 @@
   <string name="surveyeditor_people_copy_link">ສຳເນົາລິ້ງ</string>
   <string name="surveyeditor_people_new_link">ລິ້ງໃໝ່</string>
 
-  <!-- Interactive layer map, survey area editor, sampling design panel. -->
-  <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">ແຜນທີ່</string>
   <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
@@ -616,7 +598,6 @@
   <string name="surveyeditor_area_search_label">ຊອກຫາສະຖານທີ່ ຫຼື ປ້ອນພິກັດ</string>
   <!-- Example place names are from the default survey region. -->
   <string name="surveyeditor_area_search_placeholder">ຕົວຢ່າງ: Nairobi, Othaya, Chinga Dam, ຫຼື -0.419, 36.950</string>
-  <string name="surveyeditor_area_suggested_locations">ສະຖານທີ່ສຳຫຼວດທີ່ແນະນຳ:</string>
   <plurals name="surveyeditor_area_locations_found">
     <item quantity="other">ພົບ %1$d ສະຖານທີ່:</item>
   </plurals>

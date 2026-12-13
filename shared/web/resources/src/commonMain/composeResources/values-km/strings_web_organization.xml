@@ -90,7 +90,6 @@
   <string name="org_create_publish_help">ស្ថាប័ននីមួយៗបោះពុម្ពផ្សាយចំនួនសរុបអនាមិកពីការស្ទង់មតិរបស់ខ្លួន ដូចជាចំនួនហិកតាដែលបានគូសផែនទី សម្រាប់អ្នកណាដែលបានចូលគណនី Collect One។ ការដាក់ស្នើ ធាតុផែនទី ទីតាំង និងចម្លើយ មិនត្រូវបានបោះពុម្ពផ្សាយទេ។</string>
   <string name="org_create">បង្កើត</string>
 
-  <!-- Organization type and country fields -->
   <!-- Organization type field label. -->
   <string name="org_field_type">ប្រភេទ</string>
   <string name="org_field_country">ប្រទេស</string>
@@ -152,7 +151,6 @@
   <!-- Surveys section -->
   <string name="org_surveys_empty">មិនទាន់មានការស្ទង់មតិនៅឡើយទេ។</string>
 
-  <!-- Members section -->
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">ចាកចេញពី %1$s?</string>
   <string name="org_leave_body">អ្នកនឹងបាត់បង់សិទ្ធិចូលប្រើការស្ទង់មតិរបស់វា លុះត្រាតែការស្ទង់មតិទាំងនោះត្រូវបានចែករំលែកជាមួយអ្នកដោយផ្ទាល់។ ការស្ទង់មតិដែលអ្នកជាម្ចាស់ នៅតែជារបស់អ្នក។</string>
@@ -267,10 +265,6 @@
   <string name="org_creation_policy_admins">អ្នកគ្រប់គ្រងតែប៉ុណ្ណោះ</string>
   <string name="org_creation_policy_sponsored">អ្នកប្រើប្រាស់កម្រិតឧបត្ថម្ភ</string>
   <string name="org_creation_policy_anyone">នរណាម្នាក់</string>
-  <string name="org_budget_title">ពិដានថវិកាប្រចាំខែ</string>
-  <string name="org_budget_body">ដែនកំណត់តឹងរ៉ឹងជា USD សម្រាប់ចំណាយប៉ាន់ស្មាននៃការស្ទង់មតិ និងការប្រមូលទិន្នន័យ។ បញ្ចូល 0 សម្រាប់ថវិកាគ្មានដែនកំណត់។</string>
-  <string name="org_budget_field">ពិដានថវិកាប្រចាំខែ ($ USD)</string>
-  <string name="org_budget_placeholder">0.00 (គ្មានដែនកំណត់)</string>
   <string name="org_limits_survey_title">ដែនកំណត់ការស្ទង់មតិ និងសំណុំបែបបទ</string>
   <string name="org_limit_surveys_per_owner">ការស្ទង់មតិអតិបរមា / ម្ចាស់</string>
   <string name="org_limit_forms_per_survey">សំណុំបែបបទអតិបរមា / ការស្ទង់មតិ</string>
@@ -284,28 +278,16 @@
   <string name="org_limit_active_surveys_per_user">ការស្ទង់មតិសកម្មអតិបរមា / អ្នកប្រើ</string>
   <string name="org_limit_adhoc_features_per_user">ធាតុបន្ថែមភ្លាមៗអតិបរមា / អ្នកប្រើ</string>
   <string name="org_limit_submissions_per_feature">ការដាក់ស្នើអតិបរមា / ធាតុ / អ្នកប្រើ</string>
-  <string name="org_cost_weights_title">ទម្ងន់ថ្លៃឯកតាប្រព័ន្ធ ($ USD)</string>
-  <string name="org_cost_weight_survey_month">USD / ការស្ទង់មតិ / ខែ</string>
-  <string name="org_cost_weight_entities">USD / 1k ធាតុ</string>
-  <string name="org_cost_weight_submissions">USD / 1k ការដាក់ស្នើ</string>
-  <string name="org_cost_weight_photo">USD / រូបថត</string>
   <string name="org_cost_controls_save">រក្សាទុកការគ្រប់គ្រងចំណាយ</string>
   <string name="org_cost_controls_saved">បានរក្សាទុកការគ្រប់គ្រងចំណាយ។</string>
 
-  <!-- Cost tracking section -->
-  <string name="org_cost_total">ចំណាយប៉ាន់ស្មានសរុប</string>
-  <!-- Monthly cost. %1$s: formatted amount, e.g. $12.50. -->
-  <string name="org_cost_per_month">%1$s / ខែ</string>
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_budget_cap">ពិដានថវិកា៖ %1$s / ខែ</string>
   <string name="org_cost_tracked_surveys">ការស្ទង់មតិដែលបានតាមដាន</string>
   <string name="org_cost_total_entities">ធាតុសរុប</string>
   <string name="org_cost_submissions">ការដាក់ស្នើ</string>
   <string name="org_cost_photos">រូបថតដែលបានថត</string>
   <!-- %1$d: number of alerts. -->
   <string name="org_cost_budget_alerts">ការជូនដំណឹងថវិកា (%1$d)</string>
-  <!-- %1$s: organization or survey name; %2$s: estimated monthly cost; %3$s: monthly budget. -->
-  <string name="org_cost_budget_alert">%1$s លើសថវិកាប្រចាំខែ (%2$s > %3$s)</string>
   <!-- Filter chips. %1$d: number of rows. -->
   <string name="org_cost_by_organization">តាមស្ថាប័ន (%1$d)</string>
   <string name="org_cost_by_survey">តាមការស្ទង់មតិ (%1$d)</string>
@@ -330,7 +312,6 @@
     <item quantity="other">សកម្មក្នុងការស្ទង់មតិ %1$d</item>
   </plurals>
 
-  <!-- Notices -->
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">មិនអាចបង្កើត “%1$s” បានទេ។</string>
   <!-- %1$s: organization name. -->
@@ -473,14 +454,6 @@
   <!-- Label before the purposes a template belongs to. -->
   <string name="org_template_purposes_label">គោលបំណង៖</string>
   <string name="org_template_associated_purposes">គោលបំណងដែលពាក់ព័ន្ធ</string>
-
-  <!-- Template questions dialog -->
-  <!-- %1$s: template title. -->
-  <!-- Default label of a new question. %1$d: its position. -->
-  <!-- Heading of a question card. %1$d: its position. -->
-  <!-- Code of a choice. -->
-  <!-- Label of a choice. -->
-  <!-- Default label of a new choice. %1$d: its position. -->
 
   <!-- Purposes -->
   <string name="org_purpose_new_title">គោលបំណងថ្មី</string>

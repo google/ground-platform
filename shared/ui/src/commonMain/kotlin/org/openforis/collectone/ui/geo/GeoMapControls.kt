@@ -80,7 +80,6 @@ private const val OVERLAY_ALPHA = 0.88f
 internal fun BoxScope.GeoMapStatusChip(
   isPanned: Boolean,
   accuracyMeters: Double?,
-  @Suppress("UNUSED_PARAMETER") zoomLevel: Float,
   onRecenter: () -> Unit,
   lockedDescription: String? = null,
   walkingText: String? = null,

@@ -118,18 +118,6 @@ data class GeospatialEntityItem(
   val strokeColorCss: String
     get() = properties["stroke"] ?: properties["marker-color"] ?: formatHexColorCss(colorHex)
 
-  /** Per-entity `simplestyle-spec` stroke color parsed as a Compose ARGB `Long`. */
-  val strokeColorHex: Long
-    get() = parseHexColorOrDefault(properties["stroke"] ?: properties["marker-color"], colorHex)
-
-  /** Per-entity `simplestyle-spec` fill color CSS string (`properties["fill"]`). */
-  val fillColorCss: String
-    get() = properties["fill"] ?: properties["marker-color"] ?: formatHexColorCss(colorHex)
-
-  /** Per-entity `simplestyle-spec` fill color parsed as a Compose ARGB `Long`. */
-  val fillColorHex: Long
-    get() = parseHexColorOrDefault(properties["fill"] ?: properties["marker-color"], colorHex)
-
   /**
    * Color this feature is drawn with on the map and in list-row markers: the color of its map
    * [layer] (the layer that owns [layerId]), falling back to the entity's layer default [colorHex]
@@ -175,12 +163,6 @@ data class GeospatialEntityItem(
     get() = markerSymbol == "○"
 
   /**
-   * Compact map marker indicator badge showing the entity's `marker-symbol` (`"○"`, `"◐"`, `"✓"`).
-   */
-  val mapIndicatorBadge: String
-    get() = markerSymbol
-
-  /**
    * Descriptive badge label combining `marker-symbol` and `status` (e.g. `"○ Pending"`, `"◐ In
    * progress"`, or `"✓ Completed"`), or `""` when the entity has no workflow status.
    */
@@ -219,13 +201,6 @@ data class EntityDatasetFeaturesGroup(
   val datasetId: String = entities.firstOrNull()?.datasetId ?: layer?.datasetId ?: datasetName,
   val isMapLayer: Boolean = layer != null || entities.any { it.hasGeometry },
 )
-
-/**
- * The author's type noun of the entity with [entityId] (e.g. `"Coffee Parcel"`), or blank when
- * [entityId] is `null` or unknown or its type has no noun.
- */
-fun List<GeospatialEntityItem>.typeNounOf(entityId: String?): String =
-  entityId?.let { id -> firstOrNull { it.id == id }?.typeNoun }.orEmpty()
 
 /**
  * Resolves a property [value] of [entity] that references another record in this list (a foreign

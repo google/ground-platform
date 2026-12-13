@@ -130,10 +130,6 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
               // No-op in test stub.
             }
 
-            override fun toggleNavigationToSubmission(submissionId: String) {
-              // No-op in test stub.
-            }
-
             override fun stopNavigation() {
               // No-op in test stub.
             }

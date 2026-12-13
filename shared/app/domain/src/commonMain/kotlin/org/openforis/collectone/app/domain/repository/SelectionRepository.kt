@@ -59,9 +59,6 @@ interface SelectionRepository {
   /** Selects [submissionId] (and optionally its [entityId]). */
   fun selectSubmission(submissionId: String?, entityId: String? = null)
 
-  /** Selects [clusterId] and clears any selected entity or place. */
-  fun selectCluster(clusterId: String?)
-
   /** Selects [place] and clears any selected entity or cluster. */
   fun selectPlace(place: SurveyPlaceItem?)
 

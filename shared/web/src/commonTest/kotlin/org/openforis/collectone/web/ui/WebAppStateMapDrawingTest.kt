@@ -33,6 +33,7 @@ import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.ui.mapDrawingVertices
 import org.openforis.collectone.ui.setMapDrawingVertices
+import org.openforis.collectone.ui.undoMapDrawingVertex
 
 /** Drawing a form's geometry answers on the web dashboard's main map. */
 class WebAppStateMapDrawingTest {
@@ -245,10 +246,10 @@ class WebAppStateMapDrawingTest {
     assertTrue(SurveyMapContent.draftVertexId(2) in drawing.overlayIds())
 
     // Undo first reopens the ring, then removes the last vertex.
-    drawing.host.undoVertex()
+    assertTrue(drawing.host.undoDrawingStep())
     assertEquals(false, drawing.draft()?.isRingClosed)
     assertEquals(3, drawing.draft()?.vertices?.size)
-    drawing.host.undoVertex()
+    drawing.controller.undoMapDrawingVertex(drawing.path, MapDrawingKind.POLYGON)
     assertEquals(2, drawing.draft()?.vertices?.size)
   }
 

@@ -202,18 +202,6 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
       else library.copy(concepts = library.concepts.filterNot { it.id == conceptId })
     }
 
-  /** Sets the lifecycle status of [conceptId]. */
-  suspend fun setConceptStatus(
-    organizationId: String,
-    conceptId: String,
-    status: LibraryStatus,
-  ): OrganizationLibrary? =
-    libraryRepository.updateLibrary(organizationId) { library ->
-      library.copy(
-        concepts = library.concepts.map { if (it.id == conceptId) it.copy(status = status) else it }
-      )
-    }
-
   /** Why [title] isn't a valid template or Purpose Pack title, or `null`. */
   fun titleError(title: String): TitleError? =
     if (title.isBlank()) TitleError.TITLE_REQUIRED else null
@@ -417,14 +405,6 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
     UNLABELED_QUESTION,
   }
 
-  /** Renames the template [templateId] and replaces its English description. */
-  suspend fun renameTemplate(
-    organizationId: String,
-    templateId: String,
-    title: String,
-    description: String,
-  ): OrganizationLibrary? = updateTemplateDetails(organizationId, templateId, title, description)
-
   /**
    * Updates [templateId]'s title, description, and optionally syncs its associated Purpose Packs
    * bidirectionally.
@@ -475,30 +455,6 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
           library.purposePacks.map { pack ->
             pack.copy(formTemplateIds = pack.formTemplateIds - templateId)
           },
-      )
-    }
-
-  /** Renames the Purpose Pack [packId] and replaces its English description. */
-  suspend fun renamePurposePack(
-    organizationId: String,
-    packId: String,
-    title: String,
-    description: String,
-  ): OrganizationLibrary? =
-    libraryRepository.updateLibrary(organizationId) { library ->
-      library.copy(
-        purposePacks =
-          library.purposePacks.map {
-            if (it.id == packId) {
-              it.copy(
-                title = it.title.with(LocalizedText.DEFAULT_LANGUAGE, title.trim()),
-                description =
-                  it.description.with(LocalizedText.DEFAULT_LANGUAGE, description.trim()),
-              )
-            } else {
-              it
-            }
-          }
       )
     }
 

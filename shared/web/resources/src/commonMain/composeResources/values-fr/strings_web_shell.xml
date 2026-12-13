@@ -118,8 +118,6 @@
   <string name="web_no_description_yet">Aucune description pour l’instant.</string>
   <string name="web_public_data">Données publiques</string>
   <string name="web_private_submissions">Soumissions privées</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">Ouverte</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">Ces données ont-elles été utilisées ?</string>
   <string name="web_collect_data">Collecter des données</string>
@@ -145,13 +143,10 @@
   <string name="web_survey_has_no_forms">Cette enquête ne contient encore aucun formulaire.</string>
   <string name="web_no_forms_available_on_web">Aucun formulaire de cette enquête n’est disponible sur le Web.</string>
   <string name="web_qr_code">Code QR</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">Plus d’actions (%1$s)</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Données</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Historique</string>
-  <string name="web_back_to_submissions">Retour aux soumissions</string>
   <string name="web_more_submission_actions">Plus d’actions sur la soumission</string>
   <string name="web_close_form">Fermer le formulaire</string>
   <string name="web_sign_in">Se connecter</string>
@@ -200,9 +195,6 @@
   <string name="web_expand_column_group">Développer %1$d colonnes %2$s</string>
   <string name="web_collapse_column_group">Réduire %1$d colonnes %2$s</string>
   <string name="web_entity_tab_risk_analysis">Analyse des risques</string>
-  <string name="web_table_whisp_expand">Afficher les colonnes Whisp (%1$d)</string>
-  <string name="web_table_whisp_collapse">Regrouper les colonnes Whisp</string>
-  <string name="web_table_whisp_fields_count">%1$d champs Whisp</string>
   <string name="web_discard_form_title">Abandonner les réponses du formulaire ?</string>
   <string name="web_discard_form_message">Vous êtes en train de remplir un formulaire. Quitter maintenant supprimera toutes les réponses non enregistrées.</string>
   <string name="web_discard_form_confirm">Abandonner</string>

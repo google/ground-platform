@@ -29,10 +29,6 @@ fun String.isWhispPropertyKey(): Boolean = startsWith(WHISP_PROPERTY_PREFIX)
 val GeospatialEntityItem.regularDisplayProperties: List<Pair<String, String>>
   get() = displayProperties.filterNot { (key, _) -> key.isWhispPropertyKey() }
 
-/** True when the entity carries any `whisp_*` enrichment properties. */
-val GeospatialEntityItem.hasWhispAnalysis: Boolean
-  get() = properties.keys.any { it.isWhispPropertyKey() }
-
 /** Structured Open Foris Whisp risk analysis parsed from [GeospatialEntityItem.properties]. */
 val GeospatialEntityItem.whispAnalysis: WhispAnalysis?
   get() = WhispAnalysis.parse(properties)

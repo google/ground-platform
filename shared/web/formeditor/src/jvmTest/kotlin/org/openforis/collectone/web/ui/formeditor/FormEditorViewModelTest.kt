@@ -284,10 +284,7 @@ class FormEditorViewModelTest {
     // q3 is unconditional: slot 3, on main trunk row 0
     assertEquals(0, layout.slotRow(3))
 
-    // Layout exposes slotPosition, slotX, slotY, totalWidth, totalHeight
-    val pos = layout.slotPosition(1)
-    assertEquals(layout.slotX(1), pos.x)
-    assertEquals(layout.slotY(1), pos.y)
+    // Layout exposes slotX, slotY, totalWidth, totalHeight
     assertTrue(layout.totalWidth > layout.slotX(layout.endSlot))
     assertTrue(layout.totalHeight > layout.slotY(2))
   }

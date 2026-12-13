@@ -226,7 +226,7 @@ class ListSearchViewModelTest {
     assertTrue(uiState.entities.single().label.contains("Njeri"))
 
     viewModel.clearQuery()
-    viewModel.updateStatusFilter(null)
+    viewModel.clearStatusFilter()
     assertNull(uiState.selectedStatus)
     assertEquals(5, uiState.entities.size)
   }

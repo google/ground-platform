@@ -213,9 +213,6 @@ data class MapFeatureCluster(
   }
 }
 
-/** Convenience typealias for [MapFeatureCluster]. */
-typealias MapClusterItem = MapFeatureCluster
-
 /**
  * Normalizes map features into [MapClusterFeatureItem]s for clustering, at their positions in the
  * survey at [anchor]; records without geometry are left out. Geospatial entities carry their

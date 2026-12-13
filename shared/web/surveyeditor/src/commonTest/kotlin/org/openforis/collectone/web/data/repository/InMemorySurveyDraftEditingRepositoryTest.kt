@@ -153,16 +153,6 @@ class InMemorySurveyDraftEditingRepositoryTest {
   }
 
   @Test
-  fun restoreDraft_storesTheDraftAsItIs() {
-    val restored = saved.titled("Restored")
-
-    repository.restoreDraft(restored)
-
-    assertSame(restored, repository.session.value.draft)
-    assertEquals(saved, repository.session.value.opened)
-  }
-
-  @Test
   fun replaceDraft_replacesTheDraft_andOpensTheGivenSection() {
     repository.replaceDraft({ it.titled("Replaced") })
     assertEquals("Replaced", repository.draft.details.title)
@@ -187,7 +177,6 @@ class InMemorySurveyDraftEditingRepositoryTest {
 
     closed.edit(retitle("Renamed"))
     closed.replaceDraft({ it.titled("Replaced") })
-    closed.restoreDraft(closed.draft.titled("Restored"))
 
     assertTrue(closed.isReadOnly)
     assertSame(before, closed.session.value)

@@ -44,9 +44,6 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_incompatible_type_audio
 import org.openforis.collectone.ui.resources.forms_incompatible_type_file
-import org.openforis.collectone.ui.resources.forms_incompatible_type_gps_line
-import org.openforis.collectone.ui.resources.forms_incompatible_type_gps_location
-import org.openforis.collectone.ui.resources.forms_incompatible_type_gps_polygon
 import org.openforis.collectone.ui.resources.forms_incompatible_type_line
 import org.openforis.collectone.ui.resources.forms_incompatible_type_location
 import org.openforis.collectone.ui.resources.forms_incompatible_type_photo
@@ -82,9 +79,6 @@ val LocalFormVariant = compositionLocalOf { FormVariant.MOBILE }
  * answered on the active [FormVariant].
  */
 enum class IncompatibleQuestionType(val labelRes: StringResource) {
-  GPS_LOCATION(Res.string.forms_incompatible_type_gps_location),
-  GPS_LINE(Res.string.forms_incompatible_type_gps_line),
-  GPS_POLYGON(Res.string.forms_incompatible_type_gps_polygon),
   LOCATION(Res.string.forms_incompatible_type_location),
   LINE(Res.string.forms_incompatible_type_line),
   POLYGON(Res.string.forms_incompatible_type_polygon),

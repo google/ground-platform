@@ -16,19 +16,9 @@ package org.openforis.collectone.ui
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FormDensityTest {
-
-  @Test
-  fun numericSteppers_disabledAcrossAllDensities() {
-    // Both mobile and compact web layouts rely on standard numeric keyboard input or slider drag
-    // directly without extra -1/+1 or -0.5/+0.5 stepper buttons.
-    assertFalse(showNumericSteppers(FormDensity.COMFORTABLE))
-    assertFalse(showNumericSteppers(FormDensity.COMPACT))
-    assertFalse(showNumericSteppers(FormDensity.DENSE))
-  }
 
   @Test
   fun select_picksTheValueForTheDensity() {

@@ -118,8 +118,6 @@
   <string name="web_no_description_yet">Bado hakuna maelezo.</string>
   <string name="web_public_data">Data ya umma</string>
   <string name="web_private_submissions">Mawasilisho ya faragha</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">Umefunguliwa sasa</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">Je, data hii ilitumika?</string>
   <string name="web_collect_data">Kusanya data</string>
@@ -145,13 +143,10 @@
   <string name="web_survey_has_no_forms">Utafiti huu bado hauna fomu.</string>
   <string name="web_no_forms_available_on_web">Hakuna fomu katika utafiti huu zinazopatikana kwenye wavuti.</string>
   <string name="web_qr_code">Msimbo wa QR</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">Vitendo zaidi vya %1$s</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Data</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Historia</string>
-  <string name="web_back_to_submissions">Rudi kwenye mawasilisho</string>
   <string name="web_more_submission_actions">Vitendo zaidi vya wasilisho</string>
   <string name="web_close_form">Funga fomu</string>
   <string name="web_sign_in">Ingia</string>
@@ -200,9 +195,6 @@
   <string name="web_expand_column_group">Panua safuwima %1$d za %2$s</string>
   <string name="web_collapse_column_group">Kunja safuwima %1$d za %2$s</string>
   <string name="web_entity_tab_risk_analysis">Uchambuzi wa hatari</string>
-  <string name="web_table_whisp_expand">Onyesha safuwima za Whisp (%1$d)</string>
-  <string name="web_table_whisp_collapse">Kunja safuwima za Whisp</string>
-  <string name="web_table_whisp_fields_count">Sehemu %1$d za Whisp</string>
   <string name="web_discard_form_title">Tupa majibu ya fomu?</string>
   <string name="web_discard_form_message">Unajaza fomu kwa sasa. Kuondoka sasa kutatupa majibu yoyote ambayo hayajahifadhiwa.</string>
   <string name="web_discard_form_confirm">Tupa</string>

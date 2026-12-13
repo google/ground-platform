@@ -17,7 +17,6 @@ package org.openforis.collectone.mobile.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
@@ -118,7 +117,7 @@ class MobileUploadsScreenTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
-    assertEquals(5, state.viewModels.uploads.uiState.value.uploadedMutationCount)
+    assertEquals(5, state.viewModels.uploads.uiState.value.uploadedMutations.size)
     state.viewModels.uploads.uiState.value.uploadedMutations.forEach { item ->
       assertTrue(item.isUploaded)
       assertFalse(item.isOutbox)
@@ -130,21 +129,6 @@ class MobileUploadsScreenTest {
   }
 
   @Test
-  fun syncMutationNow_movesTheMutationToTheTopOfUploaded() {
-    val state =
-      MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-
-    state.viewModels.uploads.syncMutationNow("mut-outbox-04")
-
-    assertEquals(3, state.viewModels.uploads.uiState.value.outboxMutationCount)
-    assertEquals(6, state.viewModels.uploads.uiState.value.uploadedMutationCount)
-    val synced = state.viewModels.uploads.uiState.value.uploadedMutations.first()
-    assertEquals("mut-outbox-04", synced.id)
-    assertEquals(MutationSyncState.UPLOADED, synced.state)
-    assertNotNull(synced.completedTimestamp)
-  }
-
-  @Test
   fun syncAllOutboxMutations_movesTheWholeOutboxToUploaded() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
@@ -152,7 +136,7 @@ class MobileUploadsScreenTest {
     state.viewModels.uploads.syncAllOutboxMutations()
 
     assertEquals(0, state.viewModels.uploads.uiState.value.outboxMutationCount)
-    assertEquals(9, state.viewModels.uploads.uiState.value.uploadedMutationCount)
+    assertEquals(9, state.viewModels.uploads.uiState.value.uploadedMutations.size)
   }
 
   @Test
@@ -266,7 +250,6 @@ class MobileUploadsScreenTest {
       expected,
       state.viewModels.uploads.uiState.value.filteredUploadMutations.size,
     )
-    assertEquals(expected, state.viewModels.uploads.uiState.value.uploadCountForEntity(entityId))
     assertTrue(
       state.viewModels.uploads.uiState.value.filteredUploadMutations.all {
         it.entityId == entityId

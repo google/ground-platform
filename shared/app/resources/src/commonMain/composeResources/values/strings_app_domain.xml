@@ -52,15 +52,11 @@
   <string name="domain_quota_tier_sponsored">Sponsored</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">Metric (ha, m)</string>
-  <string name="domain_measurement_unit_system_metric_short">Metric</string>
   <string name="domain_measurement_unit_system_imperial">Imperial (acres, ft)</string>
-  <string name="domain_measurement_unit_system_imperial_short">Imperial</string>
   <!-- State of the map camera relative to the GPS location. -->
   <string name="domain_location_lock_state_locked">GPS Auto-Center</string>
   <string name="domain_location_lock_state_locked_3d">GPS 3D</string>
   <string name="domain_location_lock_state_panned">Panned</string>
-  <!-- Badge shown on a map layer that comes from the survey. -->
-  <string name="domain_layer_source_type_entity_dataset">Survey Layer</string>
   <!-- Basemap option in the map layers panel. -->
   <string name="domain_basemap_type_normal">Terrain</string>
   <string name="domain_basemap_type_normal_description">Terrain map with contours, hillshade &amp; roads</string>
@@ -111,18 +107,6 @@
   <string name="domain_geometry_polygon">Polygon</string>
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">No geometry</string>
-  <!-- Title or subtitle of a mobile app screen in the screen navigator. -->
-  <string name="domain_app_screen_sign_in_title">Sign In</string>
-  <string name="domain_app_screen_sign_in_subtitle">Google authentication entry point</string>
-  <string name="domain_app_screen_terms_of_service_title">Terms of Service</string>
-  <string name="domain_app_screen_terms_of_service_subtitle">Data governance &amp; platform terms acceptance</string>
-  <string name="domain_app_screen_download_survey_title">Download Survey</string>
-  <string name="domain_app_screen_download_survey_subtitle">Browse shared surveys or search by name/location</string>
-  <string name="domain_app_screen_main_survey_title">Main Survey (Map &amp; List)</string>
-  <string name="domain_app_screen_main_survey_subtitle">Survey map, map layers, location &amp; submission bottom sheets, searchable list &amp; drawer</string>
-  <!-- Tab: show the survey as a map or as a list. -->
-  <string name="domain_main_survey_view_mode_map">Map</string>
-  <string name="domain_main_survey_view_mode_list">List</string>
   <!-- Lifecycle status of a library entry. -->
   <string name="domain_library_status_draft">Draft</string>
   <string name="domain_library_status_stable">Stable</string>
@@ -322,20 +306,6 @@
   <string name="domain_issue_custom_pattern_quotes">Custom pattern can't contain both ' and ".</string>
   <string name="domain_issue_date_range_missing">Pick an earliest or latest date.</string>
   <string name="domain_issue_date_range_reversed">Earliest date can't be after latest date.</string>
-  <!-- Form editor: summary of a map feature status rule's condition. -->
-  <string name="domain_status_rule_when_submitted">When form is submitted</string>
-  <!-- %1$d: minimum number of submissions. -->
-  <plurals name="domain_status_rule_min_submissions">
-    <item quantity="one">At least %1$d submission</item>
-    <item quantity="other">At least %1$d submissions</item>
-  </plurals>
-  <string name="domain_status_rule_missing_question">Missing question</string>
-  <!-- Placeholder for a property name in a status rule summary when none is chosen. -->
-  <string name="domain_status_rule_property_fallback">property</string>
-  <!-- Status rule condition without a value. %1$s: question or property name; %2$s: operator (e.g. "is answered"). -->
-  <string name="domain_status_rule_condition">%1$s %2$s</string>
-  <!-- Status rule condition with a value. %1$s: question or property name; %2$s: operator (e.g. "equals"); %3$s: value. -->
-  <string name="domain_status_rule_condition_value">%1$s %2$s "%3$s"</string>
   <!-- Form editor: issues with how a form updates map features or table rows. -->
   <string name="domain_issue_save_to_target_missing">Choose the map layer or data table this form updates.</string>
   <!-- %1$s: ID of the deleted map layer or data table. -->
@@ -380,7 +350,6 @@
   <string name="domain_issue_status_rule_property_value_missing">Status rule for property "%1$s" needs a value to compare against.</string>
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">Status rule value for property "%1$s" must be a number.</string>
-  <!-- Form editor: warnings about a question's link to a standard field (concept). -->
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
   <string name="domain_warning_concept_not_in_dictionary">Linked to "%1$s", which isn't in this survey's dictionary.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
@@ -417,13 +386,8 @@
     <item quantity="one">"%1$s" needs at least %2$d coordinate.</item>
     <item quantity="other">"%1$s" needs at least %2$d vertices.</item>
   </plurals>
-  <!-- Quota and budget limits: why an action is blocked. -->
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
   <string name="domain_quota_max_surveys_per_owner">Maximum surveys per owner limit reached (%1$d of %2$d). Upgrade tier or delete old surveys.</string>
-  <!-- %1$s: budget amount in US dollars, e.g. "$50.00". -->
-  <string name="domain_quota_org_budget_exceeded">Creating another survey would exceed organization monthly budget cap (%1$s).</string>
-  <!-- %1$s: estimated cost in US dollars; %2$s: budget in US dollars. -->
-  <string name="domain_quota_survey_budget_exceeded">Survey design estimated monthly cost (%1$s) exceeds survey monthly budget cap (%2$s).</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="one">Survey contains %1$d form, exceeding the limit of %2$d for %3$s tier.</item>
@@ -478,7 +442,6 @@
     <item quantity="one">User has recorded %1$d submission for this entity, reaching the limit of %2$d.</item>
     <item quantity="other">User has recorded %1$d submissions for this entity, reaching the limit of %2$d.</item>
   </plurals>
-  <!-- Notices shown after a data collector submits a form. -->
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">Created new entity "%1$s" via save_to (✓ Completed)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
@@ -492,7 +455,6 @@
   <string name="domain_geometry_summary_line">Line • %1$s</string>
   <!-- Geometry summary of a point map feature. %1$s: coordinates. -->
   <string name="domain_geometry_summary_point">Point • %1$s</string>
-  <!-- PDF reports of map features and submissions. -->
   <!-- Summary of a generated PDF file. %1$d: number of pages; %2$s: file size (e.g. "14 KB"). -->
   <plurals name="domain_pdf_summary">
     <item quantity="one">%1$d page • %2$s</item>

@@ -23,56 +23,6 @@ import org.openforis.collectone.ui.WorkbenchExampleForm
 /** Default XForms XML loaded into the workbench (the `All field types` example form). */
 val DEFAULT_WORKBENCH_XFORMS_XML: String = WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml
 
-/** Sample XForms XML for the workbench's `Baobab biometrics` preset. */
-const val BAOBAB_BIOMETRICS_SAMPLE_XFORMS_XML: String =
-  """<h:html xmlns="http://www.w3.org/2002/xforms"
-      xmlns:h="http://www.w3.org/1999/xhtml"
-      xmlns:jr="http://openrosa.org/javarosa">
-  <h:head>
-  <h:title>Shade Tree &amp; Baobab Biometrics</h:title>
-  <model>
-    <instance>
-      <data id="baobab_biometrics" version="2026091901">
-        <meta>
-          <instanceID/>
-        </meta>
-        <species/>
-        <height_m/>
-        <circumference_m/>
-        <health_status/>
-      </data>
-    </instance>
-    <bind nodeset="/data/meta/instanceID" type="string" jr:preload="uid"/>
-    <bind nodeset="/data/species" type="string" required="true()"/>
-    <bind nodeset="/data/height_m" type="decimal"/>
-    <bind nodeset="/data/circumference_m" type="decimal"/>
-    <bind nodeset="/data/health_status" type="string"/>
-  </model>
-  </h:head>
-  <h:body>
-  <input ref="/data/species">
-    <label>Tree Species</label>
-  </input>
-  <input ref="/data/height_m">
-    <label>Canopy Height (meters)</label>
-  </input>
-  <input ref="/data/circumference_m">
-    <label>Trunk Circumference (meters)</label>
-  </input>
-  <select1 ref="/data/health_status">
-    <label>Crown &amp; Bark Health Status</label>
-    <item>
-      <label>Healthy</label>
-      <value>healthy</value>
-    </item>
-    <item>
-      <label>Stressed</label>
-      <value>stressed</value>
-    </item>
-  </select1>
-  </h:body>
-</h:html>"""
-
 /**
  * [DEFAULT_WORKBENCH_XFORMS_XML] parsed, or null if it doesn't parse. Parsed once, on first use,
  * because every new workbench UI state starts from it; the value never changes after that.

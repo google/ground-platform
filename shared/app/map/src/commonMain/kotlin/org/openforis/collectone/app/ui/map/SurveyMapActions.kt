@@ -123,8 +123,6 @@ interface SurveyMapNavigationActions {
 
   fun toggleNavigationToEntity(entityId: String)
 
-  fun toggleNavigationToSubmission(submissionId: String)
-
   fun stopNavigation()
 
   /** Advances the mock GPS location along the navigation line by [stepFraction]. */

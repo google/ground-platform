@@ -175,7 +175,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">ហេតុអ្វី?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">សេចក្តីសង្ខេបផលប៉ះពាល់ • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -298,15 +297,12 @@
   <string name="wizard_outcome_effort_same">ប្រហាក់ប្រហែលគ្នា</string>
   <string name="wizard_outcome_effort_more">ពេលវេលា និងថ្លៃដើមច្រើនជាង</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">កំហុស</string>
   <string name="wizard_validation_purpose_required">ជ្រើសរើសគោលបំណងមួយ (ឬជ្រើសរើស “ផ្សេងទៀត” ហើយពិពណ៌នាគោលដៅរបស់អ្នក) ដើម្បីបន្ត។</string>
   <string name="wizard_validation_other_purpose_required">សូមពិពណ៌នាគោលបំណងនៃការស្ទង់មតិនេះ ដើម្បីបន្ត។</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">ស្ថាប័ន</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">សកល</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">ពិពណ៌នាគោលបំណងនៃការស្ទង់មតិនេះ *</string>
   <string name="wizard_purpose_other_placeholder">ឧ. ការតាមដានការស្ដារតំបន់ទីជម្រាលទឹកសហគមន៍</string>
@@ -349,17 +345,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ទិដ្ឋភាពទូទៅ</string>
-  <string name="wizard_step_overview_subtitle">ចំណងជើង ស្ថាប័ន ភាសា និងវិធីចាប់ផ្តើម</string>
   <string name="wizard_step_purpose">គោលបំណង</string>
-  <string name="wizard_step_purpose_subtitle">គោលដៅការស្ទង់មតិ កញ្ចប់គោលបំណង និងកម្មវិធីរាយការណ៍</string>
   <string name="wizard_step_survey_area">តំបន់ស្ទង់មតិ</string>
-  <string name="wizard_step_survey_area_subtitle">ព្រំដែនសិក្សា និងរូបភាពផែនទីមូលដ្ឋានក្រៅបណ្ដាញ/គេហទំព័រ</string>
   <string name="wizard_step_map_features">ធាតុផែនទី</string>
-  <string name="wizard_step_map_features_subtitle">ស្រទាប់ផែនទីចម្បង ក្បាលដីសំណាក ឬធាតុដែលបាននាំចូល</string>
   <string name="wizard_step_forms">សំណុំបែបបទ</string>
-  <string name="wizard_step_forms_subtitle">កម្រងសំណួរ គោលគំនិតបណ្ណាល័យ និងការផ្គូផ្គងការនាំចេញ</string>
   <string name="wizard_step_sharing">ការចែករំលែក</string>
-  <string name="wizard_step_sharing_subtitle">សិទ្ធិចូលប្រើ អធិបតេយ្យភាពទិន្នន័យ CARE និងការត្រៀមខ្លួនសម្រាប់ផលប៉ះពាល់</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">ដាក់ឈ្មោះការស្ទង់មតិរបស់អ្នក ជ្រើសរើសស្ថាប័នដែលដំណើរការវា កំណត់ភាសា និងជ្រើសរើសរបៀបដែលអ្នកចង់ចាប់ផ្តើម។</string>
@@ -487,17 +477,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">ការស្ទង់មតិនៅទីវាល</string>
-  <string name="wizard_mode_field_survey_summary">ការប្រមូលទិន្នន័យនៅទីវាលលើទូរស័ព្ទ ក្រៅបណ្ដាញ/តាមអ៊ីនធឺណិត ដោយអ្នកប្រមូលទិន្នន័យនៅនឹងកន្លែង។</string>
   <string name="wizard_mode_visual_classification">ការចាត់ថ្នាក់តាមរូបភាព</string>
-  <string name="wizard_mode_visual_classification_summary">ការចាត់ថ្នាក់ក្បាលដីសំណាកតាមរូបភាពនៅការិយាល័យ លើរូបភាពផ្កាយរណប និងផែនទីមូលដ្ឋាន។</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">ទាំងពីរ</string>
-  <string name="wizard_mode_both_summary">ការរួមបញ្ចូលគ្នានៃការចាត់ថ្នាក់តាមរូបភាពនៅការិយាល័យ និងការប្រមូលទិន្នន័យនៅទីវាលលើទូរស័ព្ទ។</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">បង្ហាញសំណុំបែបបទ និងស្រទាប់ទាំងអស់</string>
   <string name="wizard_hide_forms_and_layers">លាក់សំណុំបែបបទ និងស្រទាប់</string>
-  <string name="wizard_add_another_form">បន្ថែមសំណុំបែបបទមួយទៀត</string>
   <string name="wizard_add_form">បន្ថែមសំណុំបែបបទ</string>
   <string name="wizard_untitled_form">សំណុំបែបបទគ្មានចំណងជើង</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -530,7 +516,6 @@
   <string name="wizard_readiness_mapped">បានផ្គូផ្គង %1$d/%2$d</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">គោលការណ៍ CARE និងអធិបតេយ្យភាពទិន្នន័យជនជាតិដើមភាគតិច / សហគមន៍</string>
   <string name="wizard_care_applied_body">សិទ្ធិចូលប្រើដែលមានការកំណត់ ភាពមើលឃើញរវាងអ្នកប្រមូល “តែការដាក់ស្នើរបស់ខ្លួនប៉ុណ្ណោះ” និងលក្ខខណ្ឌអ្នកប្រមូលស្តីពីការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់ (FPIC) របស់ FAO កំពុងសកម្ម ដើម្បីការពារទិន្នន័យសហគមន៍ និងកម្មសិទ្ធិដីធ្លី។</string>
   <string name="wizard_care_not_applied_body">កំពុងធ្វើការជាមួយជនជាតិដើមភាគតិច សហគមន៍មូលដ្ឋាន ឬទិន្នន័យកម្មសិទ្ធិដីធ្លីដែលរសើបមែនទេ? សូមអនុវត្តលំនាំដើមអធិបតេយ្យភាព CARE និង FAO FPIC (សិទ្ធិចូលប្រើដែលមានការកំណត់ + អ្នកប្រមូលមើលឃើញតែការដាក់ស្នើរបស់ខ្លួន + លក្ខខណ្ឌយល់ព្រម FPIC)។</string>
   <!-- %1$s: the organization name. -->
@@ -539,27 +524,17 @@
   <string name="wizard_care_apply_defaults">អនុវត្តលំនាំដើម CARE</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">អត្ថប្រយោជន៍រួម</string>
-  <string name="wizard_care_collective_benefit_description">សូចនាករប្រព័ន្ធអេកូឡូស៊ី និងសហគមន៍ ប្រើគោលគំនិតបណ្ណាល័យរួម សម្រាប់ភស្តុតាងដែលសហគមន៍ជាម្ចាស់។</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">សិទ្ធិអំណាចក្នុងការគ្រប់គ្រង</string>
-  <string name="wizard_care_authority_to_control_description">សិទ្ធិចូលប្រើត្រូវបានកំណត់ ដើម្បីឱ្យអ្នកថែរក្សាសហគមន៍គ្រប់គ្រងថាអ្នកណាអាចមើល ឬប្រមូលកំណត់ត្រាស្ទង់មតិបាន។</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">ការទទួលខុសត្រូវ</string>
-  <string name="wizard_care_responsibility_description">ភាពមើលឃើញរវាងអ្នកប្រមូល ត្រូវបានកំណត់ត្រឹមការដាក់ស្នើរបស់អ្នករួមចំណែកម្នាក់ៗ បូកនឹងអ្នករៀបចំការស្ទង់មតិ។</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">ក្រមសីលធម៌</string>
-  <string name="wizard_care_ethics_description">ទិន្នន័យសហគមន៍ដែលរសើប ត្រូវបានការពារពីការបូកសរុបពីខាងក្រៅដែលមិនបានអនុម័ត។</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">ក្រមសីលធម៌ និងការការពារការបូកសរុប</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">កំណត់ត្រាកម្មសិទ្ធិដីធ្លី និងគ្រួសារនីមួយៗ មិនត្រូវបានបង្ហាញក្នុងការបូកសរុបសាធារណៈរបស់ប្រព័ន្ធឡើយ។</string>
   <string name="wizard_care_fpic">ការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់</string>
-  <string name="wizard_care_fpic_description">ត្រូវការការយល់ព្រមច្បាស់លាស់ពីអ្នកប្រមូល/អ្នកចូលរួម មុនពេលកត់ត្រាទិន្នន័យនៅទីវាល។</string>
-  <string name="wizard_care_fpic_wizard_description">អ្នកប្រមូលទិន្នន័យត្រូវតែពិនិត្យ និងទទួលយកលក្ខខណ្ឌយល់ព្រមរបស់សហគមន៍យ៉ាងច្បាស់លាស់ មុនពេលប្រមូលទិន្នន័យ។</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">គោលនយោបាយទិន្នន័យជនជាតិដើមភាគតិច CARE និង FAO</string>
   <string name="wizard_care_standard_care_fao_vggt">អភិបាលកិច្ចកម្មសិទ្ធិដីធ្លី CARE និង FAO VGGT</string>
   <string name="wizard_care_standard_care_principles">គោលការណ៍ CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">សៀវភៅណែនាំ FAO FPIC</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">គោលការណ៍ណែនាំប្រតិបត្តិការ FAO FPIC</string>
   <string name="wizard_care_criterion_met">បំពេញ</string>
   <string name="wizard_care_criterion_not_met">មិនទាន់បំពេញ</string>

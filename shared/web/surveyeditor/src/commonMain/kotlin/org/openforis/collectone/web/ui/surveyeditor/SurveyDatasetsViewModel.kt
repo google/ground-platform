@@ -94,9 +94,6 @@ data class SurveyDatasetsUiState(
   val mapLayers: List<EntityDataset>
     get() = datasets.filter { it.kind == DatasetKind.MAP_LAYER }
 
-  val dataTables: List<EntityDataset>
-    get() = datasets.filter { it.kind == DatasetKind.DATA_TABLE }
-
   fun form(key: String): SurveyEditorForm? = forms.firstOrNull { it.key == key }
 
   fun dataset(key: String): EntityDataset? = datasets.firstOrNull { it.key == key }
@@ -115,9 +112,6 @@ data class SurveyDatasetsUiState(
   fun canUndoDataset(key: String): Boolean = !isReadOnly && datasetUndoRedo[key]?.canUndo == true
 
   fun canRedoDataset(key: String): Boolean = !isReadOnly && datasetUndoRedo[key]?.canRedo == true
-
-  fun datasetIssueCount(dataset: EntityDataset): Int =
-    datasetIssues(dataset).size + if (dataset.key in generationErrors) 1 else 0
 
   fun formsUpdating(dataset: EntityDataset): List<SurveyEditorForm> = forms.filter {
     val saveTo = it.form.saveTo
@@ -377,9 +371,6 @@ suspend fun SurveyDatasetsViewModel.generateSample(datasetKey: String): SampleGe
     is DraftSampleGenerationResult.Blocked ->
       SampleGenerationOutcome.Blocked(regenerateBlockedText(result.submissions))
   }
-
-suspend fun SurveyDatasetsViewModel.regenerateSample(datasetKey: String): SampleGenerationOutcome =
-  generateSample(datasetKey)
 
 internal fun SurveyEditorUiState.toDatasetsUiState(): SurveyDatasetsUiState =
   SurveyDatasetsUiState(

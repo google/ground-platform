@@ -183,7 +183,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">Why?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">Impact summary • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -310,15 +309,12 @@
   <string name="wizard_outcome_effort_same">About the same</string>
   <string name="wizard_outcome_effort_more">More time and cost</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Error</string>
   <string name="wizard_validation_purpose_required">Select a purpose (or choose "Other" and describe your goal) to continue.</string>
   <string name="wizard_validation_other_purpose_required">Please describe the purpose of this survey to continue.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">Organization</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">Global</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">Describe the purpose of this survey *</string>
   <string name="wizard_purpose_other_placeholder">e.g., Community watershed restoration monitoring</string>
@@ -363,17 +359,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Overview</string>
-  <string name="wizard_step_overview_subtitle">Title, organization, languages, and start method</string>
   <string name="wizard_step_purpose">Purpose</string>
-  <string name="wizard_step_purpose_subtitle">Survey goal, purpose pack, and reporting programs</string>
   <string name="wizard_step_survey_area">Survey area</string>
-  <string name="wizard_step_survey_area_subtitle">Study boundary and offline/web basemap imagery</string>
   <string name="wizard_step_map_features">Map features</string>
-  <string name="wizard_step_map_features_subtitle">Primary map layer, sample plots, or imported features</string>
   <string name="wizard_step_forms">Forms</string>
-  <string name="wizard_step_forms_subtitle">Questionnaires, library concepts, and export mapping</string>
   <string name="wizard_step_sharing">Sharing</string>
-  <string name="wizard_step_sharing_subtitle">Access, CARE data sovereignty, and impact readiness</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">Name your survey, choose the organization running it, configure languages, and pick how you'd like to start.</string>
@@ -509,17 +499,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Field survey</string>
-  <string name="wizard_mode_field_survey_summary">Mobile offline/online field data collection by data collectors on the ground.</string>
   <string name="wizard_mode_visual_classification">Visual classification</string>
-  <string name="wizard_mode_visual_classification_summary">Desk-based visual classification of sample plots over satellite and basemap imagery.</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">Both</string>
-  <string name="wizard_mode_both_summary">Combined desk-based visual classification and mobile field data collection.</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Show all forms &amp; layers</string>
   <string name="wizard_hide_forms_and_layers">Hide forms &amp; layers</string>
-  <string name="wizard_add_another_form">Add another form</string>
   <string name="wizard_add_form">Add form</string>
   <string name="wizard_untitled_form">Untitled form</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -552,7 +538,6 @@
   <string name="wizard_readiness_mapped">%1$d/%2$d mapped</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">CARE Principles &amp; Indigenous / community data sovereignty</string>
   <string name="wizard_care_applied_body">Restricted access, 'Only their own submissions' peer visibility, and FAO Free, Prior and Informed Consent (FPIC) collector terms are active to protect community and tenure data.</string>
   <string name="wizard_care_not_applied_body">Working with Indigenous Peoples, local communities, or sensitive land-tenure data? Apply CARE &amp; FAO FPIC sovereignty defaults (Restricted access + Collectors see only their own submissions + FPIC consent terms).</string>
   <!-- %1$s: the organization name. -->
@@ -561,29 +546,18 @@
   <string name="wizard_care_apply_defaults">Apply CARE defaults</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">Collective Benefit</string>
-  <string name="wizard_care_collective_benefit_description">Ecosystem and community indicators use shared library concepts for community-owned evidence.</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">Authority to Control</string>
-  <string name="wizard_care_authority_to_control_description">Access is Restricted so community stewards control who can view or collect survey records.</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">Responsibility</string>
-  <string name="wizard_care_responsibility_description">Peer visibility is limited to each contributor's own submissions plus survey organizers.</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">Ethics</string>
-  <string name="wizard_care_ethics_description">Sensitive community data is protected from unapproved external aggregation.</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">Ethics &amp; Aggregate Protection</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">Individual tenure and household records are never exposed in public platform rollups.</string>
   <string name="wizard_care_fpic">Free, Prior and Informed Consent</string>
-  <string name="wizard_care_fpic_description">Explicit collector/participant consent is required before recording field data.</string>
-  <string name="wizard_care_fpic_wizard_description">Data collectors must review and accept explicit community consent terms before collecting data.</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE &amp; FAO Indigenous Data Policy</string>
   <string name="wizard_care_standard_care_fao_vggt">CARE &amp; FAO VGGT Tenure Governance</string>
   <string name="wizard_care_standard_care_principles">CARE Principles</string>
-  <string name="wizard_care_standard_fao_fpic_manual">FAO FPIC Manual</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">FAO FPIC Operational Guidelines</string>
-  <!-- Link opening the dialog that explains CARE and FPIC. -->
   <!-- Screen reader description of the icon of a CARE / FPIC criterion this survey meets. -->
   <string name="wizard_care_criterion_met">Met</string>
   <!-- Screen reader description of the warning icon of a CARE / FPIC criterion this survey doesn't meet. -->

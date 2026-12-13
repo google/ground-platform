@@ -13,26 +13,6 @@
  */
 package org.openforis.collectone.web.ui.common
 
-import org.openforis.collectone.app.ui.text.UiText
-
-/** Defaults for [openPlatformImageFilePicker]. */
-internal object PlatformImageFilePicker {
-  const val DEFAULT_MAX_DIMENSION_PX = DEFAULT_LOGO_MAX_DIMENSION_PX
-}
-
-/**
- * Outcome of picking an image file (e.g. an organization logo) with [openPlatformImageFilePicker].
- */
-sealed interface ImageFilePickResult {
-  /** The chosen image, resized and encoded as a `data:image/...;base64,...` URI. */
-  data class Picked(val fileName: String, val dataUrl: String) : ImageFilePickResult
-
-  data object Cancelled : ImageFilePickResult
-
-  /** The file couldn't be picked or decoded; [message] says why, in the user's language. */
-  data class Failed(val message: UiText) : ImageFilePickResult
-}
-
 /**
  * Picks an image file and scales it down so neither dimension exceeds [maxDimensionPx], returning a
  * compact `data:image/...;base64,...` URI. Callers should accept this type as a parameter

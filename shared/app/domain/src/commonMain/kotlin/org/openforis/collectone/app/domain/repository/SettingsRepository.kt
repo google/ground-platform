@@ -36,7 +36,4 @@ interface SettingsRepository {
   suspend fun updateMeasurementUnits(units: MeasurementUnitSystem): UserSettings
 
   suspend fun updateUploadPhotosOnWifiOnly(wifiOnly: Boolean): UserSettings
-
-  /** Clears the uploaded media cache; returns what was evicted. */
-  suspend fun evictUploadedMediaCache(): MediaCacheInfo
 }

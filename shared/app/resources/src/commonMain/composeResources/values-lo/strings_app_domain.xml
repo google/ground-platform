@@ -52,15 +52,11 @@
   <string name="domain_quota_tier_sponsored">ໄດ້ຮັບການສະໜັບສະໜູນ</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">ເມັດຕຣິກ (ha, m)</string>
-  <string name="domain_measurement_unit_system_metric_short">ເມັດຕຣິກ</string>
   <string name="domain_measurement_unit_system_imperial">ອິມພີເຣຍວ (acres, ft)</string>
-  <string name="domain_measurement_unit_system_imperial_short">ອິມພີເຣຍວ</string>
   <!-- State of the map camera relative to the GPS location. -->
   <string name="domain_location_lock_state_locked">ຈັດກາງອັດຕະໂນມັດຕາມ GPS</string>
   <string name="domain_location_lock_state_locked_3d">GPS 3D</string>
   <string name="domain_location_lock_state_panned">ເລື່ອນແຜນທີ່ແລ້ວ</string>
-  <!-- Badge shown on a map layer that comes from the survey. -->
-  <string name="domain_layer_source_type_entity_dataset">ຊັ້ນຂໍ້ມູນແບບສຳຫຼວດ</string>
   <!-- Basemap option in the map layers panel. -->
   <string name="domain_basemap_type_normal">ພູມສັນຖານ</string>
   <string name="domain_basemap_type_normal_description">ແຜນທີ່ພູມສັນຖານ ພ້ອມເສັ້ນລະດັບ, ເງົາພູ ແລະ ຖະໜົນ</string>
@@ -111,18 +107,6 @@
   <string name="domain_geometry_polygon">ຮູບຫຼາຍແຫຼ່ຽມ</string>
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">ບໍ່ມີຮູບເລຂາຄະນິດ</string>
-  <!-- Title or subtitle of a mobile app screen in the screen navigator. -->
-  <string name="domain_app_screen_sign_in_title">ເຂົ້າລະບົບ</string>
-  <string name="domain_app_screen_sign_in_subtitle">ຈຸດເຂົ້າສູ່ລະບົບດ້ວຍການຢືນຢັນຕົວຕົນ Google</string>
-  <string name="domain_app_screen_terms_of_service_title">ເງື່ອນໄຂການໃຫ້ບໍລິການ</string>
-  <string name="domain_app_screen_terms_of_service_subtitle">ການຍອມຮັບເງື່ອນໄຂການຄຸ້ມຄອງຂໍ້ມູນ ແລະ ແພລັດຟອມ</string>
-  <string name="domain_app_screen_download_survey_title">ດາວໂຫຼດແບບສຳຫຼວດ</string>
-  <string name="domain_app_screen_download_survey_subtitle">ເບິ່ງແບບສຳຫຼວດທີ່ແບ່ງປັນ ຫຼື ຊອກຫາຕາມຊື່/ສະຖານທີ່</string>
-  <string name="domain_app_screen_main_survey_title">ແບບສຳຫຼວດຫຼັກ (ແຜນທີ່ ແລະ ລາຍການ)</string>
-  <string name="domain_app_screen_main_survey_subtitle">ແຜນທີ່ແບບສຳຫຼວດ, ຊັ້ນແຜນທີ່, ແຜ່ນລຸ່ມຂອງຕຳແໜ່ງ ແລະ ການສົ່ງຂໍ້ມູນ, ລາຍການຄົ້ນຫາ ແລະ ເມນູ</string>
-  <!-- Tab: show the survey as a map or as a list. -->
-  <string name="domain_main_survey_view_mode_map">ແຜນທີ່</string>
-  <string name="domain_main_survey_view_mode_list">ລາຍການ</string>
   <!-- Lifecycle status of a library entry. -->
   <string name="domain_library_status_draft">ສະບັບຮ່າງ</string>
   <string name="domain_library_status_stable">ໝັ້ນຄົງ</string>
@@ -319,19 +303,6 @@
   <string name="domain_issue_custom_pattern_quotes">ຮູບແບບກຳນົດເອງບໍ່ສາມາດມີທັງ ' ແລະ ".</string>
   <string name="domain_issue_date_range_missing">ເລືອກວັນທີທີ່ໄວທີ່ສຸດ ຫຼື ຊ້າທີ່ສຸດ.</string>
   <string name="domain_issue_date_range_reversed">ວັນທີທີ່ໄວທີ່ສຸດບໍ່ສາມາດຢູ່ຫຼັງວັນທີທີ່ຊ້າທີ່ສຸດ.</string>
-  <!-- Form editor: summary of a map feature status rule's condition. -->
-  <string name="domain_status_rule_when_submitted">ເມື່ອສົ່ງແບບຟອມ</string>
-  <!-- %1$d: minimum number of submissions. -->
-  <plurals name="domain_status_rule_min_submissions">
-    <item quantity="other">ຢ່າງໜ້ອຍ %1$d ການສົ່ງຂໍ້ມູນ</item>
-  </plurals>
-  <string name="domain_status_rule_missing_question">ບໍ່ມີຄຳຖາມ</string>
-  <!-- Placeholder for a property name in a status rule summary when none is chosen. -->
-  <string name="domain_status_rule_property_fallback">ຄຸນສົມບັດ</string>
-  <!-- Status rule condition without a value. %1$s: question or property name; %2$s: operator (e.g. "is answered"). -->
-  <string name="domain_status_rule_condition">%1$s %2$s</string>
-  <!-- Status rule condition with a value. %1$s: question or property name; %2$s: operator (e.g. "equals"); %3$s: value. -->
-  <string name="domain_status_rule_condition_value">%1$s %2$s "%3$s"</string>
   <!-- Form editor: issues with how a form updates map features or table rows. -->
   <string name="domain_issue_save_to_target_missing">ເລືອກຊັ້ນແຜນທີ່ ຫຼື ຕາຕະລາງຂໍ້ມູນທີ່ແບບຟອມນີ້ອັບເດດ.</string>
   <!-- %1$s: ID of the deleted map layer or data table. -->
@@ -376,7 +347,6 @@
   <string name="domain_issue_status_rule_property_value_missing">ກົດສະຖານະສຳລັບຄຸນສົມບັດ "%1$s" ຕ້ອງມີຄ່າເພື່ອປຽບທຽບ.</string>
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">ຄ່າຂອງກົດສະຖານະສຳລັບຄຸນສົມບັດ "%1$s" ຕ້ອງເປັນຕົວເລກ.</string>
-  <!-- Form editor: warnings about a question's link to a standard field (concept). -->
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
   <string name="domain_warning_concept_not_in_dictionary">ເຊື່ອມໂຍງກັບ "%1$s" ເຊິ່ງບໍ່ຢູ່ໃນວັດຈະນານຸກົມຂອງແບບສຳຫຼວດນີ້.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
@@ -411,13 +381,8 @@
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">"%1$s" ຕ້ອງມີຢ່າງໜ້ອຍ %2$d ຈຸດຍອດ.</item>
   </plurals>
-  <!-- Quota and budget limits: why an action is blocked. -->
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
   <string name="domain_quota_max_surveys_per_owner">ຮອດຂີດຈຳກັດຈຳນວນແບບສຳຫຼວດສູງສຸດຕໍ່ເຈົ້າຂອງແລ້ວ (%1$d ຈາກ %2$d). ອັບເກຣດລະດັບ ຫຼື ລຶບແບບສຳຫຼວດເກົ່າ.</string>
-  <!-- %1$s: budget amount in US dollars, e.g. "$50.00". -->
-  <string name="domain_quota_org_budget_exceeded">ການສ້າງແບບສຳຫຼວດເພີ່ມອີກຈະເກີນຂີດຈຳກັດງົບປະມານລາຍເດືອນຂອງອົງກອນ (%1$s).</string>
-  <!-- %1$s: estimated cost in US dollars; %2$s: budget in US dollars. -->
-  <string name="domain_quota_survey_budget_exceeded">ຄ່າໃຊ້ຈ່າຍລາຍເດືອນໂດຍປະມານຂອງການອອກແບບແບບສຳຫຼວດ (%1$s) ເກີນຂີດຈຳກັດງົບປະມານລາຍເດືອນຂອງແບບສຳຫຼວດ (%2$s).</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">ແບບສຳຫຼວດມີ %1$d ແບບຟອມ ເກີນຂີດຈຳກັດ %2$d ສຳລັບລະດັບ %3$s.</item>
@@ -461,7 +426,6 @@
   <plurals name="domain_quota_max_submissions_per_entity">
     <item quantity="other">ຜູ້ໃຊ້ໄດ້ບັນທຶກ %1$d ການສົ່ງຂໍ້ມູນສຳລັບອົງປະກອບນີ້ ຮອດຂີດຈຳກັດ %2$d ແລ້ວ.</item>
   </plurals>
-  <!-- Notices shown after a data collector submits a form. -->
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">ສ້າງອົງປະກອບໃໝ່ "%1$s" ຜ່ານ save_to ແລ້ວ (✓ ສຳເລັດແລ້ວ)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
@@ -475,7 +439,6 @@
   <string name="domain_geometry_summary_line">ເສັ້ນ • %1$s</string>
   <!-- Geometry summary of a point map feature. %1$s: coordinates. -->
   <string name="domain_geometry_summary_point">ຈຸດ • %1$s</string>
-  <!-- PDF reports of map features and submissions. -->
   <!-- Summary of a generated PDF file. %1$d: number of pages; %2$s: file size (e.g. "14 KB"). -->
   <plurals name="domain_pdf_summary">
     <item quantity="other">%1$d ໜ້າ • %2$s</item>

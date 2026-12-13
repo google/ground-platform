@@ -52,15 +52,11 @@
   <string name="domain_quota_tier_sponsored">ឧបត្ថម្ភ</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">ម៉ែត្រ (ha, m)</string>
-  <string name="domain_measurement_unit_system_metric_short">ម៉ែត្រ</string>
   <string name="domain_measurement_unit_system_imperial">អ៊ីមភេរីយ៉ាល់ (acres, ft)</string>
-  <string name="domain_measurement_unit_system_imperial_short">អ៊ីមភេរីយ៉ាល់</string>
   <!-- State of the map camera relative to the GPS location. -->
   <string name="domain_location_lock_state_locked">GPS កំណត់កណ្ដាលស្វ័យប្រវត្តិ</string>
   <string name="domain_location_lock_state_locked_3d">GPS 3D</string>
   <string name="domain_location_lock_state_panned">បានរំកិល</string>
-  <!-- Badge shown on a map layer that comes from the survey. -->
-  <string name="domain_layer_source_type_entity_dataset">ស្រទាប់ការស្ទង់មតិ</string>
   <!-- Basemap option in the map layers panel. -->
   <string name="domain_basemap_type_normal">ភូមិសាស្ត្រ</string>
   <string name="domain_basemap_type_normal_description">ផែនទីភូមិសាស្ត្រ ជាមួយខ្សែវណ្ឌ ស្រមោលភ្នំ និងផ្លូវ</string>
@@ -111,18 +107,6 @@
   <string name="domain_geometry_polygon">ពហុកោណ</string>
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">គ្មានធរណីមាត្រ</string>
-  <!-- Title or subtitle of a mobile app screen in the screen navigator. -->
-  <string name="domain_app_screen_sign_in_title">ចូលគណនី</string>
-  <string name="domain_app_screen_sign_in_subtitle">ចំណុចចូលការផ្ទៀងផ្ទាត់ Google</string>
-  <string name="domain_app_screen_terms_of_service_title">លក្ខខណ្ឌនៃសេវាកម្ម</string>
-  <string name="domain_app_screen_terms_of_service_subtitle">ការទទួលយកអភិបាលកិច្ចទិន្នន័យ និងលក្ខខណ្ឌវេទិកា</string>
-  <string name="domain_app_screen_download_survey_title">ទាញយកការស្ទង់មតិ</string>
-  <string name="domain_app_screen_download_survey_subtitle">រុករកការស្ទង់មតិដែលបានចែករំលែក ឬស្វែងរកតាមឈ្មោះ/ទីតាំង</string>
-  <string name="domain_app_screen_main_survey_title">ការស្ទង់មតិចម្បង (ផែនទី និងបញ្ជី)</string>
-  <string name="domain_app_screen_main_survey_subtitle">ផែនទីការស្ទង់មតិ ស្រទាប់ផែនទី ផ្ទាំងខាងក្រោមនៃទីតាំង និងការដាក់ស្នើ បញ្ជីដែលអាចស្វែងរកបាន និងថតម៉ឺនុយ</string>
-  <!-- Tab: show the survey as a map or as a list. -->
-  <string name="domain_main_survey_view_mode_map">ផែនទី</string>
-  <string name="domain_main_survey_view_mode_list">បញ្ជី</string>
   <!-- Lifecycle status of a library entry. -->
   <string name="domain_library_status_draft">សេចក្តីព្រាង</string>
   <string name="domain_library_status_stable">ស្ថិរភាព</string>
@@ -319,19 +303,6 @@
   <string name="domain_issue_custom_pattern_quotes">លំនាំផ្ទាល់ខ្លួនមិនអាចមានទាំង ' និង " បានទេ។</string>
   <string name="domain_issue_date_range_missing">ជ្រើសរើសកាលបរិច្ឆេទដំបូងបំផុត ឬចុងក្រោយបំផុត។</string>
   <string name="domain_issue_date_range_reversed">កាលបរិច្ឆេទដំបូងបំផុតមិនអាចនៅក្រោយកាលបរិច្ឆេទចុងក្រោយបំផុតបានទេ។</string>
-  <!-- Form editor: summary of a map feature status rule's condition. -->
-  <string name="domain_status_rule_when_submitted">នៅពេលសំណុំបែបបទត្រូវបានដាក់ស្នើ</string>
-  <!-- %1$d: minimum number of submissions. -->
-  <plurals name="domain_status_rule_min_submissions">
-    <item quantity="other">យ៉ាងហោចណាស់ %1$d ការដាក់ស្នើ</item>
-  </plurals>
-  <string name="domain_status_rule_missing_question">ខ្វះសំណួរ</string>
-  <!-- Placeholder for a property name in a status rule summary when none is chosen. -->
-  <string name="domain_status_rule_property_fallback">លក្ខណៈសម្បត្តិ</string>
-  <!-- Status rule condition without a value. %1$s: question or property name; %2$s: operator (e.g. "is answered"). -->
-  <string name="domain_status_rule_condition">%1$s %2$s</string>
-  <!-- Status rule condition with a value. %1$s: question or property name; %2$s: operator (e.g. "equals"); %3$s: value. -->
-  <string name="domain_status_rule_condition_value">%1$s %2$s "%3$s"</string>
   <!-- Form editor: issues with how a form updates map features or table rows. -->
   <string name="domain_issue_save_to_target_missing">ជ្រើសរើសស្រទាប់ផែនទី ឬតារាងទិន្នន័យដែលសំណុំបែបបទនេះធ្វើបច្ចុប្បន្នភាព។</string>
   <!-- %1$s: ID of the deleted map layer or data table. -->
@@ -376,7 +347,6 @@
   <string name="domain_issue_status_rule_property_value_missing">ច្បាប់ស្ថានភាពសម្រាប់លក្ខណៈសម្បត្តិ "%1$s" ត្រូវការតម្លៃសម្រាប់ប្រៀបធៀប។</string>
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">តម្លៃច្បាប់ស្ថានភាពសម្រាប់លក្ខណៈសម្បត្តិ "%1$s" ត្រូវតែជាលេខ។</string>
-  <!-- Form editor: warnings about a question's link to a standard field (concept). -->
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
   <string name="domain_warning_concept_not_in_dictionary">បានភ្ជាប់ទៅ "%1$s" ដែលមិនមានក្នុងវចនានុក្រមរបស់ការស្ទង់មតិនេះ។</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
@@ -411,13 +381,8 @@
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">"%1$s" ត្រូវការយ៉ាងហោចណាស់ %2$d ចំណុចកំពូល។</item>
   </plurals>
-  <!-- Quota and budget limits: why an action is blocked. -->
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
   <string name="domain_quota_max_surveys_per_owner">បានដល់ដែនកំណត់ការស្ទង់មតិអតិបរមាក្នុងម្ចាស់ម្នាក់ (%1$d នៃ %2$d)។ សូមដំឡើងកម្រិត ឬលុបការស្ទង់មតិចាស់ៗ។</string>
-  <!-- %1$s: budget amount in US dollars, e.g. "$50.00". -->
-  <string name="domain_quota_org_budget_exceeded">ការបង្កើតការស្ទង់មតិមួយទៀតនឹងលើសពីពិដានថវិកាប្រចាំខែរបស់ស្ថាប័ន (%1$s)។</string>
-  <!-- %1$s: estimated cost in US dollars; %2$s: budget in US dollars. -->
-  <string name="domain_quota_survey_budget_exceeded">ថ្លៃដើមប្រចាំខែប៉ាន់ស្មាននៃការរចនាការស្ទង់មតិ (%1$s) លើសពីពិដានថវិកាប្រចាំខែរបស់ការស្ទង់មតិ (%2$s)។</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">ការស្ទង់មតិមាន %1$d សំណុំបែបបទ ដែលលើសពីដែនកំណត់ %2$d សម្រាប់កម្រិត %3$s។</item>
@@ -461,7 +426,6 @@
   <plurals name="domain_quota_max_submissions_per_entity">
     <item quantity="other">អ្នកប្រើបានកត់ត្រា %1$d ការដាក់ស្នើសម្រាប់ធាតុនេះ ដែលដល់ដែនកំណត់ %2$d។</item>
   </plurals>
-  <!-- Notices shown after a data collector submits a form. -->
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">បានបង្កើតធាតុថ្មី "%1$s" តាមរយៈ save_to (✓ បានបញ្ចប់)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
@@ -475,7 +439,6 @@
   <string name="domain_geometry_summary_line">បន្ទាត់ • %1$s</string>
   <!-- Geometry summary of a point map feature. %1$s: coordinates. -->
   <string name="domain_geometry_summary_point">ចំណុច • %1$s</string>
-  <!-- PDF reports of map features and submissions. -->
   <!-- Summary of a generated PDF file. %1$d: number of pages; %2$s: file size (e.g. "14 KB"). -->
   <plurals name="domain_pdf_summary">
     <item quantity="other">%1$d ទំព័រ • %2$s</item>

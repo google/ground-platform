@@ -65,18 +65,6 @@ class UpdateOrganizationUseCase(private val organizationRepository: Organization
     organizationRepository.updateOrganization(organizationId) { it.copy(quotaLimits = limits) }
 
   /**
-   * Updates the platform-wide [OrganizationCreationPolicy] on [organizationId] (only honored on the
-   * synthetic `"All users"` organization).
-   */
-  suspend fun setOrganizationCreationPolicy(
-    organizationId: String,
-    policy: OrganizationCreationPolicy,
-  ): Organization? =
-    organizationRepository.updateOrganization(organizationId) {
-      it.copy(organizationCreationPolicy = policy)
-    }
-
-  /**
    * Atomically updates both quota [limits] and, when [creationPolicy] is non-null, the platform
    * [OrganizationCreationPolicy] on [organizationId].
    */

@@ -23,9 +23,7 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
-import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.SyncCoordinator
-import org.openforis.collectone.app.data.sync.rebaseRecords
 import org.openforis.collectone.app.data.sync.requeueRejected
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
@@ -89,29 +87,7 @@ class OutboxSyncRepositoryImpl(
     data class Failed(val error: DomainError) : SaveOutcome
   }
 
-  override suspend fun retryRecord(surveyId: String, entityId: String, submissionId: String?): Int =
-    requeue {
-      it.isFor(surveyId, entityId, submissionId)
-    }
-
   override suspend fun retryRejected(surveyId: String): Int = requeue { it.isInSurvey(surveyId) }
-
-  override suspend fun discardRejected(
-    surveyId: String,
-    entityId: String,
-    submissionId: String?,
-  ): Int = store.transaction {
-    val discarded =
-      outbox().filter {
-        it.state == OutboxState.REJECTED && it.isFor(surveyId, entityId, submissionId)
-      }
-    if (discarded.isNotEmpty()) {
-      val ids = discarded.map { it.mutationId }.toSet()
-      putOutbox(outbox().filterNot { it.mutationId in ids })
-      rebaseRecords(discarded)
-    }
-    discarded.size
-  }
 
   private suspend fun requeue(matches: (PendingMutation) -> Boolean): Int {
     val count = store.transaction { requeueRejected(matches).size }
@@ -125,14 +101,4 @@ class OutboxSyncRepositoryImpl(
       is MutationTarget.Survey -> t.surveyId == surveyId
       else -> false
     }
-
-  private fun PendingMutation.isFor(
-    surveyId: String,
-    entityId: String,
-    submissionId: String?,
-  ): Boolean =
-    target == MutationTarget.Data(surveyId) &&
-      recordKey ==
-        if (submissionId != null) Rebaser.submissionKey(submissionId)
-        else Rebaser.entityKey(entityId)
 }

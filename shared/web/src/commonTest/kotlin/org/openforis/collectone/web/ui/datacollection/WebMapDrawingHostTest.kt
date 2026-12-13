@@ -29,6 +29,7 @@ import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.UnfinishedMapDrawing
 import org.openforis.collectone.ui.mapDrawingVertices
 import org.openforis.collectone.ui.setMapDrawingVertices
+import org.openforis.collectone.ui.undoMapDrawingVertex
 import org.openforis.collectone.ui.unfinishedMapDrawing
 
 /** The web dashboard's draw-on-map host and the form geometry helpers around it. */
@@ -72,7 +73,7 @@ class WebMapDrawingHostTest {
   @Test
   fun clicks_areIgnoredWhileNothingIsBeingDrawn() {
     host.addVertex(LatLng(-1.0, 36.0))
-    host.undoVertex()
+    assertFalse(host.undoDrawingStep())
     host.cancelDrawing()
 
     assertFalse(host.isDrawing)
@@ -114,7 +115,7 @@ class WebMapDrawingHostTest {
     host.addVertex(a)
     host.addVertex(b)
     host.addVertex(c)
-    host.undoVertex()
+    controller.undoMapDrawingVertex(polygon, MapDrawingKind.POLYGON)
 
     assertTrue(host.isDrawing)
     assertEquals(MapDrawingKind.POLYGON, host.draftGeometry?.kind)
@@ -170,7 +171,7 @@ class WebMapDrawingHostTest {
     assertFalse(host.isRingClosed)
     assertEquals(listOf(a, b, c), host.draftGeometry?.vertices)
     assertFalse(host.undoDrawingStep())
-    host.undoVertex()
+    controller.undoMapDrawingVertex(polygon, MapDrawingKind.POLYGON)
     assertEquals(listOf(a, b), host.draftGeometry?.vertices)
   }
 
@@ -298,7 +299,7 @@ class WebMapDrawingHostTest {
     assertNull(unfinished())
 
     // Reopening it holds back submitting again; cancelling ends that.
-    host.undoVertex()
+    assertTrue(host.undoDrawingStep())
     assertEquals(UnfinishedMapDrawing(polygon, MapDrawingKind.POLYGON), unfinished())
     host.cancelDrawing()
     assertFalse(host.isDrawingUnfinished)

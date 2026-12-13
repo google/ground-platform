@@ -24,8 +24,6 @@ import kotlinx.coroutines.cancel
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -81,22 +79,6 @@ class OutboxSyncRepositoryImplTest {
       notBefore = ofEpochSecond(100L, 0L),
     )
 
-  private fun submissionEdit(id: String, surveyId: String, submissionId: String) =
-    PendingMutation(
-      mutationId = id,
-      clientSeq = 2L,
-      target = MutationTarget.Data(surveyId),
-      recordKey = Rebaser.submissionKey(submissionId),
-      payload =
-        MutationPayload.Data(
-          DataMutation(
-            submission_mutation =
-              SubmissionMutation(submission_id = submissionId, upsert = SubmissionRecord())
-          )
-        ),
-      state = OutboxState.REJECTED,
-    )
-
   private fun surveyEdit(id: String, surveyId: String) =
     PendingMutation(
       mutationId = id,
@@ -114,46 +96,6 @@ class OutboxSyncRepositoryImplTest {
   private fun outbox() = runNow { store.transaction { outbox() } }.associateBy { it.mutationId }
 
   @Test
-  fun retryRecord_requeuesTheRecordsRejectedMutationAndClearsItsFailure() {
-    givenOutbox(
-      entityEdit("m1", "s1", "e1", OutboxState.REJECTED),
-      entityEdit("m2", "s1", "e2", OutboxState.REJECTED),
-    )
-
-    val count = runNow { repository.retryRecord("s1", "e1", submissionId = null) }
-
-    assertEquals(1, count)
-    val requeued = outbox().getValue("m1")
-    assertEquals(OutboxState.QUEUED, requeued.state)
-    assertEquals(0, requeued.attempts)
-    assertEquals(null, requeued.lastError)
-    assertEquals(null, requeued.notBefore)
-    assertEquals(OutboxState.REJECTED, outbox().getValue("m2").state)
-  }
-
-  @Test
-  fun retryRecord_withASubmissionId_matchesTheSubmissionNotTheFeature() {
-    givenOutbox(
-      entityEdit("m1", "s1", "e1", OutboxState.REJECTED),
-      submissionEdit("m2", "s1", "sub1"),
-    )
-
-    val count = runNow { repository.retryRecord("s1", "e1", submissionId = "sub1") }
-
-    assertEquals(1, count)
-    assertEquals(OutboxState.REJECTED, outbox().getValue("m1").state)
-    assertEquals(OutboxState.QUEUED, outbox().getValue("m2").state)
-  }
-
-  @Test
-  fun retryRecord_ignoresMutationsThatWerentRejected() {
-    givenOutbox(entityEdit("m1", "s1", "e1", OutboxState.RETRYING))
-
-    assertEquals(0, runNow { repository.retryRecord("s1", "e1", submissionId = null) })
-    assertEquals(OutboxState.RETRYING, outbox().getValue("m1").state)
-  }
-
-  @Test
   fun retryRejected_requeuesTheSurveysDataAndDefinitionButNotOtherSurveys() {
     givenOutbox(
       entityEdit("m1", "s1", "e1", OutboxState.REJECTED),
@@ -169,28 +111,6 @@ class OutboxSyncRepositoryImplTest {
     assertEquals(OutboxState.REJECTED, states["m3"])
     // Requeued, then dropped by the rebase as a no-op: the store holds no base for survey s1.
     assertEquals(null, states["m2"])
-  }
-
-  @Test
-  fun discardRejected_dropsOnlyTheRecordsRejectedMutations() {
-    givenOutbox(
-      entityEdit("m1", "s1", "e1", OutboxState.REJECTED),
-      entityEdit("m2", "s1", "e1", OutboxState.QUEUED),
-      entityEdit("m3", "s1", "e2", OutboxState.REJECTED),
-    )
-
-    val count = runNow { repository.discardRejected("s1", "e1", submissionId = null) }
-
-    assertEquals(1, count)
-    assertEquals(setOf("m2", "m3"), outbox().keys)
-  }
-
-  @Test
-  fun discardRejected_withNothingRejected_changesNothing() {
-    givenOutbox(entityEdit("m1", "s1", "e1", OutboxState.QUEUED))
-
-    assertEquals(0, runNow { repository.discardRejected("s1", "e1", submissionId = null) })
-    assertEquals(setOf("m1"), outbox().keys)
   }
 
   private val onlineRepository by lazy {

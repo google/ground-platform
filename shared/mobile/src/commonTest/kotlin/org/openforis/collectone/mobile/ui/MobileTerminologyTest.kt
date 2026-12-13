@@ -19,13 +19,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_pdf_share_title_map_feature
-import org.openforis.collectone.app.resources.domain_layer_source_type_entity_dataset
 import org.openforis.collectone.app.ui.datacollection.awaitUiState
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.app.ui.text.badgeLabelRes
 import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 
@@ -73,15 +70,6 @@ class MobileTerminologyTest {
   }
 
   // --- No "entity" ---
-
-  @Test
-  fun entityDatasetLayerBadge_saysSurveyLayer() {
-    // Its English text, "Survey Layer", is checked in shared/app's DomainStringsParityTest.
-    assertEquals(
-      Res.string.domain_layer_source_type_entity_dataset,
-      LayerSourceType.ENTITY_DATASET.badgeLabelRes,
-    )
-  }
 
   @Test
   fun mapLayerTexts_doNotSayEntity() {

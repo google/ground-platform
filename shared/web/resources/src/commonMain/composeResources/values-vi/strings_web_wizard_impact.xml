@@ -175,7 +175,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">Tại sao?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">Tóm tắt tác động • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -298,15 +297,12 @@
   <string name="wizard_outcome_effort_same">Gần như tương đương</string>
   <string name="wizard_outcome_effort_more">Nhiều thời gian và chi phí hơn</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Lỗi</string>
   <string name="wizard_validation_purpose_required">Chọn một mục đích (hoặc chọn "Khác" và mô tả mục tiêu của bạn) để tiếp tục.</string>
   <string name="wizard_validation_other_purpose_required">Vui lòng mô tả mục đích của khảo sát này để tiếp tục.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">Tổ chức</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">Chung</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">Mô tả mục đích của khảo sát này *</string>
   <string name="wizard_purpose_other_placeholder">VD: Giám sát phục hồi lưu vực do cộng đồng thực hiện</string>
@@ -349,17 +345,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Tổng quan</string>
-  <string name="wizard_step_overview_subtitle">Tiêu đề, tổ chức, ngôn ngữ và cách bắt đầu</string>
   <string name="wizard_step_purpose">Mục đích</string>
-  <string name="wizard_step_purpose_subtitle">Mục tiêu khảo sát, gói mục đích và chương trình báo cáo</string>
   <string name="wizard_step_survey_area">Khu vực khảo sát</string>
-  <string name="wizard_step_survey_area_subtitle">Ranh giới nghiên cứu và hình ảnh bản đồ nền ngoại tuyến/web</string>
   <string name="wizard_step_map_features">Đối tượng bản đồ</string>
-  <string name="wizard_step_map_features_subtitle">Lớp bản đồ chính, lô mẫu hoặc đối tượng được nhập</string>
   <string name="wizard_step_forms">Biểu mẫu</string>
-  <string name="wizard_step_forms_subtitle">Bảng câu hỏi, khái niệm thư viện và ánh xạ xuất dữ liệu</string>
   <string name="wizard_step_sharing">Chia sẻ</string>
-  <string name="wizard_step_sharing_subtitle">Quyền truy cập, chủ quyền dữ liệu CARE và mức độ sẵn sàng về tác động</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">Đặt tên cho khảo sát, chọn tổ chức thực hiện, cấu hình ngôn ngữ và chọn cách bạn muốn bắt đầu.</string>
@@ -487,17 +477,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Khảo sát thực địa</string>
-  <string name="wizard_mode_field_survey_summary">Người thu thập dữ liệu thu thập dữ liệu thực địa trên di động, ngoại tuyến/trực tuyến, tại hiện trường.</string>
   <string name="wizard_mode_visual_classification">Phân loại trực quan</string>
-  <string name="wizard_mode_visual_classification_summary">Phân loại trực quan lô mẫu tại văn phòng dựa trên hình ảnh vệ tinh và bản đồ nền.</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">Cả hai</string>
-  <string name="wizard_mode_both_summary">Kết hợp phân loại trực quan tại văn phòng và thu thập dữ liệu thực địa trên di động.</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Hiện tất cả biểu mẫu &amp; lớp</string>
   <string name="wizard_hide_forms_and_layers">Ẩn biểu mẫu &amp; lớp</string>
-  <string name="wizard_add_another_form">Thêm biểu mẫu khác</string>
   <string name="wizard_add_form">Thêm biểu mẫu</string>
   <string name="wizard_untitled_form">Biểu mẫu chưa đặt tên</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -530,7 +516,6 @@
   <string name="wizard_readiness_mapped">Đã ánh xạ %1$d/%2$d</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">Nguyên tắc CARE &amp; chủ quyền dữ liệu của người bản địa / cộng đồng</string>
   <string name="wizard_care_applied_body">Quyền truy cập Hạn chế, chế độ hiển thị 'Chỉ bài gửi của chính họ' giữa những người thu thập và điều khoản về Đồng thuận tự nguyện, trước và được thông tin đầy đủ (FPIC) của FAO dành cho người thu thập dữ liệu đang được áp dụng để bảo vệ dữ liệu cộng đồng và quyền sử dụng đất.</string>
   <string name="wizard_care_not_applied_body">Bạn đang làm việc với người bản địa, cộng đồng địa phương hoặc dữ liệu nhạy cảm về quyền sử dụng đất? Hãy áp dụng mặc định về chủ quyền CARE &amp; FPIC của FAO (Quyền truy cập Hạn chế + Người thu thập dữ liệu chỉ xem bài gửi của chính họ + Điều khoản đồng thuận FPIC).</string>
   <!-- %1$s: the organization name. -->
@@ -539,27 +524,17 @@
   <string name="wizard_care_apply_defaults">Áp dụng mặc định CARE</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">Lợi ích tập thể</string>
-  <string name="wizard_care_collective_benefit_description">Các chỉ số hệ sinh thái và cộng đồng sử dụng khái niệm thư viện dùng chung cho bằng chứng thuộc sở hữu của cộng đồng.</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">Quyền kiểm soát</string>
-  <string name="wizard_care_authority_to_control_description">Quyền truy cập ở chế độ Hạn chế để người quản lý cộng đồng kiểm soát ai có thể xem hoặc thu thập bản ghi khảo sát.</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">Trách nhiệm</string>
-  <string name="wizard_care_responsibility_description">Mỗi người đóng góp chỉ xem được bài gửi của chính mình, cùng với người tổ chức khảo sát.</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">Đạo đức</string>
-  <string name="wizard_care_ethics_description">Dữ liệu cộng đồng nhạy cảm được bảo vệ khỏi việc tổng hợp bên ngoài khi chưa được phê duyệt.</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">Đạo đức &amp; Bảo vệ dữ liệu tổng hợp</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">Hồ sơ cá nhân về quyền sử dụng đất và hộ gia đình không bao giờ bị lộ trong các tổng hợp công khai của nền tảng.</string>
   <string name="wizard_care_fpic">Đồng thuận tự nguyện, trước và được thông tin đầy đủ</string>
-  <string name="wizard_care_fpic_description">Cần có sự đồng thuận rõ ràng của người thu thập/người tham gia trước khi ghi lại dữ liệu thực địa.</string>
-  <string name="wizard_care_fpic_wizard_description">Người thu thập dữ liệu phải xem xét và chấp nhận các điều khoản đồng thuận rõ ràng của cộng đồng trước khi thu thập dữ liệu.</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">Chính sách dữ liệu người bản địa của CARE &amp; FAO</string>
   <string name="wizard_care_standard_care_fao_vggt">Quản trị quyền sử dụng đất theo VGGT của CARE &amp; FAO</string>
   <string name="wizard_care_standard_care_principles">Nguyên tắc CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">Sổ tay FPIC của FAO</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">Hướng dẫn vận hành FPIC của FAO</string>
   <string name="wizard_care_criterion_met">Đạt</string>
   <string name="wizard_care_criterion_not_met">Chưa đạt</string>

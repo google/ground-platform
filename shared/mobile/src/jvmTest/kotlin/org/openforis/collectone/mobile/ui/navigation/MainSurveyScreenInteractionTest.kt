@@ -132,8 +132,6 @@ class MainSurveyScreenInteractionTest {
         object : MobileWorkbenchHooks {
           override fun onSurveyActivated(surveyId: String) = Unit
 
-          override fun cycleEntitySyncStatus(entityId: String) = Unit
-
           override fun cycleSubmissionSyncStatus(submissionId: String) = Unit
 
           override fun retryFailedUploads() {

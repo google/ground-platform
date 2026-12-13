@@ -35,10 +35,6 @@ class PlaceRepositoryImpl(
 
   override suspend fun getLocalPlaces(): List<SurveyPlaceItem> = store.transaction { places() }
 
-  override suspend fun setLocalPlaces(places: List<SurveyPlaceItem>) {
-    store.transaction { putPlaces(places) }
-  }
-
   override fun searchRemotePlaces(
     surveyId: String,
     query: String,

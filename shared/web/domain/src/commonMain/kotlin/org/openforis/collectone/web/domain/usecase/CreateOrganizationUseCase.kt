@@ -43,7 +43,6 @@ class CreateOrganizationUseCase(
     name: String,
     description: String,
     isListed: Boolean,
-    @Suppress("UNUSED_PARAMETER") existingOrganizations: List<Organization> = emptyList(),
     organizationType: OrganizationType? = null,
     countryCode: String? = null,
   ): Organization {

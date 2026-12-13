@@ -38,7 +38,6 @@ import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
  */
 @Immutable
 data class ChoiceOptionColorStyle(
-  val choiceColor: Color,
   val containerColor: Color,
   val borderColor: Color,
   val borderWidth: Dp,
@@ -162,7 +161,6 @@ object ChoiceImageRegistry {
       }
     val secondaryContentColor = contentColor.copy(alpha = 0.78f)
     return ChoiceOptionColorStyle(
-      choiceColor = opaqueChoice,
       containerColor = containerColor,
       borderColor = borderColor,
       borderWidth = borderWidth,

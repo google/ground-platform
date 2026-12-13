@@ -49,7 +49,7 @@ class DashboardViewModelTest {
     assertTrue(f.surveysState.signedInUserOrganizations.isNotEmpty())
     assertEquals(9, f.uploadsState.allMutationsSorted.size)
     assertEquals(4, f.uploadsState.outboxMutationCount)
-    assertEquals(5, f.uploadsState.uploadedMutationCount)
+    assertEquals(5, f.uploadsState.uploadedMutations.size)
   }
 
   @Test
@@ -357,9 +357,9 @@ class DashboardViewModelTest {
   }
 
   @Test
-  fun detailsPanel_togglesAndFollowsExplicitChanges() {
+  fun detailsPanel_followsExplicitChanges() {
     val f = DashboardFixture()
-    f.viewModel.toggleDetailsPanel()
+    f.viewModel.collapseDetailsPanel()
     assertFalse(f.uiState.layout.isDetailsPanelExpanded)
     f.viewModel.expandDetailsPanel()
     assertTrue(f.uiState.layout.isDetailsPanelExpanded)

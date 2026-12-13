@@ -124,8 +124,6 @@ private suspend fun inflateRawInBrowser(compressed: ByteArray): ByteArray? =
     }
   }
 
-internal actual val isPlatformTextFilePickerAvailable: Boolean = true
-
 actual fun openPlatformTextFilePicker(
   accept: String,
   onResult: (TextFilePickResult) -> Unit,

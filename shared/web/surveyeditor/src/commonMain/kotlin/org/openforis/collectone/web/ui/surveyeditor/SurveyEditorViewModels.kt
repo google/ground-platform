@@ -18,7 +18,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.job
-import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
@@ -85,18 +84,10 @@ data class SurveyEditorViewModels(
     section: SurveyEditorSection? = null,
   ) = editor.replaceWorkingDraft(transform, section)
 
-  suspend fun saveWorkingDraftNow(): SurveyEditorDraft? = editor.saveWorkingDraftNow()
-
-  fun updateForm(formKey: String, transform: (EditorForm) -> EditorForm) =
-    editor.updateForm(formKey, transform)
-
   fun syncDatasetsLinkedToForm(formKey: String) = editor.syncDatasetsLinkedToForm(formKey)
 
   suspend fun generateSample(datasetKey: String): SampleGenerationOutcome =
     datasets.generateSample(datasetKey)
-
-  suspend fun regenerateSample(datasetKey: String): SampleGenerationOutcome =
-    datasets.regenerateSample(datasetKey)
 
   /** Cancels the coroutine scopes owned by every ViewModel in this bundle. */
   fun dispose() {

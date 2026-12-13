@@ -66,8 +66,6 @@ data class OrganizationLibrary(
 
   fun purposePack(id: String): PurposePack? = purposePacks.firstOrNull { it.id == id }
 
-  fun exportProfile(id: String): ExportProfile? = exportProfiles.firstOrNull { it.id == id }
-
   /**
    * This library with each template's version increased when its title, description, or form
    * differs from the same template in [previous] (versions never go back). See `TemplateVersioning`

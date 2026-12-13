@@ -118,8 +118,6 @@
   <string name="web_no_description_yet">Chưa có mô tả.</string>
   <string name="web_public_data">Dữ liệu công khai</string>
   <string name="web_private_submissions">Bài gửi riêng tư</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">Đang mở</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">Dữ liệu này đã được sử dụng chưa?</string>
   <string name="web_collect_data">Thu thập dữ liệu</string>
@@ -145,13 +143,10 @@
   <string name="web_survey_has_no_forms">Khảo sát này chưa có biểu mẫu nào.</string>
   <string name="web_no_forms_available_on_web">Không có biểu mẫu nào trong khảo sát này dùng được trên web.</string>
   <string name="web_qr_code">Mã QR</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">Thao tác khác với %1$s</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Dữ liệu</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Lịch sử</string>
-  <string name="web_back_to_submissions">Quay lại bài gửi</string>
   <string name="web_more_submission_actions">Thao tác khác với bài gửi</string>
   <string name="web_close_form">Đóng biểu mẫu</string>
   <string name="web_sign_in">Đăng nhập</string>
@@ -195,9 +190,6 @@
   <string name="web_expand_column_group">Mở rộng %1$d cột %2$s</string>
   <string name="web_collapse_column_group">Thu gọn %1$d cột %2$s</string>
   <string name="web_entity_tab_risk_analysis">Phân tích rủi ro</string>
-  <string name="web_table_whisp_expand">Hiển thị các cột Whisp (%1$d)</string>
-  <string name="web_table_whisp_collapse">Thu gọn các cột Whisp</string>
-  <string name="web_table_whisp_fields_count">%1$d trường Whisp</string>
   <string name="web_discard_form_title">Hủy bỏ các câu trả lời biểu mẫu?</string>
   <string name="web_discard_form_message">Bạn đang điền biểu mẫu. Rời khỏi ngay bây giờ sẽ hủy bỏ mọi câu trả lời chưa được lưu.</string>
   <string name="web_discard_form_confirm">Hủy bỏ</string>

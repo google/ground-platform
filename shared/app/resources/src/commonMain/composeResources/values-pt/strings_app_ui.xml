@@ -110,14 +110,6 @@
   <string name="app_geo_id_label">GeoID: %1$s</string>
   <!-- Fallback title of a data collection form that has no title. -->
   <string name="app_data_collection_form_fallback_title">Formulário de coleta de dados</string>
-  <!-- Form context banner for a submission without a map feature. %1$s = GPS coordinates. -->
-  <string name="app_standalone_field_log_with_location">Registro de campo avulso • %1$s</string>
-  <!-- Form context banner prompting to pick a map feature. %1$s = map feature type (e.g. Coffee parcel), %2$s = map layer name or “Required”. -->
-  <string name="app_select_target_with_dataset">Selecionar %1$s (%2$s)</string>
-  <!-- Fallback name of a map feature type when the form doesn't define one. -->
-  <string name="app_target_type_fallback">Elemento</string>
-  <!-- Marks a step or field as required. -->
-  <string name="app_required">Obrigatório</string>
   <!-- Title of the screen shown after a form is submitted. -->
   <string name="app_submission_saved_title">Coleta de dados concluída</string>
   <!-- Body of the screen shown after a form is submitted: the data is stored locally and uploads on its own. -->
@@ -143,22 +135,7 @@
   <!-- Empty search result. %1$s = map layer name in lowercase. -->
   <string name="app_no_matching_dataset">Nenhum resultado encontrado em %1$s.</string>
   <string name="app_no_dataset_items_yet">Ainda não há %1$s.</string>
-  <!-- Button to continue the form with the selected map feature. %1$s = map feature name. -->
-  <string name="app_continue_with_entity">Continuar com %1$s</string>
-  <!-- Disabled button label. %1$s = map feature type in lowercase. -->
-  <string name="app_select_target_to_continue">Selecione um item do tipo %1$s para continuar</string>
-  <!-- Number of submissions for a map feature. -->
-  <plurals name="app_submission_count">
-    <item quantity="one">%1$d submissão</item>
-    <item quantity="many">%1$d submissões</item>
-    <item quantity="other">%1$d submissões</item>
-  </plurals>
-  <!-- Badge on the selected map feature option. -->
-  <string name="app_selected_check">Selecionado ✓</string>
-  <!-- Chip label to select a map feature option. -->
-  <string name="app_select">Selecionar</string>
   <!-- Badge: data was already collected for this map feature. -->
-  <string name="app_completed">Concluído</string>
   <string name="app_public_data_banner">Pesquisa de dados públicos: qualquer pessoa pode ver respostas, fotos e localizações. Não inclua informações pessoais ou sensíveis.</string>
   <!-- Title of the consent dialog for a public data survey. -->
   <string name="app_consent_public_title">Os dados desta pesquisa são públicos</string>
@@ -195,7 +172,6 @@
   <!-- Field label: the map feature's GeoID registry identifier. -->
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
-  <string name="app_details_properties">Propriedades</string>
   <string name="app_details_other_properties">Outras propriedades</string>
   <string name="app_details_show_all_properties">Mostrar tudo (%1$d)</string>
   <string name="app_details_show_fewer_properties">Mostrar menos</string>
@@ -209,20 +185,8 @@
   <string name="app_share_pdf">Compartilhar PDF</string>
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">Ver PDF</string>
-  <!-- Short chip label to stop navigating to a map feature. -->
-  <string name="app_stop_navigation_short">Parar nav.</string>
   <!-- Label to start straight-line navigation to a location. -->
   <string name="app_navigate">Navegar</string>
-  <!-- Action that shows the map feature's QR code. -->
-  <string name="app_qr_code">Código QR</string>
-  <!-- Chip label: number of media uploads not yet sent. -->
-  <plurals name="app_pending_uploads">
-    <item quantity="one">%1$d envio pendente</item>
-    <item quantity="many">%1$d envios pendentes</item>
-    <item quantity="other">%1$d envios pendentes</item>
-  </plurals>
-  <!-- Chip label opening the uploads list. %1$d = number of uploads. -->
-  <string name="app_uploads_count">Envios (%1$d)</string>
   <!-- Section heading above the buttons that open data collection forms. -->
   <string name="app_collect_data">Coletar dados</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
@@ -289,8 +253,6 @@
   <string name="app_clear_search_title_case">Limpar busca</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_list_sheet">Recolher a lista para o mapa</string>
-  <!-- Accessibility label. -->
-  <string name="app_expand_list_sheet">Expandir a lista pesquisável</string>
   <!-- Accessibility label of the offline icon. -->
   <string name="app_device_offline">Dispositivo offline</string>
   <!-- %1$s = plural map feature noun in lowercase (e.g. coffee parcels, map features). -->
@@ -313,8 +275,6 @@
   <string name="app_places_heading">LUGARES</string>
   <!-- Accessibility label. -->
   <string name="app_fly_to_place">Ir até o lugar no mapa</string>
-  <!-- Chip label to stop navigating to a place. -->
-  <string name="app_stop_navigation">Parar nav.</string>
   <!-- %1$s = search query. -->
   <string name="app_no_local_layers_match">Nenhuma camada do mapa local corresponde a "%1$s". A busca de lugares não está disponível offline.</string>
   <!-- %1$s = search query. -->
@@ -323,8 +283,6 @@
   <string name="app_no_map_features_yet">Nenhuma feição do mapa ainda.</string>
   <!-- Accessibility label of the overflow menu. -->
   <string name="app_more_submission_actions">Mais ações da submissão</string>
-  <!-- Accessibility label of the share icon. -->
-  <string name="app_share_submission_pdf">Compartilhar PDF da submissão</string>
   <!-- %1$s = form version. -->
   <string name="app_schema_version">Esquema: %1$s</string>
   <!-- %1$s = name of the person who collected the data. -->
@@ -532,7 +490,6 @@
   <string name="app_unit_terabyte">TB</string>
   <string name="app_gnss_accuracy">±%1$s</string>
   <string name="app_wayfinding_badge">%1$s • %2$s</string>
-  <string name="app_risk_analysis_title">Análise de risco</string>
   <string name="app_risk_analysis_whisp_intro">Triagem de risco de desmatamento e uso da terra com tecnologia Open Foris Whisp.</string>
   <string name="app_risk_level_high">Alto risco</string>
   <string name="app_risk_level_more_info">Mais informações necessárias</string>

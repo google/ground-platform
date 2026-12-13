@@ -331,11 +331,11 @@ class CreateSurveyWizardPersistenceAndFinishTest {
       val updatedConfig = assertNotNull(updatedDataset.generator)
       assertNotNull(updatedConfig.lastRun)
       assertTrue(state.surveyEditor.isDesignStale(updatedDataset))
-      assertNull(state.surveyEditor.uiState.value.regenerateBlockedReason(updatedDataset))
+      assertNull(state.surveyEditor.datasets.uiState.value.regenerateBlockedReason(updatedDataset))
       assertIs<SamplingAreaResult.Ready>(state.surveyEditor.samplingArea(updatedConfig))
 
       // Regenerating ("Update preview") succeeds with the new count.
-      val secondOutcome = runDirect { state.surveyEditor.regenerateSample(layerKey) }
+      val secondOutcome = runDirect { state.surveyEditor.generateSample(layerKey) }
       val secondGenerated = assertIs<SampleGenerationOutcome.Generated>(secondOutcome)
       assertEquals(25, secondGenerated.plotCount)
 

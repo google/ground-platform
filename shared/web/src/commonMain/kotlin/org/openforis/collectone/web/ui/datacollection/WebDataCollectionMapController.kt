@@ -54,9 +54,6 @@ interface WebFormMapActions {
   /** Asks the web form panel to bring the question at [path] into view and highlight it. */
   fun focusFormQuestion(path: String)
 
-  /** Clears [WebFormMapUiState.focusRequest] once the form panel has handled it. */
-  fun consumeFormFocusRequest()
-
   /** Asks the main map to centre [bounds] in its visible area, zooming in at most to [maxZoom]. */
   fun requestMapFraming(bounds: LngLatBounds, maxZoom: Double)
 }
@@ -120,10 +117,6 @@ class WebDataCollectionMapController(
   override fun focusFormQuestion(path: String) {
     val token = ++focusToken
     mutableUiState.update { it.copy(focusRequest = FormFocusRequest(path, token)) }
-  }
-
-  override fun consumeFormFocusRequest() {
-    mutableUiState.update { it.copy(focusRequest = null) }
   }
 
   override fun requestMapFraming(bounds: LngLatBounds, maxZoom: Double) {

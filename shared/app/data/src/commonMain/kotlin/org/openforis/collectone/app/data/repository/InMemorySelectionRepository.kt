@@ -51,16 +51,6 @@ class InMemorySelectionRepository : SelectionRepository {
     }
   }
 
-  override fun selectCluster(clusterId: String?) {
-    mutableSelection.update { current ->
-      current.copy(
-        selectedClusterId = clusterId,
-        entityId = if (clusterId != null) null else current.entityId,
-        selectedPlace = if (clusterId != null) null else current.selectedPlace,
-      )
-    }
-  }
-
   override fun selectPlace(place: SurveyPlaceItem?) {
     mutableSelection.update { current ->
       current.copy(

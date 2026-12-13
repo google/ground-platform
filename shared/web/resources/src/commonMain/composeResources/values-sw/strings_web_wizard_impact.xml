@@ -183,7 +183,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">Kwa nini?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">Muhtasari wa athari • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -310,15 +309,12 @@
   <string name="wizard_outcome_effort_same">Karibu sawa</string>
   <string name="wizard_outcome_effort_more">Muda na gharama zaidi</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Hitilafu</string>
   <string name="wizard_validation_purpose_required">Chagua madhumuni (au chagua "Nyingine" na ueleze lengo lako) ili kuendelea.</string>
   <string name="wizard_validation_other_purpose_required">Tafadhali eleza madhumuni ya utafiti huu ili kuendelea.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">Shirika</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">Kimataifa</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">Eleza madhumuni ya utafiti huu *</string>
   <string name="wizard_purpose_other_placeholder">k.m., Ufuatiliaji wa urejeshaji wa vyanzo vya maji vya jamii</string>
@@ -363,17 +359,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Muhtasari</string>
-  <string name="wizard_step_overview_subtitle">Kichwa, shirika, lugha, na njia ya kuanza</string>
   <string name="wizard_step_purpose">Madhumuni</string>
-  <string name="wizard_step_purpose_subtitle">Lengo la utafiti, kifurushi cha madhumuni, na mipango ya kuripoti</string>
   <string name="wizard_step_survey_area">Eneo la utafiti</string>
-  <string name="wizard_step_survey_area_subtitle">Mpaka wa utafiti na taswira ya ramani ya msingi ya nje ya mtandao/wavuti</string>
   <string name="wizard_step_map_features">Vipengele vya ramani</string>
-  <string name="wizard_step_map_features_subtitle">Tabaka kuu la ramani, viwanja vya sampuli, au vipengele vilivyoletwa</string>
   <string name="wizard_step_forms">Fomu</string>
-  <string name="wizard_step_forms_subtitle">Hojaji, dhana za maktaba, na ulinganishaji wa uhamishaji</string>
   <string name="wizard_step_sharing">Kushiriki</string>
-  <string name="wizard_step_sharing_subtitle">Ufikiaji, mamlaka ya data ya CARE, na utayari wa athari</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">Ipe utafiti wako jina, chagua shirika linaloliendesha, weka lugha, na uchague jinsi ungependa kuanza.</string>
@@ -505,17 +495,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Utafiti wa uwandani</string>
-  <string name="wizard_mode_field_survey_summary">Ukusanyaji wa data uwandani kwa simu, nje ya mtandao/mtandaoni, unaofanywa na wakusanyaji data walioko eneo husika.</string>
   <string name="wizard_mode_visual_classification">Uainishaji kwa kuona</string>
-  <string name="wizard_mode_visual_classification_summary">Uainishaji kwa kuona ukiwa ofisini wa viwanja vya sampuli juu ya taswira ya setilaiti na ramani ya msingi.</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">Zote mbili</string>
-  <string name="wizard_mode_both_summary">Uainishaji kwa kuona ukiwa ofisini pamoja na ukusanyaji wa data uwandani kwa simu.</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Onyesha fomu na matabaka yote</string>
   <string name="wizard_hide_forms_and_layers">Ficha fomu na matabaka</string>
-  <string name="wizard_add_another_form">Ongeza fomu nyingine</string>
   <string name="wizard_add_form">Ongeza fomu</string>
   <string name="wizard_untitled_form">Fomu isiyo na jina</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -548,7 +534,6 @@
   <string name="wizard_readiness_mapped">%1$d/%2$d zimelinganishwa</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">Kanuni za CARE na mamlaka ya data ya Watu wa Asili / jamii</string>
   <string name="wizard_care_applied_body">Ufikiaji uliodhibitiwa, uonekanaji kwa wenzao wa 'Mawasilisho yao wenyewe pekee', na masharti ya wakusanyaji ya Ridhaa Huru, ya Awali na yenye Taarifa (FPIC) ya FAO yanatumika kulinda data ya jamii na ya umiliki wa ardhi.</string>
   <string name="wizard_care_not_applied_body">Unafanya kazi na Watu wa Asili, jamii za wenyeji, au data nyeti ya umiliki wa ardhi? Tumia chaguomsingi za mamlaka za CARE na FPIC ya FAO (Ufikiaji uliodhibitiwa + Wakusanyaji wanaona mawasilisho yao wenyewe pekee + masharti ya ridhaa ya FPIC).</string>
   <!-- %1$s: the organization name. -->
@@ -557,27 +542,17 @@
   <string name="wizard_care_apply_defaults">Tumia chaguomsingi za CARE</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">Manufaa ya Pamoja</string>
-  <string name="wizard_care_collective_benefit_description">Viashiria vya mifumo ikolojia na jamii vinatumia dhana za maktaba zinazoshirikiwa kwa ushahidi unaomilikiwa na jamii.</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">Mamlaka ya Kudhibiti</string>
-  <string name="wizard_care_authority_to_control_description">Ufikiaji umedhibitiwa ili wasimamizi wa jamii waamue nani anaweza kuona au kukusanya rekodi za utafiti.</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">Uwajibikaji</string>
-  <string name="wizard_care_responsibility_description">Uonekanaji kwa wenzao umewekewa kikomo kwa mawasilisho ya kila mchangiaji mwenyewe pamoja na waratibu wa utafiti.</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">Maadili</string>
-  <string name="wizard_care_ethics_description">Data nyeti ya jamii inalindwa dhidi ya ujumlishaji wa nje usioidhinishwa.</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">Maadili na Ulinzi wa Jumla</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">Rekodi za umiliki wa ardhi na za kaya za mtu binafsi hazionyeshwi kamwe katika muhtasari wa umma wa jukwaa.</string>
   <string name="wizard_care_fpic">Ridhaa Huru, ya Awali na yenye Taarifa</string>
-  <string name="wizard_care_fpic_description">Ridhaa ya wazi ya mkusanyaji/mshiriki inahitajika kabla ya kurekodi data ya uwandani.</string>
-  <string name="wizard_care_fpic_wizard_description">Wakusanyaji data lazima wakague na kukubali masharti ya wazi ya ridhaa ya jamii kabla ya kukusanya data.</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">Sera ya Data ya Watu wa Asili ya CARE na FAO</string>
   <string name="wizard_care_standard_care_fao_vggt">Utawala wa Umiliki wa Ardhi wa CARE na FAO VGGT</string>
   <string name="wizard_care_standard_care_principles">Kanuni za CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">Mwongozo wa FPIC wa FAO</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">Miongozo ya Utekelezaji ya FPIC ya FAO</string>
   <string name="wizard_care_criterion_met">Imetimizwa</string>
   <string name="wizard_care_criterion_not_met">Haijatimizwa</string>

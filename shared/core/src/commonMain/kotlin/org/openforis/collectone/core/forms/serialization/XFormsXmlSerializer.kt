@@ -85,20 +85,4 @@ public object XFormsXmlSerializer {
       rootElementName = rootElementName,
       prettyPrint = prettyPrint,
     )
-
-  /** Formats a [FormDef] protobuf model into a `textproto` string. */
-  public fun serializeFormDefToTextProto(formDef: FormDef): String =
-    TextProtoSerializer.serializeFormDef(formDef)
-
-  /** Parses a `textproto` string into a [FormDef] protobuf model. */
-  public fun deserializeFormDefFromTextProto(textproto: String): FormDef =
-    TextProtoSerializer.deserializeFormDef(textproto)
-
-  /** Formats a [RecordInstance] protobuf model into a `textproto` string. */
-  public fun serializeRecordInstanceToTextProto(record: RecordInstance): String =
-    TextProtoSerializer.serializeRecordInstance(record)
-
-  /** Parses a `textproto` string into a [RecordInstance] protobuf model. */
-  public fun deserializeRecordInstanceFromTextProto(textproto: String): RecordInstance =
-    TextProtoSerializer.deserializeRecordInstance(textproto)
 }

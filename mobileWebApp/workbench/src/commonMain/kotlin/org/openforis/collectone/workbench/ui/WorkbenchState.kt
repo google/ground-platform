@@ -57,10 +57,6 @@ private constructor(
     object : MobileWorkbenchHooks {
       override fun onSurveyActivated(surveyId: String) = viewModel.onSurveyActivated(surveyId)
 
-      override fun cycleEntitySyncStatus(entityId: String) {
-        if (!mobile.dataHolder.enableSyncEngine) viewModel.cycleEntitySyncStatus(entityId)
-      }
-
       override fun cycleSubmissionSyncStatus(submissionId: String) {
         if (!mobile.dataHolder.enableSyncEngine) viewModel.cycleSubmissionSyncStatus(submissionId)
       }

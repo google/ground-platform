@@ -141,7 +141,6 @@ class MobileAppState(
   val entityDetailsActions =
     SessionEntityDetailsActions(
       viewModels,
-      onCycleEntitySyncStatus = { workbenchHooks?.cycleEntitySyncStatus(it) },
       onCycleSubmissionSyncStatus = { workbenchHooks?.cycleSubmissionSyncStatus(it) },
     )
 

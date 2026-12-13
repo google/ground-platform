@@ -108,14 +108,6 @@ interface OrganizationLibraryActions {
     purposePackIds: List<String>,
   ) {}
 
-  /** Renames a template. Returns a validation error message, or `null`. */
-  fun renameTemplate(
-    organizationId: String,
-    templateId: String,
-    title: String,
-    description: String,
-  ): OrganizationMessage?
-
   /** Deletes a template and removes it from the organization's Purpose Packs. */
   fun deleteTemplate(organizationId: String, templateId: String)
 
@@ -146,14 +138,6 @@ interface OrganizationLibraryActions {
     status: LibraryStatus = LibraryStatus.STABLE,
     formTemplateIds: List<String> = emptyList(),
   ): OrganizationMessage? = null
-
-  /** Renames a Purpose Pack. Returns a validation error message, or `null`. */
-  fun renamePurposePack(
-    organizationId: String,
-    packId: String,
-    title: String,
-    description: String,
-  ): OrganizationMessage?
 
   /** Deletes a Purpose Pack. */
   fun deletePurposePack(organizationId: String, packId: String)

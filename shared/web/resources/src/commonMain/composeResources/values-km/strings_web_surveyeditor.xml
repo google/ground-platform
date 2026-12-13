@@ -76,8 +76,6 @@
     <item quantity="other">ការបង្កើតឡើងវិញត្រូវបានបិទ ដោយសារការដាក់ស្នើ %1$d យោងទៅក្បាលដីគំរូទាំងនេះ។ ដើម្បីសាកល្បងការរចនាផ្សេង សូមបន្ថែមស្រទាប់ផែនទីក្បាលដីគំរូថ្មី។</item>
   </plurals>
 
-  <!-- Survey editor page: header, lifecycle, navigation, survey details, sharing. -->
-  <!-- Survey editor page: header. -->
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">ការស្ទង់មតិគ្មានចំណងជើង</string>
   <!-- Header context label identifying the survey editor page. -->
@@ -107,7 +105,6 @@
   <string name="surveyeditor_working_copy_continue">បន្តកែសម្រួល</string>
   <string name="surveyeditor_working_copy_discard">បោះចោលសេចក្តីព្រាង</string>
 
-  <!-- Survey lifecycle (status) controls. -->
   <!-- Button that reopens a closed or archived survey. -->
   <string name="surveyeditor_lifecycle_reopen">បើកឡើងវិញ</string>
   <string name="surveyeditor_lifecycle_draft_description">អ្នករៀបចំអាចកែសម្រួលបាន។ លាក់ពីអ្នកប្រមូលទិន្នន័យតាមទូរសព្ទ រហូតដល់បោះពុម្ពផ្សាយ។</string>
@@ -145,7 +142,6 @@
   <!-- Button that confirms archiving the survey. -->
   <string name="surveyeditor_lifecycle_archive">ទុកក្នុងបណ្ណសារ</string>
 
-  <!-- Survey editor navigation panel. -->
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">ព័ត៌មានលម្អិតការស្ទង់មតិ</string>
   <string name="surveyeditor_nav_purposes">គោលបំណង</string>
@@ -198,7 +194,6 @@
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">បោះបង់ការជូនដំណឹង</string>
   <string name="surveyeditor_details_cost_title">ការគ្រប់គ្រងថ្លៃដើម និងកូតា</string>
-  <string name="surveyeditor_details_cost_estimated">ថ្លៃដើមប្រចាំខែប៉ាន់ស្មាន</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <plurals name="surveyeditor_details_cost_forms">
     <item quantity="other">%1$d សំណុំបែបបទ</item>
@@ -222,8 +217,6 @@
   <string name="surveyeditor_details_cost_tier_basic">មូលដ្ឋាន</string>
   <!-- Quota tier option. -->
   <string name="surveyeditor_details_cost_tier_sponsored">ឧបត្ថម្ភ</string>
-  <string name="surveyeditor_details_cost_budget_cap">ពិដានថវិកាប្រចាំខែនៃការស្ទង់មតិ ($ USD)</string>
-  <string name="surveyeditor_details_cost_budget_placeholder">0.00 (គ្មានដែនកំណត់)</string>
   <string name="surveyeditor_details_cost_hide_limits">លាក់ដែនកំណត់ធនធានលម្អិត</string>
   <string name="surveyeditor_details_cost_customize_limits">ប្តូរតាមបំណងដែនកំណត់ធនធានលម្អិត</string>
   <string name="surveyeditor_details_cost_max_forms">សំណុំបែបបទអតិបរមា</string>
@@ -233,7 +226,6 @@
   <string name="surveyeditor_details_cost_max_sample_plots">ក្បាលដីគំរូអតិបរមា</string>
   <string name="surveyeditor_details_cost_max_area_vertices">ចំណុចកំពូលតំបន់អតិបរមា</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">អ្នកសហការ ACL អតិបរមា</string>
-  <string name="surveyeditor_details_purpose_title">គោលបំណង</string>
   <string name="surveyeditor_details_purpose_hint">ទិន្នន័យនៃការស្ទង់មតិនេះនឹងប្រើសម្រាប់អ្វី។ ការស្ទង់មតិមួយអាចមានគោលបំណងច្រើន។ វាលស្តង់ដារនៃគោលបំណងរបស់វាត្រូវបានស្នើមុនពេលអ្នកសរសេរសំណួរ។ ការផ្លាស់ប្តូរគោលបំណងនៅទីនេះមិនបន្ថែម ឬលុបទម្រង់ទេ។ ដើម្បីបន្ថែមទម្រង់ចាប់ផ្តើមនៃគោលបំណង សូមប្រើ បន្ថែមទម្រង់ &gt; សម្រាប់គោលបំណង។</string>
   <string name="surveyeditor_details_purpose_none">គ្មានគោលបំណងសម្រាប់ការស្ទង់មតិនេះទេ។</string>
   <string name="surveyeditor_details_purpose_unavailable">លែងមាននៅក្នុងបណ្ណាល័យរបស់ការស្ទង់មតិនេះទៀតហើយ៖</string>
@@ -262,7 +254,6 @@
   <!-- Badge on a language that is already supported by the survey. -->
   <string name="surveyeditor_language_added">បានបន្ថែម</string>
 
-  <!-- Survey area section of the survey details pane. -->
   <!-- Fallback location label for an untitled survey in the survey area editor. -->
   <string name="surveyeditor_details_area_default_location">ការស្ទង់មតិ</string>
   <!-- Title of the required survey area section; * marks a required field. -->
@@ -335,8 +326,6 @@
   <string name="surveyeditor_access_unlisted_hint">មិនមានក្នុងបញ្ជី៖ មានតែអ្នកដែលមានតំណផ្ទាល់ ឬស្កេនកូដ QR ខាងក្រោមប៉ុណ្ណោះ ដែលអាចរកឃើញ និងបើកការស្ទង់មតិនេះ។</string>
   <string name="surveyeditor_access_public_hint">សាធារណៈ៖ នរណាក៏ដែលរុករកបញ្ជីការស្ទង់មតិ អាចរកឃើញ និងបើកការស្ទង់មតិនេះ ឬប្រើតំណផ្ទាល់ និងកូដ QR ខាងក្រោម។</string>
 
-  <!-- Data tables, map layers, add dialogs, people. -->
-  <!-- Map layer / data table editor (EntityDatasetEditor). -->
   <!-- Shown in place of a map layer or data table name when it is blank. -->
   <string name="surveyeditor_dataset_untitled">គ្មានចំណងជើង</string>
   <!-- Count in a data table summary, e.g. "3 rows • 2 properties". -->
@@ -441,10 +430,7 @@
   <string name="surveyeditor_dataset_visible_by_default_description">បង្ហាញស្រទាប់នេះ នៅពេលផែនទីបើកដំបូង។</string>
   <!-- Field for the display label of a dataset property. -->
   <string name="surveyeditor_dataset_property_label">ស្លាក</string>
-  <!-- Button that hides a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_hide_id">លាក់ ID</string>
   <!-- Button that shows a property's internal ID field. -->
-  <string name="surveyeditor_dataset_property_advanced">កម្រិតខ្ពស់</string>
   <string name="surveyeditor_dataset_property_internal_id">ID ផ្ទៃក្នុង</string>
   <string name="surveyeditor_dataset_property_internal_id_supporting">ប្រើក្នុងកន្សោម XForms និងការនាំចេញ GeoJSON។</string>
   <!-- Field for the data type of a dataset property. -->
@@ -525,7 +511,6 @@
     <item quantity="other">%1$s · %2$d បានភ្ជាប់ទៅវាលស្តង់ដារ</item>
   </plurals>
 
-  <!-- Map layer pin icon picker. -->
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">រូបតំណាងម្ជុល៖ %1$s</string>
   <!-- Shown as the pin icon name when no icon is chosen. -->
@@ -548,7 +533,6 @@
   <!-- Sample point layout: one point at the plot center. -->
   <string name="surveyeditor_thumbnail_center">កណ្ដាល</string>
 
-  <!-- People with access and invite acceptance. -->
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">បានអញ្ជើញ</string>
   <!-- Shown on the copy button after the invite link was copied. -->
@@ -556,8 +540,6 @@
   <string name="surveyeditor_people_copy_link">ចម្លងតំណ</string>
   <string name="surveyeditor_people_new_link">តំណថ្មី</string>
 
-  <!-- Interactive layer map, survey area editor, sampling design panel. -->
-  <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">ផែនទី</string>
   <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
@@ -616,7 +598,6 @@
   <string name="surveyeditor_area_search_label">ស្វែងរកទីកន្លែង ឬបញ្ចូលកូអរដោនេ</string>
   <!-- Example place names are from the default survey region. -->
   <string name="surveyeditor_area_search_placeholder">ឧ. Nairobi, Othaya, Chinga Dam ឬ -0.419, 36.950</string>
-  <string name="surveyeditor_area_suggested_locations">ទីតាំងស្ទង់មតិដែលបានណែនាំ៖</string>
   <plurals name="surveyeditor_area_locations_found">
     <item quantity="other">បានរកឃើញ %1$d ទីតាំង៖</item>
   </plurals>

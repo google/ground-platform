@@ -54,7 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.ConceptLinking
-import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
@@ -75,12 +74,9 @@ import org.openforis.collectone.web.resources.formeditor_link_to_standard_field_
 import org.openforis.collectone.web.resources.formeditor_no_dictionary_yet
 import org.openforis.collectone.web.resources.formeditor_no_standard_fields_available
 import org.openforis.collectone.web.resources.formeditor_no_standard_fields_match
-import org.openforis.collectone.web.resources.formeditor_not_matched
 import org.openforis.collectone.web.resources.formeditor_search_the_dictionary
-import org.openforis.collectone.web.resources.formeditor_standard_value
 import org.openforis.collectone.web.resources.formeditor_unlink_standard_field
 import org.openforis.collectone.web.resources.formeditor_use_standard_label
-import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.web.ui.formeditor.FormConceptLinkUiState
 import org.openforis.collectone.web.ui.formeditor.FormEditorMessage
@@ -281,30 +277,4 @@ internal fun ConceptWarnings(warnings: List<EditorIssue>) {
       }
     }
   }
-}
-
-/**
- * Which code-list value of [concept] manual [choice] means (`collectone_code`), so answers can be
- * added up across Forms.
- */
-@Composable
-internal fun ChoiceCodeSelector(
-  concept: LibraryConcept,
-  choice: EditorChoice,
-  language: String,
-  onSelect: (String?) -> Unit,
-  enabled: Boolean = true,
-  modifier: Modifier = Modifier,
-) {
-  val selected = concept.codeList.firstOrNull { it.code == choice.code }
-  val notMatched = stringResource(Res.string.formeditor_not_matched)
-  DropdownSelector(
-    label = stringResource(Res.string.formeditor_standard_value),
-    selectedText = selected?.label?.get(language) ?: choice.code ?: notMatched,
-    options = listOf(null) + concept.codeList,
-    optionText = { item -> item?.let { "${it.label.get(language)} (${it.code})" } ?: notMatched },
-    onSelect = { item -> onSelect(item?.code) },
-    enabled = enabled,
-    modifier = modifier,
-  )
 }

@@ -116,14 +116,6 @@ class SettingsViewModelTest {
   }
 
   @Test
-  fun evictUploadedMediaCache_marksCleared() {
-    val f = Fixture()
-    assertFalse(f.uiState.mediaCacheCleared)
-    f.viewModel.evictUploadedMediaCache()
-    assertTrue(f.uiState.mediaCacheCleared)
-  }
-
-  @Test
   fun toggleDarkTheme_flipsSessionTheme_andResetClears() {
     val f = Fixture()
     assertFalse(f.uiState.isDarkTheme)

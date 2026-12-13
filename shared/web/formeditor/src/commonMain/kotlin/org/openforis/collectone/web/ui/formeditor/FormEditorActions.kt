@@ -59,8 +59,6 @@ interface FormSelectionActions {
   /** Switches the active language being edited and previewed in the Form editor. */
   fun selectLanguage(language: String)
 
-  fun setXmlViewerOpen(open: Boolean)
-
   fun setAdvancedExpanded(expanded: Boolean)
 
   /**

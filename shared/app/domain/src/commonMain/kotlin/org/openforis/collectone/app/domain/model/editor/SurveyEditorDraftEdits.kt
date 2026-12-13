@@ -47,9 +47,7 @@ fun SurveyEditorDraft.withForm(
   if (updated == entry.form) return this
   val questionsChanged = updated.questions != entry.form.questions
   val replaced = copy(forms = forms.map { if (it.key == formKey) it.copy(form = updated) else it })
-  val synced =
-    if (questionsChanged) replaced.withDatasetsSyncedToForm(formKey, previous = entry.form)
-    else replaced
+  val synced = if (questionsChanged) replaced.withDatasetsSyncedToForm(formKey) else replaced
   return if (questionsChanged || updated.saveTo != entry.form.saveTo) {
     synced.copy(datasets = SaveToRules.inheritConcepts(updated, formKey, synced.datasets))
   } else {
@@ -75,21 +73,14 @@ fun SurveyEditorDraft.withDataset(
   )
 }
 
-/**
- * The draft with the schema of every dataset linked to Form [formKey] following its questions.
- * [previous] is the Form before the change being synced, if known, so a dataset's label follows a
- * renamed question.
- */
-fun SurveyEditorDraft.withDatasetsSyncedToForm(
-  formKey: String,
-  previous: EditorForm? = null,
-): SurveyEditorDraft {
+/** The draft with the schema of every dataset linked to Form [formKey] following its questions. */
+fun SurveyEditorDraft.withDatasetsSyncedToForm(formKey: String): SurveyEditorDraft {
   val form = form(formKey)?.form ?: return this
   if (datasets.none { it.linkedFormKey == formKey }) return this
   return copy(
     datasets =
       datasets.map { d ->
-        if (d.linkedFormKey != formKey) d else FormDatasetLinks.syncedWithForm(d, form, previous)
+        if (d.linkedFormKey != formKey) d else FormDatasetLinks.syncedWithForm(d, form)
       }
   )
 }

@@ -118,8 +118,6 @@
   <string name="web_no_description_yet">ยังไม่มีคำอธิบาย</string>
   <string name="web_public_data">ข้อมูลสาธารณะ</string>
   <string name="web_private_submissions">การส่งข้อมูลแบบส่วนตัว</string>
-  <!-- Survey card label: this survey is the one currently open. -->
-  <string name="web_survey_open_now">เปิดอยู่</string>
   <!-- Badge on closed surveys asking whether their data was used. -->
   <string name="web_outcome_prompt_label">ข้อมูลนี้ได้นำไปใช้หรือไม่</string>
   <string name="web_collect_data">เก็บข้อมูล</string>
@@ -145,13 +143,10 @@
   <string name="web_survey_has_no_forms">แบบสำรวจนี้ยังไม่มีแบบฟอร์ม</string>
   <string name="web_no_forms_available_on_web">ไม่มีแบบฟอร์มในแบบสำรวจนี้ที่ใช้งานบนเว็บได้</string>
   <string name="web_qr_code">รหัส QR</string>
-  <!-- Overflow menu button description; %1$s is the lowercase map feature type (e.g. "plot"). -->
-  <string name="web_more_entity_actions">การดำเนินการอื่นๆ สำหรับ%1$s</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">ข้อมูล</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">ประวัติ</string>
-  <string name="web_back_to_submissions">กลับไปที่การส่งข้อมูล</string>
   <string name="web_more_submission_actions">การดำเนินการอื่นๆ สำหรับการส่งข้อมูล</string>
   <string name="web_close_form">ปิดแบบฟอร์ม</string>
   <string name="web_sign_in">ลงชื่อเข้าใช้</string>
@@ -195,9 +190,6 @@
   <string name="web_expand_column_group">ขยาย %1$d คอลัมน์ %2$s</string>
   <string name="web_collapse_column_group">ยุบ %1$d คอลัมน์ %2$s</string>
   <string name="web_entity_tab_risk_analysis">การวิเคราะห์ความเสี่ยง</string>
-  <string name="web_table_whisp_expand">แสดงคอลัมน์ Whisp (%1$d)</string>
-  <string name="web_table_whisp_collapse">ยุบคอลัมน์ Whisp</string>
-  <string name="web_table_whisp_fields_count">%1$d ฟิลด์ Whisp</string>
   <string name="web_discard_form_title">ละทิ้งคำตอบในแบบฟอร์มหรือไม่?</string>
   <string name="web_discard_form_message">คุณกำลังกรอกแบบฟอร์มอยู่ การออกตอนนี้จะละทิ้งคำตอบที่ยังไม่ได้บันทึก</string>
   <string name="web_discard_form_confirm">ละทิ้ง</string>

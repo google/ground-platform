@@ -431,7 +431,6 @@ private fun ColumnScope.GeoPointInteractiveMapBox(viewportState: GeoPointMapView
     GeoMapStatusChip(
       isPanned = viewportState.isPanned,
       accuracyMeters = viewportState.accuracyMeters,
-      zoomLevel = viewportState.zoomLevel,
       onRecenter = viewportState.onRecenterGps,
       lockedDescription =
         if (viewportState.panAllowed) null else stringResource(Res.string.forms_gps_locked),

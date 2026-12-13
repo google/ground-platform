@@ -38,7 +38,6 @@
   <string name="forms_yes">Có</string>
   <string name="forms_no">Không</string>
 
-  <!-- Form header, navigation, and progress -->
   <!-- Fallback title of a form that has no title in the compact (web) layout. -->
   <string name="forms_untitled_form">Biểu mẫu</string>
   <!-- Fallback title of a form that has no title in the mobile runner. -->
@@ -82,11 +81,8 @@
   <string name="forms_blocker_location">Vui lòng ghi lại vị trí hoặc ghim điểm trước khi tiếp tục.</string>
   <string name="forms_blocker_required">Vui lòng sửa các lỗi xác thực ở trên để tiếp tục.</string>
 
-  <!-- Question cards -->
   <!-- Question label with a required marker. %1$s = question label. -->
   <string name="forms_required_label">%1$s *</string>
-  <!-- Badge on a required question. -->
-  <string name="forms_badge_required">Bắt buộc *</string>
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">Được tính toán</string>
   <string name="forms_badge_read_only">Chỉ đọc</string>
@@ -114,7 +110,6 @@
     <item quantity="other">%1$d câu hỏi cần được chú ý trước khi gửi.</item>
   </plurals>
 
-  <!-- Repeated sections -->
   <!-- Number of entries of a repeated section. %1$d = number of entries. -->
   <plurals name="forms_repeat_section_entries">
     <item quantity="other">%1$d mục</item>
@@ -122,14 +117,10 @@
   <!-- %1$s = repeated section label. -->
   <string name="forms_repeat_add_entries_hint">Thêm một hoặc nhiều mục '%1$s' bên dưới.</string>
   <string name="forms_repeat_no_entries">Chưa có mục lặp lại nào.</string>
-  <!-- Fallback title of one repeat entry. %1$s = repeated section label, %2$d = entry number. -->
-  <string name="forms_repeat_instance_title">%1$s #%2$d</string>
   <!-- Preview of a repeat entry that has no answers yet. -->
   <string name="forms_repeat_tap_to_fill">Nhấn để điền thông tin chi tiết</string>
   <!-- %1$s = repeated section label. -->
   <string name="forms_repeat_add_entry">Thêm mục %1$s</string>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_named">Thêm %1$s</string>
   <!-- Delete action of one repeat entry. %1$s = entry title. -->
   <string name="forms_repeat_delete_entry">Xóa %1$s</string>
   <!-- Ordinal number badge of a repeat entry or ranked item. %1$d = number. -->
@@ -174,7 +165,6 @@
   <!-- Badge on a review card whose answer is invalid. -->
   <string name="forms_invalid_badge">Không hợp lệ</string>
 
-  <!-- Answer summaries -->
   <!-- Shown in place of an answer for a question that has none. -->
   <string name="forms_unanswered">(Chưa trả lời)</string>
   <!-- Summary of a line (geotrace) answer. %1$d = number of points. -->
@@ -212,26 +202,14 @@
   <string name="forms_no_timestamp">(Chưa ghi lại dấu thời gian)</string>
   <string name="forms_capture_timestamp">Ghi lại dấu thời gian</string>
 
-  <!-- Location (geopoint) questions -->
   <!-- Button that records the point under the map crosshair. -->
   <string name="forms_add_point">Thêm điểm</string>
   <!-- Button that records the device's current GPS position. -->
   <string name="forms_capture_location">Ghi lại vị trí</string>
-  <string name="forms_map_pan_allowed">Cho phép kéo bản đồ</string>
-  <string name="forms_gps_only_no_pan">Chỉ GPS (không kéo bản đồ)</string>
   <!-- Required GPS accuracy. %1$s = accuracy in meters. -->
   <string name="forms_accuracy_required">Yêu cầu ≤ %1$s m</string>
   <!-- Location capture status badges. -->
-  <string name="forms_geo_status_panned">Đã kéo bản đồ</string>
   <string name="forms_geo_status_captured">Đã ghi lại</string>
-  <string name="forms_geo_status_ready">Sẵn sàng</string>
-  <string name="forms_geo_target_coordinates">Tọa độ mục tiêu (tâm ngắm đã di chuyển)</string>
-  <string name="forms_geo_captured_coordinates">Tọa độ đã ghi lại</string>
-  <string name="forms_geo_current_coordinates">Tọa độ GPS hiện tại</string>
-  <!-- Raw coordinates with altitude. %1$s = latitude, %2$s = longitude, %3$d = altitude in meters. -->
-  <string name="forms_geo_coordinates_with_altitude">%1$s, %2$s • Độ cao %3$d m</string>
-  <!-- Label of the GPS accuracy readout. -->
-  <string name="forms_accuracy">Độ chính xác</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
   <string name="forms_geo_saved_point">Điểm đã lưu: %1$s, %2$s (%3$s) — nhấn "%4$s" để cập nhật, hoặc dùng Hoàn tác / Làm lại</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). "Next →" is the Next button. -->
@@ -241,9 +219,6 @@
   <!-- %1$s = label of the Capture location button. -->
   <string name="forms_geo_capture_hint">Nhấn "%1$s" bên dưới để ghi lại tọa độ GPS hiện tại của bạn</string>
   <string name="forms_recenter_on_gps">Căn giữa theo GPS</string>
-  <string name="forms_geo_pan_disabled">Không thể kéo bản đồ đối với câu hỏi này. Tọa độ được ghi lại trực tiếp từ vị trí GPS của bạn.</string>
-  <!-- %1$s = required accuracy in meters. -->
-  <string name="forms_geo_pan_disabled_with_accuracy">Không thể kéo bản đồ đối với câu hỏi này. Tọa độ được ghi lại trực tiếp từ vị trí GPS của bạn (yêu cầu độ chính xác ≤ %1$s m).</string>
   <!-- Map overlay status. -->
   <string name="forms_gps_locked">Đã khóa GPS</string>
   <string name="forms_geo_waiting_for_location">Đang chờ vị trí GPS…</string>
@@ -251,17 +226,10 @@
   <string name="forms_map_panned_recenter">Đã kéo bản đồ • Căn giữa</string>
   <string name="forms_zoom_in">Phóng to</string>
   <string name="forms_zoom_out">Thu nhỏ</string>
-  <!-- Map overlay. %1$s = GPS accuracy (e.g. ±3.2 m), %2$s = map zoom level; "z" abbreviates zoom. -->
-  <string name="forms_gps_accuracy_zoom">GPS %1$s • %2$sz</string>
 
-  <!-- Line (geotrace) and polygon (geoshape) questions -->
   <!-- Button that records the device's current GPS position as a new vertex. -->
   <string name="forms_capture_vertex">Ghi lại đỉnh</string>
   <!-- "pts" abbreviates points. -->
-  <string name="forms_geometry_polygon_min">Đa giác (≥3 điểm)</string>
-  <string name="forms_geometry_line_min">Đường (≥2 điểm)</string>
-  <string name="forms_geometry_walk_or_draw">Đi bộ hoặc vẽ (Cho phép kéo bản đồ)</string>
-  <string name="forms_geometry_gps_walk_only">Chỉ đi bộ theo GPS (Đã khóa)</string>
   <string name="forms_geometry_gps_stream_only">Chỉ luồng GPS (Đã khóa kéo bản đồ)</string>
   <!-- %1$d = number of vertices. -->
   <plurals name="forms_vertex_count">
@@ -271,12 +239,6 @@
   <plurals name="forms_geometry_walking">
     <item quantity="other">Đang đi bộ • Ghi điểm GPS mỗi 5 giây (%1$d điểm)</item>
   </plurals>
-  <!-- %1$d = number of points logged so far, %2$s = label of the Stop walking button. -->
-  <plurals name="forms_geometry_walking_stop_hint">
-    <item quantity="other">Đang đi bộ • Ghi điểm GPS mỗi 5 giây (%1$d điểm). Nhấn "%2$s" khi hoàn tất.</item>
-  </plurals>
-  <string name="forms_geo_target_point_coordinates">Tọa độ điểm mục tiêu</string>
-  <string name="forms_gps_location">Vị trí GPS</string>
   <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
   <plurals name="forms_geometry_polygon_ready">
     <item quantity="other">Đã ghi lại %1$d đỉnh • Đa giác khép kín đã sẵn sàng — nhấn "Tiếp theo →" để tiếp tục hoặc thêm đỉnh</item>
@@ -296,8 +258,6 @@
   <string name="forms_stop_walking">Dừng đi bộ</string>
   <string name="forms_start_walking">Bắt đầu đi bộ</string>
   <string name="forms_clear_all_vertices">Xóa tất cả các đỉnh</string>
-  <!-- %1$s = label of the Start walking button, %2$s = label of the Add point button. -->
-  <string name="forms_geometry_pan_disabled_hint">Không thể kéo bản đồ đối với câu hỏi này. Nhấn "%1$s" để ghi điểm GPS mỗi 5 giây, hoặc "%2$s" để ghi lại thủ công.</string>
 
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Nhấp vào bản đồ để đặt điểm này.</string>
@@ -313,7 +273,6 @@
   <string name="forms_redraw">Vẽ lại</string>
   <string name="forms_zoom_to_fit">Thu phóng vừa khung</string>
 
-  <!-- Choice questions -->
   <!-- Shown on a cascading choice question. %1$s = label of the question it depends on. -->
   <string name="forms_select_parent_first">Trước tiên hãy chọn câu trả lời cho '%1$s'</string>
   <string name="forms_no_matching_options">(Không có lựa chọn nào khớp với bộ lọc hiện tại)</string>
@@ -321,7 +280,6 @@
   <string name="forms_add_new">Thêm mới</string>
   <string name="forms_new_item_placeholder">Nhãn mục mới</string>
 
-  <!-- Range, rank, and acknowledge questions -->
   <!-- %1$s = minimum value of the range. -->
   <string name="forms_range_min">Tối thiểu: %1$s</string>
   <!-- %1$s = currently selected value. -->
@@ -335,7 +293,6 @@
   <string name="forms_trigger_acknowledged">Đã xác nhận (OK)</string>
   <string name="forms_trigger_acknowledge">Ghi nhận / Xác nhận</string>
 
-  <!-- Photo, video, audio, and file questions -->
   <!-- %1$s = file name of the missing attachment, on its own line. -->
   <string name="forms_media_file_unavailable_capture">%1$s\nTệp này không có trên thiết bị này. Hãy ghi lại lần nữa để thay thế.</string>
   <!-- %1$s = file name of the missing attachment, on its own line. -->
@@ -383,9 +340,6 @@
   <!-- Variant-incompatible question fallback warnings -->
   <string name="forms_variant_web">web</string>
   <string name="forms_variant_google_earth">Google Earth</string>
-  <string name="forms_incompatible_type_gps_location">Vị trí chỉ bằng GPS</string>
-  <string name="forms_incompatible_type_gps_line">Đường chỉ bằng GPS</string>
-  <string name="forms_incompatible_type_gps_polygon">Đa giác chỉ bằng GPS</string>
   <string name="forms_incompatible_type_location">Vị trí</string>
   <string name="forms_incompatible_type_line">Đường</string>
   <string name="forms_incompatible_type_polygon">Đa giác</string>

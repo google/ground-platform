@@ -175,7 +175,6 @@
   <!-- Button showing why some fields couldn't be counted. -->
   <string name="wizard_impact_why">ເປັນຫຍັງ?</string>
 
-  <!-- PDF impact summary. -->
   <!-- %1$s: the survey, organization, or platform-wide title. -->
   <string name="wizard_impact_pdf_title">ບົດສະຫຼຸບຜົນກະທົບ • %1$s</string>
   <!-- Running header on every page ("Open Foris Collect One" is the product name). %1$s: the summary title. -->
@@ -298,15 +297,12 @@
   <string name="wizard_outcome_effort_same">ພໍໆກັນ</string>
   <string name="wizard_outcome_effort_more">ເວລາ ແລະ ຄ່າໃຊ້ຈ່າຍຫຼາຍກວ່າ</string>
 
-  <!-- Purpose Pack picker ("What will this data be used for?"). -->
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">ຂໍ້ຜິດພາດ</string>
   <string name="wizard_validation_purpose_required">ເລືອກຈຸດປະສົງ (ຫຼື ເລືອກ "ອື່ນໆ" ແລະ ອະທິບາຍເປົ້າໝາຍຂອງທ່ານ) ເພື່ອດຳເນີນຕໍ່.</string>
   <string name="wizard_validation_other_purpose_required">ກະລຸນາອະທິບາຍຈຸດປະສົງຂອງແບບສຳຫຼວດນີ້ ເພື່ອດຳເນີນຕໍ່.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
   <string name="wizard_purpose_source_organization">ອົງກອນ</string>
-  <!-- Badge of a Purpose Pack available to every organization. -->
-  <string name="wizard_purpose_source_global">ສ່ວນກາງ</string>
   <!-- Label of a required text field (* marks it required). -->
   <string name="wizard_purpose_other_label">ອະທິບາຍຈຸດປະສົງຂອງແບບສຳຫຼວດນີ້ *</string>
   <string name="wizard_purpose_other_placeholder">ຕົວຢ່າງ: ການຕິດຕາມການຟື້ນຟູເຂດຕົ້ນນ້ຳຂອງຊຸມຊົນ</string>
@@ -349,17 +345,11 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ພາບລວມ</string>
-  <string name="wizard_step_overview_subtitle">ຫົວຂໍ້, ອົງກອນ, ພາສາ ແລະ ວິທີເລີ່ມຕົ້ນ</string>
   <string name="wizard_step_purpose">ຈຸດປະສົງ</string>
-  <string name="wizard_step_purpose_subtitle">ເປົ້າໝາຍແບບສຳຫຼວດ, ຊຸດຈຸດປະສົງ ແລະ ໂຄງການລາຍງານ</string>
   <string name="wizard_step_survey_area">ພື້ນທີ່ສຳຫຼວດ</string>
-  <string name="wizard_step_survey_area_subtitle">ຂອບເຂດການສຶກສາ ແລະ ຮູບແຜນທີ່ພື້ນຖານແບບອອບລາຍ/ເວັບ</string>
   <string name="wizard_step_map_features">ອົງປະກອບແຜນທີ່</string>
-  <string name="wizard_step_map_features_subtitle">ຊັ້ນແຜນທີ່ຫຼັກ, ແປງຕົວຢ່າງ ຫຼື ອົງປະກອບທີ່ນຳເຂົ້າ</string>
   <string name="wizard_step_forms">ແບບຟອມ</string>
-  <string name="wizard_step_forms_subtitle">ແບບສອບຖາມ, ແນວຄິດໃນຄັງ ແລະ ການຈັບຄູ່ການສົ່ງອອກ</string>
   <string name="wizard_step_sharing">ການແບ່ງປັນ</string>
-  <string name="wizard_step_sharing_subtitle">ການເຂົ້າເຖິງ, ອະທິປະໄຕຂໍ້ມູນ CARE ແລະ ຄວາມພ້ອມດ້ານຜົນກະທົບ</string>
 
   <!-- Wizard step 1: Overview. -->
   <string name="wizard_overview_subtitle">ຕັ້ງຊື່ແບບສຳຫຼວດ, ເລືອກອົງກອນທີ່ດຳເນີນ, ຕັ້ງຄ່າພາສາ ແລະ ເລືອກວິທີທີ່ທ່ານຕ້ອງການເລີ່ມຕົ້ນ.</string>
@@ -487,17 +477,13 @@
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">ການສຳຫຼວດພາກສະໜາມ</string>
-  <string name="wizard_mode_field_survey_summary">ການເກັບຂໍ້ມູນພາກສະໜາມແບບອອບລາຍ/ອອນລາຍໃນມືຖື ໂດຍຜູ້ເກັບຂໍ້ມູນໃນພື້ນທີ່.</string>
   <string name="wizard_mode_visual_classification">ການຈັດປະເພດດ້ວຍສາຍຕາ</string>
-  <string name="wizard_mode_visual_classification_summary">ການຈັດປະເພດແປງຕົວຢ່າງດ້ວຍສາຍຕາຈາກຫ້ອງການ ເທິງຮູບດາວທຽມ ແລະ ຮູບແຜນທີ່ພື້ນຖານ.</string>
   <!-- Collection mode combining field survey and visual classification. -->
   <string name="wizard_mode_both">ທັງສອງ</string>
-  <string name="wizard_mode_both_summary">ການຈັດປະເພດດ້ວຍສາຍຕາຈາກຫ້ອງການ ຮ່ວມກັບການເກັບຂໍ້ມູນພາກສະໜາມໃນມືຖື.</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">ສະແດງແບບຟອມ ແລະ ຊັ້ນທັງໝົດ</string>
   <string name="wizard_hide_forms_and_layers">ເຊື່ອງແບບຟອມ ແລະ ຊັ້ນ</string>
-  <string name="wizard_add_another_form">ເພີ່ມແບບຟອມອື່ນ</string>
   <string name="wizard_add_form">ເພີ່ມແບບຟອມ</string>
   <string name="wizard_untitled_form">ແບບຟອມທີ່ບໍ່ມີຊື່</string>
   <!-- Name shown for a map layer or data table without a name. -->
@@ -530,7 +516,6 @@
   <string name="wizard_readiness_mapped">ຈັບຄູ່ແລ້ວ %1$d/%2$d</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_title">ຫຼັກການ CARE ແລະ ອະທິປະໄຕຂໍ້ມູນຂອງຊົນເຜົ່າພື້ນເມືອງ / ຊຸມຊົນ</string>
   <string name="wizard_care_applied_body">ການເຂົ້າເຖິງແບບຈຳກັດ, ການເບິ່ງເຫັນລະຫວ່າງຜູ້ເກັບຂໍ້ມູນແບບ 'ສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງ' ແລະ ເງື່ອນໄຂການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ (FPIC) ຂອງ FAO ສຳລັບຜູ້ເກັບຂໍ້ມູນ ກຳລັງມີຜົນ ເພື່ອປົກປ້ອງຂໍ້ມູນຊຸມຊົນ ແລະ ການຖືຄອງທີ່ດິນ.</string>
   <string name="wizard_care_not_applied_body">ເຮັດວຽກກັບຊົນເຜົ່າພື້ນເມືອງ, ຊຸມຊົນທ້ອງຖິ່ນ ຫຼື ຂໍ້ມູນການຖືຄອງທີ່ດິນທີ່ລະອຽດອ່ອນບໍ? ນຳໃຊ້ຄ່າເລີ່ມຕົ້ນດ້ານອະທິປະໄຕ CARE ແລະ FAO FPIC (ການເຂົ້າເຖິງແບບຈຳກັດ + ຜູ້ເກັບຂໍ້ມູນເຫັນສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງ + ເງື່ອນໄຂການຍິນຍອມ FPIC).</string>
   <!-- %1$s: the organization name. -->
@@ -539,27 +524,17 @@
   <string name="wizard_care_apply_defaults">ນຳໃຊ້ຄ່າເລີ່ມຕົ້ນ CARE</string>
   <!-- CARE principle "C". -->
   <string name="wizard_care_collective_benefit">ຜົນປະໂຫຍດລວມໝູ່</string>
-  <string name="wizard_care_collective_benefit_description">ຕົວຊີ້ວັດດ້ານລະບົບນິເວດ ແລະ ຊຸມຊົນ ໃຊ້ແນວຄິດທີ່ແບ່ງປັນໃນຄັງ ສຳລັບຫຼັກຖານທີ່ຊຸມຊົນເປັນເຈົ້າຂອງ.</string>
   <!-- CARE principle "A". -->
   <string name="wizard_care_authority_to_control">ອຳນາດໃນການຄວບຄຸມ</string>
-  <string name="wizard_care_authority_to_control_description">ການເຂົ້າເຖິງຖືກຈຳກັດ ເພື່ອໃຫ້ຜູ້ດູແລຂອງຊຸມຊົນຄວບຄຸມວ່າໃຜສາມາດເບິ່ງ ຫຼື ເກັບລາຍການຂໍ້ມູນແບບສຳຫຼວດໄດ້.</string>
   <!-- CARE principle "R". -->
   <string name="wizard_care_responsibility">ຄວາມຮັບຜິດຊອບ</string>
-  <string name="wizard_care_responsibility_description">ການເບິ່ງເຫັນລະຫວ່າງກັນຖືກຈຳກັດໃຫ້ເຫັນສະເພາະການສົ່ງຂໍ້ມູນຂອງແຕ່ລະຜູ້ປະກອບສ່ວນເອງ ແລະ ຜູ້ຈັດການແບບສຳຫຼວດ.</string>
-  <!-- CARE principle "E". -->
-  <string name="wizard_care_ethics">ຈັນຍາບັນ</string>
-  <string name="wizard_care_ethics_description">ຂໍ້ມູນຊຸມຊົນທີ່ລະອຽດອ່ອນຖືກປົກປ້ອງຈາກການລວບລວມຈາກພາຍນອກທີ່ບໍ່ໄດ້ຮັບອະນຸມັດ.</string>
   <!-- CARE principle "E", as checked in the wizard. -->
   <string name="wizard_care_ethics_aggregate_protection">ຈັນຍາບັນ ແລະ ການປົກປ້ອງຍອດລວມ</string>
-  <string name="wizard_care_ethics_aggregate_protection_description">ລາຍການຂໍ້ມູນການຖືຄອງທີ່ດິນ ແລະ ຄົວເຮືອນແຕ່ລະລາຍການ ຈະບໍ່ຖືກເປີດເຜີຍໃນການສະຫຼຸບສາທາລະນະຂອງແພລັດຟອມເດັດຂາດ.</string>
   <string name="wizard_care_fpic">ການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ</string>
-  <string name="wizard_care_fpic_description">ຕ້ອງໄດ້ຮັບການຍິນຍອມຢ່າງຊັດເຈນຈາກຜູ້ເກັບຂໍ້ມູນ/ຜູ້ເຂົ້າຮ່ວມ ກ່ອນບັນທຶກຂໍ້ມູນພາກສະໜາມ.</string>
-  <string name="wizard_care_fpic_wizard_description">ຜູ້ເກັບຂໍ້ມູນຕ້ອງອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການຍິນຍອມຂອງຊຸມຊົນຢ່າງຊັດເຈນ ກ່ອນເກັບຂໍ້ມູນ.</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
   <string name="wizard_care_standard_care_fao_indigenous_data_policy">ນະໂຍບາຍຂໍ້ມູນຊົນເຜົ່າພື້ນເມືອງຂອງ CARE ແລະ FAO</string>
   <string name="wizard_care_standard_care_fao_vggt">ການກຳກັບດູແລການຖືຄອງທີ່ດິນ CARE ແລະ FAO VGGT</string>
   <string name="wizard_care_standard_care_principles">ຫຼັກການ CARE</string>
-  <string name="wizard_care_standard_fao_fpic_manual">ຄູ່ມື FPIC ຂອງ FAO</string>
   <string name="wizard_care_standard_fao_fpic_guidelines">ແນວທາງການປະຕິບັດ FPIC ຂອງ FAO</string>
   <string name="wizard_care_criterion_met">ຜ່ານ</string>
   <string name="wizard_care_criterion_not_met">ບໍ່ຜ່ານ</string>

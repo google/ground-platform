@@ -162,17 +162,6 @@ data class EditorQuestion(
   val isConditional: Boolean
     get() = relevance != null
 
-  /**
-   * Whether this is a [EditorQuestionType.NUMBER] question that only allows whole numbers (`0`
-   * decimal places).
-   */
-  val isInteger: Boolean
-    get() = type == EditorQuestionType.NUMBER && decimalPlaces <= 0
-
-  /** Whether this is a [EditorQuestionType.NUMBER] question that allows decimal places (`> 0`). */
-  val isDecimal: Boolean
-    get() = type == EditorQuestionType.NUMBER && decimalPlaces > 0
-
   companion object {
     /** Maximum number of decimal places configurable in the editor. */
     const val MAX_DECIMAL_PLACES = 9

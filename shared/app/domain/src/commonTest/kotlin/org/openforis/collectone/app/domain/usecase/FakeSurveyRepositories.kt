@@ -20,14 +20,12 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
-import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
-import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -107,10 +105,6 @@ internal class FakeSurveyRepository(
 
   override suspend fun getSurveyConfig(surveyId: String): SurveyConfig? = configs[surveyId]
 
-  override suspend fun setSurveyConfig(surveyId: String, config: SurveyConfig) {
-    configs[surveyId] = config
-  }
-
   override suspend fun getMapLayers(): List<MapLayerItem> = mapLayers
 
   override suspend fun setMapLayers(layers: List<MapLayerItem>) {
@@ -118,8 +112,6 @@ internal class FakeSurveyRepository(
   }
 
   override suspend fun toggleLayerVisibility(layerId: String) = unused()
-
-  override suspend fun setAllLayersVisible(visible: Boolean) = unused()
 
   override suspend fun getForms(): List<FormPreviewItem> = forms
 
@@ -147,15 +139,6 @@ internal class FakeSurveyRepository(
     standaloneSubmissions = submissions
   }
 
-  override suspend fun getSubmissionGeometries(): List<SubmissionGeometryPolygon> = emptyList()
-
-  override suspend fun updateEntitySyncStatus(entityId: String, status: SyncStatus) = unused()
-
-  override suspend fun updateSubmissionSyncStatus(submissionId: String, status: SyncStatus) =
-    unused()
-
-  override suspend fun retryFailedUploadsForEntity(entityId: String) = unused()
-
   override suspend fun markAllSynced() = unused()
 }
 
@@ -172,13 +155,6 @@ internal class FakeMutationRepository(var mutations: List<MutationLogItem> = emp
 
   override suspend fun prependMutations(newMutations: List<MutationLogItem>) {
     mutations = newMutations + mutations
-  }
-
-  override suspend fun updateMutation(
-    mutationId: String,
-    transform: (MutationLogItem) -> MutationLogItem,
-  ) {
-    mutations = mutations.map { if (it.id == mutationId) transform(it) else it }
   }
 }
 

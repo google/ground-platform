@@ -186,12 +186,12 @@ class OrganizationViewModelRefusalsTest {
     val f = OrganizationTestFixture()
     assertEquals(
       organizationMessage(Res.string.org_error_not_found),
-      f.libraryViewModel.renameTemplate("org-missing", "eudr_plot_registration", "Mine", ""),
+      f.libraryViewModel.updateTemplateDetails("org-missing", "eudr_plot_registration", "Mine", ""),
     )
     val mekong = SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     assertEquals(
       organizationMessage(Res.string.org_error_library_managers_only, f.organization(mekong).name),
-      f.libraryViewModel.renameTemplate(mekong, "eudr_plot_registration", "Mine", ""),
+      f.libraryViewModel.updateTemplateDetails(mekong, "eudr_plot_registration", "Mine", ""),
     )
   }
 
