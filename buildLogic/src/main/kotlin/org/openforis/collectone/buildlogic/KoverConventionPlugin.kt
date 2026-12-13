@@ -51,8 +51,8 @@ class KoverConventionPlugin : Plugin<Project> {
     /** Classes generated at build time, which the tests have no reason to cover. */
     private val GENERATED_CLASSES =
       listOf(
-        // Wire messages of shared/protos (shared/core), named after the proto packages.
-        "openforis.collectone.v1.*",
+        // Wire messages of shared/protos (shared/core), generated under each file's java_package.
+        "org.openforis.collectone.proto.*",
         "com.google.type.*",
         // The SQLDelight database (shared/app/data).
         "org.openforis.collectone.app.data.datasource.local.db.*",
