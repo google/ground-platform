@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.TypedValueList
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlParser
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
  * Parses the XML of a submission instance into a `RecordInstance`: metadata and the record tree,

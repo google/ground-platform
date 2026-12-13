@@ -19,14 +19,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.MutateOrganizationRequest
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.slf4j.event.Level
 
 class RefusedRequestLogTest {

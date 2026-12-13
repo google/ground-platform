@@ -18,7 +18,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.onClose
 import org.koin.core.module.dsl.withOptions
@@ -121,6 +120,7 @@ import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailReposito
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.repository.TransactionRunner
 import org.openforis.collectone.app.domain.repository.UserDataSyncRepository
+import org.openforis.collectone.proto.userdata.GetClientVersionPolicyRequest
 
 /**
  * The [CoroutineDispatcher] backing [AppScope] and fallback data-layer coroutines. Defaults to

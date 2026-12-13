@@ -25,8 +25,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.FormWizardStep

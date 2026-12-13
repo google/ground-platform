@@ -20,7 +20,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.app.domain.exporter.publishedFormXml
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -34,6 +33,7 @@ import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWor
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.ui.FormRunnerViewModel
 
 /** Plot review from the sample design: the editor actions and what the review Forms do. */

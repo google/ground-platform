@@ -17,13 +17,6 @@ import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
-import openforis.collectone.v1.data.RecordImpactEventsRequest
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.sync.ScopeChanges
-import openforis.collectone.v1.sync.ScopeCursor
-import openforis.collectone.v1.sync.ScopeRecords
-import openforis.collectone.v1.sync.SyncChangesRequest
-import openforis.collectone.v1.sync.SyncScope
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -34,6 +27,13 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.sync.Rebaser
+import org.openforis.collectone.proto.data.RecordImpactEventsRequest
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.sync.ScopeChanges
+import org.openforis.collectone.proto.sync.ScopeCursor
+import org.openforis.collectone.proto.sync.ScopeRecords
+import org.openforis.collectone.proto.sync.SyncChangesRequest
+import org.openforis.collectone.proto.sync.SyncScope
 
 /** Builds, outside the transaction, the change that applies one page to the store. */
 internal typealias PageApplier<T> = suspend (List<T>) -> (LocalStoreTransaction.() -> Unit)

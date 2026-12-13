@@ -13,9 +13,6 @@
  */
 package org.openforis.collectone.app.data.datasource.remote
 
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -23,6 +20,9 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.sync.Rebaser
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * The survey list and the downloaded set of a [GrpcSyncDataSource] with `downloadedSurveysOnly`

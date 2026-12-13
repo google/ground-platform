@@ -15,23 +15,23 @@
  */
 package org.openforis.collectone.app.data.sync
 
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.library.LibraryMutation
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.OrganizationCreationPolicy
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.OrganizationType
-import openforis.collectone.v1.survey.PeerDataVisibility
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.core.mutation.MutationKeys
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.library.LibraryMutation
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.OrganizationType
+import org.openforis.collectone.proto.survey.PeerDataVisibility
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * Coalesces a newly recorded mutation with the queued (not yet sent) mutations for the same record,
@@ -187,7 +187,7 @@ object OutboxCoalescer {
   }
 
   private fun surveyScalarKeys(
-    s: openforis.collectone.v1.survey.SurveyDef,
+    s: org.openforis.collectone.proto.survey.SurveyDef,
     keys: MutableSet<String>,
   ) {
     if (s.title.isNotEmpty()) keys += "title"
@@ -205,7 +205,7 @@ object OutboxCoalescer {
   }
 
   private fun surveyCollectionKeys(
-    s: openforis.collectone.v1.survey.SurveyDef,
+    s: org.openforis.collectone.proto.survey.SurveyDef,
     keys: MutableSet<String>,
   ) {
     for (o in s.form_template_origins) keys += "form_template_origins/${o.form_id}"
@@ -242,12 +242,15 @@ object OutboxCoalescer {
     }
   }
 
-  private fun surveyAclKeys(a: openforis.collectone.v1.survey.SurveyAcl, keys: MutableSet<String>) {
+  private fun surveyAclKeys(
+    a: org.openforis.collectone.proto.survey.SurveyAcl,
+    keys: MutableSet<String>,
+  ) {
     for (e in a.entries) keys += aclKey(MutationKeys.aclEntryKey(e))
     if (a.hasAccessRuleFields()) keys += "acl/access_rules"
   }
 
-  private fun openforis.collectone.v1.survey.SurveyAcl.hasAccessRuleFields(): Boolean {
+  private fun org.openforis.collectone.proto.survey.SurveyAcl.hasAccessRuleFields(): Boolean {
     val hasPolicy =
       sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED ||
         peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED ||

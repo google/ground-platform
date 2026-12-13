@@ -17,21 +17,21 @@ import io.grpc.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListImpactEventsRequest
-import openforis.collectone.v1.data.ListSubmissionsRequest
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.library.ListLibrariesRequest
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.sync.ScopeCursor
-import openforis.collectone.v1.sync.SyncChangesRequest
-import openforis.collectone.v1.sync.SyncScope
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListImpactEventsRequest
+import org.openforis.collectone.proto.data.ListSubmissionsRequest
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.library.ListLibrariesRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.sync.ScopeCursor
+import org.openforis.collectone.proto.sync.SyncChangesRequest
+import org.openforis.collectone.proto.sync.SyncScope
 
 /** `SyncChanges` answers each scope exactly like its `List*` RPC, with interchangeable tokens. */
 class SyncChangesTest {

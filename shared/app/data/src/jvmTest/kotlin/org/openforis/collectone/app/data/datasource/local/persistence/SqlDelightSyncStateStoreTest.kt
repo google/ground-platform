@@ -19,19 +19,19 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization as OrganizationProto
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.userdata.ClientSyncState
-import openforis.collectone.v1.userdata.PendingMutationRecord
-import openforis.collectone.v1.userdata.SurveyBaseRecord
-import openforis.collectone.v1.userdata.SyncTokensRecord
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization as OrganizationProto
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.userdata.ClientSyncState
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
+import org.openforis.collectone.proto.userdata.SurveyBaseRecord
+import org.openforis.collectone.proto.userdata.SyncTokensRecord
 
 /** The sync state store over a real SQLite database (JDBC). */
 class SqlDelightSyncStateStoreTest {

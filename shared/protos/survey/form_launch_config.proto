@@ -21,6 +21,8 @@ package openforis.collectone.v1.survey;
 import "shared/protos/common/concept_ref.proto";
 import "shared/protos/forms/view_def.proto";
 
+option java_package = "org.openforis.collectone.proto.survey";
+
 // The library form template a survey form was first populated from.
 message FormTemplateOrigin {
   string form_id = 1;

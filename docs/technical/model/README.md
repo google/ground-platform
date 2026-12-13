@@ -16,7 +16,7 @@
 
 # Open Foris Collect One Data Model
 
-The Open Foris Collect One data model is defined as Protocol Buffer (`proto3`) schemas under [`shared/protos/`](../../../shared/protos/) across **9 packages** (48 `.proto` files):
+The Open Foris Collect One data model is defined as Protocol Buffer (`proto3`) schemas under [`shared/protos/`](../../../shared/protos/) across **9 packages** (48 `.proto` files). Each `openforis.collectone.v1.<name>` proto package sets `option java_package = "org.openforis.collectone.proto.<name>";` so Wire generates Kotlin classes under `org.openforis.collectone.proto.*` while keeping wire, gRPC, and Spanner proto type names unchanged:
 
 | Package | Responsibility |
 | :--- | :--- |

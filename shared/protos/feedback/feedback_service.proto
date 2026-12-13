@@ -20,6 +20,8 @@ package openforis.collectone.v1.feedback;
 
 import "google/protobuf/timestamp.proto";
 
+option java_package = "org.openforis.collectone.proto.feedback";
+
 // Receives offline-queued in-app feedback reports and prepares signed upload
 // URLs for optional pre-sheet screenshots.
 service FeedbackService {

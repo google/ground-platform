@@ -22,12 +22,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.data.GetAppliedMutationsRequest
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.feedback.SubmitFeedbackRequest
-import openforis.collectone.v1.library.MutateLibraryRequest
-import openforis.collectone.v1.survey.MutateOrganizationRequest
-import openforis.collectone.v1.survey.MutateSurveyRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -43,6 +37,12 @@ import org.openforis.collectone.app.data.error.toDomainError
 import org.openforis.collectone.app.data.mapper.toWireInstant
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.core.model.EntityPropertyKeys
+import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.feedback.SubmitFeedbackRequest
+import org.openforis.collectone.proto.library.MutateLibraryRequest
+import org.openforis.collectone.proto.survey.MutateOrganizationRequest
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
 
 private val log = Logger.withTag("OutboxDrainer")
 

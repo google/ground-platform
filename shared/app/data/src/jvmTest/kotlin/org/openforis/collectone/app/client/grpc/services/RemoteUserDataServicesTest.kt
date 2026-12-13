@@ -30,19 +30,19 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.feedback.FeedbackServiceServer
-import openforis.collectone.v1.library.LibraryServiceServer
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.GetSurveyResponse
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.OrganizationServiceServer
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyServiceServer
-import openforis.collectone.v1.userdata.ClientVersionServiceServer
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.core.sync.GrpcWebFraming
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.feedback.FeedbackServiceServer
+import org.openforis.collectone.proto.library.LibraryServiceServer
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyServiceServer
+import org.openforis.collectone.proto.userdata.ClientVersionServiceServer
 
 /**
  * Verifies that every remote adapter calls the path declared by the Wire `@WireRpc` annotation, and

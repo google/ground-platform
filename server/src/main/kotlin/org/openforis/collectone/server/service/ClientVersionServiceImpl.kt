@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.userdata.ClientVersionPolicy
-import openforis.collectone.v1.userdata.ClientVersionServiceServer
-import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
-import openforis.collectone.v1.userdata.GetClientVersionPolicyResponse
-import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
-import openforis.collectone.v1.userdata.UpdateClientVersionPolicyResponse
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
+import org.openforis.collectone.proto.userdata.ClientVersionPolicy
+import org.openforis.collectone.proto.userdata.ClientVersionServiceServer
+import org.openforis.collectone.proto.userdata.GetClientVersionPolicyRequest
+import org.openforis.collectone.proto.userdata.GetClientVersionPolicyResponse
+import org.openforis.collectone.proto.userdata.UpdateClientVersionPolicyRequest
+import org.openforis.collectone.proto.userdata.UpdateClientVersionPolicyResponse
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.web.invalidArgument

@@ -21,6 +21,8 @@ package openforis.collectone.v1.library;
 import "shared/protos/common/audit_info.proto";
 import "shared/protos/forms/types.proto";
 
+option java_package = "org.openforis.collectone.proto.library";
+
 // Text in one or more languages.
 //
 // `openforis.collectone.v1.forms.LocalizedString` holds a single language's variants

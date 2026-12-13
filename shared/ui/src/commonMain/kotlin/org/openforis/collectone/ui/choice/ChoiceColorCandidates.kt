@@ -14,9 +14,9 @@
 package org.openforis.collectone.ui.choice
 
 import androidx.compose.ui.graphics.Color
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.ui.AppAccentColors
 import org.openforis.collectone.ui.AppStaticColors
 
@@ -75,7 +75,7 @@ internal object ChoiceColorCandidates {
   }
 
   private fun resolveEffectiveLeaf(
-    model: openforis.collectone.v1.forms.ModelDef?,
+    model: org.openforis.collectone.proto.forms.ModelDef?,
     targetLeafName: String?,
   ): String? {
     if (targetLeafName == null) return null
@@ -107,7 +107,7 @@ internal object ChoiceColorCandidates {
   private fun collectControlChoiceCandidates(
     controls: List<ControlDef>,
     effectiveLeaf: String?,
-    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
     result: MutableList<ChoiceColorCandidate>,
   ): Set<String> {
     val matchingInstanceIds = mutableSetOf<String>()
@@ -123,8 +123,8 @@ internal object ChoiceColorCandidates {
   }
 
   private fun choiceToCandidate(
-    choice: openforis.collectone.v1.forms.ChoiceItem,
-    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+    choice: org.openforis.collectone.proto.forms.ChoiceItem,
+    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
   ): ChoiceColorCandidate? {
     val hex = choice.properties["color"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val color = ChoiceImageRegistry.parseChoiceColor(hex) ?: return null
@@ -136,10 +136,10 @@ internal object ChoiceColorCandidates {
   }
 
   private fun collectSecondaryInstanceCandidates(
-    instances: List<openforis.collectone.v1.forms.SecondaryInstance>,
+    instances: List<org.openforis.collectone.proto.forms.SecondaryInstance>,
     effectiveLeaf: String?,
     matchingInstanceIds: Set<String>,
-    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
     result: MutableList<ChoiceColorCandidate>,
   ) {
     for (instance in instances) {
@@ -154,8 +154,8 @@ internal object ChoiceColorCandidates {
   }
 
   private fun secondaryRowToCandidate(
-    row: openforis.collectone.v1.forms.RecordNode,
-    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+    row: org.openforis.collectone.proto.forms.RecordNode,
+    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
   ): ChoiceColorCandidate? {
     val hex =
       row.fields["color"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }

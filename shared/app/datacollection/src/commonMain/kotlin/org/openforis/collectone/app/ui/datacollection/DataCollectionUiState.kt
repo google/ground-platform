@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -26,6 +25,7 @@ import org.openforis.collectone.app.domain.model.targetEntities
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * Outcomes of data collection actions that reach beyond the slice, applied by the app shell to the

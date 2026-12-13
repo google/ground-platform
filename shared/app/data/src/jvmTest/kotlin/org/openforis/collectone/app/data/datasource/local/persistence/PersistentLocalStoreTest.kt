@@ -22,12 +22,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.ClientSyncState
-import openforis.collectone.v1.userdata.SyncTokensRecord
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
@@ -36,6 +30,12 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.ClientSyncState
+import org.openforis.collectone.proto.userdata.SyncTokensRecord
 
 /**
  * [PersistentLocalStore] writes the sync state through to the device, atomically with each edit.

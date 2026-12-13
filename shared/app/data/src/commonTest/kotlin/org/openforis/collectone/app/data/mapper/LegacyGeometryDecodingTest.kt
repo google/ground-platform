@@ -20,15 +20,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
 import okio.ByteString
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.survey.LayerDef
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.geometryType
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.survey.LayerDef
 
 /**
  * Entities and layers stored before the canonical geometry still decode: the mapper reads their

@@ -20,28 +20,28 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListEntitiesResponse
-import openforis.collectone.v1.data.ListImpactEventsResponse
-import openforis.collectone.v1.data.ListSubmissionsRequest
-import openforis.collectone.v1.data.ListSubmissionsResponse
-import openforis.collectone.v1.library.LibraryServiceServer
-import openforis.collectone.v1.library.ListLibrariesResponse
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.GetSurveyResponse
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListOrganizationsResponse
-import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
-import openforis.collectone.v1.survey.OrganizationServiceServer
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyServiceServer
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.sync.ScopeCursor
-import openforis.collectone.v1.sync.SyncChangesRequest
-import openforis.collectone.v1.sync.SyncScope
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListEntitiesResponse
+import org.openforis.collectone.proto.data.ListImpactEventsResponse
+import org.openforis.collectone.proto.data.ListSubmissionsRequest
+import org.openforis.collectone.proto.data.ListSubmissionsResponse
+import org.openforis.collectone.proto.library.LibraryServiceServer
+import org.openforis.collectone.proto.library.ListLibrariesResponse
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyResponse
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListOrganizationsResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyServiceServer
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.sync.ScopeCursor
+import org.openforis.collectone.proto.sync.SyncChangesRequest
+import org.openforis.collectone.proto.sync.SyncScope
 
 class ListBackedSyncServiceTest {
 
@@ -133,7 +133,7 @@ class ListBackedSyncServiceTest {
 
     assertEquals(
       0,
-      (requests.single() as openforis.collectone.v1.library.ListLibrariesRequest).page_size,
+      (requests.single() as org.openforis.collectone.proto.library.ListLibrariesRequest).page_size,
     )
   }
 

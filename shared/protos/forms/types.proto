@@ -22,6 +22,8 @@ import "google/protobuf/timestamp.proto";
 import "google/type/date.proto";
 import "google/type/timeofday.proto";
 
+option java_package = "org.openforis.collectone.proto.forms";
+
 // Supported primitive and composite field data types in ProtoForms.
 //
 // These types map to native Protocol Buffer scalar and message types, ensuring

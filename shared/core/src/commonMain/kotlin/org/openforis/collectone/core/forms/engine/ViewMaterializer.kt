@@ -13,15 +13,6 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.IntentConfig
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FieldState
@@ -31,6 +22,15 @@ import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.model.ValidationStatus
 import org.openforis.collectone.core.forms.model.WebHintAttribute
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.IntentConfig
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * Turns the form's [ViewComponent] tree into the [ComponentState] tree the runners render: expands

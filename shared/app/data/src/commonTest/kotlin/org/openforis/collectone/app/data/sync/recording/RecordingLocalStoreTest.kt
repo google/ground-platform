@@ -340,7 +340,7 @@ class WorkingCopyRecorderTest {
 
   private fun seedBlankSurveyWithSyncedWorkingCopy() {
     val blankDef =
-      openforis.collectone.v1.survey.SurveyDef(
+      org.openforis.collectone.proto.survey.SurveyDef(
         survey_id = surveyId,
         title = "Untitled survey",
         saved_revision_number = 1L,
@@ -448,10 +448,10 @@ class WorkingCopyRecorderTest {
   }
 
   private fun applyQueuedSurveyMutations(
-    baseDef: openforis.collectone.v1.survey.SurveyDef,
+    baseDef: org.openforis.collectone.proto.survey.SurveyDef,
     workingCopy: Boolean,
     nextVersion: Long,
-  ): openforis.collectone.v1.survey.SurveyDef =
+  ): org.openforis.collectone.proto.survey.SurveyDef =
     outbox()
       .filter { it.target == MutationTarget.Survey(surveyId, workingCopy = workingCopy) }
       .map { (it.payload as MutationPayload.Survey).mutation }

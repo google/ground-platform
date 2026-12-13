@@ -23,6 +23,8 @@ import "shared/protos/common/audit_info.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 // Active 5-minute plot lease acquired by a desk interpreter in the Web Console.
 message PlotLock {
   string entity_id = 1;

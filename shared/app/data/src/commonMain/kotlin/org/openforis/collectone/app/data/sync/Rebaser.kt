@@ -15,12 +15,6 @@
  */
 package org.openforis.collectone.app.data.sync
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization as OrganizationProto
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
@@ -29,6 +23,12 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.error.DomainError
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization as OrganizationProto
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * Keeps the local copy of synced records equal to their server base with pending outbox mutations

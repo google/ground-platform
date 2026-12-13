@@ -16,12 +16,12 @@ package org.openforis.collectone.app.data.datasource.local
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.library.LibraryStatus as LibraryStatusProto
 import org.openforis.collectone.app.data.seed.GlobalLibrarySeedData
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.library.ConceptDataType
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.library.LibraryStatus as LibraryStatusProto
 
 class LibraryProtoMapperTest {
   private val global = GlobalLibrarySeedData.library()

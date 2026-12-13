@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.core.forms.xpath
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.ast.XPathParser
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Primary facade for compiling and evaluating XForms-compliant XPath expressions against ProtoForms

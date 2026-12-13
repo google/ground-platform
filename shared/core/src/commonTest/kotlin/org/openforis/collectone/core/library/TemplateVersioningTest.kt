@@ -15,10 +15,10 @@ package org.openforis.collectone.core.library
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LibraryStatus
-import openforis.collectone.v1.library.LocalizedText
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LibraryStatus
+import org.openforis.collectone.proto.library.LocalizedText
 
 class TemplateVersioningTest {
   private val v1 =

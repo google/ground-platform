@@ -15,12 +15,12 @@
  */
 package org.openforis.collectone.app.data.sync.diff
 
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.PlotLock
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.survey.SurveyDef
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.PlotLock
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /** A sparse `(delete, upsert)` pair describing a change to a domain proto [T]. */
 data class SparseDiff<T>(val delete: T? = null, val upsert: T? = null) {

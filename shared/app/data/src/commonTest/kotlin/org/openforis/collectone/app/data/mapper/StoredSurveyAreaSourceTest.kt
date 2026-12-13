@@ -19,9 +19,9 @@ import com.squareup.wire.ProtoWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import okio.Buffer
-import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
 import org.openforis.collectone.app.data.mapper.survey.SurveyAreaSourceMapper
 import org.openforis.collectone.app.domain.model.editor.SurveyAreaSource
+import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
 
 /** Survey areas store a typed source; areas stored with English source text still decode. */
 class StoredSurveyAreaSourceTest {

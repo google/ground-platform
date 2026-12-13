@@ -18,7 +18,7 @@ import java.nio.file.Path
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.EmailPasslist
 import org.openforis.collectone.server.data.CollectOneStore

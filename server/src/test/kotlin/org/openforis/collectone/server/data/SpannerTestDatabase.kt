@@ -21,7 +21,7 @@ import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.service.CollectOneBackend
 

@@ -26,11 +26,11 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.max
 import kotlin.math.min
-import openforis.collectone.v1.forms.FormDef
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * Accessible color styling tokens computed for a multiple-choice option that has an associated

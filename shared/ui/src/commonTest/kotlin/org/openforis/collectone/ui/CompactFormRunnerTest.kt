@@ -374,7 +374,7 @@ class CompactFormRunnerTest {
   }
 
   private fun assertGoogleEarthVariantSkipsIncompatibleQuestions(
-    formDef: openforis.collectone.v1.forms.FormDef,
+    formDef: org.openforis.collectone.proto.forms.FormDef,
     control:
       (
         FormRunnerViewModel,

@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.core.model
 
-import openforis.collectone.v1.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityMutation
 
 /**
  * The rule for the keys of an entity's custom `properties`, shared by the clients that write them

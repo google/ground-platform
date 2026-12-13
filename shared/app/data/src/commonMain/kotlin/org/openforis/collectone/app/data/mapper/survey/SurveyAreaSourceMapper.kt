@@ -14,11 +14,11 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
-import openforis.collectone.v1.survey.SurveyAreaSource as SurveyAreaSourceProto
-import openforis.collectone.v1.survey.SurveyAreaSource.Kind
 import org.openforis.collectone.app.data.mapper.ReservedFields
 import org.openforis.collectone.app.domain.model.editor.SurveyAreaSource
+import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
+import org.openforis.collectone.proto.survey.SurveyAreaSource as SurveyAreaSourceProto
+import org.openforis.collectone.proto.survey.SurveyAreaSource.Kind
 
 /**
  * Maps how a survey area was defined between [SurveyAreaSource] and `SurveyArea.area_source`, and

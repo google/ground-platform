@@ -15,9 +15,9 @@
 package org.openforis.collectone.core.forms.model
 
 import com.google.type.Date
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.temporal.formatIsoInstant
 import org.openforis.collectone.core.forms.temporal.formatIsoTime
+import org.openforis.collectone.proto.forms.TypedValue
 
 private const val YEAR_DIGITS = 4
 private const val MONTH_AND_DAY_DIGITS = 2

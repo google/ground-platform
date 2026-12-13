@@ -14,8 +14,6 @@
 package org.openforis.collectone.app.domain.usecase.submission
 
 import kotlin.time.Clock
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.FormRunner
@@ -26,6 +24,8 @@ import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.fallbackQuestionLabel
 import org.openforis.collectone.core.forms.model.isAnsweredQuestion
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /** Reads the answered questions of a finalized record as the fields of its submission. */
 internal class SubmissionFieldExtractor(

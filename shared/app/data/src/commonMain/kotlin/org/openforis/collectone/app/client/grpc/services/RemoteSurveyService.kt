@@ -13,22 +13,22 @@
  */
 package org.openforis.collectone.app.client.grpc.services
 
-import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
-import openforis.collectone.v1.survey.AcceptSurveyInviteResponse
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsResponse
-import openforis.collectone.v1.survey.GetSurveyAclRequest
-import openforis.collectone.v1.survey.GetSurveyAclResponse
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.GetSurveyResponse
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.MutateSurveyResponse
-import openforis.collectone.v1.survey.SearchPublicSurveysRequest
-import openforis.collectone.v1.survey.SearchPublicSurveysResponse
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.GetSurveyAclRequest
+import org.openforis.collectone.proto.survey.GetSurveyAclResponse
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.MutateSurveyResponse
+import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
+import org.openforis.collectone.proto.survey.SearchPublicSurveysResponse
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /**
  * [SurveyServiceServer] that calls `openforis.collectone.v1.survey.SurveyService` over

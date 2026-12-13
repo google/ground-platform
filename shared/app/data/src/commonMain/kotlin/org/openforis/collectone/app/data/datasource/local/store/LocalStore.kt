@@ -14,10 +14,6 @@
 package org.openforis.collectone.app.data.datasource.local.store
 
 import kotlinx.coroutines.flow.Flow
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization as OrganizationProto
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.ImpactEvent
@@ -34,6 +30,10 @@ import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
  * Local data store: the app's single source of truth for survey data.

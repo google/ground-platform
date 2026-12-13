@@ -15,14 +15,14 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.survey.FormAvailability as FormAvailabilityProto
-import openforis.collectone.v1.survey.SurveyOutcome as SurveyOutcomeProto
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
+import org.openforis.collectone.proto.survey.FormAvailability as FormAvailabilityProto
+import org.openforis.collectone.proto.survey.SurveyOutcome as SurveyOutcomeProto
+import org.openforis.collectone.proto.survey.SurveyState
 
 /** [SurveyLifecycleMapper] round-trips every value and decodes unset fields to safe defaults. */
 class SurveyLifecycleMapperTest {

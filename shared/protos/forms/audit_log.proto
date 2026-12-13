@@ -21,6 +21,8 @@ package openforis.collectone.v1.forms;
 import "google/protobuf/timestamp.proto";
 import "shared/protos/forms/types.proto";
 
+option java_package = "org.openforis.collectone.proto.forms";
+
 // Client audit logging configuration defining telemetry collection policies,
 // background GPS sampling rates, and change-tracking behavior.
 //

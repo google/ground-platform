@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
 
 /**
  * Evaluates `calculate` expressions in dependency order ([CompiledForm.topologicalBindings]) and

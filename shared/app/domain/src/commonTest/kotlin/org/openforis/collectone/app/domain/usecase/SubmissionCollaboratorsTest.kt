@@ -21,12 +21,6 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.AuthProfile
@@ -62,6 +56,12 @@ import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.TypedValue
 
 class SubmissionCollaboratorsTest {
   private val formDef: FormDef = XFormsXmlSerializer.deserializeFormDef(ENTITY_REF_XFORM)

@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.core.sync
 
-import openforis.collectone.v1.data.EntityRecord
+import org.openforis.collectone.proto.data.EntityRecord
 
 /**
  * Applies `ListEntitiesRequest.field_mask` (and `ScopeCursor.field_mask`) to [EntityRecord]s.
@@ -132,7 +132,7 @@ public object EntityFieldMask {
   ) {
     fun has(field: String): Boolean = field in fields
 
-    fun filterProperties(properties: Map<String, openforis.collectone.v1.forms.TypedValue>) =
+    fun filterProperties(properties: Map<String, org.openforis.collectone.proto.forms.TypedValue>) =
       when {
         includeAllProperties -> properties
         propertyKeys != null -> properties.filterKeys { it in propertyKeys }

@@ -21,8 +21,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.client.auth.FakeAuthClient
 import org.openforis.collectone.app.client.auth.ScriptedAuthClient
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -35,6 +33,8 @@ import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.BackendOperationError
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /** [BackendErrorMonitor] picks which backend error the UI shows. */
 class BackendErrorMonitorTest {

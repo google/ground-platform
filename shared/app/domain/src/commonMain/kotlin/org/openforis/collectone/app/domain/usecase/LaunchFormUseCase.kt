@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.app.domain.usecase
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.selectableEntities
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * Opens a Form for data collection: resolves the [FormDef] to run (the workbench's custom

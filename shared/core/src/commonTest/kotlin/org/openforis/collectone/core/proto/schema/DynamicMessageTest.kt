@@ -20,18 +20,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import okio.Buffer
 import okio.ByteString
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.EventType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.EventType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 class DynamicMessageTest {
 

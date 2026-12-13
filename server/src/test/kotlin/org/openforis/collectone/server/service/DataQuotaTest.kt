@@ -18,17 +18,17 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /**
  * The quotas `MutateData` enforces when it creates map features, and the `RESOURCE_EXHAUSTED`

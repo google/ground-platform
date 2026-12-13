@@ -41,13 +41,13 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.choice.BooleanInputWidget
 import org.openforis.collectone.ui.choice.RankControlWidget
 import org.openforis.collectone.ui.choice.SelectMultipleWidget
@@ -259,7 +259,7 @@ private fun ExpandableGuidanceBanner(
 }
 
 @Composable
-private fun QuestionLabelMediaBadges(media: openforis.collectone.v1.forms.MediaRef) {
+private fun QuestionLabelMediaBadges(media: org.openforis.collectone.proto.forms.MediaRef) {
   Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     if (media.image_uri.isNotBlank()) TonalBadge(media.image_uri, BadgeTone.PRIMARY)
     if (media.big_image_uri.isNotBlank()) TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)

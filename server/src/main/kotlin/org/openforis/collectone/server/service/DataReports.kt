@@ -13,24 +13,24 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.data.AuditRecord
-import openforis.collectone.v1.data.GetImpactAggregatesRequest
-import openforis.collectone.v1.data.GetImpactAggregatesResponse
-import openforis.collectone.v1.data.ImpactAggregate
-import openforis.collectone.v1.data.ImpactEvent as ImpactEventProto
-import openforis.collectone.v1.data.ListAuditRecordsRequest
-import openforis.collectone.v1.data.ListAuditRecordsResponse
-import openforis.collectone.v1.data.ListImpactEventsRequest
-import openforis.collectone.v1.data.ListImpactEventsResponse
-import openforis.collectone.v1.data.ListMutationLogsRequest
-import openforis.collectone.v1.data.ListMutationLogsResponse
-import openforis.collectone.v1.data.ListPlacesRequest
-import openforis.collectone.v1.data.ListPlacesResponse
-import openforis.collectone.v1.data.MutationLogRecord
-import openforis.collectone.v1.data.RecordImpactEventsRequest
-import openforis.collectone.v1.data.RecordImpactEventsResponse
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.proto.data.AuditRecord
+import org.openforis.collectone.proto.data.GetImpactAggregatesRequest
+import org.openforis.collectone.proto.data.GetImpactAggregatesResponse
+import org.openforis.collectone.proto.data.ImpactAggregate
+import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
+import org.openforis.collectone.proto.data.ListAuditRecordsRequest
+import org.openforis.collectone.proto.data.ListAuditRecordsResponse
+import org.openforis.collectone.proto.data.ListImpactEventsRequest
+import org.openforis.collectone.proto.data.ListImpactEventsResponse
+import org.openforis.collectone.proto.data.ListMutationLogsRequest
+import org.openforis.collectone.proto.data.ListMutationLogsResponse
+import org.openforis.collectone.proto.data.ListPlacesRequest
+import org.openforis.collectone.proto.data.ListPlacesResponse
+import org.openforis.collectone.proto.data.MutationLogRecord
+import org.openforis.collectone.proto.data.RecordImpactEventsRequest
+import org.openforis.collectone.proto.data.RecordImpactEventsResponse
+import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreReader

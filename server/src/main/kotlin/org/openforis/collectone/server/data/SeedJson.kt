@@ -14,7 +14,7 @@
 package org.openforis.collectone.server.data
 
 import com.squareup.moshi.JsonAdapter
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.web.protoJsonMoshi
 
 /** Reads and writes [UserDataSeed] as proto JSON, the format of the bundled sample seed. */

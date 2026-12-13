@@ -28,12 +28,12 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.TypedValue
 
 /** Decodes the JSON of typed values: scalars, dates, times of day, timestamps, and geometries. */
 internal object ProtoJsonTypedValueDecoder {

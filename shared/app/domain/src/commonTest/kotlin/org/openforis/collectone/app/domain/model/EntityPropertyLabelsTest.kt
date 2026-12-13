@@ -18,18 +18,18 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 class EntityPropertyLabelsTest {
 

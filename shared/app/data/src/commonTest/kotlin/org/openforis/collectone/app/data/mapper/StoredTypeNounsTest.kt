@@ -16,8 +16,8 @@ package org.openforis.collectone.app.data.mapper
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
 
 /**
  * Type nouns are the author's; the English texts older clients stored in their place read blank.

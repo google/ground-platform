@@ -19,10 +19,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Service Provider Interface (SPI) for resolving secondary lookup datasets (`instance('id')` and

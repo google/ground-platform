@@ -16,16 +16,16 @@ package org.openforis.collectone.app.data.datasource.local.persistence
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization as OrganizationProto
-import openforis.collectone.v1.userdata.ClientSyncState
-import openforis.collectone.v1.userdata.PendingMutationRecord
-import openforis.collectone.v1.userdata.SurveyBaseRecord
-import openforis.collectone.v1.userdata.SyncTokensRecord
 import org.openforis.collectone.app.client.storage.SqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.db.LocalDatabase
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization as OrganizationProto
+import org.openforis.collectone.proto.userdata.ClientSyncState
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
+import org.openforis.collectone.proto.userdata.SurveyBaseRecord
+import org.openforis.collectone.proto.userdata.SyncTokensRecord
 
 /**
  * [SyncStateStore] in the local SQLite database (`LocalDatabase`, schema in

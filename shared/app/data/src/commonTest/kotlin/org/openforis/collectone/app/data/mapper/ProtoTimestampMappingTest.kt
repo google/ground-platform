@@ -17,11 +17,6 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.ImpactEvent as ImpactEventProto
-import openforis.collectone.v1.data.ImpactEventType as ImpactEventTypeProto
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyOutcome as SurveyOutcomeProto
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.app.domain.model.ImpactEvent
@@ -30,6 +25,11 @@ import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
+import org.openforis.collectone.proto.data.ImpactEventType as ImpactEventTypeProto
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyOutcome as SurveyOutcomeProto
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * The domain models keep lifecycle times as ISO 8601 UTC text, while the protos store them as

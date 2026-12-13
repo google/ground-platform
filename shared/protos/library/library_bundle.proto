@@ -22,6 +22,8 @@ import "shared/protos/library/concept.proto";
 import "shared/protos/library/purpose_pack.proto";
 import "shared/protos/library/template.proto";
 
+option java_package = "org.openforis.collectone.proto.library";
+
 // A set of library entries exchanged as one unit: the top-level message of each
 // global seed file (`shared/assets/library/<vocabulary>.textproto`), and of
 // library imports and exports.

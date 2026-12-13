@@ -20,7 +20,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
@@ -29,6 +28,7 @@ import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapFeature
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.ui.mapDrawingVertices

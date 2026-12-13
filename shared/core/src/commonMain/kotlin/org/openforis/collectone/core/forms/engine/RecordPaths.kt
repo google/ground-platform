@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.core.forms.model.NodePath
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * Paths into a record: root names and aliases, schema paths, canonical paths of relative

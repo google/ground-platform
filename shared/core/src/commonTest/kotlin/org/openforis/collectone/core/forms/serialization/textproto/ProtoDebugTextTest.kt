@@ -14,9 +14,9 @@
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.userdata.PendingMutationRecord
-import openforis.collectone.v1.userdata.SyncTokensRecord
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
+import org.openforis.collectone.proto.userdata.SyncTokensRecord
 
 class ProtoDebugTextTest {
   @Test

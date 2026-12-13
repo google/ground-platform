@@ -18,12 +18,12 @@ package org.openforis.collectone.core.geo.io
 import kotlin.io.encoding.Base64
 import kotlin.math.abs
 import kotlin.math.roundToLong
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.common.Position
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.core.geo.GeoCoord
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.sampling.SampleDesign
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.common.Position
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * Shared OGC KML 2.2 writer used by both the Web Console exporter (`KmlSurveyExporter`) and the

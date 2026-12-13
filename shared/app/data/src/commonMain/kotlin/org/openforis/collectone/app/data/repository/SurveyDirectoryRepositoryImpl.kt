@@ -13,10 +13,6 @@
  */
 package org.openforis.collectone.app.data.repository
 
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
-import openforis.collectone.v1.survey.SearchPublicSurveysRequest
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.error.domainResultOf
@@ -25,6 +21,10 @@ import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * [SurveyDirectoryRepository] backed by the user data service ([grpcClient]). Downloads are written

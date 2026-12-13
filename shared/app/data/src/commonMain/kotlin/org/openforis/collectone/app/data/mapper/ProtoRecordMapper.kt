@@ -15,18 +15,6 @@ package org.openforis.collectone.app.data.mapper
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ImpactEvent as ImpactEventProto
-import openforis.collectone.v1.data.ImpactEventType as ImpactEventTypeProto
-import openforis.collectone.v1.data.MutationLogRecord
-import openforis.collectone.v1.data.PlaceRecord
-import openforis.collectone.v1.data.PlaceSource as PlaceSourceProto
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
-import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
-import openforis.collectone.v1.data.SubmissionMediaDef
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.ImpactEventType
@@ -44,6 +32,18 @@ import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
+import org.openforis.collectone.proto.data.ImpactEventType as ImpactEventTypeProto
+import org.openforis.collectone.proto.data.MutationLogRecord
+import org.openforis.collectone.proto.data.PlaceRecord
+import org.openforis.collectone.proto.data.PlaceSource as PlaceSourceProto
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
+import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
+import org.openforis.collectone.proto.data.SubmissionMediaDef
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Bidirectional mapper between Wire-generated data record Protocol Buffer messages

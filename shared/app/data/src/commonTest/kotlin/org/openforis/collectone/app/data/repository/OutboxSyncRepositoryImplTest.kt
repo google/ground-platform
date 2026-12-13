@@ -21,11 +21,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
@@ -39,6 +34,11 @@ import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.SyncCoordinator
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /**
  * [OutboxSyncRepositoryImpl] requeues or discards only the rejected mutations the user picked, and

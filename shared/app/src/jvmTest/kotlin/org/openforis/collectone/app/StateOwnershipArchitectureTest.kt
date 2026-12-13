@@ -310,7 +310,7 @@ class StateOwnershipArchitectureTest {
 
     val COMPOSE_STATE = Regex("""\bmutable(\w*StateOf|StateListOf|StateMapOf)\(""")
 
-    val PROTO_PACKAGES = listOf("openforis.collectone.v1.")
+    val PROTO_PACKAGES = listOf("org.openforis.collectone.proto.")
 
     val DOMAIN_DEPENDENCY = Regex("""\b\w+(Repository|UseCase)\b""")
 

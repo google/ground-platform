@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import openforis.collectone.v1.common.Geometry as GeometryProto
-import openforis.collectone.v1.common.Position
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.Geometry as GeometryProto
+import org.openforis.collectone.proto.common.Position
 
 /**
  * Type of [GeospatialEntityItem.geometry], shown as the leading icon of list rows and details

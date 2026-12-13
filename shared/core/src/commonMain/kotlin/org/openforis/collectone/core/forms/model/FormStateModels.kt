@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.core.forms.model
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.MediaRef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.MediaRef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Complete, immutable runtime state snapshot of a form and its associated record data.
@@ -179,7 +179,7 @@ public data class ValidationError(
 /**
  * Materialized UI component node within the dynamic form view tree.
  *
- * Unlike the static [openforis.collectone.v1.forms.ViewComponent] protobuf definition,
+ * Unlike the static [org.openforis.collectone.proto.forms.ViewComponent] protobuf definition,
  * [ComponentState] expands repeat groups into concrete [RepeatInstanceState] items and holds
  * evaluated relevancy, localized/interpolated labels, dynamic itemset choices, and bound
  * [FieldState]s.

@@ -18,8 +18,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
 
 /**
  * How the host lays out a question whose main content is immersive (a map): the question gets a

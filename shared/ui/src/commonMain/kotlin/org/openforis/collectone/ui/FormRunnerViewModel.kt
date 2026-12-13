@@ -21,13 +21,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.engine.FormEnvironment
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.media.MediaAttachment
@@ -37,6 +30,13 @@ import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.ValidationError
 import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.ui.choice.CascadingSelects
 import org.openforis.collectone.ui.geo.GeoEditState
 import org.openforis.collectone.ui.resources.Res

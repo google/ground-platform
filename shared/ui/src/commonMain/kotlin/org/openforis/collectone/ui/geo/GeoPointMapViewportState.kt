@@ -16,7 +16,7 @@ package org.openforis.collectone.ui.geo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
-import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoPoint
 
 /**
  * State passed to an optional host-provided map viewport ([LocalGeoPointMapViewport]) inside

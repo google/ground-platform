@@ -25,16 +25,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataMutationResult
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.MutateDataResponse
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListOrganizationsResponse
-import openforis.collectone.v1.survey.OrganizationServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -45,6 +35,16 @@ import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.logging.recordAppLogs
 import org.openforis.collectone.app.testing.FakeClock
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataMutationResult
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.MutateDataResponse
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListOrganizationsResponse
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
 
 /**
  * When the sync engine sends the outbox after connectivity changes and failures, in virtual time:

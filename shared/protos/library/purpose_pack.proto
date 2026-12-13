@@ -21,6 +21,8 @@ package openforis.collectone.v1.library;
 import "shared/protos/common/audit_info.proto";
 import "shared/protos/library/concept.proto";
 
+option java_package = "org.openforis.collectone.proto.library";
+
 // One choice in the survey-creation step "What will this data be used for?".
 message PurposePackDef {
   // Global: "<name>" (e.g., "eudr_due_diligence");

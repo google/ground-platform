@@ -22,15 +22,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okio.ByteString
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonCodec
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonFieldReader
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonRecordDecoder
@@ -40,6 +31,15 @@ import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTypeMappi
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTypedValueDecoder
 import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 import org.openforis.collectone.core.proto.schema.CoreProtoSchema
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Serializer and deserializer between ProtoForms Protocol Buffer models ([FormDef] and

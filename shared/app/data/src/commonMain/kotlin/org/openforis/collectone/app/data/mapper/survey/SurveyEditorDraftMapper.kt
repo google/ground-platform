@@ -13,9 +13,6 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.survey.EntityType
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -27,6 +24,9 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.derivation.RuntimeEntityRows
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.proto.survey.EntityType
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * Derives the survey editor's draft from a `SurveyDef` (saved revision or working copy), keeping

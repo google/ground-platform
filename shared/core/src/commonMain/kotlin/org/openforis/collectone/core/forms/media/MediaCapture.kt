@@ -17,12 +17,12 @@ package org.openforis.collectone.core.forms.media
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.toByteString
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldValue
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldValue
 
 /**
  * Kind of media a capture question (`<upload>` control bound to a `binary` field) collects.

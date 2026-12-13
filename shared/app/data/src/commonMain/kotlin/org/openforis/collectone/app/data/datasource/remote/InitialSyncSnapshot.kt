@@ -13,15 +13,6 @@
  */
 package org.openforis.collectone.app.data.datasource.remote
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListPlacesResponse
-import openforis.collectone.v1.data.MutationLogRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.StoredPreferences
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
@@ -35,6 +26,15 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UserSettings
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListPlacesResponse
+import org.openforis.collectone.proto.data.MutationLogRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
 
 /** Everything [GrpcSyncDataSource.pullInitialSync] fetched, before it's written. */
 internal class InitialSyncSnapshot(

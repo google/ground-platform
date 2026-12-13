@@ -23,9 +23,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import openforis.collectone.v1.forms.FormDef
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * The title a form runner shows for [formDef]: its title, else its form ID, else the localized

@@ -18,6 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.forms;
 
+option java_package = "org.openforis.collectone.proto.forms";
+
 // Media attachment references for prompt images, audio clips, and instructional
 // videos.
 message MediaRef {

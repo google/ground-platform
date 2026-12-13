@@ -27,11 +27,6 @@ import kotlinx.coroutines.runBlocking
 import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.ClientSyncState
 import org.openforis.collectone.app.client.storage.FileSyncStateFile
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.attachments.FileSubmissionAttachmentRepository
@@ -46,6 +41,11 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.core.forms.media.MediaAttachment
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.ClientSyncState
 
 /**
  * Sync state survives restarts: offline edits are rebuilt on top of the stored bases, and state

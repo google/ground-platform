@@ -15,13 +15,13 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ReviewStatus
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ReviewStatus
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
 
 /** Applies sparse `EntityRecord` and `SubmissionRecord` `delete` and `upsert` masks. */
 public object DataMutations {

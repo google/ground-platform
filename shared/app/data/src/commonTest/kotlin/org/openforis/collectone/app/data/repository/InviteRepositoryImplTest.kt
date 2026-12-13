@@ -17,12 +17,6 @@ package org.openforis.collectone.app.data.repository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
-import openforis.collectone.v1.survey.AcceptSurveyInviteResponse
-import openforis.collectone.v1.survey.JoinOrganizationRequest
-import openforis.collectone.v1.survey.JoinOrganizationResponse
-import openforis.collectone.v1.survey.OrganizationServiceServer
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -32,6 +26,12 @@ import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.repository.InviteRedemption
 import org.openforis.collectone.app.domain.repository.Invitee
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
+import org.openforis.collectone.proto.survey.JoinOrganizationRequest
+import org.openforis.collectone.proto.survey.JoinOrganizationResponse
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 class InviteRepositoryImplTest {
   private val seed = SeedUserDataService()

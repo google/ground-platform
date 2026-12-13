@@ -17,13 +17,13 @@ package org.openforis.collectone.app.data.datasource.local.persistence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.domain.error.DomainError
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /** How [ClientSyncStateCodec] stores why an outbox entry's last send failed. */
 class PendingMutationFailureCodecTest {

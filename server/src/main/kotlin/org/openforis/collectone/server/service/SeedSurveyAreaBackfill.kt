@@ -13,15 +13,15 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.SurveyArea
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.userdata.SurveySeed
-import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.SurveyArea
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.userdata.SurveySeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier

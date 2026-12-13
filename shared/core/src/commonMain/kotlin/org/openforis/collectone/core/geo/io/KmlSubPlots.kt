@@ -14,9 +14,6 @@
 package org.openforis.collectone.core.geo.io
 
 import kotlin.math.roundToInt
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.common.GeometryType
-import openforis.collectone.v1.common.Position
 import org.openforis.collectone.core.geo.GeoCoord
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.sampling.DefaultSamplingEngine
@@ -26,6 +23,9 @@ import org.openforis.collectone.core.sampling.Ring
 import org.openforis.collectone.core.sampling.SampleDesign
 import org.openforis.collectone.core.sampling.SampleEncoding
 import org.openforis.collectone.core.sampling.SubPlotLayout
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.common.GeometryType
+import org.openforis.collectone.proto.common.Position
 
 /**
  * Resolves Collect-Earth-style ground-scaled hollow subplot frames for a plot placemark from its

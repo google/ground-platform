@@ -17,13 +17,6 @@ package org.openforis.collectone.app.data.repository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsResponse
-import openforis.collectone.v1.survey.SearchPublicSurveysRequest
-import openforis.collectone.v1.survey.SearchPublicSurveysResponse
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyOverviewResult
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -32,6 +25,13 @@ import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.error.getOrNull
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
+import org.openforis.collectone.proto.survey.SearchPublicSurveysResponse
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyOverviewResult
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 class SurveyDirectoryRepositoryImplTest {
   private val seed = SeedUserDataService()

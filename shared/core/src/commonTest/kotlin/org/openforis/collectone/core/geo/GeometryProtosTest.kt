@@ -16,16 +16,16 @@ package org.openforis.collectone.core.geo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.common.GeometryType
-import openforis.collectone.v1.common.MultiPolygonCoordinates
-import openforis.collectone.v1.common.PolygonCoordinates
-import openforis.collectone.v1.common.Position
-import openforis.collectone.v1.common.PositionList
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.common.GeometryType
+import org.openforis.collectone.proto.common.MultiPolygonCoordinates
+import org.openforis.collectone.proto.common.PolygonCoordinates
+import org.openforis.collectone.proto.common.Position
+import org.openforis.collectone.proto.common.PositionList
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
 
 class GeometryProtosTest {
   private val a = GeometryProtos.position(latitude = -0.4180, longitude = 36.9480)

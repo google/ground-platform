@@ -24,14 +24,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListOrganizationsResponse
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.MutateSurveyResponse
-import openforis.collectone.v1.survey.OrganizationServiceServer
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.AuthenticatedCollectorProfile
 import org.openforis.collectone.app.client.auth.DevRole
@@ -47,6 +39,14 @@ import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.UserDataSyncState
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListOrganizationsResponse
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.MutateSurveyResponse
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /** [AppDataHolder] reports a failed sync from the user data service and recovers on retry. */
 class UserDataSyncStateTest {

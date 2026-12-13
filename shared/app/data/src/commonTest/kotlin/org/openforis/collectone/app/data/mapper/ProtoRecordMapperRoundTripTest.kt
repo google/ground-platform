@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Instant
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.ImpactEventType
@@ -33,6 +32,7 @@ import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.forms.GeoPoint
 
 class ProtoRecordMapperRoundTripTest {
   private val submission =

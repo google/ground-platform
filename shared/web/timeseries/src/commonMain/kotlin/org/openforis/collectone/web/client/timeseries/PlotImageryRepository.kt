@@ -14,17 +14,17 @@
  */
 package org.openforis.collectone.web.client.timeseries
 
-import openforis.collectone.v1.survey.GetPlotStatisticsRequest
-import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
-import openforis.collectone.v1.survey.GetSceneTileUrlRequest
-import openforis.collectone.v1.survey.PlotRef
-import openforis.collectone.v1.survey.SceneStretch as WireSceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource as WireTimeSeriesSource
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
+import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
+import org.openforis.collectone.proto.survey.PlotRef
+import org.openforis.collectone.proto.survey.SceneStretch as WireSceneStretch
+import org.openforis.collectone.proto.survey.TimeSeriesSource as WireTimeSeriesSource
 import org.openforis.collectone.web.domain.model.SceneStretch
 import org.openforis.collectone.web.domain.model.TimeSeriesSource
 import org.openforis.collectone.web.ui.timeseries.Loadable

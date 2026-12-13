@@ -17,36 +17,36 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.data.AcquirePlotLockRequest
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.GetEntityRequest
-import openforis.collectone.v1.data.GetSubmissionRequest
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.ReleasePlotLockRequest
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.GetLibraryRequest
-import openforis.collectone.v1.library.LibraryMutation
-import openforis.collectone.v1.library.MutateLibraryRequest
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
-import openforis.collectone.v1.survey.GetOrganizationRequest
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.JoinOrganizationRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.MutateOrganizationRequest
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
+import org.openforis.collectone.proto.data.AcquirePlotLockRequest
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.GetEntityRequest
+import org.openforis.collectone.proto.data.GetSubmissionRequest
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.ReleasePlotLockRequest
+import org.openforis.collectone.proto.data.SubmissionMutation
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.GetLibraryRequest
+import org.openforis.collectone.proto.library.LibraryMutation
+import org.openforis.collectone.proto.library.MutateLibraryRequest
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.GetOrganizationRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.JoinOrganizationRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.MutateOrganizationRequest
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.server.auth.CallerElement
 
 /**
@@ -132,7 +132,9 @@ open class RecordVersionTest {
   fun submissionWrites_bumpTheRevision() = devTest {
     val id =
       backend
-        .ListSubmissions(openforis.collectone.v1.data.ListSubmissionsRequest(survey_id = KENYA))
+        .ListSubmissions(
+          org.openforis.collectone.proto.data.ListSubmissionsRequest(survey_id = KENYA)
+        )
         .submissions
         .first()
         .submission_id

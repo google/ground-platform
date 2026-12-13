@@ -19,9 +19,9 @@ import com.squareup.wire.ProtoWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import okio.Buffer
-import openforis.collectone.v1.common.Position
-import openforis.collectone.v1.data.PlaceRecord
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.Position
+import org.openforis.collectone.proto.data.PlaceRecord
 
 /** Places store a canonical position; places stored with separate numbers still decode. */
 class StoredPlacePositionTest {

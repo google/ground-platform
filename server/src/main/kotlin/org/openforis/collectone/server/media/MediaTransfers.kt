@@ -15,9 +15,9 @@ package org.openforis.collectone.server.media
 
 import io.grpc.Status
 import io.grpc.StatusException
-import openforis.collectone.v1.data.GetMediaDownloadUrlResponse
-import openforis.collectone.v1.data.PrepareMediaUploadRequest
-import openforis.collectone.v1.data.PrepareMediaUploadResponse
+import org.openforis.collectone.proto.data.GetMediaDownloadUrlResponse
+import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
+import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
 
 /**
  * A stored media object, as its URI names it: the submission it was uploaded for and the SHA-256 of

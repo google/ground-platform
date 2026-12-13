@@ -18,7 +18,7 @@ package org.openforis.collectone.balloon
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import openforis.collectone.v1.forms.FormDef
+import org.openforis.collectone.proto.forms.FormDef
 
 /** Wire format of one embedded form inside a KML `<BalloonStyle>` configuration payload. */
 @Serializable

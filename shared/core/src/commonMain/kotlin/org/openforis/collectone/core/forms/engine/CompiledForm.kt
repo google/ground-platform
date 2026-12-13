@@ -15,13 +15,6 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EventType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RepeatDef
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.walkComponents
 import org.openforis.collectone.core.forms.model.walkComponentsWithContext
@@ -30,6 +23,13 @@ import org.openforis.collectone.core.forms.xpath.InMemorySecondaryInstanceProvid
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceProvider
 import org.openforis.collectone.core.forms.xpath.XPathEngine
 import org.openforis.collectone.core.forms.xpath.ast.XPathDependency
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EventType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RepeatDef
 
 /**
  * Pre-compiled representation of a [FormDef] with cached XPath ASTs, indexed schema/view

@@ -13,11 +13,6 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -30,6 +25,11 @@ import org.openforis.collectone.app.domain.model.editor.xpathStringLiteral
 import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.ViewDef
 
 /** Generates ODK-compatible XForms XML from an [EditorForm]. */
 object EditorXFormsGenerator {

@@ -24,6 +24,8 @@ import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/translation.proto";
 import "shared/protos/forms/types.proto";
 
+option java_package = "org.openforis.collectone.proto.forms";
+
 // Form lifecycle events triggering automated actions and calculations.
 enum EventType {
   // Unspecified lifecycle event.

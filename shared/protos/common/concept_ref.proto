@@ -18,6 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.common;
 
+option java_package = "org.openforis.collectone.proto.common";
+
 // A link from a form question or entity property to a concept.
 message ConceptRef {
   // Concept ID, including the `org.<organization_id>.` prefix for

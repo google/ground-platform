@@ -23,7 +23,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.net.http.HttpTimeoutException
 import java.time.Duration
-import openforis.collectone.v1.earthengine.Expression
+import org.openforis.collectone.proto.earthengine.Expression
 import org.openforis.collectone.server.web.protoJsonMoshi
 
 /**

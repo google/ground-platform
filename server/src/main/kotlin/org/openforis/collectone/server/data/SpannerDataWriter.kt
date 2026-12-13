@@ -18,16 +18,16 @@ import com.google.cloud.spanner.KeySet
 import com.google.cloud.spanner.Mutation
 import com.google.cloud.spanner.TransactionContext
 import com.squareup.wire.Instant
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ImpactEvent
-import openforis.collectone.v1.data.PlotLock
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.feedback.FeedbackReport
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ImpactEvent
+import org.openforis.collectone.proto.data.PlotLock
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.feedback.FeedbackReport
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.UserDataSeed
 
 /**
  * [CollectOneStoreWriter] that buffers Spanner mutations in a read-write transaction of

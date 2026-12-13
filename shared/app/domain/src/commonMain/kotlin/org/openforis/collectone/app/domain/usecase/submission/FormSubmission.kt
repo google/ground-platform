@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.app.domain.usecase.submission
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.FormRunner
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.EntityState
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /** Outcome of finalizing an active form submission via [CompleteFormSubmissionUseCase]. */
 data class FormSubmissionCompletionResult(

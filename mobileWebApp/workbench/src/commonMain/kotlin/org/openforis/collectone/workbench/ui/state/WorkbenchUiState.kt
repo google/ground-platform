@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.workbench.ui.state
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_XFORMS_XML

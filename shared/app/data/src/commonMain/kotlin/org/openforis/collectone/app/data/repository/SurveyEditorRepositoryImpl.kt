@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
@@ -37,6 +36,7 @@ import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorD
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * [SurveyEditorRepository] backed by the [LocalStore].

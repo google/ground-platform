@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.core.sampling
 
-import openforis.collectone.v1.survey.SamplingDesign
-import openforis.collectone.v1.survey.SubPlotDesign
+import org.openforis.collectone.proto.survey.SamplingDesign
+import org.openforis.collectone.proto.survey.SubPlotDesign
 
 /**
  * Conversions between the engine's [SampleDesign] and the persisted `SamplingDesign` proto

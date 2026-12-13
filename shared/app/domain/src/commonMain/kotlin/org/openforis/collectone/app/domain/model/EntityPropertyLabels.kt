@@ -14,10 +14,10 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * The labels to show for the properties of a map feature and their values, taken from the questions
@@ -128,7 +128,7 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
     }
 
     private fun questionByProperty(
-      model: openforis.collectone.v1.forms.ModelDef?
+      model: org.openforis.collectone.proto.forms.ModelDef?
     ): Map<String, String> = buildMap {
       model
         ?.entities

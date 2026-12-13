@@ -18,6 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.library;
 
+option java_package = "org.openforis.collectone.proto.library";
+
 // Per-organization library preferences.
 message OrganizationLibrarySettings {
   string organization_id = 1;

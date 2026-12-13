@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.earthengine.Expression
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.proto.earthengine.Expression
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 /** The Imagery tab's list of configured imagery sources. */

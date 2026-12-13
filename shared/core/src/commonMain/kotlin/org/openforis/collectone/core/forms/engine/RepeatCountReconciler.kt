@@ -14,12 +14,12 @@
 package org.openforis.collectone.core.forms.engine
 
 import kotlin.math.roundToInt
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.CompiledXPathExpression
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
 
 /** The record after [RepeatCountReconciler] ran, plus each repeat's evaluated `jr:count`. */
 internal data class RepeatReconciliationResult(
@@ -33,7 +33,7 @@ internal data class RepeatReconciliationResult(
 internal const val MAX_REPEAT_COUNT = 1_000
 
 /**
- * Keeps count-controlled repeats (`jr:count`, [openforis.collectone.v1.forms.RepeatDef]
+ * Keeps count-controlled repeats (`jr:count`, [org.openforis.collectone.proto.forms.RepeatDef]
  * `count_expression`) at their evaluated size: appends default instances, firing their
  * `odk-new-repeat` actions, or truncates surplus ones.
  */

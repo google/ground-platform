@@ -13,15 +13,15 @@
  */
 package org.openforis.collectone.app.domain.importer.formdef
 
-import openforis.collectone.v1.forms.ItemsetDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.ImportXPath.JR_ITEXT
 import org.openforis.collectone.app.domain.importer.ImportXPath.unquote
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorChoiceImage
 import org.openforis.collectone.core.forms.media.ChoiceImages
+import org.openforis.collectone.proto.forms.ItemsetDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.RecordNode
 
 // Labels, their translations, and choice lists of a Form being imported, read from its itext and
 // secondary instances.

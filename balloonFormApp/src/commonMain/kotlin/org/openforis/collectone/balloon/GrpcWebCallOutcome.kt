@@ -15,8 +15,8 @@
 
 package org.openforis.collectone.balloon
 
-import openforis.collectone.v1.data.MutateDataResponse
 import org.openforis.collectone.core.sync.GrpcWebFraming
+import org.openforis.collectone.proto.data.MutateDataResponse
 
 /** Outcome of decoding a binary `application/grpc-web+proto` response payload. */
 sealed interface GrpcWebCallOutcome<out T> {

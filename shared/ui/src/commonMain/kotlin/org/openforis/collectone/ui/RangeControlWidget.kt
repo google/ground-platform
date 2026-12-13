@@ -27,9 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import openforis.collectone.v1.forms.DataType
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.controls.Slider
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_range_max

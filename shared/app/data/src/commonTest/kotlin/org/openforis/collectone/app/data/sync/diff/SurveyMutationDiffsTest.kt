@@ -17,26 +17,26 @@ package org.openforis.collectone.app.data.sync.diff
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.common.ConceptRef
-import openforis.collectone.v1.forms.LanguageTranslation
-import openforis.collectone.v1.forms.LocalizedString
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.FormConceptLinks
-import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.FormTemplateOrigin
-import openforis.collectone.v1.survey.PeerDataVisibility
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.sync.OutboxCoalescer
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.proto.common.ConceptRef
+import org.openforis.collectone.proto.forms.LanguageTranslation
+import org.openforis.collectone.proto.forms.LocalizedString
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.FormConceptLinks
+import org.openforis.collectone.proto.survey.FormLaunchConfig
+import org.openforis.collectone.proto.survey.FormTemplateOrigin
+import org.openforis.collectone.proto.survey.PeerDataVisibility
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.QuotaTier
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /** Round-trip and coalescing tests for [SurveyMutationDiffs], including quotas and translations. */
 class SurveyMutationDiffsTest {

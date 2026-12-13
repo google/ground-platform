@@ -13,17 +13,17 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.common.Position
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.survey.DataTableRow
-import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
 import org.openforis.collectone.app.data.mapper.ReservedFields
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
+import org.openforis.collectone.proto.common.Position
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.survey.DataTableRow
+import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
 
 /**
  * Maps the Survey editor's vertex lists (Map layer rows and survey area parts) to the canonical

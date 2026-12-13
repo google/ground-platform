@@ -15,18 +15,18 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EventType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.XPathException
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EventType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Stateless evaluation engine for ProtoForms and XForms specifications.

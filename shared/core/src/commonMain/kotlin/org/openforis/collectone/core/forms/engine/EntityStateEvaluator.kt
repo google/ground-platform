@@ -14,12 +14,12 @@
 package org.openforis.collectone.core.forms.engine
 
 import kotlin.math.roundToInt
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Evaluates the form's ODK Entities declarations: whether each entity is created or updated, its

@@ -13,13 +13,6 @@
  */
 package org.openforis.collectone.app.domain.importer.formdef
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.MediaRef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsItext
 import org.openforis.collectone.app.domain.importer.ImportXPath.REF
@@ -45,6 +38,13 @@ import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.MediaRef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * One import of [formDef]. It accumulates questions, sections, and path ↔ key maps while walking
@@ -284,7 +284,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
 
   private fun importSection(
     fieldRef: String,
-    label: openforis.collectone.v1.forms.LabelDef?,
+    label: org.openforis.collectone.proto.forms.LabelDef?,
     components: List<ViewComponent>,
     enclosing: String,
     enclosingRelevance: RelevanceContext?,

@@ -16,10 +16,10 @@ package org.openforis.collectone.server.geo
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.survey.DateWindow
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.survey.DateWindow
+import org.openforis.collectone.proto.survey.SceneStretch
+import org.openforis.collectone.proto.survey.TimeSeriesSource
 
 /**
  * Calls the real Earth Engine API through [ImageryAnalytics], to check the generated templates end

@@ -25,7 +25,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.forms.DataType
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
@@ -40,6 +39,7 @@ import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.ui.addMapDrawingVertex

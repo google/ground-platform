@@ -15,11 +15,11 @@ package org.openforis.collectone.core.forms.engine
 
 import com.google.type.Date
 import com.squareup.wire.Instant
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.TypedValue
 
 /** Reads and writes the record metadata fields that forms address as paths. */
 internal object RecordMetadataFields {

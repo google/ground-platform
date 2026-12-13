@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.app.data.mapper
 
-import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
-import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
+import org.openforis.collectone.proto.data.SubmissionRecord
 
 /**
  * Reads the positions of submissions stored before they had WGS 84 geometry

@@ -45,8 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.ui.CompactFormRunner
 import org.openforis.collectone.ui.FormVariant
 import org.openforis.collectone.ui.GoogleEarthTheme

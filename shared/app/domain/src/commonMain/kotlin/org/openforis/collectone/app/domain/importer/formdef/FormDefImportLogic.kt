@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.importer.formdef
 
-import openforis.collectone.v1.forms.FieldBinding
 import org.openforis.collectone.app.domain.importer.ConstraintImport
 import org.openforis.collectone.app.domain.importer.ImportXPath.COMPARISON
 import org.openforis.collectone.app.domain.importer.ImportXPath.JR_ITEXT
@@ -28,6 +27,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
+import org.openforis.collectone.proto.forms.FieldBinding
 
 // Display logic, required conditions, validation, and cascading-choice filters of imported
 // questions, resolved after the walk.

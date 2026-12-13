@@ -205,7 +205,7 @@ internal object FormWizardSteps {
 
   private fun formatScalarPreviewText(
     control: ComponentState.ControlState,
-    scalar: openforis.collectone.v1.forms.TypedValue,
+    scalar: org.openforis.collectone.proto.forms.TypedValue,
   ): String? {
     val str = scalar.string_value?.trim()?.takeIf { it.isNotBlank() }
     val strLabel = str?.let { s ->
@@ -232,7 +232,7 @@ internal object FormWizardSteps {
 
   private fun formatListPreviewText(
     control: ComponentState.ControlState,
-    list: openforis.collectone.v1.forms.TypedValueList?,
+    list: org.openforis.collectone.proto.forms.TypedValueList?,
   ): String? {
     if (list == null || list.values.isEmpty()) return null
     val labels =

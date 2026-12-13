@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.ItemsetDef
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
+import org.openforis.collectone.proto.forms.ItemsetDef
 
 /**
  * Parses the `<itemset>` of a select control: the secondary instance it reads and the nodeset path

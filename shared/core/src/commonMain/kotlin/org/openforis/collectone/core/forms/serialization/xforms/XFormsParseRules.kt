@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EventType
-import openforis.collectone.v1.forms.PreloadType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EventType
+import org.openforis.collectone.proto.forms.PreloadType
 
 /**
  * Rules the XForms parsers share: node paths, XForms type and event names, and boolean attributes

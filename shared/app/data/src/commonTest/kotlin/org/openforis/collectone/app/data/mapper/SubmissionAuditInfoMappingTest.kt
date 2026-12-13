@@ -16,9 +16,9 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.common.AuditInfo
-import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
+import org.openforis.collectone.proto.common.AuditInfo
+import org.openforis.collectone.proto.data.SubmissionRecord
 
 /**
  * `SubmissionRecord.audit_info` is server-owned: the client never writes it to its own copies of

@@ -14,10 +14,10 @@
 package org.openforis.collectone.core.forms.serialization.xforms
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.temporal.formatIsoInstant
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Formats typed values as the text of XForms values: numbers, timestamps, and geopoints, geotraces,

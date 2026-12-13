@@ -13,16 +13,16 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.PeerDataVisibility as PeerDataVisibilityProto
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy as SharingPolicyProto
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.PeerDataVisibility as PeerDataVisibilityProto
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy as SharingPolicyProto
 
 /**
  * Maps a survey's sharing settings (collaborators, roles, sharing policy, and peer data visibility)

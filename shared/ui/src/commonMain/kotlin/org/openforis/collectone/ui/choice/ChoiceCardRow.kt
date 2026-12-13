@@ -237,7 +237,7 @@ private fun ChoiceCardTextColumn(
 
 @Composable
 internal fun ChoiceMediaBadges(
-  media: openforis.collectone.v1.forms.MediaRef,
+  media: org.openforis.collectone.proto.forms.MediaRef,
   hasBitmap: Boolean,
 ) {
   val showImageBadge = !hasBitmap && media.image_uri.isNotBlank()

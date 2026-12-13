@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.data.CollectOneStoreWriter

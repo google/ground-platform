@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.PlatformEffectRequest
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceProvider
 import org.openforis.collectone.core.forms.xpath.fromRecordInstance
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * The values that stay fixed while one [FormEngine] call evaluates a form: the compiled rules, the

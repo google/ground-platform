@@ -13,16 +13,16 @@
  */
 package org.openforis.collectone.app.data.mapper
 
-import openforis.collectone.v1.common.BoundingBox
-import openforis.collectone.v1.common.Geometry as GeometryProto
-import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.common.Position
-import openforis.collectone.v1.common.PositionList
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.common.BoundingBox
+import org.openforis.collectone.proto.common.Geometry as GeometryProto
+import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
+import org.openforis.collectone.proto.common.Position
+import org.openforis.collectone.proto.common.PositionList
 
 /**
  * Maps the canonical proto geometry (`data.Geometry`, GeoJSON in WGS 84) to the app's [Geometry]

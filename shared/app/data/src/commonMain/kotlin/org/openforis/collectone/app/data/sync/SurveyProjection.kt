@@ -15,7 +15,6 @@
  */
 package org.openforis.collectone.app.data.sync
 
-import openforis.collectone.v1.survey.SurveyOverview
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
@@ -25,6 +24,7 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.derivation.SamplePlotDatasets
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.proto.survey.SurveyOverview
 
 /**
  * Projects a survey's revisions and ACL into the survey list, forms, map layers, config, and (for a

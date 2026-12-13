@@ -13,10 +13,6 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.RangeConfig
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.ValidationError
@@ -25,6 +21,10 @@ import org.openforis.collectone.core.forms.model.ValidationStatus
 import org.openforis.collectone.core.forms.model.walkComponentsWithContext
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.RangeConfig
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
 
 /** Every field's [FieldState] keyed by canonical path, plus all the validation errors found. */
 internal data class FieldEvaluation(
@@ -229,7 +229,7 @@ internal class FieldStateEvaluator(
   }
 
   private fun lookupDefaultBindingMessage(
-    catalog: openforis.collectone.v1.forms.TranslationCatalog?,
+    catalog: org.openforis.collectone.proto.forms.TranslationCatalog?,
     relPath: String,
     messageTypeSuffix: String,
   ): String? {

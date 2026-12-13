@@ -16,8 +16,6 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.userdata.PendingMutationRecord
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
@@ -26,6 +24,8 @@ import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
 
 class OutboxStateMapperTest {
 

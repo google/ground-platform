@@ -20,8 +20,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.core.forms.model.FormDefinition
+import org.openforis.collectone.proto.forms.FormDef
 
 class CoreIdsTest {
   @Test

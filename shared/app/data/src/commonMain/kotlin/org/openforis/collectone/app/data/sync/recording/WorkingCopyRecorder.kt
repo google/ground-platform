@@ -15,8 +15,6 @@
  */
 package org.openforis.collectone.app.data.sync.recording
 
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
@@ -26,6 +24,8 @@ import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.RecordFolds
 import org.openforis.collectone.app.data.sync.diff.SurveyMutationDiffs
 import org.openforis.collectone.app.data.sync.projectSurvey
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /**
  * Autosaves the survey editor's in-progress drafts to the server's working copy

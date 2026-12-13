@@ -15,11 +15,11 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.PeerDataVisibility
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.PeerDataVisibility
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl
 
 /** Applies the deletes and merges of a survey's access control list. */
 public object SurveyAclMutations {

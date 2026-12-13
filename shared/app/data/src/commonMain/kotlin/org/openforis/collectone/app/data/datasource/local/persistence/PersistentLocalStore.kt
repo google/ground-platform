@@ -18,10 +18,10 @@ import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.userdata.ClientSyncState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
+import org.openforis.collectone.proto.userdata.ClientSyncState
 
 /**
  * A [LocalStore] that keeps the sync engine's state (outbox, server bases, client identity, sync

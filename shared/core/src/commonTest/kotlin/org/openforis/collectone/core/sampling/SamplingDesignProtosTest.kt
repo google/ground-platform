@@ -16,13 +16,13 @@ package org.openforis.collectone.core.sampling
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.SamplingDesign
-import openforis.collectone.v1.survey.SurveyArea
-import openforis.collectone.v1.survey.SurveyAreaSource
 import org.openforis.collectone.core.geo.GeoCoord
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.SamplingDesign
+import org.openforis.collectone.proto.survey.SurveyArea
+import org.openforis.collectone.proto.survey.SurveyAreaSource
 
 class SamplingDesignProtosTest {
   private val designs =

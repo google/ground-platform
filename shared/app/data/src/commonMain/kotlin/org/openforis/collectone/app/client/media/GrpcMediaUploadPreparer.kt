@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.app.client.media
 
-import openforis.collectone.v1.data.PrepareMediaUploadRequest
-import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.sync.media.MediaUploadPreparer
 import org.openforis.collectone.app.data.sync.media.PreparedMediaUpload
 import org.openforis.collectone.app.domain.repository.FEEDBACK_MEDIA_SURVEY_ID
 import org.openforis.collectone.app.domain.repository.PendingMediaUpload
+import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
+import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadRequest
 
 /** [MediaUploadPreparer] over the user data service. */
 class GrpcMediaUploadPreparer(private val client: CollectOneGrpcClient) : MediaUploadPreparer {

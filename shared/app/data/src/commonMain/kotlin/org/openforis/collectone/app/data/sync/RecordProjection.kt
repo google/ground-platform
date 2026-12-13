@@ -15,8 +15,6 @@
  */
 package org.openforis.collectone.app.data.sync
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
@@ -24,6 +22,8 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
 
 /**
  * Projects entity and submission records (with `is_deleted` tombstones) into the survey's domain

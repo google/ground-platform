@@ -24,6 +24,8 @@ import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
 import "shared/protos/survey/sampling_design.proto";
 
+option java_package = "org.openforis.collectone.proto.survey";
+
 // Entity classification for preloaded and field-created Entity Datasets.
 enum EntityType {
   // Unspecified entity type.

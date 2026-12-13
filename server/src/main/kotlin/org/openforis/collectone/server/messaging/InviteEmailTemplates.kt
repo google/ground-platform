@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.server.messaging
 
-import openforis.collectone.v1.survey.OrganizationRole
-import openforis.collectone.v1.survey.Role
+import org.openforis.collectone.proto.survey.OrganizationRole
+import org.openforis.collectone.proto.survey.Role
 
 /**
  * Renders HTML and plain-text invitation emails for survey collaborators and organization members,

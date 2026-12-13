@@ -15,20 +15,6 @@ package org.openforis.collectone.app.data.mapper
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.survey.CachedProfile as CachedProfileProto
-import openforis.collectone.v1.survey.EarthEngineTileSource
-import openforis.collectone.v1.survey.ImagerySource as ImagerySourceProto
-import openforis.collectone.v1.survey.MembershipStatus as MembershipStatusProto
-import openforis.collectone.v1.survey.Organization as OrganizationProto
-import openforis.collectone.v1.survey.OrganizationCreationPolicy as OrganizationCreationPolicyProto
-import openforis.collectone.v1.survey.OrganizationMember as OrganizationMemberProto
-import openforis.collectone.v1.survey.OrganizationRole as OrganizationRoleProto
-import openforis.collectone.v1.survey.OrganizationType as OrganizationTypeProto
-import openforis.collectone.v1.survey.QuotaLimits as QuotaLimitsProto
-import openforis.collectone.v1.survey.QuotaTier as QuotaTierProto
-import openforis.collectone.v1.survey.XyzTileSource
 import org.openforis.collectone.app.data.datasource.local.LibraryProtoMapper
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.ImagerySource
@@ -42,6 +28,20 @@ import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.survey.CachedProfile as CachedProfileProto
+import org.openforis.collectone.proto.survey.EarthEngineTileSource
+import org.openforis.collectone.proto.survey.ImagerySource as ImagerySourceProto
+import org.openforis.collectone.proto.survey.MembershipStatus as MembershipStatusProto
+import org.openforis.collectone.proto.survey.Organization as OrganizationProto
+import org.openforis.collectone.proto.survey.OrganizationCreationPolicy as OrganizationCreationPolicyProto
+import org.openforis.collectone.proto.survey.OrganizationMember as OrganizationMemberProto
+import org.openforis.collectone.proto.survey.OrganizationRole as OrganizationRoleProto
+import org.openforis.collectone.proto.survey.OrganizationType as OrganizationTypeProto
+import org.openforis.collectone.proto.survey.QuotaLimits as QuotaLimitsProto
+import org.openforis.collectone.proto.survey.QuotaTier as QuotaTierProto
+import org.openforis.collectone.proto.survey.XyzTileSource
 
 /**
  * Bidirectional mapper between Wire-generated organization and library Protocol Buffer messages
@@ -312,7 +312,7 @@ object ProtoOrganizationMapper {
   fun libraryFromProto(proto: OrganizationLibraryRecord): OrganizationLibrary {
     val parsed =
       LibraryProtoMapper.fromBundle(
-        bundle = proto.bundle ?: openforis.collectone.v1.library.LibraryBundle(),
+        bundle = proto.bundle ?: org.openforis.collectone.proto.library.LibraryBundle(),
         organizationId = proto.organization_id,
         settings =
           proto.settings?.let(LibraryProtoMapper::fromProto)

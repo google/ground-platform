@@ -17,7 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.abs
-import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoPoint
 
 /**
  * Editing state of one geo question's built-in map that is not part of the answer: how far the

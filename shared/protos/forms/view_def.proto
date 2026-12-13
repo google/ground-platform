@@ -22,6 +22,8 @@ import "google/protobuf/any.proto";
 import "shared/protos/forms/field_binding.proto";
 import "shared/protos/forms/model_def.proto";
 
+option java_package = "org.openforis.collectone.proto.forms";
+
 // Interactive UI widgets and question display types available in the form view.
 enum ControlType {
   // Unspecified control type.

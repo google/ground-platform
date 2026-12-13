@@ -17,11 +17,11 @@ package org.openforis.collectone.balloon
 
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.core.sync.GrpcWebFraming
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 
 @JsFun("() => Math.floor(Date.now() / 1000)") private external fun jsEpochSeconds(): Double
 

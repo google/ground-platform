@@ -17,11 +17,11 @@ import com.squareup.wire.WireEnum
 import com.squareup.wire.WireField
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.OrganizationLibrarySettings
 import org.openforis.collectone.core.proto.FullyPopulatedProtos
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 
 /**
  * Checks the generated [CoreProtoSchema] against the `@WireField` metadata of Wire's generated

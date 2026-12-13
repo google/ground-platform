@@ -14,10 +14,10 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
 
 /**
  * The form a collector is filling in, as data collection use cases see it. The presentation layer

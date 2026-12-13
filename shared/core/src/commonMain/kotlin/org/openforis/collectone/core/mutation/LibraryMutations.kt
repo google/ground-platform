@@ -15,16 +15,16 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.library.CodeList
-import openforis.collectone.v1.library.CodeListItem
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.ExportProfileDef
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LocalizedText
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.library.PurposePackDef
+import org.openforis.collectone.proto.library.CodeList
+import org.openforis.collectone.proto.library.CodeListItem
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.ExportProfileDef
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LocalizedText
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.library.PurposePackDef
 
 /** Applies sparse `OrganizationLibraryRecord` `delete` and `upsert` masks. */
 public object LibraryMutations {

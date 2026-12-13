@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.IntentConfig
-import openforis.collectone.v1.forms.ItemsetDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.RawXmlElement
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlParser
 import org.openforis.collectone.core.forms.serialization.xml.XmlText
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.IntentConfig
+import org.openforis.collectone.proto.forms.ItemsetDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.RawXmlElement
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * Builds the `<h:body>` of an XForms document from the view tree: groups, repeats, controls, their

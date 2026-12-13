@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.balloon
 
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 
 /**
  * Transport boundary for the KML balloon form runner's communication with `c1-server` (live entity

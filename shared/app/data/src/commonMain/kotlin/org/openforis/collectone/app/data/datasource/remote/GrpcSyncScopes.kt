@@ -13,16 +13,16 @@
  */
 package org.openforis.collectone.app.data.datasource.remote
 
-import openforis.collectone.v1.data.ImpactEvent as ImpactEventProto
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.sync.ScopeRecords
-import openforis.collectone.v1.sync.SyncScope
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.sync.EntityFieldMask
+import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.sync.ScopeRecords
+import org.openforis.collectone.proto.sync.SyncScope
 
 // The scopes a GrpcSyncDataSource catches up with SyncChanges: for each, where its sync token is
 // stored and how its pages are applied to the store.

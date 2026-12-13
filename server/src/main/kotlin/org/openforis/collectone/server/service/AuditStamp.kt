@@ -14,8 +14,8 @@
 package org.openforis.collectone.server.service
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.common.AuditInfo
-import openforis.collectone.v1.survey.SurveyDef
+import org.openforis.collectone.proto.common.AuditInfo
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * Stamps the server-owned `AuditInfo` of the records one write creates or changes: who from the

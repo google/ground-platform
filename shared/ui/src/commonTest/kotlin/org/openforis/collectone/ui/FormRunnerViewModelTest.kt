@@ -19,12 +19,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.ui.choice.BooleanInputOptions
 import org.openforis.collectone.ui.geo.formatGeoPointAccuracy
 import org.openforis.collectone.ui.geo.formatGeoPointCoordinates
@@ -655,7 +655,7 @@ class FormRunnerViewModelTest {
     )
   }
 
-  private fun cascadingCountryRegionFormDef(): openforis.collectone.v1.forms.FormDef {
+  private fun cascadingCountryRegionFormDef(): org.openforis.collectone.proto.forms.FormDef {
     val cascadeXml =
       """
       <h:html xmlns="http://www.w3.org/2002/xforms"

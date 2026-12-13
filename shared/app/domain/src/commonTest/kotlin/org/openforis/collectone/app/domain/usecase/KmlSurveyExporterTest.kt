@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -29,6 +28,7 @@ import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.forms.FormDef
 
 class KmlSurveyExporterTest {
   private val useCase = ExportSurveyDataUseCase()

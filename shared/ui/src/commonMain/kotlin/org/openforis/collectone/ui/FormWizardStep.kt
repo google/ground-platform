@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.ui
 
-import openforis.collectone.v1.forms.DataType
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.ValidationStatus.Invalid
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_review_and_submit
 import org.openforis.collectone.ui.resources.forms_untitled_question_group

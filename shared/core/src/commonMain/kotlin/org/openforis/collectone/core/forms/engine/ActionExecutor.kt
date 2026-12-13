@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ActionType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.PlatformEffectRequest
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ActionType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Runs XForms event actions (`setvalue`, `odk:setgeopoint`) against a record.

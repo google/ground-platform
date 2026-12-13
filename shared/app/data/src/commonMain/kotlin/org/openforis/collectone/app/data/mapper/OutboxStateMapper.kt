@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.app.data.mapper
 
-import openforis.collectone.v1.userdata.PendingMutationRecord
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
 
 /**
  * Single source of truth for mapping the internal outbox lifecycle ([OutboxState]) to derived

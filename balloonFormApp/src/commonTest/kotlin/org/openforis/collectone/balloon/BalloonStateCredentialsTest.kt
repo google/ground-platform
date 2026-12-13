@@ -22,8 +22,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 
 /**
  * The balloon's entity state and draft calls carry the viewer's session, so the server can tell

@@ -20,13 +20,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.GeoDataServiceServer
-import openforis.collectone.v1.survey.GetPlotStatisticsRequest
-import openforis.collectone.v1.survey.GetPlotStatisticsResponse
-import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
-import openforis.collectone.v1.survey.GetPlotTimeSeriesResponse
-import openforis.collectone.v1.survey.GetSceneTileUrlRequest
-import openforis.collectone.v1.survey.GetSceneTileUrlResponse
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -35,6 +28,13 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.survey.GeoDataServiceServer
+import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
+import org.openforis.collectone.proto.survey.GetPlotStatisticsResponse
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesResponse
+import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
+import org.openforis.collectone.proto.survey.GetSceneTileUrlResponse
 import org.openforis.collectone.web.client.timeseries.PlotImageryRepository
 import org.openforis.collectone.web.domain.model.SceneStretch
 import org.openforis.collectone.web.domain.model.TimeSeriesSource

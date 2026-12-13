@@ -17,20 +17,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * The `id` and `sort_order` fields of ProtoForms list items address and order items for sparse

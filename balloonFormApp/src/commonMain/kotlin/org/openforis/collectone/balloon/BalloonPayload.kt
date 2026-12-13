@@ -18,13 +18,13 @@ package org.openforis.collectone.balloon
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
 
 internal val balloonJson = Json { ignoreUnknownKeys = true }
 

@@ -18,17 +18,17 @@ import app.cash.sqldelight.db.SqlDriver
 import co.touchlab.kermit.Logger
 import com.squareup.wire.ProtoAdapter
 import okio.IOException
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.userdata.PendingMutationRecord
-import openforis.collectone.v1.userdata.SurveyBaseRecord
-import openforis.collectone.v1.userdata.SyncTokensRecord
 import org.openforis.collectone.app.domain.model.debug.LocalCell
 import org.openforis.collectone.app.domain.model.debug.LocalTableContents
 import org.openforis.collectone.app.domain.model.debug.LocalTableSummary
 import org.openforis.collectone.core.forms.serialization.textproto.ProtoDebugText
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
+import org.openforis.collectone.proto.userdata.SurveyBaseRecord
+import org.openforis.collectone.proto.userdata.SyncTokensRecord
 
 /**
  * Reads the local database as it is, table by table, for the debug mode's inspector. It asks SQLite

@@ -25,20 +25,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataMutationResult
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListSubmissionsRequest
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.MutateDataResponse
-import openforis.collectone.v1.data.RecordImpactEventsRequest
-import openforis.collectone.v1.data.RecordImpactEventsResponse
-import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -56,6 +42,20 @@ import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataMutationResult
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListSubmissionsRequest
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.MutateDataResponse
+import org.openforis.collectone.proto.data.RecordImpactEventsRequest
+import org.openforis.collectone.proto.data.RecordImpactEventsResponse
+import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /** The sync loop: drain then pull, and nothing while offline. */
 class SyncCoordinatorTest {

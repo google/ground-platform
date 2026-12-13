@@ -23,8 +23,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.userdata.ClientSyncState
-import openforis.collectone.v1.userdata.PendingMutationRecord
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.domain.model.DataSize
 import org.openforis.collectone.app.domain.model.OfflineAreaLayer
@@ -34,6 +32,8 @@ import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OfflineMapArea
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.userdata.ClientSyncState
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
 
 /** Saved offline map areas in a real SQLite database (JDBC), including databases from version 4. */
 class SqlDelightOfflineMapAreaStoreTest {

@@ -15,14 +15,6 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.parseIsoToInstant
 import org.openforis.collectone.app.domain.model.FormPreviewItem
@@ -36,6 +28,14 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.sampling.SamplingDesignProtos
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.FormLaunchConfig
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * Bidirectional mapper between Wire-generated survey Protocol Buffer messages (`SurveyDef`,

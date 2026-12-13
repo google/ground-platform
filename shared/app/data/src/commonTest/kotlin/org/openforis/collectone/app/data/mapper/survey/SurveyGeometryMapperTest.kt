@@ -18,13 +18,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
-import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.survey.DataTableRow
-import openforis.collectone.v1.survey.SurveyArea
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.survey.DataTableRow
+import org.openforis.collectone.proto.survey.SurveyArea
 
 /**
  * Map layer rows and survey areas store canonical geometry and positions; rows and areas stored

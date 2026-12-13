@@ -19,12 +19,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.library.ListLibrariesRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.app.data.datasource.local.persistence.ClientSyncStateCodec
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
@@ -38,6 +32,12 @@ import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.error.getOrNull
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.library.ListLibrariesRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 
 /**
  * Mobile sync of explicitly downloaded surveys (`docs/technical/sync-engine.md`, "Survey Downloads

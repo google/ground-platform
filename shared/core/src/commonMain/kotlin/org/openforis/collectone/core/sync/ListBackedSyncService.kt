@@ -14,27 +14,27 @@
 package org.openforis.collectone.core.sync
 
 import kotlin.coroutines.cancellation.CancellationException
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListImpactEventsRequest
-import openforis.collectone.v1.data.ListSubmissionsRequest
-import openforis.collectone.v1.library.LibraryServiceServer
-import openforis.collectone.v1.library.ListLibrariesRequest
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.GetSurveyResponse
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.OrganizationServiceServer
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyServiceServer
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.sync.ScopeChanges
-import openforis.collectone.v1.sync.ScopeCursor
-import openforis.collectone.v1.sync.ScopeRecords
-import openforis.collectone.v1.sync.SyncChangesRequest
-import openforis.collectone.v1.sync.SyncChangesResponse
-import openforis.collectone.v1.sync.SyncScope
-import openforis.collectone.v1.sync.SyncServiceServer
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListImpactEventsRequest
+import org.openforis.collectone.proto.data.ListSubmissionsRequest
+import org.openforis.collectone.proto.library.LibraryServiceServer
+import org.openforis.collectone.proto.library.ListLibrariesRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyResponse
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyServiceServer
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.sync.ScopeChanges
+import org.openforis.collectone.proto.sync.ScopeCursor
+import org.openforis.collectone.proto.sync.ScopeRecords
+import org.openforis.collectone.proto.sync.SyncChangesRequest
+import org.openforis.collectone.proto.sync.SyncChangesResponse
+import org.openforis.collectone.proto.sync.SyncScope
+import org.openforis.collectone.proto.sync.SyncServiceServer
 
 /**
  * [SyncServiceServer] that answers each cursor with the matching `List*` call (and `GetSurvey` for

@@ -14,8 +14,6 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
@@ -24,6 +22,8 @@ import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase.Companion.ENTITY_REFERENCE_PATHS
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.core.forms.engine.FormEnvironment
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.FormWizardStep
 import org.openforis.collectone.ui.isEntityReferenceStep

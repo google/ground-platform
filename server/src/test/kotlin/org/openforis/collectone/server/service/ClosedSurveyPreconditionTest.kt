@@ -18,16 +18,16 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import openforis.collectone.v1.data.AcquirePlotLockRequest
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyState
+import org.openforis.collectone.proto.data.AcquirePlotLockRequest
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * The `FAILED_PRECONDITION` messages a closed or archived survey answers each kind of change with.

@@ -21,6 +21,8 @@ package openforis.collectone.v1.survey;
 import "shared/protos/common/geometry.proto";
 import "shared/protos/survey/entity_dataset_def.proto";
 
+option java_package = "org.openforis.collectone.proto.survey";
+
 // Map visualization, default viewport, and layer stack configuration for the
 // survey.
 message MapConfig {

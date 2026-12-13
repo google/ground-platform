@@ -15,15 +15,15 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.FormLaunchConfig
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * Applies sparse `SurveyDef` and `SurveyAcl` `delete` and `upsert` masks (semantics in

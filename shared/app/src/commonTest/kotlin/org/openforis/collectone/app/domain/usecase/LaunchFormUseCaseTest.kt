@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
@@ -29,6 +28,7 @@ import org.openforis.collectone.app.ui.datacollection.isEntityRefStep
 import org.openforis.collectone.app.ui.datacollection.isGeometryStep
 import org.openforis.collectone.app.ui.datacollection.prepopulateEntityReference
 import org.openforis.collectone.core.forms.engine.FormEnvironment
+import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.FormRunnerViewModel
 
 class LaunchFormUseCaseTest {

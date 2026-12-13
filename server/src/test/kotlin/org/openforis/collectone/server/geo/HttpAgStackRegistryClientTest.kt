@@ -24,8 +24,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.common.Geometry
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.common.Geometry
 
 class HttpAgStackRegistryClientTest {
 

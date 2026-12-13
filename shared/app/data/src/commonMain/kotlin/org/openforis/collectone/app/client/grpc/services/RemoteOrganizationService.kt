@@ -13,18 +13,18 @@
  */
 package org.openforis.collectone.app.client.grpc.services
 
-import openforis.collectone.v1.survey.GetOrganizationRequest
-import openforis.collectone.v1.survey.GetOrganizationResponse
-import openforis.collectone.v1.survey.JoinOrganizationRequest
-import openforis.collectone.v1.survey.JoinOrganizationResponse
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListOrganizationsResponse
-import openforis.collectone.v1.survey.MutateOrganizationRequest
-import openforis.collectone.v1.survey.MutateOrganizationResponse
-import openforis.collectone.v1.survey.OrganizationServiceServer
-import openforis.collectone.v1.survey.SearchOrganizationsRequest
-import openforis.collectone.v1.survey.SearchOrganizationsResponse
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.proto.survey.GetOrganizationRequest
+import org.openforis.collectone.proto.survey.GetOrganizationResponse
+import org.openforis.collectone.proto.survey.JoinOrganizationRequest
+import org.openforis.collectone.proto.survey.JoinOrganizationResponse
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListOrganizationsResponse
+import org.openforis.collectone.proto.survey.MutateOrganizationRequest
+import org.openforis.collectone.proto.survey.MutateOrganizationResponse
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.SearchOrganizationsRequest
+import org.openforis.collectone.proto.survey.SearchOrganizationsResponse
 
 /**
  * [OrganizationServiceServer] that calls `openforis.collectone.v1.survey.OrganizationService` over

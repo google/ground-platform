@@ -16,17 +16,6 @@
 package org.openforis.collectone.app.data.sync.recording
 
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.LibraryMutation
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization as OrganizationProto
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
@@ -36,6 +25,17 @@ import org.openforis.collectone.app.data.sync.diff.MutationDiffs
 import org.openforis.collectone.app.data.sync.diff.OrganizationMutationDiffs
 import org.openforis.collectone.app.data.sync.diff.SurveyMutationDiffs
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionMutation
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.LibraryMutation
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization as OrganizationProto
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 // Turns what a RecordingTransaction changed (its snapshots from before the writes against the store
 // now) into outbox mutations.

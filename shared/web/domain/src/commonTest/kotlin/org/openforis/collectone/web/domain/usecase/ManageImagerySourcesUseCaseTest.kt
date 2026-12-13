@@ -26,6 +26,8 @@ import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.proto.earthengine.Expression
+import org.openforis.collectone.proto.earthengine.ValueNode
 
 class ManageImagerySourcesUseCaseTest {
   private val url = "https://tile.opentopomap.org/{z}/{x}/{y}.png"
@@ -117,9 +119,8 @@ class ManageImagerySourcesUseCaseTest {
     val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
     val org = Organization(id = "org-test", name = "Test Org")
     val expr =
-      openforis.collectone.v1.earthengine.Expression(
-        values =
-          mapOf("node" to openforis.collectone.v1.earthengine.ValueNode(constant_value = "val")),
+      Expression(
+        values = mapOf("node" to ValueNode(constant_value = "val")),
         result = "node",
       )
     val source =

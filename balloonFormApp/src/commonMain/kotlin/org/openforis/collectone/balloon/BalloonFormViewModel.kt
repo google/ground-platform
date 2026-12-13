@@ -30,10 +30,10 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.ids.RecordIds
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
+import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.FormVariant
 

@@ -18,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
+import org.openforis.collectone.proto.forms.DataType
 
 class SubmissionFieldsTest {
   private fun field(

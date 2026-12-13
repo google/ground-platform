@@ -24,7 +24,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.sampleBackend

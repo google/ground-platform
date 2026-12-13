@@ -30,20 +30,20 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.GetAppliedMutationsRequest
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.junit.jupiter.api.Tag
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.data.SpannerTestDatabase
 import org.openforis.collectone.server.service.CollectOneBackend
@@ -206,37 +206,37 @@ class LocalLoadTest {
       definition.getMethod(name).methodDescriptor as MethodDescriptor<Req, Res>
 
     val getSurvey =
-      method<GetSurveyRequest, openforis.collectone.v1.survey.GetSurveyResponse>(
+      method<GetSurveyRequest, org.openforis.collectone.proto.survey.GetSurveyResponse>(
         surveys,
         "openforis.collectone.v1.survey.SurveyService/GetSurvey",
       )
     val listOverviews =
       method<
         ListSurveyOverviewsRequest,
-        openforis.collectone.v1.survey.ListSurveyOverviewsResponse,
+        org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse,
       >(
         surveys,
         "openforis.collectone.v1.survey.SurveyService/ListSurveyOverviews",
       )
     val mutateSurvey =
-      method<MutateSurveyRequest, openforis.collectone.v1.survey.MutateSurveyResponse>(
+      method<MutateSurveyRequest, org.openforis.collectone.proto.survey.MutateSurveyResponse>(
         surveys,
         "openforis.collectone.v1.survey.SurveyService/MutateSurvey",
       )
     val listEntities =
-      method<ListEntitiesRequest, openforis.collectone.v1.data.ListEntitiesResponse>(
+      method<ListEntitiesRequest, org.openforis.collectone.proto.data.ListEntitiesResponse>(
         data,
         "openforis.collectone.v1.data.DataService/ListEntities",
       )
     val mutateData =
-      method<MutateDataRequest, openforis.collectone.v1.data.MutateDataResponse>(
+      method<MutateDataRequest, org.openforis.collectone.proto.data.MutateDataResponse>(
         data,
         "openforis.collectone.v1.data.DataService/MutateData",
       )
     private val appliedMutations =
       method<
         GetAppliedMutationsRequest,
-        openforis.collectone.v1.data.GetAppliedMutationsResponse,
+        org.openforis.collectone.proto.data.GetAppliedMutationsResponse,
       >(
         data,
         "openforis.collectone.v1.data.DataService/GetAppliedMutations",

@@ -20,8 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.usecase.FormLaunch
@@ -35,6 +33,8 @@ import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.geo.GeoPointMapViewportState
 

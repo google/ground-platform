@@ -20,10 +20,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.UserDataSeed
 import org.junit.jupiter.api.Tag
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.service.AccessEpochTest
 import org.openforis.collectone.server.service.AuthorizationTest

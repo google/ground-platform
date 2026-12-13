@@ -17,9 +17,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.proto.forms.FormDef
 
 /** When a Form opened without a map feature asks the collector to pick one. */
 class LaunchFormEntityStepTest {

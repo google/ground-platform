@@ -13,15 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import openforis.collectone.v1.survey.AclEntry as ProtoAclEntry
-import openforis.collectone.v1.survey.MembershipStatus as ProtoMembershipStatus
-import openforis.collectone.v1.survey.Organization as ProtoOrganization
-import openforis.collectone.v1.survey.OrganizationMember as ProtoOrganizationMember
-import openforis.collectone.v1.survey.OrganizationRole as ProtoOrganizationRole
-import openforis.collectone.v1.survey.Role as ProtoRole
-import openforis.collectone.v1.survey.SharingPolicy as ProtoSharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl as ProtoSurveyAcl
-import openforis.collectone.v1.survey.SurveyDef as ProtoSurveyDef
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.InviteLinks
@@ -34,6 +25,15 @@ import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.core.access.AccessCaller
 import org.openforis.collectone.core.access.AccessControl
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.proto.survey.AclEntry as ProtoAclEntry
+import org.openforis.collectone.proto.survey.MembershipStatus as ProtoMembershipStatus
+import org.openforis.collectone.proto.survey.Organization as ProtoOrganization
+import org.openforis.collectone.proto.survey.OrganizationMember as ProtoOrganizationMember
+import org.openforis.collectone.proto.survey.OrganizationRole as ProtoOrganizationRole
+import org.openforis.collectone.proto.survey.Role as ProtoRole
+import org.openforis.collectone.proto.survey.SharingPolicy as ProtoSharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl as ProtoSurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef as ProtoSurveyDef
 
 /**
  * Resolves what a person may do in a survey from its sharing settings and the organization it

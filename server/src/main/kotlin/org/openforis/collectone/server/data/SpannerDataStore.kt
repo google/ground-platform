@@ -26,13 +26,13 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.SurveySeed
-import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.library.TemplateVersioning
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
+import org.openforis.collectone.proto.survey.FormLaunchConfig
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.SurveySeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 
 /**
  * [CollectOneStore] backed by Cloud Spanner (the emulator in development), with the schema in

@@ -20,13 +20,13 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
  * Rich runtime value ADT evaluated by the ProtoForms XPath engine.
@@ -62,7 +62,8 @@ public sealed interface XPathValue {
 
   /**
    * Converts this evaluated value into a strongly-typed [TypedValue] suitable for writing to a
-   * [openforis.collectone.v1.forms.RecordInstance] field (e.g., from a `calculate_expression`).
+   * [org.openforis.collectone.proto.forms.RecordInstance] field (e.g., from a
+   * `calculate_expression`).
    */
   // Exhaustive when table converting sealed XPathValue variants to TypedValue by DataType.
   @Suppress("CyclomaticComplexMethod", "LongMethod")

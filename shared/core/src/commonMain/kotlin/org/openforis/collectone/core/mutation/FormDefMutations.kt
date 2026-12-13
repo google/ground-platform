@@ -15,24 +15,24 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PreloadType
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RawXmlElement
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.SecondaryInstance
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PreloadType
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RawXmlElement
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.SecondaryInstance
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 /**
  * Delete masks and upserts of one `FormDef` inside a survey (its model and view trees) and of

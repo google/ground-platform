@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.core.library
 
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LibraryStatus
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LibraryStatus
 
 /**
  * Keeps `FormTemplateDef.version` increasing: a template whose title, description, form, or default

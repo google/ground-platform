@@ -20,15 +20,15 @@ import com.squareup.wire.ofEpochSecond
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.temporal.formatIsoInstantWithMillis
 import org.openforis.collectone.core.forms.temporal.formatIsoTime
 import org.openforis.collectone.core.forms.temporal.parseIsoOffsetSeconds
 import org.openforis.collectone.core.forms.temporal.toCivilDate
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * The text of scalar values in instance XML, parsed and formatted: binary content, geopoints,

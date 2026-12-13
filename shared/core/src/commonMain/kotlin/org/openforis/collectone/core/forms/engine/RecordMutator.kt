@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
 
 /**
  * Immutable tree manipulation and path resolution utilities for [RecordNode], [RecordMetadata], and

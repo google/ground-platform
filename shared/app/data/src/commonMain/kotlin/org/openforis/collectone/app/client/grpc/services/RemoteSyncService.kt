@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.app.client.grpc.services
 
-import openforis.collectone.v1.sync.SyncChangesRequest
-import openforis.collectone.v1.sync.SyncChangesResponse
-import openforis.collectone.v1.sync.SyncServiceServer
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.proto.sync.SyncChangesRequest
+import org.openforis.collectone.proto.sync.SyncChangesResponse
+import org.openforis.collectone.proto.sync.SyncServiceServer
 
 /**
  * [SyncServiceServer] that calls `openforis.collectone.v1.sync.SyncService` over

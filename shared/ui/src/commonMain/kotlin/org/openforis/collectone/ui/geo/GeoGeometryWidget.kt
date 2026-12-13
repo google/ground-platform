@@ -54,9 +54,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import openforis.collectone.v1.forms.GeoPoint
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.LocalGeoLocationSource
 import org.openforis.collectone.ui.TonalBadge

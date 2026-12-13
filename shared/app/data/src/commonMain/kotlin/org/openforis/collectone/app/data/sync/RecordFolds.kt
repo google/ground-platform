@@ -15,13 +15,6 @@
  */
 package org.openforis.collectone.app.data.sync
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
@@ -31,6 +24,13 @@ import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * The local copy of a record: its server base with pending mutations applied in order, plus the
@@ -72,7 +72,7 @@ object RecordFolds {
     current: EntityRecord?,
     entityId: String,
     mutation: PendingMutation,
-    em: openforis.collectone.v1.data.EntityMutation,
+    em: org.openforis.collectone.proto.data.EntityMutation,
     noOps: MutableSet<String>,
   ): EntityRecord? {
     val delete = em.delete
@@ -120,7 +120,7 @@ object RecordFolds {
     current: SubmissionRecord?,
     submissionId: String,
     mutation: PendingMutation,
-    sm: openforis.collectone.v1.data.SubmissionMutation,
+    sm: org.openforis.collectone.proto.data.SubmissionMutation,
     noOps: MutableSet<String>,
   ): SubmissionRecord? {
     val delete = sm.delete
@@ -164,7 +164,7 @@ object RecordFolds {
     current: Organization?,
     organizationId: String,
     mutation: PendingMutation,
-    om: openforis.collectone.v1.survey.OrganizationMutation,
+    om: org.openforis.collectone.proto.survey.OrganizationMutation,
     noOps: MutableSet<String>,
   ): Organization? {
     val delete = om.delete
@@ -207,7 +207,7 @@ object RecordFolds {
     current: OrganizationLibraryRecord?,
     organizationId: String,
     mutation: PendingMutation,
-    lm: openforis.collectone.v1.library.LibraryMutation,
+    lm: org.openforis.collectone.proto.library.LibraryMutation,
     noOps: MutableSet<String>,
   ): OrganizationLibraryRecord? {
     val delete = lm.delete
@@ -258,7 +258,7 @@ object RecordFolds {
     surveyId: String,
     workingCopyTarget: Boolean,
     mutation: PendingMutation,
-    sm: openforis.collectone.v1.survey.SurveyMutation,
+    sm: org.openforis.collectone.proto.survey.SurveyMutation,
   ): SurveyBase {
     val delSurvey = sm.delete
     val upSurvey = sm.upsert
@@ -299,7 +299,7 @@ object RecordFolds {
     state: SurveyBase,
     surveyId: String,
     workingCopyTarget: Boolean,
-    sm: openforis.collectone.v1.survey.SurveyMutation,
+    sm: org.openforis.collectone.proto.survey.SurveyMutation,
   ): SurveyBase {
     var saved = state.saved
     var workingCopy = state.workingCopy
@@ -324,7 +324,7 @@ object RecordFolds {
     before: SurveyBase,
     after: SurveyBase,
     mutation: PendingMutation,
-    sm: openforis.collectone.v1.survey.SurveyMutation,
+    sm: org.openforis.collectone.proto.survey.SurveyMutation,
   ): Boolean {
     if (!mutation.isQueued() || before != after) return false
     val isPatch =

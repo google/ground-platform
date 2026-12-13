@@ -14,8 +14,8 @@
 package org.openforis.collectone.server.service
 
 import io.grpc.StatusException
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.checkPrecondition
 import org.openforis.collectone.server.web.failedPrecondition

@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.ItemsetDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorSection
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.ItemsetDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * Builds the body of a generated XForms definition: the control of each question, in its section's

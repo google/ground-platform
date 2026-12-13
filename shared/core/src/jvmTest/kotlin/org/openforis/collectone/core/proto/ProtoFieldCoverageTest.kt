@@ -16,16 +16,6 @@ package org.openforis.collectone.core.proto
 import com.squareup.wire.Message
 import kotlin.test.Test
 import kotlin.test.fail
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.forms.serialization.ProtoJsonSerializer
 import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.core.library.LibraryTextProtoSerializer
@@ -34,6 +24,16 @@ import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyAclMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * Guards the codecs and mutation merges against silently dropping proto fields.
@@ -244,9 +244,9 @@ class ProtoFieldCoverageTest {
       )
 
     /**
-     * ProtoJSON writes [openforis.collectone.v1.forms.RecordNode] as a flat object keyed by field
-     * name (`{"species": "Baobab"}`), so its own `id` and `sort_order` would collide with record
-     * fields of the same name. Intentional: repeat instance keys don't survive ProtoJSON.
+     * ProtoJSON writes [org.openforis.collectone.proto.forms.RecordNode] as a flat object keyed by
+     * field name (`{"species": "Baobab"}`), so its own `id` and `sort_order` would collide with
+     * record fields of the same name. Intentional: repeat instance keys don't survive ProtoJSON.
      */
     val JSON_RECORD_NODE_KEYS = setOf("RecordNode.id", "RecordNode.sort_order")
 

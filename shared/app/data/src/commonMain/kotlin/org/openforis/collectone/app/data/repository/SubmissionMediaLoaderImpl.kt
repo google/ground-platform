@@ -19,7 +19,6 @@ import io.ktor.client.request.get
 import io.ktor.http.isSuccess
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
-import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.places.createThumbnailHttpClient
 import org.openforis.collectone.app.domain.repository.ResolvedMediaSource
@@ -29,6 +28,7 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.core.forms.media.FileMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 
 /**
  * Resolves submission media attachments from local device storage first (supporting offline

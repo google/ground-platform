@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.app.data.mapper
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.LayerDef
 import org.openforis.collectone.app.domain.model.EntityShape
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.LayerDef
 
 /**
  * Reads the geometry of rows stored before entities and layers had a canonical geometry

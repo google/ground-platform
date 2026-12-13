@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.app.data.datasource.remote
 
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
 
 // Store helpers shared by the sync steps of GrpcSyncDataSource. Each runs inside the caller's
 // transaction, so its reads and writes commit together with the step's other changes.

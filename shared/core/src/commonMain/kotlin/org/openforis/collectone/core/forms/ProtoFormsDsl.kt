@@ -16,16 +16,16 @@ package org.openforis.collectone.core.forms
 import com.google.type.Date
 import com.google.type.TimeOfDay
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
  * Ergonomic Kotlin Multiplatform DSL builders for constructing ProtoForms Protocol Buffer instances

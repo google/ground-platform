@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.core.forms.model
 
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.SecondaryInstance
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.model.FormId
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.SecondaryInstance
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Core domain model wrapping a [FormDef] Protocol Buffer message.

@@ -14,12 +14,12 @@
  */
 package org.openforis.collectone.app.data.repository
 
-import openforis.collectone.v1.survey.GetOverlayTileUrlRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.error.domainResultOf
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.repository.OverlayTileUrl
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
+import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
 
 /** [OverlayTileUrlRepository] backed by the server's `GeoDataService.GetOverlayTileUrl`. */
 class GrpcOverlayTileUrlRepository(private val client: CollectOneGrpcClient) :

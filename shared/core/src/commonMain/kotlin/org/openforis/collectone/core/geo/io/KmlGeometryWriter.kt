@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.core.geo.io
 
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.common.GeometryType
-import openforis.collectone.v1.common.Position
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter.escapeXml
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter.formatDecimal
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.common.GeometryType
+import org.openforis.collectone.proto.common.Position
 
 /** Serializes plot and subplot geometries (`Point`, `LineString`, `Polygon`, `MultiGeometry`). */
 internal object KmlGeometryWriter {

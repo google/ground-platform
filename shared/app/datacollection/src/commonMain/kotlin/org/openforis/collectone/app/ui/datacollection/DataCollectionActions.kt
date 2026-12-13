@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.core.forms.model.EntityState
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /** The selected map feature and submission. */
 interface DataCollectionRecordActions {

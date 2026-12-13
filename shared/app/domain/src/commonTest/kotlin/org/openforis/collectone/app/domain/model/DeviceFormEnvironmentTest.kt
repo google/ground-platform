@@ -21,16 +21,16 @@ import kotlin.time.Instant
 import kotlinx.datetime.FixedOffsetTimeZone
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PreloadType
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordSchema
 import org.openforis.collectone.app.testing.FakeClock
 import org.openforis.collectone.core.forms.engine.FormSession
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PreloadType
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordSchema
 
 /** [deviceFormEnvironment] runs forms on the device's clock, in its time zone. */
 class DeviceFormEnvironmentTest {

@@ -23,7 +23,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.PrepareMediaUploadRequest
+import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 
 /** The media transfer RPCs' request checks and object naming ([MediaTransfers]). */
 class MediaTransfersTest {

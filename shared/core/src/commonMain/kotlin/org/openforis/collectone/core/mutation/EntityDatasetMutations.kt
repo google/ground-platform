@@ -15,10 +15,10 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.EntityPropertyDefinition
-import openforis.collectone.v1.survey.EntityType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.EntityPropertyDefinition
+import org.openforis.collectone.proto.survey.EntityType
 
 /**
  * Delete masks and upserts of one `EntityDatasetDef` (a Data table or Map layer) inside a survey,

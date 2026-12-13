@@ -16,7 +16,7 @@ package org.openforis.collectone.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import openforis.collectone.v1.forms.DataType
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_integer_invalid
 import org.openforis.collectone.ui.resources.forms_integer_out_of_range

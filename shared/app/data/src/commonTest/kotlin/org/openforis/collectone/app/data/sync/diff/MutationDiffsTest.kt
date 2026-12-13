@@ -19,45 +19,45 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.PlotLock
-import openforis.collectone.v1.data.ReviewStatus
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.ImagerySource
-import openforis.collectone.v1.survey.LayerDef
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.OrganizationType
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyArea
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyOutcome
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.PlotLock
+import org.openforis.collectone.proto.data.ReviewStatus
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.ImagerySource
+import org.openforis.collectone.proto.survey.LayerDef
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.OrganizationType
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.QuotaTier
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyArea
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyOutcome
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * The sparse diffs [MutationDiffs] builds must be minimal (one mutation per changed field or keyed
@@ -312,7 +312,7 @@ class MutationDiffsTest {
     )
 
   private fun Organization.applying(
-    mutations: List<openforis.collectone.v1.survey.OrganizationMutation>
+    mutations: List<org.openforis.collectone.proto.survey.OrganizationMutation>
   ) = mutations.fold(this) { org, m -> OrganizationMutations.apply(org, m.delete, m.upsert) }
 
   @Test

@@ -15,7 +15,7 @@ package org.openforis.collectone.server.app
 
 import java.io.File
 import java.util.Properties
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.EmailPasslist
 import org.openforis.collectone.server.data.SpannerSettings
 import org.openforis.collectone.server.data.userDataSeedJsonAdapter

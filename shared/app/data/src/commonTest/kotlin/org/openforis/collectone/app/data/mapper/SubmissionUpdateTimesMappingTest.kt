@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 import kotlin.time.Instant
 import okio.Buffer
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.data.SubmissionRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
 
 /**
  * `SubmissionRecord.client_updated_at` and `server_updated_at` map to the submission's update

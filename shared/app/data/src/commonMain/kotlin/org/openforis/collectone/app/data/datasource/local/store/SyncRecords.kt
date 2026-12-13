@@ -16,14 +16,14 @@
 package org.openforis.collectone.app.data.datasource.local.store
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.feedback.FeedbackMutation
-import openforis.collectone.v1.library.LibraryMutation
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.domain.error.DomainError
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.feedback.FeedbackMutation
+import org.openforis.collectone.proto.library.LibraryMutation
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 /*
  * Sync bookkeeping kept in the [LocalStore] next to the data it describes (see

@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.serialization.JAVAROSA_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_ENTITIES_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_XFORMS_NAMESPACE
@@ -24,6 +22,8 @@ import org.openforis.collectone.core.forms.serialization.XHTML_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.XML_EVENTS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlWriter
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /** Serializes [FormDef] protocol buffer models into XForms XML documents. */
 internal object FormDefXmlSerializer {

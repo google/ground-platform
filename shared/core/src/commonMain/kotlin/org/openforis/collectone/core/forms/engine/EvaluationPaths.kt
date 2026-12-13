@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordNode
 
 /** Repositions [baseContext] on the node at [canonicalPath], following repeat indexes. */
 internal fun positionContextAtPath(

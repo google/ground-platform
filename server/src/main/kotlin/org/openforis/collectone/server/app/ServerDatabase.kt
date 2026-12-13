@@ -14,7 +14,7 @@
 package org.openforis.collectone.server.app
 
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.SpannerConnection
 import org.openforis.collectone.server.data.SpannerOperationRecorder

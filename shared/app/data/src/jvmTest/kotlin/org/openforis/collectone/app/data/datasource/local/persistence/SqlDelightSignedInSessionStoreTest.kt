@@ -22,9 +22,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.userdata.PendingMutationRecord
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.session.StoredSignIn
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
 
 /** The signed-in account in a real SQLite database (JDBC), including databases from version 1. */
 class SqlDelightSignedInSessionStoreTest {

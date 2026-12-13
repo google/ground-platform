@@ -14,15 +14,6 @@
 package org.openforis.collectone.app.data.mapper.survey
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.survey.EntityType
-import openforis.collectone.v1.survey.PeerDataVisibility as PeerDataVisibilityProto
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy as SharingPolicyProto
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.survey.SurveyThumbnailFeature as SurveyThumbnailFeatureProto
 import org.openforis.collectone.app.data.mapper.GeometryMapper
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
@@ -39,6 +30,15 @@ import org.openforis.collectone.app.domain.model.thumbnail.sampleEvenly
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.proto.survey.EntityType
+import org.openforis.collectone.proto.survey.PeerDataVisibility as PeerDataVisibilityProto
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy as SharingPolicyProto
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.survey.SurveyThumbnailFeature as SurveyThumbnailFeatureProto
 
 /**
  * Maps a survey's list entry: derives the `SurveyOverview` of a `SurveyDef` (with the features of

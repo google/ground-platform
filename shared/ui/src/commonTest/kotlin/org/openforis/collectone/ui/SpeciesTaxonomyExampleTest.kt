@@ -18,8 +18,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ControlType
 import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.ui.choice.CascadingSelects
 
 /**

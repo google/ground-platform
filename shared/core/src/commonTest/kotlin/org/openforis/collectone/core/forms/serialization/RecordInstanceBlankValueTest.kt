@@ -18,12 +18,12 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
  * An empty element in submission XML is an unanswered question. For a typed (non-string) field it

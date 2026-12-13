@@ -33,18 +33,18 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.survey.DateWindow
-import openforis.collectone.v1.survey.DoubleSeries
-import openforis.collectone.v1.survey.GetPlotStatisticsResponse
-import openforis.collectone.v1.survey.GetPlotTimeSeriesResponse
-import openforis.collectone.v1.survey.GetSceneTileUrlResponse
-import openforis.collectone.v1.survey.PlotRef
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.survey.DateWindow
+import org.openforis.collectone.proto.survey.DoubleSeries
+import org.openforis.collectone.proto.survey.GetPlotStatisticsResponse
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesResponse
+import org.openforis.collectone.proto.survey.GetSceneTileUrlResponse
+import org.openforis.collectone.proto.survey.PlotRef
+import org.openforis.collectone.proto.survey.SceneStretch
+import org.openforis.collectone.proto.survey.TimeSeriesSource
 
 /**
  * Plot statistics, time series, and historical scenes for the web console's "Time Series & Imagery"
@@ -164,7 +164,7 @@ class ImageryAnalytics(
   }
 
   private suspend fun compute(
-    expression: openforis.collectone.v1.earthengine.Expression,
+    expression: org.openforis.collectone.proto.earthengine.Expression,
     workloadTag: String,
   ): Any? = computations.withPermit { valueClient.compute(expression, workloadTag) }
 

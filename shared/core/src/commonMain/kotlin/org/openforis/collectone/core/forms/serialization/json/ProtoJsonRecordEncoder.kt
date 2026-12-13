@@ -19,11 +19,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonUnquotedLiteral
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Encodes record nodes, field values, and typed values as the compact JSON of a record instance.

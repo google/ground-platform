@@ -19,8 +19,8 @@ import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.GeoPoint
 
 /**
  * Pure Kotlin Multiplatform geospatial geometry utilities for XForms functions:

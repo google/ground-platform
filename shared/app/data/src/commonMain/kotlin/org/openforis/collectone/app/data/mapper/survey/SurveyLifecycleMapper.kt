@@ -13,9 +13,6 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.survey.FormAvailability as FormAvailabilityProto
-import openforis.collectone.v1.survey.SurveyOutcome as SurveyOutcomeProto
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.mapper.parseIsoToInstant
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.app.domain.model.EffortComparison
@@ -24,6 +21,9 @@ import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.editor.isoUtc
+import org.openforis.collectone.proto.survey.FormAvailability as FormAvailabilityProto
+import org.openforis.collectone.proto.survey.SurveyOutcome as SurveyOutcomeProto
+import org.openforis.collectone.proto.survey.SurveyState
 
 /**
  * Maps a survey's lifecycle state, its forms' platform availability, and its post-survey outcome

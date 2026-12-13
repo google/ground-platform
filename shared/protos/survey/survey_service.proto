@@ -22,6 +22,8 @@ import "google/protobuf/timestamp.proto";
 import "shared/protos/survey/acl.proto";
 import "shared/protos/survey/survey_def.proto";
 
+option java_package = "org.openforis.collectone.proto.survey";
+
 // Core gRPC service for discovering, reading, and atomically mutating survey
 // definitions, sub-resources (forms, entity datasets, map layers), collaborator
 // ACLs, and survey access policies.

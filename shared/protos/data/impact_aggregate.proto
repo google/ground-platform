@@ -21,6 +21,8 @@ package openforis.collectone.v1.data;
 import "google/protobuf/timestamp.proto";
 import "shared/protos/data/impact_event.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 // One row produced by the impact aggregation job: a privacy-safe aggregate of
 // deduplicated map features, concept values, impact events, survey outcomes,
 // or attribution scores for one scope. Rows never carry geometry, property

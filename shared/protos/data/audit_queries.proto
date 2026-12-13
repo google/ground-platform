@@ -20,6 +20,8 @@ package openforis.collectone.v1.data;
 
 import "shared/protos/data/audit_record.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 message ListAuditRecordsRequest {
   // Scope: optional survey.
   string survey_id = 1;

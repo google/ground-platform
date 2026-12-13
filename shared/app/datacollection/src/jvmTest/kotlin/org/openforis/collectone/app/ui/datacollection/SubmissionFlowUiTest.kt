@@ -26,15 +26,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.FormSubmissionsGroup
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -47,6 +38,15 @@ import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPan
 import org.openforis.collectone.app.ui.datacollection.entity.EntitySubmissionsPane
 import org.openforis.collectone.app.ui.datacollection.entity.FIELD_SYNC_STATUS_ICON_TAG
 import org.openforis.collectone.app.ui.datacollection.form.SubmissionSuccessScreen
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.ui.AppTheme
 
 /** The success screen after a submission, and the upload status icons on the saved feature. */

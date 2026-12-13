@@ -21,6 +21,8 @@ package openforis.collectone.v1.data;
 import "shared/protos/common/geometry.proto";
 import "shared/protos/data/entity_record.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 // Smart queue filter mode for CEO desk interpretation.
 enum QueueFilterMode {
   QUEUE_FILTER_MODE_UNSPECIFIED = 0;

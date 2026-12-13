@@ -19,8 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
-import openforis.collectone.v1.data.PlaceRecord
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.data.PlaceRecord
 
 /**
  * Places stored with their bounding box as four separate numbers (fields 11 to 14) still decode.

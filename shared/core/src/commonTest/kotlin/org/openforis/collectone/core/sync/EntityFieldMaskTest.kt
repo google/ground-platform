@@ -16,9 +16,9 @@ package org.openforis.collectone.core.sync
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.forms.TypedValue
 
 class EntityFieldMaskTest {
   private fun sampleEntity(): EntityRecord =

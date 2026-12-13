@@ -21,11 +21,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.SecondaryInstance
 import org.openforis.collectone.core.forms.model.secondaryInstanceRow
 import org.openforis.collectone.core.forms.xpath.functions.XPathFunctionRegistry
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.SecondaryInstance
 
 private const val FIXED_CLOCK_EPOCH_MILLIS = 1789603200000L // 2026-09-17T00:00:00Z (day 20713)
 private const val FIXED_EPOCH_DAY = 20713.0

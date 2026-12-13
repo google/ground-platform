@@ -17,13 +17,13 @@ import com.google.type.Date
 import com.google.type.TimeOfDay
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.temporal.parseIsoOffsetSeconds
 import org.openforis.collectone.core.forms.temporal.toCivilDate
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Parses the text of XForms values into typed values: dates, times, timestamps, and geopoints,

@@ -21,23 +21,23 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.data.AcquirePlotLockRequest
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ImpactEvent
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListMutationLogsRequest
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.RecordImpactEventsRequest
-import openforis.collectone.v1.data.ReleasePlotLockRequest
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyMutation
+import org.openforis.collectone.proto.data.AcquirePlotLockRequest
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ImpactEvent
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListMutationLogsRequest
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.RecordImpactEventsRequest
+import org.openforis.collectone.proto.data.ReleasePlotLockRequest
+import org.openforis.collectone.proto.data.SubmissionMutation
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.ADMIN
@@ -208,7 +208,7 @@ open class DataAuthorizationTest {
                 acl_upsert =
                   SurveyAcl(
                     peer_data_visibility =
-                      openforis.collectone.v1.survey.PeerDataVisibility.OWN_ONLY
+                      org.openforis.collectone.proto.survey.PeerDataVisibility.OWN_ONLY
                   )
               )
             ),
@@ -298,11 +298,11 @@ open class DataAuthorizationTest {
                           properties =
                             mapOf(
                               "status" to
-                                openforis.collectone.v1.forms.TypedValue(
+                                org.openforis.collectone.proto.forms.TypedValue(
                                   string_value = "Completed"
                                 ),
                               "marker-symbol" to
-                                openforis.collectone.v1.forms.TypedValue(string_value = "✓"),
+                                org.openforis.collectone.proto.forms.TypedValue(string_value = "✓"),
                             )
                         ),
                     ),

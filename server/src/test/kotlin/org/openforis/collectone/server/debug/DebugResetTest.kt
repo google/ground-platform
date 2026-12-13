@@ -23,8 +23,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
 import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.service.sampleBackend

@@ -22,6 +22,8 @@ import "google/protobuf/timestamp.proto";
 import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/submission_record.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 // A single idempotent mutation step targeting an `EntityRecord`.
 //
 // Carries sparse instances of `EntityRecord` (`delete` and `upsert`), evaluated

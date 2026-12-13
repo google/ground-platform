@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
-import openforis.collectone.v1.data.GetMediaDownloadUrlResponse
-import openforis.collectone.v1.data.PrepareMediaUploadRequest
-import openforis.collectone.v1.data.PrepareMediaUploadResponse
-import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
+import org.openforis.collectone.proto.data.GetMediaDownloadUrlResponse
+import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
+import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
+import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreReader

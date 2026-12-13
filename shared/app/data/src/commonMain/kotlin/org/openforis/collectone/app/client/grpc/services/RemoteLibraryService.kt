@@ -13,18 +13,18 @@
  */
 package org.openforis.collectone.app.client.grpc.services
 
-import openforis.collectone.v1.library.GetLibraryRequest
-import openforis.collectone.v1.library.GetLibraryResponse
-import openforis.collectone.v1.library.GetResolvedLibraryRequest
-import openforis.collectone.v1.library.GetResolvedLibraryResponse
-import openforis.collectone.v1.library.LibraryServiceServer
-import openforis.collectone.v1.library.ListLibrariesRequest
-import openforis.collectone.v1.library.ListLibrariesResponse
-import openforis.collectone.v1.library.MutateLibraryRequest
-import openforis.collectone.v1.library.MutateLibraryResponse
-import openforis.collectone.v1.library.SearchConceptsRequest
-import openforis.collectone.v1.library.SearchConceptsResponse
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.proto.library.GetLibraryRequest
+import org.openforis.collectone.proto.library.GetLibraryResponse
+import org.openforis.collectone.proto.library.GetResolvedLibraryRequest
+import org.openforis.collectone.proto.library.GetResolvedLibraryResponse
+import org.openforis.collectone.proto.library.LibraryServiceServer
+import org.openforis.collectone.proto.library.ListLibrariesRequest
+import org.openforis.collectone.proto.library.ListLibrariesResponse
+import org.openforis.collectone.proto.library.MutateLibraryRequest
+import org.openforis.collectone.proto.library.MutateLibraryResponse
+import org.openforis.collectone.proto.library.SearchConceptsRequest
+import org.openforis.collectone.proto.library.SearchConceptsResponse
 
 /**
  * [LibraryServiceServer] that calls `openforis.collectone.v1.library.LibraryService` over

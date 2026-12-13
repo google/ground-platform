@@ -16,12 +16,12 @@ package org.openforis.collectone.ui
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.temporal.formatIsoInstant
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_no
 import org.openforis.collectone.ui.resources.forms_polygon_vertex_count
@@ -97,7 +97,7 @@ private fun formatFieldValue(
 
 private fun formatScalarValue(
   value: FieldValue,
-  scalar: openforis.collectone.v1.forms.TypedValue,
+  scalar: org.openforis.collectone.proto.forms.TypedValue,
   dataType: DataType,
   words: FieldValueWords,
 ): String? =
@@ -129,7 +129,7 @@ private fun formatDateScalar(date: com.google.type.Date?): String? =
     }
 
 private fun formatFallbackScalar(
-  scalar: openforis.collectone.v1.forms.TypedValue,
+  scalar: org.openforis.collectone.proto.forms.TypedValue,
   words: FieldValueWords,
 ): String? =
   scalar.string_value?.takeIf { it.isNotEmpty() }

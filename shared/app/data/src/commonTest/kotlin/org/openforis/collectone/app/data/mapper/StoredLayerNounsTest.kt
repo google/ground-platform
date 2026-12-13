@@ -16,10 +16,10 @@ package org.openforis.collectone.app.data.mapper
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.survey.LayerDef
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
+import org.openforis.collectone.proto.survey.LayerDef
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /** Layers keep the author's nouns as typed; the English nouns old clients filled in read blank. */
 class StoredLayerNounsTest {

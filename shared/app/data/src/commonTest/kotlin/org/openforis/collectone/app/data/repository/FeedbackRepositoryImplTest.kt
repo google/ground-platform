@@ -19,17 +19,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.toByteString
-import openforis.collectone.v1.feedback.FeedbackCategory as ProtoFeedbackCategory
-import openforis.collectone.v1.feedback.FeedbackPlatform as ProtoFeedbackPlatform
-import openforis.collectone.v1.feedback.FeedbackServiceServer
-import openforis.collectone.v1.feedback.ListFeedbackRequest
-import openforis.collectone.v1.feedback.ListFeedbackResponse
-import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
-import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadResponse
-import openforis.collectone.v1.feedback.SubmitFeedbackRequest
-import openforis.collectone.v1.feedback.SubmitFeedbackResponse
-import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
-import openforis.collectone.v1.feedback.UpdateFeedbackReviewResponse
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.media.GrpcMediaUploadPreparer
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -47,6 +36,17 @@ import org.openforis.collectone.app.domain.repository.FEEDBACK_MEDIA_SURVEY_ID
 import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.core.forms.media.MediaAttachment
+import org.openforis.collectone.proto.feedback.FeedbackCategory as ProtoFeedbackCategory
+import org.openforis.collectone.proto.feedback.FeedbackPlatform as ProtoFeedbackPlatform
+import org.openforis.collectone.proto.feedback.FeedbackServiceServer
+import org.openforis.collectone.proto.feedback.ListFeedbackRequest
+import org.openforis.collectone.proto.feedback.ListFeedbackResponse
+import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadRequest
+import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadResponse
+import org.openforis.collectone.proto.feedback.SubmitFeedbackRequest
+import org.openforis.collectone.proto.feedback.SubmitFeedbackResponse
+import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewRequest
+import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewResponse
 
 class FeedbackRepositoryImplTest {
 

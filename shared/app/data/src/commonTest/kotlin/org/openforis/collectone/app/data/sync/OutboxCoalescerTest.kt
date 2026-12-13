@@ -19,21 +19,6 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
@@ -42,6 +27,21 @@ import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.app.testing.FakeClock
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 
 class OutboxCoalescerTest {
   private val editor = MutationTarget.Survey("s1", workingCopy = true)

@@ -38,12 +38,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import openforis.collectone.v1.survey.GetSceneTileUrlRequest
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.GetSurveyResponse
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
-import openforis.collectone.v1.survey.SurveyServiceServer
+import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreReader
@@ -209,7 +209,9 @@ class CollectOneServerTest {
       assertEquals(0, response.status)
       val entry =
         backend
-          .GetSurveyAcl(openforis.collectone.v1.survey.GetSurveyAclRequest(survey_id = KENYA))
+          .GetSurveyAcl(
+            org.openforis.collectone.proto.survey.GetSurveyAclRequest(survey_id = KENYA)
+          )
           .acl
           ?.entries
           ?.single { it.email == "collector.two@example.org" }

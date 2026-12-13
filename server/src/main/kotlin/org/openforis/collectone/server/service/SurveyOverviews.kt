@@ -14,20 +14,20 @@
 package org.openforis.collectone.server.service
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.EntityType
-import openforis.collectone.v1.survey.PeerDataVisibility
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyOverview
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.survey.SurveyThumbnailFeature
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.EntityType
+import org.openforis.collectone.proto.survey.PeerDataVisibility
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyOverview
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.survey.SurveyThumbnailFeature
 import org.openforis.collectone.server.data.CollectOneStoreReader
 
 private val instantComparator =
@@ -165,8 +165,8 @@ private fun thumbnailFeaturesOf(
 
 private fun thumbnailFeaturesFromDatasets(
   surveyDef: SurveyDef,
-  layersById: Map<String, openforis.collectone.v1.survey.LayerDef>,
-  layersByDatasetId: Map<String, openforis.collectone.v1.survey.LayerDef>,
+  layersById: Map<String, org.openforis.collectone.proto.survey.LayerDef>,
+  layersByDatasetId: Map<String, org.openforis.collectone.proto.survey.LayerDef>,
   visibleLayerIds: Set<String>,
   visibleDatasetIds: Set<String>,
 ): List<SurveyThumbnailFeature> {

@@ -13,18 +13,6 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ActionType
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.EntitySyncMetadata
-import openforis.collectone.v1.forms.EventType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.ItemsetDef
-import openforis.collectone.v1.forms.LabelDef
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -32,6 +20,18 @@ import org.openforis.collectone.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.xpathStringLiteral
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ActionType
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.EntitySyncMetadata
+import org.openforis.collectone.proto.forms.EventType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.ItemsetDef
+import org.openforis.collectone.proto.forms.LabelDef
 
 /**
  * Entity declaration derived from a Form's save-to logic and its target dataset, following the ODK

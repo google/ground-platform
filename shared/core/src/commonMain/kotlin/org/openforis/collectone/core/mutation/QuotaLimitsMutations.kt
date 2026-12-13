@@ -15,8 +15,8 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.QuotaTier
 
 /** Applies the deletes and merges of quota limits, for surveys and organizations. */
 internal object QuotaLimitsMutations {

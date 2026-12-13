@@ -19,8 +19,11 @@ import com.google.cloud.spanner.ResultSet
 import com.google.cloud.spanner.Statement
 import com.google.cloud.spanner.Struct
 import com.google.cloud.spanner.Type
+import com.google.protobuf.DescriptorProtos.DescriptorProto
+import com.google.protobuf.DescriptorProtos.FileDescriptorSet
 import com.squareup.wire.ProtoAdapter
 import java.util.Base64
+import org.openforis.collectone.server.data.SpannerSchema
 import org.openforis.collectone.server.data.SpannerSettings
 import org.openforis.collectone.server.web.protoJsonMoshi
 
@@ -359,10 +362,59 @@ object SpannerValues {
     ProtoAdapter.get(classFor(typeName)) as ProtoAdapter<Any>
 
   /**
-   * The Wire-generated class for a fully qualified proto type name. Wire uses the proto package as
-   * the Kotlin package and nests inner types, so `a.b.Outer.Inner` is the class `a.b.Outer$Inner`.
+   * Maps each proto full name in `spanner/descriptors.pb` (e.g.
+   * `openforis.collectone.v1.survey.SurveyDef`) to the JVM binary name of its Wire-generated class
+   * (honoring `option java_package`, e.g. `org.openforis.collectone.proto.survey.SurveyDef`).
+   */
+  private val jvmClassNames: Map<String, String> by lazy {
+    buildMap {
+      fun indexMessage(protoPrefix: String, jvmPrefix: String, message: DescriptorProto) {
+        val protoName = if (protoPrefix.isEmpty()) message.name else "$protoPrefix.${message.name}"
+        val jvmName = if (jvmPrefix.isEmpty()) message.name else "$jvmPrefix.${message.name}"
+        put(protoName, jvmName)
+        message.enumTypeList.forEach { enumType ->
+          put("$protoName.${enumType.name}", "$jvmName\$${enumType.name}")
+        }
+        message.nestedTypeList.forEach { nested ->
+          indexNested(protoName, jvmName, nested)
+        }
+      }
+      for (file in FileDescriptorSet.parseFrom(SpannerSchema.descriptors).fileList) {
+        val protoPkg = file.`package`
+        val javaPkg = file.options.javaPackage.takeIf { it.isNotEmpty() } ?: protoPkg
+        file.messageTypeList.forEach { indexMessage(protoPkg, javaPkg, it) }
+        file.enumTypeList.forEach { enumType ->
+          val protoName = if (protoPkg.isEmpty()) enumType.name else "$protoPkg.${enumType.name}"
+          val jvmName = if (javaPkg.isEmpty()) enumType.name else "$javaPkg.${enumType.name}"
+          put(protoName, jvmName)
+        }
+      }
+    }
+  }
+
+  private fun MutableMap<String, String>.indexNested(
+    protoParent: String,
+    jvmParent: String,
+    message: DescriptorProto,
+  ) {
+    val protoName = "$protoParent.${message.name}"
+    val jvmName = "$jvmParent\$${message.name}"
+    put(protoName, jvmName)
+    message.enumTypeList.forEach { enumType ->
+      put("$protoName.${enumType.name}", "$jvmName\$${enumType.name}")
+    }
+    message.nestedTypeList.forEach { nested -> indexNested(protoName, jvmName, nested) }
+  }
+
+  /**
+   * The Wire-generated class for a fully qualified proto type name. Uses `spanner/descriptors.pb`
+   * (which carries each `.proto` file's `java_package`) and falls back to nesting inner types
+   * (`a.b.Outer.Inner` -> `a.b.Outer$Inner`) for any type outside the descriptor bundle.
    */
   private fun classFor(typeName: String): Class<*> {
+    jvmClassNames[typeName]?.let {
+      return Class.forName(it)
+    }
     var candidate = typeName
     while (true) {
       runCatching { Class.forName(candidate) }

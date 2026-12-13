@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.LocalizedString
-import openforis.collectone.v1.forms.TranslationCatalog
 import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.LocalizedString
+import org.openforis.collectone.proto.forms.TranslationCatalog
 
 /**
  * Resolves [LabelDef]s into display text in the active language: looks up `jr:itext` entries

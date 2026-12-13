@@ -13,16 +13,16 @@
  */
 package org.openforis.collectone.app.client.grpc.services
 
-import openforis.collectone.v1.survey.GeoDataServiceServer
-import openforis.collectone.v1.survey.GetOverlayTileUrlRequest
-import openforis.collectone.v1.survey.GetOverlayTileUrlResponse
-import openforis.collectone.v1.survey.GetPlotStatisticsRequest
-import openforis.collectone.v1.survey.GetPlotStatisticsResponse
-import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
-import openforis.collectone.v1.survey.GetPlotTimeSeriesResponse
-import openforis.collectone.v1.survey.GetSceneTileUrlRequest
-import openforis.collectone.v1.survey.GetSceneTileUrlResponse
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.proto.survey.GeoDataServiceServer
+import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
+import org.openforis.collectone.proto.survey.GetOverlayTileUrlResponse
+import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
+import org.openforis.collectone.proto.survey.GetPlotStatisticsResponse
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesResponse
+import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
+import org.openforis.collectone.proto.survey.GetSceneTileUrlResponse
 
 /**
  * [GeoDataServiceServer] that calls `openforis.collectone.v1.survey.GeoDataService` over

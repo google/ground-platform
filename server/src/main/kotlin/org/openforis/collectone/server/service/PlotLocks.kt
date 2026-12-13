@@ -14,12 +14,12 @@
 package org.openforis.collectone.server.service
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.data.AcquirePlotLockRequest
-import openforis.collectone.v1.data.AcquirePlotLockResponse
-import openforis.collectone.v1.data.PlotLock
-import openforis.collectone.v1.data.ReleasePlotLockRequest
-import openforis.collectone.v1.data.ReleasePlotLockResponse
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.proto.data.AcquirePlotLockRequest
+import org.openforis.collectone.proto.data.AcquirePlotLockResponse
+import org.openforis.collectone.proto.data.PlotLock
+import org.openforis.collectone.proto.data.ReleasePlotLockRequest
+import org.openforis.collectone.proto.data.ReleasePlotLockResponse
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier

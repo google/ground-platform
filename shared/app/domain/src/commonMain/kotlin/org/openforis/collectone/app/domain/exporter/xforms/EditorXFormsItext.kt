@@ -13,15 +13,15 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import openforis.collectone.v1.forms.LanguageTranslation
-import openforis.collectone.v1.forms.LocalizedString
-import openforis.collectone.v1.forms.MediaRef
-import openforis.collectone.v1.forms.TranslationCatalog
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
+import org.openforis.collectone.proto.forms.LanguageTranslation
+import org.openforis.collectone.proto.forms.LocalizedString
+import org.openforis.collectone.proto.forms.MediaRef
+import org.openforis.collectone.proto.forms.TranslationCatalog
 
 /**
  * Builds the itext of a generated XForms definition: the translation catalog and the text IDs of

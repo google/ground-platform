@@ -24,10 +24,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.userdata.PendingMutationRecord
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.domain.model.debug.LocalCell
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
 
 /**
  * Debug mode's flag and its local database inspector over a real SQLite database (JDBC): the flag

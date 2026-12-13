@@ -30,6 +30,8 @@ import "shared/protos/survey/organization_service.proto";
 import "shared/protos/survey/survey_def.proto";
 import "shared/protos/survey/survey_service.proto";
 
+option java_package = "org.openforis.collectone.proto.userdata";
+
 // Sync state a mobile client keeps on the device between launches
 // (`docs/technical/client/local-data-store.md`): the outbox of pending
 // mutations, the last server copy (base) of each synced record, the install's

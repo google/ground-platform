@@ -15,16 +15,16 @@ package org.openforis.collectone.server.service
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
-import openforis.collectone.v1.userdata.SurveySeed
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
+import org.openforis.collectone.proto.userdata.SurveySeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.data.InMemoryDataStore
 
 /**

@@ -16,8 +16,8 @@ package org.openforis.collectone.server.messaging
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.OrganizationRole
-import openforis.collectone.v1.survey.Role
+import org.openforis.collectone.proto.survey.OrganizationRole
+import org.openforis.collectone.proto.survey.Role
 
 class EmailInviteNotifierTest {
 

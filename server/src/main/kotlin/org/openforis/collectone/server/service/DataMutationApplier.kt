@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.ConflictResolutionStatus
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataMutationResult
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.core.mutation.DataMutations
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.ConflictResolutionStatus
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataMutationResult
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionMutation
+import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.web.invalidArgumentQuotingRequest
 

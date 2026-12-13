@@ -19,25 +19,25 @@ import com.google.cloud.spanner.ReadContext
 import com.google.cloud.spanner.ResultSet
 import com.google.cloud.spanner.Statement
 import com.squareup.wire.Instant
-import openforis.collectone.v1.data.AppliedMutationWatermark
-import openforis.collectone.v1.data.AuditRecord
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ImpactEvent
-import openforis.collectone.v1.data.MutationLogRecord
-import openforis.collectone.v1.data.PlaceRecord
-import openforis.collectone.v1.data.PlotLock
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.feedback.FeedbackReport
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.CachedProfile
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.data.AppliedMutationWatermark
+import org.openforis.collectone.proto.data.AuditRecord
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ImpactEvent
+import org.openforis.collectone.proto.data.MutationLogRecord
+import org.openforis.collectone.proto.data.PlaceRecord
+import org.openforis.collectone.proto.data.PlotLock
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.feedback.FeedbackReport
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.CachedProfile
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.UserDataSeed
 
 /**
  * [CollectOneStoreReader] over one Spanner read context of [SpannerDataStore]: a strong read-only

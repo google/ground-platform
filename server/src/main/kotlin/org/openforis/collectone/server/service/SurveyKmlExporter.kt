@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.survey.DataTableRow
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.EntityType
-import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.sampling.SamplingDesignProtos
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.survey.DataTableRow
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.EntityType
+import org.openforis.collectone.proto.survey.FormLaunchConfig
+import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreReader

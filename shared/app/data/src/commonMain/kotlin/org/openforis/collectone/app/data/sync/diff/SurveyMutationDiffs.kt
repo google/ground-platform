@@ -16,30 +16,30 @@
 package org.openforis.collectone.app.data.sync.diff
 
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LanguageTranslation
-import openforis.collectone.v1.forms.LocalizedString
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.forms.ViewDef
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.FormConceptLinks
-import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.FormTemplateOrigin
-import openforis.collectone.v1.survey.LayerDef
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.PeerDataVisibility
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyArea
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyOutcome
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.mutation.MutationKeys
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LanguageTranslation
+import org.openforis.collectone.proto.forms.LocalizedString
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.forms.ViewDef
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.FormConceptLinks
+import org.openforis.collectone.proto.survey.FormLaunchConfig
+import org.openforis.collectone.proto.survey.FormTemplateOrigin
+import org.openforis.collectone.proto.survey.LayerDef
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.PeerDataVisibility
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.QuotaTier
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyArea
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyOutcome
+import org.openforis.collectone.proto.survey.SurveyState
 
 /** Sparse mutations for a survey definition and for its ACL. */
 internal object SurveyMutationDiffs {
@@ -297,7 +297,7 @@ internal object SurveyMutationDiffs {
     diffField(
       old.default_role,
       new.default_role,
-      { it == openforis.collectone.v1.survey.Role.ROLE_UNSPECIFIED },
+      { it == org.openforis.collectone.proto.survey.Role.ROLE_UNSPECIFIED },
     ) {
       copy(default_role = it)
     }

@@ -17,11 +17,11 @@ package org.openforis.collectone.app.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.repository.FallbackFormProvider
 import org.openforis.collectone.core.forms.model.FormDefinition
+import org.openforis.collectone.proto.forms.FormDef
 
 class ResolveFormDefForLaunchUseCaseTest {
   private val form =

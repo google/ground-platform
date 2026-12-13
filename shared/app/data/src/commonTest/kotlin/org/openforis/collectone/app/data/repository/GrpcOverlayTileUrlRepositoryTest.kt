@@ -18,9 +18,6 @@ import com.squareup.wire.durationOfSeconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.survey.GeoDataServiceServer
-import openforis.collectone.v1.survey.GetOverlayTileUrlRequest
-import openforis.collectone.v1.survey.GetOverlayTileUrlResponse
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -29,6 +26,9 @@ import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.error.getOrNull
 import org.openforis.collectone.app.domain.repository.OverlayTileUrl
+import org.openforis.collectone.proto.survey.GeoDataServiceServer
+import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
+import org.openforis.collectone.proto.survey.GetOverlayTileUrlResponse
 
 class GrpcOverlayTileUrlRepositoryTest {
   private val seed = SeedUserDataService()

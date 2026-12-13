@@ -33,15 +33,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.earthengine.Expression
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.survey.DateWindow
-import openforis.collectone.v1.survey.PlotRef
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.earthengine.Expression
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.survey.DateWindow
+import org.openforis.collectone.proto.survey.PlotRef
+import org.openforis.collectone.proto.survey.SceneStretch
+import org.openforis.collectone.proto.survey.TimeSeriesSource
 
 class ImageryAnalyticsTest {
   private val now = Instant.parse("2026-10-29T12:00:00Z")

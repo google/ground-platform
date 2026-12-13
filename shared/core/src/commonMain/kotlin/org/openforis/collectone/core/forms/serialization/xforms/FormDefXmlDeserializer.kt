@@ -13,18 +13,18 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlParser
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.forms.ViewDef
 
 /** Deserializes XForms XML form definitions into [FormDef] protocol buffer models. */
 internal object FormDefXmlDeserializer {

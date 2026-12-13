@@ -17,17 +17,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
-import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.TypedValue
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
+import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
+import org.openforis.collectone.proto.forms.TypedValue
 
 class DataMutationsTest {
 

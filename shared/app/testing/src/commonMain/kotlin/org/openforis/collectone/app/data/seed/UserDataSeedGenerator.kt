@@ -15,10 +15,6 @@ package org.openforis.collectone.app.data.seed
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.common.AuditInfo
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.userdata.SurveySeed
-import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
@@ -35,6 +31,10 @@ import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveysData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.proto.common.AuditInfo
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.userdata.SurveySeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 
 /**
  * Builds the sample [UserDataSeed] loaded by the Collect One server (`server/`) from the Kotlin
@@ -124,7 +124,7 @@ object UserDataSeedGenerator {
         val surveyDef = unversionedDef.copy(record_version = 1L)
         val acl = unversionedAcl.copy(record_version = 1L)
 
-        val entityRecords = mutableListOf<openforis.collectone.v1.data.EntityRecord>()
+        val entityRecords = mutableListOf<org.openforis.collectone.proto.data.EntityRecord>()
         val submissions = linkedMapOf<String, SubmissionRecord>()
         val geometriesBySubId = geometries.groupBy { it.submissionId }
         val consumedGeometryIds = mutableSetOf<String>()

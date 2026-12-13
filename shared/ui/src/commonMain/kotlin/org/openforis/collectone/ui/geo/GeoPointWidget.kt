@@ -43,9 +43,9 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import openforis.collectone.v1.forms.GeoPoint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.LocalGeoLocationSource
 import org.openforis.collectone.ui.TonalBadge

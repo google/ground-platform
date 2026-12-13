@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import openforis.collectone.v1.earthengine.Expression
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.proto.earthengine.Expression
 
 /**
  * Adds, edits, and removes the custom [ImagerySource]s configured on an organization in the

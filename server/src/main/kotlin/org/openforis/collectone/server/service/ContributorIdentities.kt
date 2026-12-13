@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.common.AuditInfo
-import openforis.collectone.v1.data.DataMutationResult
-import openforis.collectone.v1.data.ListSubmissionsRequest
-import openforis.collectone.v1.data.MutationLogRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.proto.common.AuditInfo
+import org.openforis.collectone.proto.data.DataMutationResult
+import org.openforis.collectone.proto.data.ListSubmissionsRequest
+import org.openforis.collectone.proto.data.MutationLogRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
 
 /**
  * What a caller sees of the contributor identities (collector names, email addresses, the

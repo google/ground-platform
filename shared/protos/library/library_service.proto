@@ -24,6 +24,8 @@ import "shared/protos/library/concept.proto";
 import "shared/protos/library/library_bundle.proto";
 import "shared/protos/library/library_settings.proto";
 
+option java_package = "org.openforis.collectone.proto.library";
+
 // Versioned, organization-scoped library record combining a `LibraryBundle`
 // (concepts, form templates, purpose packs, export profiles) with
 // `OrganizationLibrarySettings` and an authoritative server `commit_timestamp`

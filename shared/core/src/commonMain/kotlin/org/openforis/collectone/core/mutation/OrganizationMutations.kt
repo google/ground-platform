@@ -15,13 +15,13 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.survey.ImagerySource
-import openforis.collectone.v1.survey.MembershipStatus
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationCreationPolicy
-import openforis.collectone.v1.survey.OrganizationRole
-import openforis.collectone.v1.survey.OrganizationType
-import openforis.collectone.v1.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.ImagerySource
+import org.openforis.collectone.proto.survey.MembershipStatus
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
+import org.openforis.collectone.proto.survey.OrganizationRole
+import org.openforis.collectone.proto.survey.OrganizationType
+import org.openforis.collectone.proto.survey.QuotaLimits
 
 /** Applies sparse `Organization` `delete` and `upsert` masks. */
 public object OrganizationMutations {

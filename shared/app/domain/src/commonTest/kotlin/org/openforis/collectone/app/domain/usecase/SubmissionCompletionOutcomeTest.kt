@@ -20,10 +20,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.AuthProfile
@@ -40,6 +36,10 @@ import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 class SubmissionCompletionOutcomeTest {
   private val formDef: FormDef = XFormsXmlSerializer.deserializeFormDef(SIMPLE_XFORM)

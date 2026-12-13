@@ -18,6 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.userdata;
 
+option java_package = "org.openforis.collectone.proto.userdata";
+
 // Manages mobile client version policy: suggesting updates when a newer release
 // is available and enforcing a minimum required version set by platform admins.
 service ClientVersionService {

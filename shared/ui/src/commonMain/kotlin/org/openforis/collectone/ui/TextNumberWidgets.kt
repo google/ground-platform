@@ -33,9 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import openforis.collectone.v1.forms.DataType
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.FieldState
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_clear

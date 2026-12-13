@@ -17,21 +17,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.GeoShape
-import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.app.data.seed.backend.AllQuestionTypesShowcaseData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveysData
 import org.openforis.collectone.core.forms.engine.FormEngine
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoShape
+import org.openforis.collectone.proto.forms.GeoTrace
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.TypedValueList
+import org.openforis.collectone.proto.forms.ViewComponent
 
 class AllQuestionTypesShowcaseTest {
   private fun allControls(components: List<ViewComponent>): List<ControlDef> = buildList {

@@ -16,16 +16,16 @@ package org.openforis.collectone.app.data.datasource.remote
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
-import openforis.collectone.v1.survey.DateWindow
-import openforis.collectone.v1.survey.DoubleSeries
-import openforis.collectone.v1.survey.GetPlotStatisticsRequest
-import openforis.collectone.v1.survey.GetPlotStatisticsResponse
-import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
-import openforis.collectone.v1.survey.GetPlotTimeSeriesResponse
-import openforis.collectone.v1.survey.GetSceneTileUrlRequest
-import openforis.collectone.v1.survey.GetSceneTileUrlResponse
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
+import org.openforis.collectone.proto.survey.DateWindow
+import org.openforis.collectone.proto.survey.DoubleSeries
+import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
+import org.openforis.collectone.proto.survey.GetPlotStatisticsResponse
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
+import org.openforis.collectone.proto.survey.GetPlotTimeSeriesResponse
+import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
+import org.openforis.collectone.proto.survey.GetSceneTileUrlResponse
+import org.openforis.collectone.proto.survey.SceneStretch
+import org.openforis.collectone.proto.survey.TimeSeriesSource
 
 /**
  * Deterministic stand-ins for `GeoDataService`'s Earth Engine analytics, so tests and demos run

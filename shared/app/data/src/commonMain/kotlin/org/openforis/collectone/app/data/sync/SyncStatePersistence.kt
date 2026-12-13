@@ -16,9 +16,6 @@ package org.openforis.collectone.app.data.sync
 
 import co.touchlab.kermit.Logger
 import kotlin.coroutines.cancellation.CancellationException
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.userdata.ClientSyncState
 import org.openforis.collectone.app.client.storage.SyncStateFile
 import org.openforis.collectone.app.data.datasource.local.persistence.ClientSyncStateCodec
 import org.openforis.collectone.app.data.datasource.local.persistence.PersistentLocalStore
@@ -28,6 +25,9 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.userdata.ClientSyncState
 
 private val log = Logger.withTag("SyncStatePersistence")
 

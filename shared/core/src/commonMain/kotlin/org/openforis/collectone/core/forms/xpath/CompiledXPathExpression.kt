@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.core.forms.xpath
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.ast.DependencyAnalyzer
 import org.openforis.collectone.core.forms.xpath.ast.XPathDependency
 import org.openforis.collectone.core.forms.xpath.ast.XPathExpr
 import org.openforis.collectone.core.forms.xpath.eval.XPathEvaluator
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * A compiled, immutable XPath expression ready for repeated evaluation across form instances and

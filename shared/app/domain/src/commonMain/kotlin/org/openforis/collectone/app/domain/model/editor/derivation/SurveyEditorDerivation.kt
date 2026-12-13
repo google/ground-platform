@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model.editor.derivation
 
-import openforis.collectone.v1.survey.FormConceptLinks
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.importer.FormImport
 import org.openforis.collectone.app.domain.importer.ImportedForm
@@ -52,6 +51,7 @@ import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.proto.survey.FormConceptLinks
 
 /**
  * Builds the Survey editor's draft of a survey from the survey's runtime data (its Forms, Map
@@ -107,7 +107,7 @@ object SurveyEditorDerivation {
     conceptLinks: List<FormConceptLinks> = emptyList(),
     purposeIds: List<String> = emptyList(),
     programIds: List<String> = emptyList(),
-    templateOrigins: List<openforis.collectone.v1.survey.FormTemplateOrigin> = emptyList(),
+    templateOrigins: List<org.openforis.collectone.proto.survey.FormTemplateOrigin> = emptyList(),
     collaborators: List<Collaborator> = emptyList(),
     ownerProfile: CachedProfile? = null,
   ): SurveyEditorDraft {

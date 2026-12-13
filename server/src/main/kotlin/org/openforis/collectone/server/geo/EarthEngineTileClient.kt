@@ -24,7 +24,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import okio.ByteString
-import openforis.collectone.v1.earthengine.Expression
+import org.openforis.collectone.proto.earthengine.Expression
 import org.openforis.collectone.server.web.protoJsonMoshi
 
 /** Result of resolving an Earth Engine [Expression] into an XYZ tile URL template. */

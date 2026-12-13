@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.SurveyDef
 
 // The quota checks of a data mutation: new entities per dataset and created in the field, and new
 // submissions.

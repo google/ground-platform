@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import openforis.collectone.v1.earthengine.Expression
-import openforis.collectone.v1.earthengine.FunctionInvocation
-import openforis.collectone.v1.earthengine.ValueNode
+import org.openforis.collectone.proto.earthengine.Expression
+import org.openforis.collectone.proto.earthengine.FunctionInvocation
+import org.openforis.collectone.proto.earthengine.ValueNode
 
 /**
  * Built-in Earth Engine imagery layers, replicating the default Google Earth Engine imagery of Open

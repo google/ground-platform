@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.core.forms.model
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 /**
  * Visitor for depth-first traversal of a [FormDef] / [ViewDef] [ViewComponent] tree in document

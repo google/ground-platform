@@ -28,8 +28,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.ListEntitiesRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
@@ -37,6 +35,8 @@ import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.ListEntitiesRequest
 
 /** Push tickle payloads, the scoped syncs they run, and when the last sync succeeded. */
 class SyncTickleTest {

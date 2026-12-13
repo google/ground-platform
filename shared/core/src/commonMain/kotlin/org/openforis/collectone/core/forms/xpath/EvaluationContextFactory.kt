@@ -15,11 +15,11 @@
  */
 package org.openforis.collectone.core.forms.xpath
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordSchema
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordSchema
 
 /**
  * Creates an [EvaluationContext] directly from a [RecordInstance] and optional [FormDef].

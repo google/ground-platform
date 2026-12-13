@@ -19,18 +19,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlParser
 import org.openforis.collectone.core.library.LibraryTextProtoSerializer
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
 
 /**
  * Round trips of `FieldBinding.foreign_attributes`: `<bind>` attributes in namespaces ProtoForms

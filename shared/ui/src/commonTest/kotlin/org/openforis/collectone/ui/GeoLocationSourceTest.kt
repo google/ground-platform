@@ -16,7 +16,7 @@ package org.openforis.collectone.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoPoint
 
 class GeoLocationSourceTest {
 

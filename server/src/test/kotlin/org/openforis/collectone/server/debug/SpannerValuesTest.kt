@@ -20,8 +20,8 @@ import com.google.cloud.spanner.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.server.data.SpannerOperationRecorder
 import org.openforis.collectone.server.data.SpannerSettings
 

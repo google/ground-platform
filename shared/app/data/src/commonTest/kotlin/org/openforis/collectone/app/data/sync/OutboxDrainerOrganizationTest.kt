@@ -15,24 +15,24 @@ package org.openforis.collectone.app.data.sync
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LibraryMutation
-import openforis.collectone.v1.library.LibraryServiceServer
-import openforis.collectone.v1.library.MutateLibraryRequest
-import openforis.collectone.v1.library.MutateLibraryResponse
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.MutateOrganizationRequest
-import openforis.collectone.v1.survey.MutateOrganizationResponse
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.OrganizationServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LibraryMutation
+import org.openforis.collectone.proto.library.LibraryServiceServer
+import org.openforis.collectone.proto.library.MutateLibraryRequest
+import org.openforis.collectone.proto.library.MutateLibraryResponse
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.MutateOrganizationRequest
+import org.openforis.collectone.proto.survey.MutateOrganizationResponse
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.OrganizationServiceServer
 
 /**
  * Organization and library edits drain through `MutateOrganization` and `MutateLibrary` with the

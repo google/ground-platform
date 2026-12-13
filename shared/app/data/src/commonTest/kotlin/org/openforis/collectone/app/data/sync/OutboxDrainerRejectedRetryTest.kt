@@ -23,18 +23,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import openforis.collectone.v1.data.AppliedMutationWatermark
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataMutationResult
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.GetAppliedMutationsRequest
-import openforis.collectone.v1.data.GetAppliedMutationsResponse
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.MutateDataResponse
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -47,6 +35,18 @@ import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.data.repository.OutboxSyncRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.proto.data.AppliedMutationWatermark
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataMutationResult
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
+import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.MutateDataResponse
+import org.openforis.collectone.proto.data.SubmissionMutation
+import org.openforis.collectone.proto.data.SubmissionRecord
 
 /**
  * Second chances for rejected mutations, against a service that, like the real one, applies a batch

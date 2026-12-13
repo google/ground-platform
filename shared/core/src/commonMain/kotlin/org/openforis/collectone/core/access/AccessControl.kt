@@ -13,19 +13,19 @@
  */
 package org.openforis.collectone.core.access
 
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.MembershipStatus
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationCreationPolicy
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.OrganizationRole
-import openforis.collectone.v1.survey.PeerDataVisibility
-import openforis.collectone.v1.survey.QuotaTier
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.mutation.SurveyMutations
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.MembershipStatus
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.OrganizationRole
+import org.openforis.collectone.proto.survey.PeerDataVisibility
+import org.openforis.collectone.proto.survey.QuotaTier
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * Caller identity used for evaluating access control across backend services and frontend clients.

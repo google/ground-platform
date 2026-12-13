@@ -24,18 +24,6 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListEntitiesResponse
-import openforis.collectone.v1.survey.GetSurveyRequest
-import openforis.collectone.v1.survey.GetSurveyResponse
-import openforis.collectone.v1.survey.SurveyServiceServer
-import openforis.collectone.v1.sync.SyncChangesRequest
-import openforis.collectone.v1.sync.SyncChangesResponse
-import openforis.collectone.v1.sync.SyncServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -49,6 +37,18 @@ import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListEntitiesResponse
+import org.openforis.collectone.proto.survey.GetSurveyRequest
+import org.openforis.collectone.proto.survey.GetSurveyResponse
+import org.openforis.collectone.proto.survey.SurveyServiceServer
+import org.openforis.collectone.proto.sync.SyncChangesRequest
+import org.openforis.collectone.proto.sync.SyncChangesResponse
+import org.openforis.collectone.proto.sync.SyncServiceServer
 
 /**
  * Client side of `docs/technical/sync-engine.md`: [GrpcSyncDataSource] seeds a store from the user

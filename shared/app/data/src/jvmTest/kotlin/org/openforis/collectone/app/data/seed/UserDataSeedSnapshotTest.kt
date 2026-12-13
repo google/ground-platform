@@ -19,7 +19,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 
 /**
  * Keeps the server's sample seed (`server/src/main/resources/seed/user_data_seed.json`, proto JSON)

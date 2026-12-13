@@ -21,9 +21,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.SurveySeed
-import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.SurveySeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.data.userDataSeedJsonAdapter
 
 /** What the server starts with, read from the command line and the environment. */

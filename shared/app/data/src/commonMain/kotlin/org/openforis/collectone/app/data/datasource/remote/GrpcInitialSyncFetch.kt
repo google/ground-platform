@@ -18,13 +18,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.data.ListPlacesRequest
-import openforis.collectone.v1.survey.GetOrganizationRequest
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.model.Organization as DomainOrganization
+import org.openforis.collectone.proto.data.ListPlacesRequest
+import org.openforis.collectone.proto.survey.GetOrganizationRequest
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyState
 
 // The initial sync of a GrpcSyncDataSource: a full list of every scope, fetched concurrently.
 

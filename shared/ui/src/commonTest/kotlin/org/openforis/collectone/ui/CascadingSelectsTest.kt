@@ -18,12 +18,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.ui.choice.CascadingSelects
 
 class CascadingSelectsTest {

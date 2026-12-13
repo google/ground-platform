@@ -13,21 +13,6 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.forms.GeoConfig
-import openforis.collectone.v1.forms.GroupDef
-import openforis.collectone.v1.forms.IntentConfig
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.OutputFragment
-import openforis.collectone.v1.forms.RangeConfig
-import openforis.collectone.v1.forms.RawXmlElement
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.core.forms.serialization.CONVENTIONAL_XFORMS_PREFIXES
 import org.openforis.collectone.core.forms.serialization.JAVAROSA_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_XFORMS_NAMESPACE
@@ -37,6 +22,21 @@ import org.openforis.collectone.core.forms.serialization.XML_EVENTS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlText
 import org.openforis.collectone.core.forms.serialization.xml.XmlWriter
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.forms.GeoConfig
+import org.openforis.collectone.proto.forms.GroupDef
+import org.openforis.collectone.proto.forms.IntentConfig
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.OutputFragment
+import org.openforis.collectone.proto.forms.RangeConfig
+import org.openforis.collectone.proto.forms.RawXmlElement
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 /**
  * Parses the `<h:body>` of an XForms document into the view tree: groups, repeats, controls, their

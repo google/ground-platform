@@ -18,13 +18,13 @@ import com.google.type.TimeOfDay
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
 import kotlin.math.floor
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.PreloadType
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.PreloadType
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Fills `jr:preload` values and the OpenRosa `<orx:meta>` fields (`instanceID`, start/end times,

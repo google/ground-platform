@@ -18,13 +18,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import openforis.collectone.v1.common.GeometryType
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.model.EntityPropertyKeys
+import org.openforis.collectone.proto.common.GeometryType
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /** The entity update a balloon sends carries only what the server accepts. */

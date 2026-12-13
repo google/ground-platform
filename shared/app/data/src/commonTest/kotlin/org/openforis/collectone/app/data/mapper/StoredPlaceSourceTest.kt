@@ -19,9 +19,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
-import openforis.collectone.v1.data.PlaceRecord
-import openforis.collectone.v1.data.PlaceSource as PlaceSourceProto
 import org.openforis.collectone.app.domain.model.PlaceSource
+import org.openforis.collectone.proto.data.PlaceRecord
+import org.openforis.collectone.proto.data.PlaceSource as PlaceSourceProto
 
 /** Places store a typed source; places stored with the English `source_label` still decode. */
 class StoredPlaceSourceTest {

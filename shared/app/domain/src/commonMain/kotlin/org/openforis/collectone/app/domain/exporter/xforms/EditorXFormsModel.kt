@@ -13,10 +13,6 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.SecondaryInstance
 import org.openforis.collectone.app.domain.model.editor.ConceptLinkAttributes
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
@@ -26,6 +22,10 @@ import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.core.forms.media.ChoiceImageMedia
 import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.secondaryInstanceRow
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.SecondaryInstance
 
 /**
  * Builds the model of a generated XForms definition: the primary instance's fields, the choice-list

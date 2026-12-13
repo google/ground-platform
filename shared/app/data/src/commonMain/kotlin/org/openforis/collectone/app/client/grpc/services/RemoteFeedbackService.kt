@@ -13,16 +13,16 @@
  */
 package org.openforis.collectone.app.client.grpc.services
 
-import openforis.collectone.v1.feedback.FeedbackServiceServer
-import openforis.collectone.v1.feedback.ListFeedbackRequest
-import openforis.collectone.v1.feedback.ListFeedbackResponse
-import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadRequest
-import openforis.collectone.v1.feedback.PrepareFeedbackMediaUploadResponse
-import openforis.collectone.v1.feedback.SubmitFeedbackRequest
-import openforis.collectone.v1.feedback.SubmitFeedbackResponse
-import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
-import openforis.collectone.v1.feedback.UpdateFeedbackReviewResponse
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.proto.feedback.FeedbackServiceServer
+import org.openforis.collectone.proto.feedback.ListFeedbackRequest
+import org.openforis.collectone.proto.feedback.ListFeedbackResponse
+import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadRequest
+import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadResponse
+import org.openforis.collectone.proto.feedback.SubmitFeedbackRequest
+import org.openforis.collectone.proto.feedback.SubmitFeedbackResponse
+import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewRequest
+import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewResponse
 
 /**
  * [FeedbackServiceServer] that calls `openforis.collectone.v1.feedback.FeedbackService` over

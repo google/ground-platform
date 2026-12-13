@@ -25,22 +25,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
-import openforis.collectone.v1.data.AppliedMutationWatermark
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataMutationResult
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.GetAppliedMutationsRequest
-import openforis.collectone.v1.data.GetAppliedMutationsResponse
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.MutateDataResponse
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.MutateSurveyResponse
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
-import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -53,6 +37,22 @@ import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.logging.recordAppLogs
+import org.openforis.collectone.proto.data.AppliedMutationWatermark
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataMutationResult
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
+import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.MutateDataResponse
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.MutateSurveyResponse
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /** Outbox drain against a scripted service: batching, identity, confirmation, and errors. */
 class OutboxDrainerTest {

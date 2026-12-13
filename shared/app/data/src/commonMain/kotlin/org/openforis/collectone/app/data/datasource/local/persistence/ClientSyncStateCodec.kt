@@ -15,10 +15,6 @@
  */
 package org.openforis.collectone.app.data.datasource.local.persistence
 
-import openforis.collectone.v1.userdata.ClientSyncState
-import openforis.collectone.v1.userdata.PendingMutationRecord
-import openforis.collectone.v1.userdata.SurveyBaseRecord
-import openforis.collectone.v1.userdata.SyncTokensRecord
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
@@ -29,6 +25,10 @@ import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.proto.userdata.ClientSyncState
+import org.openforis.collectone.proto.userdata.PendingMutationRecord
+import org.openforis.collectone.proto.userdata.SurveyBaseRecord
+import org.openforis.collectone.proto.userdata.SyncTokensRecord
 
 /**
  * Converts the store's sync state (outbox, server bases, client identity, sync tokens) to and from

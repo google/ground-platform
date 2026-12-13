@@ -13,21 +13,21 @@
  */
 package org.openforis.collectone.core.forms.xpath
 
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.LanguageTranslation
-import openforis.collectone.v1.forms.LocalizedString
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.SecondaryInstance
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.LanguageTranslation
+import org.openforis.collectone.proto.forms.LocalizedString
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.SecondaryInstance
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 typealias RecordNodeBuilder = org.openforis.collectone.core.forms.RecordNodeBuilder
 

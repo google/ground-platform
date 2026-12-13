@@ -59,21 +59,22 @@ data class TemplateOrigin(
     ): TemplateOrigin = TemplateOrigin(template.id, template.version)
 
     /** The `FormTemplateOrigin` records of [forms] that have an origin, keyed by form ID. */
-    fun toProto(forms: List<EditorForm>): List<openforis.collectone.v1.survey.FormTemplateOrigin> =
-      forms.mapNotNull { form ->
-        form.templateOrigin?.let {
-          openforis.collectone.v1.survey.FormTemplateOrigin(
-            form_id = form.formId,
-            template_id = it.templateId,
-            template_version = it.templateVersion,
-            modified = it.modified,
-          )
-        }
+    fun toProto(
+      forms: List<EditorForm>
+    ): List<org.openforis.collectone.proto.survey.FormTemplateOrigin> = forms.mapNotNull { form ->
+      form.templateOrigin?.let {
+        org.openforis.collectone.proto.survey.FormTemplateOrigin(
+          form_id = form.formId,
+          template_id = it.templateId,
+          template_version = it.templateVersion,
+          modified = it.modified,
+        )
       }
+    }
 
     /** The origin recorded for [formId] in [origins], if any. */
     fun fromProto(
-      origins: List<openforis.collectone.v1.survey.FormTemplateOrigin>,
+      origins: List<org.openforis.collectone.proto.survey.FormTemplateOrigin>,
       formId: String,
     ): TemplateOrigin? =
       origins

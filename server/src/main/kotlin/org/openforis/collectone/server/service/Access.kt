@@ -13,21 +13,21 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.CachedProfile
-import openforis.collectone.v1.survey.MembershipStatus
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationCreationPolicy
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.OrganizationRole
-import openforis.collectone.v1.survey.QuotaTier
-import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.access.AccessCaller
 import org.openforis.collectone.core.access.AccessControl
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.CachedProfile
+import org.openforis.collectone.proto.survey.MembershipStatus
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.OrganizationRole
+import org.openforis.collectone.proto.survey.QuotaTier
+import org.openforis.collectone.proto.survey.Role
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.permissionDenied

@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.app.data.datasource.remote
 
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.sync.EntityFieldMask
+import org.openforis.collectone.proto.survey.SurveyDef
 
 // The entity field masks a GrpcSyncDataSource requests per survey when it lazy-loads entity
 // properties.

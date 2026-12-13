@@ -17,8 +17,8 @@ package org.openforis.collectone.balloon
 
 import kotlin.io.encoding.Base64
 import kotlinx.serialization.json.put
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.core.sync.GrpcWebFraming
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /** Encodes [bytes] as unpadded URL-safe Base64. */
 fun encodeBase64Url(bytes: ByteArray): String =

@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.core.forms.serialization
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.core.forms.serialization.textproto.TextProtoCodec
 import org.openforis.collectone.core.forms.serialization.textproto.TextProtoField
 import org.openforis.collectone.core.forms.serialization.textproto.TextProtoMessage
@@ -24,6 +22,8 @@ import org.openforis.collectone.core.forms.serialization.textproto.TextProtoWrit
 import org.openforis.collectone.core.proto.schema.CoreProtoSchema
 import org.openforis.collectone.core.proto.schema.DynamicMessage
 import org.openforis.collectone.core.proto.schema.ProtoCodecRules
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /**
  * Serializer and deserializer between ProtoForms Protocol Buffer models ([FormDef] and

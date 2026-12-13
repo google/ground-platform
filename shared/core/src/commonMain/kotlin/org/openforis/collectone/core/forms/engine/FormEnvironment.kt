@@ -16,10 +16,10 @@
 package org.openforis.collectone.core.forms.engine
 
 import kotlin.random.Random
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceProvider
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.GeoPoint
 
 /**
  * Runtime environment hooks supplied to [FormEngine] for preload evaluation, secondary dataset

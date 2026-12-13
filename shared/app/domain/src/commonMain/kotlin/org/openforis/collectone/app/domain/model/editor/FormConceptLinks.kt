@@ -13,10 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import openforis.collectone.v1.common.ConceptRef
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.survey.FormConceptLinks
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.library.ConceptDataType
 import org.openforis.collectone.app.domain.model.library.ConceptLink
@@ -26,6 +22,10 @@ import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_PREFIX
 import org.openforis.collectone.core.forms.serialization.LEGACY_GROUND_XFORMS_NAMESPACE
+import org.openforis.collectone.proto.common.ConceptRef
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.survey.FormConceptLinks
 
 /**
  * Links between Form questions and dictionary concepts (see

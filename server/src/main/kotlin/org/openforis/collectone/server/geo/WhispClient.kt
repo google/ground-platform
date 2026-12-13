@@ -22,11 +22,11 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import okio.Buffer
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.common.GeometryType
-import openforis.collectone.v1.common.PolygonCoordinates
-import openforis.collectone.v1.common.Position
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.common.GeometryType
+import org.openforis.collectone.proto.common.PolygonCoordinates
+import org.openforis.collectone.proto.common.Position
 import org.slf4j.LoggerFactory
 
 /**

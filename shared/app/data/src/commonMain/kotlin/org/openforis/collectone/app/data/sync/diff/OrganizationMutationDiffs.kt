@@ -15,23 +15,23 @@
  */
 package org.openforis.collectone.app.data.sync.diff
 
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.ExportProfileDef
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LibraryMutation
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.library.PurposePackDef
-import openforis.collectone.v1.survey.ImagerySource
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationCreationPolicy
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.OrganizationMutation
-import openforis.collectone.v1.survey.OrganizationType
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
 import org.openforis.collectone.core.mutation.MutationKeys
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.ExportProfileDef
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LibraryMutation
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.library.PurposePackDef
+import org.openforis.collectone.proto.survey.ImagerySource
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.OrganizationMutation
+import org.openforis.collectone.proto.survey.OrganizationType
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.QuotaTier
 
 /** Sparse mutations for an organization and for its library. */
 internal object OrganizationMutationDiffs {

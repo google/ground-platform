@@ -14,7 +14,7 @@
  */
 package org.openforis.collectone.core.forms.model
 
-import openforis.collectone.v1.forms.DataType
+import org.openforis.collectone.proto.forms.DataType
 
 private const val META_PATH_PREFIX = "meta/"
 private const val INSTANCE_ID_PATH_SUFFIX = "/meta/instanceID"

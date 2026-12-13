@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import openforis.collectone.v1.forms.SecondaryInstance
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.core.forms.model.secondaryInstanceRow
+import org.openforis.collectone.proto.forms.SecondaryInstance
 
 /**
  * Secondary instances (`<instance id="…" src="jr://file-csv/….csv">`) through which a generated

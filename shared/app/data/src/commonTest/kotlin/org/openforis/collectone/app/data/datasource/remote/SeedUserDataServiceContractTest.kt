@@ -18,23 +18,23 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListImpactEventsRequest
-import openforis.collectone.v1.data.ListMutationLogsRequest
-import openforis.collectone.v1.data.ListSubmissionsRequest
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.ListLibrariesRequest
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.ListOrganizationsRequest
-import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.userdata.SurveySeed
-import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ListEntitiesRequest
+import org.openforis.collectone.proto.data.ListImpactEventsRequest
+import org.openforis.collectone.proto.data.ListMutationLogsRequest
+import org.openforis.collectone.proto.data.ListSubmissionsRequest
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.ListLibrariesRequest
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.ListOrganizationsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.userdata.SurveySeed
+import org.openforis.collectone.proto.userdata.UserDataSeed
 
 /**
  * Verifies that [SeedUserDataService] adheres to the `List*` RPC paging, ordering, filtering, delta

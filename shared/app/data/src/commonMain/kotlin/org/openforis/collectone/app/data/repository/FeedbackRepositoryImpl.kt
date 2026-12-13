@@ -19,15 +19,6 @@ import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import okio.ByteString.Companion.toByteString
-import openforis.collectone.v1.feedback.DeviceDiagnostics as ProtoDeviceDiagnostics
-import openforis.collectone.v1.feedback.FeedbackCategory as ProtoFeedbackCategory
-import openforis.collectone.v1.feedback.FeedbackMutation
-import openforis.collectone.v1.feedback.FeedbackPlatform as ProtoFeedbackPlatform
-import openforis.collectone.v1.feedback.FeedbackPriority as ProtoFeedbackPriority
-import openforis.collectone.v1.feedback.FeedbackReportEntry
-import openforis.collectone.v1.feedback.FeedbackReviewStatus as ProtoFeedbackReviewStatus
-import openforis.collectone.v1.feedback.ListFeedbackRequest
-import openforis.collectone.v1.feedback.UpdateFeedbackReviewRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
@@ -47,6 +38,15 @@ import org.openforis.collectone.app.domain.repository.FEEDBACK_MEDIA_SURVEY_ID
 import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.core.forms.media.MediaAttachment
+import org.openforis.collectone.proto.feedback.DeviceDiagnostics as ProtoDeviceDiagnostics
+import org.openforis.collectone.proto.feedback.FeedbackCategory as ProtoFeedbackCategory
+import org.openforis.collectone.proto.feedback.FeedbackMutation
+import org.openforis.collectone.proto.feedback.FeedbackPlatform as ProtoFeedbackPlatform
+import org.openforis.collectone.proto.feedback.FeedbackPriority as ProtoFeedbackPriority
+import org.openforis.collectone.proto.feedback.FeedbackReportEntry
+import org.openforis.collectone.proto.feedback.FeedbackReviewStatus as ProtoFeedbackReviewStatus
+import org.openforis.collectone.proto.feedback.ListFeedbackRequest
+import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewRequest
 
 /**
  * Queues in-app feedback reports in [LocalStore]'s SQLDelight outbox as [FeedbackMutation] entries

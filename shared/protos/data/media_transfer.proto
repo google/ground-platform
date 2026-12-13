@@ -18,6 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.data;
 
+option java_package = "org.openforis.collectone.proto.data";
+
 // Asks where to upload one media file (photo, video, audio, file) of a
 // submission. Needs a data collector of the survey who may change the
 // submission: its creator, or a survey organizer. Media may be uploaded before

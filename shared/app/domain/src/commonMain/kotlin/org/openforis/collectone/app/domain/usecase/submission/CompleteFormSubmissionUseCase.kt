@@ -18,8 +18,6 @@ import okio.HashingSink
 import okio.blackholeSink
 import okio.buffer
 import okio.use
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.FormRunner
@@ -38,6 +36,8 @@ import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /**
  * Multi-repository domain use case orchestrating [SurveyRepository] and [MutationRepository] when a

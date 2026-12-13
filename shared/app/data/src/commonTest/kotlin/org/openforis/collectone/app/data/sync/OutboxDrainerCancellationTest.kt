@@ -25,14 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.GetAppliedMutationsRequest
-import openforis.collectone.v1.data.GetAppliedMutationsResponse
-import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.MutateDataResponse
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
@@ -40,6 +32,14 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.DataServiceServer
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
+import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
+import org.openforis.collectone.proto.data.MutateDataRequest
+import org.openforis.collectone.proto.data.MutateDataResponse
 
 /** A drain cancelled while a send is waiting for the server (for example, the engine stopping). */
 class OutboxDrainerCancellationTest {

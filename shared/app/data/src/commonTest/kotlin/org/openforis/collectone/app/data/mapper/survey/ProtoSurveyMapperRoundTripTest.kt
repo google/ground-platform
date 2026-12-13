@@ -16,10 +16,6 @@ package org.openforis.collectone.app.data.mapper.survey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.ImportProvenance
-import openforis.collectone.v1.survey.SamplingDesign
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.app.client.places.staticimages.MapboxStaticImages
 import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.FormAvailability
@@ -47,6 +43,10 @@ import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.ImportProvenance
+import org.openforis.collectone.proto.survey.SamplingDesign
+import org.openforis.collectone.proto.survey.SurveyDef
 
 class ProtoSurveyMapperRoundTripTest {
   private val mapLayers =

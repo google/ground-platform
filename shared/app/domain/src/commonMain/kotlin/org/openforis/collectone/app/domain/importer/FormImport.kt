@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.importer
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.formdef.FormDefImporter
 import org.openforis.collectone.app.domain.importer.idm.CollectEarthIdmParser
@@ -21,6 +20,7 @@ import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * Imports XForms definitions (parsed by the shared form engine into a `FormDef`) into

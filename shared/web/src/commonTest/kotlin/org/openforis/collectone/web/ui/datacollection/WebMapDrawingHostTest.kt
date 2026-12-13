@@ -19,11 +19,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.ui.datacollection.formGeometryOverlays
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.UnfinishedMapDrawing

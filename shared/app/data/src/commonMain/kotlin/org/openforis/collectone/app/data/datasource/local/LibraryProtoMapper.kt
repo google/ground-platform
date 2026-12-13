@@ -13,20 +13,6 @@
  */
 package org.openforis.collectone.app.data.datasource.local
 
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.library.Aggregation
-import openforis.collectone.v1.library.CodeList
-import openforis.collectone.v1.library.CodeListItem as CodeListItemProto
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.ExportProfileDef
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LibraryStatus as LibraryStatusProto
-import openforis.collectone.v1.library.LocalizedText as LocalizedTextProto
-import openforis.collectone.v1.library.OrganizationLibrarySettings as OrganizationLibrarySettingsProto
-import openforis.collectone.v1.library.Pillar
-import openforis.collectone.v1.library.PrivacyClass as PrivacyClassProto
-import openforis.collectone.v1.library.PurposePackDef
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.FormImport
 import org.openforis.collectone.app.domain.model.library.CodeListItem
@@ -43,6 +29,20 @@ import org.openforis.collectone.app.domain.model.library.OrganizationLibrarySett
 import org.openforis.collectone.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.model.library.StarterTemplate
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.library.Aggregation
+import org.openforis.collectone.proto.library.CodeList
+import org.openforis.collectone.proto.library.CodeListItem as CodeListItemProto
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.ExportProfileDef
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LibraryStatus as LibraryStatusProto
+import org.openforis.collectone.proto.library.LocalizedText as LocalizedTextProto
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings as OrganizationLibrarySettingsProto
+import org.openforis.collectone.proto.library.Pillar
+import org.openforis.collectone.proto.library.PrivacyClass as PrivacyClassProto
+import org.openforis.collectone.proto.library.PurposePackDef
 
 /**
  * Maps organization library domain models to and from their `openforis.collectone.v1.library`
@@ -194,7 +194,7 @@ object LibraryProtoMapper {
       title = fromProto(template.title),
       form =
         FormImport.fromFormDef(
-            template.form ?: openforis.collectone.v1.forms.FormDef(form_id = template.id),
+            template.form ?: org.openforis.collectone.proto.forms.FormDef(form_id = template.id),
             formId = template.id,
             fallbackTitle = fromProto(template.title).text,
           )
@@ -219,7 +219,7 @@ object LibraryProtoMapper {
       status = toProto(pack.status),
       starter_templates =
         pack.starterTemplates.map {
-          openforis.collectone.v1.library.StarterTemplateDef(
+          org.openforis.collectone.proto.library.StarterTemplateDef(
             id = it.id,
             title = toProto(it.title),
             description = toProtoOrNull(it.description),

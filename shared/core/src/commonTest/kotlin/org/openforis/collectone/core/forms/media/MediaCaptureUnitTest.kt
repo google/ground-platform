@@ -26,14 +26,14 @@ import okio.Buffer
 import okio.ByteString.Companion.encodeUtf8
 import okio.Source
 import okio.buffer
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.TypedValue
 
 class MediaCaptureUnitTest {
 

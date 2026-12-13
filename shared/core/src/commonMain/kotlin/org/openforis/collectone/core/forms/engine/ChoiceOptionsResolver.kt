@@ -15,14 +15,14 @@ package org.openforis.collectone.core.forms.engine
 
 import kotlin.math.roundToLong
 import kotlin.random.Random
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ItemsetDef
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ItemsetDef
 
 /**
  * Lists the choices of a select control: its static `<item>`s, or the rows of an `itemset` over a

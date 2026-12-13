@@ -19,8 +19,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
-import openforis.collectone.v1.common.ConceptRef
-import openforis.collectone.v1.survey.FormConceptLinks
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.domain.model.FormAvailability
@@ -36,6 +34,8 @@ import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.ConceptRef
+import org.openforis.collectone.proto.survey.FormConceptLinks
 
 class SurveyEditorRepositoryTest {
   private val store = seededStore()

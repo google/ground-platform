@@ -17,8 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.exporter.publishedFormXml
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
@@ -28,6 +26,8 @@ import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * Cascading selects in the Form editor: authoring helpers, validation, the XForms the editor

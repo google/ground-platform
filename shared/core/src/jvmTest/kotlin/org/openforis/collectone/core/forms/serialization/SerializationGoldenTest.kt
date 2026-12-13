@@ -16,12 +16,12 @@ package org.openforis.collectone.core.forms.serialization
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.fail
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.OrganizationLibrarySettings
 import org.openforis.collectone.core.library.LibraryTextProtoSerializer
 import org.openforis.collectone.core.proto.FullyPopulatedProtos
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 
 /**
  * Pins the exact output of the ProtoJSON and textproto codecs, byte for byte.

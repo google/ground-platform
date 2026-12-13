@@ -21,19 +21,19 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LocalizedText
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.CachedProfile
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.SharingPolicy
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LocalizedText
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.CachedProfile
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.server.service.recordApplied
 
 /**
@@ -118,7 +118,11 @@ abstract class CollectOneStoreContractTest {
     createSurveys(SURVEY)
     store.write { tx ->
       tx.putWorkingCopy(SURVEY, SurveyDef(survey_id = SURVEY, title = "Draft"))
-      tx.putPlotLock(SURVEY, ENTITY, openforis.collectone.v1.data.PlotLock(entity_id = ENTITY))
+      tx.putPlotLock(
+        SURVEY,
+        ENTITY,
+        org.openforis.collectone.proto.data.PlotLock(entity_id = ENTITY),
+      )
     }
     store.write { tx ->
       tx.putWorkingCopy(SURVEY, null)

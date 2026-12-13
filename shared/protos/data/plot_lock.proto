@@ -21,6 +21,8 @@ package openforis.collectone.v1.data;
 import "shared/protos/data/entity_queries.proto";
 import "shared/protos/data/entity_record.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 message AcquirePlotLockRequest {
   string survey_id = 1;
   string dataset_id = 2;

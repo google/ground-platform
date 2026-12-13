@@ -22,6 +22,8 @@ import "google/protobuf/any.proto";
 import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/types.proto";
 
+option java_package = "org.openforis.collectone.proto.forms";
+
 // Automated preload calculation providers for populating system metadata,
 // device identifiers, and timestamps without requiring manual user input.
 enum PreloadType {

@@ -15,7 +15,6 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.InvitationStatus
@@ -37,6 +36,7 @@ import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.forms.FormDef
 
 /** A survey's [SurveyConfig] and Survey editor draft survive a trip through `SurveyDef`. */
 class ProtoSurveyEditorRoundTripTest {

@@ -18,9 +18,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_map_no_point
 import org.openforis.collectone.ui.resources.forms_map_point_placed

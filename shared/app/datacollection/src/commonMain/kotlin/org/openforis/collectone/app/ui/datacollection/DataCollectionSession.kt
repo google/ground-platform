@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.Organization
@@ -21,6 +20,7 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * What a data collection ViewModel reads from the local data store, combined into one snapshot so

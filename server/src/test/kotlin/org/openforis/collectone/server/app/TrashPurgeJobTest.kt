@@ -20,9 +20,9 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.survey.MutateSurveyRequest
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyMutation
+import org.openforis.collectone.proto.survey.MutateSurveyRequest
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.service.CollectOneBackend

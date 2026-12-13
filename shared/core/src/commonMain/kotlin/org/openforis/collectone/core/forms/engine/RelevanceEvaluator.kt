@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.core.forms.model.NodePath
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
 
 /**
  * Evaluates `relevant` expressions top-down, so a node is relevant only when its parent is (XForms

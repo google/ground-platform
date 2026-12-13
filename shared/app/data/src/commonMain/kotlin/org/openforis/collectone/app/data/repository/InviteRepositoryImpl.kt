@@ -14,9 +14,6 @@
  */
 package org.openforis.collectone.app.data.repository
 
-import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
-import openforis.collectone.v1.survey.CachedProfile
-import openforis.collectone.v1.survey.JoinOrganizationRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
@@ -27,6 +24,9 @@ import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.repository.InviteRedemption
 import org.openforis.collectone.app.domain.repository.InviteRepository
 import org.openforis.collectone.app.domain.repository.Invitee
+import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
+import org.openforis.collectone.proto.survey.CachedProfile
+import org.openforis.collectone.proto.survey.JoinOrganizationRequest
 
 /**
  * [InviteRepository] over the user data service ([grpcClient], null without one): accepted surveys

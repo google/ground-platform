@@ -18,7 +18,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.geo.roundGeoCoord6
 
 /** A location fix reported by the device's positioning hardware. */

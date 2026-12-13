@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.core.library
 
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.OrganizationLibrarySettings
 import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.core.forms.serialization.textproto.TextProtoParser
 import org.openforis.collectone.core.forms.serialization.textproto.TextProtoWriter
 import org.openforis.collectone.core.proto.schema.ProtoCodecRules
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 
 /**
  * Serializer and deserializer between Organization Library messages

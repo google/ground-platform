@@ -16,7 +16,7 @@ package org.openforis.collectone.ui
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DatePicker
 import androidx.compose.runtime.getValue
-import openforis.collectone.v1.forms.DataType
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_date_invalid
 import org.openforis.collectone.ui.resources.forms_integer_invalid

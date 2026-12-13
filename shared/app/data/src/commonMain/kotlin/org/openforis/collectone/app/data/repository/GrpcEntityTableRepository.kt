@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.app.data.repository
 
-import openforis.collectone.v1.data.GetEntityRequest
-import openforis.collectone.v1.data.ListEntitiesRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
@@ -23,6 +21,8 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.EntityTableSchema
 import org.openforis.collectone.core.sync.EntityFieldMask
+import org.openforis.collectone.proto.data.GetEntityRequest
+import org.openforis.collectone.proto.data.ListEntitiesRequest
 
 /**
  * [EntityTableRepository] backed by [CollectOneGrpcClient] (`DataService.ListEntities` and

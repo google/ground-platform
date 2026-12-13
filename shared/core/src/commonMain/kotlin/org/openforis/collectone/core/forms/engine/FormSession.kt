@@ -15,18 +15,18 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaAttachmentRejectedException
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.NodePath
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
  * Stateful controller managing an active form entry session over [FormEngine].

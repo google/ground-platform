@@ -28,6 +28,8 @@ package openforis.collectone.v1.earthengine;
 
 import "google/protobuf/struct.proto";
 
+option java_package = "org.openforis.collectone.proto.earthengine";
+
 // A serialized Earth Engine computation represented as a directed acyclic graph
 // of named intermediate values.
 //

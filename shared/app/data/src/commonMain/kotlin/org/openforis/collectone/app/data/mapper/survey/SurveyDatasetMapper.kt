@@ -13,17 +13,6 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.common.ConceptRef
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.survey.DataTableRow
-import openforis.collectone.v1.survey.EntityDatasetDef
-import openforis.collectone.v1.survey.EntityPropertyDefinition
-import openforis.collectone.v1.survey.EntityType
-import openforis.collectone.v1.survey.FormGeometrySource
-import openforis.collectone.v1.survey.GeometryStyle
-import openforis.collectone.v1.survey.LayerDef
-import openforis.collectone.v1.survey.SamplingDesign
-import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
 import org.openforis.collectone.app.data.mapper.GeometryMapper
 import org.openforis.collectone.app.data.mapper.LegacyEntityGeometry
 import org.openforis.collectone.app.data.mapper.parseIsoToInstant
@@ -57,6 +46,17 @@ import org.openforis.collectone.core.sampling.SamplingDesignProtos
 import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.ConceptRef
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.survey.DataTableRow
+import org.openforis.collectone.proto.survey.EntityDatasetDef
+import org.openforis.collectone.proto.survey.EntityPropertyDefinition
+import org.openforis.collectone.proto.survey.EntityType
+import org.openforis.collectone.proto.survey.FormGeometrySource
+import org.openforis.collectone.proto.survey.GeometryStyle
+import org.openforis.collectone.proto.survey.LayerDef
+import org.openforis.collectone.proto.survey.SamplingDesign
+import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
 
 /**
  * Maps a survey's map layers, survey area, and entity datasets (data tables and map layers) between

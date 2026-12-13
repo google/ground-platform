@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordNode
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlText
 import org.openforis.collectone.core.forms.serialization.xml.XmlWriter
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordNode
 
 /**
  * Serializes and deserializes XForms submission instance XML (`<data id="...">...</data>`) to and

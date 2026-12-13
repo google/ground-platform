@@ -14,10 +14,10 @@
  */
 package org.openforis.collectone.core.forms.model
 
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.ForeignAttribute
 import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_PREFIX
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.ForeignAttribute
 
 /**
  * The `collectone:webHint` attribute of a question's `<bind>`: the wording of the question's hint

@@ -16,15 +16,15 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.common.Geometry as GeometryProto
-import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.common.MultiPolygonCoordinates
-import openforis.collectone.v1.common.PolygonCoordinates
-import openforis.collectone.v1.common.PositionList
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.Geometry as GeometryProto
+import org.openforis.collectone.proto.common.GeometryType as GeometryTypeProto
+import org.openforis.collectone.proto.common.MultiPolygonCoordinates
+import org.openforis.collectone.proto.common.PolygonCoordinates
+import org.openforis.collectone.proto.common.PositionList
 
 class GeometryMapperTest {
   private val a = LatLng(-0.4190, 36.9500)

@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.notFound

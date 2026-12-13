@@ -15,18 +15,18 @@
  */
 package org.openforis.collectone.app.data.sync.diff
 
-import openforis.collectone.v1.data.ReviewStatus
-import openforis.collectone.v1.data.SubmissionFieldEntryDef
-import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
-import openforis.collectone.v1.data.SubmissionMediaDef
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.AuditLog
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordMetadata
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
+import org.openforis.collectone.proto.data.ReviewStatus
+import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
+import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
+import org.openforis.collectone.proto.data.SubmissionMediaDef
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.AuditLog
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordMetadata
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
 
 /**
  * Sparse `(delete, upsert)` diff for [SubmissionRecord], including keyed `field_entries` (by

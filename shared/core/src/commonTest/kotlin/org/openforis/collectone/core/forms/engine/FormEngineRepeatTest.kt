@@ -20,28 +20,28 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ActionType
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EventType
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.LabelDef
-import openforis.collectone.v1.forms.ModelDef
-import openforis.collectone.v1.forms.OutputFragment
-import openforis.collectone.v1.forms.PrimaryInstance
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.SecondaryInstance
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.core.forms.buildRecordNode
 import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ActionType
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EventType
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.LabelDef
+import org.openforis.collectone.proto.forms.ModelDef
+import org.openforis.collectone.proto.forms.OutputFragment
+import org.openforis.collectone.proto.forms.PrimaryInstance
+import org.openforis.collectone.proto.forms.RecordSchema
+import org.openforis.collectone.proto.forms.RepeatDef
+import org.openforis.collectone.proto.forms.SecondaryInstance
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.forms.ViewDef
 
 class FormEngineRepeatTest {
 
@@ -243,7 +243,7 @@ class FormEngineRepeatTest {
   private fun fixedLocationEnvironment() =
     FormEnvironment(
       locationProvider = {
-        openforis.collectone.v1.forms.GeoPoint(
+        org.openforis.collectone.proto.forms.GeoPoint(
           latitude = 37.422,
           longitude = -122.084,
           altitude_meters = 12.0,

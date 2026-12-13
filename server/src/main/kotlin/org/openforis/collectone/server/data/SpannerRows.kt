@@ -22,19 +22,19 @@ import com.squareup.wire.Instant
 import com.squareup.wire.Message
 import com.squareup.wire.ProtoAdapter
 import java.util.UUID
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ImpactEvent
-import openforis.collectone.v1.data.PlotLock
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.feedback.FeedbackReport
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.OrganizationLibraryRecord
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.CachedProfile
-import openforis.collectone.v1.survey.Organization
-import openforis.collectone.v1.survey.OrganizationMember
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.ImpactEvent
+import org.openforis.collectone.proto.data.PlotLock
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.feedback.FeedbackReport
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.OrganizationLibraryRecord
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.CachedProfile
+import org.openforis.collectone.proto.survey.Organization
+import org.openforis.collectone.proto.survey.OrganizationMember
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
 
 // The Spanner rows of each record type, and the encoding they share with the reads in
 // SpannerDataReader. SpannerDataStore.reset passes the seed's commit timestamps;

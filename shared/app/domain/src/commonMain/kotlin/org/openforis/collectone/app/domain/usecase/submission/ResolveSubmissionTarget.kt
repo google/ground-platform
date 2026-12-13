@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.app.domain.usecase.submission
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.FormPreviewItem
@@ -33,6 +31,8 @@ import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCas
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
 
 /** Normalized device location carried through the submission completion pipeline. */
 internal data class SubmissionLocation(

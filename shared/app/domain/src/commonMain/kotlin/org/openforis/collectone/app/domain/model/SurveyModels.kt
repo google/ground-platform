@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import openforis.collectone.v1.survey.FormConceptLinks
-import openforis.collectone.v1.survey.FormTemplateOrigin
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
@@ -22,6 +20,8 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.core.forms.model.FormDefinition
+import org.openforis.collectone.proto.survey.FormConceptLinks
+import org.openforis.collectone.proto.survey.FormTemplateOrigin
 
 /** Visual color/feature theme for a survey's fallback map thumbnail. */
 enum class MapThumbnailTheme(

@@ -14,7 +14,6 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.FormSubmissionsGroup
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -27,6 +26,7 @@ import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusCounts
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
+import org.openforis.collectone.proto.forms.FormDef
 
 /**
  * State of a submission's document-style details view ([SubmissionFullDetailsCard]).

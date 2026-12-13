@@ -22,9 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import openforis.collectone.v1.userdata.ClientVersionPolicy
-import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
-import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
@@ -33,6 +30,9 @@ import org.openforis.collectone.app.domain.repository.ClientVersionRepository
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.core.version.MobileUpdateStatus
 import org.openforis.collectone.core.version.evaluateMobileClientVersion
+import org.openforis.collectone.proto.userdata.ClientVersionPolicy
+import org.openforis.collectone.proto.userdata.GetClientVersionPolicyRequest
+import org.openforis.collectone.proto.userdata.UpdateClientVersionPolicyRequest
 
 /**
  * Shared tracker that receives mobile version policy headers from [GrpcWebTransport] responses

@@ -21,6 +21,8 @@ package openforis.collectone.v1.survey;
 import "google/protobuf/timestamp.proto";
 import "shared/protos/survey/organization.proto";
 
+option java_package = "org.openforis.collectone.proto.survey";
+
 // Multi-tenant Organization gRPC service supporting organization discovery,
 // delta sync (`docs/technical/sync-engine.md`), fine-grained sparse-proto
 // mutations, and membership invitation / join-request workflows.

@@ -20,6 +20,8 @@ package openforis.collectone.v1.data;
 
 import "google/protobuf/timestamp.proto";
 
+option java_package = "org.openforis.collectone.proto.data";
+
 // One "data was used" signal for impact measurement (an export, a partner
 // push, a receipt, a DOI, or a survey closing). Append-only and aggregate
 // only: events carry counts and areas, never geometry or personal data

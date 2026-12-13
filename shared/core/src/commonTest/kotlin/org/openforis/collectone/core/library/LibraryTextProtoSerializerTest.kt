@@ -17,23 +17,23 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.library.Aggregation
-import openforis.collectone.v1.library.CodeList
-import openforis.collectone.v1.library.CodeListItem
-import openforis.collectone.v1.library.ConceptDef
-import openforis.collectone.v1.library.ExportProfileDef
-import openforis.collectone.v1.library.FormTemplateDef
-import openforis.collectone.v1.library.LibraryBundle
-import openforis.collectone.v1.library.LibraryStatus
-import openforis.collectone.v1.library.LocalizedText
-import openforis.collectone.v1.library.OrganizationLibrarySettings
-import openforis.collectone.v1.library.Pillar
-import openforis.collectone.v1.library.PrivacyClass
-import openforis.collectone.v1.library.PurposePackDef
-import openforis.collectone.v1.library.StarterTemplateDef
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.library.Aggregation
+import org.openforis.collectone.proto.library.CodeList
+import org.openforis.collectone.proto.library.CodeListItem
+import org.openforis.collectone.proto.library.ConceptDef
+import org.openforis.collectone.proto.library.ExportProfileDef
+import org.openforis.collectone.proto.library.FormTemplateDef
+import org.openforis.collectone.proto.library.LibraryBundle
+import org.openforis.collectone.proto.library.LibraryStatus
+import org.openforis.collectone.proto.library.LocalizedText
+import org.openforis.collectone.proto.library.OrganizationLibrarySettings
+import org.openforis.collectone.proto.library.Pillar
+import org.openforis.collectone.proto.library.PrivacyClass
+import org.openforis.collectone.proto.library.PurposePackDef
+import org.openforis.collectone.proto.library.StarterTemplateDef
 
 class LibraryTextProtoSerializerTest {
   private val commodity =

@@ -13,32 +13,32 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ActionType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.EntitySyncMetadata
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.forms.LanguageTranslation
-import openforis.collectone.v1.forms.LocalizedString
-import openforis.collectone.v1.forms.MediaRef
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.SecondaryInstance
-import openforis.collectone.v1.forms.SubmissionConfig
-import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
 import org.openforis.collectone.core.forms.serialization.CONVENTIONAL_XFORMS_PREFIXES
 import org.openforis.collectone.core.forms.serialization.MODELED_XFORMS_NAMESPACES
 import org.openforis.collectone.core.forms.serialization.ODK_ENTITIES_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_XFORMS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.XML_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ActionType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.EntitySyncMetadata
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.FieldValue
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.forms.LanguageTranslation
+import org.openforis.collectone.proto.forms.LocalizedString
+import org.openforis.collectone.proto.forms.MediaRef
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.RecordNodeList
+import org.openforis.collectone.proto.forms.SecondaryInstance
+import org.openforis.collectone.proto.forms.SubmissionConfig
+import org.openforis.collectone.proto.forms.TranslationCatalog
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
  * Parses the `<model>` of an XForms document: instances, bindings, itext translations, actions,

@@ -24,11 +24,11 @@ import kotlin.test.fail
  * `shared/core/src/commonMain/kotlin/org/openforis/collectone/core/forms/serialization/xforms/`.
  *
  * Every top-level message declared in `shared/protos/forms/` (and every nested/reachable
- * `openforis.collectone.v1.forms` message) is inspected via [FullyPopulatedProtos] Wire metadata.
- * Each field must either be referenced by the XForms serializer/deserializer package (both its
- * declaring message's simple name and a property/named-arg reference to its Wire Kotlin field name
- * appear in non-comment code) or be listed in one of the documented, shrink-only exclusion sets
- * below.
+ * `org.openforis.collectone.proto.forms` message) is inspected via [FullyPopulatedProtos] Wire
+ * metadata. Each field must either be referenced by the XForms serializer/deserializer package
+ * (both its declaring message's simple name and a property/named-arg reference to its Wire Kotlin
+ * field name appear in non-comment code) or be listed in one of the documented, shrink-only
+ * exclusion sets below.
  *
  * Note: text-level matching intentionally allows shared field names (such as sparse-mutation `id`)
  * when the declaring message itself participates in the XForms codec, keeping the check free of
@@ -136,7 +136,7 @@ class ProtoFormsBoundaryTest {
   }
 
   private companion object {
-    const val FORMS_PACKAGE = "openforis.collectone.v1.forms"
+    const val FORMS_PACKAGE = "org.openforis.collectone.proto.forms"
     val BLOCK_COMMENT = Regex("""/\*[\s\S]*?\*/""")
     val LINE_COMMENT = Regex("""//.*""")
     val TOP_LEVEL_MESSAGE = Regex("""(?m)^message\s+([A-Za-z0-9_]+)\s*\{""")

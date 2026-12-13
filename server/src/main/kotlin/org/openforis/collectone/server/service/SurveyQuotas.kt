@@ -14,15 +14,15 @@
 package org.openforis.collectone.server.service
 
 import io.grpc.StatusException
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
-import openforis.collectone.v1.survey.SurveyAcl
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.survey.QuotaLimits
+import org.openforis.collectone.proto.survey.QuotaTier
+import org.openforis.collectone.proto.survey.SurveyAcl
+import org.openforis.collectone.proto.survey.SurveyDef
+import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.resourceExhausted
 
@@ -106,7 +106,7 @@ private val SPONSORED_DEFAULT_QUOTA =
     max_area_vertices = 50_000,
   )
 
-internal fun countUserQuestions(form: openforis.collectone.v1.forms.FormDef): Int {
+internal fun countUserQuestions(form: org.openforis.collectone.proto.forms.FormDef): Int {
   val bindings = form.model?.bindings
   if (!bindings.isNullOrEmpty()) {
     return bindings.count {
@@ -118,21 +118,22 @@ internal fun countUserQuestions(form: openforis.collectone.v1.forms.FormDef): In
   return countViewControls(form.view?.components.orEmpty())
 }
 
-internal fun countViewControls(components: List<openforis.collectone.v1.forms.ViewComponent>): Int =
-  components.sumOf { comp ->
-    val ctrl = comp.control
-    val grp = comp.group
-    val rep = comp.repeat
-    when {
-      ctrl != null -> 1
-      grp != null -> countViewControls(grp.components)
-      rep != null -> countViewControls(rep.components)
-      else -> 0
-    }
+internal fun countViewControls(
+  components: List<org.openforis.collectone.proto.forms.ViewComponent>
+): Int = components.sumOf { comp ->
+  val ctrl = comp.control
+  val grp = comp.group
+  val rep = comp.repeat
+  when {
+    ctrl != null -> 1
+    grp != null -> countViewControls(grp.components)
+    rep != null -> countViewControls(rep.components)
+    else -> 0
   }
+}
 
 internal fun countPhotoControls(
-  components: List<openforis.collectone.v1.forms.ViewComponent>
+  components: List<org.openforis.collectone.proto.forms.ViewComponent>
 ): Int = components.sumOf { comp ->
   val ctrl = comp.control
   val grp = comp.group
@@ -141,7 +142,7 @@ internal fun countPhotoControls(
     ctrl != null -> {
       val media = ctrl.media_type.lowercase()
       if (
-        ctrl.type == openforis.collectone.v1.forms.ControlType.CONTROL_UPLOAD &&
+        ctrl.type == org.openforis.collectone.proto.forms.ControlType.CONTROL_UPLOAD &&
           (media.isBlank() || media.startsWith("image"))
       ) {
         1
@@ -155,7 +156,7 @@ internal fun countPhotoControls(
   }
 }
 
-internal fun countPhotoQuestions(form: openforis.collectone.v1.forms.FormDef): Int {
+internal fun countPhotoQuestions(form: org.openforis.collectone.proto.forms.FormDef): Int {
   val components = form.view?.components.orEmpty()
   if (components.isNotEmpty()) {
     return countPhotoControls(components)

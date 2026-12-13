@@ -14,13 +14,13 @@
  */
 package org.openforis.collectone.core.forms.xpath.functions
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ItemsetDef
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ItemsetDef
 
 /** ODK XForms functions that look values up in secondary instances and translations (§6.8). */
 internal object LookupFunctions {

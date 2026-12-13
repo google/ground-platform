@@ -52,6 +52,13 @@ distinction between stateful master tables and immutable encounter logs:
 
 ## Packages
 
+Each subdirectory under `shared/protos/<name>/` uses the protobuf package
+`openforis.collectone.v1.<name>` on the wire (gRPC paths, Spanner
+`PROTO BUNDLE` types, and textproto/ProtoJSON schemas) and sets
+`option java_package = "org.openforis.collectone.proto.<name>";` so Wire
+generates Kotlin classes matching the repository's `org.openforis.collectone.*`
+package convention with a 1:1 subpackage mapping.
+
 -   **[`common/`](common/)** (`openforis.collectone.v1.common`): Leaf value types
     shared across `survey`, `data`, and `library` without package cycles:
     -   `audit_info.proto`: Resource creation and modification metadata

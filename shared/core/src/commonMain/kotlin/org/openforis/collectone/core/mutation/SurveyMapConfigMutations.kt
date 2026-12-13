@@ -15,9 +15,9 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.survey.LayerDef
-import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.OfflineTilePackageDef
+import org.openforis.collectone.proto.survey.LayerDef
+import org.openforis.collectone.proto.survey.MapConfig
+import org.openforis.collectone.proto.survey.OfflineTilePackageDef
 
 /** Applies the deletes and merges of a survey's map configuration. */
 internal object SurveyMapConfigMutations {

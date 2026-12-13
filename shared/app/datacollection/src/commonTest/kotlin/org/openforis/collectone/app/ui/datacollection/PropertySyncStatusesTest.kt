@@ -15,14 +15,14 @@ package org.openforis.collectone.app.ui.datacollection
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.ModelDef
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.ModelDef
 
 class PropertySyncStatusesTest {
 

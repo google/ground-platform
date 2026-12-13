@@ -15,18 +15,18 @@
  */
 package org.openforis.collectone.core.mutation
 
-import openforis.collectone.v1.forms.ActionDef
-import openforis.collectone.v1.forms.ChoiceItem
-import openforis.collectone.v1.forms.EntityDeclaration
-import openforis.collectone.v1.forms.EntityPropertyMapping
-import openforis.collectone.v1.forms.FieldBinding
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.ViewComponent
-import openforis.collectone.v1.survey.AclEntry
-import openforis.collectone.v1.survey.EntityPropertyDefinition
-import openforis.collectone.v1.survey.OrganizationMember
+import org.openforis.collectone.proto.forms.ActionDef
+import org.openforis.collectone.proto.forms.ChoiceItem
+import org.openforis.collectone.proto.forms.EntityDeclaration
+import org.openforis.collectone.proto.forms.EntityPropertyMapping
+import org.openforis.collectone.proto.forms.FieldBinding
+import org.openforis.collectone.proto.forms.FieldDefinition
+import org.openforis.collectone.proto.forms.ForeignAttribute
+import org.openforis.collectone.proto.forms.RecordNode
+import org.openforis.collectone.proto.forms.ViewComponent
+import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.EntityPropertyDefinition
+import org.openforis.collectone.proto.survey.OrganizationMember
 
 /**
  * Keys that match items of a repeated message between stored data and a sparse mask (see

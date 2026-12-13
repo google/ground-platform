@@ -26,6 +26,8 @@ import "shared/protos/survey/organization.proto";
 import "shared/protos/survey/survey_def.proto";
 import "shared/protos/survey/survey_service.proto";
 
+option java_package = "org.openforis.collectone.proto.sync";
+
 // Catches up several sync scopes in one call (`docs/technical/sync-engine.md`,
 // "Batched Catch-Up").
 //

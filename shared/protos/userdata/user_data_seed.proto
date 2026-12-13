@@ -27,6 +27,8 @@ import "shared/protos/survey/acl.proto";
 import "shared/protos/survey/organization.proto";
 import "shared/protos/survey/survey_def.proto";
 
+option java_package = "org.openforis.collectone.proto.userdata";
+
 // Initial state of the Collect One server (`server/`), loaded at startup.
 // Records carry their `commit_timestamp`, so the service resumes its server
 // clock after the latest one.

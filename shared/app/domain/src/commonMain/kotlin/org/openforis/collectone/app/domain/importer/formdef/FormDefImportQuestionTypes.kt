@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.app.domain.importer.formdef
 
-import openforis.collectone.v1.forms.ControlDef
-import openforis.collectone.v1.forms.ControlType
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldBinding
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.FieldBinding
 
 // The editor question type of an imported control or of a deleted question's bind.
 

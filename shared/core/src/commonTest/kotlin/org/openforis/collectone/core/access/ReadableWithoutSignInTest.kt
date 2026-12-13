@@ -16,7 +16,7 @@ package org.openforis.collectone.core.access
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import openforis.collectone.v1.survey.SharingPolicy
+import org.openforis.collectone.proto.survey.SharingPolicy
 
 /** [AccessControl.readableWithoutSignIn]: only link and public sharing let anyone read by ID. */
 class ReadableWithoutSignInTest {

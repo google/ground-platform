@@ -16,10 +16,10 @@ package org.openforis.collectone.server.service
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.common.Geometry
-import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos
+import org.openforis.collectone.proto.common.Geometry
+import org.openforis.collectone.proto.forms.TypedValue
+import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.geo.NoopWhispClient

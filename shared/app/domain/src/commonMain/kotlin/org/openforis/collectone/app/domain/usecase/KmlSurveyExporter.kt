@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.app.domain.usecase
 
-import openforis.collectone.v1.common.Position
-import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -25,6 +23,8 @@ import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.common.Position
+import org.openforis.collectone.proto.forms.FormDef
 
 /** A web-enabled [FormDef] embedded into a dataset's KML `<BalloonStyle>` for data collection. */
 data class KmlEmbeddedForm(

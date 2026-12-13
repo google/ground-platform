@@ -20,12 +20,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.GeoPoint
-import openforis.collectone.v1.forms.SecondaryInstance
 import org.openforis.collectone.core.forms.xpath.XPathParameterizedTest.ParameterizedCase
 import org.openforis.collectone.core.forms.xpath.ast.XPathDependency
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
+import org.openforis.collectone.proto.forms.DataType
+import org.openforis.collectone.proto.forms.GeoPoint
+import org.openforis.collectone.proto.forms.SecondaryInstance
 
 // Shared rich RecordInstance fixture constructed via Kotlin Proto DSL
 private val FIXTURE_RECORD =
@@ -828,8 +828,9 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
 
 /**
  * Data-driven parameterized test suite verifying XPath 1.0 and XForms specification compliance
- * against ProtoForms Protocol Buffer literals ([openforis.collectone.v1.forms.RecordInstance] &
- * [openforis.collectone.v1.forms.FormDef]).
+ * against ProtoForms Protocol Buffer literals
+ * ([org.openforis.collectone.proto.forms.RecordInstance] &
+ * [org.openforis.collectone.proto.forms.FormDef]).
  */
 class XPathParameterizedTest {
 

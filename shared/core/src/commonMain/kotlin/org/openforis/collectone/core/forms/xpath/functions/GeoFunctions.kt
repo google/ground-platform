@@ -30,7 +30,7 @@ internal object GeoFunctions {
         val points = GeodesicCalculations.extractPoints(args[0])
         XPathValue.Number(GeodesicCalculations.totalDistanceMeters(points))
       } else {
-        val points = mutableListOf<openforis.collectone.v1.forms.GeoPoint>()
+        val points = mutableListOf<org.openforis.collectone.proto.forms.GeoPoint>()
         var missingArg = false
         for (arg in args) {
           val extracted = GeodesicCalculations.extractPoints(arg)

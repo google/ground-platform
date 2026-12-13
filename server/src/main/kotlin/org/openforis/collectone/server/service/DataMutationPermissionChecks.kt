@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.server.service
 
-import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.SubmissionMutation
+import org.openforis.collectone.proto.data.DataMutation
+import org.openforis.collectone.proto.data.EntityMutation
+import org.openforis.collectone.proto.data.EntityRecord
+import org.openforis.collectone.proto.data.SubmissionMutation
 
 // Who may change a record: the checks a data mutation makes against the caller's role and the
 // record's creator.

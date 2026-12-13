@@ -20,12 +20,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
 import okio.ByteString
-import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
-import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
+import org.openforis.collectone.proto.data.SubmissionRecord
+import org.openforis.collectone.proto.forms.GeoPoint
 
 /**
  * Submissions stored before they had WGS 84 geometry still decode: the mapper reads the reserved

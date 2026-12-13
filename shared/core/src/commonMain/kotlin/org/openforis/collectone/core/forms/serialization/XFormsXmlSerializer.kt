@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.core.forms.serialization
 
-import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordSchema
 import org.openforis.collectone.core.forms.serialization.xforms.FormDefXmlDeserializer
 import org.openforis.collectone.core.forms.serialization.xforms.FormDefXmlSerializer
 import org.openforis.collectone.core.forms.serialization.xforms.RecordInstanceXmlDeserializer
 import org.openforis.collectone.core.forms.serialization.xforms.RecordInstanceXmlSerializer
+import org.openforis.collectone.proto.forms.FormDef
+import org.openforis.collectone.proto.forms.RecordInstance
+import org.openforis.collectone.proto.forms.RecordSchema
 
 /**
  * Primary Kotlin Multiplatform serializer and deserializer for XForms XML documents to and from
