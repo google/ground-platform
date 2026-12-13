@@ -147,42 +147,44 @@ for **Collect One**.
 
 ### The Core Mental Model
 
--   **Tables = Current State (Persistent Master Data)**: Flat, stateful master
-    datasets (`EntityDatasetDef` / `EntityRecord`) where each row represents a
-    real-world object (site, plot, asset, or participant).
+-   **Map layers & Data tables = Current State (Persistent Master Data)**:
+    Stateful master datasets (`EntityDatasetDef` / `EntityRecord`, internally
+    **Entities**) where each item represents a real-world object—presented as a
+    **Map layer** when spatial (site, plot, boundary) or a **Data table** when
+    non-spatial (farmer roster, species list).
 -   **Forms = Transactions / Events (Encounter Logs)**: Questionnaires
     (`FormDef`) filled out in the field. Completed submissions
     (`SubmissionRecord` / `RecordInstance`) are immutable event records
     preserving GPS, timestamps, and raw inputs.
 
-### For Survey Organizers / Form Designers: Forms & Tables
+### For Survey Organizers / Form Designers: Forms, Map Layers & Data Tables
 
-Organizers define how a form interacts with master tables using standard XLSForm
-syntax:
+Organizers define how a form interacts with Map layers and Data tables (Entity
+datasets) using standard XLSForm syntax:
 
--   **Populate a Table (Create Record)**:
+-   **Populate a Map Layer or Data Table (Create Entity)**:
     -   *XForms Concept*: Form configured to create a new entity.
     -   *XLSForm Mapping*:
         -   `entities` sheet: `list_name` specified, `create_condition`
             (optional).
         -   `survey` sheet: Target fields use the `save_to` column to populate
-            table attributes.
--   **Update a Table (Update Record)**:
+            entity properties.
+-   **Update a Map Layer or Data Table (Update Entity)**:
     -   *XForms Concept*: Form configured to update an existing entity.
     -   *XLSForm Mapping*:
         -   `survey` sheet: Select question using
-            `select_one_from_file <table_name>.csv`.
+            `select_one_from_file <dataset_name>.csv`.
         -   `entities` sheet: `entity_id` set to the selected entity's ID.
-        -   `survey` sheet: Updated fields mapped to table attributes via
+        -   `survey` sheet: Updated fields mapped to entity properties via
             `save_to`.
--   **Reference a Table (Lookup / Read-Only)**:
+-   **Reference a Map Layer or Data Table (Lookup / Read-Only)**:
     -   *XForms Concept*: Consuming an Entity List or external dataset without
         writing back.
     -   *XLSForm Mapping*:
-        -   `survey` sheet: `select_one_from_file <table_name>.csv` used for
+        -   `survey` sheet: `select_one_from_file <dataset_name>.csv` used for
             choices/filtering, or pre-filling read-only `calculate` / `note`
-            fields with `instance('<table_name>')/root/item[...]`. No `save_to`
-            mapping.
+            fields with `instance('<dataset_name>')/root/item[...]`. No
+            `save_to` mapping.
 -   **Log Only (Standard Survey)**:
     -   *XForms Concept*: Traditional standalone XForm.
     -   *XLSForm Mapping*: Standard `survey` and `choices` sheets only. No
@@ -194,8 +196,8 @@ The map layer drawer displays geospatial entity layers rather than nesting
 layers under form menus:
 
 -   **Map features**:
-    -   *XForms Concept*: Geospatial Entity Lists (spatial master tables)
-        attached to the survey.
+    -   *XForms Concept*: Geospatial Entity Lists (**Map layers**,
+        `EntityDatasetDef` with `type = GEOSPATIAL`) attached to the survey.
     -   *Field Interaction*: Represents the target locations/features on the
         map. Tapping a site pin opens its current status, submission history,
         and launches available actions (e.g., `[ + Inspect Site ]`, `[ + Update
