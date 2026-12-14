@@ -82,9 +82,6 @@ object FormEditorValidator {
       add(EditorIssue(key, message = it))
     }
     if (!question.type.isReadOnly) {
-      relevanceIssue(form, question.requiredCondition, index, question.sectionId)?.let {
-        add(EditorIssue(key, message = it))
-      }
       relevanceIssue(form, question.validation?.condition, index, question.sectionId)?.let {
         add(EditorIssue(key, message = it))
       }

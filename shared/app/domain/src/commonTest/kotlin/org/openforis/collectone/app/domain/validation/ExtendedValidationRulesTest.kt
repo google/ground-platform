@@ -35,6 +35,7 @@ import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
+import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 
 class ExtendedValidationRulesTest {
 
@@ -44,7 +45,6 @@ class ExtendedValidationRulesTest {
     type: EditorQuestionType,
     label: String = name,
     required: Boolean = false,
-    requiredCondition: EditorRelevance? = null,
     validation: EditorValidation? = null,
     choices: List<EditorChoice> = emptyList(),
     sectionId: String = "",
@@ -55,7 +55,6 @@ class ExtendedValidationRulesTest {
       type = type,
       label = label,
       required = required,
-      requiredCondition = requiredCondition,
       validation = validation,
       choices = choices,
       sectionId = sectionId,
@@ -287,7 +286,7 @@ class ExtendedValidationRulesTest {
   }
 
   @Test
-  fun conditionalRequiredness_compilesRoundTripsAndEnforcesInEngine() {
+  fun conditionalRequiredExpression_importsAsNotRequiredWithNoteAndStillRunsInEngine() {
     val disturbed =
       q(
         "q1",
@@ -295,33 +294,33 @@ class ExtendedValidationRulesTest {
         EditorQuestionType.SELECT_ONE,
         choices = listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No")),
       )
-    val cause =
-      q(
-        "q2",
-        "cause",
-        EditorQuestionType.TEXT,
-        requiredCondition = EditorRelevance("q1", RelevanceOperator.EQUALS, "yes"),
-      )
+    val cause = q("q2", "cause", EditorQuestionType.TEXT, required = true)
     val form =
       EditorForm(
         formId = "f_req",
         title = "Conditional Required",
         questions = listOf(disturbed, cause),
       )
+    assertEquals("true()", EditorXFormsGenerator.requiredExpression(cause))
 
-    assertEquals("/data/disturbed = 'yes'", EditorXFormsGenerator.requiredExpression(form, cause))
+    // An XForm authored elsewhere, whose `required` is a condition on an earlier answer.
+    val plainXml = EditorXFormsGenerator.toXml(form)
+    val xml = plainXml.replace("required=\"true()\"", "required=\"/data/disturbed = 'yes'\"")
+    assertTrue(xml != plainXml)
 
-    // Round-trip through XForms XML.
-    val xml = EditorXFormsGenerator.toXml(form)
-    val reimported = FormImport.fromXml(xml)!!.form
-    val reCause = reimported.questions[1]
-    assertFalse(reCause.required)
-    assertEquals(reimported.questions[0].key, reCause.requiredCondition?.sourceQuestionKey)
-    assertEquals(RelevanceOperator.EQUALS, reCause.requiredCondition?.operator)
-    assertEquals("yes", reCause.requiredCondition?.value)
+    // The editor knows only required or not required: imported as not required, with a note.
+    val imported = assertNotNull(FormImport.fromXml(xml))
+    assertFalse(imported.form.questions[1].required)
+    assertTrue(
+      imported.notes.any {
+        it ==
+          "\"cause\" is required only when \"/data/disturbed = 'yes'\"; imported as not required."
+      }
+    )
+    assertTrue(FormImport.fromXml(plainXml)?.notes.orEmpty().none { "required only when" in it })
 
-    // Verify in FormEngine runtime.
-    val session = FormSession(EditorXFormsGenerator.compile(form).proto)
+    // The form engine still evaluates the original expression.
+    val session = FormSession(XFormsXmlSerializer.deserializeFormDef(xml))
     session.updateString("disturbed", "no")
     assertTrue(session.state.isValid)
     session.updateString("disturbed", "yes")

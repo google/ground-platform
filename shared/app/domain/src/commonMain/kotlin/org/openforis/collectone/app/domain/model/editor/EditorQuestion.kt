@@ -32,11 +32,6 @@ data class EditorQuestion(
    * has this set.
    */
   val useAsLabel: Boolean = false,
-  /**
-   * Optional condition under which this question is required, exported as the bind `required` XPath
-   * expression. When non-null, overrides static [required].
-   */
-  val requiredCondition: EditorRelevance? = null,
   val choices: List<EditorChoice> = emptyList(),
   /**
    * Dataset ID (`<instance id="…" src="jr://file-csv/….csv">`) supplying dynamic options for a

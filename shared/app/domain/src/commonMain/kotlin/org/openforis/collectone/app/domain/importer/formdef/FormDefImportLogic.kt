@@ -29,7 +29,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.proto.forms.FieldBinding
 
-// Display logic, required conditions, validation, and cascading-choice filters of imported
+// Display logic, validation, and cascading-choice filters of imported
 // questions, resolved after the walk.
 
 /**
@@ -70,27 +70,17 @@ internal fun FormDefImporter.validationOf(
   return validation
 }
 
-internal fun FormDefImporter.requiredConditionOf(
+/**
+ * Reports in [notes] a `required` expression that is a condition rather than a constant: the editor
+ * knows only required or not required, so the question is imported as not required.
+ */
+internal fun FormDefImporter.noteConditionalRequired(
   question: EditorQuestion,
   binding: FieldBinding?,
-): EditorRelevance? {
+) {
   val raw = binding?.required_expression?.trim().orEmpty()
-  if (raw.isEmpty() || isTrue(raw) || raw.lowercase() in setOf("false()", "false")) {
-    return null
-  }
-  val contextPath = pathByKey[question.key].orEmpty()
-  val maxIndex = questions.indexOfFirst { it.key == question.key }
-  fun source(rawRef: String): EditorQuestion? {
-    val resolvedPath = resolvePath(rawRef, contextPath) ?: return null
-    val srcKey = keyByPath[resolvedPath] ?: return null
-    val sourceIndex = questions.indexOfFirst { it.key == srcKey }
-    return if (sourceIndex in 0 until maxIndex) questions[sourceIndex] else null
-  }
-  val cond = RelevanceImport.parse(stripOuterParens(raw), ::source)
-  if (cond == null) {
-    notes += "Required expression \"$raw\" on \"${question.label}\" isn't supported by the editor."
-  }
-  return cond
+  if (raw.isEmpty() || isTrue(raw) || raw.lowercase() in setOf("false()", "false")) return
+  notes += "\"${question.label}\" is required only when \"$raw\"; imported as not required."
 }
 
 internal fun FormDefImporter.constraintMessage(binding: FieldBinding, path: String): String {

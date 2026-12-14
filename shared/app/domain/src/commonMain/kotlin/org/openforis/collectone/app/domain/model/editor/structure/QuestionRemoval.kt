@@ -44,7 +44,6 @@ fun EditorForm.questionsWithout(keys: Set<String>): List<EditorQuestion> =
         }
       q.copy(
         relevance = q.relevance?.takeIf { it.sourceQuestionKey !in keys },
-        requiredCondition = q.requiredCondition?.takeIf { it.sourceQuestionKey !in keys },
         validation = updatedValidation,
       )
     }

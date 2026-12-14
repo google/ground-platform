@@ -789,8 +789,6 @@
   <string name="formeditor_enable_web_confirm_title">ເປີດໃຊ້ໃນເວັບບໍ?</string>
   <string name="formeditor_enable_web_confirm_message">ບາງປະເພດຄຳຖາມບໍ່ຮອງຮັບໃນເວັບ ແລະ ຈະບໍ່ສາມາດໃຊ້ໄດ້.</string>
     <string name="formeditor_optional">Optional</string>
-    <string name="formeditor_required_if">If…</string>
-    <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>
     <string name="formeditor_strict_max">Strictly less than (&lt;)</string>
     <string name="formeditor_compare_to_question">Compare to another question</string>

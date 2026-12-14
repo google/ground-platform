@@ -811,8 +811,6 @@
   <string name="formeditor_enable_web_confirm_title">Activer sur le web ?</string>
   <string name="formeditor_enable_web_confirm_message">Certains types de questions ne sont pas pris en charge sur le web et ne seront pas disponibles.</string>
     <string name="formeditor_optional">Facultatif</string>
-    <string name="formeditor_required_if">Si…</string>
-    <string name="formeditor_required_condition_first_screen">Ajoutez une question précédente pour rendre ce champ obligatoire sous condition.</string>
     <string name="formeditor_strict_min">Strictement supérieur à (&gt;)</string>
     <string name="formeditor_strict_max">Strictement inférieur à (&lt;)</string>
     <string name="formeditor_compare_to_question">Comparer à une autre question</string>

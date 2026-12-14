@@ -789,8 +789,6 @@
   <string name="formeditor_enable_web_confirm_title">បើកដំណើរការលើគេហទំព័រឬ?</string>
   <string name="formeditor_enable_web_confirm_message">ប្រភេទសំណួរមួយចំនួនមិនត្រូវបានគាំទ្រនៅលើគេហទំព័រ ហើយនឹងមិនអាចប្រើបានទេ។</string>
     <string name="formeditor_optional">Optional</string>
-    <string name="formeditor_required_if">If…</string>
-    <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>
     <string name="formeditor_strict_max">Strictly less than (&lt;)</string>
     <string name="formeditor_compare_to_question">Compare to another question</string>

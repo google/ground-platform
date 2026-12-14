@@ -201,7 +201,7 @@ internal object EditorXFormsModel {
           FieldBinding(
             field_path = fieldPath,
             type = dataTypeOf(question),
-            required_expression = EditorXFormsGenerator.requiredExpression(form, question),
+            required_expression = EditorXFormsGenerator.requiredExpression(question),
             read_only = question.type.isReadOnly,
             relevant_expression =
               EditorXFormsGenerator.relevantExpression(form, question).orEmpty(),

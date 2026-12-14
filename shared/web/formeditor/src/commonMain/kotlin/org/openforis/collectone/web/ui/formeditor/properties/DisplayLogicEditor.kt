@@ -270,8 +270,8 @@ internal fun defaultConditionFor(
 }
 
 /**
- * Reusable Question / Operator / Value pickers for any [EditorRelevance] predicate (display logic,
- * conditional requiredness, or conditional validation).
+ * Reusable Question / Operator / Value pickers for any [EditorRelevance] predicate (display logic
+ * or conditional validation).
  */
 @Composable
 internal fun ConditionRulePickers(

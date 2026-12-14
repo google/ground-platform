@@ -163,9 +163,9 @@ internal class FormDefImporter(private val formDef: FormDef) {
       }
     val binding = bindingByKey[q.key]
     val path = pathByKey[q.key].orEmpty()
+    noteConditionalRequired(q, binding)
     q.copy(
       relevance = relevanceOf(q),
-      requiredCondition = requiredConditionOf(q, binding),
       validation = validationOf(q, binding, path),
       parentQuestionKey = parentKey,
     )

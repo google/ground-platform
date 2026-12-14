@@ -44,7 +44,6 @@ fun EditorForm.withChoiceValueRenamed(
         val renamed =
           q.copy(
             relevance = q.relevance.renamed(),
-            requiredCondition = q.requiredCondition.renamed(),
             validation = q.validation?.let { v -> v.copy(condition = v.condition.renamed()) },
           )
         if (q.key in cascadeChildKeys) {

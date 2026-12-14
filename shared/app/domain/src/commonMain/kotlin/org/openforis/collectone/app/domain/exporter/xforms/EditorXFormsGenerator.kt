@@ -80,19 +80,11 @@ object EditorXFormsGenerator {
     relevantExpression(form, question.relevance, form.indexOf(question.key), question.sectionId)
 
   /**
-   * Returns the XPath `required` expression for [question]: empty when optional or read-only,
-   * `"true()"` when unconditionally required, or the compiled [EditorQuestion.requiredCondition]
-   * expression when conditionally required.
+   * Returns the XPath `required` expression for [question]: `"true()"` when required, empty when
+   * optional or read-only.
    */
-  fun requiredExpression(form: EditorForm, question: EditorQuestion): String {
-    if (question.type.isReadOnly) return ""
-    val cond = question.requiredCondition
-    if (cond != null) {
-      return relevantExpression(form, cond, form.indexOf(question.key), question.sectionId)
-        .orEmpty()
-    }
-    return if (question.required) "true()" else ""
-  }
+  fun requiredExpression(question: EditorQuestion): String =
+    if (question.required && !question.type.isReadOnly) "true()" else ""
 
   /**
    * Returns the XPath `relevant` expression of [section]'s group node, which shows or hides all its

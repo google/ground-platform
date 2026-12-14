@@ -64,7 +64,6 @@ fun EditorForm.copiesOf(
       name = name,
       sectionId = sectionId ?: q.sectionId,
       relevance = q.relevance?.let { rewireSource(it, keyMap) },
-      requiredCondition = q.requiredCondition?.let { rewireSource(it, keyMap) },
       validation = q.validation?.let { rewireValidation(it, keyMap) },
       parentQuestionKey = keyMap[q.parentQuestionKey] ?: q.parentQuestionKey,
       useAsLabel = false,
