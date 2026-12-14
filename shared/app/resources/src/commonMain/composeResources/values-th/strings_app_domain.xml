@@ -28,9 +28,6 @@
   <string name="domain_sync_status_failed">ล้มเหลว</string>
   <string name="domain_sync_status_failed_description">อัปโหลดล้มเหลว — แตะเพื่อลองใหม่</string>
   <!-- Name of a quota tier (plan). -->
-  <string name="domain_quota_tier_unspecified">ไม่ระบุ</string>
-  <string name="domain_quota_tier_basic">พื้นฐาน</string>
-  <string name="domain_quota_tier_sponsored">ได้รับการสนับสนุน</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">เมตริก (ha, m)</string>
   <string name="domain_measurement_unit_system_imperial">อิมพีเรียล (acres, ft)</string>
@@ -305,47 +302,19 @@
     <item quantity="other">“%1$s” ต้องมีจุดยอดอย่างน้อย %2$d จุด</item>
   </plurals>
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
-  <string name="domain_quota_max_surveys_per_owner">ถึงขีดจำกัดจำนวนแบบสำรวจสูงสุดต่อเจ้าของแล้ว (%1$d จาก %2$d) กรุณาอัปเกรดระดับหรือลบแบบสำรวจเก่า</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">แบบสำรวจมีแบบฟอร์ม %1$d รายการ ซึ่งเกินขีดจำกัด %2$d รายการของระดับ %3$s</item>
   </plurals>
   <!-- %1$s: form title; %2$d: number of questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_questions">
-    <item quantity="other">แบบฟอร์ม “%1$s” มีคำถาม %2$d ข้อ ซึ่งเกินขีดจำกัด %3$d ข้อ</item>
-  </plurals>
   <!-- %1$s: form title; %2$d: number of photo questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_photo_questions">
-    <item quantity="other">แบบฟอร์ม “%1$s” มีคำถามรูปภาพ %2$d ข้อ ซึ่งเกินขีดจำกัด %3$d ข้อ</item>
-  </plurals>
   <!-- %1$d: number of predefined map features; %2$d: the limit. -->
-  <plurals name="domain_quota_max_predefined_entities">
-    <item quantity="other">แบบสำรวจมีฟีเจอร์แผนที่ที่กำหนดไว้ล่วงหน้า %1$d รายการ ซึ่งเกินขีดจำกัด %2$d รายการ</item>
-  </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
-  <plurals name="domain_quota_max_area_vertices">
-    <item quantity="other">พื้นที่สำรวจมีจุดยอด %1$d จุด ซึ่งเกินขีดจำกัด %2$d จุด</item>
-  </plurals>
-  <plurals name="domain_quota_max_dataset_polygon_vertices">
-    <item quantity="other">ชุดข้อมูล “%1$s” มีรูปหลายเหลี่ยมที่มีจุดยอด %2$d จุด ซึ่งเกินขีดจำกัด %3$d จุด</item>
-  </plurals>
   <!-- %1$d: number of collaborators; %2$d: the limit. -->
-  <plurals name="domain_quota_max_collaborators">
-    <item quantity="other">รายการควบคุมการเข้าถึงมีผู้ทำงานร่วมกัน %1$d คน ซึ่งเกินขีดจำกัด %2$d คน</item>
-  </plurals>
   <!-- %1$d: number of surveys; %2$d: the limit. -->
-  <plurals name="domain_quota_max_surveys_per_user">
-    <item quantity="other">ผู้ใช้กำลังใช้งานแบบสำรวจ %1$d รายการ ซึ่งเกินขีดจำกัด %2$d รายการ</item>
-  </plurals>
   <!-- %1$d: number of map features the user added in the field; %2$d: the limit. -->
-  <plurals name="domain_quota_max_adhoc_entities">
-    <item quantity="other">ผู้ใช้สร้างฟีเจอร์แผนที่ระหว่างภาคสนาม %1$d รายการ ซึ่งถึงขีดจำกัด %2$d รายการแล้ว</item>
-  </plurals>
   <!-- %1$d: number of submissions; %2$d: the limit. -->
-  <plurals name="domain_quota_max_submissions_per_entity">
-    <item quantity="other">ผู้ใช้บันทึกการส่งข้อมูลสำหรับฟีเจอร์แผนที่นี้ %1$d รายการ ซึ่งถึงขีดจำกัด %2$d รายการแล้ว</item>
-  </plurals>
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">สร้างฟีเจอร์แผนที่ใหม่ “%1$s” ผ่าน save_to แล้ว (✓ เสร็จสมบูรณ์)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->

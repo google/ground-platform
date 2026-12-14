@@ -21,8 +21,6 @@ import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.QuotaTier
 
 class UpdateOrganizationUseCaseTest {
   private val repository = OrganizationRepositoryImpl(seededStore())
@@ -55,16 +53,5 @@ class UpdateOrganizationUseCaseTest {
       CreateOrganizationUseCase.CountryCodeError.INVALID,
       useCase.detailsError("XX"),
     )
-  }
-
-  @Test
-  fun setQuotaLimits_replacesTheLimits() {
-    val limits = QuotaLimitsConfig(tier = QuotaTier.SPONSORED, maxSurveysPerOwner = 15)
-    val before = stored(kfs)
-
-    assertNotNull(runNow { useCase.setQuotaLimits(kfs, limits) })
-
-    assertEquals(before.copy(quotaLimits = limits), stored(kfs))
-    assertNull(runNow { useCase.setQuotaLimits("org-missing", limits) })
   }
 }

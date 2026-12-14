@@ -137,8 +137,8 @@ message OrganizationMutation {
   // if child fields are populated).
   Organization delete = 1;
 
-  // Sparse `Organization` fields and keyed sub-resources (`members`,
-  // `quota_limits`) to create or update.
+  // Sparse `Organization` fields and keyed sub-resources (`members`) to create
+  // or update.
   Organization upsert = 2;
 
   // Client-generated UUID from the offline outbox, identifying the mutation in

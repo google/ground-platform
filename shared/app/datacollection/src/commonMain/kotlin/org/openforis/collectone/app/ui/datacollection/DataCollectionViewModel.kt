@@ -39,7 +39,6 @@ import kotlinx.coroutines.launch
 import okio.IOException
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.app.domain.model.hasGeometry
@@ -467,16 +466,6 @@ class DataCollectionViewModel(
     val location = submissionLocation ?: locationRepository.getLocationSnapshot()
     val profile = data.value.profile
     val unitSystem = data.value.unitSystem
-    val check =
-      checkSubmissionQuota(
-        data = data.value,
-        activeEntityId = current.openForm.activeDataCollectionEntityId,
-        wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
-      )
-    if (check is QuotaCheckResult.Exceeded) {
-      viewModelScope.launch { emit(DataCollectionEvent.Notice(check.message.toUiText())) }
-      return
-    }
 
     viewModelScope.launch {
       val result =

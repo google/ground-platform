@@ -31,7 +31,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.web.ui.organization.directory.OrganizationCardHeight
 import org.openforis.collectone.web.ui.organization.directory.OrganizationSection
 
@@ -154,11 +153,6 @@ class OrganizationCardLayoutTest {
       organizationType: OrganizationType?,
       countryCode: String?,
       logoUrl: String?,
-    ) = Unit
-
-    override fun updateOrganizationQuotaLimits(
-      organizationId: String,
-      limits: QuotaLimitsConfig,
     ) = Unit
 
     override fun deleteOrganization(organizationId: String) = Unit

@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.surveyeditor
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -104,12 +103,9 @@ interface SurveyLifecycleActions {
   fun continueWorkingCopy()
 }
 
-/** Edits to the survey details: title, languages, area, organization, and quota limits. */
+/** Edits to the survey details: title, languages, area, and organization. */
 interface SurveyDetailsActions {
   fun updateDetails(transform: (SurveyDetails) -> SurveyDetails)
-
-  /** Updates fine-grained quota limits and budget constraints for this survey. */
-  fun updateQuotaLimits(transform: (QuotaLimitsConfig) -> QuotaLimitsConfig)
 
   /**
    * Adds a language to the supported languages list if not already present. If the default language

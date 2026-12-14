@@ -19,7 +19,6 @@ import app.cash.turbine.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -31,11 +30,8 @@ import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
-import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.domain_quota_max_submissions_per_entity
 import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
-import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.MapDrawingKind
@@ -265,14 +261,8 @@ class DataCollectionViewModelActionsTest {
   }
 
   @Test
-  fun submissionsAndQuota_recordEntityAndStandaloneFormsAndEnforcePerEntityCap() = runTest {
+  fun submissions_recordEntityAndStandaloneForms() = runTest {
     val f = DataCollectionFixture()
-    val activeId = f.uiState.survey.activeSurveyId
-    runNow {
-      f.surveyRepository.updateSurvey(activeId) { survey ->
-        survey.copy(quotaLimits = survey.quotaLimits.copy(maxSubmissionsPerEntityPerUser = 1))
-      }
-    }
 
     val entityForm = f.uiState.survey.forms.first { it.requiresEntity }
     val target =
@@ -285,19 +275,6 @@ class DataCollectionViewModelActionsTest {
     f.viewModel.completeActiveFormSubmission(ctrl.formState.recordInstance)
     assertFalse(f.uiState.isDataCollectionFormOpen)
     assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
-
-    // Second submission for the same entity hits the per-entity cap and emits a quota notice.
-    f.viewModel.launchFormForEntity(target.id, entityForm.id)
-    f.viewModel.events.test {
-      f.viewModel.completeActiveFormSubmission()
-      val notice = takeReceivedItems().filterIsInstance<DataCollectionEvent.Notice>().single()
-      assertEquals(
-        Res.plurals.domain_quota_max_submissions_per_entity,
-        assertIs<UiText.Plural>(notice.message).resource,
-      )
-    }
-    assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
-    f.viewModel.closeActiveFormRunner()
 
     // Standalone submission selects the newly created standalone record.
     val standaloneBefore = f.uiState.survey.standaloneSubmissions.size

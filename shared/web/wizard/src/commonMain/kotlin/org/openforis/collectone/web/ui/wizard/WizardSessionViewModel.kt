@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
@@ -44,7 +43,6 @@ import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
-import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.DeleteSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.FinishWizardSurveyUseCase
@@ -69,8 +67,6 @@ internal constructor(
   private val draftSession: SurveyDraftSessionUseCase,
   private val findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
     FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),
-  private val checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase =
-    CheckWizardSurveyQuotaUseCase(),
   private val outboxSyncRepository: OutboxSyncRepository? = null,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
 ) : ViewModel(viewModelScopeOn(dispatcher)), WizardSessionActions {
@@ -391,7 +387,6 @@ internal constructor(
     ensurePrimaryLayerAndForm()
     val draft = wizardSession.draft
     val organizations = wizardSession.organizations.value
-    val email = wizardSession.signedInUserEmail.value
     val firstVariantIssue = firstFormVariantIssue(draft)
     if (firstVariantIssue != null) {
       wizardSession.selectFirstFormVariantIssueQuestion()
@@ -404,20 +399,6 @@ internal constructor(
             ),
           progress = it.progress.copy(importErrorMessage = firstVariantIssue.message.toUiText()),
         )
-      }
-      return
-    }
-    val quotaCheck =
-      checkWizardSurveyQuota(
-        draft = draft,
-        organizations = organizations,
-        existingSurveys = surveyRepository.observeSurveys().first(),
-        signedInUserEmail = email,
-        workingSurveyId = session.value.progress.workingSurveyId,
-      )
-    if (quotaCheck is QuotaCheckResult.Exceeded) {
-      wizardSession.update {
-        it.copy(progress = it.progress.copy(importErrorMessage = quotaCheck.message.toUiText()))
       }
       return
     }

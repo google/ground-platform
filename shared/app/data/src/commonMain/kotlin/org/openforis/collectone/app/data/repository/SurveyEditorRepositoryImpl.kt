@@ -210,7 +210,6 @@ class SurveyEditorRepositoryImpl(
           collectorConsentText = draft.sharing.collectorConsentText,
           defaultRole = draft.sharing.defaultRole,
           entityCount = projected.entities.size,
-          quotaLimits = draft.details.quotaLimits,
           surveyArea = draft.details.surveyArea ?: item.surveyArea,
           location = draft.details.surveyArea?.name?.ifBlank { null } ?: item.location,
           thumbnail =

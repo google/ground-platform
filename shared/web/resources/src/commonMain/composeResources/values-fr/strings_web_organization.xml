@@ -94,12 +94,8 @@
   <string name="org_tab_surveys">Enquêtes</string>
   <string name="org_tab_members">Membres</string>
   <string name="org_tab_imagery">Imagerie</string>
-  <string name="org_tab_cost_controls">Contrôle des coûts</string>
-  <string name="org_tab_cost_tracking">Suivi des coûts</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Administrateurs de la plateforme</string>
-  <string name="org_nav_cost_quotas">Coûts et quotas</string>
-  <string name="org_nav_governance">Gouvernance</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">Retour aux organisations</string>
@@ -114,12 +110,6 @@
   <string name="org_surveys_subtitle_member">Enquêtes menées pour le compte de %1$s. Ouvrez-en une pour voir ce que vous pouvez y faire.</string>
   <string name="org_members_subtitle_admins">Administrateurs de la plateforme qui gèrent l’imagerie, les finalités, les modèles et les concepts du dictionnaire globaux.</string>
   <string name="org_members_subtitle">Personnes affiliées à %1$s. Les gestionnaires dirigent l’organisation et toutes ses enquêtes ; les membres peuvent y créer des enquêtes.</string>
-  <string name="org_cost_controls_title_global">Contrôle des coûts et quotas globaux</string>
-  <string name="org_cost_controls_subtitle_global">Limites de quotas par défaut et pondérations des coûts unitaires appliquées aux organisations et aux enquêtes sur l’ensemble de la plateforme.</string>
-  <string name="org_cost_controls_subtitle_manager">Plafonds budgétaires et limites de quotas pour %1$s. Configurez des préréglages de niveau ou des limites de ressources détaillées.</string>
-  <string name="org_cost_controls_subtitle_member">Plafonds budgétaires et limites de quotas pour %1$s. Demandez à un gestionnaire de l’organisation d’ajuster ces limites.</string>
-  <string name="org_cost_tracking_title">Suivi des coûts de la plateforme</string>
-  <string name="org_cost_tracking_subtitle">Comptabilité des coûts en temps réel, synthèses de l’utilisation des ressources et détail du respect des budgets par organisation, enquête et utilisateur.</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">Cette organisation n’existe pas</string>
@@ -198,64 +188,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">Préréglage de niveau de quota</string>
-  <string name="org_quota_tier_body">Appliquez les valeurs par défaut d’un niveau de service standard ou personnalisez les quotas de chaque ressource ci-dessous.</string>
-  <string name="org_quota_tier_inherit">Hériter du global</string>
-  <string name="org_quota_tier_basic">Niveau de base</string>
-  <string name="org_quota_tier_sponsored">Niveau parrainé</string>
-  <string name="org_creation_policy_title">Création d'organisations</string>
-  <string name="org_creation_policy_body">Contrôlez qui peut créer de nouvelles organisations sur la plateforme.</string>
-  <string name="org_creation_policy_admins">Administrateurs uniquement</string>
-  <string name="org_creation_policy_sponsored">Utilisateurs du niveau sponsorisé</string>
-  <string name="org_creation_policy_anyone">Tout le monde</string>
-  <string name="org_limits_survey_title">Limites des enquêtes et formulaires</string>
-  <string name="org_limit_surveys_per_owner">Enquêtes max. / propriétaire</string>
-  <string name="org_limit_forms_per_survey">Formulaires max. / enquête</string>
-  <string name="org_limit_questions_per_form">Questions max. / formulaire</string>
-  <string name="org_limit_photo_questions_per_form">Questions photo max. / formulaire</string>
-  <string name="org_limit_predefined_entities">Entités prédéfinies max.</string>
-  <string name="org_limit_boundary_vertices">Sommets de limite max.</string>
-  <string name="org_limit_acl_collaborators">Collaborateurs ACL max.</string>
-  <string name="org_limits_collector_title">Limites des collecteurs et soumissions</string>
-  <string name="org_limit_active_surveys_per_user">Enquêtes actives max. / utilisateur</string>
-  <string name="org_limit_adhoc_features_per_user">Entités ad hoc max. / utilisateur</string>
-  <string name="org_limit_submissions_per_feature">Soumissions max. / entité / utilisateur</string>
-  <string name="org_cost_controls_save">Enregistrer le contrôle des coûts</string>
-  <string name="org_cost_controls_saved">Contrôle des coûts enregistré.</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">Enquêtes suivies</string>
-  <string name="org_cost_total_entities">Total des entités</string>
-  <string name="org_cost_submissions">Soumissions</string>
-  <string name="org_cost_photos">Photos enregistrées</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">Alertes budgétaires (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">Par organisation (%1$d)</string>
-  <string name="org_cost_by_survey">Par enquête (%1$d)</string>
-  <string name="org_cost_by_collector">Par collecteur (%1$d)</string>
-  <string name="org_cost_exceeded">Budget dépassé</string>
-  <string name="org_cost_within">Dans le budget</string>
-  <plurals name="org_count_entities">
-    <item quantity="one">%1$d entité</item>
-    <item quantity="other">%1$d entités</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="one">%1$d soumission</item>
-    <item quantity="other">%1$d soumissions</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="one">%1$d photo</item>
-    <item quantity="other">%1$d photos</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">Prédéfinies : %1$d</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="one">Actif dans %1$d enquête</item>
-    <item quantity="other">Actif dans %1$d enquêtes</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">Impossible de créer « %1$s ».</string>

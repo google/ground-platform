@@ -37,7 +37,6 @@ import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.OrganizationType
-import org.openforis.collectone.proto.survey.QuotaLimits
 
 /**
  * [OutboxCoalescer] keys organization, library, and submission patches per field or keyed item, so
@@ -302,7 +301,7 @@ class OutboxCoalescerFieldKeysTest {
   }
 
   @Test
-  fun entityMetadataAndOrgQuotaLimits_coalescePerField() {
+  fun entityMetadata_coalescesPerField() {
     val e1 = entity(EntityRecord(dataset_name = "Old", area_hectares = 1.0))
     val e2 = entity(EntityRecord(dataset_name = "New"))
     val entityOutbox = enqueue(e1, e2)
@@ -310,10 +309,5 @@ class OutboxCoalescerFieldKeysTest {
       EntityRecord(area_hectares = 1.0),
       (entityOutbox.first().payload as MutationPayload.Data).mutation.entity_mutation!!.upsert,
     )
-
-    val q1 = org(upsert = Organization(quota_limits = QuotaLimits(max_acl_users = 5)))
-    val q2 = org(upsert = Organization(quota_limits = QuotaLimits(max_forms_per_survey = 3)))
-    val q3 = org(upsert = Organization(quota_limits = QuotaLimits(max_acl_users = 10)))
-    assertEquals(listOf(q2, q3), enqueue(q1, q2, q3))
   }
 }

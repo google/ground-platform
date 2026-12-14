@@ -41,8 +41,6 @@ import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationType
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -343,29 +341,6 @@ class MutationDiffsTest {
         )
         .requiresUpsert
     )
-  }
-
-  @Test
-  fun organization_quotaLimits_emitsPerFieldSparsePatches() {
-    val withQuotas =
-      organization.copy(
-        quota_limits =
-          QuotaLimits(tier = QuotaTier.BASIC, max_acl_users = 10, max_forms_per_survey = 5)
-      )
-    val edited =
-      organization.copy(
-        quota_limits =
-          QuotaLimits(tier = QuotaTier.SPONSORED, max_acl_users = 0, max_forms_per_survey = 5)
-      )
-
-    val diff = OrganizationMutationDiffs.organization(withQuotas, edited)
-    assertFalse(diff.requiresUpsert)
-    assertEquals(2, diff.mutations.size)
-    assertEquals(edited, withQuotas.applying(diff.mutations))
-
-    val cleared = OrganizationMutationDiffs.organization(withQuotas, organization)
-    assertFalse(cleared.requiresUpsert)
-    assertEquals(organization, withQuotas.applying(cleared.mutations))
   }
 
   private data class OrganizationDiffShape(val mutations: Int, val requiresUpsert: Boolean)

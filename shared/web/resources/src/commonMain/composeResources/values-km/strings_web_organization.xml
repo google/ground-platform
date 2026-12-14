@@ -91,12 +91,8 @@
   <string name="org_tab_surveys">ការស្ទង់មតិ</string>
   <string name="org_tab_members">សមាជិក</string>
   <string name="org_tab_imagery">រូបភាព</string>
-  <string name="org_tab_cost_controls">ការគ្រប់គ្រងចំណាយ</string>
-  <string name="org_tab_cost_tracking">ការតាមដានចំណាយ</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">អ្នកគ្រប់គ្រងប្រព័ន្ធ</string>
-  <string name="org_nav_cost_quotas">ចំណាយ និងកូតា</string>
-  <string name="org_nav_governance">អភិបាលកិច្ច</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">ត្រឡប់ទៅស្ថាប័ន</string>
@@ -111,12 +107,6 @@
   <string name="org_surveys_subtitle_member">ការស្ទង់មតិដែលធ្វើឡើងក្នុងនាម %1$s។ បើកការស្ទង់មតិមួយ ដើម្បីមើលអ្វីដែលអ្នកអាចធ្វើបាននៅក្នុងនោះ។</string>
   <string name="org_members_subtitle_admins">អ្នកគ្រប់គ្រងប្រព័ន្ធដែលគ្រប់គ្រងរូបភាព គោលបំណង គំរូ និងគោលគំនិតវចនានុក្រមសកល។</string>
   <string name="org_members_subtitle">មនុស្សដែលមានទំនាក់ទំនងជាមួយ %1$s។ អ្នកគ្រប់គ្រងដឹកនាំស្ថាប័ន និងការស្ទង់មតិទាំងអស់របស់វា ចំណែកសមាជិកអាចបង្កើតការស្ទង់មតិនៅក្នុងនោះបាន។</string>
-  <string name="org_cost_controls_title_global">ការគ្រប់គ្រងចំណាយ និងកូតាសកល</string>
-  <string name="org_cost_controls_subtitle_global">ដែនកំណត់កូតាលំនាំដើម និងទម្ងន់ថ្លៃឯកតាទូទាំងប្រព័ន្ធ ដែលអនុវត្តចំពោះស្ថាប័ន និងការស្ទង់មតិ។</string>
-  <string name="org_cost_controls_subtitle_manager">ពិដានថវិកា និងដែនកំណត់កូតាសម្រាប់ %1$s។ កំណត់ការកំណត់ជាមុននៃកម្រិត ឬដែនកំណត់ធនធានលម្អិត។</string>
-  <string name="org_cost_controls_subtitle_member">ពិដានថវិកា និងដែនកំណត់កូតាសម្រាប់ %1$s។ សូមស្នើអ្នកគ្រប់គ្រងស្ថាប័នឱ្យកែតម្រូវដែនកំណត់ទាំងនេះ។</string>
-  <string name="org_cost_tracking_title">ការតាមដានចំណាយប្រព័ន្ធ</string>
-  <string name="org_cost_tracking_subtitle">គណនេយ្យចំណាយផ្ទាល់ ការបូកសរុបការប្រើប្រាស់ធនធាន និងការបំបែកការអនុលោមតាមថវិកា តាមស្ថាប័ន ការស្ទង់មតិ និងអ្នកប្រើ។</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">ស្ថាប័ននេះមិនមានទេ</string>
@@ -194,60 +184,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">ការកំណត់ជាមុននៃកម្រិតកូតា</string>
-  <string name="org_quota_tier_body">អនុវត្តលំនាំដើមនៃកម្រិតសេវាស្តង់ដារ ឬប្ដូរកូតាធនធាននីមួយៗតាមបំណងខាងក្រោម។</string>
-  <string name="org_quota_tier_inherit">ទទួលពីសកល</string>
-  <string name="org_quota_tier_basic">កម្រិតមូលដ្ឋាន</string>
-  <string name="org_quota_tier_sponsored">កម្រិតឧបត្ថម្ភ</string>
-  <string name="org_creation_policy_title">ការបង្កើតអង្គការ</string>
-  <string name="org_creation_policy_body">គ្រប់គ្រងអ្នកដែលអាចបង្កើតអង្គការថ្មីនៅលើវេទិកា។</string>
-  <string name="org_creation_policy_admins">អ្នកគ្រប់គ្រងតែប៉ុណ្ណោះ</string>
-  <string name="org_creation_policy_sponsored">អ្នកប្រើប្រាស់កម្រិតឧបត្ថម្ភ</string>
-  <string name="org_creation_policy_anyone">នរណាម្នាក់</string>
-  <string name="org_limits_survey_title">ដែនកំណត់ការស្ទង់មតិ និងសំណុំបែបបទ</string>
-  <string name="org_limit_surveys_per_owner">ការស្ទង់មតិអតិបរមា / ម្ចាស់</string>
-  <string name="org_limit_forms_per_survey">សំណុំបែបបទអតិបរមា / ការស្ទង់មតិ</string>
-  <string name="org_limit_questions_per_form">សំណួរអតិបរមា / សំណុំបែបបទ</string>
-  <string name="org_limit_photo_questions_per_form">សំណួររូបថតអតិបរមា / សំណុំបែបបទ</string>
-  <string name="org_limit_predefined_entities">ធាតុកំណត់ជាមុនអតិបរមា</string>
-  <string name="org_limit_boundary_vertices">ចំណុចកំពូលព្រំដែនអតិបរមា</string>
-  <string name="org_limit_acl_collaborators">អ្នកសហការ ACL អតិបរមា</string>
-  <string name="org_limits_collector_title">ដែនកំណត់អ្នកប្រមូលទិន្នន័យ និងការដាក់ស្នើ</string>
-  <string name="org_limit_active_surveys_per_user">ការស្ទង់មតិសកម្មអតិបរមា / អ្នកប្រើ</string>
-  <string name="org_limit_adhoc_features_per_user">ធាតុបន្ថែមភ្លាមៗអតិបរមា / អ្នកប្រើ</string>
-  <string name="org_limit_submissions_per_feature">ការដាក់ស្នើអតិបរមា / ធាតុ / អ្នកប្រើ</string>
-  <string name="org_cost_controls_save">រក្សាទុកការគ្រប់គ្រងចំណាយ</string>
-  <string name="org_cost_controls_saved">បានរក្សាទុកការគ្រប់គ្រងចំណាយ។</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">ការស្ទង់មតិដែលបានតាមដាន</string>
-  <string name="org_cost_total_entities">ធាតុសរុប</string>
-  <string name="org_cost_submissions">ការដាក់ស្នើ</string>
-  <string name="org_cost_photos">រូបថតដែលបានថត</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">ការជូនដំណឹងថវិកា (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">តាមស្ថាប័ន (%1$d)</string>
-  <string name="org_cost_by_survey">តាមការស្ទង់មតិ (%1$d)</string>
-  <string name="org_cost_by_collector">តាមអ្នកប្រមូលទិន្នន័យ (%1$d)</string>
-  <string name="org_cost_exceeded">លើសថវិកា</string>
-  <string name="org_cost_within">ក្នុងថវិកា</string>
-  <plurals name="org_count_entities">
-    <item quantity="other">%1$d ធាតុ</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="other">%1$d ការដាក់ស្នើ</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="other">%1$d រូបថត</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">%1$d កំណត់ជាមុន</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="other">សកម្មក្នុងការស្ទង់មតិ %1$d</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">មិនអាចបង្កើត “%1$s” បានទេ។</string>

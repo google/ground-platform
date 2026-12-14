@@ -29,8 +29,6 @@ import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -39,9 +37,6 @@ import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
-import org.openforis.collectone.app.resources.Res as AppRes
-import org.openforis.collectone.app.resources.domain_quota_max_forms
-import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
@@ -49,7 +44,6 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_invite_invalid_email
 import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
-import org.openforis.collectone.web.ui.text.EditorText
 
 /**
  * Lifecycle of the Survey editor ViewModel: live draft until the first edit, publishing through the
@@ -366,33 +360,6 @@ class SurveyEditorViewModelTest {
         }
         .saveActionLabel,
     )
-  }
-
-  @Test
-  fun updateQuotaLimits_updatesDraftDetails() {
-    val f = Fixture()
-    val limits = QuotaLimitsConfig(tier = QuotaTier.BASIC, maxFormsPerSurvey = 3)
-    f.viewModel.updateQuotaLimits { limits }
-    assertEquals(QuotaTier.BASIC, f.uiState.details.quotaLimits.tier)
-    assertEquals(3, f.uiState.details.quotaLimits.maxFormsPerSurvey)
-  }
-
-  @Test
-  fun publish_whenSurveyDesignExceedsQuota_abortsAndSetsNotice() = runTest {
-    val f = Fixture()
-    f.viewModel.updateQuotaLimits { it.copy(maxFormsPerSurvey = 1) }
-    f.viewModel.addForm()
-    f.viewModel.events.test {
-      f.viewModel.publish()
-      assertNotNull(f.uiState.session.organizationNotice)
-      val notice =
-        assertIs<UiText.Plural>(
-          assertIs<EditorText.Localized>(f.uiState.session.organizationNotice).text
-        )
-      assertEquals(AppRes.plurals.domain_quota_max_forms, notice.resource)
-      assertEquals(listOf<Any>(3, 1), notice.args.take(2))
-      expectNoEvents()
-    }
   }
 
   @Test

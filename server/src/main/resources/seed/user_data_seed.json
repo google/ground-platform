@@ -7,7 +7,6 @@
       "createdAt": "2025-01-01T00:00:00Z",
       "version": "1",
       "commitTimestamp": "2026-02-02T02:40:01Z",
-      "quotaLimits": {},
       "members": [
         {
           "userId": "uid-maya-lin",
@@ -33,7 +32,6 @@
       "countryCode": "KE",
       "version": "1",
       "commitTimestamp": "2026-02-02T02:40:02Z",
-      "quotaLimits": {},
       "members": [
         {
           "userId": "uid-maya-lin",
@@ -118,7 +116,6 @@
       "countryCode": "VN",
       "version": "1",
       "commitTimestamp": "2026-02-02T02:40:03Z",
-      "quotaLimits": {},
       "members": [
         {
           "userId": "uid-linh-tran",
@@ -165,7 +162,6 @@
       "organizationType": "OTHER",
       "version": "1",
       "commitTimestamp": "2026-02-02T02:40:04Z",
-      "quotaLimits": {},
       "members": [
         {
           "userId": "uid-community",
@@ -189,7 +185,6 @@
       "organizationType": "OTHER",
       "version": "1",
       "commitTimestamp": "2026-02-02T02:40:05Z",
-      "quotaLimits": {},
       "members": [
         {
           "userId": "uid-maya-lin",
@@ -303,7 +298,6 @@
         "entityCount": 3,
         "primaryFormId": "single_point_land_use",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -1397,7 +1391,6 @@
         "entityCount": 5,
         "primaryFormId": "sample_plots_forest_assessment",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -3460,7 +3453,6 @@
         "entityCount": 3,
         "primaryFormId": "commodity_perimeter_and_center",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -5078,7 +5070,6 @@
         "entityCount": 6,
         "primaryFormId": "household_survey_past_individuals",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -7221,7 +7212,6 @@
         "entityCount": 5,
         "primaryFormId": "eudr_shade_survey",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -10748,7 +10738,6 @@
         "entityCount": 5,
         "primaryFormId": "eudr_shade_survey",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -15171,7 +15160,6 @@
         "thumbnailTheme": "HIGHLAND_AGRI",
         "primaryFormId": "all_question_types_skippable",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -17968,7 +17956,6 @@
         "entityCount": 5,
         "primaryFormId": "form-google-earth-interpretation",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -20088,7 +20075,6 @@
         "entityCount": 204,
         "primaryFormId": "eudr_shade_survey",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",
@@ -23408,7 +23394,6 @@
         "entityCount": 204,
         "primaryFormId": "eudr_shade_survey",
         "recordVersion": "1",
-        "quotaLimits": {},
         "forms": [
           {
             "formId": "__primary_form__",

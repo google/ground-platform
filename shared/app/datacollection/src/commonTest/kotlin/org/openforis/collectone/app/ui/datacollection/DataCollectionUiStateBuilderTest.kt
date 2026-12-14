@@ -16,23 +16,16 @@ package org.openforis.collectone.app.ui.datacollection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.AuthProfile
-import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.repository.SelectionState
-import org.openforis.collectone.app.domain.repository.SurveyContent
 
 /** The pure functions behind [DataCollectionViewModel]'s screen state and form launches. */
 class DataCollectionUiStateBuilderTest {
@@ -44,7 +37,6 @@ class DataCollectionUiStateBuilderTest {
     state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
     policy: SharingPolicy = SharingPolicy.RESTRICTED,
     organizationId: String? = null,
-    quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),
   ) =
     SurveyPreviewItem(
       id = id,
@@ -57,41 +49,6 @@ class DataCollectionUiStateBuilderTest {
       organizationId = organizationId,
       state = state,
       sharingPolicy = policy,
-      quotaLimits = quotaLimits,
-    )
-
-  private fun submission(id: String, email: String, entityId: String = "") =
-    SubmissionPreviewItem(
-      id = id,
-      entityId = entityId,
-      formId = "form",
-      formTitle = "Form",
-      formVersion = "1",
-      collectorName = email.substringBefore('@'),
-      collectorEmail = email,
-      fields = emptyList(),
-    )
-
-  private fun entity(
-    id: String,
-    datasetId: String = "plots",
-    submissions: List<SubmissionPreviewItem> = emptyList(),
-    isFieldCreated: Boolean = false,
-  ) =
-    GeospatialEntityItem(
-      id = id,
-      label = "Feature $id",
-      datasetId = datasetId,
-      datasetName = datasetId,
-      layerId = "layer-$datasetId",
-      geoId = "",
-      geometry = null,
-      areaHectares = 0.0,
-      perimeterMeters = 0,
-      colorHex = 0xFF2E7D32L,
-      properties = emptyMap(),
-      submissions = submissions,
-      isFieldCreated = isFieldCreated,
     )
 
   // --- canCollectData ---
@@ -169,75 +126,5 @@ class DataCollectionUiStateBuilderTest {
     assertEquals("x", ui.survey.activeSurveyId)
     assertEquals("Survey a", ui.survey.activeSurveyTitle)
     assertTrue(sharing.canSharePdfFiles)
-  }
-
-  // --- checkSubmissionQuota ---
-
-  private fun quotaData(
-    entities: List<GeospatialEntityItem>,
-    limits: QuotaLimitsConfig,
-    activeSurveyId: String = "survey-1",
-  ) =
-    DataCollectionData(
-      surveys = listOf(survey(quotaLimits = limits)),
-      activeSurveyId = activeSurveyId,
-      content = SurveyContent(entities = entities),
-      profile = AuthProfile(displayName = "Owner", email = owner, organizationName = ""),
-    )
-
-  @Test
-  fun quota_isNotCheckedWhenTheActiveSurveyIsNotOnTheDevice() {
-    val data = quotaData(emptyList(), QuotaLimitsConfig(), activeSurveyId = "missing")
-
-    assertNull(
-      checkSubmissionQuota(data, activeEntityId = null, wasFormLaunchedWithoutEntity = true)
-    )
-  }
-
-  @Test
-  fun quota_countsOnlyTheCollectorsOwnSubmissionsOnTheFeature() {
-    val plot =
-      entity(
-        "plot",
-        submissions =
-          listOf(
-            submission("s1", owner.uppercase(), "plot"),
-            submission("s2", stranger, "plot"),
-            submission("s3", stranger, "plot"),
-          ),
-      )
-    val oneEach = QuotaLimitsConfig(maxSubmissionsPerEntityPerUser = 1)
-    val twoEach = QuotaLimitsConfig(maxSubmissionsPerEntityPerUser = 2)
-
-    assertIs<QuotaCheckResult.Exceeded>(
-      checkSubmissionQuota(quotaData(listOf(plot), oneEach), "plot", false)
-    )
-    assertEquals(
-      QuotaCheckResult.Allowed,
-      checkSubmissionQuota(quotaData(listOf(plot), twoEach), "plot", false),
-    )
-  }
-
-  @Test
-  fun quota_countsFieldCreatedFeatures_onlyForNewFeatures() {
-    val features =
-      listOf(
-        entity(
-          "mine",
-          submissions = listOf(submission("s1", owner, "mine")),
-          isFieldCreated = true,
-        ),
-        entity("empty", isFieldCreated = true),
-        entity("theirs", submissions = listOf(submission("s2", stranger)), isFieldCreated = true),
-        entity("predefined"),
-      )
-    val data = { max: Int -> quotaData(features, QuotaLimitsConfig(maxAdhocEntitiesPerUser = max)) }
-
-    // "mine" and "empty" count: 2 field-created features.
-    assertIs<QuotaCheckResult.Exceeded>(checkSubmissionQuota(data(2), null, true))
-    assertEquals(QuotaCheckResult.Allowed, checkSubmissionQuota(data(3), null, true))
-    // A form opened on a feature, or one whose target was picked, adds no new feature.
-    assertEquals(QuotaCheckResult.Allowed, checkSubmissionQuota(data(2), null, false))
-    assertEquals(QuotaCheckResult.Allowed, checkSubmissionQuota(data(2), "mine", true))
   }
 }

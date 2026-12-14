@@ -78,11 +78,6 @@ enum class OrganizationType {
 enum class OrganizationCreationPolicy {
   /** Only platform administrators may create new organizations. */
   ADMINS_ONLY,
-  /**
-   * Platform administrators and active members of a Sponsored-tier organization (or anyone when the
-   * global default tier is Sponsored) may create new organizations.
-   */
-  SPONSORED_USERS,
   /** Any signed-in user may create new organizations. */
   ANYONE,
 }
@@ -123,7 +118,6 @@ data class Organization(
    * and get no access to other organizations' surveys.
    */
   val isSynthetic: Boolean = false,
-  val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),
   /**
    * Platform-wide policy controlling who may create new organizations. Only meaningful on the
    * synthetic `"All users"` organization.

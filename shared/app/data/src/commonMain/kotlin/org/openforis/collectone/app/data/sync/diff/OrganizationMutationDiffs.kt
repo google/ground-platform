@@ -21,8 +21,6 @@ import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.OrganizationType
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 
 /** Sparse mutations for an organization and for its library. */
 internal object OrganizationMutationDiffs {
@@ -75,7 +73,6 @@ internal object OrganizationMutationDiffs {
       if (v != null) emit(upsert = Organization(members = listOf(v)))
       else emit(delete = Organization(members = listOf(OrganizationMember(email = email))))
     }
-    diffQuotaLimits(old.quota_limits, new.quota_limits, ::emit)
     val patchable = { o: Organization ->
       o.copy(
         name = "",
@@ -87,66 +84,11 @@ internal object OrganizationMutationDiffs {
         organization_type = Organization().organization_type,
         organization_creation_policy = Organization().organization_creation_policy,
         members = emptyList(),
-        quota_limits = null,
         version = 0L,
         is_deleted = false,
         commit_timestamp = null,
       )
     }
     return OrganizationDiff(mutations, patchable(old) != patchable(new))
-  }
-
-  private fun diffQuotaLimits(
-    old: QuotaLimits?,
-    new: QuotaLimits?,
-    emit: (delete: Organization?, upsert: Organization?) -> Unit,
-  ) {
-    if (old == new) return
-    if (new == null) {
-      emit(Organization(quota_limits = QuotaLimits()), null)
-      return
-    }
-    if (old == null) {
-      emit(null, Organization(quota_limits = new))
-      return
-    }
-    if (old.tier != new.tier) {
-      if (new.tier == QuotaTier.QUOTA_TIER_UNSPECIFIED) {
-        emit(Organization(quota_limits = QuotaLimits(tier = old.tier)), null)
-      } else {
-        emit(null, Organization(quota_limits = QuotaLimits(tier = new.tier)))
-      }
-    }
-    fun intLimit(a: Int, b: Int, build: (Int) -> QuotaLimits) {
-      if (a == b) return
-      if (b == 0) emit(Organization(quota_limits = build(a)), null)
-      else emit(null, Organization(quota_limits = build(b)))
-    }
-    intLimit(old.max_surveys_per_owner, new.max_surveys_per_owner) {
-      QuotaLimits(max_surveys_per_owner = it)
-    }
-    intLimit(old.max_forms_per_survey, new.max_forms_per_survey) {
-      QuotaLimits(max_forms_per_survey = it)
-    }
-    intLimit(old.max_questions_per_form, new.max_questions_per_form) {
-      QuotaLimits(max_questions_per_form = it)
-    }
-    intLimit(old.max_photo_questions_per_form, new.max_photo_questions_per_form) {
-      QuotaLimits(max_photo_questions_per_form = it)
-    }
-    intLimit(old.max_predefined_entities, new.max_predefined_entities) {
-      QuotaLimits(max_predefined_entities = it)
-    }
-    intLimit(old.max_acl_users, new.max_acl_users) { QuotaLimits(max_acl_users = it) }
-    intLimit(old.max_surveys_per_user, new.max_surveys_per_user) {
-      QuotaLimits(max_surveys_per_user = it)
-    }
-    intLimit(old.max_adhoc_entities_per_user, new.max_adhoc_entities_per_user) {
-      QuotaLimits(max_adhoc_entities_per_user = it)
-    }
-    intLimit(old.max_submissions_per_entity_per_user, new.max_submissions_per_entity_per_user) {
-      QuotaLimits(max_submissions_per_entity_per_user = it)
-    }
-    intLimit(old.max_area_vertices, new.max_area_vertices) { QuotaLimits(max_area_vertices = it) }
   }
 }

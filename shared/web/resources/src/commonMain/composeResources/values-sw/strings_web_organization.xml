@@ -94,12 +94,8 @@
   <string name="org_tab_surveys">Tafiti</string>
   <string name="org_tab_members">Wanachama</string>
   <string name="org_tab_imagery">Taswira</string>
-  <string name="org_tab_cost_controls">Udhibiti wa gharama</string>
-  <string name="org_tab_cost_tracking">Ufuatiliaji wa gharama</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Wasimamizi wakuu wa jukwaa</string>
-  <string name="org_nav_cost_quotas">Gharama na vikomo</string>
-  <string name="org_nav_governance">Utawala</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">Rudi kwenye mashirika</string>
@@ -114,12 +110,6 @@
   <string name="org_surveys_subtitle_member">Tafiti zinazoendeshwa kwa niaba ya %1$s. Fungua mojawapo kuona unachoweza kufanya ndani yake.</string>
   <string name="org_members_subtitle_admins">Wasimamizi wakuu wa jukwaa wanaosimamia taswira, madhumuni, violezo, na dhana za kamusi za kimataifa.</string>
   <string name="org_members_subtitle">Watu wanaohusishwa na %1$s. Wasimamizi huendesha shirika na tafiti zake zote; Wanachama wanaweza kuunda tafiti ndani yake.</string>
-  <string name="org_cost_controls_title_global">Udhibiti wa gharama na vikomo vya kimataifa</string>
-  <string name="org_cost_controls_subtitle_global">Vikomo chaguomsingi vya jukwaa zima na uzito wa gharama kwa kila kipimo vinavyotumika kwa mashirika na tafiti.</string>
-  <string name="org_cost_controls_subtitle_manager">Vikomo vya bajeti na vikomo vya matumizi kwa %1$s. Weka viwango vilivyowekwa awali au vikomo mahususi vya rasilimali.</string>
-  <string name="org_cost_controls_subtitle_member">Vikomo vya bajeti na vikomo vya matumizi kwa %1$s. Muombe msimamizi wa shirika arekebishe vikomo hivi.</string>
-  <string name="org_cost_tracking_title">Ufuatiliaji wa gharama za jukwaa</string>
-  <string name="org_cost_tracking_subtitle">Uhasibu wa gharama wa moja kwa moja, muhtasari wa matumizi ya rasilimali, na uchanganuzi wa uzingatiaji wa bajeti katika mashirika, tafiti, na watumiaji.</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">Shirika hili halipo</string>
@@ -198,64 +188,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">Kiwango cha vikomo kilichowekwa awali</string>
-  <string name="org_quota_tier_body">Tumia chaguomsingi za kiwango cha huduma au weka vikomo vya kila rasilimali hapa chini.</string>
-  <string name="org_quota_tier_inherit">Rithi za Kimataifa</string>
-  <string name="org_quota_tier_basic">Kiwango cha Msingi</string>
-  <string name="org_quota_tier_sponsored">Kiwango Kinachofadhiliwa</string>
-  <string name="org_creation_policy_title">Uundaji wa mashirika</string>
-  <string name="org_creation_policy_body">Dhibiti ni nani anayeweza kuunda mashirika mapya kwenye jukwaa.</string>
-  <string name="org_creation_policy_admins">Wasimamizi pekee</string>
-  <string name="org_creation_policy_sponsored">Watumiaji wa ngazi ya udhamini</string>
-  <string name="org_creation_policy_anyone">Yeyote</string>
-  <string name="org_limits_survey_title">Vikomo vya tafiti na fomu</string>
-  <string name="org_limit_surveys_per_owner">Upeo wa tafiti / mmiliki</string>
-  <string name="org_limit_forms_per_survey">Upeo wa fomu / utafiti</string>
-  <string name="org_limit_questions_per_form">Upeo wa maswali / fomu</string>
-  <string name="org_limit_photo_questions_per_form">Upeo wa maswali ya picha / fomu</string>
-  <string name="org_limit_predefined_entities">Upeo wa vipengele vilivyobainishwa awali</string>
-  <string name="org_limit_boundary_vertices">Upeo wa vipeo vya mpaka</string>
-  <string name="org_limit_acl_collaborators">Upeo wa washirika wa ACL</string>
-  <string name="org_limits_collector_title">Vikomo vya wakusanyaji na mawasilisho</string>
-  <string name="org_limit_active_surveys_per_user">Upeo wa tafiti amilifu / mtumiaji</string>
-  <string name="org_limit_adhoc_features_per_user">Upeo wa vipengele vya papo hapo / mtumiaji</string>
-  <string name="org_limit_submissions_per_feature">Upeo wa mawasilisho / kipengele / mtumiaji</string>
-  <string name="org_cost_controls_save">Hifadhi udhibiti wa gharama</string>
-  <string name="org_cost_controls_saved">Udhibiti wa gharama umehifadhiwa.</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">Tafiti zinazofuatiliwa</string>
-  <string name="org_cost_total_entities">Jumla ya vipengele</string>
-  <string name="org_cost_submissions">Mawasilisho</string>
-  <string name="org_cost_photos">Picha zilizorekodiwa</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">Arifa za bajeti (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">Kwa Shirika (%1$d)</string>
-  <string name="org_cost_by_survey">Kwa Utafiti (%1$d)</string>
-  <string name="org_cost_by_collector">Kwa Mkusanyaji (%1$d)</string>
-  <string name="org_cost_exceeded">Imezidi bajeti</string>
-  <string name="org_cost_within">Ndani ya bajeti</string>
-  <plurals name="org_count_entities">
-    <item quantity="one">Kipengele %1$d</item>
-    <item quantity="other">Vipengele %1$d</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="one">Wasilisho %1$d</item>
-    <item quantity="other">Mawasilisho %1$d</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="one">Picha %1$d</item>
-    <item quantity="other">Picha %1$d</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">%1$d vilivyobainishwa awali</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="one">Amilifu katika utafiti %1$d</item>
-    <item quantity="other">Amilifu katika tafiti %1$d</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">Imeshindwa kuunda "%1$s".</string>

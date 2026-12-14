@@ -14,12 +14,10 @@
 package org.openforis.collectone.web.domain.usecase
 
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 
 /**
- * Changes a stored organization's own fields: its profile and its cost and quota limits.
+ * Changes a stored organization's own fields.
  *
  * The rule ([detailsError]) is pure so the page can check it before it starts a write; the writes
  * go through [OrganizationRepository.updateOrganization] and return the stored organization, or
@@ -39,24 +37,4 @@ class UpdateOrganizationUseCase(private val organizationRepository: Organization
    */
   fun detailsError(countryCode: String?): CreateOrganizationUseCase.CountryCodeError? =
     CreateOrganizationUseCase.countryCodeError(countryCode)
-
-  /** Replaces [organizationId]'s cost and quota limits with [limits]. */
-  suspend fun setQuotaLimits(organizationId: String, limits: QuotaLimitsConfig): Organization? =
-    organizationRepository.updateOrganization(organizationId) { it.copy(quotaLimits = limits) }
-
-  /**
-   * Atomically updates both quota [limits] and, when [creationPolicy] is non-null, the platform
-   * [OrganizationCreationPolicy] on [organizationId].
-   */
-  suspend fun setCostControls(
-    organizationId: String,
-    limits: QuotaLimitsConfig,
-    creationPolicy: OrganizationCreationPolicy? = null,
-  ): Organization? =
-    organizationRepository.updateOrganization(organizationId) { existing ->
-      existing.copy(
-        quotaLimits = limits,
-        organizationCreationPolicy = creationPolicy ?: existing.organizationCreationPolicy,
-      )
-    }
 }

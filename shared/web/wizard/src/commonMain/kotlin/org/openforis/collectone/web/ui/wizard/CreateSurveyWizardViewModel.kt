@@ -30,7 +30,6 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
@@ -75,7 +74,6 @@ class CreateSurveyWizardViewModel(
         ConfigureWizardSurveyDraftUseCase(),
       findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
         FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),
-      checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase = CheckWizardSurveyQuotaUseCase(),
       outboxSyncRepository: OutboxSyncRepository? = null,
       draftSession: SurveyDraftSessionUseCase =
         SurveyDraftSessionUseCase(draftEditing, SaveSurveyDraftUseCase(surveyEditorRepository)),
@@ -106,7 +104,6 @@ class CreateSurveyWizardViewModel(
             createSurveyUseCase = createSurveyUseCase,
             draftSession = draftSession,
             findUnfinishedWizardSurvey = findUnfinishedWizardSurvey,
-            checkWizardSurveyQuota = checkWizardSurveyQuota,
             outboxSyncRepository = outboxSyncRepository,
             dispatcher = dispatcher,
           ),

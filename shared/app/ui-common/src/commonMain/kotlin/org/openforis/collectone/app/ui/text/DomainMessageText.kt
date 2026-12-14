@@ -28,9 +28,6 @@ import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaCountedMessage
-import org.openforis.collectone.app.domain.model.QuotaMessage
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -153,17 +150,6 @@ import org.openforis.collectone.app.resources.domain_notice_entity_created
 import org.openforis.collectone.app.resources.domain_notice_entity_submitted
 import org.openforis.collectone.app.resources.domain_notice_standalone_submitted
 import org.openforis.collectone.app.resources.domain_notice_submission_media_not_saved
-import org.openforis.collectone.app.resources.domain_quota_max_adhoc_entities
-import org.openforis.collectone.app.resources.domain_quota_max_area_vertices
-import org.openforis.collectone.app.resources.domain_quota_max_collaborators
-import org.openforis.collectone.app.resources.domain_quota_max_dataset_polygon_vertices
-import org.openforis.collectone.app.resources.domain_quota_max_forms
-import org.openforis.collectone.app.resources.domain_quota_max_photo_questions
-import org.openforis.collectone.app.resources.domain_quota_max_predefined_entities
-import org.openforis.collectone.app.resources.domain_quota_max_questions
-import org.openforis.collectone.app.resources.domain_quota_max_submissions_per_entity
-import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_owner
-import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_user
 import org.openforis.collectone.map.GeometryType
 
 /** This domain message as [UiText] in the user's language. */
@@ -182,7 +168,6 @@ private fun MessageKey.resource(): StringResource =
   when (this) {
     is EditorIssueMessage -> resource
     is DisplayLogicMessage -> resource
-    is QuotaMessage -> resource
     is SubmissionNotice -> resource
     else -> throw IllegalArgumentException("No string resource for the message $this")
   }
@@ -190,7 +175,6 @@ private fun MessageKey.resource(): StringResource =
 private fun CountedMessageKey.resource(): PluralStringResource =
   when (this) {
     is EditorIssueCountedMessage -> resource
-    is QuotaCountedMessage -> resource
     else -> throw IllegalArgumentException("No plural resource for the message $this")
   }
 
@@ -199,7 +183,6 @@ private fun labelResource(value: Enum<*>): StringResource =
   when (value) {
     is SurveyLifecycleState -> value.labelRes
     is SyncStatus -> value.labelRes
-    is QuotaTier -> value.labelRes
     is MeasurementUnitSystem -> value.labelRes
     is LocationLockState -> value.labelRes
     is BasemapType -> value.labelRes
@@ -396,30 +379,6 @@ private val DisplayLogicMessage.resource: StringResource
       DisplayLogicMessage.SOURCE_DELETED -> Res.string.domain_display_logic_source_deleted
       DisplayLogicMessage.SHOWN_IF_ANSWERED -> Res.string.domain_display_logic_shown_if_answered
       DisplayLogicMessage.SHOWN_IF -> Res.string.domain_display_logic_shown_if
-    }
-
-private val QuotaMessage.resource: StringResource
-  get() =
-    when (this) {
-      QuotaMessage.MAX_SURVEYS_PER_OWNER -> Res.string.domain_quota_max_surveys_per_owner
-    }
-
-private val QuotaCountedMessage.resource: PluralStringResource
-  get() =
-    when (this) {
-      QuotaCountedMessage.MAX_FORMS -> Res.plurals.domain_quota_max_forms
-      QuotaCountedMessage.MAX_QUESTIONS -> Res.plurals.domain_quota_max_questions
-      QuotaCountedMessage.MAX_PHOTO_QUESTIONS -> Res.plurals.domain_quota_max_photo_questions
-      QuotaCountedMessage.MAX_PREDEFINED_ENTITIES ->
-        Res.plurals.domain_quota_max_predefined_entities
-      QuotaCountedMessage.MAX_AREA_VERTICES -> Res.plurals.domain_quota_max_area_vertices
-      QuotaCountedMessage.MAX_DATASET_POLYGON_VERTICES ->
-        Res.plurals.domain_quota_max_dataset_polygon_vertices
-      QuotaCountedMessage.MAX_COLLABORATORS -> Res.plurals.domain_quota_max_collaborators
-      QuotaCountedMessage.MAX_SURVEYS_PER_USER -> Res.plurals.domain_quota_max_surveys_per_user
-      QuotaCountedMessage.MAX_ADHOC_ENTITIES -> Res.plurals.domain_quota_max_adhoc_entities
-      QuotaCountedMessage.MAX_SUBMISSIONS_PER_ENTITY ->
-        Res.plurals.domain_quota_max_submissions_per_entity
     }
 
 private val SubmissionNotice.resource: StringResource

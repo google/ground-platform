@@ -29,10 +29,8 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
@@ -82,16 +80,6 @@ interface OrganizationLifecycleActions {
     countryCode: String?,
     logoUrl: String? = null,
   )
-
-  fun updateOrganizationQuotaLimits(organizationId: String, limits: QuotaLimitsConfig)
-
-  fun updateOrganizationCostControls(
-    organizationId: String,
-    limits: QuotaLimitsConfig,
-    creationPolicy: OrganizationCreationPolicy? = null,
-  ) {
-    updateOrganizationQuotaLimits(organizationId, limits)
-  }
 
   fun deleteOrganization(organizationId: String)
 }
@@ -323,20 +311,6 @@ class OrganizationViewModel(
         countryCode = countryCode,
         logoUrl = logoUrl,
       )
-    }
-  }
-
-  override fun updateOrganizationQuotaLimits(organizationId: String, limits: QuotaLimitsConfig) {
-    launchSaving { updateOrganizationUseCase.setQuotaLimits(organizationId, limits) }
-  }
-
-  override fun updateOrganizationCostControls(
-    organizationId: String,
-    limits: QuotaLimitsConfig,
-    creationPolicy: OrganizationCreationPolicy?,
-  ) {
-    launchSaving {
-      updateOrganizationUseCase.setCostControls(organizationId, limits, creationPolicy)
     }
   }
 

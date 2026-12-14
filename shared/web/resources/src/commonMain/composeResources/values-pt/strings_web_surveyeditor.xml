@@ -172,38 +172,13 @@
   <string name="surveyeditor_details_organization_missing">Esta organização não existe mais. Escolha outra ou torne a pesquisa pessoal.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Dispensar</string>
-  <string name="surveyeditor_details_cost_title">Controles de custo e cota</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
-  <plurals name="surveyeditor_details_cost_forms">
-    <item quantity="one">%1$d formulário</item>
-    <item quantity="other">%1$d formulários</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of questions. -->
-  <plurals name="surveyeditor_details_cost_questions">
-    <item quantity="one">%1$d pergunta</item>
-    <item quantity="other">%1$d perguntas</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->
-  <plurals name="surveyeditor_details_cost_predefined">
-    <item quantity="one">%1$d predefinido</item>
-    <item quantity="other">%1$d predefinidos</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <string name="surveyeditor_details_cost_tier_override">Substituição de nível:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
-  <string name="surveyeditor_details_cost_tier_inherit">Herdar</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_basic">Básico</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_sponsored">Patrocinado</string>
-  <string name="surveyeditor_details_cost_hide_limits">Ocultar limites detalhados de recursos</string>
-  <string name="surveyeditor_details_cost_customize_limits">Personalizar limites detalhados de recursos</string>
-  <string name="surveyeditor_details_cost_max_forms">Máx. de formulários</string>
-  <string name="surveyeditor_details_cost_max_questions_per_form">Máx. de perguntas / formulário</string>
-  <string name="surveyeditor_details_cost_max_photo_questions_per_form">Máx. de perguntas de foto / formulário</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Máx. de elementos predefinidos</string>
-  <string name="surveyeditor_details_cost_max_area_vertices">Máx. de vértices da área</string>
-  <string name="surveyeditor_details_cost_max_acl_collaborators">Máx. de colaboradores na ACL</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Remover %1$s</string>
 

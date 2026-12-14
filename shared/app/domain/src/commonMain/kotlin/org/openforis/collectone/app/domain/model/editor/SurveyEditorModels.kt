@@ -16,7 +16,6 @@ package org.openforis.collectone.app.domain.model.editor
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InvitationStatus
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.map.LatLng
 
 /**
@@ -77,7 +76,6 @@ data class SurveyDetails(
    * survey. Managers of the organization inherit survey organizer access.
    */
   val organizationId: String? = null,
-  val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),
 )
 
 /** Collaborator roles (mirrors `openforis.collectone.v1.survey.Role`). */

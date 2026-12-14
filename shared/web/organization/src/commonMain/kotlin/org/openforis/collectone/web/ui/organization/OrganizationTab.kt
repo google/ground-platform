@@ -15,8 +15,6 @@ package org.openforis.collectone.web.ui.organization
 
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_tab_cost_controls
-import org.openforis.collectone.web.resources.org_tab_cost_tracking
 import org.openforis.collectone.web.resources.org_tab_details
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.resources.org_tab_mobile_app
@@ -30,7 +28,5 @@ enum class OrganizationTab(val label: StringResource) {
   DETAILS(Res.string.org_tab_details),
   SURVEYS(Res.string.org_tab_surveys),
   MEMBERS(Res.string.org_tab_members),
-  COST_CONTROLS(Res.string.org_tab_cost_controls),
-  COST_TRACKING(Res.string.org_tab_cost_tracking),
   MOBILE_APP(Res.string.org_tab_mobile_app),
 }

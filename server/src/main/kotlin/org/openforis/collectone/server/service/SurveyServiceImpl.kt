@@ -274,13 +274,6 @@ internal class SurveyServiceImpl(
     }
     // Without an invitation to accept, nothing is written.
     val written = pending?.let {
-      checkSurveyMembershipQuota(
-        targetSurveyId = surveyId,
-        targetSurvey = targetSurvey,
-        matchedEntry = pending,
-        userId = invitee.userId,
-        caller = caller,
-      )
       val accepted =
         pending.copy(
           invitation_status = AclEntry.InvitationStatus.ACCEPTED,
@@ -333,51 +326,6 @@ internal class SurveyServiceImpl(
     val acl: SurveyAcl,
     val changed: Boolean,
   )
-
-  private fun CollectOneStoreReader.checkSurveyMembershipQuota(
-    targetSurveyId: String,
-    targetSurvey: SurveyDef?,
-    matchedEntry: AclEntry,
-    userId: String,
-    caller: Caller?,
-  ) {
-    val limits = resolveEffectiveQuota(targetSurvey, targetSurvey?.organization_id)
-    if (limits.max_surveys_per_user <= 0) return
-    val resolvedUserId = userId.ifBlank { matchedEntry.user_id }
-    val resolvedEmail =
-      caller?.normalizedEmail?.takeIf { caller.emailVerified && it.isNotBlank() }
-        ?: matchedEntry.email.trim().lowercase()
-    val candidateSurveyIds = buildSet {
-      if (resolvedUserId.isNotBlank()) addAll(surveyIdsWithAclUser(resolvedUserId))
-      if (resolvedEmail.isNotBlank()) addAll(surveyIdsWithAclEmail(resolvedEmail))
-    }
-    val joinedCount = candidateSurveyIds.count { sid ->
-      sid != targetSurveyId && hasAcceptedMembership(sid, resolvedUserId, resolvedEmail)
-    }
-    if (joinedCount >= limits.max_surveys_per_user) {
-      throw quotaExceeded(
-        "Survey membership quota exceeded: maximum surveys per user reached (${limits.max_surveys_per_user})"
-      )
-    }
-  }
-
-  private fun CollectOneStoreReader.hasAcceptedMembership(
-    surveyId: String,
-    resolvedUserId: String,
-    resolvedEmail: String,
-  ): Boolean {
-    val survey = survey(surveyId) ?: return false
-    if (survey.state == SurveyState.DELETED || survey.trash_time != null) return false
-    val entries = acl(surveyId)?.entries ?: return false
-    return entries.any { entry ->
-      entry.invitation_status == AclEntry.InvitationStatus.ACCEPTED &&
-        matchesPrincipal(entry, resolvedUserId, resolvedEmail)
-    }
-  }
-
-  private fun matchesPrincipal(entry: AclEntry, userId: String, email: String): Boolean =
-    (userId.isNotBlank() && entry.user_id == userId) ||
-      (email.isNotBlank() && entry.email.trim().lowercase() == email)
 
   override suspend fun BatchGetSurveyOverviews(
     request: BatchGetSurveyOverviewsRequest

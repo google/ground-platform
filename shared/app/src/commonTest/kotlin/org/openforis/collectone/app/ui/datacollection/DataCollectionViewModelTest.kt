@@ -29,7 +29,6 @@ import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.domain_notice_entity_submitted
-import org.openforis.collectone.app.resources.domain_quota_max_submissions_per_entity
 import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
@@ -302,35 +301,6 @@ class DataCollectionViewModelTest {
     assertEquals(Instant.parse("2026-10-01T09:30:00Z"), saved.clientUpdatedAt)
     assertNull(saved.serverUpdatedAt)
     assertEquals("2026-10-01 09:30 UTC", saved.updatedAtLabel)
-  }
-
-  @Test
-  fun completeActiveFormSubmission_whenQuotaExceeded_emitsNoticeAndDoesNotSave() = runTest {
-    val f = DataCollectionFixture()
-    val activeId = runNow { f.surveyRepository.getActiveSurveyId() }
-    runNow {
-      f.surveyRepository.updateSurvey(activeId) { survey ->
-        survey.copy(quotaLimits = survey.quotaLimits.copy(maxSubmissionsPerEntityPerUser = 1))
-      }
-    }
-    f.viewModel.launchFormFromFab("form-eudr-baseline")
-    f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
-    f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
-    assertFalse(f.uiState.isDataCollectionFormOpen)
-
-    f.viewModel.launchFormFromFab("form-eudr-baseline")
-    f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller2 = assertNotNull(f.viewModel.activeFormRunner.value)
-    f.viewModel.events.test {
-      f.viewModel.completeActiveFormSubmission(controller2.formState.recordInstance)
-      val notice = takeReceivedItems().filterIsInstance<DataCollectionEvent.Notice>().firstOrNull()
-      assertNotNull(notice)
-      assertEquals(
-        Res.plurals.domain_quota_max_submissions_per_entity,
-        assertIs<UiText.Plural>(notice.message).resource,
-      )
-    }
   }
 
   @Test

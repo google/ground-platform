@@ -24,7 +24,6 @@ import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationRole
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -232,22 +231,13 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
    * [ALL_USERS_ORGANIZATION_ID].
    */
   fun canCreateOrganization(): Boolean {
-    val c = caller ?: return false
+    caller ?: return false
     if (isAdmin) return true
     val allUsers = reader.organization(ALL_USERS_ORGANIZATION_ID)
     val policy =
       allUsers?.organization_creation_policy
         ?: OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
-    val globalTier = allUsers?.quota_limits?.tier ?: QuotaTier.QUOTA_TIER_UNSPECIFIED
-    val email = if (c.emailVerified) c.normalizedEmail else ""
-    val memberOrgs = reader.memberOrganizationIds(c, email).mapNotNull(reader::organization)
-    return AccessControl.canCreateOrganization(
-      caller = accessCaller,
-      policy = policy,
-      memberOrganizations = memberOrgs,
-      globalQuotaTier = globalTier,
-      allUsersOrgId = ALL_USERS_ORGANIZATION_ID,
-    )
+    return AccessControl.canCreateOrganization(caller = accessCaller, policy = policy)
   }
 
   companion object {

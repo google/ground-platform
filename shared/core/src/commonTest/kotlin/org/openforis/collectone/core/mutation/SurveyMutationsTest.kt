@@ -32,8 +32,6 @@ import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.DataTableRow
 import org.openforis.collectone.proto.survey.EntityDatasetDef
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -241,27 +239,6 @@ class SurveyMutationsTest {
     assertEquals(setOf("a", "b"), english.strings.keys)
     assertEquals(true, english.is_default)
     assertEquals(listOf("en", "fr"), model.translations.languages.map { it.language })
-  }
-
-  @Test
-  fun quotaUpsert_overwritesOnlySetLimits() {
-    val base =
-      SurveyDef(
-        quota_limits =
-          QuotaLimits(
-            tier = QuotaTier.QUOTA_TIER_UNSPECIFIED,
-            max_forms_per_survey = 5,
-            max_acl_users = 10,
-          )
-      )
-
-    val merged =
-      SurveyMutations.apply(
-        base,
-        upsert = SurveyDef(quota_limits = QuotaLimits(max_acl_users = 20)),
-      )
-
-    assertEquals(QuotaLimits(max_forms_per_survey = 5, max_acl_users = 20), merged.quota_limits)
   }
 
   @Test

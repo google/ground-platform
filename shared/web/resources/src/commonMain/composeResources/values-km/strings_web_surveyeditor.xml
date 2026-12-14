@@ -169,35 +169,13 @@
   <string name="surveyeditor_details_organization_missing">ស្ថាប័ននេះលែងមានទៀតហើយ។ សូមជ្រើសរើសស្ថាប័នផ្សេង ឬធ្វើឱ្យការស្ទង់មតិក្លាយជាផ្ទាល់ខ្លួន។</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">បោះបង់ការជូនដំណឹង</string>
-  <string name="surveyeditor_details_cost_title">ការគ្រប់គ្រងថ្លៃដើម និងកូតា</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
-  <plurals name="surveyeditor_details_cost_forms">
-    <item quantity="other">%1$d សំណុំបែបបទ</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of questions. -->
-  <plurals name="surveyeditor_details_cost_questions">
-    <item quantity="other">%1$d សំណួរ</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->
-  <plurals name="surveyeditor_details_cost_predefined">
-    <item quantity="other">%1$d កំណត់ជាមុន</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <string name="surveyeditor_details_cost_tier_override">កម្រិតជំនួស៖</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
-  <string name="surveyeditor_details_cost_tier_inherit">ទទួលបន្ត</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_basic">មូលដ្ឋាន</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_sponsored">ឧបត្ថម្ភ</string>
-  <string name="surveyeditor_details_cost_hide_limits">លាក់ដែនកំណត់ធនធានលម្អិត</string>
-  <string name="surveyeditor_details_cost_customize_limits">ប្តូរតាមបំណងដែនកំណត់ធនធានលម្អិត</string>
-  <string name="surveyeditor_details_cost_max_forms">សំណុំបែបបទអតិបរមា</string>
-  <string name="surveyeditor_details_cost_max_questions_per_form">សំណួរអតិបរមា / សំណុំបែបបទ</string>
-  <string name="surveyeditor_details_cost_max_photo_questions_per_form">សំណួររូបថតអតិបរមា / សំណុំបែបបទ</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">ធាតុកំណត់ជាមុនអតិបរមា</string>
-  <string name="surveyeditor_details_cost_max_area_vertices">ចំណុចកំពូលតំបន់អតិបរមា</string>
-  <string name="surveyeditor_details_cost_max_acl_collaborators">អ្នកសហការ ACL អតិបរមា</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">លុប %1$s ចេញ</string>
 

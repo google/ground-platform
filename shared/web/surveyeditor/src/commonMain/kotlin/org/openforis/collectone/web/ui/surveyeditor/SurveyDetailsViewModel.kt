@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -149,11 +148,6 @@ class SurveyDetailsViewModel(
   override fun updateDetails(transform: (SurveyDetails) -> SurveyDetails) {
     draftEditing.editWith(defaultNames.value) { details = transform(details) }
   }
-
-  override fun updateQuotaLimits(transform: (QuotaLimitsConfig) -> QuotaLimitsConfig) =
-    updateDetails {
-      it.copy(quotaLimits = transform(it.quotaLimits))
-    }
 
   override fun addSupportedLanguage(code: String) = updateDetails { it.withSupportedLanguage(code) }
 

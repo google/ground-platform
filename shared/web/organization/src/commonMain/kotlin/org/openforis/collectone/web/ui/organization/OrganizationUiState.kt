@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.organization
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationMember
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.hasPlatformAdmin
 import org.openforis.collectone.web.domain.model.OrganizationMembersView
@@ -70,17 +69,6 @@ data class OrganizationUiState(
         ?: OrganizationCreationPolicy.ANYONE
 
   /**
-   * Whether the signed-in user has Sponsored-tier access (via the global default tier or active
-   * membership in any non-synthetic organization whose effective tier is Sponsored).
-   */
-  val isSponsoredTierUser: Boolean
-    get() {
-      val globalTier = organizations.firstOrNull { it.isAllUsers }?.quotaLimits?.tier
-      if (globalTier == QuotaTier.SPONSORED) return true
-      return signedInUserOrganizations.any { it.quotaLimits.tier != QuotaTier.BASIC }
-    }
-
-  /**
    * Whether the signed-in user is allowed to create a new organization under the current policy.
    */
   val canCreateOrganization: Boolean
@@ -88,7 +76,6 @@ data class OrganizationUiState(
       isSignedIn &&
         when (organizationCreationPolicy) {
           OrganizationCreationPolicy.ADMINS_ONLY -> isPlatformAdmin
-          OrganizationCreationPolicy.SPONSORED_USERS -> isPlatformAdmin || isSponsoredTierUser
           OrganizationCreationPolicy.ANYONE -> true
         }
 

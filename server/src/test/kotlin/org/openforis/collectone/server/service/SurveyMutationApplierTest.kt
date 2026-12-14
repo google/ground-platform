@@ -28,17 +28,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.proto.common.AuditInfo
-import org.openforis.collectone.proto.forms.DataType
-import org.openforis.collectone.proto.forms.FieldBinding
-import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.MembershipStatus
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationRole
-import org.openforis.collectone.proto.survey.QuotaLimits
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -105,7 +100,6 @@ private fun seededSurvey(
   orgId: String = "",
   savedRevision: Long = 1L,
   recordVersion: Long = 1L,
-  quotaLimits: QuotaLimits? = null,
   workingCopy: SurveyDef? = null,
   acl: SurveyAcl? = null,
 ) =
@@ -120,7 +114,6 @@ private fun seededSurvey(
         organization_id = orgId,
         saved_revision_number = savedRevision,
         record_version = recordVersion,
-        quota_limits = quotaLimits,
         audit_info =
           AuditInfo(
             created_by = "u-origin",
@@ -493,89 +486,6 @@ class SurveyMutationApplierTest {
         caller = ADMIN,
       )
     assertEquals(ORG_ID, byAdmin.saved.organization_id)
-  }
-
-  @Test
-  fun quotas_countEmailOwnedSurveysAndExemptOnlyAuthenticatedAdmin() = runTest {
-    val limitOne = QuotaLimits(max_surveys_per_owner = 1)
-    val store =
-      newStore(
-        surveys =
-          listOf(
-            seededSurvey(id = testId("owned-1"), ownerId = CREATOR.email, quotaLimits = limitOne)
-          )
-      )
-
-    val err =
-      assertFailsWith<StatusException> {
-        store.applyMutations(
-          SurveyMutation(upsert = SurveyDef(title = "Second", quota_limits = limitOne)),
-          id = testId("owned-2"),
-        )
-      }
-    assertEquals(Status.Code.RESOURCE_EXHAUSTED, err.status.code)
-    assertNull(store.read { it.survey(testId("owned-2")) })
-
-    // Authenticated admin is exempt; default caller with isAdmin=true is not.
-    store.applyMutations(
-      SurveyMutation(upsert = SurveyDef(title = "A1", quota_limits = limitOne)),
-      id = testId("a1"),
-      caller = ADMIN,
-    )
-    val a2 =
-      store.applyMutations(
-        SurveyMutation(upsert = SurveyDef(title = "A2", quota_limits = limitOne)),
-        id = testId("a2"),
-        caller = ADMIN,
-      )
-    assertEquals("A2", a2.saved.title)
-
-    val devStore =
-      newStore(surveys = listOf(seededSurvey(id = testId("d1"), ownerId = DEFAULT_CALLER.email)))
-    assertFailsWith<StatusException> {
-      devStore.applyMutations(
-        SurveyMutation(
-          upsert = SurveyDef(title = "D2", owner_id = DEFAULT_CALLER.email, quota_limits = limitOne)
-        ),
-        id = testId("d2"),
-        caller = DEFAULT_CALLER,
-      )
-    }
-  }
-
-  @Test
-  fun quotas_skipSwitchToDraftWithoutDesignChanges() = runTest {
-    val overQuotaForm =
-      FormDef(
-        form_id = "f1",
-        model =
-          ModelDef(
-            bindings =
-              listOf(
-                FieldBinding(field_path = "/a", type = DataType.TYPE_STRING),
-                FieldBinding(field_path = "/b", type = DataType.TYPE_STRING),
-              )
-          ),
-      )
-    val store =
-      newStore(
-        surveys =
-          listOf(
-            SurveySeed(
-              survey =
-                SurveyDef(
-                  survey_id = SURVEY_ID,
-                  state = SurveyState.PUBLISHED,
-                  quota_limits = QuotaLimits(max_questions_per_form = 1),
-                  forms = listOf(overQuotaForm),
-                )
-            )
-          )
-      )
-
-    val switched =
-      store.applyMutations(SurveyMutation(upsert = SurveyDef(state = SurveyState.DRAFT)))
-    assertEquals(SurveyState.DRAFT, switched.saved.state)
   }
 
   @Test

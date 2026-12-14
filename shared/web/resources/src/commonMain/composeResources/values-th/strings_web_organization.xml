@@ -91,12 +91,8 @@
   <string name="org_tab_surveys">แบบสำรวจ</string>
   <string name="org_tab_members">สมาชิก</string>
   <string name="org_tab_imagery">ภาพแผนที่</string>
-  <string name="org_tab_cost_controls">การควบคุมค่าใช้จ่าย</string>
-  <string name="org_tab_cost_tracking">การติดตามค่าใช้จ่าย</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">ผู้ดูแลแพลตฟอร์ม</string>
-  <string name="org_nav_cost_quotas">ค่าใช้จ่ายและโควต้า</string>
-  <string name="org_nav_governance">ธรรมาภิบาล</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">กลับไปที่องค์กร</string>
@@ -111,12 +107,6 @@
   <string name="org_surveys_subtitle_member">แบบสำรวจที่ดำเนินการในนามของ %1$s เปิดแบบสำรวจเพื่อดูสิ่งที่คุณทำได้</string>
   <string name="org_members_subtitle_admins">ผู้ดูแลแพลตฟอร์มที่จัดการภาพแผนที่ วัตถุประสงค์ เทมเพลต และแนวคิดในพจนานุกรมส่วนกลาง</string>
   <string name="org_members_subtitle">บุคคลที่สังกัด %1$s ผู้จัดการดูแลองค์กรและแบบสำรวจทั้งหมดขององค์กร ส่วนสมาชิกสามารถสร้างแบบสำรวจในองค์กรได้</string>
-  <string name="org_cost_controls_title_global">การควบคุมค่าใช้จ่ายและโควต้าส่วนกลาง</string>
-  <string name="org_cost_controls_subtitle_global">ขีดจำกัดโควต้าเริ่มต้นและน้ำหนักต้นทุนต่อหน่วยทั่วทั้งแพลตฟอร์ม ซึ่งใช้กับองค์กรและแบบสำรวจ</string>
-  <string name="org_cost_controls_subtitle_manager">เพดานงบประมาณและขีดจำกัดโควต้าสำหรับ %1$s กำหนดค่าระดับที่ตั้งไว้ล่วงหน้าหรือขีดจำกัดทรัพยากรแบบละเอียด</string>
-  <string name="org_cost_controls_subtitle_member">เพดานงบประมาณและขีดจำกัดโควต้าสำหรับ %1$s ขอให้ผู้จัดการองค์กรปรับขีดจำกัดเหล่านี้</string>
-  <string name="org_cost_tracking_title">การติดตามค่าใช้จ่ายของแพลตฟอร์ม</string>
-  <string name="org_cost_tracking_subtitle">การบัญชีต้นทุนแบบเรียลไทม์ สรุปการใช้ทรัพยากร และรายละเอียดการปฏิบัติตามงบประมาณขององค์กร แบบสำรวจ และผู้ใช้</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">ไม่มีองค์กรนี้</string>
@@ -194,60 +184,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">ระดับโควต้าที่ตั้งไว้ล่วงหน้า</string>
-  <string name="org_quota_tier_body">ใช้ค่าเริ่มต้นของระดับบริการมาตรฐาน หรือกำหนดโควต้าทรัพยากรแต่ละรายการด้านล่าง</string>
-  <string name="org_quota_tier_inherit">ใช้ค่าส่วนกลาง</string>
-  <string name="org_quota_tier_basic">ระดับพื้นฐาน</string>
-  <string name="org_quota_tier_sponsored">ระดับที่ได้รับการสนับสนุน</string>
-  <string name="org_creation_policy_title">การสร้างองค์กร</string>
-  <string name="org_creation_policy_body">ควบคุมว่าใครสามารถสร้างองค์กรใหม่บนแพลตฟอร์มได้</string>
-  <string name="org_creation_policy_admins">ผู้ดูแลระบบเท่านั้น</string>
-  <string name="org_creation_policy_sponsored">ผู้ใช้ระดับสนับสนุน</string>
-  <string name="org_creation_policy_anyone">ทุกคน</string>
-  <string name="org_limits_survey_title">ขีดจำกัดของแบบสำรวจและแบบฟอร์ม</string>
-  <string name="org_limit_surveys_per_owner">แบบสำรวจสูงสุด / เจ้าของ</string>
-  <string name="org_limit_forms_per_survey">แบบฟอร์มสูงสุด / แบบสำรวจ</string>
-  <string name="org_limit_questions_per_form">คำถามสูงสุด / แบบฟอร์ม</string>
-  <string name="org_limit_photo_questions_per_form">คำถามรูปภาพสูงสุด / แบบฟอร์ม</string>
-  <string name="org_limit_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
-  <string name="org_limit_boundary_vertices">จุดยอดขอบเขตสูงสุด</string>
-  <string name="org_limit_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
-  <string name="org_limits_collector_title">ขีดจำกัดของผู้เก็บข้อมูลและการส่งข้อมูล</string>
-  <string name="org_limit_active_surveys_per_user">แบบสำรวจที่ใช้งานอยู่สูงสุด / ผู้ใช้</string>
-  <string name="org_limit_adhoc_features_per_user">ฟีเจอร์เฉพาะกิจสูงสุด / ผู้ใช้</string>
-  <string name="org_limit_submissions_per_feature">การส่งข้อมูลสูงสุด / ฟีเจอร์ / ผู้ใช้</string>
-  <string name="org_cost_controls_save">บันทึกการควบคุมค่าใช้จ่าย</string>
-  <string name="org_cost_controls_saved">บันทึกการควบคุมค่าใช้จ่ายแล้ว</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">แบบสำรวจที่ติดตาม</string>
-  <string name="org_cost_total_entities">ฟีเจอร์ทั้งหมด</string>
-  <string name="org_cost_submissions">การส่งข้อมูล</string>
-  <string name="org_cost_photos">รูปภาพที่บันทึก</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">การแจ้งเตือนงบประมาณ (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">ตามองค์กร (%1$d)</string>
-  <string name="org_cost_by_survey">ตามแบบสำรวจ (%1$d)</string>
-  <string name="org_cost_by_collector">ตามผู้เก็บข้อมูล (%1$d)</string>
-  <string name="org_cost_exceeded">เกินงบประมาณ</string>
-  <string name="org_cost_within">อยู่ในงบประมาณ</string>
-  <plurals name="org_count_entities">
-    <item quantity="other">%1$d ฟีเจอร์</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="other">การส่งข้อมูล %1$d รายการ</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="other">รูปภาพ %1$d รูป</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">กำหนดไว้ล่วงหน้า %1$d</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="other">ใช้งานอยู่ในแบบสำรวจ %1$d รายการ</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">สร้าง "%1$s" ไม่ได้</string>

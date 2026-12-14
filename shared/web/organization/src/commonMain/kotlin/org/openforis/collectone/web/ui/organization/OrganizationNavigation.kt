@@ -15,36 +15,26 @@ package org.openforis.collectone.web.ui.organization
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_nav_cost_quotas
-import org.openforis.collectone.web.resources.org_nav_governance
 import org.openforis.collectone.web.resources.org_platform_admins
 import org.openforis.collectone.web.ui.common.NavItem
-import org.openforis.collectone.web.ui.common.SectionLabel
 
 /** Left panel listing the page's sections, styled like the survey editor's navigation. */
 @Composable
@@ -88,63 +78,23 @@ internal fun OrganizationNavigation(
         onClick = { onSelect(OrganizationTab.MEMBERS) },
         trailing = "$memberCount",
       )
-      OrganizationGovernanceNavSection(
-        isSynthetic = organization.isSynthetic,
-        isManager = isManager,
-        selected = selected,
-        onSelect = onSelect,
-      )
+      if (organization.isSynthetic) {
+        NavItem(
+          label = stringResource(OrganizationTab.MOBILE_APP.label),
+          icon = Icons.Outlined.SystemUpdate,
+          selected = selected == OrganizationTab.MOBILE_APP,
+          onClick = { onSelect(OrganizationTab.MOBILE_APP) },
+        )
+      }
     }
   }
 }
 
-@Composable
-private fun OrganizationGovernanceNavSection(
-  isSynthetic: Boolean,
-  isManager: Boolean,
-  selected: OrganizationTab,
-  onSelect: (OrganizationTab) -> Unit,
-) {
-  if (isSynthetic) {
-    Spacer(Modifier.height(8.dp))
-    SectionLabel(stringResource(Res.string.org_nav_cost_quotas))
-    NavItem(
-      label = stringResource(OrganizationTab.COST_CONTROLS.label),
-      icon = Icons.Outlined.Tune,
-      selected = selected == OrganizationTab.COST_CONTROLS,
-      onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
-    )
-    NavItem(
-      label = stringResource(OrganizationTab.COST_TRACKING.label),
-      icon = Icons.Outlined.Insights,
-      selected = selected == OrganizationTab.COST_TRACKING,
-      onClick = { onSelect(OrganizationTab.COST_TRACKING) },
-    )
-    NavItem(
-      label = stringResource(OrganizationTab.MOBILE_APP.label),
-      icon = Icons.Outlined.SystemUpdate,
-      selected = selected == OrganizationTab.MOBILE_APP,
-      onClick = { onSelect(OrganizationTab.MOBILE_APP) },
-    )
-  } else if (isManager) {
-    Spacer(Modifier.height(8.dp))
-    SectionLabel(stringResource(Res.string.org_nav_governance))
-    NavItem(
-      label = stringResource(OrganizationTab.COST_CONTROLS.label),
-      icon = Icons.Outlined.Tune,
-      selected = selected == OrganizationTab.COST_CONTROLS,
-      onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
-    )
-  }
-}
-
 /** Whether [OrganizationNavigation] offers this section for [organization]. */
-internal fun OrganizationTab.isShownFor(organization: Organization, isManager: Boolean): Boolean =
+internal fun OrganizationTab.isShownFor(organization: Organization): Boolean =
   when (this) {
     OrganizationTab.DETAILS,
     OrganizationTab.SURVEYS -> !organization.isSynthetic
-    OrganizationTab.COST_CONTROLS -> organization.isSynthetic || isManager
-    OrganizationTab.COST_TRACKING,
     OrganizationTab.MOBILE_APP -> organization.isSynthetic
     OrganizationTab.MEMBERS -> true
   }

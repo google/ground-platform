@@ -21,7 +21,6 @@ import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.PeerDataVisibility
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -124,30 +123,15 @@ public object AccessControl {
   /**
    * Whether [caller] is allowed to create a new organization under [policy].
    *
-   * Platform administrators can always create organizations. Under
-   * [OrganizationCreationPolicy.SPONSORED_USERS], non-admin callers must have Sponsored-tier access
-   * (either because [globalQuotaTier] is [QuotaTier.SPONSORED] or because they are an active member
-   * of at least one non-deleted, non-synthetic organization in [memberOrganizations] whose
-   * effective tier is [QuotaTier.SPONSORED]).
+   * Platform administrators can always create organizations.
    */
   public fun canCreateOrganization(
     caller: AccessCaller,
     policy: OrganizationCreationPolicy,
-    memberOrganizations: Iterable<Organization>,
-    globalQuotaTier: QuotaTier = QuotaTier.QUOTA_TIER_UNSPECIFIED,
-    allUsersOrgId: String = ALL_USERS_ORGANIZATION_ID,
   ): Boolean {
     if (caller.isAdmin) return true
     return when (policy) {
       OrganizationCreationPolicy.ADMINS_ONLY -> false
-      OrganizationCreationPolicy.SPONSORED_USERS ->
-        globalQuotaTier == QuotaTier.SPONSORED ||
-          memberOrganizations.any { org ->
-            org.organization_id != allUsersOrgId &&
-              !org.is_deleted &&
-              isActiveMember(org, caller) &&
-              org.quota_limits?.tier != QuotaTier.BASIC
-          }
       OrganizationCreationPolicy.ANYONE,
       OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED -> true
     }

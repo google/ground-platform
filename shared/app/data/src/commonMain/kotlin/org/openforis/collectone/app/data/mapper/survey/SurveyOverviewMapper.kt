@@ -15,7 +15,6 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import com.squareup.wire.Instant
 import org.openforis.collectone.app.data.mapper.GeometryMapper
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -95,7 +94,6 @@ object SurveyOverviewMapper {
       collector_consent_text = acl?.collector_consent_text.orEmpty(),
       default_role =
         acl?.default_role?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR,
-      quota_limits = surveyDef.quota_limits,
       thumbnail_features =
         if (surveyDef.trash_time != null) {
           emptyList()
@@ -270,7 +268,6 @@ object SurveyOverviewMapper {
       collectorConsentRequired = overview.collector_consent_required,
       collectorConsentText = overview.collector_consent_text,
       defaultRole = SurveyAclMapper.collaboratorRoleFromProto(overview.default_role),
-      quotaLimits = ProtoOrganizationMapper.quotaLimitsFromProto(overview.quota_limits),
     )
   }
 

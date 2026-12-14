@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
@@ -64,9 +63,6 @@ import org.openforis.collectone.app.resources.domain_organization_type_iplc_orga
 import org.openforis.collectone.app.resources.domain_organization_type_ngo
 import org.openforis.collectone.app.resources.domain_organization_type_other
 import org.openforis.collectone.app.resources.domain_organization_type_research
-import org.openforis.collectone.app.resources.domain_quota_tier_basic
-import org.openforis.collectone.app.resources.domain_quota_tier_sponsored
-import org.openforis.collectone.app.resources.domain_quota_tier_unspecified
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_archived
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_closed
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_draft
@@ -111,15 +107,6 @@ val SyncStatus.descriptionRes: StringResource
       SyncStatus.UPLOADING -> Res.string.domain_sync_status_uploading_description
       SyncStatus.SYNCED -> Res.string.domain_sync_status_synced_description
       SyncStatus.FAILED -> Res.string.domain_sync_status_failed_description
-    }
-
-/** Display label of [QuotaTier]; resolve with `stringResource`. */
-val QuotaTier.labelRes: StringResource
-  get() =
-    when (this) {
-      QuotaTier.UNSPECIFIED -> Res.string.domain_quota_tier_unspecified
-      QuotaTier.BASIC -> Res.string.domain_quota_tier_basic
-      QuotaTier.SPONSORED -> Res.string.domain_quota_tier_sponsored
     }
 
 /** Display label of [MeasurementUnitSystem]; resolve with `stringResource`. */

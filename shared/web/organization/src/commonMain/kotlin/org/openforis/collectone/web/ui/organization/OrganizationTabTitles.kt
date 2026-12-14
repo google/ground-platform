@@ -19,12 +19,6 @@ import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_cost_controls_subtitle_global
-import org.openforis.collectone.web.resources.org_cost_controls_subtitle_manager
-import org.openforis.collectone.web.resources.org_cost_controls_subtitle_member
-import org.openforis.collectone.web.resources.org_cost_controls_title_global
-import org.openforis.collectone.web.resources.org_cost_tracking_subtitle
-import org.openforis.collectone.web.resources.org_cost_tracking_title
 import org.openforis.collectone.web.resources.org_details_subtitle_manager
 import org.openforis.collectone.web.resources.org_details_subtitle_member
 import org.openforis.collectone.web.resources.org_members_subtitle
@@ -34,7 +28,6 @@ import org.openforis.collectone.web.resources.org_mobile_version_title
 import org.openforis.collectone.web.resources.org_platform_admins
 import org.openforis.collectone.web.resources.org_surveys_subtitle_manager
 import org.openforis.collectone.web.resources.org_surveys_subtitle_member
-import org.openforis.collectone.web.resources.org_tab_cost_controls
 import org.openforis.collectone.web.resources.org_tab_details
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.resources.org_tab_surveys
@@ -44,11 +37,10 @@ internal fun organizationTabShowsAdminBadge(
   organization: Organization,
 ): Boolean =
   when (tab) {
-    OrganizationTab.COST_TRACKING,
     OrganizationTab.MOBILE_APP -> true
     OrganizationTab.DETAILS,
     OrganizationTab.SURVEYS -> false
-    else -> organization.isSynthetic
+    OrganizationTab.MEMBERS -> organization.isSynthetic
   }
 
 @Composable
@@ -59,10 +51,6 @@ internal fun organizationTabTitle(tab: OrganizationTab, organization: Organizati
     OrganizationTab.MEMBERS ->
       if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
       else stringResource(Res.string.org_tab_members)
-    OrganizationTab.COST_CONTROLS ->
-      if (organization.isSynthetic) stringResource(Res.string.org_cost_controls_title_global)
-      else stringResource(Res.string.org_tab_cost_controls)
-    OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_title)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_title)
   }
 
@@ -82,8 +70,6 @@ internal fun organizationTabSubtitle(
 private fun syntheticOrganizationTabSubtitle(tab: OrganizationTab): String =
   when (tab) {
     OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle_admins)
-    OrganizationTab.COST_CONTROLS -> stringResource(Res.string.org_cost_controls_subtitle_global)
-    OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
     OrganizationTab.DETAILS,
     OrganizationTab.SURVEYS -> ""
@@ -109,12 +95,5 @@ private fun regularOrganizationTabSubtitle(
         organizationName,
       )
     OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle, organizationName)
-    OrganizationTab.COST_CONTROLS ->
-      stringResource(
-        if (isManager) Res.string.org_cost_controls_subtitle_manager
-        else Res.string.org_cost_controls_subtitle_member,
-        organizationName,
-      )
-    OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
   }

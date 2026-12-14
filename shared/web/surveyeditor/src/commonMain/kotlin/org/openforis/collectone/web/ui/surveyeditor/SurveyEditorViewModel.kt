@@ -29,8 +29,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
@@ -42,7 +40,6 @@ import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.DeleteSurveyUseCase
@@ -260,7 +257,6 @@ class SurveyEditorViewModel(
       publishValidatedDraft(
         current.survey.draft,
         current.survey.opened,
-        current.context.organizations,
       )
     }
   }
@@ -268,16 +264,7 @@ class SurveyEditorViewModel(
   private fun publishValidatedDraft(
     currentDraft: SurveyEditorDraft,
     previous: SurveyEditorDraft,
-    organizations: List<Organization>,
   ) {
-    val check = saveSurveyDraft.checkQuota(currentDraft, organizations)
-    if (check is QuotaCheckResult.Exceeded) {
-      draftEditing.setNotice(
-        SurveyDraftNotice.QuotaExceeded(check.message),
-        clearSaving = true,
-      )
-      return
-    }
     val surveyId = draftEditing.surveyId
     draftEditing.setSaving(true)
     scope.launch {

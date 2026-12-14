@@ -169,35 +169,13 @@
   <string name="surveyeditor_details_organization_missing">องค์กรนี้ไม่มีอยู่แล้ว กรุณาเลือกองค์กรอื่นหรือตั้งเป็นแบบสำรวจส่วนตัว</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">ปิด</string>
-  <string name="surveyeditor_details_cost_title">การควบคุมค่าใช้จ่ายและโควต้า</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
-  <plurals name="surveyeditor_details_cost_forms">
-    <item quantity="other">%1$d แบบฟอร์ม</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of questions. -->
-  <plurals name="surveyeditor_details_cost_questions">
-    <item quantity="other">%1$d คำถาม</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->
-  <plurals name="surveyeditor_details_cost_predefined">
-    <item quantity="other">กำหนดไว้ล่วงหน้า %1$d รายการ</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <string name="surveyeditor_details_cost_tier_override">กำหนดระดับแทน:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
-  <string name="surveyeditor_details_cost_tier_inherit">สืบทอด</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_basic">พื้นฐาน</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_sponsored">ได้รับการสนับสนุน</string>
-  <string name="surveyeditor_details_cost_hide_limits">ซ่อนขีดจำกัดทรัพยากรแบบละเอียด</string>
-  <string name="surveyeditor_details_cost_customize_limits">ปรับแต่งขีดจำกัดทรัพยากรแบบละเอียด</string>
-  <string name="surveyeditor_details_cost_max_forms">แบบฟอร์มสูงสุด</string>
-  <string name="surveyeditor_details_cost_max_questions_per_form">คำถามสูงสุด / แบบฟอร์ม</string>
-  <string name="surveyeditor_details_cost_max_photo_questions_per_form">คำถามรูปภาพสูงสุด / แบบฟอร์ม</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
-  <string name="surveyeditor_details_cost_max_area_vertices">จุดยอดของพื้นที่สูงสุด</string>
-  <string name="surveyeditor_details_cost_max_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">นำ %1$s ออก</string>
 

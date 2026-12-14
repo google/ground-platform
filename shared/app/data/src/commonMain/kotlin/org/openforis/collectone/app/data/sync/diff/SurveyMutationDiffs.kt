@@ -29,8 +29,6 @@ import org.openforis.collectone.proto.survey.FormLaunchConfig
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.PeerDataVisibility
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyArea
@@ -49,7 +47,6 @@ internal object SurveyMutationDiffs {
     diffSurveyScalars(old, new, ::emit)
     diffSurveyCollections(old, new, ::emit)
     diffMapConfig(old.map_config, new.map_config, ::emit)
-    diffQuotaLimits(old.quota_limits, new.quota_limits, ::emit)
     diffTranslations(old.translations, new.translations, ::emit)
     return mutations
   }
@@ -289,64 +286,6 @@ internal object SurveyMutationDiffs {
         view = if (prev.view != null || next.view != null) ViewDef() else null,
       )
     return del.takeIf { it != FormDef(form_id = next.form_id) }
-  }
-
-  private fun diffQuotaLimits(
-    old: QuotaLimits?,
-    new: QuotaLimits?,
-    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
-  ) {
-    if (old == new) return
-    when {
-      new == null -> emit(SurveyDef(quota_limits = QuotaLimits()), null)
-      old == null -> emit(null, SurveyDef(quota_limits = new))
-      else -> diffQuotaLimitFields(old, new, emit)
-    }
-  }
-
-  private fun diffQuotaLimitFields(
-    old: QuotaLimits,
-    new: QuotaLimits,
-    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
-  ) {
-    if (old.tier != new.tier) {
-      if (new.tier == QuotaTier.QUOTA_TIER_UNSPECIFIED) {
-        emit(SurveyDef(quota_limits = QuotaLimits(tier = old.tier)), null)
-      } else {
-        emit(null, SurveyDef(quota_limits = QuotaLimits(tier = new.tier)))
-      }
-    }
-    fun intLimit(a: Int, b: Int, build: (Int) -> QuotaLimits) {
-      if (a == b) return
-      if (b == 0) emit(SurveyDef(quota_limits = build(a)), null)
-      else emit(null, SurveyDef(quota_limits = build(b)))
-    }
-    intLimit(old.max_surveys_per_owner, new.max_surveys_per_owner) {
-      QuotaLimits(max_surveys_per_owner = it)
-    }
-    intLimit(old.max_forms_per_survey, new.max_forms_per_survey) {
-      QuotaLimits(max_forms_per_survey = it)
-    }
-    intLimit(old.max_questions_per_form, new.max_questions_per_form) {
-      QuotaLimits(max_questions_per_form = it)
-    }
-    intLimit(old.max_photo_questions_per_form, new.max_photo_questions_per_form) {
-      QuotaLimits(max_photo_questions_per_form = it)
-    }
-    intLimit(old.max_predefined_entities, new.max_predefined_entities) {
-      QuotaLimits(max_predefined_entities = it)
-    }
-    intLimit(old.max_acl_users, new.max_acl_users) { QuotaLimits(max_acl_users = it) }
-    intLimit(old.max_surveys_per_user, new.max_surveys_per_user) {
-      QuotaLimits(max_surveys_per_user = it)
-    }
-    intLimit(old.max_adhoc_entities_per_user, new.max_adhoc_entities_per_user) {
-      QuotaLimits(max_adhoc_entities_per_user = it)
-    }
-    intLimit(old.max_submissions_per_entity_per_user, new.max_submissions_per_entity_per_user) {
-      QuotaLimits(max_submissions_per_entity_per_user = it)
-    }
-    intLimit(old.max_area_vertices, new.max_area_vertices) { QuotaLimits(max_area_vertices = it) }
   }
 
   private fun diffTranslations(

@@ -171,9 +171,7 @@ surveys in it and find them in their list.
 -   **Organization page**: Laid out like the survey editor, with a resizable
     left panel (`OrganizationNavigation.kt`) that switches between
     **Organization details**, **Surveys** (cards like the Surveys page; surveys
-    are created from the Surveys page), **Members**,
-    **Purposes**, **Templates**, **Dictionary**, and—for Managers, under
-    *Governance*—**Cost controls**. Each pane opens with a heading that
+    are created from the Surveys page), and **Members**. Each pane opens with a heading that
     explains what it is for, and the header labels the page as an *Organization*.
     -   **Organization details**: Logo upload, name, description, website, type,
         country, and directory listing. **Type** is an exposed dropdown
@@ -206,16 +204,13 @@ surveys in it and find them in their list.
         with the Form editor's **Save as template**), then the global ones, which
         Managers can **Hide** from the organization's pickers. A global purpose
         whose templates are all hidden is hidden too.
-    -   **Cost controls** (Managers only, under *Governance*): Configure the
-        organization's quota tier and survey/collector limits
-        (`cost/CostControlsPane.kt`).
     -   **Synthetic `"All users"` organization**: Rendered as the platform
         [Admin Panel](#admin-panel-admin) at `/admin` rather than a regular
         organization page.
 
 Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 the `directory` subpackage for the directory's cards and its create dialog, `details` for the
-Details tab, `cost` for the cost tabs,
+Details tab,
 `MobileClientVersionPane.kt` for mobile version
 policy,
 `OrganizationProfileFields.kt` for the Type and Country pickers, and
@@ -235,14 +230,6 @@ the directory, and invites are for platform administrators only).
 
 -   **Platform admins** (`MEMBERS`, default tab): Manage platform administrator
     memberships and invitations.
--   **Global library** (**Purposes**, **Templates**, **Dictionary**): Edit global
-    Purpose Packs, Form templates (using the shared Form editor), and standard
-    concepts.
--   **Cost controls** (`cost/CostControlsPane.kt`): Platform-wide quota tier,
-    survey and collector limits, and **Organization creation policy**
-    (`OrganizationCreationPolicy`: Anyone, Sponsored members, Admins only).
--   **Cost tracking** (`cost/CostTrackingPane.kt`): Platform cost and usage
-    reports and quota violation tracking.
 -   **Mobile app** (`MobileClientVersionPane.kt`): View and update the server's
     `MobileClientVersionPolicy` (`latestVersion`, `minRequiredVersion`, and
     `updateUrl`) via `ClientVersionRepository`.

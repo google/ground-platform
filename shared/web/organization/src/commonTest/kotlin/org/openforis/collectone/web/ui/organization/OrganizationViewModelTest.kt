@@ -28,8 +28,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.web.domain.model.OrganizationRelation
 import org.openforis.collectone.web.domain.model.relationTo
 import org.openforis.collectone.web.resources.Res
@@ -92,120 +90,37 @@ class OrganizationViewModelTest {
   }
 
   @Test
-  fun updateOrganizationQuotaLimits_persistsChanges() {
-    val f = OrganizationTestFixture()
-    val orgId = SampleOrganizationsData.KENYA_FOREST_SERVICE
-    val customLimits =
-      QuotaLimitsConfig(
-        tier = QuotaTier.SPONSORED,
-        maxSurveysPerOwner = 15,
-        maxFormsPerSurvey = 12,
-      )
-    f.viewModel.updateOrganizationQuotaLimits(orgId, customLimits)
-    val updated = f.organization(orgId)
-    assertEquals(QuotaTier.SPONSORED, updated.quotaLimits.tier)
-    assertEquals(15, updated.quotaLimits.maxSurveysPerOwner)
-    assertEquals(12, updated.quotaLimits.maxFormsPerSurvey)
-  }
-
-  @Test
-  fun updateOrganizationCostControls_persistsCreationPolicyOnlyOnAllUsers() {
-    val f = OrganizationTestFixture()
-    val limits = QuotaLimitsConfig(tier = QuotaTier.BASIC, maxSurveysPerOwner = 7)
-
-    f.viewModel.updateOrganizationCostControls(
-      organizationId = SampleOrganizationsData.ALL_USERS,
-      limits = limits,
-      creationPolicy = OrganizationCreationPolicy.SPONSORED_USERS,
-    )
-    assertEquals(
-      OrganizationCreationPolicy.SPONSORED_USERS,
-      f.organization(SampleOrganizationsData.ALL_USERS).organizationCreationPolicy,
-    )
-    assertEquals(
-      7,
-      f.organization(SampleOrganizationsData.ALL_USERS).quotaLimits.maxSurveysPerOwner,
-    )
-
-    f.viewModel.updateOrganizationCostControls(
-      organizationId = SampleOrganizationsData.KENYA_FOREST_SERVICE,
-      limits = limits,
-      creationPolicy = OrganizationCreationPolicy.ADMINS_ONLY,
-    )
-    assertEquals(
-      OrganizationCreationPolicy.ANYONE,
-      f.organization(SampleOrganizationsData.KENYA_FOREST_SERVICE).organizationCreationPolicy,
-    )
-  }
-
-  @Test
   fun canCreateOrganization_respectsPolicyAndBlocksUnauthorizedCreation() {
     val f = OrganizationTestFixture()
     val outsider = "outsider@example.org"
-    val sponsoredMember = "member@example.org"
-    val basicMember = "basic@example.org"
-
-    runTest {
-      f.organizationRepository.createOrganization(
-        organization =
-          Organization(
-            id = "org-sponsored-only",
-            name = "Sponsored Partner",
-            quotaLimits = QuotaLimitsConfig.SPONSORED,
-          ),
-        creatorEmail = sponsoredMember,
-      )
-      f.organizationRepository.createOrganization(
-        organization =
-          Organization(
-            id = "org-basic-only",
-            name = "Community Group",
-            quotaLimits = QuotaLimitsConfig.BASIC,
-          ),
-        creatorEmail = basicMember,
-      )
-    }
 
     // ADMINS_ONLY: only platform admins can create organizations.
-    f.viewModel.updateOrganizationCostControls(
-      organizationId = SampleOrganizationsData.ALL_USERS,
-      limits = QuotaLimitsConfig.BASIC,
-      creationPolicy = OrganizationCreationPolicy.ADMINS_ONLY,
-    )
+    runTest {
+      f.organizationRepository.updateOrganization(SampleOrganizationsData.ALL_USERS) {
+        it.copy(organizationCreationPolicy = OrganizationCreationPolicy.ADMINS_ONLY)
+      }
+    }
     assertTrue(f.uiState.canCreateOrganization)
-    assertFalse(f.uiState.copy(signedInUserEmail = sponsoredMember).canCreateOrganization)
-    assertFalse(f.uiState.copy(signedInUserEmail = basicMember).canCreateOrganization)
-    assertFalse(f.uiState.copy(signedInUserEmail = outsider).canCreateOrganization)
-
-    // SPONSORED_USERS: admins and active members of Sponsored-tier orgs can create organizations.
-    f.viewModel.updateOrganizationCostControls(
-      organizationId = SampleOrganizationsData.ALL_USERS,
-      limits = QuotaLimitsConfig.BASIC,
-      creationPolicy = OrganizationCreationPolicy.SPONSORED_USERS,
-    )
-    assertTrue(f.uiState.canCreateOrganization)
-    assertTrue(f.uiState.copy(signedInUserEmail = sponsoredMember).canCreateOrganization)
-    assertFalse(f.uiState.copy(signedInUserEmail = basicMember).canCreateOrganization)
     assertFalse(f.uiState.copy(signedInUserEmail = outsider).canCreateOrganization)
 
     // ANYONE: any signed-in user can create organizations.
-    f.viewModel.updateOrganizationCostControls(
-      organizationId = SampleOrganizationsData.ALL_USERS,
-      limits = QuotaLimitsConfig.BASIC,
-      creationPolicy = OrganizationCreationPolicy.ANYONE,
-    )
+    runTest {
+      f.organizationRepository.updateOrganization(SampleOrganizationsData.ALL_USERS) {
+        it.copy(organizationCreationPolicy = OrganizationCreationPolicy.ANYONE)
+      }
+    }
     assertTrue(f.uiState.copy(signedInUserEmail = outsider).canCreateOrganization)
 
     // Signed-out users cannot create organizations.
     assertFalse(f.uiState.copy(isSignedIn = false).canCreateOrganization)
 
     // Guard in createOrganization blocks creation when signed-in user is not permitted.
-    f.viewModel.updateOrganizationCostControls(
-      organizationId = SampleOrganizationsData.ALL_USERS,
-      limits = QuotaLimitsConfig.BASIC,
-      creationPolicy = OrganizationCreationPolicy.ADMINS_ONLY,
-    )
-    runTest { f.authRepository.signOut() }
+    runTest {
+      f.organizationRepository.updateOrganization(SampleOrganizationsData.ALL_USERS) {
+        it.copy(organizationCreationPolicy = OrganizationCreationPolicy.ADMINS_ONLY)
+      }
+      f.authRepository.signOut()
+    }
     val countBefore = f.uiState.organizations.size
     f.viewModel.createOrganization("Blocked Org", "", true)
     assertEquals(countBefore, f.uiState.organizations.size)

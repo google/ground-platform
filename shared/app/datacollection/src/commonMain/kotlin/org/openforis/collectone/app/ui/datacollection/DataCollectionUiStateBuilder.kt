@@ -13,14 +13,11 @@
  */
 package org.openforis.collectone.app.ui.datacollection
 
-import org.openforis.collectone.app.domain.model.QuotaAndCostEnforcer
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.repository.SelectionState
 
-// Pure functions behind DataCollectionViewModel: its screen state and the submission quota check.
-// They read only their arguments, so the ViewModel stays a thin state holder and tests call them
-// with plain values.
+// Pure function behind DataCollectionViewModel: builds its screen state from plain values so the
+// ViewModel stays a thin state holder and tests call it directly.
 
 /**
  * The screen state of data collection, built from the local data store's [data], the [session], and
@@ -90,23 +87,3 @@ internal fun buildDataCollectionUiState(
       ),
   )
 }
-
-/**
- * Checks the quotas of [data]'s active survey before a submission is recorded; see
- * [QuotaAndCostEnforcer.checkCanCollectSubmission]. Unlike [DataCollectionData.activeSurvey], this
- * doesn't fall back to the first survey: `null` when the active survey ID names no survey on the
- * device.
- */
-internal fun checkSubmissionQuota(
-  data: DataCollectionData,
-  activeEntityId: String?,
-  wasFormLaunchedWithoutEntity: Boolean,
-): QuotaCheckResult? =
-  QuotaAndCostEnforcer.checkCanCollectSubmission(
-    survey = data.surveys.firstOrNull { it.id == data.activeSurveyId },
-    entities = data.content.entities,
-    organizations = data.organizations,
-    userEmail = data.profile.email,
-    activeEntityId = activeEntityId,
-    wasFormLaunchedWithoutEntity = wasFormLaunchedWithoutEntity,
-  )

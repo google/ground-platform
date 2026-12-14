@@ -15,7 +15,6 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -27,8 +26,6 @@ import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -201,61 +198,6 @@ class WizardDomainTest {
         savedDraft = baseDraft.copy(details = baseDraft.details.copy(surveyArea = null)),
       )
     assertEquals(WizardDraftEdits.NO_SURVEY_AREA_LOCATION, finishedWithoutLocation.location)
-  }
-
-  @Test
-  fun checkWizardSurveyQuota_enforcesOwnerAndDesignQuotas_andExemptsPlatformAdmins() = runNow {
-    val store = seededStore()
-    val organizations = OrganizationRepositoryImpl(store).getOrganizations()
-    val surveys = SurveyRepositoryImpl(store).getSurveys()
-    val useCase = CheckWizardSurveyQuotaUseCase()
-
-    val constrainedOrg =
-      organizations
-        .first { it.id == kfs }
-        .copy(quotaLimits = QuotaLimitsConfig(maxSurveysPerOwner = 1, maxFormsPerSurvey = 1))
-    val orgList = organizations.map { if (it.id == kfs) constrainedOrg else it }
-
-    val blank = SurveyEditorDraft.blank(surveyId = "working-survey")
-    val draft = blank.copy(details = blank.details.copy(organizationId = kfs))
-    val nonAdminOrgs = orgList.map { if (it.isSynthetic) it.copy(members = emptyList()) else it }
-    val ownerExceeded =
-      useCase(
-        draft = draft,
-        organizations = nonAdminOrgs,
-        existingSurveys = surveys,
-        signedInUserEmail = SampleOrganizationsData.SIGNED_IN_EMAIL,
-        workingSurveyId = "working-survey",
-      )
-    assertIs<QuotaCheckResult.Exceeded>(ownerExceeded)
-
-    val allowedForAdmin =
-      useCase(
-        draft = draft,
-        organizations = orgList,
-        existingSurveys = surveys,
-        signedInUserEmail = SampleOrganizationsData.SIGNED_IN_EMAIL,
-        workingSurveyId = "working-survey",
-      )
-    assertEquals(QuotaCheckResult.Allowed, allowedForAdmin)
-
-    val twoFormsDraft =
-      draft.copy(
-        forms =
-          listOf(
-            SurveyEditorForm("f1", EditorForm("id1", "F1", emptyList())),
-            SurveyEditorForm("f2", EditorForm("id2", "F2", emptyList())),
-          )
-      )
-    val designExceeded =
-      useCase(
-        draft = twoFormsDraft,
-        organizations = orgList,
-        existingSurveys = surveys,
-        signedInUserEmail = SampleOrganizationsData.SIGNED_IN_EMAIL,
-        workingSurveyId = "working-survey",
-      )
-    assertIs<QuotaCheckResult.Exceeded>(designExceeded)
   }
 
   @Test

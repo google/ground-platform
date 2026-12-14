@@ -210,7 +210,6 @@ internal class DataMutationApplier(
         emDelete == null
     if (isEntityWholeUpsert) {
       checkBaseVersion(em.base_revision, stored?.revision, "entity $targetId")
-      if (existing.revision == 0L) checkNewEntityQuotas(emUpsert)
     }
     val mutated: EntityRecord =
       when {
@@ -362,7 +361,6 @@ internal class DataMutationApplier(
         smDelete == null
     if (isSubmissionWholeUpsert) {
       checkBaseVersion(sm.base_revision, stored?.revision, "submission $targetId")
-      if (existing.revision == 0L) checkNewSubmissionQuota(smUpsert)
     }
     val updated: SubmissionRecord =
       when {

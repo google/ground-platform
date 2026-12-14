@@ -28,9 +28,6 @@
   <string name="domain_sync_status_failed">Error</string>
   <string name="domain_sync_status_failed_description">Error al subir: toque para reintentar</string>
   <!-- Name of a quota tier (plan). -->
-  <string name="domain_quota_tier_unspecified">Sin especificar</string>
-  <string name="domain_quota_tier_basic">Básico</string>
-  <string name="domain_quota_tier_sponsored">Patrocinado</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">Métrico (ha, m)</string>
   <string name="domain_measurement_unit_system_imperial">Imperial (acres, pies)</string>
@@ -306,57 +303,20 @@
     <item quantity="other">«%1$s» necesita al menos %2$d vértices.</item>
   </plurals>
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
-  <string name="domain_quota_max_surveys_per_owner">Se alcanzó el límite máximo de encuestas por propietario (%1$d de %2$d). Mejore su plan o elimine encuestas antiguas.</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="one">La encuesta contiene %1$d formulario, lo que supera el límite de %2$d del plan %3$s.</item>
     <item quantity="other">La encuesta contiene %1$d formularios, lo que supera el límite de %2$d del plan %3$s.</item>
   </plurals>
   <!-- %1$s: form title; %2$d: number of questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_questions">
-    <item quantity="one">El formulario «%1$s» tiene %2$d pregunta, lo que supera el límite de %3$d.</item>
-    <item quantity="other">El formulario «%1$s» tiene %2$d preguntas, lo que supera el límite de %3$d.</item>
-  </plurals>
   <!-- %1$s: form title; %2$d: number of photo questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_photo_questions">
-    <item quantity="one">El formulario «%1$s» tiene %2$d pregunta de foto, lo que supera el límite de %3$d.</item>
-    <item quantity="other">El formulario «%1$s» tiene %2$d preguntas de foto, lo que supera el límite de %3$d.</item>
-  </plurals>
   <!-- %1$d: number of predefined map features; %2$d: the limit. -->
-  <plurals name="domain_quota_max_predefined_entities">
-    <item quantity="one">La encuesta tiene %1$d elemento predefinido, lo que supera el límite de %2$d.</item>
-    <item quantity="other">La encuesta tiene %1$d elementos predefinidos, lo que supera el límite de %2$d.</item>
-  </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
-  <plurals name="domain_quota_max_area_vertices">
-    <item quantity="one">El área de la encuesta tiene %1$d vértice, lo que supera el límite de %2$d.</item>
-    <item quantity="other">El área de la encuesta tiene %1$d vértices, lo que supera el límite de %2$d.</item>
-  </plurals>
-  <plurals name="domain_quota_max_dataset_polygon_vertices">
-    <item quantity="one">El conjunto de datos «%1$s» tiene un polígono con %2$d vértice, lo que supera el límite de %3$d.</item>
-    <item quantity="other">El conjunto de datos «%1$s» tiene un polígono con %2$d vértices, lo que supera el límite de %3$d.</item>
-  </plurals>
   <!-- %1$d: number of collaborators; %2$d: the limit. -->
-  <plurals name="domain_quota_max_collaborators">
-    <item quantity="one">La lista de control de acceso tiene %1$d colaborador, lo que supera el límite de %2$d.</item>
-    <item quantity="other">La lista de control de acceso tiene %1$d colaboradores, lo que supera el límite de %2$d.</item>
-  </plurals>
   <!-- %1$d: number of surveys; %2$d: the limit. -->
-  <plurals name="domain_quota_max_surveys_per_user">
-    <item quantity="one">El usuario participa en %1$d encuesta activa, lo que supera el límite de %2$d.</item>
-    <item quantity="other">El usuario participa en %1$d encuestas activas, lo que supera el límite de %2$d.</item>
-  </plurals>
   <!-- %1$d: number of map features the user added in the field; %2$d: the limit. -->
-  <plurals name="domain_quota_max_adhoc_entities">
-    <item quantity="one">El usuario creó %1$d elemento en campo, con lo que alcanzó el límite de %2$d.</item>
-    <item quantity="other">El usuario creó %1$d elementos en campo, con lo que alcanzó el límite de %2$d.</item>
-  </plurals>
   <!-- %1$d: number of submissions; %2$d: the limit. -->
-  <plurals name="domain_quota_max_submissions_per_entity">
-    <item quantity="one">El usuario registró %1$d envío para este elemento, con lo que alcanzó el límite de %2$d.</item>
-    <item quantity="other">El usuario registró %1$d envíos para este elemento, con lo que alcanzó el límite de %2$d.</item>
-  </plurals>
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">Se creó el nuevo elemento «%1$s» mediante save_to (✓ Completado)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->

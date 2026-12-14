@@ -19,7 +19,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.survey.EntityDatasetDef
 import org.openforis.collectone.proto.survey.FormLaunchConfig
 import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.QuotaLimits
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -59,8 +58,8 @@ public object SurveyMutations {
   }
 
   /**
-   * Clears what [delete] marks on [survey]. An empty sub-message (`QuotaLimits()`, `MapConfig()`, a
-   * translation catalog without languages) clears the whole field; one with fields set recurses.
+   * Clears what [delete] marks on [survey]. An empty sub-message (`MapConfig()`, a translation
+   * catalog without languages) clears the whole field; one with fields set recurses.
    */
   // Flat field-by-field delete mask mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
@@ -83,15 +82,6 @@ public object SurveyMutations {
     if (delete.entity_count != 0) s = s.copy(entity_count = 0)
     if (delete.primary_form_id.isNotEmpty()) s = s.copy(primary_form_id = "")
     if (delete.trash_time != null) s = s.copy(trash_time = null)
-    if (delete.quota_limits != null) {
-      val q = delete.quota_limits
-      s =
-        if (q == QuotaLimits()) s.copy(quota_limits = null)
-        else
-          s.copy(
-            quota_limits = s.quota_limits?.let { QuotaLimitsMutations.applyQuotaDelete(it, q) }
-          )
-    }
     if (delete.xforms_xml_by_form_id.isNotEmpty()) {
       s =
         s.copy(xforms_xml_by_form_id = s.xforms_xml_by_form_id - delete.xforms_xml_by_form_id.keys)
@@ -193,14 +183,6 @@ public object SurveyMutations {
     }
     if (upsert.xforms_xml_by_form_id.isNotEmpty()) {
       s = s.copy(xforms_xml_by_form_id = s.xforms_xml_by_form_id + upsert.xforms_xml_by_form_id)
-    }
-    if (upsert.quota_limits != null) {
-      s =
-        s.copy(
-          quota_limits =
-            s.quota_limits?.let { QuotaLimitsMutations.mergeQuotaLimits(it, upsert.quota_limits) }
-              ?: upsert.quota_limits
-        )
     }
     if (upsert.translations != null) {
       s =

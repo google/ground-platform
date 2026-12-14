@@ -43,8 +43,6 @@ import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.OrganizationRole
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -538,36 +536,6 @@ open class AuthorizationTest {
         )
       }
 
-    // Create a Basic-tier organization with a basic-only member.
-    val basicOnlyCaller = caller("uid-basic-only", "basic.only@example.org")
-    asCaller(ADMIN) {
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = "00000019-1111-5000-8000-000000000001",
-          mutations =
-            listOf(
-              OrganizationMutation(
-                upsert =
-                  Organization(
-                    organization_id = "00000019-1111-5000-8000-000000000001",
-                    name = "Basic Community",
-                    quota_limits = QuotaLimits(tier = QuotaTier.BASIC),
-                    members =
-                      listOf(
-                        OrganizationMember(
-                          user_id = basicOnlyCaller.userId,
-                          email = basicOnlyCaller.email,
-                          role = OrganizationRole.MEMBER,
-                          status = MembershipStatus.ACTIVE,
-                        )
-                      ),
-                  )
-              )
-            ),
-        )
-      )
-    }
-
     // 1. ADMINS_ONLY: only admins can create organizations; non-admins can read policy without
     // seeing admin emails.
     setPolicy(OrganizationCreationPolicy.ADMINS_ONLY)
@@ -586,23 +554,9 @@ open class AuthorizationTest {
 
     assertDenied(OUTSIDER) { createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000010") }
     assertDenied(COLLECTOR) { createOrgAs(COLLECTOR, "00000019-1111-5000-8000-000000000011") }
-    assertDenied(basicOnlyCaller) {
-      createOrgAs(basicOnlyCaller, "00000019-1111-5000-8000-000000000012")
-    }
     createOrgAs(ADMIN, "00000019-1111-5000-8000-000000000013")
 
-    // 2. SPONSORED_USERS: admins and active members of Sponsored-tier orgs (like COLLECTOR in KFS)
-    // can create organizations; outsiders and Basic-tier-only members cannot.
-    setPolicy(OrganizationCreationPolicy.SPONSORED_USERS)
-    assertDenied(OUTSIDER) { createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000020") }
-    assertDenied(basicOnlyCaller) {
-      createOrgAs(basicOnlyCaller, "00000019-1111-5000-8000-000000000021")
-    }
-    assertDenied(KFS_INVITEE) { createOrgAs(KFS_INVITEE, "00000019-1111-5000-8000-000000000022") }
-    createOrgAs(COLLECTOR, "00000019-1111-5000-8000-000000000023")
-    createOrgAs(ADMIN, "00000019-1111-5000-8000-000000000024")
-
-    // 3. ANYONE: outsiders can create organizations again.
+    // 2. ANYONE: outsiders can create organizations again.
     setPolicy(OrganizationCreationPolicy.ANYONE)
     createOrgAs(OUTSIDER, "00000019-1111-5000-8000-000000000030")
   }

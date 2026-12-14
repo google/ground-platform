@@ -24,15 +24,10 @@ import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.QuotaLimits
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -40,7 +35,6 @@ import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.service.ServiceTestSeed.DATASET
-import org.openforis.collectone.server.service.ServiceTestSeed.ORGANIZATION
 import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
 
 /**
@@ -250,53 +244,5 @@ open class SurveyLifecycleTest {
     mutateSurvey(SurveyMutation(upsert = SurveyDef(title = "Reopened title")))
 
     assertEquals("Reopened title", savedSurvey()?.title)
-  }
-
-  /** Creates a two-form survey, then lowers its organization's form quota to one. */
-  private suspend fun createSurveyOverItsFormQuota(): String {
-    val surveyId = testId("survey-over-quota")
-    mutateSurvey(
-      SurveyMutation(
-        upsert =
-          SurveyDef(
-            survey_id = surveyId,
-            organization_id = ORGANIZATION,
-            title = "Legacy multi-form survey",
-            forms = listOf(FormDef(form_id = "f1"), FormDef(form_id = "f2")),
-          )
-      ),
-      surveyId = surveyId,
-    )
-    backend.MutateOrganization(
-      MutateOrganizationRequest(
-        organization_id = ORGANIZATION,
-        mutations =
-          listOf(
-            OrganizationMutation(
-              upsert = Organization(quota_limits = QuotaLimits(max_forms_per_survey = 1))
-            )
-          ),
-      )
-    )
-    return surveyId
-  }
-
-  @Test
-  fun overQuotaSurvey_canBeClosed() = devTest {
-    val surveyId = createSurveyOverItsFormQuota()
-
-    closeSurvey(surveyId)
-
-    assertEquals(SurveyState.CLOSED, savedSurvey(surveyId)?.state)
-  }
-
-  @Test
-  fun overQuotaClosedSurvey_canSwitchToDraft() = devTest {
-    val surveyId = createSurveyOverItsFormQuota()
-    closeSurvey(surveyId)
-
-    setState(SurveyState.DRAFT, surveyId = surveyId)
-
-    assertEquals(SurveyState.DRAFT, savedSurvey(surveyId)?.state)
   }
 }

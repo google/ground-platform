@@ -35,7 +35,6 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.domain.error.DomainError
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
@@ -173,7 +172,7 @@ class CreateSurveyWizardViewModelUnitTest {
   }
 
   @Test
-  fun unfinishedDraftAndQuotaAndCancel_areHandledCleanly() {
+  fun unfinishedDraftAndCancel_areHandledCleanly() {
     val store = seededStore()
     val f = Fixture(store)
     val wizard = f.wizard
@@ -185,14 +184,6 @@ class CreateSurveyWizardViewModelUnitTest {
 
     wizard.updateTitle("Coop Survey")
     wizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
-    f.surveyEditor.updateDetails {
-      it.copy(quotaLimits = QuotaLimitsConfig(maxQuestionsPerForm = 1))
-    }
-    wizard.finishWizard()
-    assertNotNull(wizard.uiState.value.progress.importErrorMessage)
-
-    // Remove the per-survey question cap so openInSurveyEditor succeeds.
-    f.surveyEditor.updateDetails { it.copy(quotaLimits = QuotaLimitsConfig()) }
     wizard.openInSurveyEditor()
     assertIs<CreateSurveyWizardEvent.OpenSurveyEditor>(f.events.last())
 

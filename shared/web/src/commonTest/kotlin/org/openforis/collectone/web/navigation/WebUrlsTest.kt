@@ -40,9 +40,9 @@ class WebUrlsTest {
         CreateSurveyRoute(organizationId = "org-kfs", step = "sharing"),
         OrganizationsRoute,
         OrganizationRoute("org-kfs"),
-        OrganizationRoute("org-kfs", tab = "cost-controls"),
+        OrganizationRoute("org-kfs", tab = "members"),
         AdminRoute(),
-        AdminRoute(tab = "cost-controls"),
+        AdminRoute(tab = "mobile-app"),
       )
 
     for (route in routes) {

@@ -32,10 +32,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.service.ServiceTestSeed.DATASET
 import org.openforis.collectone.server.service.ServiceTestSeed.ENTITY_A
@@ -413,37 +409,6 @@ open class DataServiceImplTest {
       }
 
     assertEquals(Status.Code.INVALID_ARGUMENT, error.status.code)
-  }
-
-  @Test
-  fun mutateData_beyondTheSubmissionsPerEntityQuota_failsWithResourceExhausted() = devTest {
-    val survey = backend.GetSurvey(GetSurveyRequest(survey_id = SURVEY)).survey!!
-    backend.MutateSurvey(
-      MutateSurveyRequest(
-        survey_id = SURVEY,
-        mutations =
-          listOf(
-            SurveyMutation(
-              upsert =
-                survey.copy(quota_limits = QuotaLimits(max_submissions_per_entity_per_user = 1))
-            )
-          ),
-      )
-    )
-    val entity = testId("entity-quota")
-    createSubmission(testId("submission-first"), entity, collectorEmail = "collector@example.org")
-
-    val error =
-      assertFailsWith<StatusException> {
-        createSubmission(
-          testId("submission-second"),
-          entity,
-          collectorEmail = "collector@example.org",
-        )
-      }
-
-    assertEquals(Status.Code.RESOURCE_EXHAUSTED, error.status.code)
-    assertTrue(error.message!!.contains("Submission quota exceeded"))
   }
 
   @Test

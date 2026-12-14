@@ -28,9 +28,6 @@
   <string name="domain_sync_status_failed">ລົ້ມເຫຼວ</string>
   <string name="domain_sync_status_failed_description">ອັບໂຫຼດລົ້ມເຫຼວ — ແຕະເພື່ອລອງໃໝ່</string>
   <!-- Name of a quota tier (plan). -->
-  <string name="domain_quota_tier_unspecified">ບໍ່ໄດ້ລະບຸ</string>
-  <string name="domain_quota_tier_basic">ພື້ນຖານ</string>
-  <string name="domain_quota_tier_sponsored">ໄດ້ຮັບການສະໜັບສະໜູນ</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">ເມັດຕຣິກ (ha, m)</string>
   <string name="domain_measurement_unit_system_imperial">ອິມພີເຣຍວ (acres, ft)</string>
@@ -305,47 +302,19 @@
     <item quantity="other">"%1$s" ຕ້ອງມີຢ່າງໜ້ອຍ %2$d ຈຸດຍອດ.</item>
   </plurals>
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
-  <string name="domain_quota_max_surveys_per_owner">ຮອດຂີດຈຳກັດຈຳນວນແບບສຳຫຼວດສູງສຸດຕໍ່ເຈົ້າຂອງແລ້ວ (%1$d ຈາກ %2$d). ອັບເກຣດລະດັບ ຫຼື ລຶບແບບສຳຫຼວດເກົ່າ.</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">ແບບສຳຫຼວດມີ %1$d ແບບຟອມ ເກີນຂີດຈຳກັດ %2$d ສຳລັບລະດັບ %3$s.</item>
   </plurals>
   <!-- %1$s: form title; %2$d: number of questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_questions">
-    <item quantity="other">ແບບຟອມ "%1$s" ມີ %2$d ຄຳຖາມ ເກີນຂີດຈຳກັດ %3$d.</item>
-  </plurals>
   <!-- %1$s: form title; %2$d: number of photo questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_photo_questions">
-    <item quantity="other">ແບບຟອມ "%1$s" ມີ %2$d ຄຳຖາມຮູບພາບ ເກີນຂີດຈຳກັດ %3$d.</item>
-  </plurals>
   <!-- %1$d: number of predefined map features; %2$d: the limit. -->
-  <plurals name="domain_quota_max_predefined_entities">
-    <item quantity="other">ແບບສຳຫຼວດມີ %1$d ອົງປະກອບແຜນທີ່ທີ່ກຳນົດໄວ້ລ່ວງໜ້າ ເກີນຂີດຈຳກັດ %2$d.</item>
-  </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
-  <plurals name="domain_quota_max_area_vertices">
-    <item quantity="other">ພື້ນທີ່ແບບສຳຫຼວດມີ %1$d ຈຸດຍອດ ເກີນຂີດຈຳກັດ %2$d.</item>
-  </plurals>
-  <plurals name="domain_quota_max_dataset_polygon_vertices">
-    <item quantity="other">ຊຸດຂໍ້ມູນ "%1$s" ມີຮູບຫຼາຍແຈທີ່ມີ %2$d ຈຸດຍອດ ເກີນຂີດຈຳກັດ %3$d.</item>
-  </plurals>
   <!-- %1$d: number of collaborators; %2$d: the limit. -->
-  <plurals name="domain_quota_max_collaborators">
-    <item quantity="other">ລາຍການຄວບຄຸມການເຂົ້າເຖິງມີ %1$d ຜູ້ຮ່ວມງານ ເກີນຂີດຈຳກັດ %2$d.</item>
-  </plurals>
   <!-- %1$d: number of surveys; %2$d: the limit. -->
-  <plurals name="domain_quota_max_surveys_per_user">
-    <item quantity="other">ຜູ້ໃຊ້ເຄື່ອນໄຫວຢູ່ໃນ %1$d ແບບສຳຫຼວດ ເກີນຂີດຈຳກັດ %2$d.</item>
-  </plurals>
   <!-- %1$d: number of map features the user added in the field; %2$d: the limit. -->
-  <plurals name="domain_quota_max_adhoc_entities">
-    <item quantity="other">ຜູ້ໃຊ້ໄດ້ສ້າງ %1$d ອົງປະກອບແຜນທີ່ໃນພາກສະໜາມ ຮອດຂີດຈຳກັດ %2$d ແລ້ວ.</item>
-  </plurals>
   <!-- %1$d: number of submissions; %2$d: the limit. -->
-  <plurals name="domain_quota_max_submissions_per_entity">
-    <item quantity="other">ຜູ້ໃຊ້ໄດ້ບັນທຶກ %1$d ການສົ່ງຂໍ້ມູນສຳລັບອົງປະກອບນີ້ ຮອດຂີດຈຳກັດ %2$d ແລ້ວ.</item>
-  </plurals>
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">ສ້າງອົງປະກອບໃໝ່ "%1$s" ຜ່ານ save_to ແລ້ວ (✓ ສຳເລັດແລ້ວ)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->

@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
@@ -88,18 +87,6 @@ class DomainEnumLabelsEnglishTest {
         SyncStatus.FAILED to "Upload failed — tap to retry",
       ),
       { it.descriptionRes },
-    )
-  }
-
-  @Test
-  fun quotaTier_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        QuotaTier.UNSPECIFIED to "Unspecified",
-        QuotaTier.BASIC to "Basic",
-        QuotaTier.SPONSORED to "Sponsored",
-      ),
-      { it.labelRes },
     )
   }
 

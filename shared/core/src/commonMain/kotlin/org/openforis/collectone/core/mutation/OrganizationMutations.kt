@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.OrganizationType
-import org.openforis.collectone.proto.survey.QuotaLimits
 
 /** Applies sparse `Organization` `delete` and `upsert` masks. */
 public object OrganizationMutations {
@@ -38,15 +37,6 @@ public object OrganizationMutations {
   @Suppress("CyclomaticComplexMethod")
   public fun applyDelete(org: Organization, delete: Organization): Organization {
     var o = applyScalarDeletes(org, delete)
-    if (delete.quota_limits != null) {
-      val q = delete.quota_limits
-      o =
-        if (q == QuotaLimits()) o.copy(quota_limits = null)
-        else
-          o.copy(
-            quota_limits = o.quota_limits?.let { QuotaLimitsMutations.applyQuotaDelete(it, q) }
-          )
-    }
     if (delete.members.isNotEmpty()) {
       o =
         o.copy(
@@ -127,14 +117,6 @@ public object OrganizationMutations {
         OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
     ) {
       o = o.copy(organization_creation_policy = upsert.organization_creation_policy)
-    }
-    if (upsert.quota_limits != null) {
-      o =
-        o.copy(
-          quota_limits =
-            o.quota_limits?.let { QuotaLimitsMutations.mergeQuotaLimits(it, upsert.quota_limits) }
-              ?: upsert.quota_limits
-        )
     }
     if (upsert.members.isNotEmpty()) {
       o =

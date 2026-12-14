@@ -174,38 +174,13 @@
   <string name="surveyeditor_details_organization_missing">This organization no longer exists. Choose another one or make the survey personal.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Dismiss</string>
-  <string name="surveyeditor_details_cost_title">Cost &amp; quota controls</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
-  <plurals name="surveyeditor_details_cost_forms">
-    <item quantity="one">%1$d form</item>
-    <item quantity="other">%1$d forms</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of questions. -->
-  <plurals name="surveyeditor_details_cost_questions">
-    <item quantity="one">%1$d question</item>
-    <item quantity="other">%1$d questions</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->
-  <plurals name="surveyeditor_details_cost_predefined">
-    <item quantity="one">%1$d predefined</item>
-    <item quantity="other">%1$d predefined</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <string name="surveyeditor_details_cost_tier_override">Tier override:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
-  <string name="surveyeditor_details_cost_tier_inherit">Inherit</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_basic">Basic</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_sponsored">Sponsored</string>
-  <string name="surveyeditor_details_cost_hide_limits">Hide fine-grained resource limits</string>
-  <string name="surveyeditor_details_cost_customize_limits">Customize fine-grained resource limits</string>
-  <string name="surveyeditor_details_cost_max_forms">Max forms</string>
-  <string name="surveyeditor_details_cost_max_questions_per_form">Max questions / form</string>
-  <string name="surveyeditor_details_cost_max_photo_questions_per_form">Max photo questions / form</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Max predefined features</string>
-  <string name="surveyeditor_details_cost_max_area_vertices">Max area vertices</string>
-  <string name="surveyeditor_details_cost_max_acl_collaborators">Max ACL collaborators</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Remove %1$s</string>
 

@@ -13,30 +13,11 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.QuotaAndCostEnforcer
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 
-/**
- * Saves the edits of a survey draft as the survey's design. The quota check is separate from the
- * write, so callers can refuse a design before they start saving.
- */
+/** Saves the edits of a survey draft as the survey's design. */
 class SaveSurveyDraftUseCase(private val surveyEditorRepository: SurveyEditorRepository) {
-  /**
-   * Whether [draft]'s design stays within the quota limits that apply to it: its own, those of its
-   * organization among [organizations], and the platform-wide ones the synthetic organization
-   * holds.
-   */
-  fun checkQuota(draft: SurveyEditorDraft, organizations: List<Organization>): QuotaCheckResult =
-    QuotaAndCostEnforcer.checkSurveyDesign(
-      draft = draft,
-      organization =
-        draft.details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } },
-      globalLimits = organizations.firstOrNull { it.isSynthetic }?.quotaLimits,
-    )
-
   /**
    * Stores [draft] as survey [surveyId]'s design, replacing [previous] (the design the edits
    * started from), and drops the survey's stored working copy.

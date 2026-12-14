@@ -169,35 +169,13 @@
   <string name="surveyeditor_details_organization_missing">Tổ chức này không còn tồn tại. Hãy chọn tổ chức khác hoặc chuyển khảo sát thành khảo sát cá nhân.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Đóng lại</string>
-  <string name="surveyeditor_details_cost_title">Kiểm soát chi phí và hạn mức</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
-  <plurals name="surveyeditor_details_cost_forms">
-    <item quantity="other">%1$d biểu mẫu</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of questions. -->
-  <plurals name="surveyeditor_details_cost_questions">
-    <item quantity="other">%1$d câu hỏi</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->
-  <plurals name="surveyeditor_details_cost_predefined">
-    <item quantity="other">%1$d mục định sẵn</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <string name="surveyeditor_details_cost_tier_override">Ghi đè cấp:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
-  <string name="surveyeditor_details_cost_tier_inherit">Kế thừa</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_basic">Cơ bản</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_sponsored">Được tài trợ</string>
-  <string name="surveyeditor_details_cost_hide_limits">Ẩn giới hạn tài nguyên chi tiết</string>
-  <string name="surveyeditor_details_cost_customize_limits">Tùy chỉnh giới hạn tài nguyên chi tiết</string>
-  <string name="surveyeditor_details_cost_max_forms">Số biểu mẫu tối đa</string>
-  <string name="surveyeditor_details_cost_max_questions_per_form">Số câu hỏi tối đa / biểu mẫu</string>
-  <string name="surveyeditor_details_cost_max_photo_questions_per_form">Số câu hỏi ảnh tối đa / biểu mẫu</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Số đối tượng định sẵn tối đa</string>
-  <string name="surveyeditor_details_cost_max_area_vertices">Số đỉnh khu vực tối đa</string>
-  <string name="surveyeditor_details_cost_max_acl_collaborators">Số cộng tác viên ACL tối đa</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Gỡ bỏ %1$s</string>
 

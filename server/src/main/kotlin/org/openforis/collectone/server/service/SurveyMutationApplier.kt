@@ -97,45 +97,8 @@ internal class SurveyMutationApplier(
     assignToCreator()
     checkNotClosed()
     checkOrganizationMembership()
-    if (shouldCheckDesignQuotas()) {
-      val owner = target.owner_id.ifBlank { saved.owner_id.ifBlank { acl.owner_id } }
-      tx.checkSurveyDesignQuotas(
-        surveyId = surveyId,
-        design = target,
-        owner = owner,
-        ownerEmail = ownerEmail(owner),
-        acl = acl,
-        isNewSurvey = isNewSurvey,
-        exemptFromSurveysPerOwner = isAuthenticatedAdmin(),
-      )
-    }
     return write()
   }
-
-  /**
-   * The normalized email of the survey's [owner], so surveys owned by that person count toward
-   * their quota whether they were stored under their user ID or their email: an email-shaped owner
-   * ID, the ACL's owner, or the verified email of the caller creating the survey.
-   */
-  private fun ownerEmail(owner: String): String {
-    val stored =
-      listOf(owner, target.owner_id, saved.owner_id, acl.owner_id).firstOrNull { '@' in it }
-    if (stored != null) return stored.trim().lowercase()
-    val creator = caller?.takeUnless { it.isDefault } ?: return ""
-    return if (creator.emailVerified && (owner.isBlank() || owner == creator.userId)) {
-      creator.normalizedEmail
-    } else {
-      ""
-    }
-  }
-
-  /**
-   * Whether the caller is a signed-in administrator, who may own any number of surveys. The
-   * development fallback user and calls without a caller don't count, so quotas still apply to
-   * them.
-   */
-  private fun isAuthenticatedAdmin(): Boolean =
-    caller != null && !caller.isDefault && Access(tx, caller).isAdmin
 
   private fun checkRequest() {
     require(toApply.none { it.acl_upsert?.default_role == Role.SURVEY_ORGANIZER }) {
@@ -270,26 +233,6 @@ internal class SurveyMutationApplier(
         throw Access.denied("organization $newOrgId")
       }
     }
-  }
-
-  /**
-   * Design quotas apply to surveys that can still change: not deleted, closed, archived, or in
-   * Trash, and not to requests that only discard a working copy or switch to draft.
-   */
-  private fun shouldCheckDesignQuotas(): Boolean {
-    val existing = existingSaved
-    val isSwitchToDraftWithoutDesignChanges =
-      existing != null &&
-        !request.working_copy &&
-        saved.state == SurveyState.DRAFT &&
-        acl == existingAcl &&
-        !savedContentChanged(existing)
-    return saved.state != SurveyState.DELETED &&
-      saved.state != SurveyState.CLOSED &&
-      saved.state != SurveyState.ARCHIVED &&
-      saved.trash_time == null &&
-      !isDiscardOnly &&
-      !isSwitchToDraftWithoutDesignChanges
   }
 
   /**

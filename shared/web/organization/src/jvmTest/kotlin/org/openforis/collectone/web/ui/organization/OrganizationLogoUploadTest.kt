@@ -199,11 +199,6 @@ class OrganizationLogoUploadTest {
       onUpdateDetails(logoUrl)
     }
 
-    override fun updateOrganizationQuotaLimits(
-      organizationId: String,
-      limits: org.openforis.collectone.app.domain.model.QuotaLimitsConfig,
-    ) = Unit
-
     override fun deleteOrganization(organizationId: String) = Unit
   }
 

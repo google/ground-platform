@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.wizard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -31,12 +30,7 @@ import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.RecordFolds
 import org.openforis.collectone.app.di.AppDataHolder
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.resources.Res as AppRes
-import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_owner
-import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.ui.WebAppState
@@ -45,56 +39,6 @@ import org.openforis.collectone.web.ui.surveyEditor
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
 class CreateSurveyWizardPersistenceAndFinishTest {
-  @Test
-  fun finishWizard_whenSurveyCreationLimitExceeded_abortsAndShowsErrorMessage() {
-    // Local data only, so the edits below aren't replaced by the sample service's view.
-    val dataHolder = AppDataHolder(localStore = seededStore())
-    runDirect {
-      dataHolder.localStore.transaction {
-        updateOrganization(Organization.ALL_USERS_ID) { org ->
-          val currentLimits = org.quotaLimits
-          org.copy(
-            quotaLimits = currentLimits.copy(maxSurveysPerOwner = 1),
-            // The sample user is a platform admin, who isn't limited; make them a regular user.
-            members = org.members.map { it.copy(role = OrganizationRole.MEMBER) },
-          )
-        }
-      }
-    }
-    val state = WebAppState(dataHolder = dataHolder)
-    state.createSurveyWizard.startWizard(null)
-    val wizard = state.createSurveyWizard
-    wizard.updateTitle("Survey Exceeding Limits")
-    wizard.finishWizard()
-    val ui = wizard.uiState.value
-    assertEquals(
-      AppRes.string.domain_quota_max_surveys_per_owner,
-      assertIs<UiText.Resource>(ui.progress.importErrorMessage).resource,
-    )
-  }
-
-  @Test
-  fun finishWizard_platformAdminPastTheSurveyLimit_createsTheSurvey() {
-    val dataHolder = sampleDataHolder()
-    runDirect {
-      dataHolder.organizationRepository.updateOrganization(Organization.ALL_USERS_ID) { org ->
-        val currentLimits = org.quotaLimits
-        org.copy(quotaLimits = currentLimits.copy(maxSurveysPerOwner = 1))
-      }
-    }
-    val state = WebAppState(dataHolder = dataHolder)
-    state.createSurveyWizard.startWizard(null)
-    val wizard = state.createSurveyWizard
-    val surveyId = wizard.uiState.value.progress.workingSurveyId
-    wizard.updateTitle("Admin Survey Past The Limit")
-    wizard.finishWizard()
-
-    assertNull(wizard.uiState.value.progress.importErrorMessage)
-    val created =
-      state.viewModels.dashboardSurveys.uiState.value.surveys.first { it.id == surveyId }
-    assertEquals("Admin Survey Past The Limit", created.title)
-  }
-
   private fun withSyncEngineDataHolder(block: (AppDataHolder) -> Unit) {
     val service = SeedUserDataService()
     val dataHolder =

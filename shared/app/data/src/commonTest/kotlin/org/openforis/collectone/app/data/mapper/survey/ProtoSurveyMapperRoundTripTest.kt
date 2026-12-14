@@ -21,8 +21,6 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MapThumbnailTheme
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
@@ -118,7 +116,6 @@ class ProtoSurveyMapperRoundTripTest {
       peerDataVisibility = PeerDataVisibility.OWN_ONLY,
       collectorConsentRequired = true,
       collectorConsentText = "I agree to share my data.",
-      quotaLimits = QuotaLimitsConfig(tier = QuotaTier.BASIC, maxFormsPerSurvey = 5),
       defaultRole = CollaboratorRole.VIEWER,
     )
 

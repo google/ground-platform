@@ -110,7 +110,6 @@ internal fun SurveyDetailsPane(
       )
       SurveyStatusSection(uiState = uiState, issueCount = issueCount, actions = lifecycleActions)
       OrganizationSection(uiState = uiState, actions = detailsActions)
-      CostAndQuotaSection(uiState = uiState, actions = detailsActions)
       LanguageSelectorSection(uiState = uiState, actions = detailsActions)
       SurveyAreaSection(
         uiState = uiState,

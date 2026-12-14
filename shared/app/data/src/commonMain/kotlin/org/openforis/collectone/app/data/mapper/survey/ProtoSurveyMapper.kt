@@ -99,10 +99,6 @@ object ProtoSurveyMapper {
         thumbnail_theme = survey.thumbnailTheme.name,
         entity_count = survey.entityCount,
         primary_form_id = config?.primaryForm?.proto?.form_id.orEmpty(),
-        quota_limits =
-          ProtoOrganizationMapper.quotaLimitsToProto(
-            editorDraft?.details?.quotaLimits ?: survey.quotaLimits
-          ),
       )
 
     return surveyDef to surveyAclToProto(survey, config, editorDraft, commitTimestamp)

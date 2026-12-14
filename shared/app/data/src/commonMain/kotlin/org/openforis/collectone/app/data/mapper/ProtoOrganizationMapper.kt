@@ -22,8 +22,6 @@ import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.proto.survey.CachedProfile as CachedProfileProto
 import org.openforis.collectone.proto.survey.MembershipStatus as MembershipStatusProto
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
@@ -31,8 +29,6 @@ import org.openforis.collectone.proto.survey.OrganizationCreationPolicy as Organ
 import org.openforis.collectone.proto.survey.OrganizationMember as OrganizationMemberProto
 import org.openforis.collectone.proto.survey.OrganizationRole as OrganizationRoleProto
 import org.openforis.collectone.proto.survey.OrganizationType as OrganizationTypeProto
-import org.openforis.collectone.proto.survey.QuotaLimits as QuotaLimitsProto
-import org.openforis.collectone.proto.survey.QuotaTier as QuotaTierProto
 
 /**
  * Bidirectional mapper between Wire-generated organization and library Protocol Buffer messages
@@ -71,7 +67,6 @@ object ProtoOrganizationMapper {
           null -> OrganizationTypeProto.ORGANIZATION_TYPE_UNSPECIFIED
         },
       country_code = org.countryCode.orEmpty(),
-      quota_limits = quotaLimitsToProto(org.quotaLimits),
       organization_creation_policy =
         if (org.isSynthetic) organizationCreationPolicyToProto(org.organizationCreationPolicy)
         else OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED,
@@ -104,7 +99,6 @@ object ProtoOrganizationMapper {
         },
       countryCode = proto.country_code.takeIf { it.isNotBlank() },
       isSynthetic = isSynthetic,
-      quotaLimits = quotaLimitsFromProto(proto.quota_limits),
       organizationCreationPolicy =
         organizationCreationPolicyFromProto(proto.organization_creation_policy),
     )
@@ -162,16 +156,11 @@ object ProtoOrganizationMapper {
       cachedOn = formatInstantDateOrIso(proto.cached_on),
     )
 
-  // ---------------------------------------------------------------------------
-  // QuotaLimits ↔ QuotaLimitsProto
-  // ---------------------------------------------------------------------------
-
   fun organizationCreationPolicyToProto(
     policy: OrganizationCreationPolicy
   ): OrganizationCreationPolicyProto =
     when (policy) {
       OrganizationCreationPolicy.ADMINS_ONLY -> OrganizationCreationPolicyProto.ADMINS_ONLY
-      OrganizationCreationPolicy.SPONSORED_USERS -> OrganizationCreationPolicyProto.SPONSORED_USERS
       OrganizationCreationPolicy.ANYONE ->
         OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
     }
@@ -181,55 +170,8 @@ object ProtoOrganizationMapper {
   ): OrganizationCreationPolicy =
     when (proto) {
       OrganizationCreationPolicyProto.ADMINS_ONLY -> OrganizationCreationPolicy.ADMINS_ONLY
-      OrganizationCreationPolicyProto.SPONSORED_USERS -> OrganizationCreationPolicy.SPONSORED_USERS
       OrganizationCreationPolicyProto.ANYONE,
       OrganizationCreationPolicyProto.ORGANIZATION_CREATION_POLICY_UNSPECIFIED,
       null -> OrganizationCreationPolicy.ANYONE
     }
-
-  fun quotaTierToProto(tier: QuotaTier): QuotaTierProto =
-    when (tier) {
-      QuotaTier.BASIC -> QuotaTierProto.BASIC
-      QuotaTier.SPONSORED -> QuotaTierProto.SPONSORED
-      QuotaTier.UNSPECIFIED -> QuotaTierProto.QUOTA_TIER_UNSPECIFIED
-    }
-
-  fun quotaTierFromProto(proto: QuotaTierProto?): QuotaTier =
-    when (proto) {
-      QuotaTierProto.BASIC -> QuotaTier.BASIC
-      QuotaTierProto.SPONSORED -> QuotaTier.SPONSORED
-      else -> QuotaTier.UNSPECIFIED
-    }
-
-  fun quotaLimitsToProto(limits: QuotaLimitsConfig): QuotaLimitsProto =
-    QuotaLimitsProto(
-      tier = quotaTierToProto(limits.tier),
-      max_surveys_per_owner = limits.maxSurveysPerOwner,
-      max_forms_per_survey = limits.maxFormsPerSurvey,
-      max_questions_per_form = limits.maxQuestionsPerForm,
-      max_photo_questions_per_form = limits.maxPhotoQuestionsPerForm,
-      max_predefined_entities = limits.maxPredefinedEntities,
-      max_acl_users = limits.maxAclUsers,
-      max_surveys_per_user = limits.maxSurveysPerUser,
-      max_adhoc_entities_per_user = limits.maxAdhocEntitiesPerUser,
-      max_submissions_per_entity_per_user = limits.maxSubmissionsPerEntityPerUser,
-      max_area_vertices = limits.maxAreaVertices,
-    )
-
-  fun quotaLimitsFromProto(proto: QuotaLimitsProto?): QuotaLimitsConfig {
-    if (proto == null) return QuotaLimitsConfig()
-    return QuotaLimitsConfig(
-      tier = quotaTierFromProto(proto.tier),
-      maxSurveysPerOwner = proto.max_surveys_per_owner,
-      maxFormsPerSurvey = proto.max_forms_per_survey,
-      maxQuestionsPerForm = proto.max_questions_per_form,
-      maxPhotoQuestionsPerForm = proto.max_photo_questions_per_form,
-      maxPredefinedEntities = proto.max_predefined_entities,
-      maxAclUsers = proto.max_acl_users,
-      maxSurveysPerUser = proto.max_surveys_per_user,
-      maxAdhocEntitiesPerUser = proto.max_adhoc_entities_per_user,
-      maxSubmissionsPerEntityPerUser = proto.max_submissions_per_entity_per_user,
-      maxAreaVertices = proto.max_area_vertices,
-    )
-  }
 }

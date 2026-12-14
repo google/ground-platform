@@ -94,12 +94,8 @@
   <string name="org_tab_surveys">Pesquisas</string>
   <string name="org_tab_members">Membros</string>
   <string name="org_tab_imagery">Imagens</string>
-  <string name="org_tab_cost_controls">Controle de custos</string>
-  <string name="org_tab_cost_tracking">Acompanhamento de custos</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Administradores da plataforma</string>
-  <string name="org_nav_cost_quotas">Custos e cotas</string>
-  <string name="org_nav_governance">Governança</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">Voltar às organizações</string>
@@ -114,12 +110,6 @@
   <string name="org_surveys_subtitle_member">Pesquisas realizadas em nome de %1$s. Abra uma para ver o que você pode fazer nela.</string>
   <string name="org_members_subtitle_admins">Administradores da plataforma que gerenciam imagens, finalidades, modelos e conceitos do dicionário globais.</string>
   <string name="org_members_subtitle">Pessoas vinculadas a %1$s. Os gerentes administram a organização e todas as pesquisas dela; os membros podem criar pesquisas nela.</string>
-  <string name="org_cost_controls_title_global">Controle global de custos e cotas</string>
-  <string name="org_cost_controls_subtitle_global">Limites de cota padrão e pesos de custo unitário aplicados a organizações e pesquisas em toda a plataforma.</string>
-  <string name="org_cost_controls_subtitle_manager">Tetos de orçamento e limites de cota de %1$s. Configure predefinições de nível ou limites detalhados por recurso.</string>
-  <string name="org_cost_controls_subtitle_member">Tetos de orçamento e limites de cota de %1$s. Peça a um gerente da organização para ajustar esses limites.</string>
-  <string name="org_cost_tracking_title">Acompanhamento de custos da plataforma</string>
-  <string name="org_cost_tracking_subtitle">Contabilidade de custos em tempo real, consolidação do uso de recursos e detalhamento do cumprimento do orçamento por organização, pesquisa e usuário.</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">Esta organização não existe</string>
@@ -199,64 +189,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">Predefinição de nível de cota</string>
-  <string name="org_quota_tier_body">Aplique os padrões de um nível de serviço ou personalize as cotas de cada recurso abaixo.</string>
-  <string name="org_quota_tier_inherit">Herdar global</string>
-  <string name="org_quota_tier_basic">Nível básico</string>
-  <string name="org_quota_tier_sponsored">Nível patrocinado</string>
-  <string name="org_creation_policy_title">Criação de organizações</string>
-  <string name="org_creation_policy_body">Controle quem pode criar novas organizações na plataforma.</string>
-  <string name="org_creation_policy_admins">Somente administradores</string>
-  <string name="org_creation_policy_sponsored">Usuários do nível patrocinado</string>
-  <string name="org_creation_policy_anyone">Qualquer pessoa</string>
-  <string name="org_limits_survey_title">Limites de pesquisas e formulários</string>
-  <string name="org_limit_surveys_per_owner">Máx. de pesquisas / proprietário</string>
-  <string name="org_limit_forms_per_survey">Máx. de formulários / pesquisa</string>
-  <string name="org_limit_questions_per_form">Máx. de perguntas / formulário</string>
-  <string name="org_limit_photo_questions_per_form">Máx. de perguntas de foto / formulário</string>
-  <string name="org_limit_predefined_entities">Máx. de elementos predefinidos</string>
-  <string name="org_limit_boundary_vertices">Máx. de vértices de limite</string>
-  <string name="org_limit_acl_collaborators">Máx. de colaboradores na ACL</string>
-  <string name="org_limits_collector_title">Limites de coletores e envios</string>
-  <string name="org_limit_active_surveys_per_user">Máx. de pesquisas ativas / usuário</string>
-  <string name="org_limit_adhoc_features_per_user">Máx. de elementos avulsos / usuário</string>
-  <string name="org_limit_submissions_per_feature">Máx. de envios / elemento / usuário</string>
-  <string name="org_cost_controls_save">Salvar controle de custos</string>
-  <string name="org_cost_controls_saved">Controle de custos salvo.</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">Pesquisas acompanhadas</string>
-  <string name="org_cost_total_entities">Total de elementos</string>
-  <string name="org_cost_submissions">Envios</string>
-  <string name="org_cost_photos">Fotos registradas</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">Alertas de orçamento (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">Por organização (%1$d)</string>
-  <string name="org_cost_by_survey">Por pesquisa (%1$d)</string>
-  <string name="org_cost_by_collector">Por coletor (%1$d)</string>
-  <string name="org_cost_exceeded">Orçamento excedido</string>
-  <string name="org_cost_within">Dentro do orçamento</string>
-  <plurals name="org_count_entities">
-    <item quantity="one">%1$d elemento</item>
-    <item quantity="other">%1$d elementos</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="one">%1$d envio</item>
-    <item quantity="other">%1$d envios</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="one">%1$d foto</item>
-    <item quantity="other">%1$d fotos</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">%1$d predefinidos</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="one">Ativo em %1$d pesquisa</item>
-    <item quantity="other">Ativo em %1$d pesquisas</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">Não foi possível criar "%1$s".</string>

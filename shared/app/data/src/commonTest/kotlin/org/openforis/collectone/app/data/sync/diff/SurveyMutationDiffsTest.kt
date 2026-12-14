@@ -29,8 +29,6 @@ import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.survey.EntityDatasetDef
 import org.openforis.collectone.proto.survey.FormLaunchConfig
 import org.openforis.collectone.proto.survey.PeerDataVisibility
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
@@ -62,7 +60,6 @@ class SurveyMutationDiffsTest {
   fun unchangedSurvey_emitsNoMutations() {
     val populated =
       base.copy(
-        quota_limits = QuotaLimits(tier = QuotaTier.BASIC, max_acl_users = 10),
         translations =
           TranslationCatalog(
             languages =
@@ -73,98 +70,10 @@ class SurveyMutationDiffsTest {
                   strings = mapOf("title" to str("Baseline")),
                 )
               )
-          ),
+          )
       )
 
     assertEquals(emptyList(), SurveyMutationDiffs.survey(populated, populated.copy()))
-  }
-
-  @Test
-  fun quotaLimits_addFromNullAndClearToNull_roundTrip() {
-    val withLimits =
-      base.copy(quota_limits = QuotaLimits(tier = QuotaTier.BASIC, max_forms_per_survey = 5))
-
-    val added = SurveyMutationDiffs.survey(base, withLimits)
-    assertEquals(
-      listOf(SurveyMutation(upsert = SurveyDef(quota_limits = withLimits.quota_limits))),
-      added,
-    )
-    assertEquals(withLimits, base.applying(added))
-
-    val cleared = SurveyMutationDiffs.survey(withLimits, base)
-    assertEquals(listOf(SurveyMutation(delete = SurveyDef(quota_limits = QuotaLimits()))), cleared)
-    assertEquals(base, withLimits.applying(cleared))
-  }
-
-  @Test
-  fun quotaLimits_sparseFieldUpdatesAndClears_roundTripAndKeepEmptyMessage() {
-    val before =
-      base.copy(
-        quota_limits =
-          QuotaLimits(
-            tier = QuotaTier.BASIC,
-            max_surveys_per_owner = 5,
-            max_forms_per_survey = 4,
-            max_acl_users = 10,
-          )
-      )
-    val after =
-      base.copy(
-        quota_limits =
-          QuotaLimits(
-            tier = QuotaTier.SPONSORED,
-            max_surveys_per_owner = 5,
-            max_forms_per_survey = 0,
-            max_acl_users = 25,
-          )
-      )
-
-    val mutations = SurveyMutationDiffs.survey(before, after)
-    assertEquals(3, mutations.size)
-    assertEquals(
-      listOf(
-        SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(tier = QuotaTier.SPONSORED))),
-        SurveyMutation(delete = SurveyDef(quota_limits = QuotaLimits(max_forms_per_survey = 4))),
-        SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(max_acl_users = 25))),
-      ),
-      mutations,
-    )
-    assertEquals(after, before.applying(mutations))
-
-    // Clearing all fields to defaults keeps a non-null empty QuotaLimits message.
-    val allZero = base.copy(quota_limits = QuotaLimits())
-    val clearFields = SurveyMutationDiffs.survey(after, allZero)
-    assertEquals(allZero, after.applying(clearFields))
-  }
-
-  @Test
-  fun quotaLimits_allFieldsRoundTrip() {
-    val populated =
-      base.copy(
-        quota_limits =
-          QuotaLimits(
-            tier = QuotaTier.SPONSORED,
-            max_surveys_per_owner = 10,
-            max_forms_per_survey = 11,
-            max_questions_per_form = 12,
-            max_photo_questions_per_form = 13,
-            max_predefined_entities = 14,
-            max_acl_users = 15,
-            max_surveys_per_user = 16,
-            max_adhoc_entities_per_user = 17,
-            max_submissions_per_entity_per_user = 18,
-            max_area_vertices = 20,
-          )
-      )
-    val empty = base.copy(quota_limits = QuotaLimits())
-
-    val setAll = SurveyMutationDiffs.survey(empty, populated)
-    assertEquals(11, setAll.size)
-    assertEquals(populated, empty.applying(setAll))
-
-    val clearAll = SurveyMutationDiffs.survey(populated, empty)
-    assertEquals(11, clearAll.size)
-    assertEquals(empty, populated.applying(clearAll))
   }
 
   @Test
@@ -397,24 +306,7 @@ class SurveyMutationDiffsTest {
   }
 
   @Test
-  fun outboxCoalescer_coalescesSurveyQuotaLimitsAndTranslationsGranularly() {
-    val q1 =
-      pendingSurvey(
-        SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(max_acl_users = 5)))
-      )
-    val q2 =
-      pendingSurvey(
-        SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(max_forms_per_survey = 2)))
-      )
-    val q3 =
-      pendingSurvey(
-        SurveyMutation(upsert = SurveyDef(quota_limits = QuotaLimits(max_acl_users = 9)))
-      )
-    assertEquals(listOf(q2, q3), enqueue(q1, q2, q3))
-
-    val qClear = pendingSurvey(SurveyMutation(delete = SurveyDef(quota_limits = QuotaLimits())))
-    assertEquals(listOf(qClear), enqueue(q2, q3, qClear))
-
+  fun outboxCoalescer_coalescesSurveyTranslationsGranularly() {
     val tTitle1 =
       pendingSurvey(
         SurveyMutation(

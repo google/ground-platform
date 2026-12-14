@@ -61,8 +61,6 @@ import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.web.ui.common.openPlatformImageFilePicker
 import org.openforis.collectone.web.ui.common.people.OrganizationAvatar
-import org.openforis.collectone.web.ui.organization.cost.CostControlsPane
-import org.openforis.collectone.web.ui.organization.cost.CostTrackingPane
 import org.openforis.collectone.web.ui.organization.details.DetailsPane
 import org.openforis.collectone.web.ui.organization.directory.organizationCountsText
 import org.openforis.collectone.web.ui.text.OrganizationMessage
@@ -149,7 +147,7 @@ fun OrganizationPage(
 ) {
   val organization = uiState.openOrganization
   val isManager = organization != null && uiState.managesOrganization(organization)
-  var tab by rememberOrganizationTab(organization, isManager, initialTab)
+  var tab by rememberOrganizationTab(organization, initialTab)
 
   Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
     header()
@@ -204,14 +202,13 @@ fun OrganizationPage(
 @Composable
 private fun rememberOrganizationTab(
   organization: Organization?,
-  isManager: Boolean,
   initialTab: OrganizationTab?,
 ) =
   remember(organization?.id) {
     val defaultTab =
       if (organization?.isSynthetic == true) OrganizationTab.MEMBERS else OrganizationTab.DETAILS
     val shownInitialTab = initialTab?.takeIf {
-      organization != null && it.isShownFor(organization, isManager)
+      organization != null && it.isShownFor(organization)
     }
     mutableStateOf(shownInitialTab ?: defaultTab)
   }
@@ -269,9 +266,6 @@ private fun OrganizationTabContent(
         SurveysPane(uiState, organization, context.onOpenSurvey, context.isLoading)
       OrganizationTab.MEMBERS ->
         MembersPane(uiState, tabActions.membership, organization, context.isManager)
-      OrganizationTab.COST_CONTROLS ->
-        CostControlsPane(organization, context.isManager, tabActions.organization)
-      OrganizationTab.COST_TRACKING -> CostTrackingPane(uiState, context.isLoading)
       OrganizationTab.MOBILE_APP -> MobileClientVersionPane(LocalClientVersionRepository.current)
     }
   }

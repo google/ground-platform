@@ -117,7 +117,7 @@ CREATE SEARCH INDEX SurveysSearch ON Surveys(SearchTokens) STORING (SharingPolic
 CREATE NULL_FILTERED INDEX SurveysByOrganization ON Surveys(OrganizationId, CommitTs)
   STORING (SharingPolicy, State, OwnerId);
 
--- A caller's own surveys, for survey lists and the per-owner survey quota.
+-- A caller's own surveys, for survey lists.
 CREATE INDEX SurveysByOwner ON Surveys(OwnerId);
 
 CREATE NULL_FILTERED INDEX SurveysByOwnerEmail ON Surveys(OwnerEmail);

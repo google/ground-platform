@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
@@ -59,9 +58,6 @@ data class FormEditingState(
 sealed interface SurveyDraftNotice {
   /** Moving the survey out of its organization restricted who can open it. */
   data object AccessRestrictedWithoutOrganization : SurveyDraftNotice
-
-  /** The draft exceeds a quota of its organization; [message] says which. */
-  data class QuotaExceeded(val message: DomainMessage) : SurveyDraftNotice
 }
 
 /**

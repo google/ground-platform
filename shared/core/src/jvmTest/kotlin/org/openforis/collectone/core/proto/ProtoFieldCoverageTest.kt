@@ -264,14 +264,12 @@ class ProtoFieldCoverageTest {
     val NESTED_DELETE_MASKS =
       setOf(
         "Organization.members",
-        "Organization.quota_limits",
         "SubmissionRecord.record",
         "SurveyAcl.entries",
         "SurveyDef.entity_datasets",
         "SurveyDef.form_launch_configs",
         "SurveyDef.forms",
         "SurveyDef.map_config",
-        "SurveyDef.quota_limits",
         "SurveyDef.translations",
       )
 

@@ -22,32 +22,8 @@ import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.app.domain.model.QuotaTier
 
 class ProtoOrganizationMapperRoundTripTest {
-  private val quotaLimits =
-    QuotaLimitsConfig(
-      tier = QuotaTier.SPONSORED,
-      maxSurveysPerOwner = 1,
-      maxFormsPerSurvey = 2,
-      maxQuestionsPerForm = 3,
-      maxPhotoQuestionsPerForm = 4,
-      maxPredefinedEntities = 5,
-      maxAclUsers = 6,
-      maxSurveysPerUser = 7,
-      maxAdhocEntitiesPerUser = 8,
-      maxSubmissionsPerEntityPerUser = 9,
-      maxAreaVertices = 11,
-    )
-
-  @Test
-  fun quotaLimits_roundTrip() {
-    val proto = ProtoOrganizationMapper.quotaLimitsToProto(quotaLimits)
-
-    assertEquals(quotaLimits, ProtoOrganizationMapper.quotaLimitsFromProto(proto))
-  }
-
   @Test
   fun cachedProfile_roundTrips() {
     val profile =
@@ -63,7 +39,7 @@ class ProtoOrganizationMapperRoundTripTest {
   }
 
   @Test
-  fun organization_roundTripsWithMembersAndQuotas() {
+  fun organization_roundTripsWithMembers() {
     val organization =
       Organization(
         id = "org-1",
@@ -90,7 +66,6 @@ class ProtoOrganizationMapperRoundTripTest {
         createdOn = "2026-03-01",
         organizationType = OrganizationType.COOPERATIVE,
         countryCode = "KE",
-        quotaLimits = quotaLimits,
       )
 
     val proto = ProtoOrganizationMapper.organizationToProto(organization)

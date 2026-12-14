@@ -91,12 +91,8 @@
   <string name="org_tab_surveys">ແບບສຳຫຼວດ</string>
   <string name="org_tab_members">ສະມາຊິກ</string>
   <string name="org_tab_imagery">ຮູບແຜນທີ່</string>
-  <string name="org_tab_cost_controls">ການຄວບຄຸມຄ່າໃຊ້ຈ່າຍ</string>
-  <string name="org_tab_cost_tracking">ການຕິດຕາມຄ່າໃຊ້ຈ່າຍ</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">ຜູ້ດູແລແພລັດຟອມ</string>
-  <string name="org_nav_cost_quotas">ຄ່າໃຊ້ຈ່າຍ ແລະ ໂຄຕ້າ</string>
-  <string name="org_nav_governance">ການກຳກັບດູແລ</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">ກັບໄປທີ່ອົງກອນ</string>
@@ -111,12 +107,6 @@
   <string name="org_surveys_subtitle_member">ແບບສຳຫຼວດທີ່ດຳເນີນໃນນາມຂອງ %1$s. ເປີດແບບສຳຫຼວດເພື່ອເບິ່ງວ່າທ່ານເຮັດຫຍັງໄດ້ແດ່.</string>
   <string name="org_members_subtitle_admins">ຜູ້ດູແລແພລັດຟອມທີ່ຈັດການຮູບແຜນທີ່, ຈຸດປະສົງ, ແມ່ແບບ ແລະ ແນວຄິດໃນວັດຈະນານຸກົມສ່ວນກາງ.</string>
   <string name="org_members_subtitle">ບຸກຄົນທີ່ສັງກັດ %1$s. ຜູ້ຈັດການດູແລອົງກອນ ແລະ ແບບສຳຫຼວດທັງໝົດ; ສະມາຊິກສາມາດສ້າງແບບສຳຫຼວດໃນອົງກອນໄດ້.</string>
-  <string name="org_cost_controls_title_global">ການຄວບຄຸມຄ່າໃຊ້ຈ່າຍ ແລະ ໂຄຕ້າສ່ວນກາງ</string>
-  <string name="org_cost_controls_subtitle_global">ຂີດຈຳກັດໂຄຕ້າເລີ່ມຕົ້ນ ແລະ ນ້ຳໜັກຕົ້ນທຶນຕໍ່ໜ່ວຍທົ່ວແພລັດຟອມ ທີ່ໃຊ້ກັບອົງກອນ ແລະ ແບບສຳຫຼວດ.</string>
-  <string name="org_cost_controls_subtitle_manager">ເພດານງົບປະມານ ແລະ ຂີດຈຳກັດໂຄຕ້າສຳລັບ %1$s. ຕັ້ງຄ່າລະດັບທີ່ກຳນົດໄວ້ລ່ວງໜ້າ ຫຼື ຂີດຈຳກັດຊັບພະຍາກອນແບບລະອຽດ.</string>
-  <string name="org_cost_controls_subtitle_member">ເພດານງົບປະມານ ແລະ ຂີດຈຳກັດໂຄຕ້າສຳລັບ %1$s. ຂໍໃຫ້ຜູ້ຈັດການອົງກອນປັບຂີດຈຳກັດເຫຼົ່ານີ້.</string>
-  <string name="org_cost_tracking_title">ການຕິດຕາມຄ່າໃຊ້ຈ່າຍແພລັດຟອມ</string>
-  <string name="org_cost_tracking_subtitle">ການບັນຊີຄ່າໃຊ້ຈ່າຍແບບສົດ, ສະຫຼຸບການໃຊ້ຊັບພະຍາກອນ ແລະ ການແຍກລາຍລະອຽດການປະຕິບັດຕາມງົບປະມານ ຕາມອົງກອນ, ແບບສຳຫຼວດ ແລະ ຜູ້ໃຊ້.</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">ອົງກອນນີ້ບໍ່ມີຢູ່</string>
@@ -194,60 +184,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">ລະດັບໂຄຕ້າທີ່ກຳນົດໄວ້ລ່ວງໜ້າ</string>
-  <string name="org_quota_tier_body">ນຳໃຊ້ຄ່າເລີ່ມຕົ້ນຂອງລະດັບບໍລິການມາດຕະຖານ ຫຼື ປັບແຕ່ງໂຄຕ້າຊັບພະຍາກອນແຕ່ລະລາຍການຂ້າງລຸ່ມນີ້.</string>
-  <string name="org_quota_tier_inherit">ສືບທອດຈາກສ່ວນກາງ</string>
-  <string name="org_quota_tier_basic">ລະດັບພື້ນຖານ</string>
-  <string name="org_quota_tier_sponsored">ລະດັບທີ່ໄດ້ຮັບການສະໜັບສະໜູນ</string>
-  <string name="org_creation_policy_title">ການສ້າງອົງກອນ</string>
-  <string name="org_creation_policy_body">ຄວບຄຸມວ່າໃຜສາມາດສ້າງອົງກອນໃໝ່ໃນແພລດຟອມໄດ້.</string>
-  <string name="org_creation_policy_admins">ຜູ້ດູແລລະບົບເທົ່ານັ້ນ</string>
-  <string name="org_creation_policy_sponsored">ຜູ້ໃຊ້ລະດັບສະໜັບສະໜູນ</string>
-  <string name="org_creation_policy_anyone">ທຸກຄົນ</string>
-  <string name="org_limits_survey_title">ຂີດຈຳກັດແບບສຳຫຼວດ ແລະ ແບບຟອມ</string>
-  <string name="org_limit_surveys_per_owner">ແບບສຳຫຼວດສູງສຸດ / ເຈົ້າຂອງ</string>
-  <string name="org_limit_forms_per_survey">ແບບຟອມສູງສຸດ / ແບບສຳຫຼວດ</string>
-  <string name="org_limit_questions_per_form">ຄຳຖາມສູງສຸດ / ແບບຟອມ</string>
-  <string name="org_limit_photo_questions_per_form">ຄຳຖາມຮູບພາບສູງສຸດ / ແບບຟອມ</string>
-  <string name="org_limit_predefined_entities">ອົງປະກອບທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
-  <string name="org_limit_boundary_vertices">ຈຸດຍອດຂອບເຂດສູງສຸດ</string>
-  <string name="org_limit_acl_collaborators">ຜູ້ຮ່ວມງານ ACL ສູງສຸດ</string>
-  <string name="org_limits_collector_title">ຂີດຈຳກັດຜູ້ເກັບຂໍ້ມູນ ແລະ ການສົ່ງຂໍ້ມູນ</string>
-  <string name="org_limit_active_surveys_per_user">ແບບສຳຫຼວດທີ່ໃຊ້ງານສູງສຸດ / ຜູ້ໃຊ້</string>
-  <string name="org_limit_adhoc_features_per_user">ອົງປະກອບທີ່ເພີ່ມເອງສູງສຸດ / ຜູ້ໃຊ້</string>
-  <string name="org_limit_submissions_per_feature">ການສົ່ງຂໍ້ມູນສູງສຸດ / ອົງປະກອບ / ຜູ້ໃຊ້</string>
-  <string name="org_cost_controls_save">ບັນທຶກການຄວບຄຸມຄ່າໃຊ້ຈ່າຍ</string>
-  <string name="org_cost_controls_saved">ບັນທຶກການຄວບຄຸມຄ່າໃຊ້ຈ່າຍແລ້ວ.</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">ແບບສຳຫຼວດທີ່ຕິດຕາມ</string>
-  <string name="org_cost_total_entities">ອົງປະກອບທັງໝົດ</string>
-  <string name="org_cost_submissions">ການສົ່ງຂໍ້ມູນ</string>
-  <string name="org_cost_photos">ຮູບພາບທີ່ບັນທຶກ</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">ການແຈ້ງເຕືອນງົບປະມານ (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">ຕາມອົງກອນ (%1$d)</string>
-  <string name="org_cost_by_survey">ຕາມແບບສຳຫຼວດ (%1$d)</string>
-  <string name="org_cost_by_collector">ຕາມຜູ້ເກັບຂໍ້ມູນ (%1$d)</string>
-  <string name="org_cost_exceeded">ເກີນງົບປະມານ</string>
-  <string name="org_cost_within">ຢູ່ໃນງົບປະມານ</string>
-  <plurals name="org_count_entities">
-    <item quantity="other">%1$d ອົງປະກອບ</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="other">%1$d ການສົ່ງຂໍ້ມູນ</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="other">%1$d ຮູບພາບ</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">ກຳນົດໄວ້ລ່ວງໜ້າ %1$d</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="other">ເຄື່ອນໄຫວໃນ %1$d ແບບສຳຫຼວດ</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">ບໍ່ສາມາດສ້າງ "%1$s" ໄດ້.</string>

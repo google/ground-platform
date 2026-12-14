@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.hasPlatformAdmin
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
@@ -107,5 +106,4 @@ internal fun SurveyDraftNotice.toEditorText(): EditorText =
         Res.string.surveyeditor_access_changed_no_organization,
         listOf(SharingPolicy.RESTRICTED.labelRes),
       )
-    is SurveyDraftNotice.QuotaExceeded -> EditorText.Localized(message.toUiText())
   }

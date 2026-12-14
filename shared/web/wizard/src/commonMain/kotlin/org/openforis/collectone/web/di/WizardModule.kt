@@ -21,7 +21,6 @@ import org.koin.dsl.module
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
-import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
@@ -71,7 +70,6 @@ val wizardModule: Module
             saveSurveyDraft = SaveSurveyDraftUseCase(surveyEditorRepository),
           ),
         findUnfinishedWizardSurvey = FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),
-        checkWizardSurveyQuota = CheckWizardSurveyQuotaUseCase(),
         outboxSyncRepository = getOrNull(),
       )
     }

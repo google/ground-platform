@@ -94,12 +94,8 @@
   <string name="org_tab_surveys">Surveys</string>
   <string name="org_tab_members">Members</string>
   <string name="org_tab_imagery">Imagery</string>
-  <string name="org_tab_cost_controls">Cost controls</string>
-  <string name="org_tab_cost_tracking">Cost tracking</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Platform admins</string>
-  <string name="org_nav_cost_quotas">Cost &amp; quotas</string>
-  <string name="org_nav_governance">Governance</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">Back to organizations</string>
@@ -114,12 +110,6 @@
   <string name="org_surveys_subtitle_member">Surveys run on behalf of %1$s. Open one to see what you can do in it.</string>
   <string name="org_members_subtitle_admins">Platform administrators who manage global imagery, purposes, templates, and dictionary concepts.</string>
   <string name="org_members_subtitle">People affiliated with %1$s. Managers run the organization and all of its surveys; Members can create surveys in it.</string>
-  <string name="org_cost_controls_title_global">Global cost controls &amp; quotas</string>
-  <string name="org_cost_controls_subtitle_global">Platform-wide default quota limits and unit cost weights applied to organizations and surveys.</string>
-  <string name="org_cost_controls_subtitle_manager">Budget caps and quota limits for %1$s. Configure tier presets or fine-grained resource limits.</string>
-  <string name="org_cost_controls_subtitle_member">Budget caps and quota limits for %1$s. Ask an organization manager to adjust these limits.</string>
-  <string name="org_cost_tracking_title">Platform cost tracking</string>
-  <string name="org_cost_tracking_subtitle">Live cost accounting, resource usage rollups, and budget compliance breakdown across organizations, surveys, and users.</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">This organization doesn't exist</string>
@@ -198,64 +188,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">Quota tier preset</string>
-  <string name="org_quota_tier_body">Apply standard service tier defaults or customize individual resource quotas below.</string>
-  <string name="org_quota_tier_inherit">Inherit Global</string>
-  <string name="org_quota_tier_basic">Basic Tier</string>
-  <string name="org_quota_tier_sponsored">Sponsored Tier</string>
-  <string name="org_creation_policy_title">Organization creation</string>
-  <string name="org_creation_policy_body">Control who can create new organizations on the platform.</string>
-  <string name="org_creation_policy_admins">Admins only</string>
-  <string name="org_creation_policy_sponsored">Sponsored tier users</string>
-  <string name="org_creation_policy_anyone">Anyone</string>
-  <string name="org_limits_survey_title">Survey &amp; form limits</string>
-  <string name="org_limit_surveys_per_owner">Max surveys / owner</string>
-  <string name="org_limit_forms_per_survey">Max forms / survey</string>
-  <string name="org_limit_questions_per_form">Max questions / form</string>
-  <string name="org_limit_photo_questions_per_form">Max photo questions / form</string>
-  <string name="org_limit_predefined_entities">Max predefined features</string>
-  <string name="org_limit_boundary_vertices">Max boundary vertices</string>
-  <string name="org_limit_acl_collaborators">Max ACL collaborators</string>
-  <string name="org_limits_collector_title">Collector &amp; submission limits</string>
-  <string name="org_limit_active_surveys_per_user">Max active surveys / user</string>
-  <string name="org_limit_adhoc_features_per_user">Max ad-hoc features / user</string>
-  <string name="org_limit_submissions_per_feature">Max submissions / feature / user</string>
-  <string name="org_cost_controls_save">Save cost controls</string>
-  <string name="org_cost_controls_saved">Cost controls saved.</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">Tracked surveys</string>
-  <string name="org_cost_total_entities">Total features</string>
-  <string name="org_cost_submissions">Submissions</string>
-  <string name="org_cost_photos">Photos recorded</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">Budget alerts (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">By Organization (%1$d)</string>
-  <string name="org_cost_by_survey">By Survey (%1$d)</string>
-  <string name="org_cost_by_collector">By Collector (%1$d)</string>
-  <string name="org_cost_exceeded">Exceeded budget</string>
-  <string name="org_cost_within">Within budget</string>
-  <plurals name="org_count_entities">
-    <item quantity="one">%1$d feature</item>
-    <item quantity="other">%1$d features</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="one">%1$d submission</item>
-    <item quantity="other">%1$d submissions</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="one">%1$d photo</item>
-    <item quantity="other">%1$d photos</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">%1$d predefined</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="one">Active in %1$d survey</item>
-    <item quantity="other">Active in %1$d surveys</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">Couldn't create "%1$s".</string>

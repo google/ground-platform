@@ -104,7 +104,6 @@ object SurveyEditorDraftMapper {
           supportedLanguages = surveyDef.supported_languages.ifEmpty { listOf("en") },
           surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft },
           organizationId = surveyDef.organization_id.takeIf { it.isNotBlank() },
-          quotaLimits = ProtoOrganizationMapper.quotaLimitsFromProto(surveyDef.quota_limits),
         ),
       datasets = mergedMapDatasets + tabularDatasets,
       sharing = sharing,

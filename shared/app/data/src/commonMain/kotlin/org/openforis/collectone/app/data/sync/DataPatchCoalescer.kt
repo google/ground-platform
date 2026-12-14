@@ -23,13 +23,11 @@ import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordNodeList
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.QuotaTier
 
 /**
- * Granular field-key extraction and stripping helpers for [OutboxCoalescer] across sparse entity,
- * submission (including keyed `field_entries`, keyed `geometry_polygons`, and recursive `record`
- * answers), and organization `quota_limits` patches.
+ * Granular field-key extraction and stripping helpers for [OutboxCoalescer] across sparse entity
+ * and submission (including keyed `field_entries`, keyed `geometry_polygons`, and recursive
+ * `record` answers) patches.
  */
 internal object DataPatchCoalescer {
   fun entityKeys(record: EntityRecord, out: MutableSet<String>) {
@@ -321,25 +319,5 @@ internal object DataPatchCoalescer {
     // Never turn a branch repeat mask into a bare-key leaf delete.
     if (remainingFields.isEmpty() && remainingOrder == 0) return null
     return entry.copy(sort_order = remainingOrder, fields = remainingFields)
-  }
-
-  fun quotaLimitsKeys(limits: QuotaLimits, out: MutableSet<String>) {
-    if (limits == QuotaLimits()) {
-      out += "quota_limits"
-      return
-    }
-    if (limits.tier != QuotaTier.QUOTA_TIER_UNSPECIFIED) out += "quota_limits/tier"
-    if (limits.max_surveys_per_owner != 0) out += "quota_limits/max_surveys_per_owner"
-    if (limits.max_forms_per_survey != 0) out += "quota_limits/max_forms_per_survey"
-    if (limits.max_questions_per_form != 0) out += "quota_limits/max_questions_per_form"
-    if (limits.max_photo_questions_per_form != 0) out += "quota_limits/max_photo_questions_per_form"
-    if (limits.max_predefined_entities != 0) out += "quota_limits/max_predefined_entities"
-    if (limits.max_acl_users != 0) out += "quota_limits/max_acl_users"
-    if (limits.max_surveys_per_user != 0) out += "quota_limits/max_surveys_per_user"
-    if (limits.max_adhoc_entities_per_user != 0) out += "quota_limits/max_adhoc_entities_per_user"
-    if (limits.max_submissions_per_entity_per_user != 0) {
-      out += "quota_limits/max_submissions_per_entity_per_user"
-    }
-    if (limits.max_area_vertices != 0) out += "quota_limits/max_area_vertices"
   }
 }

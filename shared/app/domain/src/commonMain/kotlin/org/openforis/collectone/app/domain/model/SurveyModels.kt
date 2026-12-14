@@ -91,8 +91,6 @@ data class SurveyPreviewItem(
   val collectorConsentRequired: Boolean = false,
   /** Custom consent text displayed before collecting data when configured. */
   val collectorConsentText: String = "",
-  /** Survey-level quota limits and budget overrides (`SurveyDef.quota_limits`). */
-  val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),
   /**
    * Default role granted under public, link, and organization policies (`SurveyAcl.default_role`).
    */

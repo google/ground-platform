@@ -170,7 +170,6 @@ object OutboxCoalescer {
       surveyScalarKeys(s, keys)
       surveyCollectionKeys(s, keys)
       s.map_config?.let { surveyMapConfigKeys(it, keys) }
-      s.quota_limits?.let { DataPatchCoalescer.quotaLimitsKeys(it, keys) }
     }
     m.delete?.translations?.let { translationCatalogKeys(it, isDelete = true, out = keys) }
     m.upsert?.translations?.let { translationCatalogKeys(it, isDelete = false, out = keys) }
@@ -266,7 +265,6 @@ object OutboxCoalescer {
         keys += "organization_creation_policy"
       }
       for (mem in o.members) keys += "members/${MutationKeys.memberKey(mem)}"
-      o.quota_limits?.let { DataPatchCoalescer.quotaLimitsKeys(it, keys) }
     }
     return keys
   }

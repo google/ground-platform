@@ -172,38 +172,13 @@
   <string name="surveyeditor_details_organization_missing">Shirika hili halipo tena. Chagua lingine au ufanye utafiti kuwa binafsi.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
   <string name="surveyeditor_details_dismiss">Ondoa</string>
-  <string name="surveyeditor_details_cost_title">Udhibiti wa gharama na kiwango</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
-  <plurals name="surveyeditor_details_cost_forms">
-    <item quantity="one">fomu %1$d</item>
-    <item quantity="other">fomu %1$d</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of questions. -->
-  <plurals name="surveyeditor_details_cost_questions">
-    <item quantity="one">swali %1$d</item>
-    <item quantity="other">maswali %1$d</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->
-  <plurals name="surveyeditor_details_cost_predefined">
-    <item quantity="one">%1$d kilichobainishwa awali</item>
-    <item quantity="other">%1$d vilivyobainishwa awali</item>
-  </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <string name="surveyeditor_details_cost_tier_override">Badilisha kiwango:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
-  <string name="surveyeditor_details_cost_tier_inherit">Rithi</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_basic">Msingi</string>
   <!-- Quota tier option. -->
-  <string name="surveyeditor_details_cost_tier_sponsored">Kinachofadhiliwa</string>
-  <string name="surveyeditor_details_cost_hide_limits">Ficha vikomo vya kina vya rasilimali</string>
-  <string name="surveyeditor_details_cost_customize_limits">Weka mapendeleo ya vikomo vya kina vya rasilimali</string>
-  <string name="surveyeditor_details_cost_max_forms">Idadi ya juu ya fomu</string>
-  <string name="surveyeditor_details_cost_max_questions_per_form">Idadi ya juu ya maswali / fomu</string>
-  <string name="surveyeditor_details_cost_max_photo_questions_per_form">Idadi ya juu ya maswali ya picha / fomu</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Idadi ya juu ya vipengele vilivyobainishwa awali</string>
-  <string name="surveyeditor_details_cost_max_area_vertices">Idadi ya juu ya vipeo vya eneo</string>
-  <string name="surveyeditor_details_cost_max_acl_collaborators">Idadi ya juu ya washirika wa ACL</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Ondoa %1$s</string>
 

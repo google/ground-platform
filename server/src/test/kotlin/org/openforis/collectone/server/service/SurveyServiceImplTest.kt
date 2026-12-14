@@ -13,11 +13,8 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
-import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.geo.GeometryProtos
@@ -25,16 +22,6 @@ import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.forms.ControlDef
-import org.openforis.collectone.proto.forms.ControlType
-import org.openforis.collectone.proto.forms.DataType
-import org.openforis.collectone.proto.forms.FieldBinding
-import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.ModelDef
-import org.openforis.collectone.proto.forms.ViewComponent
-import org.openforis.collectone.proto.forms.ViewDef
-import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
-import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.DataTableRow
 import org.openforis.collectone.proto.survey.EntityDatasetDef
@@ -45,8 +32,6 @@ import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -104,9 +89,6 @@ open class SurveyServiceImplTest {
         mutations = listOf(SurveyMutation(upsert = survey, acl_upsert = acl)),
       )
     )
-
-  private suspend fun quotaFailure(survey: SurveyDef): StatusException =
-    assertFailsWith<StatusException> { createSurvey(survey) }
 
   @Test
   fun listSurveyOverviews_fullSync_returnsSurveysInCommitOrder() = devTest {
@@ -188,142 +170,6 @@ open class SurveyServiceImplTest {
     assertEquals(listOf(SURVEY), delta.overviews.map { it.survey_id })
     assertEquals("Updated title", delta.overviews.single().title)
     assertEquals(false, delta.overviews.single().has_working_copy)
-  }
-
-  @Test
-  fun listSurveyOverviews_includesTheSurveysQuotaLimits() = devTest {
-    val surveyId = testId("survey-with-limits")
-    val limits = QuotaLimits(max_forms_per_survey = 1, max_predefined_entities = 50)
-    createSurvey(SurveyDef(survey_id = surveyId, title = "Limited", quota_limits = limits))
-
-    val overview =
-      backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).overviews.single {
-        it.survey_id == surveyId
-      }
-
-    assertEquals(limits, overview.quota_limits)
-  }
-
-  @Test
-  fun mutateSurvey_withMoreFormsThanTheQuota_failsWithResourceExhausted() = devTest {
-    val error =
-      quotaFailure(
-        SurveyDef(
-          survey_id = testId("survey-too-many-forms"),
-          title = "Too many forms",
-          quota_limits = QuotaLimits(max_forms_per_survey = 2),
-          forms = listOf(FormDef(form_id = "f1"), FormDef(form_id = "f2"), FormDef(form_id = "f3")),
-        )
-      )
-
-    assertEquals(Status.Code.RESOURCE_EXHAUSTED, error.status.code)
-    assertTrue(error.message!!.contains("Form quota exceeded"))
-  }
-
-  @Test
-  fun mutateSurvey_withPhotoQuestionsWithinTheQuota_succeeds() = devTest {
-    val surveyId = testId("survey-one-photo-question")
-    val photoForm =
-      FormDef(
-        form_id = "f1",
-        model =
-          ModelDef(
-            bindings =
-              listOf(
-                FieldBinding(field_path = "/data/description", type = DataType.TYPE_STRING),
-                FieldBinding(field_path = "/data/tree_photo", type = DataType.TYPE_BINARY),
-              )
-          ),
-        view =
-          ViewDef(
-            components =
-              listOf(
-                ViewComponent(
-                  control =
-                    ControlDef(field_ref = "/data/description", type = ControlType.CONTROL_INPUT)
-                ),
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/tree_photo",
-                      type = ControlType.CONTROL_UPLOAD,
-                      media_type = "image/*",
-                    )
-                ),
-              )
-          ),
-      )
-
-    createSurvey(
-      SurveyDef(
-        survey_id = surveyId,
-        title = "One photo question",
-        quota_limits = QuotaLimits(max_photo_questions_per_form = 1),
-        forms = listOf(photoForm),
-      )
-    )
-
-    assertEquals(
-      listOf("f1"),
-      backend.GetSurvey(GetSurveyRequest(survey_id = surveyId)).survey?.forms?.map { it.form_id },
-    )
-  }
-
-  @Test
-  fun acceptSurveyInvite_beyondTheMembershipQuota_failsWithResourceExhausted() = devTest {
-    val email = "invited-collector@example.org"
-    val userId = "uid-invited-collector"
-    val joined = testId("survey-already-joined")
-    val invited = testId("survey-invited-to")
-    createSurvey(
-      SurveyDef(survey_id = joined, title = "Joined"),
-      SurveyAcl(
-        survey_id = joined,
-        entries =
-          listOf(
-            AclEntry(
-              user_id = userId,
-              email = email,
-              role = Role.DATA_COLLECTOR,
-              invitation_status = AclEntry.InvitationStatus.ACCEPTED,
-            )
-          ),
-      ),
-    )
-    createSurvey(
-      SurveyDef(
-        survey_id = invited,
-        title = "Invited",
-        quota_limits = QuotaLimits(max_surveys_per_user = 1),
-      ),
-      SurveyAcl(
-        survey_id = invited,
-        entries =
-          listOf(
-            AclEntry(
-              email = email,
-              role = Role.DATA_COLLECTOR,
-              invitation_status = AclEntry.InvitationStatus.PENDING,
-              invite_token = "invite-token",
-            )
-          ),
-      ),
-    )
-
-    val error =
-      assertFailsWith<StatusException> {
-        backend.AcceptSurveyInvite(
-          AcceptSurveyInviteRequest(
-            survey_id = invited,
-            invite_token = "invite-token",
-            user_id = userId,
-            email = email,
-          )
-        )
-      }
-
-    assertEquals(Status.Code.RESOURCE_EXHAUSTED, error.status.code)
-    assertTrue(error.message!!.contains("Survey membership quota exceeded"))
   }
 
   @Test

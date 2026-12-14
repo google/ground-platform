@@ -16,16 +16,13 @@ package org.openforis.collectone.web.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.domain.model.QuotaCheckResult
 
 /** The use cases behind saving, restoring, deleting, and closing a survey from its editor. */
 class SurveyEditingUseCasesTest {
@@ -45,21 +42,6 @@ class SurveyEditingUseCasesTest {
 
     assertEquals("Edited", runNow { editor.getDraft(surveyId) }.details.description)
     assertNull(runNow { editor.getWorkingCopyDraft(surveyId) })
-  }
-
-  @Test
-  fun saveSurveyDraft_checksTheDesignAgainstTheQuotaLimitsThatApply() {
-    val save = SaveSurveyDraftUseCase(editor)
-    val organizations = runNow { OrganizationRepositoryImpl(store).getOrganizations() }
-    val limited =
-      saved.copy(
-        details =
-          saved.details.copy(quotaLimits = saved.details.quotaLimits.copy(maxFormsPerSurvey = 1))
-      )
-    val twoForms = limited.copy(forms = limited.forms + limited.forms.map { it.copy(key = "x") })
-
-    assertIs<QuotaCheckResult.Allowed>(save.checkQuota(saved, organizations))
-    assertIs<QuotaCheckResult.Exceeded>(save.checkQuota(twoForms, organizations))
   }
 
   @Test

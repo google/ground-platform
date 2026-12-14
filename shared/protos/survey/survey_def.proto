@@ -185,9 +185,9 @@ message SurveyDef {
   // a restore leaves unchanged.
   google.protobuf.Timestamp trash_time = 37;
 
-  // Tiered quota limits configured for this survey.
-  // Overrides organization and global defaults.
-  QuotaLimits quota_limits = 38;
+  // Tiered quota limits (held out of the MVP).
+  reserved 38;
+  reserved "quota_limits";
 
   // Library form template origins (held out of the MVP).
   reserved 39;
@@ -289,8 +289,9 @@ message SurveyOverview {
   // `DATA_COLLECTOR`). Clients hide data collection for `VIEWER`.
   Role default_role = 27;
 
-  // Tiered quota limits and budget overrides for this survey.
-  QuotaLimits quota_limits = 28;
+  // Tiered quota limits (held out of the MVP).
+  reserved 28;
+  reserved "quota_limits";
 
   // Map feature geometries and resolved RGB colors (capped at 150) so catalog
   // card thumbnails render map features before the full survey is downloaded.

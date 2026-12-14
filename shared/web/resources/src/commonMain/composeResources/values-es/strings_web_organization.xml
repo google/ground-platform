@@ -94,12 +94,8 @@
   <string name="org_tab_surveys">Encuestas</string>
   <string name="org_tab_members">Miembros</string>
   <string name="org_tab_imagery">Imágenes</string>
-  <string name="org_tab_cost_controls">Control de costos</string>
-  <string name="org_tab_cost_tracking">Seguimiento de costos</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Administradores de la plataforma</string>
-  <string name="org_nav_cost_quotas">Costos y cuotas</string>
-  <string name="org_nav_governance">Gobernanza</string>
 
   <!-- Organization page header -->
   <string name="org_back_to_organizations">Volver a las organizaciones</string>
@@ -114,12 +110,6 @@
   <string name="org_surveys_subtitle_member">Encuestas realizadas en nombre de %1$s. Abra una para ver lo que puede hacer en ella.</string>
   <string name="org_members_subtitle_admins">Administradores de la plataforma que gestionan las imágenes, los propósitos, las plantillas y los conceptos del diccionario globales.</string>
   <string name="org_members_subtitle">Personas afiliadas a %1$s. Los administradores dirigen la organización y todas sus encuestas; los miembros pueden crear encuestas en ella.</string>
-  <string name="org_cost_controls_title_global">Control de costos y cuotas globales</string>
-  <string name="org_cost_controls_subtitle_global">Límites de cuota predeterminados y ponderaciones de costo unitario para toda la plataforma, aplicados a organizaciones y encuestas.</string>
-  <string name="org_cost_controls_subtitle_manager">Topes de presupuesto y límites de cuota para %1$s. Configure niveles predefinidos o límites detallados por recurso.</string>
-  <string name="org_cost_controls_subtitle_member">Topes de presupuesto y límites de cuota para %1$s. Pida a un administrador de la organización que ajuste estos límites.</string>
-  <string name="org_cost_tracking_title">Seguimiento de costos de la plataforma</string>
-  <string name="org_cost_tracking_subtitle">Contabilidad de costos en tiempo real, resúmenes de uso de recursos y desglose del cumplimiento del presupuesto por organización, encuesta y usuario.</string>
 
   <!-- Missing organization -->
   <string name="org_missing_title">Esta organización no existe</string>
@@ -198,64 +188,13 @@
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
 
   <!-- Cost controls section -->
-  <string name="org_quota_tier_title">Nivel de cuota predefinido</string>
-  <string name="org_quota_tier_body">Aplique los valores predeterminados de un nivel de servicio estándar o personalice a continuación las cuotas de cada recurso.</string>
-  <string name="org_quota_tier_inherit">Heredar global</string>
-  <string name="org_quota_tier_basic">Nivel básico</string>
-  <string name="org_quota_tier_sponsored">Nivel patrocinado</string>
-  <string name="org_creation_policy_title">Creación de organizaciones</string>
-  <string name="org_creation_policy_body">Controla quién puede crear nuevas organizaciones en la plataforma.</string>
-  <string name="org_creation_policy_admins">Solo administradores</string>
-  <string name="org_creation_policy_sponsored">Usuarios del nivel patrocinado</string>
-  <string name="org_creation_policy_anyone">Cualquiera</string>
-  <string name="org_limits_survey_title">Límites de encuestas y formularios</string>
-  <string name="org_limit_surveys_per_owner">Máx. de encuestas / propietario</string>
-  <string name="org_limit_forms_per_survey">Máx. de formularios / encuesta</string>
-  <string name="org_limit_questions_per_form">Máx. de preguntas / formulario</string>
-  <string name="org_limit_photo_questions_per_form">Máx. de preguntas de foto / formulario</string>
-  <string name="org_limit_predefined_entities">Máx. de elementos predefinidos</string>
-  <string name="org_limit_boundary_vertices">Máx. de vértices del límite</string>
-  <string name="org_limit_acl_collaborators">Máx. de colaboradores en la ACL</string>
-  <string name="org_limits_collector_title">Límites de recolectores y envíos</string>
-  <string name="org_limit_active_surveys_per_user">Máx. de encuestas activas / usuario</string>
-  <string name="org_limit_adhoc_features_per_user">Máx. de elementos ad hoc / usuario</string>
-  <string name="org_limit_submissions_per_feature">Máx. de envíos / elemento / usuario</string>
-  <string name="org_cost_controls_save">Guardar control de costos</string>
-  <string name="org_cost_controls_saved">Control de costos guardado.</string>
 
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
-  <string name="org_cost_tracked_surveys">Encuestas con seguimiento</string>
-  <string name="org_cost_total_entities">Total de elementos</string>
-  <string name="org_cost_submissions">Envíos</string>
-  <string name="org_cost_photos">Fotos registradas</string>
   <!-- %1$d: number of alerts. -->
-  <string name="org_cost_budget_alerts">Alertas de presupuesto (%1$d)</string>
   <!-- Filter chips. %1$d: number of rows. -->
-  <string name="org_cost_by_organization">Por organización (%1$d)</string>
-  <string name="org_cost_by_survey">Por encuesta (%1$d)</string>
-  <string name="org_cost_by_collector">Por recolector (%1$d)</string>
-  <string name="org_cost_exceeded">Presupuesto superado</string>
-  <string name="org_cost_within">Dentro del presupuesto</string>
-  <plurals name="org_count_entities">
-    <item quantity="one">%1$d elemento</item>
-    <item quantity="other">%1$d elementos</item>
-  </plurals>
-  <plurals name="org_count_submissions">
-    <item quantity="one">%1$d envío</item>
-    <item quantity="other">%1$d envíos</item>
-  </plurals>
-  <plurals name="org_count_photos">
-    <item quantity="one">%1$d foto</item>
-    <item quantity="other">%1$d fotos</item>
-  </plurals>
   <!-- %1$d: number of predefined map features. -->
-  <string name="org_count_predefined">%1$d predefinidos</string>
   <!-- %1$d: number of generated map features (sample plots). -->
   <!-- A collector's activity. %1$d: number of surveys. -->
-  <plurals name="org_count_active_in_surveys">
-    <item quantity="one">Activo en %1$d encuesta</item>
-    <item quantity="other">Activo en %1$d encuestas</item>
-  </plurals>
 
   <!-- %1$s: organization name. -->
   <string name="org_notice_create_failed">No se pudo crear "%1$s".</string>

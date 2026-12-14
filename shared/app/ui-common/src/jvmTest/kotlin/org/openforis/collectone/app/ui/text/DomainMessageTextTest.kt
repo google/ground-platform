@@ -32,9 +32,6 @@ import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
-import org.openforis.collectone.app.domain.model.QuotaCountedMessage
-import org.openforis.collectone.app.domain.model.QuotaMessage
-import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -61,20 +58,15 @@ import org.openforis.collectone.map.GeometryType
 
 class DomainMessageTextTest {
   private val textKeys: List<MessageKey> =
-    EditorIssueMessage.entries +
-      DisplayLogicMessage.entries +
-      QuotaMessage.entries +
-      SubmissionNotice.entries
+    EditorIssueMessage.entries + DisplayLogicMessage.entries + SubmissionNotice.entries
 
-  private val countedKeys: List<CountedMessageKey> =
-    EditorIssueCountedMessage.entries + QuotaCountedMessage.entries
+  private val countedKeys: List<CountedMessageKey> = EditorIssueCountedMessage.entries
 
   /** Every domain enum a [DomainMessage.Label] may carry. */
   private val labeledValues: List<Enum<*>> =
     listOf(
         SurveyLifecycleState.entries,
         SyncStatus.entries,
-        QuotaTier.entries,
         MeasurementUnitSystem.entries,
         LocationLockState.entries,
         BasemapType.entries,
@@ -134,12 +126,14 @@ class DomainMessageTextTest {
 
   @Test
   fun countedMessage_keepsItsQuantityAndFormatsTheWordingForIt() {
-    val one = QuotaCountedMessage.MAX_FORMS.message(1, 1, 0, "Free").toUiText()
-    val many = QuotaCountedMessage.MAX_FORMS.message(3, 3, 2, "Free").toUiText()
+    val one =
+      EditorIssueCountedMessage.DATASET_ROW_GEOMETRY_TOO_SHORT.message(1, "Plot A", 1).toUiText()
+    val many =
+      EditorIssueCountedMessage.DATASET_ROW_GEOMETRY_TOO_SHORT.message(3, "Plot A", 3).toUiText()
 
     assertEquals(3, assertIs<UiText.Plural>(many).quantity)
-    assertEquals("Survey contains 1 form, exceeding the limit of 0 for Free tier.", english(one))
-    assertEquals("Survey contains 3 forms, exceeding the limit of 2 for Free tier.", english(many))
+    assertEquals("\"Plot A\" needs at least 1 coordinate.", english(one))
+    assertEquals("\"Plot A\" needs at least 3 vertices.", english(many))
   }
 
   @Test

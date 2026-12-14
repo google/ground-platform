@@ -28,9 +28,6 @@
   <string name="domain_sync_status_failed">Thất bại</string>
   <string name="domain_sync_status_failed_description">Tải lên thất bại — nhấn để thử lại</string>
   <!-- Name of a quota tier (plan). -->
-  <string name="domain_quota_tier_unspecified">Chưa xác định</string>
-  <string name="domain_quota_tier_basic">Cơ bản</string>
-  <string name="domain_quota_tier_sponsored">Được tài trợ</string>
   <!-- Measurement unit system option in Settings. -->
   <string name="domain_measurement_unit_system_metric">Hệ mét (ha, m)</string>
   <string name="domain_measurement_unit_system_imperial">Hệ Anh (mẫu Anh, ft)</string>
@@ -305,47 +302,19 @@
     <item quantity="other">"%1$s" cần ít nhất %2$d đỉnh.</item>
   </plurals>
   <!-- %1$d: surveys the owner has; %2$d: the limit. -->
-  <string name="domain_quota_max_surveys_per_owner">Đã đạt giới hạn số khảo sát tối đa cho mỗi chủ sở hữu (%1$d/%2$d). Hãy nâng cấp gói hoặc xóa các khảo sát cũ.</string>
   <!-- %1$d: number of forms; %2$d: the limit; %3$s: quota tier name (e.g. "Basic"). -->
   <plurals name="domain_quota_max_forms">
     <item quantity="other">Khảo sát có %1$d biểu mẫu, vượt quá giới hạn %2$d của gói %3$s.</item>
   </plurals>
   <!-- %1$s: form title; %2$d: number of questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_questions">
-    <item quantity="other">Biểu mẫu "%1$s" có %2$d câu hỏi, vượt quá giới hạn %3$d.</item>
-  </plurals>
   <!-- %1$s: form title; %2$d: number of photo questions; %3$d: the limit. -->
-  <plurals name="domain_quota_max_photo_questions">
-    <item quantity="other">Biểu mẫu "%1$s" có %2$d câu hỏi ảnh, vượt quá giới hạn %3$d.</item>
-  </plurals>
   <!-- %1$d: number of predefined map features; %2$d: the limit. -->
-  <plurals name="domain_quota_max_predefined_entities">
-    <item quantity="other">Khảo sát có %1$d đối tượng định sẵn, vượt quá giới hạn %2$d.</item>
-  </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
-  <plurals name="domain_quota_max_area_vertices">
-    <item quantity="other">Khu vực khảo sát có %1$d đỉnh, vượt quá giới hạn %2$d.</item>
-  </plurals>
-  <plurals name="domain_quota_max_dataset_polygon_vertices">
-    <item quantity="other">Tập dữ liệu "%1$s" có một đa giác với %2$d đỉnh, vượt quá giới hạn %3$d.</item>
-  </plurals>
   <!-- %1$d: number of collaborators; %2$d: the limit. -->
-  <plurals name="domain_quota_max_collaborators">
-    <item quantity="other">Danh sách kiểm soát truy cập có %1$d cộng tác viên, vượt quá giới hạn %2$d.</item>
-  </plurals>
   <!-- %1$d: number of surveys; %2$d: the limit. -->
-  <plurals name="domain_quota_max_surveys_per_user">
-    <item quantity="other">Người dùng đang tham gia %1$d khảo sát, vượt quá giới hạn %2$d.</item>
-  </plurals>
   <!-- %1$d: number of map features the user added in the field; %2$d: the limit. -->
-  <plurals name="domain_quota_max_adhoc_entities">
-    <item quantity="other">Người dùng đã tạo %1$d đối tượng tại chỗ, đạt giới hạn %2$d.</item>
-  </plurals>
   <!-- %1$d: number of submissions; %2$d: the limit. -->
-  <plurals name="domain_quota_max_submissions_per_entity">
-    <item quantity="other">Người dùng đã ghi %1$d bài gửi cho đối tượng này, đạt giới hạn %2$d.</item>
-  </plurals>
   <!-- %1$s: name of the new map feature. "save_to" is a technical term; keep it as is. -->
   <string name="domain_notice_entity_created">Đã tạo đối tượng mới "%1$s" qua save_to (✓ Đã hoàn thành)</string>
   <!-- %1$s: form title; %2$s: GPS coordinates. -->
