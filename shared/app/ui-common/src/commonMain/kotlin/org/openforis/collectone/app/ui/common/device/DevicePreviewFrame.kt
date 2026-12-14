@@ -57,7 +57,7 @@ import org.openforis.collectone.ui.controls.SegmentedButton
  * [DeviceFrame] with a side card showing [deviceTitle] and the current viewport, plus preview
  * controls: a Mobile / Tablet switcher ([onSelectFormFactor]), rotate ([onRotateDevice]), a dark /
  * light theme toggle ([onToggleDarkTheme]), an airplane mode toggle ([onToggleAirplaneMode]), and
- * optional Android/iOS build download chips ([onOpenApkBuilds], [onOpenIosBuilds]).
+ * an optional Android build download chip ([onOpenApkBuilds]).
  */
 @Composable
 fun DevicePreviewFrame(
@@ -76,7 +76,6 @@ fun DevicePreviewFrame(
   onToggleAirplaneMode: (() -> Unit)? = null,
   onWalkCloser: (() -> Unit)? = null,
   onOpenApkBuilds: (() -> Unit)? = null,
-  onOpenIosBuilds: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
   content: @Composable () -> Unit,
 ) {
@@ -108,7 +107,6 @@ fun DevicePreviewFrame(
       onToggleAirplaneMode = onToggleAirplaneMode,
       onWalkCloser = onWalkCloser,
       onOpenApkBuilds = onOpenApkBuilds,
-      onOpenIosBuilds = onOpenIosBuilds,
     )
   }
 }
@@ -126,7 +124,6 @@ private fun DevicePreviewControlsCard(
   onToggleAirplaneMode: (() -> Unit)?,
   onWalkCloser: (() -> Unit)?,
   onOpenApkBuilds: (() -> Unit)?,
-  onOpenIosBuilds: (() -> Unit)?,
 ) {
   val dimensionsLabel = formFactor.dimensionsLabelForOrientation(orientation)
   val isRotated = orientation != formFactor.defaultOrientation
@@ -161,7 +158,6 @@ private fun DevicePreviewControlsCard(
           onToggleDarkTheme = onToggleDarkTheme,
           onToggleAirplaneMode = onToggleAirplaneMode,
           onOpenApkBuilds = onOpenApkBuilds,
-          onOpenIosBuilds = onOpenIosBuilds,
           onWalkCloser = onWalkCloser,
         )
       }

@@ -22,9 +22,8 @@ import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
- * `collectone.kmp.android`: adds the Android target (and optional iOS targets when
- * `-Pcollectone.ios=true`) to a `collectone.kmp.library` module, with the shared SDK levels and
- * Java version. The module sets its own `android { namespace = ... }`.
+ * `collectone.kmp.android`: adds the Android target to a `collectone.kmp.library` module, with the
+ * shared SDK levels and Java version. The module sets its own `android { namespace = ... }`.
  */
 class KmpAndroidConventionPlugin : Plugin<Project> {
   override fun apply(target: Project): Unit =
@@ -33,10 +32,6 @@ class KmpAndroidConventionPlugin : Plugin<Project> {
       pluginManager.apply("com.android.library")
       extensions.configure<KotlinMultiplatformExtension> {
         androidTarget { compilerOptions { jvmTarget.set(AndroidConfig.jvmTarget) } }
-        if (isIosEnabled()) {
-          iosArm64()
-          iosSimulatorArm64()
-        }
       }
       extensions.configure<LibraryExtension> {
         compileSdk = AndroidConfig.COMPILE_SDK

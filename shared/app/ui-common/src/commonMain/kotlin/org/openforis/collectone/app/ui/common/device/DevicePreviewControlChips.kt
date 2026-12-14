@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.PhoneIphone
 import androidx.compose.material.icons.outlined.ScreenRotation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +59,6 @@ internal fun DevicePreviewControlChips(
   onToggleDarkTheme: () -> Unit,
   onToggleAirplaneMode: (() -> Unit)?,
   onOpenApkBuilds: (() -> Unit)?,
-  onOpenIosBuilds: (() -> Unit)?,
   onWalkCloser: (() -> Unit)?,
 ) {
   FlowRow(
@@ -111,15 +109,6 @@ internal fun DevicePreviewControlChips(
         contentDescription = "Open Android APK builds",
         label = "Android APK",
         onClick = onOpenApkBuilds,
-      )
-    }
-    if (onOpenIosBuilds != null) {
-      PreviewActionChip(
-        selected = false,
-        icon = Icons.Outlined.PhoneIphone,
-        contentDescription = "Open iOS Simulator IPA builds",
-        label = "iOS IPA",
-        onClick = onOpenIosBuilds,
       )
     }
     if (onWalkCloser != null) {

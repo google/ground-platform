@@ -313,7 +313,6 @@ is asynchronous; the same code runs unchanged on the synchronous drivers.
 | Android  | `AndroidSqlDriverFactory` (`AndroidSqliteDriver`)             | The app's private databases directory      |
 | JVM      | `JdbcSqlDriverFactory` (`JdbcSqliteDriver`)                   | In memory (tests) or a file (desktop)      |
 | Web      | `BrowserSqlDriverFactory` (`WebWorkerDriver`)                 | OPFS, else IndexedDB (see below)           |
-| iOS      | `NativeSqlDriverFactory` (`NativeSqliteDriver`), opt-in via `-Pcollectone.ios=true` (built in CI by `ios-simulator-ipa.yml` and `ios-device-ipa.yml`) | The app's sandbox |
 
 ### Schema
 

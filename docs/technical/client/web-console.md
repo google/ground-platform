@@ -488,7 +488,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     on questions that allow uploads. `chooseCapturePath` is the pure decision
     function. The Android and iOS apps use the same handler over their native
     bridges (system camera, in-app audio recorder, system pickers; see
-    `androidApp/README.md` and `iosApp/README.md`). Only the JVM (tests,
+    `androidApp/README.md`). Only the JVM (tests,
     previews) and a page without the bridge script fall back to the shared
     `SimulatedMediaCaptureHandler`; the apps never attach simulated media.
 -   **Data tables**: A collapsible panel docks to the bottom of the map with

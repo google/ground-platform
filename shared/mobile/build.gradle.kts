@@ -12,8 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import org.openforis.collectone.buildlogic.isIosEnabled
-
 plugins {
   id("collectone.kmp.android")
   id("collectone.kmp.compose")
@@ -23,26 +21,7 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-// iOS targets are opt-in: `./gradlew -Pcollectone.ios=true :shared:mobile:...` builds the AppMobile
-// framework for iosApp.
-val iosEnabled = isIosEnabled()
-
 kotlin {
-  if (iosEnabled) {
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
-      iosTarget.binaries.framework {
-        baseName = "AppMobile"
-        isStatic = true
-        // iosApp implements AppMap's Mapbox view (MapboxIosView) and AppMobileSyncIos's
-        // Swift bridges (IosAuthBridge, IosCrashReporterBridge, IosOfflineRegionBridge,
-        // IosPushTopicBridge).
-        export(projects.shared.map)
-        export(projects.shared.app)
-        export(projects.shared.app.data)
-      }
-    }
-  }
-
   sourceSets {
     val commonMain by getting {
       dependencies {
@@ -59,12 +38,6 @@ kotlin {
         // Type-safe Compose navigation between the mobile app's screens.
         api(libs.jetbrains.navigation.compose)
         implementation(libs.jetbrains.navigationevent.compose)
-      }
-    }
-    if (iosEnabled) {
-      iosMain.dependencies {
-        api(projects.shared.map)
-        api(projects.shared.app.data)
       }
     }
     val commonTest by getting {

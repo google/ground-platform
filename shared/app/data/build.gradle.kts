@@ -16,7 +16,6 @@
 // the local store and its SQLDelight database, the sync engine, the user data service client, the
 // device and platform clients, and the Koin modules that build them (platformModule, dataModule).
 // No Compose, no strings, and no ViewModels: none of them is on this module's classpath.
-import org.openforis.collectone.buildlogic.isIosEnabled
 import org.openforis.collectone.buildlogic.koverJvmLineCoverageMinBound
 
 plugins {
@@ -61,12 +60,6 @@ kotlin {
         // SQLite for the worker that runs the local database in the browser
         // (web/sqlite-worker/sqlite.worker.js; apps that open the database bundle it).
         implementation(npm("@sqlite.org/sqlite-wasm", libs.versions.sqlite.wasm.get()))
-      }
-    }
-    if (isIosEnabled()) {
-      iosMain.dependencies {
-        implementation(libs.ktor.client.darwin)
-        implementation(libs.sqldelight.native.driver)
       }
     }
     val commonTest by getting {

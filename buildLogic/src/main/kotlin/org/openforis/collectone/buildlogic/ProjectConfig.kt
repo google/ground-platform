@@ -46,12 +46,6 @@ internal const val SERVER_JDK_VERSION = 21
 fun Project.isServerOnly(): Boolean = LocalSettings(this).get("collectone.serverOnly") == "true"
 
 /**
- * True when `-Pcollectone.ios=true` enables the iOS Kotlin/Native targets (`iosArm64`,
- * `iosSimulatorArm64`) on mobile KMP modules.
- */
-fun Project.isIosEnabled(): Boolean = providers.gradleProperty("collectone.ios").orNull == "true"
-
-/**
  * Build number for client apps (mobile and web): read from `-PAPP_BUILD_NUMBER` / `-PBUILD_NUMBER`,
  * the corresponding environment variables, `GITHUB_RUN_NUMBER`, or the current git commit count
  * (`git rev-list --count HEAD`), falling back to `"1"` outside a git checkout.

@@ -26,10 +26,6 @@ kotlin {
   explicitApi()
 
   if (!isServerOnly()) {
-    iosArm64()
-    iosSimulatorArm64()
-    iosX64()
-
     js {
       browser()
       nodejs()

@@ -83,11 +83,7 @@
     : consoleUrl;
 
   // The development builds of the apps are installed from this deployment, when it stages them.
-  var installUrl = isAndroid
-    ? '/collect-one.apk'
-    : mobileWebUrl
-      ? mobileWebUrl + '/collect-one-ios.html'
-      : '';
+  var installUrl = isAndroid ? '/collect-one.apk' : '';
   if (installUrl) {
     installButton.href = installUrl;
     if (isAndroid) {

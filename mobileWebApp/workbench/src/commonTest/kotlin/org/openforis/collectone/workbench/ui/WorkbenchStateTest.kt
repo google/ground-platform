@@ -485,9 +485,5 @@ class WorkbenchStateTest {
       "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fbaobab",
       ANDROID_APK_BUILDS_URL,
     )
-    assertEquals(
-      "https://github.com/google/ground-platform/actions/workflows/ios-simulator-ipa.yml?query=branch%3Awip%2Fbaobab",
-      IOS_SIMULATOR_IPA_BUILDS_URL,
-    )
   }
 }

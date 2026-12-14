@@ -24,10 +24,8 @@ testing and UX review without an Android or iOS build.
 
 -   **Workbench (desktop default, or `?chrome=1`)**: The mobile app runs inside
     a simulated device. The controls beside it switch between phone and tablet,
-    rotate the device, toggle dark theme and airplane mode, and copy links to
-    download the development Android APK (`/collect-one.apk`) and iOS build
-    (`/collect-one-ios.html`, which offers one-tap OTA install via
-    `/collect-one-ios.plist` or direct `/collect-one.ipa` sideloading). Location
+    rotate the device, toggle dark theme and airplane mode, and copy a link to
+    download the development Android APK (`/collect-one.apk`). Location
     questions get a simulated GPS that walks a short loop.
 -   **Full window (mobile browser default, or `?chrome=0`)**: When opened on a
     mobile browser (or with `?chrome=0` in the URL), the workbench chrome is

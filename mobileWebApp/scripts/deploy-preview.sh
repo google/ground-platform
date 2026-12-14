@@ -103,12 +103,6 @@ if [[ "${SKIP_BUILD}" != "true" ]]; then
     -PWASM_OPT="${WASM_OPT:-fast}"
 fi
 
-IOS_IPA_SOURCE="${IOS_IPA_PATH:-${APP_DIR}/../iosApp/build/outputs/ipa/collect-one.ipa}"
-if [[ -f "${IOS_IPA_SOURCE}" ]]; then
-  echo "==> Staging iOS IPA into mobileWebApp distribution..."
-  cp "${IOS_IPA_SOURCE}" "${APP_DIR}/build/dist/wasmJs/productionExecutable/collect-one.ipa"
-fi
-
 echo "==> Acquiring short-lived credentials for ${PROJECT_ID}..."
 TEMP_KEY_FILE="$(mktemp /tmp/gnd-deploy-key-XXXXXX.json)"
 

@@ -17,9 +17,6 @@
 plugins { id("collectone.kmp.android") }
 
 kotlin {
-  iosArm64()
-  iosSimulatorArm64()
-
   js {
     browser()
     nodejs()

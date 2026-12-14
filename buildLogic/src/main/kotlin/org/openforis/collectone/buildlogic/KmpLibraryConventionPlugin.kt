@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
  * `collectone.kmp.library`: a Kotlin Multiplatform library with the targets every shared module
  * has, JVM (Java 17 bytecode so Android modules can consume pure libraries without AGP; tests run
  * on JUnit 5) and Wasm in the browser. Modules add their other targets (Android through
- * `collectone.kmp.android`, JS, iOS) in their own `kotlin {}` block.
+ * `collectone.kmp.android`, JS) in their own `kotlin {}` block.
  *
  * JS and Wasm source maps embed the Kotlin sources, so browser developer tools show them.
  */

@@ -166,10 +166,6 @@ private fun MobileWorkbenchContent(state: WorkbenchState) {
 internal const val ANDROID_APK_BUILDS_URL =
   "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fbaobab"
 
-/** GitHub Actions runs page for iOS Simulator IPA builds on `wip/baobab`. */
-internal const val IOS_SIMULATOR_IPA_BUILDS_URL =
-  "https://github.com/google/ground-platform/actions/workflows/ios-simulator-ipa.yml?query=branch%3Awip%2Fbaobab"
-
 /** Mobile and tablet device preview stage: the workbench's preview device around the mobile app. */
 @Composable
 fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
@@ -215,7 +211,6 @@ fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
           ?.takeIf { !it.vector.isArrived }
           ?.let { { mobile.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget() } },
       onOpenApkBuilds = { uriHandler.openUri(ANDROID_APK_BUILDS_URL) },
-      onOpenIosBuilds = { uriHandler.openUri(IOS_SIMULATOR_IPA_BUILDS_URL) },
     ) {
       // The screens are touch screens here too, although a mouse drives the preview device.
       // Wrap with ProvideAppLocale and FeedbackHost just like MobileApp so language switching and

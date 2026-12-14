@@ -29,17 +29,15 @@ import org.openforis.collectone.ui.LocalContainOverlaysInBounds
 @OptIn(ExperimentalTestApi::class)
 class DeviceFrameTest {
   @Test
-  fun openApkAndIosBuildsChips_renderAndInvokeCallbacksIndependently() =
+  fun openApkBuildsChip_rendersAndInvokesCallback() =
     runDesktopComposeUiTest(width = 900, height = 900) {
       var apkOpens = 0
-      var iosOpens = 0
       setContent {
         AppTheme {
           DevicePreviewFrame(
             deviceTitle = "Collect One Mobile UI",
             isDarkTheme = false,
             onOpenApkBuilds = { apkOpens++ },
-            onOpenIosBuilds = { iosOpens++ },
           ) {
             Text("Screen")
           }
@@ -47,17 +45,10 @@ class DeviceFrameTest {
       }
 
       onNodeWithText("Android APK").assertExists()
-      onNodeWithText("iOS IPA").assertExists()
       onNodeWithContentDescription("Open Android APK builds").assertExists()
-      onNodeWithContentDescription("Open iOS Simulator IPA builds").assertExists()
-
-      onNodeWithText("iOS IPA").performClick()
-      assertEquals(0, apkOpens)
-      assertEquals(1, iosOpens)
 
       onNodeWithText("Android APK").performClick()
       assertEquals(1, apkOpens)
-      assertEquals(1, iosOpens)
     }
 
   @Test

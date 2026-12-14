@@ -289,7 +289,6 @@ class DocsSymbolGuardrailTest {
         // SQLDelight drivers.
         "AndroidSqliteDriver",
         "JdbcSqliteDriver",
-        "NativeSqliteDriver",
         "WebWorkerDriver",
         // Platform / browser APIs.
         "CLLocation",
