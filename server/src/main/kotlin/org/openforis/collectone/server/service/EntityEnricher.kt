@@ -61,7 +61,7 @@ object NoopEntityEnricher : EntityEnricher {
  * [EntityEnrichmentCandidate], merges the returned properties (prefixed with [prefix]) into the
  * entity's `properties` map in a follow-up transaction (incrementing `revision`), and notifies
  * [topicNotifier] on `survey_<survey_id>_entities` so connected clients pull the enriched record
- * and include the Whisp properties in CSV, GeoJSON, and KML exports.
+ * and include the Whisp properties in CSV and GeoJSON exports.
  */
 class WhispEntityEnricher(
   private val store: CollectOneStore,

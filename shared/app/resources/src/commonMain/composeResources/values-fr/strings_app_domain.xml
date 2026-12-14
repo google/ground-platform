@@ -286,7 +286,6 @@
   <string name="domain_issue_cascade_choice_parent_value_unknown">Les choix liés à %1$s ne s’affichent jamais : « %2$s » n’a pas ce choix.</string>
   <!-- %1$s: question label; %2$s: name of the "GPS or draw on map" option. "Available on web" is a form setting. -->
   <string name="domain_issue_web_incompatible_geometry">« %1$s » est en mode GPS uniquement, ce que le Web ne peut pas capturer. Choisissez « %2$s » ou désactivez « Disponible sur le Web ».</string>
-  <string name="domain_issue_google_earth_incompatible_question">« %1$s » (%2$s) n’est pas pris en charge dans Google Earth. Supprimez-la, changez son type de question ou désactivez « Activer Ouvrir dans Google Earth ».</string>
   <!-- Form editor: validation rule issues of a question. -->
   <string name="domain_issue_min_not_number">Le minimum doit être un nombre.</string>
   <string name="domain_issue_max_not_number">Le maximum doit être un nombre.</string>

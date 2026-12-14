@@ -30,7 +30,6 @@ import org.openforis.collectone.app.domain.model.editor.withEnabled
 import org.openforis.collectone.app.domain.model.editor.withRenamedTargetDataset
 import org.openforis.collectone.app.domain.model.editor.withRenamedTargetProperty
 import org.openforis.collectone.app.domain.model.editor.withRuleAt
-import org.openforis.collectone.app.domain.model.editor.withSaveTo
 import org.openforis.collectone.app.domain.model.editor.withStatus
 import org.openforis.collectone.app.domain.model.editor.withoutRuleAt
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -62,7 +61,7 @@ class FormSaveToViewModel(
     if (form.saveTo.mode == mode) return
     val datasets = currentDatasets
     val updated = SaveToModeSwitch.saveToFor(form, datasets, mode)
-    draftEditing.mutateForm(formKey) { it.withSaveTo(updated, datasets) }
+    draftEditing.mutateForm(formKey) { it.copy(saveTo = updated) }
   }
 
   override fun setTargetDataset(datasetId: String) {
@@ -71,7 +70,7 @@ class FormSaveToViewModel(
     val target = datasets.firstOrNull { it.id == datasetId } ?: return
     if (form.saveTo.targetDatasetId == datasetId) return
     val updated = SaveToModeSwitch.defaultsFor(form, form.saveTo, target)
-    draftEditing.mutateForm(formKey) { it.withSaveTo(updated, datasets) }
+    draftEditing.mutateForm(formKey) { it.copy(saveTo = updated) }
   }
 
   override fun setIdSource(source: EntityIdSource) {
@@ -79,7 +78,7 @@ class FormSaveToViewModel(
     if (form.saveTo.idSource == source) return
     val datasets = currentDatasets
     val updated = SaveToModeSwitch.withIdSource(form, saveTarget, source)
-    draftEditing.mutateForm(formKey) { it.withSaveTo(updated, datasets) }
+    draftEditing.mutateForm(formKey) { it.copy(saveTo = updated) }
   }
 
   override fun setIdQuestion(questionKey: String) =

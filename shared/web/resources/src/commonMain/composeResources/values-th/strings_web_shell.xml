@@ -46,13 +46,9 @@
   <string name="web_back">ย้อนกลับ</string>
   <string name="web_skip">ข้าม</string>
   <string name="web_download">ดาวน์โหลด</string>
-  <string name="web_download_section_all_layers">ทุกชั้นข้อมูล</string>
   <string name="web_download_section_selected_layer">เฉพาะชั้นข้อมูลที่เลือก</string>
   <string name="web_download_csv">ดาวน์โหลด CSV</string>
   <string name="web_download_geojson">ดาวน์โหลด GeoJSON</string>
-  <string name="web_download_kml">ดาวน์โหลด KML (Google Earth)</string>
-  <string name="web_download_survey_kml">ดาวน์โหลด KML แบบสำรวจ (ทุกชั้นข้อมูล)</string>
-  <string name="web_open_in_google_earth">เปิดใน Google Earth</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
   <string name="web_export_profile_for_survey_purposes">สำหรับวัตถุประสงค์ของแบบสำรวจของคุณ</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->

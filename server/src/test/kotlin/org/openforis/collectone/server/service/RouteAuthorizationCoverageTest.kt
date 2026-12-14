@@ -101,7 +101,6 @@ import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.PUBLIC
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.entityCreationMutation
 import org.openforis.collectone.server.web.unauthenticated
 
@@ -283,94 +282,12 @@ class RouteAuthorizationCoverageTest {
       )
     assertEquals(202, errorReport.statusCode())
 
-    // Public PKCE balloon auth claim (never returns credentials without matching verifier).
-    val claim =
-      sendHttp(
-        method = "POST",
-        path = "/balloon/auth/claim",
-        body = """{"sessionId":"unknown-session","codeVerifier":"wrong-verifier"}""",
-        headers = mapOf("content-type" to "application/json"),
-      )
-    assertTrue(
-      claim.statusCode() in setOf(202, 403),
-      "Expected 202 pending or 403 invalid_verifier on /balloon/auth/claim, got ${claim.statusCode()}",
-    )
-
-    // Authenticated-user HTTP route: /balloon/auth/complete must reject unauthenticated callers.
-    val unauthComplete =
-      sendHttp(
-        method = "POST",
-        path = "/balloon/auth/complete",
-        body = """{"sessionId":"s1","codeChallenge":"c1"}""",
-        headers = mapOf("content-type" to "application/json"),
-      )
-    assertEquals(
-      401,
-      unauthComplete.statusCode(),
-      "Unauthenticated caller must receive 401 on /balloon/auth/complete",
-    )
-
-    verifySurveyLinkRoutes()
-
     // Signed-URL media object route: unsigned GET and PUT must be denied with 403.
     assertEquals(403, sendHttp("GET", "/media/objects/private/photo.jpg").statusCode())
     assertEquals(
       403,
       sendHttp("PUT", "/media/objects/private/photo.jpg", body = "bytes").statusCode(),
     )
-  }
-
-  /**
-   * The survey-scoped link routes: a request without credentials, and an authenticated outsider,
-   * read only surveys readable without signing in, and get the answer for an unknown survey
-   * otherwise; only a signed-in caller who may collect data keeps a draft.
-   */
-  private fun verifySurveyLinkRoutes() {
-    val outsider = mapOf("authorization" to "Bearer $OUTSIDER_TOKEN")
-    val json = mapOf("content-type" to "application/json")
-    val draft = """{"formId":"form-1","recordBase64":"ZHJhZnQ"}"""
-
-    for (headers in listOf(emptyMap(), outsider)) {
-      val who = if (headers.isEmpty()) "A request without credentials" else "An outsider"
-      for (query in listOf("", "?mode=networklink")) {
-        val kml = sendHttp("GET", "/kml/surveys/$KENYA.kml$query", headers = headers)
-        val unknownKml =
-          sendHttp("GET", "/kml/surveys/$UNKNOWN_SURVEY.kml$query", headers = headers)
-        assertEquals(404, kml.statusCode(), "$who must not read a restricted survey's KML")
-        assertEquals(unknownKml.body().replace(UNKNOWN_SURVEY, KENYA), kml.body())
-        assertEquals(
-          200,
-          sendHttp("GET", "/kml/surveys/$PUBLIC.kml$query", headers = headers).statusCode(),
-        )
-      }
-
-      val state = sendHttp("GET", "/balloon/state/$KENYA/$KENYA_ENTITY", headers = headers)
-      val unknownState =
-        sendHttp("GET", "/balloon/state/$UNKNOWN_SURVEY/$KENYA_ENTITY", headers = headers)
-      assertEquals(404, state.statusCode(), "$who must not read a restricted survey's entities")
-      assertEquals(unknownState.body().replace(UNKNOWN_SURVEY, KENYA), state.body())
-      assertEquals(
-        200,
-        sendHttp("GET", "/balloon/state/$PUBLIC/entity-1", headers = headers).statusCode(),
-      )
-    }
-
-    for (surveyId in listOf(KENYA, PUBLIC)) {
-      val path = "/balloon/state/$surveyId/$KENYA_ENTITY"
-      assertEquals(
-        401,
-        sendHttp("POST", path, body = draft, headers = json).statusCode(),
-        "A draft must not be saved without a caller",
-      )
-      assertEquals(401, sendHttp("DELETE", path).statusCode())
-    }
-    val kenyaDraft = "/balloon/state/$KENYA/$KENYA_ENTITY"
-    assertEquals(
-      403,
-      sendHttp("POST", kenyaDraft, body = draft, headers = json + outsider).statusCode(),
-      "An outsider must not keep drafts in a restricted survey",
-    )
-    assertEquals(403, sendHttp("DELETE", kenyaDraft, headers = outsider).statusCode())
   }
 
   private fun discoveredRpcMethods(): Set<String> =
@@ -461,35 +378,20 @@ class RouteAuthorizationCoverageTest {
      * Every entry requires a documented security rationale:
      * - `/health`, `/healthz`: Load-balancer liveness/readiness probes.
      * - `/client-errors`: Pre-auth web crash reporting (IP rate-limited and secret-redacted).
-     * - `/balloon/auth/claim`: Single-use PKCE auth relay poll from the Google Earth KML balloon
-     *   iframe (protected by SHA-256 PKCE `codeVerifier`).
      */
-    val PUBLIC_HTTP_ROUTES: Set<String> =
-      setOf("/health", "/healthz", "/client-errors", "/balloon/auth/claim")
+    val PUBLIC_HTTP_ROUTES: Set<String> = setOf("/health", "/healthz", "/client-errors")
 
     /**
      * HTTP routes requiring caller authentication (operate on the caller's own session rather than
-     * a specific survey or organization).
+     * a specific survey or organization). None in the MVP.
      */
-    val AUTHENTICATED_USER_HTTP_ROUTES: Set<String> = setOf("/balloon/auth/complete")
+    val AUTHENTICATED_USER_HTTP_ROUTES: Set<String> = emptySet()
 
     /**
      * HTTP routes scoped to a signed URL or specific resource that must deny outsiders:
      * - the media object route: objects at the signed URLs the media store hands out.
-     * - `/kml/surveys/:surveyId`: a survey's KML for Google Earth, which fetches it without
-     *   credentials: served without them only for surveys readable without signing in, and
-     *   otherwise to a caller who can view the survey.
-     * - `/balloon/state/:surveyId/:entityId`: live entity status under the same rule, and form
-     *   drafts only for a signed-in caller who may collect data in the survey.
      */
-    val SCOPED_HTTP_ROUTES: Set<String> =
-      setOf("/media/objects/*", "/kml/surveys/:surveyId", "/balloon/state/:surveyId/:entityId")
-
-    /** An entity of [KENYA], which is a restricted survey. */
-    const val KENYA_ENTITY = "00000009-1699-51bb-b7a3-f90a60bedd4d"
-
-    /** No survey has this ID. */
-    const val UNKNOWN_SURVEY = "00000099-0000-4000-8000-000000000099"
+    val SCOPED_HTTP_ROUTES: Set<String> = setOf("/media/objects/*")
 
     /**
      * gRPC methods scoped to a survey, organization, library, entity, submission, or admin policy

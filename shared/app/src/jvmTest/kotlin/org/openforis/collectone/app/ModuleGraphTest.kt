@@ -212,21 +212,6 @@ class ModuleGraphTest {
     assertTrue(":shared:app:data" in module(":shared:app").allDependencies)
   }
 
-  /**
-   * `:balloonFormApp` is the standalone lightweight KML balloon form runner: it builds only on
-   * `:shared:core` and `:shared:ui` so SQLDelight, Mapbox, and OAuth stay out of its Wasm bundle
-   * (with `:shared:ui:testing` in tests only). Skipped when absent in incremental review slices.
-   */
-  @Test
-  fun balloonFormAppBuildsOnlyOnCoreAndUi() {
-    val balloon = modules[":balloonFormApp"] ?: return
-    assertEquals(setOf(":shared:core", ":shared:ui"), balloon.mainDependencies)
-    assertEquals(
-      setOf(":shared:core", ":shared:ui", ":shared:ui:testing"),
-      balloon.allDependencies,
-    )
-  }
-
   private companion object {
     /** `:shared:app:testing`, the data-level fixtures the tests of every module may use. */
     const val TEST_FIXTURES = ":shared:app:testing"

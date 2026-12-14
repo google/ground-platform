@@ -22,13 +22,11 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.domain.model.editor.estimatedMinutes
@@ -298,46 +296,11 @@ data class FormEditorUiState(
       }
 
   /**
-   * Whether **Open in Google Earth** can be turned on for this Form: it isn't a portable library
-   * template, web data collection is enabled, and submissions update an existing map feature
-   * selected on the map.
-   */
-  val canOpenInGoogleEarth: Boolean
-    get() = !isTemplate && form.canOpenInGoogleEarth(datasets)
-
-  /**
-   * Whether submissions already update a Map layer ([SaveToMode.UPDATE]), leaving only
-   * [EntityIdSource.SELECTED_FEATURE] ("Selected on map") needed to allow **Open in Google Earth**.
-   */
-  val updatesMapLayerByQuestion: Boolean
-    get() =
-      !isTemplate &&
-        form.saveTo.mode == SaveToMode.UPDATE &&
-        saveTarget?.isMapLayer == true &&
-        form.saveTo.idSource != EntityIdSource.SELECTED_FEATURE
-
-  /**
-   * Questions whose field type cannot be displayed in Google Earth while the Form is eligible for
-   * Google Earth and [EditorForm.openInGoogleEarth] is enabled.
-   */
-  val googleEarthIncompatibleQuestions: List<EditorQuestion>
-    get() = if (canOpenInGoogleEarth) form.googleEarthIncompatibleQuestions() else emptyList()
-
-  /** Whether **Open in Google Earth** is currently active and eligible on this Form. */
-  val isGoogleEarthEnabled: Boolean
-    get() = canOpenInGoogleEarth && form.openInGoogleEarth
-
-  /**
-   * Question types that cannot be added to this Form (geometry and media types when **Open in
-   * Google Earth** is enabled).
+   * Question types that cannot be added to this Form. None in the MVP: only the Google Earth
+   * variant, which is held out, disabled any.
    */
   val disabledQuestionTypes: Set<EditorQuestionType>
-    get() =
-      if (isGoogleEarthEnabled) {
-        EditorQuestionType.entries.filterTo(mutableSetOf()) { !it.isSupportedInGoogleEarth }
-      } else {
-        emptySet()
-      }
+    get() = emptySet()
 
   /** Whether [type] is compatible with the Form's currently enabled variants. */
   fun isQuestionTypeAvailable(type: EditorQuestionType): Boolean =

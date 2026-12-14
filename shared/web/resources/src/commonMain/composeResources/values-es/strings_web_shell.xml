@@ -46,13 +46,9 @@
   <string name="web_back">Volver</string>
   <string name="web_skip">Omitir</string>
   <string name="web_download">Descargar</string>
-  <string name="web_download_section_all_layers">Todas las capas</string>
   <string name="web_download_section_selected_layer">Solo capa seleccionada</string>
   <string name="web_download_csv">Descargar CSV</string>
   <string name="web_download_geojson">Descargar GeoJSON</string>
-  <string name="web_download_kml">Descargar KML (Google Earth)</string>
-  <string name="web_download_survey_kml">Descargar KML de la encuesta (todas las capas)</string>
-  <string name="web_open_in_google_earth">Abrir en Google Earth</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
   <string name="web_export_profile_for_survey_purposes">Para los propósitos de su encuesta</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->

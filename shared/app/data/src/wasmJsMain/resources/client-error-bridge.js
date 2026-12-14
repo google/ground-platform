@@ -12,8 +12,8 @@
  * the License.
  */
 
-// Browser crash and unhandled-error reporting bridge for Collect One web clients (`webApp`,
-// `mobileWebApp`, and `balloonFormApp`).
+// Browser crash and unhandled-error reporting bridge for Collect One web clients (`webApp` and
+// `mobileWebApp`).
 //
 // Captures uncaught `window` errors, unhandled promise rejections, and non-fatal errors forwarded
 // from Kotlin/Wasm (`BrowserCrashReporter`), redacts email addresses and tokens, and posts compact

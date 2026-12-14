@@ -48,32 +48,6 @@ interface DashboardExportActions {
   fun exportGeoJson(datasetId: String): ExportFile? = null
 
   /**
-   * Dataset [datasetId] as a KML 2.2 file with embedded web forms hosted at [balloonAppUrl]
-   * (recorded as an export event), or `null` if it has no map.
-   */
-  fun exportKml(
-    datasetId: String,
-    balloonAppUrl: String = "",
-    serviceUrl: String = "",
-  ): ExportFile? = null
-
-  /**
-   * All map layers of the active survey as a single KML 2.2 file with one `<Folder>` per map layer
-   * (recorded as an export event), or `null` if the survey has no map layers.
-   */
-  fun exportSurveyKml(balloonAppUrl: String = "", serviceUrl: String = ""): ExportFile? = null
-
-  /**
-   * Google Earth Web deep-link URL (`https://earth.google.com/web/c/<OpenKmlDocument>`) that opens
-   * the active survey's live KML endpoint in Google Earth (recorded as an export event), or `null`
-   * when no survey or backend [serviceUrl] is configured.
-   */
-  fun googleEarthOpenUrl(
-    balloonAppUrl: String = "",
-    serviceUrl: String = "",
-  ): String? = null
-
-  /**
    * Dataset [datasetId] exported through export profile [profileId] (recorded as an export event
    * with the profile), or `null` if the profile isn't available for it.
    */
@@ -91,21 +65,6 @@ interface DashboardExportActions {
   /** Async GeoJSON export that hydrates full entity properties when lazy loading is active. */
   suspend fun exportGeoJsonAsync(datasetId: String): ExportFile? = exportGeoJson(datasetId)
 
-  /** Async KML export that hydrates full entity properties when lazy loading is active. */
-  suspend fun exportKmlAsync(
-    datasetId: String,
-    balloonAppUrl: String = "",
-    serviceUrl: String = "",
-  ): ExportFile? = exportKml(datasetId, balloonAppUrl, serviceUrl)
-
-  /**
-   * Async multi-layer KML export that hydrates full entity properties when lazy loading is active.
-   */
-  suspend fun exportSurveyKmlAsync(
-    balloonAppUrl: String = "",
-    serviceUrl: String = "",
-  ): ExportFile? = exportSurveyKml(balloonAppUrl, serviceUrl)
-
   /** Async profile export that hydrates full entity properties when lazy loading is active. */
   suspend fun exportWithProfileAsync(datasetId: String, profileId: String): ExportFile? =
     exportWithProfile(datasetId, profileId)
@@ -113,7 +72,7 @@ interface DashboardExportActions {
 
 /**
  * ViewModel of the active survey's dataset exports: which exports each dataset offers
- * ([DashboardExportsUiState]) and the export files themselves (GeoJSON, KML, export profiles).
+ * ([DashboardExportsUiState]) and the export files themselves (GeoJSON, export profiles).
  *
  * It observes what exports are built from: the surveys, the active survey's content and editor
  * draft, and the organization libraries. Each export answers from the latest snapshot and is
@@ -156,11 +115,7 @@ class DashboardExportsViewModel(
   val uiState: StateFlow<DashboardExportsUiState> =
     source
       .map {
-        DashboardExportsUiState(
-          exportOptions = exports.options(it),
-          hasGoogleEarthForms = exports.hasGoogleEarthForms(it),
-          canOpenInGoogleEarth = exports.canOpenInGoogleEarth(it),
-        )
+        DashboardExportsUiState(exportOptions = exports.options(it))
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardExportsUiState())
 
@@ -174,29 +129,6 @@ class DashboardExportsViewModel(
     recordExport(current, datasetId, profileId = null)
     return file
   }
-
-  override fun exportKml(
-    datasetId: String,
-    balloonAppUrl: String,
-    serviceUrl: String,
-  ): ExportFile? {
-    val current = source.value
-    val file = exports.kml(current, datasetId, balloonAppUrl, serviceUrl) ?: return null
-    recordExport(current, datasetId, profileId = null)
-    return file
-  }
-
-  override fun exportSurveyKml(balloonAppUrl: String, serviceUrl: String): ExportFile? {
-    val current = source.value
-    val file = exports.surveyKml(current, balloonAppUrl, serviceUrl) ?: return null
-    viewModelScope.launch { exports.recordSurveyExport(current) }
-    return file
-  }
-
-  override fun googleEarthOpenUrl(
-    balloonAppUrl: String,
-    serviceUrl: String,
-  ): String? = exports.googleEarthOpenUrl(source.value, balloonAppUrl, serviceUrl)
 
   override fun exportWithProfile(datasetId: String, profileId: String): ExportFile? {
     val current = source.value
@@ -214,27 +146,6 @@ class DashboardExportsViewModel(
     val hydrated = exports.hydrated(source.value, datasetId)
     val file = exports.geoJson(hydrated, datasetId) ?: return null
     recordExport(hydrated, datasetId, profileId = null)
-    return file
-  }
-
-  override suspend fun exportKmlAsync(
-    datasetId: String,
-    balloonAppUrl: String,
-    serviceUrl: String,
-  ): ExportFile? {
-    val hydrated = exports.hydrated(source.value, datasetId)
-    val file = exports.kml(hydrated, datasetId, balloonAppUrl, serviceUrl) ?: return null
-    recordExport(hydrated, datasetId, profileId = null)
-    return file
-  }
-
-  override suspend fun exportSurveyKmlAsync(
-    balloonAppUrl: String,
-    serviceUrl: String,
-  ): ExportFile? {
-    val hydrated = exports.hydrated(source.value, datasetId = "")
-    val file = exports.surveyKml(hydrated, balloonAppUrl, serviceUrl) ?: return null
-    viewModelScope.launch { exports.recordSurveyExport(hydrated) }
     return file
   }
 

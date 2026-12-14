@@ -34,9 +34,7 @@ import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.QuestionKeyAllocator
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.structure.withTemplateUpdate
-import org.openforis.collectone.app.domain.model.editor.withAvailability
 import org.openforis.collectone.app.domain.model.editor.withCtaLabelIn
-import org.openforis.collectone.app.domain.model.editor.withOpenInGoogleEarth
 import org.openforis.collectone.app.domain.model.editor.withTitleIn
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -210,14 +208,7 @@ class FormEditorViewModel(
   }
 
   override fun updateAvailability(availability: FormAvailability) =
-    draftEditing.mutateForm(formKey) {
-      it.withAvailability(availability, draftEditing.datasetsForForm(formKey), isTemplate)
-    }
-
-  override fun updateOpenInGoogleEarth(enabled: Boolean) =
-    draftEditing.mutateForm(formKey) {
-      it.withOpenInGoogleEarth(enabled, draftEditing.datasetsForForm(formKey), isTemplate)
-    }
+    draftEditing.mutateForm(formKey) { it.copy(availability = availability) }
 
   override fun enableOnPreviewTarget() {
     val form = draftEditing.form(formKey)

@@ -18,12 +18,5 @@ import org.openforis.collectone.app.domain.usecase.DatasetExportOptions
 /** How the datasets of the active survey can be exported, observed as an immutable snapshot. */
 data class DashboardExportsUiState(
   /** Export choices for each dataset of the active survey, by dataset ID. */
-  val exportOptions: Map<String, DatasetExportOptions> = emptyMap(),
-  /** Whether the active survey has at least one map layer with an Open in Google Earth form. */
-  val hasGoogleEarthForms: Boolean = false,
-  /**
-   * Whether "Open in Google Earth" is offered: the survey [hasGoogleEarthForms] and is shared with
-   * anyone who has the link or with the public, as Google Earth fetches it without credentials.
-   */
-  val canOpenInGoogleEarth: Boolean = false,
+  val exportOptions: Map<String, DatasetExportOptions> = emptyMap()
 )

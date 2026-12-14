@@ -59,7 +59,6 @@ object AllQuestionTypesShowcaseData {
         ctaLabel = "Test All Question Types",
         requiresEntity = false,
         hasEntitySelectQuestion = false,
-        openInGoogleEarth = false,
       ),
       FormPreviewItem(
         id = FORM_VALIDATION_CHECKS_ID,
@@ -73,7 +72,6 @@ object AllQuestionTypesShowcaseData {
         ctaLabel = "Test Validation Checks",
         requiresEntity = false,
         hasEntitySelectQuestion = false,
-        openInGoogleEarth = false,
       ),
     )
 

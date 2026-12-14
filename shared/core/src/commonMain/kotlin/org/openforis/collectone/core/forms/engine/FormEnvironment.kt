@@ -69,9 +69,8 @@ public data class FormEnvironment(
   val locationProvider: (() -> GeoPoint?)? = null,
   /**
    * Relative or canonical field paths that are skipped on the active form variant (for example,
-   * GPS-only geometry fields on web, or geometry and media upload fields inside Google Earth map
-   * balloons) so they do not fail `required` or `constraint` validation during navigation or
-   * finalization.
+   * GPS-only geometry fields on web) so they do not fail `required` or `constraint` validation
+   * during navigation or finalization.
    */
   val skippedFieldPaths: Set<String> = emptySet(),
 ) {

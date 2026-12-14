@@ -16,12 +16,6 @@ package org.openforis.collectone.web.ui.common
 import org.openforis.collectone.app.domain.model.AppEnvironment
 
 /**
- * Absolute URL of the standalone KML balloon form runner (`/balloon/balloon-form.html`) served
- * alongside this Web Console build, or `""` outside a browser host.
- */
-expect fun platformBalloonAppUrl(): String
-
-/**
  * Base URL of the Collect One backend (`window.COLLECT_ONE_USER_DATA_SERVICE_URL` in browser
  * hosts), or `""` when unconfigured.
  */
@@ -43,9 +37,6 @@ expect fun platformMobileWebUrl(environment: AppEnvironment): String?
 
 /** Opens [url] in a new browser tab (`_blank` with `noopener,noreferrer`). */
 expect fun openExternalUrl(url: String)
-
-/** Opens [earthUrl] in Google Earth Web in a new browser tab. */
-expect fun openGoogleEarthDeepLink(earthUrl: String)
 
 /** Origin (`scheme://host[:port]`) of the Web Console page, or `""` outside a browser host. */
 expect fun platformWebOrigin(): String

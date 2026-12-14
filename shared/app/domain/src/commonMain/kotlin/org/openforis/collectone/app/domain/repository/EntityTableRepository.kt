@@ -56,8 +56,8 @@ interface EntityTableRepository {
   ): Map<String, String>?
 
   /**
-   * Fetches every live entity of [datasetId] in [surveyId] with full properties (for CSV, GeoJSON,
-   * and KML exports).
+   * Fetches every live entity of [datasetId] in [surveyId] with full properties (for CSV and
+   * GeoJSON exports).
    */
   suspend fun fetchAllEntitiesForExport(
     surveyId: String,

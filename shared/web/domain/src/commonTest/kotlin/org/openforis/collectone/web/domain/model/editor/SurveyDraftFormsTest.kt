@@ -15,7 +15,6 @@ package org.openforis.collectone.web.domain.model.editor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -130,7 +129,6 @@ class SurveyDraftFormsTest {
     // The Form's own, still empty dataset is deleted, and never picked as the target.
     assertNull(updated.dataset(own.key))
     assertEquals(draft.datasets.first().id, saveTo.targetDatasetId)
-    assertFalse(updated.form(key)!!.form.openInGoogleEarth)
     assertEquals(updated, SurveyDraftForms.withSaveToMode(updated, key, SaveToMode.UPDATE, names))
     assertSame(draft, SurveyDraftForms.withSaveToMode(draft, "missing", SaveToMode.UPDATE, names))
   }

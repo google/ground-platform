@@ -22,7 +22,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.exporter.publishedFormXml
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.MapThumbnailTheme
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -263,31 +262,6 @@ class SurveyEditorPublishingAndLinkingTest {
     assertEquals(SaveToMode.CREATE, state.formEditor(entry.key).ui.form.saveTo.mode)
     assertEquals(1, state.ui.datasets.count { it.linkedFormKey == entry.key })
     assertEquals(SurveyEditorSection.Form(entry.key), state.ui.session.section)
-  }
-
-  @Test
-  fun setFormSaveToMode_create_and_deleteDataset_clearOpenInGoogleEarthWithUndo() {
-    val state = surveyEditorViewModel()
-    state.addForm()
-    val entry = state.ui.selectedForm!!
-    val formEditor = state.formEditor(entry.key)
-    formEditor.editor.updateAvailability(FormAvailability.BOTH)
-    state.setFormSaveToMode(entry.key, SaveToMode.UPDATE)
-    formEditor.editor.updateOpenInGoogleEarth(true)
-    assertTrue(formEditor.ui.form.openInGoogleEarth)
-
-    // Switching back to CREATE clears openInGoogleEarth; Form editor undo restores both.
-    state.setFormSaveToMode(entry.key, SaveToMode.CREATE)
-    assertFalse(formEditor.ui.form.openInGoogleEarth)
-    formEditor.editor.undo()
-    assertEquals(SaveToMode.UPDATE, formEditor.ui.form.saveTo.mode)
-    assertTrue(formEditor.ui.form.openInGoogleEarth)
-
-    // Deleting the targeted Map layer also clears openInGoogleEarth.
-    val targetId = formEditor.ui.form.saveTo.targetDatasetId
-    val targetLayer = state.ui.datasets.first { it.id == targetId }
-    state.deleteDataset(targetLayer.key)
-    assertFalse(formEditor.ui.form.openInGoogleEarth)
   }
 
   @Test

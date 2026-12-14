@@ -289,7 +289,6 @@
   <!-- %1$s: question label; %2$s: name of the "GPS or draw on map" option. "Available on web" is a form setting. -->
   <string name="domain_issue_web_incompatible_geometry">"%1$s" is GPS only, which web can't capture. Choose "%2$s" or turn off Available on web.</string>
   <!-- %1$s: question label; %2$s: question type (e.g. "Location", "Photo"). "Enable Open in Google Earth" is a form setting. -->
-  <string name="domain_issue_google_earth_incompatible_question">"%1$s" (%2$s) isn't supported in Google Earth. Remove it, change its question type, or turn off Enable Open in Google Earth.</string>
   <!-- Form editor: validation rule issues of a question. -->
   <string name="domain_issue_min_not_number">Minimum must be a number.</string>
   <string name="domain_issue_max_not_number">Maximum must be a number.</string>

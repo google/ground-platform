@@ -58,9 +58,7 @@ abstract class WasmAppExtension {
  *   `MOBILE_WEB_URL`. `USER_DATA_SERVICE_URL` must be reachable from users' browsers (HTTPS when
  *   the bundle is served over HTTPS). The dev server ignores this copy: it proxies the service and
  *   points the app at its own origin (see webpack.config.d/devServer.js). Empty: the app shows
- *   setup instructions instead of starting. Its origin is also written into the
- *   Content-Security-Policy of `balloon-auth.html` (in place of `@BACKEND_ORIGIN@`), the only other
- *   origin besides Firebase Authentication's that page may connect to.
+ *   setup instructions instead of starting.
  * - `firebase-config.js`: `FIREBASE_WEB_CONFIG` (the Firebase web app config object as JSON) for
  *   sign-in (`firebase-auth-bridge.js`); no config is checked in, and unset (or `none`) turns
  *   Firebase off, so the app uses fake sign-in and the server's development user. Also
@@ -124,12 +122,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
         from(repoRoot.resolve("shared/app/data/src/wasmJsMain/resources"))
         from(userDataServiceConfig)
         from(firebaseConfig)
-        // The sign-in page for Google Earth may connect only to the backend the bundle is built
-        // for: its Content-Security-Policy names that origin.
-        inputs.property("backendOrigin", backendOrigin)
-        filesMatching("**/balloon-auth.html") {
-          filter { line -> line.replace(BACKEND_ORIGIN_TOKEN, backendOrigin) }
-        }
       }
     }
 
@@ -145,7 +137,7 @@ class WasmAppConventionPlugin : Plugin<Project> {
    * On non-Windows hosts, `wasm-opt` is invoked through `buildLogic/scripts/wasm-opt-wrapper.sh` to
    * cap `BINARYEN_CORES` (overridable via `-PBINARYEN_CORES=N` or `BINARYEN_CORES`) and serialize
    * concurrent runs across git worktrees via `flock`. `BinaryenExec` is also opted into Gradle's
-   * build cache so unchanged Wasm modules (such as `:balloonFormApp`) are reused across worktrees.
+   * build cache so unchanged Wasm modules are reused across worktrees.
    */
   private fun Project.configureBinaryen(settings: LocalSettings, repoRoot: File) {
     val wasmOptMode = (settings.get("WASM_OPT") ?: "full").lowercase()
@@ -306,9 +298,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
   }
 
   private companion object {
-    /** Stands for the backend's origin in the policy of `balloon-auth.html`. */
-    const val BACKEND_ORIGIN_TOKEN = "@BACKEND_ORIGIN@"
-
     val HEAVY_BINARYEN_PASSES =
       setOf(
         "--type-ssa",

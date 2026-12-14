@@ -46,13 +46,9 @@
   <string name="web_back">Quay lại</string>
   <string name="web_skip">Bỏ qua</string>
   <string name="web_download">Tải xuống</string>
-  <string name="web_download_section_all_layers">Tất cả lớp</string>
   <string name="web_download_section_selected_layer">Chỉ lớp đã chọn</string>
   <string name="web_download_csv">Tải xuống CSV</string>
   <string name="web_download_geojson">Tải xuống GeoJSON</string>
-  <string name="web_download_kml">Tải xuống KML (Google Earth)</string>
-  <string name="web_download_survey_kml">Tải xuống KML khảo sát (tất cả lớp)</string>
-  <string name="web_open_in_google_earth">Mở trong Google Earth</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
   <string name="web_export_profile_for_survey_purposes">Phù hợp với mục đích của khảo sát</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->

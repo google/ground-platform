@@ -152,8 +152,7 @@ object SurveyDraftForms {
     return when (mode) {
       SaveToMode.UPDATE -> switchedToUpdate(draft, formKey, entry.form, saveTo)
       SaveToMode.CREATE -> {
-        val switched =
-          draft.withForm(formKey) { it.copy(saveTo = saveTo, openInGoogleEarth = false) }
+        val switched = draft.withForm(formKey) { it.copy(saveTo = saveTo) }
         if (switched.datasets.any { it.linkedFormKey == formKey }) {
           switched
         } else {
@@ -182,14 +181,7 @@ object SurveyDraftForms {
       } else {
         saveTo
       }
-    val switched =
-      detached.withForm(formKey) {
-        val next = it.copy(saveTo = mappedSaveTo)
-        next.copy(
-          openInGoogleEarth =
-            next.openInGoogleEarth && next.canOpenInGoogleEarth(detached.datasetCatalog(formKey))
-        )
-      }
+    val switched = detached.withForm(formKey) { it.copy(saveTo = mappedSaveTo) }
     val updatedForm = switched.form(formKey)?.form
     if (target == null || updatedForm == null) return switched
     val withProperties =

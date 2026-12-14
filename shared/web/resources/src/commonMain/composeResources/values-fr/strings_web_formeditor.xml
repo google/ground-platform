@@ -815,20 +815,9 @@
   <string name="formeditor_template_title_in_language">Titre du modèle (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Les enquêtes qui ajoutent ce modèle obtiennent une nouvelle couche cartographique de %1$s pour ses soumissions. La première question de géométrie place chaque entité.</string>
   <string name="formeditor_template_adds_data_table">Les enquêtes qui ajoutent ce modèle obtiennent une nouvelle table de données pour ses soumissions. Ajoutez une question de localisation, de ligne ou de polygone pour collecter plutôt des entités cartographiques.</string>
-  <string name="formeditor_enable_open_in_google_earth">Activer Ouvrir dans Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Les collecteurs peuvent remplir ce formulaire dans Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Activez cette option pour que les collecteurs puissent remplir ce formulaire dans Google Earth, dans l’infobulle d’une entité cartographique.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">Pour l’activer, ouvrez Paramètres avancés sous Soumissions et réglez « %1$s » sur la mise à jour des entités d’une couche cartographique.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Pour l’activer, ouvrez Paramètres avancés sous Soumissions et réglez « %1$s » sur « %2$s ».</string>
   <string name="formeditor_enable_web_confirm_title">Activer sur le web ?</string>
   <string name="formeditor_enable_web_confirm_message">Certains types de questions ne sont pas pris en charge sur le web et ne seront pas disponibles.</string>
-  <string name="formeditor_enable_google_earth_confirm_title">Activer Ouvrir dans Google Earth ?</string>
-  <string name="formeditor_enable_google_earth_confirm_message">Certains types de questions ne sont pas pris en charge dans Google Earth et ne seront pas disponibles.</string>
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">%1$d question utilise un type de champ non pris en charge dans Google Earth.</item>
-    <item quantity="other">%1$d questions utilisent des types de champs non pris en charge dans Google Earth.</item>
-  </plurals>
     <string name="formeditor_optional">Facultatif</string>
     <string name="formeditor_required_if">Si…</string>
     <string name="formeditor_required_condition_first_screen">Ajoutez une question précédente pour rendre ce champ obligatoire sous condition.</string>

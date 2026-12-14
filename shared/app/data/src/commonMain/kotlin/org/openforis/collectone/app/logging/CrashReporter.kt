@@ -21,9 +21,8 @@ import kotlin.concurrent.Volatile
  * Platform sink for crash and non-fatal error reporting across Collect One clients:
  * - Android (`androidApp`): Firebase Crashlytics.
  * - iOS (`iosApp`): Firebase Crashlytics via [IosCrashReporterBridge].
- * - Web (`webApp`, `mobileWebApp`, `balloonFormApp`): browser error bridge posting to the Collect
- *   One server's `/client-errors` endpoint (which logs structured events for Cloud Error
- *   Reporting).
+ * - Web (`webApp`, `mobileWebApp`): browser error bridge posting to the Collect One server's
+ *   `/client-errors` endpoint (which logs structured events for Cloud Error Reporting).
  *
  * Implementations degrade gracefully (`isEnabled = false`) when crash reporting is unconfigured.
  */

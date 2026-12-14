@@ -286,7 +286,6 @@
   <string name="domain_issue_cascade_choice_parent_value_unknown">ជម្រើសដែលភ្ជាប់នឹង %1$s មិនដែលបង្ហាញទេ៖ "%2$s" គ្មានជម្រើសនោះទេ។</string>
   <!-- %1$s: question label; %2$s: name of the "GPS or draw on map" option. "Available on web" is a form setting. -->
   <string name="domain_issue_web_incompatible_geometry">"%1$s" ប្រើ GPS តែប៉ុណ្ណោះ ដែលគេហទំព័រមិនអាចកត់ត្រាបាន។ ជ្រើសរើស "%2$s" ឬបិទ អាចប្រើលើគេហទំព័រ។</string>
-  <string name="domain_issue_google_earth_incompatible_question">"%1$s" (%2$s) មិនត្រូវបានគាំទ្រនៅក្នុង Google Earth ទេ។ សូមលុបវាចេញ ប្តូរប្រភេទសំណួររបស់វា ឬបិទ បើកដំណើរការ បើកក្នុង Google Earth។</string>
   <!-- Form editor: validation rule issues of a question. -->
   <string name="domain_issue_min_not_number">អប្បបរមាត្រូវតែជាលេខ។</string>
   <string name="domain_issue_max_not_number">អតិបរមាត្រូវតែជាលេខ។</string>

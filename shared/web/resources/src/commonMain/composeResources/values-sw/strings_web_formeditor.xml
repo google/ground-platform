@@ -815,20 +815,9 @@
   <string name="formeditor_template_title_in_language">Jina la kiolezo (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Tafiti zinazoongeza kiolezo hiki hupata tabaka jipya la ramani la %1$s kwa mawasilisho yake. Swali la kwanza la jiometri huweka kila kipengele.</string>
   <string name="formeditor_template_adds_data_table">Tafiti zinazoongeza kiolezo hiki hupata jedwali jipya la data kwa mawasilisho yake. Ongeza swali la eneo, mstari au poligoni ili kukusanya vipengele vya ramani badala yake.</string>
-  <string name="formeditor_enable_open_in_google_earth">Washa Fungua katika Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Wakusanyaji data wanaweza kujaza fomu hii katika Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Washa ili wakusanyaji data waweze kujaza fomu hii katika Google Earth, ndani ya kiputo cha kipengele cha ramani.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">Ili kuwasha, fungua Mipangilio ya kina chini ya Mawasilisho na uweke &quot;%1$s&quot; isasishe vipengele vya tabaka la ramani.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Ili kuwasha, fungua Mipangilio ya kina chini ya Mawasilisho na uweke &quot;%1$s&quot; kuwa &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">Uwashe kwenye wavuti?</string>
   <string name="formeditor_enable_web_confirm_message">Baadhi ya aina za maswali hazitumiki kwenye wavuti na hazitapatikana.</string>
-  <string name="formeditor_enable_google_earth_confirm_title">Uwashe Fungua katika Google Earth?</string>
-  <string name="formeditor_enable_google_earth_confirm_message">Baadhi ya aina za maswali hazitumiki katika Google Earth na hazitapatikana.</string>
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">Swali %1$d linatumia aina ya sehemu ambayo haitumiki katika Google Earth.</item>
-    <item quantity="other">Maswali %1$d yanatumia aina za sehemu ambazo hazitumiki katika Google Earth.</item>
-  </plurals>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_required_if">If…</string>
     <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>

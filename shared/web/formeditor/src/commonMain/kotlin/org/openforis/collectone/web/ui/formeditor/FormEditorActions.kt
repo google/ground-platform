@@ -83,9 +83,6 @@ interface FormSettingsActions {
   /** Sets where collectors can open this Form (mobile, web, both, or neither). */
   fun updateAvailability(availability: FormAvailability)
 
-  /** Sets whether "Open in Google Earth" is enabled for this Form when available on web. */
-  fun updateOpenInGoogleEarth(enabled: Boolean) {}
-
   /** Makes the Form available on the platform the canvas is previewing (the banner's action). */
   fun enableOnPreviewTarget()
 }

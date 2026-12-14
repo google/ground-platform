@@ -793,20 +793,9 @@
   <string name="formeditor_template_title_in_language">ចំណងជើងគំរូ (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានស្រទាប់ផែនទីថ្មីនៃ %1$s សម្រាប់ការដាក់ស្នើរបស់វា។ សំណួរធរណីមាត្រដំបូងកំណត់ទីតាំងធាតុនីមួយៗ។</string>
   <string name="formeditor_template_adds_data_table">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានតារាងទិន្នន័យថ្មីសម្រាប់ការដាក់ស្នើរបស់វា។ បន្ថែមសំណួរទីតាំង បន្ទាត់ ឬពហុកោណ ដើម្បីប្រមូលធាតុផែនទីជំនួសវិញ។</string>
-  <string name="formeditor_enable_open_in_google_earth">បើកដំណើរការ បើកក្នុង Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">អ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth។</string>
-  <string name="formeditor_availability_google_earth_off">បើក ដើម្បីឱ្យអ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth នៅក្នុងប្រអប់របស់ធាតុផែនទី។</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">ដើម្បីបើក សូមបើក កម្រិតខ្ពស់ នៅក្រោម ការដាក់ស្នើ ហើយកំណត់ &quot;%1$s&quot; ឱ្យធ្វើបច្ចុប្បន្នភាពធាតុរបស់ស្រទាប់ផែនទី។</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">ដើម្បីបើក សូមបើក កម្រិតខ្ពស់ នៅក្រោម ការដាក់ស្នើ ហើយកំណត់ &quot;%1$s&quot; ទៅជា &quot;%2$s&quot;។</string>
   <string name="formeditor_enable_web_confirm_title">បើកដំណើរការលើគេហទំព័រឬ?</string>
   <string name="formeditor_enable_web_confirm_message">ប្រភេទសំណួរមួយចំនួនមិនត្រូវបានគាំទ្រនៅលើគេហទំព័រ ហើយនឹងមិនអាចប្រើបានទេ។</string>
-  <string name="formeditor_enable_google_earth_confirm_title">បើកដំណើរការ បើកក្នុង Google Earth ឬ?</string>
-  <string name="formeditor_enable_google_earth_confirm_message">ប្រភេទសំណួរមួយចំនួនមិនត្រូវបានគាំទ្រនៅក្នុង Google Earth ហើយនឹងមិនអាចប្រើបានទេ។</string>
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">សំណួរ %1$d ប្រើប្រភេទវាលដែលមិនត្រូវបានគាំទ្រនៅក្នុង Google Earth។</item>
-    <item quantity="other">សំណួរ %1$d ប្រើប្រភេទវាលដែលមិនត្រូវបានគាំទ្រនៅក្នុង Google Earth។</item>
-  </plurals>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_required_if">If…</string>
     <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>

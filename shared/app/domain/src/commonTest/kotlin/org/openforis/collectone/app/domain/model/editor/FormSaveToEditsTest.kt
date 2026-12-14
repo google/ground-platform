@@ -16,9 +16,7 @@ package org.openforis.collectone.app.domain.model.editor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.FormAvailability
 
 class FormSaveToEditsTest {
@@ -32,10 +30,6 @@ class FormSaveToEditsTest {
       properties = emptyList(),
       rows = rows,
     )
-
-  private val plots = dataset("plots", isMapLayer = true)
-  private val farmers = dataset("farmers", isMapLayer = false)
-  private val datasets = listOf(plots, farmers)
 
   private val updatesSelectedPlot =
     EditorSaveTo(
@@ -55,15 +49,14 @@ class FormSaveToEditsTest {
       saveTo = status?.let { EditorSaveTo(status = it) } ?: EditorSaveTo(),
     )
 
-  /** A Form that opens in Google Earth: on web, updating the plot selected on the map. */
-  private val earthForm =
+  /** A Form on mobile and web that updates the plot selected on the map. */
+  private val plotForm =
     EditorForm(
       "f",
       "F",
       listOf(question("q1")),
       saveTo = updatesSelectedPlot,
       availability = FormAvailability.BOTH,
-      openInGoogleEarth = true,
     )
 
   private val submissions3 =
@@ -71,64 +64,10 @@ class FormSaveToEditsTest {
   private val catchAll = EditorStatusConfig.defaultRules().single()
 
   @Test
-  fun withSaveTo_keepsGoogleEarthOnlyWhileTheFormUpdatesTheSelectedMapFeature() {
-    val relabeled = updatesSelectedPlot.copy(idMatchProperty = "code")
-    assertEquals(earthForm.copy(saveTo = relabeled), earthForm.withSaveTo(relabeled, datasets))
-
-    val byQuestion = updatesSelectedPlot.copy(idSource = EntityIdSource.QUESTION)
-    assertEquals(
-      earthForm.copy(saveTo = byQuestion, openInGoogleEarth = false),
-      earthForm.withSaveTo(byQuestion, datasets),
-    )
-    assertFalse(
-      earthForm
-        .withSaveTo(updatesSelectedPlot.copy(targetDatasetId = "farmers"), datasets)
-        .openInGoogleEarth
-    )
-    assertFalse(earthForm.withSaveTo(EditorSaveTo(), datasets).openInGoogleEarth)
-    // It is never turned on.
-    assertFalse(
-      earthForm
-        .copy(openInGoogleEarth = false)
-        .withSaveTo(updatesSelectedPlot, datasets)
-        .openInGoogleEarth
-    )
-  }
-
-  @Test
-  fun withAvailability_turnsGoogleEarthOffWithoutWeb_andForTemplates() {
-    val webOnly = earthForm.withAvailability(FormAvailability.WEB, datasets, isTemplate = false)
-    assertEquals(earthForm.copy(availability = FormAvailability.WEB), webOnly)
-
-    val mobile = earthForm.withAvailability(FormAvailability.MOBILE, datasets, isTemplate = false)
-    assertEquals(FormAvailability.MOBILE, mobile.availability)
-    assertFalse(mobile.openInGoogleEarth)
-
-    assertFalse(
-      earthForm
-        .withAvailability(FormAvailability.WEB, datasets, isTemplate = true)
-        .openInGoogleEarth
-    )
-  }
-
-  @Test
-  fun withOpenInGoogleEarth_staysOffWhereItCannotApply() {
-    val off = earthForm.copy(openInGoogleEarth = false)
-    assertTrue(off.withOpenInGoogleEarth(true, datasets, isTemplate = false).openInGoogleEarth)
-    assertFalse(off.withOpenInGoogleEarth(true, datasets, isTemplate = true).openInGoogleEarth)
-    assertFalse(off.withOpenInGoogleEarth(true, emptyList(), isTemplate = false).openInGoogleEarth)
-    assertFalse(
-      earthForm.withOpenInGoogleEarth(false, datasets, isTemplate = false).openInGoogleEarth
-    )
-  }
-
-  @Test
   fun withStatus_replacesOnlyTheStatusSettings() {
-    val edited = earthForm.withStatus { it.copy(enabled = true) }
+    val edited = plotForm.withStatus { it.copy(enabled = true) }
     assertEquals(
-      earthForm.copy(
-        saveTo = updatesSelectedPlot.copy(status = EditorStatusConfig(enabled = true))
-      ),
+      plotForm.copy(saveTo = updatesSelectedPlot.copy(status = EditorStatusConfig(enabled = true))),
       edited,
     )
   }

@@ -15,7 +15,6 @@
 // The web console in the browser: hosts `WebConsoleApp()` from shared/web. Bundling, the dev
 // server, and the machine-specific settings baked into the bundle (USER_DATA_SERVICE_URL,
 // FIREBASE_WEB_CONFIG, ...) are configured by the collectone.wasm.app convention in buildLogic/.
-import org.gradle.api.tasks.Sync
 
 plugins {
   id("collectone.wasm.app")
@@ -37,12 +36,4 @@ kotlin {
       }
     }
   }
-}
-
-// Serve the standalone KML balloon form Wasm bundle alongside the web console under `/balloon/`,
-// so KML files exported from this origin can frame `${origin}/balloon/balloon-form.html`.
-val balloonProductionDist = project(":balloonFormApp").tasks.named("wasmJsBrowserDistribution")
-
-tasks.named<Sync>("wasmJsBrowserDistribution") {
-  from(balloonProductionDist) { into("balloon") }
 }

@@ -31,13 +31,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.EditorForm
-import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
@@ -449,10 +446,6 @@ class SurveyEditorViewModel(
       select(SurveyEditorSection.Form(formKey))
       val firstIssue = current.formIssues(firstFormWithIssues).first()
       val formEditor = formEditors[formKey].editor
-      val messageKey = (firstIssue.message as? DomainMessage.Text)?.key
-      if (messageKey == EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION) {
-        formEditor.selectPreviewTarget(FormPreviewTarget.WEB)
-      }
       when {
         firstIssue.questionKey != null -> formEditor.select(firstIssue.questionKey)
         firstIssue.sectionId != null -> formEditor.selectSection(firstIssue.sectionId)

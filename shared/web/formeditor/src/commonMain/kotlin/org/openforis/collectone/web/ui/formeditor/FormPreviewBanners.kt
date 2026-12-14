@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
@@ -47,7 +46,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.ui.text.labelRes
@@ -56,8 +54,6 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_enable_on_platform
-import org.openforis.collectone.web.resources.formeditor_enable_open_in_google_earth
-import org.openforis.collectone.web.resources.formeditor_google_earth_incompatible_questions_summary
 import org.openforis.collectone.web.resources.formeditor_not_available_on_mobile
 import org.openforis.collectone.web.resources.formeditor_not_available_on_mobile_body
 import org.openforis.collectone.web.resources.formeditor_not_available_on_web
@@ -151,35 +147,6 @@ internal fun PlatformDisabledBanner(
       },
     containerColor = colors.tertiaryContainer,
     contentColor = colors.onTertiaryContainer,
-    modifier = modifier,
-  )
-}
-
-/**
- * Error banner shown above the web canvas when **Open in Google Earth** is enabled on the Form,
- * while one or more questions use field types (location, line, polygon, photo, video, audio, or
- * file) that aren't supported in Google Earth map balloons.
- */
-@Composable
-internal fun GoogleEarthIncompatibleQuestionsBanner(
-  uiState: FormEditorUiState,
-  modifier: Modifier = Modifier,
-) {
-  if (uiState.previewTarget != FormPreviewTarget.WEB || !uiState.isEnabledOnPreviewTarget) return
-  val incompatible = uiState.googleEarthIncompatibleQuestions
-  if (incompatible.isEmpty()) return
-  val colors = MaterialTheme.colorScheme
-  CanvasBanner(
-    icon = Icons.Outlined.ErrorOutline,
-    title = stringResource(Res.string.formeditor_enable_open_in_google_earth),
-    body =
-      pluralStringResource(
-        Res.plurals.formeditor_google_earth_incompatible_questions_summary,
-        incompatible.size,
-        incompatible.size,
-      ),
-    containerColor = colors.errorContainer,
-    contentColor = colors.onErrorContainer,
     modifier = modifier,
   )
 }

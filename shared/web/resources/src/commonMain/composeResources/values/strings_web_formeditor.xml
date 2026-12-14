@@ -821,22 +821,11 @@
   <string name="formeditor_template_adds_map_layer">Surveys that add this template get a new map layer of %1$s for its submissions. The first geometry question places each feature.</string>
   <string name="formeditor_template_adds_data_table">Surveys that add this template get a new data table for its submissions. Add a location, line, or polygon question to collect map features instead.</string>
   <!-- Toggle shown in web mode when web data collection is enabled. -->
-  <string name="formeditor_enable_open_in_google_earth">Enable Open in Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Collectors can fill in this form in Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Turn on to let collectors fill in this form in Google Earth, in the balloon of a map feature.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">To turn this on, open Advanced under Submissions and set &quot;%1$s&quot; to update the features of a map layer.</string>
   <!-- How to make the toggle available. %1$s: label of the "Find the map feature by" setting; %2$s: label of the "Selected on map" option. -->
-  <string name="formeditor_availability_google_earth_needs_map_selection">To turn this on, open Advanced under Submissions and set &quot;%1$s&quot; to &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">Enable on web?</string>
   <string name="formeditor_enable_web_confirm_message">Some question types aren&apos;t supported on web and will not be available.</string>
-  <string name="formeditor_enable_google_earth_confirm_title">Enable Open in Google Earth?</string>
-  <string name="formeditor_enable_google_earth_confirm_message">Some question types aren&apos;t supported in Google Earth and will not be available.</string>
   <!-- Error: some questions use field types that can't be displayed in Google Earth. %1$d: number of such questions. -->
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">%1$d question uses a field type that isn&apos;t supported in Google Earth.</item>
-    <item quantity="other">%1$d questions use field types that aren&apos;t supported in Google Earth.</item>
-  </plurals>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_required_if">If…</string>
     <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>

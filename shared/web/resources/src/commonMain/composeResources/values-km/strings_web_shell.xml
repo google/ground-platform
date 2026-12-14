@@ -46,13 +46,9 @@
   <string name="web_back">ថយក្រោយ</string>
   <string name="web_skip">រំលង</string>
   <string name="web_download">ទាញយក</string>
-  <string name="web_download_section_all_layers">ស្រទាប់ទាំងអស់</string>
   <string name="web_download_section_selected_layer">តែស្រទាប់ដែលបានជ្រើស</string>
   <string name="web_download_csv">ទាញយក CSV</string>
   <string name="web_download_geojson">ទាញយក GeoJSON</string>
-  <string name="web_download_kml">ទាញយក KML (Google Earth)</string>
-  <string name="web_download_survey_kml">ទាញយក KML ស្ទង់មតិ (ស្រទាប់ទាំងអស់)</string>
-  <string name="web_open_in_google_earth">បើកក្នុង Google Earth</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
   <string name="web_export_profile_for_survey_purposes">សម្រាប់គោលបំណងនៃការស្ទង់មតិរបស់អ្នក</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->

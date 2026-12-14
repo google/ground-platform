@@ -67,12 +67,6 @@ private external fun jsMobileWebUrl(): String
 )
 private external fun jsOpenExternalUrl(url: String)
 
-actual fun platformBalloonAppUrl(): String {
-  val origin = jsLocationOrigin().trimEnd('/')
-  return if (origin.isNotEmpty()) "$origin/balloon/balloon-form.html"
-  else "/balloon/balloon-form.html"
-}
-
 actual fun platformServiceUrl(): String {
   val configured = jsUserDataServiceUrl().trim().trimEnd('/')
   return configured.ifEmpty { jsLocationOrigin().trimEnd('/') }
@@ -100,10 +94,6 @@ actual fun openExternalUrl(url: String) {
   if (url.isNotBlank()) {
     jsOpenExternalUrl(url)
   }
-}
-
-actual fun openGoogleEarthDeepLink(earthUrl: String) {
-  openExternalUrl(earthUrl)
 }
 
 actual fun platformWebOrigin(): String = jsLocationOrigin()

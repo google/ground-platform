@@ -59,15 +59,6 @@ class StagedOverlayDataStoreTest {
 
     // Balloon/mobile submission against the staged seed survey commits in memory with zero primary
     // writes.
-    val kml =
-      backend.exportSurveyKml(
-        surveyId = earthSurveyId,
-        caller = null,
-        balloonAppUrl = "https://example.org/balloon/balloon-form.html",
-        serviceUrl = "https://api.example.org",
-      )
-    assertTrue("PLT-GE-04" in kml.content)
-
     backend.MutateData(
       MutateDataRequest(
         survey_id = earthSurveyId,

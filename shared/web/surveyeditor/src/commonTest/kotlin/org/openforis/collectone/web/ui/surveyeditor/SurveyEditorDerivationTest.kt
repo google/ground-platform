@@ -79,18 +79,13 @@ class SurveyEditorDerivationTest {
   }
 
   @Test
-  fun googleEarthSampleSurvey_hasStrictlyEarthCompatibleFormAndPolygonPlots() {
+  fun interpretationSampleSurvey_hasWebFormAndPolygonPlots() {
     val surveyId = "00000037-7e4a-5b2c-9d18-3f8a61c4e902"
     val draft = derive(surveyId)
     val form = draft.forms.single().form
     assertEquals("form-google-earth-interpretation", form.formId)
-    assertTrue(form.openInGoogleEarth)
     assertTrue(form.availability.includesWeb)
     assertEquals(7, form.questions.size)
-    assertTrue(
-      form.questions.all { it.type.isSupportedInGoogleEarth },
-      "Expected all questions in Google Earth sample survey to be Earth-compatible: ${form.questions.map { it.name to it.type }}",
-    )
     val dataset = draft.datasets.single { it.kind == DatasetKind.MAP_LAYER }
     assertEquals("interpretation_plots", dataset.id)
     assertEquals(5, dataset.rows.size)

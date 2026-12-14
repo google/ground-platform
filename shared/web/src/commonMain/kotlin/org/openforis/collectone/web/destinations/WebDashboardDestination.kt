@@ -107,14 +107,10 @@ internal fun WebDashboardDestination(
         records.map.selection.selectedEntityId != null,
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
-  val canOpenInGoogleEarth = uiState.exports.canOpenInGoogleEarth
   WebDashboardPage(
     uiState = uiState,
     actions = guarded.actions,
     drawingHost = web.formMap.drawingHost,
-    onOpenInGoogleEarth =
-      if (canOpenInGoogleEarth) ({ openSurveyInGoogleEarth(viewModels.dashboardExports) })
-      else null,
     toolbar = {
       DashboardTopToolbar(
         web = web,
@@ -318,17 +314,4 @@ private fun DashboardTopToolbar(
     },
     onSignOut = onSignOut,
   )
-}
-
-private fun openSurveyInGoogleEarth(
-  exports: org.openforis.collectone.app.ui.dashboard.DashboardExportActions
-) {
-  exports
-    .googleEarthOpenUrl(
-      balloonAppUrl = org.openforis.collectone.web.ui.common.platformBalloonAppUrl(),
-      serviceUrl = org.openforis.collectone.web.ui.common.platformServiceUrl(),
-    )
-    ?.let { url ->
-      org.openforis.collectone.web.ui.common.openGoogleEarthDeepLink(earthUrl = url)
-    }
 }

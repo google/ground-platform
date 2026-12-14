@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
@@ -58,14 +57,12 @@ class FormEditorValidatorTest {
     vararg questions: EditorQuestion,
     formId: String = "form-1",
     availability: FormAvailability = FormAvailability.MOBILE,
-    openInGoogleEarth: Boolean = false,
   ) =
     EditorForm(
       formId = formId,
       title = "Form",
       questions = questions.toList(),
       availability = availability,
-      openInGoogleEarth = openInGoogleEarth,
     )
 
   private fun dataset(
@@ -291,90 +288,6 @@ class FormEditorValidatorTest {
     assertEquals(
       emptyList(),
       messages(form(point, line, polygon, mapPlaced, availability = FormAvailability.WEB)),
-    )
-  }
-
-  @Test
-  fun googleEarthIncompatibleQuestions_areAnErrorOnlyWhenOpenInGoogleEarthIsEnabled() {
-    val text = question("t", type = EditorQuestionType.TEXT)
-    val longText = question("lt", type = EditorQuestionType.LONG_TEXT)
-    val number = question("n", type = EditorQuestionType.NUMBER)
-    val selectOne =
-      question(
-        "so",
-        type = EditorQuestionType.SELECT_ONE,
-        choices = listOf(EditorChoice("one", "One")),
-      )
-    val selectMulti =
-      question(
-        "sm",
-        type = EditorQuestionType.SELECT_MULTIPLE,
-        choices = listOf(EditorChoice("one", "One")),
-      )
-    val date = question("d", type = EditorQuestionType.DATE)
-    val note = question("note", type = EditorQuestionType.NOTE)
-    val location =
-      question("loc", type = EditorQuestionType.LOCATION, capture = GeometryCapture.GPS_OR_MAP)
-    val line =
-      question("line", type = EditorQuestionType.LINE, capture = GeometryCapture.GPS_OR_MAP)
-    val polygon =
-      question("poly", type = EditorQuestionType.POLYGON, capture = GeometryCapture.GPS_OR_MAP)
-    val photo = question("photo", type = EditorQuestionType.PHOTO)
-    val video = question("video", type = EditorQuestionType.VIDEO)
-    val audio = question("audio", type = EditorQuestionType.AUDIO)
-
-    val allQuestions =
-      arrayOf(
-        text,
-        longText,
-        number,
-        selectOne,
-        selectMulti,
-        date,
-        note,
-        location,
-        line,
-        polygon,
-        photo,
-        video,
-        audio,
-      )
-
-    assertEquals(
-      emptyList(),
-      messages(
-        form(*allQuestions, availability = FormAvailability.BOTH, openInGoogleEarth = false)
-      ),
-    )
-    assertEquals(
-      emptyList(),
-      messages(
-        form(*allQuestions, availability = FormAvailability.MOBILE, openInGoogleEarth = true)
-      ),
-    )
-    assertEquals(
-      listOf(
-        "loc" to EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION,
-        "line" to EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION,
-        "poly" to EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION,
-        "photo" to EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION,
-        "video" to EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION,
-        "audio" to EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION,
-      ),
-      messages(form(*allQuestions, availability = FormAvailability.BOTH, openInGoogleEarth = true)),
-    )
-  }
-
-  @Test
-  fun googleEarthIncompatibleMessage_fallsBackToTheNameWhenTheLabelIsBlank() {
-    val message =
-      FormEditorValidator.googleEarthIncompatibleMessage(
-        question("photo", name = "site_photo", type = EditorQuestionType.PHOTO, label = "")
-      )
-
-    assertEquals(
-      listOf("site_photo", DomainMessage.Label(EditorQuestionType.PHOTO)),
-      (message as DomainMessage.Text).args,
     )
   }
 }

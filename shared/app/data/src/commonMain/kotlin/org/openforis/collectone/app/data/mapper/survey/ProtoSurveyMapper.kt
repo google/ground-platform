@@ -147,11 +147,6 @@ object ProtoSurveyMapper {
       target_type_noun = f.targetTypeNoun,
       question_count = f.questionCount,
       requires_entity = f.requiresEntity,
-      open_in_google_earth =
-        f.openInGoogleEarth &&
-          f.availability.includesWeb &&
-          f.requiresEntity &&
-          f.targetDatasetId.isNotBlank(),
     )
 
   /**
@@ -216,11 +211,6 @@ object ProtoSurveyMapper {
       val hasEntitySelect =
         (formDef != null && hasEntitySelectQuestionInFormDef(formDef)) ||
           (lc.requires_entity && lc.target_entity_dataset_id.isNotBlank())
-      val openInEarth =
-        lc.open_in_google_earth &&
-          availability.includesWeb &&
-          lc.requires_entity &&
-          lc.target_entity_dataset_id.isNotBlank()
       FormPreviewItem(
         id = lc.form_id,
         title = lc.title,
@@ -234,7 +224,6 @@ object ProtoSurveyMapper {
         availability = availability,
         hasEntitySelectQuestion = hasEntitySelect,
         targetTypeNoun = lc.target_type_noun,
-        openInGoogleEarth = openInEarth,
       )
     }
   }

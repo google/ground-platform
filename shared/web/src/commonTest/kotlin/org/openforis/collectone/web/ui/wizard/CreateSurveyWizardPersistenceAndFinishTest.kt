@@ -33,15 +33,12 @@ import org.openforis.collectone.app.data.sync.RecordFolds
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_owner
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
@@ -347,63 +344,4 @@ class CreateSurveyWizardPersistenceAndFinishTest {
         assertNotNull(state.surveyEditor.uiState.value.datasets.firstOrNull { it.key == layerKey })
       assertEquals(regenerated.rows, editorLayer.rows)
     }
-
-  @Test
-  fun formQuestionsStep_andFinishWizard_blockVariantIncompatibleFormsUntilResolved() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val wizard = state.createSurveyWizard
-
-    wizard.updateTitle("Variant Guardrail Survey")
-    wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.selectCollectionMode(SurveyCollectionMode.VISUAL_CLASSIFICATION)
-    wizard.togglePurposePack("lulc_training_data")
-    wizard.nextStep() // SURVEY_AREA
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-    wizard.nextStep() // MAP_FEATURES
-    wizard.nextStep() // FORM_QUESTIONS
-    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.progress.currentStep)
-
-    val primaryFormKey = assertNotNull(wizard.uiState.value.formQuestions.primaryForm).key
-    val formEditor = state.surveyEditor.formEditor(primaryFormKey)
-
-    // 1. Add a GPS-only location question to the web-enabled form: advancing and saving succeed.
-    formEditor.questions.addQuestion(EditorQuestionType.LOCATION)
-    val gpsKey = assertNotNull(formEditor.editor.uiState.value.selectedKey)
-    formEditor.questions.updateQuestionLabel(gpsKey, "GPS stake")
-    formEditor.questions.updateCapture(gpsKey, GeometryCapture.GPS_ONLY)
-    formEditor.editor.selectFormSettings()
-
-    assertFalse(wizard.uiState.value.formQuestions.hasFormVariantIncompatibility)
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-
-    // 2. Remove the location question, then enable Open in Google Earth with a Photo question:
-    // advancing and saving are blocked.
-    formEditor.questions.deleteQuestion(gpsKey)
-
-    formEditor.questions.addQuestion(EditorQuestionType.PHOTO)
-    val photoKey = assertNotNull(formEditor.editor.uiState.value.selectedKey)
-    formEditor.questions.updateQuestionLabel(photoKey, "Plot photo")
-    formEditor.editor.updateOpenInGoogleEarth(true)
-    formEditor.editor.selectFormSettings()
-
-    assertTrue(wizard.uiState.value.formQuestions.hasFormVariantIncompatibility)
-    assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.progress.currentStep)
-    assertTrue(
-      formEditor.editor.uiState.value.selectedKey in
-        formEditor.editor.uiState.value.form.googleEarthIncompatibleQuestions().map { it.key }
-    )
-
-    // 3. Turn off Open in Google Earth: advancing to SHARING and finishing now succeed.
-    formEditor.editor.updateOpenInGoogleEarth(false)
-    assertFalse(wizard.uiState.value.formQuestions.hasFormVariantIncompatibility)
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.progress.currentStep)
-    wizard.finishWizard()
-    assertEquals("", wizard.uiState.value.progress.workingSurveyId)
-  }
 }

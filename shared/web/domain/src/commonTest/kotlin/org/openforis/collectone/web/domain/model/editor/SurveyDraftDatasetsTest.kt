@@ -62,18 +62,14 @@ class SurveyDraftDatasetsTest {
   }
 
   @Test
-  fun delete_removesTheDataset_andFormsThatNeededItStopOpeningInGoogleEarth() {
+  fun delete_removesTheDataset_andKeepsTheForms() {
     val layer = draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
 
     val updated = SurveyDraftDatasets.delete(draft, layer.key)
 
     assertNull(updated.dataset(layer.key))
     assertEquals(draft.datasets - layer, updated.datasets)
-    updated.forms.forEach { entry ->
-      val before = draft.form(entry.key)!!.form
-      assertEquals(before.copy(openInGoogleEarth = entry.form.openInGoogleEarth), entry.form)
-      assertTrue(before.openInGoogleEarth || !entry.form.openInGoogleEarth)
-    }
+    assertEquals(draft.forms, updated.forms)
     assertSame(draft, SurveyDraftDatasets.delete(draft, "missing"))
   }
 

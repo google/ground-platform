@@ -237,51 +237,6 @@ class ExportSurveyDataUseCase(private val recordImpactEvent: RecordImpactEventUs
   }
 
   /**
-   * An OGC KML 2.2 document of [entities] in [dataset] wrapped in a `<Folder>` for [dataset], whose
-   * `<BalloonStyle>` embeds Collect One's standalone web form runner (`balloon-form.html`) for
-   * [forms].
-   */
-  fun kml(
-    surveyId: String,
-    surveyTitle: String,
-    dataset: EntityDataset,
-    entities: List<GeospatialEntityItem>,
-    forms: List<KmlEmbeddedForm> = emptyList(),
-    session: KmlBalloonSession = KmlBalloonSession(),
-    defaultColorHex: Long = 0xFF2E7D32L,
-  ): ExportFile =
-    KmlSurveyExporter.export(
-      surveyId = surveyId,
-      surveyTitle = surveyTitle,
-      dataset = dataset,
-      entities = entities,
-      forms = forms,
-      session = session,
-      defaultColorHex = defaultColorHex,
-    )
-
-  /**
-   * An OGC KML 2.2 document of every map layer in [layers], with one `<Folder>` and `<Style>` per
-   * map layer.
-   */
-  fun surveyKml(
-    surveyId: String,
-    surveyTitle: String,
-    surveyDescription: String = "",
-    layers: List<KmlLayerExport>,
-    session: KmlBalloonSession = KmlBalloonSession(),
-    fallbackCenter: LatLng? = null,
-  ): ExportFile =
-    KmlSurveyExporter.exportSurvey(
-      surveyId = surveyId,
-      surveyTitle = surveyTitle,
-      surveyDescription = surveyDescription,
-      layers = layers,
-      session = session,
-      fallbackCenter = fallbackCenter,
-    )
-
-  /**
    * Records an export of [entities] from [surveyId] (through [exportProfileId], if any) as an
    * [ImpactEventType.EXPORT] event covering them, counting plots that share a GeoID once.
    */

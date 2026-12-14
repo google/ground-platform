@@ -17,8 +17,6 @@ import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.domain.model.resolveBackendDebugBaseUrl
 import org.openforis.collectone.app.domain.model.resolveMobileWebUrl
 
-actual fun platformBalloonAppUrl(): String = ""
-
 actual fun platformServiceUrl(): String =
   System.getProperty("collectone.userDataServiceUrl")?.trim().orEmpty()
 
@@ -41,10 +39,6 @@ var lastOpenedExternalUrlForTest: String? = null
 
 actual fun openExternalUrl(url: String) {
   lastOpenedExternalUrlForTest = url
-}
-
-actual fun openGoogleEarthDeepLink(earthUrl: String) {
-  openExternalUrl(earthUrl)
 }
 
 actual fun platformWebOrigin(): String = ""

@@ -31,9 +31,9 @@ import org.openforis.collectone.app.data.seed.SampleSurveysData
  *
  * Scans every production Kotlin source set (`src/main/kotlin` and `src/<platform>Main/kotlin`)
  * across the repository (including `shared/core`, `shared/ui`, `shared/map`, `shared/app`,
- * `shared/web` and their submodules, `shared/mobile`, `androidApp`, `webApp`, `mobileWebApp`,
- * `balloonFormApp`, and `server/src/main`), excluding `testing`, `ui-testing`, `buildLogic`, and
- * `mobileWebApp/workbench` sample fixtures. Comment lines are ignored.
+ * `shared/web` and their submodules, `shared/mobile`, `androidApp`, `webApp`, `mobileWebApp`, and
+ * `server/src/main`), excluding `testing`, `ui-testing`, `buildLogic`, and `mobileWebApp/workbench`
+ * sample fixtures. Comment lines are ignored.
  *
  * The synthetic platform-wide `All users` organization (`isSynthetic == true`) is excluded because
  * it is a real runtime singleton rather than sample data.
@@ -220,7 +220,6 @@ class SampleDataGuardrailTest {
         "androidApp/",
         "webApp/",
         "mobileWebApp/",
-        "balloonFormApp/",
         "server/src/main/",
       )
 

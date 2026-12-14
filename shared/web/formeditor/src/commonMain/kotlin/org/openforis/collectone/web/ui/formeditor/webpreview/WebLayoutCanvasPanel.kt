@@ -82,7 +82,6 @@ import org.openforis.collectone.web.ui.formeditor.AddQuestionMenu
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
-import org.openforis.collectone.web.ui.formeditor.GoogleEarthIncompatibleQuestionsBanner
 import org.openforis.collectone.web.ui.formeditor.LocalDisabledQuestionTypes
 import org.openforis.collectone.web.ui.formeditor.PlatformDisabledBanner
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
@@ -126,7 +125,6 @@ internal fun WebLayoutCanvasPanel(
   ) {
     Column(modifier = modifier.fillMaxSize()) {
       PlatformDisabledBanner(uiState, settingsActions)
-      GoogleEarthIncompatibleQuestionsBanner(uiState)
       UnavailablePreviewArea(uiState, Modifier.weight(1f).fillMaxWidth()) {
         Box(
           modifier =

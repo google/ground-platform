@@ -29,9 +29,9 @@ import org.slf4j.LoggerFactory
 
 /**
  * Receives crash and unhandled-error reports from Collect One web clients (`webApp`,
- * `mobileWebApp`, `balloonFormApp`), which Firebase Crashlytics does not support, and writes
- * secret-redacted structured error events to the server's logger so Cloud Run / Cloud Error
- * Reporting captures and groups them.
+ * `mobileWebApp`), which Firebase Crashlytics does not support, and writes secret-redacted
+ * structured error events to the server's logger so Cloud Run / Cloud Error Reporting captures and
+ * groups them.
  */
 object ClientErrorWebService {
   internal const val MAX_BODY_BYTES = 16 * 1024

@@ -113,7 +113,7 @@ message FormLaunchConfig {
   // card (0-based).
   int32 sort_order = 13;
 
-  // Whether "Open in Google Earth" is enabled for this form when web data
-  // collection is enabled.
-  bool open_in_google_earth = 15;
+  // "Open in Google Earth" (`open_in_google_earth`), held out of the MVP.
+  reserved 15;
+  reserved "open_in_google_earth";
 }

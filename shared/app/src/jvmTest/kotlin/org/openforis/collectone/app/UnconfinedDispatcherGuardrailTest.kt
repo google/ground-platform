@@ -67,10 +67,6 @@ class UnconfinedDispatcherGuardrailTest {
       paths.any { it.startsWith("shared/web/") },
       "Expected shared/web commonMain files in scope",
     )
-    assertTrue(
-      paths.any { it.startsWith("balloonFormApp/") },
-      "Expected balloonFormApp commonMain files in scope",
-    )
   }
 
   @Test

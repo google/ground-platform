@@ -85,10 +85,6 @@ enum class EditorQuestionType(
   val isSupportedOnWeb: Boolean
     get() = true
 
-  /** Whether this question type can be displayed and answered inside Google Earth map balloons. */
-  val isSupportedInGoogleEarth: Boolean
-    get() = !isGeometry && !isMedia
-
   /** Whether a question of this type can be toggled on to label map features. */
   val canLabelMapFeature: Boolean
     get() = this == TEXT || this == SELECT_ONE

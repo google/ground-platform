@@ -25,12 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.Warning
@@ -67,21 +64,14 @@ import org.openforis.collectone.web.resources.web_cancel
 import org.openforis.collectone.web.resources.web_download
 import org.openforis.collectone.web.resources.web_download_csv
 import org.openforis.collectone.web.resources.web_download_geojson
-import org.openforis.collectone.web.resources.web_download_kml
-import org.openforis.collectone.web.resources.web_download_section_all_layers
 import org.openforis.collectone.web.resources.web_download_section_selected_layer
-import org.openforis.collectone.web.resources.web_download_survey_kml
 import org.openforis.collectone.web.resources.web_export_anyway
 import org.openforis.collectone.web.resources.web_export_profile_for_survey_purposes
 import org.openforis.collectone.web.resources.web_export_profile_included
 import org.openforis.collectone.web.resources.web_export_profile_link_missing_hint
 import org.openforis.collectone.web.resources.web_export_profile_title
 import org.openforis.collectone.web.resources.web_export_profile_warnings_to_review
-import org.openforis.collectone.web.resources.web_open_in_google_earth
 import org.openforis.collectone.web.ui.common.downloadTextFile
-import org.openforis.collectone.web.ui.common.openGoogleEarthDeepLink
-import org.openforis.collectone.web.ui.common.platformBalloonAppUrl
-import org.openforis.collectone.web.ui.common.platformServiceUrl
 import org.openforis.collectone.web.ui.dashboard.datatable.DashboardDataTable
 import org.openforis.collectone.web.ui.dashboard.datatable.buildDashboardTableCsv
 import org.openforis.collectone.web.ui.dashboard.datatable.dashboardTableCsvFileName
@@ -209,18 +199,6 @@ private fun DashboardExportMenuItems(
   onDismiss: () -> Unit,
 ) {
   val hasGeometry = options?.hasGeometry == true
-  if (hasGeometry) {
-    ExportMenuSectionHeader(stringResource(Res.string.web_download_section_all_layers))
-    DashboardAllLayersExportItems(
-      showOpenInGoogleEarth = options.canOpenInGoogleEarth,
-      actions = actions,
-      lazyEnabled = lazyEnabled,
-      scope = scope,
-      download = download,
-      onDismiss = onDismiss,
-    )
-    HorizontalDivider()
-  }
   ExportMenuSectionHeader(stringResource(Res.string.web_download_section_selected_layer))
   DropdownMenuItem(
     text = { Text(stringResource(Res.string.web_download_csv)) },
@@ -266,53 +244,6 @@ private fun ExportMenuSectionHeader(title: String) {
 }
 
 @Composable
-private fun DashboardAllLayersExportItems(
-  showOpenInGoogleEarth: Boolean,
-  actions: DashboardExportActions,
-  lazyEnabled: Boolean,
-  scope: CoroutineScope,
-  download: (ExportFile) -> Unit,
-  onDismiss: () -> Unit,
-) {
-  DropdownMenuItem(
-    text = { Text(stringResource(Res.string.web_download_survey_kml)) },
-    leadingIcon = { Icon(Icons.Outlined.Layers, contentDescription = null) },
-    onClick = {
-      onDismiss()
-      val balloon = platformBalloonAppUrl()
-      val service = platformServiceUrl()
-      if (lazyEnabled) {
-        scope.launch { actions.exportSurveyKmlAsync(balloon, service)?.let(download) }
-      } else {
-        actions.exportSurveyKml(balloonAppUrl = balloon, serviceUrl = service)?.let(download)
-      }
-    },
-  )
-  if (showOpenInGoogleEarth) {
-    DropdownMenuItem(
-      text = { Text(stringResource(Res.string.web_open_in_google_earth)) },
-      leadingIcon = { Icon(Icons.Outlined.Public, contentDescription = null) },
-      trailingIcon = {
-        Icon(
-          imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-        )
-      },
-      onClick = {
-        onDismiss()
-        actions
-          .googleEarthOpenUrl(
-            balloonAppUrl = platformBalloonAppUrl(),
-            serviceUrl = platformServiceUrl(),
-          )
-          ?.let { earthUrl -> openGoogleEarthDeepLink(earthUrl = earthUrl) }
-      },
-    )
-  }
-}
-
-@Composable
 private fun DashboardSelectedLayerGeospatialExportItems(
   datasetId: String,
   actions: DashboardExportActions,
@@ -330,22 +261,6 @@ private fun DashboardSelectedLayerGeospatialExportItems(
         scope.launch { actions.exportGeoJsonAsync(datasetId)?.let(download) }
       } else {
         actions.exportGeoJson(datasetId)?.let(download)
-      }
-    },
-  )
-  DropdownMenuItem(
-    text = { Text(stringResource(Res.string.web_download_kml)) },
-    leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
-    onClick = {
-      onDismiss()
-      val balloon = platformBalloonAppUrl()
-      val service = platformServiceUrl()
-      if (lazyEnabled) {
-        scope.launch { actions.exportKmlAsync(datasetId, balloon, service)?.let(download) }
-      } else {
-        actions
-          .exportKml(datasetId = datasetId, balloonAppUrl = balloon, serviceUrl = service)
-          ?.let(download)
       }
     },
   )

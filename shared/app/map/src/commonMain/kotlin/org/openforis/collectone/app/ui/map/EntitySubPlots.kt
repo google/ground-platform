@@ -33,8 +33,7 @@ import org.openforis.collectone.map.LatLng
 
 /**
  * Resolves and constructs ground-scaled hollow square sub-plot sample boxes for a selected map
- * feature on the survey map, sharing [PlotGeometry.subPlotSizeM] and [PlotGeometry.subPlotBox] with
- * Google Earth KML export.
+ * feature on the survey map, from [PlotGeometry.subPlotSizeM] and [PlotGeometry.subPlotBox].
  */
 internal object EntitySubPlots {
   /** Default ground side length in meters when a layer has no sample design. */
@@ -78,7 +77,7 @@ internal object EntitySubPlots {
       entity.geometryType.maxFramingZoom.toDouble()
     }
 
-  /** Ground side length in meters of each hollow square sub-plot box (shared with KML export). */
+  /** Ground side length in meters of each hollow square sub-plot box. */
   fun sizeM(design: SampleDesign?, samples: List<LatLng>): Double =
     PlotGeometry.subPlotSizeM(design, samples.map { it.toGeoCoord() })
 

@@ -793,20 +793,9 @@
   <string name="formeditor_template_title_in_language">ຫົວຂໍ້ແມ່ແບບ (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຊັ້ນແຜນທີ່ໃໝ່ຂອງ %1$s ສຳລັບການສົ່ງຂໍ້ມູນ. ຄຳຖາມເລຂາຄະນິດທຳອິດກຳນົດຕຳແໜ່ງຂອງແຕ່ລະອົງປະກອບ.</string>
   <string name="formeditor_template_adds_data_table">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຕາຕະລາງຂໍ້ມູນໃໝ່ສຳລັບການສົ່ງຂໍ້ມູນ. ເພີ່ມຄຳຖາມຕຳແໜ່ງ, ເສັ້ນ ຫຼື ຮູບຫຼາຍແຈ ເພື່ອເກັບອົງປະກອບແຜນທີ່ແທນ.</string>
-  <string name="formeditor_enable_open_in_google_earth">ເປີດໃຊ້ ເປີດໃນ Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth ໄດ້.</string>
-  <string name="formeditor_availability_google_earth_off">ເປີດເພື່ອໃຫ້ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth, ໃນປ່ອງຂອງອົງປະກອບແຜນທີ່.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">ເພື່ອເປີດໃຊ້, ໃຫ້ເປີດ ຂັ້ນສູງ ພາຍໃຕ້ ການສົ່ງຂໍ້ມູນ ແລ້ວຕັ້ງ &quot;%1$s&quot; ໃຫ້ອັບເດດອົງປະກອບຂອງຊັ້ນແຜນທີ່.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">ເພື່ອເປີດໃຊ້, ໃຫ້ເປີດ ຂັ້ນສູງ ພາຍໃຕ້ ການສົ່ງຂໍ້ມູນ ແລ້ວຕັ້ງ &quot;%1$s&quot; ເປັນ &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">ເປີດໃຊ້ໃນເວັບບໍ?</string>
   <string name="formeditor_enable_web_confirm_message">ບາງປະເພດຄຳຖາມບໍ່ຮອງຮັບໃນເວັບ ແລະ ຈະບໍ່ສາມາດໃຊ້ໄດ້.</string>
-  <string name="formeditor_enable_google_earth_confirm_title">ເປີດໃຊ້ ເປີດໃນ Google Earth ບໍ?</string>
-  <string name="formeditor_enable_google_earth_confirm_message">ບາງປະເພດຄຳຖາມບໍ່ຮອງຮັບໃນ Google Earth ແລະ ຈະບໍ່ສາມາດໃຊ້ໄດ້.</string>
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">%1$d ຄຳຖາມໃຊ້ປະເພດຊ່ອງຂໍ້ມູນທີ່ບໍ່ຮອງຮັບໃນ Google Earth.</item>
-    <item quantity="other">%1$d ຄຳຖາມໃຊ້ປະເພດຊ່ອງຂໍ້ມູນທີ່ບໍ່ຮອງຮັບໃນ Google Earth.</item>
-  </plurals>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_required_if">If…</string>
     <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>

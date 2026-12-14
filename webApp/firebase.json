@@ -82,44 +82,6 @@
         ]
       },
       {
-        "source": "/balloon/**",
-        "headers": [
-          {
-            "key": "Access-Control-Allow-Origin",
-            "value": "*"
-          },
-          {
-            "key": "Cross-Origin-Embedder-Policy",
-            "value": "credentialless"
-          },
-          {
-            "key": "Cross-Origin-Resource-Policy",
-            "value": "cross-origin"
-          },
-          {
-            "key": "Content-Security-Policy",
-            "value": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'"
-          },
-          {
-            "key": "Content-Security-Policy-Report-Only",
-            "value": "connect-src 'self' data: blob: https://*.run.app https://fonts.gstatic.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'none'; frame-src 'none'; worker-src 'none'"
-          }
-        ]
-      },
-      {
-        "source": "/balloon-auth.html",
-        "headers": [
-          {
-            "key": "Content-Security-Policy",
-            "value": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
-          },
-          {
-            "key": "X-Frame-Options",
-            "value": "DENY"
-          }
-        ]
-      },
-      {
         "source": "**/*.wasm",
         "headers": [
           {

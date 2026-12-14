@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -48,26 +47,11 @@ object SurveyDraftDatasets {
     return keyed.copy(datasets = draft.datasets + dataset) to key
   }
 
-  /**
-   * [draft] without dataset [key]. Forms that can no longer open in Google Earth without it stop
-   * doing so. A missing dataset returns [draft] as it is.
-   */
+  /** [draft] without dataset [key]. A missing dataset returns [draft] as it is. */
   fun delete(draft: SurveyEditorDraft, key: String): SurveyEditorDraft {
     if (draft.dataset(key) == null) return draft
     val remaining = draft.datasets.filterNot { it.key == key }
-    val forms =
-      draft.forms.map { entry ->
-        val form = entry.form
-        val opensInGoogleEarth =
-          form.openInGoogleEarth &&
-            form.canOpenInGoogleEarth(remaining.map { it.toEditorDataset(entry.key, draft.forms) })
-        if (form.openInGoogleEarth && !opensInGoogleEarth) {
-          entry.copy(form = form.copy(openInGoogleEarth = false))
-        } else {
-          entry
-        }
-      }
-    return draft.copy(forms = forms, datasets = remaining)
+    return draft.copy(datasets = remaining)
   }
 
   /**

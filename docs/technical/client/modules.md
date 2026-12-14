@@ -67,9 +67,6 @@ flowchart TD
   domain --> geometry[":shared:map:geometry"]
   map --> geometry
   ui --> core
-  webApp -.->|bundles under /balloon/| balloon[":balloonFormApp"]
-  balloon --> core
-  balloon --> ui
   workbench --> examples[":shared:ui:testing"]
   testing[":shared:app:testing"] -.->|data-level fixtures| data
   testing -.-> examples
@@ -88,13 +85,9 @@ groups use `implementation` instead: `:shared:app:onboarding` depends on
 sync state), in the web graph `:shared:web:organization` depends on
 `:shared:web:formeditor` with `implementation`, `:mobileWebApp:workbench`
 depends on `:shared:ui:testing` with `implementation` (while re-exporting
-`:shared:mobile` with `api`), and the hosts and `:balloonFormApp` use
+`:shared:mobile` with `api`), and the hosts use
 `implementation` because nothing builds on them.
 
-`:balloonFormApp` is the standalone Kotlin/Wasm form runner embedded in KML
-placemark balloons. It builds only on `:shared:core` and `:shared:ui`, which
-keeps the local database and the map out of its binary; `webApp` doesn't depend
-on its code, its build copies the balloon's bundle under `/balloon/`.
 `:shared:ui:testing` holds the example forms (`WorkbenchExampleForm`, in `ExampleFormsCatalog.kt`).
 The workbench's production code uses it for its XForms presets; everywhere else
 it is a test dependency. `devTools/launchpad/` (the local development launchpad)
@@ -107,9 +100,8 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 ## Modules
 
 See [`shared/app/README.md`](../../../shared/app/README.md),
-[`shared/web/README.md`](../../../shared/web/README.md),
-[`shared/ui/README.md`](../../../shared/ui/README.md), and
-[`balloonFormApp/README.md`](../../../balloonFormApp/README.md) for the
+[`shared/web/README.md`](../../../shared/web/README.md), and
+[`shared/ui/README.md`](../../../shared/ui/README.md) for the
 detailed per-module package and class breakdowns. The table below summarizes
 each module's Gradle dependencies and Compose usage:
 
@@ -130,7 +122,6 @@ each module's Gradle dependencies and Compose usage:
 | `:shared:app:testing` | `:shared:app:data`, `:shared:ui:testing` | — |
 | `:shared:app:ui-testing` | `:shared:app`, `:shared:app:testing` | — |
 | `:shared:ui:testing` | `:shared:core` | — |
-| `:balloonFormApp` | `:shared:core`, `:shared:ui` | Yes |
 
 Packages keep their names across modules: `di` and `client.pdf` are split
 between modules, so imports don't change when code moves down a module.
@@ -302,9 +293,8 @@ for the detailed per-module package and class breakdown:
     and data, `:shared:app:dashboard`, `:shared:app:settings`, and
     `:shared:app:listsearch` on `:shared:app:ui-common` only,
     `:shared:app:onboarding` on `:shared:app:ui-common` and data, and
-    `:shared:app:testing` on data and `:shared:ui:testing` only. It also pins
-    `:balloonFormApp` to `:shared:core` and `:shared:ui` (nothing pins what
-    `:shared:mobile` or the other hosts build on). `shared/web`'s
+    `:shared:app:testing` on data and `:shared:ui:testing` only (nothing pins what
+    `:shared:mobile` or the hosts build on). `shared/web`'s
     `ModuleGraphTest` parses the `build.gradle.kts` files under `shared/web` to
     pin the web modules the same way: `:shared:web:domain` only on
     `:shared:app:domain` (without Compose), `:shared:web:resources` on nothing,

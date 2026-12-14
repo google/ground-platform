@@ -30,7 +30,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -90,13 +89,5 @@ class TemplateFormEditorTest {
   fun aFormWithoutGeometry_saysSurveysGetADataTable() =
     withTemplateEditor(plotForm.copy(questions = plotForm.questions.drop(1))) {
       onNodeWithText("new data table", substring = true).assertIsDisplayed()
-    }
-
-  @Test
-  fun webAvailableTemplate_hidesOpenInGoogleEarthToggle() =
-    withTemplateEditor(plotForm.copy(availability = FormAvailability.BOTH)) { editor ->
-      editor.editor.updateOpenInGoogleEarth(true)
-      assertEquals(false, editor.editor.uiState.value.form.openInGoogleEarth)
-      onAllNodesWithText("Enable Open in Google Earth").assertCountEquals(0)
     }
 }

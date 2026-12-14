@@ -186,28 +186,6 @@ class NoCallerAccessTest {
   }
 
   @Test
-  fun linksThatCannotCarryCredentials_serveOnlySurveysReadableWithoutSignIn() = runTest {
-    InMemoryDataStore(loadSeed(null)).read { r ->
-      val access = Access(r, null)
-      assertEquals(SurveyRole.VIEWER, access.linkReadRole(r.survey(PUBLIC), r.acl(PUBLIC)))
-      assertEquals(SurveyRole.NONE, access.linkReadRole(r.survey(KENYA), r.acl(KENYA)))
-      assertEquals(SurveyRole.NONE, access.linkReadRole(null, null))
-    }
-
-    assertTrue(backend.exportSurveyKml(PUBLIC, caller = null).content.isNotEmpty())
-    assertNull(backend.readEntityForBalloon(PUBLIC, testId("none"), caller = null))
-    for (refused in
-      listOf<suspend () -> Unit>(
-        { backend.exportSurveyKml(KENYA, caller = null) },
-        { backend.exportSurveyNetworkLinkKml(KENYA, caller = null, targetKmlUrl = "") },
-        { backend.readEntityForBalloon(KENYA, testId("none"), caller = null) },
-      )) {
-      val error = assertFailsWith<StatusException> { refused() }
-      assertEquals(Status.Code.NOT_FOUND, error.status.code)
-    }
-  }
-
-  @Test
   fun theServersOwnWork_needsNoCaller() = runTest {
     val seed = loadSeed(null)
 

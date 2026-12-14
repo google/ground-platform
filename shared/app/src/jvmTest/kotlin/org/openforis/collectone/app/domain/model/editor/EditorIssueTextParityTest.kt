@@ -179,17 +179,4 @@ class EditorIssueTextParityTest {
       },
     )
   }
-
-  @Test
-  fun googleEarthIncompatibleIssue_matchesEnglish() {
-    val photoQuestion =
-      q("k1", "canopy_photo", type = EditorQuestionType.PHOTO, label = "Canopy photo")
-    assertEquals(
-      "\"Canopy photo\" (Photo) isn't supported in Google Earth. Remove it, change its question type, " +
-        "or turn off Enable Open in Google Earth.",
-      runBlocking {
-        FormEditorValidator.googleEarthIncompatibleMessage(photoQuestion).toUiText().resolveString()
-      },
-    )
-  }
 }

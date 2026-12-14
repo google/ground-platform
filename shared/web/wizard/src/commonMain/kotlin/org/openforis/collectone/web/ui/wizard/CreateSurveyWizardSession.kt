@@ -294,8 +294,6 @@ internal fun buildCreateSurveyWizardUiState(
       ),
     formQuestions =
       WizardFormQuestionsState(
-        hasFormVariantIncompatibility =
-          draft.forms.any { it.form.googleEarthIncompatibleQuestions().isNotEmpty() },
         showFormQuestionsValidationErrors = s.validation.showFormQuestionsValidationErrors,
         primaryForm = primaryForm,
       ),

@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
@@ -571,49 +570,6 @@ class FormEditorEditRulesTest {
       EditorSaveTo(mode = SaveToMode.UPDATE, idSource = EntityIdSource.QUESTION),
       vm.ui.form.saveTo,
     )
-  }
-
-  @Test
-  fun saveToAndAvailabilityEdits_turnOffOpenInGoogleEarthOnceItNoLongerApplies() {
-    fun earthEditor(): FormEditorViewModels =
-      formEditorViewModel(
-        EditorForm(
-          "visit",
-          "Visit",
-          listOf(text("q1")),
-          saveTo =
-            EditorSaveTo(
-              mode = SaveToMode.UPDATE,
-              targetDatasetId = "plots",
-              idSource = EntityIdSource.SELECTED_FEATURE,
-            ),
-          availability = FormAvailability.MOBILE.withWeb(true),
-          openInGoogleEarth = true,
-        ),
-        listOf(plots, farmers),
-      )
-
-    assertTrue(earthEditor().ui.form.canOpenInGoogleEarth(listOf(plots, farmers)))
-    assertFalse(
-      earthEditor().apply { saveTo.setIdSource(EntityIdSource.QUESTION) }.ui.form.openInGoogleEarth
-    )
-    assertFalse(
-      earthEditor().apply { saveTo.setSaveToMode(SaveToMode.CREATE) }.ui.form.openInGoogleEarth
-    )
-    assertFalse(
-      earthEditor().apply { saveTo.setTargetDataset("farmers") }.ui.form.openInGoogleEarth
-    )
-    assertFalse(
-      earthEditor()
-        .apply { editor.updateAvailability(FormAvailability.MOBILE) }
-        .ui
-        .form
-        .openInGoogleEarth
-    )
-
-    val mobileOnly = earthEditor().apply { editor.updateAvailability(FormAvailability.MOBILE) }
-    mobileOnly.editor.updateOpenInGoogleEarth(true)
-    assertFalse(mobileOnly.ui.form.openInGoogleEarth)
   }
 
   // --- Questions and sections ---

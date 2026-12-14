@@ -815,20 +815,9 @@
   <string name="formeditor_template_title_in_language">Título do modelo (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">As pesquisas que adicionam este modelo recebem uma nova camada do mapa de %1$s para suas submissões. A primeira pergunta de geometria posiciona cada elemento.</string>
   <string name="formeditor_template_adds_data_table">As pesquisas que adicionam este modelo recebem uma nova tabela de dados para suas submissões. Adicione uma pergunta de localização, linha ou polígono para coletar elementos do mapa.</string>
-  <string name="formeditor_enable_open_in_google_earth">Ativar Abrir no Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Os coletores podem preencher este formulário no Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Ative para que os coletores possam preencher este formulário no Google Earth, no balão de um elemento do mapa.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">Para ativar, abra Avançado em Submissões e defina &quot;%1$s&quot; para atualizar os elementos de uma camada do mapa.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Para ativar, abra Avançado em Submissões e defina &quot;%1$s&quot; como &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">Ativar na web?</string>
   <string name="formeditor_enable_web_confirm_message">Alguns tipos de perguntas não são compatíveis com a web e não estarão disponíveis.</string>
-  <string name="formeditor_enable_google_earth_confirm_title">Ativar Abrir no Google Earth?</string>
-  <string name="formeditor_enable_google_earth_confirm_message">Alguns tipos de perguntas não são compatíveis com o Google Earth e não estarão disponíveis.</string>
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">%1$d pergunta usa um tipo de campo não compatível com o Google Earth.</item>
-    <item quantity="other">%1$d perguntas usam tipos de campo não compatíveis com o Google Earth.</item>
-  </plurals>
     <string name="formeditor_optional">Opcional</string>
     <string name="formeditor_required_if">Se…</string>
     <string name="formeditor_required_condition_first_screen">Adicione uma pergunta anterior para tornar este campo obrigatório condicionalmente.</string>

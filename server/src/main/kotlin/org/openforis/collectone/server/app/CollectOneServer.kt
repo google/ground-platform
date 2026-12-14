@@ -45,13 +45,7 @@ import org.openforis.collectone.server.debug.SpannerDebugWebService
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.messaging.MessageLogRecorder
 import org.openforis.collectone.server.service.CollectOneBackend
-import org.openforis.collectone.server.web.BalloonAuthStore
-import org.openforis.collectone.server.web.BalloonAuthWebService
-import org.openforis.collectone.server.web.BalloonDraftStore
-import org.openforis.collectone.server.web.BalloonStateWebService
 import org.openforis.collectone.server.web.ClientErrorWebService
-import org.openforis.collectone.server.web.KmlExportWebService
-import org.openforis.collectone.server.web.KmlUrlPolicy
 import org.openforis.collectone.server.web.RefusedRequestLog
 
 /** How many RPC handlers run at once in one instance by default (`RPC_PARALLELISM`). */
@@ -103,7 +97,6 @@ object CollectOneServer {
     spannerDebug: SpannerDebug? = null,
     dataResetEnabled: Boolean = false,
     rpcParallelism: Int = DEFAULT_RPC_PARALLELISM,
-    kmlUrls: KmlUrlPolicy = KmlUrlPolicy(),
     localMediaStore: LocalMediaStore? = null,
     debugAdministrator: suspend (Caller) -> Boolean = { it.isDefault },
     firebaseWebConfig: String = "",
@@ -177,7 +170,6 @@ object CollectOneServer {
         .service("/health", HealthCheckService.of())
         .service("/client-errors", ClientErrorWebService.decoratedService())
         .serverListener(ServerListener.builder().whenStopped { scope.cancel() }.build())
-    registerBalloonServices(server, backend, authenticator, scope, kmlUrls)
     localMediaStore?.let { registerLocalMediaStore(server, it) }
     if (debugUiEnabled) {
       val debugAccess = DebugAccess(authenticator, debugAdministrator, firebaseWebConfig)
@@ -221,70 +213,4 @@ object CollectOneServer {
     MessagesDebugWebService.register(server, messageLogRecorder, access::gate)
     SpannerDebugWebService.register(server, spannerDebug, access::gate)
   }
-
-  private fun registerBalloonServices(
-    server: ServerBuilder,
-    backend: CollectOneBackend,
-    authenticator: Authenticator,
-    scope: CoroutineScope,
-    kmlUrls: KmlUrlPolicy,
-  ) {
-    val authStore = BalloonAuthStore()
-    val draftStore = BalloonDraftStore()
-    val kmlCors = kmlCorsDecorator()
-    val balloonJsonCors = balloonCorsDecorator()
-    server
-      .service(
-        "/kml/surveys/:surveyId",
-        KmlExportWebService.service(backend, authenticator, scope, kmlUrls).decorate(kmlCors),
-      )
-      .service(
-        "/balloon/auth/complete",
-        BalloonAuthWebService.completeService(backend, authenticator, authStore, scope)
-          .decorate(balloonJsonCors),
-      )
-      .service(
-        "/balloon/auth/claim",
-        BalloonAuthWebService.claimService(authStore).decorate(balloonJsonCors),
-      )
-      .service(
-        "/balloon/state/:surveyId/:entityId",
-        BalloonStateWebService.service(backend, authenticator, draftStore, scope)
-          .decorate(balloonJsonCors),
-      )
-  }
-
-  private fun kmlCorsDecorator() =
-    CorsService.builderForAnyOrigin()
-      .allowRequestMethods(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS)
-      .allowRequestHeaders(
-        "authorization",
-        "if-none-match",
-        Authenticator.DEV_USER_ID_HEADER,
-        Authenticator.DEV_USER_EMAIL_HEADER,
-        Authenticator.DEV_USER_NAME_HEADER,
-        Authenticator.DEV_ROLE_HEADER,
-      )
-      .exposeHeaders("etag")
-      .maxAge(3600)
-      .newDecorator()
-
-  private fun balloonCorsDecorator() =
-    CorsService.builderForAnyOrigin()
-      .allowRequestMethods(
-        HttpMethod.GET,
-        HttpMethod.POST,
-        HttpMethod.DELETE,
-        HttpMethod.OPTIONS,
-      )
-      .allowRequestHeaders(
-        "content-type",
-        "authorization",
-        Authenticator.DEV_USER_ID_HEADER,
-        Authenticator.DEV_USER_EMAIL_HEADER,
-        Authenticator.DEV_USER_NAME_HEADER,
-        Authenticator.DEV_ROLE_HEADER,
-      )
-      .maxAge(3600)
-      .newDecorator()
 }

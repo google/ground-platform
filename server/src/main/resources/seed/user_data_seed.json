@@ -19223,8 +19223,7 @@
             "targetDatasetName": "Preloaded Past Household Individuals",
             "targetTypeNoun": "Preloaded Past Household Individual",
             "questionCount": 11,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           }
         ]
       },
@@ -23525,8 +23524,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 8,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-household-interview",
@@ -23540,8 +23538,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-shade-canopy-audit",
@@ -23555,8 +23552,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 11,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-deforestation-alert",
@@ -23570,8 +23566,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 5,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-water-quality",
@@ -23585,8 +23580,7 @@
             "targetDatasetName": "Cooperative Washing Stations",
             "targetTypeNoun": "Cooperative Washing Station",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-pest-disease-sighting",
@@ -27361,8 +27355,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 8,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-household-interview",
@@ -27376,8 +27369,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-shade-canopy-audit",
@@ -27391,8 +27383,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 11,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-deforestation-alert",
@@ -27406,8 +27397,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 5,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-water-quality",
@@ -27421,8 +27411,7 @@
             "targetDatasetName": "Cooperative Washing Stations",
             "targetTypeNoun": "Cooperative Washing Station",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-pest-disease-sighting",
@@ -32804,8 +32793,7 @@
             "targetDatasetName": "Satellite Interpretation Sample Plots",
             "targetTypeNoun": "Satellite Interpretation Sample Plot",
             "questionCount": 7,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           }
         ]
       },
@@ -36709,8 +36697,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 8,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-household-interview",
@@ -36724,8 +36711,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-shade-canopy-audit",
@@ -36739,8 +36725,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 11,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-deforestation-alert",
@@ -36754,8 +36739,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 5,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-water-quality",
@@ -36769,8 +36753,7 @@
             "targetDatasetName": "Cooperative Washing Stations",
             "targetTypeNoun": "Cooperative Washing Station",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-pest-disease-sighting",
@@ -40087,8 +40070,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 8,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-household-interview",
@@ -40102,8 +40084,7 @@
             "targetDatasetName": "Smallholder Coffee Parcels",
             "targetTypeNoun": "Coffee Parcel",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-shade-canopy-audit",
@@ -40117,8 +40098,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 11,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-deforestation-alert",
@@ -40132,8 +40112,7 @@
             "targetDatasetName": "Shade Tree Monitoring Plots",
             "targetTypeNoun": "Shade Tree Monitoring Plot",
             "questionCount": 5,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-water-quality",
@@ -40147,8 +40126,7 @@
             "targetDatasetName": "Cooperative Washing Stations",
             "targetTypeNoun": "Cooperative Washing Station",
             "questionCount": 6,
-            "requiresEntity": true,
-            "openInGoogleEarth": true
+            "requiresEntity": true
           },
           {
             "formId": "form-pest-disease-sighting",

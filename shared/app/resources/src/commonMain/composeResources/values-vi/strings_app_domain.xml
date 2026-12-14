@@ -286,7 +286,6 @@
   <string name="domain_issue_cascade_choice_parent_value_unknown">Các lựa chọn gắn với %1$s sẽ không bao giờ hiển thị: "%2$s" không có lựa chọn đó.</string>
   <!-- %1$s: question label; %2$s: name of the "GPS or draw on map" option. "Available on web" is a form setting. -->
   <string name="domain_issue_web_incompatible_geometry">"%1$s" chỉ dùng GPS, mà web không thể ghi lại. Hãy chọn "%2$s" hoặc tắt Có trên web.</string>
-  <string name="domain_issue_google_earth_incompatible_question">"%1$s" (%2$s) không được hỗ trợ trong Google Earth. Hãy xóa câu hỏi này, đổi loại câu hỏi hoặc tắt Bật Mở trong Google Earth.</string>
   <!-- Form editor: validation rule issues of a question. -->
   <string name="domain_issue_min_not_number">Giá trị tối thiểu phải là số.</string>
   <string name="domain_issue_max_not_number">Giá trị tối đa phải là số.</string>

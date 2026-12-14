@@ -67,20 +67,7 @@ data class FormPreviewItem(
    * none; the UI then uses a generic noun in the user's language.
    */
   val targetTypeNoun: String = "",
-  /** Whether "Open in Google Earth" is enabled for this Form when available on web. */
-  val openInGoogleEarth: Boolean = false,
-) {
-  /**
-   * Whether this Form is active for Google Earth KML balloons: web-enabled, opted into **Open in
-   * Google Earth**, and targeting an existing map feature dataset.
-   */
-  val isGoogleEarthEnabled: Boolean
-    get() =
-      availability.includesWeb &&
-        openInGoogleEarth &&
-        requiresEntity &&
-        targetDatasetId.isNotBlank()
-}
+)
 
 /** Grouping of [SubmissionPreviewItem]s under a [FormPreviewItem] in submission lists. */
 data class FormSubmissionsGroup(

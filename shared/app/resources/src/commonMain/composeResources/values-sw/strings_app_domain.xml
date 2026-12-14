@@ -286,7 +286,6 @@
   <string name="domain_issue_cascade_choice_parent_value_unknown">Machaguo yaliyounganishwa na %1$s hayaonekani kamwe: "%2$s" halina chaguo hilo.</string>
   <!-- %1$s: question label; %2$s: name of the "GPS or draw on map" option. "Available on web" is a form setting. -->
   <string name="domain_issue_web_incompatible_geometry">"%1$s" ni GPS pekee, ambayo wavuti haiwezi kurekodi. Chagua "%2$s" au zima Inapatikana kwenye wavuti.</string>
-  <string name="domain_issue_google_earth_incompatible_question">"%1$s" (%2$s) haitumiki katika Google Earth. Ionoe, badilisha aina ya swali lake, au zima Washa Fungua katika Google Earth.</string>
   <!-- Form editor: validation rule issues of a question. -->
   <string name="domain_issue_min_not_number">Kiwango cha chini lazima kiwe nambari.</string>
   <string name="domain_issue_max_not_number">Kiwango cha juu lazima kiwe nambari.</string>

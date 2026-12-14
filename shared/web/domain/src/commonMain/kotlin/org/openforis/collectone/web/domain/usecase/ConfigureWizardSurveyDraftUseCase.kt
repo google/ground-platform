@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
@@ -510,15 +509,6 @@ class ConfigureWizardSurveyDraftUseCase {
         }
       }
     state.datasets = SaveToRules.inheritConcepts(firstForm.form, firstForm.key, state.datasets)
-    state.forms =
-      state.forms.map { entry ->
-        val catalog = state.datasets.map { it.toEditorDataset(entry.key, state.forms) }
-        if (entry.form.openInGoogleEarth && !entry.form.canOpenInGoogleEarth(catalog)) {
-          entry.copy(form = entry.form.copy(openInGoogleEarth = false))
-        } else {
-          entry
-        }
-      }
   }
 
   private class DraftSyncState(

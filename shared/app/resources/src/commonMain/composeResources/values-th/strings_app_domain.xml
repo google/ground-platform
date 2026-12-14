@@ -286,7 +286,6 @@
   <string name="domain_issue_cascade_choice_parent_value_unknown">ตัวเลือกที่ผูกกับ %1$s จะไม่แสดง: “%2$s” ไม่มีตัวเลือกนั้น</string>
   <!-- %1$s: question label; %2$s: name of the "GPS or draw on map" option. "Available on web" is a form setting. -->
   <string name="domain_issue_web_incompatible_geometry">“%1$s” ใช้ GPS เท่านั้น ซึ่งเว็บบันทึกไม่ได้ กรุณาเลือก “%2$s” หรือปิด “พร้อมใช้งานบนเว็บ”</string>
-  <string name="domain_issue_google_earth_incompatible_question">“%1$s” (%2$s) ไม่รองรับใน Google Earth กรุณาลบออก เปลี่ยนประเภทคำถาม หรือปิด “เปิดใช้ เปิดใน Google Earth”</string>
   <!-- Form editor: validation rule issues of a question. -->
   <string name="domain_issue_min_not_number">ค่าต่ำสุดต้องเป็นตัวเลข</string>
   <string name="domain_issue_max_not_number">ค่าสูงสุดต้องเป็นตัวเลข</string>

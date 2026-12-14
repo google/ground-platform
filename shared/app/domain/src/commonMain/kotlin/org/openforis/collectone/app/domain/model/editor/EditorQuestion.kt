@@ -206,8 +206,4 @@ data class EditorQuestion(
     val dataset = datasets.firstOrNull { it.id == datasetId } ?: return choices
     return dataset.rows.map { EditorChoice(value = it.name, label = it.label) }
   }
-
-  /** Whether this question cannot be displayed in Google Earth map balloons. */
-  val isGoogleEarthIncompatible: Boolean
-    get() = !type.isSupportedInGoogleEarth
 }

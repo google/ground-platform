@@ -42,10 +42,6 @@ data class EditorForm(
    */
   val templateOrigin: TemplateOrigin? = null,
   /**
-   * Whether "Open in Google Earth" is enabled for this Form when web data collection is turned on.
-   */
-  val openInGoogleEarth: Boolean = false,
-  /**
    * Questions that have been flagged as deleted. They are omitted from the form's active view
    * controls so collectors no longer see them once synced, while their model schema/bindings and
    * collected dataset values remain intact.
@@ -165,10 +161,9 @@ data class EditorForm(
     )
 
   /**
-   * Whether this Form updates existing map features selected on the map (or clicked in a Google
-   * Earth KML balloon): [EditorSaveTo.mode] is [SaveToMode.UPDATE], [EditorSaveTo.idSource] is
-   * [EntityIdSource.SELECTED_FEATURE], and the resolved [SaveToRules.saveTarget] in [datasets] is a
-   * Map layer.
+   * Whether this Form updates existing map features selected on the map: [EditorSaveTo.mode] is
+   * [SaveToMode.UPDATE], [EditorSaveTo.idSource] is [EntityIdSource.SELECTED_FEATURE], and the
+   * resolved [SaveToRules.saveTarget] in [datasets] is a Map layer.
    */
   fun updatesSelectedMapFeature(datasets: List<EditorDataset>): Boolean =
     saveTo.mode == SaveToMode.UPDATE &&
@@ -176,30 +171,11 @@ data class EditorForm(
       SaveToRules.saveTarget(this, datasets)?.isMapLayer == true
 
   /**
-   * Whether **Open in Google Earth** can be enabled on this Form given the survey's [datasets]: web
-   * data collection is enabled and submissions update an existing map feature selected on the map.
-   */
-  fun canOpenInGoogleEarth(datasets: List<EditorDataset>): Boolean =
-    availability.includesWeb && updatesSelectedMapFeature(datasets)
-
-  /**
-   * Questions whose field type cannot be displayed in Google Earth map balloons. Only a problem
-   * when the Form is available on web and [openInGoogleEarth] is enabled.
-   */
-  fun googleEarthIncompatibleQuestions(): List<EditorQuestion> =
-    if (availability.includesWeb && openInGoogleEarth) {
-      questions.filter { it.isGoogleEarthIncompatible }
-    } else {
-      emptyList()
-    }
-
-  /**
-   * Whether [type] is compatible with all currently enabled form variants ([availability] and
-   * [openInGoogleEarth]) and should be selectable in question-type menus.
+   * Whether [type] is compatible with all currently enabled form variants ([availability]) and
+   * should be selectable in question-type menus.
    */
   fun isQuestionTypeAvailable(type: EditorQuestionType): Boolean =
-    (!availability.includesWeb || type.isSupportedOnWeb) &&
-      (!(availability.includesWeb && openInGoogleEarth) || type.isSupportedInGoogleEarth)
+    !availability.includesWeb || type.isSupportedOnWeb
 
   /** Questions before [key] whose answers can drive its display logic. */
   fun eligibleRelevanceSources(key: String): List<EditorQuestion> {

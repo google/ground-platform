@@ -250,7 +250,6 @@ object BackendStaticSurveysData {
             ctaLabel = "Collect Point & Land Use",
             requiresEntity = false,
             hasEntitySelectQuestion = false,
-            openInGoogleEarth = false,
           )
         )
       "00000034-c088-5ab9-8b98-e6bccb3dca71" ->
@@ -267,7 +266,6 @@ object BackendStaticSurveysData {
             questionCount = 9,
             ctaLabel = "Assess Forest Sample Plot",
             hasEntitySelectQuestion = true,
-            openInGoogleEarth = false,
           )
         )
       "00000031-ffc6-5c8e-934c-d14ec07533ad" ->
@@ -285,7 +283,6 @@ object BackendStaticSurveysData {
             ctaLabel = "Map Plot Perimeter & Center",
             requiresEntity = false,
             hasEntitySelectQuestion = false,
-            openInGoogleEarth = false,
           )
         )
       "00000032-8d62-5717-8074-f4917e0cd76d" ->
@@ -302,7 +299,6 @@ object BackendStaticSurveysData {
             questionCount = 11,
             ctaLabel = "Conduct Household Follow-Up",
             hasEntitySelectQuestion = true,
-            openInGoogleEarth = true,
           )
         )
       BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID ->
@@ -320,7 +316,6 @@ object BackendStaticSurveysData {
             ctaLabel = "Interpret Sample Plot",
             requiresEntity = true,
             hasEntitySelectQuestion = true,
-            openInGoogleEarth = true,
           )
         )
       AllQuestionTypesShowcaseData.SURVEY_ID -> AllQuestionTypesShowcaseData.forms()
@@ -346,7 +341,6 @@ object BackendStaticSurveysData {
         questionCount = 8,
         ctaLabel = "Register baseline parcel",
         hasEntitySelectQuestion = true,
-        openInGoogleEarth = true,
       ),
       FormPreviewItem(
         id = "form-household-interview",
@@ -360,7 +354,6 @@ object BackendStaticSurveysData {
         questionCount = 6,
         ctaLabel = "Interview household",
         hasEntitySelectQuestion = true,
-        openInGoogleEarth = true,
       ),
       FormPreviewItem(
         id = "form-shade-canopy-audit",
@@ -374,7 +367,6 @@ object BackendStaticSurveysData {
         questionCount = 11,
         ctaLabel = "Record canopy audit",
         hasEntitySelectQuestion = true,
-        openInGoogleEarth = true,
       ),
       FormPreviewItem(
         id = "form-deforestation-alert",
@@ -388,7 +380,6 @@ object BackendStaticSurveysData {
         questionCount = 5,
         ctaLabel = "Validate alert",
         hasEntitySelectQuestion = true,
-        openInGoogleEarth = true,
       ),
       FormPreviewItem(
         id = "form-water-quality",
@@ -402,7 +393,6 @@ object BackendStaticSurveysData {
         questionCount = 6,
         ctaLabel = "Inspect water effluent",
         hasEntitySelectQuestion = true,
-        openInGoogleEarth = true,
       ),
       FormPreviewItem(
         id = "form-pest-disease-sighting",

@@ -104,7 +104,6 @@ object SurveyEditorProjection {
         hasEntitySelectQuestion = hasEntitySelect,
         targetTypeNoun =
           existing?.targetTypeNoun?.takeIf { existing.targetDatasetId == target?.id }.orEmpty(),
-        openInGoogleEarth = form.openInGoogleEarth && form.canOpenInGoogleEarth(catalog),
       )
     }
   }

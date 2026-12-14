@@ -89,7 +89,6 @@ internal fun WebDashboardPage(
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
   dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
-  onOpenInGoogleEarth: (() -> Unit)? = null,
 ) {
   val dashboard = uiState.dashboard
   val isSidePanelExpanded = dashboard.layout.isSidePanelExpanded
@@ -118,7 +117,6 @@ internal fun WebDashboardPage(
                   Modifier.wrapContentWidth(Alignment.End, unbounded = true)
                     .width(fullPanelWidth)
                     .fillMaxHeight(),
-                onOpenInGoogleEarth = onOpenInGoogleEarth,
                 content = featureList,
               )
             }

@@ -35,8 +35,6 @@ import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
@@ -376,65 +374,6 @@ class SurveyEditorLifecycleTest {
     assertFalse(closedFormEditor.ui.isReadOnly)
     closedFormEditor.editor.updateTitle("Updated after reopen")
     assertEquals("Updated after reopen", closedFormEditor.ui.form.title)
-  }
-
-  @Test
-  fun publish_andLifecyclePublish_blockVariantIncompatibleForms_andSelectOffendingQuestion() {
-    val f = Fixture()
-    val formKey = f.ui.forms.first().key
-    val formEditor = f.viewModel.formEditor(formKey)
-
-    // 1. Switching a location question on a web-enabled form to GPS-only still allows publishing.
-    val gpsQuestionKey =
-      formEditor.ui.form.questions.first { it.type == EditorQuestionType.LOCATION }.key
-    formEditor.questions.updateCapture(gpsQuestionKey, GeometryCapture.GPS_ONLY)
-    formEditor.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-    formEditor.editor.selectFormSettings()
-    f.viewModel.select(SurveyEditorSection.Details)
-
-    assertEquals(0, f.ui.issueCount)
-    assertTrue(f.ui.canPublish)
-    f.viewModel.publish()
-    assertFalse(f.ui.hasUnpublishedChanges)
-
-    // 2. On a map-feature-updating form (SaveToMode.UPDATE, eligible for Open in Google Earth),
-    // enabling Open in Google Earth while incompatible questions exist blocks saving/publishing.
-    val earthFixture = Fixture(activeSurveyId = "00000033-6b50-51cd-ac94-baea2ea06d65")
-    earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.DRAFT)
-    assertEquals(SurveyLifecycleState.DRAFT, earthFixture.ui.survey.lifecycleState)
-    val earthFormKey = earthFixture.ui.forms.first().key
-    val earthFormEditor = earthFixture.viewModel.formEditor(earthFormKey)
-
-    earthFormEditor.questions.addQuestion(EditorQuestionType.PHOTO)
-    val photoQuestionKey = assertNotNull(earthFormEditor.ui.selectedKey)
-    earthFormEditor.questions.updateQuestionLabel(photoQuestionKey, "Canopy photo")
-    earthFormEditor.editor.updateOpenInGoogleEarth(true)
-    earthFormEditor.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-    earthFormEditor.editor.selectFormSettings()
-    earthFixture.viewModel.select(SurveyEditorSection.Details)
-
-    assertTrue(earthFixture.ui.issueCount > 0)
-    assertFalse(earthFixture.ui.canPublish)
-
-    // Both publish() (Save changes on draft) and setLifecycleState(PUBLISHED) must refuse to save
-    // and navigate to the offending form & question on the Web preview target.
-    earthFixture.viewModel.publish()
-    assertTrue(earthFixture.ui.hasUnpublishedChanges)
-    assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.session.section)
-    assertEquals(FormPreviewTarget.WEB, earthFormEditor.ui.previewTarget)
-    assertEquals(photoQuestionKey, earthFormEditor.ui.selectedKey)
-
-    earthFixture.viewModel.select(SurveyEditorSection.Details)
-    earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertEquals(SurveyLifecycleState.DRAFT, earthFixture.ui.survey.lifecycleState)
-    assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.session.section)
-
-    // Once Open in Google Earth is turned off, validation clears and publishing succeeds.
-    earthFormEditor.editor.updateOpenInGoogleEarth(false)
-    assertEquals(0, earthFixture.ui.issueCount)
-    earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertEquals(SurveyLifecycleState.PUBLISHED, earthFixture.ui.survey.lifecycleState)
-    assertFalse(earthFixture.ui.hasUnpublishedChanges)
   }
 
   @Test

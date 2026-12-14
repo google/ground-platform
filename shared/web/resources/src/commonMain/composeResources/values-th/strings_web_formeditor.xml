@@ -793,20 +793,9 @@
   <string name="formeditor_template_title_in_language">ชื่อเทมเพลต (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">แบบสำรวจที่เพิ่มเทมเพลตนี้จะได้ชั้นข้อมูลแผนที่ใหม่แบบ%1$sสำหรับการส่งข้อมูล คำถามรูปทรงเรขาคณิตข้อแรกกำหนดตำแหน่งของแต่ละฟีเจอร์</string>
   <string name="formeditor_template_adds_data_table">แบบสำรวจที่เพิ่มเทมเพลตนี้จะได้ตารางข้อมูลใหม่สำหรับการส่งข้อมูล เพิ่มคำถามตำแหน่ง เส้น หรือรูปหลายเหลี่ยมเพื่อเก็บฟีเจอร์แผนที่แทน</string>
-  <string name="formeditor_enable_open_in_google_earth">เปิดใช้ เปิดใน Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้</string>
-  <string name="formeditor_availability_google_earth_off">เปิดเพื่อให้ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้ ในบอลลูนของฟีเจอร์แผนที่</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_availability_google_earth_unavailable">หากต้องการเปิด ให้เปิด ขั้นสูง ใต้ การส่งข้อมูล แล้วตั้งค่า &quot;%1$s&quot; ให้อัปเดตฟีเจอร์ของชั้นข้อมูลแผนที่</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">หากต้องการเปิด ให้เปิด ขั้นสูง ใต้ การส่งข้อมูล แล้วตั้งค่า &quot;%1$s&quot; เป็น &quot;%2$s&quot;</string>
   <string name="formeditor_enable_web_confirm_title">เปิดใช้บนเว็บหรือไม่</string>
   <string name="formeditor_enable_web_confirm_message">คำถามบางประเภทไม่รองรับบนเว็บและจะไม่สามารถใช้งานได้</string>
-  <string name="formeditor_enable_google_earth_confirm_title">เปิดใช้ เปิดใน Google Earth หรือไม่</string>
-  <string name="formeditor_enable_google_earth_confirm_message">คำถามบางประเภทไม่รองรับใน Google Earth และจะไม่สามารถใช้งานได้</string>
-  <plurals name="formeditor_google_earth_incompatible_questions_summary">
-    <item quantity="one">คำถาม %1$d ข้อใช้ประเภทช่องข้อมูลที่ไม่รองรับใน Google Earth</item>
-    <item quantity="other">คำถาม %1$d ข้อใช้ประเภทช่องข้อมูลที่ไม่รองรับใน Google Earth</item>
-  </plurals>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_required_if">If…</string>
     <string name="formeditor_required_condition_first_screen">Add an earlier question to make this field conditionally required.</string>

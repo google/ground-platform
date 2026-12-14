@@ -14,48 +14,8 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.FormAvailability
-
-// Edits to a Form's settings that depend on each other: what a submission saves to, where the Form
-// is available, whether it opens in Google Earth, and the status markers it sets on features.
-
-/**
- * This Form with "Open in Google Earth" turned off when it no longer applies: when [isTemplate], or
- * when the Form can't be opened there given [datasets] (see [EditorForm.canOpenInGoogleEarth]).
- */
-private fun EditorForm.keepingGoogleEarthOnlyIfPossible(
-  datasets: List<EditorDataset>,
-  isTemplate: Boolean = false,
-): EditorForm =
-  copy(openInGoogleEarth = openInGoogleEarth && !isTemplate && canOpenInGoogleEarth(datasets))
-
-/**
- * This Form saving to [saveTo]. "Open in Google Earth" is turned off if the Form can no longer be
- * opened there (it needs to update the Map layer feature selected on the map, of [datasets]).
- */
-fun EditorForm.withSaveTo(saveTo: EditorSaveTo, datasets: List<EditorDataset>): EditorForm =
-  copy(saveTo = saveTo).keepingGoogleEarthOnlyIfPossible(datasets)
-
-/**
- * This Form available on [availability]. "Open in Google Earth" is turned off for a template
- * ([isTemplate]) and if the Form can no longer be opened there (it needs to be available on web).
- */
-fun EditorForm.withAvailability(
-  availability: FormAvailability,
-  datasets: List<EditorDataset>,
-  isTemplate: Boolean,
-): EditorForm =
-  copy(availability = availability).keepingGoogleEarthOnlyIfPossible(datasets, isTemplate)
-
-/**
- * This Form with "Open in Google Earth" set to [enabled]. It stays off for a template
- * ([isTemplate]) and for a Form that can't be opened there given [datasets].
- */
-fun EditorForm.withOpenInGoogleEarth(
-  enabled: Boolean,
-  datasets: List<EditorDataset>,
-  isTemplate: Boolean,
-): EditorForm = copy(openInGoogleEarth = enabled && !isTemplate && canOpenInGoogleEarth(datasets))
+// Edits to a Form's settings that depend on each other: what a submission saves to, and the status
+// markers it sets on features.
 
 /** This Form with its status marker settings replaced by [transform] of them. */
 fun EditorForm.withStatus(transform: (EditorStatusConfig) -> EditorStatusConfig): EditorForm =

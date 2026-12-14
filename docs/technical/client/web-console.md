@@ -162,7 +162,7 @@ discard it (`isPromptingUnsavedDraft`).
     layer, or probabilistic sample plot generation—including the EUDR > 4 ha
     polygon guardrail and optional plot field-validation review setup.
 5.  **Form questions** (`/form-questions`): Embedded Form editor with variant
-    compatibility checks (mobile, web, and Open in Google Earth) and live impact
+    compatibility checks (mobile and web) and live impact
     & export readiness feedback.
 6.  **Sharing** (`/sharing`): General access permissions, collector consent,
     CARE conformity analysis and automatic defaults, and live impact & export
@@ -492,13 +492,10 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     since their data can be hierarchical. **Time series & imagery** lives in its
     own dedicated bottom sheet rather than a tab of this table, and appears only
     when triggered from a map feature's details card.
--   **Export & Open in Google Earth** (download button in the table header,
+-   **Export** (download button in the table header,
     `ui/dashboard/DashboardExportMenu.kt`):
-    -   **All layers** (for geospatial surveys): **Download survey KML** and—when
-        the survey is link-shared or public—**Open in Google Earth** (also
-        offered in the dashboard side panel when eligible).
-    -   **Selected layer**: **Download CSV**, plus **Download GeoJSON** and
-        **Download KML** for Map layers, and the export profiles enabled by the
+    -   **Selected layer**: **Download CSV**, plus **Download GeoJSON**
+        for Map layers, and the export profiles enabled by the
         survey's purposes (their Purpose Packs' `exportProfileIds`), such as
         **EUDR GeoJSON** for surveys with the EUDR due diligence purpose
         (`ExportSurveyDataUseCase`). When lazy-loaded entity properties are
@@ -829,12 +826,7 @@ opens a portable library template for an organization's **Templates** tab:
     ("Collectors can open this form in the web dashboard" / "Hidden from
     collectors in the mobile app"). New Forms start mobile-only
     (`FormAvailability.MOBILE` in `domain/model/FormModels.kt`); turn on
-    **Available on web** to offer the Form in the web dashboard too. Forms with
-    web collection enabled that update an existing Map layer by map selection
-    can also toggle **Open in Google Earth** (`canOpenInGoogleEarth`,
-    `isGoogleEarthEnabled`), embedding `balloonFormApp` in exported KML
-    placemark balloons while disabling and flagging unsupported geometry and
-    media question types. Turning both availability switches off is allowed and
+    **Available on web** to offer the Form in the web dashboard too. Turning both availability switches off is allowed and
     shows a warning.
     When a Form originated from a library template that has newer updates,
     `TemplateUpdateReviewCard` (`templateUpdateDiff`) lets the author review and

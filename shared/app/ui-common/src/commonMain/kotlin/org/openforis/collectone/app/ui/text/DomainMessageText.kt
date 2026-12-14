@@ -120,7 +120,6 @@ import org.openforis.collectone.app.resources.domain_issue_distance_reference_in
 import org.openforis.collectone.app.resources.domain_issue_distance_reference_missing
 import org.openforis.collectone.app.resources.domain_issue_distance_reference_not_location
 import org.openforis.collectone.app.resources.domain_issue_form_missing_id
-import org.openforis.collectone.app.resources.domain_issue_google_earth_incompatible_question
 import org.openforis.collectone.app.resources.domain_issue_label_empty
 import org.openforis.collectone.app.resources.domain_issue_max_length_invalid
 import org.openforis.collectone.app.resources.domain_issue_max_not_number
@@ -308,8 +307,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_cascade_choice_parent_value_unknown
       EditorIssueMessage.WEB_INCOMPATIBLE_GEOMETRY ->
         Res.string.domain_issue_web_incompatible_geometry
-      EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION ->
-        Res.string.domain_issue_google_earth_incompatible_question
       EditorIssueMessage.MIN_NOT_NUMBER -> Res.string.domain_issue_min_not_number
       EditorIssueMessage.MAX_NOT_NUMBER -> Res.string.domain_issue_max_not_number
       EditorIssueMessage.MIN_MORE_THAN_MAX -> Res.string.domain_issue_min_more_than_max

@@ -87,9 +87,8 @@ internal fun WizardSessionRepository.flagCurrentStepValidationErrors(
 }
 
 /**
- * Selects the first Form and question with a Form variant compatibility issue (`Web` or `Google
- * Earth`) so the organizer immediately sees the offending question when Step 5 or survey saving is
- * blocked.
+ * Selects the first Form and question with a Form variant compatibility issue so the organizer
+ * immediately sees the offending question when Step 5 or survey saving is blocked.
  */
 internal fun WizardSessionRepository.selectFirstFormVariantIssueQuestion() {
   val draft = this.draft
@@ -125,7 +124,11 @@ private fun formIssues(draft: SurveyEditorDraft, entry: SurveyEditorForm): List<
     SaveToValidator.validate(entry.form, catalog)
 }
 
-private fun EditorIssue.isVariantCompatibilityIssue(): Boolean {
-  val key = (message as? DomainMessage.Text)?.key
-  return key == EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION
-}
+private fun EditorIssue.isVariantCompatibilityIssue(): Boolean =
+  (message as? DomainMessage.Text)?.key in VARIANT_COMPATIBILITY_ISSUES
+
+/**
+ * The issues that mean a question doesn't fit one of its Form's variants. Empty in the MVP: the
+ * Google Earth variant, the only one that reported any, is held out.
+ */
+private val VARIANT_COMPATIBILITY_ISSUES: Set<EditorIssueMessage> = emptySet()

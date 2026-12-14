@@ -275,11 +275,6 @@ class WorkbenchStateTest {
       submissionCount = 3,
       requiresEntity = true,
     )
-    assertTrue(
-      workbench.mobile.viewModels.dataCollection.uiState.value.survey.forms
-        .first()
-        .openInGoogleEarth
-    )
   }
 
   private fun WorkbenchState.assertExampleFormLoaded(

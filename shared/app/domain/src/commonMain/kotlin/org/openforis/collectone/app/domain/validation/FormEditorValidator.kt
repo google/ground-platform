@@ -60,9 +60,6 @@ object FormEditorValidator {
         issues += EditorIssue(null, message = it, sectionId = section.id)
       }
     }
-    form.googleEarthIncompatibleQuestions().forEach { question ->
-      issues += EditorIssue(question.key, message = googleEarthIncompatibleMessage(question))
-    }
     return issues
   }
 
@@ -236,13 +233,6 @@ object FormEditorValidator {
       contextSectionId = "",
     )
   }
-
-  /** Error shown for a question whose field type is not supported in Google Earth map balloons. */
-  fun googleEarthIncompatibleMessage(question: EditorQuestion): DomainMessage =
-    EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION.message(
-      question.label.ifBlank { question.name },
-      DomainMessage.Label(question.type),
-    )
 
   /**
    * Issues with [question]'s cascading-select parent (at [index] in [form]): the parent must still

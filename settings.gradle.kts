@@ -190,11 +190,6 @@ if (!serverOnly) {
 
   includeIfPresent(":webApp")
 
-  // Standalone lightweight Kotlin/Wasm form runner embedded inside KML placemark balloons (e.g.
-  // Google Earth Web), built on :shared:core and :shared:ui without local storage, Mapbox, or OAuth
-  // popups so it runs cleanly inside sandboxed iframes.
-  includeIfPresent(":balloonFormApp")
-
   includeIfPresent(":mobileWebApp")
 
   // The workbench (device preview chrome, XForms presets, and simulation tools) is a library, kept
