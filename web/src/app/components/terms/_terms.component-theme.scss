@@ -30,7 +30,11 @@
 
 @mixin typography($theme) {
   .terms-text-container {
-    font: mat.get-theme-typography($theme, title-medium, font);
+    font: mat.get-theme-typography($theme, body-large, font);
+
+    h1, h2, h3, h4, h5, h6, strong, b {
+      font: mat.get-theme-typography($theme, title-medium, font);
+    }
   }
 }
 

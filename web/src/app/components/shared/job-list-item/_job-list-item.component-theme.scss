@@ -35,9 +35,10 @@
   }
 
   .loi-submission-count {
-    font: mat.get-theme-typography($theme, label-small, font);
+    font: mat.get-theme-typography($theme, body-small, font);
   }
 
+  .loi-tree-node:hover .loi-name,
   .loi-tree-node.tree-node-selected .loi-name {
     font-weight: 700;
   }

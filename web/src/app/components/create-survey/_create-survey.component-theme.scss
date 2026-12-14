@@ -48,12 +48,12 @@
     font: mat.get-theme-typography($theme, headline-medium, font);
 
     div {
-      font: mat.get-theme-typography($theme, label-large, font);
+      font: mat.get-theme-typography($theme, label-medium, font);
     }
   }
 
   .description {
-    font: mat.get-theme-typography($theme, body-large, font);
+    font: mat.get-theme-typography($theme, body-medium, font);
   }
 
   .loading-label {

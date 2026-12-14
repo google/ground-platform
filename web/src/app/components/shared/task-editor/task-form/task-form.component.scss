@@ -90,10 +90,7 @@
   padding-top: 8px;
   color: #727970;
 
-  font-family: Manrope;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font: var(--mat-sys-label-large);
   text-align: left;
 
   .mat-mdc-button {

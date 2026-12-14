@@ -37,13 +37,11 @@
 @mixin typography($theme) {
   .general-access-control-container {
     .general-access-select {
-      font: mat.get-theme-typography($theme, body-medium, font);
-      font-weight: 600;
+      font: mat.get-theme-typography($theme, label-large, font);
     }
 
     .general-access-description {
       font: mat.get-theme-typography($theme, body-small, font);
-      font-weight: 500;
     }
   }
 }
