@@ -53,10 +53,7 @@ class WebDomainTextGuardrailTest {
 
   /** Starter user-editable draft content literals (not UI chrome/errors); shrink-only. */
   private val sentenceLiteralAllowlist: Set<String> =
-    setOf(
-      "SurveyWizardModels.kt: the organizing institution under its data governance policy.",
-      "WizardStarterContent.kt: What is the primary land cover?",
-    )
+    setOf("SurveyWizardModels.kt: the organizing institution under its data governance policy.")
 
   /**
    * Functions matching [errorFunctionName] that return user-editable draft text rather than a UI

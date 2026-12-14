@@ -47,7 +47,6 @@ import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_availability
 import org.openforis.collectone.web.resources.formeditor_button_label
 import org.openforis.collectone.web.resources.formeditor_button_label_help
 import org.openforis.collectone.web.resources.formeditor_button_label_in_language
@@ -65,7 +64,6 @@ import org.openforis.collectone.web.resources.formeditor_template_title
 import org.openforis.collectone.web.resources.formeditor_template_title_in_language
 import org.openforis.collectone.web.resources.formeditor_untitled_form
 import org.openforis.collectone.web.ui.common.SectionLabel
-import org.openforis.collectone.web.ui.formeditor.AvailabilityToggles
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
@@ -103,9 +101,6 @@ internal fun FormProperties(
       )
     }
     if (formIssues.isNotEmpty()) IssueList(formIssues)
-
-    SectionLabel(stringResource(Res.string.formeditor_availability))
-    AvailabilityToggles(uiState, settingsActions)
 
     if (uiState.isTemplate) {
       TemplateProperties(uiState, templateDetails)

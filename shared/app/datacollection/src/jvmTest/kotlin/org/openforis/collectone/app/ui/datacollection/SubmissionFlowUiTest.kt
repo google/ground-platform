@@ -341,7 +341,7 @@ class SubmissionFlowUiTest {
   }
 
   @Test
-  fun webProperties_showsStatusFieldAboveLayer_belowLaunchers() = runComposeUiTest {
+  fun webProperties_showsStatusFieldAboveLayer_withoutLaunchers() = runComposeUiTest {
     val statusDetails = detailsWithStatusAndLauncher()
     setContent {
       AppTheme {
@@ -349,16 +349,12 @@ class SubmissionFlowUiTest {
       }
     }
 
-    val launcherBounds = onNodeWithText("Collect plot data").getUnclippedBoundsInRoot()
+    onNodeWithText("Collect plot data").assertDoesNotExist()
     val statusLabelBounds = onNodeWithText("Status").getUnclippedBoundsInRoot()
     val symbolBounds = onNodeWithText("✓").getUnclippedBoundsInRoot()
     val statusValueBounds = onNodeWithText("Completed").getUnclippedBoundsInRoot()
     val layerLabelBounds = onNodeWithText("Layer").getUnclippedBoundsInRoot()
 
-    assertTrue(
-      launcherBounds.bottom <= statusLabelBounds.top,
-      "Status sits below the launcher button ($launcherBounds vs $statusLabelBounds)",
-    )
     assertTrue(
       statusLabelBounds.bottom <= statusValueBounds.top,
       "Status value sits under the Status label ($statusLabelBounds vs $statusValueBounds)",

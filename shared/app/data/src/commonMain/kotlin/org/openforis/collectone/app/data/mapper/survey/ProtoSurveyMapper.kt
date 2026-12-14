@@ -134,7 +134,6 @@ object ProtoSurveyMapper {
       form_id = f.id,
       cta_label = LabelDef(text = f.ctaLabel),
       target_entity_dataset_id = f.targetDatasetId,
-      availability = SurveyLifecycleMapper.formAvailabilityToProto(f.availability),
       title = f.title,
       description = f.description,
       version = f.version,
@@ -200,7 +199,6 @@ object ProtoSurveyMapper {
     val formsById = surveyDef.forms.associateBy { it.form_id }
     return surveyDef.form_launch_configs.map { lc ->
       val formDef = formsById[lc.form_id]
-      val availability = SurveyLifecycleMapper.formAvailabilityFromProto(lc.availability)
       val hasEntitySelect =
         (formDef != null && hasEntitySelectQuestionInFormDef(formDef)) ||
           (lc.requires_entity && lc.target_entity_dataset_id.isNotBlank())
@@ -214,7 +212,6 @@ object ProtoSurveyMapper {
         questionCount = lc.question_count,
         ctaLabel = lc.cta_label?.text.orEmpty(),
         requiresEntity = lc.requires_entity,
-        availability = availability,
         hasEntitySelectQuestion = hasEntitySelect,
         targetTypeNoun = lc.target_type_noun,
       )

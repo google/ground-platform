@@ -13,11 +13,7 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.app.domain.model.editor.GeometryCapture
-import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
@@ -36,52 +32,6 @@ enum class CreateSurveyWizardStep(val stepNumber: Int) {
 enum class WizardStartMethod {
   FROM_SCRATCH,
   COPY_EXISTING,
-}
-
-/**
- * Primary collection mode selected in Step 2 (`Mode & purpose`), bridging Ground field data
- * collection and Collect Earth Online (CEO) desk-based visual classification workflows.
- */
-enum class SurveyCollectionMode(
-  val tags: List<String>,
-  val formAvailability: FormAvailability,
-  val defaultGeometryCapture: GeometryCapture,
-  val defaultFieldCreationEnabled: Boolean,
-  val defaultSaveToMode: SaveToMode,
-  val defaultFeatureSource: WizardMapFeatureSource,
-  val defaultPreviewTarget: FormPreviewTarget,
-  val surveyAreaRequired: Boolean,
-) {
-  FIELD_SURVEY(
-    tags = listOf("Ground"),
-    formAvailability = FormAvailability.BOTH,
-    defaultGeometryCapture = GeometryCapture.GPS_OR_MAP,
-    defaultFieldCreationEnabled = true,
-    defaultSaveToMode = SaveToMode.CREATE,
-    defaultFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-    defaultPreviewTarget = FormPreviewTarget.MOBILE,
-    surveyAreaRequired = true,
-  ),
-  VISUAL_CLASSIFICATION(
-    tags = listOf("Collect Earth Online"),
-    formAvailability = FormAvailability.BOTH,
-    defaultGeometryCapture = GeometryCapture.GPS_OR_MAP,
-    defaultFieldCreationEnabled = false,
-    defaultSaveToMode = SaveToMode.UPDATE,
-    defaultFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
-    defaultPreviewTarget = FormPreviewTarget.WEB,
-    surveyAreaRequired = true,
-  ),
-  BOTH(
-    tags = listOf("Ground", "Collect Earth Online"),
-    formAvailability = FormAvailability.BOTH,
-    defaultGeometryCapture = GeometryCapture.GPS_OR_MAP,
-    defaultFieldCreationEnabled = true,
-    defaultSaveToMode = SaveToMode.UPDATE,
-    defaultFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-    defaultPreviewTarget = FormPreviewTarget.MOBILE,
-    surveyAreaRequired = true,
-  ),
 }
 
 /** How the primary Map layer's features are populated in Step 4 (`Map features`). */
@@ -108,50 +58,15 @@ object SurveyWizardRules {
       "lulc_training_data",
     )
 
-  private val VISUAL_AFFINITY_ORDER =
-    listOf(
-      "deforestation_activity_data",
-      "lulc_training_data",
-      "forest_carbon_inventory",
-      "ferm_restoration",
-      "eudr_due_diligence",
-      "protected_area_management",
-      "iplc_land_mapping",
-      "timber_traceability",
-      "producer_registration",
-    )
-
-  private val BOTH_AFFINITY_ORDER =
-    listOf(
-      "deforestation_activity_data",
-      "forest_carbon_inventory",
-      "eudr_due_diligence",
-      "ferm_restoration",
-      "lulc_training_data",
-      "protected_area_management",
-      "iplc_land_mapping",
-      "timber_traceability",
-      "producer_registration",
-    )
-
   /**
    * Orders [library] Purpose Packs with organization-defined packs first, followed by global packs
-   * sorted by their affinity to [mode].
+   * sorted by field survey affinity.
    */
-  fun sortPurposePacks(
-    library: ResolvedLibrary,
-    mode: SurveyCollectionMode = SurveyCollectionMode.FIELD_SURVEY,
-  ): List<PurposePack> {
-    val affinityOrder =
-      when (mode) {
-        SurveyCollectionMode.FIELD_SURVEY -> FIELD_AFFINITY_ORDER
-        SurveyCollectionMode.VISUAL_CLASSIFICATION -> VISUAL_AFFINITY_ORDER
-        SurveyCollectionMode.BOTH -> BOTH_AFFINITY_ORDER
-      }
+  fun sortPurposePacks(library: ResolvedLibrary): List<PurposePack> {
     return library.purposePacks.sortedWith(
       compareBy<PurposePack> { !library.isOrganizationEntry(it.id) }
         .thenBy { pack ->
-          val idx = affinityOrder.indexOf(pack.id)
+          val idx = FIELD_AFFINITY_ORDER.indexOf(pack.id)
           if (idx >= 0) idx else Int.MAX_VALUE
         }
         .thenBy { it.id }
@@ -193,18 +108,6 @@ object SurveyWizardRules {
           it.endsWith(".coop_certification_audit")
       } -> GeometryType.POLYGON
       else -> GeometryType.POINT
-    }
-
-  /**
-   * Resolves the effective [SurveyCollectionMode] (form availability, geometry capture, preview
-   * target, and save-to defaults) from the selected [purposeIds].
-   */
-  fun defaultCollectionMode(purposeIds: List<String>): SurveyCollectionMode =
-    when {
-      "lulc_training_data" in purposeIds || "deforestation_activity_data" in purposeIds ->
-        SurveyCollectionMode.VISUAL_CLASSIFICATION
-      "forest_carbon_inventory" in purposeIds -> SurveyCollectionMode.FIELD_SURVEY
-      else -> SurveyCollectionMode.FIELD_SURVEY
     }
 
   /** Starter template of the EUDR purpose whose rules include the Article 9 polygon requirement. */
@@ -282,28 +185,14 @@ object SurveyWizardRules {
   }
 
   /**
-   * The map feature source and collection mode once the purposes are [purposeIds]: the defaults of
-   * those purposes, or [source] and [mode] as they are when the organizer chose them
-   * ([isOverridden]).
+   * The map feature source once the purposes are [purposeIds]: the default of those purposes, or
+   * [source] as it is when the organizer chose it ([isOverridden]).
    */
-  fun sourceAndModeFor(
+  fun sourceFor(
     purposeIds: List<String>,
     isOverridden: Boolean,
     source: WizardMapFeatureSource,
-    mode: SurveyCollectionMode,
-  ): Pair<WizardMapFeatureSource, SurveyCollectionMode> {
-    if (isOverridden) return source to mode
-    val nextSource = defaultMapFeatureSource(purposeIds)
-    return nextSource to defaultCollectionMode(purposeIds)
-  }
-
-  /**
-   * The preview a Form with [availability] opens with: the web one when the Form is only filled in
-   * on the web, otherwise the one that fits collection [mode].
-   */
-  fun previewTarget(availability: FormAvailability, mode: SurveyCollectionMode): FormPreviewTarget =
-    if (!availability.includesMobile && availability.includesWeb) FormPreviewTarget.WEB
-    else mode.defaultPreviewTarget
+  ): WizardMapFeatureSource = if (isOverridden) source else defaultMapFeatureSource(purposeIds)
 
   /**
    * The organization a new survey starts in: [defaultOrganizationId] (the one being browsed) if it

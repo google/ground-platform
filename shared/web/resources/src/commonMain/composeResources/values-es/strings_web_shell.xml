@@ -113,35 +113,20 @@
   <string name="web_no_description_yet">Aún no hay descripción.</string>
   <string name="web_public_data">Datos públicos</string>
   <string name="web_private_submissions">Envíos privados</string>
-  <string name="web_collect_data">Recolectar datos</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
-  <string name="web_new_record_at_location">Nuevo registro • %1$s</string>
   <!-- Data collection panel subtitle; %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_select_target_to_begin">Seleccione para comenzar: %1$s</string>
   <!-- %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_entity_ref_picker_instructions">Haga clic en el mapa o en la lista para elegir el elemento (%1$s) con el que iniciar este formulario, o elija uno a continuación.</string>
-  <string name="web_search_map_features">Buscar elementos del mapa</string>
   <!-- Search field placeholder; %1$s is the lowercase name of the map layer or data table (e.g. "plots"), %2$d the total number of its map features. -->
-  <string name="web_entity_ref_filter_placeholder">Filtrar %1$s (%2$d)</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_no_matches">No se encontraron resultados en %1$s.</string>
-  <string name="web_entity_ref_empty">Todavía no hay %1$s.</string>
   <!-- Badge on a map feature whose form is already completed. -->
-  <string name="web_completed">Completado</string>
-  <string name="web_start_a_form">Iniciar un formulario</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_form_menu_summary_remaining">%1$s • %3$s restantes: %2$d</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->
-  <string name="web_form_menu_summary_new_record">%1$s • nuevo registro</string>
-  <string name="web_survey_has_no_forms">Esta encuesta aún no tiene formularios.</string>
-  <string name="web_no_forms_available_on_web">Ningún formulario de esta encuesta está disponible en la web.</string>
   <string name="web_qr_code">Código QR</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Datos</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Historial</string>
   <string name="web_more_submission_actions">Más acciones del envío</string>
-  <string name="web_close_form">Cerrar formulario</string>
   <string name="web_sign_in">Iniciar sesión</string>
   <string name="web_sign_in_tagline">Mapee ecosistemas, diseñe encuestas de campo y verifique observaciones en terreno con su organización.</string>
   <string name="web_sign_in_description">Inicie sesión para ver las encuestas y organizaciones compartidas con su cuenta.</string>
@@ -176,21 +161,11 @@
     <item quantity="one">%1$d ubicación</item>
     <item quantity="other">%1$d ubicaciones</item>
   </plurals>
-  <plurals name="web_form_question_count">
-    <item quantity="one">%1$d pregunta</item>
-    <item quantity="other">%1$d preguntas</item>
-  </plurals>
 
   <!-- Shown when this build of the console can't open a file picker. -->
   <string name="web_file_upload_unavailable">No se pueden subir archivos aquí.</string>
-  <string name="web_collapse_form">Contraer formulario</string>
-  <string name="web_expand_form">Expandir formulario</string>
   <string name="web_expand_column_group">Expandir %1$d columnas de %2$s</string>
   <string name="web_collapse_column_group">Contraer %1$d columnas de %2$s</string>
   <string name="web_entity_tab_risk_analysis">Análisis de riesgo</string>
-  <string name="web_discard_form_title">¿Descartar respuestas del formulario?</string>
-  <string name="web_discard_form_message">Actualmente estás completando un formulario. Si sales ahora, se descartarán las respuestas no guardadas.</string>
-  <string name="web_discard_form_confirm">Descartar</string>
-  <string name="web_discard_form_cancel">Seguir editando</string>
   <string name="web_open_mobile_app">Móvil</string>
 </resources>

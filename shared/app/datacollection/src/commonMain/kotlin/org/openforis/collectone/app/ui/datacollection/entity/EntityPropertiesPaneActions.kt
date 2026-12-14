@@ -42,11 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_collect_data
 import org.openforis.collectone.app.resources.app_form_action_completed
 import org.openforis.collectone.app.resources.app_history_count
 import org.openforis.collectone.app.resources.app_no_submissions_yet
@@ -166,38 +164,6 @@ private fun dataCollectionButtonColors(): ButtonColors =
     containerColor = MaterialTheme.colorScheme.primaryContainer,
     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
   )
-
-/**
- * Organizer-defined data collection buttons ([launchers]) for the map feature with [entityId],
- * limited to the forms the survey designer made available on the current platform. On mobile they
- * open the one-question-per-screen runner over the map; on web they open the same form in the
- * right-hand panel's compact layout (`WebDataCollectionCard`), both through [onLaunchForm]. The
- * optional [notice] (the active survey notice) is shown under the buttons.
- */
-@Composable
-internal fun EntityDataCollectionLaunchers(
-  entityId: String,
-  launchers: List<FormLauncher>,
-  onLaunchForm: (entityId: String, formId: String) -> Unit,
-  notice: String? = null,
-) {
-  if (launchers.isEmpty()) return
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    DetailsSectionHeading(stringResource(Res.string.app_collect_data))
-    DataCollectionLaunchersRow(
-      entityId = entityId,
-      launchers = launchers,
-      onLaunchForm = onLaunchForm,
-    )
-    notice?.let {
-      Text(
-        text = it,
-        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.primary,
-      )
-    }
-  }
-}
 
 /**
  * Mobile click-through from an entity's properties to its history ("History (n) ›"), the

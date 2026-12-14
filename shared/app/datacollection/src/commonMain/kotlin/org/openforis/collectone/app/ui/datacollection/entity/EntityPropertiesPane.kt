@@ -77,14 +77,7 @@ fun EntityPropertiesPane(
 ) {
   val entity = uiState.entity
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    if (isWeb) {
-      EntityDataCollectionLaunchers(
-        entityId = entity.id,
-        launchers = uiState.formLaunchers,
-        onLaunchForm = actions::launchFormForEntity,
-        notice = uiState.notice,
-      )
-    } else {
+    if (!isWeb) {
       EntityActionsRow(uiState = uiState, actions = actions)
     }
 

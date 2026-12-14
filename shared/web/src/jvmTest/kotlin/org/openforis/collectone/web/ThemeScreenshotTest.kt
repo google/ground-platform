@@ -41,7 +41,6 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.ui.common.UserProfileCard
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
@@ -126,22 +125,6 @@ class ThemeScreenshotTest {
         },
       ),
       WebScene(
-        id = "04_web_dashboard_form",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          state.viewModels.surveyMap.selectEntity("0000000a-56d7-5c1d-9457-7457267120a3")
-          state.viewModels.dataCollection.launchFormForEntity(
-            entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-            formId = "form-shade-canopy-audit",
-          )
-          state to
-            MemoryBrowserHistory(
-              initialPath =
-                "/surveys/${state.viewModels.dashboardSurveys.uiState.value.activeSurveyId}/dashboard"
-            )
-        },
-      ),
-      WebScene(
         id = "05_web_survey_editor_details",
         prepare = { dark ->
           val state = makeState(dark, signedIn = true)
@@ -158,22 +141,6 @@ class ThemeScreenshotTest {
           val state = makeState(dark, signedIn = true)
           val firstForm = state.surveyEditor.uiState.value.forms.first()
           val editor = state.surveyEditor.formEditor(firstForm.key)
-          editor.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-          firstForm.form.questions.firstOrNull()?.let { editor.editor.select(it.key) }
-          state to
-            MemoryBrowserHistory(
-              initialPath =
-                "/surveys/${state.viewModels.dashboardSurveys.uiState.value.activeSurveyId}/editor/forms/${firstForm.key}"
-            )
-        },
-      ),
-      WebScene(
-        id = "07_web_survey_editor_form_web",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          val firstForm = state.surveyEditor.uiState.value.forms.first()
-          val editor = state.surveyEditor.formEditor(firstForm.key)
-          editor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
           firstForm.form.questions.firstOrNull()?.let { editor.editor.select(it.key) }
           state to
             MemoryBrowserHistory(

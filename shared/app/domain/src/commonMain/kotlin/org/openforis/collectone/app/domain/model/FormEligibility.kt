@@ -42,18 +42,8 @@ fun FormPreviewItem.selectableEntities(
   canCollectData: Boolean,
 ): List<GeospatialEntityItem> = targetEntities(entities).filter { canCollectData && accepts(it) }
 
-/**
- * The Forms that record data about [entity] (they target its dataset) and are available on the
- * asking platform: the web dashboard when [onWeb], otherwise the mobile app. On the web a Form must
- * also ask which feature it is about (an entity select question), as the dashboard opens it from
- * the feature.
- */
-fun List<FormPreviewItem>.recordingDataAbout(
-  entity: GeospatialEntityItem,
-  onWeb: Boolean,
-): List<FormPreviewItem> = filter { form ->
-  form.requiresEntity &&
-    form.targetDatasetId == entity.datasetId &&
-    if (onWeb) form.availability.includesWeb && form.hasEntitySelectQuestion
-    else form.availability.includesMobile
-}
+/** The Forms that record data about [entity] (they target its dataset). */
+fun List<FormPreviewItem>.recordingDataAbout(entity: GeospatialEntityItem): List<FormPreviewItem> =
+  filter { form ->
+    form.requiresEntity && form.targetDatasetId == entity.datasetId
+  }

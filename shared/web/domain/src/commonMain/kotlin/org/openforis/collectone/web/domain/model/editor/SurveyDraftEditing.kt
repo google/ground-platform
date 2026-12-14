@@ -16,7 +16,6 @@ package org.openforis.collectone.web.domain.model.editor
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
 
@@ -69,7 +68,6 @@ data class FormEditingState(
   /** ID of the section open for editing, or `null`. */
   val selectedSectionId: String? = null,
   val selectedLanguage: String? = null,
-  val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
   /** Concepts suggested for the unlinked questions of the Form, after it was imported. */
   val importMatches: List<ImportMatchState> = emptyList(),

@@ -28,7 +28,6 @@ import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -49,18 +48,7 @@ internal data class CreateSurveyWizardSession(
   val purpose: WizardPurposeChoice = WizardPurposeChoice(),
   val mapFeatures: WizardMapFeatureChoice = WizardMapFeatureChoice(),
   val sharing: WizardSharingChoice = WizardSharingChoice(),
-) {
-  /**
-   * The collection mode the purposes and map feature source call for, unless the user chose one
-   * (picking a mode or a map feature source by hand overrides the purposes' defaults).
-   */
-  fun effectiveCollectionMode(purposeIds: List<String>): SurveyCollectionMode =
-    if (mapFeatures.isMapFeatureSourceOverridden) {
-      purpose.collectionMode
-    } else {
-      SurveyWizardRules.defaultCollectionMode(purposeIds)
-    }
-}
+)
 
 /** Where the organizer is in the wizard, and what it is waiting for or asking them. */
 internal data class WizardSessionProgress(
@@ -107,7 +95,6 @@ internal data class WizardStartChoice(
 
 /** Step 2's choices, and what was seeded into the draft from them. */
 internal data class WizardPurposeChoice(
-  val collectionMode: SurveyCollectionMode = SurveyCollectionMode.FIELD_SURVEY,
   val seededPurposeIds: Set<String> = emptySet(),
   /**
    * Starter template chosen for the selected purpose. Only used to seed Forms; the survey records
@@ -160,22 +147,14 @@ internal fun resumedWizardSession(
   val primaryLayer = workingCopy.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = workingCopy.forms.firstOrNull()?.form
   val purposeSource = SurveyWizardRules.defaultMapFeatureSource(purposeIds)
-  val defaultMode = SurveyWizardRules.defaultCollectionMode(purposeIds)
   val mapFeatureSource =
     when {
-      primaryForm?.saveTo?.mode == SaveToMode.UPDATE &&
-        defaultMode.defaultSaveToMode != SaveToMode.UPDATE -> WizardMapFeatureSource.IMPORT_FILE
+      primaryForm?.saveTo?.mode == SaveToMode.UPDATE -> WizardMapFeatureSource.IMPORT_FILE
       primaryLayer?.rows?.isNotEmpty() == true -> WizardMapFeatureSource.IMPORT_FILE
       primaryForm?.saveTo?.mode == SaveToMode.CREATE &&
         purposeSource == WizardMapFeatureSource.IMPORT_FILE -> WizardMapFeatureSource.FIELD_FREEFORM
       else -> purposeSource
     }
-  val collectionMode =
-    primaryForm
-      ?.takeIf { it.availability != defaultMode.formAvailability }
-      ?.let { form ->
-        SurveyCollectionMode.entries.firstOrNull { it.formAvailability == form.availability }
-      } ?: defaultMode
   val starterTemplateId =
     primaryForm?.templateOrigin?.templateId?.takeIf { purposeIds.isNotEmpty() }.orEmpty()
   val isGeometryTypeOverridden =
@@ -212,7 +191,6 @@ internal fun resumedWizardSession(
       ),
     purpose =
       WizardPurposeChoice(
-        collectionMode = collectionMode,
         seededPurposeIds = purposeIds.toSet(),
         starterTemplateId = starterTemplateId,
         seededStarterTemplateId = starterTemplateId,
@@ -222,8 +200,7 @@ internal fun resumedWizardSession(
     mapFeatures =
       WizardMapFeatureChoice(
         mapFeatureSource = mapFeatureSource,
-        isMapFeatureSourceOverridden =
-          mapFeatureSource != purposeSource || collectionMode != defaultMode,
+        isMapFeatureSourceOverridden = mapFeatureSource != purposeSource,
         isGeometryTypeOverridden = isGeometryTypeOverridden,
       ),
     sharing =
@@ -318,7 +295,6 @@ private fun purposeState(
   resolved: ResolvedWizardCatalogState,
 ) =
   WizardPurposeState(
-    collectionMode = s.purpose.collectionMode,
     purposeIds = details.purposeIds,
     otherPurpose = details.otherPurpose,
     showPurposeValidationErrors = s.validation.showPurposeValidationErrors,
@@ -378,7 +354,7 @@ private fun resolveWizardCatalogState(
   val memberOrgs = organizations.filter { !it.isSynthetic && it.isMember(email) }
   val selectedOrg = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
   val library = resolveLibraryUseCase.forOrganization(libraries, selectedOrg?.id)
-  val sortedPacks = SurveyWizardRules.sortPurposePacks(library, s.purpose.collectionMode)
+  val sortedPacks = SurveyWizardRules.sortPurposePacks(library)
   val selectedPacks = sortedPacks.filter { it.id in details.purposeIds }
   return ResolvedWizardCatalogState(
     memberOrgs = memberOrgs,

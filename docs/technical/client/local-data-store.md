@@ -551,8 +551,7 @@ sync state behind it is kept on the device
     `DataCollectionViewModel` and `SurveyMapViewModel`. Its
     `DataCollectionUiState` holds only plain immutable values; the active
     `FormRunnerViewModel` is exposed directly on `DataCollectionViewModel`
-    (`activeFormRunner`), and the web console's `WebMapDrawingHost` lives in
-    `shared/web` (`ui/datacollection/`, owned by `WebDataCollectionMapController`).
+    (`activeFormRunner`).
     `RecordSharingViewModel` (sharing records: the GeoID QR code dialog, the
     Share PDF sheet, and the PDF export message) observes survey content
     through `SurveyRepository`, the collector through `AuthRepository`, and

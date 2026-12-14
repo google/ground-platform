@@ -132,7 +132,6 @@
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Define the geographic boundary to frame the survey map and pre-stage offline basemap imagery for field collectors.</string>
-  <string name="wizard_survey_area_subtitle_visual">Define the area of interest (AOI) where sample plots will be generated and interpreted, and verify the satellite basemap imagery.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -182,10 +181,7 @@
   <!-- %1$s: the name of the file that couldn't be read. -->
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
-  <string name="wizard_mode_field_survey">Field survey</string>
-  <string name="wizard_mode_visual_classification">Visual classification</string>
   <!-- Collection mode combining field survey and visual classification. -->
-  <string name="wizard_mode_both">Both</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Show all forms &amp; layers</string>

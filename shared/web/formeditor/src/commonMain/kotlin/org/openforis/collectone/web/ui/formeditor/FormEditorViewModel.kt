@@ -23,14 +23,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.FormIds
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.QuestionKeyAllocator
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.structure.withTemplateUpdate
@@ -112,7 +110,6 @@ class FormEditorViewModel(
           selectedKey = editing.selectedKey,
           selectedSectionId = editing.selectedSectionId,
           selectedLanguage = editing.selectedLanguage,
-          previewTarget = editing.previewTarget,
           isAdvancedExpanded = panelState.isAdvancedExpanded,
           sidePanelWidthDp = panelState.sidePanelWidthDp,
           undoStack = editing.undoRedo.undoStack,
@@ -163,10 +160,6 @@ class FormEditorViewModel(
 
   override fun selectFormSettings() = selectForm()
 
-  override fun selectPreviewTarget(target: FormPreviewTarget) {
-    draftEditing.updateFormEditing(formKey) { it.copy(previewTarget = target) }
-  }
-
   override fun selectLanguage(language: String) {
     val trimmed = language.trim()
     draftEditing.updateFormEditing(formKey) { it.copy(selectedLanguage = trimmed.ifEmpty { null }) }
@@ -205,19 +198,6 @@ class FormEditorViewModel(
     val activeLang = draftEditing.activeLanguage(formKey, library)
     val defaultLang = draftEditing.defaultLanguage(library)
     draftEditing.mutateForm(formKey) { it.withCtaLabelIn(activeLang, defaultLang, ctaLabel) }
-  }
-
-  override fun updateAvailability(availability: FormAvailability) =
-    draftEditing.mutateForm(formKey) { it.copy(availability = availability) }
-
-  override fun enableOnPreviewTarget() {
-    val form = draftEditing.form(formKey)
-    updateAvailability(
-      when (draftEditing.formEditing(formKey).previewTarget) {
-        FormPreviewTarget.MOBILE -> form.availability.withMobile(true)
-        FormPreviewTarget.WEB -> form.availability.withWeb(true)
-      }
-    )
   }
 
   // --- Undo / Redo ---

@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.controls.FilledTonalButton
@@ -64,7 +63,6 @@ import org.openforis.collectone.web.ui.formeditor.concepts.ConceptSearchDialog
 import org.openforis.collectone.web.ui.formeditor.concepts.ImportMatchesCard
 import org.openforis.collectone.web.ui.formeditor.concepts.TemplateUpdateReviewCard
 import org.openforis.collectone.web.ui.formeditor.properties.QuestionPropertiesPanel
-import org.openforis.collectone.web.ui.formeditor.webpreview.WebLayoutCanvasPanel
 
 /** Aggregated UI state collected from the split Form editor ViewModels. */
 data class FormEditorPageState(
@@ -267,7 +265,6 @@ private fun FormEditorContent(
       FormCanvasBox(
         uiState,
         shellActions.selection,
-        shellActions.settings,
         schemaActions.question,
         schemaActions.section,
         Modifier.weight(1f)
@@ -344,36 +341,19 @@ private fun Modifier.undoRedoShortcuts(
 private fun FormCanvasBox(
   uiState: FormEditorUiState,
   selectionActions: FormSelectionActions,
-  settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
   modifier: Modifier = Modifier,
 ) {
-  CompositionLocalProvider(
-    LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes,
-    LocalQuestionTypeAvailability provides uiState::isQuestionTypeAvailable,
-  ) {
+  CompositionLocalProvider(LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes) {
     Box(modifier = modifier) {
-      when (uiState.previewTarget) {
-        FormPreviewTarget.MOBILE ->
-          FlowCanvasPanel(
-            uiState = uiState,
-            selectionActions = selectionActions,
-            settingsActions = settingsActions,
-            questionActions = questionActions,
-            sectionActions = sectionActions,
-            modifier = Modifier.fillMaxSize(),
-          )
-        FormPreviewTarget.WEB ->
-          WebLayoutCanvasPanel(
-            uiState = uiState,
-            selectionActions = selectionActions,
-            settingsActions = settingsActions,
-            questionActions = questionActions,
-            sectionActions = sectionActions,
-            modifier = Modifier.fillMaxSize(),
-          )
-      }
+      FlowCanvasPanel(
+        uiState = uiState,
+        selectionActions = selectionActions,
+        questionActions = questionActions,
+        sectionActions = sectionActions,
+        modifier = Modifier.fillMaxSize(),
+      )
       CanvasStatusOverlay(
         uiState = uiState,
         actions = selectionActions,

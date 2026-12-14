@@ -13,15 +13,10 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.proto.survey.FormAvailability as FormAvailabilityProto
 import org.openforis.collectone.proto.survey.SurveyState
 
-/**
- * Maps a survey's lifecycle state and its forms' platform availability between domain models and
- * their `SurveyDef` / `FormLaunchConfig` encodings.
- */
+/** Maps a survey's lifecycle state between domain models and its `SurveyDef` encoding. */
 internal object SurveyLifecycleMapper {
   fun surveyStateToProto(state: SurveyLifecycleState): SurveyState =
     when (state) {
@@ -37,27 +32,5 @@ internal object SurveyLifecycleMapper {
       SurveyState.CLOSED -> SurveyLifecycleState.CLOSED
       SurveyState.ARCHIVED -> SurveyLifecycleState.ARCHIVED
       else -> SurveyLifecycleState.PUBLISHED
-    }
-
-  /** Encodes [availability]; `null` (unset) means available on all platforms. */
-  fun formAvailabilityToProto(availability: FormAvailability): FormAvailabilityProto? =
-    when (availability) {
-      FormAvailability.BOTH -> null
-      FormAvailability.MOBILE -> FormAvailabilityProto(web = false, mobile = true)
-      FormAvailability.WEB -> FormAvailabilityProto(web = true, mobile = false)
-      FormAvailability.NONE -> FormAvailabilityProto(web = false, mobile = false)
-    }
-
-  /**
-   * Decodes `FormLaunchConfig.availability`: unset (how [formAvailabilityToProto] writes `BOTH`)
-   * means both platforms, while a set message with neither flag means no platform.
-   */
-  fun formAvailabilityFromProto(proto: FormAvailabilityProto?): FormAvailability =
-    when {
-      proto == null -> FormAvailability.BOTH
-      proto.web && proto.mobile -> FormAvailability.BOTH
-      proto.mobile -> FormAvailability.MOBILE
-      proto.web -> FormAvailability.WEB
-      else -> FormAvailability.NONE
     }
 }

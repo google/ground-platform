@@ -128,7 +128,6 @@
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Bainisha mpaka wa kijiografia ili kuweka mipaka ya ramani ya utafiti na kuandaa mapema taswira ya ramani ya msingi ya nje ya mtandao kwa wakusanyaji wa uwandani.</string>
-  <string name="wizard_survey_area_subtitle_visual">Bainisha eneo linalokuvutia (AOI) ambapo viwanja vya sampuli vitazalishwa na kufasiriwa, na uthibitishe taswira ya setilaiti ya ramani ya msingi.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -178,10 +177,7 @@
   <!-- %1$s: the name of the file that couldn't be read. -->
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
-  <string name="wizard_mode_field_survey">Utafiti wa uwandani</string>
-  <string name="wizard_mode_visual_classification">Uainishaji kwa kuona</string>
   <!-- Collection mode combining field survey and visual classification. -->
-  <string name="wizard_mode_both">Zote mbili</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Onyesha fomu na matabaka yote</string>

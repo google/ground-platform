@@ -20,7 +20,6 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -51,14 +50,6 @@ class WizardTextTest {
         "Clone forms, map layer schemas, survey area, and purpose packs without data.",
       ),
       english(WizardStartMethod.entries.map { it.descriptionRes }),
-    )
-  }
-
-  @Test
-  fun collectionModeLabels() {
-    assertEquals(
-      listOf("Field survey", "Visual classification", "Both"),
-      english(SurveyCollectionMode.entries.map { it.labelRes }),
     )
   }
 

@@ -181,7 +181,6 @@ private fun FormEditorToolbarActionButtons(
   }
   // Every form action sits in this strip, in one button family: the platform toggle, then
   // Preview (tonal), then Form settings (filled) as the trailing, primary action.
-  PreviewTargetToggle(uiState, selectionActions)
   FilledTonalButton(onClick = previewActions::startPreview) {
     Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
     Spacer(Modifier.width(6.dp))

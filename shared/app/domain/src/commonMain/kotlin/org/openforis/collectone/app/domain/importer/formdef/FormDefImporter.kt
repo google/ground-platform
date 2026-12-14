@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.importer.ImportXPath.REF
 import org.openforis.collectone.app.domain.importer.ImportXPath.isTrue
 import org.openforis.collectone.app.domain.importer.ImportedForm
 import org.openforis.collectone.app.domain.importer.StatusRulesImport
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.ConceptLinkAttributes
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
@@ -89,7 +88,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
   internal val relevanceContextByKey = mutableMapOf<String, String>()
   private val bindingByKey = mutableMapOf<String, FieldBinding>()
 
-  fun run(formId: String, fallbackTitle: String, availability: FormAvailability): ImportedForm {
+  fun run(formId: String, fallbackTitle: String): ImportedForm {
     walk(formDef.view?.components.orEmpty(), enclosing = "", enclosingRelevance = null)
     val resolved = resolveQuestions()
     val entity = model?.entities?.firstOrNull()
@@ -113,7 +112,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
             mappings = mappings,
             status = importStatus(),
           ),
-        availability = availability,
         sections = sections.map { it.copy(relevance = relevanceOfSection(it)) },
         deletedQuestions = importDeletedQuestions(),
         titleTranslations = translationsForTextId(EditorXFormsItext.FORM_TITLE_TEXT_ID),

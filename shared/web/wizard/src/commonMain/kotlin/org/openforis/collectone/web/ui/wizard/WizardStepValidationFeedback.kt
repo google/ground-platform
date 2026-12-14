@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.validation.EditorIssue
@@ -101,7 +100,6 @@ internal fun WizardSessionRepository.selectFirstFormVariantIssueQuestion() {
         val current = s.forms[formEntry.key] ?: FormEditingState()
         val updated =
           current.copy(
-            previewTarget = FormPreviewTarget.WEB,
             selectedKey = selectedKey,
             selectedSectionId = null,
           )

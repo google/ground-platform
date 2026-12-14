@@ -28,8 +28,6 @@ import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
-import org.openforis.collectone.app.domain.model.FormAvailability
-import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
@@ -452,27 +450,6 @@ class DataCollectionViewModelActionsTest {
     assertNull(f.sharingUiState.activeQrCodeEntity)
 
     // Platform form filtering distinguishes mobile vs web entity-select requirement.
-    val webOnlyNoSelect =
-      FormPreviewItem(
-        id = "web-no-select",
-        title = "Web Only",
-        description = "",
-        version = "1",
-        targetDatasetId = target.datasetId,
-        targetDatasetName = target.datasetName,
-        questionCount = 1,
-        ctaLabel = "Go",
-        availability = FormAvailability.WEB,
-        hasEntitySelectQuestion = false,
-      )
-    val customState =
-      f.uiState.let {
-        it.copy(survey = it.survey.copy(forms = listOf(entityForm, webOnlyNoSelect)))
-      }
-    assertTrue(customState.mobileForms.none { it.id == "web-no-select" })
-    assertTrue(customState.webForms.any { it.id == "web-no-select" })
-    assertTrue(customState.formsForEntity(target, onWeb = true).none { it.id == "web-no-select" })
-
     f.viewModel.onSurveyActivated()
     assertFalse(f.uiState.isDataCollectionFormOpen)
     f.viewModel.reset()

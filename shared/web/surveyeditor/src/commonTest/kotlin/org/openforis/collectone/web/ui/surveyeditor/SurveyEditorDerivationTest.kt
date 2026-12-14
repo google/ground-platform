@@ -84,7 +84,6 @@ class SurveyEditorDerivationTest {
     val draft = derive(surveyId)
     val form = draft.forms.single().form
     assertEquals("form-google-earth-interpretation", form.formId)
-    assertTrue(form.availability.includesWeb)
     assertEquals(7, form.questions.size)
     val dataset = draft.datasets.single { it.kind == DatasetKind.MAP_LAYER }
     assertEquals("interpretation_plots", dataset.id)

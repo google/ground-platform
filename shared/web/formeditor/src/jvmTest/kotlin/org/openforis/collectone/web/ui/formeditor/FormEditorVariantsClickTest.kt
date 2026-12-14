@@ -30,7 +30,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorDatasetProperty
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -112,57 +111,12 @@ class FormEditorVariantsClickTest {
     }
 
   @Test
-  fun enablingWebVariantShowsConfirmationDialogFromToggleAndBanner() = withEditor { state ->
-    runOnIdle { state.editor.selectForm() }
-    waitForIdle()
-    assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
-
-    // Toggling "Available on web" on shows confirmation dialog before enabling.
-    onNodeWithText("Available on web").performScrollTo().performClick()
-    waitForIdle()
-    assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
-    onNodeWithText("Enable on web?").assertExists()
-    onNodeWithText("Some question types aren't supported on web and will not be available.")
-      .assertExists()
-
-    // Cancel keeps web availability off.
-    onNodeWithText("Cancel").performClick()
-    waitForIdle()
-    onNodeWithText("Enable on web?").assertDoesNotExist()
-    assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
-
-    // Confirming enables web availability; turning it off disables immediately without a dialog.
-    onNodeWithText("Available on web").performScrollTo().performClick()
-    waitForIdle()
-    onNodeWithText("Enable").performClick()
-    waitForIdle()
-    assertEquals(FormAvailability.BOTH, state.ui.form.availability)
-
-    onNodeWithText("Available on web").performScrollTo().performClick()
-    waitForIdle()
-    onNodeWithText("Enable on web?").assertDoesNotExist()
-    assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
-
-    // Clicking "Enable" on the Web canvas disabled banner shows the same confirmation dialog.
-    onNodeWithText("Web").performClick()
-    waitForIdle()
-    onNodeWithText("Not available on web").assertExists()
-    onNodeWithText("Enable").performClick()
-    waitForIdle()
-    onNodeWithText("Enable on web?").assertExists()
-    onAllNodesWithText("Enable").onLast().performClick()
-    waitForIdle()
-    assertEquals(FormAvailability.BOTH, state.ui.form.availability)
-  }
-
-  @Test
-  fun addQuestionDropdownKeepsEveryQuestionTypeEnabledOnWeb() =
+  fun addQuestionDropdownKeepsEveryQuestionTypeEnabled() =
     withEditor(
       form =
         EditorForm(
           formId = "variant_menu_test",
           title = "Variant Menu Test",
-          availability = FormAvailability.MOBILE,
           saveTo =
             EditorSaveTo(
               mode = SaveToMode.UPDATE,
@@ -174,15 +128,6 @@ class FormEditorVariantsClickTest {
       datasets = listOf(samplePlotsLayer()),
     ) { state ->
       onNodeWithText("Add question").performClick()
-      waitForIdle()
-      onAllNodesWithText("Point").onLast().assertIsEnabled()
-      onAllNodesWithText("Line").onLast().assertIsEnabled()
-      onAllNodesWithText("Polygon").onLast().assertIsEnabled()
-      onAllNodesWithText("Photo").onLast().assertIsEnabled()
-      onAllNodesWithText("Date").onLast().assertIsEnabled()
-
-      // Enabling web keeps geometry, media, and basic types enabled.
-      runOnIdle { state.editor.updateAvailability(FormAvailability.BOTH) }
       waitForIdle()
       onAllNodesWithText("Point").onLast().assertIsEnabled()
       onAllNodesWithText("Line").onLast().assertIsEnabled()

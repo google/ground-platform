@@ -126,7 +126,6 @@
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">กำหนดขอบเขตทางภูมิศาสตร์เพื่อกำหนดกรอบแผนที่แบบสำรวจ และเตรียมภาพแผนที่ฐานแบบออฟไลน์ล่วงหน้าให้ผู้เก็บข้อมูลภาคสนาม</string>
-  <string name="wizard_survey_area_subtitle_visual">กำหนดพื้นที่สนใจ (AOI) ที่จะสร้างและแปลความหมายแปลงตัวอย่าง และตรวจสอบภาพแผนที่ฐานจากดาวเทียม</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -174,10 +173,7 @@
   <!-- %1$s: the name of the file that couldn't be read. -->
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
-  <string name="wizard_mode_field_survey">การสำรวจภาคสนาม</string>
-  <string name="wizard_mode_visual_classification">การจำแนกด้วยสายตา</string>
   <!-- Collection mode combining field survey and visual classification. -->
-  <string name="wizard_mode_both">ทั้งสองแบบ</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">แสดงแบบฟอร์มและชั้นข้อมูลทั้งหมด</string>

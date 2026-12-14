@@ -23,14 +23,12 @@ import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.resources.Res
@@ -76,21 +74,12 @@ class CreateSurveyWizardViewModelTest {
     wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
 
-    // Switch to Visual Classification mode: LULC Training Data & REDD+ packs move ahead of field
-    // packs.
-    wizard.selectCollectionMode(SurveyCollectionMode.VISUAL_CLASSIFICATION)
-    val visualUi = wizard.uiState.value
-    assertEquals(WizardMapFeatureSource.IMPORT_FILE, visualUi.mapFeatures.mapFeatureSource)
-    val globalPackIds =
-      visualUi.purpose.sortedPurposePacks
-        .filterNot { visualUi.purpose.library.isOrganizationEntry(it.id) }
-        .map { it.id }
-    val lulcIndex = globalPackIds.indexOf("lulc_training_data")
-    val eudrIndex = globalPackIds.indexOf("eudr_due_diligence")
-    assertTrue(lulcIndex >= 0 && eudrIndex >= 0 && lulcIndex < eudrIndex)
-
     // Toggle LULC Training Data pack and advance through Step 3 -> Step 4 -> Step 5.
     wizard.togglePurposePack("lulc_training_data")
+    assertEquals(
+      WizardMapFeatureSource.IMPORT_FILE,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
     wizard.nextStep() // SURVEY_AREA
     assertFalse(wizard.uiState.value.canSkipCurrentStep)
     assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
@@ -109,8 +98,6 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, formUi.progress.currentStep)
     val primaryForm = assertNotNull(formUi.formQuestions.primaryForm)
     assertEquals(SaveToMode.UPDATE, primaryForm.form.saveTo.mode)
-    val formEditorState = state.surveyEditor.formEditor(primaryForm.key).editor.uiState.value
-    assertEquals(FormPreviewTarget.WEB, formEditorState.previewTarget)
   }
 
   @Test
@@ -406,7 +393,6 @@ class CreateSurveyWizardViewModelTest {
 
     wizard.updateTitle("Kirinyaga EUDR Coffee Plots")
     wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.selectCollectionMode(SurveyCollectionMode.FIELD_SURVEY)
     wizard.togglePurposePack("eudr_due_diligence")
 
     wizard.nextStep() // SURVEY_AREA (required in all collection modes; defaults to org country)

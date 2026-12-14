@@ -118,7 +118,7 @@ object SurveyEditorDerivation {
     val editorForms = forms.map { form ->
       val imported =
         formDefinition(form)?.let {
-          FormImport.fromFormDefinition(it, form.id, form.title, form.availability)
+          FormImport.fromFormDefinition(it, form.id, form.title)
         } ?: placeholder(form)
       val key = form.id
       // The Form list is the source of truth for the title and custom button label; the XML may
@@ -361,7 +361,6 @@ object SurveyEditorDerivation {
                   "This Form's XForms definition couldn't be read. Its questions aren't shown.",
               )
             ),
-          availability = form.availability,
           ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
         ),
       notes = listOf("The XForms of \"${form.title}\" couldn't be parsed."),

@@ -113,35 +113,20 @@
   <string name="web_no_description_yet">Chưa có mô tả.</string>
   <string name="web_public_data">Dữ liệu công khai</string>
   <string name="web_private_submissions">Bài gửi riêng tư</string>
-  <string name="web_collect_data">Thu thập dữ liệu</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
-  <string name="web_new_record_at_location">Bản ghi mới • %1$s</string>
   <!-- Data collection panel subtitle; %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_select_target_to_begin">Chọn %1$s để bắt đầu</string>
   <!-- %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_entity_ref_picker_instructions">Nhấp vào một %1$s trên bản đồ hoặc trong danh sách để bắt đầu biểu mẫu này, hoặc chọn bên dưới.</string>
-  <string name="web_search_map_features">Tìm kiếm đối tượng bản đồ</string>
   <!-- Search field placeholder; %1$s is the lowercase name of the map layer or data table (e.g. "plots"), %2$d the total number of its map features. -->
-  <string name="web_entity_ref_filter_placeholder">Lọc %1$s (%2$d)</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_no_matches">Không tìm thấy %1$s nào phù hợp.</string>
-  <string name="web_entity_ref_empty">Chưa có %1$s nào.</string>
   <!-- Badge on a map feature whose form is already completed. -->
-  <string name="web_completed">Đã hoàn thành</string>
-  <string name="web_start_a_form">Bắt đầu biểu mẫu</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_form_menu_summary_remaining">%1$s • còn lại %2$d %3$s</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->
-  <string name="web_form_menu_summary_new_record">%1$s • bản ghi mới</string>
-  <string name="web_survey_has_no_forms">Khảo sát này chưa có biểu mẫu nào.</string>
-  <string name="web_no_forms_available_on_web">Không có biểu mẫu nào trong khảo sát này dùng được trên web.</string>
   <string name="web_qr_code">Mã QR</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Dữ liệu</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Lịch sử</string>
   <string name="web_more_submission_actions">Thao tác khác với bài gửi</string>
-  <string name="web_close_form">Đóng biểu mẫu</string>
   <string name="web_sign_in">Đăng nhập</string>
   <string name="web_sign_in_tagline">Lập bản đồ hệ sinh thái, thiết kế khảo sát thực địa và xác minh quan sát mặt đất cùng tổ chức của bạn.</string>
   <string name="web_sign_in_description">Đăng nhập để xem các khảo sát và tổ chức được chia sẻ với tài khoản của bạn.</string>
@@ -172,20 +157,11 @@
   <plurals name="web_survey_location_count">
     <item quantity="other">%1$d vị trí</item>
   </plurals>
-  <plurals name="web_form_question_count">
-    <item quantity="other">%1$d câu hỏi</item>
-  </plurals>
 
   <!-- Shown when this build of the console can't open a file picker. -->
   <string name="web_file_upload_unavailable">Không thể tải tệp lên tại đây.</string>
-  <string name="web_collapse_form">Thu gọn biểu mẫu</string>
-  <string name="web_expand_form">Mở rộng biểu mẫu</string>
   <string name="web_expand_column_group">Mở rộng %1$d cột %2$s</string>
   <string name="web_collapse_column_group">Thu gọn %1$d cột %2$s</string>
   <string name="web_entity_tab_risk_analysis">Phân tích rủi ro</string>
-  <string name="web_discard_form_title">Hủy bỏ các câu trả lời biểu mẫu?</string>
-  <string name="web_discard_form_message">Bạn đang điền biểu mẫu. Rời khỏi ngay bây giờ sẽ hủy bỏ mọi câu trả lời chưa được lưu.</string>
-  <string name="web_discard_form_confirm">Hủy bỏ</string>
-  <string name="web_discard_form_cancel">Tiếp tục chỉnh sửa</string>
   <string name="web_open_mobile_app">Di động</string>
 </resources>

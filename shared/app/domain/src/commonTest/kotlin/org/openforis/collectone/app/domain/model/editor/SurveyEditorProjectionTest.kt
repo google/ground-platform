@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.map.GeometryType
@@ -56,10 +55,7 @@ class SurveyEditorProjectionTest {
     val item =
       project(
         EditorFormTemplates.blank("form_check", "Check")
-          .copy(
-            saveTo = EditorSaveTo(mode = SaveToMode.UPDATE, targetDatasetId = plots.id),
-            availability = FormAvailability.WEB,
-          )
+          .copy(saveTo = EditorSaveTo(mode = SaveToMode.UPDATE, targetDatasetId = plots.id))
       )
     assertTrue(item.requiresEntity)
     assertEquals(plots.id, item.targetDatasetId)

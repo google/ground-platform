@@ -134,8 +134,8 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
     isOnline = isOnline,
     unitSystem = map.camera.unitSystem,
     formLaunchers =
-      if (dataCollection.survey.canCollectData) {
-        dataCollection.formsForEntity(entity, onWeb).map { form ->
+      if (!onWeb && dataCollection.survey.canCollectData) {
+        dataCollection.formsForEntity(entity).map { form ->
           FormLauncher(form = form, isEnabled = dataCollection.isFormButtonEnabled(entity, form))
         }
       } else {

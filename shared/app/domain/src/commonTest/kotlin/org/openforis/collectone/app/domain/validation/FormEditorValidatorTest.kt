@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -56,13 +55,11 @@ class FormEditorValidatorTest {
   private fun form(
     vararg questions: EditorQuestion,
     formId: String = "form-1",
-    availability: FormAvailability = FormAvailability.MOBILE,
   ) =
     EditorForm(
       formId = formId,
       title = "Form",
       questions = questions.toList(),
-      availability = availability,
     )
 
   private fun dataset(
@@ -267,7 +264,7 @@ class FormEditorValidatorTest {
   }
 
   @Test
-  fun geometryQuestions_withoutGpsLockAreValidOnWeb() {
+  fun geometryQuestions_withoutGpsLockAreValid() {
     val point = question("loc", type = EditorQuestionType.LOCATION)
     val line = question("line", type = EditorQuestionType.LINE)
     val polygon = question("poly", type = EditorQuestionType.POLYGON)
@@ -275,13 +272,5 @@ class FormEditorValidatorTest {
       question("loc2", type = EditorQuestionType.POLYGON, capture = GeometryCapture.GPS_OR_MAP)
 
     assertEquals(emptyList(), messages(form(point, line, polygon, mapPlaced)))
-    assertEquals(
-      emptyList(),
-      messages(form(point, line, polygon, mapPlaced, availability = FormAvailability.BOTH)),
-    )
-    assertEquals(
-      emptyList(),
-      messages(form(point, line, polygon, mapPlaced, availability = FormAvailability.WEB)),
-    )
   }
 }

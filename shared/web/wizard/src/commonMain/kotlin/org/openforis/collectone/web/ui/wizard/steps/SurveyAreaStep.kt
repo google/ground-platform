@@ -35,11 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.controls.ElevatedCard
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_step_survey_area
 import org.openforis.collectone.web.resources.wizard_survey_area_subtitle_field
-import org.openforis.collectone.web.resources.wizard_survey_area_subtitle_visual
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.area.SurveyAreaSection
@@ -71,14 +69,7 @@ internal fun SurveyAreaStepContent(
       fontWeight = FontWeight.Bold,
     )
     Text(
-      text =
-        stringResource(
-          if (uiState.purpose.collectionMode == SurveyCollectionMode.FIELD_SURVEY) {
-            Res.string.wizard_survey_area_subtitle_field
-          } else {
-            Res.string.wizard_survey_area_subtitle_visual
-          }
-        ),
+      text = stringResource(Res.string.wizard_survey_area_subtitle_field),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

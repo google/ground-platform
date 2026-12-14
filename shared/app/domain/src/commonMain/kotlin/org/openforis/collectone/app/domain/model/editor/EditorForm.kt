@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.message
 
 /** The whole Form being edited. */
@@ -28,7 +27,6 @@ data class EditorForm(
    * Where collectors can open the Form. New Forms start mobile-only; designers turn on **Available
    * on web** in Form settings to offer the Form in the web dashboard too.
    */
-  val availability: FormAvailability = FormAvailability.MOBILE,
   /**
    * Custom label shown on buttons that start data collection for this Form. When blank, buttons
    * fall back to [title] via [effectiveCtaLabel].
@@ -169,13 +167,6 @@ data class EditorForm(
     saveTo.mode == SaveToMode.UPDATE &&
       saveTo.idSource == EntityIdSource.SELECTED_FEATURE &&
       SaveToRules.saveTarget(this, datasets)?.isMapLayer == true
-
-  /**
-   * Whether [type] is compatible with all currently enabled form variants ([availability]) and
-   * should be selectable in question-type menus.
-   */
-  fun isQuestionTypeAvailable(type: EditorQuestionType): Boolean =
-    !availability.includesWeb || type.isSupportedOnWeb
 
   /** Questions before [key] whose answers can drive its display logic. */
   fun eligibleRelevanceSources(key: String): List<EditorQuestion> {

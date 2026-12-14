@@ -222,24 +222,15 @@ class FormEditorToolbarAndSectionsClickTest {
     }
 
   @Test
-  fun previewTargetToggleAndFloatingAddQuestionWorkAcrossMobileAndWeb() = withEditor { state ->
+  fun floatingAddQuestionAppendsQuestionToFlowCanvas() = withEditor { state ->
     val initialCount = state.ui.form.questions.size
-    // Switch to Web layout via the preview header's Mobile/Web toggle.
-    onNodeWithText("Web").performClick()
-    waitForIdle()
-    onNodeWithText("${initialCount} questions • Web layout").assertExists()
+    onNodeWithText("$initialCount screens •", substring = true).assertExists()
 
-    // Floating "Add question" button remains accessible in Web preview mode.
     onNodeWithText("Add question").performClick()
     waitForIdle()
     onAllNodesWithText("Number").onLast().performClick()
     waitForIdle()
     assertEquals(initialCount + 1, state.ui.form.questions.size)
-    onNodeWithText("${initialCount + 1} questions • Web layout").assertExists()
-
-    // Switch back to Mobile flow canvas via the preview header's toggle.
-    onNodeWithText("Mobile").performClick()
-    waitForIdle()
     onNodeWithText("${initialCount + 1} screens •", substring = true).assertExists()
   }
 

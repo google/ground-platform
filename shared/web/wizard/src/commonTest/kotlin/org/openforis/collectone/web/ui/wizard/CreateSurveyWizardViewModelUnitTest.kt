@@ -45,7 +45,6 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -187,7 +186,6 @@ class CreateSurveyWizardViewModelUnitTest {
     assertEquals(sourceId, wizard.uiState.value.overview.copySourceSurveyId)
 
     wizard.selectStartMethod(WizardStartMethod.FROM_SCRATCH)
-    wizard.selectCollectionMode(SurveyCollectionMode.BOTH)
     wizard.togglePurposePack("lulc_training_data")
 
     val geoJson =

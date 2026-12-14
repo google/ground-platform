@@ -15,16 +15,12 @@ package org.openforis.collectone.web.domain.usecase
 
 import org.openforis.collectone.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorFormTemplates
-import org.openforis.collectone.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 
 /** What a survey created in the wizard starts with: its primary Map layer and its first Form. */
 internal object WizardStarterContent {
@@ -34,7 +30,7 @@ internal object WizardStarterContent {
     layerTitle: String,
     datasets: List<EntityDataset>,
     defaultGeomKind: GeometryType,
-    effectiveMode: SurveyCollectionMode,
+    fieldCreationEnabled: Boolean,
   ): EntityDataset {
     return EntityDataset(
       key = layerKey,
@@ -44,36 +40,12 @@ internal object WizardStarterContent {
       geometryType = defaultGeomKind,
       keyProperty = "id",
       labelProperty = "id",
-      fieldCreationEnabled = effectiveMode.defaultFieldCreationEnabled,
+      fieldCreationEnabled = fieldCreationEnabled,
       properties = listOf(EntityProperty("id", "ID", PropertyType.TEXT, required = true)),
     )
   }
 
-  /** The first Form: a land cover question for visual classification, else a blank Form. */
-  fun form(formId: String, formTitle: String, effectiveMode: SurveyCollectionMode): EditorForm =
-    if (effectiveMode == SurveyCollectionMode.VISUAL_CLASSIFICATION) {
-      EditorForm(
-        formId = formId,
-        title = formTitle,
-        availability = effectiveMode.formAvailability,
-        questions =
-          listOf(
-            EditorQuestion(
-              key = "q1",
-              name = "land_cover",
-              type = EditorQuestionType.SELECT_ONE,
-              label = "What is the primary land cover?",
-              required = true,
-              choices =
-                listOf(
-                  EditorChoice("forest", "Forest", colorHex = "#3C8D40"),
-                  EditorChoice("non_forest", "Non-forest", colorHex = "#F37C22"),
-                ),
-            )
-          ),
-      )
-    } else {
-      EditorFormTemplates.blank(formId, formTitle)
-        .copy(availability = effectiveMode.formAvailability)
-    }
+  /** The first Form: a blank Form. */
+  fun form(formId: String, formTitle: String): EditorForm =
+    EditorFormTemplates.blank(formId, formTitle)
 }

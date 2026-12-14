@@ -24,14 +24,11 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.Invitee
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 import org.openforis.collectone.app.ui.AppViewModels
-import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.session.ActiveSurveyAccess
 import org.openforis.collectone.app.ui.session.SessionCoordinator
 import org.openforis.collectone.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.app.ui.session.SessionShell
-import org.openforis.collectone.web.ui.datacollection.WebDataCollectionActions
-import org.openforis.collectone.web.ui.datacollection.WebDataCollectionMapController
 import org.openforis.collectone.web.ui.organization.OrganizationActions
 import org.openforis.collectone.web.ui.shell.WebShellViewModel
 import org.openforis.collectone.web.ui.surveys.CreateSurveyRequest
@@ -72,19 +69,6 @@ class WebAppState(
   /** Intents of the dashboard's map feature details card. */
   val entityDetailsActions = SessionEntityDetailsActions(viewModels)
 
-  /**
-   * Coordinates the web dashboard's main map with the open form: drawing vertices on map clicks,
-   * framing question geometries, and focusing questions when their map overlays are clicked.
-   */
-  val formMap = WebDataCollectionMapController(viewModels.dataCollection.activeFormRunner)
-
-  /**
-   * Data collection intents for the web dashboard, holding back submission while a geometry drawing
-   * on the main map is still unfinished.
-   */
-  val dataCollectionActions: DataCollectionActions =
-    WebDataCollectionActions(viewModels.dataCollection) { formMap.drawingHost.isDrawingUnfinished }
-
   /** What the signed-in user may do in the active survey, from the latest data and sign-in. */
   val activeSurveyAccess: ActiveSurveyAccess
     get() = ActiveSurveyAccess.of(dataHolder.appData.value, viewModels.onboarding.uiState.value)
@@ -98,7 +82,6 @@ class WebAppState(
 
   /** Stops routing the ViewModels' events. Hosts call it when the session leaves composition. */
   override fun close() {
-    formMap.close()
     coordinator.close()
   }
 
@@ -107,7 +90,6 @@ class WebAppState(
    * its sample data.
    */
   fun reset() {
-    formMap.reset()
     coordinator.reset()
     shellViewModel.resetRecentSurveys()
   }

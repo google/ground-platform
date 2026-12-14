@@ -22,7 +22,6 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.DateRule
 import org.openforis.collectone.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
@@ -66,8 +65,6 @@ import org.openforis.collectone.app.resources.domain_editor_question_type_note
 import org.openforis.collectone.app.resources.domain_editor_question_type_number
 import org.openforis.collectone.app.resources.domain_editor_question_type_photo
 import org.openforis.collectone.app.resources.domain_editor_question_type_text
-import org.openforis.collectone.app.resources.domain_form_preview_target_mobile
-import org.openforis.collectone.app.resources.domain_form_preview_target_web
 import org.openforis.collectone.app.resources.domain_geometry_capture_gps_only
 import org.openforis.collectone.app.resources.domain_geometry_capture_gps_only_description
 import org.openforis.collectone.app.resources.domain_geometry_capture_gps_or_map
@@ -216,13 +213,6 @@ val PropertyType.labelRes: StringResource
     }
 
 /** Localized name of this preview platform; resolve with `stringResource`. */
-val FormPreviewTarget.labelRes: StringResource
-  get() =
-    when (this) {
-      FormPreviewTarget.MOBILE -> Res.string.domain_form_preview_target_mobile
-      FormPreviewTarget.WEB -> Res.string.domain_form_preview_target_web
-    }
-
 /** Display label of [EditorQuestionType]; resolve with `stringResource`. */
 val EditorQuestionType.labelRes: StringResource
   get() =

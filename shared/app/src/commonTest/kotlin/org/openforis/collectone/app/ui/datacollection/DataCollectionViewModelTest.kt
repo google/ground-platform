@@ -24,7 +24,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
@@ -55,8 +54,7 @@ class DataCollectionViewModelTest {
     assertFalse(f.uiState.hasSelectedRecord)
     assertTrue(f.uiState.survey.forms.isNotEmpty())
     assertTrue(f.uiState.survey.entities.isNotEmpty())
-    assertTrue(f.uiState.mobileForms.all { it.availability.includesMobile })
-    assertTrue(f.uiState.webForms.all { it.availability.includesWeb })
+    assertEquals(f.uiState.survey.forms, f.uiState.mobileForms)
     assertEquals(
       f.uiState.survey.entities.sumOf { it.submissions.size } +
         f.uiState.survey.standaloneSubmissions.size,
@@ -229,48 +227,6 @@ class DataCollectionViewModelTest {
         takeReceivedItems(),
       )
     }
-  }
-
-  @Test
-  fun formsForEntity_onWebOnlyReturnsFormsWithEntitySelectQuestion() {
-    val f = DataCollectionFixture()
-    val entity = f.uiState.survey.entities.first { it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d" }
-    val withEntitySelect =
-      FormPreviewItem(
-        id = "form-with-select",
-        title = "Form With Select",
-        description = "",
-        version = "1",
-        targetDatasetId = entity.datasetId,
-        targetDatasetName = entity.datasetName,
-        questionCount = 3,
-        ctaLabel = "Collect",
-        availability = org.openforis.collectone.app.domain.model.FormAvailability.BOTH,
-        hasEntitySelectQuestion = true,
-      )
-    val withoutEntitySelect =
-      FormPreviewItem(
-        id = "form-without-select",
-        title = "Form Without Select",
-        description = "",
-        version = "1",
-        targetDatasetId = entity.datasetId,
-        targetDatasetName = entity.datasetName,
-        questionCount = 3,
-        ctaLabel = "Collect",
-        availability = org.openforis.collectone.app.domain.model.FormAvailability.BOTH,
-        hasEntitySelectQuestion = false,
-      )
-    val state =
-      f.uiState.let {
-        it.copy(survey = it.survey.copy(forms = listOf(withEntitySelect, withoutEntitySelect)))
-      }
-
-    val webForms = state.formsForEntity(entity, onWeb = true)
-    assertEquals(listOf(withEntitySelect), webForms)
-
-    val mobileForms = state.formsForEntity(entity, onWeb = false)
-    assertEquals(listOf(withEntitySelect, withoutEntitySelect), mobileForms)
   }
 
   @Test

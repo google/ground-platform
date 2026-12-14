@@ -126,7 +126,6 @@
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Xác định ranh giới địa lý để định khung bản đồ khảo sát và chuẩn bị trước hình ảnh bản đồ nền ngoại tuyến cho người thu thập dữ liệu tại thực địa.</string>
-  <string name="wizard_survey_area_subtitle_visual">Xác định khu vực quan tâm (AOI) nơi các lô mẫu sẽ được tạo và giải đoán, đồng thời kiểm tra hình ảnh bản đồ nền vệ tinh.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -174,10 +173,7 @@
   <!-- %1$s: the name of the file that couldn't be read. -->
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
-  <string name="wizard_mode_field_survey">Khảo sát thực địa</string>
-  <string name="wizard_mode_visual_classification">Phân loại trực quan</string>
   <!-- Collection mode combining field survey and visual classification. -->
-  <string name="wizard_mode_both">Cả hai</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Hiện tất cả biểu mẫu &amp; lớp</string>

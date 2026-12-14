@@ -113,35 +113,20 @@
   <string name="web_no_description_yet">Bado hakuna maelezo.</string>
   <string name="web_public_data">Data ya umma</string>
   <string name="web_private_submissions">Mawasilisho ya faragha</string>
-  <string name="web_collect_data">Kusanya data</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
-  <string name="web_new_record_at_location">Rekodi mpya • %1$s</string>
   <!-- Data collection panel subtitle; %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_select_target_to_begin">Chagua %1$s ili kuanza</string>
   <!-- %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_entity_ref_picker_instructions">Bofya %1$s kwenye ramani au kwenye orodha ili kuanza fomu hii, au chagua kimoja hapa chini.</string>
-  <string name="web_search_map_features">Tafuta vipengele vya ramani</string>
   <!-- Search field placeholder; %1$s is the lowercase name of the map layer or data table (e.g. "plots"), %2$d the total number of its map features. -->
-  <string name="web_entity_ref_filter_placeholder">Chuja %1$s (%2$d)</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_no_matches">Hakuna %1$s zinazolingana zilizopatikana.</string>
-  <string name="web_entity_ref_empty">Bado hakuna %1$s.</string>
   <!-- Badge on a map feature whose form is already completed. -->
-  <string name="web_completed">Imekamilika</string>
-  <string name="web_start_a_form">Anza fomu</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_form_menu_summary_remaining">%1$s • %3$s %2$d zimebaki</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->
-  <string name="web_form_menu_summary_new_record">%1$s • rekodi mpya</string>
-  <string name="web_survey_has_no_forms">Utafiti huu bado hauna fomu.</string>
-  <string name="web_no_forms_available_on_web">Hakuna fomu katika utafiti huu zinazopatikana kwenye wavuti.</string>
   <string name="web_qr_code">Msimbo wa QR</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Data</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Historia</string>
   <string name="web_more_submission_actions">Vitendo zaidi vya wasilisho</string>
-  <string name="web_close_form">Funga fomu</string>
   <string name="web_sign_in">Ingia</string>
   <string name="web_sign_in_tagline">Weka mifumo ikolojia kwenye ramani, buni tafiti za uwandani na uthibitishe uchunguzi wa ardhini pamoja na shirika lako.</string>
   <string name="web_sign_in_description">Ingia ili kuona tafiti na mashirika yaliyoshirikiwa na akaunti yako.</string>
@@ -176,21 +161,11 @@
     <item quantity="one">Mahali %1$d</item>
     <item quantity="other">Maeneo %1$d</item>
   </plurals>
-  <plurals name="web_form_question_count">
-    <item quantity="one">Swali %1$d</item>
-    <item quantity="other">Maswali %1$d</item>
-  </plurals>
 
   <!-- Shown when this build of the console can't open a file picker. -->
   <string name="web_file_upload_unavailable">Kupakia faili hakupatikani hapa.</string>
-  <string name="web_collapse_form">Kunja fomu</string>
-  <string name="web_expand_form">Panua fomu</string>
   <string name="web_expand_column_group">Panua safuwima %1$d za %2$s</string>
   <string name="web_collapse_column_group">Kunja safuwima %1$d za %2$s</string>
   <string name="web_entity_tab_risk_analysis">Uchambuzi wa hatari</string>
-  <string name="web_discard_form_title">Tupa majibu ya fomu?</string>
-  <string name="web_discard_form_message">Unajaza fomu kwa sasa. Kuondoka sasa kutatupa majibu yoyote ambayo hayajahifadhiwa.</string>
-  <string name="web_discard_form_confirm">Tupa</string>
-  <string name="web_discard_form_cancel">Endelea kuhariri</string>
   <string name="web_open_mobile_app">Simu</string>
 </resources>

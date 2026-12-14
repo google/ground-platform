@@ -21,7 +21,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
@@ -113,21 +112,12 @@ class FormEditorGeometryAndMediaTest {
         ),
       )
     assertTrue(FormEditorValidator.validate(mobileOnly).isEmpty())
-
-    val onWeb = mobileOnly.copy(availability = FormAvailability.BOTH)
-    assertTrue(FormEditorValidator.validate(onWeb).isEmpty())
-
-    val webOnly = mobileOnly.copy(availability = FormAvailability.WEB)
-    assertTrue(FormEditorValidator.validate(webOnly).isEmpty())
   }
 
   @Test
-  fun state_captureToggleRoundTripsWithoutWebError() {
+  fun state_captureToggleRoundTrips() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     val geometryKey = assertNotNull(state.ui.form.primaryGeometryQuestion).key
-    assertTrue(state.ui.issues.isEmpty())
-
-    state.editor.updateAvailability(state.ui.form.availability.withWeb(true))
     assertTrue(state.ui.issues.isEmpty())
 
     state.questions.updateCapture(geometryKey, GeometryCapture.GPS_OR_MAP)

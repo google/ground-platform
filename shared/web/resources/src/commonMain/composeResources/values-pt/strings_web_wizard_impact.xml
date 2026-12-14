@@ -128,7 +128,6 @@
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Defina o limite geográfico para enquadrar o mapa da pesquisa e preparar as imagens do mapa base off-line para os coletores em campo.</string>
-  <string name="wizard_survey_area_subtitle_visual">Defina a área de interesse (AOI) onde as parcelas amostrais serão geradas e interpretadas e verifique as imagens de satélite do mapa base.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -178,10 +177,7 @@
   <!-- %1$s: the name of the file that couldn't be read. -->
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
-  <string name="wizard_mode_field_survey">Pesquisa de campo</string>
-  <string name="wizard_mode_visual_classification">Classificação visual</string>
   <!-- Collection mode combining field survey and visual classification. -->
-  <string name="wizard_mode_both">Ambos</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">Mostrar todos os formulários e camadas</string>

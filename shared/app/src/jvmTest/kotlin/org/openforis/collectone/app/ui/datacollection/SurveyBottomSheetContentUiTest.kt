@@ -380,10 +380,7 @@ class SurveyBottomSheetContentUiTest {
 
       val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
       val formCta =
-        session.viewModels.dataCollection.uiState.value
-          .formsForEntity(entity, onWeb = false)
-          .first()
-          .ctaLabel
+        session.viewModels.dataCollection.uiState.value.formsForEntity(entity).first().ctaLabel
       val formButton = onNodeWithText(formCta, substring = true).getUnclippedBoundsInRoot()
       assertTrue(
         formButton.top >= share.bottom,

@@ -57,7 +57,6 @@ import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.ui.common.device.DevicePreviewFrame
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.FormRunnerViewModel
@@ -81,12 +80,10 @@ import org.openforis.collectone.web.resources.formeditor_language
 import org.openforis.collectone.web.resources.formeditor_language_default
 import org.openforis.collectone.web.resources.formeditor_preview_mobile_description
 import org.openforis.collectone.web.resources.formeditor_preview_title
-import org.openforis.collectone.web.resources.formeditor_preview_web_description
 import org.openforis.collectone.web.resources.formeditor_restart
 import org.openforis.collectone.web.resources.formeditor_submission_passed_validation
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.SectionLabel
-import org.openforis.collectone.web.ui.formeditor.webpreview.WebPreviewBrowserFrame
 
 // ---------------------------------------------------------------------------------------------
 // Overlays: flow preview
@@ -137,13 +134,7 @@ internal fun FormPreviewOverlay(
         horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.Top,
       ) {
-        if (controller != null && uiState.previewTarget == FormPreviewTarget.WEB) {
-          WebPreviewBrowserFrame(
-            uiState = uiState,
-            actions = previewActions,
-            controller = controller,
-          )
-        } else if (controller != null) {
+        if (controller != null) {
           DevicePreviewFrame(
             deviceTitle = stringResource(Res.string.formeditor_preview_title, uiState.form.title),
             isDarkTheme = previewDarkTheme,
@@ -225,14 +216,7 @@ private fun PreviewSidePanel(
         }
         if (controller != null) {
           Text(
-            text =
-              stringResource(
-                if (uiState.previewTarget == FormPreviewTarget.WEB) {
-                  Res.string.formeditor_preview_web_description
-                } else {
-                  Res.string.formeditor_preview_mobile_description
-                }
-              ),
+            text = stringResource(Res.string.formeditor_preview_mobile_description),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
           )

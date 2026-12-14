@@ -47,65 +47,7 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_close_details
-import org.openforis.collectone.web.resources.web_close_form
 import org.openforis.collectone.web.resources.web_expand_details
-import org.openforis.collectone.web.resources.web_expand_form
-
-/** Compact floating pill shown in the top-right corner when an open form card is docked. */
-@Composable
-internal fun CollapsedFormPill(
-  title: String,
-  onExpand: () -> Unit,
-  onClose: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Surface(
-    modifier = modifier,
-    shape = CircleShape,
-    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-    shadowElevation = 4.dp,
-    tonalElevation = 2.dp,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-  ) {
-    Row(
-      modifier =
-        Modifier.clip(CircleShape)
-          .clickable { onExpand() }
-          .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Icon(
-        imageVector = Icons.Outlined.ExpandContent,
-        contentDescription = stringResource(Res.string.web_expand_form),
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(20.dp),
-      )
-      Icon(
-        imageVector = Icons.Outlined.Description,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(18.dp),
-      )
-      Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.widthIn(max = 160.dp),
-      )
-      IconButton(onClick = onClose, modifier = Modifier.size(24.dp)) {
-        Icon(
-          imageVector = Icons.Outlined.Close,
-          contentDescription = stringResource(Res.string.web_close_form),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(16.dp),
-        )
-      }
-    }
-  }
-}
 
 /** Compact floating pill shown in the top-right corner when the details panel is collapsed. */
 @Composable

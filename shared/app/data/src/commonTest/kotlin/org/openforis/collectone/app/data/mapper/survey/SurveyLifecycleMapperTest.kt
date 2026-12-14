@@ -15,9 +15,7 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.proto.survey.FormAvailability as FormAvailabilityProto
 import org.openforis.collectone.proto.survey.SurveyState
 
 /** [SurveyLifecycleMapper] round-trips every value and decodes unset fields to safe defaults. */
@@ -41,29 +39,6 @@ class SurveyLifecycleMapperTest {
     assertEquals(
       SurveyLifecycleState.PUBLISHED,
       SurveyLifecycleMapper.surveyStateFromProto(SurveyState.DELETED),
-    )
-  }
-
-  @Test
-  fun everyFormAvailability_roundTrips_withBothWrittenAsUnset() {
-    assertEquals(null, SurveyLifecycleMapper.formAvailabilityToProto(FormAvailability.BOTH))
-    for (availability in FormAvailability.entries) {
-      assertEquals(
-        availability,
-        SurveyLifecycleMapper.formAvailabilityFromProto(
-          SurveyLifecycleMapper.formAvailabilityToProto(availability)
-        ),
-      )
-    }
-  }
-
-  @Test
-  fun formAvailabilityWithBothFlags_readsAsBoth() {
-    assertEquals(
-      FormAvailability.BOTH,
-      SurveyLifecycleMapper.formAvailabilityFromProto(
-        FormAvailabilityProto(web = true, mobile = true)
-      ),
     )
   }
 }

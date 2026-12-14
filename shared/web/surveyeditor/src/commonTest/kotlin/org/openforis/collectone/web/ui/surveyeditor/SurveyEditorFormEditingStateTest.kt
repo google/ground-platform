@@ -22,7 +22,6 @@ import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
 
@@ -59,17 +58,14 @@ class SurveyEditorFormEditingStateTest {
   }
 
   @Test
-  fun selectionAndPreviewTarget_areKeptInTheWorkingCopy() {
+  fun selection_isKeptInTheWorkingCopy() {
     val editor = viewModel.formEditor(form.key)
     val last = form.form.questions.last().key
 
     editor.editor.select(last)
-    editor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
 
     assertEquals(last, editing()?.selectedKey)
-    assertEquals(FormPreviewTarget.WEB, editing()?.previewTarget)
     assertEquals(last, editor.editor.uiState.value.selectedKey)
-    assertEquals(FormPreviewTarget.WEB, editor.editor.uiState.value.previewTarget)
   }
 
   @Test

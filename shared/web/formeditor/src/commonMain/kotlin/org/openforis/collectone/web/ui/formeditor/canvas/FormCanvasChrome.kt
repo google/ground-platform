@@ -67,7 +67,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.controls.Surface
@@ -77,7 +76,6 @@ import org.openforis.collectone.web.resources.formeditor_duration_fatigue_warnin
 import org.openforis.collectone.web.resources.formeditor_duration_minutes
 import org.openforis.collectone.web.resources.formeditor_duration_minutes_long
 import org.openforis.collectone.web.resources.formeditor_flow_summary_mobile
-import org.openforis.collectone.web.resources.formeditor_flow_summary_web
 import org.openforis.collectone.web.resources.formeditor_issue_count
 import org.openforis.collectone.web.resources.formeditor_legend_always_next
 import org.openforis.collectone.web.resources.formeditor_legend_if_condition_true
@@ -138,20 +136,15 @@ internal fun CanvasStatusOverlay(
 @Composable
 private fun flowSummaryText(uiState: FormEditorUiState): String {
   val questionCount = uiState.form.questions.size
-  return when (uiState.previewTarget) {
-    FormPreviewTarget.MOBILE ->
-      stringResource(
-        Res.string.formeditor_flow_summary_mobile,
-        pluralStringResource(Res.plurals.formeditor_screen_count, questionCount, questionCount),
-        pluralStringResource(
-          Res.plurals.formeditor_potential_path_count,
-          uiState.pathCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-          uiState.pathCount,
-        ),
-      )
-    FormPreviewTarget.WEB ->
-      pluralStringResource(Res.plurals.formeditor_flow_summary_web, questionCount, questionCount)
-  }
+  return stringResource(
+    Res.string.formeditor_flow_summary_mobile,
+    pluralStringResource(Res.plurals.formeditor_screen_count, questionCount, questionCount),
+    pluralStringResource(
+      Res.plurals.formeditor_potential_path_count,
+      uiState.pathCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+      uiState.pathCount,
+    ),
+  )
 }
 
 @Composable

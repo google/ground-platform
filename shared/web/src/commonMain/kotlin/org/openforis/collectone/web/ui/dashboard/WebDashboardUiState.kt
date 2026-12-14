@@ -27,14 +27,12 @@ import org.openforis.collectone.app.ui.map.SurveyMapActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
-import org.openforis.collectone.web.ui.datacollection.WebFormMapActions
-import org.openforis.collectone.web.ui.datacollection.WebFormMapUiState
 
 /**
  * What the [WebDashboardPage] shows: its own layout ([dashboard]), how each dataset can be exported
- * ([exports]), the changes waiting to upload ([uploads]), the selected record and open form
- * ([dataCollection]), the record sharing dialogs ([recordSharing]), and the survey map ([map]) and
- * its basemap and imagery ([mapImagery]).
+ * ([exports]), the changes waiting to upload ([uploads]), the selected record ([dataCollection]),
+ * the record sharing dialogs ([recordSharing]), and the survey map ([map]) and its basemap and
+ * imagery ([mapImagery]).
  */
 internal data class WebDashboardUiState(
   val dashboard: DashboardUiState,
@@ -44,13 +42,7 @@ internal data class WebDashboardUiState(
   val recordSharing: RecordSharingUiState,
   val map: SurveyMapUiState,
   val mapImagery: SurveyMapImageryUiState,
-  /** Framing and question-focus requests between the main map and the open web form panel. */
-  val formMap: WebFormMapUiState = WebFormMapUiState(),
   val hasCompletedInitialSync: Boolean = true,
-  /**
-   * Whether the signed-in user can collect data on the active survey (controls the map `+` FAB).
-   */
-  val canCollectData: Boolean = false,
 ) {
   /** Whether the survey's map features are still loading, so tables show a spinner. */
   val isLoading: Boolean
@@ -68,7 +60,4 @@ internal class WebDashboardActions(
   val recordSharing: RecordShareActions,
   val map: SurveyMapActions,
   val mapImagery: SurveyMapImageryActions,
-  val formMap: WebFormMapActions,
-  val requestCloseForm: () -> Unit = { dataCollection.closeActiveFormRunner() },
-  val onManageForms: (() -> Unit)? = null,
 )

@@ -21,7 +21,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.computeAgStackGeoId
@@ -166,7 +165,7 @@ class SurveyEditorRepositoryTest {
       entitiesAfter.filter { it.layerId != layer.id },
     )
     val forms = runNow { store.transaction { forms(surveyId) } }
-    assertEquals(FormAvailability.WEB, forms.first().availability)
+    assertEquals("Updated form", forms.first().title)
 
     // Reopening shows the saved edits, with the new row keyed by its map feature.
     val reopened = draft(surveyId)
@@ -214,7 +213,7 @@ class SurveyEditorRepositoryTest {
       forms =
         initial.forms.mapIndexed { index, entry ->
           if (index == 0) {
-            entry.copy(form = entry.form.copy(availability = FormAvailability.WEB))
+            entry.copy(form = entry.form.copy(title = "Updated form"))
           } else {
             entry
           }

@@ -22,7 +22,6 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 
@@ -40,19 +39,6 @@ internal constructor(
 
   private val uiState
     get() = wizardSession.uiState
-
-  override fun selectCollectionMode(mode: SurveyCollectionMode) {
-    wizardSession.update {
-      it.copy(
-        purpose = it.purpose.copy(collectionMode = mode),
-        mapFeatures =
-          it.mapFeatures.copy(
-            mapFeatureSource = mode.defaultFeatureSource,
-            isMapFeatureSourceOverridden = true,
-          ),
-      )
-    }
-  }
 
   override fun togglePurposePack(packId: String) {
     val details = wizardSession.draft.details
@@ -76,17 +62,15 @@ internal constructor(
       )
     }
     wizardSession.update { current ->
-      val (nextSource, nextMode) =
-        SurveyWizardRules.sourceAndModeFor(
+      val nextSource =
+        SurveyWizardRules.sourceFor(
           newPurposeIds,
           isOverridden = current.mapFeatures.isMapFeatureSourceOverridden,
           source = current.mapFeatures.mapFeatureSource,
-          mode = current.purpose.collectionMode,
         )
       current.copy(
         mapFeatures =
-          current.mapFeatures.copy(mapFeatureSource = nextSource, isGeometryTypeOverridden = false),
-        purpose = current.purpose.copy(collectionMode = nextMode),
+          current.mapFeatures.copy(mapFeatureSource = nextSource, isGeometryTypeOverridden = false)
       )
     }
     if (

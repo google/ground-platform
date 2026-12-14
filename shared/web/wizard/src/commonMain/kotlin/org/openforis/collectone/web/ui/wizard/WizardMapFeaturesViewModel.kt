@@ -46,13 +46,10 @@ internal constructor(
   }
 
   override fun selectMapFeatureSource(source: WizardMapFeatureSource) {
-    val purposeIds = wizardSession.draft.details.purposeIds
-    val nextMode = SurveyWizardRules.defaultCollectionMode(purposeIds)
     wizardSession.update {
       it.copy(
         mapFeatures =
-          it.mapFeatures.copy(mapFeatureSource = source, isMapFeatureSourceOverridden = true),
-        purpose = it.purpose.copy(collectionMode = nextMode),
+          it.mapFeatures.copy(mapFeatureSource = source, isMapFeatureSourceOverridden = true)
       )
     }
     val draft = wizardSession.draft

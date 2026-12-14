@@ -14,16 +14,6 @@
 package org.openforis.collectone.app.domain.model.editor
 
 /**
- * Platform the Form editor's canvas and **Preview** reproduce. Mobile shows the one-question-per-
- * screen flow; web shows the dashboard's compact layout, where every question is a collapsible card
- * stacked in the right-hand panel.
- */
-enum class FormPreviewTarget {
-  MOBILE,
-  WEB,
-}
-
-/**
  * Question types offered by the visual Form editor, each mapped to the XForms bind `type` and body
  * control element it generates (per the ODK XForms specification, "Bind attributes" and "Body
  * elements" sections).
@@ -77,10 +67,6 @@ enum class EditorQuestionType(
    */
   val isMedia: Boolean
     get() = bodyElement == "upload"
-
-  /** Whether this question type is available when adding or choosing questions for web forms. */
-  val isSupportedOnWeb: Boolean
-    get() = true
 
   /** Whether a question of this type can be toggled on to label map features. */
   val canLabelMapFeature: Boolean

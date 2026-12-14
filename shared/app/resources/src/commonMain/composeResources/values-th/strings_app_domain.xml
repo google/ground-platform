@@ -158,8 +158,6 @@
   <!-- Shape of a sample plot. -->
   <!-- How sub-plot sample points are placed within a plot. -->
   <!-- Device to preview a form on. -->
-  <string name="domain_form_preview_target_mobile">มือถือ</string>
-  <string name="domain_form_preview_target_web">เว็บ</string>
   <!-- Question type in the form editor. -->
   <string name="domain_editor_question_type_text">ข้อความสั้น</string>
   <string name="domain_editor_question_type_long_text">ย่อหน้า</string>

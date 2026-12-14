@@ -37,7 +37,6 @@ import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.ui.AppLightColorScheme
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.WebConsoleApp
@@ -156,22 +155,6 @@ class PanelBackgroundsTest {
           scale,
         ),
         "Right entity details panel background should be white (surfaceContainerLowest)",
-      )
-
-      // Open a data collection form in the right panel and verify WebFormPanelChrome is also white.
-      state.viewModels.dataCollection.launchFormForEntity(
-        entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-        formId = "form-shade-canopy-audit",
-      )
-      waitForIdle()
-      onNodeWithContentDescription("Close form").assertExists()
-
-      val formBitmap = captureBitmap("dashboard_form")
-      val formCardBounds = onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).getUnclippedBoundsInRoot()
-      assertEquals(
-        whiteArgb,
-        formBitmap.pixelAtDp(formCardBounds.left.value + 8f, formCardBounds.top.value + 20f, scale),
-        "Right data collection form panel background should be white (surfaceContainerLowest)",
       )
     }
 
@@ -344,13 +327,6 @@ class PanelBackgroundsTest {
         detailsBitmap.pixelAtDp(rootBounds.width.value - 24f, 120f, scale),
         "Survey editor details main canvas should use surface",
       )
-
-      // Switch to Web preview target and capture screenshot to verify clean uncarded layout.
-      state.surveyEditor.select(SurveyEditorSection.Form(firstFormKey))
-      val formEditor = state.surveyEditor.formEditor(firstFormKey)
-      formEditor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
-      waitForIdle()
-      captureBitmap("survey_editor_web")
     }
 
   @Test

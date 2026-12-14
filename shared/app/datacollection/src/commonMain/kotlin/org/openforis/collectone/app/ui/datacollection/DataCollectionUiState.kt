@@ -87,11 +87,7 @@ data class DataCollectionUiState(
 ) {
   /** Forms collectors can start from the mobile app's entry points. */
   val mobileForms: List<FormPreviewItem>
-    get() = survey.forms.filter { it.availability.includesMobile }
-
-  /** Forms collectors can start from the web dashboard's entry points. */
-  val webForms: List<FormPreviewItem>
-    get() = survey.forms.filter { it.availability.includesWeb }
+    get() = survey.forms
 
   /** All submissions (both entity-attached and standalone) in the active survey. */
   val allSubmissions: List<SubmissionPreviewItem>
@@ -121,12 +117,9 @@ data class DataCollectionUiState(
     get() =
       openForm.activeDataCollectionFormId?.let { id -> survey.forms.firstOrNull { it.id == id } }
 
-  /**
-   * The forms that request entities of [entity]'s dataset type and are available on the asking
-   * platform: the web dashboard when [onWeb], otherwise the mobile app.
-   */
-  fun formsForEntity(entity: GeospatialEntityItem, onWeb: Boolean = false): List<FormPreviewItem> =
-    survey.forms.recordingDataAbout(entity, onWeb)
+  /** The forms that request entities of [entity]'s dataset type. */
+  fun formsForEntity(entity: GeospatialEntityItem): List<FormPreviewItem> =
+    survey.forms.recordingDataAbout(entity)
 
   /**
    * Whether the organizer-defined action button for [form] is enabled on [entity]. Because all

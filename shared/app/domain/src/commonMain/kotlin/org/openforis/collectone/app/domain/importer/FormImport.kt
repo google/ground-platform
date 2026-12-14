@@ -15,7 +15,6 @@ package org.openforis.collectone.app.domain.importer
 
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.formdef.FormDefImporter
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
@@ -39,12 +38,11 @@ object FormImport {
     xml: String,
     formId: String = "",
     fallbackTitle: String = "",
-    availability: FormAvailability = FormAvailability.MOBILE,
   ): ImportedForm? {
     val formDef = runCatching { XFormsXmlSerializer.deserializeFormDef(xml) }.getOrNull()
     if (formDef != null && formDef.hasImportableContent()) {
       val resolvedFormId = formId.ifBlank { formDef.form_id.takeIf { it != "data" }.orEmpty() }
-      val imported = fromFormDef(formDef, resolvedFormId, fallbackTitle, availability)
+      val imported = fromFormDef(formDef, resolvedFormId, fallbackTitle)
       if (
         imported.form.questions.isNotEmpty() ||
           imported.form.deletedQuestions.isNotEmpty() ||
@@ -61,7 +59,6 @@ object FormImport {
     formDefinition: FormDefinition,
     formId: String = formDefinition.id,
     fallbackTitle: String = "",
-    availability: FormAvailability = FormAvailability.MOBILE,
   ): ImportedForm? {
     val formDef = formDefinition.proto
     if (
@@ -72,7 +69,7 @@ object FormImport {
       return null
     }
     val resolvedFormId = formId.ifBlank { formDef.form_id.takeIf { it != "data" }.orEmpty() }
-    return fromFormDef(formDef, resolvedFormId, fallbackTitle, availability)
+    return fromFormDef(formDef, resolvedFormId, fallbackTitle)
   }
 
   /** Imports [formDef] as a Form with ID [formId] (defaults to the XForms form ID). */
@@ -80,8 +77,7 @@ object FormImport {
     formDef: FormDef,
     formId: String = formDef.form_id,
     fallbackTitle: String = "",
-    availability: FormAvailability = FormAvailability.MOBILE,
-  ): ImportedForm = FormDefImporter(formDef).run(formId, fallbackTitle, availability)
+  ): ImportedForm = FormDefImporter(formDef).run(formId, fallbackTitle)
 
   private fun FormDef.hasImportableContent(): Boolean =
     !view?.components.isNullOrEmpty() || !model?.bindings.isNullOrEmpty() || title.isNotBlank()

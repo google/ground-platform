@@ -47,8 +47,7 @@ class FormImportRoundTripTest {
     val draft = SurveyEditorSamples.draft()
     val entry = SurveyEditorForm("f1", form)
     val xml = draft.copy(forms = listOf(entry)).publishedFormXml(entry)
-    return assertNotNull(FormImport.fromXml(xml, form.formId, availability = form.availability))
-      .form
+    return assertNotNull(FormImport.fromXml(xml, form.formId)).form
   }
 
   private fun assertSameQuestions(expected: EditorForm, actual: EditorForm) {
@@ -416,11 +415,7 @@ class FormImportRoundTripTest {
       )
     val entry = SurveyEditorForm("f1", translated)
     val xml = draft.copy(forms = listOf(entry)).publishedFormXml(entry)
-    val imported =
-      assertNotNull(
-          FormImport.fromXml(xml, translated.formId, availability = translated.availability)
-        )
-        .form
+    val imported = assertNotNull(FormImport.fromXml(xml, translated.formId)).form
     assertSameQuestions(translated, imported)
 
     val byName = imported.questions.associateBy { it.name }

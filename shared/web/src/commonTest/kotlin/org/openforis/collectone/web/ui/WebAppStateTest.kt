@@ -16,9 +16,6 @@ package org.openforis.collectone.web.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 
@@ -62,30 +59,5 @@ class WebAppStateTest {
       submission.id,
       state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
     )
-  }
-
-  @Test
-  fun focusWebFormQuestion_issuesRequestsWithIncreasingTokens_andClearsWithTheForm() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.viewModels.dataCollection.launchFormForEntity(
-      entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-      formId = "form-shade-canopy-audit",
-    )
-    assertNull(state.formMap.uiState.value.focusRequest)
-
-    state.formMap.focusFormQuestion("/data/plot_boundary")
-    val first = assertNotNull(state.formMap.uiState.value.focusRequest)
-    assertEquals("/data/plot_boundary", first.path)
-
-    // Clicking the same geometry again re-fires with a new token.
-    state.formMap.focusFormQuestion("/data/plot_boundary")
-    val second = assertNotNull(state.formMap.uiState.value.focusRequest)
-    assertEquals(first.path, second.path)
-    assertTrue(second.token > first.token)
-
-    state.formMap.focusFormQuestion("/data/plot_center_gps")
-    assertNotNull(state.formMap.uiState.value.focusRequest)
-    state.viewModels.dataCollection.closeActiveFormRunner()
-    assertNull(state.formMap.uiState.value.focusRequest)
   }
 }

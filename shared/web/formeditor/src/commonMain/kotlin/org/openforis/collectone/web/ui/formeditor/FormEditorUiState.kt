@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.app.domain.model.editor.FormIds
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.domain.model.editor.estimatedMinutes
@@ -63,12 +62,6 @@ data class FormEditorUiState(
    * survey's default language ([defaultLanguage]).
    */
   val selectedLanguage: String? = null,
-  /**
-   * Which platform the editor's canvas and **Preview** reproduce: the mobile
-   * one-question-per-screen flow, or the web dashboard's stacked read-only fields
-   * ([FormPreviewTarget.WEB]).
-   */
-  val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
   /**
    * Whether the question panel's "Advanced" section is open. Kept here, like the app's other panel
    * expansion flags, so it stays open or closed as the author moves between questions.
@@ -275,24 +268,12 @@ data class FormEditorUiState(
     return form.questions.firstOrNull { form.instancePath(it) == unindexed }?.key
   }
 
-  /** Whether collectors can open this Form on the platform the canvas is previewing. */
-  val isEnabledOnPreviewTarget: Boolean
-    get() =
-      when (previewTarget) {
-        FormPreviewTarget.MOBILE -> form.availability.includesMobile
-        FormPreviewTarget.WEB -> form.availability.includesWeb
-      }
-
   /**
    * Question types that cannot be added to this Form. None in the MVP: only the Google Earth
    * variant, which is held out, disabled any.
    */
   val disabledQuestionTypes: Set<EditorQuestionType>
     get() = emptySet()
-
-  /** Whether [type] is compatible with the Form's currently enabled variants. */
-  fun isQuestionTypeAvailable(type: EditorQuestionType): Boolean =
-    form.isQuestionTypeAvailable(type)
 
   /**
    * Pending regulatory or library template update diff for [form], or `null` if [form] is in sync

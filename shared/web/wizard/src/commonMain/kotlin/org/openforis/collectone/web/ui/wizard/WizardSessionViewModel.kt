@@ -40,7 +40,6 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
@@ -346,19 +345,7 @@ internal constructor(
       if (target == CreateSurveyWizardStep.FORM_QUESTIONS) {
         val primaryForm = wizardSession.draft.forms.firstOrNull()
         if (primaryForm != null) {
-          val previewTarget =
-            SurveyWizardRules.previewTarget(
-              primaryForm.form.availability,
-              session.value.purpose.collectionMode,
-            )
           wizardSession.selectSection(SurveyEditorSection.Form(primaryForm.key))
-          wizardSession.draftEditing.update { s ->
-            val currentState = s.forms[primaryForm.key] ?: FormEditingState()
-            s.copy(
-              forms =
-                s.forms + (primaryForm.key to currentState.copy(previewTarget = previewTarget))
-            )
-          }
         }
       }
       wizardSession.update { it.copy(progress = it.progress.copy(step = target)) }

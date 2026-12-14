@@ -45,11 +45,8 @@
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">ມີບັນຫາ</string>
   <!-- Preview map button that zooms in to the selected feature. -->
-  <string name="formeditor_adjust_view">ປັບມຸມມອງ</string>
   <!-- Preview map button that zooms back out. -->
-  <string name="formeditor_reset_view">ຣີເຊັດມຸມມອງ</string>
   <!-- Subtitle of the data-collection screen in previews. -->
-  <string name="formeditor_collect_data">ເກັບຂໍ້ມູນ</string>
   <string name="formeditor_add_a_question">ເພີ່ມຄຳຖາມ</string>
   <string name="formeditor_next">ຕໍ່ໄປ</string>
   <string name="formeditor_form_settings">ການຕັ້ງຄ່າແບບຟອມ</string>
@@ -114,9 +111,6 @@
     <item quantity="other">%1$d ເສັ້ນທາງທີ່ເປັນໄປໄດ້</item>
   </plurals>
   <!-- Flow summary for the web preview. %1$d: number of questions. -->
-  <plurals name="formeditor_flow_summary_web">
-    <item quantity="other">%1$d ຄຳຖາມ • ໂຄງຮ່າງເວັບ</item>
-  </plurals>
   <!-- Badge counting the form's validation issues. -->
   <plurals name="formeditor_issue_count">
     <item quantity="other">%1$d ບັນຫາ</item>
@@ -430,7 +424,6 @@
   <string name="formeditor_language">ພາສາ</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">ບໍ່ສາມາດໂຫຼດ XForms ທີ່ສ້າງຂຶ້ນໄດ້:\n%1$s</string>
-  <string name="formeditor_preview_web_description">ຄຳຖາມຈະອັບເດດທັນທີໃນຂະນະທີ່ທ່ານຕອບ: ບັດທີ່ມີເງື່ອນໄຂຈະປາກົດ ຫຼື ຫາຍໄປຕາມເງື່ອນໄຂການສະແດງ.</string>
   <string name="formeditor_preview_mobile_description">ໜ້າຈໍຈະອັບເດດທັນທີໃນຂະນະທີ່ທ່ານຕອບ: ຄຳຖາມທີ່ມີເງື່ອນໄຂຈະປາກົດ ຫຼື ຫາຍໄປຕາມເງື່ອນໄຂການສະແດງ.</string>
   <string name="formeditor_submission_passed_validation">ການສົ່ງຂໍ້ມູນຜ່ານການກວດສອບແລ້ວ.</string>
   <!-- Heading of the list of screens the collector is going through. -->
@@ -461,7 +454,6 @@
   <string name="formeditor_button_label_help">ສະແດງເທິງປຸ່ມທີ່ເລີ່ມການເກັບຂໍ້ມູນສຳລັບແບບຟອມນີ້. ຄ່າເລີ່ມຕົ້ນແມ່ນຫົວຂໍ້ແບບຟອມ.</string>
   <string name="formeditor_form_no_questions_yet">ແບບຟອມນີ້ຍັງບໍ່ມີຄຳຖາມ. ໃຊ້ "+" ເທິງພື້ນທີ່ອອກແບບເພື່ອເພີ່ມ.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
-  <string name="formeditor_availability">ການໃຫ້ບໍລິການ</string>
   <!-- Section heading: what happens to data when the form is submitted. -->
   <string name="formeditor_submissions">ການສົ່ງຂໍ້ມູນ</string>
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
@@ -476,13 +468,6 @@
   <string name="formeditor_create_data_table_for_form">ສ້າງຕາຕະລາງຂໍ້ມູນສຳລັບແບບຟອມ</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">ເປີດ %1$s</string>
-  <string name="formeditor_available_on_mobile">ໃຊ້ໄດ້ໃນມືຖື</string>
-  <string name="formeditor_available_on_web">ໃຊ້ໄດ້ໃນເວັບ</string>
-  <string name="formeditor_availability_mobile_on">ຜູ້ເກັບຂໍ້ມູນສາມາດເປີດແບບຟອມນີ້ໃນແອັບມືຖືໄດ້.</string>
-  <string name="formeditor_availability_mobile_off">ເຊື່ອງຈາກຜູ້ເກັບຂໍ້ມູນໃນແອັບມືຖື.</string>
-  <string name="formeditor_availability_web_on">ຜູ້ເກັບຂໍ້ມູນສາມາດເປີດແບບຟອມນີ້ໃນແດຊບອດເວັບໄດ້.</string>
-  <string name="formeditor_availability_web_off">ເຊື່ອງຈາກຜູ້ເກັບຂໍ້ມູນໃນແດຊບອດເວັບ.</string>
-  <string name="formeditor_availability_none_warning">ຜູ້ເກັບຂໍ້ມູນຈະບໍ່ສາມາດເປີດແບບຟອມນີ້ໄດ້ຢູ່ບ່ອນໃດເລີຍ ຈົນກວ່າຈະເປີດໃຊ້ຕົວເລືອກໃດໜຶ່ງເຫຼົ່ານີ້.</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
   <string name="formeditor_when_form_submitted">ເມື່ອສົ່ງແບບຟອມ</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
@@ -590,26 +575,15 @@
   <string name="formeditor_save_to_summary_with_status">%1$s • ສະຖານະ: %2$s</string>
 
   <!-- Banner title when the form is switched off for the mobile app. -->
-  <string name="formeditor_not_available_on_mobile">ບໍ່ສາມາດໃຊ້ໃນມືຖືໄດ້</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
-  <string name="formeditor_not_available_on_web">ບໍ່ສາມາດໃຊ້ໃນເວັບໄດ້</string>
-  <string name="formeditor_not_available_on_mobile_body">ຜູ້ເກັບຂໍ້ມູນຈະບໍ່ພົບແບບຟອມນີ້ໃນແອັບມືຖື. ເປີດໃຊ້ເພື່ອໃຫ້ມີຢູ່ໃນນັ້ນ (ຫຼື ໃນການຕັ້ງຄ່າແບບຟອມ).</string>
-  <string name="formeditor_not_available_on_web_body">ຜູ້ເກັບຂໍ້ມູນຈະບໍ່ພົບແບບຟອມນີ້ໃນແດຊບອດເວັບ. ເປີດໃຊ້ເພື່ອໃຫ້ມີຢູ່ໃນນັ້ນ (ຫຼື ໃນການຕັ້ງຄ່າແບບຟອມ).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
-  <string name="formeditor_enable_on_platform">ເປີດໃຊ້</string>
 
   <!-- Wireframe summary of a whole-number question's input. -->
-  <string name="formeditor_integer_input">ປ້ອນຈຳນວນເຕັມ</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
-  <string name="formeditor_decimal_input">ທົດສະນິຍົມ (%1$d ຕຳແໜ່ງ)</string>
   <!-- Accessibility label of the ghost card that adds a question at the end of the web form. -->
-  <string name="formeditor_add_question_at_end_of_web_form">ເພີ່ມຄຳຖາມໃນທ້າຍແບບຟອມເວັບ</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
-  <string name="formeditor_answered_progress">ຕອບແລ້ວ 0 ຈາກ %1$d</string>
   <!-- Title of the web preview window. %1$s: form title. -->
-  <string name="formeditor_preview_title_web">ສະແດງຕົວຢ່າງ • %1$s • ເວັບ</string>
   <!-- Web preview button that zooms the map back out. -->
-  <string name="formeditor_reset_map_view">ຣີເຊັດມຸມມອງແຜນທີ່</string>
 
   <!-- Save as template. -->
   <string name="formeditor_save_template_needs_organization">ຍ້າຍແບບສຳຫຼວດນີ້ເຂົ້າໄປໃນອົງກອນ ເພື່ອບັນທຶກແບບຟອມຂອງມັນເປັນແມ່ແບບ.</string>
@@ -781,8 +755,6 @@
   <string name="formeditor_template_adds_map_layer">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຊັ້ນແຜນທີ່ໃໝ່ຂອງ %1$s ສຳລັບການສົ່ງຂໍ້ມູນ. ຄຳຖາມເລຂາຄະນິດທຳອິດກຳນົດຕຳແໜ່ງຂອງແຕ່ລະອົງປະກອບ.</string>
   <string name="formeditor_template_adds_data_table">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຕາຕະລາງຂໍ້ມູນໃໝ່ສຳລັບການສົ່ງຂໍ້ມູນ. ເພີ່ມຄຳຖາມຕຳແໜ່ງ, ເສັ້ນ ຫຼື ຮູບຫຼາຍແຈ ເພື່ອເກັບອົງປະກອບແຜນທີ່ແທນ.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_enable_web_confirm_title">ເປີດໃຊ້ໃນເວັບບໍ?</string>
-  <string name="formeditor_enable_web_confirm_message">ບາງປະເພດຄຳຖາມບໍ່ຮອງຮັບໃນເວັບ ແລະ ຈະບໍ່ສາມາດໃຊ້ໄດ້.</string>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>
     <string name="formeditor_strict_max">Strictly less than (&lt;)</string>

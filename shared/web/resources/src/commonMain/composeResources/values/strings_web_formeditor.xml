@@ -45,11 +45,8 @@
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">Has issues</string>
   <!-- Preview map button that zooms in to the selected feature. -->
-  <string name="formeditor_adjust_view">Adjust view</string>
   <!-- Preview map button that zooms back out. -->
-  <string name="formeditor_reset_view">Reset view</string>
   <!-- Subtitle of the data-collection screen in previews. -->
-  <string name="formeditor_collect_data">Collect data</string>
   <string name="formeditor_add_a_question">Add a question</string>
   <string name="formeditor_next">Next</string>
   <string name="formeditor_form_settings">Form settings</string>
@@ -116,10 +113,6 @@
     <item quantity="other">%1$d potential paths</item>
   </plurals>
   <!-- Flow summary for the web preview. %1$d: number of questions. -->
-  <plurals name="formeditor_flow_summary_web">
-    <item quantity="one">%1$d question • Web layout</item>
-    <item quantity="other">%1$d questions • Web layout</item>
-  </plurals>
   <!-- Badge counting the form's validation issues. -->
   <plurals name="formeditor_issue_count">
     <item quantity="one">%1$d issue</item>
@@ -443,7 +436,6 @@
   <string name="formeditor_language">Language</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">The generated XForms couldn't be loaded:\n%1$s</string>
-  <string name="formeditor_preview_web_description">Questions update live as you answer: conditional cards appear or disappear based on display logic.</string>
   <string name="formeditor_preview_mobile_description">Screens update live as you answer: conditional questions appear or disappear based on display logic.</string>
   <string name="formeditor_submission_passed_validation">Submission passed validation.</string>
   <!-- Heading of the list of screens the collector is going through. -->
@@ -476,7 +468,6 @@
   <string name="formeditor_button_label_help">Shown on buttons that start data collection for this form. Defaults to the form title.</string>
   <string name="formeditor_form_no_questions_yet">This form has no questions yet. Use "+" on the canvas to add one.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
-  <string name="formeditor_availability">Availability</string>
   <!-- Section heading: what happens to data when the form is submitted. -->
   <string name="formeditor_submissions">Submissions</string>
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
@@ -491,13 +482,6 @@
   <string name="formeditor_create_data_table_for_form">Create data table for form</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">Open %1$s</string>
-  <string name="formeditor_available_on_mobile">Available on mobile</string>
-  <string name="formeditor_available_on_web">Available on web</string>
-  <string name="formeditor_availability_mobile_on">Collectors can open this form in the mobile app.</string>
-  <string name="formeditor_availability_mobile_off">Hidden from collectors in the mobile app.</string>
-  <string name="formeditor_availability_web_on">Collectors can open this form in the web dashboard.</string>
-  <string name="formeditor_availability_web_off">Hidden from collectors in the web dashboard.</string>
-  <string name="formeditor_availability_none_warning">Collectors can't open this form anywhere until one of these is turned on.</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
   <string name="formeditor_when_form_submitted">When the form is submitted</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
@@ -608,26 +592,15 @@
   <string name="formeditor_save_to_summary_with_status">%1$s • Status: %2$s</string>
 
   <!-- Banner title when the form is switched off for the mobile app. -->
-  <string name="formeditor_not_available_on_mobile">Not available on mobile</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
-  <string name="formeditor_not_available_on_web">Not available on web</string>
-  <string name="formeditor_not_available_on_mobile_body">Collectors won't find this form in the mobile app. Enable it to offer it there (also in Form settings).</string>
-  <string name="formeditor_not_available_on_web_body">Collectors won't find this form in the web dashboard. Enable it to offer it there (also in Form settings).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
-  <string name="formeditor_enable_on_platform">Enable</string>
 
   <!-- Wireframe summary of a whole-number question's input. -->
-  <string name="formeditor_integer_input">Integer input</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
-  <string name="formeditor_decimal_input">Decimal (%1$d dp)</string>
   <!-- Accessibility label of the ghost card that adds a question at the end of the web form. -->
-  <string name="formeditor_add_question_at_end_of_web_form">Add a question at end of web form</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
-  <string name="formeditor_answered_progress">0 of %1$d answered</string>
   <!-- Title of the web preview window. %1$s: form title. -->
-  <string name="formeditor_preview_title_web">Preview • %1$s • Web</string>
   <!-- Web preview button that zooms the map back out. -->
-  <string name="formeditor_reset_map_view">Reset map view</string>
 
   <!-- Save as template. -->
   <string name="formeditor_save_template_needs_organization">Move this survey into an organization to save its forms as templates.</string>
@@ -810,8 +783,6 @@
   <!-- Toggle shown in web mode when web data collection is enabled. -->
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <!-- How to make the toggle available. %1$s: label of the "Find the map feature by" setting; %2$s: label of the "Selected on map" option. -->
-  <string name="formeditor_enable_web_confirm_title">Enable on web?</string>
-  <string name="formeditor_enable_web_confirm_message">Some question types aren&apos;t supported on web and will not be available.</string>
   <!-- Error: some questions use field types that can't be displayed in Google Earth. %1$d: number of such questions. -->
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>

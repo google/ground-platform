@@ -35,7 +35,6 @@ import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.library.FormTemplate
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -90,7 +89,6 @@ class ConfigureWizardSurveyDraftUseCase {
     current: SurveyEditorDraft,
     library: ResolvedLibrary,
     startMethod: WizardStartMethod,
-    effectiveMode: SurveyCollectionMode,
     mapFeatureSource: WizardMapFeatureSource,
     isGeometryTypeOverridden: Boolean = false,
     isEudrPlotsUnderFourHaConfirmed: Boolean = false,
@@ -106,7 +104,6 @@ class ConfigureWizardSurveyDraftUseCase {
         forms = current.forms,
         nextId = current.nextKeyId,
         seededFormKeys = previousSeededFormKeys,
-        effectiveMode = effectiveMode,
         mapFeatureSource = mapFeatureSource,
         startMethod = startMethod,
       )
@@ -178,7 +175,6 @@ class ConfigureWizardSurveyDraftUseCase {
       )
     state.forms = listOf(SurveyEditorForm(existingFormKey, seededForm)) + state.forms.drop(1)
     state.seededFormKeys = setOf(existingFormKey)
-    state.newlySeededFormKeys = state.newlySeededFormKeys + existingFormKey
     return templates.drop(1)
   }
 
@@ -231,7 +227,7 @@ class ConfigureWizardSurveyDraftUseCase {
       layerTitle,
       state.datasets,
       defaultGeomKind,
-      state.effectiveMode,
+      state.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM,
     )
   }
 
@@ -257,14 +253,9 @@ class ConfigureWizardSurveyDraftUseCase {
     if (state.forms.isEmpty()) {
       val formKey = state.newKey("f")
       val formId = FormIds.newFormId()
-      val formTitle =
-        when (state.effectiveMode) {
-          SurveyCollectionMode.VISUAL_CLASSIFICATION -> "Plot interpretation"
-          else -> state.current.details.title.ifBlank { "Site assessment" }
-        }
-      val baseForm = WizardStarterContent.form(formId, formTitle, state.effectiveMode)
+      val formTitle = state.current.details.title.ifBlank { "Site assessment" }
+      val baseForm = WizardStarterContent.form(formId, formTitle)
       state.forms = listOf(SurveyEditorForm(formKey, baseForm))
-      state.newlySeededFormKeys = state.newlySeededFormKeys + formKey
     }
     if (extraTemplates.isEmpty()) return
     var seeded =
@@ -273,7 +264,6 @@ class ConfigureWizardSurveyDraftUseCase {
       val (next, formKey) = SurveyFormTemplates.addTemplate(seeded, template)
       seeded = next
       state.seededFormKeys = state.seededFormKeys + formKey
-      state.newlySeededFormKeys = state.newlySeededFormKeys + formKey
     }
     state.forms = seeded.forms
     state.datasets = seeded.datasets
@@ -281,9 +271,7 @@ class ConfigureWizardSurveyDraftUseCase {
   }
 
   private fun configureFormsForLayer(state: DraftSyncState, activeLayer: EntityDataset) {
-    val usesUpdateMode =
-      state.mapFeatureSource == WizardMapFeatureSource.IMPORT_FILE ||
-        state.effectiveMode.defaultSaveToMode == SaveToMode.UPDATE
+    val usesUpdateMode = state.mapFeatureSource == WizardMapFeatureSource.IMPORT_FILE
 
     state.forms =
       state.forms.mapIndexed { index, entry ->
@@ -298,17 +286,11 @@ class ConfigureWizardSurveyDraftUseCase {
     usesUpdateMode: Boolean,
     activeLayer: EntityDataset,
   ): SurveyEditorForm {
-    val isNewlySeeded = entry.key in state.newlySeededFormKeys
-    var updatedForm =
-      if (isNewlySeeded) entry.form.copy(availability = state.effectiveMode.formAvailability)
-      else entry.form
+    var updatedForm = entry.form
     val needsInitialGeometry =
       isPrimary && !usesUpdateMode && state.startMethod == WizardStartMethod.FROM_SCRATCH
     if (needsInitialGeometry && !updatedForm.hasGeometry) {
       updatedForm = prependGeometryQuestion(state, updatedForm, activeLayer.geometryType)
-    }
-    if (isNewlySeeded && updatedForm.availability.includesWeb) {
-      updatedForm = widenWebGeometryCapture(updatedForm)
     }
     if (isPrimary) {
       updatedForm = configurePrimarySaveTo(updatedForm, usesUpdateMode, activeLayer)
@@ -340,24 +322,10 @@ class ConfigureWizardSurveyDraftUseCase {
         type = geomType,
         label = geomLabel,
         required = true,
-        capture =
-          if (form.availability.includesWeb) GeometryCapture.GPS_OR_MAP
-          else state.effectiveMode.defaultGeometryCapture,
+        capture = GeometryCapture.GPS_OR_MAP,
       )
     return form.copy(questions = listOf(geomQuestion) + form.questions)
   }
-
-  private fun widenWebGeometryCapture(form: EditorForm): EditorForm =
-    form.copy(
-      questions =
-        form.questions.map { q ->
-          if (q.type.isGeometry && q.capture == GeometryCapture.GPS_ONLY) {
-            q.copy(capture = GeometryCapture.GPS_OR_MAP)
-          } else {
-            q
-          }
-        }
-    )
 
   private fun configurePrimarySaveTo(
     form: EditorForm,
@@ -390,6 +358,7 @@ class ConfigureWizardSurveyDraftUseCase {
 
   private fun syncPrimaryLayerWithForm(state: DraftSyncState, activeLayer: EntityDataset) {
     val firstForm = state.forms.first()
+    val fieldCreationEnabled = state.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM
     state.datasets =
       state.datasets.map { d ->
         if (d.key != activeLayer.key) d
@@ -397,7 +366,7 @@ class ConfigureWizardSurveyDraftUseCase {
           FormDatasetLinks.syncedWithForm(
               d.copy(
                 linkedFormKey = firstForm.key,
-                fieldCreationEnabled = state.effectiveMode.defaultFieldCreationEnabled,
+                fieldCreationEnabled = fieldCreationEnabled,
               ),
               firstForm.form,
             )
@@ -412,7 +381,7 @@ class ConfigureWizardSurveyDraftUseCase {
           withMapped.copy(
             kind = DatasetKind.MAP_LAYER,
             linkedFormKey = null,
-            fieldCreationEnabled = state.effectiveMode.defaultFieldCreationEnabled,
+            fieldCreationEnabled = fieldCreationEnabled,
           )
         }
       }
@@ -425,12 +394,9 @@ class ConfigureWizardSurveyDraftUseCase {
     var forms: List<SurveyEditorForm>,
     var nextId: Int,
     var seededFormKeys: Set<String>,
-    val effectiveMode: SurveyCollectionMode,
     val mapFeatureSource: WizardMapFeatureSource,
     val startMethod: WizardStartMethod,
   ) {
-    var newlySeededFormKeys: Set<String> = emptySet()
-
     fun newKey(prefix: String): String = "$prefix${nextId++}"
   }
 }

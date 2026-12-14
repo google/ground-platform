@@ -45,11 +45,8 @@
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">Tiene problemas</string>
   <!-- Preview map button that zooms in to the selected feature. -->
-  <string name="formeditor_adjust_view">Ajustar vista</string>
   <!-- Preview map button that zooms back out. -->
-  <string name="formeditor_reset_view">Restablecer vista</string>
   <!-- Subtitle of the data-collection screen in previews. -->
-  <string name="formeditor_collect_data">Recopilar datos</string>
   <string name="formeditor_add_a_question">Añadir una pregunta</string>
   <string name="formeditor_next">Siguiente</string>
   <string name="formeditor_form_settings">Configuración del formulario</string>
@@ -116,10 +113,6 @@
     <item quantity="other">%1$d rutas posibles</item>
   </plurals>
   <!-- Flow summary for the web preview. %1$d: number of questions. -->
-  <plurals name="formeditor_flow_summary_web">
-    <item quantity="one">%1$d pregunta • Diseño web</item>
-    <item quantity="other">%1$d preguntas • Diseño web</item>
-  </plurals>
   <!-- Badge counting the form's validation issues. -->
   <plurals name="formeditor_issue_count">
     <item quantity="one">%1$d problema</item>
@@ -438,7 +431,6 @@
   <string name="formeditor_language">Idioma</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">No se pudo cargar el XForms generado:\n%1$s</string>
-  <string name="formeditor_preview_web_description">Las preguntas se actualizan en tiempo real mientras responde: las tarjetas condicionales aparecen o desaparecen según la lógica de visualización.</string>
   <string name="formeditor_preview_mobile_description">Las pantallas se actualizan en tiempo real mientras responde: las preguntas condicionales aparecen o desaparecen según la lógica de visualización.</string>
   <string name="formeditor_submission_passed_validation">El envío superó la validación.</string>
   <!-- Heading of the list of screens the collector is going through. -->
@@ -471,7 +463,6 @@
   <string name="formeditor_button_label_help">Se muestra en los botones que inician la recolección de datos para este formulario. De forma predeterminada, es el título del formulario.</string>
   <string name="formeditor_form_no_questions_yet">Este formulario todavía no tiene preguntas. Use "+" en el lienzo para añadir una.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
-  <string name="formeditor_availability">Disponibilidad</string>
   <!-- Section heading: what happens to data when the form is submitted. -->
   <string name="formeditor_submissions">Envíos</string>
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
@@ -486,13 +477,6 @@
   <string name="formeditor_create_data_table_for_form">Crear tabla de datos para el formulario</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">Abrir %1$s</string>
-  <string name="formeditor_available_on_mobile">Disponible en dispositivos móviles</string>
-  <string name="formeditor_available_on_web">Disponible en la web</string>
-  <string name="formeditor_availability_mobile_on">Los recolectores pueden abrir este formulario en la aplicación móvil.</string>
-  <string name="formeditor_availability_mobile_off">Oculto para los recolectores en la aplicación móvil.</string>
-  <string name="formeditor_availability_web_on">Los recolectores pueden abrir este formulario en el panel web.</string>
-  <string name="formeditor_availability_web_off">Oculto para los recolectores en el panel web.</string>
-  <string name="formeditor_availability_none_warning">Los recolectores no podrán abrir este formulario en ningún lugar hasta que active una de estas opciones.</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
   <string name="formeditor_when_form_submitted">Cuando se envía el formulario</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
@@ -603,26 +587,15 @@
   <string name="formeditor_save_to_summary_with_status">%1$s • Estado: %2$s</string>
 
   <!-- Banner title when the form is switched off for the mobile app. -->
-  <string name="formeditor_not_available_on_mobile">No disponible en dispositivos móviles</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
-  <string name="formeditor_not_available_on_web">No disponible en la web</string>
-  <string name="formeditor_not_available_on_mobile_body">Los recolectores no encontrarán este formulario en la aplicación móvil. Actívelo para ofrecerlo allí (también en Configuración del formulario).</string>
-  <string name="formeditor_not_available_on_web_body">Los recolectores no encontrarán este formulario en el panel web. Actívelo para ofrecerlo allí (también en Configuración del formulario).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
-  <string name="formeditor_enable_on_platform">Activar</string>
 
   <!-- Wireframe summary of a whole-number question's input. -->
-  <string name="formeditor_integer_input">Número entero</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
-  <string name="formeditor_decimal_input">Decimal (%1$d dec.)</string>
   <!-- Accessibility label of the ghost card that adds a question at the end of the web form. -->
-  <string name="formeditor_add_question_at_end_of_web_form">Añadir una pregunta al final del formulario web</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
-  <string name="formeditor_answered_progress">0 de %1$d respondidas</string>
   <!-- Title of the web preview window. %1$s: form title. -->
-  <string name="formeditor_preview_title_web">Vista previa • %1$s • Web</string>
   <!-- Web preview button that zooms the map back out. -->
-  <string name="formeditor_reset_map_view">Restablecer vista del mapa</string>
 
   <!-- Save as template. -->
   <string name="formeditor_save_template_needs_organization">Mueva esta encuesta a una organización para guardar sus formularios como plantillas.</string>
@@ -803,8 +776,6 @@
   <string name="formeditor_template_adds_map_layer">Las encuestas que añadan esta plantilla obtienen una nueva capa de mapa de %1$s para sus envíos. La primera pregunta de geometría ubica cada elemento.</string>
   <string name="formeditor_template_adds_data_table">Las encuestas que añadan esta plantilla obtienen una nueva tabla de datos para sus envíos. Añada una pregunta de ubicación, línea o polígono para recopilar elementos del mapa.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_enable_web_confirm_title">¿Habilitar en la web?</string>
-  <string name="formeditor_enable_web_confirm_message">Algunos tipos de preguntas no se admiten en la web y no estarán disponibles.</string>
     <string name="formeditor_optional">Opcional</string>
     <string name="formeditor_strict_min">Estrictamente mayor que (&gt;)</string>
     <string name="formeditor_strict_max">Estrictamente menor que (&lt;)</string>

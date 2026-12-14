@@ -57,11 +57,6 @@ import org.openforis.collectone.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.app.ui.map.SurveyMapCameraController
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
-import org.openforis.collectone.web.ui.common.WebFormPanelWidth
-import org.openforis.collectone.web.ui.datacollection.WebCollectDataMenuButton
-import org.openforis.collectone.web.ui.datacollection.WebMapDrawingHost
-import org.openforis.collectone.web.ui.datacollection.snappedToFirstDraftVertex
-import org.openforis.collectone.web.ui.datacollection.webDataCollectionFormTitle
 
 private val DashboardDetailsCardWidth = 320.dp
 
@@ -83,10 +78,8 @@ private val DashboardBasemapPreviewSize = 64.dp
 internal fun DashboardMapArea(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
-  drawingHost: WebMapDrawingHost,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
-  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val dashboard = uiState.dashboard
@@ -94,28 +87,23 @@ internal fun DashboardMapArea(
   val mapUiState = uiState.map
   val selectedEntity = dataCollectionUiState.selectedEntity
   val selectedSubmission = dataCollectionUiState.selectedSubmission
-  val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
-  // The data tables are hidden while a data collection form is open.
-  val hasTables = !isFormOpen && dashboard.survey.entities.isNotEmpty()
+  val hasTables = dashboard.survey.entities.isNotEmpty()
   var lastFramedSelectionEpoch by remember { mutableStateOf(-1L) }
   val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = actions.map)
 
   val (layerSummary, summaryLayer) = rememberSelectedLayerDetails(dashboard)
   val hasDetails = selectedEntity != null || selectedSubmission != null || layerSummary != null
-  val hasRightPanel = isFormOpen || hasDetails
   val isDetailsExpanded = dashboard.layout.isDetailsPanelExpanded
-  val isRightPanelExpanded = isDetailsExpanded && hasRightPanel
-  val rightCardInset by rememberRightCardInset(isRightPanelExpanded, isFormOpen)
+  val isRightPanelExpanded = isDetailsExpanded && hasDetails
+  val rightCardInset by rememberRightCardInset(isRightPanelExpanded)
 
   DashboardMapStage(
     uiState = uiState,
     actions = actions,
-    drawingHost = drawingHost,
     cards =
       DashboardStageCards(
         entityDetailsCard = entityDetailsCard,
         submissionDetailsCard = submissionDetailsCard,
-        dataCollectionCard = dataCollectionCard,
       ),
     mapCamera = mapCamera,
     panels =
@@ -124,7 +112,6 @@ internal fun DashboardMapArea(
         summaryLayer = summaryLayer,
         hasDetails = hasDetails,
         hasTables = hasTables,
-        hasRightPanel = hasRightPanel,
         isRightPanelExpanded = isRightPanelExpanded,
         rightCardInset = rightCardInset,
       ),
@@ -137,7 +124,6 @@ internal fun DashboardMapArea(
 private data class DashboardStageCards(
   val entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   val submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
-  val dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
 )
 
 private data class DashboardStagePanels(
@@ -145,7 +131,6 @@ private data class DashboardStagePanels(
   val summaryLayer: MapLayerItem?,
   val hasDetails: Boolean,
   val hasTables: Boolean,
-  val hasRightPanel: Boolean,
   val isRightPanelExpanded: Boolean,
   val rightCardInset: Dp,
 )
@@ -154,7 +139,6 @@ private data class DashboardStagePanels(
 private fun DashboardMapStage(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
-  drawingHost: WebMapDrawingHost,
   cards: DashboardStageCards,
   mapCamera: SurveyMapCameraController,
   panels: DashboardStagePanels,
@@ -192,25 +176,6 @@ private fun DashboardMapStage(
       modifier = Modifier.fillMaxSize(),
       collapseSheetOnBackgroundTap = false,
       followsMousePointer = true,
-      draftGeometry = drawingHost.draftGeometry,
-      formGeometries =
-        drawingHost.settledFormGeometries(uiState.dataCollection.openForm.formGeometryOverlays),
-      onDrawingTap =
-        if (drawingHost.isDrawing) {
-          { at, draftVertexIndex ->
-            actions.formMap.addDrawingVertex(
-              snappedToFirstDraftVertex(drawingHost.draftGeometry, at, draftVertexIndex)
-            )
-          }
-        } else {
-          null
-        },
-      onFormGeometryTap =
-        if (uiState.dataCollection.isDataCollectionFormOpen) {
-          { path -> actions.formMap.focusFormQuestion(path) }
-        } else {
-          null
-        },
     )
 
     DashboardMapLeftOverlays(
@@ -219,7 +184,7 @@ private fun DashboardMapStage(
       layerSummary = panels.layerSummary,
       summaryLayer = panels.summaryLayer,
       hasTables = panels.hasTables,
-      hasRightPanel = panels.hasRightPanel,
+      hasDetails = panels.hasDetails,
       rightCardInset = panels.rightCardInset,
       expandedTableHeight = expandedTableHeight,
     )
@@ -229,7 +194,6 @@ private fun DashboardMapStage(
       actions = actions,
       entityDetailsCard = cards.entityDetailsCard,
       submissionDetailsCard = cards.submissionDetailsCard,
-      dataCollectionCard = cards.dataCollectionCard,
       layerSummary = panels.layerSummary,
       summaryLayer = panels.summaryLayer,
       hasDetails = panels.hasDetails,
@@ -269,15 +233,9 @@ private fun rememberSelectedLayerDetails(
 
 @Composable
 private fun rememberRightCardInset(
-  isRightPanelExpanded: Boolean,
-  isFormOpen: Boolean,
+  isRightPanelExpanded: Boolean
 ): androidx.compose.runtime.State<Dp> {
-  val rightCardWidth =
-    when {
-      !isRightPanelExpanded -> 0.dp
-      isFormOpen -> WebFormPanelWidth
-      else -> DashboardDetailsCardWidth
-    }
+  val rightCardWidth = if (isRightPanelExpanded) DashboardDetailsCardWidth else 0.dp
   return animateDpAsState(
     targetValue = if (rightCardWidth > 0.dp) rightCardWidth + DashboardOverlayMargin else 0.dp,
     animationSpec =
@@ -303,7 +261,6 @@ private fun DashboardMapFramingEffects(
   val selectedEntity = dataCollectionUiState.selectedEntity
   val isTableExpanded = layout.isDashboardTableExpanded
   val isDetailsExpanded = layout.isDetailsPanelExpanded
-  val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
   // Fit a newly selected entity into the part of the map not covered by the floating card or the
   // bottom sheet. Expanding or collapsing a panel re-centers without zooming. Records without
   // geometry open the card without moving the map.
@@ -312,7 +269,6 @@ private fun DashboardMapFramingEffects(
     mapUiState.selection.entitySelectionEpoch,
     isTableExpanded,
     isDetailsExpanded,
-    isFormOpen,
   ) {
     val entity = selectedEntity ?: return@LaunchedEffect
     if (!entity.hasGeometry) return@LaunchedEffect
@@ -328,11 +284,8 @@ private fun DashboardMapFramingEffects(
     actions.map.recenterMapOnEntity(entity, targetScreenY)
 
     val rightPanel =
-      when {
-        !isRightPanelExpanded -> DashboardOverlayMargin
-        isFormOpen -> WebFormPanelWidth + DashboardOverlayMargin * 2
-        else -> DashboardDetailsCardWidth + DashboardOverlayMargin * 2
-      }
+      if (isRightPanelExpanded) DashboardDetailsCardWidth + DashboardOverlayMargin * 2
+      else DashboardOverlayMargin
     val bounds = EntityGeometry.bounds(entity) ?: return@LaunchedEffect
     mapCamera.run {
       val insets = framingInsets(it.viewportSize, bottom = bottomPanelHeight, right = rightPanel)
@@ -341,20 +294,6 @@ private fun DashboardMapFramingEffects(
       } else {
         it.centerOn(bounds.center, insets)
       }
-    }
-  }
-
-  // Zoom to fit from a geometry question card: centre the geometry in the part of the map not
-  // covered by the form panel or the bottom sheet, the way a selected feature is framed.
-  val framingRequest = uiState.formMap.framingRequest
-  LaunchedEffect(framingRequest) {
-    val request = framingRequest ?: return@LaunchedEffect
-    val rightPanel =
-      if (isFormOpen && isDetailsExpanded) WebFormPanelWidth + DashboardOverlayMargin * 2
-      else DashboardOverlayMargin
-    mapCamera.run {
-      val insets = framingInsets(it.viewportSize, bottom = bottomPanelHeight, right = rightPanel)
-      it.fitBounds(request.bounds, insets, maxZoom = request.maxZoom)
     }
   }
 }
@@ -366,7 +305,7 @@ private fun DashboardMapLeftOverlays(
   layerSummary: DashboardLayerSummary?,
   summaryLayer: MapLayerItem?,
   hasTables: Boolean,
-  hasRightPanel: Boolean,
+  hasDetails: Boolean,
   rightCardInset: Dp,
   expandedTableHeight: Dp,
 ) {
@@ -374,7 +313,6 @@ private fun DashboardMapLeftOverlays(
   val dataCollectionUiState = uiState.dataCollection
   val layout = uiState.dashboard.layout
   val isDetailsExpanded = layout.isDetailsPanelExpanded
-  val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
   // The part of the map left of the floating card.
   Box(modifier = Modifier.fillMaxSize().padding(end = rightCardInset)) {
     // Basemap preview card in the top-left corner, with the cluster callout (if any) below it.
@@ -395,8 +333,7 @@ private fun DashboardMapLeftOverlays(
     }
 
     DashboardDockedRightPanelPill(
-      visible = !isDetailsExpanded && hasRightPanel,
-      isFormOpen = isFormOpen,
+      visible = !isDetailsExpanded && hasDetails,
       dataCollectionUiState = dataCollectionUiState,
       layerSummary = layerSummary,
       summaryLayer = summaryLayer,
@@ -404,14 +341,11 @@ private fun DashboardMapLeftOverlays(
       modifier = Modifier.align(Alignment.TopEnd),
     )
 
-    // The scale bar and the Collect data `+` FAB (outside data collection mode) sit on top of the
-    // bottom data tables so they stay visible when open.
+    // The scale bar sits on top of the bottom data tables so it stays visible when open.
     Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
       DashboardMapBottomOverlays(
         uiState = uiState,
-        actions = actions,
         hasTables = hasTables,
-        isFormOpen = isFormOpen,
       )
       DashboardBottomSheetSlot(
         hasTables = hasTables,
@@ -430,7 +364,6 @@ private fun DashboardMapLeftOverlays(
 @Composable
 private fun DashboardDockedRightPanelPill(
   visible: Boolean,
-  isFormOpen: Boolean,
   dataCollectionUiState: org.openforis.collectone.app.ui.datacollection.DataCollectionUiState,
   layerSummary: DashboardLayerSummary?,
   summaryLayer: MapLayerItem?,
@@ -445,14 +378,7 @@ private fun DashboardDockedRightPanelPill(
     exit = fadeOut(),
     modifier = modifier,
   ) {
-    if (isFormOpen) {
-      CollapsedFormPill(
-        title = webDataCollectionFormTitle(dataCollectionUiState),
-        onExpand = { actions.dashboard.expandDetailsPanel() },
-        onClose = actions.requestCloseForm,
-        modifier = Modifier.padding(DashboardOverlayMargin),
-      )
-    } else if (selectedEntity == null && selectedSubmission == null && layerSummary != null) {
+    if (selectedEntity == null && selectedSubmission == null && layerSummary != null) {
       CollapsedLayerDetailsPill(
         title = layerSummary.title,
         layer = summaryLayer,
@@ -484,7 +410,6 @@ private fun DashboardRightFloatingCards(
   actions: WebDashboardActions,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
-  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
   layerSummary: DashboardLayerSummary?,
   summaryLayer: MapLayerItem?,
   hasDetails: Boolean,
@@ -493,7 +418,6 @@ private fun DashboardRightFloatingCards(
 ) {
   val dataCollectionUiState = uiState.dataCollection
   val isDetailsExpanded = uiState.dashboard.layout.isDetailsPanelExpanded
-  val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
   val selectedEntity = dataCollectionUiState.selectedEntity
   val selectedSubmission = dataCollectionUiState.selectedSubmission
   val cardModifier =
@@ -501,24 +425,8 @@ private fun DashboardRightFloatingCards(
       .width(DashboardDetailsCardWidth)
       .heightIn(max = cardMaxHeight)
       .testTag(DASHBOARD_RIGHT_CARD_TAG)
-  // An open form takes over the right-hand panel from the details card until it is submitted or
-  // closed; opening the bottom data table docks it into a compact pill without losing answers.
   AnimatedVisibility(
-    visible = isFormOpen && isDetailsExpanded,
-    enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(),
-    exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut(),
-    modifier = modifier,
-  ) {
-    dataCollectionCard(
-      { actions.dashboard.collapseDetailsPanel() },
-      Modifier.padding(DashboardOverlayMargin)
-        .width(WebFormPanelWidth)
-        .heightIn(max = cardMaxHeight)
-        .testTag(DASHBOARD_RIGHT_CARD_TAG),
-    )
-  }
-  AnimatedVisibility(
-    visible = !isFormOpen && isDetailsExpanded && hasDetails,
+    visible = isDetailsExpanded && hasDetails,
     enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(),
     exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut(),
     modifier = modifier,
@@ -550,15 +458,12 @@ private fun DashboardRightFloatingCards(
 }
 
 /**
- * Bottom map overlays resting above the docked/expanded bottom sheet: the scale bar on the left,
- * and the Collect data `+` FAB (hidden in data collection mode).
+ * Bottom map overlays resting above the docked/expanded bottom sheet: the scale bar on the left.
  */
 @Composable
 private fun DashboardMapBottomOverlays(
   uiState: WebDashboardUiState,
-  actions: WebDashboardActions,
   hasTables: Boolean,
-  isFormOpen: Boolean,
 ) {
   Box(
     modifier =
@@ -575,13 +480,5 @@ private fun DashboardMapBottomOverlays(
       isSatellite = uiState.mapImagery.selectedBasemapType == BasemapType.SATELLITE,
       modifier = Modifier.align(Alignment.BottomStart),
     )
-    if (uiState.canCollectData && !isFormOpen) {
-      WebCollectDataMenuButton(
-        uiState = uiState.dataCollection,
-        actions = actions.dataCollection,
-        onManageForms = actions.onManageForms,
-        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
-      )
-    }
   }
 }

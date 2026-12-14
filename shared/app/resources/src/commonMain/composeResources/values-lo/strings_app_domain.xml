@@ -158,8 +158,6 @@
   <!-- Shape of a sample plot. -->
   <!-- How sub-plot sample points are placed within a plot. -->
   <!-- Device to preview a form on. -->
-  <string name="domain_form_preview_target_mobile">ມືຖື</string>
-  <string name="domain_form_preview_target_web">ເວັບ</string>
   <!-- Question type in the form editor. -->
   <string name="domain_editor_question_type_text">ຂໍ້ຄວາມສັ້ນ</string>
   <string name="domain_editor_question_type_long_text">ຫຍໍ້ໜ້າ</string>

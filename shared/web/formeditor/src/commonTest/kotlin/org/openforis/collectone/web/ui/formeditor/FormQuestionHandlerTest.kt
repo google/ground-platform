@@ -19,13 +19,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 
@@ -156,7 +154,6 @@ class FormQuestionHandlerTest {
           formId = "f",
           title = "Form",
           questions = listOf(q1, q2),
-          availability = FormAvailability.MOBILE,
         )
       )
 
@@ -174,14 +171,6 @@ class FormQuestionHandlerTest {
     assertEquals("3", vm.editor.uiState.value.form.find("q1")?.validation?.min)
     vm.questions.updateValidation("q1") { it.copy(min = "") }
     assertNull(vm.editor.uiState.value.form.find("q1")?.validation)
-
-    // Web preview compatibility helper enables web availability cleanly even with GPS-only
-    // geometry.
-    vm.editor.selectPreviewTarget(FormPreviewTarget.WEB)
-    assertFalse(vm.editor.uiState.value.form.availability.includesWeb)
-    vm.editor.enableOnPreviewTarget()
-    assertTrue(vm.editor.uiState.value.form.availability.includesWeb)
-    assertTrue(vm.editor.uiState.value.issues.isEmpty())
 
     vm.editor.clearUndoRedo()
     assertFalse(vm.editor.uiState.value.canUndo)

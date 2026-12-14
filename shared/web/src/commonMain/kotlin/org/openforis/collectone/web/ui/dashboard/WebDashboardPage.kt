@@ -41,20 +41,14 @@ import org.openforis.collectone.app.ui.datacollection.EntityQrCodeModalDialog
 import org.openforis.collectone.app.ui.datacollection.PdfExportMessageSnackbar
 import org.openforis.collectone.app.ui.datacollection.SharePdfToAppModalDialog
 import org.openforis.collectone.app.ui.datacollection.SurveyMainMap
-import org.openforis.collectone.app.ui.datacollection.form.CollectorConsentModalDialog
 import org.openforis.collectone.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
 import org.openforis.collectone.app.ui.map.BasemapPreviewCard
 import org.openforis.collectone.app.ui.map.LayersControlDialog
 import org.openforis.collectone.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.web.ui.common.SidePanelSeparatorWidth
-import org.openforis.collectone.web.ui.datacollection.WebDataCollectionCard
 import org.openforis.collectone.web.ui.datacollection.WebEntityDetailsCard
-import org.openforis.collectone.web.ui.datacollection.WebMapDrawingHost
 
-/** Wide enough for the consent dialog's two buttons to share a row, within Material 3's limit. */
-private val WebConsentDialogMaxWidth = 480.dp
-
-/** Test tag of the dashboard's floating details or data collection card. */
+/** Test tag of the dashboard's floating details card. */
 internal const val DASHBOARD_RIGHT_CARD_TAG = "dashboard-right-card"
 
 /**
@@ -81,12 +75,10 @@ internal const val DASHBOARD_RIGHT_CARD_TAG = "dashboard-right-card"
 internal fun WebDashboardPage(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
-  drawingHost: WebMapDrawingHost,
   toolbar: @Composable () -> Unit,
   featureList: @Composable (Modifier) -> Unit,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
-  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
 ) {
   val dashboard = uiState.dashboard
   val isSidePanelExpanded = dashboard.layout.isSidePanelExpanded
@@ -128,10 +120,8 @@ internal fun WebDashboardPage(
           DashboardMapArea(
             uiState = uiState,
             actions = actions,
-            drawingHost = drawingHost,
             entityDetailsCard = entityDetailsCard,
             submissionDetailsCard = submissionDetailsCard,
-            dataCollectionCard = dataCollectionCard,
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
         }
@@ -153,7 +143,6 @@ internal fun WebDashboardPage(
  */
 @Composable
 private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: WebDashboardActions) {
-  val dataCollection = uiState.dataCollection
   val activeQrEntity = uiState.recordSharing.activeQrCodeEntity
   val activePdfSheet = uiState.recordSharing.activeSharedPdfSheet
   if (uiState.map.isLayersSheetOpen) {
@@ -175,13 +164,6 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
       uiState = uiState.recordSharing,
       actions = actions.recordSharing,
       sheet = activePdfSheet,
-    )
-  }
-  if (dataCollection.survey.pendingCollectorConsent != null) {
-    CollectorConsentModalDialog(
-      uiState = dataCollection.survey,
-      actions = actions.dataCollection,
-      maxWidth = WebConsentDialogMaxWidth,
     )
   }
   PdfExportMessageSnackbar(

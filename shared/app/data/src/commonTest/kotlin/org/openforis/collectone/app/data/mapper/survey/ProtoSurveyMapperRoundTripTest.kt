@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.client.places.staticimages.MapboxStaticImages
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -75,7 +74,6 @@ class ProtoSurveyMapperRoundTripTest {
         questionCount = 12,
         ctaLabel = "Visit plot",
         requiresEntity = true,
-        availability = FormAvailability.MOBILE,
         // Derived on read from the target dataset of a Form that requires a map feature.
         hasEntitySelectQuestion = true,
       )

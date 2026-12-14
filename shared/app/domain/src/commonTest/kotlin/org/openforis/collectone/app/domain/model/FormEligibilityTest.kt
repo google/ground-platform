@@ -23,7 +23,6 @@ class FormEligibilityTest {
   private fun form(
     id: String,
     targetDatasetId: String,
-    availability: FormAvailability = FormAvailability.BOTH,
     hasEntitySelectQuestion: Boolean = true,
   ) =
     FormPreviewItem(
@@ -35,7 +34,6 @@ class FormEligibilityTest {
       targetDatasetName = targetDatasetId,
       questionCount = 1,
       ctaLabel = "",
-      availability = availability,
       hasEntitySelectQuestion = hasEntitySelectQuestion,
     )
 
@@ -92,28 +90,14 @@ class FormEligibilityTest {
   }
 
   @Test
-  fun recordingDataAbout_onMobile_isEveryMobileFormTargetingTheDataset() {
+  fun recordingDataAbout_returnsEveryFormTargetingTheDataset() {
     val forms =
       listOf(
         form("visit", "parcels", hasEntitySelectQuestion = false),
-        form("web-only", "parcels", FormAvailability.WEB),
         form("plot-check", "plots"),
         form("field-log", targetDatasetId = ""),
       )
 
-    assertEquals(listOf("visit"), forms.recordingDataAbout(parcel, onWeb = false).map { it.id })
-  }
-
-  @Test
-  fun recordingDataAbout_onTheWeb_alsoNeedsTheFormToAskForTheFeature() {
-    val forms =
-      listOf(
-        form("visit", "parcels"),
-        form("no-select", "parcels", hasEntitySelectQuestion = false),
-        form("mobile-only", "parcels", FormAvailability.MOBILE),
-        form("plot-check", "plots"),
-      )
-
-    assertEquals(listOf("visit"), forms.recordingDataAbout(parcel, onWeb = true).map { it.id })
+    assertEquals(listOf("visit"), forms.recordingDataAbout(parcel).map { it.id })
   }
 }

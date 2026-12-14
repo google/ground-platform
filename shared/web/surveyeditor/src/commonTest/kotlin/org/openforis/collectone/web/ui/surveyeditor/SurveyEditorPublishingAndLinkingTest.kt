@@ -205,20 +205,6 @@ class SurveyEditorPublishingAndLinkingTest {
   }
 
   @Test
-  fun canPublish_allowsGpsOnlyGeometryOnWeb() {
-    val state = surveyEditorViewModel()
-    val entry = state.ui.forms.first { state.formEditor(it.key).ui.form.hasGeometry }
-    state.publish()
-    state
-      .formEditor(entry.key)
-      .editor
-      .updateAvailability(state.formEditor(entry.key).ui.form.availability.withWeb(true))
-    assertTrue(state.formEditor(entry.key).ui.issues.isEmpty())
-    assertTrue(state.ui.hasUnpublishedChanges)
-    assertTrue(state.ui.canPublish)
-  }
-
-  @Test
   fun setFormSaveToMode_update_deletesEmptyLinkedDataset() {
     val state = surveyEditorViewModel()
     state.addForm()

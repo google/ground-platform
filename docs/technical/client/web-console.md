@@ -300,60 +300,11 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     (`SubmissionFullDetailsCard`) shows it in the tab in a document-style view
     with photo previews (upright EXIF-oriented thumbnails with a lightbox, via
     `MediaFieldPreview`). Opening the bottom data table docks the right-hand
-    panel (details card or open form) into its top-right pill, and expanding
-    the right-hand panel docks the bottom data table, so only one of the two
-    is visible at a time. The docked data table bar and the other map overlays stay left of
-    the card and follow its edge as it opens and closes, so the card (or an
-    open form) can run the map's full height.
--   **Data collection on web** (`ui/datacollection/WebDataCollectionCard.kt`): The mobile entry
-    points are adapted to the web paradigm. **Collect data**
-    (`WebCollectDataMenuButton`, the counterpart of the mobile `+` FAB) floats
-    at the bottom-center of the map (above the bottom sheet) and lists the
-    survey's forms; a feature's card has the same **Collect data** buttons as
-    the mobile sheet.
-    Either opens the form in the right-hand panel, in place of the details
-    card, using the compact layout (`shared/ui` `CompactFormRunner`): every
-    question is a collapsible card stacked vertically, with an icon at the left
-    showing whether it is answered (✓), skipped (⊘), pending (○), or needs
-    attention (!). The cards render at the compact density
-    (`FormDensity.COMPACT`), which keeps the mobile widgets as they are except
-    that numeric questions and range sliders have no stepper buttons and text
-    fields are slightly shorter. All cards start expanded; a card collapses on its own once
-    its question is answered (once focus leaves it, for typed answers) or
-    skipped, and can be re-opened at any time. Optional questions have a
-    **Skip** action, the header shows `n of m answered` with **Expand all** /
-    **Collapse all**, and **Submit** in the footer runs the same validation and
-    submission flow as mobile; the mobile wizard's "Review & Submit" step is
-    not shown as a card and is not counted in the progress. A form opened from
-    the toolbar that needs a target feature first shows a picker: click a
-    matching feature on the map, in the left-hand list, or in the picker's own
-    searchable list; the questions then appear and the target step is left out
-    of the stack. There is no field GPS in a browser, so every geometry question
-    (`geopoint`, `geotrace`, `geoshape`, "GPS only" or not) is answered by
-    drawing on the main map (`shared/web`'s `ui/datacollection/WebMapDrawingHost.kt`
-    and `WebDataCollectionMapController.kt`): **Draw on map**
-    in the question's card routes map clicks to it
-    (`WebDataCollectionMapController.drawingHost`, the `CompactMapDrawingHost`), the
-    card shows the instruction and the progress with **Done**, **Undo**, and
-    **Cancel** (which puts back what the question held before), the map shows a
-    crosshair cursor, and the in-progress vertices, line, or polygon are drawn above
-    the map features in the draft style (`SurveyMapContent.draftGeometry`).
-    One click places a point; lines and polygons collect vertices until
-    **Done**. **Submit** is held back while a drawing is unfinished (an open
-    polygon, or too few vertices): nothing is submitted or discarded, drawing
-    goes on, and the question's card scrolls into view with a message asking to
-    finish or cancel the drawing (`unfinishedMapDrawing` in `shared/ui`); a
-    finished drawing is submitted as if **Done** had been clicked. While drawing, clicks on features add vertices instead of
-    selecting them. Every geometry answer the open form already holds stays on
-    the map in a settled "in-flow" style (`WebDataCollectionMapController.formGeometries`:
-    same amber hue as the draft but solid outlines, light fill, white vertex
-    discs, and a chip with the question title); clicking one of them, or its
-    chip, scrolls the panel to that question and highlights its card for a
-    moment (`WebFormMapActions.focusFormQuestion` → the runner's
-    `focusRequest`). Each geometry card also has a **Zoom to fit** button (any
-    kind: point, line, or polygon) that centres that question's geometry in the
-    visible part of the map, clear of the form panel and the table
-    (`WebFormMapUiState.framingRequest`).
+    details card into its top-right pill, and expanding the right-hand panel
+    docks the bottom data table, so only one of the two is visible at a time.
+    The docked data table bar and the other map overlays stay left of the card
+    and follow its edge as it opens and closes, so the card can run the map's
+    full height.
 -   **Media capture on web** (`ui/common/MediaCapture.kt`,
     `shared/app/ui-common/src/wasmJsMain/resources/media-capture-bridge.js`): Photo
     questions use the shared `MediaCaptureWidget` with
@@ -603,7 +554,7 @@ Selecting a Form opens the visual Form editor in `ui/formeditor/`
 (`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, the flow canvas in
 `canvas/`, the question, section, and Form properties in `properties/`, the
 choices editor in `choices/`, `FormPreviewOverlay.kt`, the save-to logic in
-`saveto/`, the Web layout in `webpreview/`, and concept linking in `concepts/`); its models
+`saveto/`, and concept linking in `concepts/`); its models
 are pure Kotlin in `domain/model/editor/` (`EditorForm.kt`, `EditorQuestion.kt`, `FormIds.kt`), its validation
 rules in `domain/validation/rules/` (`ValidationRules.kt`), and its XForms generator in
 `domain/exporter/xforms/` (`EditorXFormsGenerator.kt`). The screens take `(uiState: FormEditorUiState, actions: FormEditorActions)` (plus
@@ -615,7 +566,7 @@ over the survey draft (and caches until the survey changes). Edits to a Form's
 questions are written back into the draft, and the ViewModels keep the Form's
 linked Map layer or Data table in step with its questions (`FormDatasetLinks`).
 `FormEditorUiState` holds only plain immutable values—selection, active
-language, preview target, undo/redo stacks, and XML viewer / Advanced-section
+language, undo/redo stacks, and XML viewer / Advanced-section
 toggles (enforced by `StateOwnershipArchitectureTest.uiStatesHoldNoViewModels`);
 the live preview runner is kept separately on
 `FormPreviewViewModel.previewController` (`StateFlow<FormRunnerViewModel?>`).
@@ -654,14 +605,7 @@ opens a portable library template for an organization's **Templates** tab:
     (`GeometryCapture`): **GPS only** (the default; no body `appearance`, so
     the shared form runner locks the answer to the device's GPS fix or walk)
     or **GPS or draw on map** (`appearance="placement-map"`, letting
-    collectors place or draw the geometry on the map as well). The web
-    dashboard can only draw on the map, so a Form that is **Available on web**
-    with a GPS-only geometry question is invalid: the validator emits a
-    per-question error, the question's Capture field and the **Available on
-    web** row in Form settings explain it, and the web canvas shows an error
-    banner. **Fix all** (`makeGeometryQuestionsWebCompatible`) switches every
-    GPS-only question to **GPS or draw on map**. Like other issues, this blocks
-    publishing until it's resolved.
+    collectors place or draw the geometry on the map as well).
 -   **Media questions**: The **Photo** question type
     (`EditorQuestionType.isMedia`) binds to XForms `binary` and renders as an
     `<upload mediatype="image/*">` control. Each photo
@@ -679,45 +623,16 @@ opens a portable library template for an organization's **Templates** tab:
     buttons on the selected card also move it one step.
 -   **XForms XML**: Shows the generated ODK-compatible XForms and confirms it
     parses with the Collect One form engine.
--   **Mobile / Web toggle**: The toolbar's segmented toggle switches the
-    canvas between the mobile flow above and the **Web** layout
-    (`webpreview/WebLayoutCanvasPanel.kt`): the Form as collectors see it in the web dashboard's
-    right-hand panel, i.e. a read-only stack of the compact question cards at
-    the same compact density as the live web form (no numeric steppers,
-    slightly shorter text fields), rebuilt from the generated XForms on every
-    edit. Geometry questions render
-    as the dashboard's "draw on the map" request cards
-    (`CompactGeometryInput.MapDrawing`). Clicking a card selects
-    that question in the properties panel (the selected card is outlined);
-    clicking the empty canvas selects the Form.
 -   **Preview flow**: Runs the generated Form in a device frame with the shared
-    `MobileFormRunner`, or, with **Web** selected, in a browser-like frame with
-    the interactive compact layout in the right-hand panel. The side panel
-    lists the current path, which updates as display logic changes.
+    `MobileFormRunner`. The side panel lists the current path, which updates as
+    display logic changes.
 -   **Form properties**: Click `Start`, `Review & submit`, or empty canvas
     (or **Form settings** in the toolbar) to edit the Form itself.
-    **Availability** has two switches, **Available on mobile** and **Available
-    on web**, for where collectors can open the Form from that platform's data
-    collection entry points; each row's caption spells out the effect
-    ("Collectors can open this form in the web dashboard" / "Hidden from
-    collectors in the mobile app"). New Forms start mobile-only
-    (`FormAvailability.MOBILE` in `domain/model/FormModels.kt`); turn on
-    **Available on web** to offer the Form in the web dashboard too. Turning both availability switches off is allowed and
-    shows a warning.
     When a Form originated from a library template that has newer updates,
     `TemplateUpdateReviewCard` (`templateUpdateDiff`) lets the author review and
     apply the diff; library templates opened from an organization's
     **Templates** tab run in portable mode (`isTemplate`), hiding
-    survey-specific submission datasets and template actions. While the Form is
-    off for the platform the canvas is previewing, a
-    **Not available on …** banner appears above the canvas with an **Enable**
-    action, and the preview area is greyed out and non-interactive.
-    On the dashboard, the **Collect data** menu and the feature cards' buttons
-    only list forms available on web; the mobile `+` FAB sheet and bottom-sheet
-    buttons only list forms available on mobile
-    (`DataCollectionUiState.webForms` / `mobileForms`). The choice is applied to
-    the running survey's forms by form ID from the saved editor draft, like Map
-    layer styles. The **Advanced**
+    survey-specific submission datasets and template actions. The **Advanced**
     section at the bottom holds the Form's save-to logic
     (`domain/model/editor/FormSaveToModels.kt`, `saveto/FormSaveToEditor.kt`). Advanced sections start
     collapsed (or open when customized or invalid). Expanding or collapsing one

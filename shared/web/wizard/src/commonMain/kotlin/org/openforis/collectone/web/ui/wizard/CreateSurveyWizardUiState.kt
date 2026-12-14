@@ -23,7 +23,6 @@ import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -108,9 +107,7 @@ data class CreateSurveyWizardUiState(
 
   /** Whether Step 3 (`Survey area`) shows the secondary skip action. */
   val canSkipCurrentStep: Boolean
-    get() =
-      progress.currentStep == CreateSurveyWizardStep.SURVEY_AREA &&
-        !purpose.collectionMode.surveyAreaRequired
+    get() = false
 }
 
 /** Where the organizer is in the wizard, and what it is waiting for or asking them. */
@@ -168,7 +165,6 @@ data class WizardOverviewState(
  * them.
  */
 data class WizardPurposeState(
-  val collectionMode: SurveyCollectionMode = SurveyCollectionMode.FIELD_SURVEY,
   val purposeIds: List<String> = emptyList(),
   val otherPurpose: String = "",
   val showPurposeValidationErrors: Boolean = false,

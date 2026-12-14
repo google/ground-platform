@@ -247,7 +247,6 @@ class StateOwnershipArchitectureTest {
       "DataCollectionViewModel.kt",
       "FormWizardLaunch.kt",
       "RecordDetailsState.kt",
-      "WebMapDrawingHost.kt",
       "WizardFormRunner.kt",
     )
 

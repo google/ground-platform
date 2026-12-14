@@ -75,12 +75,9 @@ import org.openforis.collectone.web.ui.common.showPlatformGrabCursor
 import org.openforis.collectone.web.ui.common.showPlatformGrabbingCursor
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
-import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.LocalDisabledQuestionTypes
-import org.openforis.collectone.web.ui.formeditor.PlatformDisabledBanner
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.SectionActions
-import org.openforis.collectone.web.ui.formeditor.UnavailablePreviewArea
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
@@ -90,7 +87,6 @@ import org.openforis.collectone.web.ui.formeditor.text
 internal fun FlowCanvasPanel(
   uiState: FormEditorUiState,
   selectionActions: FormSelectionActions,
-  settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
   modifier: Modifier = Modifier,
@@ -98,18 +94,15 @@ internal fun FlowCanvasPanel(
   val edges = uiState.flowEdges
   val horizontalScroll = rememberScrollState()
   Column(modifier = modifier.fillMaxSize()) {
-    PlatformDisabledBanner(uiState, settingsActions)
-    UnavailablePreviewArea(uiState, Modifier.weight(1f).fillMaxWidth()) {
-      FlowCanvas(
-        uiState = uiState,
-        selectionActions = selectionActions,
-        questionActions = questionActions,
-        sectionActions = sectionActions,
-        edges = edges,
-        horizontalScroll = horizontalScroll,
-        modifier = Modifier.fillMaxSize(),
-      )
-    }
+    FlowCanvas(
+      uiState = uiState,
+      selectionActions = selectionActions,
+      questionActions = questionActions,
+      sectionActions = sectionActions,
+      edges = edges,
+      horizontalScroll = horizontalScroll,
+      modifier = Modifier.weight(1f).fillMaxWidth(),
+    )
     FlowHorizontalScrollBar(
       scrollState = horizontalScroll,
       modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -143,7 +136,7 @@ private fun FlowCanvas(
   var isCanvasHovered by remember { mutableStateOf(false) }
   val isGrabbing = isPanning || drag.isDragging
   FlowCanvasCursorEffects(
-    showGrab = isCanvasHovered && uiState.isEnabledOnPreviewTarget,
+    showGrab = isCanvasHovered,
     isGrabbing = isGrabbing,
   )
   val cardWidthPx = with(density) { CardWidth.toPx() }

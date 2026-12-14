@@ -79,7 +79,6 @@ internal class WizardDraftSeeder(
     val s = session.value
     val library = uiState.value.purpose.library
     val currentPurposeIds = wizardSession.draft.details.purposeIds
-    val effectiveMode = s.effectiveCollectionMode(currentPurposeIds)
     val hasPurposeSelectionChanged =
       currentPurposeIds.toSet() != s.purpose.seededPurposeIds ||
         s.purpose.starterTemplateId != s.purpose.seededStarterTemplateId
@@ -91,7 +90,6 @@ internal class WizardDraftSeeder(
           current = current,
           library = library,
           startMethod = s.start.startMethod,
-          effectiveMode = effectiveMode,
           mapFeatureSource = s.mapFeatures.mapFeatureSource,
           isGeometryTypeOverridden = s.mapFeatures.isGeometryTypeOverridden,
           isEudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,

@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -50,7 +49,6 @@ class WizardActivityDataDefaultsTest {
         current = activityDraft,
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
         mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
@@ -94,7 +92,6 @@ class WizardActivityDataDefaultsTest {
             current = draftWithTable,
             library = library,
             startMethod = WizardStartMethod.FROM_SCRATCH,
-            effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
             mapFeatureSource = source,
             isGeometryTypeOverridden = false,
             isEudrPlotsUnderFourHaConfirmed = false,
@@ -143,7 +140,6 @@ class WizardActivityDataDefaultsTest {
           current = initial,
           library = library,
           startMethod = WizardStartMethod.FROM_SCRATCH,
-          effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
           mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
           hasPurposeSelectionChanged = true,
         )
@@ -157,7 +153,6 @@ class WizardActivityDataDefaultsTest {
             ),
           library = library,
           startMethod = WizardStartMethod.FROM_SCRATCH,
-          effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
           mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
           hasPurposeSelectionChanged = true,
           previousSeededFormKeys = firstSync.seededFormKeys,

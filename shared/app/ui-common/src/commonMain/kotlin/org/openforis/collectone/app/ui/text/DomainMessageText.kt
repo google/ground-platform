@@ -44,7 +44,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorIssueCountedMessag
 import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
@@ -231,7 +230,6 @@ private fun labelResource(value: Enum<*>): StringResource =
     is SharingPolicy -> value.labelRes
     is PeerDataVisibility -> value.labelRes
     is PropertyType -> value.labelRes
-    is FormPreviewTarget -> value.labelRes
     is EditorQuestionType -> value.labelRes
     is MediaSource -> value.labelRes
     is GeometryCapture -> value.labelRes

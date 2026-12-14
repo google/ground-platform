@@ -30,15 +30,12 @@ import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
@@ -88,46 +85,26 @@ class WizardStepRulesTest {
   }
 
   @Test
-  fun sourceAndModeFor_followsThePurposes_unlessTheOrganizerChoseThem() {
+  fun sourceFor_followsThePurposes_unlessTheOrganizerChoseIt() {
     val purposes = listOf(SurveyWizardRules.EUDR_PURPOSE_ID)
     val source = SurveyWizardRules.defaultMapFeatureSource(purposes)
 
     assertEquals(
-      source to SurveyWizardRules.defaultCollectionMode(purposes),
-      SurveyWizardRules.sourceAndModeFor(
+      source,
+      SurveyWizardRules.sourceFor(
         purposes,
         isOverridden = false,
         source = WizardMapFeatureSource.IMPORT_FILE,
-        mode = SurveyCollectionMode.BOTH,
       ),
     )
     assertEquals(
-      WizardMapFeatureSource.IMPORT_FILE to SurveyCollectionMode.BOTH,
-      SurveyWizardRules.sourceAndModeFor(
+      WizardMapFeatureSource.IMPORT_FILE,
+      SurveyWizardRules.sourceFor(
         purposes,
         isOverridden = true,
         source = WizardMapFeatureSource.IMPORT_FILE,
-        mode = SurveyCollectionMode.BOTH,
       ),
     )
-  }
-
-  @Test
-  fun previewTarget_isTheWebForWebOnlyForms_elseTheCollectionModes() {
-    SurveyCollectionMode.entries.forEach { mode ->
-      assertEquals(
-        FormPreviewTarget.WEB,
-        SurveyWizardRules.previewTarget(FormAvailability.WEB, mode),
-      )
-      assertEquals(
-        mode.defaultPreviewTarget,
-        SurveyWizardRules.previewTarget(FormAvailability.BOTH, mode),
-      )
-      assertEquals(
-        mode.defaultPreviewTarget,
-        SurveyWizardRules.previewTarget(FormAvailability.MOBILE, mode),
-      )
-    }
   }
 
   @Test

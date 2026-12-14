@@ -23,7 +23,6 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
@@ -107,16 +106,13 @@ class CreateSurveyWizardImportAndAreaTest {
   }
 
   @Test
-  fun surveyArea_isRequiredInAllModes_andCannotBeSkipped() {
-    assertTrue(SurveyCollectionMode.entries.all { it.surveyAreaRequired })
-
+  fun surveyArea_isRequired_andCannotBeSkipped() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard(SampleOrganizationsData.OPEN_FORIS_COMMUNITY)
     val wizard = state.createSurveyWizard
 
     wizard.updateTitle("Field Survey Requiring Area")
     wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.selectCollectionMode(SurveyCollectionMode.FIELD_SURVEY)
     wizard.togglePurposePack("eudr_due_diligence")
     wizard.nextStep() // SURVEY_AREA
 
@@ -145,11 +141,7 @@ class CreateSurveyWizardImportAndAreaTest {
   }
 
   @Test
-  fun collectionMode_and_mapFeatureSource_exposeGroundAndCollectEarthOnlineTags() {
-    assertEquals(listOf("Ground"), SurveyCollectionMode.FIELD_SURVEY.tags)
-    assertEquals(listOf("Collect Earth Online"), SurveyCollectionMode.VISUAL_CLASSIFICATION.tags)
-    assertEquals(listOf("Ground", "Collect Earth Online"), SurveyCollectionMode.BOTH.tags)
-
+  fun mapFeatureSource_exposesGroundTag() {
     assertEquals(listOf("Ground"), WizardMapFeatureSource.FIELD_FREEFORM.tags)
     assertTrue(WizardMapFeatureSource.IMPORT_FILE.tags.isEmpty())
   }

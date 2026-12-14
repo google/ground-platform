@@ -17,7 +17,6 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -96,7 +95,6 @@ interface WizardPurposeActions {
   /**
    * Chooses [mode] by hand, which also picks its map feature source and stops purposes doing so.
    */
-  fun selectCollectionMode(mode: SurveyCollectionMode)
 
   /**
    * Selects Purpose Pack [packId] (or "Other") in place of the current purpose, or clears it if it

@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.ui.formeditor
 
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
@@ -25,7 +24,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.EditorStatusRule
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
@@ -54,7 +52,6 @@ interface FormSelectionActions {
   fun selectFormSettings()
 
   /** Switches the canvas and **Preview** between the mobile flow and the web layout. */
-  fun selectPreviewTarget(target: FormPreviewTarget)
 
   /** Switches the active language being edited and previewed in the Form editor. */
   fun selectLanguage(language: String)
@@ -81,10 +78,8 @@ interface FormSettingsActions {
   fun updateCtaLabel(ctaLabel: String)
 
   /** Sets where collectors can open this Form (mobile, web, both, or neither). */
-  fun updateAvailability(availability: FormAvailability)
 
   /** Makes the Form available on the platform the canvas is previewing (the banner's action). */
-  fun enableOnPreviewTarget()
 }
 
 /** The Form's questions: adding, ordering, and editing them. */

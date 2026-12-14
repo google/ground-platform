@@ -45,11 +45,8 @@
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">Có vấn đề</string>
   <!-- Preview map button that zooms in to the selected feature. -->
-  <string name="formeditor_adjust_view">Điều chỉnh chế độ xem</string>
   <!-- Preview map button that zooms back out. -->
-  <string name="formeditor_reset_view">Đặt lại chế độ xem</string>
   <!-- Subtitle of the data-collection screen in previews. -->
-  <string name="formeditor_collect_data">Thu thập dữ liệu</string>
   <string name="formeditor_add_a_question">Thêm câu hỏi</string>
   <string name="formeditor_next">Tiếp theo</string>
   <string name="formeditor_form_settings">Cài đặt biểu mẫu</string>
@@ -114,9 +111,6 @@
     <item quantity="other">%1$d lộ trình có thể</item>
   </plurals>
   <!-- Flow summary for the web preview. %1$d: number of questions. -->
-  <plurals name="formeditor_flow_summary_web">
-    <item quantity="other">%1$d câu hỏi • Bố cục web</item>
-  </plurals>
   <!-- Badge counting the form's validation issues. -->
   <plurals name="formeditor_issue_count">
     <item quantity="other">%1$d vấn đề</item>
@@ -430,7 +424,6 @@
   <string name="formeditor_language">Ngôn ngữ</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">Không thể tải XForms đã tạo:\n%1$s</string>
-  <string name="formeditor_preview_web_description">Câu hỏi cập nhật trực tiếp khi bạn trả lời: các thẻ có điều kiện xuất hiện hoặc biến mất dựa trên logic hiển thị.</string>
   <string name="formeditor_preview_mobile_description">Màn hình cập nhật trực tiếp khi bạn trả lời: các câu hỏi có điều kiện xuất hiện hoặc biến mất dựa trên logic hiển thị.</string>
   <string name="formeditor_submission_passed_validation">Bài gửi đã vượt qua xác thực.</string>
   <!-- Heading of the list of screens the collector is going through. -->
@@ -461,7 +454,6 @@
   <string name="formeditor_button_label_help">Hiển thị trên các nút bắt đầu thu thập dữ liệu cho biểu mẫu này. Mặc định là tiêu đề biểu mẫu.</string>
   <string name="formeditor_form_no_questions_yet">Biểu mẫu này chưa có câu hỏi nào. Dùng "+" trên khung vẽ để thêm.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
-  <string name="formeditor_availability">Khả dụng</string>
   <!-- Section heading: what happens to data when the form is submitted. -->
   <string name="formeditor_submissions">Bài gửi</string>
   <!-- %1$s: name of the map layer or data table the form's submissions are added to. -->
@@ -476,13 +468,6 @@
   <string name="formeditor_create_data_table_for_form">Tạo bảng dữ liệu cho biểu mẫu</string>
   <!-- Icon description: opens a map layer or data table. %1$s: its name. -->
   <string name="formeditor_open_dataset">Mở %1$s</string>
-  <string name="formeditor_available_on_mobile">Khả dụng trên di động</string>
-  <string name="formeditor_available_on_web">Khả dụng trên web</string>
-  <string name="formeditor_availability_mobile_on">Người thu thập dữ liệu có thể mở biểu mẫu này trong ứng dụng di động.</string>
-  <string name="formeditor_availability_mobile_off">Ẩn với người thu thập dữ liệu trong ứng dụng di động.</string>
-  <string name="formeditor_availability_web_on">Người thu thập dữ liệu có thể mở biểu mẫu này trong bảng điều khiển web.</string>
-  <string name="formeditor_availability_web_off">Ẩn với người thu thập dữ liệu trong bảng điều khiển web.</string>
-  <string name="formeditor_availability_none_warning">Người thu thập dữ liệu không thể mở biểu mẫu này ở bất kỳ đâu cho đến khi bạn bật một trong các tùy chọn này.</string>
   <!-- Accessibility action label for collapsing a collapsible section. -->
   <string name="formeditor_when_form_submitted">Khi biểu mẫu được gửi</string>
   <!-- %1$s: name of the map layer or data table submissions are added to. -->
@@ -590,26 +575,15 @@
   <string name="formeditor_save_to_summary_with_status">%1$s • Trạng thái: %2$s</string>
 
   <!-- Banner title when the form is switched off for the mobile app. -->
-  <string name="formeditor_not_available_on_mobile">Không khả dụng trên di động</string>
   <!-- Banner title when the form is switched off for the web dashboard. -->
-  <string name="formeditor_not_available_on_web">Không khả dụng trên web</string>
-  <string name="formeditor_not_available_on_mobile_body">Người thu thập dữ liệu sẽ không thấy biểu mẫu này trong ứng dụng di động. Hãy bật để cung cấp biểu mẫu tại đó (cũng có trong Cài đặt biểu mẫu).</string>
-  <string name="formeditor_not_available_on_web_body">Người thu thập dữ liệu sẽ không thấy biểu mẫu này trong bảng điều khiển web. Hãy bật để cung cấp biểu mẫu tại đó (cũng có trong Cài đặt biểu mẫu).</string>
   <!-- Banner action that turns the form on for the previewed platform. -->
-  <string name="formeditor_enable_on_platform">Bật</string>
 
   <!-- Wireframe summary of a whole-number question's input. -->
-  <string name="formeditor_integer_input">Nhập số nguyên</string>
   <!-- Wireframe summary of a decimal question's input. %1$d: number of decimal places ("dp"). -->
-  <string name="formeditor_decimal_input">Số thập phân (%1$d chữ số)</string>
   <!-- Accessibility label of the ghost card that adds a question at the end of the web form. -->
-  <string name="formeditor_add_question_at_end_of_web_form">Thêm câu hỏi vào cuối biểu mẫu web</string>
   <!-- Progress line in the web form wireframe footer. %1$d: number of questions. -->
-  <string name="formeditor_answered_progress">Đã trả lời 0/%1$d</string>
   <!-- Title of the web preview window. %1$s: form title. -->
-  <string name="formeditor_preview_title_web">Xem trước • %1$s • Web</string>
   <!-- Web preview button that zooms the map back out. -->
-  <string name="formeditor_reset_map_view">Đặt lại chế độ xem bản đồ</string>
 
   <!-- Save as template. -->
   <string name="formeditor_save_template_needs_organization">Hãy chuyển khảo sát này vào một tổ chức để lưu các biểu mẫu của nó dưới dạng mẫu.</string>
@@ -781,8 +755,6 @@
   <string name="formeditor_template_adds_map_layer">Các khảo sát thêm mẫu này sẽ có một lớp bản đồ %1$s mới cho các bài gửi. Câu hỏi hình học đầu tiên xác định vị trí của từng đối tượng.</string>
   <string name="formeditor_template_adds_data_table">Các khảo sát thêm mẫu này sẽ có một bảng dữ liệu mới cho các bài gửi. Thêm câu hỏi vị trí, đường hoặc đa giác để thu thập đối tượng bản đồ.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
-  <string name="formeditor_enable_web_confirm_title">Bật trên web?</string>
-  <string name="formeditor_enable_web_confirm_message">Một số loại câu hỏi không được hỗ trợ trên web và sẽ không khả dụng.</string>
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>
     <string name="formeditor_strict_max">Strictly less than (&lt;)</string>

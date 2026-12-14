@@ -15,7 +15,6 @@ package org.openforis.collectone.app.data.seed.backend
 
 import org.openforis.collectone.app.data.seed.GlobalLibrarySeedData
 import org.openforis.collectone.app.domain.exporter.publishedForm
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MapThumbnailTheme
@@ -248,7 +247,6 @@ object BackendStaticTemplateSurveysData {
         formId = formId,
         title = title,
         questions = questions,
-        availability = FormAvailability.BOTH,
         saveTo = EditorSaveTo(mode = SaveToMode.CREATE),
         templateOrigin = TemplateOrigin.of(template),
       )

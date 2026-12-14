@@ -332,7 +332,6 @@ private fun QuestionTypeAndContextSelectors(
     options = EditorQuestionType.entries,
     optionText = { stringResource(it.labelRes) },
     optionIcon = { questionTypeIcon(it) },
-    optionEnabled = uiState::isQuestionTypeAvailable,
     selectedIcon = questionTypeIcon(question.type),
     enabled = !uiState.isReadOnly,
     onSelect = { questionActions.changeType(question.key, it) },

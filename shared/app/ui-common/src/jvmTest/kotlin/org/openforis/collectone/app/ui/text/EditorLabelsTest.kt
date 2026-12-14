@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 
 /** The English labels of Form editor settings whose domain enums carry no display text. */
@@ -27,11 +26,6 @@ class EditorLabelsTest {
 
   private fun english(resources: List<StringResource>) = runBlocking {
     resources.map { getString(it) }
-  }
-
-  @Test
-  fun formPreviewTargetLabels() {
-    assertEquals(listOf("Mobile", "Web"), english(FormPreviewTarget.entries.map { it.labelRes }))
   }
 
   @Test

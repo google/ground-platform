@@ -100,7 +100,6 @@ object SurveyEditorProjection {
         questionCount = form.questions.size,
         ctaLabel = form.effectiveCtaLabel,
         requiresEntity = updates,
-        availability = form.availability,
         hasEntitySelectQuestion = hasEntitySelect,
         targetTypeNoun =
           existing?.targetTypeNoun?.takeIf { existing.targetDatasetId == target?.id }.orEmpty(),

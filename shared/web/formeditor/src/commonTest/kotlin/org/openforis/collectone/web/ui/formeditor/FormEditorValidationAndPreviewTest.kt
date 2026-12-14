@@ -20,13 +20,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.DateRule
 import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.editor.friendlyDate
 import org.openforis.collectone.app.domain.model.editor.isoDateToUtcMillis
@@ -261,50 +259,6 @@ class FormEditorValidationAndPreviewTest {
         EditorValidation(dateRule = DateRule.BETWEEN, min = "2026-01-01"),
       ),
     )
-  }
-
-  @Test
-  fun availability_defaultsToMobileOnlyAndTogglesIndependently() {
-    val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
-    assertTrue(state.ui.isEnabledOnPreviewTarget)
-    state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
-    assertFalse(state.ui.isEnabledOnPreviewTarget)
-    state.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-
-    // Turning web on makes the form available on both platforms.
-    state.editor.updateAvailability(state.ui.form.availability.withWeb(true))
-    assertEquals(FormAvailability.BOTH, state.ui.form.availability)
-
-    // Switching mobile off leaves web on; the mobile canvas now shows the banner.
-    state.editor.updateAvailability(state.ui.form.availability.withMobile(false))
-    assertEquals(FormAvailability.WEB, state.ui.form.availability)
-    assertFalse(state.ui.isEnabledOnPreviewTarget)
-    state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
-    assertTrue(state.ui.isEnabledOnPreviewTarget)
-
-    // Both off is allowed (hidden everywhere); the banner's Enable restores the previewed one.
-    state.editor.updateAvailability(state.ui.form.availability.withWeb(false))
-    assertEquals(FormAvailability.NONE, state.ui.form.availability)
-    assertFalse(state.ui.isEnabledOnPreviewTarget)
-    state.editor.enableOnPreviewTarget()
-    assertEquals(FormAvailability.WEB, state.ui.form.availability)
-
-    assertEquals(FormAvailability.BOTH, FormAvailability.of(mobile = true, web = true))
-    assertEquals(FormAvailability.MOBILE, FormAvailability.NONE.withMobile(true))
-  }
-
-  @Test
-  fun previewTarget_defaultsToMobileAndToggles() {
-    val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    assertEquals(FormPreviewTarget.MOBILE, state.ui.previewTarget)
-    state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
-    assertEquals(FormPreviewTarget.WEB, state.ui.previewTarget)
-    // The Preview overlay is driven by the same session regardless of target.
-    state.preview.startPreview()
-    assertNotNull(state.preview.previewController.value)
-    state.preview.closePreview()
-    assertEquals(FormPreviewTarget.WEB, state.ui.previewTarget)
   }
 
   @Test

@@ -30,7 +30,6 @@ import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -56,7 +55,6 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
@@ -337,32 +335,30 @@ class WizardDomainTest {
     assertTrue(copied.datasets.single().rows.isEmpty())
     assertEquals(130, copied.nextKeyId)
 
-    val visualSync =
+    val importSync =
       useCase.synchronizePrimaryLayerAndForms(
         current = SurveyEditorDraft.blank(surveyId = "s-vis"),
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
         mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
         hasPurposeSelectionChanged = false,
         previousSeededFormKeys = emptySet(),
       )
-    val visualLayer = visualSync.draft.datasets.single()
-    assertEquals("Plot interpretation", visualSync.draft.forms.single().form.title)
-    assertEquals(SaveToMode.UPDATE, visualSync.draft.forms.single().form.saveTo.mode)
+    val importLayer = importSync.draft.datasets.single()
+    assertEquals("Site assessment", importSync.draft.forms.single().form.title)
+    assertEquals(SaveToMode.UPDATE, importSync.draft.forms.single().form.saveTo.mode)
 
     val freeformSync =
       useCase.synchronizePrimaryLayerAndForms(
         current =
-          visualSync.draft.copy(
+          importSync.draft.copy(
             forms = emptyList(),
-            datasets = listOf(visualLayer.copy(geometryType = GeometryType.LINE_STRING)),
+            datasets = listOf(importLayer.copy(geometryType = GeometryType.LINE_STRING)),
           ),
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = true,
         isEudrPlotsUnderFourHaConfirmed = false,
@@ -370,14 +366,13 @@ class WizardDomainTest {
         previousSeededFormKeys = emptySet(),
       )
     val lineForm = freeformSync.draft.forms.single().form
-    assertEquals(FormAvailability.BOTH, lineForm.availability)
     assertEquals(EditorQuestionType.LINE, lineForm.questions.first().type)
     assertEquals(GeometryCapture.GPS_OR_MAP, lineForm.questions.first().capture)
     assertEquals(SaveToMode.CREATE, lineForm.saveTo.mode)
   }
 
   @Test
-  fun configureWizardSurveyDraft_preservesCustomizedAvailabilityAndGeometryCapture() = runNow {
+  fun configureWizardSurveyDraft_preservesCustomizedGeometryCapture() = runNow {
     val store = seededStore()
     val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
     val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
@@ -388,7 +383,6 @@ class WizardDomainTest {
         current = SurveyEditorDraft.blank(surveyId = "s-custom"),
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
@@ -400,11 +394,10 @@ class WizardDomainTest {
         entry.copy(
           form =
             entry.form.copy(
-              availability = FormAvailability.MOBILE,
               questions =
                 entry.form.questions.map { q ->
                   if (q.type.isGeometry) q.copy(capture = GeometryCapture.GPS_ONLY) else q
-                },
+                }
             )
         )
       }
@@ -413,7 +406,6 @@ class WizardDomainTest {
         current = seeded.draft.copy(forms = customizedForms),
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
@@ -421,7 +413,6 @@ class WizardDomainTest {
         previousSeededFormKeys = seeded.seededFormKeys,
       )
     val preservedForm = resynced.draft.forms.single().form
-    assertEquals(FormAvailability.MOBILE, preservedForm.availability)
     assertEquals(GeometryCapture.GPS_ONLY, preservedForm.questions.first().capture)
   }
 
@@ -476,7 +467,6 @@ class WizardDomainTest {
           ),
         library = customLibrary,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
@@ -498,7 +488,6 @@ class WizardDomainTest {
           ),
         library = customLibrary,
         startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
@@ -514,13 +503,8 @@ class WizardDomainTest {
     val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
     val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
 
-    val fieldSorted = SurveyWizardRules.sortPurposePacks(library, SurveyCollectionMode.FIELD_SURVEY)
-    val visualSorted =
-      SurveyWizardRules.sortPurposePacks(library, SurveyCollectionMode.VISUAL_CLASSIFICATION)
-    val bothSorted = SurveyWizardRules.sortPurposePacks(library, SurveyCollectionMode.BOTH)
+    val fieldSorted = SurveyWizardRules.sortPurposePacks(library)
     assertEquals("org.$kfs.coop_certification_audit", fieldSorted.first().id)
-    assertEquals(fieldSorted.size, visualSorted.size)
-    assertEquals(fieldSorted.size, bothSorted.size)
 
     assertEquals(
       WizardMapFeatureSource.IMPORT_FILE,
@@ -529,14 +513,6 @@ class WizardDomainTest {
     assertEquals(
       WizardMapFeatureSource.FIELD_FREEFORM,
       SurveyWizardRules.defaultMapFeatureSource(listOf("producer_registration")),
-    )
-    assertEquals(
-      SurveyCollectionMode.VISUAL_CLASSIFICATION,
-      SurveyWizardRules.defaultCollectionMode(listOf("deforestation_activity_data")),
-    )
-    assertEquals(
-      SurveyCollectionMode.FIELD_SURVEY,
-      SurveyWizardRules.defaultCollectionMode(listOf("forest_carbon_inventory")),
     )
     assertTrue(
       SurveyWizardRules.requiresEudrPolygonGuardrail(

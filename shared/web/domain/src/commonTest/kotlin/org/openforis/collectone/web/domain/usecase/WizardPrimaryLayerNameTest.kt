@@ -24,7 +24,6 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -49,7 +48,6 @@ class WizardPrimaryLayerNameTest {
       current = draft,
       library = library,
       startMethod = WizardStartMethod.FROM_SCRATCH,
-      effectiveMode = SurveyCollectionMode.FIELD_SURVEY,
       mapFeatureSource = source,
       isGeometryTypeOverridden = geometryOverridden,
       isEudrPlotsUnderFourHaConfirmed = false,

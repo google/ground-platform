@@ -113,35 +113,20 @@
   <string name="web_no_description_yet">Aucune description pour l’instant.</string>
   <string name="web_public_data">Données publiques</string>
   <string name="web_private_submissions">Soumissions privées</string>
-  <string name="web_collect_data">Collecter des données</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
-  <string name="web_new_record_at_location">Nouvel enregistrement • %1$s</string>
   <!-- Data collection panel subtitle; %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_select_target_to_begin">Sélectionnez une entité (%1$s) pour commencer</string>
   <!-- %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_entity_ref_picker_instructions">Cliquez sur une entité (%1$s) sur la carte ou dans la liste pour démarrer ce formulaire, ou choisissez-en une ci-dessous.</string>
-  <string name="web_search_map_features">Rechercher des entités cartographiques</string>
   <!-- Search field placeholder; %1$s is the lowercase name of the map layer or data table (e.g. "plots"), %2$d the total number of its map features. -->
-  <string name="web_entity_ref_filter_placeholder">Filtrer : %1$s (%2$d)</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_no_matches">Aucun résultat trouvé dans %1$s.</string>
-  <string name="web_entity_ref_empty">Aucun élément dans %1$s pour le moment.</string>
   <!-- Badge on a map feature whose form is already completed. -->
-  <string name="web_completed">Terminé</string>
-  <string name="web_start_a_form">Démarrer un formulaire</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_form_menu_summary_remaining">%1$s • %2$d %3$s à traiter</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->
-  <string name="web_form_menu_summary_new_record">%1$s • nouvel enregistrement</string>
-  <string name="web_survey_has_no_forms">Cette enquête ne contient encore aucun formulaire.</string>
-  <string name="web_no_forms_available_on_web">Aucun formulaire de cette enquête n’est disponible sur le Web.</string>
   <string name="web_qr_code">Code QR</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Données</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">Historique</string>
   <string name="web_more_submission_actions">Plus d’actions sur la soumission</string>
-  <string name="web_close_form">Fermer le formulaire</string>
   <string name="web_sign_in">Se connecter</string>
   <string name="web_sign_in_tagline">Cartographiez des écosystèmes, concevez des enquêtes de terrain et vérifiez les observations au sol avec votre organisation.</string>
   <string name="web_sign_in_description">Connectez-vous pour voir les enquêtes et organisations partagées avec votre compte.</string>
@@ -176,21 +161,11 @@
     <item quantity="one">%1$d emplacement</item>
     <item quantity="other">%1$d emplacements</item>
   </plurals>
-  <plurals name="web_form_question_count">
-    <item quantity="one">%1$d question</item>
-    <item quantity="other">%1$d questions</item>
-  </plurals>
 
   <!-- Shown when this build of the console can't open a file picker. -->
   <string name="web_file_upload_unavailable">L'importation de fichiers n'est pas disponible ici.</string>
-  <string name="web_collapse_form">Réduire le formulaire</string>
-  <string name="web_expand_form">Développer le formulaire</string>
   <string name="web_expand_column_group">Développer %1$d colonnes %2$s</string>
   <string name="web_collapse_column_group">Réduire %1$d colonnes %2$s</string>
   <string name="web_entity_tab_risk_analysis">Analyse des risques</string>
-  <string name="web_discard_form_title">Abandonner les réponses du formulaire ?</string>
-  <string name="web_discard_form_message">Vous êtes en train de remplir un formulaire. Quitter maintenant supprimera toutes les réponses non enregistrées.</string>
-  <string name="web_discard_form_confirm">Abandonner</string>
-  <string name="web_discard_form_cancel">Continuer la modification</string>
   <string name="web_open_mobile_app">Mobile</string>
 </resources>

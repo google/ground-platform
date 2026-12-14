@@ -126,7 +126,6 @@
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">កំណត់ព្រំដែនភូមិសាស្ត្រ ដើម្បីកំណត់ក្របផែនទីការស្ទង់មតិ និងរៀបចំជាមុននូវរូបភាពផែនទីមូលដ្ឋានក្រៅបណ្ដាញសម្រាប់អ្នកប្រមូលទិន្នន័យនៅទីវាល។</string>
-  <string name="wizard_survey_area_subtitle_visual">កំណត់តំបន់ចំណាប់អារម្មណ៍ (AOI) ដែលក្បាលដីសំណាកនឹងត្រូវបង្កើត និងបកស្រាយ ហើយផ្ទៀងផ្ទាត់រូបភាពផែនទីមូលដ្ឋានផ្កាយរណប។</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
   <!-- Imagery layer that comes with the platform. -->
   <!-- %1$s: the organization that added the imagery layer. -->
@@ -174,10 +173,7 @@
   <!-- %1$s: the name of the file that couldn't be read. -->
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
-  <string name="wizard_mode_field_survey">ការស្ទង់មតិនៅទីវាល</string>
-  <string name="wizard_mode_visual_classification">ការចាត់ថ្នាក់តាមរូបភាព</string>
   <!-- Collection mode combining field survey and visual classification. -->
-  <string name="wizard_mode_both">ទាំងពីរ</string>
 
   <!-- Wizard step 5: Forms. -->
   <string name="wizard_show_forms_and_layers">បង្ហាញសំណុំបែបបទ និងស្រទាប់ទាំងអស់</string>

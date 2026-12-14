@@ -31,13 +31,11 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
@@ -236,50 +234,6 @@ class FormEditorInsertPositionClickTest {
       assertEquals(sec.id, state.ui.form.questions[1].sectionId)
       assertEquals("", state.ui.form.questions[2].sectionId)
       assertEquals(EditorQuestionType.DATE, state.ui.form.questions[2].type)
-      assertEquals("q2", state.ui.form.questions[3].key)
-    }
-
-  @Test
-  fun webLayoutCanvasSupportsInsertingBetweenStepsAtStartAndAtEnd() =
-    withEditor(
-      EditorForm(
-        formId = "web_insert",
-        title = "Web Insert",
-        availability = FormAvailability.BOTH,
-        questions =
-          listOf(
-            EditorQuestion("q1", "first", EditorQuestionType.TEXT, "First step"),
-            EditorQuestion("q2", "second", EditorQuestionType.TEXT, "Second step"),
-          ),
-      )
-    ) { state ->
-      runOnIdle {
-        state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
-        state.editor.selectForm()
-      }
-      waitForIdle()
-
-      // Insert DATE before step 0.
-      onAllNodesWithContentDescription("Add question here")[0].performTouchInput { click() }
-      waitForIdle()
-      onAllNodesWithText("Date").onLast().performClick()
-      waitForIdle()
-      assertEquals(EditorQuestionType.DATE, state.ui.form.questions[0].type)
-
-      // Insert NUMBER between "First step" (now index 1) and "Second step" (now index 2).
-      onAllNodesWithContentDescription("Add question here")[2].performTouchInput { click() }
-      waitForIdle()
-      onAllNodesWithText("Number").onLast().performClick()
-      waitForIdle()
-      assertEquals(
-        listOf(
-          EditorQuestionType.DATE,
-          EditorQuestionType.TEXT,
-          EditorQuestionType.NUMBER,
-          EditorQuestionType.TEXT,
-        ),
-        state.ui.form.questions.map { it.type },
-      )
       assertEquals("q2", state.ui.form.questions[3].key)
     }
 }

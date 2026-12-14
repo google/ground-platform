@@ -113,35 +113,20 @@
   <string name="web_no_description_yet">ยังไม่มีคำอธิบาย</string>
   <string name="web_public_data">ข้อมูลสาธารณะ</string>
   <string name="web_private_submissions">การส่งข้อมูลแบบส่วนตัว</string>
-  <string name="web_collect_data">เก็บข้อมูล</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
-  <string name="web_new_record_at_location">ระเบียนใหม่ • %1$s</string>
   <!-- Data collection panel subtitle; %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_select_target_to_begin">เลือก%1$sเพื่อเริ่มต้น</string>
   <!-- %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_entity_ref_picker_instructions">คลิก%1$sบนแผนที่หรือในรายการเพื่อเริ่มแบบฟอร์มนี้ หรือเลือกจากด้านล่าง</string>
-  <string name="web_search_map_features">ค้นหาฟีเจอร์แผนที่</string>
   <!-- Search field placeholder; %1$s is the lowercase name of the map layer or data table (e.g. "plots"), %2$d the total number of its map features. -->
-  <string name="web_entity_ref_filter_placeholder">กรอง%1$s (%2$d)</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_no_matches">ไม่พบ%1$sที่ตรงกัน</string>
-  <string name="web_entity_ref_empty">ยังไม่มี%1$s</string>
   <!-- Badge on a map feature whose form is already completed. -->
-  <string name="web_completed">เสร็จสมบูรณ์</string>
-  <string name="web_start_a_form">เริ่มแบบฟอร์ม</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_form_menu_summary_remaining">%1$s • เหลือ%3$s %2$d รายการ</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->
-  <string name="web_form_menu_summary_new_record">%1$s • ระเบียนใหม่</string>
-  <string name="web_survey_has_no_forms">แบบสำรวจนี้ยังไม่มีแบบฟอร์ม</string>
-  <string name="web_no_forms_available_on_web">ไม่มีแบบฟอร์มในแบบสำรวจนี้ที่ใช้งานบนเว็บได้</string>
   <string name="web_qr_code">รหัส QR</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">ข้อมูล</string>
   <!-- Map feature details tab listing the feature's submissions. -->
   <string name="web_entity_tab_history">ประวัติ</string>
   <string name="web_more_submission_actions">การดำเนินการอื่นๆ สำหรับการส่งข้อมูล</string>
-  <string name="web_close_form">ปิดแบบฟอร์ม</string>
   <string name="web_sign_in">ลงชื่อเข้าใช้</string>
   <string name="web_sign_in_tagline">ทำแผนที่ระบบนิเวศ ออกแบบแบบสำรวจภาคสนาม และตรวจสอบข้อมูลจากการสังเกตในพื้นที่ร่วมกับองค์กรของคุณ</string>
   <string name="web_sign_in_description">ลงชื่อเข้าใช้เพื่อดูแบบสำรวจและองค์กรที่แชร์กับบัญชีของคุณ</string>
@@ -172,20 +157,11 @@
   <plurals name="web_survey_location_count">
     <item quantity="other">%1$d ตำแหน่ง</item>
   </plurals>
-  <plurals name="web_form_question_count">
-    <item quantity="other">%1$d คำถาม</item>
-  </plurals>
 
   <!-- Shown when this build of the console can't open a file picker. -->
   <string name="web_file_upload_unavailable">ไม่สามารถอัปโหลดไฟล์ที่นี่ได้</string>
-  <string name="web_collapse_form">ยุบแบบฟอร์ม</string>
-  <string name="web_expand_form">ขยายแบบฟอร์ม</string>
   <string name="web_expand_column_group">ขยาย %1$d คอลัมน์ %2$s</string>
   <string name="web_collapse_column_group">ยุบ %1$d คอลัมน์ %2$s</string>
   <string name="web_entity_tab_risk_analysis">การวิเคราะห์ความเสี่ยง</string>
-  <string name="web_discard_form_title">ละทิ้งคำตอบในแบบฟอร์มหรือไม่?</string>
-  <string name="web_discard_form_message">คุณกำลังกรอกแบบฟอร์มอยู่ การออกตอนนี้จะละทิ้งคำตอบที่ยังไม่ได้บันทึก</string>
-  <string name="web_discard_form_confirm">ละทิ้ง</string>
-  <string name="web_discard_form_cancel">แก้ไขต่อ</string>
   <string name="web_open_mobile_app">มือถือ</string>
 </resources>

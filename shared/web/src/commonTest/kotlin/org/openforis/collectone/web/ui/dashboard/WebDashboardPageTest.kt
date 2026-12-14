@@ -572,22 +572,6 @@ class WebDashboardPageTest {
   }
 
   @Test
-  fun webFormsForEntity_onlyReturnsFormsWithEntitySelectQuestion() {
-    val testState = WebAppState(dataHolder = sampleDataHolder())
-    val ent = testState.viewModels.dataCollection.uiState.value.survey.entities.first()
-    val webForms =
-      testState.viewModels.dataCollection.uiState.value.formsForEntity(ent, onWeb = true)
-    assertTrue(
-      webForms.isNotEmpty(),
-      "Expected at least one seeded form targeting ${ent.datasetId}",
-    )
-    assertTrue(
-      webForms.all { it.hasEntitySelectQuestion },
-      "All web forms for selected entity must have hasEntitySelectQuestion == true",
-    )
-  }
-
-  @Test
   fun buildDashboardTableCsv_andDashboardTableCsvFileName_handleQuotingEscapingAndSanitization() {
     val table =
       DashboardDataTable(

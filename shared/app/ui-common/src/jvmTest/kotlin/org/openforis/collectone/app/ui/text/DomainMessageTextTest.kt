@@ -47,7 +47,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorIssueCountedMessag
 import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
@@ -101,7 +100,6 @@ class DomainMessageTextTest {
         SharingPolicy.entries,
         PeerDataVisibility.entries,
         PropertyType.entries,
-        FormPreviewTarget.entries,
         EditorQuestionType.entries,
         MediaSource.entries,
         GeometryCapture.entries,

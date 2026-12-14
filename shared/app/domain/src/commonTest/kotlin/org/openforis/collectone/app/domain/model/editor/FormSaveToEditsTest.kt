@@ -17,7 +17,6 @@ package org.openforis.collectone.app.domain.model.editor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
-import org.openforis.collectone.app.domain.model.FormAvailability
 
 class FormSaveToEditsTest {
   private fun dataset(id: String, isMapLayer: Boolean, rows: List<EditorDatasetRow> = emptyList()) =
@@ -56,7 +55,6 @@ class FormSaveToEditsTest {
       "F",
       listOf(question("q1")),
       saveTo = updatesSelectedPlot,
-      availability = FormAvailability.BOTH,
     )
 
   private val submissions3 =

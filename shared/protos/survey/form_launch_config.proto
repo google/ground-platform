@@ -43,17 +43,6 @@ message FormConceptLinks {
   map<string, openforis.collectone.v1.common.ConceptRef> field_concepts = 2;
 }
 
-// Platforms where collectors are permitted to open and submit a form. When
-// `FormLaunchConfig.availability` is unset, the form is available on all
-// platforms.
-message FormAvailability {
-  // Whether the form can be opened and submitted in the Web Console.
-  bool web = 1;
-
-  // Whether the form can be opened and submitted in the mobile app.
-  bool mobile = 2;
-}
-
 // Configures how a form is surfaced and launched by data collectors in the
 // survey UI.
 //
@@ -80,8 +69,9 @@ message FormLaunchConfig {
   // rather than as a standalone top-level map action.
   string target_entity_dataset_id = 4;
 
-  // Platforms where the form can be opened. Unset means all platforms.
-  FormAvailability availability = 5;
+  // Platform availability (`availability`), held out of the MVP.
+  reserved 5;
+  reserved "availability";
 
   // Human-readable form title for catalog/list previews.
   string title = 6;

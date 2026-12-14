@@ -16,13 +16,9 @@ package org.openforis.collectone.web.ui.text
 
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.wizard_mode_both
-import org.openforis.collectone.web.resources.wizard_mode_field_survey
-import org.openforis.collectone.web.resources.wizard_mode_visual_classification
 import org.openforis.collectone.web.resources.wizard_source_field_freeform
 import org.openforis.collectone.web.resources.wizard_source_field_freeform_description
 import org.openforis.collectone.web.resources.wizard_source_import_file
@@ -62,14 +58,6 @@ val WizardStartMethod.descriptionRes: StringResource
     when (this) {
       WizardStartMethod.FROM_SCRATCH -> Res.string.wizard_start_from_scratch_description
       WizardStartMethod.COPY_EXISTING -> Res.string.wizard_start_copy_existing_description
-    }
-
-val SurveyCollectionMode.labelRes: StringResource
-  get() =
-    when (this) {
-      SurveyCollectionMode.FIELD_SURVEY -> Res.string.wizard_mode_field_survey
-      SurveyCollectionMode.VISUAL_CLASSIFICATION -> Res.string.wizard_mode_visual_classification
-      SurveyCollectionMode.BOTH -> Res.string.wizard_mode_both
     }
 
 val WizardMapFeatureSource.labelRes: StringResource

@@ -42,10 +42,6 @@ import org.openforis.collectone.web.resources.formeditor_repeated_section
  */
 internal val LocalDisabledQuestionTypes = compositionLocalOf { emptySet<EditorQuestionType>() }
 
-/** Provides which [EditorQuestionType]s are compatible with the active form's enabled variants. */
-internal val LocalQuestionTypeAvailability =
-  compositionLocalOf<(EditorQuestionType) -> Boolean> { { true } }
-
 /** Dropdown menu listing all question types with their icons for insertion at [atIndex]. */
 @Composable
 internal fun AddQuestionMenu(
@@ -56,11 +52,10 @@ internal fun AddQuestionMenu(
   disabledTypes: Set<EditorQuestionType> = LocalDisabledQuestionTypes.current,
   onAddSection: ((Int?) -> Unit)? = null,
   onAddRepeatedSection: ((Int?) -> Unit)? = null,
-  isQuestionTypeEnabled: (EditorQuestionType) -> Boolean = LocalQuestionTypeAvailability.current,
 ) {
   DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
     EditorQuestionType.entries.forEach { type ->
-      val enabled = type !in disabledTypes && isQuestionTypeEnabled(type)
+      val enabled = type !in disabledTypes
       DropdownMenuItem(
         text = { Text(stringResource(type.labelRes)) },
         enabled = enabled,

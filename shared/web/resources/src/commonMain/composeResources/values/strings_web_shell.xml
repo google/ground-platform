@@ -119,29 +119,15 @@
   <string name="web_no_description_yet">No description yet.</string>
   <string name="web_public_data">Public data</string>
   <string name="web_private_submissions">Private submissions</string>
-  <string name="web_collect_data">Collect data</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
-  <string name="web_new_record_at_location">New record • %1$s</string>
   <!-- Data collection panel subtitle; %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_select_target_to_begin">Select %1$s to begin</string>
   <!-- %1$s is the lowercase name of the target map feature type (e.g. "plot"). -->
-  <string name="web_entity_ref_picker_instructions">Click a %1$s on the map or in the list to start this form, or pick one below.</string>
-  <string name="web_search_map_features">Search map features</string>
   <!-- Search field placeholder; %1$s is the lowercase name of the map layer or data table (e.g. "plots"), %2$d the total number of its map features. -->
-  <string name="web_entity_ref_filter_placeholder">Filter %1$s (%2$d)</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_no_matches">No matching %1$s found.</string>
   <!-- %1$s is the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_entity_ref_empty">No %1$s yet.</string>
   <!-- Badge on a map feature whose form is already completed. -->
-  <string name="web_completed">Completed</string>
-  <string name="web_start_a_form">Select a form</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
-  <string name="web_form_menu_summary_remaining">%1$s • %2$d %3$s remaining</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->
-  <string name="web_form_menu_summary_new_record">%1$s • new record</string>
-  <string name="web_survey_has_no_forms">This survey has no forms yet.</string>
-  <string name="web_no_forms_available_on_web">No forms in this survey are available on web.</string>
   <string name="web_qr_code">QR code</string>
   <!-- Map feature details tab showing the feature's current properties. -->
   <string name="web_entity_tab_data">Data</string>
@@ -151,11 +137,6 @@
   <string name="web_entity_tab_risk_analysis">Risk analysis</string>
   <!-- Data table header toggle for expanding or collapsing Whisp columns. %1$d = count of Whisp columns. -->
   <string name="web_more_submission_actions">More submission actions</string>
-  <string name="web_close_form">Close form</string>
-  <string name="web_discard_form_title">Discard form responses?</string>
-  <string name="web_discard_form_message">You are currently filling out a form. Leaving now will discard any unsaved answers.</string>
-  <string name="web_discard_form_confirm">Discard</string>
-  <string name="web_discard_form_cancel">Keep editing</string>
   <string name="web_sign_in">Sign in</string>
   <string name="web_sign_in_tagline">Map ecosystems, design field surveys, and verify ground observations with your organization.</string>
   <string name="web_sign_in_description">Sign in to see the surveys and organizations shared with your account.</string>
@@ -190,15 +171,9 @@
     <item quantity="one">%1$d location</item>
     <item quantity="other">%1$d locations</item>
   </plurals>
-  <plurals name="web_form_question_count">
-    <item quantity="one">%1$d question</item>
-    <item quantity="other">%1$d questions</item>
-  </plurals>
 
   <!-- Shown when this build of the console can't open a file picker. -->
   <string name="web_file_upload_unavailable">Uploading files isn't available here.</string>
-  <string name="web_collapse_form">Collapse form</string>
-  <string name="web_expand_form">Expand form</string>
   <!-- Header button in non-production builds opening the mobile web app. -->
   <string name="web_open_mobile_app">Mobile</string>
 </resources>

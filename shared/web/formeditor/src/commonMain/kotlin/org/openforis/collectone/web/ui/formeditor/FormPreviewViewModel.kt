@@ -83,14 +83,10 @@ class FormPreviewViewModel(
   override fun startPreview() {
     val form = draftEditing.form(formKey)
     val datasets = draftEditing.datasetsForForm(formKey)
-    val target = draftEditing.formEditing(formKey).previewTarget
     val activeLanguage = draftEditing.activeLanguage(formKey, libraryFlow.value)
     val controller = runCatching {
       FormRunnerViewModel(
-          formDef =
-            FormEditorUiState(form = form, datasets = datasets, previewTarget = target)
-              .previewForm
-              .proto,
+          formDef = FormEditorUiState(form = form, datasets = datasets).previewForm.proto,
           environment = deviceFormEnvironment(clock),
         )
         .also { if (activeLanguage.isNotBlank()) it.setLanguage(activeLanguage) }

@@ -21,7 +21,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -39,7 +38,6 @@ import org.openforis.collectone.web.destinations.WebDashboardDestination
 import org.openforis.collectone.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.common.WebFormPanelWidth
 import org.openforis.collectone.web.ui.dashboard.datatable.DASHBOARD_DATA_TABLES_PANEL_TAG
 
 /**
@@ -116,105 +114,5 @@ class DashboardFloatingCardLayoutTest {
       val dockedTable = bounds(DASHBOARD_DATA_TABLES_PANEL_TAG)
       assertEquals(card.left - DashboardBottomPanelGutter, dockedTable.right)
       screenshot("details_with_docked_table")
-    }
-
-  @Test
-  fun dataCollectionMode_collapsesSidePanel_hidesTable_andRestoresOnExit() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
-      state.viewModels.dataCollection.launchFormForEntity(
-        entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-        formId = "form-shade-canopy-audit",
-      )
-      showDashboard(state)
-
-      // Entering data collection mode auto-collapses the left-hand side panel and hides the
-      // data table.
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
-      onNodeWithContentDescription("Close form").assertExists()
-      onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertDoesNotExist()
-      val openCard = bounds(DASHBOARD_RIGHT_CARD_TAG)
-      assertEquals(WebFormPanelWidth, openCard.right - openCard.left)
-
-      // Collapsing the form card docks it into a compact pill without discarding answers.
-      onNodeWithContentDescription("Collapse form").performClick()
-      waitForIdle()
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
-      assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertDoesNotExist()
-      onNodeWithContentDescription("Expand form").assertExists()
-
-      // Clicking the docked form pill re-expands the form.
-      onNodeWithContentDescription("Expand form").performClick()
-      waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
-      onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertExists()
-
-      // Attempting to close the form warns and asks for confirmation; "Keep editing" keeps it open.
-      onNodeWithContentDescription("Close form").performClick()
-      waitForIdle()
-      onNodeWithText("Discard form responses?").assertExists()
-      onNodeWithText("Keep editing").performClick()
-      waitForIdle()
-      onNodeWithText("Discard form responses?").assertDoesNotExist()
-      assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-
-      // Confirming "Discard" closes the form, restores the normal table, and re-expands the left
-      // side panel (since it was open before starting data collection).
-      onNodeWithContentDescription("Close form").performClick()
-      waitForIdle()
-      onNodeWithText("Discard").performClick()
-      waitForIdle()
-      assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
-      onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
-    }
-
-  @Test
-  fun dataCollectionMode_warnsWhenNavigatingAwayViaToolbarOrFeatureSelection() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      val entities = state.viewModels.dataCollection.uiState.value.survey.entities
-      val parcel = entities.first { it.id == "0000000a-56d7-5c1d-9457-7457267120a3" }
-      val otherEntity = entities.first { it.id != parcel.id }
-      val navigation = RecordingPageNavigation()
-      state.viewModels.dataCollection.launchFormForEntity(
-        entityId = parcel.id,
-        formId = "form-shade-canopy-audit",
-      )
-      setContent {
-        AppTheme {
-          ProvideWebSession(state) {
-            WebDashboardDestination(web = state, navigation = navigation, onSignOut = {})
-          }
-        }
-      }
-      waitForIdle()
-
-      // Expanding the left side panel and selecting another feature prompts before leaving.
-      state.viewModels.dashboard.expandSidePanel()
-      waitForIdle()
-      onNodeWithText(otherEntity.label).performClick()
-      waitForIdle()
-      onNodeWithText("Discard form responses?").assertExists()
-      onNodeWithText("Keep editing").performClick()
-      waitForIdle()
-      assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertEquals(
-        parcel.id,
-        state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
-      )
-
-      // Confirming discards the form and selects the other feature.
-      onNodeWithText(otherEntity.label).performClick()
-      waitForIdle()
-      onNodeWithText("Discard").performClick()
-      waitForIdle()
-      assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertEquals(
-        otherEntity.id,
-        state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
-      )
     }
 }
