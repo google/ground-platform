@@ -54,35 +54,7 @@ class CompactFormRunnerTabTraversalUiTest {
 
   @Test
   fun tabTraversal_skipsQuestionHeadingsAndReadOnlyCards() = runComposeUiTest {
-    val controller =
-      formController(
-        title = "Plot Survey",
-        model =
-          """
-          <instance>
-            <data id="tab_test" version="1">
-              <species/>
-              <soil/>
-              <slope/>
-              <note_item>Measure from the center stake.</note_item>
-              <count/>
-            </data>
-          </instance>
-          <bind nodeset="/data/species" type="string" required="true()"/>
-          <bind nodeset="/data/soil" type="string" required="true()"/>
-          <bind nodeset="/data/slope" type="string" required="true()"/>
-          <bind nodeset="/data/note_item" type="string" readonly="true()"/>
-          <bind nodeset="/data/count" type="int" required="true()"/>
-          """,
-        body =
-          """
-          <input ref="/data/species"><label>Tree species</label></input>
-          <input ref="/data/soil"><label>Soil type</label></input>
-          <input ref="/data/slope"><label>Slope grade</label></input>
-          <input ref="/data/note_item"><label>Field note</label></input>
-          <input ref="/data/count"><label>Tree count</label></input>
-          """,
-      )
+    val controller = formController(tabTraversalForm)
     showRunner(controller)
 
     val inputs = onAllNodes(hasSetTextAction())
@@ -140,26 +112,50 @@ class CompactFormRunnerTabTraversalUiTest {
     runComposeUiTest {
       val baseController =
         formController(
-          title = "Earth Plot Check",
-          model =
-            """
-          <instance>
-            <data id="earth_tab" version="1">
-              <observer/>
-              <canopy_photo/>
-              <remarks/>
-            </data>
-          </instance>
-          <bind nodeset="/data/observer" type="string" required="true()"/>
-          <bind nodeset="/data/canopy_photo" type="binary" required="true()"/>
-          <bind nodeset="/data/remarks" type="string" required="true()"/>
-          """,
-          body =
-            """
-          <input ref="/data/observer"><label>Observer name</label></input>
-          <upload ref="/data/canopy_photo" mediatype="image/*"><label>Canopy photo</label></upload>
-          <input ref="/data/remarks"><label>Remarks</label></input>
-          """,
+          """
+          form_id: "earth_tab"
+          title: "Earth Plot Check"
+          version: "1"
+          model {
+            primary_instance {
+              record_schema {
+                name: "data"
+                title: "Earth Plot Check"
+                fields { name: "observer" type: TYPE_STRING }
+                fields { name: "canopy_photo" type: TYPE_BINARY }
+                fields { name: "remarks" type: TYPE_STRING }
+              }
+            }
+            bindings { field_path: "observer" type: TYPE_STRING required_expression: "true()" }
+            bindings {
+              field_path: "canopy_photo"
+              type: TYPE_BINARY
+              required_expression: "true()"
+            }
+            bindings { field_path: "remarks" type: TYPE_STRING required_expression: "true()" }
+          }
+          view {
+            components {
+              control {
+                field_ref: "observer"
+                type: CONTROL_INPUT
+                label { text: "Observer name" }
+              }
+            }
+            components {
+              control {
+                field_ref: "canopy_photo"
+                type: CONTROL_UPLOAD
+                label { text: "Canopy photo" }
+                media_type: "image/*"
+              }
+            }
+            components {
+              control { field_ref: "remarks" type: CONTROL_INPUT label { text: "Remarks" } }
+            }
+          }
+          """
+            .trimIndent()
         )
       val controller =
         FormRunnerViewModel(
@@ -200,18 +196,32 @@ class CompactFormRunnerTabTraversalUiTest {
     runComposeUiTest {
       val controller =
         formController(
-          title = "Tree Survey",
-          model =
-            """
-            <instance><data id="toggle_tab" version="1"><first/><second/></data></instance>
-            <bind nodeset="/data/first" type="int" required="true()"/>
-            <bind nodeset="/data/second" type="int" required="true()"/>
-            """,
-          body =
-            """
-            <input ref="/data/first"><label>First count</label></input>
-            <input ref="/data/second"><label>Second count</label></input>
-            """,
+          """
+          form_id: "toggle_tab"
+          title: "Tree Survey"
+          version: "1"
+          model {
+            primary_instance {
+              record_schema {
+                name: "data"
+                title: "Tree Survey"
+                fields { name: "first" type: TYPE_INT32 }
+                fields { name: "second" type: TYPE_INT32 }
+              }
+            }
+            bindings { field_path: "first" type: TYPE_INT32 required_expression: "true()" }
+            bindings { field_path: "second" type: TYPE_INT32 required_expression: "true()" }
+          }
+          view {
+            components {
+              control { field_ref: "first" type: CONTROL_INPUT label { text: "First count" } }
+            }
+            components {
+              control { field_ref: "second" type: CONTROL_INPUT label { text: "Second count" } }
+            }
+          }
+          """
+            .trimIndent()
         )
       showRunner(controller)
 
@@ -251,18 +261,32 @@ class CompactFormRunnerTabTraversalUiTest {
     runComposeUiTest {
       val controller =
         formController(
-          title = "Plot Measurements",
-          model =
-            """
-            <instance><data id="auto_collapse" version="1"><dbh/><height/></data></instance>
-            <bind nodeset="/data/dbh" type="int" required="true()"/>
-            <bind nodeset="/data/height" type="int" required="true()"/>
-            """,
-          body =
-            """
-            <input ref="/data/dbh"><label>Diameter (cm)</label></input>
-            <input ref="/data/height"><label>Height (m)</label></input>
-            """,
+          """
+          form_id: "auto_collapse"
+          title: "Plot Measurements"
+          version: "1"
+          model {
+            primary_instance {
+              record_schema {
+                name: "data"
+                title: "Plot Measurements"
+                fields { name: "dbh" type: TYPE_INT32 }
+                fields { name: "height" type: TYPE_INT32 }
+              }
+            }
+            bindings { field_path: "dbh" type: TYPE_INT32 required_expression: "true()" }
+            bindings { field_path: "height" type: TYPE_INT32 required_expression: "true()" }
+          }
+          view {
+            components {
+              control { field_ref: "dbh" type: CONTROL_INPUT label { text: "Diameter (cm)" } }
+            }
+            components {
+              control { field_ref: "height" type: CONTROL_INPUT label { text: "Height (m)" } }
+            }
+          }
+          """
+            .trimIndent()
         )
       showRunner(controller)
 
@@ -285,33 +309,52 @@ class CompactFormRunnerTabTraversalUiTest {
   fun tabTraversal_acrossTextSelectOneAndBoolean_skipsEveryQuestionHeading() = runComposeUiTest {
     val controller =
       formController(
-        title = "Mixed Controls Survey",
-        model =
-          """
-          <instance>
-            <data id="mixed_tab" version="1">
-              <observer/>
-              <land_cover/>
-              <verified/>
-              <remarks/>
-            </data>
-          </instance>
-          <bind nodeset="/data/observer" type="string" required="true()"/>
-          <bind nodeset="/data/land_cover" type="string" required="true()"/>
-          <bind nodeset="/data/verified" type="boolean" required="true()"/>
-          <bind nodeset="/data/remarks" type="string" required="true()"/>
-          """,
-        body =
-          """
-          <input ref="/data/observer"><label>Observer name</label></input>
-          <select1 ref="/data/land_cover">
-            <label>Land cover</label>
-            <item><label>Forest</label><value>forest</value></item>
-            <item><label>Cropland</label><value>cropland</value></item>
-          </select1>
-          <input ref="/data/verified"><label>Verified</label></input>
-          <input ref="/data/remarks"><label>Remarks</label></input>
-          """,
+        """
+        form_id: "mixed_tab"
+        title: "Mixed Controls Survey"
+        version: "1"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              title: "Mixed Controls Survey"
+              fields { name: "observer" type: TYPE_STRING }
+              fields { name: "land_cover" type: TYPE_SELECT_ONE }
+              fields { name: "verified" type: TYPE_BOOLEAN }
+              fields { name: "remarks" type: TYPE_STRING }
+            }
+          }
+          bindings { field_path: "observer" type: TYPE_STRING required_expression: "true()" }
+          bindings {
+            field_path: "land_cover"
+            type: TYPE_SELECT_ONE
+            required_expression: "true()"
+          }
+          bindings { field_path: "verified" type: TYPE_BOOLEAN required_expression: "true()" }
+          bindings { field_path: "remarks" type: TYPE_STRING required_expression: "true()" }
+        }
+        view {
+          components {
+            control { field_ref: "observer" type: CONTROL_INPUT label { text: "Observer name" } }
+          }
+          components {
+            control {
+              field_ref: "land_cover"
+              type: CONTROL_SELECT_ONE
+              label { text: "Land cover" }
+              choices { value: "forest" label { text: "Forest" } }
+              choices { value: "cropland" label { text: "Cropland" } }
+            }
+          }
+          components {
+            control { field_ref: "verified" type: CONTROL_INPUT label { text: "Verified" } }
+          }
+          components {
+            control { field_ref: "remarks" type: CONTROL_INPUT label { text: "Remarks" } }
+          }
+        }
+        """
+          .trimIndent()
       )
     showRunner(controller)
 
@@ -348,3 +391,52 @@ class CompactFormRunnerTabTraversalUiTest {
     textInputs[1].assertIsFocused()
   }
 }
+
+private val tabTraversalForm =
+  """
+  form_id: "tab_test"
+  title: "Plot Survey"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Plot Survey"
+        fields { name: "species" type: TYPE_STRING }
+        fields { name: "soil" type: TYPE_STRING }
+        fields { name: "slope" type: TYPE_STRING }
+        fields { name: "note_item" type: TYPE_STRING }
+        fields { name: "count" type: TYPE_INT32 }
+      }
+      default_values {
+        fields {
+          key: "note_item"
+          value { scalar_value { string_value: "Measure from the center stake." } }
+        }
+      }
+    }
+    bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+    bindings { field_path: "soil" type: TYPE_STRING required_expression: "true()" }
+    bindings { field_path: "slope" type: TYPE_STRING required_expression: "true()" }
+    bindings { field_path: "note_item" type: TYPE_STRING read_only: true }
+    bindings { field_path: "count" type: TYPE_INT32 required_expression: "true()" }
+  }
+  view {
+    components {
+      control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree species" } }
+    }
+    components {
+      control { field_ref: "soil" type: CONTROL_INPUT label { text: "Soil type" } }
+    }
+    components {
+      control { field_ref: "slope" type: CONTROL_INPUT label { text: "Slope grade" } }
+    }
+    components {
+      control { field_ref: "note_item" type: CONTROL_INPUT label { text: "Field note" } }
+    }
+    components {
+      control { field_ref: "count" type: CONTROL_INPUT label { text: "Tree count" } }
+    }
+  }
+  """
+    .trimIndent()

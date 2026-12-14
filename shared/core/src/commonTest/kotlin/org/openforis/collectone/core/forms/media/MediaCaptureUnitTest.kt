@@ -28,7 +28,7 @@ import okio.Source
 import okio.buffer
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.ControlState
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.FieldBinding
@@ -40,49 +40,95 @@ class MediaCaptureUnitTest {
   // XLSForm `image`, `video`, and `audio` question types compile to `<upload>` controls bound to
   // `binary` fields (ODK XForms spec, "Upload" body element). Only photos have a capture flow of
   // their own; video and audio uploads are answered like any other file.
-  private val mediaFormXml =
+  private val mediaForm =
     """
-    <?xml version="1.0"?>
-    <h:html xmlns="http://www.w3.org/2002/xforms"
-            xmlns:h="http://www.w3.org/1999/xhtml"
-            xmlns:jr="http://openrosa.org/javarosa"
-            xmlns:orx="http://openrosa.org/xforms">
-      <h:head>
-        <h:title>Media capture</h:title>
-        <model>
-          <instance>
-            <data id="media_capture">
-              <include_extras/>
-              <leaf_photo/>
-              <selfie/>
-              <walkthrough_video/>
-              <interview_audio/>
-              <extra_photo/>
-              <orx:meta><orx:instanceID/></orx:meta>
-            </data>
-          </instance>
-          <bind nodeset="/data/include_extras" type="string"/>
-          <bind nodeset="/data/leaf_photo" type="binary" required="true()" orx:max-pixels="1024"/>
-          <bind nodeset="/data/selfie" type="binary"/>
-          <bind nodeset="/data/walkthrough_video" type="binary"/>
-          <bind nodeset="/data/interview_audio" type="binary"/>
-          <bind nodeset="/data/extra_photo" type="binary" relevant="/data/include_extras = 'yes'"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/include_extras"><label>Include extras?</label></input>
-        <upload ref="/data/leaf_photo" mediatype="image/*"><label>Leaf photo</label></upload>
-        <upload ref="/data/selfie" mediatype="image/*" appearance="new-front"><label>Selfie</label></upload>
-        <upload ref="/data/walkthrough_video" mediatype="video/*" appearance="new"><label>Video</label></upload>
-        <upload ref="/data/interview_audio" mediatype="audio/*"><label>Audio</label></upload>
-        <upload ref="/data/extra_photo" mediatype="image/*"><label>Extra</label></upload>
-      </h:body>
-    </h:html>
+    form_id: "media_capture"
+    title: "Media capture"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Media capture"
+          fields { name: "include_extras" type: TYPE_STRING }
+          fields { name: "leaf_photo" type: TYPE_BINARY }
+          fields { name: "selfie" type: TYPE_BINARY }
+          fields { name: "walkthrough_video" type: TYPE_BINARY }
+          fields { name: "interview_audio" type: TYPE_BINARY }
+          fields { name: "extra_photo" type: TYPE_BINARY }
+        }
+      }
+      bindings { field_path: "include_extras" type: TYPE_STRING }
+      bindings {
+        field_path: "leaf_photo"
+        type: TYPE_BINARY
+        required_expression: "true()"
+        max_pixels: 1024
+      }
+      bindings { field_path: "selfie" type: TYPE_BINARY }
+      bindings { field_path: "walkthrough_video" type: TYPE_BINARY }
+      bindings { field_path: "interview_audio" type: TYPE_BINARY }
+      bindings {
+        field_path: "extra_photo"
+        type: TYPE_BINARY
+        relevant_expression: "/data/include_extras = 'yes'"
+      }
+    }
+    view {
+      components {
+        control {
+          field_ref: "include_extras"
+          type: CONTROL_INPUT
+          label { text: "Include extras?" }
+        }
+      }
+      components {
+        control {
+          field_ref: "leaf_photo"
+          type: CONTROL_UPLOAD
+          label { text: "Leaf photo" }
+          media_type: "image/*"
+        }
+      }
+      components {
+        control {
+          field_ref: "selfie"
+          type: CONTROL_UPLOAD
+          label { text: "Selfie" }
+          appearance: "new-front"
+          media_type: "image/*"
+        }
+      }
+      components {
+        control {
+          field_ref: "walkthrough_video"
+          type: CONTROL_UPLOAD
+          label { text: "Video" }
+          appearance: "new"
+          media_type: "video/*"
+        }
+      }
+      components {
+        control {
+          field_ref: "interview_audio"
+          type: CONTROL_UPLOAD
+          label { text: "Audio" }
+          media_type: "audio/*"
+        }
+      }
+      components {
+        control {
+          field_ref: "extra_photo"
+          type: CONTROL_UPLOAD
+          label { text: "Extra" }
+          media_type: "image/*"
+        }
+      }
+    }
     """
       .trimIndent()
 
   private fun newSession(): FormSession =
-    FormSession(XFormsXmlSerializer.deserializeFormDef(mediaFormXml))
+    FormSession(TextProtoSerializer.deserializeFormDef(mediaForm))
 
   private fun mediaControls(session: FormSession): Map<String, ControlState> =
     session.state.controls
@@ -352,15 +398,15 @@ class MediaCaptureUnitTest {
   }
 
   @Test
-  fun attachMedia_submissionXml_carriesOnlyFileName() {
-    // OpenRosa: the submission XML carries only the file name.
+  fun attachMedia_record_carriesOnlyFileName() {
+    // OpenRosa: the submission carries only the file name.
     val session = newSession()
 
     session.attachMedia("/data/leaf_photo", jpeg("leaf_photo_1.jpg"))
 
-    val xml = XFormsXmlSerializer.serializeRecordInstance(session.state.recordInstance)
-    assertContains(xml, "<leaf_photo>leaf_photo_1.jpg</leaf_photo>")
-    assertFalse(xml.contains("jpeg-bytes"))
+    val record = TextProtoSerializer.serializeRecordInstance(session.state.recordInstance)
+    assertContains(record, "binary_value: \"leaf_photo_1.jpg\"")
+    assertFalse(record.contains("jpeg-bytes"))
   }
 
   @Test
@@ -595,24 +641,21 @@ class MediaCaptureUnitTest {
 
   /** Resumes a draft answering `leaf_photo` (leaf.jpg) and `walkthrough_video` (walk.mp4). */
   private fun resumedDraftSession(existingAttachments: List<MediaAttachment>): FormSession {
-    val formDef = XFormsXmlSerializer.deserializeFormDef(mediaFormXml)
-    val draftXml =
+    val formDef = TextProtoSerializer.deserializeFormDef(mediaForm)
+    val draft =
       """
-      <data id="media_capture">
-        <include_extras/>
-        <leaf_photo>leaf.jpg</leaf_photo>
-        <selfie/>
-        <walkthrough_video>walk.mp4</walkthrough_video>
-        <interview_audio/>
-        <extra_photo/>
-      </data>
+      form_id: "media_capture"
+      data {
+        fields { key: "include_extras" value { scalar_value { string_value: "" } } }
+        fields { key: "leaf_photo" value { scalar_value { binary_value: "leaf.jpg" } } }
+        fields { key: "selfie" value { scalar_value {} } }
+        fields { key: "walkthrough_video" value { scalar_value { binary_value: "walk.mp4" } } }
+        fields { key: "interview_audio" value { scalar_value {} } }
+        fields { key: "extra_photo" value { scalar_value {} } }
+      }
       """
         .trimIndent()
-    val record =
-      XFormsXmlSerializer.deserializeRecordInstance(
-        draftXml,
-        formDef.model?.primary_instance?.record_schema,
-      )
+    val record = TextProtoSerializer.deserializeRecordInstance(draft)
     return FormSession(formDef, existingRecord = record, existingAttachments = existingAttachments)
   }
 

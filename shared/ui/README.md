@@ -27,7 +27,7 @@ Code fonts), and form runners (`MobileFormRunner`, `CompactFormRunner`) across
 The sibling subproject [`testing/`](testing/) (`:shared:ui:testing`, building
 on `:shared:core`) holds the shared example forms (`WorkbenchExampleForm`,
 `ExampleFormsCatalog.kt`) used by tests and by the `mobileWebApp` workbench's
-XForms presets.
+example form presets.
 
 
 ## Overview

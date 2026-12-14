@@ -20,7 +20,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.GeoPoint
@@ -37,50 +37,65 @@ import org.openforis.collectone.ui.resources.forms_yes
 
 class FormRunnerViewModelTest {
 
-  private val sampleFormXml =
+  private val sampleForm =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms"
-            xmlns:h="http://www.w3.org/1999/xhtml"
-            xmlns:jr="http://openrosa.org/javarosa">
-      <h:head>
-        <h:title>Baobab Tree Survey</h:title>
-        <model>
-          <instance>
-            <data id="baobab_survey" version="1">
-              <species/>
-              <height_m/>
-              <giant_notes/>
-              <branch_length_m/>
-            </data>
-          </instance>
-          <bind nodeset="/data/species" type="string" required="true()"/>
-          <bind nodeset="/data/height_m" type="decimal" constraint=". > 0" jr:constraintMsg="Height must be positive"/>
-          <bind nodeset="/data/giant_notes" type="string" relevant="/data/height_m >= 20"/>
-          <bind nodeset="/data/branch_length_m" type="decimal"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/species">
-          <label>Tree Species</label>
-        </input>
-        <input ref="/data/height_m">
-          <label>Height (meters)</label>
-        </input>
-        <input ref="/data/giant_notes">
-          <label>Giant Baobab Notes</label>
-        </input>
-        <input ref="/data/branch_length_m">
-          <label>Branch Length (m)</label>
-        </input>
-      </h:body>
-    </h:html>
+    form_id: "baobab_survey"
+    title: "Baobab Tree Survey"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Baobab Tree Survey"
+          fields { name: "species" type: TYPE_STRING }
+          fields { name: "height_m" type: TYPE_DOUBLE }
+          fields { name: "giant_notes" type: TYPE_STRING }
+          fields { name: "branch_length_m" type: TYPE_DOUBLE }
+        }
+      }
+      bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+      bindings {
+        field_path: "height_m"
+        type: TYPE_DOUBLE
+        constraint_expression: ". > 0"
+        constraint_message: "Height must be positive"
+      }
+      bindings {
+        field_path: "giant_notes"
+        type: TYPE_STRING
+        relevant_expression: "/data/height_m >= 20"
+      }
+      bindings { field_path: "branch_length_m" type: TYPE_DOUBLE }
+    }
+    view {
+      components {
+        control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree Species" } }
+      }
+      components {
+        control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+      }
+      components {
+        control {
+          field_ref: "giant_notes"
+          type: CONTROL_INPUT
+          label { text: "Giant Baobab Notes" }
+        }
+      }
+      components {
+        control {
+          field_ref: "branch_length_m"
+          type: CONTROL_INPUT
+          label { text: "Branch Length (m)" }
+        }
+      }
+    }
     """
       .trimIndent()
 
   @Test
   fun overview_opensAndCloses() {
     val controller =
-      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml))
+      FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(sampleForm))
 
     controller.openOverview()
     assertTrue(controller.isOverviewOpen)
@@ -92,7 +107,7 @@ class FormRunnerViewModelTest {
   @Test
   fun overview_closesWhenJumpingToAStep() {
     val controller =
-      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml))
+      FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(sampleForm))
     controller.openOverview()
 
     controller.jumpToStep(1)
@@ -102,7 +117,7 @@ class FormRunnerViewModelTest {
 
   @Test
   fun singleQuestionNavigationAndDynamicRelevanceUpdatesSteps() {
-    val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
+    val formDef = TextProtoSerializer.deserializeFormDef(sampleForm)
     val controller = FormRunnerViewModel(formDef = formDef)
 
     // Initially:
@@ -141,20 +156,20 @@ class FormRunnerViewModelTest {
 
   @Test
   fun answersAreReportedToOnRecordUpdated_andTheFormFinalizes() {
-    val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
-    var latestRecordXml = ""
+    val formDef = TextProtoSerializer.deserializeFormDef(sampleForm)
+    var latestRecord = ""
     val controller =
       FormRunnerViewModel(
         formDef = formDef,
         onRecordUpdated = { record, _ ->
-          latestRecordXml = XFormsXmlSerializer.serializeRecordInstance(record)
+          latestRecord = TextProtoSerializer.serializeRecordInstance(record)
         },
       )
 
     controller.updateString("/data/species", "Adansonia grandidieri")
     controller.updateDouble("/data/height_m", 12.5)
     controller.updateDouble("/data/branch_length_m", 4.2)
-    assertTrue(latestRecordXml.contains("Adansonia grandidieri"))
+    assertTrue(latestRecord.contains("Adansonia grandidieri"))
 
     val finalization = controller.finalizeForm()
     assertIs<FinalizationResult.Success>(finalization)
@@ -176,35 +191,48 @@ class FormRunnerViewModelTest {
   }
 
   private fun plotSurveyController(locationRequired: Boolean): FormRunnerViewModel {
-    val requiredAttribute = if (locationRequired) """ required="true()"""" else ""
-    val geoFormXml =
+    val requiredExpression = if (locationRequired) "true()" else ""
+    val geoForm =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Plot Survey</h:title>
-          <model>
-            <instance>
-              <data id="plot_survey" version="1">
-                <plot_location/>
-                <optional_notes/>
-              </data>
-            </instance>
-            <bind nodeset="/data/plot_location" type="geopoint"$requiredAttribute/>
-            <bind nodeset="/data/optional_notes" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/plot_location" appearance="placement-map">
-            <label>Capture Plot Location</label>
-          </input>
-          <input ref="/data/optional_notes">
-            <label>Optional Notes</label>
-          </input>
-        </h:body>
-      </h:html>
+      form_id: "plot_survey"
+      title: "Plot Survey"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Plot Survey"
+            fields { name: "plot_location" type: TYPE_GEOPOINT }
+            fields { name: "optional_notes" type: TYPE_STRING }
+          }
+        }
+        bindings {
+          field_path: "plot_location"
+          type: TYPE_GEOPOINT
+          required_expression: "$requiredExpression"
+        }
+        bindings { field_path: "optional_notes" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control {
+            field_ref: "plot_location"
+            type: CONTROL_INPUT
+            label { text: "Capture Plot Location" }
+            appearance: "placement-map"
+          }
+        }
+        components {
+          control {
+            field_ref: "optional_notes"
+            type: CONTROL_INPUT
+            label { text: "Optional Notes" }
+          }
+        }
+      }
       """
-    return FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(geoFormXml))
+        .trimIndent()
+    return FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(geoForm))
   }
 
   @Test
@@ -347,38 +375,46 @@ class FormRunnerViewModelTest {
   }
 
   private fun geometrySurveyFormDef() =
-    XFormsXmlSerializer.deserializeFormDef(
+    TextProtoSerializer.deserializeFormDef(
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Geometry Survey</h:title>
-          <model>
-            <instance>
-              <data id="geometry_survey" version="1">
-                <trail_path/>
-                <field_boundary/>
-                <notes/>
-              </data>
-            </instance>
-            <bind nodeset="/data/trail_path" type="geotrace" required="true()"/>
-            <bind nodeset="/data/field_boundary" type="geoshape"/>
-            <bind nodeset="/data/notes" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/trail_path" appearance="placement-map">
-            <label>Trail Path</label>
-          </input>
-          <input ref="/data/field_boundary" appearance="walk-or-draw">
-            <label>Field Boundary</label>
-          </input>
-          <input ref="/data/notes">
-            <label>Notes</label>
-          </input>
-        </h:body>
-      </h:html>
+      form_id: "geometry_survey"
+      title: "Geometry Survey"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Geometry Survey"
+            fields { name: "trail_path" type: TYPE_GEOTRACE }
+            fields { name: "field_boundary" type: TYPE_GEOSHAPE }
+            fields { name: "notes" type: TYPE_STRING }
+          }
+        }
+        bindings { field_path: "trail_path" type: TYPE_GEOTRACE required_expression: "true()" }
+        bindings { field_path: "field_boundary" type: TYPE_GEOSHAPE }
+        bindings { field_path: "notes" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control {
+            field_ref: "trail_path"
+            type: CONTROL_INPUT
+            label { text: "Trail Path" }
+            appearance: "placement-map"
+          }
+        }
+        components {
+          control {
+            field_ref: "field_boundary"
+            type: CONTROL_INPUT
+            label { text: "Field Boundary" }
+            appearance: "walk-or-draw"
+          }
+        }
+        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+      }
       """
+        .trimIndent()
     )
 
   @Test
@@ -406,7 +442,7 @@ class FormRunnerViewModelTest {
 
   @Test
   fun nextStep_staysOnAnInvalidAnswer_andMovesOnOnceItIsResolved() {
-    val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
+    val formDef = TextProtoSerializer.deserializeFormDef(sampleForm)
     val controller = FormRunnerViewModel(formDef = formDef)
 
     // Step 0 (/data/species) is required and empty: Next stays and shows the validation warning
@@ -510,41 +546,47 @@ class FormRunnerViewModelTest {
   }
 
   private fun cascadingCountryRegionFormDef(): org.openforis.collectone.proto.forms.FormDef {
-    val cascadeXml =
+    val cascadeForm =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Cascade Test</h:title>
-          <model>
-            <instance>
-              <data id="cascade_test">
-                <country/>
-                <region/>
-              </data>
-            </instance>
-            <bind nodeset="/data/country" type="string"/>
-            <bind nodeset="/data/region" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <select1 ref="/data/country">
-            <label>Country</label>
-            <item><label>Kenya</label><value>kenya</value></item>
-            <item><label>Uganda</label><value>uganda</value></item>
-          </select1>
-          <select1 ref="/data/region">
-            <label>Region</label>
-            <item><label>Nairobi</label><value>nairobi</value></item>
-            <item><label>Mombasa</label><value>mombasa</value></item>
-            <item><label>Kampala</label><value>kampala</value></item>
-            <item><label>All</label><value>all_region</value></item>
-          </select1>
-        </h:body>
-      </h:html>
+      form_id: "cascade_test"
+      title: "Cascade Test"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Cascade Test"
+            fields { name: "country" type: TYPE_SELECT_ONE }
+            fields { name: "region" type: TYPE_SELECT_ONE }
+          }
+        }
+        bindings { field_path: "country" type: TYPE_SELECT_ONE }
+        bindings { field_path: "region" type: TYPE_SELECT_ONE }
+      }
+      view {
+        components {
+          control {
+            field_ref: "country"
+            type: CONTROL_SELECT_ONE
+            label { text: "Country" }
+            choices { value: "kenya" label { text: "Kenya" } }
+            choices { value: "uganda" label { text: "Uganda" } }
+          }
+        }
+        components {
+          control {
+            field_ref: "region"
+            type: CONTROL_SELECT_ONE
+            label { text: "Region" }
+            choices { value: "nairobi" label { text: "Nairobi" } }
+            choices { value: "mombasa" label { text: "Mombasa" } }
+            choices { value: "kampala" label { text: "Kampala" } }
+            choices { value: "all_region" label { text: "All" } }
+          }
+        }
+      }
       """
         .trimIndent()
-    val baseDef = XFormsXmlSerializer.deserializeFormDef(cascadeXml)
+    val baseDef = TextProtoSerializer.deserializeFormDef(cascadeForm)
     val updatedComponents =
       baseDef.view!!.components.map { comp ->
         val ctrl = comp.control ?: return@map comp

@@ -151,7 +151,7 @@ class WorkbenchMobileStateTest {
 
   @Test
   fun launchFormForEntity_opensFormRunnerViewModel_andCompletesSubmissionWithFormattedAnswers() {
-    // The workbench loads its XForms preset into the mobile app.
+    // The workbench loads its example form preset into the mobile app.
     val state =
       WorkbenchState(
           MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())

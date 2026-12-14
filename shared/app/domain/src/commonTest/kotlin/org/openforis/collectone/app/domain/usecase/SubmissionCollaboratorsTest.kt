@@ -51,7 +51,7 @@ import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.map.GeometryType
@@ -64,7 +64,7 @@ import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.TypedValue
 
 class SubmissionCollaboratorsTest {
-  private val formDef: FormDef = XFormsXmlSerializer.deserializeFormDef(ENTITY_REF_XFORM)
+  private val formDef: FormDef = TextProtoSerializer.deserializeFormDef(ENTITY_REF_FORM)
   private val savedAt = Instant.fromEpochMilliseconds(1_800_000_000_000L)
   private val collector = AuthProfile("Ana", "ana@example.org", "")
   private val saveToBindings = ApplySaveToBindings()
@@ -594,25 +594,26 @@ class SubmissionCollaboratorsTest {
   }
 
   private companion object {
-    val ENTITY_REF_XFORM =
+    val ENTITY_REF_FORM =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Plot visit</h:title>
-          <model>
-            <instance>
-              <data id="plot_visit" version="3">
-                <sample_plot_entity/>
-                <meta><instanceID/></meta>
-              </data>
-            </instance>
-            <bind nodeset="/data/sample_plot_entity" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/sample_plot_entity"><label>Plot</label></input>
-        </h:body>
-      </h:html>
+      form_id: "plot_visit"
+      title: "Plot visit"
+      version: "3"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Plot visit"
+            fields { name: "sample_plot_entity" type: TYPE_STRING }
+          }
+        }
+        bindings { field_path: "sample_plot_entity" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control { field_ref: "sample_plot_entity" type: CONTROL_INPUT label { text: "Plot" } }
+        }
+      }
       """
         .trimIndent()
   }

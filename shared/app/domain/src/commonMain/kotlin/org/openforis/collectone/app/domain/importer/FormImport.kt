@@ -17,44 +17,18 @@ import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.formdef.FormDefImporter
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.FormDef
 
 /**
- * Imports XForms definitions (parsed by the shared form engine into a `FormDef`) into
- * [EditorForm]s, the inverse of [EditorXFormsGenerator]. Forms the generator wrote round-trip with
- * the same questions, in the same order, with the same names, labels, types, and choices.
+ * Imports form definitions (`FormDef`) into [EditorForm]s, the inverse of [EditorXFormsGenerator].
+ * Forms the generator wrote round-trip with the same questions, in the same order, with the same
+ * names, labels, types, and choices.
  *
- * Groups and repeats of Forms saved before they were removed are flattened into plain questions (in
- * XForms XML they are unmodeled elements, which are skipped with a note); range, rank, trigger,
- * boolean, time, and date-time controls map to the closest editor type. Nothing is dropped
- * silently: every mismatch is reported in [ImportedForm.notes].
+ * Groups and repeats of Forms saved before they were removed are flattened into plain questions;
+ * range, rank, trigger, boolean, time, and date-time controls map to the closest editor type.
+ * Nothing is dropped silently: every mismatch is reported in [ImportedForm.notes].
  */
 object FormImport {
-  /**
-   * Imports [xml] as an ODK XForms definition. Returns `null` when the XML cannot be parsed into
-   * any questions.
-   */
-  fun fromXml(
-    xml: String,
-    formId: String = "",
-    fallbackTitle: String = "",
-  ): ImportedForm? {
-    val formDef = runCatching { XFormsXmlSerializer.deserializeFormDef(xml) }.getOrNull()
-    if (formDef != null && formDef.hasImportableContent()) {
-      val resolvedFormId = formId.ifBlank { formDef.form_id.takeIf { it != "data" }.orEmpty() }
-      val imported = fromFormDef(formDef, resolvedFormId, fallbackTitle)
-      if (
-        imported.form.questions.isNotEmpty() ||
-          imported.form.deletedQuestions.isNotEmpty() ||
-          formDef.title.isNotBlank()
-      ) {
-        return imported
-      }
-    }
-    return null
-  }
-
   /** Imports [formDefinition] as a Form with ID [formId] (defaults to the form's ID). */
   fun fromFormDefinition(
     formDefinition: FormDefinition,
@@ -79,7 +53,4 @@ object FormImport {
     formId: String = formDef.form_id,
     fallbackTitle: String = "",
   ): ImportedForm = FormDefImporter(formDef).run(formId, fallbackTitle)
-
-  private fun FormDef.hasImportableContent(): Boolean =
-    !view?.components.isNullOrEmpty() || !model?.bindings.isNullOrEmpty() || title.isNotBlank()
 }

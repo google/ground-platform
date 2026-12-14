@@ -35,19 +35,35 @@ class QuestionControlCardUiTest {
 
   private fun heightAndNotesForm() =
     formController(
-      title = "Tree Survey",
-      model =
-        """
-        <instance><data id="trees" version="1"><height_m/><notes/></data></instance>
-        <bind nodeset="/data/height_m" type="decimal" constraint=". &gt; 0"
-              jr:constraintMsg="Height must be positive"/>
-        <bind nodeset="/data/notes" type="string"/>
-        """,
-      body =
-        """
-        <input ref="/data/height_m"><label>Height (meters)</label></input>
-        <input ref="/data/notes"><label>Notes</label></input>
-        """,
+      """
+      form_id: "trees"
+      title: "Tree Survey"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Tree Survey"
+            fields { name: "height_m" type: TYPE_DOUBLE }
+            fields { name: "notes" type: TYPE_STRING }
+          }
+        }
+        bindings {
+          field_path: "height_m"
+          type: TYPE_DOUBLE
+          constraint_expression: ". > 0"
+          constraint_message: "Height must be positive"
+        }
+        bindings { field_path: "notes" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+        }
+        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+      }
+      """
+        .trimIndent()
     )
 
   @Test
@@ -115,19 +131,32 @@ class QuestionControlCardUiTest {
     runComposeUiTest {
       val controller =
         formController(
-          title = "Tree GPS",
-          model =
-            """
-            <instance><data id="trees" version="1"><tree_gps/></data></instance>
-            <bind nodeset="/data/tree_gps" type="geopoint" required="true()"/>
-            """,
-          body =
-            """
-            <input ref="/data/tree_gps">
-              <label>Tree GPS location</label>
-              <hint>Walk to the base of the trunk</hint>
-            </input>
-            """,
+          """
+          form_id: "trees"
+          title: "Tree GPS"
+          version: "1"
+          model {
+            primary_instance {
+              record_schema {
+                name: "data"
+                title: "Tree GPS"
+                fields { name: "tree_gps" type: TYPE_GEOPOINT }
+              }
+            }
+            bindings { field_path: "tree_gps" type: TYPE_GEOPOINT required_expression: "true()" }
+          }
+          view {
+            components {
+              control {
+                field_ref: "tree_gps"
+                type: CONTROL_INPUT
+                label { text: "Tree GPS location" }
+                hint { text: "Walk to the base of the trunk" }
+              }
+            }
+          }
+          """
+            .trimIndent()
         )
 
       // Default variant is MOBILE: renders normally without fallback warning.

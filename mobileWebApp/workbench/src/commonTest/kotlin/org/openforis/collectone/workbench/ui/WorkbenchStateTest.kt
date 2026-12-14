@@ -98,68 +98,21 @@ class WorkbenchStateTest {
   }
 
   @Test
-  fun updateCustomXFormsXml_parsesValidAndInvalidXForms_andRefreshesActiveController() {
+  fun resetDefaultExampleForm_restoresTheDefaultFormDef() {
     val workbench =
       WorkbenchState(
         MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
       )
-    val state = workbench.mobile
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    assertTrue(state.viewModels.dataCollection.uiState.value.openForm.customFormDef != null)
+    val dataCollection = workbench.mobile.viewModels.dataCollection
+    dataCollection.updateCustomFormDef(null, isPreset = false)
+    assertEquals(null, dataCollection.uiState.value.openForm.customFormDef)
 
-    // Launch form runner first
-    state.viewModels.dataCollection.launchFormForEntity(
-      entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-      formId = "form-shade-canopy-audit",
-    )
-    assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
+    workbench.resetDefaultExampleForm()
 
-    // 1. Update with valid custom XForms XML -> refreshes open FormRunnerViewModel
-    workbench.updateCustomXFormsXml(
-      """<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Shade Tree &amp; Baobab Biometrics</h:title>
-          <model>
-            <instance><data id="baobab_biometrics" version="1"><species/></data></instance>
-            <bind nodeset="/data/species" type="string"/>
-          </model>
-        </h:head>
-        <h:body><input ref="/data/species"><label>Tree Species</label></input></h:body>
-      </h:html>"""
-    )
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    assertEquals(
-      "Shade Tree & Baobab Biometrics",
-      state.viewModels.dataCollection.uiState.value.openForm.customFormDef?.title,
-    )
-    assertEquals(
-      "Shade Tree & Baobab Biometrics",
-      state.viewModels.dataCollection.activeFormRunner.value?.formState?.formDef?.title,
-    )
-
-    // 2. Update with invalid XML -> populates xformsXmlError and clears customFormDef
-    workbench.updateCustomXFormsXml("<h:html><unclosed_tag></h:html>")
-    assertTrue(workbench.viewModel.uiState.value.xformsXmlError != null)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.openForm.customFormDef)
-
-    // 3. Reset to default sample XForms XML -> clears error and restores default FormDef
-    workbench.resetDefaultXFormsXml()
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
     assertEquals(
       "EUDR & Shade-Tree Field Survey",
-      state.viewModels.dataCollection.uiState.value.openForm.customFormDef?.title,
+      dataCollection.uiState.value.openForm.customFormDef?.title,
     )
-
-    // 4. Clearing customXFormsXml uses built-in fallback FormDef per form ID
-    workbench.updateCustomXFormsXml("")
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.openForm.customFormDef)
-    assertEquals(
-      "Seasonal Shade Tree & Canopy Audit",
-      state.viewModels.dataCollection.activeFormRunner.value?.formState?.formDef?.title,
-    )
-    state.viewModels.dataCollection.closeActiveFormRunner()
-    assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
   }
 
   @Test
@@ -299,7 +252,6 @@ class WorkbenchStateTest {
     geometryCount?.let { assertEquals(it, dc.survey.submissionGeometries.size) }
     assertEquals(formCount, dc.survey.forms.size)
     requiresEntity?.let { assertEquals(it, dc.survey.forms.first().requiresEntity) }
-    assertEquals(null, viewModel.uiState.value.xformsXmlError)
     val formDef = assertNotNull(dc.openForm.customFormDef)
     assertEquals(expectedTitle, formDef.title)
     formDef

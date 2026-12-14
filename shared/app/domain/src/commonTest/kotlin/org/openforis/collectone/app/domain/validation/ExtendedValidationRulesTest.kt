@@ -35,9 +35,13 @@ import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 
 class ExtendedValidationRulesTest {
+  /** [form] compiled to its form definition and imported back into the editor. */
+  private fun reimport(form: EditorForm): EditorForm =
+    FormImport.fromFormDefinition(EditorXFormsGenerator.compile(form), formId = "")
+      .let(::assertNotNull)
+      .form
 
   private fun q(
     key: String,
@@ -94,8 +98,7 @@ class ExtendedValidationRulesTest {
       ValidationRules.message(EditorQuestionType.NUMBER, form.questions[0].validation, form, "q1"),
     )
 
-    val xml = EditorXFormsGenerator.toXml(form)
-    val reimported = FormImport.fromXml(xml)!!.form
+    val reimported = reimport(form)
     val reValidation = reimported.questions[0].validation
     assertNotNull(reValidation)
     assertEquals("0", reValidation.min)
@@ -144,9 +147,8 @@ class ExtendedValidationRulesTest {
       ValidationRules.message(endDate.type, endDate.validation, form, endDate.key),
     )
 
-    // Round-trip through XForms XML.
-    val xml = EditorXFormsGenerator.toXml(form)
-    val reimported = FormImport.fromXml(xml)!!.form
+    // Round-trip through the compiled form definition.
+    val reimported = reimport(form)
     val reEnd = reimported.questions[1]
     assertEquals(ComparisonOperator.GREATER_THAN_OR_EQUAL, reEnd.validation?.comparison?.operator)
     assertEquals(reimported.questions[0].key, reEnd.validation?.comparison?.targetQuestionKey)
@@ -193,9 +195,8 @@ class ExtendedValidationRulesTest {
       ValidationRules.message(treeLoc.type, treeLoc.validation, form, treeLoc.key),
     )
 
-    // Round-trip through XForms XML.
-    val xml = EditorXFormsGenerator.toXml(form)
-    val reimported = FormImport.fromXml(xml)!!.form
+    // Round-trip through the compiled form definition.
+    val reimported = reimport(form)
     val reTree = reimported.questions[1]
     assertEquals(reimported.questions[0].key, reTree.validation?.distanceReferenceQuestionKey)
     assertEquals("0", reTree.validation?.min)
@@ -246,9 +247,8 @@ class ExtendedValidationRulesTest {
       ValidationRules.constraintExpression(cropPct.type, cropPct.validation, form, cropPct.key)
     assertEquals("not(/data/has_cover = 'yes') or (. + /data/forest_pct <= 100)", expr)
 
-    // Round-trip through XForms XML.
-    val xml = EditorXFormsGenerator.toXml(form)
-    val reimported = FormImport.fromXml(xml)!!.form
+    // Round-trip through the compiled form definition.
+    val reimported = reimport(form)
     val reCrop = reimported.questions[2]
     assertEquals(". + /data/forest_pct <= 100", reCrop.validation?.customExpression)
     assertEquals(reimported.questions[0].key, reCrop.validation?.condition?.sourceQuestionKey)
@@ -301,13 +301,26 @@ class ExtendedValidationRulesTest {
       )
     assertEquals("true()", EditorXFormsGenerator.requiredExpression(cause))
 
-    // An XForm authored elsewhere, whose `required` is a condition on an earlier answer.
-    val plainXml = EditorXFormsGenerator.toXml(form)
-    val xml = plainXml.replace("required=\"true()\"", "required=\"/data/disturbed = 'yes'\"")
-    assertTrue(xml != plainXml)
+    // A form authored elsewhere, whose `required` is a condition on an earlier answer.
+    val plain = EditorXFormsGenerator.compile(form).proto
+    val conditional =
+      plain.copy(
+        model =
+          plain.model?.copy(
+            bindings =
+              plain.model?.bindings.orEmpty().map {
+                if (it.required_expression == "true()") {
+                  it.copy(required_expression = "/data/disturbed = 'yes'")
+                } else {
+                  it
+                }
+              }
+          )
+      )
+    assertTrue(conditional != plain)
 
     // The editor knows only required or not required: imported as not required, with a note.
-    val imported = assertNotNull(FormImport.fromXml(xml))
+    val imported = FormImport.fromFormDef(conditional, formId = "")
     assertFalse(imported.form.questions[1].required)
     assertTrue(
       imported.notes.any {
@@ -315,10 +328,10 @@ class ExtendedValidationRulesTest {
           "\"cause\" is required only when \"/data/disturbed = 'yes'\"; imported as not required."
       }
     )
-    assertTrue(FormImport.fromXml(plainXml)?.notes.orEmpty().none { "required only when" in it })
+    assertTrue(FormImport.fromFormDef(plain, formId = "").notes.none { "required only when" in it })
 
     // The form engine still evaluates the original expression.
-    val session = FormSession(XFormsXmlSerializer.deserializeFormDef(xml))
+    val session = FormSession(conditional)
     session.updateString("disturbed", "no")
     assertTrue(session.state.isValid)
     session.updateString("disturbed", "yes")

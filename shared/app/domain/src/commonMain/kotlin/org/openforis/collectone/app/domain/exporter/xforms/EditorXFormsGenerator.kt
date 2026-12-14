@@ -22,14 +22,13 @@ import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.editor.xpathStringLiteral
 import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.ViewDef
 
-/** Generates ODK-compatible XForms XML from an [EditorForm]. */
+/** Compiles an [EditorForm] into the XForms-modelled [FormDef] that the form engine runs. */
 object EditorXFormsGenerator {
   /**
    * Returns the XPath `relevant` expression for [relevance], or `null` if always shown.
@@ -84,8 +83,8 @@ object EditorXFormsGenerator {
   /**
    * Element name of the extra choices column carrying [EditorChoice.image]: the URI of one of
    * [ChoiceImages]'s built-in icons (`jr://images/<file>`), or else an inline data URI
-   * (`data:<mimeType>;base64,<base64>`), so exported XForms XML and [FormDef]s remain
-   * self-contained without a mutable process-wide registry.
+   * (`data:<mimeType>;base64,<base64>`), so compiled [FormDef]s remain self-contained without a
+   * mutable process-wide registry.
    */
   const val CHOICE_IMAGE_COLUMN = ChoiceImages.IMAGE_COLUMN
 
@@ -194,21 +193,6 @@ object EditorXFormsGenerator {
         )
     )
   }
-
-  /**
-   * Generates the XForms XML for [form] at the export boundary by serializing [compile]'s
-   * [FormDefinition].
-   */
-  fun toXml(
-    form: EditorForm,
-    target: EditorDataset? = null,
-    inlineRows: Boolean = false,
-    datasets: List<EditorDataset> = emptyList(),
-  ): String =
-    XFormsXmlSerializer.serialize(
-      compile(form = form, target = target, inlineRows = inlineRows, datasets = datasets).proto,
-      prettyPrint = true,
-    )
 
   /**
    * The `itemset` predicate of a cascading select (XLSForm `choice_filter`): a row is listed when

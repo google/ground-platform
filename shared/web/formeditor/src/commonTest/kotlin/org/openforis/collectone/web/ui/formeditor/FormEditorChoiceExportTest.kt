@@ -31,7 +31,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
@@ -81,23 +81,22 @@ class FormEditorChoiceExportTest {
   fun xforms_choiceColorIsExportedAsSecondaryInstanceColumn() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     state.choices.setChoiceColor("q3", 0, "#1E8E3E")
-    val xml = state.ui.xformsXml
+    val formDef = state.ui.compiledForm()
 
-    // pyxform shape: <instance id="list"><root><item><name/><label/><extra/></item></root>.
-    assertTrue("""<instance id="has_shade_trees">""" in xml)
-    assertTrue("<name>yes</name>" in xml)
-    assertTrue("<label>Yes</label>" in xml)
-    assertTrue("<color>#1E8E3E</color>" in xml)
-    assertTrue("""<itemset nodeset="instance('has_shade_trees')/root/item">""" in xml)
-    assertTrue("""<value ref="name"/>""" in xml)
-    assertTrue("""<label ref="label"/>""" in xml)
-    assertFalse("<itext>" in xml)
-    // No Collect One-only attributes or namespaces: color exists only as instance data.
-    assertFalse("color=" in xml)
-    assertEquals(6, Regex("xmlns").findAll(xml).count())
-
-    val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
-    assertTrue(formDef.model!!.secondary_instances.any { it.id == "has_shade_trees" })
+    // pyxform shape: a choice list instance whose rows have `name`, `label`, and extra columns.
+    val choiceList = assertNotNull(formDef.secondaryInstance("has_shade_trees"))
+    assertEquals(listOf("yes", "no"), choiceList.column("name"))
+    assertEquals(listOf("Yes", "No"), choiceList.column("label"))
+    assertEquals(listOf("#1E8E3E", null), choiceList.column("color"))
+    val control = formDef.control("has_shade_trees")
+    val itemset = assertNotNull(control.itemset)
+    assertEquals("has_shade_trees", itemset.instance_id)
+    assertEquals("/root/item", itemset.nodeset_path)
+    assertEquals("name", itemset.value_ref)
+    assertEquals("label", itemset.label_ref)
+    // No Collect One-only attributes: color exists only as instance data.
+    assertTrue(control.foreign_attributes.isEmpty())
+    assertTrue(formDef.binding("has_shade_trees").foreign_attributes.isEmpty())
     state.preview.startPreview()
     assertNull(state.preview.uiState.value.previewError)
     val options =
@@ -112,11 +111,15 @@ class FormEditorChoiceExportTest {
   fun xforms_choiceImagesTravelInTheChoiceList() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     state.choices.setChoiceImage("q3", 0, EditorChoiceImage("image/jpeg", "/9j/4AAQ"))
-    val xml = state.ui.xformsXml
+    val formDef = state.ui.compiledForm()
 
-    assertTrue("<collectone_image>data:image/jpeg;base64,/9j/4AAQ</collectone_image>" in xml)
-    assertTrue("<label>Yes</label>" in xml)
-    assertTrue("""<label ref="label"/>""" in xml)
+    val choiceList = assertNotNull(formDef.secondaryInstance("has_shade_trees"))
+    assertEquals(
+      listOf("data:image/jpeg;base64,/9j/4AAQ", null),
+      choiceList.column("collectone_image"),
+    )
+    assertEquals(listOf("Yes", "No"), choiceList.column("label"))
+    assertEquals("label", formDef.control("has_shade_trees").itemset?.label_ref)
 
     state.preview.startPreview()
     assertNull(state.preview.uiState.value.previewError)
@@ -130,18 +133,19 @@ class FormEditorChoiceExportTest {
   @Test
   fun xforms_listsWithoutColorOrImageKeepInlineItems() {
     val form = FormEditorSamples.shadeTreeVisit()
-    val before = EditorXFormsGenerator.toXml(form)
-    assertFalse("<itemset" in before)
-    assertFalse("<instance id=" in before)
-    assertTrue("<item>" in before)
+    val before = EditorXFormsGenerator.compile(form).proto
+    assertTrue(before.controls().none { it.itemset != null })
+    assertTrue(before.model?.secondary_instances.orEmpty().isEmpty())
+    assertTrue(before.controls().any { it.choices.isNotEmpty() })
 
-    // Coloring one list leaves every other list's inline items byte-for-byte unchanged.
+    // Coloring one list leaves every other list's inline items unchanged.
     val state = formEditorViewModel(form)
     state.choices.setChoiceColor("q3", 0, "#1E8E3E")
-    val after = state.ui.xformsXml
-    fun bodyAfterQ3(xml: String) =
-      xml.substringAfter("""<select1 ref="/data/has_shade_trees">""").substringAfter("</select1>")
-    assertEquals(bodyAfterQ3(before), bodyAfterQ3(after))
+    val after = state.ui.compiledForm()
+    fun controlsAfterQ3(formDef: FormDef) =
+      formDef.controls().dropWhile { it.field_ref != "has_shade_trees" }.drop(1)
+    assertTrue(controlsAfterQ3(before).isNotEmpty())
+    assertEquals(controlsAfterQ3(before), controlsAfterQ3(after))
   }
 
   @Test
@@ -199,14 +203,18 @@ class FormEditorChoiceExportTest {
     assertEquals("tree_species", state.ui.form.find("q6")?.choiceDatasetId)
     assertEquals(listOf(speciesDataset), state.ui.choiceDatasetsFor(ChoiceSource.DATA_TABLE))
 
-    // Exported XML has external secondary instances and itemset controls.
-    val xml = state.ui.xformsXml
-    assertTrue("""<instance id="sample_plots" src="jr://file-csv/sample_plots.csv"/>""" in xml, xml)
-    assertTrue("""<instance id="tree_species" src="jr://file-csv/tree_species.csv"/>""" in xml, xml)
-    assertTrue("""<itemset nodeset="instance('sample_plots')/root/item">""" in xml, xml)
-    assertTrue("""<itemset nodeset="instance('tree_species')/root/item">""" in xml, xml)
+    // The published form has external secondary instances and itemset controls.
+    val formDef = state.ui.compiledForm()
+    for (datasetId in listOf("sample_plots", "tree_species")) {
+      val instance = assertNotNull(formDef.secondaryInstance(datasetId), datasetId)
+      assertEquals("jr://file-csv/$datasetId.csv", instance.uri)
+      assertTrue(instance.rows.isEmpty(), datasetId)
+      val itemset =
+        formDef.controls().mapNotNull { it.itemset }.single { it.instance_id == datasetId }
+      assertEquals("/root/item", itemset.nodeset_path)
+    }
 
-    // Preview XML embeds dataset rows so the form engine can evaluate itemset options.
+    // The preview's form embeds dataset rows so the form engine can evaluate itemset options.
     state.preview.startPreview()
     assertNull(state.preview.uiState.value.previewError)
     assertNotNull(state.preview.previewController.value)
@@ -252,9 +260,7 @@ class FormEditorChoiceExportTest {
     state.choices.setAllowAddEntity("q3", true)
     assertTrue(state.ui.form.find("q3")?.allowAddEntity == true)
     assertTrue(state.ui.issues.isEmpty())
-    assertTrue(
-      """<select1 ref="/data/has_shade_trees" appearance="add-entity">""" in state.ui.xformsXml
-    )
+    assertEquals("add-entity", state.ui.compiledForm().control("has_shade_trees").appearance)
 
     // If the dataset has no creation form, validator reports an issue.
     val unlinkedForm =

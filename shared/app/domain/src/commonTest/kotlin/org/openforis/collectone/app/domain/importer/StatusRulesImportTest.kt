@@ -168,9 +168,9 @@ class StatusRulesImportTest {
   }
 
   @Test
-  fun everyRuleKind_survivesTheXformsXml() {
-    val xml = EditorXFormsGenerator.toXml(form, plots, inlineRows = true)
-    val imported = assertNotNull(FormImport.fromXml(xml, form.formId))
+  fun everyRuleKind_survivesTheCompiledForm() {
+    val compiled = EditorXFormsGenerator.compile(form, plots, inlineRows = true)
+    val imported = assertNotNull(FormImport.fromFormDefinition(compiled, form.formId))
     assertNoResetNote(imported)
     assertEquals(form.statusByName(), imported.form.statusByName())
   }

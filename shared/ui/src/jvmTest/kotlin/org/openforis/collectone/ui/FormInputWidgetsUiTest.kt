@@ -66,13 +66,27 @@ class FormInputWidgetsUiTest {
 
   private fun timeForm() =
     formController(
-      title = "Arrival",
-      model =
-        """
-        <instance><data id="arrival" version="1"><arrival_time/></data></instance>
-        <bind nodeset="/data/arrival_time" type="time"/>
-        """,
-      body = """<input ref="/data/arrival_time"><label>Arrival time</label></input>""",
+      """
+      form_id: "arrival"
+      title: "Arrival"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Arrival"
+            fields { name: "arrival_time" type: TYPE_TIME }
+          }
+        }
+        bindings { field_path: "arrival_time" type: TYPE_TIME }
+      }
+      view {
+        components {
+          control { field_ref: "arrival_time" type: CONTROL_INPUT label { text: "Arrival time" } }
+        }
+      }
+      """
+        .trimIndent()
     )
 
   private fun FormRunnerViewModel.time(path: String = "/data/arrival_time") =
@@ -138,19 +152,37 @@ class FormInputWidgetsUiTest {
 
   private fun textForm(constraint: String?, isMultiline: Boolean = false) =
     formController(
-      title = "Notes",
-      model =
-        """
-        <instance><data id="field_notes" version="1"><notes/></data></instance>
-        <bind nodeset="/data/notes" type="string"${constraint?.let { " constraint=\"$it\"" }.orEmpty()}/>
-        """,
-      body =
-        """<input ref="/data/notes"${if (isMultiline) " appearance=\"multiline\"" else ""}><label>Notes</label></input>""",
+      """
+      form_id: "field_notes"
+      title: "Notes"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema { name: "data" title: "Notes" fields { name: "notes" type: TYPE_STRING } }
+        }
+        bindings {
+          field_path: "notes"
+          type: TYPE_STRING
+          constraint_expression: "${constraint.orEmpty()}"
+        }
+      }
+      view {
+        components {
+          control {
+            field_ref: "notes"
+            type: CONTROL_INPUT
+            label { text: "Notes" }
+            appearance: "${if (isMultiline) "multiline" else ""}"
+          }
+        }
+      }
+      """
+        .trimIndent()
     )
 
   @Test
   fun textQuestion_countsCharactersAgainstTheLimitOfItsValidationRule() = runComposeUiTest {
-    val controller = textForm("string-length(.) &lt;= 10")
+    val controller = textForm("string-length(.) <= 10")
     setContent { Questions(controller) }
 
     // The room left shows before the collector types anything.
@@ -167,7 +199,7 @@ class FormInputWidgetsUiTest {
 
   @Test
   fun textQuestion_countsAgainstAValidationRuleLimitOfAnySize() = runComposeUiTest {
-    val controller = textForm("string-length(.) &lt;= 5000")
+    val controller = textForm("string-length(.) <= 5000")
     setContent { Questions(controller) }
 
     onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("0 / 5000")
@@ -200,14 +232,32 @@ class FormInputWidgetsUiTest {
   fun rangeQuestion_hasAWideHandle() = runComposeUiTest {
     val controller =
       formController(
-        title = "Canopy",
-        model =
-          """
-          <instance><data id="canopy" version="1"><cover/></data></instance>
-          <bind nodeset="/data/cover" type="int"/>
-          """,
-        body =
-          """<range ref="/data/cover" start="0" end="100" step="5"><label>Cover</label></range>""",
+        """
+        form_id: "canopy"
+        title: "Canopy"
+        version: "1"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              title: "Canopy"
+              fields { name: "cover" type: TYPE_INT32 }
+            }
+          }
+          bindings { field_path: "cover" type: TYPE_INT32 }
+        }
+        view {
+          components {
+            control {
+              field_ref: "cover"
+              type: CONTROL_RANGE
+              label { text: "Cover" }
+              range_config { end: 100.0 step: 5.0 }
+            }
+          }
+        }
+        """
+          .trimIndent()
       )
     setContent { Questions(controller) }
 
@@ -216,44 +266,7 @@ class FormInputWidgetsUiTest {
 
   @Test
   fun selectedOptions_showOneStandaloneCheckWithOrWithoutAChoiceColor() = runComposeUiTest {
-    val controller =
-      formController(
-        title = "Canopy",
-        model =
-          """
-          <instance><data id="canopy" version="1"><health/><drivers/></data></instance>
-          <instance id="health">
-            <root>
-              <item><name>poor</name><label>1 - Poor</label><color>#C62828</color></item>
-              <item><name>good</name><label>2 - Good</label><color>#1B5E20</color></item>
-            </root>
-          </instance>
-          <instance id="drivers">
-            <root>
-              <item><name>fire</name><label>Fire</label><color>#EF6C00</color></item>
-              <item><name>logging</name><label>Logging</label></item>
-              <item><name>grazing</name><label>Grazing</label></item>
-            </root>
-          </instance>
-          <bind nodeset="/data/health" type="select1"/>
-          <bind nodeset="/data/drivers" type="select"/>
-          """,
-        body =
-          """
-          <select1 ref="/data/health" appearance="likert">
-            <label>Canopy health</label>
-            <itemset nodeset="instance('health')/root/item">
-              <value ref="name"/><label ref="label"/>
-            </itemset>
-          </select1>
-          <select ref="/data/drivers">
-            <label>Disturbance drivers</label>
-            <itemset nodeset="instance('drivers')/root/item">
-              <value ref="name"/><label ref="label"/>
-            </itemset>
-          </select>
-          """,
-      )
+    val controller = formController(selectedOptionsForm)
     setContent { Questions(controller) }
 
     onAllNodesWithTag(SELECTED_CHOICE_CHECK_TAG, useUnmergedTree = true).assertCountEquals(0)
@@ -278,21 +291,42 @@ class FormInputWidgetsUiTest {
         "on the upper slopes, and keep organic mulch on the soil through the dry season"
     val controller =
       formController(
-        title = "Priorities",
-        model =
-          """
-          <instance><data id="priorities" version="1"><priority_rank/></data></instance>
-          <bind nodeset="/data/priority_rank" type="rank"/>
-          """,
-        body =
-          """
-          <rank ref="/data/priority_rank">
-            <label>Rank the interventions</label>
-            <item><label>Mulch</label><value>short</value></item>
-            <item><label>Indigenous shade tree enrichment planting</label><value>medium</value></item>
-            <item><label>$longLabel</label><value>long</value></item>
-          </rank>
-          """,
+        """
+        form_id: "priorities"
+        title: "Priorities"
+        version: "1"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              title: "Priorities"
+              fields { name: "priority_rank" type: TYPE_SELECT_MULTIPLE }
+            }
+          }
+          bindings { field_path: "priority_rank" type: TYPE_SELECT_MULTIPLE }
+        }
+        view {
+          components {
+            control {
+              field_ref: "priority_rank"
+              type: CONTROL_RANK
+              label { text: "Rank the interventions" }
+              choices { value: "short" label { text: "Mulch" } }
+              choices {
+                value: "medium"
+                label { text: "Indigenous shade tree enrichment planting" }
+              }
+              choices {
+                value: "long"
+                label {
+                  text: "Restore the riparian buffer along every seasonal stream, replant native canopy species on the upper slopes, and keep organic mulch on the soil through the dry season"
+                }
+              }
+            }
+          }
+        }
+        """
+          .trimIndent()
       )
     setContent { Questions(controller) }
 
@@ -309,18 +343,33 @@ class FormInputWidgetsUiTest {
 
   private fun mediaForm(appearance: String?) =
     formController(
-      title = "Voucher",
-      model =
-        """
-        <instance><data id="voucher" version="1"><leaf_photo/></data></instance>
-        <bind nodeset="/data/leaf_photo" type="binary"/>
-        """,
-      body =
-        """
-        <upload ref="/data/leaf_photo" mediatype="image/*"${appearance?.let { " appearance=\"$it\"" }.orEmpty()}>
-          <label>Leaf photo</label>
-        </upload>
-        """,
+      """
+      form_id: "voucher"
+      title: "Voucher"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Voucher"
+            fields { name: "leaf_photo" type: TYPE_BINARY }
+          }
+        }
+        bindings { field_path: "leaf_photo" type: TYPE_BINARY }
+      }
+      view {
+        components {
+          control {
+            field_ref: "leaf_photo"
+            type: CONTROL_UPLOAD
+            label { text: "Leaf photo" }
+            appearance: "${appearance.orEmpty()}"
+            media_type: "image/*"
+          }
+        }
+      }
+      """
+        .trimIndent()
     )
 
   @Test
@@ -349,3 +398,71 @@ class FormInputWidgetsUiTest {
     onNodeWithText("Choose from device").assertDoesNotExist()
   }
 }
+
+private val selectedOptionsForm =
+  """
+  form_id: "canopy"
+  title: "Canopy"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Canopy"
+        fields { name: "health" type: TYPE_SELECT_ONE }
+        fields { name: "drivers" type: TYPE_SELECT_MULTIPLE }
+      }
+    }
+    secondary_instances {
+      id: "health"
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "poor" } } }
+        fields { key: "label" value { scalar_value { string_value: "1 - Poor" } } }
+        fields { key: "color" value { scalar_value { string_value: "#C62828" } } }
+      }
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "good" } } }
+        fields { key: "label" value { scalar_value { string_value: "2 - Good" } } }
+        fields { key: "color" value { scalar_value { string_value: "#1B5E20" } } }
+      }
+    }
+    secondary_instances {
+      id: "drivers"
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "fire" } } }
+        fields { key: "label" value { scalar_value { string_value: "Fire" } } }
+        fields { key: "color" value { scalar_value { string_value: "#EF6C00" } } }
+      }
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "logging" } } }
+        fields { key: "label" value { scalar_value { string_value: "Logging" } } }
+      }
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "grazing" } } }
+        fields { key: "label" value { scalar_value { string_value: "Grazing" } } }
+      }
+    }
+    bindings { field_path: "health" type: TYPE_SELECT_ONE }
+    bindings { field_path: "drivers" type: TYPE_SELECT_MULTIPLE }
+  }
+  view {
+    components {
+      control {
+        field_ref: "health"
+        type: CONTROL_SELECT_ONE
+        label { text: "Canopy health" }
+        appearance: "likert"
+        itemset { instance_id: "health" value_ref: "name" label_ref: "label" }
+      }
+    }
+    components {
+      control {
+        field_ref: "drivers"
+        type: CONTROL_SELECT_MULTIPLE
+        label { text: "Disturbance drivers" }
+        itemset { instance_id: "drivers" value_ref: "name" label_ref: "label" }
+      }
+    }
+  }
+  """
+    .trimIndent()

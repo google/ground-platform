@@ -36,7 +36,6 @@ import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.FormWizardStep
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
@@ -107,17 +106,14 @@ class FormEditorFlowAndStateTest {
   fun sampleForm_isValidAndParsesWithFormEngine() {
     val form = FormEditorSamples.shadeTreeVisit()
     assertEquals(emptyList(), FormEditorValidator.validate(form))
-    val formDef = XFormsXmlSerializer.deserializeFormDef(EditorXFormsGenerator.toXml(form))
+    val formDef = EditorXFormsGenerator.compile(form).proto
     assertEquals("Shade Tree Farm Visit", formDef.title)
   }
 
   @Test
   fun generatedXForms_relevanceDrivesPreviewSteps() {
     val form = FormEditorSamples.shadeTreeVisit()
-    val controller =
-      FormRunnerViewModel(
-        formDef = XFormsXmlSerializer.deserializeFormDef(EditorXFormsGenerator.toXml(form))
-      )
+    val controller = FormRunnerViewModel(formDef = EditorXFormsGenerator.compile(form).proto)
     fun stepKeys() =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().map {
         it.control.canonicalPath.substringAfterLast('/')
@@ -250,13 +246,17 @@ class FormEditorFlowAndStateTest {
     assertTrue(deleted.isDeleted)
 
     val compiled = EditorXFormsGenerator.compile(state.ui.form)
-    val xml = XFormsXmlSerializer.serializeFormDef(compiled.proto)
+    val formDef = compiled.proto
     // Omitted from active view components so collectors no longer see it after sync, while
     // preserved in the primary instance and bindings with collectone:deleted="true".
-    assertTrue(xml.contains("<has_shade_trees/>"))
-    assertTrue(xml.contains("nodeset=\"/data/has_shade_trees\""))
-    assertTrue(xml.contains("collectone:deleted=\"true\""))
-    assertFalse(xml.contains("ref=\"/data/has_shade_trees\""))
+    val schemaFields = formDef.model?.primary_instance?.record_schema?.fields.orEmpty()
+    assertTrue(schemaFields.any { it.name == "has_shade_trees" })
+    assertTrue(
+      formDef.binding("has_shade_trees").foreign_attributes.any {
+        it.qualified_name == "collectone:deleted" && it.value_ == "true"
+      }
+    )
+    assertTrue(formDef.controls().none { it.field_ref == "has_shade_trees" })
 
     // Round-tripping back from FormDefinition restores deletedQuestions with isDeleted = true.
     val reimported = assertNotNull(FormImport.fromFormDefinition(compiled)).form

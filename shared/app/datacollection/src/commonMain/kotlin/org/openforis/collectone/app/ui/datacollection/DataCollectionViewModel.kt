@@ -520,14 +520,10 @@ class DataCollectionViewModel(
     emit(DataCollectionEvent.DetailsReturnedToProperties)
   }
 
-  override fun updateCustomFormDef(
-    formDef: FormDef?,
-    isPreset: Boolean,
-    relaunchOpenForm: Boolean,
-  ) {
+  override fun updateCustomFormDef(formDef: FormDef?, isPreset: Boolean) {
     session.update { it.copy(customFormDef = formDef) }
     val current = ui
-    if (!relaunchOpenForm || !current.isDataCollectionFormOpen) return
+    if (!current.isDataCollectionFormOpen) return
     val form = current.activeDataCollectionForm ?: return
     setController(
       formWizardFor(

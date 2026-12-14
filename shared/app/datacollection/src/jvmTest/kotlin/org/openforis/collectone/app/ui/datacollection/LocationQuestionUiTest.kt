@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.ui.FormRunnerViewModel
@@ -39,23 +39,28 @@ import org.openforis.collectone.ui.QuestionControlCard
 @OptIn(ExperimentalTestApi::class)
 class LocationQuestionUiTest {
 
-  private val geoPointFormXml =
+  private val geoPointForm =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>Plot Survey</h:title>
-        <model>
-          <instance>
-            <data id="plot_survey" version="1"><plot_location/></data>
-          </instance>
-          <bind nodeset="/data/plot_location" type="geopoint"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/plot_location"><label>Plot location</label></input>
-      </h:body>
-    </h:html>
+    form_id: "plot_survey"
+    title: "Plot Survey"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Plot Survey"
+          fields { name: "plot_location" type: TYPE_GEOPOINT }
+        }
+      }
+      bindings { field_path: "plot_location" type: TYPE_GEOPOINT }
+    }
+    view {
+      components {
+        control { field_ref: "plot_location" type: CONTROL_INPUT label { text: "Plot location" } }
+      }
+    }
     """
+      .trimIndent()
 
   private class FakeGeoLocationSource(fix: GeoLocationFix?) : GeoLocationSource {
     override val currentFix: StateFlow<GeoLocationFix?> = MutableStateFlow(fix)
@@ -74,7 +79,7 @@ class LocationQuestionUiTest {
     block: androidx.compose.ui.test.ComposeUiTest.(FormRunnerViewModel) -> Unit,
   ) = runComposeUiTest {
     val controller =
-      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(geoPointFormXml))
+      FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(geoPointForm))
     val step = controller.currentStep as FormWizardStep.QuestionStep
     setContent {
       AppTheme {
@@ -104,8 +109,8 @@ class LocationQuestionUiTest {
     val controller =
       FormRunnerViewModel(
         formDef =
-          XFormsXmlSerializer.deserializeFormDef(
-            geoPointFormXml.replace("type=\"geopoint\"", "type=\"geoshape\"")
+          TextProtoSerializer.deserializeFormDef(
+            geoPointForm.replace("TYPE_GEOPOINT", "TYPE_GEOSHAPE")
           )
       )
     val step = controller.currentStep as FormWizardStep.QuestionStep

@@ -49,8 +49,8 @@ interface SurveyEditorRepository {
   fun observeWorkingCopyDraft(surveyId: String): Flow<SurveyEditorDraft?> = flowOf(null)
 
   /**
-   * Saves [draft] for [surveyId] and publishes it to the survey's data: each Form's generated
-   * XForms XML goes to the survey's config, Forms and Map layers replace the survey's Forms and map
+   * Saves [draft] for [surveyId] and publishes it to the survey's data: each Form's compiled
+   * definition goes to the survey's config, Forms and Map layers replace the survey's Forms and map
    * layers, Map layer rows add, update, or remove map features (keeping collected submissions), and
    * a non-blank title and description are copied to the survey list.
    *

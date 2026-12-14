@@ -22,20 +22,17 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
-import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_XFORMS_XML
 
 /**
  * Immutable UI state for the workbench chrome: the preview device frame (`Mobile` vs `Tablet`,
- * `Portrait` vs `Landscape`), XForms preset state, and debug/reset state.
+ * `Portrait` vs `Landscape`), example form state, and debug/reset state.
  */
 data class WorkbenchUiState(
   val deviceFormFactor: DeviceFormFactor = DeviceFormFactor.MOBILE,
   val deviceOrientation: DeviceOrientation = DeviceFormFactor.MOBILE.defaultOrientation,
   val isAirplaneMode: Boolean = false,
-  val customXFormsXml: String = DEFAULT_WORKBENCH_XFORMS_XML,
   val selectedWorkbenchExampleForm: WorkbenchExampleForm? = WorkbenchExampleForm.ALL_FIELD_TYPES,
-  val xformsXmlError: String? = null,
-  val customFormDef: FormDef? = DEFAULT_WORKBENCH_FORM_DEF,
+  val customFormDef: FormDef = DEFAULT_WORKBENCH_FORM_DEF,
   val dataResetCount: Int = 0,
   val activeSurveyId: String = "",
   val surveys: List<SurveyPreviewItem> = emptyList(),
@@ -83,14 +80,10 @@ data class WorkbenchUiState(
  */
 sealed interface WorkbenchEvent {
   /**
-   * The workbench's parsed [FormDef] changed; forward it to `DataCollectionViewModel` so the open
-   * form (if any and if [relaunchOpenForm] is `true`) refreshes with it.
+   * The workbench's [FormDef] changed; forward it to `DataCollectionViewModel` so the open form (if
+   * any) refreshes with it.
    */
-  data class CustomFormDefChanged(
-    val formDef: FormDef?,
-    val isPreset: Boolean,
-    val relaunchOpenForm: Boolean = true,
-  ) : WorkbenchEvent
+  data class CustomFormDefChanged(val formDef: FormDef, val isPreset: Boolean) : WorkbenchEvent
 
   /**
    * An example survey was chosen in the workbench panel; open [surveyId] and optionally launch its
@@ -101,7 +94,7 @@ sealed interface WorkbenchEvent {
 
   /**
    * The user clicked "Reset Default" while on another survey; open [surveyId]
-   * (`00000033-6b50-51cd-ac94-baea2ea06d65`) before restoring the default XForms XML.
+   * (`00000033-6b50-51cd-ac94-baea2ea06d65`) before restoring the default example form.
    */
   data class DefaultSurveyRestored(val surveyId: String) : WorkbenchEvent
 

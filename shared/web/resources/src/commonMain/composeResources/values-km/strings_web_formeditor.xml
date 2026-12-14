@@ -83,7 +83,6 @@
   <!-- Icon description of the overflow menu button. -->
   <string name="formeditor_more_options">ជម្រើសបន្ថែម</string>
   <!-- Menu item that downloads the form as an XForms XML file. -->
-  <string name="formeditor_download_xforms_xml">ទាញយក XForms XML</string>
   <!-- Flow summary for the mobile preview. %1$s: screen count (e.g. "5 screens"); %2$s: path count (e.g. "3 potential paths"). -->
   <string name="formeditor_flow_summary_mobile">%1$s • %2$s</string>
   <!-- Number of question screens in the mobile flow. -->

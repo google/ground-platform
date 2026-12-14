@@ -32,7 +32,6 @@ import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.MapDrawingKind
 import org.openforis.collectone.ui.WorkbenchExampleForm
@@ -407,8 +406,7 @@ class DataCollectionViewModelActionsTest {
     assertEquals(1L, f.uiState.openForm.entityRefFramingEpoch)
 
     // Custom FormDef relaunch keeps the picked feature; reset preserves customFormDef.
-    val customDef =
-      XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
+    val customDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)
     assertEquals(customDef, f.uiState.openForm.customFormDef)
     assertEquals(target.id, f.uiState.openForm.activeDataCollectionEntityId)
@@ -458,8 +456,7 @@ class DataCollectionViewModelActionsTest {
     }
     assertNull(f.uiState.activeDataCollectionForm)
 
-    val customDef =
-      XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
+    val customDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)
 
     assertEquals(customDef, f.uiState.openForm.customFormDef)

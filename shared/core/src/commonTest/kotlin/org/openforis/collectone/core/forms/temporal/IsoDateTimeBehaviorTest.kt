@@ -20,9 +20,6 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.openforis.collectone.core.forms.serialization.xforms.RecordInstanceScalarText
-import org.openforis.collectone.core.forms.serialization.xforms.XFormsLiteralFormatter
-import org.openforis.collectone.core.forms.serialization.xforms.XFormsLiteralParser
 import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 
 /**
@@ -154,34 +151,6 @@ class IsoDateTimeBehaviorTest {
   }
 
   @Test
-  fun formDefSerializer_formatsInstantLikeXPathFormatter() {
-    for (instant in
-      listOf(
-        ofEpochSecond(-1L, 0L),
-        ofEpochSecond(0L, 500L),
-        ofEpochSecond(1709208000L, 5_000_000L),
-        ofEpochSecond(-62_167_219_200L, 0L),
-      )) {
-      assertEquals(
-        XPathTemporal.formatTimestamp(instant),
-        XFormsLiteralFormatter.formatInstantIso8601(instant),
-      )
-    }
-  }
-
-  @Test
-  fun recordSerializer_formatsInstantWithAlwaysPresentMillis() {
-    assertEquals(
-      "1969-12-31T23:59:59.000Z",
-      RecordInstanceScalarText.formatIsoInstant(ofEpochSecond(-1L, 0L)),
-    )
-    assertEquals(
-      "2024-02-29T12:00:00.005Z",
-      RecordInstanceScalarText.formatIsoInstant(ofEpochSecond(1709208000L, 5_000_000L)),
-    )
-  }
-
-  @Test
   fun tryParseDate_monthOutOfRange_returnsNull() {
     assertNull(XPathTemporal.tryParseDate("2024-13-01"))
   }
@@ -212,86 +181,5 @@ class IsoDateTimeBehaviorTest {
   @Test
   fun tryParseToEpochDays_invalidText_returnsNull() {
     assertNull(XPathTemporal.tryParseToEpochDays("not a date"))
-  }
-
-  @Test
-  fun formDefLiteral_positiveOffset_convertsToUtc() {
-    assertEquals(
-      ofEpochSecond(1709200800L, 0L),
-      XFormsLiteralParser.parseTimestampLiteral("2024-02-29T12:00:00+02:00"),
-    )
-  }
-
-  @Test
-  fun formDefLiteral_negativeOffset_convertsToUtc() {
-    assertEquals(
-      ofEpochSecond(1709220600L, 0L),
-      XFormsLiteralParser.parseTimestampLiteral("2024-02-29T12:00:00-03:30"),
-    )
-  }
-
-  @Test
-  fun formDefLiteral_offset_matchesRecordValueParsing() {
-    val text = "2024-02-29T23:30:00.250+05:45"
-
-    assertEquals(
-      RecordInstanceScalarText.tryParseIsoInstant(text),
-      XFormsLiteralParser.parseTimestampLiteral(text),
-    )
-  }
-
-  @Test
-  fun formDefLiteral_timestampWithFraction_keepsNanos() {
-    assertEquals(
-      ofEpochSecond(1709208000L, 120_000_000L),
-      XFormsLiteralParser.parseTimestampLiteral("2024-02-29T12:00:00.12Z"),
-    )
-  }
-
-  @Test
-  fun formDefLiteral_dateOnlyTimestamp_returnsNull() {
-    assertNull(XFormsLiteralParser.parseTimestampLiteral("2024-02-29"))
-  }
-
-  @Test
-  fun formDefLiteral_negativeYearTimestamp_returnsNull() {
-    assertNull(XFormsLiteralParser.parseTimestampLiteral("-0001-12-31T00:00:00Z"))
-  }
-
-  @Test
-  fun recordInstant_positiveOffset_convertsToUtc() {
-    assertEquals(
-      ofEpochSecond(1709200800L, 0L),
-      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29T12:00:00+02:00"),
-    )
-  }
-
-  @Test
-  fun recordInstant_negativeOffset_convertsToUtc() {
-    assertEquals(
-      ofEpochSecond(1709220600L, 0L),
-      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29T12:00:00-03:30"),
-    )
-  }
-
-  @Test
-  fun recordInstant_spaceSeparator_isAccepted() {
-    assertEquals(
-      ofEpochSecond(1709208000L, 0L),
-      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29 12:00:00Z"),
-    )
-  }
-
-  @Test
-  fun recordInstant_dateOnly_isMidnightUtc() {
-    assertEquals(
-      ofEpochSecond(19782L * 86_400L, 0L),
-      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29"),
-    )
-  }
-
-  @Test
-  fun recordInstant_invalidText_returnsNull() {
-    assertNull(RecordInstanceScalarText.tryParseIsoInstant("garbage"))
   }
 }

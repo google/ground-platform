@@ -21,7 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.exporter.publishedFormXml
+import org.openforis.collectone.app.domain.exporter.publishedForm
 import org.openforis.collectone.app.domain.model.MapThumbnailTheme
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -274,24 +274,27 @@ class SurveyEditorPublishingAndLinkingTest {
   }
 
   @Test
-  fun publishedFormXml_includesSaveToLogic() {
+  fun publishedForm_includesSaveToLogic() {
     val state = surveyEditorViewModel()
     state.addForm()
     val entry = state.ui.selectedForm!!
-    val createXml =
-      state.ui.survey.draft.publishedFormXml(
-        SurveyEditorForm(entry.key, state.formEditor(entry.key).ui.form)
-      )
-    assertTrue(createXml.contains("create=\"1\""))
+    val createForm =
+      state.ui.survey.draft
+        .publishedForm(SurveyEditorForm(entry.key, state.formEditor(entry.key).ui.form))
+        .proto
+    assertEquals("1", createForm.model?.entities.orEmpty().single().create_condition)
 
     state.setFormSaveToMode(entry.key, SaveToMode.UPDATE)
-    val updateXml =
-      state.ui.survey.draft.publishedFormXml(
-        SurveyEditorForm(entry.key, state.formEditor(entry.key).ui.form)
+    val updateForm =
+      state.ui.survey.draft
+        .publishedForm(SurveyEditorForm(entry.key, state.formEditor(entry.key).ui.form))
+        .proto
+    assertEquals("1", updateForm.model?.entities.orEmpty().single().update_condition)
+    val parcels =
+      assertNotNull(
+        updateForm.model?.secondary_instances.orEmpty().firstOrNull { it.id == "coffee_parcels" }
       )
-    assertTrue(updateXml.contains("update=\"1\""))
-    assertTrue(updateXml.contains("<instance id=\"coffee_parcels\""))
-    assertTrue(updateXml.contains("<item>"))
+    assertTrue(parcels.rows.isNotEmpty())
   }
 
   @Test

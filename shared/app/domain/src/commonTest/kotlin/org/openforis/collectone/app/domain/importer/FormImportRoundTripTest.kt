@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
 import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.exporter.publishedFormXml
+import org.openforis.collectone.app.domain.exporter.publishedForm
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
@@ -36,14 +36,19 @@ import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.ui.WorkbenchExampleForm
 
-/** `EditorForm` → published XForms XML → [FormImport] → the same Form. */
+/** `EditorForm` → published form definition → [FormImport] → the same Form. */
 class FormImportRoundTripTest {
   private fun roundTrip(form: EditorForm): EditorForm {
     val draft = SurveyEditorSamples.draft()
     val entry = SurveyEditorForm("f1", form)
-    val xml = draft.copy(forms = listOf(entry)).publishedFormXml(entry)
-    return assertNotNull(FormImport.fromXml(xml, form.formId)).form
+    val published = draft.copy(forms = listOf(entry)).publishedForm(entry)
+    return assertNotNull(FormImport.fromFormDefinition(published, form.formId)).form
   }
+
+  /** [form] compiled on its own (without a survey's datasets) and imported back. */
+  private fun compileAndImport(form: EditorForm): EditorForm =
+    assertNotNull(FormImport.fromFormDefinition(EditorXFormsGenerator.compile(form), form.formId))
+      .form
 
   private fun assertSameQuestions(expected: EditorForm, actual: EditorForm) {
     assertEquals(expected.formId, actual.formId)
@@ -102,29 +107,54 @@ class FormImportRoundTripTest {
   @Test
   fun videoAndAudioUploads_importAsPhotoQuestionsWithANote() {
     // Forms saved before video and audio questions were removed still open in the editor.
-    val xml =
+    val formTextProto =
       """
-      <?xml version="1.0"?>
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Old media</h:title>
-          <model>
-            <instance><data id="old_media"><clip/><note/><leaf/></data></instance>
-            <bind nodeset="/data/clip" type="binary"/>
-            <bind nodeset="/data/note" type="binary"/>
-            <bind nodeset="/data/leaf" type="binary"/>
-          </model>
-        </h:head>
-        <h:body>
-          <upload ref="/data/clip" mediatype="video/*"><label>Clip</label></upload>
-          <upload ref="/data/note" mediatype="audio/*"><label>Voice note</label></upload>
-          <upload ref="/data/leaf" mediatype="image/*"><label>Leaf</label></upload>
-        </h:body>
-      </h:html>
+      form_id: "old_media"
+      title: "Old media"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Old media"
+            fields { name: "clip" type: TYPE_BINARY }
+            fields { name: "note" type: TYPE_BINARY }
+            fields { name: "leaf" type: TYPE_BINARY }
+          }
+        }
+        bindings { field_path: "clip" type: TYPE_BINARY }
+        bindings { field_path: "note" type: TYPE_BINARY }
+        bindings { field_path: "leaf" type: TYPE_BINARY }
+      }
+      view {
+        components {
+          control {
+            field_ref: "clip"
+            type: CONTROL_UPLOAD
+            label { text: "Clip" }
+            media_type: "video/*"
+          }
+        }
+        components {
+          control {
+            field_ref: "note"
+            type: CONTROL_UPLOAD
+            label { text: "Voice note" }
+            media_type: "audio/*"
+          }
+        }
+        components {
+          control {
+            field_ref: "leaf"
+            type: CONTROL_UPLOAD
+            label { text: "Leaf" }
+            media_type: "image/*"
+          }
+        }
+      }
       """
         .trimIndent()
 
-    val imported = assertNotNull(FormImport.fromXml(xml, "old_media"))
+    val imported = assertNotNull(importFormTextProto(formTextProto, "old_media"))
 
     assertEquals(listOf("clip", "note", "leaf"), imported.form.questions.map { it.name })
     assertTrue(imported.form.questions.all { it.type == EditorQuestionType.PHOTO })
@@ -167,8 +197,9 @@ class FormImportRoundTripTest {
       )
     val entry = SurveyEditorForm("f1", withDatasetChoices)
     val catalog = draft.datasets.map { it.toEditorDataset(entry.key) }
-    val xml = draft.copy(forms = listOf(entry)).publishedFormXml(entry)
-    val imported = assertNotNull(FormImport.fromXml(xml, withDatasetChoices.formId)).form
+    val published = draft.copy(forms = listOf(entry)).publishedForm(entry)
+    val imported =
+      assertNotNull(FormImport.fromFormDefinition(published, withDatasetChoices.formId)).form
     val byName = imported.questions.associateBy { it.name }
     assertEquals("farmers", byName.getValue("has_shade_trees").choiceDatasetId)
     assertEquals(true, byName.getValue("has_shade_trees").allowAddEntity)
@@ -186,7 +217,7 @@ class FormImportRoundTripTest {
 
   @Test
   fun forestStructureDisplayLogic_importsRelativeSelectedOnSelectOneWithoutWarnings() {
-    val imported = assertNotNull(FormImport.fromXml(forestStructureDisplayLogicXml))
+    val imported = assertNotNull(importFormTextProto(forestStructureDisplayLogicForm))
     assertEquals(emptyList(), imported.notes)
     assertEquals(emptyList(), FormEditorValidator.validate(imported.form))
     val byName = imported.form.questions.associateBy { it.name }
@@ -206,136 +237,115 @@ class FormImportRoundTripTest {
     }
   }
 
-  private val forestStructureDisplayLogicXml: String =
+  private val forestStructureDisplayLogicForm: String =
     """
-    <?xml version="1.0"?>
-    <h:html xmlns="http://www.w3.org/2002/xforms"
-            xmlns:h="http://www.w3.org/1999/xhtml"
-            xmlns:jr="http://openrosa.org/javarosa">
-      <h:head>
-        <h:title>Forest Structure Form</h:title>
-        <model>
-          <itext>
-            <translation lang="English">
-              <text id="habitat"><value>Habitat</value></text>
-              <text id="other_describe"><value>Other (describe)</value></text>
-              <text id="other_habitat_description"><value>Describe other habitat</value></text>
-              <text id="evidence_of_logging"><value>Evidence of logging</value></text>
-              <text id="evidence_of_logging_description"><value>Describe logging evidence</value></text>
-              <text id="evidence_of_fire"><value>Evidence of fire/burning</value></text>
-              <text id="evidence_of_fire_description"><value>Describe fire/burning evidence</value></text>
-              <text id="evidence_of_grazing"><value>Evidence of grazing</value></text>
-              <text id="evidence_of_grazing_description"><value>Describe grazing evidence</value></text>
-              <text id="yes"><value>Yes</value></text>
-              <text id="no"><value>No</value></text>
-            </translation>
-          </itext>
-          <instance>
-            <Data id="ForestStructure">
-              <Habitat/>
-              <OtherHabitatDescription/>
-              <EvidenceOfLogging/>
-              <EvidenceOfLoggingDescription/>
-              <EvidenceOfFire/>
-              <EvidenceOfFireDescription/>
-              <EvidenceOfGrazing/>
-              <EvidenceOfGrazingDescription/>
-            </Data>
-          </instance>
-          <bind nodeset="Habitat" type="select1" required="false()"/>
-          <bind nodeset="OtherHabitatDescription" type="string" required="false()" relevant="selected(../Habitat, 'OTR')"/>
-          <bind nodeset="EvidenceOfLogging" type="select1" required="false()"/>
-          <bind nodeset="EvidenceOfLoggingDescription" type="string" required="false()" relevant="selected(../EvidenceOfLogging, 'Y')"/>
-          <bind nodeset="EvidenceOfFire" type="select1" required="false()"/>
-          <bind nodeset="EvidenceOfFireDescription" type="string" required="false()" relevant="selected(../EvidenceOfFire, 'Y')"/>
-          <bind nodeset="EvidenceOfGrazing" type="select1" required="false()"/>
-          <bind nodeset="EvidenceOfGrazingDescription" type="string" required="false()" relevant="selected(../EvidenceOfGrazing, 'Y')"/>
-        </model>
-      </h:head>
-      <h:body>
-        <select1 ref="Habitat">
-          <label ref="jr:itext('habitat')"/>
-          <item><label ref="jr:itext('other_describe')"/><value>OTR</value></item>
-        </select1>
-        <input ref="OtherHabitatDescription">
-          <label ref="jr:itext('other_habitat_description')"/>
-        </input>
-        <select1 ref="EvidenceOfLogging">
-          <label ref="jr:itext('evidence_of_logging')"/>
-          <item><label ref="jr:itext('yes')"/><value>Y</value></item>
-          <item><label ref="jr:itext('no')"/><value>N</value></item>
-        </select1>
-        <input ref="EvidenceOfLoggingDescription">
-          <label ref="jr:itext('evidence_of_logging_description')"/>
-        </input>
-        <select1 ref="EvidenceOfFire">
-          <label ref="jr:itext('evidence_of_fire')"/>
-          <item><label ref="jr:itext('yes')"/><value>Y</value></item>
-          <item><label ref="jr:itext('no')"/><value>N</value></item>
-        </select1>
-        <input ref="EvidenceOfFireDescription">
-          <label ref="jr:itext('evidence_of_fire_description')"/>
-        </input>
-        <select1 ref="EvidenceOfGrazing">
-          <label ref="jr:itext('evidence_of_grazing')"/>
-          <item><label ref="jr:itext('yes')"/><value>Y</value></item>
-          <item><label ref="jr:itext('no')"/><value>N</value></item>
-        </select1>
-        <input ref="EvidenceOfGrazingDescription">
-          <label ref="jr:itext('evidence_of_grazing_description')"/>
-        </input>
-      </h:body>
-    </h:html>
+    form_id: "ForestStructure"
+    title: "Forest Structure Form"
+    model {
+      primary_instance {
+        record_schema {
+          name: "Data"
+          title: "Forest Structure Form"
+          fields { name: "Habitat" type: TYPE_SELECT_ONE }
+          fields { name: "OtherHabitatDescription" type: TYPE_STRING }
+          fields { name: "EvidenceOfLogging" type: TYPE_SELECT_ONE }
+          fields { name: "EvidenceOfLoggingDescription" type: TYPE_STRING }
+          fields { name: "EvidenceOfFire" type: TYPE_SELECT_ONE }
+          fields { name: "EvidenceOfFireDescription" type: TYPE_STRING }
+          fields { name: "EvidenceOfGrazing" type: TYPE_SELECT_ONE }
+          fields { name: "EvidenceOfGrazingDescription" type: TYPE_STRING }
+        }
+      }
+      bindings { field_path: "Habitat" type: TYPE_SELECT_ONE required_expression: "false()" }
+      bindings {
+        field_path: "OtherHabitatDescription"
+        type: TYPE_STRING
+        relevant_expression: "selected(../Habitat, 'OTR')"
+        required_expression: "false()"
+      }
+      bindings {
+        field_path: "EvidenceOfLogging"
+        type: TYPE_SELECT_ONE
+        required_expression: "false()"
+      }
+      bindings {
+        field_path: "EvidenceOfLoggingDescription"
+        type: TYPE_STRING
+        relevant_expression: "selected(../EvidenceOfLogging, 'Y')"
+        required_expression: "false()"
+      }
+      bindings { field_path: "EvidenceOfFire" type: TYPE_SELECT_ONE required_expression: "false()" }
+      bindings {
+        field_path: "EvidenceOfFireDescription"
+        type: TYPE_STRING
+        relevant_expression: "selected(../EvidenceOfFire, 'Y')"
+        required_expression: "false()"
+      }
+      bindings {
+        field_path: "EvidenceOfGrazing"
+        type: TYPE_SELECT_ONE
+        required_expression: "false()"
+      }
+      bindings {
+        field_path: "EvidenceOfGrazingDescription"
+        type: TYPE_STRING
+        relevant_expression: "selected(../EvidenceOfGrazing, 'Y')"
+        required_expression: "false()"
+      }
+    }
+    view {
+      components {
+        control {
+          field_ref: "Habitat"
+          type: CONTROL_SELECT_ONE
+          label {}
+          choices { value: "OTR" label {} }
+        }
+      }
+      components { control { field_ref: "OtherHabitatDescription" type: CONTROL_INPUT label {} } }
+      components {
+        control {
+          field_ref: "EvidenceOfLogging"
+          type: CONTROL_SELECT_ONE
+          label {}
+          choices { value: "Y" label {} }
+          choices { value: "N" label {} }
+        }
+      }
+      components {
+        control { field_ref: "EvidenceOfLoggingDescription" type: CONTROL_INPUT label {} }
+      }
+      components {
+        control {
+          field_ref: "EvidenceOfFire"
+          type: CONTROL_SELECT_ONE
+          label {}
+          choices { value: "Y" label {} }
+          choices { value: "N" label {} }
+        }
+      }
+      components { control { field_ref: "EvidenceOfFireDescription" type: CONTROL_INPUT label {} } }
+      components {
+        control {
+          field_ref: "EvidenceOfGrazing"
+          type: CONTROL_SELECT_ONE
+          label {}
+          choices { value: "Y" label {} }
+          choices { value: "N" label {} }
+        }
+      }
+      components {
+        control { field_ref: "EvidenceOfGrazingDescription" type: CONTROL_INPUT label {} }
+      }
+    }
     """
       .trimIndent()
 
   @Test
   fun validationAndCustomRootRelevance_importCleanlyAndRoundTrip() {
-    val xml =
-      """
-      <?xml version="1.0"?>
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml"
-              xmlns:jr="http://openrosa.org/javarosa">
-        <h:head>
-          <h:title>Household Survey</h:title>
-          <model>
-            <instance>
-              <HouseholdSurvey id="HouseholdSurvey1">
-                <SurveyorCode/>
-                <SurveyorID/>
-                <HeadOfHouseholdAge/>
-                <ChildBirthdate/>
-                <ChildColors/>
-                <Email/>
-              </HouseholdSurvey>
-            </instance>
-            <bind nodeset="/HouseholdSurvey/SurveyorCode" type="string" constraint="string-length(.) &gt;= 2 and string-length(.) &lt;= 8 and regex(., '[A-Za-z]{2}[0-9]{2}')" jr:constraintMsg="Invalid code"/>
-            <bind nodeset="/HouseholdSurvey/SurveyorID" type="string" relevant="selected(/HouseholdSurvey/SurveyorCode, '')"/>
-            <bind nodeset="/HouseholdSurvey/HeadOfHouseholdAge" type="int" constraint=". &gt;= 0 and . &lt; 120" jr:constraintMsg="Age must be between 0 and 120."/>
-            <bind nodeset="/HouseholdSurvey/ChildBirthdate" type="date" constraint=". &lt;= today()" jr:constraintMsg="No future dates"/>
-            <bind nodeset="/HouseholdSurvey/ChildColors" type="select" constraint="count-selected(.) = 2" jr:constraintMsg="Pick 2 colors"/>
-            <bind nodeset="/HouseholdSurvey/Email" type="string" constraint="regex(., '^[^@\s]+@[^@\s]+\.[^@\s]+$')"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/HouseholdSurvey/SurveyorCode"><label>Surveyor Code</label></input>
-          <input ref="/HouseholdSurvey/SurveyorID"><label>Surveyor ID</label></input>
-          <input ref="/HouseholdSurvey/HeadOfHouseholdAge"><label>Age</label></input>
-          <input ref="/HouseholdSurvey/ChildBirthdate"><label>Birthdate</label></input>
-          <select ref="/HouseholdSurvey/ChildColors">
-            <label>Colors</label>
-            <item><label>Red</label><value>red</value></item>
-            <item><label>Blue</label><value>blue</value></item>
-            <item><label>Green</label><value>green</value></item>
-          </select>
-          <input ref="/HouseholdSurvey/Email"><label>Email</label></input>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
+    val formTextProto = validationAndCustomRootRelevanceForm
 
-    val imported = assertNotNull(FormImport.fromXml(xml))
+    val imported = assertNotNull(importFormTextProto(formTextProto))
     assertEquals(emptyList(), imported.notes)
     val byName = imported.form.questions.associateBy { it.name }
 
@@ -445,12 +455,89 @@ class FormImportRoundTripTest {
             }
           },
       )
-    val firstXml = EditorXFormsGenerator.toXml(withVisualChoices)
-    val secondXml = EditorXFormsGenerator.toXml(secondForm)
-    val firstImportedAfterSecond =
-      assertNotNull(FormImport.fromXml(firstXml, withVisualChoices.formId)).form
-    val secondImported = assertNotNull(FormImport.fromXml(secondXml, secondForm.formId)).form
+    val secondImported = compileAndImport(secondForm)
+    val firstImportedAfterSecond = compileAndImport(withVisualChoices)
     assertSameQuestions(withVisualChoices, firstImportedAfterSecond)
     assertSameQuestions(secondForm, secondImported)
   }
 }
+
+private val validationAndCustomRootRelevanceForm =
+  """
+  form_id: "HouseholdSurvey1"
+  title: "Household Survey"
+  model {
+    primary_instance {
+      record_schema {
+        name: "HouseholdSurvey"
+        title: "Household Survey"
+        fields { name: "SurveyorCode" type: TYPE_STRING }
+        fields { name: "SurveyorID" type: TYPE_STRING }
+        fields { name: "HeadOfHouseholdAge" type: TYPE_INT32 }
+        fields { name: "ChildBirthdate" type: TYPE_DATE }
+        fields { name: "ChildColors" type: TYPE_SELECT_MULTIPLE }
+        fields { name: "Email" type: TYPE_STRING }
+      }
+    }
+    bindings {
+      field_path: "SurveyorCode"
+      type: TYPE_STRING
+      constraint_expression: "string-length(.) >= 2 and string-length(.) <= 8 and regex(., '[A-Za-z]{2}[0-9]{2}')"
+      constraint_message: "Invalid code"
+    }
+    bindings {
+      field_path: "SurveyorID"
+      type: TYPE_STRING
+      relevant_expression: "selected(/HouseholdSurvey/SurveyorCode, '')"
+    }
+    bindings {
+      field_path: "HeadOfHouseholdAge"
+      type: TYPE_INT32
+      constraint_expression: ". >= 0 and . < 120"
+      constraint_message: "Age must be between 0 and 120."
+    }
+    bindings {
+      field_path: "ChildBirthdate"
+      type: TYPE_DATE
+      constraint_expression: ". <= today()"
+      constraint_message: "No future dates"
+    }
+    bindings {
+      field_path: "ChildColors"
+      type: TYPE_SELECT_MULTIPLE
+      constraint_expression: "count-selected(.) = 2"
+      constraint_message: "Pick 2 colors"
+    }
+    bindings {
+      field_path: "Email"
+      type: TYPE_STRING
+      constraint_expression: "regex(., '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"
+    }
+  }
+  view {
+    components {
+      control { field_ref: "SurveyorCode" type: CONTROL_INPUT label { text: "Surveyor Code" } }
+    }
+    components {
+      control { field_ref: "SurveyorID" type: CONTROL_INPUT label { text: "Surveyor ID" } }
+    }
+    components {
+      control { field_ref: "HeadOfHouseholdAge" type: CONTROL_INPUT label { text: "Age" } }
+    }
+    components {
+      control { field_ref: "ChildBirthdate" type: CONTROL_INPUT label { text: "Birthdate" } }
+    }
+    components {
+      control {
+        field_ref: "ChildColors"
+        type: CONTROL_SELECT_MULTIPLE
+        label { text: "Colors" }
+        choices { value: "red" label { text: "Red" } }
+        choices { value: "blue" label { text: "Blue" } }
+        choices { value: "green" label { text: "Green" } }
+      }
+    }
+    components { control { field_ref: "Email" type: CONTROL_INPUT label { text: "Email" } } }
+  }
+  """
+    .trimIndent()

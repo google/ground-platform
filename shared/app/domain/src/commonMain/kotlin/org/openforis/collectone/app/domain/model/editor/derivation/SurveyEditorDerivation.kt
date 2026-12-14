@@ -114,8 +114,8 @@ object SurveyEditorDerivation {
           FormImport.fromFormDefinition(it, form.id, form.title)
         } ?: placeholder(form)
       val key = form.id
-      // The Form list is the source of truth for the title and custom button label; the XML may
-      // carry an older title.
+      // The Form list is the source of truth for the title and custom button label; the
+      // definition may carry an older title.
       var editor =
         imported.form.copy(
           title = form.title.ifBlank { imported.form.title },

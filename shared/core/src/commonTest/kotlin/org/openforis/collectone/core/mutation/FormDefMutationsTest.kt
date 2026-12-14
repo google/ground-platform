@@ -41,7 +41,6 @@ import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RangeConfig
-import org.openforis.collectone.proto.forms.RawXmlElement
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
@@ -70,9 +69,6 @@ private fun ctrl(
   )
 
 private fun leafCtrl(ref: String) = ViewComponent(control = ControlDef(field_ref = ref))
-
-private fun raw(tag: String = "", xml: String = "", namespaces: Map<String, String> = emptyMap()) =
-  RawXmlElement(tag_name = tag, raw_xml = xml, namespaces = namespaces)
 
 private fun viewForm(vararg components: ViewComponent) =
   FormDef(view = ViewDef(components = components.toList()))
@@ -448,25 +444,11 @@ class FormDefMutationsTest {
 class FormDefViewMutationsTest {
 
   @Test
-  fun applyViewDelete_leafRemovesControlRawElementAndEmptyComponent() {
-    val base =
-      viewForm(
-        ctrl("q1"),
-        ViewComponent(id = "r1", raw_element = raw("secret", "<secret ref=\"/data/pin\"/>")),
-        ViewComponent(raw_element = raw("acme:callout", "<acme:callout/>")),
-        ViewComponent(id = "empty1"),
-        ctrl("keep"),
-      )
+  fun applyViewDelete_leafRemovesControlAndEmptyComponent() {
+    val base = viewForm(ctrl("q1"), ViewComponent(id = "empty1"), ctrl("keep"))
 
     val remaining =
-      deleteView(
-        base,
-        leafCtrl("q1"),
-        ViewComponent(id = "r1", raw_element = raw("secret")),
-        ViewComponent(raw_element = raw("acme:callout")),
-        ViewComponent(id = "empty1"),
-        leafCtrl("missing"),
-      )
+      deleteView(base, leafCtrl("q1"), ViewComponent(id = "empty1"), leafCtrl("missing"))
     assertEquals(listOf("keep"), remaining.map { it.control?.field_ref })
   }
 
@@ -523,25 +505,13 @@ class FormDefViewMutationsTest {
   }
 
   @Test
-  fun applyViewDelete_rawElementBranchClearsXmlAndNamespaces_ignoresKindMismatch() {
-    val namespaces = mapOf("acme" to "http://example.org/acme", "x" to "http://example.org/x")
-    val callout = ViewComponent(raw_element = raw("acme:callout", "<acme:callout/>", namespaces))
-    val secret = ViewComponent(raw_element = raw("secret", "<secret/>", namespaces))
-    val mismatched = ctrl("solo", id = "same-id", label = "Keep")
-    val delNamespace =
-      ViewComponent(raw_element = raw("acme:callout", namespaces = mapOf("x" to "")))
-    val delXml = ViewComponent(raw_element = raw("secret", "<secret/>"))
-    val delMismatch = ViewComponent(id = "same-id", raw_element = raw("solo", "<solo/>"))
+  fun applyViewDelete_controlBranchOnComponentWithoutControl_isIgnored() {
+    val empty = ViewComponent(id = "same-id")
+    val delMismatch = ctrl("solo", id = "same-id", label = "Drop")
 
-    val result =
-      deleteView(viewForm(callout, secret, mismatched), delNamespace, delXml, delMismatch)
+    val result = deleteView(viewForm(empty), delMismatch)
 
-    assertEquals(
-      raw("acme:callout", "<acme:callout/>", mapOf("acme" to "http://example.org/acme")),
-      result[0].raw_element,
-    )
-    assertEquals(raw("secret", namespaces = namespaces), result[1].raw_element)
-    assertEquals(mismatched, result[2])
+    assertEquals(listOf(empty), result)
   }
 
   @Test
@@ -604,50 +574,16 @@ class FormDefViewMutationsTest {
   }
 
   @Test
-  fun mergeView_mergesRawElementsKeepingUnsetFields() {
-    val base =
-      ViewComponent(
-        id = "r1",
-        raw_element = raw("secret", "<secret/>", mapOf("acme" to "http://example.org/acme")),
-      )
-    val up =
-      ViewComponent(
-        id = "r1",
-        raw_element =
-          raw(
-            xml = "<secret ref=\"/data/pin\"/>",
-            namespaces = mapOf("x" to "http://example.org/x"),
-          ),
-      )
-
-    val merged = mergeView(viewForm(base), up)
-
-    assertEquals(
-      raw(
-        "secret",
-        "<secret ref=\"/data/pin\"/>",
-        mapOf("acme" to "http://example.org/acme", "x" to "http://example.org/x"),
-      ),
-      merged.single().raw_element,
-    )
-
-    val afterEmpty =
-      mergeView(viewForm(*merged.toTypedArray()), ViewComponent(id = "r1", raw_element = raw()))
-    assertEquals(merged, afterEmpty)
-  }
-
-  @Test
   fun mergeView_replacesMismatchedKindAndHandlesSortOrder() {
     val swapped =
       mergeView(
           viewForm(ctrl("swap", id = "s1", sortOrder = 3)),
-          ViewComponent(id = "s1", raw_element = raw("swap")),
+          ViewComponent(id = "s1"),
         )
         .single()
     assertEquals("s1", swapped.id)
     assertEquals(3, swapped.sort_order)
     assertNull(swapped.control)
-    assertEquals("swap", swapped.raw_element?.tag_name)
 
     val unsorted = mergeView(viewForm(ctrl("z"), ctrl("a")), ctrl("m"))
     assertEquals(listOf("z", "a", "m"), unsorted.map { it.control?.field_ref })

@@ -151,10 +151,6 @@ data class FormEditorUiState(
 
   fun issuesFor(key: String): List<EditorIssue> = issues.filter { it.questionKey == key }
 
-  /** Exported XForms; updates reference the target's features as a CSV attachment. */
-  val xformsXml: String
-    get() = EditorXFormsGenerator.toXml(form, saveTarget, datasets = datasets)
-
   /** Compiled [FormDefinition] run by the preview, with the target's features embedded. */
   val previewForm: FormDefinition
     get() = EditorXFormsGenerator.compile(form, saveTarget, inlineRows = true, datasets = datasets)

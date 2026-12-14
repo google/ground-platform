@@ -35,14 +35,14 @@ import org.openforis.collectone.app.testing.FakeClock
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.FormState
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
 
 class SubmissionCompletionOutcomeTest {
-  private val formDef: FormDef = XFormsXmlSerializer.deserializeFormDef(SIMPLE_XFORM)
+  private val formDef: FormDef = TextProtoSerializer.deserializeFormDef(SIMPLE_FORM)
   private val clock = FakeClock(Instant.fromEpochMilliseconds(1_800_000_000_000L))
   private val surveys = FakeSurveyRepository()
   private val mutations = FakeMutationRepository()
@@ -252,25 +252,24 @@ class SubmissionCompletionOutcomeTest {
   }
 
   private companion object {
-    val SIMPLE_XFORM =
+    val SIMPLE_FORM =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Plot visit</h:title>
-          <model>
-            <instance>
-              <data id="plot_visit" version="2">
-                <notes/>
-                <meta><instanceID/></meta>
-              </data>
-            </instance>
-            <bind nodeset="/data/notes" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/notes"><label>Notes</label></input>
-        </h:body>
-      </h:html>
+      form_id: "plot_visit"
+      title: "Plot visit"
+      version: "2"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Plot visit"
+            fields { name: "notes" type: TYPE_STRING }
+          }
+        }
+        bindings { field_path: "notes" type: TYPE_STRING }
+      }
+      view {
+        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+      }
       """
         .trimIndent()
   }

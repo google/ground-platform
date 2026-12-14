@@ -37,8 +37,6 @@
       {
         "id": "id-value",
         "uri": "uri-value",
-        "root_name": "root_name-value",
-        "item_name": "item_name-value",
         "rows": [
           {
             "fields-value": "string_value-value"

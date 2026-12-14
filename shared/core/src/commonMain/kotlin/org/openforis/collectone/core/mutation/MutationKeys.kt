@@ -53,9 +53,7 @@ public object MutationKeys {
   public fun choiceKey(c: ChoiceItem): String = c.id.ifBlank { c.value_ }
 
   public fun componentKey(c: ViewComponent): String =
-    c.id.ifBlank {
-      c.control?.field_ref ?: c.raw_element?.tag_name ?: ""
-    }
+    c.id.ifBlank { c.control?.field_ref.orEmpty() }
 
   public fun propDefKey(p: EntityPropertyDefinition): String = p.id.ifBlank { p.name }
 

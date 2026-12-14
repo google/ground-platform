@@ -39,7 +39,7 @@ import org.openforis.collectone.proto.forms.ViewDef
 /**
  * Forms saved before question groups and repeats were removed: their `ViewComponent`s still carry
  * the group (field 2) or repeat (field 3) as unknown fields, and [FormImport] flattens them into
- * top-level questions. A `<group>` in an XForms XML body is not: it is skipped, with a note.
+ * top-level questions.
  */
 class LegacyGroupImportTest {
   private fun text(ref: String, label: String = ref) =
@@ -130,7 +130,6 @@ class LegacyGroupImportTest {
     val component = assertNotNull(stored.view).components.single()
 
     assertNull(component.control)
-    assertNull(component.raw_element)
     assertTrue(component.unknownFields.size > 0)
   }
 
@@ -337,50 +336,17 @@ class LegacyGroupImportTest {
       relevantByPath,
     )
 
-    // What the exported XML reads back as is the same flat Form.
-    val reimported = assertNotNull(FormImport.fromXml(EditorXFormsGenerator.toXml(imported.form)))
+    // What the compiled Form reads back as is the same flat Form.
+    val reimported =
+      assertNotNull(
+        FormImport.fromFormDefinition(EditorXFormsGenerator.compile(imported.form), formId = "")
+      )
     assertEquals(names, reimported.names())
     assertEquals(
       imported.form.questions.map { it.relevance },
       reimported.form.questions.map { it.relevance },
     )
     assertEquals(emptyList(), reimported.notes)
-  }
-
-  @Test
-  fun groupInAnXFormsXmlBody_isSkippedWithANote() {
-    val xml =
-      """
-      <?xml version="1.0"?>
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Plot visit</h:title>
-          <model>
-            <instance>
-              <data id="plot_visit">
-                <visit_code/>
-                <plot><plot_name/></plot>
-              </data>
-            </instance>
-            <bind nodeset="/data/visit_code" type="string"/>
-            <bind nodeset="/data/plot/plot_name" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/visit_code"><label>Visit code</label></input>
-          <group ref="/data/plot">
-            <label>Plot details</label>
-            <input ref="/data/plot/plot_name"><label>Plot name</label></input>
-          </group>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-
-    val imported = assertNotNull(FormImport.fromXml(xml))
-
-    assertEquals(listOf("visit_code"), imported.names())
-    assertEquals(listOf("<group> isn't supported by the editor and was skipped."), imported.notes)
   }
 
   private companion object {

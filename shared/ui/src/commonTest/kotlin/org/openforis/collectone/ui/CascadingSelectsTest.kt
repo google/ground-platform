@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.model.ResolvedLabel
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.choice.CascadingSelects
 
@@ -32,40 +32,55 @@ class CascadingSelectsTest {
   private fun cascadeForm(
     parentKeys: Map<String, String> = mapOf("regions" to "country", "district" to "regions")
   ): FormDef {
-    val xml =
+    val formTextProto =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Cascade</h:title>
-          <model>
-            <instance>
-              <data id="cascade"><country/><regions/><district/></data>
-            </instance>
-            <bind nodeset="/data/country" type="string"/>
-            <bind nodeset="/data/regions" type="string"/>
-            <bind nodeset="/data/district" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <select1 ref="/data/country">
-            <label>Country</label>
-            <item><label>Kenya</label><value>kenya</value></item>
-            <item><label>Uganda</label><value>uganda</value></item>
-          </select1>
-          <select ref="/data/regions">
-            <label>Regions</label>
-            <item><label>Nairobi</label><value>nairobi</value></item>
-            <item><label>Coast</label><value>coast</value></item>
-            <item><label>Central</label><value>central</value></item>
-            <item><label>Anywhere</label><value>anywhere</value></item>
-          </select>
-          <select1 ref="/data/district">
-            <label>District</label>
-            <item><label>Westlands</label><value>westlands</value></item>
-            <item><label>Kilifi</label><value>kilifi</value></item>
-          </select1>
-        </h:body>
-      </h:html>
+      form_id: "cascade"
+      title: "Cascade"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Cascade"
+            fields { name: "country" type: TYPE_SELECT_ONE }
+            fields { name: "regions" type: TYPE_SELECT_MULTIPLE }
+            fields { name: "district" type: TYPE_SELECT_ONE }
+          }
+        }
+        bindings { field_path: "country" type: TYPE_SELECT_ONE }
+        bindings { field_path: "regions" type: TYPE_SELECT_MULTIPLE }
+        bindings { field_path: "district" type: TYPE_SELECT_ONE }
+      }
+      view {
+        components {
+          control {
+            field_ref: "country"
+            type: CONTROL_SELECT_ONE
+            label { text: "Country" }
+            choices { value: "kenya" label { text: "Kenya" } }
+            choices { value: "uganda" label { text: "Uganda" } }
+          }
+        }
+        components {
+          control {
+            field_ref: "regions"
+            type: CONTROL_SELECT_MULTIPLE
+            label { text: "Regions" }
+            choices { value: "nairobi" label { text: "Nairobi" } }
+            choices { value: "coast" label { text: "Coast" } }
+            choices { value: "central" label { text: "Central" } }
+            choices { value: "anywhere" label { text: "Anywhere" } }
+          }
+        }
+        components {
+          control {
+            field_ref: "district"
+            type: CONTROL_SELECT_ONE
+            label { text: "District" }
+            choices { value: "westlands" label { text: "Westlands" } }
+            choices { value: "kilifi" label { text: "Kilifi" } }
+          }
+        }
+      }
       """
         .trimIndent()
     val parentValues =
@@ -76,7 +91,7 @@ class CascadingSelectsTest {
         "westlands" to "nairobi",
         "kilifi" to "coast",
       )
-    val base = XFormsXmlSerializer.deserializeFormDef(xml)
+    val base = TextProtoSerializer.deserializeFormDef(formTextProto)
     val components =
       base.view!!.components.map { component ->
         val control = component.control ?: return@map component
@@ -238,58 +253,8 @@ class CascadingSelectsTest {
    * the city question has no parent key.
    */
   private fun choiceFilterForm(cityAppearance: String = ""): FormDef =
-    XFormsXmlSerializer.deserializeFormDef(
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Choice filter</h:title>
-          <model>
-            <instance>
-              <data id="choice_filter"><country/><city/><street/></data>
-            </instance>
-            <instance id="cities">
-              <root>
-                <item><name>nairobi</name><label>Nairobi</label><country>kenya</country></item>
-                <item><name>mombasa</name><label>Mombasa</label><country>kenya</country></item>
-                <item><name>kampala</name><label>Kampala</label><country>uganda</country></item>
-                <item><name>border</name><label>Border post</label><country>any</country></item>
-              </root>
-            </instance>
-            <instance id="streets">
-              <root>
-                <item><name>moi_avenue</name><label>Moi Avenue</label><city>nairobi</city></item>
-                <item><name>kampala_road</name><label>Kampala Road</label><city>kampala</city></item>
-              </root>
-            </instance>
-            <bind nodeset="/data/country" type="string"/>
-            <bind nodeset="/data/city" type="string"/>
-            <bind nodeset="/data/street" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <select1 ref="/data/country">
-            <label>Country</label>
-            <item><label>Kenya</label><value>kenya</value></item>
-            <item><label>Uganda</label><value>uganda</value></item>
-          </select1>
-          <select1 ref="/data/city" appearance="$cityAppearance">
-            <label>City</label>
-            <itemset nodeset="instance('cities')/root/item[country = /data/country or country = 'any']">
-              <value ref="name"/>
-              <label ref="label"/>
-            </itemset>
-          </select1>
-          <select1 ref="/data/street">
-            <label>Street</label>
-            <itemset nodeset="instance('streets')/root/item[city = /data/city]">
-              <value ref="name"/>
-              <label ref="label"/>
-            </itemset>
-          </select1>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
+    TextProtoSerializer.deserializeFormDef(
+      CHOICE_FILTER_FORM.replace("CITY_APPEARANCE", cityAppearance)
     )
 
   @Test
@@ -335,59 +300,7 @@ class CascadingSelectsTest {
    */
   @Test
   fun itemsetBackedEditorChild_prunesFilteredOutChoicesAndKeepsUnfilteredOnes() {
-    val base =
-      XFormsXmlSerializer.deserializeFormDef(
-        """
-        <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-          <h:head>
-            <h:title>Published Cascade</h:title>
-            <model>
-              <instance>
-                <data id="published_cascade"><country/><regions/><district/></data>
-              </instance>
-              <instance id="regions">
-                <root>
-                  <item><name>nairobi</name><label>Nairobi</label><parent_value>kenya</parent_value></item>
-                  <item><name>central</name><label>Central</label><parent_value>uganda</parent_value></item>
-                  <item><name>other</name><label>Other</label></item>
-                </root>
-              </instance>
-              <instance id="district">
-                <root>
-                  <item><name>westlands</name><label>Westlands</label><parent_value>nairobi</parent_value></item>
-                  <item><name>wakiso</name><label>Wakiso</label><parent_value>central</parent_value></item>
-                </root>
-              </instance>
-              <bind nodeset="/data/country" type="string"/>
-              <bind nodeset="/data/regions" type="string"/>
-              <bind nodeset="/data/district" type="string"/>
-            </model>
-          </h:head>
-          <h:body>
-            <select1 ref="/data/country">
-              <label>Country</label>
-              <item><label>Kenya</label><value>kenya</value></item>
-              <item><label>Uganda</label><value>uganda</value></item>
-            </select1>
-            <select ref="/data/regions">
-              <label>Regions</label>
-              <itemset nodeset="instance('regions')/root/item[(string-length(parent_value) = 0 or selected(/data/country, parent_value))]">
-                <value ref="name"/>
-                <label ref="label"/>
-              </itemset>
-            </select>
-            <select1 ref="/data/district">
-              <label>District</label>
-              <itemset nodeset="instance('district')/root/item[(string-length(parent_value) = 0 or selected(/data/regions, parent_value))]">
-                <value ref="name"/>
-                <label ref="label"/>
-              </itemset>
-            </select1>
-          </h:body>
-        </h:html>
-        """
-          .trimIndent()
-      )
+    val base = TextProtoSerializer.deserializeFormDef(itemsetBackedEditorChildForm)
     val parentKeys = mapOf("regions" to "country", "district" to "regions")
     val components =
       base.view!!.components.map { component ->
@@ -418,3 +331,186 @@ class CascadingSelectsTest {
       parentValue = parentValue,
     )
 }
+
+private val itemsetBackedEditorChildForm =
+  """
+  form_id: "published_cascade"
+  title: "Published Cascade"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Published Cascade"
+        fields { name: "country" type: TYPE_SELECT_ONE }
+        fields { name: "regions" type: TYPE_SELECT_MULTIPLE }
+        fields { name: "district" type: TYPE_SELECT_ONE }
+      }
+    }
+    secondary_instances {
+      id: "regions"
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "nairobi" } } }
+        fields { key: "label" value { scalar_value { string_value: "Nairobi" } } }
+        fields { key: "parent_value" value { scalar_value { string_value: "kenya" } } }
+      }
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "central" } } }
+        fields { key: "label" value { scalar_value { string_value: "Central" } } }
+        fields { key: "parent_value" value { scalar_value { string_value: "uganda" } } }
+      }
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "other" } } }
+        fields { key: "label" value { scalar_value { string_value: "Other" } } }
+      }
+    }
+    secondary_instances {
+      id: "district"
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "westlands" } } }
+        fields { key: "label" value { scalar_value { string_value: "Westlands" } } }
+        fields { key: "parent_value" value { scalar_value { string_value: "nairobi" } } }
+      }
+      rows {
+        fields { key: "name" value { scalar_value { string_value: "wakiso" } } }
+        fields { key: "label" value { scalar_value { string_value: "Wakiso" } } }
+        fields { key: "parent_value" value { scalar_value { string_value: "central" } } }
+      }
+    }
+    bindings { field_path: "country" type: TYPE_SELECT_ONE }
+    bindings { field_path: "regions" type: TYPE_SELECT_MULTIPLE }
+    bindings { field_path: "district" type: TYPE_SELECT_ONE }
+  }
+  view {
+    components {
+      control {
+        field_ref: "country"
+        type: CONTROL_SELECT_ONE
+        label { text: "Country" }
+        choices { value: "kenya" label { text: "Kenya" } }
+        choices { value: "uganda" label { text: "Uganda" } }
+      }
+    }
+    components {
+      control {
+        field_ref: "regions"
+        type: CONTROL_SELECT_MULTIPLE
+        label { text: "Regions" }
+        itemset {
+          instance_id: "regions"
+          nodeset_filter: "(string-length(parent_value) = 0 or selected(/data/country, parent_value))"
+          value_ref: "name"
+          label_ref: "label"
+        }
+      }
+    }
+    components {
+      control {
+        field_ref: "district"
+        type: CONTROL_SELECT_ONE
+        label { text: "District" }
+        itemset {
+          instance_id: "district"
+          nodeset_filter: "(string-length(parent_value) = 0 or selected(/data/regions, parent_value))"
+          value_ref: "name"
+          label_ref: "label"
+        }
+      }
+    }
+  }
+  """
+    .trimIndent()
+
+/** The choice filter form; `CITY_APPEARANCE` stands for the `city` question's appearance. */
+private const val CHOICE_FILTER_FORM =
+  """
+    form_id: "choice_filter"
+    title: "Choice filter"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Choice filter"
+          fields { name: "country" type: TYPE_SELECT_ONE }
+          fields { name: "city" type: TYPE_SELECT_ONE }
+          fields { name: "street" type: TYPE_SELECT_ONE }
+        }
+      }
+      secondary_instances {
+        id: "cities"
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "nairobi" } } }
+          fields { key: "label" value { scalar_value { string_value: "Nairobi" } } }
+          fields { key: "country" value { scalar_value { string_value: "kenya" } } }
+        }
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "mombasa" } } }
+          fields { key: "label" value { scalar_value { string_value: "Mombasa" } } }
+          fields { key: "country" value { scalar_value { string_value: "kenya" } } }
+        }
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "kampala" } } }
+          fields { key: "label" value { scalar_value { string_value: "Kampala" } } }
+          fields { key: "country" value { scalar_value { string_value: "uganda" } } }
+        }
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "border" } } }
+          fields { key: "label" value { scalar_value { string_value: "Border post" } } }
+          fields { key: "country" value { scalar_value { string_value: "any" } } }
+        }
+      }
+      secondary_instances {
+        id: "streets"
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "moi_avenue" } } }
+          fields { key: "label" value { scalar_value { string_value: "Moi Avenue" } } }
+          fields { key: "city" value { scalar_value { string_value: "nairobi" } } }
+        }
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "kampala_road" } } }
+          fields { key: "label" value { scalar_value { string_value: "Kampala Road" } } }
+          fields { key: "city" value { scalar_value { string_value: "kampala" } } }
+        }
+      }
+      bindings { field_path: "country" type: TYPE_SELECT_ONE }
+      bindings { field_path: "city" type: TYPE_SELECT_ONE }
+      bindings { field_path: "street" type: TYPE_SELECT_ONE }
+    }
+    view {
+      components {
+        control {
+          field_ref: "country"
+          type: CONTROL_SELECT_ONE
+          label { text: "Country" }
+          choices { value: "kenya" label { text: "Kenya" } }
+          choices { value: "uganda" label { text: "Uganda" } }
+        }
+      }
+      components {
+        control {
+          field_ref: "city"
+          type: CONTROL_SELECT_ONE
+          label { text: "City" }
+          appearance: "CITY_APPEARANCE"
+          itemset {
+            instance_id: "cities"
+            nodeset_filter: "country = /data/country or country = 'any'"
+            value_ref: "name"
+            label_ref: "label"
+          }
+        }
+      }
+      components {
+        control {
+          field_ref: "street"
+          type: CONTROL_SELECT_ONE
+          label { text: "Street" }
+          itemset {
+            instance_id: "streets"
+            nodeset_filter: "city = /data/city"
+            value_ref: "name"
+            label_ref: "label"
+          }
+        }
+      }
+    }
+  """

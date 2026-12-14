@@ -234,9 +234,6 @@ internal class FormDefImporter(savedFormDef: FormDef) {
     components.forEach { component ->
       component.control?.let { importControl(it, enclosing, enclosingRelevance) }
       component.legacyContainer()?.let { importLegacyContainer(it, enclosing, enclosingRelevance) }
-      component.raw_element?.let {
-        notes += "<${it.tag_name}> isn't supported by the editor and was skipped."
-      }
     }
   }
 

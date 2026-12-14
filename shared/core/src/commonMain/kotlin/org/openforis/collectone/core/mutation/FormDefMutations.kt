@@ -25,7 +25,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
-import org.openforis.collectone.proto.forms.RawXmlElement
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -336,30 +335,16 @@ internal object FormDefMutations {
 
   private fun isComponentLeafDelete(c: ViewComponent): Boolean {
     val ctrl = c.control
-    val raw = c.raw_element
-    return when {
-      ctrl != null -> ctrl == ControlDef(field_ref = ctrl.field_ref)
-      raw != null -> raw == RawXmlElement(tag_name = raw.tag_name)
-      else -> true
-    }
+    return ctrl == null || ctrl == ControlDef(field_ref = ctrl.field_ref)
   }
 
   private fun applyComponentBranchDelete(base: ViewComponent, del: ViewComponent): ViewComponent {
     val bCtrl = base.control
     val dCtrl = del.control
-    val bRaw = base.raw_element
-    val dRaw = del.raw_element
-    return when {
-      bCtrl != null && dCtrl != null -> base.copy(control = applyControlBranchDelete(bCtrl, dCtrl))
-      bRaw != null && dRaw != null ->
-        base.copy(
-          raw_element =
-            bRaw.copy(
-              raw_xml = if (dRaw.raw_xml.isNotEmpty()) "" else bRaw.raw_xml,
-              namespaces = bRaw.namespaces - dRaw.namespaces.keys,
-            )
-        )
-      else -> base
+    return if (bCtrl != null && dCtrl != null) {
+      base.copy(control = applyControlBranchDelete(bCtrl, dCtrl))
+    } else {
+      base
     }
   }
 
@@ -407,32 +392,20 @@ internal object FormDefMutations {
     )
 
   /**
-   * Merges a component of the same key: a control or raw element merges into one of its own kind;
-   * an upsert of another kind replaces the stored component.
+   * Merges a component of the same key: a control merges into the stored control; an upsert onto a
+   * component without one replaces the stored component.
    */
   private fun mergeComponent(base: ViewComponent, up: ViewComponent): ViewComponent {
     val bCtrl = base.control
     val uCtrl = up.control
-    val bRaw = base.raw_element
-    val uRaw = up.raw_element
     val sortOrder = if (up.sort_order != 0) up.sort_order else base.sort_order
     val id = up.id.ifBlank { base.id }
-    return when {
-      bCtrl != null && uCtrl != null ->
-        base.copy(control = mergeControl(bCtrl, uCtrl), id = id, sort_order = sortOrder)
-      bRaw != null && uRaw != null ->
-        base.copy(raw_element = mergeRawElement(bRaw, uRaw), id = id, sort_order = sortOrder)
-      else -> up.copy(id = id, sort_order = sortOrder)
+    return if (bCtrl != null && uCtrl != null) {
+      base.copy(control = mergeControl(bCtrl, uCtrl), id = id, sort_order = sortOrder)
+    } else {
+      up.copy(id = id, sort_order = sortOrder)
     }
   }
-
-  private fun mergeRawElement(base: RawXmlElement, up: RawXmlElement): RawXmlElement =
-    base.copy(
-      tag_name = up.tag_name.ifEmpty { base.tag_name },
-      raw_xml = up.raw_xml.ifEmpty { base.raw_xml },
-      namespaces =
-        if (up.namespaces.isNotEmpty()) base.namespaces + up.namespaces else base.namespaces,
-    )
 
   private fun mergeControl(base: ControlDef, up: ControlDef): ControlDef {
     var c = base

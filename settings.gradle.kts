@@ -185,7 +185,8 @@ if (!serverOnly) {
 
   includeIfPresent(":mobileWebApp")
 
-  // The workbench (device preview chrome, XForms presets, and simulation tools) is a library, kept
+  // The workbench (device preview chrome, example form presets, and simulation tools) is a library,
+  // kept
   // apart from the Wasm host.
   includeIfPresent(":mobileWebApp:workbench")
 }

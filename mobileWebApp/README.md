@@ -39,7 +39,7 @@ testing and UX review without an Android or iOS build.
 -   **`workbench/`** (`:mobileWebApp:workbench`): A library with the
     workbench: `WorkbenchState`, the simulated device page
     (`MobileWorkbenchPage`), the root
-    `MobileWorkbenchApp()`, XForms presets, and the simulation and reset tools
+    `MobileWorkbenchApp()`, example form presets, and the simulation and reset tools
     (`WorkbenchViewModel`).
 -   **`src/wasmJsMain/`**: The thin host: `Main.wasmJs.kt` and `index.html`
     (Mapbox GL, token lookup, and the JS bridges copied from

@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.choice.RankReorderState
 import org.openforis.collectone.ui.choice.movedRankItem
 import org.openforis.collectone.ui.choice.rankDragShiftFor
@@ -84,33 +84,49 @@ class RankControlWidgetTest {
 
   @Test
   fun draggingRankOptionUpdatesControllerFieldOrder() {
-    val xml =
+    val formTextProto =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Rank Form</h:title>
-          <model>
-            <instance>
-              <data id="rank_form">
-                <priority>riparian_buffer native_canopy soil_carbon</priority>
-              </data>
-            </instance>
-            <bind nodeset="/data/priority" type="rank"/>
-          </model>
-        </h:head>
-        <h:body>
-          <rank ref="/data/priority">
-            <label>Rank Conservation Interventions</label>
-            <item><label>Riparian Stream Buffer Protection</label><value>riparian_buffer</value></item>
-            <item><label>Indigenous Shade Tree Enrichment</label><value>native_canopy</value></item>
-            <item><label>Organic Mulch &amp; Soil Carbon Retention</label><value>soil_carbon</value></item>
-          </rank>
-        </h:body>
-      </h:html>
+      form_id: "rank_form"
+      title: "Rank Form"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Rank Form"
+            fields { name: "priority" type: TYPE_SELECT_MULTIPLE }
+          }
+          default_values {
+            fields {
+              key: "priority"
+              value {
+                list_value {
+                  values { string_value: "riparian_buffer" }
+                  values { string_value: "native_canopy" }
+                  values { string_value: "soil_carbon" }
+                }
+              }
+            }
+          }
+        }
+        bindings { field_path: "priority" type: TYPE_SELECT_MULTIPLE }
+      }
+      view {
+        components {
+          control {
+            field_ref: "priority"
+            type: CONTROL_RANK
+            label { text: "Rank Conservation Interventions" }
+            choices { value: "riparian_buffer" label { text: "Riparian Stream Buffer Protection" } }
+            choices { value: "native_canopy" label { text: "Indigenous Shade Tree Enrichment" } }
+            choices { value: "soil_carbon" label { text: "Organic Mulch & Soil Carbon Retention" } }
+          }
+        }
+      }
       """
         .trimIndent()
 
-    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+    val controller =
+      FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
     val step = controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().single()
     val path = step.control.canonicalPath
     val initialValues =

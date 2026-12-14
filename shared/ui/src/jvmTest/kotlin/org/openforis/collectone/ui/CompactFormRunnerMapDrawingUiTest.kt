@@ -30,29 +30,31 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 
 /** Submitting the stacked (web) form runner while a geometry is being drawn on the host's map. */
 @OptIn(ExperimentalTestApi::class)
 class CompactFormRunnerMapDrawingUiTest {
-  private val formXml =
+  private val formTextProto =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>Trail Survey</h:title>
-        <model>
-          <instance>
-            <data id="trail_survey" version="1">
-              <trail_path/>
-            </data>
-          </instance>
-          <bind nodeset="/data/trail_path" type="geotrace"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/trail_path"><label>Trail Path</label></input>
-      </h:body>
-    </h:html>
+    form_id: "trail_survey"
+    title: "Trail Survey"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Trail Survey"
+          fields { name: "trail_path" type: TYPE_GEOTRACE }
+        }
+      }
+      bindings { field_path: "trail_path" type: TYPE_GEOTRACE }
+    }
+    view {
+      components {
+        control { field_ref: "trail_path" type: CONTROL_INPUT label { text: "Trail Path" } }
+      }
+    }
     """
       .trimIndent()
 
@@ -61,7 +63,7 @@ class CompactFormRunnerMapDrawingUiTest {
     "Finish this line before submitting: add at least 2 vertices, or cancel the drawing."
 
   private val controller =
-    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
   private var submitted: FinalizationResult.Success? = null
 
   /** A host that is drawing [line], holding back submitting or not as [blocksSubmit] says. */

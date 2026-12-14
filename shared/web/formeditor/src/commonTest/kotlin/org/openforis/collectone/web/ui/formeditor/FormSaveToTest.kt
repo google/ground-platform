@@ -43,7 +43,8 @@ import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.SaveToValidator
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
+import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.web.ui.formeditor.properties.AdvancedDisclosure
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
@@ -123,10 +124,8 @@ class FormSaveToTest {
     datasets: List<EditorDataset> = listOf(plots, farmers),
   ) = formEditorViewModel(form, datasets)
 
-  private fun finalize(xml: String, answers: (FormRunnerViewModel) -> Unit) =
-    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
-      .also(answers)
-      .finalizeForm()
+  private fun finalize(formDef: FormDef, answers: (FormRunnerViewModel) -> Unit) =
+    FormRunnerViewModel(formDef = formDef).also(answers).finalizeForm()
 
   @Test
   fun createLabel_followsGeometry() {
@@ -137,18 +136,19 @@ class FormSaveToTest {
   }
 
   @Test
-  fun toXml_withoutTarget_emitsNoEntities() {
-    val xml = EditorXFormsGenerator.toXml(visitForm)
-    assertFalse(xml.contains("entities"))
-    assertTrue(XFormsXmlSerializer.deserializeFormDef(xml).model!!.entities.isEmpty())
+  fun compile_withoutTarget_emitsNoEntities() {
+    val formDef = EditorXFormsGenerator.compile(visitForm).proto
+    assertTrue(formDef.model?.entities.orEmpty().isEmpty())
+    assertEquals("", formDef.model?.entities_version.orEmpty())
+    assertTrue(formDef.model?.bindings.orEmpty().all { it.entity_saveto.isEmpty() })
   }
 
   @Test
-  fun toXml_create_declaresEntityAndSavesEveryAnswer() {
+  fun compile_create_declaresEntityAndSavesEveryAnswer() {
     val linked = plots.copy(isLinkedToThisForm = true)
     val labeledForm = visitForm.withLabelQuestion("q3")
-    val xml = EditorXFormsGenerator.toXml(labeledForm, linked)
-    val entity = XFormsXmlSerializer.deserializeFormDef(xml).model!!.entities.single()
+    val formDef = EditorXFormsGenerator.compile(labeledForm, linked).proto
+    val entity = formDef.model?.entities.orEmpty().single()
     assertEquals("plots", entity.dataset)
     assertEquals("1", entity.create_condition)
     assertEquals(
@@ -156,7 +156,7 @@ class FormSaveToTest {
       entity.property_mappings.map { it.entity_property }.toSet(),
     )
 
-    val result = finalize(xml) { it.updateString("/data/notes", "Healthy") }
+    val result = finalize(formDef) { it.updateString("/data/notes", "Healthy") }
     val state = assertIs<FinalizationResult.Success>(result).entityStates.single()
     assertTrue(state.shouldCreate)
     assertTrue(state.entityId.isNotBlank())
@@ -164,7 +164,7 @@ class FormSaveToTest {
   }
 
   @Test
-  fun toXml_updateSelectedFeature_previewResolvesFeatureAndVersion() {
+  fun compile_updateSelectedFeature_previewResolvesFeatureAndVersion() {
     val form =
       visitForm.copy(
         saveTo =
@@ -174,16 +174,18 @@ class FormSaveToTest {
             mappings = listOf(EditorFieldMapping("q2", "canopy_pct")),
           )
       )
-    val exported = EditorXFormsGenerator.toXml(form, plots)
-    assertTrue(exported.contains("""src="jr://file-csv/plots.csv"/>"""))
+    val published = EditorXFormsGenerator.compile(form, plots).proto
+    val publishedInstance = published.model?.secondary_instances.orEmpty().single()
+    assertEquals("jr://file-csv/plots.csv", publishedInstance.uri)
+    assertTrue(publishedInstance.rows.isEmpty())
 
-    val xml = EditorXFormsGenerator.toXml(form, plots, inlineRows = true)
-    val entity = XFormsXmlSerializer.deserializeFormDef(xml).model!!.entities.single()
+    val formDef = EditorXFormsGenerator.compile(form, plots, inlineRows = true).proto
+    val entity = formDef.model?.entities.orEmpty().single()
     assertEquals("1", entity.update_condition)
     assertEquals(listOf("canopy_pct"), entity.property_mappings.map { it.entity_property })
 
     val result =
-      finalize(xml) {
+      finalize(formDef) {
         it.updateString("/data/target_entity", "P-2")
         it.updateInt("/data/canopy_pct", 45)
       }
@@ -196,7 +198,7 @@ class FormSaveToTest {
   }
 
   @Test
-  fun toXml_updateByQuestion_looksUpFeatureByProperty() {
+  fun compile_updateByQuestion_looksUpFeatureByProperty() {
     val form =
       visitForm.copy(
         saveTo =
@@ -213,10 +215,10 @@ class FormSaveToTest {
       "instance('farmers')/root/item[cooperative = /data/notes]/name",
       SaveToRules.entityIdExpression(form, farmers),
     )
-    val xml = EditorXFormsGenerator.toXml(form, farmers, inlineRows = true)
-    assertFalse(xml.contains("target_entity"))
+    val formDef = EditorXFormsGenerator.compile(form, farmers, inlineRows = true).proto
+    assertFalse(TextProtoSerializer.serializeFormDef(formDef).contains("target_entity"))
 
-    val result = finalize(xml) { it.updateString("/data/notes", "tetu") }
+    val result = finalize(formDef) { it.updateString("/data/notes", "tetu") }
     val state = assertIs<FinalizationResult.Success>(result).entityStates.single()
     assertEquals("F-2", state.entityId)
   }
@@ -384,14 +386,17 @@ class FormSaveToTest {
     val state = stateWith(datasets = listOf(linked, farmers))
     assertFalse(state.ui.form.saveTo.status.enabled)
     assertFalse(state.ui.form.saveTo.isCustomized)
-    assertFalse(state.ui.xformsXml.contains(SaveToRules.STATUS_FIELD))
+    assertFalse(
+      TextProtoSerializer.serializeFormDef(state.ui.compiledForm())
+        .contains(SaveToRules.STATUS_FIELD)
+    )
 
     state.saveTo.setStatusEnabled(true)
     assertTrue(state.ui.form.saveTo.status.enabled)
     assertTrue(state.ui.form.saveTo.isCustomized)
     assertTrue(state.ui.issues.isEmpty(), state.ui.issues.toString())
 
-    val result = finalize(state.ui.xformsXml) { it.updateString("/data/notes", "Checked") }
+    val result = finalize(state.ui.compiledForm()) { it.updateString("/data/notes", "Checked") }
     val entityState = assertIs<FinalizationResult.Success>(result).entityStates.single()
     assertEquals("Surveyed", entityState.properties["status"]?.string_value)
     assertEquals("✓", entityState.properties["marker-symbol"]?.string_value)
@@ -399,7 +404,7 @@ class FormSaveToTest {
   }
 
   private fun assertStatusMarker(
-    xml: String,
+    formDef: FormDef,
     targetEntity: String,
     canopyPct: Int,
     expectedStatus: String,
@@ -407,7 +412,7 @@ class FormSaveToTest {
     expectedColor: String,
   ) {
     val result =
-      finalize(xml) {
+      finalize(formDef) {
         it.updateString("/data/target_entity", targetEntity)
         it.updateInt("/data/canopy_pct", canopyPct)
       }
@@ -482,16 +487,16 @@ class FormSaveToTest {
           )
       )
     assertTrue(SaveToValidator.validate(form, listOf(plotsWithVersion)).isEmpty())
-    val xml = EditorXFormsGenerator.toXml(form, plotsWithVersion, inlineRows = true)
+    val formDef = EditorXFormsGenerator.compile(form, plotsWithVersion, inlineRows = true).proto
 
     // 1. Question condition matches (canopy_pct < 15) -> Needs review (!)
-    assertStatusMarker(xml, "P-1", 10, "Needs review", "!", "#F37C22")
+    assertStatusMarker(formDef, "P-1", 10, "Needs review", "!", "#F37C22")
     // 2. Entity property matches (notes = 'flagged' on P-2) -> Flagged (✕)
-    assertStatusMarker(xml, "P-2", 40, "Flagged", "✕", "#D13135")
+    assertStatusMarker(formDef, "P-2", 40, "Flagged", "✕", "#D13135")
     // 3. Submission count matches (__version >= 2 on P-3) -> Surveyed (✓)
-    assertStatusMarker(xml, "P-3", 40, "Surveyed", "✓", "#3C8D40")
+    assertStatusMarker(formDef, "P-3", 40, "Surveyed", "✓", "#3C8D40")
     // 4. Fallback ("Otherwise") when no rule matches -> In progress (◐)
-    assertStatusMarker(xml, "P-1", 40, "In progress", "◐", "#F9BF40")
+    assertStatusMarker(formDef, "P-1", 40, "In progress", "◐", "#F9BF40")
   }
 
   @Test

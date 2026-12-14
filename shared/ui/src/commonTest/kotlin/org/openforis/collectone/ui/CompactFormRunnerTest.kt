@@ -20,7 +20,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.compact.CompactFormLayoutState
 import org.openforis.collectone.ui.compact.CompactQuestionStatus
 import org.openforis.collectone.ui.compact.compactFormProgress
@@ -32,43 +32,60 @@ import org.openforis.collectone.ui.resources.forms_review_and_submit
 
 class CompactFormRunnerTest {
 
-  private val formXml =
+  private val formTextProto =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms"
-            xmlns:h="http://www.w3.org/1999/xhtml"
-            xmlns:jr="http://openrosa.org/javarosa">
-      <h:head>
-        <h:title>Compact Layout</h:title>
-        <model>
-          <instance>
-            <data id="compact" version="1">
-              <species/>
-              <height_m/>
-              <giant_notes/>
-              <soil/>
-              <slope/>
-            </data>
-          </instance>
-          <bind nodeset="/data/species" type="string" required="true()"/>
-          <bind nodeset="/data/height_m" type="decimal" constraint=". &gt; 0" jr:constraintMsg="Height must be positive"/>
-          <bind nodeset="/data/giant_notes" type="string" relevant="/data/height_m &gt;= 20"/>
-          <bind nodeset="/data/soil" type="string"/>
-          <bind nodeset="/data/slope" type="string"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/species"><label>Tree Species</label></input>
-        <input ref="/data/height_m"><label>Height (meters)</label></input>
-        <input ref="/data/giant_notes"><label>Giant Baobab Notes</label></input>
-        <input ref="/data/soil"><label>Soil</label></input>
-        <input ref="/data/slope"><label>Slope</label></input>
-      </h:body>
-    </h:html>
+    form_id: "compact"
+    title: "Compact Layout"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Compact Layout"
+          fields { name: "species" type: TYPE_STRING }
+          fields { name: "height_m" type: TYPE_DOUBLE }
+          fields { name: "giant_notes" type: TYPE_STRING }
+          fields { name: "soil" type: TYPE_STRING }
+          fields { name: "slope" type: TYPE_STRING }
+        }
+      }
+      bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+      bindings {
+        field_path: "height_m"
+        type: TYPE_DOUBLE
+        constraint_expression: ". > 0"
+        constraint_message: "Height must be positive"
+      }
+      bindings {
+        field_path: "giant_notes"
+        type: TYPE_STRING
+        relevant_expression: "/data/height_m >= 20"
+      }
+      bindings { field_path: "soil" type: TYPE_STRING }
+      bindings { field_path: "slope" type: TYPE_STRING }
+    }
+    view {
+      components {
+        control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree Species" } }
+      }
+      components {
+        control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+      }
+      components {
+        control {
+          field_ref: "giant_notes"
+          type: CONTROL_INPUT
+          label { text: "Giant Baobab Notes" }
+        }
+      }
+      components { control { field_ref: "soil" type: CONTROL_INPUT label { text: "Soil" } } }
+      components { control { field_ref: "slope" type: CONTROL_INPUT label { text: "Slope" } } }
+    }
     """
       .trimIndent()
 
   private fun controller() =
-    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
 
   private fun questionPaths(controller: FormRunnerViewModel) =
     compactFormQuestions(controller.steps).map { it.stepKey }
@@ -360,34 +377,51 @@ class CompactFormRunnerTest {
   }
 
   private fun variantFallbackFormDef() =
-    XFormsXmlSerializer.deserializeFormDef(
+    TextProtoSerializer.deserializeFormDef(
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Variant Fallback</h:title>
-          <model>
-            <instance>
-              <data id="variant_fallback" version="1">
-                <species/>
-                <gps_point/>
-                <map_point/>
-                <tree_photo/>
-              </data>
-            </instance>
-            <bind nodeset="/data/species" type="string" required="true()"/>
-            <bind nodeset="/data/gps_point" type="geopoint" required="true()"/>
-            <bind nodeset="/data/map_point" type="geopoint"/>
-            <bind nodeset="/data/tree_photo" type="binary" required="true()"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species"><label>Species</label></input>
-          <input ref="/data/gps_point"><label>GPS Stake</label></input>
-          <input ref="/data/map_point" appearance="placement-map"><label>Map Pin</label></input>
-          <upload ref="/data/tree_photo" mediatype="image/*"><label>Tree Photo</label></upload>
-        </h:body>
-      </h:html>
+      form_id: "variant_fallback"
+      title: "Variant Fallback"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Variant Fallback"
+            fields { name: "species" type: TYPE_STRING }
+            fields { name: "gps_point" type: TYPE_GEOPOINT }
+            fields { name: "map_point" type: TYPE_GEOPOINT }
+            fields { name: "tree_photo" type: TYPE_BINARY }
+          }
+        }
+        bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+        bindings { field_path: "gps_point" type: TYPE_GEOPOINT required_expression: "true()" }
+        bindings { field_path: "map_point" type: TYPE_GEOPOINT }
+        bindings { field_path: "tree_photo" type: TYPE_BINARY required_expression: "true()" }
+      }
+      view {
+        components {
+          control { field_ref: "species" type: CONTROL_INPUT label { text: "Species" } }
+        }
+        components {
+          control { field_ref: "gps_point" type: CONTROL_INPUT label { text: "GPS Stake" } }
+        }
+        components {
+          control {
+            field_ref: "map_point"
+            type: CONTROL_INPUT
+            label { text: "Map Pin" }
+            appearance: "placement-map"
+          }
+        }
+        components {
+          control {
+            field_ref: "tree_photo"
+            type: CONTROL_UPLOAD
+            label { text: "Tree Photo" }
+            media_type: "image/*"
+          }
+        }
+      }
       """
         .trimIndent()
     )

@@ -25,8 +25,8 @@ import org.openforis.collectone.workbench.ui.viewmodel.WorkbenchViewModel
 
 /**
  * The workbench around the [mobile] app preview: its chrome's [viewModel] (the preview device's
- * form factor, orientation, and airplane mode, the live XForms editor and example survey switcher,
- * and the simulation and reset tools), whose views observe [WorkbenchViewModel.uiState] directly.
+ * form factor, orientation, and airplane mode, the example survey switcher, and the simulation and
+ * reset tools), whose views observe [WorkbenchViewModel.uiState] directly.
  *
  * The workbench drives the [mobile] app: it applies its form definition, upload simulator, and
  * resets to it.
@@ -108,11 +108,7 @@ private constructor(
     val onboarding = mobile.viewModels.onboarding
     when (event) {
       is WorkbenchEvent.CustomFormDefChanged ->
-        dataCollection.updateCustomFormDef(
-          formDef = event.formDef,
-          isPreset = event.isPreset,
-          relaunchOpenForm = event.relaunchOpenForm,
-        )
+        dataCollection.updateCustomFormDef(formDef = event.formDef, isPreset = event.isPreset)
       is WorkbenchEvent.ExampleSurveySelected -> {
         onboarding.openSurvey(event.surveyId)
         if (event.launchImmediately) {

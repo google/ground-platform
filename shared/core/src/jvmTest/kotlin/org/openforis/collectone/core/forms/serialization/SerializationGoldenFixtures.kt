@@ -339,7 +339,8 @@ internal object SerializationGoldenFixtures {
           "recordSchema": {"fields": [{"name": "height", "type": "TYPE_DOUBLE"},
             {"name": "when", "type": "TYPE_STRING"}]}}}}
         """,
-      "json_oneof_conflict" to """{"view": {"components": [{"control": {}, "rawElement": {}}]}}""",
+      "json_oneof_conflict" to
+        """{"model": {"secondaryInstances": [{"rows": [{"fields": {"a": {"scalarValue": {}, "nodeValue": {}}}}]}]}}""",
       "json_not_object" to "[1]",
       "json_invalid" to "{",
     )
@@ -393,7 +394,8 @@ internal object SerializationGoldenFixtures {
           } }, { id: "two" }]
         }
         """,
-      "text_oneof_conflict" to "view { components { control {} raw_element {} } }",
+      "text_oneof_conflict" to
+        "model { secondary_instances { rows { fields { key: \"a\" value { scalar_value {} node_value {} } } } } }",
     )
 
   val recordTextInputs: Map<String, String> =

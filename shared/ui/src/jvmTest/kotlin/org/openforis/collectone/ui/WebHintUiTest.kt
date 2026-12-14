@@ -22,7 +22,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 
 /**
  * Which wording of a question's hint each runner shows: the mobile runner always shows the hint,
@@ -73,27 +72,48 @@ class WebHintUiTest {
 
   /** A one-question form whose hint is [HINT], reworded for web as [webHint] when given. */
   private fun boundaryForm(webHint: String?): FormRunnerViewModel {
-    val webHintAttribute = webHint?.let { "collectone:webHint=\"$it\"" }.orEmpty()
-    return FormRunnerViewModel(
-      formDef =
-        XFormsXmlSerializer.deserializeFormDef(
+    val webHintAttribute =
+      webHint
+        ?.let {
           """
-          <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
-                  xmlns:collectone="http://openforis.org/collect-one/xforms">
-            <h:head>
-              <h:title>Plots</h:title>
-              <model>
-                <instance><data id="plots" version="1"><boundary_note/></data></instance>
-                <bind nodeset="/data/boundary_note" type="string" $webHintAttribute/>
-              </model>
-            </h:head>
-            <h:body>
-              <input ref="/data/boundary_note"><label>Boundary</label><hint>$HINT</hint></input>
-            </h:body>
-          </h:html>
+          foreign_attributes {
+            namespace_uri: "http://openforis.org/collect-one/xforms"
+            qualified_name: "collectone:webHint"
+            value: "$it"
+          }
           """
-            .trimIndent()
-        )
+        }
+        .orEmpty()
+    return formController(
+      """
+      form_id: "plots"
+      title: "Plots"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Plots"
+            fields { name: "boundary_note" type: TYPE_STRING }
+          }
+        }
+        bindings {
+          field_path: "boundary_note"
+          type: TYPE_STRING
+          $webHintAttribute
+        }
+      }
+      view {
+        components {
+          control {
+            field_ref: "boundary_note"
+            type: CONTROL_INPUT
+            label { text: "Boundary" }
+            hint { text: "$HINT" }
+          }
+        }
+      }
+      """
     )
   }
 

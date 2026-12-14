@@ -33,6 +33,7 @@ import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.compact.compactFormQuestions
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
@@ -148,18 +149,14 @@ class FormEditorValidationAndPreviewTest {
   @Test
   fun numberQuestion_decimalPlacesSwitchesBetweenIntAndDecimalInXForms() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    // 0 decimal places -> integer (type="int")
+    // 0 decimal places -> integer (XForms `int`)
     assertEquals(0, state.ui.form.find("q4")!!.decimalPlaces)
-    val intBind =
-      state.ui.xformsXml.lines().first { "/data/shade_tree_count\"" in it && "<bind" in it }
-    assertTrue("""type="int"""" in intBind, intBind)
+    assertEquals(DataType.TYPE_INT32, state.ui.compiledForm().binding("shade_tree_count").type)
 
-    // > 0 decimal places -> decimal (type="decimal")
+    // > 0 decimal places -> decimal (XForms `decimal`)
     state.questions.updateDecimalPlaces("q4", 3)
     assertEquals(3, state.ui.form.find("q4")!!.decimalPlaces)
-    val decBind =
-      state.ui.xformsXml.lines().first { "/data/shade_tree_count\"" in it && "<bind" in it }
-    assertTrue("""type="decimal"""" in decBind, decBind)
+    assertEquals(DataType.TYPE_DOUBLE, state.ui.compiledForm().binding("shade_tree_count").type)
 
     // Newly added NUMBER question defaults to MAX_DECIMAL_PLACES (9).
     state.questions.addQuestion(EditorQuestionType.NUMBER)
@@ -168,21 +165,27 @@ class FormEditorValidationAndPreviewTest {
   }
 
   @Test
-  fun xforms_exportsEscapedConstraintAndMessage() {
+  fun xforms_compilesConstraintAndMessage() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     state.questions.updateValidation("q4") {
       it.copy(min = "0", max = "120", message = "Count <= 120 & \"real\"")
     }
-    val bind =
-      state.ui.xformsXml.lines().first { "/data/shade_tree_count\"" in it && "<bind" in it }
-    assertTrue("""constraint=". &gt;= 0 and . &lt;= 120"""" in bind, bind)
-    assertTrue("""jr:constraintMsg="Count &lt;= 120 &amp; &quot;real&quot;"""" in bind, bind)
+    val bind = state.ui.compiledForm().binding("shade_tree_count")
+    assertEquals(". >= 0 and . <= 120", bind.constraint_expression)
+    assertEquals("Count <= 120 & \"real\"", bind.constraint_message)
 
     // Without a custom message, the generated summary is exported.
     state.questions.updateValidation("q4") { it.copy(message = "") }
-    assertTrue("""jr:constraintMsg="Must be between 0 and 120."""" in state.ui.xformsXml)
+    val formDef = state.ui.compiledForm()
+    assertEquals(
+      "Must be between 0 and 120.",
+      formDef.binding("shade_tree_count").constraint_message,
+    )
     // Questions without rules export no constraint.
-    assertEquals(1, Regex("constraint=").findAll(state.ui.xformsXml).count())
+    assertEquals(
+      1,
+      formDef.model?.bindings.orEmpty().count { it.constraint_expression.isNotEmpty() },
+    )
   }
 
   @Test

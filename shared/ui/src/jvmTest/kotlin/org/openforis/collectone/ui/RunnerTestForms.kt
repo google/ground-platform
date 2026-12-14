@@ -19,19 +19,35 @@ internal object RunnerTestForms {
   /** A required species question followed by an optional notes question. */
   fun speciesAndNotes(): FormRunnerViewModel =
     formController(
-      title = "Tree Survey",
-      model =
-        """
-        <instance><data id="trees" version="1"><species/><notes/></data></instance>
-        <bind nodeset="/data/species" type="string" required="true()"
-              jr:requiredMsg="Species is required"/>
-        <bind nodeset="/data/notes" type="string"/>
-        """,
-      body =
-        """
-        <input ref="/data/species"><label>Tree species</label></input>
-        <input ref="/data/notes"><label>Notes</label></input>
-        """,
+      """
+      form_id: "trees"
+      title: "Tree Survey"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Tree Survey"
+            fields { name: "species" type: TYPE_STRING }
+            fields { name: "notes" type: TYPE_STRING }
+          }
+        }
+        bindings {
+          field_path: "species"
+          type: TYPE_STRING
+          required_expression: "true()"
+          required_message: "Species is required"
+        }
+        bindings { field_path: "notes" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree species" } }
+        }
+        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+      }
+      """
+        .trimIndent()
     )
 
   /**
@@ -40,41 +56,64 @@ internal object RunnerTestForms {
    */
   fun cascadingCountryRegion(): FormRunnerViewModel {
     val base =
-      org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer.deserializeFormDef(
+      org.openforis.collectone.core.forms.serialization.TextProtoSerializer.deserializeFormDef(
         """
-        <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-          <h:head>
-            <h:title>Location Survey</h:title>
-            <model>
-              <instance>
-                <data id="locations" version="1"><country/><region/></data>
-              </instance>
-              <instance id="region">
-                <root>
-                  <item><name>nairobi</name><label>Nairobi</label><parent_value>kenya</parent_value></item>
-                  <item><name>kampala</name><label>Kampala</label><parent_value>uganda</parent_value></item>
-                  <item><name>other</name><label>Other</label></item>
-                </root>
-              </instance>
-              <bind nodeset="/data/country" type="string"/>
-              <bind nodeset="/data/region" type="string"/>
-            </model>
-          </h:head>
-          <h:body>
-            <select1 ref="/data/country">
-              <label>Country</label>
-              <item><label>Kenya</label><value>kenya</value></item>
-              <item><label>Uganda</label><value>uganda</value></item>
-            </select1>
-            <select1 ref="/data/region">
-              <label>Region</label>
-              <itemset nodeset="instance('region')/root/item[(string-length(parent_value) = 0 or selected(/data/country, parent_value))]">
-                <value ref="name"/>
-                <label ref="label"/>
-              </itemset>
-            </select1>
-          </h:body>
-        </h:html>
+        form_id: "locations"
+        title: "Location Survey"
+        version: "1"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              title: "Location Survey"
+              fields { name: "country" type: TYPE_SELECT_ONE }
+              fields { name: "region" type: TYPE_SELECT_ONE }
+            }
+          }
+          secondary_instances {
+            id: "region"
+            rows {
+              fields { key: "name" value { scalar_value { string_value: "nairobi" } } }
+              fields { key: "label" value { scalar_value { string_value: "Nairobi" } } }
+              fields { key: "parent_value" value { scalar_value { string_value: "kenya" } } }
+            }
+            rows {
+              fields { key: "name" value { scalar_value { string_value: "kampala" } } }
+              fields { key: "label" value { scalar_value { string_value: "Kampala" } } }
+              fields { key: "parent_value" value { scalar_value { string_value: "uganda" } } }
+            }
+            rows {
+              fields { key: "name" value { scalar_value { string_value: "other" } } }
+              fields { key: "label" value { scalar_value { string_value: "Other" } } }
+            }
+          }
+          bindings { field_path: "country" type: TYPE_SELECT_ONE }
+          bindings { field_path: "region" type: TYPE_SELECT_ONE }
+        }
+        view {
+          components {
+            control {
+              field_ref: "country"
+              type: CONTROL_SELECT_ONE
+              label { text: "Country" }
+              choices { value: "kenya" label { text: "Kenya" } }
+              choices { value: "uganda" label { text: "Uganda" } }
+            }
+          }
+          components {
+            control {
+              field_ref: "region"
+              type: CONTROL_SELECT_ONE
+              label { text: "Region" }
+              itemset {
+                instance_id: "region"
+                nodeset_filter: "(string-length(parent_value) = 0 or selected(/data/country, parent_value))"
+                value_ref: "name"
+                label_ref: "label"
+              }
+            }
+          }
+        }
         """
           .trimIndent()
       )

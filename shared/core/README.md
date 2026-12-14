@@ -25,10 +25,10 @@ dependencies** and compiles to **Android/JVM (`jvm`)**, **iOS (`iosArm64`,
 ## Key Packages
 
 -   **[`org.openforis.collectone.core.forms.serialization`](src/commonMain/kotlin/org/openforis/collectone/core/forms/serialization/README.md)**:
-    Bidirectional lossless conversion between XForms XML (`<h:html>` and
-    `<data>`), `openforis.collectone.v1.forms` Protocol Buffer messages (`FormDef`,
-    `RecordInstance`), Protocol Buffer Text Format (`textproto`), and Canonical
-    Proto3 JSON (`ProtoJsonSerializer`).
+    Bidirectional lossless conversion between `openforis.collectone.v1.forms`
+    Protocol Buffer messages (`FormDef`, `RecordInstance`), Protocol Buffer Text
+    Format (`TextProtoSerializer`), and Canonical Proto3 JSON
+    (`ProtoJsonSerializer`).
 -   **[`org.openforis.collectone.core.forms.xpath`](src/commonMain/kotlin/org/openforis/collectone/core/forms/xpath/README.md)**:
     Full XPath 1.0 + XForms AST lexer, parser, dependency analyzer, and
     evaluator operating directly against `RecordInstance` and `FormDef` models.

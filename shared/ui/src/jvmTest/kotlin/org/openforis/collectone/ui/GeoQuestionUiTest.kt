@@ -40,16 +40,35 @@ import org.openforis.collectone.proto.forms.GeoPoint
 @OptIn(ExperimentalTestApi::class)
 class GeoQuestionUiTest {
 
-  private fun geoForm(type: String, appearance: String = "", attributes: String = "") =
+  private fun geoForm(
+    type: String,
+    appearance: String = "",
+    accuracyThresholdMeters: Double? = null,
+  ) =
     formController(
-      title = "Plot Survey",
-      model =
-        """
-        <instance><data id="plots" version="1"><plot/></data></instance>
-        <bind nodeset="/data/plot" type="$type"/>
-        """,
-      body =
-        """<input ref="/data/plot" appearance="$appearance" $attributes><label>Plot</label></input>""",
+      """
+      form_id: "plots"
+      title: "Plot Survey"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema { name: "data" title: "Plot Survey" fields { name: "plot" type: $type } }
+        }
+        bindings { field_path: "plot" type: $type }
+      }
+      view {
+        components {
+          control {
+            field_ref: "plot"
+            type: CONTROL_INPUT
+            label { text: "Plot" }
+            appearance: "$appearance"
+            ${accuracyThresholdMeters?.let { "geo_config { accuracy_threshold_meters: $it }" }.orEmpty()}
+          }
+        }
+      }
+      """
+        .trimIndent()
     )
 
   private fun ComposeUiTest.showQuestion(controller: FormRunnerViewModel) = setContent {
@@ -76,7 +95,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_captureLocation_recordsTheFix() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     showQuestion(controller)
 
     onNodeWithText("Capture location").performClick()
@@ -86,7 +105,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_captureIsDisabledOnceAPointIsCaptured_untilItIsUndone() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     showQuestion(controller)
     onNodeWithText("Capture location").assertIsEnabled()
 
@@ -99,7 +118,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeopoint_addPointIsDisabledOnceAPointIsAdded() = runComposeUiTest {
-    val controller = geoForm("geopoint", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOPOINT", appearance = "placement-map")
     showQuestion(controller)
     onRoot().performTouchInput {
       swipe(start = Offset(centerX, 120f), end = Offset(centerX - 120f, 120f))
@@ -118,7 +137,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun lockedGeopoint_showsTheRequiredAccuracy() = runComposeUiTest {
-    showQuestion(geoForm("geopoint", attributes = """accuracyThreshold="2.0""""))
+    showQuestion(geoForm("TYPE_GEOPOINT", accuracyThresholdMeters = 2.0))
 
     onNodeWithText("Required ≤ 2.0 m").assertExists()
     onNodeWithText("Capture location").assertIsNotEnabled()
@@ -126,7 +145,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun lockedGeopoint_enablesCaptureOnlyWhenAccuracyMet_andRejectsDegradedFix() = runComposeUiTest {
-    val controller = geoForm("geopoint", attributes = """accuracyThreshold="5.0"""")
+    val controller = geoForm("TYPE_GEOPOINT", accuracyThresholdMeters = 5.0)
     val liveSource =
       object : GeoLocationSource {
         val fix =
@@ -163,9 +182,9 @@ class GeoQuestionUiTest {
   fun pannableGeopoint_hasNoRequiredAccuracy() = runComposeUiTest {
     showQuestion(
       geoForm(
-        "geopoint",
+        "TYPE_GEOPOINT",
         appearance = "placement-map",
-        attributes = """accuracyThreshold="2.0"""",
+        accuracyThresholdMeters = 2.0,
       )
     )
 
@@ -174,7 +193,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_undo_clearsTheCapturedPoint() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     showQuestion(controller)
     onNodeWithText("Capture location").performClick()
 
@@ -185,7 +204,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_redo_restoresTheUndonePoint() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     showQuestion(controller)
     onNodeWithText("Capture location").performClick()
     onNodeWithContentDescription("Undo").performClick()
@@ -197,7 +216,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_redo_isDisabledUntilSomethingIsUndone() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     showQuestion(controller)
     onNodeWithText("Capture location").performClick()
 
@@ -206,7 +225,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_zoomIn_updatesTheZoomReadout() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     showQuestion(controller)
     onNodeWithText("GPS • ±4.0 m").assertExists()
 
@@ -217,7 +236,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun geopoint_zoomAndUndoHistory_surviveLeavingTheQuestion() = runComposeUiTest {
-    val controller = geoForm("geopoint")
+    val controller = geoForm("TYPE_GEOPOINT")
     var showQuestion by mutableStateOf(true)
     setContent {
       AppTheme {
@@ -242,7 +261,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeopoint_dragging_capturesTheCrosshairInsteadOfTheFix() = runComposeUiTest {
-    val controller = geoForm("geopoint", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOPOINT", appearance = "placement-map")
     showQuestion(controller)
 
     onRoot().performTouchInput {
@@ -256,7 +275,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeopoint_recenter_returnsToTheFix() = runComposeUiTest {
-    val controller = geoForm("geopoint", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOPOINT", appearance = "placement-map")
     showQuestion(controller)
     onRoot().performTouchInput {
       swipe(start = Offset(centerX, 120f), end = Offset(centerX - 120f, 120f))
@@ -270,7 +289,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun lockedGeopoint_statusChip_marksTheGpsReadoutAsLocked() = runComposeUiTest {
-    showQuestion(geoForm("geopoint"))
+    showQuestion(geoForm("TYPE_GEOPOINT"))
 
     onNodeWithText("GPS • ±4.0 m").assertExists()
     onNodeWithContentDescription("GPS locked").assertExists()
@@ -278,7 +297,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeopoint_statusChip_showsGpsOrPanned_andRecentersWhenTapped() = runComposeUiTest {
-    val controller = geoForm("geopoint", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOPOINT", appearance = "placement-map")
     showQuestion(controller)
     onNodeWithText("GPS • ±4.0 m").assertExists()
     onNodeWithText("Panned • Recenter").assertDoesNotExist()
@@ -297,7 +316,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeoshape_addPoint_appendsAVertexEachTime() = runComposeUiTest {
-    val controller = geoForm("geoshape", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOSHAPE", appearance = "placement-map")
     showQuestion(controller)
 
     repeat(3) { onNodeWithText("Capture vertex").performClick() }
@@ -307,7 +326,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeoshape_undo_removesTheLastVertex() = runComposeUiTest {
-    val controller = geoForm("geoshape", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOSHAPE", appearance = "placement-map")
     showQuestion(controller)
     repeat(3) { onNodeWithText("Capture vertex").performClick() }
 
@@ -318,7 +337,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeoshape_redo_restoresTheRemovedVertex() = runComposeUiTest {
-    val controller = geoForm("geoshape", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOSHAPE", appearance = "placement-map")
     showQuestion(controller)
     repeat(3) { onNodeWithText("Capture vertex").performClick() }
     onNodeWithContentDescription("Undo").performClick()
@@ -330,7 +349,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun pannableGeoshape_clear_removesEveryVertexAndCanBeUndone() = runComposeUiTest {
-    val controller = geoForm("geoshape", appearance = "placement-map")
+    val controller = geoForm("TYPE_GEOSHAPE", appearance = "placement-map")
     showQuestion(controller)
     repeat(3) { onNodeWithText("Capture vertex").performClick() }
 
@@ -343,7 +362,7 @@ class GeoQuestionUiTest {
 
   @Test
   fun gpsGeotrace_addPoint_recordsTheFixAsAVertex() = runComposeUiTest {
-    val controller = geoForm("geotrace")
+    val controller = geoForm("TYPE_GEOTRACE")
     showQuestion(controller)
     onNodeWithText("Start walking").assertIsEnabled()
 

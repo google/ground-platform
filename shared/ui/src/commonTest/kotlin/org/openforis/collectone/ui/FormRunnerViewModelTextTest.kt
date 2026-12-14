@@ -16,7 +16,7 @@ package org.openforis.collectone.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_review_and_submit
 import org.openforis.collectone.ui.resources.forms_this_question
@@ -24,35 +24,40 @@ import org.openforis.collectone.ui.resources.forms_this_question
 /** The titles [FormRunnerViewModel] gives steps and questions are translatable [FormUiText]. */
 class FormRunnerViewModelTextTest {
 
-  private val formXml =
+  private val formTextProto =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>Site Visit</h:title>
-        <model>
-          <instance>
-            <data id="site" version="1">
-              <species/><unlabeled_note/><soil/><slope/>
-            </data>
-          </instance>
-          <bind nodeset="/data/species" type="string"/>
-          <bind nodeset="/data/unlabeled_note" type="string"/>
-          <bind nodeset="/data/soil" type="string"/>
-          <bind nodeset="/data/slope" type="string"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/species"><label>Tree species</label></input>
-        <input ref="/data/unlabeled_note"/>
-        <input ref="/data/soil"><label>Soil</label></input>
-        <input ref="/data/slope"/>
-      </h:body>
-    </h:html>
+    form_id: "site"
+    title: "Site Visit"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Site Visit"
+          fields { name: "species" type: TYPE_STRING }
+          fields { name: "unlabeled_note" type: TYPE_STRING }
+          fields { name: "soil" type: TYPE_STRING }
+          fields { name: "slope" type: TYPE_STRING }
+        }
+      }
+      bindings { field_path: "species" type: TYPE_STRING }
+      bindings { field_path: "unlabeled_note" type: TYPE_STRING }
+      bindings { field_path: "soil" type: TYPE_STRING }
+      bindings { field_path: "slope" type: TYPE_STRING }
+    }
+    view {
+      components {
+        control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree species" } }
+      }
+      components { control { field_ref: "unlabeled_note" type: CONTROL_INPUT } }
+      components { control { field_ref: "soil" type: CONTROL_INPUT label { text: "Soil" } } }
+      components { control { field_ref: "slope" type: CONTROL_INPUT } }
+    }
     """
       .trimIndent()
 
   private fun controller() =
-    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
 
   @Test
   fun questionStep_titleIsTheQuestionLabel() {

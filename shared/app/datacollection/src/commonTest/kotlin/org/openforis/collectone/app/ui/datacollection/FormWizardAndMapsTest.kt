@@ -29,7 +29,7 @@ import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.core.forms.engine.FormEnvironment
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
@@ -45,40 +45,57 @@ import org.openforis.collectone.ui.geo.GeoPointMapViewportState
  * [writeBackGeoPointCamera]).
  */
 class FormWizardAndMapsTest {
-  private val wizardXml =
+  private val wizardForm =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>Field Log</h:title>
-        <model>
-          <instance>
-            <data id="field_log" version="1">
-              <target_entity/>
-              <sample_plot_entity/>
-              <location/>
-              <observer/>
-              <unlabeled/>
-            </data>
-          </instance>
-          <bind nodeset="/data/target_entity" type="string"/>
-          <bind nodeset="/data/sample_plot_entity" type="string"/>
-          <bind nodeset="/data/location" type="geopoint"/>
-          <bind nodeset="/data/observer" type="string"/>
-          <bind nodeset="/data/unlabeled" type="int"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/target_entity" appearance="map-select"><label>Target Parcel</label></input>
-        <input ref="/data/sample_plot_entity"><label>Sample Plot</label></input>
-        <input ref="/data/location"><label>Location</label></input>
-        <input ref="/data/observer"><label>Observer</label></input>
-        <input ref="/data/unlabeled"/>
-      </h:body>
-    </h:html>
+    form_id: "field_log"
+    title: "Field Log"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Field Log"
+          fields { name: "target_entity" type: TYPE_STRING }
+          fields { name: "sample_plot_entity" type: TYPE_STRING }
+          fields { name: "location" type: TYPE_GEOPOINT }
+          fields { name: "observer" type: TYPE_STRING }
+          fields { name: "unlabeled" type: TYPE_INT32 }
+        }
+      }
+      bindings { field_path: "target_entity" type: TYPE_STRING }
+      bindings { field_path: "sample_plot_entity" type: TYPE_STRING }
+      bindings { field_path: "location" type: TYPE_GEOPOINT }
+      bindings { field_path: "observer" type: TYPE_STRING }
+      bindings { field_path: "unlabeled" type: TYPE_INT32 }
+    }
+    view {
+      components {
+        control {
+          field_ref: "target_entity"
+          type: CONTROL_INPUT
+          label { text: "Target Parcel" }
+          appearance: "map-select"
+        }
+      }
+      components {
+        control {
+          field_ref: "sample_plot_entity"
+          type: CONTROL_INPUT
+          label { text: "Sample Plot" }
+        }
+      }
+      components {
+        control { field_ref: "location" type: CONTROL_INPUT label { text: "Location" } }
+      }
+      components {
+        control { field_ref: "observer" type: CONTROL_INPUT label { text: "Observer" } }
+      }
+      components { control { field_ref: "unlabeled" type: CONTROL_INPUT } }
+    }
     """
       .trimIndent()
 
-  private fun parseFormDef() = XFormsXmlSerializer.deserializeFormDef(wizardXml)
+  private fun parseFormDef() = TextProtoSerializer.deserializeFormDef(wizardForm)
 
   private fun entity(id: String, datasetId: String = "plots") =
     GeospatialEntityItem(
@@ -161,21 +178,23 @@ class FormWizardAndMapsTest {
 
   @Test
   fun ensureEntityRefStep_injectsEntityRefStepWhenRequested() {
-    val simpleXml =
+    val simpleForm =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Notes</h:title>
-          <model>
-            <instance><data id="notes" version="1"><note/></data></instance>
-            <bind nodeset="/data/note" type="string"/>
-          </model>
-        </h:head>
-        <h:body><input ref="/data/note"><label>Note</label></input></h:body>
-      </h:html>
+      form_id: "notes"
+      title: "Notes"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema { name: "data" title: "Notes" fields { name: "note" type: TYPE_STRING } }
+        }
+        bindings { field_path: "note" type: TYPE_STRING }
+      }
+      view {
+        components { control { field_ref: "note" type: CONTROL_INPUT label { text: "Note" } } }
+      }
       """
         .trimIndent()
-    val base = XFormsXmlSerializer.deserializeFormDef(simpleXml)
+    val base = TextProtoSerializer.deserializeFormDef(simpleForm)
     val candidates = listOf(entity("p1"), entity("p2"))
 
     val injected =

@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.resources.Res
@@ -31,31 +31,36 @@ import org.openforis.collectone.ui.resources.forms_vertex_count
 
 class CompactMapDrawingTest {
 
-  private val formXml =
+  private val formTextProto =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms"
-            xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>Geometry Survey</h:title>
-        <model>
-          <instance>
-            <data id="geometry_survey" version="1">
-              <plot_center/>
-              <trail_path/>
-              <field_boundary/>
-            </data>
-          </instance>
-          <bind nodeset="/data/plot_center" type="geopoint"/>
-          <bind nodeset="/data/trail_path" type="geotrace"/>
-          <bind nodeset="/data/field_boundary" type="geoshape"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/plot_center"><label>Plot Center</label></input>
-        <input ref="/data/trail_path"><label>Trail Path</label></input>
-        <input ref="/data/field_boundary"><label>Field Boundary</label></input>
-      </h:body>
-    </h:html>
+    form_id: "geometry_survey"
+    title: "Geometry Survey"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Geometry Survey"
+          fields { name: "plot_center" type: TYPE_GEOPOINT }
+          fields { name: "trail_path" type: TYPE_GEOTRACE }
+          fields { name: "field_boundary" type: TYPE_GEOSHAPE }
+        }
+      }
+      bindings { field_path: "plot_center" type: TYPE_GEOPOINT }
+      bindings { field_path: "trail_path" type: TYPE_GEOTRACE }
+      bindings { field_path: "field_boundary" type: TYPE_GEOSHAPE }
+    }
+    view {
+      components {
+        control { field_ref: "plot_center" type: CONTROL_INPUT label { text: "Plot Center" } }
+      }
+      components {
+        control { field_ref: "trail_path" type: CONTROL_INPUT label { text: "Trail Path" } }
+      }
+      components {
+        control { field_ref: "field_boundary" type: CONTROL_INPUT label { text: "Field Boundary" } }
+      }
+    }
     """
       .trimIndent()
 
@@ -64,7 +69,7 @@ class CompactMapDrawingTest {
   private val polygon = "/data/field_boundary"
 
   private fun controller() =
-    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
 
   private fun vertices(controller: FormRunnerViewModel, path: String, kind: MapDrawingKind) =
     mapDrawingVertices(controller.formState.fieldStates.getValue(path), kind).map {

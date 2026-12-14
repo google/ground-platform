@@ -41,17 +41,15 @@ import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
-import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_XFORMS_XML
 import org.openforis.collectone.workbench.ui.state.WorkbenchEvent
 import org.openforis.collectone.workbench.ui.state.WorkbenchUiState
 
 /**
- * User intents for the workbench chrome (device preview bezel, XForms `<h:html>` preset state, and
- * debug / simulation tools). Implemented by [WorkbenchViewModel].
+ * User intents for the workbench chrome (device preview bezel, example form presets, and debug /
+ * simulation tools). Implemented by [WorkbenchViewModel].
  */
 interface WorkbenchActions {
   /** Selects the preview device form factor (`Mobile` vs `Tablet`). */
@@ -80,25 +78,17 @@ interface WorkbenchActions {
   fun toggleAirplaneMode()
 
   /**
-   * Parses the editor's XForms [xml] and hands the result to data collection
-   * ([WorkbenchEvent.CustomFormDefChanged]): XML equal to an example form (ignoring surrounding
-   * whitespace) selects that example; blank XML clears the form; XML that doesn't parse keeps the
-   * text, shows the parser's message, and leaves an open form as it is rather than relaunching it.
-   */
-  fun updateCustomXFormsXml(xml: String)
-
-  /**
    * Opens the stored survey whose primary form is [example]'s (nothing happens when no survey uses
-   * it) and, when [launchImmediately], starts that form. The editor's XML follows once the survey
-   * is active (see `onSurveyActivated`).
+   * it) and, when [launchImmediately], starts that form. The workbench's form follows once the
+   * survey is active (see `onSurveyActivated`).
    */
   fun selectWorkbenchExampleForm(example: WorkbenchExampleForm, launchImmediately: Boolean = false)
 
   /**
-   * Restores the default example form ([DEFAULT_WORKBENCH_XFORMS_XML]), first switching back to its
+   * Restores the default example form ([DEFAULT_WORKBENCH_FORM_DEF]), first switching back to its
    * survey when another survey is open.
    */
-  fun resetDefaultXFormsXml()
+  fun resetDefaultExampleForm()
 
   /**
    * Simulates entity [entityId]'s upload reaching [newStatus]; `SYNCED` marks its submissions
@@ -135,7 +125,7 @@ interface WorkbenchActions {
 /**
  * ViewModel for the workbench chrome (the device bezel in `MobileWorkbenchPage`):
  * - Preview device form factor (`Mobile` vs `Tablet`) and orientation (`Portrait` vs `Landscape`).
- * - XForms `<h:html>` parse validation and swappable example survey presets.
+ * - Swappable example survey presets.
  * - Simulation helpers (cycling entity/submission sync status, toggling survey downloaded state,
  *   and resetting local data via [InitialSyncRepository]).
  */
@@ -157,10 +147,8 @@ class WorkbenchViewModel(
   private data class Session(
     val deviceFormFactor: DeviceFormFactor = DeviceFormFactor.MOBILE,
     val deviceOrientation: DeviceOrientation = DeviceFormFactor.MOBILE.defaultOrientation,
-    val customXFormsXml: String = DEFAULT_WORKBENCH_XFORMS_XML,
     val selectedWorkbenchExampleForm: WorkbenchExampleForm? = WorkbenchExampleForm.ALL_FIELD_TYPES,
-    val xformsXmlError: String? = null,
-    val customFormDef: FormDef? = DEFAULT_WORKBENCH_FORM_DEF,
+    val customFormDef: FormDef = DEFAULT_WORKBENCH_FORM_DEF,
     val dataResetCount: Int = 0,
   )
 
@@ -203,9 +191,7 @@ class WorkbenchViewModel(
       deviceFormFactor = session.deviceFormFactor,
       deviceOrientation = session.deviceOrientation,
       isAirplaneMode = !data.isOnline,
-      customXFormsXml = session.customXFormsXml,
       selectedWorkbenchExampleForm = session.selectedWorkbenchExampleForm,
-      xformsXmlError = session.xformsXmlError,
       customFormDef = session.customFormDef,
       dataResetCount = session.dataResetCount,
       activeSurveyId = data.activeSurveyId,
@@ -224,21 +210,13 @@ class WorkbenchViewModel(
 
   /**
    * Called by the app shell when [surveyId] becomes the active survey: loads the survey's primary
-   * form into the workbench editor and notifies `DataCollectionViewModel`.
+   * form into the workbench and notifies `DataCollectionViewModel`.
    */
   fun onSurveyActivated(surveyId: String) {
     val primaryForm = data.value.surveyConfigs[surveyId]?.primaryForm ?: return
     val example = WorkbenchExampleForm.entries.firstOrNull { it.formDefinition == primaryForm }
     val formDef = primaryForm.proto
-    val xml = example?.xformsXml ?: XFormsXmlSerializer.serialize(formDef, prettyPrint = true)
-    session.update {
-      it.copy(
-        selectedWorkbenchExampleForm = example,
-        customXFormsXml = xml,
-        xformsXmlError = null,
-        customFormDef = formDef,
-      )
-    }
+    session.update { it.copy(selectedWorkbenchExampleForm = example, customFormDef = formDef) }
     emit(WorkbenchEvent.CustomFormDefChanged(formDef = formDef, isPreset = example != null))
   }
 
@@ -286,59 +264,6 @@ class WorkbenchViewModel(
     updateAirplaneMode(!ui.isAirplaneMode)
   }
 
-  override fun updateCustomXFormsXml(xml: String) {
-    val matchedExample =
-      WorkbenchExampleForm.entries.firstOrNull { it.xformsXml.trim() == xml.trim() }
-        ?: if (xml.trim() == DEFAULT_WORKBENCH_XFORMS_XML.trim()) {
-          WorkbenchExampleForm.ALL_FIELD_TYPES
-        } else {
-          null
-        }
-    if (xml.isBlank()) {
-      session.update {
-        it.copy(
-          customXFormsXml = xml,
-          selectedWorkbenchExampleForm = matchedExample,
-          xformsXmlError = null,
-          customFormDef = null,
-        )
-      }
-      emit(WorkbenchEvent.CustomFormDefChanged(formDef = null, isPreset = false))
-      return
-    }
-    val parsed =
-      try {
-        XFormsXmlSerializer.deserializeFormDef(xml)
-      } catch (e: IllegalArgumentException) {
-        val errorMsg = e.message ?: "Invalid XForms XML"
-        session.update {
-          it.copy(
-            customXFormsXml = xml,
-            selectedWorkbenchExampleForm = matchedExample,
-            xformsXmlError = errorMsg,
-            customFormDef = null,
-          )
-        }
-        emit(
-          WorkbenchEvent.CustomFormDefChanged(
-            formDef = null,
-            isPreset = false,
-            relaunchOpenForm = false,
-          )
-        )
-        return
-      }
-    session.update {
-      it.copy(
-        customXFormsXml = xml,
-        selectedWorkbenchExampleForm = matchedExample,
-        xformsXmlError = null,
-        customFormDef = parsed,
-      )
-    }
-    emit(WorkbenchEvent.CustomFormDefChanged(formDef = parsed, isPreset = matchedExample != null))
-  }
-
   override fun selectWorkbenchExampleForm(
     example: WorkbenchExampleForm,
     launchImmediately: Boolean,
@@ -359,12 +284,17 @@ class WorkbenchViewModel(
     }
   }
 
-  override fun resetDefaultXFormsXml() {
+  override fun resetDefaultExampleForm() {
     if (ui.activeSurveyId != DEFAULT_EXAMPLE_SURVEY_ID) {
       emit(WorkbenchEvent.DefaultSurveyRestored(DEFAULT_EXAMPLE_SURVEY_ID))
     }
-    updateCustomXFormsXml(DEFAULT_WORKBENCH_XFORMS_XML)
-    session.update { it.copy(selectedWorkbenchExampleForm = WorkbenchExampleForm.ALL_FIELD_TYPES) }
+    session.update {
+      it.copy(
+        selectedWorkbenchExampleForm = WorkbenchExampleForm.ALL_FIELD_TYPES,
+        customFormDef = DEFAULT_WORKBENCH_FORM_DEF,
+      )
+    }
+    emit(WorkbenchEvent.CustomFormDefChanged(formDef = DEFAULT_WORKBENCH_FORM_DEF, isPreset = true))
   }
 
   override fun updateEntitySyncStatus(entityId: String, newStatus: SyncStatus) {
@@ -427,7 +357,7 @@ class WorkbenchViewModel(
     emit(WorkbenchEvent.SampleDataReset)
     viewModelScope.launch { initialSyncRepository.resetLocalStore() }
     session.update { it.copy(dataResetCount = it.dataResetCount + 1) }
-    resetDefaultXFormsXml()
+    resetDefaultExampleForm()
   }
 }
 

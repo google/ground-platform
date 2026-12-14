@@ -29,38 +29,36 @@ import org.openforis.collectone.proto.forms.ViewDef
 class TextProtoUnitTest {
 
   @Test
-  fun testFormDefXmlTextProtoRtoundTrip() {
-    val sampleXml =
+  fun testFormDefTextProtoRoundTrip() {
+    val sample =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml"
-              xmlns:jr="http://openrosa.org/javarosa">
-        <h:head>
-          <h:title>Tree Survey</h:title>
-          <model>
-            <instance>
-              <data id="tree_survey" version="2026091701">
-                <species/>
-                <height_m/>
-              </data>
-            </instance>
-            <bind nodeset="/data/species" type="string" required="true()"/>
-            <bind nodeset="/data/height_m" type="decimal"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species">
-            <label>Tree Species</label>
-          </input>
-          <input ref="/data/height_m">
-            <label>Height (meters)</label>
-          </input>
-        </h:body>
-      </h:html>
+      form_id: "tree_survey"
+      title: "Tree Survey"
+      version: "2026091701"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Tree Survey"
+            fields { name: "species" type: TYPE_STRING }
+            fields { name: "height_m" type: TYPE_DOUBLE }
+          }
+        }
+        bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+        bindings { field_path: "height_m" type: TYPE_DOUBLE }
+      }
+      view {
+        components {
+          control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree Species" } }
+        }
+        components {
+          control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+        }
+      }
       """
         .trimIndent()
 
-    val formDef = XFormsXmlSerializer.deserializeFormDef(sampleXml)
+    val formDef = TextProtoSerializer.deserializeFormDef(sample)
     val textProto = TextProtoSerializer.serializeFormDef(formDef)
     val decodedFormDef = TextProtoSerializer.deserializeFormDef(textProto)
 
@@ -71,20 +69,20 @@ class TextProtoUnitTest {
   }
 
   @Test
-  fun testRecordInstanceXmlTextProtoRoundTrip() {
-    val sampleXml =
+  fun testRecordInstanceTextProtoRoundTrip() {
+    val sample =
       """
-      <data id="tree_survey" version="2026091701">
-        <meta>
-          <instanceID>uuid:8f7e6d5c-4b3a-2109-8765-4321fedcba98</instanceID>
-        </meta>
-        <species>Quercus robur</species>
-        <height_m>18.5</height_m>
-      </data>
+      form_id: "tree_survey"
+      form_version: "2026091701"
+      metadata { instance_id: "uuid:8f7e6d5c-4b3a-2109-8765-4321fedcba98" }
+      data {
+        fields { key: "species" value { scalar_value { string_value: "Quercus robur" } } }
+        fields { key: "height_m" value { scalar_value { double_value: 18.5 } } }
+      }
       """
         .trimIndent()
 
-    val record = XFormsXmlSerializer.deserializeRecordInstance(sampleXml)
+    val record = TextProtoSerializer.deserializeRecordInstance(sample)
     val textProto = TextProtoSerializer.serializeRecordInstance(record)
     val decodedRecord = TextProtoSerializer.deserializeRecordInstance(textProto)
 

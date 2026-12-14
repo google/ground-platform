@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// The workbench around the mobile app: simulated device chrome, XForms presets, and
+// The workbench around the mobile app: simulated device chrome, example form presets, and
 // simulation and reset tools. Used by the Wasm mobile build.
 plugins {
   id("collectone.kmp.library")

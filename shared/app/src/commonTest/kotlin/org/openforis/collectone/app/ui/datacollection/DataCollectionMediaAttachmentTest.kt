@@ -33,7 +33,7 @@ import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaContent
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.FormRunnerViewModel
 
 /**
@@ -44,28 +44,30 @@ import org.openforis.collectone.ui.FormRunnerViewModel
 class DataCollectionMediaAttachmentTest {
   /** A form with one photo question, `/data/leaf_photo`. */
   private val leafPhotoFormDef =
-    XFormsXmlSerializer.deserializeFormDef(
+    TextProtoSerializer.deserializeFormDef(
       """
-      <?xml version="1.0"?>
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml"
-              xmlns:orx="http://openrosa.org/xforms">
-        <h:head>
-          <h:title>Leaf photo</h:title>
-          <model>
-            <instance>
-              <data id="leaf_photo_form">
-                <leaf_photo/>
-                <orx:meta><orx:instanceID/></orx:meta>
-              </data>
-            </instance>
-            <bind nodeset="/data/leaf_photo" type="binary"/>
-          </model>
-        </h:head>
-        <h:body>
-          <upload ref="/data/leaf_photo" mediatype="image/*"><label>Leaf</label></upload>
-        </h:body>
-      </h:html>
+      form_id: "leaf_photo_form"
+      title: "Leaf photo"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Leaf photo"
+            fields { name: "leaf_photo" type: TYPE_BINARY }
+          }
+        }
+        bindings { field_path: "leaf_photo" type: TYPE_BINARY }
+      }
+      view {
+        components {
+          control {
+            field_ref: "leaf_photo"
+            type: CONTROL_UPLOAD
+            label { text: "Leaf" }
+            media_type: "image/*"
+          }
+        }
+      }
       """
         .trimIndent()
     )

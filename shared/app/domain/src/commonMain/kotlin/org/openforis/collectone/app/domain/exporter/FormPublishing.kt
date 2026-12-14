@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.derivation.RuntimeEntityRows
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.ids.RecordIds
 
 /**
@@ -94,10 +93,3 @@ fun SurveyEditorDraft.publishedForm(entry: SurveyEditorForm): FormDefinition {
     datasets = catalog,
   )
 }
-
-/**
- * XForms XML exported for [entry], including its save-to logic. Features of an updated dataset are
- * embedded, since published Forms don't carry CSV attachments yet.
- */
-fun SurveyEditorDraft.publishedFormXml(entry: SurveyEditorForm): String =
-  XFormsXmlSerializer.serialize(publishedForm(entry).proto, prettyPrint = true)

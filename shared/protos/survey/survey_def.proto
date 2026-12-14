@@ -157,10 +157,9 @@ message SurveyDef {
   // form.
   string primary_form_id = 34;
 
-  // Serialized XForms XML definitions keyed by form ID (including `"__primary__"`
-  // for the survey's primary form) so full XForms fidelity round-trips across
-  // gRPC.
-  map<string, string> xforms_xml_by_form_id = 35;
+  // Serialized XForms XML definitions keyed by form ID (held out of the MVP).
+  reserved 35;
+  reserved "xforms_xml_by_form_id";
 
   // Monotonic version of the whole survey record: the saved revision, the
   // working copy, and the ACL share one counter, which the server increments on

@@ -17,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_date_invalid
@@ -78,29 +78,29 @@ class DateInputParsingTest {
 
   @Test
   fun dateQuestion_updatesFromCalendarUtcMillisFormatsAndClears() {
-    val xml =
+    val formTextProto =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Date Survey</h:title>
-          <model>
-            <instance>
-              <data id="date_survey">
-                <visit_date/>
-              </data>
-            </instance>
-            <bind nodeset="/data/visit_date" type="date" required="true()"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/visit_date">
-            <label>Visit date</label>
-          </input>
-        </h:body>
-      </h:html>
+      form_id: "date_survey"
+      title: "Date Survey"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Date Survey"
+            fields { name: "visit_date" type: TYPE_DATE }
+          }
+        }
+        bindings { field_path: "visit_date" type: TYPE_DATE required_expression: "true()" }
+      }
+      view {
+        components {
+          control { field_ref: "visit_date" type: CONTROL_INPUT label { text: "Visit date" } }
+        }
+      }
       """
         .trimIndent()
-    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+    val controller =
+      FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
     val pickedMillis = civilDateToUtcMillis(2026, 10, 15)
     val picked = utcMillisToCivilDate(pickedMillis)
     controller.updateDate("/data/visit_date", picked.year, picked.month, picked.day)

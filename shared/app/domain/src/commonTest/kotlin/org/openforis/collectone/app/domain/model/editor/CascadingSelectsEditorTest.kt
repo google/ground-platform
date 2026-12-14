@@ -18,9 +18,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.exporter.publishedFormXml
+import org.openforis.collectone.app.domain.exporter.publishedForm
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.FormImport
+import org.openforis.collectone.app.domain.importer.importFormTextProto
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.engine.FormSession
@@ -203,8 +204,8 @@ class CascadingSelectsEditorTest {
 
   private fun roundTrip(form: EditorForm): EditorForm {
     val entry = SurveyEditorForm("f1", form)
-    val xml = SurveyEditorSamples.draft().copy(forms = listOf(entry)).publishedFormXml(entry)
-    return assertNotNull(FormImport.fromXml(xml, form.formId)).form
+    val published = SurveyEditorSamples.draft().copy(forms = listOf(entry)).publishedForm(entry)
+    return assertNotNull(FormImport.fromFormDefinition(published, form.formId)).form
   }
 
   @Test
@@ -232,44 +233,68 @@ class CascadingSelectsEditorTest {
     assertEquals(byName.getValue("country").key, byName.getValue("region").parentQuestionKey)
   }
 
-  /** An XForm written outside the editor, with the given `choice_filter` predicate on `city`. */
-  private fun externalForm(cityFilter: String, countryTag: String = "select1") =
+  /**
+   * A form written outside the editor, with the given `choice_filter` predicate on `city`;
+   * [countrySelect] is `SELECT_ONE` or `SELECT_MULTIPLE`.
+   */
+  private fun externalForm(cityFilter: String, countrySelect: String = "SELECT_ONE") =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>External</h:title>
-        <model>
-          <instance><data id="external"><country/><city/></data></instance>
-          <instance id="cities">
-            <root>
-              <item><name>nairobi</name><label>Nairobi</label><country>kenya</country></item>
-              <item><name>kampala</name><label>Kampala</label><country>uganda</country></item>
-            </root>
-          </instance>
-          <bind nodeset="/data/country" type="string"/>
-          <bind nodeset="/data/city" type="string"/>
-        </model>
-      </h:head>
-      <h:body>
-        <$countryTag ref="/data/country">
-          <label>Country</label>
-          <item><label>Kenya</label><value>kenya</value></item>
-          <item><label>Uganda</label><value>uganda</value></item>
-        </$countryTag>
-        <select1 ref="/data/city">
-          <label>City</label>
-          <itemset nodeset="instance('cities')/root/item[$cityFilter]">
-            <value ref="name"/>
-            <label ref="label"/>
-          </itemset>
-        </select1>
-      </h:body>
-    </h:html>
+    form_id: "external"
+    title: "External"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "External"
+          fields { name: "country" type: TYPE_$countrySelect }
+          fields { name: "city" type: TYPE_SELECT_ONE }
+        }
+      }
+      secondary_instances {
+        id: "cities"
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "nairobi" } } }
+          fields { key: "label" value { scalar_value { string_value: "Nairobi" } } }
+          fields { key: "country" value { scalar_value { string_value: "kenya" } } }
+        }
+        rows {
+          fields { key: "name" value { scalar_value { string_value: "kampala" } } }
+          fields { key: "label" value { scalar_value { string_value: "Kampala" } } }
+          fields { key: "country" value { scalar_value { string_value: "uganda" } } }
+        }
+      }
+      bindings { field_path: "country" type: TYPE_$countrySelect }
+      bindings { field_path: "city" type: TYPE_SELECT_ONE }
+    }
+    view {
+      components {
+        control {
+          field_ref: "country"
+          type: CONTROL_$countrySelect
+          label { text: "Country" }
+          choices { value: "kenya" label { text: "Kenya" } }
+          choices { value: "uganda" label { text: "Uganda" } }
+        }
+      }
+      components {
+        control {
+          field_ref: "city"
+          type: CONTROL_SELECT_ONE
+          label { text: "City" }
+          itemset {
+            instance_id: "cities"
+            nodeset_filter: "$cityFilter"
+            value_ref: "name"
+            label_ref: "label"
+          }
+        }
+      }
+    }
     """
       .trimIndent()
 
-  private fun importedCity(xml: String): Pair<EditorQuestion, EditorQuestion> {
-    val imported = assertNotNull(FormImport.fromXml(xml, "external")).form
+  private fun importedCity(formTextProto: String): Pair<EditorQuestion, EditorQuestion> {
+    val imported = assertNotNull(importFormTextProto(formTextProto, "external")).form
     val byName = imported.questions.associateBy { it.name }
     return byName.getValue("country") to byName.getValue("city")
   }
@@ -288,7 +313,9 @@ class CascadingSelectsEditorTest {
   @Test
   fun xlsFormSelectedChoiceFilter_importsAsACascade() {
     val (countryQ, city) =
-      importedCity(externalForm("selected(/data/country, country)", countryTag = "select"))
+      importedCity(
+        externalForm("selected(/data/country, country)", countrySelect = "SELECT_MULTIPLE")
+      )
 
     assertEquals(countryQ.key, city.parentQuestionKey)
     assertEquals(listOf("kenya", "uganda"), city.choices.map { it.parentValue })
@@ -372,12 +399,7 @@ class CascadingSelectsEditorTest {
     session.updateString("/data/country", "uganda")
     assertEquals(listOf("entebbe", "border"), session.state.optionValues("/data/village"))
 
-    val xml =
-      org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer.serialize(
-        compiled,
-        prettyPrint = true,
-      )
-    val reimported = assertNotNull(FormImport.fromXml(xml, cascadeForm.formId)).form
+    val reimported = assertNotNull(FormImport.fromFormDef(compiled, cascadeForm.formId)).form
     val byName = reimported.questions.associateBy { it.name }
     assertEquals("villages", byName.getValue("village").choiceDatasetId)
     assertEquals(byName.getValue("country").key, byName.getValue("village").parentQuestionKey)

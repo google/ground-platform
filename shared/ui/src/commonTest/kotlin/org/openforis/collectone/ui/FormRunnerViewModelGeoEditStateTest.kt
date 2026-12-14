@@ -16,34 +16,39 @@ package org.openforis.collectone.ui
 import kotlin.test.Test
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 
 /** [FormRunnerViewModel.geoEditState] keeps one map state per geo question. */
 class FormRunnerViewModelGeoEditStateTest {
 
-  private val treeFormXml =
+  private val treeForm =
     """
-    <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-      <h:head>
-        <h:title>Trees</h:title>
-        <model>
-          <instance>
-            <data id="trees" version="1"><plot/><location/></data>
-          </instance>
-          <bind nodeset="/data/plot" type="geoshape"/>
-          <bind nodeset="/data/location" type="geopoint"/>
-        </model>
-      </h:head>
-      <h:body>
-        <input ref="/data/plot"><label>Plot</label></input>
-        <input ref="/data/location"><label>Location</label></input>
-      </h:body>
-    </h:html>
+    form_id: "trees"
+    title: "Trees"
+    version: "1"
+    model {
+      primary_instance {
+        record_schema {
+          name: "data"
+          title: "Trees"
+          fields { name: "plot" type: TYPE_GEOSHAPE }
+          fields { name: "location" type: TYPE_GEOPOINT }
+        }
+      }
+      bindings { field_path: "plot" type: TYPE_GEOSHAPE }
+      bindings { field_path: "location" type: TYPE_GEOPOINT }
+    }
+    view {
+      components { control { field_ref: "plot" type: CONTROL_INPUT label { text: "Plot" } } }
+      components {
+        control { field_ref: "location" type: CONTROL_INPUT label { text: "Location" } }
+      }
+    }
     """
       .trimIndent()
 
   private fun controller() =
-    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(treeFormXml))
+    FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(treeForm))
 
   @Test
   fun geoEditState_returnsTheSameStateForTheSamePath() {

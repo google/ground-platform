@@ -223,7 +223,7 @@ object FullyPopulatedProtos {
       "DOUBLE_VALUE" -> 2.25
       "BYTES",
       "BYTES_VALUE" -> "${field.name}-bytes".encodeUtf8()
-      // Millisecond precision: the JSON and XML codecs write ISO-8601 instants with millis.
+      // Millisecond precision: the JSON codec writes ISO-8601 instants with millis.
       "INSTANT" -> Instant.ofEpochSecond(1_767_225_600L, 125_000_000L)
       "DURATION" -> Duration.ofSeconds(90)
       "STRUCT_MAP" -> mapOf("key" to "value")

@@ -16,26 +16,11 @@ package org.openforis.collectone.ui
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.core.forms.model.ControlState
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 
-/** A [FormRunnerViewModel] over an XForm whose `<model>` and `<h:body>` are given. */
-internal fun formController(title: String, model: String, body: String): FormRunnerViewModel =
-  FormRunnerViewModel(
-    formDef =
-      XFormsXmlSerializer.deserializeFormDef(
-        """
-        <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml"
-                xmlns:jr="http://openrosa.org/javarosa">
-          <h:head>
-            <h:title>$title</h:title>
-            <model>$model</model>
-          </h:head>
-          <h:body>$body</h:body>
-        </h:html>
-        """
-          .trimIndent()
-      )
-  )
+/** A [FormRunnerViewModel] over the form whose `FormDef` textproto is given. */
+internal fun formController(formTextProto: String): FormRunnerViewModel =
+  FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
 
 /** The control of the current step, read during composition so it follows every answer. */
 internal fun FormRunnerViewModel.currentQuestion(): ControlState =

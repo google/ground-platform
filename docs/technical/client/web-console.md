@@ -362,7 +362,7 @@ reopening clears it.
 The editor edits the same survey the rest of the app runs on. The Forms, Map
 layers, and map features it shows are **derived** from the survey's runtime data
 (`domain/model/editor/derivation/SurveyEditorDerivation.kt`): each `FormPreviewItem` is
-imported back from its published XForms XML (`domain/importer/FormImport.kt`), each
+imported back from its published form definition (`domain/importer/FormImport.kt`), each
 `MapLayerItem` becomes a Map layer dataset whose rows are the layer's map
 features (row key = map feature ID, with `id` and `label` properties plus the
 feature's other properties). Surveys never edited before therefore open with
@@ -442,7 +442,7 @@ over the survey draft (and caches until the survey changes). Edits to a Form's
 questions are written back into the draft, and the ViewModels keep the Form's
 linked Map layer or Data table in step with its questions (`FormDatasetLinks`).
 `FormEditorUiState` holds only plain immutable values—selection,
-undo/redo stacks, and XML viewer / Advanced-section
+undo/redo stacks, and Advanced-section
 toggles (enforced by `StateOwnershipArchitectureTest.uiStatesHoldNoViewModels`);
 the live preview runner is kept separately on
 `FormPreviewViewModel.previewController` (`StateFlow<FormRunnerViewModel?>`).
@@ -489,8 +489,6 @@ Form for tests:
     card along the canvas to reorder it: other screens slide aside to show
     where it lands, and the canvas scrolls at its edges. The `←` / `→`
     buttons on the selected card also move it one step.
--   **XForms XML**: Shows the generated ODK-compatible XForms and confirms it
-    parses with the Collect One form engine.
 -   **Preview flow**: Runs the generated Form in a device frame with the shared
     `MobileFormRunner`. The side panel lists the current path, which updates as
     display logic changes.
@@ -510,5 +508,4 @@ Form for tests:
     features yet, otherwise it's kept and unlinked. The generator emits an ODK
     XForms Entities declaration (`entities:entity` with `create="1"` or
     `update="1"`, plus `entities:saveto` binds). Previews and published Forms
-    embed the target's features in its secondary instance; the exported XML
-    references `jr://file-csv/<dataset>.csv` instead.
+    embed the target's features in its secondary instance.

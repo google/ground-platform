@@ -127,7 +127,6 @@ class FormEditorToolbarClickTest {
       // Delete form is inside the More options menu and asks for confirmation.
       onNodeWithContentDescription("More options").performClick()
       waitForIdle()
-      onNodeWithText("Download XForms XML").assertExists()
       onNodeWithText("Delete form").performClick()
       waitForIdle()
       onNodeWithText("Delete form?").assertExists()

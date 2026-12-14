@@ -51,10 +51,11 @@ class FormIdsTest {
   }
 
   @Test
-  fun generatedXml_usesFormIdVerbatim() {
+  fun compiledForm_usesFormIdVerbatim() {
     val id = FormIds.newFormId()
-    val xml = EditorXFormsGenerator.toXml(EditorFormTemplates.blank(id, "Title"))
-    assertTrue(xml.contains("""<data id="$id" version="1">"""), xml)
+    val formDef = EditorXFormsGenerator.compile(EditorFormTemplates.blank(id, "Title")).proto
+    assertEquals(id, formDef.form_id)
+    assertEquals("1", formDef.version)
   }
 
   @Test

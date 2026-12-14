@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE
-import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_PREFIX
-import org.openforis.collectone.core.forms.serialization.LEGACY_GROUND_XFORMS_NAMESPACE
+import org.openforis.collectone.core.forms.model.COLLECT_ONE_XFORMS_NAMESPACE
+import org.openforis.collectone.core.forms.model.COLLECT_ONE_XFORMS_PREFIX
+import org.openforis.collectone.core.forms.model.LEGACY_GROUND_XFORMS_NAMESPACE
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.ForeignAttribute
 

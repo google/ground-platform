@@ -28,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -50,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.DropdownMenuItem
@@ -66,7 +64,6 @@ import org.openforis.collectone.web.resources.formeditor_create_map_layer
 import org.openforis.collectone.web.resources.formeditor_delete_form
 import org.openforis.collectone.web.resources.formeditor_delete_form_message
 import org.openforis.collectone.web.resources.formeditor_delete_form_title
-import org.openforis.collectone.web.resources.formeditor_download_xforms_xml
 import org.openforis.collectone.web.resources.formeditor_editor_subtitle
 import org.openforis.collectone.web.resources.formeditor_form_settings
 import org.openforis.collectone.web.resources.formeditor_more_options
@@ -74,7 +71,6 @@ import org.openforis.collectone.web.resources.formeditor_preview
 import org.openforis.collectone.web.resources.formeditor_redo
 import org.openforis.collectone.web.resources.formeditor_undo
 import org.openforis.collectone.web.resources.formeditor_untitled_form
-import org.openforis.collectone.web.ui.common.downloadTextFile
 
 @Composable
 internal fun FormEditorToolbar(
@@ -123,15 +119,17 @@ internal fun FormEditorToolbar(
           previewActions = previewActions,
           onCreateDataset = onCreateDataset,
         )
-        FormEditorOverflowMenu(
-          uiState = uiState,
-          isCompact = isCompact,
-          expanded = overflowExpanded,
-          onExpandedChange = { overflowExpanded = it },
-          selectionActions = selectionActions,
-          onCreateDataset = onCreateDataset,
-          onRequestDelete = onDelete?.let { { confirmingDeleteForm = true } },
-        )
+        if (isCompact || onDelete != null) {
+          FormEditorOverflowMenu(
+            hasGeometry = uiState.form.hasGeometry,
+            isCompact = isCompact,
+            expanded = overflowExpanded,
+            onExpandedChange = { overflowExpanded = it },
+            selectionActions = selectionActions,
+            onCreateDataset = onCreateDataset,
+            onRequestDelete = onDelete?.let { { confirmingDeleteForm = true } },
+          )
+        }
       }
     }
   }
@@ -245,7 +243,7 @@ private fun FormEditorUndoRedoButtons(
 
 @Composable
 private fun FormEditorOverflowMenu(
-  uiState: FormEditorUiState,
+  hasGeometry: Boolean,
   isCompact: Boolean,
   expanded: Boolean,
   onExpandedChange: (Boolean) -> Unit,
@@ -263,7 +261,7 @@ private fun FormEditorOverflowMenu(
     DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
       if (isCompact) {
         CompactOverflowItems(
-          hasGeometry = uiState.form.hasGeometry,
+          hasGeometry = hasGeometry,
           onSelectSettings = {
             onExpandedChange(false)
             selectionActions.selectFormSettings()
@@ -277,26 +275,6 @@ private fun FormEditorOverflowMenu(
             },
         )
       }
-      DropdownMenuItem(
-        text = { Text(stringResource(Res.string.formeditor_download_xforms_xml)) },
-        leadingIcon = {
-          Icon(
-            Icons.Outlined.Description,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-          )
-        },
-        onClick = {
-          onExpandedChange(false)
-          val baseName =
-            slugify(uiState.form.title.ifBlank { uiState.form.formId }, fallback = "form")
-          downloadTextFile(
-            fileName = "$baseName.xml",
-            mimeType = "application/xml",
-            content = uiState.xformsXml,
-          )
-        },
-      )
       if (onRequestDelete != null) {
         DropdownMenuItem(
           text = {

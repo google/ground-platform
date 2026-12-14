@@ -16,7 +16,7 @@ package org.openforis.collectone.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.choice.formatLikertOptionLabel
 
 class LikertScaleWidgetTest {
@@ -85,37 +85,42 @@ class LikertScaleWidgetTest {
 
   @Test
   fun likertQuickAppearance_advancesToNextStepOnSelect() {
-    val xml =
+    val formTextProto =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Likert Form</h:title>
-          <model>
-            <instance>
-              <data id="likert_form">
-                <rating/>
-                <follow_up/>
-              </data>
-            </instance>
-            <bind nodeset="/data/rating" type="select1"/>
-            <bind nodeset="/data/follow_up" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <select1 ref="/data/rating" appearance="likert quick">
-            <label>Rate canopy health</label>
-            <item><label>1 - Poor</label><value>poor</value></item>
-            <item><label>2 - Good</label><value>good</value></item>
-          </select1>
-          <input ref="/data/follow_up">
-            <label>Follow-up note</label>
-          </input>
-        </h:body>
-      </h:html>
+      form_id: "likert_form"
+      title: "Likert Form"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Likert Form"
+            fields { name: "rating" type: TYPE_SELECT_ONE }
+            fields { name: "follow_up" type: TYPE_STRING }
+          }
+        }
+        bindings { field_path: "rating" type: TYPE_SELECT_ONE }
+        bindings { field_path: "follow_up" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control {
+            field_ref: "rating"
+            type: CONTROL_SELECT_ONE
+            label { text: "Rate canopy health" }
+            appearance: "likert quick"
+            choices { value: "poor" label { text: "1 - Poor" } }
+            choices { value: "good" label { text: "2 - Good" } }
+          }
+        }
+        components {
+          control { field_ref: "follow_up" type: CONTROL_INPUT label { text: "Follow-up note" } }
+        }
+      }
       """
         .trimIndent()
 
-    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+    val controller =
+      FormRunnerViewModel(formDef = TextProtoSerializer.deserializeFormDef(formTextProto))
     assertEquals(0, controller.currentStepIndex)
     controller.updateString("/data/rating", "good")
     controller.nextStep()

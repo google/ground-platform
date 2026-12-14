@@ -17,8 +17,6 @@ import app.cash.turbine.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.runNow
@@ -31,7 +29,7 @@ import org.openforis.collectone.app.domain.model.DeviceOrientation
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.ui.WorkbenchExampleForm
-import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_XFORMS_XML
+import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
 import org.openforis.collectone.workbench.ui.state.WorkbenchEvent
 
 /** See `OnboardingViewModelTest` (shared/app) for why fixtures are built outside `runNow`. */
@@ -82,44 +80,6 @@ class WorkbenchViewModelTest {
   }
 
   @Test
-  fun updateCustomXFormsXml_validBlankAndInvalid_updatesStateAndEmitsEvent() = runTest {
-    val f = Fixture()
-    f.viewModel.events.test {
-      assertNull(f.uiState.xformsXmlError)
-      assertNotNull(f.uiState.customFormDef)
-
-      // Invalid XML sets xformsXmlError and emits CustomFormDefChanged(formDef=null,
-      // relaunchOpenForm=false)
-      f.viewModel.updateCustomXFormsXml("<not-valid-xforms")
-      assertNotNull(f.uiState.xformsXmlError)
-      assertNull(f.uiState.customFormDef)
-      val invalidEvent = expectMostRecentItem() as WorkbenchEvent.CustomFormDefChanged
-      assertNull(invalidEvent.formDef)
-      assertFalse(invalidEvent.relaunchOpenForm)
-
-      // Blank XML clears error and formDef
-      f.viewModel.updateCustomXFormsXml("   ")
-      assertNull(f.uiState.xformsXmlError)
-      assertNull(f.uiState.customFormDef)
-      val blankEvent = expectMostRecentItem() as WorkbenchEvent.CustomFormDefChanged
-      assertNull(blankEvent.formDef)
-      assertTrue(blankEvent.relaunchOpenForm)
-
-      // Valid preset XML restores formDef and matches preset
-      f.viewModel.updateCustomXFormsXml(WorkbenchExampleForm.SINGLE_POINT_LAND_USE.xformsXml)
-      assertNull(f.uiState.xformsXmlError)
-      assertNotNull(f.uiState.customFormDef)
-      assertEquals(
-        WorkbenchExampleForm.SINGLE_POINT_LAND_USE,
-        f.uiState.selectedWorkbenchExampleForm,
-      )
-      val validEvent = expectMostRecentItem() as WorkbenchEvent.CustomFormDefChanged
-      assertNotNull(validEvent.formDef)
-      assertTrue(validEvent.isPreset)
-    }
-  }
-
-  @Test
   fun selectWorkbenchExampleForm_andResetDefault_emitExpectedEvents() = runTest {
     val f = Fixture()
     f.viewModel.events.test {
@@ -141,7 +101,7 @@ class WorkbenchViewModelTest {
           )
       )
 
-      // Switch active survey in repository, then reset default XForms XML
+      // Switch active survey in repository, then reset the default example form
       runNow { f.surveyRepository.setActiveSurveyId("00000034-c088-5ab9-8b98-e6bccb3dca71") }
       f.viewModel.onSurveyActivated("00000034-c088-5ab9-8b98-e6bccb3dca71")
       assertEquals(
@@ -149,13 +109,20 @@ class WorkbenchViewModelTest {
         f.uiState.selectedWorkbenchExampleForm,
       )
 
-      f.viewModel.resetDefaultXFormsXml()
+      f.viewModel.resetDefaultExampleForm()
+      val resetEvents = takeReceivedItems()
       assertTrue(
-        takeReceivedItems()
-          .contains(WorkbenchEvent.DefaultSurveyRestored("00000033-6b50-51cd-ac94-baea2ea06d65"))
+        resetEvents.contains(
+          WorkbenchEvent.DefaultSurveyRestored("00000033-6b50-51cd-ac94-baea2ea06d65")
+        )
+      )
+      assertTrue(
+        resetEvents.contains(
+          WorkbenchEvent.CustomFormDefChanged(DEFAULT_WORKBENCH_FORM_DEF, isPreset = true)
+        )
       )
       assertEquals(WorkbenchExampleForm.ALL_FIELD_TYPES, f.uiState.selectedWorkbenchExampleForm)
-      assertEquals(DEFAULT_WORKBENCH_XFORMS_XML, f.uiState.customXFormsXml)
+      assertEquals(DEFAULT_WORKBENCH_FORM_DEF, f.uiState.customFormDef)
     }
   }
 
@@ -186,18 +153,6 @@ class WorkbenchViewModelTest {
       assertFalse(f.uiState.isAirplaneMode)
       assertEquals(WorkbenchEvent.ConnectivityChanged(isOnline = true), expectMostRecentItem())
     }
-  }
-
-  @Test
-  fun editingBackToTheDefaultXml_selectsTheDefaultExample() {
-    val f = Fixture()
-    f.viewModel.updateCustomXFormsXml(WorkbenchExampleForm.SINGLE_POINT_LAND_USE.xformsXml)
-
-    // Surrounding whitespace doesn't make it a custom form.
-    f.viewModel.updateCustomXFormsXml("\n$DEFAULT_WORKBENCH_XFORMS_XML\n")
-
-    assertEquals(WorkbenchExampleForm.ALL_FIELD_TYPES, f.uiState.selectedWorkbenchExampleForm)
-    assertNotNull(f.uiState.customFormDef)
   }
 
   @Test

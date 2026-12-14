@@ -28,38 +28,36 @@ import org.openforis.collectone.proto.forms.ViewDef
 class ProtoJsonUnitTest {
 
   @Test
-  fun testFormDefXmlJsonRoundTrip() {
-    val sampleXml =
+  fun testFormDefJsonRoundTrip() {
+    val sample =
       """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml"
-              xmlns:jr="http://openrosa.org/javarosa">
-        <h:head>
-          <h:title>Tree Survey</h:title>
-          <model>
-            <instance>
-              <data id="tree_survey" version="2026091701">
-                <species/>
-                <height_m/>
-              </data>
-            </instance>
-            <bind nodeset="/data/species" type="string" required="true()"/>
-            <bind nodeset="/data/height_m" type="decimal"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species">
-            <label>Tree Species</label>
-          </input>
-          <input ref="/data/height_m">
-            <label>Height (meters)</label>
-          </input>
-        </h:body>
-      </h:html>
+      form_id: "tree_survey"
+      title: "Tree Survey"
+      version: "2026091701"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Tree Survey"
+            fields { name: "species" type: TYPE_STRING }
+            fields { name: "height_m" type: TYPE_DOUBLE }
+          }
+        }
+        bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+        bindings { field_path: "height_m" type: TYPE_DOUBLE }
+      }
+      view {
+        components {
+          control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree Species" } }
+        }
+        components {
+          control { field_ref: "height_m" type: CONTROL_INPUT label { text: "Height (meters)" } }
+        }
+      }
       """
         .trimIndent()
 
-    val formDef = XFormsXmlSerializer.deserializeFormDef(sampleXml)
+    val formDef = TextProtoSerializer.deserializeFormDef(sample)
     val json = ProtoJsonSerializer.serializeFormDef(formDef)
 
     assertContains(json, "\"formId\": \"tree_survey\"")

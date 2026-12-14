@@ -87,7 +87,7 @@ depends on `:shared:ui:testing` with `implementation` (while re-exporting
 `implementation` because nothing builds on them.
 
 `:shared:ui:testing` holds the example forms (`WorkbenchExampleForm`, in `ExampleFormsCatalog.kt`).
-The workbench's production code uses it for its XForms presets; everywhere else
+The workbench's production code uses it for its example form presets; everywhere else
 it is a test dependency. `devTools/launchpad/` (the local development launchpad)
 is a Node script, not a Gradle module, so it isn't in the graph.
 
@@ -294,8 +294,7 @@ for the detailed per-module package and class breakdown:
 -   **`LayerDependencyArchitectureTest`** (Konsist) checks the rules that remain
     inside a module: `shared/app`'s checks no Compose imports in `domain` or
     `data`, no `di` in `data/`, only `di/` imports `data/` in the presentation
-    modules, views reach neither `data/` nor `client/`, and the XML serializer
-    boundaries. `shared/web`'s `LayerDependencyArchitectureTest` checks every
+    modules, and views reach neither `data/` nor `client/`. `shared/web`'s `LayerDependencyArchitectureTest` checks every
     web module: no `app.data` imports, a pure `domain/`, views that reach
     neither clients nor importers, and each ViewModel and UI state in its
     feature's package (`ui.<feature>`, no shared `ui.viewmodel` or `ui.state`).

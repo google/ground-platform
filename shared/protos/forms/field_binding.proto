@@ -140,13 +140,9 @@ message SecondaryInstance {
   reserved 3;
   reserved "inline_data";
 
-  // Optional custom container element name when imported from XForms XML
-  // (defaults to "root" when empty).
-  string root_name = 4;
-
-  // Optional custom row element name when imported from XForms XML
-  // (defaults to "item" when empty).
-  string item_name = 5;
+  // Custom container and row element names of XForms XML (held out of the MVP).
+  reserved 4, 5;
+  reserved "root_name", "item_name";
 
   // Structured inline rows embedded directly within the form definition.
   repeated RecordNode rows = 6;

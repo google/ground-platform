@@ -79,10 +79,6 @@ public object SurveyMutations {
     if (delete.entity_count != 0) s = s.copy(entity_count = 0)
     if (delete.primary_form_id.isNotEmpty()) s = s.copy(primary_form_id = "")
     if (delete.trash_time != null) s = s.copy(trash_time = null)
-    if (delete.xforms_xml_by_form_id.isNotEmpty()) {
-      s =
-        s.copy(xforms_xml_by_form_id = s.xforms_xml_by_form_id - delete.xforms_xml_by_form_id.keys)
-    }
     if (delete.map_config != null) {
       val dm = delete.map_config
       s =
@@ -160,9 +156,6 @@ public object SurveyMutations {
     if (upsert.primary_form_id.isNotEmpty()) s = s.copy(primary_form_id = upsert.primary_form_id)
     if (upsert.trash_time != null && s.trash_time == null) {
       s = s.copy(trash_time = upsert.trash_time)
-    }
-    if (upsert.xforms_xml_by_form_id.isNotEmpty()) {
-      s = s.copy(xforms_xml_by_form_id = s.xforms_xml_by_form_id + upsert.xforms_xml_by_form_id)
     }
     if (upsert.map_config != null) {
       s =

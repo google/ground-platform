@@ -261,8 +261,8 @@ data class OpenFormState(
    */
   val entityRefFramingEpoch: Long = 0L,
   /**
-   * The workbench's custom XForms definition, run instead of a Form's built-in definition when a
-   * form opens (`null` runs the built-in one).
+   * The workbench's custom form definition, run instead of a Form's built-in definition when a form
+   * opens (`null` runs the built-in one).
    */
   val customFormDef: FormDef? = null,
 )

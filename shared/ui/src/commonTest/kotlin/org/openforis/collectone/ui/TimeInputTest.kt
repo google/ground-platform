@@ -19,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.datetime.hourAndMinuteOfDay
 import org.openforis.collectone.ui.datetime.showsTimePickerDial
 
@@ -48,20 +48,25 @@ class TimeInputTest {
   @Test
   fun pickedTime_isStoredAsAValidXFormsTimeAndTimesWithSecondsStayReadable() {
     val formDef =
-      XFormsXmlSerializer.deserializeFormDef(
+      TextProtoSerializer.deserializeFormDef(
         """
-        <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-          <h:head>
-            <h:title>Arrival</h:title>
-            <model>
-              <instance><data id="arrival"><arrival_time/></data></instance>
-              <bind nodeset="/data/arrival_time" type="time"/>
-            </model>
-          </h:head>
-          <h:body>
-            <input ref="/data/arrival_time"><label>Arrival time</label></input>
-          </h:body>
-        </h:html>
+        form_id: "arrival"
+        title: "Arrival"
+        model {
+          primary_instance {
+            record_schema {
+              name: "data"
+              title: "Arrival"
+              fields { name: "arrival_time" type: TYPE_TIME }
+            }
+          }
+          bindings { field_path: "arrival_time" type: TYPE_TIME }
+        }
+        view {
+          components {
+            control { field_ref: "arrival_time" type: CONTROL_INPUT label { text: "Arrival time" } }
+          }
+        }
         """
           .trimIndent()
       )
@@ -69,14 +74,11 @@ class TimeInputTest {
     // What the time picker stores: hours and minutes, zero seconds.
     val picked = FormRunnerViewModel(formDef = formDef)
     picked.updateTime("/data/arrival_time", hours = 8, minutes = 5)
-    val pickedXml = XFormsXmlSerializer.serializeRecordInstance(picked.formState.recordInstance)
-    // XForms `time` (ISO 8601): hours, minutes and seconds, so other XForms tools read it.
-    assertTrue(pickedXml.contains("<arrival_time>08:05:00"), pickedXml)
+    val pickedRecord = TextProtoSerializer.serializeRecordInstance(picked.formState.recordInstance)
     val reread =
       FormRunnerViewModel(
         formDef = formDef,
-        existingRecord =
-          XFormsXmlSerializer.deserializeRecordInstance(pickedXml, formDef = formDef),
+        existingRecord = TextProtoSerializer.deserializeRecordInstance(pickedRecord),
       )
     val rereadTime = reread.formState.findFieldState("/data/arrival_time")?.value?.scalar_value
     assertEquals(8, rereadTime?.time_value?.hours)
@@ -88,9 +90,17 @@ class TimeInputTest {
       FormRunnerViewModel(
         formDef = formDef,
         existingRecord =
-          XFormsXmlSerializer.deserializeRecordInstance(
-            """<data id="arrival"><arrival_time>07:05:09</arrival_time></data>""",
-            formDef = formDef,
+          TextProtoSerializer.deserializeRecordInstance(
+            """
+            form_id: "arrival"
+            data {
+              fields {
+                key: "arrival_time"
+                value { scalar_value { time_value { hours: 7 minutes: 5 seconds: 9 } } }
+              }
+            }
+            """
+              .trimIndent()
           ),
       )
     val existingTime =

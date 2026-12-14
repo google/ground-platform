@@ -46,7 +46,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.ui.compact.CompactQuestionStatus
 import org.openforis.collectone.ui.compact.CompactStatusIcon
 
@@ -132,16 +132,7 @@ class CompactFormRunnerUiTest {
   @Test
   fun datePicker_inCompactKmlBalloonViewport_rendersWithoutOverlappingRowsOrButtons() =
     runDesktopComposeUiTest(width = 356, height = 280) {
-      val controller =
-        formController(
-          title = "Farm Survey",
-          model =
-            """
-            <instance><data id="farms" version="1"><visit_date/></data></instance>
-            <bind nodeset="/data/visit_date" type="date"/>
-            """,
-          body = """<input ref="/data/visit_date"><label>Date of farm visit</label></input>""",
-        )
+      val controller = formController(datePickerForm)
       setContent {
         AppTheme {
           CompactFormRunner(
@@ -222,19 +213,7 @@ class CompactFormRunnerUiTest {
   @Test
   fun datePicker_sixWeekMonthAndYearPicker_fitAndSelectCleanlyInCompactBalloon() =
     runDesktopComposeUiTest(width = 356, height = 280) {
-      val controller =
-        formController(
-          title = "Farm Survey",
-          model =
-            """
-            <instance><data id="farms" version="1"><visit_date/></data></instance>
-            <bind nodeset="/data/visit_date" type="date"/>
-            """,
-          body =
-            """
-            <input ref="/data/visit_date"><label>Date of farm visit</label></input>
-            """,
-        )
+      val controller = formController(datePickerForm2)
       setContent {
         AppTheme {
           CompactFormRunner(
@@ -295,29 +274,7 @@ class CompactFormRunnerUiTest {
   @Test
   fun googleEarthVariant_incompatibleGeometry_showsTitleHintAndFallbackWarning_andSubmits() =
     runComposeUiTest {
-      val baseController =
-        formController(
-          title = "Plot Check",
-          model =
-            """
-            <instance>
-              <data id="plot_check" version="1">
-                <observer/>
-                <gps_center/>
-              </data>
-            </instance>
-            <bind nodeset="/data/observer" type="string" required="true()"/>
-            <bind nodeset="/data/gps_center" type="geopoint" required="true()"/>
-            """,
-          body =
-            """
-            <input ref="/data/observer"><label>Observer name</label></input>
-            <input ref="/data/gps_center">
-              <label>Plot GPS center</label>
-              <hint>Stand directly over the center monument</hint>
-            </input>
-            """,
-        )
+      val baseController = formController(googleEarthVariantForm)
       val controller =
         FormRunnerViewModel(
           formDef = baseController.session.compiledForm.formDef,
@@ -354,26 +311,7 @@ class CompactFormRunnerUiTest {
 
   @Test
   fun webVariant_gpsOnlyGeometry_rendersMapDrawingWithoutCompatibilityWarning() = runComposeUiTest {
-    val controller =
-      formController(
-        title = "Plot Check",
-        model =
-          """
-            <instance>
-              <data id="plot_check" version="1">
-                <gps_center/>
-              </data>
-            </instance>
-            <bind nodeset="/data/gps_center" type="geopoint" required="true()"/>
-            """,
-        body =
-          """
-            <input ref="/data/gps_center">
-              <label>Plot GPS center</label>
-              <hint>Click the map to place the point</hint>
-            </input>
-            """,
-      )
+    val controller = formController(webVariantForm)
     setContent {
       AppTheme {
         CompactFormRunner(
@@ -394,29 +332,7 @@ class CompactFormRunnerUiTest {
   @Test
   fun unansweredQuestions_showOneBasedNumberBadge_andAnsweredSwitchToCheckmarkWithoutRenumbering() =
     runComposeUiTest {
-      val controller =
-        formController(
-          title = "Plot Check",
-          model =
-            """
-            <instance>
-              <data id="plot_check" version="1">
-                <species/>
-                <notes/>
-                <observer/>
-              </data>
-            </instance>
-            <bind nodeset="/data/species" type="string" required="true()"/>
-            <bind nodeset="/data/notes" type="string"/>
-            <bind nodeset="/data/observer" type="string"/>
-            """,
-          body =
-            """
-            <input ref="/data/species"><label>Tree species</label></input>
-            <input ref="/data/notes"><label>Field notes</label></input>
-            <input ref="/data/observer"><label>Observer name</label></input>
-            """,
-        )
+      val controller = formController(unansweredQuestionsForm)
       showRunner(controller)
 
       // All three start unanswered with 1-based numbered grey circle badges.
@@ -469,29 +385,7 @@ class CompactFormRunnerUiTest {
 
   @Test
   fun questionFilter_numbersFirstVisibleQuestionAsOne() = runComposeUiTest {
-    val controller =
-      formController(
-        title = "Entity Form",
-        model =
-          """
-          <instance>
-            <data id="entity_form" version="1">
-              <plot_ref/>
-              <land_cover/>
-              <notes/>
-            </data>
-          </instance>
-          <bind nodeset="/data/plot_ref" type="string"/>
-          <bind nodeset="/data/land_cover" type="string"/>
-          <bind nodeset="/data/notes" type="string"/>
-          """,
-        body =
-          """
-          <input ref="/data/plot_ref"><label>Target plot</label></input>
-          <input ref="/data/land_cover"><label>Land cover</label></input>
-          <input ref="/data/notes"><label>Notes</label></input>
-          """,
-      )
+    val controller = formController(questionFilterForm)
     setContent {
       AppTheme {
         CompactFormRunner(
@@ -546,33 +440,7 @@ class CompactFormRunnerUiTest {
   @Test
   fun googleEarthVariant_rendersMoreDenselyThanStandardWebCompact() =
     runDesktopComposeUiTest(width = 800, height = 1600) {
-      val formDef =
-        XFormsXmlSerializer.deserializeFormDef(
-          """
-          <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-            <h:head>
-              <h:title>Plot check</h:title>
-              <model>
-                <instance><data id="plot_check"><notes/><cover/><ok/></data></instance>
-                <bind nodeset="/data/notes" type="string"/>
-                <bind nodeset="/data/cover" type="select1"/>
-                <bind nodeset="/data/ok" type="boolean"/>
-              </model>
-            </h:head>
-            <h:body>
-              <input ref="/data/notes"><label>Plot notes</label></input>
-              <select1 ref="/data/cover">
-                <label>Land cover</label>
-                <item><label>Forest</label><value>forest</value></item>
-                <item><label>Cropland</label><value>cropland</value></item>
-                <item><label>Grassland</label><value>grassland</value></item>
-              </select1>
-              <input ref="/data/ok"><label>Verified</label></input>
-            </h:body>
-          </h:html>
-          """
-            .trimIndent()
-        )
+      val formDef = TextProtoSerializer.deserializeFormDef(googleEarthVariantForm2)
       val webController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.WEB)
       val earthController =
         FormRunnerViewModel(formDef = formDef, variant = FormVariant.GOOGLE_EARTH)
@@ -615,3 +483,235 @@ class CompactFormRunnerUiTest {
       onAllNodesWithTag("compact_question_flat").assertCountEquals(3)
     }
 }
+
+private val datePickerForm =
+  """
+  form_id: "farms"
+  title: "Farm Survey"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Farm Survey"
+        fields { name: "visit_date" type: TYPE_DATE }
+      }
+    }
+    bindings { field_path: "visit_date" type: TYPE_DATE }
+  }
+  view {
+    components {
+      control {
+        field_ref: "visit_date"
+        type: CONTROL_INPUT
+        label { text: "Date of farm visit" }
+      }
+    }
+  }
+  """
+    .trimIndent()
+
+private val datePickerForm2 =
+  """
+  form_id: "farms"
+  title: "Farm Survey"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Farm Survey"
+        fields { name: "visit_date" type: TYPE_DATE }
+      }
+    }
+    bindings { field_path: "visit_date" type: TYPE_DATE }
+  }
+  view {
+    components {
+      control {
+        field_ref: "visit_date"
+        type: CONTROL_INPUT
+        label { text: "Date of farm visit" }
+      }
+    }
+  }
+  """
+    .trimIndent()
+
+private val googleEarthVariantForm =
+  """
+  form_id: "plot_check"
+  title: "Plot Check"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Plot Check"
+        fields { name: "observer" type: TYPE_STRING }
+        fields { name: "gps_center" type: TYPE_GEOPOINT }
+      }
+    }
+    bindings { field_path: "observer" type: TYPE_STRING required_expression: "true()" }
+    bindings {
+      field_path: "gps_center"
+      type: TYPE_GEOPOINT
+      required_expression: "true()"
+    }
+  }
+  view {
+    components {
+      control {
+        field_ref: "observer"
+        type: CONTROL_INPUT
+        label { text: "Observer name" }
+      }
+    }
+    components {
+      control {
+        field_ref: "gps_center"
+        type: CONTROL_INPUT
+        label { text: "Plot GPS center" }
+        hint { text: "Stand directly over the center monument" }
+      }
+    }
+  }
+  """
+    .trimIndent()
+
+private val webVariantForm =
+  """
+  form_id: "plot_check"
+  title: "Plot Check"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Plot Check"
+        fields { name: "gps_center" type: TYPE_GEOPOINT }
+      }
+    }
+    bindings { field_path: "gps_center" type: TYPE_GEOPOINT required_expression: "true()" }
+  }
+  view {
+    components {
+      control {
+        field_ref: "gps_center"
+        type: CONTROL_INPUT
+        label { text: "Plot GPS center" }
+        hint { text: "Click the map to place the point" }
+      }
+    }
+  }
+  """
+    .trimIndent()
+
+private val unansweredQuestionsForm =
+  """
+  form_id: "plot_check"
+  title: "Plot Check"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Plot Check"
+        fields { name: "species" type: TYPE_STRING }
+        fields { name: "notes" type: TYPE_STRING }
+        fields { name: "observer" type: TYPE_STRING }
+      }
+    }
+    bindings { field_path: "species" type: TYPE_STRING required_expression: "true()" }
+    bindings { field_path: "notes" type: TYPE_STRING }
+    bindings { field_path: "observer" type: TYPE_STRING }
+  }
+  view {
+    components {
+      control { field_ref: "species" type: CONTROL_INPUT label { text: "Tree species" } }
+    }
+    components {
+      control { field_ref: "notes" type: CONTROL_INPUT label { text: "Field notes" } }
+    }
+    components {
+      control {
+        field_ref: "observer"
+        type: CONTROL_INPUT
+        label { text: "Observer name" }
+      }
+    }
+  }
+  """
+    .trimIndent()
+
+private val questionFilterForm =
+  """
+  form_id: "entity_form"
+  title: "Entity Form"
+  version: "1"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Entity Form"
+        fields { name: "plot_ref" type: TYPE_STRING }
+        fields { name: "land_cover" type: TYPE_STRING }
+        fields { name: "notes" type: TYPE_STRING }
+      }
+    }
+    bindings { field_path: "plot_ref" type: TYPE_STRING }
+    bindings { field_path: "land_cover" type: TYPE_STRING }
+    bindings { field_path: "notes" type: TYPE_STRING }
+  }
+  view {
+    components {
+      control { field_ref: "plot_ref" type: CONTROL_INPUT label { text: "Target plot" } }
+    }
+    components {
+      control { field_ref: "land_cover" type: CONTROL_INPUT label { text: "Land cover" } }
+    }
+    components {
+      control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } }
+    }
+  }
+  """
+    .trimIndent()
+
+private val googleEarthVariantForm2 =
+  """
+  form_id: "plot_check"
+  title: "Plot check"
+  model {
+    primary_instance {
+      record_schema {
+        name: "data"
+        title: "Plot check"
+        fields { name: "notes" type: TYPE_STRING }
+        fields { name: "cover" type: TYPE_SELECT_ONE }
+        fields { name: "ok" type: TYPE_BOOLEAN }
+      }
+    }
+    bindings { field_path: "notes" type: TYPE_STRING }
+    bindings { field_path: "cover" type: TYPE_SELECT_ONE }
+    bindings { field_path: "ok" type: TYPE_BOOLEAN }
+  }
+  view {
+    components {
+      control { field_ref: "notes" type: CONTROL_INPUT label { text: "Plot notes" } }
+    }
+    components {
+      control {
+        field_ref: "cover"
+        type: CONTROL_SELECT_ONE
+        label { text: "Land cover" }
+        choices { value: "forest" label { text: "Forest" } }
+        choices { value: "cropland" label { text: "Cropland" } }
+        choices { value: "grassland" label { text: "Grassland" } }
+      }
+    }
+    components {
+      control { field_ref: "ok" type: CONTROL_INPUT label { text: "Verified" } }
+    }
+  }
+  """
+    .trimIndent()

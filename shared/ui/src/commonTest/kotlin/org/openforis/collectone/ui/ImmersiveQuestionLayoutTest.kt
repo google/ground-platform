@@ -17,59 +17,58 @@ package org.openforis.collectone.ui
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 
 /** Which steps the mobile runner shows filling the screen ([isImmersiveQuestionStep]). */
 class ImmersiveQuestionLayoutTest {
 
-  private fun controller(binds: String, body: String): FormRunnerViewModel =
+  private fun singleQuestion(type: String, isReadOnly: Boolean = false): FormRunnerViewModel =
     FormRunnerViewModel(
       formDef =
-        XFormsXmlSerializer.deserializeFormDef(
+        TextProtoSerializer.deserializeFormDef(
           """
-          <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-            <h:head>
-              <h:title>Plot Survey</h:title>
-              <model>
-                <instance><data id="plots" version="1"><a/><b/></data></instance>
-                $binds
-              </model>
-            </h:head>
-            <h:body>$body</h:body>
-          </h:html>
+          form_id: "plots"
+          title: "Plot Survey"
+          version: "1"
+          model {
+            primary_instance {
+              record_schema {
+                name: "data"
+                title: "Plot Survey"
+                fields { name: "a" type: $type }
+                fields { name: "b" type: TYPE_STRING }
+              }
+            }
+            bindings { field_path: "a" type: $type read_only: $isReadOnly }
+          }
+          view { components { control { field_ref: "a" type: CONTROL_INPUT label { text: "A" } } } }
           """
             .trimIndent()
         )
     )
 
-  private fun singleQuestion(type: String, bindAttributes: String = ""): FormRunnerViewModel =
-    controller(
-      binds = """<bind nodeset="/data/a" type="$type" $bindAttributes/>""",
-      body = """<input ref="/data/a"><label>A</label></input>""",
-    )
-
   @Test
   fun geometryQuestions_areImmersive() {
-    listOf("geopoint", "geotrace", "geoshape").forEach { type ->
+    listOf("TYPE_GEOPOINT", "TYPE_GEOTRACE", "TYPE_GEOSHAPE").forEach { type ->
       assertTrue(isImmersiveQuestionStep(singleQuestion(type).currentStep), type)
     }
   }
 
   @Test
   fun otherQuestions_areNot() {
-    assertFalse(isImmersiveQuestionStep(singleQuestion("string").currentStep))
+    assertFalse(isImmersiveQuestionStep(singleQuestion("TYPE_STRING").currentStep))
   }
 
   @Test
   fun readOnlyGeometryQuestion_showsNoMap_soItIsNot() {
-    val step = singleQuestion("geopoint", """readonly="true()"""").currentStep
+    val step = singleQuestion("TYPE_GEOPOINT", isReadOnly = true).currentStep
 
     assertFalse(isImmersiveQuestionStep(step))
   }
 
   @Test
   fun geometryQuestionTheVariantCannotCollect_isNot() {
-    val step = singleQuestion("geopoint").currentStep
+    val step = singleQuestion("TYPE_GEOPOINT").currentStep
     val incompatibleVariant =
       FormVariant.entries.firstOrNull {
         incompatibleQuestionTypeForVariant((step as FormWizardStep.QuestionStep).control, it) !=
@@ -81,7 +80,7 @@ class ImmersiveQuestionLayoutTest {
 
   @Test
   fun summaryStep_isNot() {
-    val controller = singleQuestion("geopoint")
+    val controller = singleQuestion("TYPE_GEOPOINT")
 
     assertFalse(isImmersiveQuestionStep(controller.steps.last()))
   }

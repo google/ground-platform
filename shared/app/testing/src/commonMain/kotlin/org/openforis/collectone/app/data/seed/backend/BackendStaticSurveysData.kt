@@ -23,7 +23,7 @@ import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenera
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.ui.WorkbenchExampleForm
 
-/** Hardcoded sample surveys, forms, and XForms presets for the sample data. */
+/** Hardcoded sample surveys, forms, and example form presets for the sample data. */
 object BackendStaticSurveysData {
   fun builtInFallbackFormForForm(form: FormPreviewItem): FormDefinition =
     SampleFallbackForms.fallbackFormFor(form)

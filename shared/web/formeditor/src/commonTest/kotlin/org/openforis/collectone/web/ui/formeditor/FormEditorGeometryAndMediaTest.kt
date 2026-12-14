@@ -28,7 +28,8 @@ import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.proto.forms.ControlType
+import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.compact.compactFormQuestions
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
@@ -47,19 +48,17 @@ class FormEditorGeometryAndMediaTest {
           geometryQuestion("pg", EditorQuestionType.POLYGON),
         ),
       )
-    val xml = EditorXFormsGenerator.toXml(form)
-    assertTrue("""nodeset="/data/pt" type="geopoint"""" in xml)
-    assertTrue("""nodeset="/data/ln" type="geotrace"""" in xml)
-    assertTrue("""nodeset="/data/pg" type="geoshape"""" in xml)
+    val formDef = EditorXFormsGenerator.compile(form).proto
+    assertEquals(DataType.TYPE_GEOPOINT, formDef.binding("pt").type)
+    assertEquals(DataType.TYPE_GEOTRACE, formDef.binding("ln").type)
+    assertEquals(DataType.TYPE_GEOSHAPE, formDef.binding("pg").type)
     // GPS only is the default and adds no appearance, so existing output is unchanged.
-    assertFalse("placement-map" in xml)
+    assertTrue(formDef.controls().all { it.appearance.isEmpty() })
     assertTrue(
       EditorQuestionType.entries.filter { it.isGeometry }.all { it.bindType.startsWith("geo") }
     )
     assertTrue(form.hasGeometry)
     assertEquals("pt", form.primaryGeometryQuestion?.key)
-    // The generated XForms load in the form engine.
-    XFormsXmlSerializer.deserializeFormDef(xml)
   }
 
   @Test
@@ -87,13 +86,13 @@ class FormEditorGeometryAndMediaTest {
           geometryQuestion("pg", EditorQuestionType.POLYGON, GeometryCapture.GPS_OR_MAP),
         ),
       )
-    val xml = EditorXFormsGenerator.toXml(form)
-    assertTrue("""<input ref="/data/pt" appearance="placement-map">""" in xml)
-    assertTrue("""<input ref="/data/pg" appearance="placement-map">""" in xml)
-    XFormsXmlSerializer.deserializeFormDef(xml)
+    val formDef = EditorXFormsGenerator.compile(form).proto
+    assertEquals("placement-map", formDef.control("pt").appearance)
+    assertEquals("placement-map", formDef.control("pg").appearance)
     // Capture is ignored for non-geometry types.
     val text = q("a").copy(capture = GeometryCapture.GPS_OR_MAP)
-    assertFalse("placement-map" in EditorXFormsGenerator.toXml(EditorForm("f", "F", listOf(text))))
+    val textForm = EditorXFormsGenerator.compile(EditorForm("f", "F", listOf(text))).proto
+    assertEquals("", textForm.control("a").appearance)
     assertNull(EditorXFormsGenerator.bodyAppearance(text))
   }
 
@@ -122,7 +121,8 @@ class FormEditorGeometryAndMediaTest {
     state.questions.updateCapture(geometryKey, GeometryCapture.GPS_OR_MAP)
     assertTrue(state.ui.issues.isEmpty())
     assertEquals(GeometryCapture.GPS_OR_MAP, state.ui.form.find(geometryKey)?.capture)
-    assertTrue("placement-map" in state.ui.xformsXml)
+    val geometryName = assertNotNull(state.ui.form.find(geometryKey)).name
+    assertEquals("placement-map", state.ui.compiledForm().control(geometryName).appearance)
 
     state.questions.updateCapture(geometryKey, GeometryCapture.GPS_ONLY)
     assertTrue(state.ui.issues.isEmpty())
@@ -135,23 +135,25 @@ class FormEditorGeometryAndMediaTest {
     state.questions.changeType(key, EditorQuestionType.POLYGON)
     assertEquals(EditorQuestionType.POLYGON, state.ui.form.find(key)?.type)
     assertEquals(key, state.ui.form.primaryGeometryQuestion?.key)
-    assertTrue("geoshape" in state.ui.xformsXml)
+    val name = assertNotNull(state.ui.form.find(key)).name
+    assertEquals(DataType.TYPE_GEOSHAPE, state.ui.compiledForm().binding(name).type)
   }
 
   @Test
   fun media_photoBindsToBinaryUpload() {
     val form = EditorForm("f", "F", listOf(mediaQuestion("ph", EditorQuestionType.PHOTO)))
-    val xml = EditorXFormsGenerator.toXml(form)
-    assertTrue("""nodeset="/data/ph" type="binary"""" in xml)
-    assertTrue("""<upload ref="/data/ph" mediatype="image/*">""" in xml)
+    val formDef = EditorXFormsGenerator.compile(form).proto
+    assertEquals(DataType.TYPE_BINARY, formDef.binding("ph").type)
+    val upload = formDef.control("ph")
+    assertEquals(ControlType.CONTROL_UPLOAD, upload.type)
+    assertEquals("image/*", upload.media_type)
     // Capture or upload is the ODK default and adds no appearance, so existing output is unchanged.
-    assertFalse("appearance" in xml)
+    assertEquals("", upload.appearance)
     assertEquals(
       setOf(EditorQuestionType.PHOTO),
       EditorQuestionType.entries.filter { it.isMedia }.toSet(),
     )
     assertTrue(EditorQuestionType.entries.filter { it.isMedia }.all { it.bindType == "binary" })
-    XFormsXmlSerializer.deserializeFormDef(xml)
   }
 
   @Test
@@ -165,14 +167,16 @@ class FormEditorGeometryAndMediaTest {
           mediaQuestion("up", EditorQuestionType.PHOTO),
         ),
       )
-    val xml = EditorXFormsGenerator.toXml(form)
-    assertTrue("""<upload ref="/data/ph" appearance="new" mediatype="image/*">""" in xml)
-    assertTrue("""<upload ref="/data/up" mediatype="image/*">""" in xml)
-    XFormsXmlSerializer.deserializeFormDef(xml)
+    val formDef = EditorXFormsGenerator.compile(form).proto
+    assertEquals("new", formDef.control("ph").appearance)
+    assertEquals("image/*", formDef.control("ph").media_type)
+    assertEquals("", formDef.control("up").appearance)
+    assertEquals("image/*", formDef.control("up").media_type)
     // Media source is ignored for non-media types.
     val text = q("a").copy(mediaSource = MediaSource.CAPTURE_ONLY)
     assertNull(EditorXFormsGenerator.bodyAppearance(text))
-    assertFalse("appearance" in EditorXFormsGenerator.toXml(EditorForm("f", "F", listOf(text))))
+    val textForm = EditorXFormsGenerator.compile(EditorForm("f", "F", listOf(text))).proto
+    assertEquals("", textForm.control("a").appearance)
   }
 
   @Test
@@ -199,10 +203,10 @@ class FormEditorGeometryAndMediaTest {
         EditorForm("f", "F", listOf(mediaQuestion("m", EditorQuestionType.PHOTO)))
       )
     state.questions.updateMediaSource("m", MediaSource.CAPTURE_ONLY)
-    assertTrue("""appearance="new"""" in state.ui.xformsXml)
+    assertEquals("new", state.ui.compiledForm().control("m").appearance)
 
     state.questions.changeType("m", EditorQuestionType.TEXT)
     assertEquals(MediaSource.CAPTURE_OR_UPLOAD, state.ui.form.find("m")?.mediaSource)
-    assertFalse("appearance" in state.ui.xformsXml)
+    assertEquals("", state.ui.compiledForm().control("m").appearance)
   }
 }

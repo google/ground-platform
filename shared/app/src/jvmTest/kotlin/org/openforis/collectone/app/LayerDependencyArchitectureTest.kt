@@ -33,7 +33,6 @@ import kotlin.test.assertTrue
  * - `data/` imports nothing from `di/`.
  * - In the presentation modules, only `di/` imports `data/`; views (everything outside `client/`,
  *   `di/`, and `*ViewModel.kt` files) import neither `data/` nor `client/`.
- * - Only the XForms import, export, and generation boundaries use the XML serializers.
  */
 class LayerDependencyArchitectureTest {
   private val app = "org.openforis.collectone.app"
@@ -45,7 +44,6 @@ class LayerDependencyArchitectureTest {
   private val presentationFiles = PRESENTATION_MODULES.flatMap(::commonFiles)
   private val dataFiles = commonFiles("shared/app/data")
   private val domainFiles = commonFiles("shared/app/domain")
-  private val allFiles = presentationFiles + dataFiles + domainFiles
 
   private fun KoFileDeclaration.isIn(layer: String): Boolean =
     packagee?.name?.let { it == "$app.$layer" || it.startsWith("$app.$layer.") } == true
@@ -113,22 +111,6 @@ class LayerDependencyArchitectureTest {
       }
   }
 
-  @Test
-  fun xmlSerializationIsRestrictedToImportExportAndGenerationBoundaries() {
-    val boundaries = setOf("EditorXFormsGenerator", "FormPublishing", "FormImport")
-    allFiles
-      .filterNot {
-        (it.isIn("domain.importer") || it.isIn("domain.exporter")) && it.name in boundaries
-      }
-      .assertFalse(
-        additionalMessage =
-          "XML serialization must only be used at the XForms import, export, and generation " +
-            "boundaries"
-      ) {
-        it.importsAny(XML_SERIALIZERS)
-      }
-  }
-
   private companion object {
     /** The presentation modules: `:shared:app` and the modules split out of it. */
     val PRESENTATION_MODULES =
@@ -142,14 +124,5 @@ class LayerDependencyArchitectureTest {
         "shared/app/onboarding",
         "shared/app/dashboard",
       )
-
-    val XML_SERIALIZERS =
-      listOf(
-          "XFormsXmlSerializer",
-          "xforms.FormDefXmlSerializer",
-          "xforms.FormDefXmlDeserializer",
-          "InstanceXmlSerializer",
-        )
-        .map { "org.openforis.collectone.core.forms.serialization.$it" }
   }
 }

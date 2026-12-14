@@ -26,7 +26,7 @@ import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.media.captureActionLabel
 import org.openforis.collectone.ui.media.captureUnavailableMessage
@@ -45,10 +45,7 @@ import org.openforis.collectone.ui.resources.forms_media_unavailable_photo
 class MediaCaptureWidgetsTest {
 
   private fun controllerForExampleForm(): FormRunnerViewModel =
-    FormRunnerViewModel(
-      formDef =
-        XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
-    )
+    FormRunnerViewModel(formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto)
 
   private fun mediaSteps(controller: FormRunnerViewModel) =
     controller.steps
@@ -106,8 +103,8 @@ class MediaCaptureWidgetsTest {
 
     val result = controller.finalizeForm()
     if (result is FinalizationResult.Success) {
-      val xml = XFormsXmlSerializer.serializeRecordInstance(result.recordInstance)
-      assertTrue(xml.contains("<leaf_voucher_photo>leaf_voucher_photo_42.jpg<"), xml)
+      val record = TextProtoSerializer.serializeRecordInstance(result.recordInstance)
+      assertTrue(record.contains("binary_value: \"leaf_voucher_photo_42.jpg\""), record)
     }
   }
 

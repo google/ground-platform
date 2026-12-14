@@ -48,7 +48,6 @@ internal object XFormsDatasetInstances {
     return SecondaryInstance(
       id = target.id,
       uri = src,
-      root_name = if (rows.isEmpty()) "root" else "",
       rows = rows,
     )
   }

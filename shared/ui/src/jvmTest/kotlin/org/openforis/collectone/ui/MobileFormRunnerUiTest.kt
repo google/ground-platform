@@ -222,18 +222,34 @@ class MobileFormRunnerUiTest {
 
   private fun locationThenNotes(locationRequired: Boolean): FormRunnerViewModel =
     formController(
-      title = "Plot Survey",
-      model =
-        """
-        <instance><data id="plots" version="1"><plot/><notes/></data></instance>
-        <bind nodeset="/data/plot" type="geopoint"${if (locationRequired) """ required="true()"""" else ""}/>
-        <bind nodeset="/data/notes" type="string"/>
-        """,
-      body =
-        """
-        <input ref="/data/plot"><label>Plot location</label></input>
-        <input ref="/data/notes"><label>Notes</label></input>
-        """,
+      """
+      form_id: "plots"
+      title: "Plot Survey"
+      version: "1"
+      model {
+        primary_instance {
+          record_schema {
+            name: "data"
+            title: "Plot Survey"
+            fields { name: "plot" type: TYPE_GEOPOINT }
+            fields { name: "notes" type: TYPE_STRING }
+          }
+        }
+        bindings {
+          field_path: "plot"
+          type: TYPE_GEOPOINT
+          required_expression: "${if (locationRequired) "true()" else ""}"
+        }
+        bindings { field_path: "notes" type: TYPE_STRING }
+      }
+      view {
+        components {
+          control { field_ref: "plot" type: CONTROL_INPUT label { text: "Plot location" } }
+        }
+        components { control { field_ref: "notes" type: CONTROL_INPUT label { text: "Notes" } } }
+      }
+      """
+        .trimIndent()
     )
 
   private fun ComposeUiTest.showRunnerWithGpsFix(controller: FormRunnerViewModel) = setContent {

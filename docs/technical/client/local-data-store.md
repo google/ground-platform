@@ -544,7 +544,7 @@ sync state behind it is kept on the device
     `WizardMapFeaturesViewModel`, and
     `WizardSharingViewModel`).
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
-    mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
+    mobile app in the browser: simulated device form factor and orientation, the example survey
     switcher, and debug/simulation tools such as cycling sync status and
     resetting to the sample data) observes surveys and survey content through
     `SurveyRepository` and resets via `InitialSyncRepository`; cross-feature

@@ -105,11 +105,10 @@ interface DataCollectionFormActions {
 
   /**
    * Runs the workbench's custom definition ([formDef], or the built-in one when `null`) in the open
-   * form, if any ([relaunchOpenForm]; the workbench keeps the open form while its XML is invalid).
-   * [isPreset] tells whether the definition is one of the workbench's presets, whose own
-   * `entityref` questions aren't replaced by the picker step.
+   * form, if any. [isPreset] tells whether the definition is one of the workbench's presets, whose
+   * own `entityref` questions aren't replaced by the picker step.
    */
-  fun updateCustomFormDef(formDef: FormDef?, isPreset: Boolean, relaunchOpenForm: Boolean = true)
+  fun updateCustomFormDef(formDef: FormDef?, isPreset: Boolean)
 }
 
 /** A form's `entityref` step: choosing the map feature it refers to. */
