@@ -20,7 +20,6 @@ object SurveyMapIds {
   private const val FORM_GEOMETRY = "form-geometry:"
   private const val SAVED_AREA = "saved-area:"
   const val USER = "user"
-  const val NAVIGATION = "navigation"
 
   fun entity(id: String) = ENTITY + id
 

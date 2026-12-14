@@ -19,7 +19,6 @@ import org.koin.dsl.module
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
@@ -28,7 +27,6 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.di.mapModule
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
-import org.openforis.collectone.app.domain.repository.NavigationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
@@ -80,7 +78,6 @@ internal class MapViewModelFixture(
   val surveyRepository = SurveyRepositoryImpl(store)
   val locationRepository = LocationRepositoryImpl()
   val selectionRepository = InMemorySelectionRepository()
-  val navigationRepository = InMemoryNavigationRepository()
   private val koin = koinApplication {
     modules(
       module {
@@ -90,7 +87,6 @@ internal class MapViewModelFixture(
         single<LocationRepository> { locationRepository }
         single<ConnectivityRepository> { ConnectivityRepository() }
         single<SelectionRepository> { selectionRepository }
-        single<NavigationRepository> { navigationRepository }
         if (offlineMapRepository != null) {
           single<OfflineMapRepository> { offlineMapRepository }
         }

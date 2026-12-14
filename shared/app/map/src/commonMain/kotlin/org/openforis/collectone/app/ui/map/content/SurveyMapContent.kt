@@ -62,7 +62,6 @@ object SurveyMapContent {
     uiState: SurveyMapUiState,
     imagery: SurveyMapImageryUiState,
     pendingIds: Set<String>,
-    showNavigation: Boolean,
     draftGeometry: DraftGeometry? = null,
     formGeometries: List<FormGeometryOverlay> = emptyList(),
     hoveredEntityId: String? = null,
@@ -80,7 +79,6 @@ object SurveyMapContent {
           clusters = if (uiState.isMapClusteringActive) uiState.survey.mapFeatureClusters else null,
           selectedClusterId = uiState.selection.selectedClusterId,
           clusterHeader = { uiState.clusterCountText(it.entityFeatureCount) },
-          navigation = if (showNavigation) uiState.wayfinding.activeNavigation else null,
           draftGeometry = draftGeometry,
           formGeometries = formGeometries,
           hoveredEntityId = hoveredEntityId,
@@ -236,17 +234,11 @@ object SurveyMapContent {
 
   /** The user's location chip. */
   private fun userMarkers(scene: SurveyMapScene): List<Pair<MapMarker, SurveyMarker>> {
-    val navigation = scene.navigation
     val userChip =
-      when {
-        navigation != null ->
-          SurveyMarker.UserChip(
-            SurveyMarker.UserChipMode.NAVIGATING,
-            bearing = "${navigation.vector.bearingDegrees}° ${navigation.vector.cardinalDirection}",
-          )
-        scene.isFollowingUser -> SurveyMarker.UserChip(SurveyMarker.UserChipMode.CENTERED)
-        else -> SurveyMarker.UserChip(SurveyMarker.UserChipMode.GPS)
-      }
+      SurveyMarker.UserChip(
+        if (scene.isFollowingUser) SurveyMarker.UserChipMode.CENTERED
+        else SurveyMarker.UserChipMode.GPS
+      )
     val user =
       MapMarker(SurveyMapIds.USER, scene.userLocation, MarkerAnchor.TOP, DpOffset(0.dp, 12.dp)) to
         userChip
@@ -389,10 +381,6 @@ object SurveyMapContent {
   internal const val KIND_SAVED_SATELLITE = "saved-satellite"
 
   internal const val KIND_SAVED_TERRAIN = "saved-terrain"
-
-  internal const val KIND_NAV = "navigation"
-
-  internal const val KIND_NAV_TARGET = "navigation-target"
 
   const val KIND_DRAFT_LINE = "draft-line"
 

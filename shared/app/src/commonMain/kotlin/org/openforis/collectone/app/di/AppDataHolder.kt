@@ -42,7 +42,6 @@ import org.openforis.collectone.app.client.storage.defaultDeviceStorageClient
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
-import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.sync.BackendErrorMonitor
 import org.openforis.collectone.app.data.sync.SurveyTopicSubscriptionManager
@@ -273,13 +272,6 @@ class AppDataHolder(
    */
   fun newSelectionRepository(): org.openforis.collectone.app.domain.repository.SelectionRepository =
     InMemorySelectionRepository()
-
-  /**
-   * Creates a fresh per-session [NavigationRepository] isolated from other sessions on this holder.
-   */
-  fun newNavigationRepository():
-    org.openforis.collectone.app.domain.repository.NavigationRepository =
-    InMemoryNavigationRepository()
 
   /** Launches [block] (typically a repository write or use case) in [scope]. */
   fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)

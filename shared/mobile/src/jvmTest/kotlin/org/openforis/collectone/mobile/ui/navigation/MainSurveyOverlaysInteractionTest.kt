@@ -16,8 +16,6 @@ package org.openforis.collectone.mobile.ui.navigation
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -33,7 +31,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -242,55 +239,22 @@ class MainSurveyOverlaysInteractionTest {
     }
 
   @Test
-  fun wayfindingBanner_showsWhileNavigating_andEndStopsIt() = runMobileNavigationTest { test ->
-    val state = show()
-    test.runOnIdle {
-      state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
-      val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
-      state.viewModels.surveyMapWayfinding.startNavigationToEntity(entity.id)
-    }
+  fun simulatedLocationSource_movesTheUsersLocationOnTheMap() = runMobileNavigationTest { test ->
+    val simulatedSource =
+      object : GeoLocationSource {
+        override val isSimulated: Boolean = true
+        override val currentFix: StateFlow<GeoLocationFix?> =
+          MutableStateFlow(
+            GeoLocationFix(latitude = -0.42, longitude = 36.95, accuracyMeters = 3.2)
+          )
+      }
+    val state = show(geoLocationSource = simulatedSource)
     test.waitForIdle()
-    assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
 
-    test.onNodeWithContentDescription("Stop Straight-Line Navigation").performClick()
-    test.waitForIdle()
-
-    assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
+    val user = assertNotNull(state.viewModels.surveyMap.uiState.value.camera.userLatLng)
+    assertEquals(-0.42, user.latitude, 1e-6)
+    assertEquals(36.95, user.longitude, 1e-6)
   }
-
-  @Test
-  fun simulatedLocationSource_activatesNavigationOnClick_andKeepsNavigateButtonVisible() =
-    runMobileNavigationTest { test ->
-      val simulatedSource =
-        object : GeoLocationSource {
-          override val isSimulated: Boolean = true
-          override val currentFix: StateFlow<GeoLocationFix?> =
-            MutableStateFlow(
-              GeoLocationFix(latitude = -0.42, longitude = 36.95, accuracyMeters = 3.2)
-            )
-        }
-      val state = show(geoLocationSource = simulatedSource)
-      val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
-      test.runOnIdle { state.viewModels.surveyMap.selectEntity(entity.id) }
-      test.waitForIdle()
-
-      test.onNodeWithContentDescription("Navigate").performClick()
-      test.waitForIdle()
-
-      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-      test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertExists()
-      // Only the navigation HUD banner shows "End"; the sheet header keeps Navigate disabled.
-      test.onAllNodesWithText("End").assertCountEquals(1)
-      test.onNodeWithContentDescription("Navigate").assertIsNotEnabled()
-
-      test.onNodeWithContentDescription("Stop Straight-Line Navigation").performClick()
-      test.waitForIdle()
-
-      assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-      test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
-      test.onNodeWithContentDescription("Navigate").assertIsEnabled()
-    }
 
   private companion object {
     const val PANNED = "Panned • Recenter"

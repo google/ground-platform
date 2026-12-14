@@ -206,7 +206,6 @@ private fun DashboardMapStage(
       camera = mapCamera,
       modifier = Modifier.fillMaxSize(),
       collapseSheetOnBackgroundTap = false,
-      showNavigationOverlay = false,
       followsMousePointer = true,
       draftGeometry = drawingHost.draftGeometry,
       formGeometries =

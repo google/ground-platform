@@ -41,10 +41,6 @@ class AppAccentColorsTest {
   @Test
   fun translucentOverlayAlphas_preserveExactArgbBytes() {
     assertEquals(
-      0xEB071812.toInt(),
-      AppAccentColors.MapNavigationDark.copy(alpha = 0xEB / 255f).toArgb(),
-    )
-    assertEquals(
       0xEBFFF3E0.toInt(),
       AppAccentColors.MapDraftCream.copy(alpha = 0xEB / 255f).toArgb(),
     )

@@ -24,16 +24,10 @@ import org.openforis.collectone.app.domain.model.StraightLineVector
 class WayfindingTextTest {
   private fun vector(distance: Measurement) =
     StraightLineVector(
-      fromNormalizedX = 0f,
-      fromNormalizedY = 0f,
-      toNormalizedX = 0.1f,
-      toNormalizedY = 0f,
       distanceMeters = 156,
       distance = distance,
       bearingDegrees = 90,
       cardinalDirection = "E",
-      estimatedWalkMinutes = 2,
-      hasArrived = false,
     )
 
   private fun resolve(text: UiText): String = runBlocking { text.resolveString() }

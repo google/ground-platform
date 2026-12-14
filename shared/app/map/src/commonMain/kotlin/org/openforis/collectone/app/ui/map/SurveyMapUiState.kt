@@ -21,9 +21,7 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MapScaleBarSpec
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.OfflineImageryType
-import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.labelPositionOr
 import org.openforis.collectone.app.domain.model.scaleBarLength
@@ -35,8 +33,8 @@ import org.openforis.collectone.map.LngLatBounds
 /**
  * Screen state of the survey map viewport (mobile Map view and web dashboard map), observed as an
  * immutable snapshot: the camera and GPS location, the survey's map layers, zoomed-out clusters,
- * straight-line wayfinding, and the selected map feature, cluster, or place. The basemap and the
- * imagery drawn over it are in [SurveyMapImageryUiState].
+ * and the selected map feature, cluster, or place. The basemap and the imagery drawn over it are in
+ * [SurveyMapImageryUiState].
  *
  * Data fields come from the local data store through the repositories; the rest is session state
  * owned by `SurveyMapViewModel`.
@@ -52,8 +50,6 @@ data class SurveyMapUiState(
   val camera: SurveyMapCameraState = SurveyMapCameraState(),
   /** What is selected on the map: a map feature or a cluster. */
   val selection: SurveyMapSelectionState = SurveyMapSelectionState(),
-  /** Straight-line navigation toward a map feature or a submission. */
-  val wayfinding: SurveyMapWayfindingState = SurveyMapWayfindingState(),
 ) {
   /** True when the map is zoomed out past the clustering threshold (about z12.95). */
   val isMapClusteringActive: Boolean
@@ -119,14 +115,6 @@ data class SurveyMapUiState(
    */
   fun resolveEntityLngLat(entity: GeospatialEntityItem): Pair<Double, Double> =
     entity.lngLatOr(survey.anchor)
-
-  fun isNavigatingToEntity(entityId: String): Boolean =
-    wayfinding.navigationTargetKind == NavigationTargetKind.ENTITY &&
-      wayfinding.navigationTargetId == entityId
-
-  fun isNavigatingToSubmission(submissionId: String): Boolean =
-    wayfinding.navigationTargetKind == NavigationTargetKind.SUBMISSION &&
-      wayfinding.navigationTargetId == submissionId
 }
 
 /**
@@ -219,14 +207,6 @@ data class SurveyMapSelectionState(
   val isOnline: Boolean = true,
 )
 
-/** Straight-line navigation toward a map feature or a submission. */
-data class SurveyMapWayfindingState(
-  val navigationTargetKind: NavigationTargetKind? = null,
-  val navigationTargetId: String? = null,
-  /** The active straight-line navigation session resolved against the current data, if any. */
-  val activeNavigation: StraightLineNavigationState? = null,
-)
-
 /**
  * One-off outcomes of map actions that reach beyond the map slice; the app shell applies them to
  * the rest of the UI (list selection, drawer, screen, notices).
@@ -240,15 +220,6 @@ sealed interface SurveyMapEvent {
 
   /** The selected map feature's layer was hidden, clearing the selection. */
   data object SelectionCleared : SurveyMapEvent
-
-  /**
-   * Straight-line navigation started: the shell switches to the Map view of the Main Survey screen,
-   * selects [submissionId] (if navigating to a submission), and shows [notice].
-   */
-  data class NavigationStarted(val submissionId: String?, val notice: UiText) : SurveyMapEvent
-
-  /** Straight-line navigation stopped; the shell clears its notice. */
-  data object NavigationStopped : SurveyMapEvent
 
   /** A plain-text notice for the shell to show. Nothing in this module emits it yet. */
   data class Notice(val message: String) : SurveyMapEvent

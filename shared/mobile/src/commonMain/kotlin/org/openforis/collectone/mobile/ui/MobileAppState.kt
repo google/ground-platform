@@ -182,12 +182,6 @@ class MobileAppState(
         mainViewMode = MainSurveyViewMode.MAP
       }
 
-      override fun onNavigationStarted() {
-        closeDrawerAndProfile()
-        mainViewMode = MainSurveyViewMode.MAP
-        showMainSurvey()
-      }
-
       override fun onUploadsOpened() {
         closeDrawerAndProfile()
         showMainSurvey(MobileRoute.Uploads)

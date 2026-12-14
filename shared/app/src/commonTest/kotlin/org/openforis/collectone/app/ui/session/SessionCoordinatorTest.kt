@@ -42,8 +42,7 @@ class SessionCoordinatorTest {
     val notices = holder.koin.get<NoticeRepository>()
     SessionCoordinator(holder, viewModels, notices, shell = object : SessionShell {}).close()
 
-    val entity = viewModels.dataCollection.uiState.value.survey.entities.first()
-    viewModels.surveyMapWayfinding.startNavigationToEntity(entity.id)
+    viewModels.settings.visitWebsite("https://example.org")
 
     assertNull(notices.notice.value)
   }

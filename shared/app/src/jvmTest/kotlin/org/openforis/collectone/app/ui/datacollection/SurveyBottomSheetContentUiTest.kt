@@ -27,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -53,7 +51,6 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SyncStatus
-import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPane
 import org.openforis.collectone.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
@@ -258,31 +255,6 @@ class SurveyBottomSheetContentUiTest {
   }
 
   @Test
-  fun selectedEntity_navigateButtonDisablesOnlyForActiveTarget() = runComposeUiTest {
-    val wayfinding = session.viewModels.surveyMapWayfinding
-    val map = session.viewModels.surveyMap
-    wayfinding.updateUserGpsLocation(0.50f, 0.50f)
-    val entity = entityWithSubmissions
-    val other = map.uiState.value.survey.entities.first { it.id != entity.id && it.hasGeometry }
-    map.selectEntity(entity.id)
-    showSheet()
-    onNodeWithContentDescription("Navigate").assertIsEnabled().performClick()
-    waitForIdle()
-    assertEquals(entity.id, map.uiState.value.wayfinding.activeNavigation?.targetId)
-    onNodeWithContentDescription("Navigate").assertIsNotEnabled()
-    onNodeWithText("End").assertDoesNotExist()
-    runOnIdle { map.selectEntity(other.id) }
-    waitForIdle()
-    onNodeWithContentDescription("Navigate").assertIsEnabled().performClick()
-    waitForIdle()
-    assertEquals(other.id, map.uiState.value.wayfinding.activeNavigation?.targetId)
-    onNodeWithContentDescription("Navigate").assertIsNotEnabled()
-    runOnIdle { wayfinding.stopNavigation() }
-    waitForIdle()
-    onNodeWithContentDescription("Navigate").assertIsEnabled()
-  }
-
-  @Test
   fun sidePanel_clickingADatasetHeaderSelectsItsLayer() = runComposeUiTest {
     val entity = uniquelyTitledEntity
     val datasetLabel =
@@ -406,11 +378,7 @@ class SurveyBottomSheetContentUiTest {
       onNodeWithText("Collect data").assertDoesNotExist()
       onNodeWithText("Loaded survey", substring = true).assertDoesNotExist()
 
-      // Navigate is a circle button in the header, left of Share, not a pill in this row.
-      onNodeWithText("Navigate").assertDoesNotExist()
-      val navigate = onNodeWithContentDescription("Navigate").getUnclippedBoundsInRoot()
       val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
-      assertTrue(navigate.right <= share.left, "Navigate ($navigate) sits left of Share ($share)")
       val formCta =
         session.viewModels.dataCollection.uiState.value
           .formsForEntity(entity, onWeb = false)
@@ -418,8 +386,8 @@ class SurveyBottomSheetContentUiTest {
           .ctaLabel
       val formButton = onNodeWithText(formCta, substring = true).getUnclippedBoundsInRoot()
       assertTrue(
-        formButton.top >= navigate.bottom,
-        "form trigger ($formButton) sits under the header's Navigate ($navigate)",
+        formButton.top >= share.bottom,
+        "form trigger ($formButton) sits under the header's Share ($share)",
       )
     }
 

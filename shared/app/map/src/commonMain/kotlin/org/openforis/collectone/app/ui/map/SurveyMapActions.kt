@@ -107,29 +107,9 @@ interface SurveyMapSelectionActions {
   fun zoomIntoCluster(clusterId: String)
 }
 
-/** Straight-line navigation to a map feature or submission. */
-interface SurveyMapNavigationActions {
-  fun startNavigationToEntity(entityId: String)
-
-  fun startNavigationToSubmission(submissionId: String)
-
-  fun toggleNavigationToEntity(entityId: String)
-
-  fun stopNavigation()
-
-  /** Advances the mock GPS location along the navigation line by [stepFraction]. */
-  fun stepUserTowardNavigationTarget(stepFraction: Float = 0.40f)
-}
-
 /** User intents of the survey map viewport. Implemented by [SurveyMapViewModel]. */
 interface SurveyMapActions :
   SurveyMapCameraActions, SurveyMapLayerActions, SurveyMapSelectionActions
-
-/**
- * User intents for device GPS and straight-line wayfinding. Implemented by
- * [SurveyMapWayfindingViewModel].
- */
-interface SurveyMapWayfindingActions : SurveyMapGpsActions, SurveyMapNavigationActions
 
 /** The basemap and the imagery drawn over it. Implemented by [SurveyMapImageryViewModel]. */
 interface SurveyMapImageryActions {

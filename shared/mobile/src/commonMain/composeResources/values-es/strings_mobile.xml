@@ -191,23 +191,9 @@
   <string name="mobile_wayfinding_place">Guía hacia el lugar</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
   <string name="mobile_wayfinding_submission">Guía hacia el envío</string>
-  <string name="mobile_compass_bearing_arrow">Flecha de rumbo de la brújula</string>
-  <!-- Compass bearing to the target. %1$s: formatted bearing (e.g. "321° NW"). -->
-  <string name="mobile_bearing">Rumbo %1$s</string>
-  <!-- Shown when the user is within 8 meters of the navigation target. -->
-  <string name="mobile_arrived">Llegó (≤ 8 m)</string>
-  <!-- Estimated walking time. %1$d: number of minutes. -->
-  <plurals name="mobile_walk_minutes">
-    <item quantity="one">~%1$d min a pie</item>
-    <item quantity="other">~%1$d min a pie</item>
-  </plurals>
-  <string name="mobile_wayfinding_subtitle">Vector geodésico en línea recta desde su ubicación GPS</string>
   <string name="mobile_walk_closer_content_description">Simular que se acerca caminando al destino</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
   <string name="mobile_walk_closer">Acercarse</string>
-  <string name="mobile_stop_navigation_content_description">Detener la navegación en línea recta</string>
-  <!-- Button that stops straight-line navigation. -->
-  <string name="mobile_stop">Detener</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">Mapa base</string>

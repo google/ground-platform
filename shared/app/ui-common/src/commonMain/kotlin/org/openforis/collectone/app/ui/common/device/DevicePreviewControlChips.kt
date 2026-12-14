@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.AirplanemodeActive
 import androidx.compose.material.icons.outlined.AirplanemodeInactive
 import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.ScreenRotation
 import androidx.compose.material3.Icon
@@ -45,8 +44,6 @@ import org.openforis.collectone.app.resources.app_device_switch_to_dark_mode
 import org.openforis.collectone.app.resources.app_device_switch_to_light_mode
 import org.openforis.collectone.app.resources.app_device_theme_dark
 import org.openforis.collectone.app.resources.app_device_theme_light
-import org.openforis.collectone.app.resources.app_device_walk_closer
-import org.openforis.collectone.app.resources.app_device_walk_closer_description
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -59,7 +56,6 @@ internal fun DevicePreviewControlChips(
   onToggleDarkTheme: () -> Unit,
   onToggleAirplaneMode: (() -> Unit)?,
   onOpenApkBuilds: (() -> Unit)?,
-  onWalkCloser: (() -> Unit)?,
 ) {
   FlowRow(
     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -109,15 +105,6 @@ internal fun DevicePreviewControlChips(
         contentDescription = "Open Android APK builds",
         label = "Android APK",
         onClick = onOpenApkBuilds,
-      )
-    }
-    if (onWalkCloser != null) {
-      PreviewActionChip(
-        selected = false,
-        icon = Icons.Outlined.Explore,
-        contentDescription = stringResource(Res.string.app_device_walk_closer_description),
-        label = stringResource(Res.string.app_device_walk_closer),
-        onClick = onWalkCloser,
       )
     }
   }

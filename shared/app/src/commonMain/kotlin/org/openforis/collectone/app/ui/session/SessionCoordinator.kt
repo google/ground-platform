@@ -82,7 +82,6 @@ class SessionCoordinator(
       }
     }
     scope.launch { surveyMap.events.collect(::onSurveyMapEvent) }
-    scope.launch { viewModels.surveyMapWayfinding.events.collect(::onSurveyMapEvent) }
     scope.launch { viewModels.dashboardSurveys.events.collect(::onDashboardEvent) }
     scope.launch { uploads.events.collect(::onUploadsEvent) }
     scope.launch { dataCollection.events.collect(::onDataCollectionEvent) }
@@ -170,12 +169,6 @@ class SessionCoordinator(
         dataCollection.onEntitySelected(null)
         dashboard.closeTimeSeries()
       }
-      is SurveyMapEvent.NavigationStarted -> {
-        dataCollection.onNavigationStarted(submissionId = event.submissionId)
-        shell.onNavigationStarted()
-        notices.show(event.notice)
-      }
-      SurveyMapEvent.NavigationStopped -> notices.clear()
       is SurveyMapEvent.Notice -> notices.show(event.message)
     }
   }

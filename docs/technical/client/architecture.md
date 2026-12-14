@@ -453,7 +453,7 @@ rule: the survey author's own nouns stay data (`MapLayerItem.singularNoun`/`plur
 noun in the user's language (`ui/text/FeatureTypeText.kt`); what the app itself decides is a typed
 value, such as `OfflineImageryType`, `SurveyAreaSource`, or a submission without an entity (a standalone
 field log). ViewModels build notices as `UiText`
-(for example `SurveyMapEvent.NavigationStarted`), and `NoticeRepository.show(UiText)` resolves them
+(for example `DataCollectionEvent.Notice`), and `NoticeRepository.show(UiText)` resolves them
 in the user's language; a later notice or clear wins over one still being resolved. Form content is
 not editor text: the default `jr:constraintMsg` exported with a form (`ValidationRules.message`)
 stays in English, the forms' default language.

@@ -483,9 +483,9 @@ sync state behind it is kept on the device
     `LocationRepository`, and
     models clustering with `ClusterMapFeaturesUseCase`; outcomes beyond the map (list
     selection, drawer, notices) are `SurveyMapEvent`s the app shell applies.
-    `SurveyMapWayfindingViewModel` owns straight-line wayfinding navigation
-    via `ComputeWayfindingNavigationUseCase`, `NavigationRepository`, and
-    `LocationRepository`.
+    `SurveyMapWayfindingViewModel` owns the device location and the
+    straight-line distance and bearing from it to map features, via
+    `ComputeWayfindingNavigationUseCase` and `LocationRepository`.
     `SurveyMapImageryViewModel` (the map's basemap type, the organization
     imagery switched on, the pinned historical scene, and whether saved
     imagery shows) observes surveys and organizations through
@@ -556,8 +556,7 @@ sync state behind it is kept on the device
     / `selectedSubmissionId`) is shared directly through `SelectionRepository`
     (`InMemorySelectionRepository`, one per session via
     `AppDataHolder.newSelectionRepository()`), observed by
-    `DataCollectionViewModel`, `SurveyMapViewModel`, and
-    `SurveyMapWayfindingViewModel`. Its
+    `DataCollectionViewModel` and `SurveyMapViewModel`. Its
     `DataCollectionUiState` holds only plain immutable values; the active
     `FormRunnerViewModel` is exposed directly on `DataCollectionViewModel`
     (`activeFormRunner`), and the web console's `WebMapDrawingHost` lives in

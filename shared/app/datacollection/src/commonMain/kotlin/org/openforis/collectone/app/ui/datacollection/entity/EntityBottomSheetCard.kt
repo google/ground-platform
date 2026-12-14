@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.submissions.FeatureUploadStatusButton
@@ -70,12 +69,6 @@ internal fun EntityBottomSheetCard(
         )
       },
       trailingActions = {
-        if (entity.hasGeometry) {
-          EntityNavigateButton(
-            isNavigating = uiState.isNavigating,
-            onClick = { actions.toggleNavigationToEntity(entity.id) },
-          )
-        }
         EntityShareButton(onShowQrCode = { actions.openEntityQrCode(entity.id) })
       },
     )

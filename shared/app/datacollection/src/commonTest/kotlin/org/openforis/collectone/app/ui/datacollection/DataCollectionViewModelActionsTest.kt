@@ -77,7 +77,7 @@ class DataCollectionViewModelActionsTest {
     assertTrue(vm.uiState.value.hasSelectedRecord)
 
     selectionRepository.selectEntity("entity-b")
-    vm.onNavigationStarted("sub-next")
+    selectionRepository.update { it.copy(submissionId = "sub-next") }
     assertEquals("entity-b", savedState["selectedEntityId"])
     assertEquals("sub-next", savedState["selectedSubmissionId"])
 

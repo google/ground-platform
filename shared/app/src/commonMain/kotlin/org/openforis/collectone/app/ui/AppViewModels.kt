@@ -52,17 +52,16 @@ data class AppViewModels(
   companion object {
     /**
      * New ViewModels from [dataHolder]'s graph that no `ViewModelStoreOwner` keeps, for sessions
-     * built outside composition (tests and the workbench). Each session gets its own selection and
-     * navigation repositories so sessions sharing [dataHolder] stay isolated.
+     * built outside composition (tests and the workbench). Each session gets its own selection
+     * repository so sessions sharing [dataHolder] stay isolated.
      */
     fun create(dataHolder: AppDataHolder, isAlwaysOnline: Boolean = false): AppViewModels {
       val selectionRepository = dataHolder.newSelectionRepository()
-      val navigationRepository = dataHolder.newNavigationRepository()
       return AppViewModels(
         settings = dataHolder.newViewModel(),
         onboarding = dataHolder.newViewModel(),
-        surveyMap = dataHolder.newViewModel(selectionRepository, navigationRepository),
-        surveyMapWayfinding = dataHolder.newViewModel(selectionRepository, navigationRepository),
+        surveyMap = dataHolder.newViewModel(selectionRepository),
+        surveyMapWayfinding = dataHolder.newViewModel(),
         surveyMapImagery = dataHolder.newViewModel(),
         dashboard = dataHolder.newViewModel(),
         dashboardSurveys = dataHolder.newViewModel(),

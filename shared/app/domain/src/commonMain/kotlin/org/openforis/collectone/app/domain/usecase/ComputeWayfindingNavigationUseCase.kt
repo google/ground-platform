@@ -22,15 +22,12 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
-import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.position
-import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.map.LatLng
 
 /**
@@ -49,24 +46,19 @@ data class WayfindingOrigin(
 )
 
 /**
- * Straight-line wayfinding toward a map feature, submission, or place: geodesic great-circle
- * distance, initial spherical bearing, and walking time, resolving submission geometries to a
- * target, and demo GPS stepping toward it.
+ * Straight-line distance and bearing from the device to a map feature or a submission's geometry:
+ * geodesic great-circle distance and initial spherical bearing, resolving submission geometries to
+ * a target.
  */
 class ComputeWayfindingNavigationUseCase {
   /**
    * Geodesic straight-line vector from [from] to [to] using the Haversine formula (WGS 84 mean
-   * Earth radius) and initial spherical bearing clockwise from true north. Walking time assumes 65
-   * m/min (about 3.9 km/h); within 8 m the collector has arrived.
+   * Earth radius) and initial spherical bearing clockwise from true north.
    */
   operator fun invoke(
     from: LatLng,
     to: LatLng,
     unitSystem: MeasurementUnitSystem,
-    fromNormalizedX: Float = 0f,
-    fromNormalizedY: Float = 0f,
-    targetNormalizedX: Float = 0f,
-    targetNormalizedY: Float = 0f,
   ): StraightLineVector {
     val lat1 = from.latitude * DEG_TO_RAD
     val lat2 = to.latitude * DEG_TO_RAD
@@ -86,48 +78,13 @@ class ComputeWayfindingNavigationUseCase {
       }
     val bearingDeg = (((rawBearingDeg.roundToInt()) % 360) + 360) % 360
     val cardinalIdx = (((bearingDeg + 22.5) / 45.0).toInt()) % 8
-    val cardinal = CARDINAL_DIRECTIONS[cardinalIdx]
-    val walkMinutes =
-      if (distMeters <= ARRIVAL_RADIUS_M) {
-        0
-      } else {
-        (distMeters / WALK_METERS_PER_MIN).roundToInt().coerceAtLeast(1)
-      }
     return StraightLineVector(
-      fromNormalizedX = fromNormalizedX,
-      fromNormalizedY = fromNormalizedY,
-      toNormalizedX = targetNormalizedX,
-      toNormalizedY = targetNormalizedY,
       distanceMeters = distMeters,
       distance = unitSystem.distance(distMeters),
       bearingDegrees = bearingDeg,
-      cardinalDirection = cardinal,
-      estimatedWalkMinutes = walkMinutes,
-      hasArrived = distMeters <= ARRIVAL_RADIUS_M,
+      cardinalDirection = CARDINAL_DIRECTIONS[cardinalIdx],
     )
   }
-
-  /**
-   * Straight-line vector between normalized positions in [anchor]'s frame, converted to WGS 84
-   * coordinates before computing geodesic distance and bearing.
-   */
-  operator fun invoke(
-    fromNormalizedX: Float,
-    fromNormalizedY: Float,
-    targetNormalizedX: Float,
-    targetNormalizedY: Float,
-    unitSystem: MeasurementUnitSystem,
-    anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
-  ): StraightLineVector =
-    invoke(
-      from = anchor.toLatLng(fromNormalizedX.toDouble(), fromNormalizedY.toDouble()),
-      to = anchor.toLatLng(targetNormalizedX.toDouble(), targetNormalizedY.toDouble()),
-      unitSystem = unitSystem,
-      fromNormalizedX = fromNormalizedX,
-      fromNormalizedY = fromNormalizedY,
-      targetNormalizedX = targetNormalizedX,
-      targetNormalizedY = targetNormalizedY,
-    )
 
   /**
    * The vector from [origin] to a target at the normalized position ([targetNormalizedX],
@@ -145,15 +102,7 @@ class ComputeWayfindingNavigationUseCase {
     val to =
       targetLatLng
         ?: origin.anchor.toLatLng(targetNormalizedX.toDouble(), targetNormalizedY.toDouble())
-    return invoke(
-      from = from,
-      to = to,
-      unitSystem = origin.unitSystem,
-      fromNormalizedX = origin.normalizedX,
-      fromNormalizedY = origin.normalizedY,
-      targetNormalizedX = targetNormalizedX,
-      targetNormalizedY = targetNormalizedY,
-    )
+    return invoke(from = from, to = to, unitSystem = origin.unitSystem)
   }
 
   /**
@@ -297,143 +246,10 @@ class ComputeWayfindingNavigationUseCase {
       valTrimmed.startsWith("Point (", ignoreCase = true)
   }
 
-  fun resolveActiveNavigationState(
-    navigationTargetKind: NavigationTargetKind?,
-    navigationTargetId: String?,
-    origin: WayfindingOrigin,
-    entities: List<GeospatialEntityItem>,
-    allSubmissions: List<SubmissionPreviewItem>,
-    submissionGeometries: List<SubmissionGeometryPolygon>,
-  ): StraightLineNavigationState? {
-    if (!origin.hasLocation) return null
-    val kind = navigationTargetKind ?: return null
-    val targetId = navigationTargetId ?: return null
-    val originLatLng =
-      origin.latLng
-        ?: origin.anchor.toLatLng(origin.normalizedX.toDouble(), origin.normalizedY.toDouble())
-    val request =
-      NavigationOriginContext(
-        origin = originLatLng,
-        fromNormalizedX = origin.normalizedX,
-        fromNormalizedY = origin.normalizedY,
-        unitSystem = origin.unitSystem,
-        anchor = origin.anchor,
-      )
-    return when (kind) {
-      NavigationTargetKind.ENTITY -> resolveEntityNavigationState(targetId, entities, request)
-      NavigationTargetKind.SUBMISSION ->
-        resolveSubmissionNavigationState(
-          targetId,
-          entities,
-          allSubmissions,
-          submissionGeometries,
-          request,
-        )
-    }
-  }
-
-  private data class NavigationOriginContext(
-    val origin: LatLng,
-    val fromNormalizedX: Float,
-    val fromNormalizedY: Float,
-    val unitSystem: MeasurementUnitSystem,
-    val anchor: SurveyMapAnchor,
-  )
-
-  private fun resolveEntityNavigationState(
-    targetId: String,
-    entities: List<GeospatialEntityItem>,
-    ctx: NavigationOriginContext,
-  ): StraightLineNavigationState? {
-    val entity = entities.firstOrNull { it.id == targetId } ?: return null
-    val targetPos = entity.position ?: return null
-    val (targetX, targetY) = ctx.anchor.positionOf(targetPos)
-    val vector =
-      invoke(
-        from = ctx.origin,
-        to = targetPos,
-        unitSystem = ctx.unitSystem,
-        fromNormalizedX = ctx.fromNormalizedX,
-        fromNormalizedY = ctx.fromNormalizedY,
-        targetNormalizedX = targetX,
-        targetNormalizedY = targetY,
-      )
-    return StraightLineNavigationState(
-      targetKind = NavigationTargetKind.ENTITY,
-      targetId = entity.id,
-      entityId = entity.id,
-      submissionId = null,
-      geometryId = null,
-      targetTitle = entity.label,
-      targetSubtitle = "${entity.datasetName} • GeoID: ${entity.geoId}",
-      colorHex = entity.colorHex,
-      vector = vector,
-    )
-  }
-
-  private fun resolveSubmissionNavigationState(
-    targetId: String,
-    entities: List<GeospatialEntityItem>,
-    allSubmissions: List<SubmissionPreviewItem>,
-    submissionGeometries: List<SubmissionGeometryPolygon>,
-    ctx: NavigationOriginContext,
-  ): StraightLineNavigationState? {
-    val sub = allSubmissions.firstOrNull { it.id == targetId } ?: return null
-    val parentEntity = entities.firstOrNull { it.id == sub.entityId }
-    val (tx, ty, geom) =
-      resolveSubmissionTargetGeometry(
-        submissionId = sub.id,
-        allSubmissions = allSubmissions,
-        submissionGeometries = submissionGeometries,
-        entities = entities,
-        anchor = ctx.anchor,
-      ) ?: return null
-    val targetPos =
-      geom?.geometry?.representativePoint
-        ?: sub.location
-        ?: ctx.anchor.toLatLng(tx.toDouble(), ty.toDouble())
-    val vector =
-      invoke(
-        from = ctx.origin,
-        to = targetPos,
-        unitSystem = ctx.unitSystem,
-        fromNormalizedX = ctx.fromNormalizedX,
-        fromNormalizedY = ctx.fromNormalizedY,
-        targetNormalizedX = tx,
-        targetNormalizedY = ty,
-      )
-    val targetTitle =
-      geom?.shortMapBadge
-        ?: if (parentEntity != null) {
-          "${sub.formTitle} (${parentEntity.label.substringBefore(" •")})"
-        } else {
-          sub.formTitle
-        }
-    val targetSubtitle =
-      if (sub.hasAttachedEntity) {
-        "${sub.entityLabel} • ${sub.collectorName} (${sub.updatedAtLabel})"
-      } else {
-        "Standalone submission • ${sub.collectorName} (${sub.updatedAtLabel})"
-      }
-    return StraightLineNavigationState(
-      targetKind = NavigationTargetKind.SUBMISSION,
-      targetId = sub.id,
-      entityId = parentEntity?.id.orEmpty(),
-      submissionId = sub.id,
-      geometryId = geom?.id,
-      targetTitle = targetTitle,
-      targetSubtitle = targetSubtitle,
-      colorHex = geom?.colorHex ?: parentEntity?.colorHex ?: 0xFFAB47BC,
-      vector = vector,
-    )
-  }
-
   private companion object {
     const val EARTH_MEAN_RADIUS_M = 6_371_008.8
     const val DEG_TO_RAD = PI / 180.0
     const val RAD_TO_DEG = 180.0 / PI
-    const val ARRIVAL_RADIUS_M = 8
-    const val WALK_METERS_PER_MIN = 65.0
     val CARDINAL_DIRECTIONS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
   }
 }

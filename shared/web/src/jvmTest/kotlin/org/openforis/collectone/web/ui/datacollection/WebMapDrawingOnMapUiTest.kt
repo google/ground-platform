@@ -80,7 +80,6 @@ class WebMapDrawingOnMapUiTest {
         camera = rememberSurveyMapCamera(uiState = uiState, actions = state.viewModels.surveyMap),
         modifier = Modifier.size(MAP_SIZE.dp).testTag(MAP_TAG),
         collapseSheetOnBackgroundTap = false,
-        showNavigationOverlay = false,
         followsMousePointer = true,
         draftGeometry = drawingHost.draftGeometry,
         formGeometries =

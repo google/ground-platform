@@ -69,10 +69,10 @@ import org.openforis.collectone.app.ui.map.GoogleMapsScaleBarWidget
 import org.openforis.collectone.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.app.ui.map.SurveyMapActions
 import org.openforis.collectone.app.ui.map.SurveyMapCameraController
+import org.openforis.collectone.app.ui.map.SurveyMapGpsActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapSelectionState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
-import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.app.ui.text.gnssAccuracyText
@@ -124,7 +124,7 @@ internal fun SurveyMapView(
     )
   val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
   val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = actions.map)
-  ObserveLiveDeviceLocation(actions.wayfinding)
+  ObserveLiveDeviceLocation(actions.gps)
 
   val topInset = LocalMobileTopInset.current
   val topSearchBarReservedHeight = 66.dp + topInset
@@ -280,11 +280,10 @@ private fun rememberSurveyBottomSheetState(
   mapActions: SurveyMapActions,
 ): SheetState {
   var listDetentOnCollapse by rememberSaveable { mutableStateOf(ListSheetDetent.COLLAPSED) }
-  SyncSheetDetentForSelectionAndNavigation(
+  SyncSheetDetentForSelection(
     mapUiState = mapUiState,
     selectedRecordId = selectedRecordId,
     listDocking = listDocking,
-    onCollapseDetentChanged = { listDetentOnCollapse = it },
   )
   val confirmSheetValueChange =
     remember(listDocking) {
@@ -331,11 +330,10 @@ private fun rememberSurveyBottomSheetState(
 }
 
 @Composable
-private fun SyncSheetDetentForSelectionAndNavigation(
+private fun SyncSheetDetentForSelection(
   mapUiState: SurveyMapUiState,
   selectedRecordId: String?,
   listDocking: ListSheetDocking,
-  onCollapseDetentChanged: (ListSheetDetent) -> Unit,
 ) {
   val selectedRecordKey = selectedRecordId?.let {
     "$it#${mapUiState.selection.entitySelectionEpoch}"
@@ -345,20 +343,6 @@ private fun SyncSheetDetentForSelectionAndNavigation(
     if (selectedRecordKey != dockedRecordKey) {
       dockedRecordKey = selectedRecordKey
       if (selectedRecordKey != null) listDocking.detent = ListSheetDetent.HALF
-    }
-  }
-  val navigationTargetKey =
-    mapUiState.wayfinding.navigationTargetKind?.let { kind ->
-      mapUiState.wayfinding.navigationTargetId?.let { id -> "$kind:$id" }
-    }
-  var collapsedForNavigationKey by rememberSaveable { mutableStateOf<String?>(null) }
-  LaunchedEffect(navigationTargetKey) {
-    if (navigationTargetKey != collapsedForNavigationKey) {
-      collapsedForNavigationKey = navigationTargetKey
-      if (navigationTargetKey != null) {
-        listDocking.detent = ListSheetDetent.COLLAPSED
-        onCollapseDetentChanged(ListSheetDetent.COLLAPSED)
-      }
     }
   }
 }
@@ -406,12 +390,12 @@ private fun SyncSheetExpansionState(
 }
 
 @Composable
-private fun ObserveLiveDeviceLocation(wayfindingActions: SurveyMapWayfindingActions) {
+private fun ObserveLiveDeviceLocation(gpsActions: SurveyMapGpsActions) {
   val geoLocationSource = LocalGeoLocationSource.current
   val liveFix by geoLocationSource.currentFix.collectAsState()
   LaunchedEffect(liveFix, geoLocationSource) {
     val fix = liveFix ?: return@LaunchedEffect
-    wayfindingActions.updateDeviceLocation(
+    gpsActions.updateDeviceLocation(
       fix.latitude,
       fix.longitude,
       fix.accuracyMeters,
@@ -486,18 +470,14 @@ private fun SurveyMapScaffoldBody(
     )
     if (chromeState.isSelectingArea) return@BoxWithConstraints
 
-    val isNavigating = uiState.map.wayfinding.activeNavigation != null
     SurveyMapTopOverlays(
-      uiState = uiState.main,
       mapUiState = uiState.map,
       mapImageryUiState = uiState.mapImagery,
       mapActions = actions.map,
-      wayfindingActions = actions.wayfinding,
-      topInset = chromeState.topInset,
       modifier =
         Modifier.align(Alignment.TopCenter)
           .fillMaxWidth()
-          .padding(top = if (isNavigating) 0.dp else chromeState.topSearchBarReservedHeight),
+          .padding(top = chromeState.topSearchBarReservedHeight),
     )
 
     Box(
@@ -524,7 +504,7 @@ private fun SurveyMapScaffoldBody(
       }
     }
 
-    if (!chromeState.isSearchScreenOpen && !isNavigating) {
+    if (!chromeState.isSearchScreenOpen) {
       MobileMapSearchBar(
         uiState = uiState.main,
         actions = actions.main,
@@ -540,25 +520,12 @@ private fun SurveyMapScaffoldBody(
 
 @Composable
 private fun SurveyMapTopOverlays(
-  uiState: MainSurveyUiState,
   mapUiState: SurveyMapUiState,
   mapImageryUiState: SurveyMapImageryUiState,
   mapActions: SurveyMapActions,
-  wayfindingActions: SurveyMapWayfindingActions,
-  topInset: Dp,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier) {
-    val activeNav = mapUiState.wayfinding.activeNavigation
-    if (activeNav != null) {
-      StraightLineNavigationHudBanner(
-        navState = activeNav,
-        isDarkTheme = uiState.isDarkTheme,
-        actions = wayfindingActions,
-        topInset = topInset,
-      )
-    }
-
     Column(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),

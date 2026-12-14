@@ -11,19 +11,19 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.domain.repository
+package org.openforis.collectone.app.domain.model
 
-import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
-
-/** Active straight-line wayfinding target for the session. */
-data class NavigationTargetState(val kind: NavigationTargetKind, val targetId: String)
-
-/** Session-scoped repository holding the active [NavigationTargetState], or `null` when idle. */
-interface NavigationRepository {
-  val target: StateFlow<NavigationTargetState?>
-
-  fun setTarget(target: NavigationTargetState?)
-
-  fun clear() = setTarget(null)
+/**
+ * Straight-line geodesic distance and bearing from the collector's current GPS position to a map
+ * feature or a submission's geometry.
+ */
+data class StraightLineVector(
+  val distanceMeters: Int,
+  /** [distanceMeters] in the user's unit system. */
+  val distance: Measurement,
+  val bearingDegrees: Int,
+  val cardinalDirection: String,
+) {
+  val formattedBearing: String
+    get() = "${bearingDegrees}° $cardinalDirection"
 }

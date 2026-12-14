@@ -102,33 +102,13 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
       MainSurveyScreenActions(
         main = state,
         map = state.viewModels.surveyMap,
-        wayfinding =
-          object : org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions {
+        gps =
+          object : org.openforis.collectone.app.ui.map.SurveyMapGpsActions {
             override fun updateUserGpsLocation(
               newNormalizedX: Float,
               newNormalizedY: Float,
               coordinatesLabel: String?,
             ) {
-              // No-op in test stub.
-            }
-
-            override fun startNavigationToEntity(entityId: String) {
-              // No-op in test stub.
-            }
-
-            override fun startNavigationToSubmission(submissionId: String) {
-              // No-op in test stub.
-            }
-
-            override fun toggleNavigationToEntity(entityId: String) {
-              // No-op in test stub.
-            }
-
-            override fun stopNavigation() {
-              // No-op in test stub.
-            }
-
-            override fun stepUserTowardNavigationTarget(stepFraction: Float) {
               // No-op in test stub.
             }
           },

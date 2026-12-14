@@ -183,22 +183,9 @@
   <string name="mobile_wayfinding_place">นำทางไปยังสถานที่</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
   <string name="mobile_wayfinding_submission">นำทางไปยังการส่งข้อมูล</string>
-  <string name="mobile_compass_bearing_arrow">ลูกศรทิศทางเข็มทิศ</string>
-  <!-- Compass bearing to the target. %1$s: formatted bearing (e.g. "321° NW"). -->
-  <string name="mobile_bearing">ทิศทาง %1$s</string>
-  <!-- Shown when the user is within 8 meters of the navigation target. -->
-  <string name="mobile_arrived">ถึงแล้ว (≤ 8 ม.)</string>
-  <!-- Estimated walking time. %1$d: number of minutes. -->
-  <plurals name="mobile_walk_minutes">
-    <item quantity="other">เดินประมาณ %1$d นาที</item>
-  </plurals>
-  <string name="mobile_wayfinding_subtitle">เวกเตอร์จีโอเดสิกเส้นตรงจากตำแหน่ง GPS ของคุณ</string>
   <string name="mobile_walk_closer_content_description">จำลองการเดินเข้าใกล้เป้าหมาย</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
   <string name="mobile_walk_closer">เดินเข้าใกล้</string>
-  <string name="mobile_stop_navigation_content_description">หยุดการนำทางแบบเส้นตรง</string>
-  <!-- Button that stops straight-line navigation. -->
-  <string name="mobile_stop">หยุด</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">แผนที่ฐาน</string>

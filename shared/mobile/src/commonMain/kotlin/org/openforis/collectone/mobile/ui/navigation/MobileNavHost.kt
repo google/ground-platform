@@ -271,7 +271,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
       MainSurveyScreenActions(
         main = state,
         map = surveyMap,
-        wayfinding = wayfinding,
+        gps = wayfinding,
         mapImagery = surveyMapImagery,
         dataCollection = dataCollection,
         recordShare = recordSharing,

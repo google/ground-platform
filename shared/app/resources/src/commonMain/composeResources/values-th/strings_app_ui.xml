@@ -65,8 +65,6 @@
   <string name="app_device_enable_airplane_mode">เปิดโหมดเครื่องบิน</string>
   <!-- Chip label to simulate being offline in the device preview. -->
   <string name="app_device_airplane_mode">โหมดเครื่องบิน</string>
-  <string name="app_device_walk_closer_description">จำลองการเดินเข้าใกล้เป้าหมาย</string>
-  <string name="app_device_walk_closer">เดินเข้าใกล้</string>
   <!-- Accessibility label of the icon next to a GeoID that the registry hasn't confirmed yet because the record hasn't synced. -->
   <string name="app_geo_id_pending_sync">รอซิงค์</string>
   <!-- Error title shown when no user data service is configured. -->
@@ -178,8 +176,6 @@
   <string name="app_share_pdf">แชร์ PDF</string>
   <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
   <string name="app_view_pdf">ดู PDF</string>
-  <!-- Label to start straight-line navigation to a location. -->
-  <string name="app_navigate">นำทาง</string>
   <!-- Section heading above the buttons that open data collection forms. -->
   <string name="app_collect_data">เก็บข้อมูล</string>
   <!-- Disabled form button. %1$s = the form's action label (e.g. “Visit parcel”). -->
@@ -323,12 +319,6 @@
   <string name="app_cluster_status_count">%1$s: %2$d</string>
   <!-- Accessibility label of the icon marking a survey downloaded for offline use. -->
   <string name="app_downloaded">ดาวน์โหลดแล้ว</string>
-  <!-- Map label on the navigation line once at the target. %1$s = distance and bearing. -->
-  <string name="app_map_navigation_arrived">✓ ถึงแล้ว • %1$s</string>
-  <!-- Map label on the navigation line. %1$s = distance and bearing, e.g. “495 m • 319° NW”. -->
-  <string name="app_map_navigation_distance">➤ %1$s</string>
-  <!-- Map label under the user's location while navigating. %1$s = bearing, e.g. “319° NW”. -->
-  <string name="app_map_user_navigating">⊕ คุณ • %1$s</string>
   <!-- Map label under the user's location while the map follows it. -->
   <string name="app_map_user_centered">⊕ คุณ (กึ่งกลาง)</string>
   <!-- Map label under the user's GPS location. -->
@@ -408,12 +398,6 @@
   <string name="app_coordinates_longitude_east">%1$s°E</string>
   <!-- Longitude west of the prime meridian. %1$s = degrees such as “36.9470”. Use the standard abbreviation for west. -->
   <string name="app_coordinates_longitude_west">%1$s°W</string>
-  <!-- Notice when straight-line navigation to a map feature or place starts. %1$s = its name; %2$s = distance and bearing, e.g. “495 m • 319° NW”. -->
-  <string name="app_map_navigation_started">นำทางเป็นเส้นตรงไปยัง %1$s (%2$s)</string>
-  <!-- Notice when straight-line navigation to a submission starts. %1$s = form title; %2$s = its map feature, location, or “Standalone Field Log”; %3$s = distance and bearing. -->
-  <string name="app_map_navigation_started_submission">นำทางเป็นเส้นตรงไปยัง %1$s • %2$s (%3$s)</string>
-  <!-- In the navigation notice, stands for a submission that has neither a map feature nor a location. -->
-  <string name="app_map_navigation_standalone_field_log">บันทึกภาคสนามแบบอิสระ</string>
 
   <!-- Dates in summaries (DateText.kt), e.g. "Mar 5, 2026". date_medium: %1$s is the abbreviated month name, %2$d the day of the month, %3$d the year. -->
   <string name="date_medium">%2$d %1$s %3$d</string>

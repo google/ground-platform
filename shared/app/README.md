@@ -28,7 +28,7 @@ the enforced dependency graph and boundary rationale):
 
 | Module | Directory | Packages (`org.openforis.collectone.app.…`) & Contents |
 | :--- | :--- | :--- |
-| `:shared:app:domain` | [`domain/`](domain/) | `domain.*`: models, repository interfaces (`SelectionRepository`, `NavigationRepository`, …), use cases, `DomainError`, `DomainMessage`, editor models and XForms generation. Pure Kotlin (no Compose). |
+| `:shared:app:domain` | [`domain/`](domain/) | `domain.*`: models, repository interfaces (`SelectionRepository`, `NoticeRepository`, …), use cases, `DomainError`, `DomainMessage`, editor models and XForms generation. Pure Kotlin (no Compose). |
 | `:shared:app:data` | [`data/`](data/) | `data.*` (repository implementations, `LocalStore` and SQLDelight database, sync engine, gRPC remote, mappers), `client.*` (device and platform clients), `logging` (`configureAppLogging`), data-layer Koin graph in `di/` (`AppConfig`, `platformModule`, `dataModule`, `UserDataSynchronizer`, `BackendErrorMonitor`), and browser SQLite worker (`web/sqlite-worker/`). No Compose. |
 | `:shared:app:resources` | [`resources/`](resources/) | UI strings of all 9 locales (`src/commonMain/composeResources`) and their generated `Res` accessors (`resources`); no Kotlin code. |
 | `:shared:app:ui-common` | [`ui-common/`](ui-common/) | `ui.text` (domain text mappers, `UiText`, `DeviceCoordinatesFormat.kt`), `ui.common` (shared composables, foreground platform bridges, media capture JS bridge, `SubmissionMediaCache.kt`, `ScreenshotCodec.kt`), `ui.navigation` (navigation models and labels), `ui.viewmodel` (saved state and scope helpers). |

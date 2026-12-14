@@ -71,7 +71,6 @@ class DeviceFrameTest {
       var rotations = 0
       var themeToggles = 0
       var airplaneToggles = 0
-      var walkCloserClicks = 0
 
       setContent {
         AppTheme {
@@ -83,7 +82,6 @@ class DeviceFrameTest {
             onToggleDarkTheme = { themeToggles++ },
             isAirplaneMode = false,
             onToggleAirplaneMode = { airplaneToggles++ },
-            onWalkCloser = { walkCloserClicks++ },
           ) {
             Text("Screen")
           }
@@ -94,13 +92,11 @@ class DeviceFrameTest {
       onNodeWithText("Rotate").performClick()
       onNodeWithText("Light").performClick()
       onNodeWithText("Airplane mode").performClick()
-      onNodeWithText("Walk closer").performClick()
 
       assertEquals(DeviceFormFactor.TABLET, selectedFactor)
       assertEquals(1, rotations)
       assertEquals(1, themeToggles)
       assertEquals(1, airplaneToggles)
-      assertEquals(1, walkCloserClicks)
     }
 
   @Test

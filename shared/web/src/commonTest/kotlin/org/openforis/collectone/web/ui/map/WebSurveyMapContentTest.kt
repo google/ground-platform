@@ -63,7 +63,7 @@ class WebSurveyMapContentTest {
         .map { it.id }
         .toSet()
     assertTrue(layerEntityIds.isNotEmpty())
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     map
       .entityFeatures()
       .filter {
@@ -87,7 +87,7 @@ class WebSurveyMapContentTest {
     assertTrue(surveyOrgSource.isValidXyzUrl)
 
     val beforeBasemap =
-      state.viewModels.mainSurveyMap(showNavigation = false).content.basemap
+      state.viewModels.mainSurveyMap().content.basemap
         as org.openforis.collectone.map.Basemap.MapboxStyle
     val baseLayerCount = beforeBasemap.overlays.size
 
@@ -102,7 +102,7 @@ class WebSurveyMapContentTest {
     )
 
     val afterBasemap =
-      state.viewModels.mainSurveyMap(showNavigation = false).content.basemap
+      state.viewModels.mainSurveyMap().content.basemap
         as org.openforis.collectone.map.Basemap.MapboxStyle
     assertEquals(baseLayerCount + 2, afterBasemap.overlays.size)
     assertEquals(

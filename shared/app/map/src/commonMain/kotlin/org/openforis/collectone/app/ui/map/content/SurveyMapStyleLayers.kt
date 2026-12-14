@@ -34,17 +34,13 @@ internal object SurveyMapStyleLayers {
   ): List<MapLayer> {
     val strokeColor = StyleValue.Match(SurveyMapContent.PROP_STROKE, palette, Color.Gray)
     return savedAreaLayers(satellite) +
-      navigationTargetLayer() +
       entityShapeLayers(palette, strokeColor) +
       SurveyMapHover.shapeLayers(strokeColor) +
       entitySubPlotLayers(palette) +
-      navigationLineLayers() +
       entityPointLayers(strokeColor, pinIds) +
       SurveyMapHover.pinLayer(pinIds) +
       formAndDraftLayers()
   }
-
-  private val navigationCyan = AppAccentColors.MapNavigationCyan
 
   /**
    * Outlines of saved areas, below everything else: satellite areas dashed, terrain areas solid, in
@@ -68,17 +64,6 @@ internal object SurveyMapStyleLayers {
         color = StyleValue.Constant(if (satellite) Color.White else AppStaticColors.Purple),
         width = StyleValue.Constant(2.5.dp),
       ),
-    )
-
-  private fun navigationTargetLayer() =
-    MapLayer.Circle(
-      id = "navigation-target",
-      sourceId = SurveyMapContent.OVERLAY_SOURCE,
-      filter = kind(SurveyMapContent.KIND_NAV_TARGET),
-      color = StyleValue.Constant(navigationCyan.copy(alpha = 0.22f)),
-      radius = StyleValue.Constant(28.dp),
-      strokeColor = StyleValue.Constant(navigationCyan),
-      strokeWidth = 3.dp,
     )
 
   private fun entityShapeLayers(palette: Map<String, Color>, strokeColor: StyleValue<Color>) =
@@ -163,26 +148,6 @@ internal object SurveyMapStyleLayers {
         filter = kind(SurveyMapContent.KIND_SUBPLOT),
         color = StyleValue.Match(SurveyMapContent.PROP_FILL, palette, Color.Gray),
         width = StyleValue.Constant(1.5.dp),
-      ),
-    )
-
-  private fun navigationLineLayers() =
-    listOf(
-      MapLayer.Line(
-        id = "navigation-casing",
-        sourceId = SurveyMapContent.OVERLAY_SOURCE,
-        filter = kind(SurveyMapContent.KIND_NAV),
-        color = StyleValue.Constant(AppAccentColors.MapNavigationDark),
-        width = StyleValue.Constant(6.5.dp),
-        opacity = StyleValue.Constant(0.9f),
-      ),
-      MapLayer.Line(
-        id = "navigation-line",
-        sourceId = SurveyMapContent.OVERLAY_SOURCE,
-        filter = kind(SurveyMapContent.KIND_NAV),
-        color = StyleValue.Constant(navigationCyan),
-        width = StyleValue.Constant(3.6.dp),
-        dashPattern = listOf(2.2f, 1.3f),
       ),
     )
 

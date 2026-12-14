@@ -77,8 +77,8 @@ which also enables the iOS targets of `shared/app`.
         geospatial entity geometries with a **`Layers`** control button
         (`LayersControlSheet`):
         -   **Map features**: Geospatial Entity Lists (spatial master
-            tables) representing target locations/features on the map (`#1`–`#4`
-            with GNSS wayfinding HUD). Form submission geometries are not shown
+            tables) representing target locations/features on the map (`#1`–`#4`).
+            Form submission geometries are not shown
             on the map or in cluster chips.
         -   **Clustering**: Map features group into cluster balloons when zoomed
             out below about 13z.

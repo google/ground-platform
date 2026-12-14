@@ -135,9 +135,7 @@ class DataCollectionSelectionTest {
       assertNull(f.uiState.selection.selectedSubmissionId)
 
       f.selectionRepository.selectEntity("00000008-15d0-51f2-84eb-a72dfea5a747")
-      f.viewModel.onNavigationStarted("sub-x")
       assertEquals("00000008-15d0-51f2-84eb-a72dfea5a747", f.uiState.selection.selectedEntityId)
-      assertEquals("sub-x", f.uiState.selection.selectedSubmissionId)
 
       f.viewModel.onEntitySelected(null)
       assertFalse(f.uiState.hasSelectedRecord)

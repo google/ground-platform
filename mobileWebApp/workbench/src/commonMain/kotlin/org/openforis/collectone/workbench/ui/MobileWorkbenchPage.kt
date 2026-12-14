@@ -171,8 +171,6 @@ fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
   val uiState by workbench.viewModel.uiState.collectAsState()
   val settings = mobile.viewModels.settings
   val settingsUiState by settings.uiState.collectAsState()
-  val surveyMap = mobile.viewModels.surveyMap
-  val mapUiState by surveyMap.uiState.collectAsState()
   val dataCollectionUiState by mobile.viewModels.dataCollection.uiState.collectAsState()
   val uriHandler = LocalUriHandler.current
   // The device frame draws the system bars, in the colors the mobile app paints behind real ones.
@@ -201,10 +199,6 @@ fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
       onToggleDarkTheme = settings::toggleDarkTheme,
       isAirplaneMode = uiState.isAirplaneMode,
       onToggleAirplaneMode = workbench::toggleAirplaneMode,
-      onWalkCloser =
-        mapUiState.wayfinding.activeNavigation
-          ?.takeIf { !it.vector.isArrived }
-          ?.let { { mobile.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget() } },
       onOpenApkBuilds = { uriHandler.openUri(ANDROID_APK_BUILDS_URL) },
     ) {
       // The screens are touch screens here too, although a mouse drives the preview device.

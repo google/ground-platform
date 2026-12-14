@@ -74,7 +74,6 @@ fun DevicePreviewFrame(
   onToggleDarkTheme: () -> Unit = {},
   isAirplaneMode: Boolean = false,
   onToggleAirplaneMode: (() -> Unit)? = null,
-  onWalkCloser: (() -> Unit)? = null,
   onOpenApkBuilds: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
   content: @Composable () -> Unit,
@@ -105,7 +104,6 @@ fun DevicePreviewFrame(
       onToggleDarkTheme = onToggleDarkTheme,
       isAirplaneMode = isAirplaneMode,
       onToggleAirplaneMode = onToggleAirplaneMode,
-      onWalkCloser = onWalkCloser,
       onOpenApkBuilds = onOpenApkBuilds,
     )
   }
@@ -122,7 +120,6 @@ private fun DevicePreviewControlsCard(
   onToggleDarkTheme: () -> Unit,
   isAirplaneMode: Boolean,
   onToggleAirplaneMode: (() -> Unit)?,
-  onWalkCloser: (() -> Unit)?,
   onOpenApkBuilds: (() -> Unit)?,
 ) {
   val dimensionsLabel = formFactor.dimensionsLabelForOrientation(orientation)
@@ -158,7 +155,6 @@ private fun DevicePreviewControlsCard(
           onToggleDarkTheme = onToggleDarkTheme,
           onToggleAirplaneMode = onToggleAirplaneMode,
           onOpenApkBuilds = onOpenApkBuilds,
-          onWalkCloser = onWalkCloser,
         )
       }
       DemoBadge(modifier = Modifier.align(Alignment.TopEnd))

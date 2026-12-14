@@ -26,10 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,11 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_map_navigation_arrived
-import org.openforis.collectone.app.resources.app_map_navigation_distance
 import org.openforis.collectone.app.resources.app_map_user_centered
 import org.openforis.collectone.app.resources.app_map_user_gps
-import org.openforis.collectone.app.resources.app_map_user_navigating
 import org.openforis.collectone.map.MapColors
 import org.openforis.collectone.ui.AppAccentColors
 import org.openforis.collectone.ui.MapDrawingKind
@@ -82,8 +74,6 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
       Chip(
         text =
           when (marker.mode) {
-            SurveyMarker.UserChipMode.NAVIGATING ->
-              stringResource(Res.string.app_map_user_navigating, marker.bearing)
             SurveyMarker.UserChipMode.CENTERED -> stringResource(Res.string.app_map_user_centered)
             SurveyMarker.UserChipMode.GPS -> stringResource(Res.string.app_map_user_gps)
           },
@@ -95,24 +85,6 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
         radius = 10.dp,
         padding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
       )
-    is SurveyMarker.NavigationPill ->
-      Chip(
-        text =
-          stringResource(
-            if (marker.hasArrived) Res.string.app_map_navigation_arrived
-            else Res.string.app_map_navigation_distance,
-            marker.text.resolve(),
-          ),
-        background = AppAccentColors.MapNavigationDark.copy(alpha = CHIP_BACKGROUND_ALPHA),
-        border = AppAccentColors.MapNavigationCyan,
-        borderWidth = 1.5.dp,
-        textColor = AppAccentColors.MapNavigationTextCyan,
-        fontSize = 9.sp,
-        radius = 12.dp,
-        padding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
-      )
-    is SurveyMarker.NavigationHeadingArrow -> NavigationHeadingArrowMarker(marker)
-    is SurveyMarker.NavigationDestinationPin -> NavigationDestinationPinMarker(marker)
     is SurveyMarker.FormQuestion -> {
       val glyph =
         when (marker.kind) {
@@ -131,44 +103,6 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
         padding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
       )
     }
-  }
-}
-
-@Composable
-private fun NavigationHeadingArrowMarker(marker: SurveyMarker.NavigationHeadingArrow) {
-  Box(
-    modifier =
-      Modifier.size(30.dp)
-        .shadow(4.dp, CircleShape)
-        .background(MapColors.UserLocationBlue, CircleShape)
-        .border(2.dp, Color.White, CircleShape),
-    contentAlignment = Alignment.Center,
-  ) {
-    Icon(
-      imageVector = Icons.Filled.Navigation,
-      contentDescription = null,
-      tint = Color.White,
-      modifier = Modifier.size(18.dp).graphicsLayer(rotationZ = marker.bearingDegrees.toFloat()),
-    )
-  }
-}
-
-@Composable
-private fun NavigationDestinationPinMarker(marker: SurveyMarker.NavigationDestinationPin) {
-  Box(modifier = Modifier.size(38.dp), contentAlignment = Alignment.BottomCenter) {
-    Icon(
-      imageVector = Icons.Filled.LocationOn,
-      contentDescription = marker.title,
-      tint = Color.White,
-      modifier = Modifier.size(38.dp),
-    )
-    Icon(
-      imageVector = Icons.Filled.LocationOn,
-      contentDescription = null,
-      tint =
-        if (marker.hasArrived) AppAccentColors.MapEmerald else AppAccentColors.MapNavigationDark,
-      modifier = Modifier.size(32.dp).padding(bottom = 2.dp),
-    )
   }
 }
 

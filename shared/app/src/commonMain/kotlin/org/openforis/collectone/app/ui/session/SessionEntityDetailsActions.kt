@@ -34,9 +34,6 @@ class SessionEntityDetailsActions(
   override fun showDatasetInTable(datasetId: String) =
     viewModels.dashboard.showDatasetInTable(datasetId)
 
-  override fun toggleNavigationToEntity(entityId: String) =
-    viewModels.surveyMapWayfinding.toggleNavigationToEntity(entityId)
-
   override fun openUploadsForEntity(entityId: String) =
     viewModels.uploads.openUploadsForEntity(entityId)
 

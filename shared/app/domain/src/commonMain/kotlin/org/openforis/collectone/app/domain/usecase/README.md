@@ -32,7 +32,7 @@ While ViewModels may call single repository methods directly for simple CRUD or 
   - `GenerateSamplePlotsUseCase`: Computes systematic grid or random sample plot geometries within a survey area polygon.
 - **Map, Wayfinding & Synchronization**:
   - `ClusterMapFeaturesUseCase`: Groups nearby geospatial entities into zoom-dependent map clusters.
-  - `ComputeWayfindingNavigationUseCase`: Calculates bearing, distance, and step progression from user GNSS coordinates to a target entity.
+  - `ComputeWayfindingNavigationUseCase`: Calculates bearing and distance from user GNSS coordinates to a map feature or submission geometry.
   - `SearchPlacesUseCase`: Normalizes and executes geocoding queries against `PlaceRepository`.
   - `SyncMutationsUseCase`: Transitions pending offline mutations through upload synchronization states.
   - `RecordImpactEventUseCase`: Records a "data was used" event with the survey's organization, purposes, and actor; offline events upload with `SyncMutationsUseCase`.

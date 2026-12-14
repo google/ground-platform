@@ -30,20 +30,15 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.OfflineRegionMode
-import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
-import org.openforis.collectone.app.domain.repository.NavigationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
-import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
 import org.openforis.collectone.app.ui.map.SurveyMapSession.Companion.ZOOM_STEP
-import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.app.ui.text.wayfindingBadgeText
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.map.CameraPosition
@@ -52,8 +47,8 @@ import org.openforis.collectone.map.LngLatBounds
 
 /**
  * ViewModel of the survey map viewport: camera, map layers, selection, and framing. Basemap and
- * imagery live in [SurveyMapImageryViewModel]; GPS and straight-line wayfinding live in
- * [SurveyMapWayfindingViewModel].
+ * imagery live in [SurveyMapImageryViewModel]; GPS and the distance and bearing to map features
+ * live in [SurveyMapWayfindingViewModel].
  */
 class SurveyMapViewModel(
   private val surveyRepository: SurveyRepository,
@@ -63,17 +58,13 @@ class SurveyMapViewModel(
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   private val connectivityRepository: ConnectivityRepository,
   private val clusterMapFeatures: ClusterMapFeaturesUseCase = ClusterMapFeaturesUseCase(),
-  computeWayfindingNavigation: ComputeWayfindingNavigationUseCase =
-    ComputeWayfindingNavigationUseCase(),
   private val selectionRepository: SelectionRepository,
-  private val navigationRepository: NavigationRepository,
   offlineMapRepository: OfflineMapRepository? = null,
 ) : ViewModel(viewModelScopeOn(dispatcher)), SurveyMapActions {
 
   private val uiStateBuilder =
     SurveyMapUiStateBuilder(
       clusterMapFeatures = clusterMapFeatures,
-      computeWayfindingNavigation = computeWayfindingNavigation,
       canSaveMapAreas =
         offlineMapRepository != null &&
           offlineMapRepository.regionMode != OfflineRegionMode.UNAVAILABLE,
@@ -106,7 +97,6 @@ class SurveyMapViewModel(
         session,
         selectionRepository.selection,
         locationRepository.location,
-        navigationRepository.target,
         uiStateBuilder::build,
       )
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapUiState())
@@ -122,26 +112,16 @@ class SurveyMapViewModel(
         }
       }
     }
-    viewModelScope.launch {
-      navigationRepository.target.collect { target ->
-        if (target != null) {
-          session.update {
-            it.recentered().copy(isEntityBottomSheetExpanded = false, isLayersSheetOpen = false)
-          }
-        }
-      }
-    }
   }
 
   private fun emit(event: SurveyMapEvent) {
     mutableEvents.tryEmit(event)
   }
 
-  /** Returns session state, selection, navigation, and device location to their defaults. */
+  /** Returns session state, selection, and device location to their defaults. */
   fun reset() {
     connectivityRepository.reset()
     selectionRepository.clear()
-    navigationRepository.clear()
     locationRepository.resetToDefaults()
     session.value = SurveyMapSession()
   }
@@ -350,7 +330,3 @@ class SurveyMapViewModel(
     selectionRepository.update { it.copy(selectedClusterId = refreshed?.id, entityId = null) }
   }
 }
-
-/** The distance and bearing a navigation notice shows, or nothing without a [vector]. */
-internal fun wayfindingNoticeBadge(vector: StraightLineVector?): UiText =
-  vector?.let(::wayfindingBadgeText) ?: UiText.Plain("")

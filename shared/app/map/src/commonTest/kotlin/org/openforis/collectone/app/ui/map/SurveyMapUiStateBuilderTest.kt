@@ -30,7 +30,6 @@ import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OfflineMapArea
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
-import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
 import org.openforis.collectone.map.LngLatBounds
 
 class SurveyMapUiStateBuilderTest {
@@ -39,7 +38,6 @@ class SurveyMapUiStateBuilderTest {
   private fun builder(canSaveMapAreas: Boolean = false) =
     SurveyMapUiStateBuilder(
       ClusterMapFeaturesUseCase(),
-      ComputeWayfindingNavigationUseCase(),
       canSaveMapAreas,
     )
 

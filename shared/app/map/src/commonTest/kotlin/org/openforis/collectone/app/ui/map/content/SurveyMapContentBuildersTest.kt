@@ -77,7 +77,6 @@ class SurveyMapContentBuildersTest {
         f.uiState,
         f.imageryUiState,
         pendingIds = emptySet(),
-        showNavigation = false,
       )
     val drawnIds =
       map.features(SurveyMapContent.ENTITY_SOURCE).mapNotNull { SurveyMapIds.entityIdOf(it.id) }
@@ -96,7 +95,7 @@ class SurveyMapContentBuildersTest {
   fun main_drawsTheSelectedFeatureLast_andEmphasized() {
     val f = MapViewModelFixture()
     f.viewModel.selectEntity(SEEDED_ENTITY_ID)
-    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
+    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet())
     val shapes =
       map.features(SurveyMapContent.ENTITY_SOURCE).filter {
         SurveyMapIds.entityIdOf(it.id) != null && !it.id.contains('#')
@@ -112,21 +111,19 @@ class SurveyMapContentBuildersTest {
   @Test
   fun main_withoutAHoveredFeature_drawsNoHoverFeatures() {
     val f = MapViewModelFixture()
-    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
+    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet())
     assertTrue(map.hoverFeatures().isEmpty())
   }
 
   @Test
   fun main_drawsTheHoveredFeatureAgainInTheOverlay_withoutTouchingTheEntities() {
     val f = MapViewModelFixture()
-    val plain =
-      SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
+    val plain = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet())
     val map =
       SurveyMapContent.main(
         f.uiState,
         f.imageryUiState,
         emptySet(),
-        showNavigation = false,
         hoveredEntityId = SEEDED_ENTITY_ID,
       )
 
@@ -156,7 +153,6 @@ class SurveyMapContentBuildersTest {
         f.uiState,
         f.imageryUiState,
         emptySet(),
-        showNavigation = false,
         hoveredEntityId = SEEDED_ENTITY_ID,
       )
     assertTrue(map.hoverFeatures().isEmpty())
@@ -166,7 +162,7 @@ class SurveyMapContentBuildersTest {
   fun main_whileClustering_drawsBalloonsInsteadOfFeatures() {
     val f = MapViewModelFixture()
     repeat(4) { f.viewModel.zoomOutMap() }
-    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
+    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet())
     assertTrue(map.features(SurveyMapContent.ENTITY_SOURCE).isEmpty())
     val balloons = map.markers.filterKeys { SurveyMapIds.clusterIdOf(it) != null }
     assertEquals(f.uiState.survey.mapFeatureClusters.size, balloons.size)
@@ -174,29 +170,10 @@ class SurveyMapContentBuildersTest {
   }
 
   @Test
-  fun main_withNavigation_drawsTheLineAndPill_andTheUsersBearing() {
-    val f = MapViewModelFixture()
-    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
-    f.wayfinding.startNavigationToEntity(SEEDED_ENTITY_ID)
-    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = true)
-    val overlayIds = map.features(SurveyMapContent.OVERLAY_SOURCE).map { it.id }
-    assertTrue("navigation-line" in overlayIds)
-    assertTrue("navigation-target" in overlayIds)
-    assertIs<SurveyMarker.NavigationPill>(map.markers[SurveyMapIds.NAVIGATION])
-    val user = assertIs<SurveyMarker.UserChip>(map.markers[SurveyMapIds.USER])
-    assertEquals(SurveyMarker.UserChipMode.NAVIGATING, user.mode)
-    assertTrue(user.bearing.isNotBlank())
-
-    val hidden =
-      SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
-    assertNull(hidden.markers[SurveyMapIds.NAVIGATION])
-  }
-
-  @Test
   fun main_showsAGpsChipWhenPanned() {
     val f = MapViewModelFixture()
     f.viewModel.panMap(0.1f, 0.1f)
-    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
+    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet())
     assertEquals(
       SurveyMarker.UserChip(SurveyMarker.UserChipMode.GPS),
       map.markers[SurveyMapIds.USER],
@@ -211,7 +188,6 @@ class SurveyMapContentBuildersTest {
         f.uiState,
         f.imageryUiState,
         setOf(SEEDED_ENTITY_ID),
-        showNavigation = false,
       )
     val label = map.markers.getValue(SurveyMapIds.entity(SEEDED_ENTITY_ID))
     assertTrue(
@@ -429,7 +405,7 @@ class SurveyMapContentBuildersTest {
   fun satelliteBasemap_isUsedForTheSatelliteType() {
     val f = MapViewModelFixture()
     f.imagery.selectBasemapType(BasemapType.SATELLITE)
-    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = false)
+    val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet())
     assertEquals(
       SurveyBasemaps.Satellite.styleUrl,
       (map.content.basemap as Basemap.MapboxStyle).styleUrl,

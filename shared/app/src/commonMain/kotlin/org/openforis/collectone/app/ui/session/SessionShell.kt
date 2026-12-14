@@ -43,9 +43,6 @@ interface SessionShell {
   /** A map feature was selected, so the map should be visible. */
   fun onMapShown() {}
 
-  /** Straight-line navigation started, so the survey map should be visible. */
-  fun onNavigationStarted() {}
-
   /** The `Uploads` screen was opened. */
   fun onUploadsOpened() {}
 

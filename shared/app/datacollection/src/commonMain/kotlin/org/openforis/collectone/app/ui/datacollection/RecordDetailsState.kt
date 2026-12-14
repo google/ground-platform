@@ -69,8 +69,8 @@ data class FormLauncher(val form: FormPreviewItem, val isEnabled: Boolean)
  *   submissions stored on the device are listed.
  * - [formLaunchers]: the forms the user can collect for [entity] on the current platform.
  * - [notice]: the active survey notice, shown under the [formLaunchers].
- * - [isNavigating] and [wayfinding]: straight-line navigation to [entity] and the distance and
- *   bearing to it (shown as a badge), `null` when it has no location.
+ * - [wayfinding]: the distance and bearing to [entity] (shown as a badge), `null` when it has no
+ *   location.
  * - [relatedRecords]: the records that property values of [entity] reference, by value.
  */
 data class EntityDetailsUiState(
@@ -84,7 +84,6 @@ data class EntityDetailsUiState(
   val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
   val formLaunchers: List<FormLauncher> = emptyList(),
   val notice: String? = null,
-  val isNavigating: Boolean = false,
   val wayfinding: StraightLineVector? = null,
   val pendingUploadCount: Int = 0,
   val uploadStatusCounts: UploadStatusCounts = UploadStatusCounts(),
@@ -165,8 +164,6 @@ interface EntityDetailsActions {
 
   /** Expands the web dashboard's bottom data table on the dataset with [datasetId]. */
   fun showDatasetInTable(datasetId: String)
-
-  fun toggleNavigationToEntity(entityId: String)
 
   /** Opens the `Uploads` screen filtered to the map feature with [entityId]. */
   fun openUploadsForEntity(entityId: String)

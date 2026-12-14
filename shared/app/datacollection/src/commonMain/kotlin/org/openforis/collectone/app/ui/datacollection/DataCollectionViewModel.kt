@@ -235,11 +235,6 @@ class DataCollectionViewModel(
     selectionRepository.update { it.copy(entityId = entityId, submissionId = null) }
   }
 
-  /** Follows straight-line navigation starting toward [submissionId]. */
-  fun onNavigationStarted(submissionId: String?) {
-    selectionRepository.update { it.copy(submissionId = submissionId) }
-  }
-
   // --- Selected record ---
 
   override fun selectSubmissionDetail(submissionId: String?) {

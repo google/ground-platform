@@ -24,7 +24,6 @@ import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnit
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collector_with_email
@@ -601,21 +600,6 @@ class MobileEntitiesTest {
       PEST_SUBMISSION,
       state.viewModels.dataCollection.uiState.value.selectedSubmission?.id,
     )
-  }
-
-  @Test
-  fun startNavigationToSubmission_navigatesToAStandaloneSubmission() {
-    state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
-    state.viewModels.surveyMapWayfinding.startNavigationToSubmission(EROSION_SUBMISSION)
-
-    val nav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertEquals(NavigationTargetKind.SUBMISSION, nav.targetKind)
-    assertEquals(EROSION_SUBMISSION, nav.targetId)
-    assertEquals(
-      EROSION_SUBMISSION,
-      state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
-    )
-    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test

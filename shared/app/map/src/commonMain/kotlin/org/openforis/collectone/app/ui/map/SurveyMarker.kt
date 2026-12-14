@@ -53,31 +53,14 @@ sealed interface SurveyMarker {
   /** [symbol] is empty for features without a marker symbol. */
   data class ClusterChip(val symbol: String, val color: Color, val count: Int)
 
-  /** Label under the user's location; [bearing] (e.g. `"319° NW"`) is set while navigating. */
-  data class UserChip(val mode: UserChipMode, val bearing: String = "") : SurveyMarker
+  /** Label under the user's location. */
+  data class UserChip(val mode: UserChipMode) : SurveyMarker
 
   /** What the [UserChip] says about the user's location. */
   enum class UserChipMode {
-    NAVIGATING,
     CENTERED,
     GPS,
   }
-
-  /**
-   * Distance and bearing ([text], e.g. `"495 m • 319° NW"`) halfway along the navigation line,
-   * marked as arrived when [hasArrived].
-   */
-  data class NavigationPill(val text: UiText, val hasArrived: Boolean = false) : SurveyMarker
-
-  /**
-   * Directional heading arrow rendered at the user's current location during straight-line
-   * navigation, rotated by [bearingDegrees] clockwise from north.
-   */
-  data class NavigationHeadingArrow(val bearingDegrees: Double) : SurveyMarker
-
-  /** High-contrast destination pin rendered on the target feature during navigation mode. */
-  data class NavigationDestinationPin(val title: String, val hasArrived: Boolean = false) :
-    SurveyMarker
 
   /**
    * The question title over a geometry answer of the form open in the web dashboard panel; tapping

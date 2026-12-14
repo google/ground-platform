@@ -24,10 +24,10 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.SurveyBottomSheetUiState
 import org.openforis.collectone.app.ui.map.SurveyMapActions
+import org.openforis.collectone.app.ui.map.SurveyMapGpsActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
-import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.mobile.ui.drawer.MobileDrawerActions
@@ -125,14 +125,14 @@ data class MainSurveyScreenUiState(
 )
 
 /**
- * All user intent handlers wired into [MainSurveyScreen] across the mobile shell, map, wayfinding,
- * imagery, data collection, record sharing, searchable list, entity details, and offline area
- * selection features.
+ * All user intent handlers wired into [MainSurveyScreen] across the mobile shell, map, device
+ * location, imagery, data collection, record sharing, searchable list, entity details, and offline
+ * area selection features.
  */
 data class MainSurveyScreenActions(
   val main: MainSurveyActions,
   val map: SurveyMapActions,
-  val wayfinding: SurveyMapWayfindingActions,
+  val gps: SurveyMapGpsActions,
   val mapImagery: SurveyMapImageryActions,
   val dataCollection: DataCollectionActions,
   val recordShare: RecordShareActions,

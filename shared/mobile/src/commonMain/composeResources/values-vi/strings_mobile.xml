@@ -183,22 +183,9 @@
   <string name="mobile_wayfinding_place">Dẫn đường đến địa điểm</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
   <string name="mobile_wayfinding_submission">Dẫn đường đến bài gửi</string>
-  <string name="mobile_compass_bearing_arrow">Mũi tên hướng la bàn</string>
-  <!-- Compass bearing to the target. %1$s: formatted bearing (e.g. "321° NW"). -->
-  <string name="mobile_bearing">Hướng %1$s</string>
-  <!-- Shown when the user is within 8 meters of the navigation target. -->
-  <string name="mobile_arrived">Đã đến (≤ 8 m)</string>
-  <!-- Estimated walking time. %1$d: number of minutes. -->
-  <plurals name="mobile_walk_minutes">
-    <item quantity="other">~%1$d phút đi bộ</item>
-  </plurals>
-  <string name="mobile_wayfinding_subtitle">Vectơ trắc địa theo đường thẳng từ vị trí GPS của bạn</string>
   <string name="mobile_walk_closer_content_description">Mô phỏng đi bộ lại gần mục tiêu</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
   <string name="mobile_walk_closer">Đi lại gần</string>
-  <string name="mobile_stop_navigation_content_description">Dừng dẫn đường theo đường thẳng</string>
-  <!-- Button that stops straight-line navigation. -->
-  <string name="mobile_stop">Dừng</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">Bản đồ nền</string>

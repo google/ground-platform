@@ -16,7 +16,6 @@ package org.openforis.collectone.app.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
-import org.openforis.collectone.app.domain.repository.NavigationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.app.ui.map.SurveyMapViewModel
@@ -35,19 +34,15 @@ val mapModule: Module = module {
       locationRepository = get(),
       connectivityRepository = get(),
       clusterMapFeatures = get(),
-      computeWayfindingNavigation = get(),
       selectionRepository = params.getOrNull<SelectionRepository>() ?: get(),
-      navigationRepository = params.getOrNull<NavigationRepository>() ?: get(),
       offlineMapRepository = getOrNull(),
     )
   }
-  viewModel { params ->
+  viewModel {
     SurveyMapWayfindingViewModel(
       surveyRepository = get(),
       settingsRepository = get(),
       locationRepository = get(),
-      selectionRepository = params.getOrNull<SelectionRepository>() ?: get(),
-      navigationRepository = params.getOrNull<NavigationRepository>() ?: get(),
       computeWayfindingNavigation = get(),
     )
   }

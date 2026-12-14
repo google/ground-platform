@@ -191,23 +191,9 @@
   <string name="mobile_wayfinding_place">Kuelekea mahali</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
   <string name="mobile_wayfinding_submission">Kuelekea wasilisho</string>
-  <string name="mobile_compass_bearing_arrow">Mshale wa uelekeo wa dira</string>
-  <!-- Compass bearing to the target. %1$s: formatted bearing (e.g. "321° NW"). -->
-  <string name="mobile_bearing">Uelekeo %1$s</string>
-  <!-- Shown when the user is within 8 meters of the navigation target. -->
-  <string name="mobile_arrived">Umefika (≤ 8 m)</string>
-  <!-- Estimated walking time. %1$d: number of minutes. -->
-  <plurals name="mobile_walk_minutes">
-    <item quantity="one">~dakika %1$d kwa miguu</item>
-    <item quantity="other">~dakika %1$d kwa miguu</item>
-  </plurals>
-  <string name="mobile_wayfinding_subtitle">Mstari wa moja kwa moja wa kijiodesia kutoka mahali pako pa GPS</string>
   <string name="mobile_walk_closer_content_description">Iga kutembea karibu na lengo</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
   <string name="mobile_walk_closer">Sogea karibu</string>
-  <string name="mobile_stop_navigation_content_description">Acha urambazaji wa mstari wa moja kwa moja</string>
-  <!-- Button that stops straight-line navigation. -->
-  <string name="mobile_stop">Acha</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">Ramani ya msingi</string>

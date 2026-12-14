@@ -154,7 +154,6 @@ class SurveyMapContentTest {
           uiState.copy(offline = uiState.offline.copy(isSelectingOfflineArea = selecting)),
           imagery,
           pendingIds = emptySet(),
-          showNavigation = false,
         )
         .overlayFeatures()
         .filter { it.properties[SurveyMapContent.PROP_KIND] == "saved-satellite" }
@@ -170,7 +169,7 @@ class SurveyMapContentTest {
       }
     assertTrue(points.isNotEmpty(), "sample survey should have point features")
 
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
 
     val expectedIds =
       points
@@ -196,7 +195,7 @@ class SurveyMapContentTest {
 
   @Test
   fun main_drawsFeaturesInTheirLayerColor_notTheirStatusColor() {
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     val entitiesById =
       state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.associateBy { it.id }
     val shapes =
@@ -244,7 +243,7 @@ class SurveyMapContentTest {
         .filter { it.layerId == layer.id }
         .map { it.id }
         .toSet()
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     val pins =
       map.entityFeatures().filter {
         it.properties[SurveyMapContent.PROP_KIND] == SurveyMapContent.KIND_POINT &&
@@ -256,7 +255,7 @@ class SurveyMapContentTest {
 
   @Test
   fun main_labelsUseTheLayerColor() {
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     val entitiesById =
       state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.associateBy { it.id }
     map.markers.forEach { (id, marker) ->
@@ -294,7 +293,7 @@ class SurveyMapContentTest {
 
   @Test
   fun main_chipsShowStatusInTheStatusColorOnTheLayerColor() {
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     val badges =
       map.markers.values.mapNotNull {
         when (it) {
@@ -332,7 +331,7 @@ class SurveyMapContentTest {
 
   @Test
   fun main_drawsEveryVisibleEntityWithGeometry() {
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     val drawn = map.entityFeatures().mapNotNull { SurveyMapIds.entityIdOf(it.id) }.toSet()
     val expected =
       state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
@@ -351,7 +350,7 @@ class SurveyMapContentTest {
       }
     state.viewModels.surveyMap.selectEntity(target.id)
 
-    val features = state.viewModels.mainSurveyMap(showNavigation = true).entityFeatures()
+    val features = state.viewModels.mainSurveyMap().entityFeatures()
     val polygons = features.filter {
       it.properties[SurveyMapContent.PROP_KIND] == SurveyMapContent.KIND_POLYGON
     }
@@ -362,7 +361,7 @@ class SurveyMapContentTest {
 
   @Test
   fun main_onlyFeatureLabelsHideOnCollision() {
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
     val (labels, others) = map.content.markers.partition { SurveyMapIds.entityIdOf(it.id) != null }
     assertTrue(labels.isNotEmpty())
     assertTrue(labels.all { it.collides })
@@ -371,7 +370,7 @@ class SurveyMapContentTest {
 
   @Test
   fun main_showsUserChip() {
-    val map = state.viewModels.mainSurveyMap(showNavigation = true)
+    val map = state.viewModels.mainSurveyMap()
 
     assertTrue(map.markers[SurveyMapIds.USER] is SurveyMarker.UserChip)
     assertEquals(map.markers.keys, map.content.markers.map { it.id }.toSet())
@@ -455,7 +454,7 @@ class SurveyMapContentTest {
   fun build_isValidMapContentForEveryForm() {
     val maps =
       listOf(
-        state.viewModels.mainSurveyMap(showNavigation = false),
+        state.viewModels.mainSurveyMap(),
         SurveyMapContent.geoPointForm(
           uiState = state.viewModels.surveyMap.uiState.value,
           imagery = state.viewModels.surveyMapImagery.uiState.value,

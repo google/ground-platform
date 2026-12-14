@@ -16,24 +16,19 @@ package org.openforis.collectone.app.ui.map
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapFeatureCluster
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.domain.model.toClusterFeatures
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
-import org.openforis.collectone.app.domain.repository.NavigationTargetState
 import org.openforis.collectone.app.domain.repository.SelectionState
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
-import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
-import org.openforis.collectone.app.domain.usecase.WayfindingOrigin
 
 /**
- * Derives [SurveyMapUiState] from [SurveyMapData], [SurveyMapSession], [SelectionState],
- * [DeviceLocationSnapshot], and [NavigationTargetState], memoizing clusters across pans.
+ * Derives [SurveyMapUiState] from [SurveyMapData], [SurveyMapSession], [SelectionState], and
+ * [DeviceLocationSnapshot], memoizing clusters across pans.
  *
  * @param canSaveMapAreas whether this device can save map areas; fixed for the ViewModel's life.
  */
 internal class SurveyMapUiStateBuilder(
   private val clusterMapFeatures: ClusterMapFeaturesUseCase,
-  private val computeWayfindingNavigation: ComputeWayfindingNavigationUseCase,
   private val canSaveMapAreas: Boolean,
 ) {
   private var cachedClustersKey: String = ""
@@ -44,7 +39,6 @@ internal class SurveyMapUiStateBuilder(
     session: SurveyMapSession,
     selection: SelectionState = SelectionState(),
     location: DeviceLocationSnapshot = DeviceLocationSnapshot(),
-    navigationTarget: NavigationTargetState? = null,
   ): SurveyMapUiState {
     val organizations = data.organizations
     val surveyOrganization =
@@ -64,12 +58,6 @@ internal class SurveyMapUiStateBuilder(
           isEntityBottomSheetExpanded = session.isEntityBottomSheetExpanded,
           selectedClusterId = selection.selectedClusterId,
           isOnline = data.isOnline,
-        ),
-      wayfinding =
-        SurveyMapWayfindingState(
-          navigationTargetKind = navigationTarget?.kind,
-          navigationTargetId = navigationTarget?.targetId,
-          activeNavigation = activeNavigation(data, location, navigationTarget),
         ),
     )
   }
@@ -166,30 +154,5 @@ internal class SurveyMapUiStateBuilder(
     cachedClustersKey = key
     cachedClustersResult = computed
     return computed
-  }
-
-  /** The navigation line to [navigationTarget], or `null` when not navigating or unresolved. */
-  fun activeNavigation(
-    data: SurveyMapData,
-    location: DeviceLocationSnapshot,
-    navigationTarget: NavigationTargetState?,
-  ): StraightLineNavigationState? {
-    if (!location.hasLocation) return null
-    return computeWayfindingNavigation.resolveActiveNavigationState(
-      navigationTargetKind = navigationTarget?.kind,
-      navigationTargetId = navigationTarget?.targetId,
-      origin =
-        WayfindingOrigin(
-          hasLocation = location.hasLocation,
-          latLng = location.latLngOrNull(),
-          normalizedX = location.normalizedX,
-          normalizedY = location.normalizedY,
-          anchor = data.anchor,
-          unitSystem = data.unitSystem,
-        ),
-      entities = data.entities,
-      allSubmissions = data.allSubmissions,
-      submissionGeometries = data.submissionGeometries,
-    )
   }
 }

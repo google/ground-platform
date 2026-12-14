@@ -104,7 +104,7 @@ private fun selectTapped(
   val entityId = tappedId?.let(SurveyMapIds::entityIdOf)
   val clusterId = tappedId?.let(SurveyMapIds::clusterIdOf)
   when {
-    tappedId == SurveyMapIds.USER || tappedId == SurveyMapIds.NAVIGATION -> {}
+    tappedId == SurveyMapIds.USER -> {}
     clusterId != null -> {
       actions.selectCluster(clusterId)
     }

@@ -204,23 +204,9 @@
   <string name="mobile_wayfinding_place">Place wayfinding</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
   <string name="mobile_wayfinding_submission">Submission wayfinding</string>
-  <string name="mobile_compass_bearing_arrow">Compass Bearing Arrow</string>
-  <!-- Compass bearing to the target. %1$s: formatted bearing (e.g. "321° NW"). -->
-  <string name="mobile_bearing">Bearing %1$s</string>
-  <!-- Shown when the user is within 8 meters of the navigation target. -->
-  <string name="mobile_arrived">Arrived (≤ 8 m)</string>
-  <!-- Estimated walking time. %1$d: number of minutes. -->
-  <plurals name="mobile_walk_minutes">
-    <item quantity="one">~%1$d min walk</item>
-    <item quantity="other">~%1$d min walk</item>
-  </plurals>
-  <string name="mobile_wayfinding_subtitle">Straight-line geodesic vector from your GPS location</string>
   <string name="mobile_walk_closer_content_description">Simulate walking closer to target</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
   <string name="mobile_walk_closer">Walk closer</string>
-  <string name="mobile_stop_navigation_content_description">Stop Straight-Line Navigation</string>
-  <!-- Button that stops straight-line navigation. -->
-  <string name="mobile_stop">End</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">Basemap</string>

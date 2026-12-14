@@ -25,9 +25,6 @@ import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MapClusterFeatureItem
 import org.openforis.collectone.app.domain.model.MapFeatureKind
-import org.openforis.collectone.app.domain.model.MeasurementUnit
-import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.geometryType
 import org.openforis.collectone.app.domain.model.groupClusterFeaturesByMarkerSymbol
 import org.openforis.collectone.app.domain.model.toClusterFeatures
@@ -36,11 +33,9 @@ import org.openforis.collectone.app.resources.app_map_features_count
 import org.openforis.collectone.app.ui.map.EntityGeometry
 import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
-import org.openforis.collectone.app.ui.map.SurveyMarker
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.mainSurveyMap
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.app.ui.text.wayfindingBadgeText
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
@@ -233,91 +228,10 @@ class MobileSurveyMapTest {
   }
 
   @Test
-  fun straightLineNavigation_toEntityAndSubmission_computesBearingDistanceAndStepsUser() {
+  fun submissionGeometryFields_haveDistanceAndBearingBadges() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
-
-    val initialDist = assertEntityNavigationAndUnits(state)
-    assertStepUserToArrival(state, initialDist)
-    assertSubmissionNavigationAndStop(state)
-    assertSubmissionGeometryFieldBadges(state)
-  }
-
-  private fun assertEntityNavigationAndUnits(state: MobileAppState): Int {
-    val entityId = "00000007-640e-5ed7-9874-4d6b6717f21d"
-    state.viewModels.surveyMapWayfinding.startNavigationToEntity(entityId)
-    val entityNav =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertEquals(NavigationTargetKind.ENTITY, entityNav.targetKind)
-    assertEquals(entityId, entityNav.targetId)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isNavigatingToEntity(entityId))
-    assertFalse(state.viewModels.surveyMap.uiState.value.isNavigatingToSubmission("sub-nyr-104-a"))
-    assertTrue(entityNav.vector.distanceMeters > 0)
-    assertTrue(entityNav.vector.bearingDegrees in 0..359)
-    assertTrue(
-      entityNav.vector.distance.unit in setOf(MeasurementUnit.METER, MeasurementUnit.KILOMETER)
-    )
-
-    val entityNavMap = state.viewModels.mainSurveyMap(showNavigation = true)
-    assertTrue(
-      entityNavMap.overlayIds().containsAll(listOf("navigation-line", "navigation-target"))
-    )
-    val navPill = entityNavMap.markers[SurveyMapIds.NAVIGATION] as SurveyMarker.NavigationPill
-    assertEquals(wayfindingBadgeText(entityNav.vector), navPill.text)
-
-    state.viewModels.settings.updateMeasurementUnits(MeasurementUnitSystem.IMPERIAL)
-    val imperialNav =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertTrue(
-      imperialNav.vector.distance.unit in setOf(MeasurementUnit.FOOT, MeasurementUnit.MILE),
-      "Expected an Imperial distance but got: ${imperialNav.vector.distance}",
-    )
-    state.viewModels.settings.updateMeasurementUnits(MeasurementUnitSystem.METRIC)
-    return entityNav.vector.distanceMeters
-  }
-
-  private fun assertStepUserToArrival(state: MobileAppState, initialDist: Int) {
-    state.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget(stepFraction = 0.5f)
-    val closerNav =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertTrue(closerNav.vector.distanceMeters < initialDist)
-
-    repeat(10) {
-      state.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget(stepFraction = 0.5f)
-    }
-    val arrivedNav =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertTrue(arrivedNav.vector.isArrived)
-    assertEquals(0, arrivedNav.vector.estimatedWalkMinutes)
-  }
-
-  private fun assertSubmissionNavigationAndStop(state: MobileAppState) {
-    val subId = "00000026-cca2-5594-b83f-02266f40048e"
-    state.viewModels.surveyMapWayfinding.startNavigationToSubmission(subId)
-    val subNav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    assertEquals(NavigationTargetKind.SUBMISSION, subNav.targetKind)
-    assertEquals(subId, subNav.targetId)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isNavigatingToSubmission(subId))
-    assertFalse(
-      state.viewModels.surveyMap.uiState.value.isNavigatingToEntity(
-        "00000007-640e-5ed7-9874-4d6b6717f21d"
-      )
-    )
-    assertNotNull(state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmission(subId))
-    assertTrue(
-      "navigation-line" in state.viewModels.mainSurveyMap(showNavigation = true).overlayIds()
-    )
-
-    state.viewModels.surveyMapWayfinding.stopNavigation()
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    val stoppedMap = state.viewModels.mainSurveyMap(showNavigation = true)
-    assertFalse("navigation-line" in stoppedMap.overlayIds())
-    assertFalse(SurveyMapIds.NAVIGATION in stoppedMap.markers)
-  }
-
-  private fun assertSubmissionGeometryFieldBadges(state: MobileAppState) {
     val wave3Sub =
       assertNotNull(
         state.viewModels.dataCollection.uiState.value.allSubmissions.firstOrNull {
@@ -330,12 +244,6 @@ class MobileSurveyMapTest {
       )
     val nonGeomField =
       assertNotNull(wave3Sub.fields.firstOrNull { it.questionName == "surviving_saplings_count" })
-    assertTrue(
-      state.viewModels.surveyMapWayfinding.isSubmissionFieldGeometry(wave3Sub.id, geomField)
-    )
-    assertFalse(
-      state.viewModels.surveyMapWayfinding.isSubmissionFieldGeometry(wave3Sub.id, nonGeomField)
-    )
     assertNotNull(
       state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmissionField(
         wave3Sub.id,
@@ -460,7 +368,7 @@ class MobileSurveyMapTest {
     )
     assertEquals(listOf(2, 2, 1), allCluster.entityFeatureStatusChipGroups.map { it.count })
 
-    val clusteredMap = state.viewModels.mainSurveyMap(showNavigation = true)
+    val clusteredMap = state.viewModels.mainSurveyMap()
     assertTrue(clusteredMap.entityFeatures().isEmpty())
     assertTrue(clusteredMap.markers.keys.none { SurveyMapIds.entityIdOf(it) != null })
 
@@ -479,7 +387,7 @@ class MobileSurveyMapTest {
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
     assertNull(state.viewModels.surveyMap.uiState.value.selection.selectedClusterId)
-    val unclusteredMap = state.viewModels.mainSurveyMap(showNavigation = true)
+    val unclusteredMap = state.viewModels.mainSurveyMap()
     assertTrue(unclusteredMap.markers.keys.none { SurveyMapIds.clusterIdOf(it) != null })
     assertTrue(unclusteredMap.entityFeatures().isNotEmpty())
   }
@@ -532,8 +440,7 @@ class MobileSurveyMapTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     val pendingIds = state.viewModels.uploads.uiState.value.pendingUploadEntityIds
-    val features =
-      state.viewModels.mainSurveyMap(showNavigation = true).entityFeatures().associateBy { it.id }
+    val features = state.viewModels.mainSurveyMap().entityFeatures().associateBy { it.id }
 
     val entities = state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
     // The old logic keyed off the ○ workflow status, so these would have been drawn as synced.
@@ -552,9 +459,6 @@ class MobileSurveyMapTest {
 
   private fun SurveyMap.entityFeatures() =
     content.sources.first { it.id == SurveyMapContent.ENTITY_SOURCE }.features
-
-  private fun SurveyMap.overlayIds() =
-    content.sources.first { it.id == SurveyMapContent.OVERLAY_SOURCE }.features.map { it.id }
 
   @Test
   fun surveyMapIds_formGeometryIdsRoundTrip_andDontCollideWithOtherIds() {

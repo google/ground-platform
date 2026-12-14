@@ -49,12 +49,11 @@ class WebAppStateMapDrawingTest {
   private fun SurveyMap.overlayIds() =
     content.sources.first { it.id == SurveyMapContent.OVERLAY_SOURCE }.features.map { it.id }
 
-  private fun WebAppState.mainSurveyMap(showNavigation: Boolean): SurveyMap =
+  private fun WebAppState.mainSurveyMap(): SurveyMap =
     SurveyMapContent.main(
       uiState = viewModels.surveyMap.uiState.value,
       imagery = viewModels.surveyMapImagery.uiState.value,
       pendingIds = viewModels.uploads.uiState.value.pendingUploadEntityIds,
-      showNavigation = showNavigation,
       draftGeometry = formMap.draftGeometry,
       formGeometries =
         formMap.formGeometries(
@@ -178,7 +177,7 @@ class WebAppStateMapDrawingTest {
     fun click(latitude: Double, longitude: Double) =
       state.formMap.addDrawingVertex(LatLng(latitude, longitude))
 
-    fun overlayIds() = state.mainSurveyMap(showNavigation = false).overlayIds()
+    fun overlayIds() = state.mainSurveyMap().overlayIds()
   }
 
   private fun kindOf(features: List<MapFeature>, id: String) =
@@ -370,7 +369,7 @@ class WebAppStateMapDrawingTest {
 
   private fun assertFormGeometriesOnMainMap(state: WebAppState, polygonTitle: String) {
     // The main map shows them as form-geometry features (above entities) with a title label.
-    val map = state.mainSurveyMap(showNavigation = false)
+    val map = state.mainSurveyMap()
     val overlay =
       map.content.sources
         .first { it.id == SurveyMapContent.OVERLAY_SOURCE }

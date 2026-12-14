@@ -20,14 +20,11 @@ import app.cash.turbine.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.InMemoryNavigationRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
@@ -38,17 +35,13 @@ import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.DataSize
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.LocationLockState
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.OfflineAreaName
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.app.domain.usecase.ComputeWayfindingNavigationUseCase
-import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_map_navigation_started
 import org.openforis.collectone.app.testing.FakeOfflineMapRepository
-import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.map.LngLatBounds
 
 /**
@@ -63,9 +56,7 @@ class SurveyMapViewModelTest {
     val surveyRepository = SurveyRepositoryImpl(store)
     val locationRepository = LocationRepositoryImpl()
     val selectionRepository = InMemorySelectionRepository()
-    val navigationRepository = InMemoryNavigationRepository()
     private val settingsRepository = SettingsRepositoryImpl(store)
-    private val computeWayfinding = ComputeWayfindingNavigationUseCase()
     val viewModel =
       SurveyMapViewModel(
         surveyRepository = surveyRepository,
@@ -74,9 +65,7 @@ class SurveyMapViewModelTest {
         locationRepository = locationRepository,
         connectivityRepository = ConnectivityRepository(),
         clusterMapFeatures = ClusterMapFeaturesUseCase(),
-        computeWayfindingNavigation = computeWayfinding,
         selectionRepository = selectionRepository,
-        navigationRepository = navigationRepository,
         offlineMapRepository = offlineMaps,
       )
     val wayfinding =
@@ -84,9 +73,7 @@ class SurveyMapViewModelTest {
         surveyRepository = surveyRepository,
         settingsRepository = settingsRepository,
         locationRepository = locationRepository,
-        selectionRepository = selectionRepository,
-        navigationRepository = navigationRepository,
-        computeWayfindingNavigation = computeWayfinding,
+        computeWayfindingNavigation = ComputeWayfindingNavigationUseCase(),
       )
     val imagery =
       SurveyMapImageryViewModel(
@@ -355,53 +342,6 @@ class SurveyMapViewModelTest {
 
     assertFalse(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
     assertFalse(f.uiState.visibleLayerIds.contains("layer-water-points"))
-  }
-
-  @Test
-  fun navigationToAFeatureOnAHiddenLayer_showsItsLayerAgain() = runTest {
-    val f = Fixture()
-    f.viewModel.toggleLayerVisibility("layer-coffee-parcels")
-    assertFalse(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
-
-    f.wayfinding.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
-
-    assertTrue(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
-    val stored = runNow { f.surveyRepository.getMapLayers() }
-    assertTrue(stored.first { it.id == "layer-coffee-parcels" }.isVisible)
-    assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selection.selectedEntityId)
-  }
-
-  @Test
-  fun navigationToEntity_startsStopsAndStepsTheUser() = runTest {
-    val f = Fixture()
-    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
-    f.wayfinding.events.test {
-      f.viewModel.panMap(0.2f, 0.2f)
-      f.wayfinding.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
-
-      val nav = assertNotNull(f.uiState.wayfinding.activeNavigation)
-      assertEquals(NavigationTargetKind.ENTITY, nav.targetKind)
-      assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", nav.targetId)
-      assertTrue(f.uiState.isNavigatingToEntity("00000007-640e-5ed7-9874-4d6b6717f21d"))
-      assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selection.selectedEntityId)
-      assertTrue(f.uiState.camera.isCameraFollowingUser)
-      val started = assertIs<SurveyMapEvent.NavigationStarted>(expectMostRecentItem())
-      assertNull(started.submissionId)
-      assertEquals(
-        Res.string.app_map_navigation_started,
-        assertIs<UiText.Resource>(started.notice).resource,
-      )
-
-      val distanceBefore = nav.vector.distanceMeters
-      f.wayfinding.stepUserTowardNavigationTarget()
-      val after = assertNotNull(f.uiState.wayfinding.activeNavigation)
-      assertTrue(after.vector.distanceMeters < distanceBefore)
-
-      f.wayfinding.toggleNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
-      assertNull(f.uiState.wayfinding.activeNavigation)
-      assertNull(f.uiState.wayfinding.navigationTargetKind)
-      assertEquals(SurveyMapEvent.NavigationStopped, expectMostRecentItem())
-    }
   }
 
   @Test

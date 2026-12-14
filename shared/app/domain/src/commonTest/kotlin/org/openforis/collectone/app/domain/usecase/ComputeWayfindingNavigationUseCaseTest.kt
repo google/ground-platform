@@ -24,7 +24,6 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnit
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.map.LatLng
 
@@ -35,10 +34,8 @@ class ComputeWayfindingNavigationUseCaseTest {
   fun invoke_formatsImperialDistance() {
     val vectorImperial =
       useCase(
-        fromNormalizedX = 0.20f,
-        fromNormalizedY = 0.20f,
-        targetNormalizedX = 0.50f,
-        targetNormalizedY = 0.50f,
+        from = anchor.toLatLng(0.20, 0.20),
+        to = anchor.toLatLng(0.50, 0.50),
         unitSystem = MeasurementUnitSystem.IMPERIAL,
       )
     assertTrue(vectorImperial.distance.unit in setOf(MeasurementUnit.FOOT, MeasurementUnit.MILE))
@@ -50,10 +47,8 @@ class ComputeWayfindingNavigationUseCaseTest {
     unitSystem: MeasurementUnitSystem,
   ): Measurement =
     useCase(
-        fromNormalizedX = 0f,
-        fromNormalizedY = 0f,
-        targetNormalizedX = targetNormalizedX,
-        targetNormalizedY = targetNormalizedY,
+        from = anchor.toLatLng(0.0, 0.0),
+        to = anchor.toLatLng(targetNormalizedX.toDouble(), targetNormalizedY.toDouble()),
         unitSystem = unitSystem,
       )
       .distance
@@ -105,34 +100,6 @@ class ComputeWayfindingNavigationUseCaseTest {
     )
     assertEquals(90, vector.bearingDegrees)
     assertEquals("E", vector.cardinalDirection)
-  }
-
-  @Test
-  fun resolveActiveNavigationState_resolvesTargetEntityVector() = runNow {
-    val surveyRepo = SurveyRepositoryImpl(seededStore())
-    val entities = surveyRepo.getEntities()
-    val navState =
-      useCase.resolveActiveNavigationState(
-        navigationTargetKind = NavigationTargetKind.ENTITY,
-        navigationTargetId = entities.first().id,
-        origin = origin(),
-        entities = entities,
-        allSubmissions = emptyList(),
-        submissionGeometries = emptyList(),
-      )
-    assertNotNull(navState)
-    assertEquals(NavigationTargetKind.ENTITY, navState.targetKind)
-
-    val noLocationState =
-      useCase.resolveActiveNavigationState(
-        navigationTargetKind = NavigationTargetKind.ENTITY,
-        navigationTargetId = entities.first().id,
-        origin = origin(hasLocation = false),
-        entities = entities,
-        allSubmissions = emptyList(),
-        submissionGeometries = emptyList(),
-      )
-    assertNull(noLocationState)
   }
 
   private val anchor = SurveyMapAnchor.DEFAULT

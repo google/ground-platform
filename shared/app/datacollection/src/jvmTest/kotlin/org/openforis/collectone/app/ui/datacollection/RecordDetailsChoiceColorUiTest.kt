@@ -35,8 +35,6 @@ class RecordDetailsChoiceColorUiTest {
 
       override fun showDatasetInTable(datasetId: String) = Unit
 
-      override fun toggleNavigationToEntity(entityId: String) = Unit
-
       override fun openUploadsForEntity(entityId: String) = Unit
 
       override fun showEntitySubmissions() = Unit

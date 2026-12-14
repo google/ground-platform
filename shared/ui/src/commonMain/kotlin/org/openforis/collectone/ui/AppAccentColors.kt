@@ -36,7 +36,6 @@ object AppAccentColors {
   val MapOverlaySurface = Color(0xFF0A1F16)
   val MapShadow = Color(0xFF091812)
   val MapInk = Color(0xFF0E2219)
-  val MapNavigationDark = Color(0xFF071812)
   val MapLabelHaloDark = Color(0xFF0A1912)
   val MapLabelTextLight = Color(0xFFF5F7F6)
 
@@ -51,8 +50,6 @@ object AppAccentColors {
   val MapDraftAmber = Color(0xFFFF8F00)
   val MapDraftCream = Color(0xFFFFF3E0)
   val MapDraftInkBrown = Color(0xFF4E2600)
-  val MapNavigationCyan = Color(0xFF00E5FF)
-  val MapNavigationTextCyan = Color(0xFFE0F7FA)
   val MapGpsHaloBlue = Color(0xFF42A5F5)
   val MapGpsRingBlue = Color(0xFF64B5F6)
   val MapGpsDotBlue = Color(0xFF1E88E5)

@@ -183,22 +183,9 @@
   <string name="mobile_wayfinding_place">នាំផ្លូវទៅទីកន្លែង</string>
   <!-- Navigation target type pill when navigating to a form submission. -->
   <string name="mobile_wayfinding_submission">នាំផ្លូវទៅការដាក់ស្នើ</string>
-  <string name="mobile_compass_bearing_arrow">ព្រួញទិសត្រីវិស័យ</string>
-  <!-- Compass bearing to the target. %1$s: formatted bearing (e.g. "321° NW"). -->
-  <string name="mobile_bearing">ទិស %1$s</string>
-  <!-- Shown when the user is within 8 meters of the navigation target. -->
-  <string name="mobile_arrived">បានមកដល់ (≤ 8 m)</string>
-  <!-- Estimated walking time. %1$d: number of minutes. -->
-  <plurals name="mobile_walk_minutes">
-    <item quantity="other">ដើរ ~%1$d នាទី</item>
-  </plurals>
-  <string name="mobile_wayfinding_subtitle">វ៉ិចទ័រភូមិសាស្ត្របន្ទាត់ត្រង់ពីទីតាំង GPS របស់អ្នក</string>
   <string name="mobile_walk_closer_content_description">ក្លែងធ្វើការដើរកាន់តែជិតគោលដៅ</string>
   <!-- Demo button that simulates walking closer to the navigation target. -->
   <string name="mobile_walk_closer">ដើរកាន់តែជិត</string>
-  <string name="mobile_stop_navigation_content_description">ឈប់ការនាំផ្លូវបន្ទាត់ត្រង់</string>
-  <!-- Button that stops straight-line navigation. -->
-  <string name="mobile_stop">ឈប់</string>
 
   <!-- Main survey screen: basemap / layers sheet -->
   <string name="mobile_basemap_title">ផែនទីមូលដ្ឋាន</string>

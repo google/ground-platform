@@ -32,7 +32,7 @@ Domain models represent the canonical Collect One vocabulary (Surveys, Forms, Ma
   - `SurveyOutcomePrompt.kt`: When to ask "What happened with this data?" again (90 days after closing or the last "Not yet"), the outcome chips' "Not yet" exclusivity, and an ISO 8601 UTC parser.
   - `OrganizationModels.kt`: `OrganizationItem`, `OrganizationMember`, `OrganizationRole`, `OrganizationType` (optional profile type with sentence-case labels), and `ImagerySourceItem`.
   - `Countries.kt`: `Country` and the static ISO 3166-1 alpha-2 list (`Countries.all`, 249 codes with English names) used for an organization's optional country, with code lookup/validation and accent-insensitive name-or-code search for the country picker.
-  - `AuthModels.kt`, `SettingsModels.kt`, `LocationModels.kt`, `PlaceModels.kt`, `NavigationModels.kt`, `MapClusterModels.kt`: User profiles, app preferences, GNSS fixes, geocoded places, wayfinding metrics, and map cluster structures.
+  - `AuthModels.kt`, `SettingsModels.kt`, `LocationModels.kt`, `PlaceModels.kt`, `StraightLineVector.kt`, `MapClusterModels.kt`: User profiles, app preferences, GNSS fixes, geocoded places, distance and bearing to map features, and map cluster structures.
 - **Survey & Form Editor Domain (`editor/`)**:
   - `SurveyEditorDraft.kt`, `SurveyEditorModels.kt`, `EditorForm.kt`, `EditorQuestion.kt`, `FormSaveToModels.kt` & `SaveToRules.kt`: Authoring models for survey details, forms, questions, save-to bindings and status rules, datasets, sampling designs, and sharing rules.
   - `EditorFormTemplates.kt`: The templates for new Forms.
