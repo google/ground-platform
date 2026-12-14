@@ -477,7 +477,7 @@ class WorkbenchStateTest {
   @Test
   fun buildActionUrls_pointToGithubWorkflowsForWipBaobab() {
     assertEquals(
-      "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fbaobab",
+      "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fc1-mvp",
       ANDROID_APK_BUILDS_URL,
     )
   }

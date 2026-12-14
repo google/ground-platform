@@ -13,7 +13,7 @@
 # limitations under the License.
 
 # Builds an Android APK (default: `internal` variant signed with the debug key
-# for sideloading onto test devices) on merges to wip/baobab, on `android-apk-*`
+# for sideloading onto test devices) on merges to wip/c1-mvp, on `android-apk-*`
 # tags, or on demand, and uploads it as a GitHub Actions workflow artifact.
 name: Android APK
 
@@ -39,7 +39,7 @@ on:
         default: ""
   push:
     branches:
-      - wip/baobab
+      - wip/c1-mvp
     tags:
       - "android-apk-*"
     paths:

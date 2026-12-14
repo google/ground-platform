@@ -42,7 +42,6 @@ import org.openforis.collectone.app.client.storage.BrowserSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.attachments.InMemorySubmissionAttachmentRepository
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
-import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.domain.model.resolveWebEnvironment
 import org.openforis.collectone.app.logging.BrowserCrashReporter
 import org.openforis.collectone.app.logging.configureAppLogging
@@ -102,16 +101,12 @@ fun main() {
   val authClient = defaultAuthClient()
   MainScope().launch {
     authClient.awaitInitialState()
-    mount(container, authClient, environment)
+    mount(container, authClient)
   }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-private fun mount(
-  container: org.w3c.dom.Element,
-  authClient: AuthClient,
-  environment: AppEnvironment,
-) {
+private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
   val showChrome =
     shouldShowWorkbenchChrome(
       search = window.location.search,

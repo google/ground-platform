@@ -17,7 +17,7 @@
 # on every push to a draft:
 #   - on pull requests that are not drafts (opened, pushed to, reopened, or marked ready for review);
 #   - on draft pull requests labeled `run-goldens` (when labeled, and on every push while labeled);
-#   - on pushes to c1 or wip/baobab;
+#   - on pushes to c1 or wip/c1-mvp;
 #   - on demand, from the Actions tab (workflow_dispatch).
 # The JVM golden-screenshot tests run with the unit tests in check.yml, drafts included.
 name: Goldens
@@ -26,7 +26,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
   push:
-    branches: [c1, wip/baobab]
+    branches: [c1, wip/c1-mvp]
   workflow_dispatch:
 
 permissions:
@@ -50,9 +50,9 @@ jobs:
           persist-credentials: false
 
       - name: Require e2eTests on full-tree branches
-        if: ${{ hashFiles('e2eTests/package.json') == '' && (github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab') }}
+        if: ${{ hashFiles('e2eTests/package.json') == '' && (github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
         run: |
-          echo "::error::Expected e2eTests/package.json is missing on wip/baobab; refusing to silently skip golden-screenshot tests."
+          echo "::error::Expected e2eTests/package.json is missing on wip/c1-mvp; refusing to silently skip golden-screenshot tests."
           exit 1
 
       # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. The runner

@@ -32,7 +32,6 @@ import org.openforis.collectone.app.data.datasource.local.session.webConsoleSign
 import org.openforis.collectone.app.di.AppConfig
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
-import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.domain.model.resolveMobileRedirectUrl
 import org.openforis.collectone.app.domain.model.resolveWebEnvironment
 import org.openforis.collectone.app.logging.BrowserCrashReporter
@@ -111,16 +110,12 @@ fun main() {
   val authClient = defaultAuthClient()
   MainScope().launch {
     authClient.awaitInitialState()
-    mount(container, authClient, environment)
+    mount(container, authClient)
   }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-private fun mount(
-  container: org.w3c.dom.Element,
-  authClient: AuthClient,
-  environment: AppEnvironment,
-) {
+private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
   ComposeViewport(container) {
     // Without a configured user data service, shows setup instructions instead of the console.
     RequireUserDataService { serviceUrl ->

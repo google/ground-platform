@@ -508,8 +508,6 @@ class FormEditorEditRulesTest {
 
   private val farmers = dataset("farmers")
 
-  private val plots = dataset("plots", isMapLayer = true)
-
   @Test
   fun setIdSource_question_keepsTheQuestionAndPropertyAlreadyChosen() {
     val vm =

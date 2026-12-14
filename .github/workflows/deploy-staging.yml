@@ -14,13 +14,13 @@
 
 # Builds and deploys the Collect One staging backend (Cloud Run), web console
 # (Wasm on Firebase Hosting), and mobile web workbench (Wasm on Firebase
-# Hosting) on merges to wip/baobab or on manual workflow_dispatch.
+# Hosting) on merges to wip/c1-mvp or on manual workflow_dispatch.
 name: Deploy Staging
 
 on:
   push:
     branches:
-      - wip/baobab
+      - wip/c1-mvp
   workflow_dispatch:
     inputs:
       deploy_server:

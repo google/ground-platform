@@ -15,7 +15,6 @@
 
 package org.openforis.collectone.app.ui.dashboard
 
-import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -133,15 +132,6 @@ class DashboardExportTest {
     val logged = recorded()
     assertEquals(listOf(3, 1), logged.map { it.featureCount })
     assertTrue(logged.all { it.type == ImpactEventType.EXPORT && it.exportProfileId == null })
-  }
-
-  private fun decodeSharedFormsJson(kmlContent: String): String {
-    val encoded =
-      Regex("""var sharedForms = "([^"]*)";""").find(kmlContent)?.groupValues?.get(1).orEmpty()
-    if (encoded.isEmpty()) return ""
-    return Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
-      .decode(encoded)
-      .decodeToString()
   }
 
   @Test

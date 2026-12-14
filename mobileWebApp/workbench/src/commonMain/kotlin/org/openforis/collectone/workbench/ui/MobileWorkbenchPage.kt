@@ -158,9 +158,9 @@ private fun MobileWorkbenchContent(state: WorkbenchState) {
   }
 }
 
-/** GitHub Actions runs page for Android APK builds on `wip/baobab`. */
+/** GitHub Actions runs page for Android APK builds on `wip/c1-mvp`. */
 internal const val ANDROID_APK_BUILDS_URL =
-  "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fbaobab"
+  "https://github.com/google/ground-platform/actions/workflows/android-apk.yml?query=branch%3Awip%2Fc1-mvp"
 
 /** Mobile and tablet device preview stage: the workbench's preview device around the mobile app. */
 @Composable
@@ -171,7 +171,6 @@ fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
   val uiState by workbench.viewModel.uiState.collectAsState()
   val settings = mobile.viewModels.settings
   val settingsUiState by settings.uiState.collectAsState()
-  val onboardingUiState by mobile.viewModels.onboarding.uiState.collectAsState()
   val surveyMap = mobile.viewModels.surveyMap
   val mapUiState by surveyMap.uiState.collectAsState()
   val dataCollectionUiState by mobile.viewModels.dataCollection.uiState.collectAsState()

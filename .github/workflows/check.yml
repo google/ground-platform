@@ -17,7 +17,7 @@ name: Check
 on:
   pull_request:
   push:
-    branches: [c1, wip/baobab]
+    branches: [c1, wip/c1-mvp]
 
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
         run: bash buildLogic/scripts/ktfmt.sh --check
 
       - name: Check proto formatting (buf)
-        if: ${{ !cancelled() && (hashFiles('shared/protos/**/*.proto') != '' || github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab') }}
+        if: ${{ !cancelled() && (hashFiles('shared/protos/**/*.proto') != '' || github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
         run: bash buildLogic/scripts/buf-format.sh --check --require-protos
 
       - name: Check license headers
@@ -67,9 +67,9 @@ jobs:
           persist-credentials: false
 
       - name: Require server module on full-tree branches
-        if: ${{ hashFiles('server/build.gradle.kts') == '' && (github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab') }}
+        if: ${{ hashFiles('server/build.gradle.kts') == '' && (github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
         run: |
-          echo "::error::Expected server/build.gradle.kts is missing on wip/baobab; refusing to silently skip server Spanner tests."
+          echo "::error::Expected server/build.gradle.kts is missing on wip/c1-mvp; refusing to silently skip server Spanner tests."
           exit 1
 
       # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. Passing
@@ -93,7 +93,7 @@ jobs:
       # Starts its own Spanner emulator from server/scripts/spanner-emulator.sh.
       - name: Run Spanner tests
         if: ${{ hashFiles('server/build.gradle.kts') != '' }}
-        run: ./gradlew -Pcollectone.serverOnly=true -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }} :server:spannerTest --console=plain
+        run: ./gradlew -Pcollectone.serverOnly=true -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :server:spannerTest --console=plain
 
       - name: Upload test reports
         if: ${{ failure() }}
@@ -116,7 +116,7 @@ jobs:
           persist-credentials: false
 
       - name: Require KMP and server modules on full-tree branches
-        if: ${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }}
+        if: ${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }}
         run: |
           missing=0
           for path in \
@@ -125,7 +125,7 @@ jobs:
             shared/web/build.gradle.kts \
             server/build.gradle.kts; do
             if [ ! -f "$path" ]; then
-              echo "::error::Expected $path is missing on wip/baobab; refusing to silently skip tests or coverage checks."
+              echo "::error::Expected $path is missing on wip/c1-mvp; refusing to silently skip tests or coverage checks."
               missing=1
             fi
           done
@@ -161,7 +161,7 @@ jobs:
           if [ -f shared/web/build.gradle.kts ] && [ -f server/build.gradle.kts ]; then
             TASKS="$TASKS :koverVerifyJvmTests"
           fi
-          ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }} $TASKS --continue --console=plain
+          ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} $TASKS --continue --console=plain
 
       - name: Summarize coverage
         if: ${{ !cancelled() && hashFiles('build/reports/kover/reportJvmTests.xml') != '' }}
@@ -211,9 +211,9 @@ jobs:
           persist-credentials: false
 
       - name: Require Android module on full-tree branches
-        if: ${{ hashFiles('androidApp/build.gradle.kts') == '' && (github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab') }}
+        if: ${{ hashFiles('androidApp/build.gradle.kts') == '' && (github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp') }}
         run: |
-          echo "::error::Expected androidApp/build.gradle.kts is missing on wip/baobab; refusing to silently skip Android build and unit tests."
+          echo "::error::Expected androidApp/build.gradle.kts is missing on wip/c1-mvp; refusing to silently skip Android build and unit tests."
           exit 1
 
       # The Gradle build downloads its own JDK 21 toolchain; this JDK only runs Gradle. The runner
@@ -228,7 +228,7 @@ jobs:
 
       - name: Compile the Android app and run its unit tests
         if: ${{ hashFiles('androidApp/build.gradle.kts') != '' }}
-        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }} :androidApp:compileDebugKotlinAndroid :androidApp:testDebugUnitTest --console=plain
+        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :androidApp:compileDebugKotlinAndroid :androidApp:testDebugUnitTest --console=plain
 
       - name: Upload test reports
         if: ${{ failure() }}
@@ -249,12 +249,12 @@ jobs:
           persist-credentials: false
 
       - name: Require Wasm app modules on full-tree branches
-        if: ${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }}
+        if: ${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }}
         run: |
           missing=0
           for path in webApp/build.gradle.kts mobileWebApp/build.gradle.kts; do
             if [ ! -f "$path" ]; then
-              echo "::error::Expected $path is missing on wip/baobab; refusing to silently skip Wasm compilation."
+              echo "::error::Expected $path is missing on wip/c1-mvp; refusing to silently skip Wasm compilation."
               missing=1
             fi
           done
@@ -272,8 +272,8 @@ jobs:
 
       - name: Compile the web console for Wasm
         if: ${{ hashFiles('webApp/build.gradle.kts') != '' }}
-        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }} :webApp:compileKotlinWasmJs --console=plain
+        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :webApp:compileKotlinWasmJs --console=plain
 
       - name: Compile the mobile web app for Wasm
         if: ${{ !cancelled() && hashFiles('mobileWebApp/build.gradle.kts') != '' }}
-        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/baobab' || github.base_ref == 'wip/baobab' }} :mobileWebApp:compileKotlinWasmJs --console=plain
+        run: ./gradlew -Pcollectone.requireAllModules=${{ github.ref == 'refs/heads/wip/c1-mvp' || github.base_ref == 'wip/c1-mvp' }} :mobileWebApp:compileKotlinWasmJs --console=plain

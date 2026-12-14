@@ -32,7 +32,6 @@ import org.openforis.collectone.app.data.seed.FormEditorSamples
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorDatasetProperty
-import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
@@ -61,17 +60,6 @@ class FormEditorVariantsClickTest {
           EditorDatasetProperty("visit_date", "Visit date", EditorPropertyKind.DATE),
         ),
     )
-
-  private fun shadeTreeVisitUpdating(datasetId: String = "sample_plots") =
-    FormEditorSamples.shadeTreeVisit()
-      .copy(
-        saveTo =
-          EditorSaveTo(
-            mode = SaveToMode.UPDATE,
-            targetDatasetId = datasetId,
-            mappings = listOf(EditorFieldMapping("q1", "visit_date")),
-          )
-      )
 
   @Test
   fun deleteQuestionButtonShowsConfirmationWarningAndFlagsQuestionAsDeleted() =
