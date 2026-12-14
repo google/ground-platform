@@ -17,9 +17,10 @@
 # Hosting) on merges to wip/baobab or on manual workflow_dispatch.
 name: Deploy Staging
 
-# Pushes to wip/c1-mvp deploy staging (see that branch's copy of this workflow). From this branch,
-# deploy on demand only.
 on:
+  push:
+    branches:
+      - wip/baobab
   workflow_dispatch:
     inputs:
       deploy_server:
