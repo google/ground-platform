@@ -51,7 +51,7 @@ object AllQuestionTypesShowcaseData {
         id = FORM_ALL_QUESTIONS_ID,
         title = "All Question Types (Skippable)",
         description =
-          "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, video, audio, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+          "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
         version = "2026120901",
         targetDatasetId = "",
         targetDatasetName = "",
@@ -121,8 +121,6 @@ object AllQuestionTypesShowcaseData {
               <trace_line/>
               <area_polygon/>
               <photo_upload/>
-              <video_upload/>
-              <audio_upload/>
               <ack_trigger/>
               <calculated_summary/>
               <field_list_group>
@@ -271,8 +269,6 @@ object AllQuestionTypesShowcaseData {
           <bind nodeset="/data/trace_line" type="geotrace"/>
           <bind nodeset="/data/area_polygon" type="geoshape"/>
           <bind nodeset="/data/photo_upload" type="binary" orx:max-pixels="1600"/>
-          <bind nodeset="/data/video_upload" type="binary"/>
-          <bind nodeset="/data/audio_upload" type="binary"/>
           <bind nodeset="/data/ack_trigger" type="string"/>
           <bind nodeset="/data/calculated_summary"
                 type="string"
@@ -403,14 +399,6 @@ object AllQuestionTypesShowcaseData {
         <upload ref="/data/photo_upload" mediatype="image/*">
           <label>Photo Capture / Upload (Image)</label>
           <hint>Take or choose a photo (`mediatype="image/*"`).</hint>
-        </upload>
-        <upload ref="/data/video_upload" mediatype="video/*">
-          <label>Video Capture / Upload (Video)</label>
-          <hint>Record or choose a video (`mediatype="video/*"`).</hint>
-        </upload>
-        <upload ref="/data/audio_upload" mediatype="audio/*">
-          <label>Audio Recording / Upload (Audio)</label>
-          <hint>Record or choose an audio clip (`mediatype="audio/*"`).</hint>
         </upload>
         <trigger ref="/data/ack_trigger">
           <label>Acknowledgement Button (Trigger Control)</label>

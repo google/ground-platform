@@ -48,7 +48,7 @@ enum class ConceptDataType(val compatibleQuestionTypes: Set<EditorQuestionType>)
   POINT(setOf(EditorQuestionType.LOCATION)),
   LINE(setOf(EditorQuestionType.LINE)),
   POLYGON(setOf(EditorQuestionType.POLYGON)),
-  MEDIA(setOf(EditorQuestionType.PHOTO, EditorQuestionType.VIDEO, EditorQuestionType.AUDIO));
+  MEDIA(setOf(EditorQuestionType.PHOTO));
 
   /** Whether a question of [type] can be linked to a concept of this data type. */
   fun isCompatibleWith(type: EditorQuestionType): Boolean = type in compatibleQuestionTypes

@@ -103,7 +103,7 @@
   <string name="forms_this_question">Câu hỏi này</string>
   <!-- Title of a group of questions shown on one screen when the group has no label. -->
   <string name="forms_untitled_question_group">Nhóm câu hỏi</string>
-  <!-- Shown when a photo, video, or audio file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Tệp đính kèm bị từ chối</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
@@ -306,31 +306,17 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Ảnh đã chụp %1$s</string>
   <string name="forms_media_photo_attached">Đã đính kèm ảnh</string>
-  <string name="forms_media_video_attached">Đã đính kèm video</string>
-  <string name="forms_media_audio_attached">Đã đính kèm bản ghi âm</string>
   <string name="forms_media_file_attached">Đã đính kèm tệp</string>
-  <!-- Attachment status with its length. %1$s = status (e.g. Video attached), %2$s = duration (e.g. 0:05). -->
-  <string name="forms_media_attached_with_duration">%1$s · %2$s</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Ảnh</string>
-  <string name="forms_media_kind_video">Video</string>
-  <string name="forms_media_kind_audio">Bản ghi âm</string>
   <string name="forms_media_kind_file">Tệp</string>
   <string name="forms_media_take_photo">Chụp ảnh</string>
-  <string name="forms_media_record_video">Quay video</string>
-  <string name="forms_media_record_audio">Ghi âm</string>
   <string name="forms_media_retake_photo">Chụp lại ảnh</string>
-  <!-- Re-records a video or audio answer. -->
-  <string name="forms_media_record_again">Ghi lại lần nữa</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Chỉ ghi trực tiếp</string>
   <string name="forms_media_live_unavailable_photo">Câu hỏi này cần ảnh chụp trực tiếp, nhưng thiết bị/trình duyệt này không thể chụp.</string>
-  <string name="forms_media_live_unavailable_video">Câu hỏi này cần video quay trực tiếp, nhưng thiết bị/trình duyệt này không thể quay.</string>
-  <string name="forms_media_live_unavailable_audio">Câu hỏi này cần bản ghi âm trực tiếp, nhưng thiết bị/trình duyệt này không thể ghi âm.</string>
   <string name="forms_media_live_unavailable_file">Câu hỏi này cần tệp ghi trực tiếp, nhưng thiết bị/trình duyệt này không thể ghi.</string>
   <string name="forms_media_unavailable_photo">Thiết bị này không thể chụp hoặc chọn ảnh.</string>
-  <string name="forms_media_unavailable_video">Thiết bị này không thể quay hoặc chọn video.</string>
-  <string name="forms_media_unavailable_audio">Thiết bị này không thể ghi âm hoặc chọn bản ghi âm.</string>
   <string name="forms_media_unavailable_file">Thiết bị này không thể ghi hoặc chọn tệp.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Tối đa %1$d px</string>
@@ -344,8 +330,6 @@
   <string name="forms_incompatible_type_line">Đường</string>
   <string name="forms_incompatible_type_polygon">Đa giác</string>
   <string name="forms_incompatible_type_photo">Ảnh</string>
-  <string name="forms_incompatible_type_video">Video</string>
-  <string name="forms_incompatible_type_audio">Âm thanh</string>
   <string name="forms_incompatible_type_file">Tệp</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Câu hỏi loại %1$s không khả dụng trên %2$s. Câu hỏi này sẽ được bỏ qua. Vui lòng liên hệ người tổ chức khảo sát để khắc phục.</string>

@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -187,8 +188,8 @@ class FormEditorVariantsClickTest {
       onAllNodesWithText("Line").onLast().assertIsEnabled()
       onAllNodesWithText("Polygon").onLast().assertIsEnabled()
       onAllNodesWithText("Photo").onLast().assertIsEnabled()
-      onAllNodesWithText("Video").onLast().assertIsEnabled()
-      onAllNodesWithText("Audio").onLast().assertIsEnabled()
+      onAllNodesWithText("Video").assertCountEquals(0)
+      onAllNodesWithText("Audio").assertCountEquals(0)
       onAllNodesWithText("Date").onLast().assertIsEnabled()
 
       // Clicking an enabled question type adds it and closes the menu.

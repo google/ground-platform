@@ -48,23 +48,6 @@ private val CameraIcon: ImageVector by lazy {
   )
 }
 
-private val VideocamIcon: ImageVector by lazy {
-  materialIcon(
-    "App.Videocam",
-    "M17,10.5V7c0,-0.55 -0.45,-1 -1,-1H4c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h12" +
-      "c0.55,0 1,-0.45 1,-1v-3.5l4,4v-11l-4,4z",
-  )
-}
-
-private val MicIcon: ImageVector by lazy {
-  materialIcon(
-    "App.Mic",
-    "M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6" +
-      "c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72" +
-      "V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z",
-  )
-}
-
 private val AttachFileIcon: ImageVector by lazy {
   materialIcon(
     "App.AttachFile",
@@ -87,7 +70,5 @@ internal val LockIcon: ImageVector by lazy {
 internal fun mediaKindIcon(kind: MediaCaptureKind): ImageVector =
   when (kind) {
     MediaCaptureKind.PHOTO -> CameraIcon
-    MediaCaptureKind.VIDEO -> VideocamIcon
-    MediaCaptureKind.AUDIO -> MicIcon
     MediaCaptureKind.FILE -> AttachFileIcon
   }

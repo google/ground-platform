@@ -103,7 +103,7 @@
   <string name="forms_this_question">คำถามนี้</string>
   <!-- Title of a group of questions shown on one screen when the group has no label. -->
   <string name="forms_untitled_question_group">กลุ่มคำถาม</string>
-  <!-- Shown when a photo, video, or audio file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">ไฟล์แนบถูกปฏิเสธ</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
@@ -306,31 +306,17 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">รูปภาพที่ถ่าย %1$s</string>
   <string name="forms_media_photo_attached">แนบรูปภาพแล้ว</string>
-  <string name="forms_media_video_attached">แนบวิดีโอแล้ว</string>
-  <string name="forms_media_audio_attached">แนบไฟล์บันทึกเสียงแล้ว</string>
   <string name="forms_media_file_attached">แนบไฟล์แล้ว</string>
-  <!-- Attachment status with its length. %1$s = status (e.g. Video attached), %2$s = duration (e.g. 0:05). -->
-  <string name="forms_media_attached_with_duration">%1$s · %2$s</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">รูปภาพ</string>
-  <string name="forms_media_kind_video">วิดีโอ</string>
-  <string name="forms_media_kind_audio">บันทึกเสียง</string>
   <string name="forms_media_kind_file">ไฟล์</string>
   <string name="forms_media_take_photo">ถ่ายภาพ</string>
-  <string name="forms_media_record_video">บันทึกวิดีโอ</string>
-  <string name="forms_media_record_audio">บันทึกเสียง</string>
   <string name="forms_media_retake_photo">ถ่ายภาพใหม่</string>
-  <!-- Re-records a video or audio answer. -->
-  <string name="forms_media_record_again">บันทึกอีกครั้ง</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">บันทึกสดเท่านั้น</string>
   <string name="forms_media_live_unavailable_photo">คำถามนี้ต้องใช้รูปภาพที่ถ่ายสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถถ่ายได้</string>
-  <string name="forms_media_live_unavailable_video">คำถามนี้ต้องใช้วิดีโอที่บันทึกสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถบันทึกได้</string>
-  <string name="forms_media_live_unavailable_audio">คำถามนี้ต้องใช้เสียงที่บันทึกสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถบันทึกได้</string>
   <string name="forms_media_live_unavailable_file">คำถามนี้ต้องใช้ไฟล์ที่บันทึกสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถบันทึกได้</string>
   <string name="forms_media_unavailable_photo">อุปกรณ์นี้ไม่สามารถถ่ายหรือเลือกรูปภาพได้</string>
-  <string name="forms_media_unavailable_video">อุปกรณ์นี้ไม่สามารถบันทึกหรือเลือกวิดีโอได้</string>
-  <string name="forms_media_unavailable_audio">อุปกรณ์นี้ไม่สามารถบันทึกหรือเลือกไฟล์บันทึกเสียงได้</string>
   <string name="forms_media_unavailable_file">อุปกรณ์นี้ไม่สามารถบันทึกหรือเลือกไฟล์ได้</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">สูงสุด %1$d px</string>
@@ -344,8 +330,6 @@
   <string name="forms_incompatible_type_line">เส้น</string>
   <string name="forms_incompatible_type_polygon">รูปหลายเหลี่ยม</string>
   <string name="forms_incompatible_type_photo">รูปภาพ</string>
-  <string name="forms_incompatible_type_video">วิดีโอ</string>
-  <string name="forms_incompatible_type_audio">เสียง</string>
   <string name="forms_incompatible_type_file">ไฟล์</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">คำถามประเภท %1$s ไม่รองรับบน %2$s คำถามนี้จะถูกข้ามไป โปรดติดต่อผู้จัดทำแบบสำรวจเพื่อแก้ไขปัญหานี้</string>

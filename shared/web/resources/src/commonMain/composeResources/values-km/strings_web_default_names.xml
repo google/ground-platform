@@ -25,8 +25,6 @@
   <string name="editor_default_name_line_question">សំណួរបន្ទាត់ថ្មី</string>
   <string name="editor_default_name_polygon_question">សំណួរពហុកោណថ្មី</string>
   <string name="editor_default_name_photo_question">សំណួររូបថតថ្មី</string>
-  <string name="editor_default_name_video_question">សំណួរវីដេអូថ្មី</string>
-  <string name="editor_default_name_audio_question">សំណួរសំឡេងថ្មី</string>
   <string name="editor_default_name_note">កំណត់ចំណាំថ្មី</string>
   <string name="editor_default_name_map_layer">ស្រទាប់ផែនទីថ្មី</string>
   <string name="editor_default_name_data_table">តារាងទិន្នន័យថ្មី</string>

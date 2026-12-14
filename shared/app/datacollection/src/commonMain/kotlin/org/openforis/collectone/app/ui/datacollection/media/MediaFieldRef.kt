@@ -18,23 +18,21 @@ import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
-/** Reference to a photo, video, or audio answer shown in history or a feature sheet. */
+/** Reference to a photo answer shown in history or a feature sheet. */
 internal data class MediaFieldRef(
   val submissionId: String,
   val fileName: String,
   val mimeType: String,
   val sha256: String,
-  val kind: MediaCaptureKind,
-  val durationMillis: Long? = null,
 ) {
   val cacheKey: String
     get() = "$submissionId:$sha256:$fileName"
 }
 
 /**
- * Resolves [answerValue] of [submission] to a [MediaFieldRef] if it names a photo, video, or audio
- * attachment (matching [SubmissionPreviewItem.mediaAttachments] first, then falling back to the
- * file extension). Returns `null` for non-media answers.
+ * Resolves [answerValue] of [submission] to a [MediaFieldRef] if it names a photo attachment
+ * (matching [SubmissionPreviewItem.mediaAttachments] first, then falling back to the file
+ * extension). Returns `null` for non-media answers.
  */
 internal fun resolveSubmissionMediaField(
   submission: SubmissionPreviewItem,
@@ -71,15 +69,12 @@ internal fun resolveEntityMediaProperty(
 
 private fun SubmissionMediaEntry.toFieldRef(submissionId: String): MediaFieldRef? {
   val effectiveMime = mimeType.ifBlank { MediaCapture.mimeTypeForFileName(fileName).orEmpty() }
-  val kind = MediaCapture.kindForMediaType(effectiveMime)
-  if (kind == MediaCaptureKind.FILE) return null
+  if (MediaCapture.kindForMediaType(effectiveMime) != MediaCaptureKind.PHOTO) return null
   return MediaFieldRef(
     submissionId = submissionId,
     fileName = fileName,
     mimeType = effectiveMime,
     sha256 = sha256,
-    kind = kind,
-    durationMillis = durationMillis,
   )
 }
 
@@ -88,13 +83,11 @@ private fun inferMediaFieldRef(submissionId: String, rawValue: String): MediaFie
   if (rawValue.any { it.isWhitespace() }) return null
   val pathPart = rawValue.substringBefore('?').substringBefore('#')
   val mime = MediaCapture.mimeTypeForFileName(pathPart) ?: return null
-  val kind = MediaCapture.kindForMediaType(mime)
-  if (kind == MediaCaptureKind.FILE) return null
+  if (MediaCapture.kindForMediaType(mime) != MediaCaptureKind.PHOTO) return null
   return MediaFieldRef(
     submissionId = submissionId,
     fileName = rawValue,
     mimeType = mime,
     sha256 = "",
-    kind = kind,
   )
 }

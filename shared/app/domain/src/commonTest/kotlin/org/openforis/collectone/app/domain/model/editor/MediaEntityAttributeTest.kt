@@ -22,17 +22,15 @@ class MediaEntityAttributeTest {
 
   @Test
   fun saveToRules_allowsMediaQuestionsOnMediaAndTextProperties() {
-    for (qType in
-      listOf(EditorQuestionType.PHOTO, EditorQuestionType.VIDEO, EditorQuestionType.AUDIO)) {
-      assertTrue(SaveToRules.isCompatible(qType, EditorPropertyKind.MEDIA), "$qType -> MEDIA")
-      assertTrue(SaveToRules.isCompatible(qType, EditorPropertyKind.TEXT), "$qType -> TEXT")
-      assertFalse(SaveToRules.isCompatible(qType, EditorPropertyKind.INTEGER), "$qType -> INTEGER")
-      assertFalse(SaveToRules.isCompatible(qType, EditorPropertyKind.DATE), "$qType -> DATE")
-    }
+    val photo = EditorQuestionType.PHOTO
+    assertTrue(SaveToRules.isCompatible(photo, EditorPropertyKind.MEDIA))
+    assertTrue(SaveToRules.isCompatible(photo, EditorPropertyKind.TEXT))
+    assertFalse(SaveToRules.isCompatible(photo, EditorPropertyKind.INTEGER))
+    assertFalse(SaveToRules.isCompatible(photo, EditorPropertyKind.DATE))
   }
 
   @Test
-  fun formDatasetLinks_derivesMediaPropertyTypeForPhotoVideoAudio() {
+  fun formDatasetLinks_derivesMediaPropertyTypeForPhoto() {
     val form =
       EditorForm(
         formId = "field_media",
@@ -44,26 +42,11 @@ class MediaEntityAttributeTest {
               name = "photo",
               type = EditorQuestionType.PHOTO,
               label = "Photo",
-            ),
-            EditorQuestion(
-              key = "q2",
-              name = "video",
-              type = EditorQuestionType.VIDEO,
-              label = "Video",
-            ),
-            EditorQuestion(
-              key = "q3",
-              name = "audio",
-              type = EditorQuestionType.AUDIO,
-              label = "Audio",
-            ),
+            )
           ),
       )
     val props = FormDatasetLinks.formProperties(form, DatasetKind.DATA_TABLE)
-    assertEquals(
-      listOf(PropertyType.MEDIA, PropertyType.MEDIA, PropertyType.MEDIA),
-      props.map { it.type },
-    )
+    assertEquals(listOf(PropertyType.MEDIA), props.map { it.type })
     assertTrue(PropertyType.MEDIA.accepts("photo_123.jpg"))
   }
 }

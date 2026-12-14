@@ -20,7 +20,6 @@ import kotlin.test.assertNull
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 class MediaFieldPreviewTest {
 
@@ -55,28 +54,22 @@ class MediaFieldPreviewTest {
               fileName = "walk_200.mp4",
               mimeType = "video/mp4",
               sha256 = "b".repeat(64),
-              durationMillis = 5_000L,
             ),
             SubmissionMediaEntry(
               fileName = "note_300.m4a",
               mimeType = "audio/mp4",
               sha256 = "c".repeat(64),
-              durationMillis = 12_000L,
             ),
           )
       )
 
     val photo = assertNotNull(resolveSubmissionMediaField(sub, "leaf_100.jpg"))
-    assertEquals(MediaCaptureKind.PHOTO, photo.kind)
+    assertEquals("image/jpeg", photo.mimeType)
     assertEquals("a".repeat(64), photo.sha256)
 
-    val video = assertNotNull(resolveSubmissionMediaField(sub, "walk_200.mp4"))
-    assertEquals(MediaCaptureKind.VIDEO, video.kind)
-    assertEquals(5_000L, video.durationMillis)
-
-    val audio = assertNotNull(resolveSubmissionMediaField(sub, "note_300.m4a"))
-    assertEquals(MediaCaptureKind.AUDIO, audio.kind)
-    assertEquals(12_000L, audio.durationMillis)
+    // Only photos are previewed; other attachments show as their file name.
+    assertNull(resolveSubmissionMediaField(sub, "walk_200.mp4"))
+    assertNull(resolveSubmissionMediaField(sub, "note_300.m4a"))
 
     assertNull(resolveSubmissionMediaField(sub, "Coffee Arabica"))
     assertNull(resolveSubmissionMediaField(sub, "42.5"))
@@ -100,12 +93,11 @@ class MediaFieldPreviewTest {
 
     val resolved = assertNotNull(resolveEntityMediaProperty("plot_photo_1.jpg", listOf(sub)))
     assertEquals("sub-42", resolved.submissionId)
-    assertEquals(MediaCaptureKind.PHOTO, resolved.kind)
     assertEquals("d".repeat(64), resolved.sha256)
 
     val urlPhoto =
       assertNotNull(resolveEntityMediaProperty("https://example.org/img/tree.png", emptyList()))
-    assertEquals(MediaCaptureKind.PHOTO, urlPhoto.kind)
+    assertEquals("image/png", urlPhoto.mimeType)
 
     assertNull(resolveEntityMediaProperty("Verified in field", listOf(sub)))
     assertNull(resolveEntityMediaProperty("", listOf(sub)))

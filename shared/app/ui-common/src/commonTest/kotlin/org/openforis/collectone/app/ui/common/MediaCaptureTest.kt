@@ -40,34 +40,34 @@ class MediaCaptureTest {
 
   @Test
   fun browserPickResult_mapsBridgeCallbackArguments() {
-    assertEquals(PlatformPickResult.Cancelled, browserPickResult("", "", "", -1.0, -1.0, -1.0, ""))
+    assertEquals(PlatformPickResult.Cancelled, browserPickResult("", "", "", -1.0, -1.0, ""))
     assertEquals(
       PlatformPickResult.Failed("Could not read a.jpg"),
-      browserPickResult("", "", "", -1.0, -1.0, -1.0, "Could not read a.jpg"),
+      browserPickResult("", "", "", -1.0, -1.0, "Could not read a.jpg"),
     )
     val picked =
       assertIs<PlatformPickResult.Picked>(
-        browserPickResult("clip.webm", "video/webm", "aGk=", 4200.0, 1280.0, 720.0, "")
+        browserPickResult("leaf.jpg", "image/jpeg", "aGk=", 1280.0, 720.0, "")
       )
-    assertEquals(4200L, picked.file.durationMillis)
     assertEquals(1280, picked.file.widthPx)
-    val audio =
+    assertEquals(720, picked.file.heightPx)
+    val file =
       assertIs<PlatformPickResult.Picked>(
-        browserPickResult("a.m4a", "audio/mp4", "aGk=", 900.0, -1.0, -1.0, "")
+        browserPickResult("a.pdf", "application/pdf", "aGk=", -1.0, -1.0, "")
       )
-    assertNull(audio.file.widthPx)
+    assertNull(file.file.widthPx)
   }
 
   @Test
   fun browserPickResult_decodesTheBase64Content() {
     val picked =
       assertIs<PlatformPickResult.Picked>(
-        browserPickResult("leaf.jpg", "image/jpeg", "aGk=", -1.0, 640.0, 480.0, "")
+        browserPickResult("leaf.jpg", "image/jpeg", "aGk=", 640.0, 480.0, "")
       )
     assertEquals("hi".encodeUtf8(), picked.file.content.readByteString())
     assertEquals(
       PlatformPickResult.Failed("Couldn't read leaf.jpg."),
-      browserPickResult("leaf.jpg", "image/jpeg", "%%% not base64 %%%", -1.0, 640.0, 480.0, ""),
+      browserPickResult("leaf.jpg", "image/jpeg", "%%% not base64 %%%", 640.0, 480.0, ""),
     )
   }
 
@@ -79,20 +79,11 @@ class MediaCaptureTest {
         pickerAvailable = false,
         liveAvailable = false,
       )
-    assertTrue(handler.supports(MediaCaptureKind.AUDIO, MediaCaptureSource.CAPTURE))
+    assertTrue(handler.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
     var result: MediaCaptureResult? = null
-    handler.launch(
-      MediaCaptureRequest(
-        fieldPath = "/data/farmer_interview_audio",
-        spec = MediaCaptureSpec(kind = MediaCaptureKind.AUDIO, acceptedMediaType = "audio/*"),
-        source = MediaCaptureSource.CAPTURE,
-        suggestedFileName = "farmer_interview_audio_1.m4a",
-      )
-    ) {
-      result = it
-    }
+    handler.launch(photoRequest()) { result = it }
     val captured = assertIs<MediaCaptureResult.Captured>(result)
-    assertEquals("audio/mp4", captured.attachment.mimeType)
+    assertEquals("image/jpeg", captured.attachment.mimeType)
   }
 
   @Test
@@ -117,10 +108,8 @@ class MediaCaptureTest {
   fun handler_onAndroidAndIos_capturesAndPicksThroughTheNativeBridge() {
     // What the Android and iOS actuals report: a picker bridge that also captures, no overlay.
     val native = FakePickers(PlatformPickResult.Cancelled, prefersFileInput = true, live = false)
-    for (kind in listOf(MediaCaptureKind.PHOTO, MediaCaptureKind.VIDEO, MediaCaptureKind.AUDIO)) {
-      assertTrue(native.handler.supports(kind, MediaCaptureSource.CAPTURE))
-      assertTrue(native.handler.supports(kind, MediaCaptureSource.EXISTING_FILE))
-    }
+    assertTrue(native.handler.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
+    assertTrue(native.handler.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.EXISTING_FILE))
     assertFalse(native.handler.supports(MediaCaptureKind.FILE, MediaCaptureSource.CAPTURE))
     assertTrue(native.handler.supports(MediaCaptureKind.FILE, MediaCaptureSource.EXISTING_FILE))
 
@@ -139,7 +128,7 @@ class MediaCaptureTest {
 
   @Test
   fun localizedFailureOfTheBridge_reachesTheQuestion() {
-    val blocked = MediaCaptureFailures.blocked(MediaCapturePermission.CAMERA)
+    val blocked = MediaCaptureFailures.cameraBlocked()
 
     val failed = assertIs<MediaCaptureResult.Failed>(FakePickers(blocked).launch(photoRequest()))
 
@@ -148,11 +137,8 @@ class MediaCaptureTest {
   }
 
   @Test
-  fun permissionFailures_differByPermissionAndByWhetherTheAppMayAskAgain() {
-    val failures =
-      MediaCapturePermission.entries.flatMap {
-        listOf(MediaCaptureFailures.denied(it), MediaCaptureFailures.blocked(it))
-      }
+  fun permissionFailures_differByWhetherTheAppMayAskAgain() {
+    val failures = listOf(MediaCaptureFailures.cameraDenied(), MediaCaptureFailures.cameraBlocked())
     assertEquals(failures.size, failures.map { it.localizedMessage }.toSet().size)
     assertTrue(failures.none { it.localizedMessage == null })
   }
@@ -193,14 +179,6 @@ class MediaCaptureTest {
     assertEquals(listOf("image/*"), acceptedMediaTypes("image/*"))
     assertEquals(listOf("image/png", "image/jpeg"), acceptedMediaTypes(" image/PNG , image/jpeg,"))
     assertEquals(listOf("*/*"), acceptedMediaTypes("  "))
-  }
-
-  @Test
-  fun formatRecordingTime_showsMinutesAndSeconds() {
-    assertEquals("0:00", formatRecordingTime(0))
-    assertEquals("0:09", formatRecordingTime(9_999))
-    assertEquals("1:05", formatRecordingTime(65_000))
-    assertEquals("61:00", formatRecordingTime(3_660_000))
   }
 
   @Test
@@ -264,7 +242,7 @@ class MediaCaptureTest {
         liveAvailable = true,
         prefersFileInput = false,
       )
-    assertTrue(desktopWithCamera.supports(MediaCaptureKind.VIDEO, MediaCaptureSource.CAPTURE))
+    assertTrue(desktopWithCamera.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
     assertFalse(desktopWithCamera.supports(MediaCaptureKind.FILE, MediaCaptureSource.CAPTURE))
     assertTrue(desktopWithCamera.supports(MediaCaptureKind.FILE, MediaCaptureSource.EXISTING_FILE))
 
@@ -274,7 +252,7 @@ class MediaCaptureTest {
         liveAvailable = false,
         prefersFileInput = true,
       )
-    assertTrue(mobile.supports(MediaCaptureKind.AUDIO, MediaCaptureSource.CAPTURE))
+    assertTrue(mobile.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
   }
 
   @Test
@@ -370,7 +348,7 @@ class MediaCaptureTest {
 
     val desktop = FakePickers(PlatformPickResult.Cancelled, prefersFileInput = false)
     desktop.launch(photoRequest(maxPixels = 1024))
-    assertEquals(listOf("live PHOTO facing=environment maxPixels=1024"), desktop.opened)
+    assertEquals(listOf("live facing=environment maxPixels=1024"), desktop.opened)
   }
 
   /** A platform whose picker and live capture record what they open and return [result]. */
@@ -393,8 +371,8 @@ class MediaCaptureTest {
           opened += "picker $accept capture=$capture maxPixels=$maxPixels"
           onResult(result)
         },
-        openLiveCapture = { kind, facing, maxPixels, onResult ->
-          opened += "live $kind facing=$facing maxPixels=$maxPixels"
+        openLiveCapture = { facing, maxPixels, onResult ->
+          opened += "live facing=$facing maxPixels=$maxPixels"
           onResult(result)
         },
       )
@@ -430,7 +408,6 @@ class MediaCaptureTest {
         fileName = fileName,
         mimeType = mimeType,
         content = InMemoryMediaContent(content.encodeUtf8()),
-        durationMillis = null,
         widthPx = 640,
         heightPx = 480,
       )

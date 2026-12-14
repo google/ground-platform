@@ -42,14 +42,17 @@ message SubmissionFieldEntryDef {
   string answer_value = 3;
 }
 
-// Metadata of a media file (photo, video, audio, or file) attached to a submission.
+// Metadata of a media file (photo or file) attached to a submission.
 message SubmissionMediaDef {
   string file_name = 1;
   string mime_type = 2;
   string sha256_hash = 3;
-  int64 duration_millis = 4;
   int32 width_px = 5;
   int32 height_px = 6;
+
+  // Playback duration of audio and video attachments (held out of the MVP).
+  reserved 4;
+  reserved "duration_millis";
 }
 
 // Polygon geometry overlay recorded as an answer to a geometry question inside

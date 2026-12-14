@@ -462,8 +462,8 @@ class FormRunnerViewModel(
   }
 
   /**
-   * Answers the photo / video / audio question at [path] with [attachment]. Returns why the
-   * attachment was rejected (e.g. wrong media type), or `null` on success.
+   * Answers the photo or file question at [path] with [attachment]. Returns why the attachment was
+   * rejected (e.g. wrong media type), or `null` on success.
    */
   fun attachMedia(path: String, attachment: MediaAttachment): FormUiText? {
     beginEdit()

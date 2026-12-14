@@ -143,7 +143,7 @@
   <string name="domain_data_type_select_one">ເລືອກໜຶ່ງຂໍ້</string>
   <string name="domain_data_type_select_multiple">ເລືອກຫຼາຍຂໍ້</string>
   <!-- Answer data type (also used for question types and table property types). -->
-  <string name="domain_concept_data_type_media">ຮູບພາບ, ວິດີໂອ ຫຼື ສຽງ</string>
+  <string name="domain_concept_data_type_media">ຮູບພາບ</string>
   <!-- Role of a collaborator on a survey. -->
   <string name="domain_collaborator_role_viewer">ຜູ້ເບິ່ງ</string>
   <string name="domain_collaborator_role_viewer_description">ສາມາດເບິ່ງແຜນທີ່, ຊັ້ນແຜນທີ່ ແລະ ການສົ່ງຂໍ້ມູນໄດ້.</string>
@@ -205,14 +205,12 @@
   <string name="domain_editor_question_type_long_text">ຫຍໍ້ໜ້າ</string>
   <string name="domain_editor_question_type_number">ຕົວເລກ</string>
   <string name="domain_editor_question_type_photo">ຮູບພາບ</string>
-  <string name="domain_editor_question_type_video">ວິດີໂອ</string>
-  <string name="domain_editor_question_type_audio">ສຽງ</string>
   <string name="domain_editor_question_type_note">ໝາຍເຫດ</string>
-  <!-- How data collectors provide a photo, video, or audio answer. -->
+  <!-- How data collectors provide a photo answer. -->
   <string name="domain_media_source_capture_or_upload">ບັນທຶກ ຫຼື ອັບໂຫຼດ</string>
-  <string name="domain_media_source_capture_or_upload_description">ຜູ້ເກັບຂໍ້ມູນສາມາດໃຊ້ກ້ອງ ຫຼື ໄມໂຄຣໂຟນ ຫຼື ອັບໂຫຼດໄຟລ໌ທີ່ມີຢູ່ແລ້ວຈາກອຸປະກອນຂອງຕົນ.</string>
+  <string name="domain_media_source_capture_or_upload_description">ຜູ້ເກັບຂໍ້ມູນສາມາດໃຊ້ກ້ອງ ຫຼື ອັບໂຫຼດໄຟລ໌ທີ່ມີຢູ່ແລ້ວຈາກອຸປະກອນຂອງຕົນ.</string>
   <string name="domain_media_source_capture_only">ບັນທຶກສົດເທົ່ານັ້ນ</string>
-  <string name="domain_media_source_capture_only_description">ຜູ້ເກັບຂໍ້ມູນຕ້ອງຖ່າຍຮູບ, ວິດີໂອ ຫຼື ບັນທຶກສຽງໃໝ່. ບໍ່ອະນຸຍາດໃຫ້ອັບໂຫຼດໄຟລ໌ທີ່ມີຢູ່ແລ້ວ.</string>
+  <string name="domain_media_source_capture_only_description">ຜູ້ເກັບຂໍ້ມູນຕ້ອງຖ່າຍຮູບໃໝ່. ບໍ່ອະນຸຍາດໃຫ້ອັບໂຫຼດໄຟລ໌ທີ່ມີຢູ່ແລ້ວ.</string>
   <!-- How data collectors record a location answer. -->
   <string name="domain_geometry_capture_gps_only">GPS ເທົ່ານັ້ນ</string>
   <string name="domain_geometry_capture_gps_only_description">ຜູ້ເກັບຂໍ້ມູນບັນທຶກຕຳແໜ່ງ GPS ຂອງອຸປະກອນ. ບໍ່ສາມາດໃຊ້ໄດ້ເທິງເວັບ.</string>

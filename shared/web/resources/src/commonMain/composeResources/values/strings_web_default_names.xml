@@ -37,10 +37,6 @@
   <string name="editor_default_name_polygon_question">New polygon question</string>
   <!-- Starting label of a new photo question. -->
   <string name="editor_default_name_photo_question">New photo question</string>
-  <!-- Starting label of a new video question. -->
-  <string name="editor_default_name_video_question">New video question</string>
-  <!-- Starting label of a new audio question. -->
-  <string name="editor_default_name_audio_question">New audio question</string>
   <!-- Starting text of a new note (read-only form element). -->
   <string name="editor_default_name_note">New note</string>
   <!-- Starting name of a new map layer. -->

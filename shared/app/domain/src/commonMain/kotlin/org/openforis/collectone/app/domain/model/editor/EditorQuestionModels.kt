@@ -69,14 +69,11 @@ enum class EditorQuestionType(
   LINE("line", bindType = "geotrace", bodyElement = "input", isGeometry = true),
   POLYGON("polygon", bindType = "geoshape", bodyElement = "input", isGeometry = true),
   PHOTO("photo", bindType = "binary", bodyElement = "upload", mediaType = "image/*"),
-  VIDEO("video", bindType = "binary", bodyElement = "upload", mediaType = "video/*"),
-  AUDIO("audio", bindType = "binary", bodyElement = "upload", mediaType = "audio/*"),
   NOTE("note", bindType = "string", bodyElement = "input", isReadOnly = true);
 
   /**
-   * Whether the answer is a media file (photo, video, or audio) collected through an XForms
-   * `<upload mediatype="…">` control; see [EditorQuestion.mediaSource] for how collectors provide
-   * it.
+   * Whether the answer is a media file (a photo) collected through an XForms `<upload
+   * mediatype="…">` control; see [EditorQuestion.mediaSource] for how collectors provide it.
    */
   val isMedia: Boolean
     get() = bodyElement == "upload"
@@ -92,8 +89,8 @@ enum class EditorQuestionType(
 
 /**
  * How collectors provide a media question's answer. Mirrors the shared form runner's reading of the
- * ODK `new` appearance: with it, collectors must capture a fresh photo / video / recording; without
- * it they may also pick an existing file from their device.
+ * ODK `new` appearance: with it, collectors must capture a fresh photo; without it they may also
+ * pick an existing file from their device.
  */
 enum class MediaSource(val appearance: String) {
   CAPTURE_OR_UPLOAD(""),

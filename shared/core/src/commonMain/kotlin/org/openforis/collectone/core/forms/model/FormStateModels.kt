@@ -218,8 +218,8 @@ public sealed interface ComponentState {
     /** Evaluated external application launch intent configuration, if declared. */
     val resolvedIntent: ResolvedIntent?,
     /**
-     * Resolved photo / video / audio capture configuration for `CONTROL_UPLOAD` media questions, or
-     * `null` for every other control type.
+     * Resolved photo / file capture configuration for `CONTROL_UPLOAD` media questions, or `null`
+     * for every other control type.
      */
     val mediaCapture: MediaCaptureSpec? = null,
     /**

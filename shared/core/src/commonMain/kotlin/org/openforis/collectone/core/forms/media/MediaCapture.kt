@@ -28,9 +28,9 @@ import org.openforis.collectone.proto.forms.FieldValue
  * Kind of media a capture question (`<upload>` control bound to a `binary` field) collects.
  *
  * Derived from the control's `mediatype` attribute, following the ODK XForms spec's upload widget
- * table: any `image` type → photo, any `video` type → video, any `audio` type → audio. Anything
- * else (for example `application/pdf` or the all-types wildcard) is treated as a generic file.
- * (Wildcard MIME patterns are spelled out in prose here because Kotlin nests block comments.)
+ * table: any `image` type is a photo. Anything else (for example `application/pdf`, an audio or
+ * video type, or the all-types wildcard) is treated as a generic file. (Wildcard MIME patterns are
+ * spelled out in prose here because Kotlin nests block comments.)
  */
 public enum class MediaCaptureKind(
   /** Default MIME wildcard used when a control omits `mediatype`. */
@@ -39,8 +39,6 @@ public enum class MediaCaptureKind(
   public val noun: String,
 ) {
   PHOTO(defaultMediaType = "image/*", noun = "photo"),
-  VIDEO(defaultMediaType = "video/*", noun = "video"),
-  AUDIO(defaultMediaType = "audio/*", noun = "audio recording"),
   FILE(defaultMediaType = "*/*", noun = "file"),
 }
 
@@ -48,8 +46,8 @@ public enum class MediaCaptureKind(
  * Resolved capture configuration for a single media question.
  *
  * Everything here is derived from standard XForms / ODK constructs so that forms authored in
- * XLSForm (`image`, `video`, `audio`, `file` question types) behave the same way they do in ODK
- * Collect and Enketo.
+ * XLSForm (`image` and `file` question types) behave the same way they do in ODK Collect and
+ * Enketo.
  */
 public data class MediaCaptureSpec(
   /** The kind of media collected by this question. */
@@ -64,13 +62,12 @@ public data class MediaCaptureSpec(
   val maxPixels: Int? = null,
   /**
    * True when the `new` appearance is present: the enumerator must capture fresh media with the
-   * device camera or microphone and may not pick an existing file (ODK XForms spec, upload
-   * appearances).
+   * device camera and may not pick an existing file (ODK XForms spec, upload appearances).
    */
   val requireNewCapture: Boolean = false,
   /**
-   * True for the `new-front` (and legacy `selfie`) appearance: photo/video capture should default
-   * to the front-facing camera.
+   * True for the `new-front` (and legacy `selfie`) appearance: photo capture should default to the
+   * front-facing camera.
    */
   val preferFrontCamera: Boolean = false,
   /** All appearance tokens declared on the control. */
@@ -94,7 +91,7 @@ public data class MediaCaptureSpec(
  * together for the duration of an editing session.
  *
  * The bytes are the attachment's [content], which may be a file rather than memory: the Android and
- * iOS apps capture into files, so that a long video never has to fit in memory.
+ * iOS apps capture into files, so that a large file never has to fit in memory.
  */
 public data class MediaAttachment(
   /** File name stored as the field's answer. Must be unique within a record. */
@@ -105,11 +102,9 @@ public data class MediaAttachment(
   val content: MediaContent,
   /** Wall-clock capture time in epoch milliseconds, or `0` if unknown. */
   val capturedAtEpochMillis: Long = 0L,
-  /** Playback duration for audio and video, if known. */
-  val durationMillis: Long? = null,
-  /** Pixel width for photos and videos, if known. */
+  /** Pixel width for photos, if known. */
   val widthPx: Int? = null,
-  /** Pixel height for photos and videos, if known. */
+  /** Pixel height for photos, if known. */
   val heightPx: Int? = null,
 ) {
   /** An attachment whose [bytes] are held in memory. */
@@ -118,7 +113,6 @@ public data class MediaAttachment(
     mimeType: String,
     bytes: ByteString,
     capturedAtEpochMillis: Long = 0L,
-    durationMillis: Long? = null,
     widthPx: Int? = null,
     heightPx: Int? = null,
   ) : this(
@@ -126,7 +120,6 @@ public data class MediaAttachment(
     mimeType = mimeType,
     content = InMemoryMediaContent(bytes),
     capturedAtEpochMillis = capturedAtEpochMillis,
-    durationMillis = durationMillis,
     widthPx = widthPx,
     heightPx = heightPx,
   )
@@ -151,7 +144,7 @@ public data class MediaAttachment(
 
   override fun toString(): String =
     "MediaAttachment(fileName=$fileName, mimeType=$mimeType, sizeBytes=$sizeBytes, " +
-      "durationMillis=$durationMillis, widthPx=$widthPx, heightPx=$heightPx)"
+      "widthPx=$widthPx, heightPx=$heightPx)"
 
   public companion object {
     /**
@@ -163,7 +156,6 @@ public data class MediaAttachment(
       mimeType: String,
       base64: String,
       capturedAtEpochMillis: Long = 0L,
-      durationMillis: Long? = null,
       widthPx: Int? = null,
       heightPx: Int? = null,
     ): MediaAttachment? {
@@ -173,7 +165,6 @@ public data class MediaAttachment(
         mimeType = mimeType,
         bytes = bytes,
         capturedAtEpochMillis = capturedAtEpochMillis,
-        durationMillis = durationMillis,
         widthPx = widthPx,
         heightPx = heightPx,
       )
@@ -185,7 +176,6 @@ public data class MediaAttachment(
       mimeType: String,
       bytes: ByteArray,
       capturedAtEpochMillis: Long = 0L,
-      durationMillis: Long? = null,
       widthPx: Int? = null,
       heightPx: Int? = null,
     ): MediaAttachment =
@@ -194,7 +184,6 @@ public data class MediaAttachment(
         mimeType = mimeType,
         bytes = bytes.toByteString(),
         capturedAtEpochMillis = capturedAtEpochMillis,
-        durationMillis = durationMillis,
         widthPx = widthPx,
         heightPx = heightPx,
       )
@@ -204,7 +193,7 @@ public data class MediaAttachment(
 /** Thrown when an attachment is rejected for a media question. */
 public class MediaAttachmentRejectedException(message: String) : IllegalArgumentException(message)
 
-/** Pure helpers for resolving and validating photo, video, and audio capture questions. */
+/** Pure helpers for resolving and validating photo and file capture questions. */
 public object MediaCapture {
 
   /**
@@ -238,15 +227,13 @@ public object MediaCapture {
     val first = mediaType.split(',').firstOrNull()?.trim()?.lowercase().orEmpty()
     return when {
       first.startsWith("image/") -> MediaCaptureKind.PHOTO
-      first.startsWith("video/") -> MediaCaptureKind.VIDEO
-      first.startsWith("audio/") -> MediaCaptureKind.AUDIO
       else -> MediaCaptureKind.FILE
     }
   }
 
   /**
    * Returns true if the concrete [actual] MIME type satisfies [accepted], which may be a single
-   * pattern (a concrete type such as `audio/mp4`, a subtype wildcard such as "image/" followed by
+   * pattern (a concrete type such as `image/png`, a subtype wildcard such as "image/" followed by
    * an asterisk, or the all-types wildcard) or a comma-separated list of patterns. Parameters such
    * as `;codecs=opus` are ignored. Comparison is case-insensitive (RFC 2045 section 5.1).
    */
@@ -309,8 +296,6 @@ public object MediaCapture {
     }
     return when (kindForMediaType(normalized)) {
       MediaCaptureKind.PHOTO -> "jpg"
-      MediaCaptureKind.VIDEO -> "mp4"
-      MediaCaptureKind.AUDIO -> "m4a"
       MediaCaptureKind.FILE -> "bin"
     }
   }

@@ -36,11 +36,9 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Pentagon
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -79,10 +77,6 @@ import org.openforis.collectone.web.resources.formeditor_choose_data_table
 import org.openforis.collectone.web.resources.formeditor_choose_map_layer
 import org.openforis.collectone.web.resources.formeditor_more_choices
 import org.openforis.collectone.web.resources.formeditor_read_only_note
-import org.openforis.collectone.web.resources.formeditor_record_audio
-import org.openforis.collectone.web.resources.formeditor_record_audio_or_upload
-import org.openforis.collectone.web.resources.formeditor_record_video
-import org.openforis.collectone.web.resources.formeditor_record_video_or_upload
 import org.openforis.collectone.web.resources.formeditor_take_photo
 import org.openforis.collectone.web.resources.formeditor_take_photo_or_upload
 import org.openforis.collectone.web.resources.formeditor_walk_line_gps
@@ -119,9 +113,7 @@ internal fun MiniWidget(
     EditorQuestionType.LOCATION,
     EditorQuestionType.LINE,
     EditorQuestionType.POLYGON -> MiniGeometryPlaceholder(question)
-    EditorQuestionType.PHOTO,
-    EditorQuestionType.VIDEO,
-    EditorQuestionType.AUDIO -> MiniMediaPlaceholder(question)
+    EditorQuestionType.PHOTO -> MiniPhotoPlaceholder(question)
     EditorQuestionType.NOTE -> MiniNoteWidget()
   }
 }
@@ -160,36 +152,13 @@ private fun MiniGeometryPlaceholder(question: EditorQuestion) {
 }
 
 @Composable
-private fun MiniMediaPlaceholder(question: EditorQuestion) {
-  when (question.type) {
-    EditorQuestionType.PHOTO ->
-      MiniPlaceholder(
-        mediaPlaceholderText(
-          question,
-          Res.string.formeditor_take_photo,
-          Res.string.formeditor_take_photo_or_upload,
-        ),
-        Icons.Outlined.Add,
-      )
-    EditorQuestionType.VIDEO ->
-      MiniPlaceholder(
-        mediaPlaceholderText(
-          question,
-          Res.string.formeditor_record_video,
-          Res.string.formeditor_record_video_or_upload,
-        ),
-        Icons.Outlined.Videocam,
-      )
-    else ->
-      MiniPlaceholder(
-        mediaPlaceholderText(
-          question,
-          Res.string.formeditor_record_audio,
-          Res.string.formeditor_record_audio_or_upload,
-        ),
-        Icons.Outlined.Mic,
-      )
-  }
+private fun MiniPhotoPlaceholder(question: EditorQuestion) {
+  val text =
+    when (question.mediaSource) {
+      MediaSource.CAPTURE_ONLY -> Res.string.formeditor_take_photo
+      MediaSource.CAPTURE_OR_UPLOAD -> Res.string.formeditor_take_photo_or_upload
+    }
+  MiniPlaceholder(stringResource(text), Icons.Outlined.Add)
 }
 
 @Composable
@@ -428,17 +397,6 @@ private fun geometryPlaceholderText(
  * file, or [captureOrUpload] (the upload alternative) when they may also pick one from their
  * device.
  */
-@Composable
-private fun mediaPlaceholderText(
-  question: EditorQuestion,
-  captureOnly: StringResource,
-  captureOrUpload: StringResource,
-): String =
-  when (question.mediaSource) {
-    MediaSource.CAPTURE_ONLY -> stringResource(captureOnly)
-    MediaSource.CAPTURE_OR_UPLOAD -> stringResource(captureOrUpload)
-  }
-
 @Composable
 private fun MiniPlaceholder(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
   val colors = MaterialTheme.colorScheme

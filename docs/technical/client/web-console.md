@@ -397,8 +397,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     (`DashboardTimeSeriesSheet`) alongside the right-hand panel. **History**
     lists its submissions grouped by form; opening one
     (`SubmissionFullDetailsCard`) shows it in the tab in a document-style view
-    with media previews (upright EXIF-oriented photo thumbnails with a lightbox,
-    video thumbnails and playback, and audio playback cards via
+    with photo previews (upright EXIF-oriented thumbnails with a lightbox, via
     `MediaFieldPreview`). Opening the bottom data table docks the right-hand
     panel (details card or open form) into its top-right pill, and expanding
     the right-hand panel docks the bottom data table, so only one of the two
@@ -456,28 +455,29 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     visible part of the map, clear of the form panel and the table
     (`WebFormMapUiState.framingRequest`).
 -   **Media capture on web** (`ui/common/MediaCapture.kt`,
-    `shared/app/ui-common/src/wasmJsMain/resources/media-capture-bridge.js`): Photo, video, and
-    audio questions use the shared `MediaCaptureWidget` with
+    `shared/app/ui-common/src/wasmJsMain/resources/media-capture-bridge.js`): Photo
+    questions use the shared `MediaCaptureWidget` with
     `PlatformMediaCaptureHandler`, which honours the organizer's per-question
     source mode (**Capture only** vs **Capture or upload**, the ODK `new`
     appearance). A **capture** request is served by, in order: the native
-    camera / recorder app via HTML Media Capture (`<input type="file"
+    camera app via HTML Media Capture (`<input type="file"
     capture>`) on mobile browsers (`prefersFileInputCapture()`: coarse pointer
     or Android / iOS user agent); otherwise an in-page live capture overlay
-    (`openLive()`: `getUserMedia` + `MediaRecorder`) on desktop browsers, with
-    a live camera preview, **Capture** / **Start recording** → **Stop**,
-    **Switch camera** when several cameras exist, an audio level meter and
-    elapsed time for recordings, and a **Use** / **Retake** confirm step
-    (photos are JPEG, downscaled to `orx:max-pixels`; clips are `webm`, or
-    whatever `MediaRecorder.isTypeSupported` allows); otherwise the request
+    (`openLive()`: `getUserMedia`) on desktop browsers, with
+    a live camera preview, **Capture**,
+    **Switch camera** when several cameras exist, and a **Use** / **Retake**
+    confirm step (photos are JPEG, downscaled to `orx:max-pixels`); otherwise
+    the request
     fails with "This browser can't capture a photo directly." A capture
     request is never degraded to a file picker, so **Capture only** holds on
     desktop browsers where the `capture` attribute is ignored. The plain file
     picker (`open()` without `capture`) is used only for **Choose from device**
     on questions that allow uploads. `chooseCapturePath` is the pure decision
-    function. The Android and iOS apps use the same handler over their native
-    bridges (system camera, in-app audio recorder, system pickers; see
-    `androidApp/README.md`). Only the JVM (tests,
+    function. The Android app uses the same handler over its native
+    bridge (system camera, system pickers; see
+    `androidApp/README.md`). Uploads of any other type, including audio and
+    video in forms that declare them, are answered as generic files with
+    **Choose from device**. Only the JVM (tests,
     previews) and a page without the bridge script fall back to the shared
     `SimulatedMediaCaptureHandler`; the apps never attach simulated media.
 -   **Data tables**: A collapsible panel docks to the bottom of the map with
@@ -786,15 +786,16 @@ opens a portable library template for an organization's **Templates** tab:
     banner. **Fix all** (`makeGeometryQuestionsWebCompatible`) switches every
     GPS-only question to **GPS or draw on map**. Like other issues, this blocks
     publishing until it's resolved.
--   **Media questions**: **Photo**, **Video**, and **Audio** question types
-    (`EditorQuestionType.isMedia`) bind to XForms `binary` and render as an
-    `<upload mediatype="image/*" | "video/*" | "audio/*">` control. Each media
+-   **Media questions**: The **Photo** question type
+    (`EditorQuestionType.isMedia`) binds to XForms `binary` and renders as an
+    `<upload mediatype="image/*">` control. Each photo
     question has a **Media source** setting (`MediaSource`): **Capture or
     upload** (the ODK default; no body `appearance`, so the shared form runner
-    offers the camera / microphone and "Choose from device") or **Capture
-    only** (`appearance="new"`, so collectors must take a fresh photo, video,
-    or recording and can't upload an existing file). Switching between media
-    types keeps the setting; switching to any other type resets it.
+    offers the camera and "Choose from device") or **Capture
+    only** (`appearance="new"`, so collectors must take a fresh photo
+    and can't upload an existing file). Switching to any other type resets
+    the setting. A form that declares a video or audio upload opens in the
+    editor with that question as a Photo question and a note saying so.
 -   **Add / delete / duplicate / reorder**: Use **Add question**, which inserts
     after the selected screen, plus the actions in the panel. Drag a screen
     card along the canvas to reorder it: other screens slide aside to show

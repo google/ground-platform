@@ -205,14 +205,6 @@
   <string name="formeditor_take_photo">ថតរូប</string>
   <!-- Mini preview caption: take a photo or upload one. -->
   <string name="formeditor_take_photo_or_upload">ថតរូប ឬផ្ទុកឡើង</string>
-  <!-- Mini preview caption: record a video. -->
-  <string name="formeditor_record_video">ថតវីដេអូ</string>
-  <!-- Mini preview caption: record a video or upload one. -->
-  <string name="formeditor_record_video_or_upload">ថតវីដេអូ ឬផ្ទុកឡើង</string>
-  <!-- Mini preview caption: record audio. -->
-  <string name="formeditor_record_audio">ថតសំឡេង</string>
-  <!-- Mini preview caption: record audio or upload a file. -->
-  <string name="formeditor_record_audio_or_upload">ថតសំឡេង ឬផ្ទុកឡើង</string>
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">កំណត់ចំណាំសម្រាប់អានតែប៉ុណ្ណោះ</string>
 
@@ -284,7 +276,7 @@
   <string name="formeditor_capture_walk_path">ដើរតាមផ្លូវ (GPS រៀងរាល់ 5 វិនាទី)</string>
   <string name="formeditor_capture_walk_boundary_description">អ្នកប្រមូលទិន្នន័យដើរជុំវិញបរិវេណនៅទីតាំងជាក់ស្តែង ហើយចំណុចកំពូល GPS ត្រូវបានកត់ត្រារៀងរាល់ 5 វិនាទី។</string>
   <string name="formeditor_capture_walk_path_description">អ្នកប្រមូលទិន្នន័យដើរតាមផ្លូវនៅទីតាំងជាក់ស្តែង ហើយចំណុចកំពូល GPS ត្រូវបានកត់ត្រារៀងរាល់ 5 វិនាទី។</string>
-  <!-- Field label: whether a photo/video/audio is captured or uploaded. -->
+  <!-- Field label: whether a photo is captured or uploaded. -->
   <string name="formeditor_media_source">ប្រភពមេឌៀ</string>
 
   <!-- Advanced section. -->

@@ -103,7 +103,7 @@
   <string name="forms_this_question">ຄຳຖາມນີ້</string>
   <!-- Title of a group of questions shown on one screen when the group has no label. -->
   <string name="forms_untitled_question_group">ກຸ່ມຄຳຖາມ</string>
-  <!-- Shown when a photo, video, or audio file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">ໄຟລ໌ແນບຖືກປະຕິເສດ</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
@@ -306,31 +306,17 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">ຮູບພາບທີ່ຖ່າຍ %1$s</string>
   <string name="forms_media_photo_attached">ແນບຮູບພາບແລ້ວ</string>
-  <string name="forms_media_video_attached">ແນບວິດີໂອແລ້ວ</string>
-  <string name="forms_media_audio_attached">ແນບສຽງທີ່ບັນທຶກແລ້ວ</string>
   <string name="forms_media_file_attached">ແນບໄຟລ໌ແລ້ວ</string>
-  <!-- Attachment status with its length. %1$s = status (e.g. Video attached), %2$s = duration (e.g. 0:05). -->
-  <string name="forms_media_attached_with_duration">%1$s · %2$s</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">ຮູບພາບ</string>
-  <string name="forms_media_kind_video">ວິດີໂອ</string>
-  <string name="forms_media_kind_audio">ການບັນທຶກສຽງ</string>
   <string name="forms_media_kind_file">ໄຟລ໌</string>
   <string name="forms_media_take_photo">ຖ່າຍຮູບ</string>
-  <string name="forms_media_record_video">ບັນທຶກວິດີໂອ</string>
-  <string name="forms_media_record_audio">ບັນທຶກສຽງ</string>
   <string name="forms_media_retake_photo">ຖ່າຍຮູບໃໝ່</string>
-  <!-- Re-records a video or audio answer. -->
-  <string name="forms_media_record_again">ບັນທຶກໃໝ່</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">ບັນທຶກສົດເທົ່ານັ້ນ</string>
   <string name="forms_media_live_unavailable_photo">ຄຳຖາມນີ້ຕ້ອງການຮູບພາບທີ່ຖ່າຍສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດຖ່າຍໄດ້.</string>
-  <string name="forms_media_live_unavailable_video">ຄຳຖາມນີ້ຕ້ອງການວິດີໂອທີ່ບັນທຶກສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດບັນທຶກໄດ້.</string>
-  <string name="forms_media_live_unavailable_audio">ຄຳຖາມນີ້ຕ້ອງການສຽງທີ່ບັນທຶກສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດບັນທຶກໄດ້.</string>
   <string name="forms_media_live_unavailable_file">ຄຳຖາມນີ້ຕ້ອງການໄຟລ໌ທີ່ບັນທຶກສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດບັນທຶກໄດ້.</string>
   <string name="forms_media_unavailable_photo">ອຸປະກອນນີ້ບໍ່ສາມາດຖ່າຍ ຫຼື ເລືອກຮູບພາບໄດ້.</string>
-  <string name="forms_media_unavailable_video">ອຸປະກອນນີ້ບໍ່ສາມາດບັນທຶກ ຫຼື ເລືອກວິດີໂອໄດ້.</string>
-  <string name="forms_media_unavailable_audio">ອຸປະກອນນີ້ບໍ່ສາມາດບັນທຶກ ຫຼື ເລືອກສຽງທີ່ບັນທຶກໄດ້.</string>
   <string name="forms_media_unavailable_file">ອຸປະກອນນີ້ບໍ່ສາມາດບັນທຶກ ຫຼື ເລືອກໄຟລ໌ໄດ້.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">ສູງສຸດ %1$d px</string>
@@ -344,8 +330,6 @@
   <string name="forms_incompatible_type_line">ເສັ້ນ</string>
   <string name="forms_incompatible_type_polygon">ຮູບຫຼາຍແຈ</string>
   <string name="forms_incompatible_type_photo">ຮູບພາບ</string>
-  <string name="forms_incompatible_type_video">ວິດີໂອ</string>
-  <string name="forms_incompatible_type_audio">ສຽງ</string>
   <string name="forms_incompatible_type_file">ໄຟລ໌</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">ຄຳຖາມປະເພດ %1$s ບໍ່ສາມາດໃຊ້ໄດ້ໃນ %2$s. ຄຳຖາມນີ້ຈະຖືກຂ້າມໄປ. ກະລຸນາຕິດຕໍ່ຜູ້ຈັດການສຳຫຼວດເພື່ອແກ້ໄຂບັນຫານີ້.</string>

@@ -306,7 +306,7 @@ class DomainEnumLabelsEnglishTest {
         ConceptDataType.POINT to "Point",
         ConceptDataType.LINE to "Line",
         ConceptDataType.POLYGON to "Polygon",
-        ConceptDataType.MEDIA to "Photo, video, or audio",
+        ConceptDataType.MEDIA to "Photo",
       ),
       { it.labelRes },
     )
@@ -490,8 +490,6 @@ class DomainEnumLabelsEnglishTest {
         EditorQuestionType.LINE to "Line",
         EditorQuestionType.POLYGON to "Polygon",
         EditorQuestionType.PHOTO to "Photo",
-        EditorQuestionType.VIDEO to "Video",
-        EditorQuestionType.AUDIO to "Audio",
         EditorQuestionType.NOTE to "Note",
       ),
       { it.labelRes },

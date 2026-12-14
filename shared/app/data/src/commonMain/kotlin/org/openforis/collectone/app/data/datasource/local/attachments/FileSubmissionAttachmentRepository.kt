@@ -69,7 +69,6 @@ class FileSubmissionAttachmentRepository(
     val fileName: String,
     val mimeType: String,
     val capturedAtEpochMillis: Long,
-    val durationMillis: Long?,
     val widthPx: Int?,
     val heightPx: Int?,
     val sha256: String,
@@ -106,7 +105,6 @@ class FileSubmissionAttachmentRepository(
           fileName = attachment.fileName,
           mimeType = attachment.mimeType,
           capturedAtEpochMillis = attachment.capturedAtEpochMillis,
-          durationMillis = attachment.durationMillis,
           widthPx = attachment.widthPx,
           heightPx = attachment.heightPx,
           sha256 = sha256Of(file),
@@ -152,7 +150,6 @@ class FileSubmissionAttachmentRepository(
           mimeType = entry.mimeType,
           content = FileMediaContent(fileSystem, file),
           capturedAtEpochMillis = entry.capturedAtEpochMillis,
-          durationMillis = entry.durationMillis,
           widthPx = entry.widthPx,
           heightPx = entry.heightPx,
         )
@@ -224,7 +221,6 @@ class FileSubmissionAttachmentRepository(
                 put(KEY_FILE_NAME, entry.fileName)
                 put(KEY_MIME_TYPE, entry.mimeType)
                 put(KEY_CAPTURED_AT, entry.capturedAtEpochMillis)
-                entry.durationMillis?.let { put(KEY_DURATION, it) }
                 entry.widthPx?.let { put(KEY_WIDTH, it) }
                 entry.heightPx?.let { put(KEY_HEIGHT, it) }
                 put(KEY_SHA256, entry.sha256)
@@ -256,7 +252,6 @@ class FileSubmissionAttachmentRepository(
             fileName = fileName,
             mimeType = entry.string(KEY_MIME_TYPE).orEmpty(),
             capturedAtEpochMillis = entry[KEY_CAPTURED_AT]?.jsonPrimitive?.longOrNull ?: 0L,
-            durationMillis = entry[KEY_DURATION]?.jsonPrimitive?.longOrNull,
             widthPx = entry[KEY_WIDTH]?.jsonPrimitive?.intOrNull,
             heightPx = entry[KEY_HEIGHT]?.jsonPrimitive?.intOrNull,
             sha256 = entry.string(KEY_SHA256).orEmpty(),
@@ -326,7 +321,6 @@ class FileSubmissionAttachmentRepository(
     const val KEY_FILE_NAME = "fileName"
     const val KEY_MIME_TYPE = "mimeType"
     const val KEY_CAPTURED_AT = "capturedAtEpochMillis"
-    const val KEY_DURATION = "durationMillis"
     const val KEY_WIDTH = "widthPx"
     const val KEY_HEIGHT = "heightPx"
     const val KEY_SHA256 = "sha256"

@@ -46,8 +46,8 @@ class EditorLabelsTest {
   fun mediaSourceDescriptions() {
     assertEquals(
       listOf(
-        "Collectors can use the camera or microphone, or upload an existing file from their device.",
-        "Collectors must take a new photo, video, or recording. Uploading existing files is not allowed.",
+        "Collectors can use the camera, or upload an existing file from their device.",
+        "Collectors must take a new photo. Uploading existing files is not allowed.",
       ),
       english(MediaSource.entries.map { it.descriptionRes }),
     )

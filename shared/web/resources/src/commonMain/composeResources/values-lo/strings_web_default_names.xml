@@ -25,8 +25,6 @@
   <string name="editor_default_name_line_question">ຄຳຖາມເສັ້ນໃໝ່</string>
   <string name="editor_default_name_polygon_question">ຄຳຖາມຮູບຫຼາຍແຈໃໝ່</string>
   <string name="editor_default_name_photo_question">ຄຳຖາມຮູບພາບໃໝ່</string>
-  <string name="editor_default_name_video_question">ຄຳຖາມວິດີໂອໃໝ່</string>
-  <string name="editor_default_name_audio_question">ຄຳຖາມສຽງໃໝ່</string>
   <string name="editor_default_name_note">ໝາຍເຫດໃໝ່</string>
   <string name="editor_default_name_map_layer">ຊັ້ນແຜນທີ່ໃໝ່</string>
   <string name="editor_default_name_data_table">ຕາຕະລາງຂໍ້ມູນໃໝ່</string>

@@ -81,7 +81,7 @@ Report-only:
 | `img-src` | `'self' data: blob:` | Compose draws images it fetched itself; `<img>` elements only show map icons (`data:`), fetched map tiles and picked files (`blob:`). |
 | `style-src` | `'self' 'unsafe-inline' https://api.mapbox.com` | The pages' `<style>` blocks, the style element of the resize cursor, and the Mapbox GL JS stylesheet. |
 | `font-src` | `'self' data:` | Compose fetches the bundled fonts itself. |
-| `media-src` | `'self' blob:` | Previews of captured audio and video. |
+| `media-src` | `'self' blob:` | The `<video>` element that shows the live camera preview while a photo is taken. |
 | `manifest-src` | `'self'` | The mobile app's web manifest. |
 | `frame-src` | `'self' https://*.firebaseapp.com https://*.web.app` | The hidden frame Firebase Authentication loads from the project's auth domain. |
 

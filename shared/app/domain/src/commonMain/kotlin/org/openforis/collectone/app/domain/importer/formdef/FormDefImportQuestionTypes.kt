@@ -56,8 +56,6 @@ internal fun FormDefImporter.typeOf(
     ControlType.CONTROL_UPLOAD -> {
       val media = control.media_type.lowercase()
       when {
-        media.startsWith("video") -> EditorQuestionType.VIDEO
-        media.startsWith("audio") -> EditorQuestionType.AUDIO
         media.startsWith("image") -> EditorQuestionType.PHOTO
         else -> {
           notes += "\"$label\" uploads \"${control.media_type}\"; imported as Photo."

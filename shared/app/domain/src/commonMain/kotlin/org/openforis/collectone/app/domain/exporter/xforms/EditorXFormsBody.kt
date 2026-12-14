@@ -109,9 +109,7 @@ internal object EditorXFormsBody {
     when (type) {
       EditorQuestionType.SELECT_ONE -> ControlType.CONTROL_SELECT_ONE
       EditorQuestionType.SELECT_MULTIPLE -> ControlType.CONTROL_SELECT_MULTIPLE
-      EditorQuestionType.PHOTO,
-      EditorQuestionType.VIDEO,
-      EditorQuestionType.AUDIO -> ControlType.CONTROL_UPLOAD
+      EditorQuestionType.PHOTO -> ControlType.CONTROL_UPLOAD
       else -> ControlType.CONTROL_INPUT
     }
 

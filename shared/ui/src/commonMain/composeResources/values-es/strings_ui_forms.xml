@@ -104,7 +104,7 @@
   <string name="forms_this_question">Esta pregunta</string>
   <!-- Title of a group of questions shown on one screen when the group has no label. -->
   <string name="forms_untitled_question_group">Grupo de preguntas</string>
-  <!-- Shown when a photo, video, or audio file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Archivo adjunto rechazado</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
@@ -320,31 +320,17 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Foto capturada %1$s</string>
   <string name="forms_media_photo_attached">Foto adjunta</string>
-  <string name="forms_media_video_attached">Video adjunto</string>
-  <string name="forms_media_audio_attached">Grabación de audio adjunta</string>
   <string name="forms_media_file_attached">Archivo adjunto</string>
-  <!-- Attachment status with its length. %1$s = status (e.g. Video attached), %2$s = duration (e.g. 0:05). -->
-  <string name="forms_media_attached_with_duration">%1$s · %2$s</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Foto</string>
-  <string name="forms_media_kind_video">Video</string>
-  <string name="forms_media_kind_audio">Grabación de audio</string>
   <string name="forms_media_kind_file">Archivo</string>
   <string name="forms_media_take_photo">Tomar foto</string>
-  <string name="forms_media_record_video">Grabar video</string>
-  <string name="forms_media_record_audio">Grabar audio</string>
   <string name="forms_media_retake_photo">Volver a tomar la foto</string>
-  <!-- Re-records a video or audio answer. -->
-  <string name="forms_media_record_again">Volver a grabar</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Solo captura</string>
   <string name="forms_media_live_unavailable_photo">Esta pregunta requiere una foto en vivo, que este dispositivo/navegador no puede capturar.</string>
-  <string name="forms_media_live_unavailable_video">Esta pregunta requiere un video en vivo, que este dispositivo/navegador no puede capturar.</string>
-  <string name="forms_media_live_unavailable_audio">Esta pregunta requiere una grabación de audio en vivo, que este dispositivo/navegador no puede capturar.</string>
   <string name="forms_media_live_unavailable_file">Esta pregunta requiere un archivo en vivo, que este dispositivo/navegador no puede capturar.</string>
   <string name="forms_media_unavailable_photo">Este dispositivo no puede capturar ni elegir una foto.</string>
-  <string name="forms_media_unavailable_video">Este dispositivo no puede capturar ni elegir un video.</string>
-  <string name="forms_media_unavailable_audio">Este dispositivo no puede capturar ni elegir una grabación de audio.</string>
   <string name="forms_media_unavailable_file">Este dispositivo no puede capturar ni elegir un archivo.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Máx. %1$d px</string>
@@ -358,8 +344,6 @@
   <string name="forms_incompatible_type_line">Línea</string>
   <string name="forms_incompatible_type_polygon">Polígono</string>
   <string name="forms_incompatible_type_photo">Foto</string>
-  <string name="forms_incompatible_type_video">Video</string>
-  <string name="forms_incompatible_type_audio">Audio</string>
   <string name="forms_incompatible_type_file">Archivo</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Las preguntas de tipo %1$s no están disponibles en %2$s. Esta pregunta se omitirá. Comuníquese con la persona organizadora de la encuesta para resolverlo.</string>

@@ -35,8 +35,8 @@ import org.openforis.collectone.proto.forms.TypedValueList
  * provides typed convenience methods for updating field values, adding/removing repeat instances,
  * switching languages, and finalizing the record.
  *
- * Also holds the bytes of photo, video, and audio answers ([attachments]); the record itself stores
- * only each attachment's file name. Pass [existingAttachments] when resuming a saved draft.
+ * Also holds the bytes of photo and file answers ([attachments]); the record itself stores only
+ * each attachment's file name. Pass [existingAttachments] when resuming a saved draft.
  *
  * The form is compiled once, when the session is created, and the same [CompiledForm] is reused for
  * every edit, so XPath expressions are not re-parsed on each keystroke.
@@ -163,7 +163,7 @@ internal constructor(
   public fun clearField(path: String): FormState = updateField(path, null)
 
   // ---------------------------------------------------------------------------
-  // Photo / video / audio attachments
+  // Photo and file attachments
   // ---------------------------------------------------------------------------
 
   private val attachmentStore: MutableMap<String, MediaAttachment> =
@@ -185,7 +185,7 @@ internal constructor(
   }
 
   /**
-   * Answers the photo / video / audio question at [path] with [attachment].
+   * Answers the photo or file question at [path] with [attachment].
    *
    * The record stores only [MediaAttachment.fileName] (per the OpenRosa submission convention); the
    * content is retained by the session. Any attachment previously answering this question is
@@ -197,7 +197,7 @@ internal constructor(
   public fun attachMedia(path: String, attachment: MediaAttachment): FormState {
     val control =
       MediaCapture.findMediaControl(state, path)
-        ?: throw MediaAttachmentRejectedException("No photo, video, or audio question at $path")
+        ?: throw MediaAttachmentRejectedException("No photo or file question at $path")
     val spec =
       checkNotNull(control.mediaCapture) {
         "findMediaControl returned a question without a media capture spec at $path"

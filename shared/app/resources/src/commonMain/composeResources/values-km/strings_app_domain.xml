@@ -143,7 +143,7 @@
   <string name="domain_data_type_select_one">ជ្រើសរើសមួយ</string>
   <string name="domain_data_type_select_multiple">ជ្រើសរើសច្រើន</string>
   <!-- Answer data type (also used for question types and table property types). -->
-  <string name="domain_concept_data_type_media">រូបថត វីដេអូ ឬសំឡេង</string>
+  <string name="domain_concept_data_type_media">រូបថត</string>
   <!-- Role of a collaborator on a survey. -->
   <string name="domain_collaborator_role_viewer">អ្នកមើល</string>
   <string name="domain_collaborator_role_viewer_description">អាចមើលផែនទី ស្រទាប់ផែនទី និងការដាក់ស្នើ។</string>
@@ -205,14 +205,12 @@
   <string name="domain_editor_question_type_long_text">កថាខណ្ឌ</string>
   <string name="domain_editor_question_type_number">លេខ</string>
   <string name="domain_editor_question_type_photo">រូបថត</string>
-  <string name="domain_editor_question_type_video">វីដេអូ</string>
-  <string name="domain_editor_question_type_audio">សំឡេង</string>
   <string name="domain_editor_question_type_note">កំណត់ចំណាំ</string>
-  <!-- How data collectors provide a photo, video, or audio answer. -->
+  <!-- How data collectors provide a photo answer. -->
   <string name="domain_media_source_capture_or_upload">ថត ឬផ្ទុកឡើង</string>
-  <string name="domain_media_source_capture_or_upload_description">អ្នកប្រមូលអាចប្រើកាមេរ៉ា ឬមីក្រូហ្វូន ឬផ្ទុកឡើងឯកសារដែលមានស្រាប់ពីឧបករណ៍របស់ពួកគេ។</string>
+  <string name="domain_media_source_capture_or_upload_description">អ្នកប្រមូលអាចប្រើកាមេរ៉ា ឬផ្ទុកឡើងឯកសារដែលមានស្រាប់ពីឧបករណ៍របស់ពួកគេ។</string>
   <string name="domain_media_source_capture_only">ថតផ្ទាល់តែប៉ុណ្ណោះ</string>
-  <string name="domain_media_source_capture_only_description">អ្នកប្រមូលត្រូវថតរូប វីដេអូ ឬសំឡេងថ្មី។ មិនអនុញ្ញាតឱ្យផ្ទុកឡើងឯកសារដែលមានស្រាប់ទេ។</string>
+  <string name="domain_media_source_capture_only_description">អ្នកប្រមូលត្រូវថតរូបថ្មី។ មិនអនុញ្ញាតឱ្យផ្ទុកឡើងឯកសារដែលមានស្រាប់ទេ។</string>
   <!-- How data collectors record a location answer. -->
   <string name="domain_geometry_capture_gps_only">GPS តែប៉ុណ្ណោះ</string>
   <string name="domain_geometry_capture_gps_only_description">អ្នកប្រមូលកត់ត្រាទីតាំង GPS នៃឧបករណ៍របស់ពួកគេ។ មិនអាចប្រើលើគេហទំព័របានទេ។</string>

@@ -20025,14 +20025,6 @@
                       "type": "TYPE_BINARY"
                     },
                     {
-                      "name": "canopy_walkthrough_video",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
-                      "name": "farmer_interview_audio",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
                       "name": "safety_protocol_ack",
                       "type": "TYPE_STRING"
                     },
@@ -20803,14 +20795,6 @@
                   "maxPixels": 1600
                 },
                 {
-                  "fieldPath": "canopy_walkthrough_video",
-                  "type": "TYPE_BINARY"
-                },
-                {
-                  "fieldPath": "farmer_interview_audio",
-                  "type": "TYPE_BINARY"
-                },
-                {
                   "fieldPath": "safety_protocol_ack",
                   "type": "TYPE_STRING"
                 },
@@ -21105,33 +21089,6 @@
                       "text": "Take or choose a leaf/bark specimen photo (`mediatype=\"image/*\"`, downscaled to 1600 px via `orx:max-pixels`)."
                     },
                     "mediaType": "image/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "canopy_walkthrough_video",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Canopy Walkthrough Video (Video Capture)"
-                    },
-                    "hint": {
-                      "text": "Record a short 360° pan of the shade canopy from plot center (`mediatype=\"video/*\"`; `appearance=\"new\"` requires a fresh recording)."
-                    },
-                    "appearance": "new",
-                    "mediaType": "video/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "farmer_interview_audio",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Farmer Interview Note (Audio Recording)"
-                    },
-                    "hint": {
-                      "text": "Record the grower describing shade-tree management practices (`mediatype=\"audio/*\"`)."
-                    },
-                    "mediaType": "audio/*"
                   }
                 },
                 {
@@ -23856,14 +23813,6 @@
                       "type": "TYPE_BINARY"
                     },
                     {
-                      "name": "canopy_walkthrough_video",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
-                      "name": "farmer_interview_audio",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
                       "name": "safety_protocol_ack",
                       "type": "TYPE_STRING"
                     },
@@ -24634,14 +24583,6 @@
                   "maxPixels": 1600
                 },
                 {
-                  "fieldPath": "canopy_walkthrough_video",
-                  "type": "TYPE_BINARY"
-                },
-                {
-                  "fieldPath": "farmer_interview_audio",
-                  "type": "TYPE_BINARY"
-                },
-                {
                   "fieldPath": "safety_protocol_ack",
                   "type": "TYPE_STRING"
                 },
@@ -24936,33 +24877,6 @@
                       "text": "Take or choose a leaf/bark specimen photo (`mediatype=\"image/*\"`, downscaled to 1600 px via `orx:max-pixels`)."
                     },
                     "mediaType": "image/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "canopy_walkthrough_video",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Canopy Walkthrough Video (Video Capture)"
-                    },
-                    "hint": {
-                      "text": "Record a short 360° pan of the shade canopy from plot center (`mediatype=\"video/*\"`; `appearance=\"new\"` requires a fresh recording)."
-                    },
-                    "appearance": "new",
-                    "mediaType": "video/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "farmer_interview_audio",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Farmer Interview Note (Audio Recording)"
-                    },
-                    "hint": {
-                      "text": "Record the grower describing shade-tree management practices (`mediatype=\"audio/*\"`)."
-                    },
-                    "mediaType": "audio/*"
                   }
                 },
                 {
@@ -28597,14 +28511,6 @@
                       "type": "TYPE_BINARY"
                     },
                     {
-                      "name": "video_upload",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
-                      "name": "audio_upload",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
                       "name": "ack_trigger",
                       "type": "TYPE_STRING"
                     },
@@ -29094,14 +29000,6 @@
                   "maxPixels": 1600
                 },
                 {
-                  "fieldPath": "video_upload",
-                  "type": "TYPE_BINARY"
-                },
-                {
-                  "fieldPath": "audio_upload",
-                  "type": "TYPE_BINARY"
-                },
-                {
                   "fieldPath": "ack_trigger",
                   "type": "TYPE_STRING"
                 },
@@ -29443,32 +29341,6 @@
                       "text": "Take or choose a photo (`mediatype=\"image/*\"`)."
                     },
                     "mediaType": "image/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "video_upload",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Video Capture / Upload (Video)"
-                    },
-                    "hint": {
-                      "text": "Record or choose a video (`mediatype=\"video/*\"`)."
-                    },
-                    "mediaType": "video/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "audio_upload",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Audio Recording / Upload (Audio)"
-                    },
-                    "hint": {
-                      "text": "Record or choose an audio clip (`mediatype=\"audio/*\"`)."
-                    },
-                    "mediaType": "audio/*"
                   }
                 },
                 {
@@ -29718,14 +29590,6 @@
                       "type": "TYPE_BINARY"
                     },
                     {
-                      "name": "video_upload",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
-                      "name": "audio_upload",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
                       "name": "ack_trigger",
                       "type": "TYPE_STRING"
                     },
@@ -30215,14 +30079,6 @@
                   "maxPixels": 1600
                 },
                 {
-                  "fieldPath": "video_upload",
-                  "type": "TYPE_BINARY"
-                },
-                {
-                  "fieldPath": "audio_upload",
-                  "type": "TYPE_BINARY"
-                },
-                {
                   "fieldPath": "ack_trigger",
                   "type": "TYPE_STRING"
                 },
@@ -30564,32 +30420,6 @@
                       "text": "Take or choose a photo (`mediatype=\"image/*\"`)."
                     },
                     "mediaType": "image/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "video_upload",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Video Capture / Upload (Video)"
-                    },
-                    "hint": {
-                      "text": "Record or choose a video (`mediatype=\"video/*\"`)."
-                    },
-                    "mediaType": "video/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "audio_upload",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Audio Recording / Upload (Audio)"
-                    },
-                    "hint": {
-                      "text": "Record or choose an audio clip (`mediatype=\"audio/*\"`)."
-                    },
-                    "mediaType": "audio/*"
                   }
                 },
                 {
@@ -31278,7 +31108,7 @@
               "text": "Test All Question Types"
             },
             "title": "All Question Types (Skippable)",
-            "description": "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, video, audio, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+            "description": "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
             "version": "2026120901",
             "questionCount": 26
           },
@@ -33602,14 +33432,6 @@
                       "type": "TYPE_BINARY"
                     },
                     {
-                      "name": "canopy_walkthrough_video",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
-                      "name": "farmer_interview_audio",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
                       "name": "safety_protocol_ack",
                       "type": "TYPE_STRING"
                     },
@@ -34380,14 +34202,6 @@
                   "maxPixels": 1600
                 },
                 {
-                  "fieldPath": "canopy_walkthrough_video",
-                  "type": "TYPE_BINARY"
-                },
-                {
-                  "fieldPath": "farmer_interview_audio",
-                  "type": "TYPE_BINARY"
-                },
-                {
                   "fieldPath": "safety_protocol_ack",
                   "type": "TYPE_STRING"
                 },
@@ -34682,33 +34496,6 @@
                       "text": "Take or choose a leaf/bark specimen photo (`mediatype=\"image/*\"`, downscaled to 1600 px via `orx:max-pixels`)."
                     },
                     "mediaType": "image/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "canopy_walkthrough_video",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Canopy Walkthrough Video (Video Capture)"
-                    },
-                    "hint": {
-                      "text": "Record a short 360° pan of the shade canopy from plot center (`mediatype=\"video/*\"`; `appearance=\"new\"` requires a fresh recording)."
-                    },
-                    "appearance": "new",
-                    "mediaType": "video/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "farmer_interview_audio",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Farmer Interview Note (Audio Recording)"
-                    },
-                    "hint": {
-                      "text": "Record the grower describing shade-tree management practices (`mediatype=\"audio/*\"`)."
-                    },
-                    "mediaType": "audio/*"
                   }
                 },
                 {
@@ -36975,14 +36762,6 @@
                       "type": "TYPE_BINARY"
                     },
                     {
-                      "name": "canopy_walkthrough_video",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
-                      "name": "farmer_interview_audio",
-                      "type": "TYPE_BINARY"
-                    },
-                    {
                       "name": "safety_protocol_ack",
                       "type": "TYPE_STRING"
                     },
@@ -37753,14 +37532,6 @@
                   "maxPixels": 1600
                 },
                 {
-                  "fieldPath": "canopy_walkthrough_video",
-                  "type": "TYPE_BINARY"
-                },
-                {
-                  "fieldPath": "farmer_interview_audio",
-                  "type": "TYPE_BINARY"
-                },
-                {
                   "fieldPath": "safety_protocol_ack",
                   "type": "TYPE_STRING"
                 },
@@ -38055,33 +37826,6 @@
                       "text": "Take or choose a leaf/bark specimen photo (`mediatype=\"image/*\"`, downscaled to 1600 px via `orx:max-pixels`)."
                     },
                     "mediaType": "image/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "canopy_walkthrough_video",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Canopy Walkthrough Video (Video Capture)"
-                    },
-                    "hint": {
-                      "text": "Record a short 360° pan of the shade canopy from plot center (`mediatype=\"video/*\"`; `appearance=\"new\"` requires a fresh recording)."
-                    },
-                    "appearance": "new",
-                    "mediaType": "video/*"
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "farmer_interview_audio",
-                    "type": "CONTROL_UPLOAD",
-                    "label": {
-                      "text": "Farmer Interview Note (Audio Recording)"
-                    },
-                    "hint": {
-                      "text": "Record the grower describing shade-tree management practices (`mediatype=\"audio/*\"`)."
-                    },
-                    "mediaType": "audio/*"
                   }
                 },
                 {

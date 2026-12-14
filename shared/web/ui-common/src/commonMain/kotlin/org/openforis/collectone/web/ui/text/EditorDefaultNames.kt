@@ -65,8 +65,6 @@ data class EditorDefaultNames(
             EditorQuestionType.LINE to "New line question",
             EditorQuestionType.POLYGON to "New polygon question",
             EditorQuestionType.PHOTO to "New photo question",
-            EditorQuestionType.VIDEO to "New video question",
-            EditorQuestionType.AUDIO to "New audio question",
             EditorQuestionType.NOTE to "New note",
           ),
         mapLayer = "New map layer",

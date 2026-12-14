@@ -285,7 +285,6 @@ class CompleteFormSubmissionUseCase(
       fileName = attachment.fileName,
       mimeType = attachment.mimeType,
       sha256 = sha256,
-      durationMillis = attachment.durationMillis,
       widthPx = attachment.widthPx,
       heightPx = attachment.heightPx,
     )

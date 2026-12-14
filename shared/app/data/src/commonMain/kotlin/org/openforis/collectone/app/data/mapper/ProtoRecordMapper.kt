@@ -175,7 +175,6 @@ object ProtoRecordMapper {
             file_name = m.fileName,
             mime_type = m.mimeType,
             sha256_hash = m.sha256,
-            duration_millis = m.durationMillis ?: 0L,
             width_px = m.widthPx ?: 0,
             height_px = m.heightPx ?: 0,
           )
@@ -225,7 +224,6 @@ object ProtoRecordMapper {
             fileName = m.file_name,
             mimeType = m.mime_type,
             sha256 = m.sha256_hash,
-            durationMillis = m.duration_millis.takeIf { it > 0L },
             widthPx = m.width_px.takeIf { it > 0 },
             heightPx = m.height_px.takeIf { it > 0 },
           )

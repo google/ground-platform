@@ -242,9 +242,9 @@ while offline.
 
 ## Submission Media
 
-The binary payloads of photos, video, audio, and files that answer media
-questions are not part of the working copy or of the SQLite database, so a long
-video never has to fit in memory (`MediaContent` in `shared/core`). Each
+The binary payloads of photos and files that answer media
+questions are not part of the working copy or of the SQLite database, so a large
+file never has to fit in memory (`MediaContent` in `shared/core`). Each
 submission's record does store attachment metadata in
 `SubmissionRecord.media_attachments` (`SubmissionMediaDef`: file name, MIME
 type, SHA-256 hash, duration, and pixel dimensions), and media questions can
@@ -285,8 +285,8 @@ also save into `PropertyType.MEDIA` entity properties.
     `SubmissionAttachmentRepository` first—enabling immediate offline previews
     after capture—and falls back to `DataService.GetMediaDownloadUrl` by
     `(survey_id, submission_id, sha256_hash)` once uploaded, rendering upright
-    EXIF-oriented photo thumbnails (with a lightbox), video previews and
-    playback, and audio cards and playback.
+    EXIF-oriented photo thumbnails (with a lightbox). Other attachments show
+    as their file name.
     `SubmissionAttachmentRepository.delete(submissionId)` is ready for
     submission deletion, which the apps don't offer in the UI yet.
 -   **Deleted with the account's sync state**: like the outbox, the media

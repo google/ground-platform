@@ -154,8 +154,8 @@ internal fun GeometryCaptureSelector(
 }
 
 /**
- * **Media source** setting of a photo, video, or audio question: capture or upload (the ODK
- * default), or capture only (the `new` appearance). Shows the chosen mode's description.
+ * **Media source** setting of a photo question: capture or upload (the ODK default), or capture
+ * only (the `new` appearance). Shows the chosen mode's description.
  */
 @Composable
 internal fun MediaSourceSelector(

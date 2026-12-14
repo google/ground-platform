@@ -42,12 +42,9 @@ import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resources.Res
-import org.openforis.collectone.ui.resources.forms_media_attached_with_duration
-import org.openforis.collectone.ui.resources.forms_media_audio_attached
 import org.openforis.collectone.ui.resources.forms_media_captured_photo_description
 import org.openforis.collectone.ui.resources.forms_media_file_attached
 import org.openforis.collectone.ui.resources.forms_media_photo_attached
-import org.openforis.collectone.ui.resources.forms_media_video_attached
 
 @Composable
 internal fun MediaAttachmentPreview(attachment: MediaAttachment) {
@@ -92,20 +89,11 @@ internal fun MediaAttachmentPreview(attachment: MediaAttachment) {
             stringResource(
               when (attachment.kind) {
                 MediaCaptureKind.PHOTO -> Res.string.forms_media_photo_attached
-                MediaCaptureKind.VIDEO -> Res.string.forms_media_video_attached
-                MediaCaptureKind.AUDIO -> Res.string.forms_media_audio_attached
                 MediaCaptureKind.FILE -> Res.string.forms_media_file_attached
               }
             )
           Text(
-            text =
-              attachment.durationMillis?.let {
-                stringResource(
-                  Res.string.forms_media_attached_with_duration,
-                  attachedLabel,
-                  formatMediaDuration(it),
-                )
-              } ?: attachedLabel,
+            text = attachedLabel,
             style =
               MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.SemiBold,

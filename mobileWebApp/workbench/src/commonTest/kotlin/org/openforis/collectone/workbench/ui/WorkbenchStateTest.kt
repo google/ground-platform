@@ -337,7 +337,7 @@ class WorkbenchStateTest {
   }
 
   @Test
-  fun allFieldTypesForm_launchesWithPhotoVideoAndAudioQuestions() {
+  fun allFieldTypesForm_launchesWithAPhotoQuestion() {
     val workbench = WorkbenchState(MobileAppState(dataHolder = sampleDataHolder()))
     val state = workbench.mobile
     workbench.selectWorkbenchExampleForm(
@@ -349,12 +349,7 @@ class WorkbenchStateTest {
         .steps
         .filterIsInstance<FormWizardStep.QuestionStep>()
         .mapNotNull { it.control.mediaCapture?.kind }
-    assertTrue(
-      kinds.containsAll(
-        listOf(MediaCaptureKind.PHOTO, MediaCaptureKind.VIDEO, MediaCaptureKind.AUDIO)
-      ),
-      kinds.toString(),
-    )
+    assertEquals(listOf(MediaCaptureKind.PHOTO), kinds)
   }
 
   @Test

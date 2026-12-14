@@ -239,7 +239,7 @@ private fun DataCollectionFormRunnerContent(
           },
       )
     }
-    // The audio recorder and permission rationale of native capture (Android, iOS).
+    // The permission rationale of native capture (Android).
     PlatformMediaCaptureOverlays()
   }
 }

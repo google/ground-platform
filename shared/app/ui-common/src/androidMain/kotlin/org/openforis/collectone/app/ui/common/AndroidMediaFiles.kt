@@ -19,7 +19,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -34,10 +33,10 @@ import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 /**
- * The files of media capture on Android: the capture files that cameras and the recorder write to
- * and that picked files are copied into, each of which becomes the content of an attachment
- * ([FileMediaContent]) without passing through memory, and the type, size, and duration of what was
- * captured. Photos larger than `orx:max-pixels` are downscaled on the way.
+ * The files of media capture on Android: the capture files that cameras write to and that picked
+ * files are copied into, each of which becomes the content of an attachment ([FileMediaContent])
+ * without passing through memory, and the type and size of what was captured. Photos larger than
+ * `orx:max-pixels` are downscaled on the way.
  *
  * Capture files are in the app's private files directory rather than its cache, which the system
  * may empty while a form is open. A capture file belongs to its attachment, which deletes it when
@@ -105,19 +104,12 @@ internal object AndroidMediaFiles {
       return downscaled
     }
     val file = capturedInto ?: copyToCaptureFile(context, uri, fileName, mimeType)
-    val playback =
-      if (kind == MediaCaptureKind.VIDEO || kind == MediaCaptureKind.AUDIO) {
-        playbackMetadata(context, Uri.fromFile(file))
-      } else {
-        UNKNOWN_PLAYBACK
-      }
     return PickedMediaFile(
       fileName = fileName,
       mimeType = mimeType,
       content = contentOf(file),
-      durationMillis = playback.durationMillis,
-      widthPx = picture?.widthPx ?: playback.widthPx,
-      heightPx = picture?.heightPx ?: playback.heightPx,
+      widthPx = picture?.widthPx,
+      heightPx = picture?.heightPx,
     )
   }
 
@@ -215,7 +207,6 @@ internal object AndroidMediaFiles {
         fileName = fileName.substringBeforeLast('.') + ".jpg",
         mimeType = "image/jpeg",
         content = contentOf(file),
-        durationMillis = null,
         widthPx = scaled.width,
         heightPx = scaled.height,
       )
@@ -266,38 +257,6 @@ internal object AndroidMediaFiles {
       ExifInterface.ORIENTATION_TRANSVERSE,
       ExifInterface.ORIENTATION_ROTATE_270,
     )
-
-  private class PlaybackMetadata(val durationMillis: Long?, val widthPx: Int?, val heightPx: Int?)
-
-  /** The duration of an audio or video file and the upright frame size of a video, if readable. */
-  private fun playbackMetadata(context: Context, uri: Uri): PlaybackMetadata {
-    val retriever = MediaMetadataRetriever()
-    return try {
-      retriever.setDataSource(context, uri)
-      fun number(key: Int) = retriever.extractMetadata(key)?.toLongOrNull()
-      val width = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()
-      val height = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()
-      val rotation = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) ?: 0L
-      val isTurned = rotation % HALF_TURN_DEGREES != 0L
-      PlaybackMetadata(
-        durationMillis = number(MediaMetadataRetriever.METADATA_KEY_DURATION),
-        widthPx = (if (isTurned) height else width)?.takeIf { it > 0 },
-        heightPx = (if (isTurned) width else height)?.takeIf { it > 0 },
-      )
-    } catch (_: IllegalArgumentException) {
-      UNKNOWN_PLAYBACK
-    } catch (_: SecurityException) {
-      UNKNOWN_PLAYBACK
-    } catch (_: IllegalStateException) {
-      UNKNOWN_PLAYBACK
-    } finally {
-      retriever.release()
-    }
-  }
-
-  private val UNKNOWN_PLAYBACK = PlaybackMetadata(null, null, null)
-
-  private const val HALF_TURN_DEGREES = 180L
 
   private fun displayName(resolver: ContentResolver, uri: Uri): String {
     val queried =

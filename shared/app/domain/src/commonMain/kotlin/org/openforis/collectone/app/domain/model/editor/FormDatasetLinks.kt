@@ -65,9 +65,7 @@ object FormDatasetLinks {
           EditorQuestionType.NUMBER ->
             if (q.decimalPlaces <= 0) PropertyType.INTEGER else PropertyType.DECIMAL
           EditorQuestionType.DATE -> PropertyType.DATE
-          EditorQuestionType.PHOTO,
-          EditorQuestionType.VIDEO,
-          EditorQuestionType.AUDIO -> PropertyType.MEDIA
+          EditorQuestionType.PHOTO -> PropertyType.MEDIA
           else -> PropertyType.TEXT
         },
       required = required,

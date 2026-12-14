@@ -14,7 +14,6 @@
  */
 package org.openforis.collectone.app.ui.common
 
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.ui.MediaCaptureHandler
 import org.openforis.collectone.ui.SimulatedMediaCaptureHandler
 
@@ -35,12 +34,11 @@ actual fun openPlatformMediaPicker(
 }
 
 internal actual fun openPlatformLiveCapture(
-  kind: MediaCaptureKind,
   facing: String,
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
 ) {
-  onResult(PlatformPickResult.Failed("No camera or microphone on this platform"))
+  onResult(PlatformPickResult.Failed("No camera on this platform"))
 }
 
 /** Unit tests and previews answer media questions with mock media. */

@@ -25,8 +25,6 @@
   <string name="editor_default_name_line_question">Nova pergunta de linha</string>
   <string name="editor_default_name_polygon_question">Nova pergunta de polígono</string>
   <string name="editor_default_name_photo_question">Nova pergunta de foto</string>
-  <string name="editor_default_name_video_question">Nova pergunta de vídeo</string>
-  <string name="editor_default_name_audio_question">Nova pergunta de áudio</string>
   <string name="editor_default_name_note">Nova nota</string>
   <string name="editor_default_name_map_layer">Nova camada de mapa</string>
   <string name="editor_default_name_data_table">Nova tabela de dados</string>

@@ -205,14 +205,6 @@
   <string name="formeditor_take_photo">ຖ່າຍຮູບ</string>
   <!-- Mini preview caption: take a photo or upload one. -->
   <string name="formeditor_take_photo_or_upload">ຖ່າຍຮູບ ຫຼື ອັບໂຫຼດ</string>
-  <!-- Mini preview caption: record a video. -->
-  <string name="formeditor_record_video">ບັນທຶກວິດີໂອ</string>
-  <!-- Mini preview caption: record a video or upload one. -->
-  <string name="formeditor_record_video_or_upload">ບັນທຶກວິດີໂອ ຫຼື ອັບໂຫຼດ</string>
-  <!-- Mini preview caption: record audio. -->
-  <string name="formeditor_record_audio">ບັນທຶກສຽງ</string>
-  <!-- Mini preview caption: record audio or upload a file. -->
-  <string name="formeditor_record_audio_or_upload">ບັນທຶກສຽງ ຫຼື ອັບໂຫຼດ</string>
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">ບັນທຶກແບບອ່ານຢ່າງດຽວ</string>
 
@@ -284,7 +276,7 @@
   <string name="formeditor_capture_walk_path">ຍ່າງຕາມເສັ້ນທາງ (GPS ທຸກ 5 ວິ)</string>
   <string name="formeditor_capture_walk_boundary_description">ຜູ້ເກັບຂໍ້ມູນຍ່າງຮອບຂອບເຂດໃນພື້ນທີ່ຈິງ; ຈຸດ GPS ຈະຖືກບັນທຶກທຸກ 5 ວິນາທີ.</string>
   <string name="formeditor_capture_walk_path_description">ຜູ້ເກັບຂໍ້ມູນຍ່າງຕາມເສັ້ນທາງໃນພື້ນທີ່ຈິງ; ຈຸດ GPS ຈະຖືກບັນທຶກທຸກ 5 ວິນາທີ.</string>
-  <!-- Field label: whether a photo/video/audio is captured or uploaded. -->
+  <!-- Field label: whether a photo is captured or uploaded. -->
   <string name="formeditor_media_source">ແຫຼ່ງສື່</string>
 
   <!-- Advanced section. -->

@@ -62,7 +62,7 @@ import org.openforis.collectone.ui.resources.forms_media_replace_file
 import org.openforis.collectone.ui.resources.forms_media_upload
 
 /**
- * Photo, video, and audio capture question (`<upload>` bound to a `binary` field).
+ * Photo and file capture question (`<upload>` bound to a `binary` field).
  *
  * Capture itself is delegated to the host's [LocalMediaCaptureHandler]; this widget renders the
  * question's constraints, the capture / choose-file actions, and a preview of the current answer.
@@ -107,7 +107,7 @@ internal fun MediaCaptureWidget(
     )
   }
 
-  // "Capture only" (ODK `new` appearance) locks the question to live camera / microphone capture;
+  // "Capture only" (ODK `new` appearance) locks the question to live camera capture;
   // otherwise collectors may capture or upload an existing file. Generic file questions only pick.
   val captureOnly = isCaptureOnly(spec)
   val canCapture =
@@ -362,7 +362,5 @@ private fun launchMediaCapture(
 private fun defaultMimeTypeFor(kind: MediaCaptureKind): String =
   when (kind) {
     MediaCaptureKind.PHOTO -> "image/jpeg"
-    MediaCaptureKind.VIDEO -> "video/mp4"
-    MediaCaptureKind.AUDIO -> "audio/mp4"
     MediaCaptureKind.FILE -> "application/octet-stream"
   }

@@ -106,6 +106,44 @@ class FormImportRoundTripTest {
   }
 
   @Test
+  fun videoAndAudioUploads_importAsPhotoQuestionsWithANote() {
+    // Forms saved before video and audio questions were removed still open in the editor.
+    val xml =
+      """
+      <?xml version="1.0"?>
+      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+        <h:head>
+          <h:title>Old media</h:title>
+          <model>
+            <instance><data id="old_media"><clip/><note/><leaf/></data></instance>
+            <bind nodeset="/data/clip" type="binary"/>
+            <bind nodeset="/data/note" type="binary"/>
+            <bind nodeset="/data/leaf" type="binary"/>
+          </model>
+        </h:head>
+        <h:body>
+          <upload ref="/data/clip" mediatype="video/*"><label>Clip</label></upload>
+          <upload ref="/data/note" mediatype="audio/*"><label>Voice note</label></upload>
+          <upload ref="/data/leaf" mediatype="image/*"><label>Leaf</label></upload>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+
+    val imported = assertNotNull(FormImport.fromXml(xml, "old_media"))
+
+    assertEquals(listOf("clip", "note", "leaf"), imported.form.questions.map { it.name })
+    assertTrue(imported.form.questions.all { it.type == EditorQuestionType.PHOTO })
+    assertEquals(
+      listOf(
+        "\"Clip\" uploads \"video/*\"; imported as Photo.",
+        "\"Voice note\" uploads \"audio/*\"; imported as Photo.",
+      ),
+      imported.notes,
+    )
+  }
+
+  @Test
   fun derivedSampleForms_areStableAcrossPublishAndImport() {
     for (survey in SampleSurveysData.defaultSampleSurveys()) {
       for (form in SampleSurveysData.formsForSurvey(survey.id)) {

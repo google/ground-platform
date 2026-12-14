@@ -143,7 +143,7 @@
   <string name="domain_data_type_select_one">เลือกหนึ่งข้อ</string>
   <string name="domain_data_type_select_multiple">เลือกหลายข้อ</string>
   <!-- Answer data type (also used for question types and table property types). -->
-  <string name="domain_concept_data_type_media">รูปภาพ วิดีโอ หรือเสียง</string>
+  <string name="domain_concept_data_type_media">รูปภาพ</string>
   <!-- Role of a collaborator on a survey. -->
   <string name="domain_collaborator_role_viewer">ผู้ดูข้อมูล</string>
   <string name="domain_collaborator_role_viewer_description">ดูแผนที่ ชั้นข้อมูลแผนที่ และการส่งข้อมูลได้</string>
@@ -205,14 +205,12 @@
   <string name="domain_editor_question_type_long_text">ย่อหน้า</string>
   <string name="domain_editor_question_type_number">ตัวเลข</string>
   <string name="domain_editor_question_type_photo">รูปภาพ</string>
-  <string name="domain_editor_question_type_video">วิดีโอ</string>
-  <string name="domain_editor_question_type_audio">เสียง</string>
   <string name="domain_editor_question_type_note">หมายเหตุ</string>
-  <!-- How data collectors provide a photo, video, or audio answer. -->
+  <!-- How data collectors provide a photo answer. -->
   <string name="domain_media_source_capture_or_upload">บันทึกหรืออัปโหลด</string>
-  <string name="domain_media_source_capture_or_upload_description">ผู้เก็บข้อมูลใช้กล้องหรือไมโครโฟน หรืออัปโหลดไฟล์ที่มีอยู่จากอุปกรณ์ได้</string>
+  <string name="domain_media_source_capture_or_upload_description">ผู้เก็บข้อมูลใช้กล้อง หรืออัปโหลดไฟล์ที่มีอยู่จากอุปกรณ์ได้</string>
   <string name="domain_media_source_capture_only">บันทึกเท่านั้น</string>
-  <string name="domain_media_source_capture_only_description">ผู้เก็บข้อมูลต้องถ่ายรูปภาพ วิดีโอ หรือบันทึกเสียงใหม่ ไม่อนุญาตให้อัปโหลดไฟล์ที่มีอยู่</string>
+  <string name="domain_media_source_capture_only_description">ผู้เก็บข้อมูลต้องถ่ายรูปภาพใหม่ ไม่อนุญาตให้อัปโหลดไฟล์ที่มีอยู่</string>
   <!-- How data collectors record a location answer. -->
   <string name="domain_geometry_capture_gps_only">GPS เท่านั้น</string>
   <string name="domain_geometry_capture_gps_only_description">ผู้เก็บข้อมูลบันทึกตำแหน่ง GPS ของอุปกรณ์ ไม่พร้อมใช้งานบนเว็บ</string>

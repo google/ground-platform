@@ -210,14 +210,6 @@
   <string name="formeditor_take_photo">Take photo</string>
   <!-- Mini preview caption: take a photo or upload one. -->
   <string name="formeditor_take_photo_or_upload">Take photo or upload</string>
-  <!-- Mini preview caption: record a video. -->
-  <string name="formeditor_record_video">Record video</string>
-  <!-- Mini preview caption: record a video or upload one. -->
-  <string name="formeditor_record_video_or_upload">Record video or upload</string>
-  <!-- Mini preview caption: record audio. -->
-  <string name="formeditor_record_audio">Record audio</string>
-  <!-- Mini preview caption: record audio or upload a file. -->
-  <string name="formeditor_record_audio_or_upload">Record audio or upload</string>
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">Read-only note</string>
 
@@ -295,7 +287,7 @@
   <string name="formeditor_capture_walk_path">Walk path (GPS every 5s)</string>
   <string name="formeditor_capture_walk_boundary_description">Collectors walk the perimeter on site; GPS vertices are recorded every 5s.</string>
   <string name="formeditor_capture_walk_path_description">Collectors walk the path on site; GPS vertices are recorded every 5s.</string>
-  <!-- Field label: whether a photo/video/audio is captured or uploaded. -->
+  <!-- Field label: whether a photo is captured or uploaded. -->
   <string name="formeditor_media_source">Media source</string>
 
   <!-- Advanced section. -->

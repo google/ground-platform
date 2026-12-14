@@ -143,7 +143,7 @@
   <string name="domain_data_type_select_one">Select one</string>
   <string name="domain_data_type_select_multiple">Select multiple</string>
   <!-- Answer data type (also used for question types and table property types). -->
-  <string name="domain_concept_data_type_media">Photo, video, or audio</string>
+  <string name="domain_concept_data_type_media">Photo</string>
   <!-- Role of a collaborator on a survey. -->
   <string name="domain_collaborator_role_viewer">Viewer</string>
   <string name="domain_collaborator_role_viewer_description">Can view the map, Map layers, and submissions.</string>
@@ -205,14 +205,12 @@
   <string name="domain_editor_question_type_long_text">Paragraph</string>
   <string name="domain_editor_question_type_number">Number</string>
   <string name="domain_editor_question_type_photo">Photo</string>
-  <string name="domain_editor_question_type_video">Video</string>
-  <string name="domain_editor_question_type_audio">Audio</string>
   <string name="domain_editor_question_type_note">Note</string>
-  <!-- How data collectors provide a photo, video, or audio answer. -->
+  <!-- How data collectors provide a photo answer. -->
   <string name="domain_media_source_capture_or_upload">Capture or upload</string>
-  <string name="domain_media_source_capture_or_upload_description">Collectors can use the camera or microphone, or upload an existing file from their device.</string>
+  <string name="domain_media_source_capture_or_upload_description">Collectors can use the camera, or upload an existing file from their device.</string>
   <string name="domain_media_source_capture_only">Capture only</string>
-  <string name="domain_media_source_capture_only_description">Collectors must take a new photo, video, or recording. Uploading existing files is not allowed.</string>
+  <string name="domain_media_source_capture_only_description">Collectors must take a new photo. Uploading existing files is not allowed.</string>
   <!-- How data collectors record a location answer. -->
   <string name="domain_geometry_capture_gps_only">GPS only</string>
   <string name="domain_geometry_capture_gps_only_description">Collectors record their device's GPS position. Not available on web.</string>

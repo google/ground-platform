@@ -295,7 +295,6 @@ class DocsSymbolGuardrailTest {
         "Collator",
         "Intl",
         "LocationManager",
-        "MediaRecorder",
         // Generated resources and build-time schemas (not checked-in .kt files).
         "Res",
         "StoredRecordsProtoSchema",

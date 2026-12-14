@@ -39,16 +39,14 @@ import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 /**
- * Captures and picks media on Android for [openPlatformMediaPicker]: photos and video with the
- * system camera app, audio with the in-app recorder ([AndroidAudioRecorder]), and existing files
- * with the system photo picker or document picker.
+ * Captures and picks media on Android for [openPlatformMediaPicker]: photos with the system camera
+ * app, and existing files with the system photo picker or document picker.
  *
  * The app's activity [attach]es itself in `onCreate` (activity result launchers can only be
  * registered then) and [detach]es in `onDestroy`. The capture in progress is kept here rather than
  * in the activity, so its result is still delivered when the activity is recreated while the camera
- * is open, as happens when the camera app rotates the screen, and an audio recording carries on
- * through a rotation. It doesn't survive the process: a capture is lost if the system kills the app
- * while the camera is in front.
+ * is open, as happens when the camera app rotates the screen. It doesn't survive the process: a
+ * capture is lost if the system kills the app while the camera is in front.
  *
  * Everything here runs on the main thread, except reading and downscaling the result.
  */
@@ -68,9 +66,8 @@ object AndroidMediaCaptureHost {
     val maxPixels: Int,
     val onResult: (PlatformPickResult) -> Unit,
   ) {
-    /** The capture file the camera or recorder writes to, deleted unless it holds the result. */
+    /** The capture file the camera writes to, deleted unless it holds the result. */
     var outputFile: File? = null
-    var permission: MediaCapturePermission? = null
     var showedRationaleBeforeAsking = false
     var askedAtMillis = 0L
   }
@@ -84,10 +81,6 @@ object AndroidMediaCaptureHost {
   /** Whether an activity is attached, i.e. whether media can be captured and picked. */
   val isAttached: Boolean
     get() = attached != null
-
-  /** Active activity or application context for launching media playback intents. */
-  internal val currentContext: Context?
-    get() = attached?.activity ?: appContext
 
   /** Registers [activity] as the one that opens cameras and pickers. Call from `onCreate`. */
   fun attach(activity: ComponentActivity) {
@@ -120,7 +113,7 @@ object AndroidMediaCaptureHost {
   fun detach(activity: ComponentActivity) {
     if (attached?.activity !== activity) return
     attached = null
-    // A rotation recreates the activity: the recorder and the rationale carry on in the next one.
+    // A rotation recreates the activity: the rationale carries on in the next one.
     MediaCaptureUi.isHostRecreating = activity.isChangingConfigurations
   }
 
@@ -142,10 +135,8 @@ object AndroidMediaCaptureHost {
         pickExistingFile(host, accept)
       }
       else -> {
-        val permission = permissionFor(kind)
-        request.permission = permission
         pending = request
-        ensurePermission(host, request, permission)
+        ensureCameraPermission(host, request)
       }
     }
   }
@@ -156,8 +147,7 @@ object AndroidMediaCaptureHost {
     kind: MediaCaptureKind,
     capture: String,
   ): PlatformPickResult.Failed? {
-    val isCameraCapture =
-      capture.isNotEmpty() && (kind == MediaCaptureKind.PHOTO || kind == MediaCaptureKind.VIDEO)
+    val isCameraCapture = capture.isNotEmpty() && kind == MediaCaptureKind.PHOTO
     val hasCamera = host.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
     return when {
       pending != null -> PlatformPickResult.Failed("Another capture is already in progress.")
@@ -169,22 +159,11 @@ object AndroidMediaCaptureHost {
     }
   }
 
-  private fun permissionFor(kind: MediaCaptureKind): MediaCapturePermission =
-    if (kind == MediaCaptureKind.AUDIO) {
-      MediaCapturePermission.MICROPHONE
-    } else {
-      MediaCapturePermission.CAMERA
-    }
-
   private fun noActivity() =
     MediaCaptureFailures.unavailable("No activity is attached to capture media.")
 
-  private fun ensurePermission(
-    host: Attached,
-    request: Pending,
-    permission: MediaCapturePermission,
-  ) {
-    val name = permission.manifestName
+  private fun ensureCameraPermission(host: Attached, request: Pending) {
+    val name = Manifest.permission.CAMERA
     val isGranted = host.activity.checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED
     when {
       isGranted -> startCapture()
@@ -192,22 +171,21 @@ object AndroidMediaCaptureHost {
         request.showedRationaleBeforeAsking = true
         MediaCaptureUi.overlay =
           MediaCaptureOverlay.PermissionRationale(
-            permission = permission,
             onContinue = {
               MediaCaptureUi.overlay = null
-              requestPermission(permission)
+              requestCameraPermission()
             },
             onDismiss = {
               MediaCaptureUi.overlay = null
-              finish(MediaCaptureFailures.denied(permission))
+              finish(MediaCaptureFailures.cameraDenied())
             },
           )
       }
-      else -> requestPermission(permission)
+      else -> requestCameraPermission()
     }
   }
 
-  private fun requestPermission(permission: MediaCapturePermission) {
+  private fun requestCameraPermission() {
     val request = pending ?: return
     // The activity may have been recreated while the rationale was showing.
     val host = attached
@@ -216,12 +194,11 @@ object AndroidMediaCaptureHost {
       return
     }
     request.askedAtMillis = SystemClock.elapsedRealtime()
-    host.permission.launch(permission.manifestName)
+    host.permission.launch(Manifest.permission.CAMERA)
   }
 
   private fun onPermissionResult(isGranted: Boolean) {
     val request = pending ?: return
-    val permission = request.permission ?: return
     if (isGranted) {
       startCapture()
       return
@@ -230,20 +207,20 @@ object AndroidMediaCaptureHost {
       isPermissionBlocked(
         showRationaleBefore = request.showedRationaleBeforeAsking,
         showRationaleAfter =
-          attached?.activity?.shouldShowRequestPermissionRationale(permission.manifestName)
+          attached?.activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
             ?: false,
         promptMillis = SystemClock.elapsedRealtime() - request.askedAtMillis,
       )
     finish(
       if (isBlocked) {
-        MediaCaptureFailures.blocked(permission)
+        MediaCaptureFailures.cameraBlocked()
       } else {
-        MediaCaptureFailures.denied(permission)
+        MediaCaptureFailures.cameraDenied()
       }
     )
   }
 
-  /** Opens the camera or the recorder for the pending request, whose permission is granted. */
+  /** Opens the camera for the pending request, whose permission is granted. */
   private fun startCapture() {
     val request = pending ?: return
     val host = attached
@@ -253,31 +230,16 @@ object AndroidMediaCaptureHost {
       return
     }
     when (request.kind) {
-      MediaCaptureKind.PHOTO,
-      MediaCaptureKind.VIDEO -> {
-        val isVideo = request.kind == MediaCaptureKind.VIDEO
+      MediaCaptureKind.PHOTO ->
         try {
-          val file = AndroidMediaFiles.newCaptureFile(context, if (isVideo) "mp4" else "jpg")
+          val file = AndroidMediaFiles.newCaptureFile(context, "jpg")
           request.outputFile = file
           val output = AndroidMediaFiles.shareableUri(context, file)
-          host.camera.launch(CameraRequest(output, isVideo, request.useFrontCamera))
+          host.camera.launch(CameraRequest(output, request.useFrontCamera))
         } catch (e: IOException) {
           finish(MediaCaptureFailures.unreadable("Couldn't create the capture file: ${e.message}"))
         } catch (_: ActivityNotFoundException) {
           finish(MediaCaptureFailures.unavailable("This device has no camera app."))
-        }
-      }
-      MediaCaptureKind.AUDIO ->
-        try {
-          val file = AndroidMediaFiles.newCaptureFile(context, "m4a")
-          request.outputFile = file
-          MediaCaptureUi.overlay =
-            MediaCaptureOverlay.AudioRecording(AndroidAudioRecorder(context, file)) { result ->
-              MediaCaptureUi.overlay = null
-              finish(result)
-            }
-        } catch (e: IOException) {
-          finish(MediaCaptureFailures.unreadable("Couldn't create the capture file: ${e.message}"))
         }
       MediaCaptureKind.FILE -> finish(PlatformPickResult.Failed("Generic files can't be captured."))
     }
@@ -290,13 +252,12 @@ object AndroidMediaCaptureHost {
       finish(PlatformPickResult.Cancelled)
       return
     }
-    val mimeType = if (request.kind == MediaCaptureKind.VIDEO) "video/mp4" else "image/jpeg"
     read { context ->
-      AndroidMediaFiles.import(context, Uri.fromFile(file), request.maxPixels, mimeType, file)
+      AndroidMediaFiles.import(context, Uri.fromFile(file), request.maxPixels, "image/jpeg", file)
     }
   }
 
-  /** Opens the photo picker when only images or video are accepted, else the document picker. */
+  /** Opens the photo picker when only images are accepted, else the document picker. */
   private fun pickExistingFile(host: Attached, accept: String) {
     val types = acceptedMediaTypes(accept)
     try {
@@ -312,13 +273,9 @@ object AndroidMediaCaptureHost {
   }
 
   private fun visualMediaTypeFor(types: List<String>): PickVisualMedia.VisualMediaType? {
-    val hasImages = types.any { it.startsWith("image/") }
-    val hasVideo = types.any { it.startsWith("video/") }
     return when {
-      !types.all { it.startsWith("image/") || it.startsWith("video/") } -> null
+      !types.all { it.startsWith("image/") } -> null
       types.size == 1 && '*' !in types.single() -> PickVisualMedia.SingleMimeType(types.single())
-      hasImages && hasVideo -> PickVisualMedia.ImageAndVideo
-      hasVideo -> PickVisualMedia.VideoOnly
       else -> PickVisualMedia.ImageOnly
     }
   }
@@ -362,36 +319,22 @@ object AndroidMediaCaptureHost {
     if (result !is PlatformPickResult.Picked) request.outputFile?.delete()
     request.onResult(result)
   }
-
-  private val MediaCapturePermission.manifestName: String
-    get() =
-      when (this) {
-        MediaCapturePermission.CAMERA -> Manifest.permission.CAMERA
-        MediaCapturePermission.MICROPHONE -> Manifest.permission.RECORD_AUDIO
-      }
 }
 
-/** What to capture with the system camera app, and into which (shareable) file. */
-internal data class CameraRequest(
-  val output: Uri,
-  val isVideo: Boolean,
-  val useFrontCamera: Boolean,
-)
+/** Which camera the system camera app should open, and the (shareable) file it captures into. */
+internal data class CameraRequest(val output: Uri, val useFrontCamera: Boolean)
 
 /**
- * Takes a photo or records a video with the system camera app, like the framework's `TakePicture`
- * and `CaptureVideo` contracts, and also asks for the front or rear camera. Returns whether the
- * camera wrote the output file.
+ * Takes a photo with the system camera app, like the framework's `TakePicture` contract, and also
+ * asks for the front or rear camera. Returns whether the camera wrote the output file.
  *
  * Android has no documented way to choose the camera of another app, so the camera is asked for
  * with the extras that the common camera apps honor; a camera app that ignores them opens on its
  * own default, and the user can still switch.
  */
 internal class CameraCapture : ActivityResultContract<CameraRequest, Boolean>() {
-  override fun createIntent(context: Context, input: CameraRequest): Intent {
-    val action =
-      if (input.isVideo) MediaStore.ACTION_VIDEO_CAPTURE else MediaStore.ACTION_IMAGE_CAPTURE
-    return Intent(action).apply {
+  override fun createIntent(context: Context, input: CameraRequest): Intent =
+    Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
       putExtra(MediaStore.EXTRA_OUTPUT, input.output)
       // Lets the camera app write to the output file, which is private to this app.
       clipData = ClipData.newRawUri("", input.output)
@@ -404,7 +347,6 @@ internal class CameraCapture : ActivityResultContract<CameraRequest, Boolean>() 
         putExtra("android.intent.extras.LENS_FACING_BACK", 1)
       }
     }
-  }
 
   override fun parseResult(resultCode: Int, intent: Intent?): Boolean =
     resultCode == Activity.RESULT_OK

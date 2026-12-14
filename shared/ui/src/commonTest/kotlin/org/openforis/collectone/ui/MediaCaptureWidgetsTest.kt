@@ -33,13 +33,12 @@ import org.openforis.collectone.ui.media.captureUnavailableMessage
 import org.openforis.collectone.ui.media.describeAttachment
 import org.openforis.collectone.ui.media.describeMediaConstraints
 import org.openforis.collectone.ui.media.formatByteSize
-import org.openforis.collectone.ui.media.formatMediaDuration
 import org.openforis.collectone.ui.media.isCaptureOnly
 import org.openforis.collectone.ui.resources.Res
+import org.openforis.collectone.ui.resources.forms_media_choose_file
 import org.openforis.collectone.ui.resources.forms_media_front_camera
-import org.openforis.collectone.ui.resources.forms_media_live_unavailable_audio
+import org.openforis.collectone.ui.resources.forms_media_live_unavailable_photo
 import org.openforis.collectone.ui.resources.forms_media_max_pixels
-import org.openforis.collectone.ui.resources.forms_media_record_audio
 import org.openforis.collectone.ui.resources.forms_media_take_photo
 import org.openforis.collectone.ui.resources.forms_media_unavailable_photo
 
@@ -59,20 +58,14 @@ class MediaCaptureWidgetsTest {
       .associateBy { it.canonicalPath }
 
   @Test
-  fun exampleForm_exposesPhotoVideoAndAudioQuestions() {
+  fun exampleForm_exposesPhotoQuestion() {
     val media = mediaSteps(controllerForExampleForm())
+    assertEquals(setOf("/data/leaf_voucher_photo"), media.keys)
     assertEquals(
       MediaCaptureKind.PHOTO,
       media.getValue("/data/leaf_voucher_photo").mediaCapture!!.kind,
     )
     assertEquals(1600, media.getValue("/data/leaf_voucher_photo").mediaCapture!!.maxPixels)
-    val video = media.getValue("/data/canopy_walkthrough_video").mediaCapture!!
-    assertEquals(MediaCaptureKind.VIDEO, video.kind)
-    assertTrue(video.requireNewCapture)
-    assertEquals(
-      MediaCaptureKind.AUDIO,
-      media.getValue("/data/farmer_interview_audio").mediaCapture!!.kind,
-    )
   }
 
   @Test
@@ -99,24 +92,22 @@ class MediaCaptureWidgetsTest {
       assertEquals(captured.attachment, controller.attachmentFor(path))
     }
 
-    val video = controller.attachmentFor("/data/canopy_walkthrough_video")!!
-    assertEquals("canopy_walkthrough_video_42.mp4", video.fileName)
-    assertEquals(5_000L, video.durationMillis)
     val photo = controller.attachmentFor("/data/leaf_voucher_photo")!!
+    assertEquals("leaf_voucher_photo_42.jpg", photo.fileName)
     assertEquals(1600, photo.widthPx)
-    assertEquals(3, controller.referencedAttachments.size)
+    assertEquals(1, controller.referencedAttachments.size)
 
     // The review screen shows the stored file name for binary answers.
-    val audioField = controller.formState.findFieldState("/data/farmer_interview_audio")!!
+    val photoField = controller.formState.findFieldState("/data/leaf_voucher_photo")!!
     assertEquals(
-      "farmer_interview_audio_42.m4a",
-      formatFieldValueForDisplay(audioField.value, DataType.TYPE_BINARY),
+      "leaf_voucher_photo_42.jpg",
+      formatFieldValueForDisplay(photoField.value, DataType.TYPE_BINARY),
     )
 
     val result = controller.finalizeForm()
     if (result is FinalizationResult.Success) {
       val xml = XFormsXmlSerializer.serializeRecordInstance(result.recordInstance)
-      assertTrue(xml.contains("<canopy_walkthrough_video>canopy_walkthrough_video_42.mp4<"), xml)
+      assertTrue(xml.contains("<leaf_voucher_photo>leaf_voucher_photo_42.jpg<"), xml)
     }
   }
 
@@ -128,11 +119,11 @@ class MediaCaptureWidgetsTest {
     val reason = assertIs<FormUiText.Verbatim>(error).text
     assertTrue(reason.contains("image/*"), reason)
 
-    val audio = MediaAttachment("note.m4a", "audio/mp4", "x".encodeUtf8())
-    assertNull(controller.attachMedia("/data/farmer_interview_audio", audio))
-    controller.removeMedia("/data/farmer_interview_audio")
-    assertNull(controller.attachmentFor("/data/farmer_interview_audio"))
-    assertTrue(controller.formState.findFieldState("/data/farmer_interview_audio")!!.isEmpty)
+    val photo = MediaAttachment("leaf.jpg", "image/jpeg", "x".encodeUtf8())
+    assertNull(controller.attachMedia("/data/leaf_voucher_photo", photo))
+    controller.removeMedia("/data/leaf_voucher_photo")
+    assertNull(controller.attachmentFor("/data/leaf_voucher_photo"))
+    assertTrue(controller.formState.findFieldState("/data/leaf_voucher_photo")!!.isEmpty)
   }
 
   @Test
@@ -140,8 +131,6 @@ class MediaCaptureWidgetsTest {
     assertEquals("512 B", formatByteSize(512))
     assertEquals("1.5 KB", formatByteSize(1536))
     assertEquals("2.0 MB", formatByteSize(2L * 1024 * 1024))
-    assertEquals("0:05", formatMediaDuration(4_600))
-    assertEquals("1:02:03", formatMediaDuration(3_723_000))
     assertEquals(
       listOf(
         FormUiText.Resource(Res.string.forms_media_max_pixels, 1024),
@@ -159,7 +148,7 @@ class MediaCaptureWidgetsTest {
     )
     assertEquals(
       emptyList(),
-      describeMediaConstraints(MediaCaptureSpec(MediaCaptureKind.VIDEO, "video/*")),
+      describeMediaConstraints(MediaCaptureSpec(MediaCaptureKind.FILE, "video/*")),
     )
     // Only a question restricted to live capture is called out as such; file questions never are.
     assertTrue(
@@ -170,8 +159,8 @@ class MediaCaptureWidgetsTest {
       isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.FILE, "*/*", requireNewCapture = true))
     )
     assertEquals(
-      Res.string.forms_media_live_unavailable_audio,
-      captureUnavailableMessage(MediaCaptureKind.AUDIO, captureOnly = true),
+      Res.string.forms_media_live_unavailable_photo,
+      captureUnavailableMessage(MediaCaptureKind.PHOTO, captureOnly = true),
     )
     assertEquals(
       Res.string.forms_media_unavailable_photo,
@@ -184,6 +173,6 @@ class MediaCaptureWidgetsTest {
       ),
     )
     assertEquals(Res.string.forms_media_take_photo, captureActionLabel(MediaCaptureKind.PHOTO))
-    assertEquals(Res.string.forms_media_record_audio, captureActionLabel(MediaCaptureKind.AUDIO))
+    assertEquals(Res.string.forms_media_choose_file, captureActionLabel(MediaCaptureKind.FILE))
   }
 }

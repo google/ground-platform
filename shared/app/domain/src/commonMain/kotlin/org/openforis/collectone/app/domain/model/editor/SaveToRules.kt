@@ -145,9 +145,7 @@ object SaveToRules {
       EditorQuestionType.DATE -> kind in setOf(EditorPropertyKind.DATE, EditorPropertyKind.TEXT)
       EditorQuestionType.SELECT_ONE ->
         kind in setOf(EditorPropertyKind.TEXT, EditorPropertyKind.BOOLEAN)
-      EditorQuestionType.PHOTO,
-      EditorQuestionType.VIDEO,
-      EditorQuestionType.AUDIO -> kind in setOf(EditorPropertyKind.MEDIA, EditorPropertyKind.TEXT)
+      EditorQuestionType.PHOTO -> kind in setOf(EditorPropertyKind.MEDIA, EditorPropertyKind.TEXT)
       else -> kind == EditorPropertyKind.TEXT
     }
 

@@ -231,8 +231,6 @@ internal object EditorXFormsModel {
       EditorQuestionType.LOCATION -> DataType.TYPE_GEOPOINT
       EditorQuestionType.LINE -> DataType.TYPE_GEOTRACE
       EditorQuestionType.POLYGON -> DataType.TYPE_GEOSHAPE
-      EditorQuestionType.PHOTO,
-      EditorQuestionType.VIDEO,
-      EditorQuestionType.AUDIO -> DataType.TYPE_BINARY
+      EditorQuestionType.PHOTO -> DataType.TYPE_BINARY
     }
 }

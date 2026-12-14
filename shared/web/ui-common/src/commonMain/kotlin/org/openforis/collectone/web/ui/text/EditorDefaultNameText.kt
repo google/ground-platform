@@ -19,7 +19,6 @@ import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.ui.common.applyAppLocale
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.editor_default_name_audio_question
 import org.openforis.collectone.web.resources.editor_default_name_data_table
 import org.openforis.collectone.web.resources.editor_default_name_date_question
 import org.openforis.collectone.web.resources.editor_default_name_form
@@ -35,7 +34,6 @@ import org.openforis.collectone.web.resources.editor_default_name_property
 import org.openforis.collectone.web.resources.editor_default_name_select_multiple_question
 import org.openforis.collectone.web.resources.editor_default_name_select_one_question
 import org.openforis.collectone.web.resources.editor_default_name_text_question
-import org.openforis.collectone.web.resources.editor_default_name_video_question
 
 /** The string resource of the starting label of a new question of this type. */
 val EditorQuestionType.defaultNameRes: StringResource
@@ -51,8 +49,6 @@ val EditorQuestionType.defaultNameRes: StringResource
       EditorQuestionType.LINE -> Res.string.editor_default_name_line_question
       EditorQuestionType.POLYGON -> Res.string.editor_default_name_polygon_question
       EditorQuestionType.PHOTO -> Res.string.editor_default_name_photo_question
-      EditorQuestionType.VIDEO -> Res.string.editor_default_name_video_question
-      EditorQuestionType.AUDIO -> Res.string.editor_default_name_audio_question
       EditorQuestionType.NOTE -> Res.string.editor_default_name_note
     }
 

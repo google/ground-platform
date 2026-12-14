@@ -14,7 +14,6 @@
  */
 package org.openforis.collectone.app.ui.common
 
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.ui.MediaCaptureHandler
 import org.openforis.collectone.ui.SimulatedMediaCaptureHandler
 
@@ -43,18 +42,17 @@ private external fun jsOpenMediaPicker(
   accept: String,
   capture: String,
   maxPixels: Int,
-  callback: (String, String, String, Double, Double, Double, String) -> Unit,
+  callback: (String, String, String, Double, Double, String) -> Unit,
 )
 
 @JsFun(
-  "(kind, facing, maxPixels, callback) => " +
-    "window.AppMediaCaptureBridge.openLive(kind, facing, maxPixels, callback)"
+  "(facing, maxPixels, callback) => " +
+    "window.AppMediaCaptureBridge.openLive(facing, maxPixels, callback)"
 )
 private external fun jsOpenLiveCapture(
-  kind: String,
   facing: String,
   maxPixels: Int,
-  callback: (String, String, String, Double, Double, Double, String) -> Unit,
+  callback: (String, String, String, Double, Double, String) -> Unit,
 )
 
 actual val isPlatformMediaPickerAvailable: Boolean
@@ -80,16 +78,14 @@ actual fun openPlatformMediaPicker(
     fileName,
     mimeType,
     base64,
-    durationMs,
     widthPx,
     heightPx,
     error ->
-    onResult(browserPickResult(fileName, mimeType, base64, durationMs, widthPx, heightPx, error))
+    onResult(browserPickResult(fileName, mimeType, base64, widthPx, heightPx, error))
   }
 }
 
 internal actual fun openPlatformLiveCapture(
-  kind: MediaCaptureKind,
   facing: String,
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
@@ -98,25 +94,8 @@ internal actual fun openPlatformLiveCapture(
     onResult(PlatformPickResult.Failed("Media capture bridge (media-capture-bridge.js) not loaded"))
     return
   }
-  val jsKind =
-    when (kind) {
-      MediaCaptureKind.PHOTO -> "photo"
-      MediaCaptureKind.VIDEO -> "video"
-      MediaCaptureKind.AUDIO -> "audio"
-      MediaCaptureKind.FILE -> {
-        onResult(PlatformPickResult.Failed("Generic files can't be captured live."))
-        return
-      }
-    }
-  jsOpenLiveCapture(jsKind, facing, maxPixels) {
-    fileName,
-    mimeType,
-    base64,
-    durationMs,
-    widthPx,
-    heightPx,
-    error ->
-    onResult(browserPickResult(fileName, mimeType, base64, durationMs, widthPx, heightPx, error))
+  jsOpenLiveCapture(facing, maxPixels) { fileName, mimeType, base64, widthPx, heightPx, error ->
+    onResult(browserPickResult(fileName, mimeType, base64, widthPx, heightPx, error))
   }
 }
 

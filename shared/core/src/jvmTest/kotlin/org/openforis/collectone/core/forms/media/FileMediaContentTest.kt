@@ -97,7 +97,7 @@ class FileMediaContentTest {
 
     assertEquals(4L, attachment.sizeBytes)
     assertEquals("mp4!", attachment.bytes.utf8())
-    assertEquals(MediaCaptureKind.VIDEO, attachment.kind)
+    assertEquals(MediaCaptureKind.FILE, attachment.kind)
   }
 
   @Test

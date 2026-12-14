@@ -24,7 +24,7 @@ import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 
 /** Where a media question's answer should come from. */
 enum class MediaCaptureSource {
-  /** Live capture with the device camera (photo / video) or microphone (audio). */
+  /** Live capture with the device camera. */
   CAPTURE,
 
   /** Pick an existing file from the device. Not offered when the question has `new` appearance. */
@@ -51,7 +51,7 @@ sealed interface MediaCaptureResult {
   /** The user captured or selected media. */
   data class Captured(val attachment: MediaAttachment) : MediaCaptureResult
 
-  /** The user dismissed the camera, recorder, or picker. */
+  /** The user dismissed the camera or picker. */
   data object Cancelled : MediaCaptureResult
 
   /**
@@ -63,7 +63,7 @@ sealed interface MediaCaptureResult {
 }
 
 /**
- * Host-platform bridge that obtains photos, videos, and audio recordings for media questions.
+ * Host-platform bridge that obtains photos and files for media questions.
  *
  * Shared UI stays free of platform APIs; each host app (Android, iOS, web, desktop) supplies an
  * implementation via [LocalMediaCaptureHandler].
@@ -83,10 +83,10 @@ interface MediaCaptureHandler {
 }
 
 /**
- * Deterministic stand-in used when the host provides no real camera or microphone (unit tests, JVM
- * previews, workbenches); never in the Android and iOS apps, which capture real media. Produces a
- * small synthetic payload with plausible metadata so the full answer → review → submit flow can be
- * exercised end to end.
+ * Deterministic stand-in used when the host provides no real camera (unit tests, JVM previews,
+ * workbenches); never in the Android app, which captures real media. Produces a small synthetic
+ * payload with plausible metadata so the full answer → review → submit flow can be exercised end to
+ * end.
  */
 class SimulatedMediaCaptureHandler : MediaCaptureHandler {
   override val displayName: String = "Simulated capture (no camera available)"
@@ -108,12 +108,6 @@ class SimulatedMediaCaptureHandler : MediaCaptureHandler {
         fileName = fileName,
         mimeType = mimeType,
         bytes = "Simulated ${spec.kind.noun} for ${request.fieldPath}".encodeUtf8(),
-        durationMillis =
-          when (spec.kind) {
-            MediaCaptureKind.VIDEO,
-            MediaCaptureKind.AUDIO -> 5_000L
-            else -> null
-          },
         widthPx = if (spec.kind == MediaCaptureKind.PHOTO) longEdge else null,
         heightPx = if (spec.kind == MediaCaptureKind.PHOTO) longEdge * 3 / 4 else null,
       )
@@ -129,15 +123,13 @@ class SimulatedMediaCaptureHandler : MediaCaptureHandler {
     if (concrete != null) return concrete
     return when (spec.kind) {
       MediaCaptureKind.PHOTO -> "image/jpeg"
-      MediaCaptureKind.VIDEO -> "video/mp4"
-      MediaCaptureKind.AUDIO -> "audio/mp4"
       MediaCaptureKind.FILE -> "application/octet-stream"
     }
   }
 }
 
 /**
- * Host-provided [MediaCaptureHandler] used by photo, video, and audio questions. Defaults to
+ * Host-provided [MediaCaptureHandler] used by photo and file questions. Defaults to
  * [SimulatedMediaCaptureHandler] so forms remain fully answerable without a platform bridge.
  */
 val LocalMediaCaptureHandler: ProvidableCompositionLocal<MediaCaptureHandler> =

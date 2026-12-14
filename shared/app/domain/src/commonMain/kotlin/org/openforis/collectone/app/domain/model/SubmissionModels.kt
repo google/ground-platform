@@ -83,7 +83,7 @@ fun deriveEntitySyncStatus(
   }
 
 /**
- * Metadata of a media file (photo, video, audio, or file) attached to a submission
+ * Metadata of a media file (photo or file) attached to a submission
  * (`SubmissionRecord.media_attachments`). Carries the content SHA-256 so any client can request a
  * signed download URL via `DataService.GetMediaDownloadUrl`.
  */
@@ -91,7 +91,6 @@ data class SubmissionMediaEntry(
   val fileName: String,
   val mimeType: String = "",
   val sha256: String = "",
-  val durationMillis: Long? = null,
   val widthPx: Int? = null,
   val heightPx: Int? = null,
 )

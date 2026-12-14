@@ -104,7 +104,7 @@
   <string name="forms_this_question">This question</string>
   <!-- Title of a group of questions shown on one screen when the group has no label. -->
   <string name="forms_untitled_question_group">Question group</string>
-  <!-- Shown when a photo, video, or audio file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Attachment rejected</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
@@ -322,31 +322,17 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Captured photo %1$s</string>
   <string name="forms_media_photo_attached">Photo attached</string>
-  <string name="forms_media_video_attached">Video attached</string>
-  <string name="forms_media_audio_attached">Audio recording attached</string>
   <string name="forms_media_file_attached">File attached</string>
-  <!-- Attachment status with its length. %1$s = status (e.g. Video attached), %2$s = duration (e.g. 0:05). -->
-  <string name="forms_media_attached_with_duration">%1$s · %2$s</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Photo</string>
-  <string name="forms_media_kind_video">Video</string>
-  <string name="forms_media_kind_audio">Audio recording</string>
   <string name="forms_media_kind_file">File</string>
   <string name="forms_media_take_photo">Take photo</string>
-  <string name="forms_media_record_video">Record video</string>
-  <string name="forms_media_record_audio">Record audio</string>
   <string name="forms_media_retake_photo">Retake photo</string>
-  <!-- Re-records a video or audio answer. -->
-  <string name="forms_media_record_again">Record again</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Capture only</string>
   <string name="forms_media_live_unavailable_photo">This question needs a live photo, which this device/browser can't capture.</string>
-  <string name="forms_media_live_unavailable_video">This question needs a live video, which this device/browser can't capture.</string>
-  <string name="forms_media_live_unavailable_audio">This question needs a live audio recording, which this device/browser can't capture.</string>
   <string name="forms_media_live_unavailable_file">This question needs a live file, which this device/browser can't capture.</string>
   <string name="forms_media_unavailable_photo">This device can't capture or choose a photo.</string>
-  <string name="forms_media_unavailable_video">This device can't capture or choose a video.</string>
-  <string name="forms_media_unavailable_audio">This device can't capture or choose an audio recording.</string>
   <string name="forms_media_unavailable_file">This device can't capture or choose a file.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Max %1$d px</string>
@@ -360,8 +346,6 @@
   <string name="forms_incompatible_type_line">Line</string>
   <string name="forms_incompatible_type_polygon">Polygon</string>
   <string name="forms_incompatible_type_photo">Photo</string>
-  <string name="forms_incompatible_type_video">Video</string>
-  <string name="forms_incompatible_type_audio">Audio</string>
   <string name="forms_incompatible_type_file">File</string>
   <!-- %1$s = question type (e.g. Photo, GPS-only location); %2$s = variant name (web or Google Earth). -->
   <string name="forms_variant_incompatible_warning">%1$s questions aren't available on %2$s. This question will be skipped. Contact the survey organizer to resolve this.</string>

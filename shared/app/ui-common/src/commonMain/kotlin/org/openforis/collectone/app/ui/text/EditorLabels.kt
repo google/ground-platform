@@ -68,13 +68,11 @@ import org.openforis.collectone.app.resources.domain_date_rule_between
 import org.openforis.collectone.app.resources.domain_date_rule_not_in_future
 import org.openforis.collectone.app.resources.domain_date_rule_not_in_past
 import org.openforis.collectone.app.resources.domain_editor_property_kind_boolean
-import org.openforis.collectone.app.resources.domain_editor_question_type_audio
 import org.openforis.collectone.app.resources.domain_editor_question_type_long_text
 import org.openforis.collectone.app.resources.domain_editor_question_type_note
 import org.openforis.collectone.app.resources.domain_editor_question_type_number
 import org.openforis.collectone.app.resources.domain_editor_question_type_photo
 import org.openforis.collectone.app.resources.domain_editor_question_type_text
-import org.openforis.collectone.app.resources.domain_editor_question_type_video
 import org.openforis.collectone.app.resources.domain_form_preview_target_mobile
 import org.openforis.collectone.app.resources.domain_form_preview_target_web
 import org.openforis.collectone.app.resources.domain_geometry_capture_gps_only
@@ -310,8 +308,6 @@ val EditorQuestionType.labelRes: StringResource
       EditorQuestionType.LINE -> Res.string.domain_geometry_line
       EditorQuestionType.POLYGON -> Res.string.domain_geometry_polygon
       EditorQuestionType.PHOTO -> Res.string.domain_editor_question_type_photo
-      EditorQuestionType.VIDEO -> Res.string.domain_editor_question_type_video
-      EditorQuestionType.AUDIO -> Res.string.domain_editor_question_type_audio
       EditorQuestionType.NOTE -> Res.string.domain_editor_question_type_note
     }
 

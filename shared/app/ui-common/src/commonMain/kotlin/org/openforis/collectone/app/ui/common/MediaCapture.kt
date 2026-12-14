@@ -33,18 +33,16 @@ import org.openforis.collectone.ui.MediaCaptureSource
  * Raw file returned by a platform picker / camera bridge.
  *
  * Its [content] is a file on Android and iOS, where the bridges capture into files and copy picked
- * files without loading them, so a long video never has to fit in memory; and bytes in memory in
+ * files without loading them, so a large file never has to fit in memory; and bytes in memory in
  * the browser, whose bridge can pass just strings and numbers across the JS boundary and so hands
  * over base64 (decoded once, in [browserPickResult]). A file the content owns is deleted when the
  * content is discarded, so whoever drops a picked file without attaching it discards its content.
- * [durationMillis] (audio and video) and the pixel size (photos and video) are `null` when the
- * platform didn't report them.
+ * The pixel size (photos) is `null` when the platform didn't report it.
  */
 data class PickedMediaFile(
   val fileName: String,
   val mimeType: String,
   val content: MediaContent,
-  val durationMillis: Long?,
   val widthPx: Int?,
   val heightPx: Int?,
 )
@@ -71,26 +69,25 @@ sealed interface PlatformPickResult {
 expect val isPlatformMediaPickerAvailable: Boolean
 
 /**
- * Whether this platform can capture photos, video, and audio in-page with a live preview
- * ([openPlatformLiveCapture]); on the web this means `getUserMedia` + `MediaRecorder` exist.
+ * Whether this platform can capture photos in-page with a live preview ([openPlatformLiveCapture]);
+ * on the web this means `getUserMedia` exists.
  */
 internal expect val isPlatformLiveCaptureAvailable: Boolean
 
 /**
- * Whether a capture request is better served by the platform's native camera / recorder through
+ * Whether a capture request is better served by the platform's native camera through
  * [openPlatformMediaPicker] with a `capture` value: HTML Media Capture (`<input type="file"
- * capture>`) on mobile browsers, the system camera and the in-app audio recorder on Android and
- * iOS. On desktop browsers that attribute is ignored and would silently degrade capture to a file
- * picker.
+ * capture>`) on mobile browsers, the system camera on Android. On desktop browsers that attribute
+ * is ignored and would silently degrade capture to a file picker.
  */
 internal expect val platformPrefersFileInputCapture: Boolean
 
 /**
- * Opens the platform camera, recorder, or file picker.
+ * Opens the platform camera or file picker.
  *
  * @param accept MIME pattern(s) to accept.
- * @param capture `"environment"` / `"user"` to request live capture with the rear / front camera
- *   (or microphone for audio), or `""` to allow picking existing files.
+ * @param capture `"environment"` / `"user"` to request live capture with the rear / front camera,
+ *   or `""` to allow picking existing files.
  * @param maxPixels long-edge photo limit (`orx:max-pixels`), or `0` for none.
  */
 expect fun openPlatformMediaPicker(
@@ -101,15 +98,12 @@ expect fun openPlatformMediaPicker(
 )
 
 /**
- * Captures live media in-page with a preview overlay (camera for [MediaCaptureKind.PHOTO] /
- * [MediaCaptureKind.VIDEO], microphone for [MediaCaptureKind.AUDIO]). Never falls back to a file
- * picker.
+ * Captures a live photo in-page with a camera preview overlay. Never falls back to a file picker.
  *
  * @param facing `"environment"` (rear camera) or `"user"` (front camera).
  * @param maxPixels long-edge photo limit (`orx:max-pixels`), or `0` for none.
  */
 internal expect fun openPlatformLiveCapture(
-  kind: MediaCaptureKind,
   facing: String,
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
@@ -126,8 +120,8 @@ internal expect fun defaultMediaCaptureFallback(): MediaCaptureHandler?
 /** How [PlatformMediaCaptureHandler] fulfils a [MediaCaptureRequest]; see [chooseCapturePath]. */
 enum class CapturePath {
   /**
-   * The native camera / recorder: `<input type="file" capture=…>` on mobile browsers, the system
-   * camera and the in-app audio recorder on Android and iOS.
+   * The native camera: `<input type="file" capture=…>` on mobile browsers, the system camera on
+   * Android.
    */
   FILE_INPUT_CAPTURE,
 
@@ -145,14 +139,14 @@ enum class CapturePath {
  * Decides how to satisfy a media request without ever degrading a capture request into a file
  * picker (which would let collectors upload existing files on "capture only" questions).
  *
- * | source        | kind              | condition                           | path               |
- * |---------------|-------------------|-------------------------------------|--------------------|
- * | EXISTING_FILE | any               | pickerAvailable                     | FILE_PICKER        |
- * | EXISTING_FILE | any               | !pickerAvailable                    | UNAVAILABLE        |
- * | CAPTURE       | FILE              | always                              | UNAVAILABLE        |
- * | CAPTURE       | photo/video/audio | prefersFileInput && pickerAvailable | FILE_INPUT_CAPTURE |
- * | CAPTURE       | photo/video/audio | otherwise, liveAvailable            | LIVE_CAPTURE       |
- * | CAPTURE       | photo/video/audio | otherwise                           | UNAVAILABLE        |
+ * | source        | kind  | condition                           | path               |
+ * |---------------|-------|-------------------------------------|--------------------|
+ * | EXISTING_FILE | any   | pickerAvailable                     | FILE_PICKER        |
+ * | EXISTING_FILE | any   | !pickerAvailable                    | UNAVAILABLE        |
+ * | CAPTURE       | FILE  | always                              | UNAVAILABLE        |
+ * | CAPTURE       | PHOTO | prefersFileInput && pickerAvailable | FILE_INPUT_CAPTURE |
+ * | CAPTURE       | PHOTO | otherwise, liveAvailable            | LIVE_CAPTURE       |
+ * | CAPTURE       | PHOTO | otherwise                           | UNAVAILABLE        |
  */
 fun chooseCapturePath(
   source: MediaCaptureSource,
@@ -172,11 +166,10 @@ fun chooseCapturePath(
 
 /**
  * [MediaCaptureHandler] for the Collect One clients. On the web, capture requests open an in-page
- * live camera / microphone overlay on desktop browsers and the native camera / recorder (HTML Media
- * Capture) on mobile browsers; existing-file requests open a file picker. Capture requests are
- * never degraded to a file picker, so "capture only" questions hold on the web. On Android and iOS,
- * capture requests open the system camera or the in-app audio recorder, and existing-file requests
- * the system photo or document picker.
+ * live camera overlay on desktop browsers and the native camera (HTML Media Capture) on mobile
+ * browsers; existing-file requests open a file picker. Capture requests are never degraded to a
+ * file picker, so "capture only" questions hold on the web. On Android and iOS, capture requests
+ * open the system camera, and existing-file requests the system photo or document picker.
  *
  * Without any platform bridge it answers with [fallback] if there is one (mock media, in tests and
  * workbenches only; see [defaultMediaCaptureFallback]) and otherwise fails every request.
@@ -200,7 +193,6 @@ class PlatformMediaCaptureHandler(
   /** Opens the in-page live capture overlay; [openPlatformLiveCapture] outside tests. */
   private val openLiveCapture:
     (
-      kind: MediaCaptureKind,
       facing: String,
       maxPixels: Int,
       onResult: (PlatformPickResult) -> Unit,
@@ -215,9 +207,8 @@ class PlatformMediaCaptureHandler(
     when {
       !usesPlatform -> fallback?.displayName.orEmpty()
       prefersFileInput && pickerAvailable ->
-        "Uses the device camera or microphone; uploads open the device's file picker."
-      liveAvailable ->
-        "Captures live with the browser camera or microphone; uploads open a file picker."
+        "Uses the device camera; uploads open the device's file picker."
+      liveAvailable -> "Captures live with the browser camera; uploads open a file picker."
       else -> "This browser can't capture media directly; only file uploads are available."
     }
 
@@ -257,7 +248,7 @@ class PlatformMediaCaptureHandler(
       CapturePath.FILE_PICKER -> openPicker(spec.acceptedMediaType, "", maxPixels, deliver)
       CapturePath.FILE_INPUT_CAPTURE ->
         openPicker(spec.acceptedMediaType, facing, maxPixels, deliver)
-      CapturePath.LIVE_CAPTURE -> openLiveCapture(spec.kind, facing, maxPixels, deliver)
+      CapturePath.LIVE_CAPTURE -> openLiveCapture(facing, maxPixels, deliver)
       CapturePath.UNAVAILABLE ->
         onResult(
           MediaCaptureResult.Failed(
@@ -291,7 +282,6 @@ class PlatformMediaCaptureHandler(
         mimeType = mimeType,
         content = file.content,
         capturedAtEpochMillis = now,
-        durationMillis = file.durationMillis,
         widthPx = file.widthPx,
         heightPx = file.heightPx,
       )
@@ -301,14 +291,13 @@ class PlatformMediaCaptureHandler(
 
 /**
  * Converts the flat callback arguments of the browser bridge (`media-capture-bridge.js`) into a
- * [PlatformPickResult]. Unknown numeric metadata arrives as `-1`, and the content as base64, which
- * is decoded here.
+ * [PlatformPickResult]. An unknown pixel size arrives as `-1`, and the content as base64, which is
+ * decoded here.
  */
 fun browserPickResult(
   fileName: String,
   mimeType: String,
   base64: String,
-  durationMs: Double,
   widthPx: Double,
   heightPx: Double,
   error: String,
@@ -325,7 +314,6 @@ fun browserPickResult(
               fileName = fileName,
               mimeType = mimeType,
               content = InMemoryMediaContent(bytes),
-              durationMillis = durationMs.takeIf { it >= 0 }?.toLong(),
               widthPx = widthPx.takeIf { it > 0 }?.toInt(),
               heightPx = heightPx.takeIf { it > 0 }?.toInt(),
             )

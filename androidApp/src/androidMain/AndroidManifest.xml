@@ -20,22 +20,17 @@
   <!-- Location questions record GNSS fixes (precise) and network fixes (approximate is enough). -->
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-  <!-- Photo, video, and audio questions; asked for when the first such capture starts. -->
+  <!-- Photo questions; asked for when the first capture starts. -->
   <uses-permission android:name="android.permission.CAMERA" />
-  <uses-permission android:name="android.permission.RECORD_AUDIO" />
-  <!-- Not required: devices without a camera or microphone can still install and pick files. -->
+  <!-- Not required: devices without a camera can still install and pick files. -->
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <uses-feature android:name="android.hardware.camera.any" android:required="false" />
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
-  <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-  <!-- The system camera apps that photo and video questions capture with. -->
+  <!-- The system camera apps that photo questions capture with. -->
   <queries>
     <intent>
       <action android:name="android.media.action.IMAGE_CAPTURE" />
-    </intent>
-    <intent>
-      <action android:name="android.media.action.VIDEO_CAPTURE" />
     </intent>
   </queries>
 
@@ -81,7 +76,7 @@
       </intent-filter>
     </activity>
     <!--
-      Shares the temporary file a photo or video is captured into with the camera app
+      Shares the temporary file a photo is captured into with the camera app
       (AndroidMediaFiles in shared/app/ui-common, which builds the same authority).
     -->
     <provider

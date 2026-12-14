@@ -44,7 +44,7 @@ class FileSubmissionAttachmentRepositoryTest {
   private fun launch() = FileSubmissionAttachmentRepository(fileSystem, root)
 
   /** A capture in a file the attachment owns, as the Android and iOS apps make them. */
-  private fun captured(name: String, text: String, durationMillis: Long? = null): MediaAttachment {
+  private fun captured(name: String, text: String): MediaAttachment {
     fileSystem.createDirectories(captures)
     val file = captures / "capture_$name"
     fileSystem.write(file) { writeUtf8(text) }
@@ -53,7 +53,6 @@ class FileSubmissionAttachmentRepositoryTest {
       mimeType = if (name.endsWith(".mp4")) "video/mp4" else "image/jpeg",
       content = FileMediaContent(fileSystem, file, ownsFile = true),
       capturedAtEpochMillis = 1_767_225_600_000L,
-      durationMillis = durationMillis,
       widthPx = 1024,
       heightPx = 768,
     )
@@ -71,7 +70,7 @@ class FileSubmissionAttachmentRepositoryTest {
       .save(
         "sub-1",
         SURVEY,
-        listOf(captured("leaf.jpg", "jpeg"), captured("walk.mp4", "mp4", 4_200L)),
+        listOf(captured("leaf.jpg", "jpeg"), captured("walk.mp4", "mp4")),
       )
 
     val restored = launch().attachmentsOf("sub-1")
@@ -79,11 +78,9 @@ class FileSubmissionAttachmentRepositoryTest {
     assertEquals(listOf("leaf.jpg", "walk.mp4"), restored.map { it.fileName })
     assertEquals(listOf("image/jpeg", "video/mp4"), restored.map { it.mimeType })
     assertEquals(listOf("jpeg", "mp4"), restored.map { it.bytes.utf8() })
-    val video = restored.last()
-    assertEquals(1_767_225_600_000L, video.capturedAtEpochMillis)
-    assertEquals(4_200L, video.durationMillis)
-    assertEquals(1024 to 768, video.widthPx to video.heightPx)
-    assertEquals(null, restored.first().durationMillis)
+    val photo = restored.first()
+    assertEquals(1_767_225_600_000L, photo.capturedAtEpochMillis)
+    assertEquals(1024 to 768, photo.widthPx to photo.heightPx)
   }
 
   @Test

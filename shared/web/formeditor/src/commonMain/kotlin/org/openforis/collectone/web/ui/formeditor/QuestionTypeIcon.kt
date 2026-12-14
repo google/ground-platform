@@ -24,10 +24,8 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Pentagon
 import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,7 +45,5 @@ internal fun questionTypeIcon(type: EditorQuestionType): ImageVector =
     EditorQuestionType.LINE -> Icons.Outlined.Timeline
     EditorQuestionType.POLYGON -> Icons.Outlined.Pentagon
     EditorQuestionType.PHOTO -> Icons.Outlined.AccountCircle
-    EditorQuestionType.VIDEO -> Icons.Outlined.Videocam
-    EditorQuestionType.AUDIO -> Icons.Outlined.Mic
     EditorQuestionType.NOTE -> Icons.Outlined.Info
   }

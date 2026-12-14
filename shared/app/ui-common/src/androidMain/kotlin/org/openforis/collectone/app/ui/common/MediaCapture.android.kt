@@ -13,14 +13,13 @@
  */
 package org.openforis.collectone.app.ui.common
 
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.ui.MediaCaptureHandler
 
 /** Android captures and picks media once the app's activity attaches [AndroidMediaCaptureHost]. */
 actual val isPlatformMediaPickerAvailable: Boolean
   get() = AndroidMediaCaptureHost.isAttached
 
-/** Capture goes through the system camera and the in-app recorder, not an in-page overlay. */
+/** Capture goes through the system camera, not an in-page overlay. */
 internal actual val isPlatformLiveCaptureAvailable: Boolean = false
 
 internal actual val platformPrefersFileInputCapture: Boolean = true
@@ -35,7 +34,6 @@ actual fun openPlatformMediaPicker(
 }
 
 internal actual fun openPlatformLiveCapture(
-  kind: MediaCaptureKind,
   facing: String,
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,

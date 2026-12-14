@@ -42,13 +42,11 @@ import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resources.Res
-import org.openforis.collectone.ui.resources.forms_incompatible_type_audio
 import org.openforis.collectone.ui.resources.forms_incompatible_type_file
 import org.openforis.collectone.ui.resources.forms_incompatible_type_line
 import org.openforis.collectone.ui.resources.forms_incompatible_type_location
 import org.openforis.collectone.ui.resources.forms_incompatible_type_photo
 import org.openforis.collectone.ui.resources.forms_incompatible_type_polygon
-import org.openforis.collectone.ui.resources.forms_incompatible_type_video
 import org.openforis.collectone.ui.resources.forms_variant_google_earth
 import org.openforis.collectone.ui.resources.forms_variant_incompatible_warning
 import org.openforis.collectone.ui.resources.forms_variant_web
@@ -83,8 +81,6 @@ enum class IncompatibleQuestionType(val labelRes: StringResource) {
   LINE(Res.string.forms_incompatible_type_line),
   POLYGON(Res.string.forms_incompatible_type_polygon),
   PHOTO(Res.string.forms_incompatible_type_photo),
-  VIDEO(Res.string.forms_incompatible_type_video),
-  AUDIO(Res.string.forms_incompatible_type_audio),
   FILE(Res.string.forms_incompatible_type_file),
 }
 
@@ -136,8 +132,6 @@ fun incompatibleQuestionTypeForVariant(
           val resolvedKind = mediaKind ?: MediaCapture.resolveSpec(controlDef, binding)?.kind
           when (resolvedKind) {
             MediaCaptureKind.PHOTO -> IncompatibleQuestionType.PHOTO
-            MediaCaptureKind.VIDEO -> IncompatibleQuestionType.VIDEO
-            MediaCaptureKind.AUDIO -> IncompatibleQuestionType.AUDIO
             MediaCaptureKind.FILE,
             null -> IncompatibleQuestionType.FILE
           }

@@ -205,14 +205,6 @@
   <string name="formeditor_take_photo">ถ่ายภาพ</string>
   <!-- Mini preview caption: take a photo or upload one. -->
   <string name="formeditor_take_photo_or_upload">ถ่ายภาพหรืออัปโหลด</string>
-  <!-- Mini preview caption: record a video. -->
-  <string name="formeditor_record_video">บันทึกวิดีโอ</string>
-  <!-- Mini preview caption: record a video or upload one. -->
-  <string name="formeditor_record_video_or_upload">บันทึกวิดีโอหรืออัปโหลด</string>
-  <!-- Mini preview caption: record audio. -->
-  <string name="formeditor_record_audio">บันทึกเสียง</string>
-  <!-- Mini preview caption: record audio or upload a file. -->
-  <string name="formeditor_record_audio_or_upload">บันทึกเสียงหรืออัปโหลด</string>
   <!-- Mini preview caption of a note question (display-only text). -->
   <string name="formeditor_read_only_note">หมายเหตุแบบอ่านอย่างเดียว</string>
 
@@ -284,7 +276,7 @@
   <string name="formeditor_capture_walk_path">เดินตามเส้นทาง (GPS ทุก 5 วินาที)</string>
   <string name="formeditor_capture_walk_boundary_description">ผู้เก็บข้อมูลเดินรอบขอบเขตในพื้นที่จริง ระบบจะบันทึกจุดยอด GPS ทุก 5 วินาที</string>
   <string name="formeditor_capture_walk_path_description">ผู้เก็บข้อมูลเดินตามเส้นทางในพื้นที่จริง ระบบจะบันทึกจุดยอด GPS ทุก 5 วินาที</string>
-  <!-- Field label: whether a photo/video/audio is captured or uploaded. -->
+  <!-- Field label: whether a photo is captured or uploaded. -->
   <string name="formeditor_media_source">แหล่งที่มาของสื่อ</string>
 
   <!-- Advanced section. -->

@@ -150,28 +150,15 @@ class FormEditorGeometryAndMediaTest {
   }
 
   @Test
-  fun media_photoVideoAndAudioBindToBinaryUploads() {
-    val form =
-      EditorForm(
-        "f",
-        "F",
-        listOf(
-          mediaQuestion("ph", EditorQuestionType.PHOTO),
-          mediaQuestion("vd", EditorQuestionType.VIDEO),
-          mediaQuestion("au", EditorQuestionType.AUDIO),
-        ),
-      )
+  fun media_photoBindsToBinaryUpload() {
+    val form = EditorForm("f", "F", listOf(mediaQuestion("ph", EditorQuestionType.PHOTO)))
     val xml = EditorXFormsGenerator.toXml(form)
     assertTrue("""nodeset="/data/ph" type="binary"""" in xml)
-    assertTrue("""nodeset="/data/vd" type="binary"""" in xml)
-    assertTrue("""nodeset="/data/au" type="binary"""" in xml)
     assertTrue("""<upload ref="/data/ph" mediatype="image/*">""" in xml)
-    assertTrue("""<upload ref="/data/vd" mediatype="video/*">""" in xml)
-    assertTrue("""<upload ref="/data/au" mediatype="audio/*">""" in xml)
     // Capture or upload is the ODK default and adds no appearance, so existing output is unchanged.
     assertFalse("appearance" in xml)
     assertEquals(
-      setOf(EditorQuestionType.PHOTO, EditorQuestionType.VIDEO, EditorQuestionType.AUDIO),
+      setOf(EditorQuestionType.PHOTO),
       EditorQuestionType.entries.filter { it.isMedia }.toSet(),
     )
     assertTrue(EditorQuestionType.entries.filter { it.isMedia }.all { it.bindType == "binary" })
@@ -186,14 +173,12 @@ class FormEditorGeometryAndMediaTest {
         "F",
         listOf(
           mediaQuestion("ph", EditorQuestionType.PHOTO, MediaSource.CAPTURE_ONLY),
-          mediaQuestion("vd", EditorQuestionType.VIDEO, MediaSource.CAPTURE_ONLY),
-          mediaQuestion("au", EditorQuestionType.AUDIO),
+          mediaQuestion("up", EditorQuestionType.PHOTO),
         ),
       )
     val xml = EditorXFormsGenerator.toXml(form)
     assertTrue("""<upload ref="/data/ph" appearance="new" mediatype="image/*">""" in xml)
-    assertTrue("""<upload ref="/data/vd" appearance="new" mediatype="video/*">""" in xml)
-    assertTrue("""<upload ref="/data/au" mediatype="audio/*">""" in xml)
+    assertTrue("""<upload ref="/data/up" mediatype="image/*">""" in xml)
     XFormsXmlSerializer.deserializeFormDef(xml)
     // Media source is ignored for non-media types.
     val text = q("a").copy(mediaSource = MediaSource.CAPTURE_ONLY)
@@ -202,19 +187,19 @@ class FormEditorGeometryAndMediaTest {
   }
 
   @Test
-  fun media_captureOnlyVideoRendersInPreview() {
+  fun media_captureOnlyPhotoRendersInPreview() {
     val state =
       formEditorViewModel(
         EditorForm(
           "f",
           "F",
-          listOf(q("a"), mediaQuestion("vd", EditorQuestionType.VIDEO, MediaSource.CAPTURE_ONLY)),
+          listOf(q("a"), mediaQuestion("ph", EditorQuestionType.PHOTO, MediaSource.CAPTURE_ONLY)),
         )
       )
     assertTrue(state.ui.issues.isEmpty())
     state.preview.startPreview()
     val controller = assertNotNull(state.preview.previewController.value)
-    val path = assertNotNull(state.ui.pathOf("vd"))
+    val path = assertNotNull(state.ui.pathOf("ph"))
     assertTrue(
       buildCompactFormItems(controller.steps).filterIsInstance<CompactFormItem.Question>().any {
         it.step.stepKey == path
@@ -223,17 +208,12 @@ class FormEditorGeometryAndMediaTest {
   }
 
   @Test
-  fun state_changeTypeKeepsMediaSourceOnlyBetweenMediaTypes() {
+  fun state_changeTypeAwayFromMediaResetsMediaSource() {
     val state =
       formEditorViewModel(
         EditorForm("f", "F", listOf(mediaQuestion("m", EditorQuestionType.PHOTO)))
       )
     state.questions.updateMediaSource("m", MediaSource.CAPTURE_ONLY)
-    assertTrue("""appearance="new"""" in state.ui.xformsXml)
-
-    state.questions.changeType("m", EditorQuestionType.VIDEO)
-    assertEquals(MediaSource.CAPTURE_ONLY, state.ui.form.find("m")?.mediaSource)
-    assertTrue("""mediatype="video/*"""" in state.ui.xformsXml)
     assertTrue("""appearance="new"""" in state.ui.xformsXml)
 
     state.questions.changeType("m", EditorQuestionType.TEXT)

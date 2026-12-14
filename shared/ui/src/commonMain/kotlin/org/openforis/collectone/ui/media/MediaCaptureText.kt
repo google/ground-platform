@@ -25,47 +25,32 @@ import org.openforis.collectone.ui.FormUiText
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_media_choose_file
 import org.openforis.collectone.ui.resources.forms_media_front_camera
-import org.openforis.collectone.ui.resources.forms_media_kind_audio
 import org.openforis.collectone.ui.resources.forms_media_kind_file
 import org.openforis.collectone.ui.resources.forms_media_kind_photo
-import org.openforis.collectone.ui.resources.forms_media_kind_video
-import org.openforis.collectone.ui.resources.forms_media_live_unavailable_audio
 import org.openforis.collectone.ui.resources.forms_media_live_unavailable_file
 import org.openforis.collectone.ui.resources.forms_media_live_unavailable_photo
-import org.openforis.collectone.ui.resources.forms_media_live_unavailable_video
 import org.openforis.collectone.ui.resources.forms_media_max_pixels
-import org.openforis.collectone.ui.resources.forms_media_record_again
-import org.openforis.collectone.ui.resources.forms_media_record_audio
-import org.openforis.collectone.ui.resources.forms_media_record_video
 import org.openforis.collectone.ui.resources.forms_media_replace_file
 import org.openforis.collectone.ui.resources.forms_media_retake_photo
 import org.openforis.collectone.ui.resources.forms_media_take_photo
-import org.openforis.collectone.ui.resources.forms_media_unavailable_audio
 import org.openforis.collectone.ui.resources.forms_media_unavailable_file
 import org.openforis.collectone.ui.resources.forms_media_unavailable_photo
-import org.openforis.collectone.ui.resources.forms_media_unavailable_video
 
 internal fun mediaKindTitle(kind: MediaCaptureKind): StringResource =
   when (kind) {
     MediaCaptureKind.PHOTO -> Res.string.forms_media_kind_photo
-    MediaCaptureKind.VIDEO -> Res.string.forms_media_kind_video
-    MediaCaptureKind.AUDIO -> Res.string.forms_media_kind_audio
     MediaCaptureKind.FILE -> Res.string.forms_media_kind_file
   }
 
 internal fun captureActionLabel(kind: MediaCaptureKind): StringResource =
   when (kind) {
     MediaCaptureKind.PHOTO -> Res.string.forms_media_take_photo
-    MediaCaptureKind.VIDEO -> Res.string.forms_media_record_video
-    MediaCaptureKind.AUDIO -> Res.string.forms_media_record_audio
     MediaCaptureKind.FILE -> Res.string.forms_media_choose_file
   }
 
 internal fun retakeActionLabel(kind: MediaCaptureKind): StringResource =
   when (kind) {
     MediaCaptureKind.PHOTO -> Res.string.forms_media_retake_photo
-    MediaCaptureKind.VIDEO -> Res.string.forms_media_record_again
-    MediaCaptureKind.AUDIO -> Res.string.forms_media_record_again
     MediaCaptureKind.FILE -> Res.string.forms_media_replace_file
   }
 
@@ -87,15 +72,11 @@ internal fun captureUnavailableMessage(
   if (captureOnly) {
     when (kind) {
       MediaCaptureKind.PHOTO -> Res.string.forms_media_live_unavailable_photo
-      MediaCaptureKind.VIDEO -> Res.string.forms_media_live_unavailable_video
-      MediaCaptureKind.AUDIO -> Res.string.forms_media_live_unavailable_audio
       MediaCaptureKind.FILE -> Res.string.forms_media_live_unavailable_file
     }
   } else {
     when (kind) {
       MediaCaptureKind.PHOTO -> Res.string.forms_media_unavailable_photo
-      MediaCaptureKind.VIDEO -> Res.string.forms_media_unavailable_video
-      MediaCaptureKind.AUDIO -> Res.string.forms_media_unavailable_audio
       MediaCaptureKind.FILE -> Res.string.forms_media_unavailable_file
     }
   }
@@ -113,7 +94,6 @@ internal fun describeMediaConstraints(spec: MediaCaptureSpec): List<FormUiText> 
 internal fun describeAttachment(attachment: MediaAttachment): String = buildList {
   add(attachment.fileName)
   add(formatByteSize(attachment.sizeBytes))
-  attachment.durationMillis?.let { add(formatMediaDuration(it)) }
   val w = attachment.widthPx
   val h = attachment.heightPx
   if (w != null && h != null) add("$w×$h")
@@ -131,14 +111,4 @@ internal fun formatByteSize(bytes: Long): String {
     bytes < 1024L * 1024 -> "${oneDecimal(bytes / 1024.0)} KB"
     else -> "${oneDecimal(bytes / (1024.0 * 1024.0))} MB"
   }
-}
-
-/** Formats a duration as `m:ss` (or `h:mm:ss` past an hour). */
-internal fun formatMediaDuration(millis: Long): String {
-  val totalSeconds = (millis.coerceAtLeast(0) + 500) / 1000
-  val hours = totalSeconds / 3600
-  val minutes = (totalSeconds % 3600) / 60
-  val seconds = (totalSeconds % 60).toString().padStart(2, '0')
-  return if (hours > 0) "$hours:${minutes.toString().padStart(2, '0')}:$seconds"
-  else "$minutes:$seconds"
 }

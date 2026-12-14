@@ -38,7 +38,8 @@ import org.openforis.collectone.proto.forms.TypedValue
 class MediaCaptureUnitTest {
 
   // XLSForm `image`, `video`, and `audio` question types compile to `<upload>` controls bound to
-  // `binary` fields (ODK XForms spec, "Upload" body element).
+  // `binary` fields (ODK XForms spec, "Upload" body element). Only photos have a capture flow of
+  // their own; video and audio uploads are answered like any other file.
   private val mediaFormXml =
     """
     <?xml version="1.0"?>
@@ -138,8 +139,11 @@ class MediaCaptureUnitTest {
   }
 
   @Test
-  fun resolveSpec_videoUpload_isVideo() {
-    assertEquals(MediaCaptureKind.VIDEO, mediaCaptureOf("walkthrough_video").kind)
+  fun resolveSpec_videoUpload_isAGenericFile() {
+    val video = mediaCaptureOf("walkthrough_video")
+
+    assertEquals(MediaCaptureKind.FILE, video.kind)
+    assertEquals("video/*", video.acceptedMediaType)
   }
 
   @Test
@@ -151,8 +155,11 @@ class MediaCaptureUnitTest {
   }
 
   @Test
-  fun resolveSpec_audioUpload_isAudio() {
-    assertEquals(MediaCaptureKind.AUDIO, mediaCaptureOf("interview_audio").kind)
+  fun resolveSpec_audioUpload_isAGenericFile() {
+    val audio = mediaCaptureOf("interview_audio")
+
+    assertEquals(MediaCaptureKind.FILE, audio.kind)
+    assertEquals("audio/*", audio.acceptedMediaType)
   }
 
   @Test
@@ -247,7 +254,8 @@ class MediaCaptureUnitTest {
 
   @Test
   fun extensionForMimeType_unknownSubtype_fallsBackPerTopLevelType() {
-    assertEquals("mp4", MediaCapture.extensionForMimeType("video/x-unknown"))
+    assertEquals("jpg", MediaCapture.extensionForMimeType("image/x-unknown"))
+    assertEquals("bin", MediaCapture.extensionForMimeType("video/x-unknown"))
     assertEquals("bin", MediaCapture.extensionForMimeType("application/x-unknown"))
   }
 
@@ -390,10 +398,10 @@ class MediaCaptureUnitTest {
   }
 
   @Test
-  fun attachMedia_matchingAudioAndVideo_areAccepted() {
+  fun attachMedia_matchingAudioAndVideoFiles_areAccepted() {
     val session = newSession()
     val audio = MediaAttachment("talk.weba", "audio/webm;codecs=opus", "opus".encodeUtf8())
-    val video = MediaAttachment("walk.mp4", "video/mp4", "mp4".encodeUtf8(), durationMillis = 4200)
+    val video = MediaAttachment("walk.mp4", "video/mp4", "mp4".encodeUtf8())
 
     session.attachMedia("/data/interview_audio", audio)
     session.attachMedia("/data/walkthrough_video", video)
