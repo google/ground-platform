@@ -62,9 +62,16 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex: 1;
-    margin-left: 8px;
+    margin-left: 6px;
+
+    .job-icon {
+      flex-shrink: 0;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
 
     .job-name {
       flex: 1;
@@ -73,6 +80,12 @@
       overflow: hidden;
       white-space: nowrap;
     }
+  }
+
+  .job-actions {
+    display: flex;
+    align-items: center;
+    height: 36px;
   }
 
   .job-menu-trigger {
@@ -94,6 +107,11 @@
 
 .loi-list {
   width: 100%;
+
+  &.side-panel-expanded {
+    width: auto;
+    margin: 0 -4px 0 -16px;
+  }
 }
 
 .loi-tree-node {
@@ -113,14 +131,20 @@
     flex-shrink: 0;
   }
 
-  &.expanded .loi-icon {
-    margin-left: 8px;
+  &.expanded {
+    padding-left: 32px;
+    border-radius: 0 24px 24px 0;
+
+    .loi-icon {
+      width: 20px;
+      height: 20px;
+    }
   }
 
   .loi-name {
     flex: 1;
     min-width: 0;
-    padding-left: 16px;
+    padding-left: 10px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -128,7 +152,7 @@
 
   .loi-submission-count {
     flex-shrink: 0;
-    padding: 0 16px;
+    padding: 0 12px 0 16px;
     min-width: 48px;
     text-align: right;
     font-variant-numeric: tabular-nums;

@@ -101,6 +101,7 @@ limitations under the License.
     <!-- Only the visible rows are rendered, so jobs with thousands of LOIs stay fast. -->
     <cdk-virtual-scroll-viewport
       class="loi-list"
+      [class.side-panel-expanded]="isSidePanelExpanded()"
       [itemSize]="loiRowHeight"
       [style.height.px]="loiListHeight()"
     >
