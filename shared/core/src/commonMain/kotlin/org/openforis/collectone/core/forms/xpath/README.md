@@ -286,8 +286,8 @@ All standard XPath 1.0 and XForms functions are implemented in `commonMain`:
 -   **Date & Time**: `today`, `now`, `date`, `date-time`, `decimal-date-time`,
     `decimal-time`, `format-date`, `format-date-time`.
 
--   **Select Lists & Localization**: `selected`, `selected-at`,
-    `count-selected`, `jr:itext`, `jr:choice-name`.
+-   **Select Lists**: `selected`, `selected-at`, `count-selected`,
+    `jr:choice-name`.
 
 -   **Geospatial (WGS84 Ellipsoid / Spherical)**: `distance` (1-arg path length
     and 2-arg point-to-point Haversine distance in meters), `area` (spherical

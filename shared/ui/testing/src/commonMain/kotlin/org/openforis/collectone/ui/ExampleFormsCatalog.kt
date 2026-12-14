@@ -84,82 +84,42 @@ enum class WorkbenchExampleForm(
             <instance id="land_use">
               <root>
                 <item>
-                  <itextId>land_use-0</itextId>
+                  <label>Primary / Intact Natural Forest</label>
                   <name>primary_forest</name>
                   <color>#1B5E20</color>
                 </item>
                 <item>
-                  <itextId>land_use-1</itextId>
+                  <label>Secondary / Regenerating Forest</label>
                   <name>secondary_forest</name>
                   <color>#388E3C</color>
                 </item>
                 <item>
-                  <itextId>land_use-2</itextId>
+                  <label>Agroforestry / Shade-Grown Tree Crop</label>
                   <name>agroforestry_shade</name>
                   <color>#689F38</color>
                 </item>
                 <item>
-                  <itextId>land_use-3</itextId>
+                  <label>Annual Cropland / Cultivated Agriculture</label>
                   <name>annual_cropland</name>
                   <color>#FBC02D</color>
                 </item>
                 <item>
-                  <itextId>land_use-4</itextId>
+                  <label>Grazing Pasture / Grassland</label>
                   <name>pasture_grassland</name>
                   <color>#AED581</color>
                 </item>
                 <item>
-                  <itextId>land_use-5</itextId>
+                  <label>Wetland / Riparian Buffer</label>
                   <name>wetland_riparian</name>
                   <color>#0288D1</color>
                 </item>
                 <item>
-                  <itextId>land_use-6</itextId>
+                  <label>Built-Up / Rural Settlement</label>
                   <name>settlement</name>
                   <color>#E64A19</color>
                 </item>
               </root>
             </instance>
-            <itext>
-              <translation lang="English (en)" default="true()">
-                <text id="/data/sample_point:label">
-                  <value>Observation Point Location</value>
-                </text>
-                <text id="/data/sample_point:hint">
-                  <value>Pan map crosshair to adjust position, or capture via GPS (requires &lt;= 10m accuracy when using GPS).</value>
-                </text>
-                <text id="/data/land_use:label">
-                  <value>Primary Land Use Classification</value>
-                </text>
-                <text id="/data/land_use:hint">
-                  <value>Select the dominant land cover / land use within a 20m radius of the point.</value>
-                </text>
-                <text id="land_use-0">
-                  <value>Primary / Intact Natural Forest</value>
-                </text>
-                <text id="land_use-1">
-                  <value>Secondary / Regenerating Forest</value>
-                </text>
-                <text id="land_use-2">
-                  <value>Agroforestry / Shade-Grown Tree Crop</value>
-                </text>
-                <text id="land_use-3">
-                  <value>Annual Cropland / Cultivated Agriculture</value>
-                </text>
-                <text id="land_use-4">
-                  <value>Grazing Pasture / Grassland</value>
-                </text>
-                <text id="land_use-5">
-                  <value>Wetland / Riparian Buffer</value>
-                </text>
-                <text id="land_use-6">
-                  <value>Built-Up / Rural Settlement</value>
-                </text>
-                <text id="/data/observer_note:label">
-                  <value>Brief Field Note (Optional)</value>
-                </text>
-              </translation>
-            </itext>
             <bind nodeset="/data/sample_point"
                   type="geopoint"
                   required="true()"
@@ -178,19 +138,19 @@ enum class WorkbenchExampleForm(
         </h:head>
         <h:body>
           <input ref="/data/sample_point" appearance="placement-map" accuracyThreshold="10.0">
-            <label ref="jr:itext('/data/sample_point:label')"/>
-            <hint ref="jr:itext('/data/sample_point:hint')"/>
+            <label>Observation Point Location</label>
+            <hint>Pan map crosshair to adjust position, or capture via GPS (requires &lt;= 10m accuracy when using GPS).</hint>
           </input>
           <select1 ref="/data/land_use">
-            <label ref="jr:itext('/data/land_use:label')"/>
-            <hint ref="jr:itext('/data/land_use:hint')"/>
+            <label>Primary Land Use Classification</label>
+            <hint>Select the dominant land cover / land use within a 20m radius of the point.</hint>
             <itemset nodeset="instance('land_use')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select1>
           <input ref="/data/observer_note">
-            <label ref="jr:itext('/data/observer_note:label')"/>
+            <label>Brief Field Note (Optional)</label>
           </input>
         </h:body>
       </h:html>
@@ -310,43 +270,27 @@ enum class WorkbenchExampleForm(
             <instance id="canopy_stratum">
               <root>
                 <item>
-                  <itextId>canopy_stratum-0</itextId>
+                  <label>Emergent Tree Canopy (&gt; 30m)</label>
+                  <collectone_image>jr://images/canopy_stratum-emergent.png</collectone_image>
                   <name>emergent</name>
                 </item>
                 <item>
-                  <itextId>canopy_stratum-1</itextId>
+                  <label>Dominant Main Canopy (15-30m)</label>
+                  <collectone_image>jr://images/canopy_stratum-canopy.png</collectone_image>
                   <name>canopy</name>
                 </item>
                 <item>
-                  <itextId>canopy_stratum-2</itextId>
+                  <label>Sub-Canopy / Understory (5-15m)</label>
+                  <collectone_image>jr://images/canopy_stratum-understory.png</collectone_image>
                   <name>understory</name>
                 </item>
                 <item>
-                  <itextId>canopy_stratum-3</itextId>
+                  <label>Ground Flora / Shrub Layer (&lt; 5m)</label>
+                  <collectone_image>jr://images/canopy_stratum-ground_cover.png</collectone_image>
                   <name>ground_cover</name>
                 </item>
               </root>
             </instance>
-            <itext>
-              <translation lang="default" default="true()">
-                <text id="canopy_stratum-0">
-                  <value>Emergent Tree Canopy (&gt; 30m)</value>
-                  <value form="image">jr://images/canopy_stratum-emergent.png</value>
-                </text>
-                <text id="canopy_stratum-1">
-                  <value>Dominant Main Canopy (15-30m)</value>
-                  <value form="image">jr://images/canopy_stratum-canopy.png</value>
-                </text>
-                <text id="canopy_stratum-2">
-                  <value>Sub-Canopy / Understory (5-15m)</value>
-                  <value form="image">jr://images/canopy_stratum-understory.png</value>
-                </text>
-                <text id="canopy_stratum-3">
-                  <value>Ground Flora / Shrub Layer (&lt; 5m)</value>
-                  <value form="image">jr://images/canopy_stratum-ground_cover.png</value>
-                </text>
-              </translation>
-            </itext>
             <bind nodeset="/data/sample_plot_entity" type="select1" required="true()"/>
             <bind nodeset="/data/canopy_stratum" type="select1" required="true()"/>
             <bind nodeset="/data/selected_plot_stratum"
@@ -407,7 +351,7 @@ enum class WorkbenchExampleForm(
             <hint>Identify the vertical forest layer with the highest crown density.</hint>
             <itemset nodeset="instance('canopy_stratum')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select1>
           <range ref="/data/canopy_cover_pct" start="0" end="100" step="5">
@@ -499,31 +443,38 @@ enum class WorkbenchExampleForm(
             <instance id="commodity_type">
               <root>
                 <item>
-                  <itextId>commodity_type-0</itextId>
+                  <label>Cocoa (Theobroma cacao)</label>
+                  <collectone_image>jr://images/commodity_type-cocoa.png</collectone_image>
                   <name>cocoa</name>
                 </item>
                 <item>
-                  <itextId>commodity_type-1</itextId>
+                  <label>Coffee (Coffea arabica / canephora)</label>
+                  <collectone_image>jr://images/commodity_type-coffee.png</collectone_image>
                   <name>coffee</name>
                 </item>
                 <item>
-                  <itextId>commodity_type-2</itextId>
+                  <label>Oil Palm (Elaeis guineensis)</label>
+                  <collectone_image>jr://images/commodity_type-oil_palm.png</collectone_image>
                   <name>oil_palm</name>
                 </item>
                 <item>
-                  <itextId>commodity_type-3</itextId>
+                  <label>Natural Rubber (Hevea brasiliensis)</label>
+                  <collectone_image>jr://images/commodity_type-rubber.png</collectone_image>
                   <name>rubber</name>
                 </item>
                 <item>
-                  <itextId>commodity_type-4</itextId>
+                  <label>Soy (Glycine max)</label>
+                  <collectone_image>jr://images/commodity_type-soy.png</collectone_image>
                   <name>soy</name>
                 </item>
                 <item>
-                  <itextId>commodity_type-5</itextId>
+                  <label>Cattle / Grazing Pasture</label>
+                  <collectone_image>jr://images/commodity_type-cattle.png</collectone_image>
                   <name>cattle</name>
                 </item>
                 <item>
-                  <itextId>commodity_type-6</itextId>
+                  <label>Timber / Wood Products</label>
+                  <collectone_image>jr://images/commodity_type-timber.png</collectone_image>
                   <name>timber</name>
                 </item>
               </root>
@@ -547,38 +498,6 @@ enum class WorkbenchExampleForm(
                 </item>
               </root>
             </instance>
-            <itext>
-              <translation lang="default" default="true()">
-                <text id="commodity_type-0">
-                  <value>Cocoa (Theobroma cacao)</value>
-                  <value form="image">jr://images/commodity_type-cocoa.png</value>
-                </text>
-                <text id="commodity_type-1">
-                  <value>Coffee (Coffea arabica / canephora)</value>
-                  <value form="image">jr://images/commodity_type-coffee.png</value>
-                </text>
-                <text id="commodity_type-2">
-                  <value>Oil Palm (Elaeis guineensis)</value>
-                  <value form="image">jr://images/commodity_type-oil_palm.png</value>
-                </text>
-                <text id="commodity_type-3">
-                  <value>Natural Rubber (Hevea brasiliensis)</value>
-                  <value form="image">jr://images/commodity_type-rubber.png</value>
-                </text>
-                <text id="commodity_type-4">
-                  <value>Soy (Glycine max)</value>
-                  <value form="image">jr://images/commodity_type-soy.png</value>
-                </text>
-                <text id="commodity_type-5">
-                  <value>Cattle / Grazing Pasture</value>
-                  <value form="image">jr://images/commodity_type-cattle.png</value>
-                </text>
-                <text id="commodity_type-6">
-                  <value>Timber / Wood Products</value>
-                  <value form="image">jr://images/commodity_type-timber.png</value>
-                </text>
-              </translation>
-            </itext>
             <bind nodeset="/data/commodity_type"
                   type="select1"
                   required="true()"
@@ -622,7 +541,7 @@ enum class WorkbenchExampleForm(
             <hint>Select the regulated forest-risk commodity produced on this plot (EUDR Annex I).</hint>
             <itemset nodeset="instance('commodity_type')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select1>
           <select1 ref="/data/soil_moisture_class">
@@ -779,27 +698,27 @@ enum class WorkbenchExampleForm(
             <instance id="primary_livelihood_sources">
               <root>
                 <item>
-                  <itextId>primary_livelihood_sources-0</itextId>
+                  <label>Shade Cocoa / Coffee Agroforestry</label>
                   <name>agroforestry_cocoa</name>
                   <color>#388E3C</color>
                 </item>
                 <item>
-                  <itextId>primary_livelihood_sources-1</itextId>
+                  <label>Food Crops (Maize, Beans, Cassava)</label>
                   <name>annual_food_crops</name>
                   <color>#FBC02D</color>
                 </item>
                 <item>
-                  <itextId>primary_livelihood_sources-2</itextId>
+                  <label>Apiculture / Forest Honey &amp; Non-Timber Products</label>
                   <name>beekeeping</name>
                   <color>#FFA000</color>
                 </item>
                 <item>
-                  <itextId>primary_livelihood_sources-3</itextId>
+                  <label>Tree Seedling Nursery / Restoration Payments (PES)</label>
                   <name>tree_nursery_pes</name>
                   <color>#00897B</color>
                 </item>
                 <item>
-                  <itextId>primary_livelihood_sources-4</itextId>
+                  <label>Off-Farm Wage Employment / Trade</label>
                   <name>off_farm_wage</name>
                   <color>#5C6BC0</color>
                 </item>
@@ -808,50 +727,22 @@ enum class WorkbenchExampleForm(
             <instance id="clean_cooking_energy">
               <root>
                 <item>
-                  <itextId>clean_cooking_energy-0</itextId>
+                  <label>Improved Fuelwood Rocket / Clay Cookstove</label>
+                  <collectone_image>jr://images/clean_cooking_energy-improved_cookstove.png</collectone_image>
                   <name>improved_cookstove</name>
                 </item>
                 <item>
-                  <itextId>clean_cooking_energy-1</itextId>
+                  <label>LPG / Biogas / Electric Clean Stove</label>
+                  <collectone_image>jr://images/clean_cooking_energy-lpg_biogas.png</collectone_image>
                   <name>lpg_biogas</name>
                 </item>
                 <item>
-                  <itextId>clean_cooking_energy-2</itextId>
+                  <label>Traditional Three-Stone Firewood Hearth</label>
+                  <collectone_image>jr://images/clean_cooking_energy-three_stone_fire.png</collectone_image>
                   <name>three_stone_fire</name>
                 </item>
               </root>
             </instance>
-            <itext>
-              <translation lang="default" default="true()">
-                <text id="primary_livelihood_sources-0">
-                  <value>Shade Cocoa / Coffee Agroforestry</value>
-                </text>
-                <text id="primary_livelihood_sources-1">
-                  <value>Food Crops (Maize, Beans, Cassava)</value>
-                </text>
-                <text id="primary_livelihood_sources-2">
-                  <value>Apiculture / Forest Honey &amp; Non-Timber Products</value>
-                </text>
-                <text id="primary_livelihood_sources-3">
-                  <value>Tree Seedling Nursery / Restoration Payments (PES)</value>
-                </text>
-                <text id="primary_livelihood_sources-4">
-                  <value>Off-Farm Wage Employment / Trade</value>
-                </text>
-                <text id="clean_cooking_energy-0">
-                  <value>Improved Fuelwood Rocket / Clay Cookstove</value>
-                  <value form="image">jr://images/clean_cooking_energy-improved_cookstove.png</value>
-                </text>
-                <text id="clean_cooking_energy-1">
-                  <value>LPG / Biogas / Electric Clean Stove</value>
-                  <value form="image">jr://images/clean_cooking_energy-lpg_biogas.png</value>
-                </text>
-                <text id="clean_cooking_energy-2">
-                  <value>Traditional Three-Stone Firewood Hearth</value>
-                  <value form="image">jr://images/clean_cooking_energy-three_stone_fire.png</value>
-                </text>
-              </translation>
-            </itext>
             <bind nodeset="/data/primary_respondent_id" type="select1" required="true()"/>
             <bind nodeset="/data/preloaded_household_code"
                   type="string"
@@ -927,14 +818,14 @@ enum class WorkbenchExampleForm(
             <label>Household Livelihood &amp; Income Sources</label>
             <itemset nodeset="instance('primary_livelihood_sources')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select>
           <select1 ref="/data/clean_cooking_energy">
             <label>Primary Household Cooking Fuel / Stove Type</label>
             <itemset nodeset="instance('clean_cooking_energy')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select1>
           <input ref="/data/enumerator_notes" appearance="multiline">
@@ -1062,19 +953,23 @@ enum class WorkbenchExampleForm(
             <instance id="certification_schemes">
               <root>
                 <item>
-                  <itextId>certification_schemes-0</itextId>
+                  <label>Rainforest Alliance / UTZ</label>
+                  <collectone_image>jr://images/certification_schemes-rainforest_alliance.png</collectone_image>
                   <name>rainforest_alliance</name>
                 </item>
                 <item>
-                  <itextId>certification_schemes-1</itextId>
+                  <label>EU / USDA Certified Organic</label>
+                  <collectone_image>jr://images/certification_schemes-organic_eu.png</collectone_image>
                   <name>organic_eu</name>
                 </item>
                 <item>
-                  <itextId>certification_schemes-2</itextId>
+                  <label>Fairtrade International</label>
+                  <collectone_image>jr://images/certification_schemes-fairtrade.png</collectone_image>
                   <name>fairtrade</name>
                 </item>
                 <item>
-                  <itextId>certification_schemes-3</itextId>
+                  <label>Plan Vivo / Gold Standard Carbon</label>
+                  <collectone_image>jr://images/certification_schemes-carbon_verified.png</collectone_image>
                   <name>carbon_verified</name>
                 </item>
               </root>
@@ -1181,44 +1076,6 @@ enum class WorkbenchExampleForm(
                 </item>
               </root>
             </instance>
-            <itext>
-              <translation lang="English (en)" default="true()">
-                <text id="/data/dominant_shade_species:label">
-                  <value>Dominant Intercropped Shade Species (Text String Input)</value>
-                </text>
-                <text id="/data/dominant_shade_species:hint">
-                  <value>Single-line text input (`type="string"`) for recording scientific or local species name.</value>
-                </text>
-                <text id="/data/surviving_saplings_count:label">
-                  <value>Surviving Shade Tree Saplings Count (Integer Input)</value>
-                </text>
-                <text id="/data/surviving_saplings_count:hint">
-                  <value>Whole number input with range constraint (0 to 500 saplings).</value>
-                </text>
-                <text id="/data/plot_boundary:label">
-                  <value>Plot Perimeter Polygon (GeoShape GPS / Map)</value>
-                </text>
-                <text id="/data/plot_boundary:hint">
-                  <value>Closed polygon geometry (`geoshape`) with vertex list and area calculation.</value>
-                </text>
-                <text id="certification_schemes-0">
-                  <value>Rainforest Alliance / UTZ</value>
-                  <value form="image">jr://images/certification_schemes-rainforest_alliance.png</value>
-                </text>
-                <text id="certification_schemes-1">
-                  <value>EU / USDA Certified Organic</value>
-                  <value form="image">jr://images/certification_schemes-organic_eu.png</value>
-                </text>
-                <text id="certification_schemes-2">
-                  <value>Fairtrade International</value>
-                  <value form="image">jr://images/certification_schemes-fairtrade.png</value>
-                </text>
-                <text id="certification_schemes-3">
-                  <value>Plan Vivo / Gold Standard Carbon</value>
-                  <value form="image">jr://images/certification_schemes-carbon_verified.png</value>
-                </text>
-              </translation>
-            </itext>
             <bind nodeset="/data/dominant_shade_species" type="string" required="true()" entities:saveto="dominant_species"/>
             <bind nodeset="/data/shade_species_choice" type="select1" required="true()"/>
             <bind nodeset="/data/surviving_saplings_count" type="int" required="true()" constraint=". &gt;= 0 and . &lt;= 500" jr:constraintMsg="Enter a valid count between 0 and 500." entities:saveto="sapling_count"/>
@@ -1251,8 +1108,8 @@ enum class WorkbenchExampleForm(
         </h:head>
         <h:body>
           <input ref="/data/dominant_shade_species">
-            <label ref="jr:itext('/data/dominant_shade_species:label')"/>
-            <hint ref="jr:itext('/data/dominant_shade_species:hint')"/>
+            <label>Dominant Intercropped Shade Species (Text String Input)</label>
+            <hint>Single-line text input (`type="string"`) for recording scientific or local species name.</hint>
           </input>
           <select1 ref="/data/shade_species_choice" appearance="minimal">
             <label>Select Reference Shade Species (Select1 / Itemset)</label>
@@ -1263,8 +1120,8 @@ enum class WorkbenchExampleForm(
             </itemset>
           </select1>
           <input ref="/data/surviving_saplings_count">
-            <label ref="jr:itext('/data/surviving_saplings_count:label')"/>
-            <hint ref="jr:itext('/data/surviving_saplings_count:hint')"/>
+            <label>Surviving Shade Tree Saplings Count (Integer Input)</label>
+            <hint>Whole number input with range constraint (0 to 500 saplings).</hint>
           </input>
           <input ref="/data/mean_dbh_cm">
             <label>Mean Stand DBH in cm (Decimal Input)</label>
@@ -1299,7 +1156,7 @@ enum class WorkbenchExampleForm(
             <hint>Select all sustainability standards verified for this parcel.</hint>
             <itemset nodeset="instance('certification_schemes')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select>
           <rank ref="/data/conservation_priority_rank">
@@ -1327,8 +1184,8 @@ enum class WorkbenchExampleForm(
             <hint>Multi-vertex open polyline (`geotrace`) following the watercourse buffer edge.</hint>
           </input>
           <input ref="/data/plot_boundary" appearance="walk-or-draw placement-map" accuracyThreshold="10.0">
-            <label ref="jr:itext('/data/plot_boundary:label')"/>
-            <hint ref="jr:itext('/data/plot_boundary:hint')"/>
+            <label>Plot Perimeter Polygon (GeoShape GPS / Map)</label>
+            <hint>Closed polygon geometry (`geoshape`) with vertex list and area calculation.</hint>
           </input>
           <upload ref="/data/leaf_voucher_photo" mediatype="image/*">
             <label>Botanical Voucher Photo (Photo Capture)</label>
@@ -1346,7 +1203,7 @@ enum class WorkbenchExampleForm(
             <label>Topsoil Moisture Regime</label>
             <itemset nodeset="instance('soil_moisture_class')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select1>
           <input ref="/data/field_notes" appearance="multiline">
@@ -1510,19 +1367,23 @@ enum class WorkbenchExampleForm(
             <instance id="canopy_stratum">
               <root>
                 <item>
-                  <itextId>canopy_stratum-0</itextId>
+                  <label>Emergent Peat Dome Overstory (&gt; 25m)</label>
+                  <collectone_image>jr://images/canopy_stratum-emergent.png</collectone_image>
                   <name>emergent</name>
                 </item>
                 <item>
-                  <itextId>canopy_stratum-1</itextId>
+                  <label>Closed Mixed Swamp Canopy (12–25m)</label>
+                  <collectone_image>jr://images/canopy_stratum-canopy.png</collectone_image>
                   <name>canopy</name>
                 </item>
                 <item>
-                  <itextId>canopy_stratum-2</itextId>
+                  <label>Regenerating Pioneers &amp; Shrubs (3–12m)</label>
+                  <collectone_image>jr://images/canopy_stratum-understory.png</collectone_image>
                   <name>understory</name>
                 </item>
                 <item>
-                  <itextId>canopy_stratum-3</itextId>
+                  <label>Open Ferns / Sedge / Exposed Peat (&lt; 3m)</label>
+                  <collectone_image>jr://images/canopy_stratum-ground_cover.png</collectone_image>
                   <name>ground_cover</name>
                 </item>
               </root>
@@ -1575,26 +1436,6 @@ enum class WorkbenchExampleForm(
                 </item>
               </root>
             </instance>
-            <itext>
-              <translation lang="default" default="true()">
-                <text id="canopy_stratum-0">
-                  <value>Emergent Peat Dome Overstory (&gt; 25m)</value>
-                  <value form="image">jr://images/canopy_stratum-emergent.png</value>
-                </text>
-                <text id="canopy_stratum-1">
-                  <value>Closed Mixed Swamp Canopy (12–25m)</value>
-                  <value form="image">jr://images/canopy_stratum-canopy.png</value>
-                </text>
-                <text id="canopy_stratum-2">
-                  <value>Regenerating Pioneers &amp; Shrubs (3–12m)</value>
-                  <value form="image">jr://images/canopy_stratum-understory.png</value>
-                </text>
-                <text id="canopy_stratum-3">
-                  <value>Open Ferns / Sedge / Exposed Peat (&lt; 3m)</value>
-                  <value form="image">jr://images/canopy_stratum-ground_cover.png</value>
-                </text>
-              </translation>
-            </itext>
             <bind nodeset="/data/target_entity" type="select1" required="true()"/>
             <bind nodeset="/data/land_use_transition"
                   type="select1"
@@ -1656,7 +1497,7 @@ enum class WorkbenchExampleForm(
             <hint>Inspect 3D crown structure and shadow length across the sample plot.</hint>
             <itemset nodeset="instance('canopy_stratum')/root/item">
               <value ref="name"/>
-              <label ref="jr:itext(itextId)"/>
+              <label ref="label"/>
             </itemset>
           </select1>
           <input ref="/data/canopy_cover_pct">

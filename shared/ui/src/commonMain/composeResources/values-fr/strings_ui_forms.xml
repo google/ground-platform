@@ -65,8 +65,6 @@
   <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
   <string name="forms_steps_count">Étapes (%1$d)</string>
   <string name="forms_close_form">Fermer le formulaire</string>
-  <!-- Content description of the icon in front of the form's language selector. -->
-  <string name="forms_language">Langue</string>
   <!-- Button that goes back to the previous question. -->
   <string name="forms_back">Précédent</string>
   <!-- Button that moves on to the final review step. -->
@@ -85,9 +83,6 @@
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">Calculée</string>
   <string name="forms_badge_read_only">Lecture seule</string>
-  <!-- Toggle for the extra instructions written for enumerators (data collectors). -->
-  <string name="forms_hide_guidance">Masquer les consignes pour l’enquêteur</string>
-  <string name="forms_show_guidance">Afficher les consignes pour l’enquêteur</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
   <string name="forms_status_skipped">Ignorée</string>
   <!-- Collapsed card summary of a question with no answer yet. -->

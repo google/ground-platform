@@ -19,7 +19,6 @@ import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldValue
-import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 
@@ -69,9 +68,6 @@ internal object FormEvaluationPipeline {
       formDef = compiled.formDef,
       recordInstance = effectiveRecord,
       rawRecordNode = record.rawNode,
-      activeLanguage = pass.activeLanguage,
-      availableLanguages =
-        (compiled.formDef.model?.translations?.languages ?: emptyList()).map { it.language },
       fieldStates = fieldStates,
       controls = controls,
       entityStates = entityStates,
@@ -79,15 +75,6 @@ internal object FormEvaluationPipeline {
       pendingRequests = pass.pendingRequests.toList(),
       didNotConverge = !record.converged,
     )
-  }
-
-  internal fun resolveActiveLanguage(formDef: FormDef, requestedLanguage: String?): String {
-    if (!requestedLanguage.isNullOrBlank()) return requestedLanguage
-    if (formDef.default_language.isNotBlank()) return formDef.default_language
-    val catalog = formDef.model?.translations
-    return catalog?.languages?.find { it.is_default }?.language
-      ?: catalog?.languages?.firstOrNull()?.language
-      ?: "default"
   }
 
   internal fun coerceFieldValueToType(fv: FieldValue?, targetType: DataType): FieldValue? {

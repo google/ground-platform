@@ -20,10 +20,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -46,12 +43,11 @@ data class FormPreviewUiState(
 
 /**
  * ViewModel for the Form editor's **Preview**: runs the Form being edited in a
- * [FormRunnerViewModel] and keeps its language synchronized with the editor's active language.
+ * [FormRunnerViewModel].
  */
 class FormPreviewViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val libraryFlow: StateFlow<FormLanguageContext>,
   private val clock: Clock = Clock.System,
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), PreviewActions {
@@ -68,28 +64,14 @@ class FormPreviewViewModel(
    */
   val previewController: StateFlow<FormRunnerViewModel?> = _previewController.asStateFlow()
 
-  init {
-    coroutineScope.launch {
-      draftEditing.session
-        .map { it.forms[formKey]?.selectedLanguage }
-        .distinctUntilChanged()
-        .collect {
-          val active = draftEditing.activeLanguage(formKey, libraryFlow.value)
-          if (active.isNotBlank()) _previewController.value?.setLanguage(active)
-        }
-    }
-  }
-
   override fun startPreview() {
     val form = draftEditing.form(formKey)
     val datasets = draftEditing.datasetsForForm(formKey)
-    val activeLanguage = draftEditing.activeLanguage(formKey, libraryFlow.value)
     val controller = runCatching {
       FormRunnerViewModel(
-          formDef = FormEditorUiState(form = form, datasets = datasets).previewForm.proto,
-          environment = deviceFormEnvironment(clock),
-        )
-        .also { if (activeLanguage.isNotBlank()) it.setLanguage(activeLanguage) }
+        formDef = FormEditorUiState(form = form, datasets = datasets).previewForm.proto,
+        environment = deviceFormEnvironment(clock),
+      )
     }
     _previewController.value = controller.getOrNull()
     mutableUiState.update {

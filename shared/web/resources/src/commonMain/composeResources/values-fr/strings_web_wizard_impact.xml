@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Partage</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Nommez votre enquête, choisissez l’organisation qui la mène, configurez les langues et choisissez comment démarrer.</string>
+  <string name="wizard_overview_subtitle">Nommez votre enquête, choisissez l’organisation qui la mène et choisissez comment démarrer.</string>
   <string name="wizard_survey_identity">Identité de l’enquête</string>
   <string name="wizard_validation_title_required">Saisissez un titre d’enquête pour continuer.</string>
   <!-- Label of a required text field (* marks it required). -->

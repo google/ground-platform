@@ -69,7 +69,6 @@ class RecordMutationsTest {
     listOf(
       null to SurveyDef(title = "New"),
       SurveyDef(description = "x") to null,
-      null to SurveyDef(supported_languages = listOf("en", "sw")),
       null to SurveyDef(forms = listOf(FormDef(form_id = "f1", title = "Uno"))),
       SurveyDef(forms = listOf(FormDef(form_id = "f2"))) to null,
       null to SurveyDef(map_config = MapConfig(layers = listOf(LayerDef(id = "l1")))),
@@ -95,18 +94,6 @@ class RecordMutationsTest {
     val result = SurveyMutations.apply(survey, delete = SurveyDef(description = "x"), upsert = null)
 
     assertEquals("", result.description)
-  }
-
-  @Test
-  fun surveyPatch_upsertSupportedLanguages_setsLanguages() {
-    val result =
-      SurveyMutations.apply(
-        survey,
-        delete = null,
-        upsert = SurveyDef(supported_languages = listOf("en", "sw")),
-      )
-
-    assertEquals(listOf("en", "sw"), result.supported_languages)
   }
 
   @Test

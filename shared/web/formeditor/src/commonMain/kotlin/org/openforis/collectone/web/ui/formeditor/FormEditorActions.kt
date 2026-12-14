@@ -36,7 +36,7 @@ interface FormUndoRedoActions {
   fun redo()
 }
 
-/** What the Form editor shows: the selection, preview target, language, and panels. */
+/** What the Form editor shows: the selection, preview target, and panels. */
 interface FormSelectionActions {
   /** Selects question [key], or the Form itself when `null` or unknown. */
   fun select(key: String?)
@@ -48,10 +48,6 @@ interface FormSelectionActions {
   fun selectFormSettings()
 
   /** Switches the canvas and **Preview** between the mobile flow and the web layout. */
-
-  /** Switches the active language being edited and previewed in the Form editor. */
-  fun selectLanguage(language: String)
-
   fun setAdvancedExpanded(expanded: Boolean)
 
   /**
@@ -64,13 +60,10 @@ interface FormSelectionActions {
 
 /** The Form's own settings: title, button label, and where collectors can open it. */
 interface FormSettingsActions {
-  /** Sets the Form's title in the language being edited ([FormEditorUiState.activeLanguage]). */
+  /** Sets the Form's title. */
   fun updateTitle(title: String)
 
-  /**
-   * Sets the custom label shown on buttons that start data collection for this Form, in the
-   * language being edited ([FormEditorUiState.activeLanguage]).
-   */
+  /** Sets the custom label shown on buttons that start data collection for this Form. */
   fun updateCtaLabel(ctaLabel: String)
 
   /** Sets where collectors can open this Form (mobile, web, both, or neither). */
@@ -110,10 +103,10 @@ interface QuestionActions {
 
   fun updateQuestion(key: String, transform: (EditorQuestion) -> EditorQuestion)
 
-  /** Updates the label of question [key] in the currently active language. */
+  /** Updates the label of question [key]. */
   fun updateQuestionLabel(key: String, label: String)
 
-  /** Updates the hint of question [key] in the currently active language. */
+  /** Updates the hint of question [key]. */
   fun updateQuestionHint(key: String, hint: String)
 
   /**

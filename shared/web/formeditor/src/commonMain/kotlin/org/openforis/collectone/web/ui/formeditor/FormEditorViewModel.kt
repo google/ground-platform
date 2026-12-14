@@ -29,8 +29,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.editor.withCtaLabelIn
-import org.openforis.collectone.app.domain.model.editor.withTitleIn
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
@@ -38,14 +36,12 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 
 /**
- * ViewModel for the Form editor's shell: selection, preview target, language, panels, Form-level
- * settings, and undo/redo over [draftEditing].
+ * ViewModel for the Form editor's shell: selection, preview target, panels, Form-level settings,
+ * and undo/redo over [draftEditing].
  */
 class FormEditorViewModel(
   private val formKey: String = DEFAULT_STANDALONE_FORM_KEY,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val languageFlow: StateFlow<FormLanguageContext> =
-    MutableStateFlow(FormLanguageContext()),
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), FormUndoRedoActions, FormSelectionActions, FormSettingsActions {
 
@@ -69,12 +65,8 @@ class FormEditorViewModel(
   }
 
   val uiState: StateFlow<FormEditorUiState> =
-    combine(
-        draftEditing.activeSurvey,
-        draftEditing.session,
-        panels,
-        languageFlow,
-      ) { active, session, panelState, languages ->
+    combine(draftEditing.activeSurvey, draftEditing.session, panels) { active, session, panelState
+        ->
         val draft = session.draft(active)
         val form = draft.forms.firstOrNull { it.key == formKey }?.form ?: draftEditing.form(formKey)
         val datasets =
@@ -92,12 +84,10 @@ class FormEditorViewModel(
           form = form,
           datasets = datasets,
           selectedKey = editing.selectedKey,
-          selectedLanguage = editing.selectedLanguage,
           isAdvancedExpanded = panelState.isAdvancedExpanded,
           sidePanelWidthDp = panelState.sidePanelWidthDp,
           undoStack = editing.undoRedo.undoStack,
           redoStack = editing.undoRedo.redoStack,
-          languages = languages,
           isReadOnly = readOnly,
         )
       }
@@ -108,10 +98,8 @@ class FormEditorViewModel(
           form = draftEditing.form(formKey),
           datasets = draftEditing.datasetsForForm(formKey),
           selectedKey = draftEditing.formEditing(formKey).selectedKey,
-          selectedLanguage = draftEditing.formEditing(formKey).selectedLanguage,
           undoStack = draftEditing.formEditing(formKey).undoRedo.undoStack,
           redoStack = draftEditing.formEditing(formKey).undoRedo.redoStack,
-          languages = languageFlow.value,
           isReadOnly = draftEditing.isReadOnly,
         ),
       )
@@ -129,11 +117,6 @@ class FormEditorViewModel(
   }
 
   override fun selectFormSettings() = selectForm()
-
-  override fun selectLanguage(language: String) {
-    val trimmed = language.trim()
-    draftEditing.updateFormEditing(formKey) { it.copy(selectedLanguage = trimmed.ifEmpty { null }) }
-  }
 
   override fun setAdvancedExpanded(expanded: Boolean) {
     panels.update { it.copy(isAdvancedExpanded = expanded) }
@@ -154,20 +137,12 @@ class FormEditorViewModel(
 
   // --- Form settings ---
 
-  // Like question labels, the title and button label are edited in the language picked in the
-  // toolbar: the default language edits the text itself, any other language its translation.
   override fun updateTitle(title: String) {
-    val languages = languageFlow.value
-    val activeLang = draftEditing.activeLanguage(formKey, languages)
-    val defaultLang = draftEditing.defaultLanguage(languages)
-    draftEditing.mutateForm(formKey) { it.withTitleIn(activeLang, defaultLang, title) }
+    draftEditing.mutateForm(formKey) { it.copy(title = title) }
   }
 
   override fun updateCtaLabel(ctaLabel: String) {
-    val languages = languageFlow.value
-    val activeLang = draftEditing.activeLanguage(formKey, languages)
-    val defaultLang = draftEditing.defaultLanguage(languages)
-    draftEditing.mutateForm(formKey) { it.withCtaLabelIn(activeLang, defaultLang, ctaLabel) }
+    draftEditing.mutateForm(formKey) { it.copy(ctaLabel = ctaLabel) }
   }
 
   // --- Undo / Redo ---
@@ -213,7 +188,6 @@ class FormEditorViewModels(
     fun create(
       formKey: String,
       draftEditing: SurveyDraftEditingRepository,
-      languageFlow: StateFlow<FormLanguageContext> = MutableStateFlow(FormLanguageContext()),
       createDatasetForChoiceQuestion: ((questionIndex: Int, kind: DatasetKind) -> Unit)? = null,
       defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
       clock: Clock = Clock.System,
@@ -223,23 +197,20 @@ class FormEditorViewModels(
         FormEditorViewModel(
           formKey = formKey,
           draftEditing = draftEditing,
-          languageFlow = languageFlow,
           coroutineScope = coroutineScope,
         )
       return FormEditorViewModels(
         editor = editor,
-        questions =
-          FormQuestionsViewModel(formKey, draftEditing, languageFlow, defaultNames, coroutineScope),
+        questions = FormQuestionsViewModel(formKey, draftEditing, defaultNames, coroutineScope),
         choices =
           FormChoicesViewModel(
             formKey,
             draftEditing,
-            languageFlow,
             createDatasetForChoiceQuestion,
             coroutineScope,
           ),
         saveTo = FormSaveToViewModel(formKey, draftEditing, coroutineScope),
-        preview = FormPreviewViewModel(formKey, draftEditing, languageFlow, clock, coroutineScope),
+        preview = FormPreviewViewModel(formKey, draftEditing, clock, coroutineScope),
         coroutineScope = coroutineScope,
       )
     }
@@ -252,14 +223,12 @@ class FormEditorViewModels(
       initialForm: EditorForm =
         EditorFormTemplates.blank(formId = FormIds.newFormId(), title = "Untitled form"),
       datasets: List<EditorDataset> = emptyList(),
-      languages: FormLanguageContext = FormLanguageContext(),
       clock: Clock = Clock.System,
       coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
     ): FormEditorViewModels =
       create(
         formKey = FormEditorViewModel.DEFAULT_STANDALONE_FORM_KEY,
         draftEditing = StandaloneSurveyDraftEditingRepository(initialForm, datasets),
-        languageFlow = MutableStateFlow(languages),
         clock = clock,
         coroutineScope = coroutineScope,
       )

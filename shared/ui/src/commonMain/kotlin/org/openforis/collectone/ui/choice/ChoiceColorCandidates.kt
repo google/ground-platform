@@ -56,19 +56,13 @@ internal object ChoiceColorCandidates {
   ): List<ChoiceColorCandidate> {
     val result = mutableListOf<ChoiceColorCandidate>()
     val model = formDef.model
-    val defaultTranslations =
-      model?.translations?.languages?.firstOrNull { it.is_default }?.strings
-        ?: model?.translations?.languages?.firstOrNull()?.strings
-        ?: emptyMap()
     val effectiveLeaf = resolveEffectiveLeaf(model, targetLeafName)
     val controls = formDef.allControls()
-    val matchingInstanceIds =
-      collectControlChoiceCandidates(controls, effectiveLeaf, defaultTranslations, result)
+    val matchingInstanceIds = collectControlChoiceCandidates(controls, effectiveLeaf, result)
     collectSecondaryInstanceCandidates(
       model?.secondary_instances.orEmpty(),
       effectiveLeaf,
       matchingInstanceIds,
-      defaultTranslations,
       result,
     )
     return result
@@ -94,31 +88,24 @@ internal object ChoiceColorCandidates {
   private fun collectControlChoiceCandidates(
     controls: List<ControlDef>,
     effectiveLeaf: String?,
-    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
     result: MutableList<ChoiceColorCandidate>,
   ): Set<String> {
     val matchingInstanceIds = mutableSetOf<String>()
     for (control in controls) {
       val controlLeaf = control.field_ref.trim().substringAfterLast('/').lowercase()
       if (effectiveLeaf != null && controlLeaf != effectiveLeaf) continue
-      control.choices.mapNotNullTo(result) { choice ->
-        choiceToCandidate(choice, defaultTranslations)
-      }
+      control.choices.mapNotNullTo(result, ::choiceToCandidate)
       control.itemset?.instance_id?.takeIf { it.isNotBlank() }?.let { matchingInstanceIds.add(it) }
     }
     return matchingInstanceIds
   }
 
   private fun choiceToCandidate(
-    choice: org.openforis.collectone.proto.forms.ChoiceItem,
-    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
+    choice: org.openforis.collectone.proto.forms.ChoiceItem
   ): ChoiceColorCandidate? {
     val hex = choice.properties["color"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val color = ChoiceImageRegistry.parseChoiceColor(hex) ?: return null
-    val label =
-      choice.label?.text?.takeIf { it.isNotBlank() }
-        ?: choice.label?.text_id?.let { defaultTranslations[it]?.value_ }
-        ?: choice.value_
+    val label = choice.label?.text?.takeIf { it.isNotBlank() } ?: choice.value_
     return ChoiceColorCandidate(value = choice.value_, label = label, colorHex = hex, color = color)
   }
 
@@ -126,7 +113,6 @@ internal object ChoiceColorCandidates {
     instances: List<org.openforis.collectone.proto.forms.SecondaryInstance>,
     effectiveLeaf: String?,
     matchingInstanceIds: Set<String>,
-    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
     result: MutableList<ChoiceColorCandidate>,
   ) {
     for (instance in instances) {
@@ -134,15 +120,12 @@ internal object ChoiceColorCandidates {
       val matches =
         effectiveLeaf == null || instanceLeaf == effectiveLeaf || instance.id in matchingInstanceIds
       if (!matches) continue
-      instance.rows.mapNotNullTo(result) { row ->
-        secondaryRowToCandidate(row, defaultTranslations)
-      }
+      instance.rows.mapNotNullTo(result, ::secondaryRowToCandidate)
     }
   }
 
   private fun secondaryRowToCandidate(
-    row: org.openforis.collectone.proto.forms.RecordNode,
-    defaultTranslations: Map<String, org.openforis.collectone.proto.forms.LocalizedString>,
+    row: org.openforis.collectone.proto.forms.RecordNode
   ): ChoiceColorCandidate? {
     val hex =
       row.fields["color"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
@@ -151,11 +134,8 @@ internal object ChoiceColorCandidates {
     val name =
       row.fields["name"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
         ?: return null
-    val itextId = row.fields["itextId"]?.scalar_value?.string_value?.trim()
     val label =
-      row.fields["label"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
-        ?: itextId?.let { defaultTranslations[it]?.value_ }?.takeIf { it.isNotBlank() }
-        ?: name
+      row.fields["label"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() } ?: name
     return ChoiceColorCandidate(value = name, label = label, colorHex = hex, color = color)
   }
 

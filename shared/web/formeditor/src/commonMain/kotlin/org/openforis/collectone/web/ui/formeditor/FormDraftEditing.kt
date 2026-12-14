@@ -38,18 +38,6 @@ internal fun SurveyDraftEditingRepository.datasetsForForm(formKey: String): List
 internal fun SurveyDraftEditingRepository.formEditing(formKey: String): FormEditingState =
   session.value.forms[formKey] ?: FormEditingState()
 
-internal fun SurveyDraftEditingRepository.activeLanguage(
-  formKey: String,
-  languages: FormLanguageContext,
-): String {
-  val defaultLang = languages.language.ifBlank { "en" }
-  return formEditing(formKey).selectedLanguage?.takeIf { it in languages.supportedLanguages }
-    ?: defaultLang
-}
-
-internal fun SurveyDraftEditingRepository.defaultLanguage(languages: FormLanguageContext): String =
-  languages.language.ifBlank { "en" }
-
 /**
  * Applies [transform] to Form [formKey] and atomically records the resulting mutation on that
  * Form's undo history, selecting the question returned by [selectAfter]. Ignored while read-only or

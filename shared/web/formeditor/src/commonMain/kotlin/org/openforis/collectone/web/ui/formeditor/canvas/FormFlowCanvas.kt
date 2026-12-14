@@ -77,8 +77,6 @@ import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.LocalDisabledQuestionTypes
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.text
 
@@ -443,8 +441,6 @@ private fun FlowCanvasQuestionCardItem(
     hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
     isDragged = isDragged,
     showDragHandle = !uiState.isReadOnly,
-    activeLanguage = uiState.activeLanguage,
-    defaultLanguage = uiState.defaultLanguage,
     onClick = { actions.selection.select(question.key) },
     modifier = cardModifier,
   )

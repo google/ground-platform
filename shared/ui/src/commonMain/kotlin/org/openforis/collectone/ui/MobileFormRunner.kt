@@ -13,21 +13,17 @@
  */
 package org.openforis.collectone.ui
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,9 +39,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.ui.controls.Card
-import org.openforis.collectone.ui.controls.FilterChip
 import org.openforis.collectone.ui.mobile.FormSummaryScreenContent
-import org.openforis.collectone.ui.mobile.LanguageIcon
 import org.openforis.collectone.ui.mobile.MobileFormBottomBar
 import org.openforis.collectone.ui.mobile.MobileFormPrimaryButton
 import org.openforis.collectone.ui.mobile.MobileFormTopBar
@@ -54,7 +47,6 @@ import org.openforis.collectone.ui.mobile.StepListSheetContent
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_back
 import org.openforis.collectone.ui.resources.forms_blocker_location
-import org.openforis.collectone.ui.resources.forms_language
 import org.openforis.collectone.ui.resources.forms_next
 import org.openforis.collectone.ui.resources.forms_review
 import org.openforis.collectone.ui.resources.forms_review_and_finalize_summary
@@ -66,8 +58,8 @@ import org.openforis.collectone.ui.resources.forms_untitled_survey_form
 
 /**
  * Reusable Compose Multiplatform mobile form runner displaying a single question screen at a time
- * with a primary-colored banner ([MobileFormTopBar]), progress indicator, language `FilterChip`s,
- * and final submission review.
+ * with a primary-colored banner ([MobileFormTopBar]), progress indicator, and final submission
+ * review.
  *
  * The banner holds the form title and a single close button ([onClose]); under the title it shows
  * [headerContext] (for example, the map feature the form collects data for) or, without one, the
@@ -96,10 +88,6 @@ fun MobileFormRunner(
   val progress = (stepIndex + 1).toFloat() / totalSteps.toFloat()
   val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_survey_form)
   val colors = MaterialTheme.colorScheme
-  // Everything drawn on the banner is tinted from `onPrimary` (see [MobileFormTopBar]).
-  val onAppBar = colors.onPrimary
-  val onAppBarSecondary = colors.onPrimary.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
-  val appBarTonalContainer = colors.onPrimary.copy(alpha = 0.16f)
 
   Box(modifier = modifier.fillMaxSize()) {
     Scaffold(
@@ -122,15 +110,7 @@ fun MobileFormRunner(
                     totalQuestionSteps = uiState.totalQuestionSteps,
                   )
                 },
-          ) {
-            if (state.availableLanguages.size > 1) {
-              MobileLanguageChipBar(
-                languages = state.availableLanguages,
-                activeLanguage = state.activeLanguage,
-                onSelectLanguage = controller::setLanguage,
-              )
-            }
-          }
+          )
           belowHeader?.invoke()
         }
       },
@@ -179,66 +159,6 @@ private fun MobileFormDefaultSubtitle(
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
   )
-}
-
-@Composable
-private fun MobileLanguageChipBar(
-  languages: List<String>,
-  activeLanguage: String,
-  onSelectLanguage: (String) -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  val onAppBar = colors.onPrimary
-  val onAppBarSecondary = colors.onPrimary.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
-  val appBarTonalContainer = colors.onPrimary.copy(alpha = 0.16f)
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .horizontalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Icon(
-      imageVector = LanguageIcon,
-      contentDescription = stringResource(Res.string.forms_language),
-      tint = onAppBarSecondary,
-      modifier = Modifier.size(18.dp),
-    )
-    languages.forEach { lang ->
-      FilterChip(
-        selected = lang == activeLanguage,
-        onClick = { onSelectLanguage(lang) },
-        colors =
-          androidx.compose.material3.FilterChipDefaults.filterChipColors(
-            containerColor = appBarTonalContainer,
-            labelColor = onAppBar,
-            // Selected chips invert: the on-color becomes the fill, so the label has to switch
-            // back to the bar's own color to stay legible.
-            selectedContainerColor = onAppBar,
-            selectedLabelColor = colors.primary,
-          ),
-        elevation =
-          androidx.compose.material3.FilterChipDefaults.filterChipElevation(
-            elevation = 0.dp,
-            pressedElevation = 0.dp,
-            focusedElevation = 0.dp,
-            hoveredElevation = 0.dp,
-            draggedElevation = 0.dp,
-            disabledElevation = 0.dp,
-          ),
-        label = {
-          Text(
-            text = lang,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            softWrap = false,
-          )
-        },
-      )
-    }
-  }
 }
 
 @Composable

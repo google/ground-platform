@@ -40,9 +40,6 @@ public data class FormDefinition(val proto: FormDef) {
 
   val version: String
     get() = proto.version
-
-  val defaultLanguage: String
-    get() = proto.default_language
 }
 
 /**

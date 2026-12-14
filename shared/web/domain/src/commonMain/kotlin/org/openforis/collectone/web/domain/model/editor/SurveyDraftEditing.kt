@@ -48,7 +48,6 @@ data class ActiveSurveyDraft(
 data class FormEditingState(
   /** Key of the selected question, or `null` when the Form's settings are open. */
   val selectedKey: String? = null,
-  val selectedLanguage: String? = null,
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
 )
 

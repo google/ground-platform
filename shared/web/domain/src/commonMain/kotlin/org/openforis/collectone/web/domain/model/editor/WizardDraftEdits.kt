@@ -42,20 +42,11 @@ object WizardDraftEdits {
 
   /**
    * The draft a fresh wizard session stores for [created]: a blank title and description (so Step 1
-   * prompts cleanly for a title even though the survey has a default one) and English as the only
-   * language. Applying it in the same transaction that creates the survey means no half-configured
-   * draft is ever synced.
+   * prompts cleanly for a title even though the survey has a default one). Applying it in the same
+   * transaction that creates the survey means no half-configured draft is ever synced.
    */
   fun initialDraft(created: SurveyEditorDraft): SurveyEditorDraft =
-    created.copy(
-      details =
-        created.details.copy(
-          title = "",
-          description = "",
-          defaultLanguage = "en",
-          supportedLanguages = listOf("en"),
-        )
-    )
+    created.copy(details = created.details.copy(title = "", description = ""))
 
   /**
    * Whether [draft] holds anything the organizer entered in the wizard (a title, description,

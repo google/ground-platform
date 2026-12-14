@@ -43,10 +43,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
-import org.openforis.collectone.ui.BadgeTone
-import org.openforis.collectone.ui.SurfaceAlphas
-import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.isDenseDensity
@@ -88,8 +86,7 @@ internal fun ChoiceCardRow(
   val colorStyle = rememberChoiceOptionColorStyle(option, isSelected)
   val choiceBitmap =
     ChoiceImageRegistry.rememberChoiceImageBitmap(
-      imageUri = option.label.media?.image_uri,
-      inlineImageDataUri = option.properties["collectone_image"],
+      imageUri = option.properties[ChoiceImages.IMAGE_COLUMN]
     )
   OutlinedCard(
     onClick = onClick,
@@ -144,7 +141,6 @@ internal fun ChoiceCardRow(
           option = option,
           isSelected = isSelected,
           colorStyle = colorStyle,
-          hasBitmap = choiceBitmap != null,
           modifier = Modifier.weight(1f),
         )
         if (isSelected) SelectedChoiceCheckMark()
@@ -192,7 +188,6 @@ private fun ChoiceCardTextColumn(
   option: ResolvedChoiceOption,
   isSelected: Boolean,
   colorStyle: ChoiceOptionColorStyle?,
-  hasBitmap: Boolean,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -216,42 +211,6 @@ private fun ChoiceCardTextColumn(
               ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
         ),
     )
-    if (!option.label.guidanceText.isNullOrBlank()) {
-      Text(
-        text = option.label.guidanceText.orEmpty(),
-        style =
-          MaterialTheme.typography.bodySmall.copy(
-            color =
-              colorStyle?.secondaryContentColor
-                ?: if (isSelected)
-                  colors.onPrimaryContainer.copy(alpha = SurfaceAlphas.ON_CONTAINER_SECONDARY)
-                else colors.onSurfaceVariant
-          ),
-      )
-    }
-    option.label.media?.let { media ->
-      ChoiceMediaBadges(media = media, hasBitmap = hasBitmap)
-    }
-  }
-}
-
-@Composable
-internal fun ChoiceMediaBadges(
-  media: org.openforis.collectone.proto.forms.MediaRef,
-  hasBitmap: Boolean,
-) {
-  val showImageBadge = !hasBitmap && media.image_uri.isNotBlank()
-  val hasBadges =
-    showImageBadge ||
-      media.big_image_uri.isNotBlank() ||
-      media.audio_uri.isNotBlank() ||
-      media.video_uri.isNotBlank()
-  if (!hasBadges) return
-  Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-    if (showImageBadge) TonalBadge(media.image_uri, BadgeTone.PRIMARY)
-    if (media.big_image_uri.isNotBlank()) TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
-    if (media.audio_uri.isNotBlank()) TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
-    if (media.video_uri.isNotBlank()) TonalBadge(media.video_uri, BadgeTone.TERTIARY)
   }
 }
 

@@ -33,8 +33,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.TextPattern
-import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
-import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.web.ui.formeditor.properties.AdvancedDisclosure
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
@@ -42,18 +40,15 @@ import org.openforis.collectone.web.ui.surveyeditor.ui
 
 /**
  * The properties panel of the Form editor: inline error states of validation inputs, which rules
- * offer a custom error message, the language of Form settings, the shared "Advanced" section, and
- * the divider used to resize the panel.
+ * offer a custom error message, the shared "Advanced" section, and the divider used to resize the
+ * panel.
  */
 @OptIn(ExperimentalTestApi::class)
 class FormEditorPropertiesPanelTest {
 
-  private fun withEditor(
-    language: FormLanguageContext = FormLanguageContext(),
-    block: ComposeUiTest.(FormEditorViewModels) -> Unit,
-  ) =
+  private fun withEditor(block: ComposeUiTest.(FormEditorViewModels) -> Unit) =
     runDesktopComposeUiTest(width = 1600, height = 1000) {
-      val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit(), languages = language)
+      val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
       setContent { MaterialTheme { FormEditorPage(viewModels = state, isDarkTheme = false) } }
       block(state)
     }
@@ -185,41 +180,6 @@ class FormEditorPropertiesPanelTest {
     onAllNodesWithText("Standard message:", substring = true).assertCountEquals(0)
     onNodeWithText("Standard message for the rules above. It cannot be changed.").assertExists()
   }
-
-  @Test
-  fun formSettingsFollowTheSelectedLanguage() =
-    withEditor(FormLanguageContext(language = "en", supportedLanguages = listOf("en", "fr"))) {
-      state ->
-      onNodeWithText("Form settings").performClick()
-      waitForIdle()
-      onNodeWithText("Form title").assertExists()
-      onNodeWithText("Button label").assertExists()
-
-      runOnIdle { state.editor.selectLanguage("fr") }
-      waitForIdle()
-      onNodeWithText("Form title (French)").assertExists()
-      onNodeWithText("Button label (French)").assertExists()
-      onNodeWithText("Form title").assertDoesNotExist()
-
-      runOnIdle {
-        state.editor.updateTitle("Visite de ferme")
-        state.editor.updateCtaLabel("Enregistrer une visite")
-      }
-      waitForIdle()
-      val translated = state.ui.form
-      assertEquals("Shade Tree Farm Visit", translated.title)
-      assertEquals("Visite de ferme", translated.titleIn("fr", "en"))
-      assertEquals("Enregistrer une visite", translated.ctaLabelIn("fr", "en"))
-      onNodeWithText("Visite de ferme").assertExists()
-
-      runOnIdle {
-        state.editor.selectLanguage("en")
-        state.editor.updateTitle("Farm visit")
-      }
-      waitForIdle()
-      assertEquals("Farm visit", state.ui.form.title)
-      assertEquals("Visite de ferme", state.ui.form.titleIn("fr", "en"))
-    }
 
   @Test
   fun advancedSectionIsTheSameOnFormSettingsAndQuestions() = withEditor { state ->

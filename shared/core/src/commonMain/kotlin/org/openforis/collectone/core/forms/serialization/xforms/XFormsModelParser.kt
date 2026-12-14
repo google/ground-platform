@@ -29,19 +29,15 @@ import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.ForeignAttribute
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
 
 /**
- * Parses the `<model>` of an XForms document: instances, bindings, itext translations, actions,
- * entity declarations, and the submission element.
+ * Parses the `<model>` of an XForms document: instances, bindings, actions, entity declarations,
+ * and the submission element.
  */
 internal object XFormsModelParser {
   internal data class ParsedInstanceTree(
@@ -100,50 +96,6 @@ internal object XFormsModelParser {
         rows = listOf(singleRow),
       )
     }
-  }
-
-  internal fun parseTranslations(itextEl: XmlElement): TranslationCatalog =
-    TranslationCatalog(
-      languages = itextEl.childrenNamed("translation").map(::parseLanguageTranslation)
-    )
-
-  private fun parseLanguageTranslation(transEl: XmlElement): LanguageTranslation {
-    val lang = transEl.attr("lang") ?: ""
-    val isDefault =
-      transEl.attr("default")?.let { it == "true()" || it == "true" || it == "" } ?: false
-    val strings = buildMap {
-      for (textEl in transEl.childrenNamed("text")) {
-        val textId = textEl.attr("id") ?: continue
-        put(textId, parseLocalizedString(textEl))
-      }
-    }
-    return LanguageTranslation(language = lang, is_default = isDefault, strings = strings)
-  }
-
-  private fun parseLocalizedString(textEl: XmlElement): LocalizedString {
-    val valuesByForm =
-      textEl.childrenNamed("value").associate { valEl ->
-        (valEl.attr("form") ?: "") to valEl.textContent.trim()
-      }
-    val imageUri = valuesByForm["image"] ?: ""
-    val bigImageUri = valuesByForm["big-image"] ?: ""
-    val audioUri = valuesByForm["audio"] ?: ""
-    val videoUri = valuesByForm["video"] ?: ""
-    val media =
-      if (listOf(imageUri, bigImageUri, audioUri, videoUri).any { it.isNotEmpty() }) {
-        MediaRef(
-          image_uri = imageUri,
-          big_image_uri = bigImageUri,
-          audio_uri = audioUri,
-          video_uri = videoUri,
-        )
-      } else null
-    return LocalizedString(
-      value_ = valuesByForm[""] ?: "",
-      short_value = valuesByForm["short"] ?: "",
-      guidance_value = valuesByForm["guidance"] ?: "",
-      media = media,
-    )
   }
 
   internal fun parseSubmissionConfig(subEl: XmlElement): SubmissionConfig {

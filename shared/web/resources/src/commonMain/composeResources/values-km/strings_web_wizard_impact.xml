@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">ការចែករំលែក</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">ដាក់ឈ្មោះការស្ទង់មតិរបស់អ្នក ជ្រើសរើសស្ថាប័នដែលដំណើរការវា កំណត់ភាសា និងជ្រើសរើសរបៀបដែលអ្នកចង់ចាប់ផ្តើម។</string>
+  <string name="wizard_overview_subtitle">ដាក់ឈ្មោះការស្ទង់មតិរបស់អ្នក ជ្រើសរើសស្ថាប័នដែលដំណើរការវា និងជ្រើសរើសរបៀបដែលអ្នកចង់ចាប់ផ្តើម។</string>
   <string name="wizard_survey_identity">អត្តសញ្ញាណការស្ទង់មតិ</string>
   <string name="wizard_validation_title_required">បញ្ចូលចំណងជើងការស្ទង់មតិ ដើម្បីបន្ត។</string>
   <!-- Label of a required text field (* marks it required). -->

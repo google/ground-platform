@@ -64,8 +64,6 @@
   <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
   <string name="forms_steps_count">Các bước (%1$d)</string>
   <string name="forms_close_form">Đóng biểu mẫu</string>
-  <!-- Content description of the icon in front of the form's language selector. -->
-  <string name="forms_language">Ngôn ngữ</string>
   <!-- Button that goes back to the previous question. -->
   <string name="forms_back">Quay lại</string>
   <!-- Button that moves on to the final review step. -->
@@ -84,9 +82,6 @@
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">Được tính toán</string>
   <string name="forms_badge_read_only">Chỉ đọc</string>
-  <!-- Toggle for the extra instructions written for enumerators (data collectors). -->
-  <string name="forms_hide_guidance">Ẩn hướng dẫn cho người thu thập dữ liệu</string>
-  <string name="forms_show_guidance">Hiện hướng dẫn cho người thu thập dữ liệu</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
   <string name="forms_status_skipped">Đã bỏ qua</string>
   <!-- Collapsed card summary of a question with no answer yet. -->

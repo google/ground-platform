@@ -35,7 +35,6 @@ internal class ChoiceOptionsResolver(
 ) {
 
   private val compiled = pass.compiled
-  private val activeLanguage = pass.activeLanguage
   private val environment = pass.environment
 
   /** Resolves the options of [control], evaluating itemset expressions at [controlContext]. */
@@ -78,7 +77,7 @@ internal class ChoiceOptionsResolver(
         fallbackToDefaultItems = true,
       )
     val filteredItems = filterItemsetNodes(allItems, itemset.nodeset_filter, controlContext)
-    val options = filteredItems.map { toChoiceOption(it, itemset, controlContext) }
+    val options = filteredItems.map { toChoiceOption(it, itemset) }
     if (!itemset.randomize || options.size <= 1) {
       return options
     }
@@ -105,56 +104,23 @@ internal class ChoiceOptionsResolver(
     }
   }
 
-  private fun toChoiceOption(
-    itemNode: XPathNode,
-    itemset: ItemsetDef,
-    controlContext: EvaluationContext,
-  ): ResolvedChoiceOption {
+  private fun toChoiceOption(itemNode: XPathNode, itemset: ItemsetDef): ResolvedChoiceOption {
     val valStr =
       if (itemset.value_ref.isNotEmpty()) {
         SecondaryInstanceItems.childText(itemNode, itemset.value_ref).orEmpty()
       } else {
         itemNode.extractValue().toXPathString()
       }
-    val rawLabelRef = resolveItemLabelRef(itemNode, itemset.label_ref, valStr, controlContext)
+    val labelText =
+      if (itemset.label_ref.isEmpty()) {
+        valStr
+      } else {
+        SecondaryInstanceItems.childText(itemNode, itemset.label_ref) ?: valStr
+      }
     return ResolvedChoiceOption(
       value = valStr,
-      label = resolveLocalizedLabel(rawLabelRef),
+      label = ResolvedLabel(text = labelText),
       properties = extractItemProperties(itemNode),
-    )
-  }
-
-  private fun resolveItemLabelRef(
-    itemNode: XPathNode,
-    labelRef: String,
-    fallbackValue: String,
-    controlContext: EvaluationContext,
-  ): String {
-    if (labelRef.isEmpty()) return fallbackValue
-    val itextArg = SecondaryInstanceItems.unwrapItextCall(labelRef)
-    return if (itextArg != null) {
-      // ODK XForms spec, "Itemsets": in `<label ref="jr:itext(itextId)"/>` the argument is
-      // evaluated relative to each item and yields an itext id (pyxform emits this for media
-      // choices). Resolve only the argument here so the translation lookup below keeps the
-      // entry's media (e.g. choice images); evaluating the whole call would return the
-      // already-resolved text and drop them.
-      val argExpr = compiled.compileExpression(itextArg)
-      val itemCtx = controlContext.withContextNode(itemNode)
-      argExpr?.evaluateString(itemCtx)?.takeIf { it.isNotEmpty() } ?: fallbackValue
-    } else {
-      SecondaryInstanceItems.childText(itemNode, labelRef) ?: fallbackValue
-    }
-  }
-
-  private fun resolveLocalizedLabel(rawLabelRef: String): ResolvedLabel {
-    val localizedEntry =
-      lookupLocalizedString(compiled.formDef.model?.translations, activeLanguage, rawLabelRef)
-        ?: return ResolvedLabel(text = rawLabelRef)
-    return ResolvedLabel(
-      text = localizedEntry.value_.ifEmpty { rawLabelRef },
-      shortText = localizedEntry.short_value.takeIf { it.isNotEmpty() },
-      guidanceText = localizedEntry.guidance_value.takeIf { it.isNotEmpty() },
-      media = localizedEntry.media,
     )
   }
 

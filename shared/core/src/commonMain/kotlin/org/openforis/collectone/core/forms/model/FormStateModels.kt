@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.forms.EntityDeclaration
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.TypedValue
@@ -33,7 +32,7 @@ import org.openforis.collectone.proto.forms.TypedValue
  * constraints, and materializing localized UI controls.
  */
 public data class FormState(
-  /** The underlying form definition schema, bindings, translations, and view specification. */
+  /** The underlying form definition schema, bindings, and view specification. */
   val formDef: FormDef,
   /**
    * The effective record instance with non-relevant fields pruned per the XForms specification.
@@ -45,10 +44,6 @@ public data class FormState(
    * toggles during an editing session.
    */
   val rawRecordNode: RecordNode,
-  /** Currently active language identifier (e.g. `"English"`, `"es-MX"`). */
-  val activeLanguage: String,
-  /** List of all language identifiers declared in `FormDef.model.translations`. */
-  val availableLanguages: List<String>,
   /** Resolved field states indexed by canonical primary instance path (e.g., `"/data/age"`). */
   val fieldStates: Map<String, FieldState>,
   /** Materialized UI controls ready for rendering, in view order. */
@@ -209,26 +204,17 @@ public data class ControlState(
     get() = NodePath(canonicalPath)
 }
 
-/**
- * Localized and `<output>`-interpolated text and multi-modal media for a prompt label, hint, or
- * choice option.
- */
+/** `<output>`-interpolated text of a prompt label, hint, or choice option. */
 public data class ResolvedLabel(
-  /** Primary localized and interpolated display text. */
-  val text: String,
-  /** Optional abbreviated phrasing (`short` form) for compact views or summary tables. */
-  val shortText: String? = null,
-  /** Optional enumerator guidance hint (`guidance` form) for expandable help panels. */
-  val guidanceText: String? = null,
-  /** Optional localized multi-modal media attachments (image, big-image, audio, video). */
-  val media: MediaRef? = null,
+  /** Interpolated display text. */
+  val text: String
 )
 
 /** A resolved selectable option for `SELECT_ONE`, `SELECT_MULTIPLE`, or `RANK` controls. */
 public data class ResolvedChoiceOption(
   /** Underlying machine-readable choice code stored in the record when selected. */
   val value: String,
-  /** Localized and interpolated display label and media for this option. */
+  /** Interpolated display label of this option. */
   val label: ResolvedLabel,
   /** Custom key-value properties attached to this choice item or secondary instance row. */
   val properties: Map<String, String> = emptyMap(),

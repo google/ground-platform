@@ -24,6 +24,7 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.model.allControls
+import org.openforis.collectone.core.forms.model.withLegacyTranslationsResolved
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.survey.EntityDatasetDef
@@ -50,9 +51,9 @@ object ProtoSurveyMapper {
 
   /**
    * Builds the survey's definition and access list from its stored projections. When an
-   * [editorDraft] is given, its details (area, languages, purposes, sharing, extra datasets) win
-   * over the list entry's and [config]'s, since the draft is what the organizer last edited.
-   * [commitTimestamp] defaults to a fixed instant so the output is deterministic (seeds, diffs);
+   * [editorDraft] is given, its details (area, purposes, sharing, extra datasets) win over the list
+   * entry's and [config]'s, since the draft is what the organizer last edited. [commitTimestamp]
+   * defaults to a fixed instant so the output is deterministic (seeds, diffs);
    * [org.openforis.collectone.app.data.sync.diff.MutationDiffs] ignores it and the server stamps
    * its own on write.
    */
@@ -86,8 +87,6 @@ object ProtoSurveyMapper {
             layers = layerDefs,
             survey_area = surveyAreaProto,
           ),
-        default_language = editorDraft?.details?.defaultLanguage ?: "en",
-        supported_languages = editorDraft?.details?.supportedLanguages ?: listOf("en"),
         form_launch_configs = forms.map(::formLaunchConfigToProto),
         commit_timestamp = commitTimestamp,
         closed_at = survey.closedAt?.let(::parseIsoToInstant),
@@ -223,7 +222,8 @@ object ProtoSurveyMapper {
    * The survey's form definitions and settings. The primary form is the one stored under
    * [PRIMARY_FORM_PROTO_ID], renamed back to `primary_form_id` (or kept under the sentinel ID when
    * that's blank); without a sentinel form, the first form is the primary one. Other forms are
-   * keyed by the launch config that names them; forms no launch config names are left out.
+   * keyed by the launch config that names them; forms no launch config names are left out. A form
+   * saved with translations is read with the plain text of its default language.
    */
   fun surveyConfigFromProto(surveyDef: SurveyDef, acl: SurveyAcl? = null): SurveyConfig {
     val primaryProto =
@@ -231,13 +231,13 @@ object ProtoSurveyMapper {
         .firstOrNull { it.form_id == PRIMARY_FORM_PROTO_ID }
         ?.copy(form_id = surveyDef.primary_form_id.ifBlank { PRIMARY_FORM_PROTO_ID })
         ?: surveyDef.forms.firstOrNull { it.form_id != PRIMARY_FORM_PROTO_ID }
-    val primaryForm = primaryProto?.let(::FormDefinition)
+    val primaryForm = primaryProto?.let { FormDefinition(it.withLegacyTranslationsResolved()) }
 
     val formsById = mutableMapOf<String, FormDefinition>()
     surveyDef.form_launch_configs.forEach { lc ->
       surveyDef.forms
         .firstOrNull { it.form_id == lc.form_id }
-        ?.let { formsById[lc.form_id] = FormDefinition(it) }
+        ?.let { formsById[lc.form_id] = FormDefinition(it.withLegacyTranslationsResolved()) }
     }
     return SurveyConfig(
       primaryForm = primaryForm,

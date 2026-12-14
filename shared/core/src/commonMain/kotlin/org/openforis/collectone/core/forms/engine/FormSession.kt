@@ -32,8 +32,7 @@ import org.openforis.collectone.proto.forms.TypedValueList
  * Stateful controller managing an active form entry session over [FormEngine].
  *
  * Holds the latest [FormState] snapshot, notifies registered state listeners on every mutation, and
- * provides typed convenience methods for updating field values, switching languages, and finalizing
- * the record.
+ * provides typed convenience methods for updating field values, and finalizing the record.
  *
  * Also holds the bytes of photo and file answers ([attachments]); the record itself stores only
  * each attachment's file name. Pass [existingAttachments] when resuming a saved draft.
@@ -46,7 +45,6 @@ internal constructor(
   public val compiledForm: CompiledForm,
   existingRecord: RecordInstance? = null,
   isFirstLoad: Boolean = existingRecord == null,
-  activeLanguage: String? = null,
   public var environment: FormEnvironment = FormEnvironment.DEFAULT,
   existingAttachments: Collection<MediaAttachment> = emptyList(),
 ) {
@@ -54,14 +52,12 @@ internal constructor(
     formDef: FormDef,
     existingRecord: RecordInstance? = null,
     isFirstLoad: Boolean = existingRecord == null,
-    activeLanguage: String? = null,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
     existingAttachments: Collection<MediaAttachment> = emptyList(),
   ) : this(
     compiledForm = FormEngine.compile(formDef),
     existingRecord = existingRecord,
     isFirstLoad = isFirstLoad,
-    activeLanguage = activeLanguage,
     environment = environment,
     existingAttachments = existingAttachments,
   )
@@ -77,7 +73,6 @@ internal constructor(
       compiled = compiledForm,
       existingRecord = existingRecord,
       isFirstLoad = isFirstLoad,
-      activeLanguage = activeLanguage,
       environment = environment,
     )
     private set
@@ -260,18 +255,11 @@ internal constructor(
     if (!stillReferenced) attachmentStore.remove(fileName)?.content?.discard()
   }
 
-  /** Switches the active translation language and re-evaluates all labels and choice options. */
-  public fun setLanguage(language: String): FormState {
-    val next = FormEngine.setLanguage(compiledForm, state, language, environment)
-    publish(next)
-    return next
-  }
-
   /** Replaces [environment] and re-evaluates [state] against the updated environment. */
   public fun updateEnvironment(newEnvironment: FormEnvironment): FormState {
     if (environment == newEnvironment) return state
     environment = newEnvironment
-    val next = FormEngine.setLanguage(compiledForm, state, state.activeLanguage, environment)
+    val next = FormEngine.reevaluate(compiledForm, state, environment)
     publish(next)
     return next
   }

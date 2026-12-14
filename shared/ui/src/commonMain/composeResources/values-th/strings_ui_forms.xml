@@ -64,8 +64,6 @@
   <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
   <string name="forms_steps_count">ขั้นตอน (%1$d)</string>
   <string name="forms_close_form">ปิดแบบฟอร์ม</string>
-  <!-- Content description of the icon in front of the form's language selector. -->
-  <string name="forms_language">ภาษา</string>
   <!-- Button that goes back to the previous question. -->
   <string name="forms_back">ย้อนกลับ</string>
   <!-- Button that moves on to the final review step. -->
@@ -84,9 +82,6 @@
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">คำนวณอัตโนมัติ</string>
   <string name="forms_badge_read_only">อ่านอย่างเดียว</string>
-  <!-- Toggle for the extra instructions written for enumerators (data collectors). -->
-  <string name="forms_hide_guidance">ซ่อนคำแนะนำสำหรับผู้เก็บข้อมูล</string>
-  <string name="forms_show_guidance">แสดงคำแนะนำสำหรับผู้เก็บข้อมูล</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
   <string name="forms_status_skipped">ข้ามแล้ว</string>
   <!-- Collapsed card summary of a question with no answer yet. -->

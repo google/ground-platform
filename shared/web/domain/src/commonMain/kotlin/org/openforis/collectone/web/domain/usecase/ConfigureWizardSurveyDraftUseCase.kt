@@ -39,8 +39,8 @@ import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
  */
 class ConfigureWizardSurveyDraftUseCase {
   /**
-   * Clones forms, map layer schemas, survey area, and languages from [sourceDraft] into
-   * [targetDraft] without copying collected feature rows.
+   * Clones forms, map layer schemas, and survey area from [sourceDraft] into [targetDraft] without
+   * copying collected feature rows.
    */
   fun copyStructureFromSource(
     targetDraft: SurveyEditorDraft,
@@ -54,9 +54,7 @@ class ConfigureWizardSurveyDraftUseCase {
     return targetDraft.copy(
       details =
         targetDraft.details.copy(
-          defaultLanguage = sourceDraft.details.defaultLanguage,
-          supportedLanguages = sourceDraft.details.supportedLanguages,
-          surveyArea = sourceDraft.details.surveyArea ?: targetDraft.details.surveyArea,
+          surveyArea = sourceDraft.details.surveyArea ?: targetDraft.details.surveyArea
         ),
       forms = copiedForms,
       datasets = copiedDatasets,

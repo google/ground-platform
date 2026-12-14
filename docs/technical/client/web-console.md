@@ -266,7 +266,7 @@ with a saved working copy prompts **Continue editing** or **Discard**
 (`isPromptingWorkingCopy`). The left-hand navigation (`SurveyNavigation.kt`)
 lists:
 
--   **Survey details**: Title, description, survey ID, organization, languages,
+-   **Survey details**: Title, description, survey ID, organization,
     survey area, **Delete survey**
     (moves the survey to Trash and emits `SurveyEditorEvent.Deleted`), and
     summary cards that link to each section.
@@ -371,7 +371,7 @@ all their Forms and layers. Saving **projects** the draft back
 written to the store in one transaction, keeping each map feature's Submissions
 and removing only the rows the editor deleted since the draft was opened. The
 saved draft is stored per survey for what the runtime does not hold (sharing
-people, survey area, languages, Data tables); when it is reopened its Map layer
+people, survey area, Data tables); when it is reopened its Map layer
 rows are refreshed from the current map features so field edits show up too.
 
 The editor's models are pure Kotlin in `shared/app/domain`'s
@@ -441,8 +441,8 @@ per Form (`FormEditorViewModel`, `FormQuestionsViewModel`,
 over the survey draft (and caches until the survey changes). Edits to a Form's
 questions are written back into the draft, and the ViewModels keep the Form's
 linked Map layer or Data table in step with its questions (`FormDatasetLinks`).
-`FormEditorUiState` holds only plain immutable values—selection, active
-language, undo/redo stacks, and XML viewer / Advanced-section
+`FormEditorUiState` holds only plain immutable values—selection,
+undo/redo stacks, and XML viewer / Advanced-section
 toggles (enforced by `StateOwnershipArchitectureTest.uiStatesHoldNoViewModels`);
 the live preview runner is kept separately on
 `FormPreviewViewModel.previewController` (`StateFlow<FormRunnerViewModel?>`).
@@ -459,9 +459,6 @@ Form for tests:
     (`isFatigueWarning`) when the longest path exceeds 10 questions.
 -   **Undo/redo**: Authors can rewind or replay edits with **Undo** / **Redo**
     (`undoStack`, `redoStack`).
--   **Multilingual editing**: Switch `selectedLanguage` across
-    `supportedLanguages` to translate question labels, hints, and choice labels
-    per language (`activeLanguage` stays synced with `FormPreviewViewModel`).
 -   **Dataset choices, cascading selects, and CSV import**: Select questions
     support `ChoiceSource` (manual choices, a Map layer, or a Data table),
     cascading choice filters driven by earlier answers, and bulk CSV choice

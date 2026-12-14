@@ -58,8 +58,8 @@ public object SurveyMutations {
   }
 
   /**
-   * Clears what [delete] marks on [survey]. An empty sub-message (`MapConfig()`, a translation
-   * catalog without languages) clears the whole field; one with fields set recurses.
+   * Clears what [delete] marks on [survey]. An empty sub-message (`MapConfig()`) clears the whole
+   * field; one with fields set recurses.
    */
   // Flat field-by-field delete mask mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
@@ -72,8 +72,6 @@ public object SurveyMutations {
       s = s.copy(state = SurveyState.SURVEY_STATE_UNSPECIFIED)
     }
     if (delete.version.isNotEmpty()) s = s.copy(version = "")
-    if (delete.default_language.isNotEmpty()) s = s.copy(default_language = "")
-    if (delete.supported_languages.isNotEmpty()) s = s.copy(supported_languages = emptyList())
     if (delete.closed_at != null) s = s.copy(closed_at = null)
     if (delete.location_label.isNotEmpty()) s = s.copy(location_label = "")
     if (delete.is_downloaded) s = s.copy(is_downloaded = false)
@@ -84,16 +82,6 @@ public object SurveyMutations {
     if (delete.xforms_xml_by_form_id.isNotEmpty()) {
       s =
         s.copy(xforms_xml_by_form_id = s.xforms_xml_by_form_id - delete.xforms_xml_by_form_id.keys)
-    }
-    if (delete.translations != null) {
-      val dt = delete.translations
-      s =
-        if (dt.languages.isEmpty()) s.copy(translations = null)
-        else
-          s.copy(
-            translations =
-              s.translations?.let { FormDefMutations.applyTranslationCatalogDelete(it, dt) }
-          )
     }
     if (delete.map_config != null) {
       val dm = delete.map_config
@@ -157,12 +145,6 @@ public object SurveyMutations {
     if (upsert.owner_id.isNotEmpty()) s = s.copy(owner_id = upsert.owner_id)
     if (upsert.state != SurveyState.SURVEY_STATE_UNSPECIFIED) s = s.copy(state = upsert.state)
     if (upsert.version.isNotEmpty()) s = s.copy(version = upsert.version)
-    if (upsert.default_language.isNotEmpty()) {
-      s = s.copy(default_language = upsert.default_language)
-    }
-    if (upsert.supported_languages.isNotEmpty()) {
-      s = s.copy(supported_languages = upsert.supported_languages)
-    }
     if (upsert.audit_info != null) s = s.copy(audit_info = upsert.audit_info)
     if (upsert.custom_extensions.isNotEmpty()) {
       s = s.copy(custom_extensions = upsert.custom_extensions)
@@ -181,15 +163,6 @@ public object SurveyMutations {
     }
     if (upsert.xforms_xml_by_form_id.isNotEmpty()) {
       s = s.copy(xforms_xml_by_form_id = s.xforms_xml_by_form_id + upsert.xforms_xml_by_form_id)
-    }
-    if (upsert.translations != null) {
-      s =
-        s.copy(
-          translations =
-            s.translations?.let {
-              FormDefMutations.mergeTranslationCatalog(it, upsert.translations)
-            } ?: upsert.translations
-        )
     }
     if (upsert.map_config != null) {
       s =

@@ -205,18 +205,12 @@ class WizardDomainTest {
     val baseSource = SurveyEditorDraft.blank(surveyId = "src", title = "Source")
     val sourceDraft =
       baseSource.copy(
-        details =
-          baseSource.details.copy(
-            defaultLanguage = "fr",
-            supportedLanguages = listOf("fr", "en"),
-          ),
         forms = listOf(SurveyEditorForm("f1", EditorForm("fid-1", "Form 1", emptyList()))),
         datasets = listOf(simpleLayer(rows = listOf(EntityRow("r1", mapOf("id" to "1"))))),
         nextKeyId = 120,
       )
     val copied =
       useCase.copyStructureFromSource(SurveyEditorDraft.blank(surveyId = "target"), sourceDraft)
-    assertEquals("fr", copied.details.defaultLanguage)
     assertTrue(copied.datasets.single().rows.isEmpty())
     assertEquals(130, copied.nextKeyId)
 

@@ -69,17 +69,15 @@ message OutputFragment {
   string id = 3;
 }
 
-// Question label/hint text supporting static strings, multi-lingual
-// translation IDs, and dynamic output expressions.
+// Question label/hint text supporting static strings and dynamic output
+// expressions.
 message LabelDef {
-  // Direct static text content. Used when multi-lingual translation tables are
-  // not required, and as the fallback when `text_id` has no non-empty entry in
-  // the active language.
+  // Static text content.
   string text = 1;
 
-  // Translation dictionary lookup key referencing LocalizedString entries in
-  // ModelDef.translations. When set, its entry takes precedence over `text`.
-  string text_id = 2;
+  // Translation lookup key (held out of the MVP).
+  reserved 2;
+  reserved "text_id";
 
   // Dynamic output expressions interpolated into the rendered text string.
   repeated OutputFragment outputs = 3;
@@ -131,7 +129,7 @@ message ItemsetDef {
   string value_ref = 3;
 
   // Column/property name in the dataset row providing the option's displayed
-  // label or text_id.
+  // label.
   string label_ref = 4;
 
   // When true, choice options are shuffled into a random order each time the

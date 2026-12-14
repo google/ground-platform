@@ -495,14 +495,6 @@ class FormRunnerViewModel(
   fun geoEditState(path: String): GeoEditState = geoEditStates.getOrPut(path) { GeoEditState() }
 
   /**
-   * Switches the form's language (an XForms `itext` translation); labels, hints, and choice labels
-   * re-evaluate, and answers are kept because they store choice codes, not labels.
-   */
-  fun setLanguage(language: String) {
-    session.setLanguage(language)
-  }
-
-  /**
    * Validates the whole record for submission and stamps its end-of-form preloads (ODK `end`). On
    * failure the validation banner is shown; the user stays on the current step and finds the errors
    * on the summary step.

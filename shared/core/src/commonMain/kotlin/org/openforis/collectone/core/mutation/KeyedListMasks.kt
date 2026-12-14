@@ -22,7 +22,7 @@ package org.openforis.collectone.core.mutation
  *
  * 1. Structural deletion mask (`delete`):
  *    - Any non-default scalar field clears that scalar on `base` to its proto3 default.
- *    - Any non-empty repeated value list (e.g., `supported_languages`, `purpose_ids`,
+ *    - Any non-empty repeated value list (e.g., `purpose_ids`,
  *      `program_ids`, `quarantined_user_ids`, `hidden_global_entry_ids`, or geometry vertices)
  *      clears that list to `emptyList()`.
  *    - Any map entry `k -> v` removes key `k` when `v` is primitive or an empty message, or

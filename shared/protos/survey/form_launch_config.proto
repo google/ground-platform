@@ -25,17 +25,15 @@ option java_package = "org.openforis.collectone.proto.survey";
 // Configures how a form is surfaced and launched by data collectors in the
 // survey UI.
 //
-// Decouples survey-level workflow entry points and multilingual CTA labels
-// from the portable, XForms-compatible `FormDef` schema.
+// Decouples survey-level workflow entry points and CTA labels from the
+// portable, XForms-compatible `FormDef` schema.
 message FormLaunchConfig {
   // Target form identifier (`FormDef.form_id`).
   string form_id = 1;
 
-  // Multilingual label for the call-to-action (CTA) button used to start
-  // collecting data for this form (e.g., "Register Plot", "Record Harvest").
-  // Supports inline text (`LabelDef.text`) and localized catalog lookups
-  // (`LabelDef.text_id` referencing `SurveyDef.translations`).
-  // Falls back to `FormDef.title` if unset.
+  // Label for the call-to-action (CTA) button used to start collecting data
+  // for this form (e.g., "Register Plot", "Record Harvest"). Falls back to
+  // `FormDef.title` if unset.
   openforis.collectone.v1.forms.LabelDef cta_label = 2;
 
   // Optional Material Symbols or vector icon identifier displayed on the CTA

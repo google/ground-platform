@@ -54,7 +54,7 @@ internal class ProtoMessageDescriptor(
   private val fieldsByNumber = fields.associateBy { it.number }
   private val fieldsByName = fields.associateBy { it.name }
 
-  /** The simple name, e.g. `FormDef`, or `LanguageTranslation.StringsEntry` for a map entry. */
+  /** The simple name, e.g. `FormDef`, or `EntityRecord.PropertiesEntry` for a map entry. */
   val simpleName: String
     get() =
       if (isMapEntry) fullName.split('.').takeLast(2).joinToString(".")

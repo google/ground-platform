@@ -64,8 +64,6 @@
   <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
   <string name="forms_steps_count">ຂັ້ນຕອນ (%1$d)</string>
   <string name="forms_close_form">ປິດແບບຟອມ</string>
-  <!-- Content description of the icon in front of the form's language selector. -->
-  <string name="forms_language">ພາສາ</string>
   <!-- Button that goes back to the previous question. -->
   <string name="forms_back">ກັບຄືນ</string>
   <!-- Button that moves on to the final review step. -->
@@ -84,9 +82,6 @@
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">ຄຳນວນອັດຕະໂນມັດ</string>
   <string name="forms_badge_read_only">ອ່ານຢ່າງດຽວ</string>
-  <!-- Toggle for the extra instructions written for enumerators (data collectors). -->
-  <string name="forms_hide_guidance">ເຊື່ອງຄຳແນະນຳສຳລັບຜູ້ເກັບຂໍ້ມູນ</string>
-  <string name="forms_show_guidance">ສະແດງຄຳແນະນຳສຳລັບຜູ້ເກັບຂໍ້ມູນ</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
   <string name="forms_status_skipped">ຂ້າມແລ້ວ</string>
   <!-- Collapsed card summary of a question with no answer yet. -->

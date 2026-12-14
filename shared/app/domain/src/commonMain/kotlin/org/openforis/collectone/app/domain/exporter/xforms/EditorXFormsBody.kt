@@ -30,19 +30,13 @@ internal object EditorXFormsBody {
   internal fun bodyComponents(
     form: EditorForm,
     entity: XFormsEntityPlan?,
-    hasMultiLanguageTranslations: Boolean,
     datasets: List<EditorDataset>,
   ): List<ViewComponent> = buildList {
     if (entity?.selectsTarget == true) {
       add(ViewComponent(control = entity.targetPickerControl()))
     }
     form.questions.forEach { q ->
-      add(
-        ViewComponent(
-          control =
-            buildQuestionControl(q, hasMultiLanguageTranslations, form = form, datasets = datasets)
-        )
-      )
+      add(ViewComponent(control = buildQuestionControl(q, form = form, datasets = datasets)))
     }
   }
 
@@ -56,7 +50,6 @@ internal object EditorXFormsBody {
 
   private fun buildQuestionControl(
     question: EditorQuestion,
-    hasMultiLanguageTranslations: Boolean = false,
     form: EditorForm? = null,
     datasets: List<EditorDataset> = emptyList(),
   ): ControlDef {
@@ -65,34 +58,18 @@ internal object EditorXFormsBody {
     val cascadingNodesetFilter =
       if (form != null) EditorXFormsGenerator.cascadingChoiceFilter(form, question, datasets)
       else ""
-    val itemset =
-      buildQuestionItemset(question, cascadingNodesetFilter, hasMultiLanguageTranslations)
+    val itemset = buildQuestionItemset(question, cascadingNodesetFilter)
     val choices =
       if (type.hasChoices && !question.usesDatasetChoices && itemset == null) {
-        buildInlineChoices(form, question, hasMultiLanguageTranslations)
+        buildInlineChoices(question)
       } else {
         emptyList()
       }
-    val hasHint =
-      question.hint.isNotBlank() ||
-        (hasMultiLanguageTranslations && question.hintTranslations.any { it.value.isNotBlank() })
     return ControlDef(
       field_ref = question.name,
       type = controlTypeOf(type),
-      label =
-        if (hasMultiLanguageTranslations && form != null) {
-          LabelDef(text_id = EditorXFormsItext.questionLabelId(form, question))
-        } else {
-          LabelDef(text = question.label)
-        },
-      hint =
-        if (!hasHint) {
-          null
-        } else if (hasMultiLanguageTranslations && form != null) {
-          LabelDef(text_id = EditorXFormsItext.questionHintId(form, question))
-        } else {
-          LabelDef(text = question.hint)
-        },
+      label = LabelDef(text = question.label),
+      hint = if (question.hint.isBlank()) null else LabelDef(text = question.hint),
       appearance = EditorXFormsGenerator.bodyAppearance(question).orEmpty(),
       media_type = type.mediaType,
       choices = choices,
@@ -104,7 +81,6 @@ internal object EditorXFormsBody {
   private fun buildQuestionItemset(
     question: EditorQuestion,
     cascadingNodesetFilter: String,
-    hasMultiLanguageTranslations: Boolean,
   ): ItemsetDef? {
     val choiceDatasetId =
       question.choiceDatasetId?.takeIf {
@@ -125,29 +101,17 @@ internal object EditorXFormsBody {
           nodeset_path = "/root/item",
           nodeset_filter = cascadingNodesetFilter,
           value_ref = "name",
-          label_ref =
-            if (EditorXFormsItext.choicesRequireItext(question, hasMultiLanguageTranslations))
-              "jr:itext(itextId)"
-            else "label",
+          label_ref = "label",
         )
       else -> null
     }
   }
 
-  private fun buildInlineChoices(
-    form: EditorForm?,
-    question: EditorQuestion,
-    hasMultiLanguageTranslations: Boolean,
-  ): List<ChoiceItem> =
-    question.choices.mapIndexed { index, choice ->
+  private fun buildInlineChoices(question: EditorQuestion): List<ChoiceItem> =
+    question.choices.map { choice ->
       ChoiceItem(
         value_ = choice.value,
-        label =
-          if (hasMultiLanguageTranslations && form != null) {
-            LabelDef(text_id = EditorXFormsItext.choiceInlineTextId(form, question, choice, index))
-          } else {
-            LabelDef(text = choice.label)
-          },
+        label = LabelDef(text = choice.label),
         parent_value = choice.parentValue,
         properties =
           if (choice.parentValue.isNotBlank()) mapOf("parent_value" to choice.parentValue)

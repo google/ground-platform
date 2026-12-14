@@ -17,14 +17,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -54,7 +50,6 @@ import org.openforis.collectone.ui.choice.SelectMultipleWidget
 import org.openforis.collectone.ui.choice.SelectOneWidget
 import org.openforis.collectone.ui.controls.Card
 import org.openforis.collectone.ui.controls.OutlinedCard
-import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.datetime.DateInputWidget
 import org.openforis.collectone.ui.datetime.TimeInputWidget
 import org.openforis.collectone.ui.datetime.TimestampInputWidget
@@ -64,13 +59,11 @@ import org.openforis.collectone.ui.media.MediaCaptureWidget
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_badge_calculated
 import org.openforis.collectone.ui.resources.forms_badge_read_only
-import org.openforis.collectone.ui.resources.forms_hide_guidance
 import org.openforis.collectone.ui.resources.forms_required_label
-import org.openforis.collectone.ui.resources.forms_show_guidance
 
 /**
- * Renders a single [ControlState] as a mobile question: its label, hint, guidance, input, and
- * errors, directly on the page (no container of its own) and as wide as the page allows.
+ * Renders a single [ControlState] as a mobile question: its label, hint, input, and errors,
+ * directly on the page (no container of its own) and as wide as the page allows.
  *
  * Under a [LocalImmersiveQuestionLayout], the caller bounds the question's height through
  * [modifier] and the input takes all the height the rest of the question leaves.
@@ -139,10 +132,6 @@ private fun QuestionPromptHeader(
   val labelText =
     control.label?.text?.takeIf { it.isNotBlank() } ?: control.canonicalPath.substringAfterLast('/')
   val hintText = hintTextForVariant(control, variant)
-  val guidanceText =
-    control.label?.guidanceText?.takeIf { it.isNotBlank() }
-      ?: control.hint?.guidanceText?.takeIf { it.isNotBlank() }
-  var isGuidanceExpanded by remember(control.canonicalPath) { mutableStateOf(false) }
 
   if (fieldState.isCalculated || fieldState.isReadOnly) {
     QuestionMetadataBadges(fieldState)
@@ -176,16 +165,6 @@ private fun QuestionPromptHeader(
       )
     }
   }
-
-  if (guidanceText != null) {
-    ExpandableGuidanceBanner(
-      guidanceText = guidanceText,
-      expanded = isGuidanceExpanded,
-      onToggle = { isGuidanceExpanded = !isGuidanceExpanded },
-    )
-  }
-
-  control.label?.media?.let { QuestionLabelMediaBadges(it) }
 }
 
 @Composable
@@ -206,65 +185,6 @@ private fun QuestionMetadataBadges(fieldState: FieldState) {
         tone = BadgeTone.NEUTRAL,
       )
     }
-  }
-}
-
-@Composable
-private fun ExpandableGuidanceBanner(
-  guidanceText: String,
-  expanded: Boolean,
-  onToggle: () -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  Surface(
-    onClick = onToggle,
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.small,
-    color = colors.secondaryContainer,
-    contentColor = colors.onSecondaryContainer,
-  ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        Icon(
-          imageVector =
-            if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-          contentDescription = null,
-          tint = colors.onSecondaryContainer,
-          modifier = Modifier.size(16.dp),
-        )
-        Text(
-          text =
-            stringResource(
-              if (expanded) Res.string.forms_hide_guidance else Res.string.forms_show_guidance
-            ),
-          style =
-            MaterialTheme.typography.labelMedium.copy(
-              fontWeight = FontWeight.SemiBold,
-              color = colors.onSecondaryContainer,
-            ),
-        )
-      }
-      if (expanded) {
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-          text = guidanceText,
-          style = MaterialTheme.typography.bodySmall.copy(color = colors.onSecondaryContainer),
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun QuestionLabelMediaBadges(media: org.openforis.collectone.proto.forms.MediaRef) {
-  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    if (media.image_uri.isNotBlank()) TonalBadge(media.image_uri, BadgeTone.PRIMARY)
-    if (media.big_image_uri.isNotBlank()) TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
-    if (media.audio_uri.isNotBlank()) TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
-    if (media.video_uri.isNotBlank()) TonalBadge(media.video_uri, BadgeTone.TERTIARY)
   }
 }
 

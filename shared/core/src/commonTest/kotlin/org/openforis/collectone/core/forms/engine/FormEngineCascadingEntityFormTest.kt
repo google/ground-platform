@@ -32,15 +32,11 @@ import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.OutputFragment
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
@@ -54,15 +50,6 @@ class FormEngineCascadingEntityFormTest {
   }
 
   @Test
-  fun label_withTextId_resolvesItextVariants() {
-    val session = FormSession(cityTreeEntityForm)
-
-    val label = session.state.singleControl().label
-    assertEquals("City", label?.shortText)
-    assertEquals("jr://images/city_en.png", label?.media?.image_uri)
-  }
-
-  @Test
   fun itemset_withFilter_listsMatchingRows() {
     val session = FormSession(cityTreeEntityForm)
 
@@ -70,15 +57,6 @@ class FormEngineCascadingEntityFormTest {
       listOf("nairobi", "mombasa"),
       session.state.singleControl().options.map { it.value },
     )
-  }
-
-  @Test
-  fun setLanguage_relabelsControls() {
-    val session = FormSession(cityTreeEntityForm)
-
-    session.setLanguage("Swahili")
-
-    assertEquals("Chagua mji katika KE", session.state.singleControl().label?.text)
   }
 
   @Test
@@ -161,7 +139,6 @@ class FormEngineCascadingEntityFormTest {
   private val cityTreeEntityForm: FormDef =
     FormDef(
       form_id = "cascading_entity_form",
-      default_language = "English",
       model =
         ModelDef(
           primary_instance =
@@ -208,37 +185,6 @@ class FormEngineCascadingEntityFormTest {
                   ),
               )
             ),
-          translations =
-            TranslationCatalog(
-              languages =
-                listOf(
-                  LanguageTranslation(
-                    language = "English",
-                    is_default = true,
-                    strings =
-                      mapOf(
-                        "city_q" to
-                          LocalizedString(
-                            value_ = "Select city in {country}",
-                            short_value = "City",
-                            guidance_value = "Ask the respondent for their primary municipality",
-                            media = MediaRef(image_uri = "jr://images/city_en.png"),
-                          )
-                      ),
-                  ),
-                  LanguageTranslation(
-                    language = "Swahili",
-                    strings =
-                      mapOf(
-                        "city_q" to
-                          LocalizedString(
-                            value_ = "Chagua mji katika {country}",
-                            short_value = "Mji",
-                          )
-                      ),
-                  ),
-                )
-            ),
           bindings =
             listOf(
               FieldBinding(field_path = "country", type = DataType.TYPE_STRING),
@@ -283,7 +229,7 @@ class FormEngineCascadingEntityFormTest {
                     type = ControlType.CONTROL_SELECT_ONE,
                     label =
                       LabelDef(
-                        text_id = "city_q",
+                        text = "Select city in {country}",
                         outputs =
                           listOf(
                             OutputFragment(

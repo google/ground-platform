@@ -140,13 +140,6 @@ internal object XFormsBodyBuilder {
   }
 
   private fun buildLabelElement(tagName: String, labelDef: LabelDef): XmlElement {
-    val attrs =
-      if (labelDef.text_id.isNotEmpty()) {
-        mapOf("ref" to "jr:itext('${labelDef.text_id}')")
-      } else {
-        emptyMap()
-      }
-
     val children = buildList {
       if (labelDef.outputs.isEmpty()) {
         if (labelDef.text.isNotEmpty()) {
@@ -172,7 +165,7 @@ internal object XFormsBodyBuilder {
       }
     }
 
-    return XmlElement(name = tagName, attributes = attrs, children = children)
+    return XmlElement(name = tagName, children = children)
   }
 
   private fun buildItemsetElement(itemset: ItemsetDef): XmlElement {

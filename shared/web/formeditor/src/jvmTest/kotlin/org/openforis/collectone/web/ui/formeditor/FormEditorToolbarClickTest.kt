@@ -18,7 +18,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -171,54 +170,6 @@ class FormEditorToolbarClickTest {
     assertEquals(true, state.ui.canUndo)
     assertEquals(false, state.ui.canRedo)
   }
-
-  @Test
-  fun toolbarLanguageSelectorSwitchesActiveLanguageAndEditsLocalizedLabels() =
-    runDesktopComposeUiTest(width = 1600, height = 1000) {
-      val state =
-        formEditorViewModel(
-          form = FormEditorSamples.shadeTreeVisit(),
-          languages =
-            org.openforis.collectone.web.ui.formeditor.FormLanguageContext(
-              language = "en",
-              supportedLanguages = listOf("en", "es"),
-            ),
-        )
-      setContent {
-        MaterialTheme {
-          val uiState by state.editor.uiState.collectAsState()
-          FormEditorPage(
-            viewModels = state,
-            isDarkTheme = false,
-          )
-        }
-      }
-      waitForIdle()
-
-      // Language selector shows English by default.
-      onNodeWithContentDescription("Form language: English").assertExists().performClick()
-      waitForIdle()
-      onNodeWithText("English • Default").assertExists()
-      onNodeWithText("Spanish").assertExists().performClick()
-      waitForIdle()
-
-      assertEquals("es", state.ui.activeLanguage)
-      onNodeWithContentDescription("Form language: Spanish").assertExists()
-
-      // Select Q3 ("has_shade_trees") and verify the properties panel prompts for Spanish labels.
-      runOnIdle {
-        state.editor.select("q3")
-        state.questions.updateQuestionLabel("q3", "¿Hay árboles de sombra?")
-        state.choices.updateChoiceLabel("q3", 0, "Sí")
-      }
-      waitForIdle()
-
-      onAllNodesWithText("¿Hay árboles de sombra?").onFirst().assertExists()
-      assertEquals("Are shade trees present?", state.ui.form.find("q3")?.label)
-      assertEquals("¿Hay árboles de sombra?", state.ui.form.find("q3")?.labelIn("es", "en"))
-      assertEquals("Yes", state.ui.form.find("q3")?.choices?.first()?.label)
-      assertEquals("Sí", state.ui.form.find("q3")?.choices?.first()?.labelIn("es", "en"))
-    }
 
   @Test
   fun floatingAddQuestionAppendsQuestionToFlowCanvas() = withEditor { state ->

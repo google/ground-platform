@@ -50,11 +50,6 @@ data class FormEditorUiState(
   /** Selected question, or `null` when the Form itself is selected (Form properties). */
   val selectedKey: String? = null,
   /**
-   * Language tag currently being edited and previewed in the Form editor, or `null` to follow the
-   * survey's default language ([defaultLanguage]).
-   */
-  val selectedLanguage: String? = null,
-  /**
    * Whether the question panel's "Advanced" section is open. Kept here, like the app's other panel
    * expansion flags, so it stays open or closed as the author moves between questions.
    */
@@ -68,38 +63,9 @@ data class FormEditorUiState(
   val undoStack: List<SurveyEditorMutation> = emptyList(),
   /** Rewound survey mutations in this Form editor that can be replayed, oldest first. */
   val redoStack: List<SurveyEditorMutation> = emptyList(),
-
-  /** Language settings of the enclosing survey. */
-  val languages: FormLanguageContext = FormLanguageContext(),
   /** True when the enclosing survey is closed or archived and cannot be edited. */
   val isReadOnly: Boolean = false,
 ) {
-  /** Primary (default) language of the survey, e.g. `"en"`. */
-  val defaultLanguage: String
-    get() = languages.language.ifBlank { "en" }
-
-  /**
-   * Languages selected for the survey, starting with [defaultLanguage], plus any additional
-   * languages present in the Form's question or choice translations (e.g. from an imported XForm).
-   */
-  val supportedLanguages: List<String>
-    get() =
-      (listOf(defaultLanguage) + languages.supportedLanguages + form.translationLanguages)
-        .map { it.trim() }
-        .filter { it.isNotEmpty() && !it.equals("default", ignoreCase = true) }
-        .distinctBy { it.lowercase() }
-
-  /** Language currently being edited and previewed in the Form editor. */
-  val activeLanguage: String
-    get() =
-      selectedLanguage?.let { sel ->
-        supportedLanguages.firstOrNull { it.equals(sel, ignoreCase = true) }
-      } ?: defaultLanguage
-
-  /** Whether the Form editor is currently editing the survey's default language. */
-  val isDefaultLanguageSelected: Boolean
-    get() = activeLanguage.equals(defaultLanguage, ignoreCase = true)
-
   /** Whether there is at least one survey mutation to rewind. */
   val canUndo: Boolean
     get() = !isReadOnly && undoStack.isNotEmpty()
@@ -187,24 +153,11 @@ data class FormEditorUiState(
 
   /** Exported XForms; updates reference the target's features as a CSV attachment. */
   val xformsXml: String
-    get() =
-      EditorXFormsGenerator.toXml(
-        form,
-        saveTarget,
-        datasets = datasets,
-        defaultLanguage = defaultLanguage,
-      )
+    get() = EditorXFormsGenerator.toXml(form, saveTarget, datasets = datasets)
 
   /** Compiled [FormDefinition] run by the preview, with the target's features embedded. */
   val previewForm: FormDefinition
-    get() =
-      EditorXFormsGenerator.compile(
-        form,
-        saveTarget,
-        inlineRows = true,
-        datasets = datasets,
-        defaultLanguage = defaultLanguage,
-      )
+    get() = EditorXFormsGenerator.compile(form, saveTarget, inlineRows = true, datasets = datasets)
 
   /**
    * Instance path (`/data/<name>`) of question [key] in the generated XForms, used to match the

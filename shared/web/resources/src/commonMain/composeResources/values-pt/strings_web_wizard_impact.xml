@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Compartilhamento</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Dê um nome à pesquisa, escolha a organização responsável, configure os idiomas e escolha como deseja começar.</string>
+  <string name="wizard_overview_subtitle">Dê um nome à pesquisa, escolha a organização responsável e escolha como deseja começar.</string>
   <string name="wizard_survey_identity">Identificação da pesquisa</string>
   <string name="wizard_validation_title_required">Digite um título para a pesquisa para continuar.</string>
   <!-- Label of a required text field (* marks it required). -->

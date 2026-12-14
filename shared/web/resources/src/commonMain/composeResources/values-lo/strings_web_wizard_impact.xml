@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">ການແບ່ງປັນ</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">ຕັ້ງຊື່ແບບສຳຫຼວດ, ເລືອກອົງກອນທີ່ດຳເນີນ, ຕັ້ງຄ່າພາສາ ແລະ ເລືອກວິທີທີ່ທ່ານຕ້ອງການເລີ່ມຕົ້ນ.</string>
+  <string name="wizard_overview_subtitle">ຕັ້ງຊື່ແບບສຳຫຼວດ, ເລືອກອົງກອນທີ່ດຳເນີນ ແລະ ເລືອກວິທີທີ່ທ່ານຕ້ອງການເລີ່ມຕົ້ນ.</string>
   <string name="wizard_survey_identity">ຂໍ້ມູນລະບຸແບບສຳຫຼວດ</string>
   <string name="wizard_validation_title_required">ປ້ອນຫົວຂໍ້ແບບສຳຫຼວດເພື່ອດຳເນີນຕໍ່.</string>
   <!-- Label of a required text field (* marks it required). -->

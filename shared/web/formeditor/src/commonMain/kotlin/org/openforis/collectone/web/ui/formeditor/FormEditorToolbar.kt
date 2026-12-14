@@ -17,11 +17,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,11 +27,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -51,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,15 +68,12 @@ import org.openforis.collectone.web.resources.formeditor_delete_form_message
 import org.openforis.collectone.web.resources.formeditor_delete_form_title
 import org.openforis.collectone.web.resources.formeditor_download_xforms_xml
 import org.openforis.collectone.web.resources.formeditor_editor_subtitle
-import org.openforis.collectone.web.resources.formeditor_form_language_description
 import org.openforis.collectone.web.resources.formeditor_form_settings
-import org.openforis.collectone.web.resources.formeditor_language_default
 import org.openforis.collectone.web.resources.formeditor_more_options
 import org.openforis.collectone.web.resources.formeditor_preview
 import org.openforis.collectone.web.resources.formeditor_redo
 import org.openforis.collectone.web.resources.formeditor_undo
 import org.openforis.collectone.web.resources.formeditor_untitled_form
-import org.openforis.collectone.web.ui.common.IsoLanguages
 import org.openforis.collectone.web.ui.common.downloadTextFile
 
 @Composable
@@ -124,9 +115,6 @@ internal fun FormEditorToolbar(
           FormEditorUndoRedoButtons(uiState = uiState, undoRedoActions = undoRedoActions)
         }
         Spacer(Modifier.weight(1f))
-        if (uiState.supportedLanguages.size > 1) {
-          FormLanguageSelector(uiState, selectionActions)
-        }
         // The linked map layer or data table is shown in Form settings, not here.
         FormEditorToolbarActionButtons(
           uiState = uiState,
@@ -363,67 +351,5 @@ private fun CompactOverflowItems(
       },
       onClick = onCreateDataset,
     )
-  }
-}
-
-internal fun languageDisplayName(code: String): String = IsoLanguages.findByCode(code)?.name ?: code
-
-/**
- * Dropdown selector in the preview header that lets survey designers switch the active editing and
- * preview language across all languages configured on the survey.
- */
-@Composable
-internal fun FormLanguageSelector(
-  uiState: FormEditorUiState,
-  actions: FormSelectionActions,
-  modifier: Modifier = Modifier,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  val activeCode = uiState.activeLanguage
-  val activeName = languageDisplayName(activeCode)
-  val languageDescription =
-    stringResource(Res.string.formeditor_form_language_description, activeName)
-  Box(modifier = modifier) {
-    OutlinedButton(
-      onClick = { expanded = true },
-      modifier = Modifier.height(36.dp).semantics { contentDescription = languageDescription },
-      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-    ) {
-      Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(16.dp))
-      Spacer(Modifier.width(6.dp))
-      Text(activeName, style = MaterialTheme.typography.labelMedium, softWrap = false)
-      Spacer(Modifier.width(4.dp))
-      Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      uiState.supportedLanguages.forEach { code ->
-        val name = languageDisplayName(code)
-        val isDefault = code == uiState.defaultLanguage
-        val isSelected = code == activeCode
-        DropdownMenuItem(
-          text = {
-            Text(
-              if (isDefault) stringResource(Res.string.formeditor_language_default, name) else name
-            )
-          },
-          leadingIcon = {
-            if (isSelected) {
-              Icon(
-                Icons.Outlined.Check,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
-              )
-            } else {
-              Spacer(Modifier.size(18.dp))
-            }
-          },
-          onClick = {
-            expanded = false
-            actions.selectLanguage(code)
-          },
-        )
-      }
-    }
   }
 }

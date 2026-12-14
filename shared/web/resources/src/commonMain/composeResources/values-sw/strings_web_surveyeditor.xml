@@ -24,9 +24,7 @@
   <string name="surveyeditor_import">Leta</string>
   <!-- Button that confirms importing a file. %1$s is the file name. -->
   <string name="surveyeditor_import_file">Leta %1$s</string>
-  <string name="surveyeditor_select">Chagua</string>
   <string name="surveyeditor_description">Maelezo</string>
-  <string name="surveyeditor_clear_search">Futa utafutaji</string>
   <string name="surveyeditor_delete">Futa</string>
   <string name="surveyeditor_done">Imekamilika</string>
   <!-- Header button that saves edits of a draft survey. -->
@@ -175,29 +173,6 @@
   <!-- Quota tier option. -->
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Ondoa %1$s</string>
-
-  <!-- Survey languages. -->
-  <string name="surveyeditor_language_title">Lugha</string>
-  <string name="surveyeditor_language_hint">Chagua lugha ambazo fomu na maswali ya utafiti yanaweza kuandikwa na kukusanywa. Lugha chaguomsingi huonyeshwa wakati tafsiri mahususi haipatikani.</string>
-  <string name="surveyeditor_language_supported">Lugha zinazotumika</string>
-  <!-- Chip for the survey's default language. %1$s is the language name. -->
-  <string name="surveyeditor_language_default_chip">%1$s • Chaguomsingi</string>
-  <string name="surveyeditor_language_add">Ongeza lugha</string>
-  <string name="surveyeditor_language_none_selected">Hakuna iliyochaguliwa</string>
-  <string name="surveyeditor_language_default">Lugha chaguomsingi</string>
-  <string name="surveyeditor_language_picker_title">Chagua lugha</string>
-  <string name="surveyeditor_language_search_label">Tafuta kwa jina la lugha</string>
-  <string name="surveyeditor_language_search_placeholder">k.m. Kiswahili, Kiingereza, Kihispania, Kiamhari...</string>
-  <string name="surveyeditor_language_popular">Lugha maarufu na muhtasari wa katalogi:</string>
-  <!-- %1$d is the number of languages matching the search. -->
-  <plurals name="surveyeditor_language_matches">
-    <item quantity="one">Imepatikana lugha %1$d inayolingana:</item>
-    <item quantity="other">Zimepatikana lugha %1$d zinazolingana:</item>
-  </plurals>
-  <!-- %1$s is the search query. -->
-  <string name="surveyeditor_language_no_matches">Hakuna lugha zinazolingana na “%1$s”</string>
-  <!-- Badge on a language that is already supported by the survey. -->
-  <string name="surveyeditor_language_added">Imeongezwa</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Eneo la utafiti *</string>

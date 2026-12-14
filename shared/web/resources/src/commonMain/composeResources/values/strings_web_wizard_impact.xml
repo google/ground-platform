@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Sharing</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Name your survey, choose the organization running it, configure languages, and pick how you'd like to start.</string>
+  <string name="wizard_overview_subtitle">Name your survey, choose the organization running it, and pick how you'd like to start.</string>
   <string name="wizard_survey_identity">Survey details</string>
   <string name="wizard_validation_title_required">Enter a survey title to continue.</string>
   <!-- Label of a required text field (* marks it required). -->

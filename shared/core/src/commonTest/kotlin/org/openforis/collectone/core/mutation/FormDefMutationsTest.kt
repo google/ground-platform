@@ -18,9 +18,7 @@ package org.openforis.collectone.core.mutation
 import com.squareup.wire.AnyMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.proto.forms.ActionDef
 import org.openforis.collectone.proto.forms.ActionType
@@ -39,8 +37,6 @@ import org.openforis.collectone.proto.forms.GeoConfig
 import org.openforis.collectone.proto.forms.IntentConfig
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
@@ -51,14 +47,11 @@ import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
 private fun ext(tag: String) =
   AnyMessage(typeUrl = "type.googleapis.com/example.$tag", value = tag.encodeUtf8())
-
-private fun str(value: String) = LocalizedString(value_ = value)
 
 private fun choice(value: String, label: String, id: String = "", sortOrder: Int = 0) =
   ChoiceItem(id = id, value_ = value, label = LabelDef(text = label), sort_order = sortOrder)
@@ -95,7 +88,7 @@ private fun deleteView(base: FormDef, vararg del: ViewComponent) =
 private fun mergeView(base: FormDef, vararg up: ViewComponent) =
   FormDefMutations.mergeForm(base, viewForm(*up)).view?.components.orEmpty()
 
-/** Unit tests for [FormDefMutations] across form scalars, model, view, and translation trees. */
+/** Unit tests for [FormDefMutations] across form scalars, model, and view trees. */
 class FormDefMutationsTest {
 
   @Test
@@ -105,7 +98,6 @@ class FormDefMutationsTest {
         form_id = "f1",
         title = "Plot Visit",
         version = "1",
-        default_language = "en",
         sort_order = 3,
         model = ModelDef(metadata = RecordMetadata(instance_id = "uuid:1")),
         view = ViewDef(components = listOf(ctrl("q1"))),
@@ -122,7 +114,6 @@ class FormDefMutationsTest {
         form_id = "f1",
         title = "Initial",
         version = "1",
-        default_language = "en",
         sort_order = 4,
         custom_extensions = listOf(ext("old")),
       )
@@ -139,7 +130,6 @@ class FormDefMutationsTest {
           form_id = "f2",
           title = "Updated",
           version = "2",
-          default_language = "fr",
           sort_order = 9,
           custom_extensions = listOf(ext("new")),
           model = ModelDef(submission = SubmissionConfig(method = "POST")),
@@ -150,7 +140,6 @@ class FormDefMutationsTest {
     assertEquals("f2", full.form_id)
     assertEquals("Updated", full.title)
     assertEquals("2", full.version)
-    assertEquals("fr", full.default_language)
     assertEquals(9, full.sort_order)
     assertEquals(listOf(ext("new")), full.custom_extensions)
     assertEquals(SubmissionConfig(method = "POST"), full.model?.submission)
@@ -164,16 +153,13 @@ class FormDefMutationsTest {
         form_id = "f1",
         title = "Plot",
         version = "2",
-        default_language = "es",
         model = ModelDef(metadata = RecordMetadata(device_id = "d1")),
         view = ViewDef(components = listOf(ctrl("q1"))),
       )
 
-    val clearedScalars =
-      FormDefMutations.applyFormDelete(base, FormDef(title = "_", default_language = "_"))
+    val clearedScalars = FormDefMutations.applyFormDelete(base, FormDef(title = "_"))
     assertEquals("", clearedScalars.title)
     assertEquals("2", clearedScalars.version)
-    assertEquals("", clearedScalars.default_language)
     assertEquals(base.model, clearedScalars.model)
 
     val clearedTrees =
@@ -340,7 +326,7 @@ class FormDefMutationsTest {
   }
 
   @Test
-  fun applyModelDelete_actionsEntitiesMetadataSubmissionAndTranslations() {
+  fun applyModelDelete_actionsEntitiesMetadataAndSubmission() {
     val aKeep = ActionDef(type = ActionType.ACTION_SET_VALUE, target_field = "/data/keep")
     val eTrees =
       EntityDeclaration(
@@ -368,7 +354,6 @@ class FormDefMutationsTest {
           entities = listOf(EntityDeclaration(id = "e1", dataset = "plots"), eTrees),
           metadata = RecordMetadata(instance_id = "uuid:1"),
           submission = SubmissionConfig(action_url = "https://example.org/submit"),
-          translations = TranslationCatalog(listOf(LanguageTranslation(language = "en"))),
         )
       )
 
@@ -395,7 +380,6 @@ class FormDefMutationsTest {
             ),
           metadata = RecordMetadata(),
           submission = SubmissionConfig(),
-          translations = TranslationCatalog(),
         ),
       )
 
@@ -406,7 +390,6 @@ class FormDefMutationsTest {
     )
     assertNull(model.metadata)
     assertNull(model.submission)
-    assertNull(model.translations)
   }
 
   @Test
@@ -443,7 +426,6 @@ class FormDefMutationsTest {
             ActionDef(id = "act2", target_field = "/b2", sort_order = 3),
           ),
         entities = listOf(EntityDeclaration(id = "e1", dataset = "trees")),
-        translations = TranslationCatalog(listOf(LanguageTranslation(language = "en"))),
         metadata = RecordMetadata(device_id = "new"),
         submission = SubmissionConfig(method = "POST"),
         custom_extensions = listOf(ext("new")),
@@ -456,14 +438,13 @@ class FormDefMutationsTest {
     assertEquals(listOf("act3", "act1", "act2"), model.actions.map { it.id })
     assertEquals("/b2", model.actions.last().target_field)
     assertEquals("", model.entities.single().create_condition)
-    assertEquals(listOf("en"), model.translations?.languages?.map { it.language })
     assertEquals("new", model.metadata?.device_id)
     assertEquals("POST", model.submission?.method)
     assertEquals(listOf(ext("new")), model.custom_extensions)
   }
 }
 
-/** Unit tests for [FormDefMutations] view component and translation catalog masks. */
+/** Unit tests for [FormDefMutations] view component masks. */
 class FormDefViewMutationsTest {
 
   @Test
@@ -679,64 +660,6 @@ class FormDefViewMutationsTest {
         ctrl("m", sortOrder = 20),
       )
     assertEquals(listOf("a", "m", "z"), sorted.map { it.control?.field_ref })
-  }
-
-  @Test
-  fun translationCatalog_mergeAndDeleteLeafAndBranchAndSortOrder() {
-    val base =
-      TranslationCatalog(
-        listOf(
-          LanguageTranslation(
-            language = "en",
-            is_default = true,
-            sort_order = 2,
-            strings = mapOf("t" to str("T"), "h" to str("H")),
-          ),
-          LanguageTranslation(language = "fr", sort_order = 1, strings = mapOf("t" to str("Fr"))),
-        )
-      )
-    val merged =
-      FormDefMutations.mergeTranslationCatalog(
-        base,
-        TranslationCatalog(
-          listOf(
-            LanguageTranslation(language = "en", strings = mapOf("n" to str("N"))),
-            LanguageTranslation(
-              language = "es",
-              is_default = true,
-              sort_order = 3,
-              strings = mapOf("t" to str("Es")),
-            ),
-          )
-        ),
-      )
-
-    assertEquals(listOf("fr", "en", "es"), merged.languages.map { it.language })
-    val enMerged = merged.languages.single { it.language == "en" }
-    assertTrue(enMerged.is_default)
-    assertEquals(2, enMerged.sort_order)
-    assertEquals(setOf("t", "h", "n"), enMerged.strings.keys)
-
-    val deleted =
-      FormDefMutations.applyTranslationCatalogDelete(
-        merged,
-        TranslationCatalog(
-          listOf(
-            LanguageTranslation(language = "fr"),
-            LanguageTranslation(
-              language = "en",
-              is_default = true,
-              strings = mapOf("h" to LocalizedString()),
-            ),
-            LanguageTranslation(language = "unknown"),
-          )
-        ),
-      )
-
-    assertEquals(listOf("en", "es"), deleted.languages.map { it.language })
-    val enAfter = deleted.languages.single { it.language == "en" }
-    assertFalse(enAfter.is_default)
-    assertEquals(setOf("t", "n"), enAfter.strings.keys)
   }
 
   @Test

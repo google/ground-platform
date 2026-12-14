@@ -44,7 +44,6 @@ import org.openforis.collectone.web.domain.usecase.SimulatedCollaboratorAcceptan
 import org.openforis.collectone.web.domain.usecase.simulateAcceptInvite
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
-import org.openforis.collectone.web.ui.common.IsoLanguages
 
 class SurveyEditorTest {
 
@@ -291,69 +290,6 @@ class SurveyEditorTest {
     assertEquals(listOf(layers[2], layers[0], layers[1]), state.ui.mapLayers.map { it.key })
     assertEquals(tables, state.ui.dataTables.map { it.key })
     assertEquals(kinds, state.ui.datasets.map { it.kind })
-  }
-
-  @Test
-  fun isoLanguages_lookupAndSearch() {
-    assertTrue(IsoLanguages.all.size >= 7900)
-
-    // Lookup by 2-letter ISO 639-1 code
-    val english = IsoLanguages.findByCode("en")
-    assertNotNull(english)
-    assertEquals("eng", english.id)
-    assertEquals("en", english.part1)
-    assertEquals("English", english.name)
-    assertEquals("en", english.code)
-
-    // Lookup by 3-letter ISO 639-3 code
-    val swahili = IsoLanguages.findByCode("swa")
-    assertNotNull(swahili)
-    assertEquals("swa", swahili.id)
-    assertEquals("sw", swahili.part1)
-    assertEquals("sw", swahili.code)
-
-    // Case-insensitive lookup
-    assertEquals(english, IsoLanguages.findByCode("EN"))
-    assertEquals(english, IsoLanguages.findByCode("EnG"))
-
-    // Search functionality
-    val swahiliMatches = IsoLanguages.search("swahili")
-    assertTrue(
-      swahiliMatches.any { it.id == "swa" || it.name.contains("Swahili", ignoreCase = true) }
-    )
-
-    val spanishMatches = IsoLanguages.search("spa")
-    assertTrue(spanishMatches.any { it.id == "spa" })
-  }
-
-  @Test
-  fun languageSelection_addRemoveAndSetDefault() {
-    val state = surveyEditorViewModel()
-    assertEquals(listOf("en", "sw"), state.ui.details.supportedLanguages)
-    assertEquals("en", state.ui.details.defaultLanguage)
-
-    // Add a new supported language
-    state.addSupportedLanguage("fra")
-    assertEquals(listOf("en", "sw", "fra"), state.ui.details.supportedLanguages)
-    assertEquals("en", state.ui.details.defaultLanguage)
-
-    // Set new default language
-    state.setDefaultLanguage("sw")
-    assertEquals("sw", state.ui.details.defaultLanguage)
-
-    // Set default language to a language not yet in supported languages
-    state.setDefaultLanguage("deu")
-    assertEquals("deu", state.ui.details.defaultLanguage)
-    assertTrue(state.ui.details.supportedLanguages.contains("deu"))
-
-    // Remove the current default language; falls back to first remaining
-    state.removeSupportedLanguage("deu")
-    assertFalse(state.ui.details.supportedLanguages.contains("deu"))
-    assertEquals("en", state.ui.details.defaultLanguage)
-
-    // Adding existing language doesn't duplicate
-    state.addSupportedLanguage("en")
-    assertEquals(listOf("en", "sw", "fra"), state.ui.details.supportedLanguages)
   }
 
   @Test

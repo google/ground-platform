@@ -66,8 +66,6 @@
   <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
   <string name="forms_steps_count">Etapas (%1$d)</string>
   <string name="forms_close_form">Fechar formulário</string>
-  <!-- Content description of the icon in front of the form's language selector. -->
-  <string name="forms_language">Idioma</string>
   <!-- Button that goes back to the previous question. -->
   <string name="forms_back">Voltar</string>
   <!-- Button that moves on to the final review step. -->
@@ -86,9 +84,6 @@
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">Calculado</string>
   <string name="forms_badge_read_only">Somente leitura</string>
-  <!-- Toggle for the extra instructions written for enumerators (data collectors). -->
-  <string name="forms_hide_guidance">Ocultar orientações para o coletor</string>
-  <string name="forms_show_guidance">Mostrar orientações para o coletor</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
   <string name="forms_status_skipped">Pulada</string>
   <!-- Collapsed card summary of a question with no answer yet. -->

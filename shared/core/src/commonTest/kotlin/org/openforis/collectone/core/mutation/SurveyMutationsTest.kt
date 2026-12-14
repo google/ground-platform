@@ -22,10 +22,7 @@ import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
 import org.openforis.collectone.proto.forms.ModelDef
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
@@ -158,7 +155,7 @@ class SurveyMutationsTest {
   }
 
   @Test
-  fun formUpsert_upsertsBindingsAndMergesTranslations() {
+  fun formUpsert_upsertsBindings() {
     val base =
       SurveyDef(
         forms =
@@ -171,18 +168,7 @@ class SurveyMutationsTest {
                     listOf(
                       FieldBinding(field_path = "/data/a", required_expression = "true()"),
                       FieldBinding(field_path = "/data/b"),
-                    ),
-                  translations =
-                    TranslationCatalog(
-                      languages =
-                        listOf(
-                          LanguageTranslation(
-                            language = "en",
-                            is_default = true,
-                            strings = mapOf("a" to LocalizedString(value_ = "A")),
-                          )
-                        )
-                    ),
+                    )
                 ),
             )
           )
@@ -194,20 +180,7 @@ class SurveyMutationsTest {
             FormDef(
               form_id = "f1",
               model =
-                ModelDef(
-                  bindings = listOf(FieldBinding(field_path = "/data/a", read_only = true)),
-                  translations =
-                    TranslationCatalog(
-                      languages =
-                        listOf(
-                          LanguageTranslation(
-                            language = "en",
-                            strings = mapOf("b" to LocalizedString(value_ = "B")),
-                          ),
-                          LanguageTranslation(language = "fr"),
-                        )
-                    ),
-                ),
+                ModelDef(bindings = listOf(FieldBinding(field_path = "/data/a", read_only = true))),
             )
           )
       )
@@ -222,10 +195,6 @@ class SurveyMutationsTest {
       ),
       model.bindings,
     )
-    val english = model.translations!!.languages.single { it.language == "en" }
-    assertEquals(setOf("a", "b"), english.strings.keys)
-    assertEquals(true, english.is_default)
-    assertEquals(listOf("en", "fr"), model.translations.languages.map { it.language })
   }
 
   @Test

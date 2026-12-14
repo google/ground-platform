@@ -1,6 +1,5 @@
 form_id: "say \"hi\" \\ back\nslash\ttab ünïcødé 🌳"
 version: "v1"
-default_language: "en"
 model {
   primary_instance {
     record_schema {
@@ -42,30 +41,6 @@ model {
     preload: PRELOAD_UID
   }
   bindings {
-  }
-  translations {
-    languages {
-      language: "fr"
-      strings {
-        key: "b"
-        value {
-          value: "B"
-        }
-      }
-      strings {
-        key: "a"
-        value {
-        }
-      }
-      strings {
-        key: "c"
-        value {
-          media {
-            image_uri: "x.png"
-          }
-        }
-      }
-    }
   }
   actions {
     events: EVENT_VALUE_CHANGED

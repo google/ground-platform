@@ -71,44 +71,38 @@ internal object EditorXFormsModel {
   }
 
   /** The secondary instances holding the choice lists of [choiceInstances]. */
-  internal fun choiceListInstances(
-    choiceInstances: List<EditorQuestion>,
-    hasMultiLanguageTranslations: Boolean,
-  ): List<SecondaryInstance> = buildList {
-    choiceInstances.forEach { question ->
-      val requiresItext =
-        EditorXFormsItext.choicesRequireItext(question, hasMultiLanguageTranslations)
-      val listName = EditorXFormsGenerator.choiceListName(question)
-      val rows =
-        question.choices.mapIndexed { index, choice ->
-          val cols = buildMap {
-            put("name", choice.value)
-            if (requiresItext) {
-              put("itextId", EditorXFormsItext.choiceTextId(listName, index))
-            } else {
+  internal fun choiceListInstances(choiceInstances: List<EditorQuestion>): List<SecondaryInstance> =
+    buildList {
+      choiceInstances.forEach { question ->
+        val listName = EditorXFormsGenerator.choiceListName(question)
+        val rows =
+          question.choices.map { choice ->
+            val cols = buildMap {
+              put("name", choice.value)
               put("label", choice.label)
-            }
-            choice.colorHex?.let { color -> put(EditorXFormsGenerator.CHOICE_COLOR_COLUMN, color) }
-            choice.image?.let { img ->
-              val imageUri =
-                "jr://images/${EditorXFormsGenerator.choiceImageFileName(question, choice)}"
-              if (ChoiceImages.lookup(imageUri) != ChoiceImageMedia(img.mimeType, img.base64)) {
+              choice.colorHex?.let { color ->
+                put(EditorXFormsGenerator.CHOICE_COLOR_COLUMN, color)
+              }
+              choice.image?.let { img ->
+                val imageUri =
+                  "jr://images/${EditorXFormsGenerator.choiceImageFileName(question, choice)}"
+                val isBuiltIn =
+                  ChoiceImages.lookup(imageUri) == ChoiceImageMedia(img.mimeType, img.base64)
                 put(
                   EditorXFormsGenerator.CHOICE_IMAGE_COLUMN,
-                  ChoiceImages.encodeDataUri(img.mimeType, img.base64),
+                  if (isBuiltIn) imageUri else ChoiceImages.encodeDataUri(img.mimeType, img.base64),
                 )
               }
+              choice.code?.let { code -> put(EditorXFormsGenerator.CHOICE_CODE_COLUMN, code) }
+              if (choice.parentValue.isNotBlank()) {
+                put("parent_value", choice.parentValue)
+              }
             }
-            choice.code?.let { code -> put(EditorXFormsGenerator.CHOICE_CODE_COLUMN, code) }
-            if (choice.parentValue.isNotBlank()) {
-              put("parent_value", choice.parentValue)
-            }
+            secondaryInstanceRow(cols)
           }
-          secondaryInstanceRow(cols)
-        }
-      add(SecondaryInstance(id = listName, rows = rows))
+        add(SecondaryInstance(id = listName, rows = rows))
+      }
     }
-  }
 
   /** The binds of [form]'s questions, and of [entity]. */
   internal fun modelBindings(form: EditorForm, entity: XFormsEntityPlan?): List<FieldBinding> =

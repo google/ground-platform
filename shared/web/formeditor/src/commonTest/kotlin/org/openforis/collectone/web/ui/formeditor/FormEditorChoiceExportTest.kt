@@ -109,25 +109,22 @@ class FormEditorChoiceExportTest {
   }
 
   @Test
-  fun xforms_choiceImagesUseItextIdLikePyxform() {
+  fun xforms_choiceImagesTravelInTheChoiceList() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     state.choices.setChoiceImage("q3", 0, EditorChoiceImage("image/jpeg", "/9j/4AAQ"))
     val xml = state.ui.xformsXml
 
-    assertTrue("<itextId>has_shade_trees-0</itextId>" in xml)
-    assertTrue("<itextId>has_shade_trees-1</itextId>" in xml)
-    assertTrue("""<text id="has_shade_trees-0">""" in xml)
-    assertTrue("""<value form="image">jr://images/has_shade_trees-yes.jpg</value>""" in xml)
-    assertTrue("""<label ref="jr:itext(itextId)"/>""" in xml)
-    assertFalse("<label>Yes</label>" in xml)
+    assertTrue("<collectone_image>data:image/jpeg;base64,/9j/4AAQ</collectone_image>" in xml)
+    assertTrue("<label>Yes</label>" in xml)
+    assertTrue("""<label ref="label"/>""" in xml)
 
     state.preview.startPreview()
     assertNull(state.preview.uiState.value.previewError)
     val options =
       shadeTreeStep(assertNotNull(state.preview.previewController.value)).control.options
     assertEquals(listOf("Yes", "No"), options.map { it.label.text })
-    assertEquals("jr://images/has_shade_trees-yes.jpg", options[0].label.media?.image_uri)
-    assertNull(options[1].label.media?.image_uri?.takeIf { it.isNotEmpty() })
+    assertEquals("data:image/jpeg;base64,/9j/4AAQ", options[0].properties["collectone_image"])
+    assertNull(options[1].properties["collectone_image"])
   }
 
   @Test

@@ -127,7 +127,6 @@ class XPathFunctionTablesTest {
         "selected",
         "selected-at",
         "count-selected",
-        "jr:itext",
         "jr:choice-name",
         "area",
         "distance",

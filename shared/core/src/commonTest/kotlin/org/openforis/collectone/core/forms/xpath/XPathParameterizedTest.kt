@@ -81,7 +81,6 @@ private val FIXTURE_RECORD =
 private val FIXTURE_FORM_DEF =
   buildTestFormDef(
     formId = "household",
-    defaultLanguage = "English",
     secondaryInstances =
       listOf(
         SecondaryInstance(
@@ -131,28 +130,15 @@ private val FIXTURE_FORM_DEF =
             ),
         ),
       ),
-    translations =
-      mapOf(
-        "English" to
-          mapOf("welcome_msg" to "Welcome to Collect One", "cocoa_label" to "Cacao Tree"),
-        "French" to
-          mapOf("welcome_msg" to "Bienvenue sur Collect One", "cocoa_label" to "Cacaoyer"),
-      ),
     choicesByFieldRef =
-      mapOf(
-        "/household/crops" to listOf("coffee" to "Arabica Coffee", "cocoa" to "itext:cocoa_label")
-      ),
+      mapOf("/household/crops" to listOf("coffee" to "Arabica Coffee", "cocoa" to "Cacao Tree")),
   )
 
-private fun createXPathEvaluationContext(
-  contextPath: String? = null,
-  activeLanguage: String? = "English",
-): EvaluationContext =
+private fun createXPathEvaluationContext(contextPath: String? = null): EvaluationContext =
   EvaluationContext.fromRecordInstance(
     recordInstance = FIXTURE_RECORD,
     formDef = FIXTURE_FORM_DEF,
     contextPath = contextPath,
-    activeLanguage = activeLanguage,
     // Fixed clock: 2026-09-17T00:00:00Z
     clockEpochMillis = { 1789603200000L },
     randomSeed = 12345L,
@@ -590,7 +576,7 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     ),
 
     // =========================================================================
-    // 9. Multi-Select (ValueList), Translations (jr:itext) & jr:choice-name
+    // 9. Multi-Select (ValueList) & jr:choice-name
     // =========================================================================
     ParameterizedCase(
       name = "selected() on native ValueList multi-select field",
@@ -608,22 +594,9 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
       expectedNumber = 2.0,
     ),
     ParameterizedCase(
-      name = "jr:itext() lookup in default English language",
-      expression = "jr:itext('welcome_msg')",
-      activeLanguage = "English",
-      expectedString = "Welcome to Collect One",
-    ),
-    ParameterizedCase(
-      name = "jr:itext() lookup in French translation catalog",
-      expression = "jr:itext('welcome_msg')",
-      activeLanguage = "French",
-      expectedString = "Bienvenue sur Collect One",
-    ),
-    ParameterizedCase(
-      name = "jr:choice-name() resolves localized itext choice label",
+      name = "jr:choice-name() resolves the choice label",
       expression = "jr:choice-name('cocoa', '/household/crops')",
-      activeLanguage = "French",
-      expectedString = "Cacaoyer",
+      expectedString = "Cacao Tree",
     ),
 
     // =========================================================================
@@ -794,7 +767,6 @@ class XPathParameterizedTest {
     val name: String,
     val expression: String,
     val contextPath: String? = null,
-    val activeLanguage: String? = "English",
     val expectedBoolean: Boolean? = null,
     val expectedNumber: Double? = null,
     val expectedString: String? = null,
@@ -808,20 +780,14 @@ class XPathParameterizedTest {
     val ALL_CASES: List<ParameterizedCase>
       get() = XPATH_PARAMETERIZED_CASES
 
-    fun createEvaluationContext(
-      contextPath: String? = null,
-      activeLanguage: String? = "English",
-    ): EvaluationContext = createXPathEvaluationContext(contextPath, activeLanguage)
+    fun createEvaluationContext(contextPath: String? = null): EvaluationContext =
+      createXPathEvaluationContext(contextPath)
   }
 
   @Test
   fun testAllParameterizedUseCasesAndEdgeCases() {
     for (case in ALL_CASES) {
-      val context =
-        createEvaluationContext(
-          contextPath = case.contextPath,
-          activeLanguage = case.activeLanguage,
-        )
+      val context = createEvaluationContext(contextPath = case.contextPath)
       val compiled = XPathEngine.compile(case.expression)
       val result = compiled.evaluate(context)
 

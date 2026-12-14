@@ -97,8 +97,8 @@ enum class GeometryCapture(val appearance: String) {
 /**
  * A single `<item>` of a `select1` / `select` question.
  *
- * @property image optional picture shown next to the label; exported as an XForms itext `image`
- *   form (XLSForm `media::image` column).
+ * @property image optional picture shown next to the label; exported in the `collectone_image`
+ *   column of the question's choice list.
  * @property colorHex optional `#RRGGBB` display color. Specific to Collect One, so it is never
  *   written to XForms.
  * @property code code-list value of the question's linked concept that this choice stands for (e.g.
@@ -111,36 +111,8 @@ data class EditorChoice(
   val image: EditorChoiceImage? = null,
   val colorHex: String? = null,
   val code: String? = null,
-  /** Translations of [label] keyed by language code (excluding the survey's default language). */
-  val labelTranslations: Map<String, String> = emptyMap(),
   val parentValue: String = "",
-) {
-  /**
-   * Returns the raw label authored for [language], or [label] when [language] is blank or matches
-   * [defaultLanguage].
-   */
-  fun labelIn(language: String, defaultLanguage: String = "default"): String =
-    if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      label
-    } else {
-      lookupEditorTranslation(labelTranslations, language).orEmpty()
-    }
-
-  /**
-   * Returns the label to display in [language], falling back to the default [label] when no
-   * translation has been entered yet.
-   */
-  fun displayLabel(language: String, defaultLanguage: String = "default"): String =
-    labelIn(language, defaultLanguage).ifBlank { label }
-
-  /** Returns a copy with the label for [language] set to [value]. */
-  fun withLabelIn(language: String, defaultLanguage: String, value: String): EditorChoice =
-    if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      copy(label = value)
-    } else {
-      copy(labelTranslations = updateEditorTranslationMap(labelTranslations, language, value))
-    }
-}
+)
 
 /**
  * An attribute of a question's XForms `<bind>` in a namespace the editor doesn't model (another
@@ -275,39 +247,6 @@ enum class ChoiceSource {
 
   val isDataset: Boolean
     get() = this != MANUAL
-}
-
-internal fun isDefaultEditorLanguage(language: String, defaultLanguage: String): Boolean =
-  language.isBlank() ||
-    language.equals("default", ignoreCase = true) ||
-    (defaultLanguage.isNotBlank() && language.equals(defaultLanguage, ignoreCase = true))
-
-internal fun lookupEditorTranslation(map: Map<String, String>, language: String): String? {
-  if (map.isEmpty() || language.isBlank()) return null
-  map[language]?.let {
-    return it
-  }
-  map.entries
-    .firstOrNull { it.key.equals(language, ignoreCase = true) }
-    ?.value
-    ?.let {
-      return it
-    }
-  val base = language.substringBefore('-').substringBefore('_').lowercase()
-  return map.entries
-    .firstOrNull { it.key.substringBefore('-').substringBefore('_').lowercase() == base }
-    ?.value
-}
-
-internal fun updateEditorTranslationMap(
-  map: Map<String, String>,
-  language: String,
-  value: String,
-): Map<String, String> {
-  val key = language.trim()
-  if (key.isEmpty()) return map
-  val filtered = map.filterKeys { !it.equals(key, ignoreCase = true) }
-  return if (value.isEmpty()) filtered else filtered + (key to value)
 }
 
 /** How control can move from one screen to another. */

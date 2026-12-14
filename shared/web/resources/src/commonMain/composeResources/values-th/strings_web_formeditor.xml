@@ -51,12 +51,8 @@
   <string name="formeditor_form_settings">การตั้งค่าแบบฟอร์ม</string>
   <!-- Field label for a question or choice label. -->
   <string name="formeditor_label">ป้ายกำกับ</string>
-  <!-- Field label for a question or choice label in a non-default language. %1$s: language name. -->
-  <string name="formeditor_label_in_language">ป้ายกำกับ (%1$s)</string>
   <!-- Short question number badge. %1$d: question number (Q1, Q2, …). -->
   <string name="formeditor_question_number_badge">ข้อ %1$d</string>
-  <!-- Language menu entry for the survey's default language. %1$s: language name. -->
-  <string name="formeditor_language_default">%1$s • ค่าเริ่มต้น</string>
   <!-- Title of the form preview window. %1$s: form title. -->
   <string name="formeditor_preview_title">ตัวอย่าง • %1$s</string>
 
@@ -88,9 +84,6 @@
   <string name="formeditor_more_options">ตัวเลือกเพิ่มเติม</string>
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">ดาวน์โหลด XForms XML</string>
-  <!-- Menu item that opens the save-as-template dialog. -->
-  <!-- Screen reader description of the language selector. %1$s: active language name. -->
-  <string name="formeditor_form_language_description">ภาษาของแบบฟอร์ม: %1$s</string>
   <!-- Flow summary for the mobile preview. %1$s: screen count (e.g. "5 screens"); %2$s: path count (e.g. "3 potential paths"). -->
   <string name="formeditor_flow_summary_mobile">%1$s • %2$s</string>
   <!-- Number of question screens in the mobile flow. -->
@@ -178,14 +171,11 @@
   <string name="formeditor_question_type">ประเภทคำถาม</string>
   <!-- Field label for a question's optional hint text. -->
   <string name="formeditor_hint_optional">คำแนะนำ (ไม่บังคับ)</string>
-  <!-- Field label for a question's optional hint in a non-default language. %1$s: language name. -->
-  <string name="formeditor_hint_in_language_optional">คำแนะนำ (%1$s, ไม่บังคับ)</string>
   <!-- Toggle: the question must be answered. -->
   <string name="formeditor_required">จำเป็นต้องระบุ</string>
   <!-- Explains why a note (read-only) question can't be made required. -->
   <string name="formeditor_notes_cant_be_required">ไม่สามารถตั้งหมายเหตุเป็นข้อบังคับได้</string>
   <string name="formeditor_required_description">ผู้เก็บข้อมูลต้องตอบก่อนดำเนินการต่อ</string>
-
 
   <!-- Number question settings. -->
   <string name="formeditor_decimal_places">ตำแหน่งทศนิยม</string>
@@ -354,8 +344,6 @@
   <!-- Flow preview side panel. -->
   <string name="formeditor_flow_preview">ตัวอย่างลำดับขั้นตอน</string>
   <string name="formeditor_close_preview">ปิดตัวอย่าง</string>
-  <!-- Field label: language used in the preview. -->
-  <string name="formeditor_language">ภาษา</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">ไม่สามารถโหลด XForms ที่สร้างขึ้นได้:\n%1$s</string>
   <string name="formeditor_preview_mobile_description">หน้าจออัปเดตทันทีขณะที่คุณตอบ: คำถามแบบมีเงื่อนไขจะแสดงหรือซ่อนตามตรรกะการแสดงผล</string>
@@ -379,12 +367,8 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">ชื่อแบบฟอร์ม</string>
-  <!-- Field label for the form title translated to another language. %1$s: language name. -->
-  <string name="formeditor_form_title_in_language">ชื่อแบบฟอร์ม (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">ป้ายกำกับปุ่ม</string>
-  <!-- %1$s: language name. -->
-  <string name="formeditor_button_label_in_language">ป้ายกำกับปุ่ม (%1$s)</string>
   <string name="formeditor_button_label_help">แสดงบนปุ่มที่ใช้เริ่มเก็บข้อมูลด้วยแบบฟอร์มนี้ ค่าเริ่มต้นคือชื่อแบบฟอร์ม</string>
   <string name="formeditor_form_no_questions_yet">แบบฟอร์มนี้ยังไม่มีคำถาม ใช้ “+” บนพื้นที่ทำงานเพื่อเพิ่มคำถาม</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -534,8 +518,6 @@
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">ข้อความหมายเหตุ</string>
-  <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
-  <string name="formeditor_note_text_in_language">ข้อความหมายเหตุ (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
   <!-- %1$s: question label. %2$s: organization name. -->
   <!-- %1$s: question label. Used when the organization name is unknown. -->

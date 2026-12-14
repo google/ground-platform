@@ -186,7 +186,7 @@ class XFormsDataDrivenRoundTripTest {
           },
         ),
         FormRoundTripCase(
-          name = "2. Multi-Lingual Health & Nutrition Survey Form",
+          name = "2. Health & Nutrition Survey Form",
           inputXml =
             """
             <?xml version="1.0" encoding="UTF-8"?>
@@ -194,28 +194,6 @@ class XFormsDataDrivenRoundTripTest {
               <h:head>
                 <h:title>Child Health Survey</h:title>
                 <model>
-                  <itext>
-                    <translation lang="English" default="true()">
-                      <text id="child_name:label">
-                        <value>Child's Given Name</value>
-                        <value form="short">Name</value>
-                      </text>
-                      <text id="symptoms:label">
-                        <value>Observed Symptoms</value>
-                        <value form="guidance">Select all symptoms reported in the past 7 days</value>
-                        <value form="image">jr://images/symptom_chart.png</value>
-                      </text>
-                    </translation>
-                    <translation lang="French">
-                      <text id="child_name:label">
-                        <value>Prénom de l'enfant</value>
-                        <value form="short">Prénom</value>
-                      </text>
-                      <text id="symptoms:label">
-                        <value>Symptômes observés</value>
-                      </text>
-                    </translation>
-                  </itext>
                   <instance>
                     <data id="child_health_v2" version="2.1">
                       <meta>
@@ -234,10 +212,10 @@ class XFormsDataDrivenRoundTripTest {
               </h:head>
               <h:body>
                 <input ref="/data/child_name">
-                  <label ref="jr:itext('child_name:label')"/>
+                  <label>Child's Given Name</label>
                 </input>
                 <select ref="/data/symptoms">
-                  <label ref="jr:itext('symptoms:label')"/>
+                  <label>Observed Symptoms</label>
                   <item>
                     <label>Fever</label>
                     <value>fever</value>
@@ -260,7 +238,6 @@ class XFormsDataDrivenRoundTripTest {
               .trimIndent(),
           verify = { form ->
             assertEquals("child_health_v2", form.form_id)
-            assertEquals(2, form.model?.translations?.languages?.size)
             val summaryControl = form.view?.components?.get(2)?.control
             assertNotNull(summaryControl)
             assertEquals(1, summaryControl.label?.outputs?.size)

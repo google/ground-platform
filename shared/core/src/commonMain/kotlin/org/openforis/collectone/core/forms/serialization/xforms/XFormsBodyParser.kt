@@ -351,14 +351,6 @@ internal object XFormsBodyParser {
   }
 
   private fun parseLabelDef(labelEl: XmlElement): LabelDef {
-    val refAttr = labelEl.attr("ref") ?: ""
-    val textId =
-      if (refAttr.startsWith("jr:itext(")) {
-        refAttr.substringAfter("jr:itext(").substringBeforeLast(")").trim('\'', '"', ' ')
-      } else {
-        ""
-      }
-
     val outputs = mutableListOf<OutputFragment>()
     val textBuilder = StringBuilder()
 
@@ -378,7 +370,7 @@ internal object XFormsBodyParser {
       }
     }
 
-    return LabelDef(text = textBuilder.toString().trim(), text_id = textId, outputs = outputs)
+    return LabelDef(text = textBuilder.toString().trim(), outputs = outputs)
   }
 
   private fun parseIntentString(intentStr: String): IntentConfig {

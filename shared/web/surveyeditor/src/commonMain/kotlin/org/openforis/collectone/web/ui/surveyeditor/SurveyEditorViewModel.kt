@@ -47,7 +47,6 @@ import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
-import org.openforis.collectone.web.ui.formeditor.FormLanguageContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
@@ -109,18 +108,11 @@ class SurveyEditorViewModel(
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())
 
-  private val languageContext =
-    uiState
-      .map { it.context.languages }
-      .distinctUntilChanged()
-      .stateIn(scope, SharingStarted.Eagerly, FormLanguageContext())
-
   private val formEditors =
     SurveyFormEditors(scope) { formKey, formScope ->
       FormEditorViewModels.create(
         formKey = formKey,
         draftEditing = draftEditing,
-        languageFlow = languageContext,
         createDatasetForChoiceQuestion = { qIdx, kind ->
           draftEditing.editForFormWith(formKey, defaultNames.value) {
             createDatasetForChoiceQuestion(formKey, qIdx, kind)

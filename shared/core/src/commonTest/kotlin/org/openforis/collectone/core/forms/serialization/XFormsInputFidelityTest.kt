@@ -151,7 +151,7 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
             """~ /h:html/h:head/model/instance/data[id=hh_registration] child order: [meta, respondent_name, household_members, registration_date] -> [respondent_name, household_members, registration_date, meta]""",
           )
       ),
-    "2. Multi-Lingual Health & Nutrition Survey Form" to
+    "2. Health & Nutrition Survey Form" to
       AcceptedDifferences(
         equivalent =
           listOf(
@@ -162,8 +162,6 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
             // A select is typed by its body control, and the ODK XForms spec ("Data Types") has no
             // select bind type, so the bind is written as a string. Parsing the output restores it.
             """~ /h:html/h:head/model/bind[nodeset=/data/symptoms]/@type: "select" -> "string"""",
-            // The children of <model> are written in a fixed order; their order carries no meaning.
-            """~ /h:html/h:head/model child order: [itext, instance, bind[nodeset=/data/meta/instanceID], bind[nodeset=/data/child_name], bind[nodeset=/data/symptoms], bind[nodeset=/data/summary_note]] -> [instance, itext, bind[nodeset=/data/meta/instanceID], bind[nodeset=/data/child_name], bind[nodeset=/data/symptoms], bind[nodeset=/data/summary_note]]""",
           )
       ),
     "3. Cascading Choice & Dynamic Itemset Form with Randomization & Rank" to
@@ -241,23 +239,9 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
       ),
     "7. Constructs ProtoForms Does Not Model" to
       AcceptedDifferences(
-        equivalent =
-          listOf(
-            // The children of <model> are written in a fixed order; their order carries no meaning.
-            """~ /h:html/h:head/model child order: [itext, instance, bind[nodeset=/data/asset_code], bind[nodeset=/data/access_pin], bind[nodeset=/data/asset_photo]] -> [instance, itext, bind[nodeset=/data/asset_code], bind[nodeset=/data/access_pin], bind[nodeset=/data/asset_photo]]"""
-          ),
+        equivalent = emptyList(),
         knownLosses =
           listOf(
-            // Requires a `.proto` field on `LocalizedString` (e.g. `map<string, string>
-            // extra_forms`); only the default form and `short`, `guidance`, `image`, `big-image`,
-            // `audio`, and `video` are modeled in `translation.proto`.
-            KnownLoss(
-              name = "itext-value-unknown-form",
-              differences =
-                listOf(
-                  """- /h:html/h:head/model/itext/translation[lang=English]/text[id=asset_code:label]/value[form=markdown]"""
-                ),
-            ),
             // Requires a `.proto` schema addition (`DataType.TYPE_BARCODE` in `types.proto` or a
             // raw type field on `FieldBinding`); `barcode` currently maps to `TYPE_STRING`.
             KnownLoss(
@@ -266,7 +250,7 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
                 listOf(
                   """~ /h:html/h:head/model/bind[nodeset=/data/asset_code]/@type: "barcode" -> "string""""
                 ),
-            ),
+            )
           ),
       ),
   )
@@ -300,15 +284,11 @@ private val RECORD_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
 /**
  * A form exercising constructs beyond core modeled ProtoForms types, so that preserved extensions
  * are verified and any remaining loss is recorded in [FORM_ACCEPTED_DIFFERENCES] instead of going
- * unseen: a non-default `odk:xforms-version` (preserved via `ModelDef.xforms_version`), an itext
- * `<value>` with an unknown `form`, an unprefixed unknown `<bind>` attribute (`saveIncomplete`,
- * preserved via `FieldBinding.foreign_attributes`), the `barcode` bind type, an unknown control
- * attribute (`rows="3"`, preserved via `ControlDef.foreign_attributes`), and an unmodeled body
- * element (`<secret>`, a W3C XForms 1.0 form control preserved via `ViewComponent.raw_element`).
- *
- * The translation is marked `default="true()"` on purpose. Without it the serializer adds the
- * attribute, and the second parse then differs from the first (`is_default`), which fails the
- * stability test.
+ * unseen: a non-default `odk:xforms-version` (preserved via `ModelDef.xforms_version`), an
+ * unprefixed unknown `<bind>` attribute (`saveIncomplete`, preserved via
+ * `FieldBinding.foreign_attributes`), the `barcode` bind type, an unknown control attribute
+ * (`rows="3"`, preserved via `ControlDef.foreign_attributes`), and an unmodeled body element
+ * (`<secret>`, a W3C XForms 1.0 form control preserved via `ViewComponent.raw_element`).
  */
 internal val UNMODELED_CONSTRUCTS_FORM_XML =
   """
@@ -317,14 +297,6 @@ internal val UNMODELED_CONSTRUCTS_FORM_XML =
     <h:head>
       <h:title>Asset Check</h:title>
       <model odk:xforms-version="1.2.0">
-        <itext>
-          <translation lang="English" default="true()">
-            <text id="asset_code:label">
-              <value>Asset code</value>
-              <value form="markdown">**Asset** code</value>
-            </text>
-          </translation>
-        </itext>
         <instance>
           <data id="asset_check" version="1">
             <asset_code/>
@@ -339,7 +311,7 @@ internal val UNMODELED_CONSTRUCTS_FORM_XML =
     </h:head>
     <h:body>
       <input ref="/data/asset_code" rows="3">
-        <label ref="jr:itext('asset_code:label')"/>
+        <label>Asset code</label>
       </input>
       <secret ref="/data/access_pin">
         <label>Access PIN</label>

@@ -46,7 +46,6 @@ internal class FieldStateEvaluator(
 ) {
 
   private val compiled = pass.compiled
-  private val activeLanguage = pass.activeLanguage
 
   /** Any RangeConfig from ViewDef controls, by relative path. */
   private val rangeConfigsByRelPath = collectRangeConfigs()
@@ -165,14 +164,7 @@ internal class FieldStateEvaluator(
     val binding = compiledBinding?.binding
     val isEmpty = RecordMutator.isFieldValueEmpty(value)
     if (isRequired && isEmpty) {
-      val msg =
-        resolveBindingMessage(
-          rawMessage = binding?.required_message ?: "",
-          defaultMessage = "This field is required.",
-          relPath = relPath,
-          messageTypeSuffix = "requiredMsg",
-          evalContext = nodeCtx,
-        )
+      val msg = binding?.required_message.orEmpty().trim().ifEmpty { "This field is required." }
       add(ValidationError(canonicalPath, ValidationErrorKind.REQUIRED_MISSING, msg))
     }
 
@@ -180,13 +172,9 @@ internal class FieldStateEvaluator(
     val constraintExpr = compiledBinding?.constraintExpr
     if (!isEmpty && constraintExpr != null && !constraintExpr.evaluateBoolean(nodeCtx)) {
       val msg =
-        resolveBindingMessage(
-          rawMessage = binding?.constraint_message ?: "",
-          defaultMessage = "Value violates constraint: ${binding?.constraint_expression}",
-          relPath = relPath,
-          messageTypeSuffix = "constraintMsg",
-          evalContext = nodeCtx,
-        )
+        binding?.constraint_message.orEmpty().trim().ifEmpty {
+          "Value violates constraint: ${binding?.constraint_expression}"
+        }
       add(ValidationError(canonicalPath, ValidationErrorKind.CONSTRAINT_VIOLATED, msg))
     }
 
@@ -202,45 +190,6 @@ internal class FieldStateEvaluator(
           )
         )
       }
-    }
-  }
-
-  private fun resolveBindingMessage(
-    rawMessage: String,
-    defaultMessage: String,
-    relPath: String,
-    messageTypeSuffix: String,
-    evalContext: EvaluationContext,
-  ): String {
-    val trimmed = rawMessage.trim()
-    val catalog = compiled.formDef.model?.translations
-    if (trimmed.isEmpty()) {
-      return lookupDefaultBindingMessage(catalog, relPath, messageTypeSuffix) ?: defaultMessage
-    }
-    val evaluatedItext =
-      if (trimmed.startsWith("jr:itext(")) {
-        compiled.compileExpression(trimmed)?.evaluateString(evalContext)?.takeIf { it.isNotEmpty() }
-      } else null
-    return evaluatedItext
-      ?: lookupLocalizedString(catalog, activeLanguage, trimmed)?.value_?.takeIf { it.isNotEmpty() }
-      ?: trimmed
-  }
-
-  private fun lookupDefaultBindingMessage(
-    catalog: org.openforis.collectone.proto.forms.TranslationCatalog?,
-    relPath: String,
-    messageTypeSuffix: String,
-  ): String? {
-    if (catalog == null || relPath.isEmpty()) return null
-    val candidates =
-      listOf(
-        "/${compiled.rootName}/$relPath:jr:$messageTypeSuffix",
-        "/${compiled.rootName}/$relPath:$messageTypeSuffix",
-        "$relPath:jr:$messageTypeSuffix",
-        "$relPath:$messageTypeSuffix",
-      )
-    return candidates.firstNotNullOfOrNull { candidate ->
-      lookupLocalizedString(catalog, activeLanguage, candidate)?.value_?.takeIf { it.isNotEmpty() }
     }
   }
 

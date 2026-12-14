@@ -174,23 +174,12 @@ class ChoiceEditsTest {
   }
 
   @Test
-  fun withLabel_defaultLanguage_valueFollowsTheLabelUntilItWasCustomized() {
+  fun withLabel_valueFollowsTheLabelUntilItWasCustomized() {
     assertEquals(
       EditorChoice("yes_many", "Yes, many"),
-      EditorChoice("yes", "Yes").withLabel("Yes, many", "EN", "en"),
+      EditorChoice("yes", "Yes").withLabel("Yes, many"),
     )
-    assertEquals(
-      EditorChoice("n", "Never"),
-      EditorChoice("n", "No way").withLabel("Never", "en", "en"),
-    )
-  }
-
-  @Test
-  fun withLabel_otherLanguage_onlySetsTheTranslation() {
-    assertEquals(
-      EditorChoice("yes", "Yes", labelTranslations = mapOf("es" to "Sí")),
-      EditorChoice("yes", "Yes").withLabel("Sí", "es", "en"),
-    )
+    assertEquals(EditorChoice("n", "Never"), EditorChoice("n", "No way").withLabel("Never"))
   }
 
   @Test

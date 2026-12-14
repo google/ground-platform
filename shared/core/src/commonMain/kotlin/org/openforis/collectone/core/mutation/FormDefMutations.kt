@@ -28,21 +28,19 @@ import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RawXmlElement
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
 /**
- * Delete masks and upserts of one `FormDef` inside a survey (its model and view trees) and of
- * translation catalogs, with the mask semantics described in `KeyedListMasks.kt`. View components
- * are keyed by ID or field reference.
+ * Delete masks and upserts of one `FormDef` inside a survey (its model and view trees), with the
+ * mask semantics described in `KeyedListMasks.kt`. View components are keyed by ID or field
+ * reference.
  */
 internal object FormDefMutations {
   fun applyFormDelete(base: FormDef, del: FormDef): FormDef {
     var f = base
     if (del.title.isNotEmpty()) f = f.copy(title = "")
     if (del.version.isNotEmpty()) f = f.copy(version = "")
-    if (del.default_language.isNotEmpty()) f = f.copy(default_language = "")
     if (del.model != null) {
       f =
         if (del.model == ModelDef()) f.copy(model = null)
@@ -61,7 +59,6 @@ internal object FormDefMutations {
     if (up.form_id.isNotEmpty()) f = f.copy(form_id = up.form_id)
     if (up.title.isNotEmpty()) f = f.copy(title = up.title)
     if (up.version.isNotEmpty()) f = f.copy(version = up.version)
-    if (up.default_language.isNotEmpty()) f = f.copy(default_language = up.default_language)
     if (up.sort_order != 0) f = f.copy(sort_order = up.sort_order)
     if (up.custom_extensions.isNotEmpty()) f = f.copy(custom_extensions = up.custom_extensions)
     if (up.model != null) {
@@ -105,15 +102,6 @@ internal object FormDefMutations {
               applyBranchDelete = ::applyBindingDelete,
             )
         )
-    }
-    if (del.translations != null) {
-      m =
-        if (del.translations.languages.isEmpty()) m.copy(translations = null)
-        else
-          m.copy(
-            translations =
-              m.translations?.let { applyTranslationCatalogDelete(it, del.translations) }
-          )
     }
     if (del.actions.isNotEmpty()) {
       m =
@@ -288,13 +276,6 @@ internal object FormDefMutations {
               keyOf = MutationKeys::bindingKey,
               mergeItem = { _, u -> u },
             )
-        )
-    }
-    if (up.translations != null) {
-      m =
-        m.copy(
-          translations =
-            m.translations?.let { mergeTranslationCatalog(it, up.translations) } ?: up.translations
         )
     }
     if (up.actions.isNotEmpty()) {
@@ -494,43 +475,4 @@ internal object FormDefMutations {
     }
     return c
   }
-
-  fun applyTranslationCatalogDelete(
-    base: TranslationCatalog,
-    del: TranslationCatalog,
-  ): TranslationCatalog =
-    base.copy(
-      languages =
-        base.languages.applyKeyedDelete(
-          deleteItems = del.languages,
-          keyOf = { it.language },
-          isLeaf = { it.strings.isEmpty() && !it.is_default },
-          applyBranchDelete = { b, d ->
-            b.copy(
-              is_default = if (d.is_default) false else b.is_default,
-              strings = b.strings - d.strings.keys,
-            )
-          },
-        )
-    )
-
-  fun mergeTranslationCatalog(
-    base: TranslationCatalog,
-    up: TranslationCatalog,
-  ): TranslationCatalog =
-    base.copy(
-      languages =
-        base.languages.mergeKeyedUpsert(
-          upsertItems = up.languages,
-          keyOf = { it.language },
-          mergeItem = { b, u ->
-            b.copy(
-              is_default = if (u.is_default) true else b.is_default,
-              strings = b.strings + u.strings,
-              sort_order = if (u.sort_order != 0) u.sort_order else b.sort_order,
-            )
-          },
-          orderOf = { it.sort_order },
-        )
-    )
 }

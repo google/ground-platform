@@ -46,12 +46,12 @@ embedded inside web previews and the mobile workbench.
 │     • Bridges typed UI mutations (updateString, updateDate, etc.)          │
 │                                                                            │
 │  2. MobileFormRunner                                                       │
-│     • Top App Bar (Title, Progress Bar, Language Switcher, Step Drawer)    │
+│     • Top App Bar (Title, Progress Bar, Step Drawer)                       │
 │     • Step Content Viewport (QuestionStep / Review)                        │
 │     • Bottom Navigation Bar (← Back, Step Counter, Next → / Submit ✓)      │
 │                                                                            │
 │  3. QuestionControlCard & ControlWidget                                    │
-│     • Renders localized label, hint, media indicators, validation banner   │
+│     • Renders label, hint, validation banner                               │
 │     • Dispatches by ControlType + DataType to Material 3 input widgets     │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -216,9 +216,6 @@ Host applications can also drive or inspect `FormRunnerViewModel` directly:
 ```kotlin
 // Jump directly to a specific field path (e.g. from an external inspector or error list)
 controller.jumpToField("/data/branch_length_m")
-
-// Switch active form translation language
-controller.setLanguage("fr")
 
 // Trigger finalization and validation programmatically
 val result = controller.finalizeForm()

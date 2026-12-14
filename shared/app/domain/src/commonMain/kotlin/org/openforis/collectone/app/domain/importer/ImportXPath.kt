@@ -35,9 +35,6 @@ internal object ImportXPath {
   /** The XPath `or` operator between two clauses. */
   val OR_OPERATOR = Regex("""\s+or\s+""")
 
-  /** `jr:itext(<id>)`, the JavaRosa function that looks up a translated string by its ID. */
-  val JR_ITEXT = Regex("""^jr:itext\(\s*(.+?)\s*\)$""")
-
   /**
    * [expr] without parentheses that wrap all of it, repeatedly: `((a = 1))` becomes `a = 1`, while
    * `(a) or (b)` is left alone. Parentheses inside string literals are ignored.

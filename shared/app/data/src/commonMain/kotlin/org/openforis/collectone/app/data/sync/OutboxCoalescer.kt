@@ -21,7 +21,6 @@ import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.core.mutation.MutationKeys
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.PeerDataVisibility
 import org.openforis.collectone.proto.survey.Role
@@ -165,8 +164,6 @@ object OutboxCoalescer {
       surveyCollectionKeys(s, keys)
       s.map_config?.let { surveyMapConfigKeys(it, keys) }
     }
-    m.delete?.translations?.let { translationCatalogKeys(it, isDelete = true, out = keys) }
-    m.upsert?.translations?.let { translationCatalogKeys(it, isDelete = false, out = keys) }
     for (a in listOfNotNull(m.acl_delete, m.acl_upsert)) {
       surveyAclKeys(a, keys)
     }
@@ -180,11 +177,9 @@ object OutboxCoalescer {
     if (s.title.isNotEmpty()) keys += "title"
     if (s.description.isNotEmpty()) keys += "description"
     if (s.owner_id.isNotEmpty()) keys += "owner_id"
-    if (s.default_language.isNotEmpty()) keys += "default_language"
     if (s.state != SurveyState.SURVEY_STATE_UNSPECIFIED) keys += "state"
     if (s.closed_at != null) keys += "closed_at"
     if (s.trash_time != null) keys += "trash_time"
-    if (s.supported_languages.isNotEmpty()) keys += "supported_languages"
   }
 
   private fun surveyCollectionKeys(
@@ -313,26 +308,4 @@ object OutboxCoalescer {
 
   /** Pseudo key path for ACL role mutations, so later mutations for the same user coalesce. */
   private fun aclKey(userId: String): String = "acl/${userId.lowercase()}"
-
-  private fun translationCatalogKeys(
-    catalog: TranslationCatalog,
-    isDelete: Boolean,
-    out: MutableSet<String>,
-  ) {
-    if (catalog.languages.isEmpty()) {
-      out += if (isDelete) "translations" else "translations/@init"
-      return
-    }
-    for (lang in catalog.languages) {
-      val prefix = "translations/${lang.language}"
-      val hasFields = lang.is_default || lang.strings.isNotEmpty() || lang.sort_order != 0
-      if (!hasFields) {
-        out += if (isDelete) prefix else "$prefix/@init"
-      } else {
-        if (lang.is_default) out += "$prefix/is_default"
-        if (lang.sort_order != 0) out += "$prefix/sort_order"
-        for (key in lang.strings.keys) out += "$prefix/strings/$key"
-      }
-    }
-  }
 }

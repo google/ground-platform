@@ -18,6 +18,7 @@ package org.openforis.collectone.core.forms.engine
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.NodePath
+import org.openforis.collectone.core.forms.model.withLegacyTranslationsResolved
 import org.openforis.collectone.core.forms.xpath.XPathException
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.EventType
@@ -36,8 +37,12 @@ import org.openforis.collectone.proto.forms.TypedValue
  * XForms Entities) in pure Kotlin Multiplatform.
  */
 public object FormEngine {
-  /** Pre-compiles a [FormDef] into a [CompiledForm] with cached ASTs and dependency ordering. */
-  public fun compile(formDef: FormDef): CompiledForm = CompiledForm(formDef)
+  /**
+   * Pre-compiles a [FormDef] into a [CompiledForm] with cached ASTs and dependency ordering. A form
+   * saved with translations is compiled with the plain text of its default language.
+   */
+  public fun compile(formDef: FormDef): CompiledForm =
+    CompiledForm(formDef.withLegacyTranslationsResolved())
 
   /**
    * Checks whether [formDef] can be compiled, returning any problems as data instead of throwing.
@@ -73,17 +78,14 @@ public object FormEngine {
     formDef: FormDef,
     existingRecord: RecordInstance? = null,
     isFirstLoad: Boolean = existingRecord == null,
-    activeLanguage: String? = null,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
-  ): FormState =
-    initialize(compile(formDef), existingRecord, isFirstLoad, activeLanguage, environment)
+  ): FormState = initialize(compile(formDef), existingRecord, isFirstLoad, environment)
 
   /** [initialize] with an already [compiled] form, so a session parses its XPath only once. */
   internal fun initialize(
     compiled: CompiledForm,
     existingRecord: RecordInstance?,
     isFirstLoad: Boolean,
-    activeLanguage: String?,
     environment: FormEnvironment,
   ): FormState {
     val formDef = compiled.formDef
@@ -97,12 +99,7 @@ public object FormEngine {
         existingNode = existingRecord?.data_,
       )
     var metadata = existingRecord?.metadata ?: formDef.model?.metadata ?: RecordMetadata()
-    val pass =
-      EvaluationPass(
-        compiled,
-        FormEvaluationPipeline.resolveActiveLanguage(formDef, activeLanguage),
-        environment,
-      )
+    val pass = EvaluationPass(compiled, environment)
 
     // 1. Run preloads for initialization
     val preloaded =
@@ -158,15 +155,9 @@ public object FormEngine {
   public fun evaluate(
     formDef: FormDef,
     recordInstance: RecordInstance,
-    activeLanguage: String? = null,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
   ): FormState {
-    val pass =
-      EvaluationPass(
-        compile(formDef),
-        FormEvaluationPipeline.resolveActiveLanguage(formDef, activeLanguage),
-        environment,
-      )
+    val pass = EvaluationPass(compile(formDef), environment)
     val rawNode = recordInstance.data_ ?: RecordNode()
     return FormEvaluationPipeline.evaluateInternal(
       pass = pass,
@@ -228,7 +219,7 @@ public object FormEngine {
         newValue = coercedValue,
       )
 
-    val pass = EvaluationPass(compiled, state.activeLanguage, environment)
+    val pass = EvaluationPass(compiled, environment)
 
     // Trigger EVENT_VALUE_CHANGED actions bound to this control/field
     val watchedActions = compiled.valueChangedActionsBySourcePath[relPath] ?: emptyList()
@@ -304,23 +295,18 @@ public object FormEngine {
     return currentState
   }
 
-  /** Switches the active translation language and re-resolves all localized labels and choices. */
-  public fun setLanguage(
-    state: FormState,
-    language: String,
-    environment: FormEnvironment = FormEnvironment.DEFAULT,
-  ): FormState = setLanguage(compile(state.formDef), state, language, environment)
-
-  /** [setLanguage] reusing [compiled], which must have been compiled from `state.formDef`. */
-  internal fun setLanguage(
+  /**
+   * Re-evaluates [state] against [environment], with [compiled], which must have been compiled from
+   * `state.formDef`.
+   */
+  internal fun reevaluate(
     compiled: CompiledForm,
     state: FormState,
-    language: String,
     environment: FormEnvironment,
   ): FormState {
     requireCompiledFrom(compiled, state)
     return FormEvaluationPipeline.evaluateInternal(
-      pass = EvaluationPass(compiled, language, environment, state.pendingRequests),
+      pass = EvaluationPass(compiled, environment, state.pendingRequests),
       baseRecord = state.recordInstance,
       rawRecordNode = state.rawRecordNode,
     )
@@ -343,7 +329,7 @@ public object FormEngine {
     environment: FormEnvironment,
   ): FinalizationResult {
     requireCompiledFrom(compiled, state)
-    val pass = EvaluationPass(compiled, state.activeLanguage, environment)
+    val pass = EvaluationPass(compiled, environment)
     val (updatedRawNode, updatedMetadata) =
       PreloadExecutor(pass)
         .execute(

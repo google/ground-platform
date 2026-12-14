@@ -21,7 +21,6 @@ package openforis.collectone.v1.forms;
 import "google/protobuf/any.proto";
 import "shared/protos/forms/field_binding.proto";
 import "shared/protos/forms/record_instance.proto";
-import "shared/protos/forms/translation.proto";
 import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.forms";
@@ -191,7 +190,7 @@ message SubmissionConfig {
 }
 
 // Core data model containing record schemas, secondary lookup instances,
-// validation bindings, translations, lifecycle actions, entity declarations,
+// validation bindings, lifecycle actions, entity declarations,
 // and submission parameters.
 //
 // Clients are expected to preserve all form model metadata and extension
@@ -206,8 +205,9 @@ message ModelDef {
   // Validation rules, data types, reactive expressions, and field constraints.
   repeated FieldBinding bindings = 3;
 
-  // Multi-lingual catalog containing localized labels, hints, and media.
-  TranslationCatalog translations = 4;
+  // Translation catalog (held out of the MVP).
+  reserved 4;
+  reserved "translations";
 
   // Form-level lifecycle actions triggered on initialization or load.
   repeated ActionDef actions = 5;

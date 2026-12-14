@@ -16,56 +16,15 @@ package org.openforis.collectone.core.forms.engine
 import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.LocalizedString
-import org.openforis.collectone.proto.forms.TranslationCatalog
 
-/**
- * Resolves [LabelDef]s into display text in the active language: looks up `jr:itext` entries
- * (including their short, guidance and media forms) and interpolates `<output>` values.
- */
-internal class LabelResolver(
-  private val compiled: CompiledForm,
-  private val activeLanguage: String,
-) {
+/** Resolves [LabelDef]s into display text, interpolating their `<output>` values. */
+internal class LabelResolver(private val compiled: CompiledForm) {
 
   /** Resolves [labelDef] at [evalContext], or returns null when it has nothing to show. */
   fun resolve(labelDef: LabelDef?, evalContext: EvaluationContext): ResolvedLabel? {
     if (labelDef == null) return null
-    val localized =
-      if (labelDef.text_id.isNotEmpty()) {
-        lookupLocalizedString(
-          catalog = compiled.formDef.model?.translations,
-          activeLanguage = activeLanguage,
-          textId = labelDef.text_id,
-        )
-      } else {
-        null
-      }
-
-    val rawPrimary = localized?.value_?.takeIf { it.isNotEmpty() } ?: labelDef.text
-    val rawShort = localized?.short_value?.takeIf { it.isNotEmpty() }
-    val rawGuidance = localized?.guidance_value?.takeIf { it.isNotEmpty() }
-    val media = localized?.media
-
-    val hasText = rawPrimary.isNotEmpty() || rawShort != null || rawGuidance != null
-    if (!hasText && media == null && labelDef.outputs.isEmpty()) {
-      return null
-    }
-
-    val interpolatedPrimary = interpolateOutputs(rawPrimary, labelDef, evalContext)
-    val interpolatedShort = rawShort?.let {
-      interpolateOutputs(it, labelDef, evalContext)
-    }
-    val interpolatedGuidance = rawGuidance?.let {
-      interpolateOutputs(it, labelDef, evalContext)
-    }
-
-    return ResolvedLabel(
-      text = interpolatedPrimary,
-      shortText = interpolatedShort,
-      guidanceText = interpolatedGuidance,
-      media = media,
-    )
+    if (labelDef.text.isEmpty() && labelDef.outputs.isEmpty()) return null
+    return ResolvedLabel(text = interpolateOutputs(labelDef.text, labelDef, evalContext))
   }
 
   private fun interpolateOutputs(
@@ -88,22 +47,4 @@ internal class LabelResolver(
     }
     return result
   }
-}
-
-/**
- * Looks up [textId] in [catalog], preferring [activeLanguage], then the default language, then the
- * first language, and finally any language that defines the id.
- */
-internal fun lookupLocalizedString(
-  catalog: TranslationCatalog?,
-  activeLanguage: String,
-  textId: String,
-): LocalizedString? {
-  if (catalog == null || catalog.languages.isEmpty() || textId.isEmpty()) return null
-  val languages = catalog.languages
-  val selectedLang =
-    languages.find { it.language.equals(activeLanguage, ignoreCase = true) }
-      ?: languages.find { it.is_default }
-      ?: languages.first()
-  return selectedLang.strings[textId] ?: languages.firstNotNullOfOrNull { it.strings[textId] }
 }

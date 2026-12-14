@@ -20,7 +20,6 @@ import org.openforis.collectone.core.forms.xpath.model.XPathNode
  * lookup functions (`jr:choice-name()`, `pulldata()`) and form-engine itemset resolution.
  */
 internal object SecondaryInstanceItems {
-  private const val ITEXT_PREFIX = "jr:itext("
 
   /**
    * Returns the standard `root/item` children under [root], falling back to direct `item` nodes.
@@ -49,12 +48,4 @@ internal object SecondaryInstanceItems {
   /** Returns the XPath string value of the first child named [childName] under [itemNode]. */
   fun childText(itemNode: XPathNode, childName: String): String? =
     itemNode.children(childName).firstOrNull()?.extractValue()?.toXPathString()
-
-  /** Unwraps `jr:itext(<arg>)` and returns the trimmed inner expression, or `null` otherwise. */
-  fun unwrapItextCall(ref: String): String? =
-    if (ref.startsWith(ITEXT_PREFIX) && ref.endsWith(")")) {
-      ref.removePrefix(ITEXT_PREFIX).removeSuffix(")").trim()
-    } else {
-      null
-    }
 }

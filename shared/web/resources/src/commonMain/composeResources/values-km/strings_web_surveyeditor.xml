@@ -24,9 +24,7 @@
   <string name="surveyeditor_import">នាំចូល</string>
   <!-- Button that confirms importing a file. %1$s is the file name. -->
   <string name="surveyeditor_import_file">នាំចូល %1$s</string>
-  <string name="surveyeditor_select">ជ្រើសរើស</string>
   <string name="surveyeditor_description">ការពិពណ៌នា</string>
-  <string name="surveyeditor_clear_search">សម្អាតការស្វែងរក</string>
   <string name="surveyeditor_delete">លុប</string>
   <string name="surveyeditor_done">រួចរាល់</string>
   <!-- Header button that saves edits of a draft survey. -->
@@ -172,28 +170,6 @@
   <!-- Quota tier option. -->
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">លុប %1$s ចេញ</string>
-
-  <!-- Survey languages. -->
-  <string name="surveyeditor_language_title">ភាសា</string>
-  <string name="surveyeditor_language_hint">ជ្រើសរើសភាសាដែលសំណុំបែបបទ និងសំណួរស្ទង់មតិអាចត្រូវបានសរសេរ និងប្រមូល។ ភាសាលំនាំដើមត្រូវបានបង្ហាញ នៅពេលគ្មានការបកប្រែជាក់លាក់។</string>
-  <string name="surveyeditor_language_supported">ភាសាដែលគាំទ្រ</string>
-  <!-- Chip for the survey's default language. %1$s is the language name. -->
-  <string name="surveyeditor_language_default_chip">%1$s • លំនាំដើម</string>
-  <string name="surveyeditor_language_add">បន្ថែមភាសា</string>
-  <string name="surveyeditor_language_none_selected">មិនបានជ្រើសរើស</string>
-  <string name="surveyeditor_language_default">ភាសាលំនាំដើម</string>
-  <string name="surveyeditor_language_picker_title">ជ្រើសរើសភាសា</string>
-  <string name="surveyeditor_language_search_label">ស្វែងរកតាមឈ្មោះភាសា</string>
-  <string name="surveyeditor_language_search_placeholder">ឧ. ស្វាហ៊ីលី អង់គ្លេស អេស្ប៉ាញ អាំហារិក...</string>
-  <string name="surveyeditor_language_popular">ភាសាពេញនិយម និងការមើលកាតាឡុកជាមុន៖</string>
-  <!-- %1$d is the number of languages matching the search. -->
-  <plurals name="surveyeditor_language_matches">
-    <item quantity="other">បានរកឃើញ %1$d ដែលត្រូវគ្នា៖</item>
-  </plurals>
-  <!-- %1$s is the search query. -->
-  <string name="surveyeditor_language_no_matches">គ្មានភាសាដែលត្រូវនឹង “%1$s” ទេ</string>
-  <!-- Badge on a language that is already supported by the survey. -->
-  <string name="surveyeditor_language_added">បានបន្ថែម</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">តំបន់ស្ទង់មតិ *</string>

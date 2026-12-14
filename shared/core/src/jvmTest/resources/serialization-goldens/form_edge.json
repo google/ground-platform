@@ -1,7 +1,6 @@
 {
   "formId": "say \"hi\" \\ back\nslash\ttab ünïcødé 🌳",
   "version": "v1",
-  "defaultLanguage": "en",
   "model": {
     "primaryInstance": {
       "recordSchema": {
@@ -44,24 +43,6 @@
       },
       {}
     ],
-    "translations": {
-      "languages": [
-        {
-          "language": "fr",
-          "strings": {
-            "b": {
-              "value": "B"
-            },
-            "a": {},
-            "c": {
-              "media": {
-                "imageUri": "x.png"
-              }
-            }
-          }
-        }
-      ]
-    },
     "actions": [
       {
         "events": [

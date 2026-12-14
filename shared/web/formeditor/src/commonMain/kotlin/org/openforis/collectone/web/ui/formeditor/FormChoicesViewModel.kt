@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.formeditor
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -44,7 +43,6 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 class FormChoicesViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val libraryFlow: StateFlow<FormLanguageContext>,
   private val createDatasetForChoiceQuestionCallback:
     ((questionIndex: Int, kind: DatasetKind) -> Unit)? =
     null,
@@ -67,10 +65,7 @@ class FormChoicesViewModel(
   override fun updateChoiceLabel(key: String, index: Int, label: String) {
     val question = draftEditing.form(formKey).find(key) ?: return
     val old = question.choices.getOrNull(index) ?: return
-    val library = libraryFlow.value
-    val activeLang = draftEditing.activeLanguage(formKey, library)
-    val defaultLang = draftEditing.defaultLanguage(library)
-    updateChoice(key, index, old.withLabel(label, activeLang, defaultLang))
+    updateChoice(key, index, old.withLabel(label))
   }
 
   override fun updateChoice(key: String, index: Int, choice: EditorChoice) =

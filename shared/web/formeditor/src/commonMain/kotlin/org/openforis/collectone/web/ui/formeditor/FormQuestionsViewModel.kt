@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.formeditor
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
@@ -50,7 +49,6 @@ import org.openforis.collectone.web.ui.text.EditorDefaultNames
 class FormQuestionsViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val libraryFlow: StateFlow<FormLanguageContext>,
   private val defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), QuestionActions {
@@ -128,19 +126,11 @@ class FormQuestionsViewModel(
   override fun updateQuestion(key: String, transform: (EditorQuestion) -> EditorQuestion) =
     draftEditing.updateFormQuestion(formKey, key, transform)
 
-  override fun updateQuestionLabel(key: String, label: String) {
-    val library = libraryFlow.value
-    val activeLang = draftEditing.activeLanguage(formKey, library)
-    val defaultLang = draftEditing.defaultLanguage(library)
-    updateQuestion(key) { it.withLabelIn(activeLang, defaultLang, label) }
-  }
+  override fun updateQuestionLabel(key: String, label: String) =
+    updateQuestion(key) { it.copy(label = label) }
 
-  override fun updateQuestionHint(key: String, hint: String) {
-    val library = libraryFlow.value
-    val activeLang = draftEditing.activeLanguage(formKey, library)
-    val defaultLang = draftEditing.defaultLanguage(library)
-    updateQuestion(key) { it.withHintIn(activeLang, defaultLang, hint) }
-  }
+  override fun updateQuestionHint(key: String, hint: String) =
+    updateQuestion(key) { it.withHint(hint) }
 
   override fun changeType(key: String, type: EditorQuestionType) =
     draftEditing.mutateForm(formKey) { it.retypingQuestion(key, type, ::defaultChoices) }

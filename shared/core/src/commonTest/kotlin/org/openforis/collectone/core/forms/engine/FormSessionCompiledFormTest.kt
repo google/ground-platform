@@ -136,7 +136,6 @@ class FormSessionCompiledFormTest {
     session.updateString("species", "Oak")
     session.updateDouble("height_m", 12.5)
     session.updateDouble("/data/stem/dbh", 31.0)
-    session.setLanguage("default")
     session.finalize()
 
     assertEquals(parsedAfterFirstEdit, compiled.parsedExpressionCount)

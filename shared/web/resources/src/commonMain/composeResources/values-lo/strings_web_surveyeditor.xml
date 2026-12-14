@@ -24,9 +24,7 @@
   <string name="surveyeditor_import">ນຳເຂົ້າ</string>
   <!-- Button that confirms importing a file. %1$s is the file name. -->
   <string name="surveyeditor_import_file">ນຳເຂົ້າ %1$s</string>
-  <string name="surveyeditor_select">ເລືອກ</string>
   <string name="surveyeditor_description">ຄຳອະທິບາຍ</string>
-  <string name="surveyeditor_clear_search">ລ້າງການຊອກຫາ</string>
   <string name="surveyeditor_delete">ລຶບ</string>
   <string name="surveyeditor_done">ແລ້ວເສັດ</string>
   <!-- Header button that saves edits of a draft survey. -->
@@ -172,28 +170,6 @@
   <!-- Quota tier option. -->
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">ລຶບ %1$s ອອກ</string>
-
-  <!-- Survey languages. -->
-  <string name="surveyeditor_language_title">ພາສາ</string>
-  <string name="surveyeditor_language_hint">ເລືອກພາສາທີ່ສາມາດໃຊ້ຂຽນ ແລະ ເກັບຂໍ້ມູນແບບຟອມ ແລະ ຄຳຖາມຂອງແບບສຳຫຼວດ. ພາສາເລີ່ມຕົ້ນຈະຖືກສະແດງເມື່ອບໍ່ມີຄຳແປສະເພາະ.</string>
-  <string name="surveyeditor_language_supported">ພາສາທີ່ຮອງຮັບ</string>
-  <!-- Chip for the survey's default language. %1$s is the language name. -->
-  <string name="surveyeditor_language_default_chip">%1$s • ເລີ່ມຕົ້ນ</string>
-  <string name="surveyeditor_language_add">ເພີ່ມພາສາ</string>
-  <string name="surveyeditor_language_none_selected">ບໍ່ໄດ້ເລືອກ</string>
-  <string name="surveyeditor_language_default">ພາສາເລີ່ມຕົ້ນ</string>
-  <string name="surveyeditor_language_picker_title">ເລືອກພາສາ</string>
-  <string name="surveyeditor_language_search_label">ຊອກຫາຕາມຊື່ພາສາ</string>
-  <string name="surveyeditor_language_search_placeholder">ຕົວຢ່າງ: ສະວາຮີລີ, ອັງກິດ, ສະເປນ, ອຳຮາຣິກ...</string>
-  <string name="surveyeditor_language_popular">ພາສາຍອດນິຍົມ ແລະ ຕົວຢ່າງລາຍການ:</string>
-  <!-- %1$d is the number of languages matching the search. -->
-  <plurals name="surveyeditor_language_matches">
-    <item quantity="other">ພົບ %1$d ລາຍການທີ່ກົງກັນ:</item>
-  </plurals>
-  <!-- %1$s is the search query. -->
-  <string name="surveyeditor_language_no_matches">ບໍ່ມີພາສາທີ່ກົງກັບ “%1$s”</string>
-  <!-- Badge on a language that is already supported by the survey. -->
-  <string name="surveyeditor_language_added">ເພີ່ມແລ້ວ</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">ພື້ນທີ່ສຳຫຼວດ *</string>

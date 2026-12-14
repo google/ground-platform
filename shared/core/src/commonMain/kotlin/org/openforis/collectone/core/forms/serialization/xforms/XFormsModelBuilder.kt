@@ -29,11 +29,10 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
-import org.openforis.collectone.proto.forms.TranslationCatalog
 
 /**
- * Builds the `<h:head>` of an XForms document: the model's instances, itext translations,
- * submission element, binds, and actions.
+ * Builds the `<h:head>` of an XForms document: the model's instances, submission element, binds,
+ * and actions.
  */
 internal object XFormsModelBuilder {
   /**
@@ -139,22 +138,15 @@ internal object XFormsModelBuilder {
         add(buildSecondaryInstanceElement(sec))
       }
 
-      // 3. Translations (<itext>)
-      model?.translations?.let { catalog ->
-        if (catalog.languages.isNotEmpty()) {
-          add(buildItextElement(catalog, formDef.default_language))
-        }
-      }
-
-      // 4. Submission configuration (<submission>)
+      // 3. Submission configuration (<submission>)
       model?.submission?.let { sub -> add(buildSubmissionElement(sub)) }
 
-      // 5. Bindings (<bind>)
+      // 4. Bindings (<bind>)
       for (binding in model?.bindings ?: emptyList()) {
         add(buildBindElement(binding, rootName, foreignNamespaces))
       }
 
-      // 6. Model actions (<setvalue>, <odk:setgeopoint>)
+      // 5. Model actions (<setvalue>, <odk:setgeopoint>)
       for (action in model?.actions ?: emptyList()) {
         add(buildActionElement(action, rootName))
       }
@@ -321,58 +313,6 @@ internal object XFormsModelBuilder {
       }
     return XmlElement(name = "instance", attributes = attrs, children = children)
   }
-
-  // Flat field-by-field <itext> emitter mirroring LocalizedString and MediaRefs.
-  @Suppress("CyclomaticComplexMethod")
-  private fun buildItextElement(catalog: TranslationCatalog, defaultLang: String): XmlElement {
-    val transElements =
-      catalog.languages.map { lang ->
-        val attrs = buildMap {
-          put("lang", lang.language)
-          if (lang.is_default || (defaultLang.isNotEmpty() && lang.language == defaultLang)) {
-            put("default", "true()")
-          }
-        }
-
-        val textElements =
-          lang.strings.map { (textId, locStr) ->
-            val valElements = buildList {
-              val hasNoOtherForms =
-                locStr.short_value.isEmpty() &&
-                  locStr.guidance_value.isEmpty() &&
-                  locStr.media == null
-              if (locStr.value_.isNotEmpty() || hasNoOtherForms) {
-                add(valueElement(locStr.value_))
-              }
-              if (locStr.short_value.isNotEmpty()) {
-                add(valueElement(locStr.short_value, form = "short"))
-              }
-              if (locStr.guidance_value.isNotEmpty()) {
-                add(valueElement(locStr.guidance_value, form = "guidance"))
-              }
-              locStr.media?.let { media ->
-                if (media.image_uri.isNotEmpty()) add(valueElement(media.image_uri, form = "image"))
-                if (media.big_image_uri.isNotEmpty()) {
-                  add(valueElement(media.big_image_uri, form = "big-image"))
-                }
-                if (media.audio_uri.isNotEmpty()) add(valueElement(media.audio_uri, form = "audio"))
-                if (media.video_uri.isNotEmpty()) add(valueElement(media.video_uri, form = "video"))
-              }
-            }
-            XmlElement(name = "text", attributes = mapOf("id" to textId), children = valElements)
-          }
-
-        XmlElement(name = "translation", attributes = attrs, children = textElements)
-      }
-    return XmlElement(name = "itext", children = transElements)
-  }
-
-  private fun valueElement(text: String, form: String? = null): XmlElement =
-    XmlElement(
-      name = "value",
-      attributes = if (form != null) mapOf("form" to form) else emptyMap(),
-      children = listOf(XmlText(text)),
-    )
 
   private fun buildSubmissionElement(sub: SubmissionConfig): XmlElement {
     val attrs = buildMap {

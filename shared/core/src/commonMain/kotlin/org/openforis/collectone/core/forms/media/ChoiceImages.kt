@@ -26,6 +26,12 @@ public data class ChoiceImageMedia(val mimeType: String, val base64: String)
  * with the same question and choice names never collide or leak across sessions.
  */
 public object ChoiceImages {
+  /**
+   * Name of the choice list column carrying a choice's image: a built-in icon (`jr://images/...`)
+   * or an inline `data:<mimeType>;base64,<base64>` URI.
+   */
+  public const val IMAGE_COLUMN: String = "collectone_image"
+
   private const val MIME_PNG = "image/png"
 
   public const val ICON_FOREST: String =

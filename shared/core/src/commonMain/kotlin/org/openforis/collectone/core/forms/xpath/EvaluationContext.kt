@@ -16,14 +16,13 @@ package org.openforis.collectone.core.forms.xpath
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.TranslationCatalog
 
 /**
  * Immutable evaluation context passed during XPath expression evaluation.
  *
  * Encapsulates the primary instance virtual tree, active context node (`.`), active question node
- * (`current()`), context position/size, secondary lookup dataset provider, translations, and
- * deterministic clock/PRNG hooks for testing.
+ * (`current()`), context position/size, secondary lookup dataset provider, and deterministic
+ * clock/PRNG hooks for testing.
  */
 public data class EvaluationContext(
   /** Virtual document root node of the primary instance (`/`). */
@@ -45,15 +44,8 @@ public data class EvaluationContext(
   val contextSize: Int = contextNode.siblingCount,
   /** Provider for secondary instances (`instance('id')` and `pulldata()`). */
   val secondaryInstanceProvider: SecondaryInstanceProvider = SecondaryInstanceProvider.EMPTY,
-  /** Optional form definition providing choice labels (`jr:choice-name`) and translations. */
+  /** Optional form definition providing choice labels (`jr:choice-name`). */
   val formDef: FormDef? = null,
-  /** Optional explicit translation catalog (defaults to `formDef.model.translations`). */
-  val translations: TranslationCatalog? = formDef?.model?.translations,
-  /**
-   * Active BCP-47 language tag or language name for `jr:itext()` (defaults to
-   * `formDef.default_language`).
-   */
-  val activeLanguage: String? = formDef?.default_language,
   /** Named variables accessible via `$var` or `${var}`. */
   val variables: Map<String, XPathValue> = emptyMap(),
   /**

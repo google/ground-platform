@@ -46,8 +46,6 @@ import org.openforis.collectone.web.resources.formeditor_back
 import org.openforis.collectone.web.resources.formeditor_next
 import org.openforis.collectone.web.resources.formeditor_no_label
 import org.openforis.collectone.web.resources.formeditor_untitled_form
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.text
 
 /** Static, scaled-down mock of how the question screen looks on a device. */
@@ -56,13 +54,11 @@ internal fun MiniScreen(
   question: EditorQuestion,
   formTitle: String,
   datasets: List<EditorDataset>,
-  activeLanguage: String = "en",
-  defaultLanguage: String = "en",
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
-  val displayLabel = question.displayLabel(activeLanguage, defaultLanguage)
-  val displayHint = question.displayHint(activeLanguage, defaultLanguage)
+  val displayLabel = question.label
+  val displayHint = question.hint
   Surface(
     modifier = modifier,
     shape = RoundedCornerShape(10.dp),
@@ -109,7 +105,7 @@ internal fun MiniScreen(
           )
         }
         Spacer(Modifier.height(2.dp))
-        MiniWidget(question, datasets, activeLanguage, defaultLanguage)
+        MiniWidget(question, datasets)
       }
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),

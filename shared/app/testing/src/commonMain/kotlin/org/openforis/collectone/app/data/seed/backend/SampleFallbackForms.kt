@@ -16,6 +16,7 @@ package org.openforis.collectone.app.data.seed.backend
 
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.repository.FallbackFormProvider
+import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.model.secondaryInstanceRow
 import org.openforis.collectone.proto.forms.ControlDef
@@ -27,16 +28,12 @@ import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
@@ -84,27 +81,17 @@ object SampleFallbackForms : FallbackFormProvider {
       SecondaryInstance(
         id = q.name,
         rows =
-          q.options.mapIndexed { index, opt ->
-            val cols = mutableMapOf("itextId" to "${q.name}-$index", "name" to opt.value)
+          q.options.map { opt ->
+            val cols = mutableMapOf("name" to opt.value, "label" to opt.label)
             if (opt.colorHex.isNotBlank()) {
               cols["color"] = opt.colorHex
+            }
+            if (opt.imageUri.isNotBlank()) {
+              cols[ChoiceImages.IMAGE_COLUMN] = opt.imageUri
             }
             secondaryInstanceRow(cols)
           },
       )
-    }
-    val itextStrings = buildMap {
-      choiceQuestions.forEach { q ->
-        q.options.forEachIndexed { index, opt ->
-          put(
-            "${q.name}-$index",
-            LocalizedString(
-              value_ = opt.label,
-              media = if (opt.imageUri.isNotBlank()) MediaRef(image_uri = opt.imageUri) else null,
-            ),
-          )
-        }
-      }
     }
     val choiceComponents = choiceQuestions.map { q ->
       ViewComponent(
@@ -121,7 +108,7 @@ object SampleFallbackForms : FallbackFormProvider {
                 instance_id = q.name,
                 nodeset_path = "/root/item",
                 value_ref = "name",
-                label_ref = "jr:itext(itextId)",
+                label_ref = "label",
               ),
           )
       )
@@ -212,17 +199,6 @@ object SampleFallbackForms : FallbackFormProvider {
                     type = DataType.TYPE_INT32,
                   ),
                 ),
-            translations =
-              TranslationCatalog(
-                languages =
-                  listOf(
-                    LanguageTranslation(
-                      language = "default",
-                      is_default = true,
-                      strings = itextStrings,
-                    )
-                  )
-              ),
           ),
         view =
           ViewDef(

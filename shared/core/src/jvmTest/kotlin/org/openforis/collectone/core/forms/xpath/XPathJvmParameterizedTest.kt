@@ -28,11 +28,7 @@ class XPathJvmParameterizedTest {
   @ParameterizedTest(name = "{index}: {0}")
   @MethodSource("provideXPathCases")
   fun evaluateXPathExpressionCase(case: XPathParameterizedTest.ParameterizedCase) {
-    val context =
-      XPathParameterizedTest.createEvaluationContext(
-        contextPath = case.contextPath,
-        activeLanguage = case.activeLanguage,
-      )
+    val context = XPathParameterizedTest.createEvaluationContext(contextPath = case.contextPath)
     val compiled = XPathEngine.compile(case.expression)
     val result = compiled.evaluate(context)
 

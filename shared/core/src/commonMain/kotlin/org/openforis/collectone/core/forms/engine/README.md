@@ -117,10 +117,9 @@ Every evaluation produces an immutable `FormState` containing:
     (`shouldCreate` / `shouldUpdate`, entity ID, label, and `save_to` property
     map).
 
--   **`activeLanguage`, `availableLanguages`, `pendingRequests` and
-    `didNotConverge`**: The active translation, the declared translations,
-    platform side-effects requested by actions (such as `odk:setgeopoint`), and
-    whether the evaluation loop stopped before reaching a fixed point.
+-   **`pendingRequests` and `didNotConverge`**: Platform side-effects requested
+    by actions (such as `odk:setgeopoint`), and whether the evaluation loop
+    stopped before reaching a fixed point.
 
 #### `ControlState`
 
@@ -154,9 +153,8 @@ initial load or mutation:
 3.  **Stage 3 — Dynamic Choice (`itemset`) & Text Resolution Pass**: Evaluates
     `ItemsetDef.nodeset_filter` against the in-memory
     `ModelDef.secondary_instances`
-    or a custom `SecondaryInstanceProvider`, resolves active locale translations
-    (`TranslationEntry`), and interpolates inline `<output value="..."/>`
-    expressions in labels, hints, help text, and error messages.
+    or a custom `SecondaryInstanceProvider`, and interpolates inline
+    `<output value="..."/>` expressions in labels and hints.
 
 4.  **Stage 4 — XForms Entities Pass**: Evaluates `Form.entities` (`EntitySpec`),
     Checking `enabled_expression`, resolving `id_expression` and
@@ -169,7 +167,7 @@ initial load or mutation:
 ### Managing an Interactive Form Session (`FormSession`)
 
 For UI clients and ViewModels, `FormSession` coordinates initialization, user
-input, language switching, and submission validation. It
+input, and submission validation. It
 initializes the form on construction and holds the latest `FormState` in
 `state`:
 
@@ -182,7 +180,6 @@ import org.openforis.collectone.core.forms.model.FinalizationResult
 val session =
   FormSession(
     formDef = formDef,
-    activeLanguage = "English",
     environment =
       FormEnvironment(deviceProperties = mapOf("username" to "surveyor_1")),
   )
@@ -200,10 +197,7 @@ if (diameter != null && diameter.isRelevant) {
   println("Required: ${diameter.isRequired}, status: ${diameter.validationStatus}")
 }
 
-// 5. Switch the active translation
-session.setLanguage("Español")
-
-// 6. Finalize for submission (sets `end` preloads and validates relevant fields)
+// 5. Finalize for submission (sets `end` preloads and validates relevant fields)
 when (val result = session.finalize()) {
   is FinalizationResult.Success -> submit(result.recordInstance, result.entityStates)
   is FinalizationResult.ValidationFailure -> showErrors(result.errors)
@@ -225,11 +219,7 @@ val validation = FormEngine.validate(formDef)
 check(validation.isValid) { "Invalid form: ${validation.problems.map { it.message }}" }
 
 // Evaluate a record snapshot without mutating anything
-val formState = FormEngine.evaluate(
-  formDef = formDef,
-  recordInstance = existingRecord,
-  activeLanguage = "Français",
-)
+val formState = FormEngine.evaluate(formDef = formDef, recordInstance = existingRecord)
 
 println("Is record valid? ${formState.isValid}")
 println("Validation errors: ${formState.validationErrors}")

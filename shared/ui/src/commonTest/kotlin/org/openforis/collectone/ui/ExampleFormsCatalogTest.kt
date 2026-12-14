@@ -53,14 +53,14 @@ class ExampleFormsCatalogTest {
       for (control in selectControls) {
         val questionHasColor = control.options.any { it.properties["color"] != null }
         val questionHasImage =
-          control.options.any { it.label.media?.image_uri?.isNotBlank() == true }
+          control.options.any { !it.properties[ChoiceImages.IMAGE_COLUMN].isNullOrBlank() }
         assertTrue(
           !(questionHasColor && questionHasImage),
           "Question '${control.canonicalPath}' in ${example.name} must not mix colors and images",
         )
         for (option in control.options) {
           val colorHex = option.properties["color"]
-          val imageUri = option.label.media?.image_uri?.takeIf { it.isNotBlank() }
+          val imageUri = option.properties[ChoiceImages.IMAGE_COLUMN]?.takeIf { it.isNotBlank() }
           assertTrue(
             colorHex == null || imageUri == null,
             "Option '${option.value}' in ${example.name} (${control.canonicalPath}) must not have both color ($colorHex) and image ($imageUri)",

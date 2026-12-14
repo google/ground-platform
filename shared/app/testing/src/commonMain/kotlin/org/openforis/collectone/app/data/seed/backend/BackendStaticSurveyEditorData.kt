@@ -44,11 +44,7 @@ object BackendStaticSurveyEditorData {
   /** The seeded draft for the Kenya coffee survey: [derived] plus the extras below. */
   fun kenyaCoffeeDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
     derived.copy(
-      details =
-        derived.details.copy(
-          supportedLanguages = listOf("en", "sw"),
-          surveyArea = kenyaSurveyArea(),
-        ),
+      details = derived.details.copy(surveyArea = kenyaSurveyArea()),
       sharing = kenyaSharing(),
       datasets = derived.datasets + listOf(farmers(), treeSpecies()),
     )

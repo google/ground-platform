@@ -48,7 +48,7 @@ class QuestionEditsTest {
   private fun form(vararg questions: EditorQuestion) = EditorForm("f", "F", questions.toList())
 
   @Test
-  fun withHintIn_changingTheDefaultLanguageHint_removesTheWebHint() {
+  fun withHint_changingTheHint_removesTheWebHint() {
     val webHint =
       EditorForeignAttribute(
         "http://openforis.org/collect-one/xforms",
@@ -60,12 +60,10 @@ class QuestionEditsTest {
       q("boundary")
         .copy(hint = "Walk or draw the plot boundary.", foreignAttributes = listOf(webHint, other))
 
-    val sameHint = question.withHintIn("en", "en", "Walk or draw the plot boundary.")
-    val translated = question.withHintIn("fr", "en", "Parcourez la limite.")
-    val changed = question.withHintIn("en", "en", "Walk the plot boundary.")
+    val sameHint = question.withHint("Walk or draw the plot boundary.")
+    val changed = question.withHint("Walk the plot boundary.")
 
     assertEquals(listOf(webHint, other), sameHint.foreignAttributes)
-    assertEquals(listOf(webHint, other), translated.foreignAttributes)
     assertEquals(listOf(other), changed.foreignAttributes)
     assertEquals("Walk the plot boundary.", changed.hint)
   }

@@ -28,9 +28,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.withDefaultLanguage
-import org.openforis.collectone.app.domain.model.editor.withSupportedLanguage
-import org.openforis.collectone.app.domain.model.editor.withoutSupportedLanguage
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -41,7 +38,7 @@ import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
-/** Screen state of the Survey editor's Details pane (metadata, area, languages, quotas). */
+/** Screen state of the Survey editor's Details pane (metadata, area, quotas). */
 data class SurveyDetailsUiState(
   val surveyId: String = "",
   val details: SurveyDetails = SurveyDetails(surveyId = "", title = "", description = ""),
@@ -81,8 +78,8 @@ data class SurveyDetailsUiState(
 }
 
 /**
- * ViewModel for the Survey editor's Details pane: title, description, languages, and survey area
- * over [draftEditing].
+ * ViewModel for the Survey editor's Details pane: title, description, and survey area over
+ * [draftEditing].
  */
 class SurveyDetailsViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
@@ -127,14 +124,6 @@ class SurveyDetailsViewModel(
   override fun updateDetails(transform: (SurveyDetails) -> SurveyDetails) {
     draftEditing.editWith(defaultNames.value) { details = transform(details) }
   }
-
-  override fun addSupportedLanguage(code: String) = updateDetails { it.withSupportedLanguage(code) }
-
-  override fun removeSupportedLanguage(code: String) = updateDetails {
-    it.withoutSupportedLanguage(code)
-  }
-
-  override fun setDefaultLanguage(code: String) = updateDetails { it.withDefaultLanguage(code) }
 
   override fun setSurveyArea(area: SurveyArea?) = updateDetails { it.copy(surveyArea = area) }
 

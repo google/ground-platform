@@ -111,17 +111,13 @@ fun EditorQuestion.withAllowAddEntity(allow: Boolean): EditorQuestion =
   if (!type.hasChoices || !usesDatasetChoices) this else copy(allowAddEntity = allow)
 
 /**
- * This choice with its label in [language] set to [label]. In [defaultLanguage] the value (what
- * submissions store) follows the label while it still is the slug of the previous label, and is
- * kept once it was edited by hand; in any other language only the translation changes.
+ * This choice with its label set to [label]. The value (what submissions store) follows the label
+ * while it still is the slug of the previous label, and is kept once it was edited by hand.
  */
-fun EditorChoice.withLabel(label: String, language: String, defaultLanguage: String): EditorChoice =
-  if (language.equals(defaultLanguage, ignoreCase = true)) {
-    val newValue = if (value == slugify(this.label, value)) slugify(label, value) else value
-    copy(value = newValue, label = label)
-  } else {
-    withLabelIn(language, defaultLanguage, label)
-  }
+fun EditorChoice.withLabel(label: String): EditorChoice {
+  val newValue = if (value == slugify(this.label, value)) slugify(label, value) else value
+  return copy(value = newValue, label = label)
+}
 
 /**
  * This question with one more choice, `option_<n>`, numbered from one past the number of choices

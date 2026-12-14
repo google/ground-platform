@@ -248,7 +248,6 @@ private val CRYPTO_AND_LOOKUP_ROWS =
       "pulldata('cities', 'name', 'code', 'ZRH')",
       ExpectedResult.Str("Zurich"),
     ),
-    fnRow("jr:itext", "ODK XForms §6.8", "jr:itext('greeting')", ExpectedResult.Str("Hello")),
     fnRow(
       "jr:choice-name",
       "ODK XForms §6.8",
@@ -601,15 +600,13 @@ class XPathConformanceTableTest {
                 ),
             ),
           ),
-        translations = mapOf("English" to mapOf("greeting" to "Hello", "cocoa_lbl" to "Cacao")),
         choicesByFieldRef =
-          mapOf("/survey/crops" to listOf("coffee" to "Coffee", "cocoa" to "itext:cocoa_lbl")),
+          mapOf("/survey/crops" to listOf("coffee" to "Coffee", "cocoa" to "Cacao")),
       )
     return EvaluationContext.fromRecordInstance(
       recordInstance = record,
       formDef = formDef,
       contextPath = contextPath,
-      activeLanguage = "English",
       clockEpochMillis = { FIXED_CLOCK_EPOCH_MILLIS },
       utcOffsetMillis = { 0L },
       randomSeed = 12345L,

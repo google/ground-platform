@@ -25,8 +25,7 @@ import org.openforis.collectone.proto.forms.RecordSchema
  * Creates an [EvaluationContext] directly from a [RecordInstance] and optional [FormDef].
  *
  * @param recordInstance The populated form submission record.
- * @param formDef Optional form definition supplying schema, translations, choices, and inline
- *   datasets.
+ * @param formDef Optional form definition supplying schema, choices, and inline datasets.
  * @param contextPath Optional slash-separated path to set as the initial context node (`.`).
  * @param secondaryInstanceProvider Optional custom secondary instance provider.
  */
@@ -36,7 +35,6 @@ public fun EvaluationContext.Companion.fromRecordInstance(
   schema: RecordSchema? = formDef?.model?.primary_instance?.record_schema,
   contextPath: String? = null,
   secondaryInstanceProvider: SecondaryInstanceProvider? = null,
-  activeLanguage: String? = formDef?.default_language,
   variables: Map<String, XPathValue> = emptyMap(),
   clockEpochMillis: () -> Long = { EvaluationContext.DEFAULT_EPOCH_MILLIS },
   utcOffsetMillis: (epochMillis: Long) -> Long = { 0L },
@@ -55,7 +53,6 @@ public fun EvaluationContext.Companion.fromRecordInstance(
       currentQuestionNode = docRoot.instanceElementNode,
       secondaryInstanceProvider = provider,
       formDef = formDef,
-      activeLanguage = activeLanguage,
       variables = variables,
       clockEpochMillis = clockEpochMillis,
       utcOffsetMillis = utcOffsetMillis,

@@ -66,10 +66,6 @@ data class EditorQuestion(
   val mediaSource: MediaSource = MediaSource.CAPTURE_OR_UPLOAD,
   /** Unmodeled `<bind>` attributes kept for round-trip fidelity. */
   val foreignAttributes: List<EditorForeignAttribute> = emptyList(),
-  /** Translations of [label] keyed by language code (excluding the survey's default language). */
-  val labelTranslations: Map<String, String> = emptyMap(),
-  /** Translations of [hint] keyed by language code (excluding the survey's default language). */
-  val hintTranslations: Map<String, String> = emptyMap(),
   /** Key of the parent choice question this question's choices depend on (cascading select). */
   val parentQuestionKey: String = "",
   /**
@@ -80,70 +76,22 @@ data class EditorQuestion(
   val isDeleted: Boolean = false,
 ) {
   /**
-   * Returns the raw label authored for [language], or [label] when [language] is blank or matches
-   * [defaultLanguage].
+   * Returns a copy with the hint set to [value]. Changing the hint removes the question's web hint
+   * (`collectone:webHint`, see [WebHintAttribute]): it is a rewording of the hint it was written
+   * for, and the editor has no field to update it.
    */
-  fun labelIn(language: String, defaultLanguage: String = "default"): String =
-    if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      label
-    } else {
-      lookupEditorTranslation(labelTranslations, language).orEmpty()
-    }
-
-  /**
-   * Returns the label to display in [language], falling back to the default [label] when no
-   * translation has been entered yet.
-   */
-  fun displayLabel(language: String, defaultLanguage: String = "default"): String =
-    labelIn(language, defaultLanguage).ifBlank { label }
-
-  /** Returns a copy with the label for [language] set to [value]. */
-  fun withLabelIn(language: String, defaultLanguage: String, value: String): EditorQuestion =
-    if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      copy(label = value)
-    } else {
-      copy(labelTranslations = updateEditorTranslationMap(labelTranslations, language, value))
-    }
-
-  /**
-   * Returns the raw hint authored for [language], or [hint] when [language] is blank or matches
-   * [defaultLanguage].
-   */
-  fun hintIn(language: String, defaultLanguage: String = "default"): String =
-    if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      hint
-    } else {
-      lookupEditorTranslation(hintTranslations, language).orEmpty()
-    }
-
-  /**
-   * Returns the hint to display in [language], falling back to the default [hint] when no
-   * translation has been entered yet.
-   */
-  fun displayHint(language: String, defaultLanguage: String = "default"): String =
-    hintIn(language, defaultLanguage).ifBlank { hint }
-
-  /**
-   * Returns a copy with the hint for [language] set to [value]. Changing the default-language hint
-   * removes the question's web hint (`collectone:webHint`, see [WebHintAttribute]): it is a
-   * rewording of the hint it was written for, and the editor has no field to update it.
-   */
-  fun withHintIn(language: String, defaultLanguage: String, value: String): EditorQuestion =
-    if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      copy(
-        hint = value,
-        foreignAttributes =
-          if (value == hint) {
-            foreignAttributes
-          } else {
-            foreignAttributes.filterNot {
-              WebHintAttribute.matches(it.namespaceUri, it.qualifiedName)
-            }
-          },
-      )
-    } else {
-      copy(hintTranslations = updateEditorTranslationMap(hintTranslations, language, value))
-    }
+  fun withHint(value: String): EditorQuestion =
+    copy(
+      hint = value,
+      foreignAttributes =
+        if (value == hint) {
+          foreignAttributes
+        } else {
+          foreignAttributes.filterNot {
+            WebHintAttribute.matches(it.namespaceUri, it.qualifiedName)
+          }
+        },
+    )
 
   val isConditional: Boolean
     get() = relevance != null

@@ -32,9 +32,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.AppFixedColorScheme
@@ -50,12 +47,12 @@ import org.openforis.collectone.ui.resources.forms_close_form
 /**
  * The primary-colored banner at the top of the mobile form: the form [title] (at most two lines, so
  * a long title can't push the rest of the screen around), a [subtitle] line, a single close button
- * ([onClose], hidden when `null`), any [extraContent] (the language selector), and the [progress]
- * through the form. The progress indicator is drawn in `onPrimary` over a track from the primary
- * fixed roles ([appBarProgressTrackColor]), so it stands out from the bar.
+ * ([onClose], hidden when `null`), and the [progress] through the form. The progress indicator is
+ * drawn in `onPrimary` over a track from the primary fixed roles ([appBarProgressTrackColor]), so
+ * it stands out from the bar.
  *
- * [subtitle] and [extraContent] are drawn on `primary`: their default text style is `labelSmall` in
- * a de-emphasized `onPrimary`.
+ * [subtitle] is drawn on `primary`: its default text style is `labelSmall` in a de-emphasized
+ * `onPrimary`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +63,6 @@ fun MobileFormTopBar(
   overline: String? = null,
   onClose: (() -> Unit)? = null,
   subtitle: @Composable () -> Unit = {},
-  extraContent: @Composable () -> Unit = {},
 ) {
   val colors = MaterialTheme.colorScheme
   // The bar is a saturated `primary` surface, so everything drawn on it is tinted from `onPrimary`
@@ -120,10 +116,6 @@ fun MobileFormTopBar(
           ),
       )
 
-      CompositionLocalProvider(LocalContentColor provides onAppBarSecondary) {
-        ProvideTextStyle(MaterialTheme.typography.labelSmall, extraContent)
-      }
-
       LinearProgressIndicator(
         progress = { progress.coerceIn(0f, 1f) },
         modifier = Modifier.fillMaxWidth().height(5.dp),
@@ -147,34 +139,3 @@ internal fun appBarProgressTrackColor(indicator: Color, fixed: AppFixedColorSche
   listOf(fixed.onPrimaryFixedVariant, fixed.primaryFixed).maxBy {
     ChoiceImageRegistry.contrastRatio(it, indicator)
   }
-
-internal val LanguageIcon: ImageVector by lazy {
-  ImageVector.Builder(
-      name = "App.Language",
-      defaultWidth = 24.dp,
-      defaultHeight = 24.dp,
-      viewportWidth = 24f,
-      viewportHeight = 24f,
-    )
-    .addPath(
-      pathData =
-        PathParser()
-          .parsePathString(
-            "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2z" +
-              "M18.92,8h-2.95c-0.32,-1.25 -0.78,-2.45 -1.38,-3.56 1.84,0.63 3.37,1.91 4.33,3.56z" +
-              "M12,4.04c0.83,1.2 1.48,2.53 1.91,3.96h-3.82c0.43,-1.43 1.08,-2.76 1.91,-3.96z" +
-              "M4.26,14C4.1,13.36 4,12.69 4,12s0.1,-1.36 0.26,-2h3.38c-0.08,0.66 -0.14,1.32 -0.14,2" +
-              " 0,0.68 0.06,1.34 0.14,2H4.26zM5.08,16h2.95c0.32,1.25 0.78,2.45 1.38,3.56" +
-              " -1.84,-0.63 -3.37,-1.9 -4.33,-3.56zM8.03,8H5.08c0.96,-1.66 2.49,-2.93 4.33,-3.56" +
-              "C8.81,5.55 8.35,6.75 8.03,8zM12,19.96c-0.83,-1.2 -1.48,-2.53 -1.91,-3.96h3.82" +
-              "c-0.43,1.43 -1.08,2.76 -1.91,3.96zM14.34,14H9.66c-0.09,-0.66 -0.16,-1.32 -0.16,-2" +
-              " 0,-0.68 0.07,-1.35 0.16,-2h4.68c0.09,0.65 0.16,1.32 0.16,2 0,0.68 -0.07,1.34 -0.16,2z" +
-              "M14.59,19.56c0.6,-1.11 1.06,-2.31 1.38,-3.56h2.95c-0.96,1.65 -2.49,2.93 -4.33,3.56z" +
-              "M16.36,14c0.08,-0.66 0.14,-1.32 0.14,-2 0,-0.68 -0.06,-1.34 -0.14,-2h3.38" +
-              "c0.16,0.64 0.26,1.31 0.26,2s-0.1,1.36 -0.26,2h-3.38z"
-          )
-          .toNodes(),
-      fill = SolidColor(Color.Black),
-    )
-    .build()
-}

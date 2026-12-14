@@ -42,13 +42,8 @@ internal class ViewMaterializer(
 ) {
 
   private val compiled = pass.compiled
-  private val labels = LabelResolver(compiled, pass.activeLanguage)
+  private val labels = LabelResolver(compiled)
   private val choices = ChoiceOptionsResolver(pass, labels)
-
-  /** Resolves labels in the form's default language, the language web hints are written in. */
-  private val defaultLanguageLabels by lazy {
-    LabelResolver(compiled, FormEvaluationPipeline.resolveActiveLanguage(compiled.formDef, null))
-  }
 
   /** Materializes the form's view controls. */
   fun materialize(): List<ControlState> =
@@ -95,7 +90,7 @@ internal class ViewMaterializer(
       isRelevant = isRelevant,
       label = labels.resolve(control.label, nodeCtx),
       hint = hint,
-      webHint = resolveWebHint(control, fieldState.binding, hint, nodeCtx),
+      webHint = resolveWebHint(fieldState.binding, hint),
       appearance = control.appearance,
       options = if (isRelevant) choices.resolve(control, nodeCtx) else emptyList(),
       resolvedIntent = control.intent?.let { resolveIntentConfig(it, nodeCtx) },
@@ -104,20 +99,12 @@ internal class ViewMaterializer(
   }
 
   /**
-   * The [hint] of [control] with the wording of its `collectone:webHint` ([WebHintAttribute]), or
-   * null when [binding] has none. A web hint is written in the form's default language, so it also
-   * gives null when [hint] is a translation that reads differently from the default-language hint.
+   * [hint] with the wording of its `collectone:webHint` ([WebHintAttribute]), or null when
+   * [binding] has none.
    */
-  private fun resolveWebHint(
-    control: ControlDef,
-    binding: FieldBinding?,
-    hint: ResolvedLabel?,
-    evalContext: EvaluationContext,
-  ): ResolvedLabel? {
+  private fun resolveWebHint(binding: FieldBinding?, hint: ResolvedLabel?): ResolvedLabel? {
     val webText = WebHintAttribute.textOf(binding) ?: return null
-    if (hint == null) return ResolvedLabel(text = webText)
-    val defaultLanguageHint = defaultLanguageLabels.resolve(control.hint, evalContext)
-    return if (defaultLanguageHint?.text == hint.text) hint.copy(text = webText) else null
+    return hint?.copy(text = webText) ?: ResolvedLabel(text = webText)
   }
 
   private fun resolveIntentConfig(

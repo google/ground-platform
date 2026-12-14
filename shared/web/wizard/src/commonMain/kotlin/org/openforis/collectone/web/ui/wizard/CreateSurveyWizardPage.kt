@@ -169,8 +169,6 @@ private fun WizardStepBody(
         OverviewStepContent(
           uiState = uiState,
           actions = actions,
-          editorUiState = editorUiState,
-          editorActions = editorActions,
           scrollState = scrollState,
         )
       }

@@ -34,9 +34,9 @@ import org.openforis.collectone.proto.survey.SurveyDef
 object SurveyEditorDraftMapper {
   /**
    * The survey editor's draft of a stored survey: derived from its projections, then completed with
-   * what only the definition holds (languages, area, purposes, data tables, concept links on map
-   * layer properties) and [acl]'s sharing. A draft survey without a stored area keeps none rather
-   * than the derived default.
+   * what only the definition holds (area, purposes, data tables, concept links on map layer
+   * properties) and [acl]'s sharing. A draft survey without a stored area keeps none rather than
+   * the derived default.
    */
   fun surveyEditorDraftFromProto(
     surveyDef: SurveyDef,
@@ -99,9 +99,7 @@ object SurveyEditorDraftMapper {
     return base.copy(
       details =
         base.details.copy(
-          defaultLanguage = surveyDef.default_language.ifBlank { "en" },
-          supportedLanguages = surveyDef.supported_languages.ifEmpty { listOf("en") },
-          surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft },
+          surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft }
         ),
       datasets = mergedMapDatasets + tabularDatasets,
       sharing = sharing,

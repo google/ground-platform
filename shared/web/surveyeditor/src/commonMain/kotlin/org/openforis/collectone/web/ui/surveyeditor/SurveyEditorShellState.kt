@@ -52,7 +52,6 @@ internal fun buildShellUiState(
     context =
       SurveyEditorContextState(
         signedInUserEmail = base.signedInUserEmail,
-        languages = resolveLanguageContextFor(draft.details),
         lazyLoadedProperties = hasLazyLoadedProperties,
       ),
     session =

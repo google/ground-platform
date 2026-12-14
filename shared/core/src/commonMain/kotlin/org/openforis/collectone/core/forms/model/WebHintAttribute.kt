@@ -28,8 +28,7 @@ import org.openforis.collectone.proto.forms.ForeignAttribute
  * `FieldBinding.foreign_attributes`, which round-trip through XForms and XLSForm
  * (`bind::collectone:webHint`), and other XForms tools ignore it and show the `<hint>`.
  *
- * The value is plain text in the form's default language. It has no translations and no `<output>`
- * interpolation.
+ * The value is plain text, without `<output>` interpolation.
  */
 public object WebHintAttribute {
   /** Local name of the attribute. */

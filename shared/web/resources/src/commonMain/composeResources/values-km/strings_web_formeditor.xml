@@ -51,12 +51,8 @@
   <string name="formeditor_form_settings">ការកំណត់សំណុំបែបបទ</string>
   <!-- Field label for a question or choice label. -->
   <string name="formeditor_label">ស្លាក</string>
-  <!-- Field label for a question or choice label in a non-default language. %1$s: language name. -->
-  <string name="formeditor_label_in_language">ស្លាក (%1$s)</string>
   <!-- Short question number badge. %1$d: question number (Q1, Q2, …). -->
   <string name="formeditor_question_number_badge">ស%1$d</string>
-  <!-- Language menu entry for the survey's default language. %1$s: language name. -->
-  <string name="formeditor_language_default">%1$s • លំនាំដើម</string>
   <!-- Title of the form preview window. %1$s: form title. -->
   <string name="formeditor_preview_title">មើលជាមុន • %1$s</string>
 
@@ -88,9 +84,6 @@
   <string name="formeditor_more_options">ជម្រើសបន្ថែម</string>
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">ទាញយក XForms XML</string>
-  <!-- Menu item that opens the save-as-template dialog. -->
-  <!-- Screen reader description of the language selector. %1$s: active language name. -->
-  <string name="formeditor_form_language_description">ភាសាសំណុំបែបបទ៖ %1$s</string>
   <!-- Flow summary for the mobile preview. %1$s: screen count (e.g. "5 screens"); %2$s: path count (e.g. "3 potential paths"). -->
   <string name="formeditor_flow_summary_mobile">%1$s • %2$s</string>
   <!-- Number of question screens in the mobile flow. -->
@@ -178,14 +171,11 @@
   <string name="formeditor_question_type">ប្រភេទសំណួរ</string>
   <!-- Field label for a question's optional hint text. -->
   <string name="formeditor_hint_optional">ការណែនាំ (ស្រេចចិត្ត)</string>
-  <!-- Field label for a question's optional hint in a non-default language. %1$s: language name. -->
-  <string name="formeditor_hint_in_language_optional">ការណែនាំ (%1$s, ស្រេចចិត្ត)</string>
   <!-- Toggle: the question must be answered. -->
   <string name="formeditor_required">ចាំបាច់</string>
   <!-- Explains why a note (read-only) question can't be made required. -->
   <string name="formeditor_notes_cant_be_required">មិនអាចកំណត់កំណត់ចំណាំជាចាំបាច់បានទេ។</string>
   <string name="formeditor_required_description">អ្នកប្រមូលទិន្នន័យត្រូវតែឆ្លើយមុនពេលបន្ត។</string>
-
 
   <!-- Number question settings. -->
   <string name="formeditor_decimal_places">ខ្ទង់ទសភាគ</string>
@@ -354,8 +344,6 @@
   <!-- Flow preview side panel. -->
   <string name="formeditor_flow_preview">មើលលំហូរជាមុន</string>
   <string name="formeditor_close_preview">បិទការមើលជាមុន</string>
-  <!-- Field label: language used in the preview. -->
-  <string name="formeditor_language">ភាសា</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">មិនអាចផ្ទុក XForms ដែលបានបង្កើតបានទេ៖\n%1$s</string>
   <string name="formeditor_preview_mobile_description">អេក្រង់ធ្វើបច្ចុប្បន្នភាពភ្លាមៗពេលអ្នកឆ្លើយ៖ សំណួរតាមលក្ខខណ្ឌបង្ហាញ ឬបាត់ ដោយផ្អែកលើតក្កវិជ្ជាបង្ហាញ។</string>
@@ -379,12 +367,8 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">ចំណងជើងសំណុំបែបបទ</string>
-  <!-- Field label for the form title translated to another language. %1$s: language name. -->
-  <string name="formeditor_form_title_in_language">ចំណងជើងសំណុំបែបបទ (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">ស្លាកប៊ូតុង</string>
-  <!-- %1$s: language name. -->
-  <string name="formeditor_button_label_in_language">ស្លាកប៊ូតុង (%1$s)</string>
   <string name="formeditor_button_label_help">បង្ហាញលើប៊ូតុងដែលចាប់ផ្តើមការប្រមូលទិន្នន័យសម្រាប់សំណុំបែបបទនេះ។ លំនាំដើមគឺចំណងជើងសំណុំបែបបទ។</string>
   <string name="formeditor_form_no_questions_yet">សំណុំបែបបទនេះមិនទាន់មានសំណួរនៅឡើយទេ។ សូមប្រើ "+" លើផ្ទាំងរចនា ដើម្បីបន្ថែមមួយ។</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -534,8 +518,6 @@
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">អត្ថបទកំណត់ចំណាំ</string>
-  <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
-  <string name="formeditor_note_text_in_language">អត្ថបទកំណត់ចំណាំ (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
   <!-- %1$s: question label. %2$s: organization name. -->
   <!-- %1$s: question label. Used when the organization name is unknown. -->

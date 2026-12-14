@@ -30,29 +30,24 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
-import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_button_label
 import org.openforis.collectone.web.resources.formeditor_button_label_help
-import org.openforis.collectone.web.resources.formeditor_button_label_in_language
 import org.openforis.collectone.web.resources.formeditor_form_no_questions_yet
 import org.openforis.collectone.web.resources.formeditor_form_properties
 import org.openforis.collectone.web.resources.formeditor_form_properties_counts
 import org.openforis.collectone.web.resources.formeditor_form_properties_path_count
 import org.openforis.collectone.web.resources.formeditor_form_properties_question_count
 import org.openforis.collectone.web.resources.formeditor_form_title
-import org.openforis.collectone.web.resources.formeditor_form_title_in_language
 import org.openforis.collectone.web.resources.formeditor_untitled_form
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
 import org.openforis.collectone.web.ui.formeditor.form
-import org.openforis.collectone.web.ui.formeditor.languageDisplayName
 import org.openforis.collectone.web.ui.formeditor.text
 
 /** Form-level properties, shown when the Form itself (or no question) is selected. */
@@ -96,51 +91,26 @@ internal fun FormProperties(
   }
 }
 
-/**
- * The Form's title and button label, in the language picked in the toolbar
- * ([FormEditorUiState.activeLanguage]) like a question's label and hint: for another language than
- * the survey's default one, the fields edit the translation, with the default-language text as hint
- * text.
- */
+/** The Form's title and button label. */
 @Composable
 private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSettingsActions) {
   val form = uiState.form
-  val activeLang = uiState.activeLanguage
-  val defaultLang = uiState.defaultLanguage
-  val isDefaultLang = uiState.isDefaultLanguageSelected
-  val activeLangName = languageDisplayName(activeLang)
   val untitled = stringResource(Res.string.formeditor_untitled_form)
   OutlinedTextField(
-    value = form.titleIn(activeLang, defaultLang),
+    value = form.title,
     onValueChange = settingsActions::updateTitle,
     enabled = !uiState.isReadOnly,
-    label = {
-      Text(
-        if (isDefaultLang) stringResource(Res.string.formeditor_form_title)
-        else stringResource(Res.string.formeditor_form_title_in_language, activeLangName)
-      )
-    },
-    placeholder = if (!isDefaultLang && form.title.isNotBlank()) ({ Text(form.title) }) else null,
+    label = { Text(stringResource(Res.string.formeditor_form_title)) },
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),
   )
   OutlinedTextField(
-    value = form.ctaLabelIn(activeLang, defaultLang),
+    value = form.ctaLabel,
     onValueChange = settingsActions::updateCtaLabel,
     enabled = !uiState.isReadOnly,
-    label = {
-      Text(
-        if (isDefaultLang) stringResource(Res.string.formeditor_button_label)
-        else stringResource(Res.string.formeditor_button_label_in_language, activeLangName)
-      )
-    },
-    placeholder = {
-      // What the button shows while this field is empty: the default-language label, or the title.
-      Text(
-        if (isDefaultLang) form.title.ifBlank { untitled }
-        else form.effectiveCtaLabel.ifBlank { untitled }
-      )
-    },
+    label = { Text(stringResource(Res.string.formeditor_button_label)) },
+    // What the button shows while this field is empty: the title.
+    placeholder = { Text(form.title.ifBlank { untitled }) },
     supportingText = { Text(stringResource(Res.string.formeditor_button_label_help)) },
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),

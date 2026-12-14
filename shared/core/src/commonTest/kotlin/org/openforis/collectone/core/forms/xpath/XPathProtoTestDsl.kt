@@ -18,14 +18,11 @@ import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
@@ -51,19 +48,9 @@ fun buildRecordInstance(
 fun buildTestFormDef(
   formId: String = "household",
   schemaName: String = formId,
-  defaultLanguage: String = "English",
   secondaryInstances: List<SecondaryInstance> = emptyList(),
-  translations: Map<String, Map<String, String>> = emptyMap(),
   choicesByFieldRef: Map<String, List<Pair<String, String>>> = emptyMap(),
 ): FormDef {
-  val langTranslations = translations.map { (langName, dict) ->
-    LanguageTranslation(
-      language = langName,
-      is_default = langName == defaultLanguage,
-      strings = dict.mapValues { (_, text) -> LocalizedString(value_ = text) },
-    )
-  }
-
   val controls = choicesByFieldRef.map { (fieldRef, choicePairs) ->
     ViewComponent(
       control =
@@ -71,15 +58,8 @@ fun buildTestFormDef(
           field_ref = fieldRef,
           type = ControlType.CONTROL_SELECT_ONE,
           choices =
-            choicePairs.map { (valStr, labelOrId) ->
-              if (labelOrId.startsWith("itext:")) {
-                ChoiceItem(
-                  value_ = valStr,
-                  label = LabelDef(text_id = labelOrId.removePrefix("itext:")),
-                )
-              } else {
-                ChoiceItem(value_ = valStr, label = LabelDef(text = labelOrId))
-              }
+            choicePairs.map { (valStr, label) ->
+              ChoiceItem(value_ = valStr, label = LabelDef(text = label))
             },
         )
     )
@@ -87,12 +67,10 @@ fun buildTestFormDef(
 
   return FormDef(
     form_id = formId,
-    default_language = defaultLanguage,
     model =
       ModelDef(
         primary_instance = PrimaryInstance(record_schema = RecordSchema(name = schemaName)),
         secondary_instances = secondaryInstances,
-        translations = TranslationCatalog(languages = langTranslations),
       ),
     view = ViewDef(components = controls),
   )

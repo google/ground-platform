@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
-import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.ui.text.labelRes
@@ -30,7 +29,6 @@ import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_changed_no_organization
-import org.openforis.collectone.web.ui.formeditor.FormLanguageContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.EditorText
 
@@ -69,16 +67,6 @@ internal fun observeDefaultNames(
     ?.map { it.language }
     ?.distinctUntilChanged()
     ?.map(loadDefaultNames) ?: flowOf(EditorDefaultNames.ENGLISH)
-
-internal fun resolveLanguageContextFor(details: SurveyDetails): FormLanguageContext {
-  val defaultLanguage = details.defaultLanguage.ifEmpty { "en" }
-  val supportedLanguages =
-    (listOf(defaultLanguage) + details.supportedLanguages)
-      .map { it.trim() }
-      .filter { it.isNotEmpty() }
-      .distinctBy { it.lowercase() }
-  return FormLanguageContext(language = defaultLanguage, supportedLanguages = supportedLanguages)
-}
 
 internal fun canManageSurveyFor(
   activeSurvey: ActiveSurveyDraft,

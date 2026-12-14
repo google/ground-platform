@@ -2,7 +2,6 @@
   "formId": "form_id-value",
   "title": "title-value",
   "version": "version-value",
-  "defaultLanguage": "default_language-value",
   "model": {
     "primaryInstance": {
       "recordSchema": {
@@ -90,28 +89,6 @@
         "id": "id-value"
       }
     ],
-    "translations": {
-      "languages": [
-        {
-          "language": "language-value",
-          "isDefault": true,
-          "strings": {
-            "strings-value": {
-              "value": "value-value",
-              "shortValue": "short_value-value",
-              "guidanceValue": "guidance_value-value",
-              "media": {
-                "imageUri": "image_uri-value",
-                "bigImageUri": "big_image_uri-value",
-                "audioUri": "audio_uri-value",
-                "videoUri": "video_uri-value"
-              }
-            }
-          },
-          "sortOrder": 7
-        }
-      ]
-    },
     "actions": [
       {
         "events": [
@@ -192,7 +169,6 @@
           "type": "CONTROL_INPUT",
           "label": {
             "text": "text-value",
-            "textId": "text_id-value",
             "outputs": [
               {
                 "placeholderId": "placeholder_id-value",
@@ -203,7 +179,6 @@
           },
           "hint": {
             "text": "text-value",
-            "textId": "text_id-value",
             "outputs": [
               {
                 "placeholderId": "placeholder_id-value",
@@ -218,7 +193,6 @@
               "value": "value-value",
               "label": {
                 "text": "text-value",
-                "textId": "text_id-value",
                 "outputs": [
                   {
                     "placeholderId": "placeholder_id-value",

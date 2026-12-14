@@ -132,16 +132,6 @@ class XFormsSyncBookkeepingNotSerializedTest {
             secondary.copy(sort_order = sortOrder(), rows = secondary.rows.map(::recordNode))
           },
         bindings = model.bindings.map(::binding),
-        translations =
-          model.translations?.let { catalog ->
-            catalog.copy(
-              languages =
-                catalog.languages.map { language ->
-                  id("LanguageTranslation")
-                  language.copy(sort_order = sortOrder())
-                }
-            )
-          },
         actions = model.actions.map(::action),
         entities = model.entities.map(::entity),
       )
@@ -217,7 +207,6 @@ class XFormsSyncBookkeepingNotSerializedTest {
         "SecondaryInstance",
         "FieldBinding",
         "ForeignAttribute",
-        "LanguageTranslation",
         "ActionDef",
         "EntityDeclaration",
         "EntityPropertyMapping",
@@ -233,18 +222,6 @@ class XFormsSyncBookkeepingNotSerializedTest {
         <h:head>
           <h:title>Tree Census</h:title>
           <model odk:xforms-version="1.0.0">
-            <itext>
-              <translation lang="English" default="true()">
-                <text id="species:label">
-                  <value>Species</value>
-                </text>
-              </translation>
-              <translation lang="French">
-                <text id="species:label">
-                  <value>Espèce</value>
-                </text>
-              </translation>
-            </itext>
             <instance>
               <data id="tree_census" version="1">
                 <plot_name/>
@@ -290,7 +267,7 @@ class XFormsSyncBookkeepingNotSerializedTest {
             <label>Number of plots</label>
           </input>
           <select1 ref="/data/species">
-            <label ref="jr:itext('species:label')"/>
+            <label>Species</label>
             <item>
               <label>Oak</label>
               <value>oak</value>

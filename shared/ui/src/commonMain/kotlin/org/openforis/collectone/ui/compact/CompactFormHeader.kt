@@ -19,9 +19,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.FormHeaderTitle
-import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_collapse_all
@@ -46,9 +42,6 @@ import org.openforis.collectone.ui.resources.forms_progress_answered_of_total
 internal fun CompactFormHeader(
   title: String,
   progress: CompactFormProgress,
-  languages: List<String>,
-  activeLanguage: String,
-  onLanguage: ((String) -> Unit)?,
   onExpandAll: () -> Unit,
   onCollapseAll: () -> Unit,
 ) {
@@ -92,24 +85,5 @@ internal fun CompactFormHeader(
       color = colors.primary,
       trackColor = colors.surfaceContainerHighest,
     )
-    if (languages.size > 1 && onLanguage != null) {
-      Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        languages.forEach { lang ->
-          val active = lang == activeLanguage
-          Surface(
-            onClick = { onLanguage(lang) },
-            shape = CircleShape,
-            color = if (active) colors.primary else colors.surfaceContainerHigh,
-            contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant,
-          ) {
-            Text(
-              text = lang,
-              style = MaterialTheme.typography.labelSmall,
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-          }
-        }
-      }
-    }
   }
 }

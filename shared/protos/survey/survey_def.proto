@@ -23,7 +23,6 @@ import "google/protobuf/timestamp.proto";
 import "shared/protos/common/audit_info.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/form_def.proto";
-import "shared/protos/forms/translation.proto";
 import "shared/protos/survey/acl.proto";
 import "shared/protos/survey/entity_dataset_def.proto";
 import "shared/protos/survey/form_launch_config.proto";
@@ -74,11 +73,9 @@ message SurveyDef {
   // Map visualization, default viewport, and ordered layer stack settings.
   MapConfig map_config = 12;
 
-  // Default language locale code (e.g., "en", "vi", "fr", "es").
-  string default_language = 13;
-
-  // List of supported language locale codes configured for this survey.
-  repeated string supported_languages = 14;
+  // Form content languages (held out of the MVP).
+  reserved 13, 14;
+  reserved "default_language", "supported_languages";
 
   // Audit metadata recording survey creation and modification provenance.
   // Server-owned: the server stamps it on each write that creates or changes
@@ -93,10 +90,9 @@ message SurveyDef {
   // `ProtoFieldCoverageTest` excludes them from field coverage.
   repeated google.protobuf.Any custom_extensions = 16;
 
-  // Multi-lingual translation catalog for survey-level UI strings (such as
-  // form launch CTAs, survey title/description, map layer labels, and entity
-  // dataset titles).
-  openforis.collectone.v1.forms.TranslationCatalog translations = 17;
+  // Survey-level translation catalog (held out of the MVP).
+  reserved 17;
+  reserved "translations";
 
   // Survey-specific launch and CTA configurations for forms in `forms`.
   repeated FormLaunchConfig form_launch_configs = 18;

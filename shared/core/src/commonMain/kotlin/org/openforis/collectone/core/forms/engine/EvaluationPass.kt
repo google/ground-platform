@@ -24,14 +24,13 @@ import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * The values that stay fixed while one [FormEngine] call evaluates a form: the compiled rules, the
- * language labels resolve in, the host environment and the secondary instances expressions read.
+ * host environment and the secondary instances expressions read.
  *
  * It also collects the [pendingRequests] (platform effects such as `odk:setgeopoint`) that actions
  * queue during the call, so every step appends to the same list.
  */
 internal class EvaluationPass(
   val compiled: CompiledForm,
-  val activeLanguage: String,
   val environment: FormEnvironment,
   initialPendingRequests: List<PlatformEffectRequest> = emptyList(),
 ) {
@@ -57,7 +56,6 @@ internal class EvaluationPass(
         formDef = compiled.formDef,
         schema = compiled.formDef.model?.primary_instance?.record_schema,
         secondaryInstanceProvider = secondaryProvider,
-        activeLanguage = activeLanguage,
         variables = environment.variables,
         clockEpochMillis = environment.clockEpochMillis,
         utcOffsetMillis = environment.utcOffsetMillis,

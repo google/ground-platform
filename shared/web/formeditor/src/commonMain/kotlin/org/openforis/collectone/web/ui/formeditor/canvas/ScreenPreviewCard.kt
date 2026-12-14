@@ -60,8 +60,6 @@ import org.openforis.collectone.web.resources.formeditor_has_issues
 import org.openforis.collectone.web.resources.formeditor_question_number_badge
 import org.openforis.collectone.web.resources.formeditor_question_type_required
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
 import org.openforis.collectone.web.ui.formeditor.text
@@ -78,8 +76,6 @@ internal fun ScreenPreviewCard(
   isDragged: Boolean,
   onClick: () -> Unit,
   showDragHandle: Boolean = true,
-  activeLanguage: String = "en",
-  defaultLanguage: String = "en",
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -136,8 +132,6 @@ internal fun ScreenPreviewCard(
         question = question,
         formTitle = form.title,
         datasets = datasets,
-        activeLanguage = activeLanguage,
-        defaultLanguage = defaultLanguage,
         modifier = Modifier.weight(1f).fillMaxWidth(),
       )
 

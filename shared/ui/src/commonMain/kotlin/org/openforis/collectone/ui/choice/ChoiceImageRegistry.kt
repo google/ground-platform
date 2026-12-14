@@ -63,21 +63,17 @@ data class ResolvedChoiceAnswerColor(
 /**
  * Compose helpers for choice option images and colors of multiple-choice questions (`select1` and
  * `select`). Built-in icon payloads live in [ChoiceImages]; authored inline choice images travel in
- * the choice itemset's `collectone_image` property (`[inlineImageDataUri]`).
+ * the choice itemset's `collectone_image` property.
  */
 object ChoiceImageRegistry {
   /**
-   * Decodes the choice image for [inlineImageDataUri] (if present) or [imageUri] into an
+   * Decodes the choice image of [imageUri] (a built-in icon or an inline `data:` URI) into an
    * [ImageBitmap], or `null` if unavailable.
    */
   @OptIn(ExperimentalResourceApi::class, ExperimentalEncodingApi::class)
   @Composable
-  fun rememberChoiceImageBitmap(
-    imageUri: String?,
-    inlineImageDataUri: String? = null,
-  ): ImageBitmap? {
-    val media =
-      ChoiceImages.lookup(inlineImageDataUri) ?: ChoiceImages.lookup(imageUri) ?: return null
+  fun rememberChoiceImageBitmap(imageUri: String?): ImageBitmap? {
+    val media = ChoiceImages.lookup(imageUri) ?: return null
     return remember(media.base64) {
       runCatching { Base64.decode(media.base64).decodeToImageBitmap() }.getOrNull()
     }

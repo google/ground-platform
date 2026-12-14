@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Chia sẻ</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Đặt tên cho khảo sát, chọn tổ chức thực hiện, cấu hình ngôn ngữ và chọn cách bạn muốn bắt đầu.</string>
+  <string name="wizard_overview_subtitle">Đặt tên cho khảo sát, chọn tổ chức thực hiện và chọn cách bạn muốn bắt đầu.</string>
   <string name="wizard_survey_identity">Thông tin nhận dạng khảo sát</string>
   <string name="wizard_validation_title_required">Nhập tiêu đề khảo sát để tiếp tục.</string>
   <!-- Label of a required text field (* marks it required). -->

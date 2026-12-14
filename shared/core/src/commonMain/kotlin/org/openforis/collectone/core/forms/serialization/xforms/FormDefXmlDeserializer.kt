@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewDef
 
 /** Deserializes XForms XML form definitions into [FormDef] protocol buffer models. */
@@ -46,8 +45,6 @@ internal object FormDefXmlDeserializer {
         .filter { it !== primaryInstanceEl }
         .map { XFormsModelParser.parseSecondaryInstance(it) }
 
-    val translationCatalog =
-      modelEl?.firstChildNamed("itext")?.let { XFormsModelParser.parseTranslations(it) }
     val submissionConfig =
       modelEl?.firstChildNamed("submission")?.let { XFormsModelParser.parseSubmissionConfig(it) }
 
@@ -91,7 +88,6 @@ internal object FormDefXmlDeserializer {
         primary_instance = primaryInstance,
         secondary_instances = secondaryInstances,
         bindings = bindings,
-        translations = translationCatalog,
         actions = modelActions,
         entities = entities,
         submission = submissionConfig,
@@ -104,7 +100,6 @@ internal object FormDefXmlDeserializer {
       form_id = header.formId,
       title = title,
       version = header.version,
-      default_language = resolveDefaultLanguage(translationCatalog),
       model = modelDef,
       view = parsedBody.viewDef,
     )
@@ -128,12 +123,6 @@ internal object FormDefXmlDeserializer {
 
   private fun firstAttr(element: XmlElement?, vararg names: String): String =
     element?.let { el -> names.firstNotNullOfOrNull { el.attr(it) } }.orEmpty()
-
-  private fun resolveDefaultLanguage(catalog: TranslationCatalog?): String {
-    val languages = catalog?.languages.orEmpty()
-    return languages.firstOrNull { it.is_default }?.language
-      ?: languages.firstOrNull()?.language.orEmpty()
-  }
 
   private fun indexBindNodesets(bindElements: List<XmlElement>): Map<String, String> = buildMap {
     for (bindEl in bindElements) {

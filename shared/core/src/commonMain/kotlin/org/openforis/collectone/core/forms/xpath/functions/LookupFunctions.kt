@@ -22,7 +22,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ItemsetDef
 
-/** ODK XForms functions that look values up in secondary instances and translations (§6.8). */
+/** ODK XForms functions that look values up in secondary instances (§6.8). */
 internal object LookupFunctions {
 
   val table: Map<String, EagerFunctionSpec> = xpathFunctionTable {
@@ -32,10 +32,6 @@ internal object LookupFunctions {
       val keyField = args[2].toXPathString()
       val keyVal = args[3].toXPathString()
       evaluatePullData(instanceId, returnField, keyField, keyVal, context)
-    }
-    define("jr:itext", arity = 1..1) {
-      val textId = args[0].toXPathString()
-      XPathValue.Str(resolveItext(textId, context))
     }
     define("jr:choice-name", arity = 2..2) { evaluateChoiceName(args[0], args[1], context) }
   }
@@ -65,19 +61,6 @@ internal object LookupFunctions {
     return match?.children(returnField)?.firstOrNull()?.extractValue() ?: XPathValue.Str("")
   }
 
-  private fun resolveItext(textId: String, context: EvaluationContext): String {
-    val catalog = context.translations ?: return textId
-    val languages = catalog.languages
-    if (languages.isEmpty()) return textId
-
-    val activeLang =
-      languages.find { it.language.equals(context.activeLanguage, ignoreCase = true) }
-        ?: languages.find { it.is_default }
-        ?: languages.first()
-
-    return activeLang.strings[textId]?.value_ ?: ""
-  }
-
   private fun evaluateChoiceName(
     arg0: XPathValue,
     arg1: XPathValue,
@@ -92,7 +75,7 @@ internal object LookupFunctions {
       it.field_ref == fieldPath || NodePath(it.field_ref).leafName == targetFieldName
     }
     val resolved = matchingControl?.let { control ->
-      resolveStaticChoiceLabel(control, choiceVal, context)
+      resolveStaticChoiceLabel(control, choiceVal)
         ?: control.itemset?.let { resolveItemsetChoiceLabel(it, choiceVal, context) }
     }
     return XPathValue.Str(resolved ?: choiceVal)
@@ -127,20 +110,8 @@ internal object LookupFunctions {
   private fun matchesControlRef(control: ControlDef, candidate: String): Boolean =
     control.field_ref == candidate || NodePath(control.field_ref).leafName == candidate
 
-  private fun resolveStaticChoiceLabel(
-    control: ControlDef,
-    choiceVal: String,
-    context: EvaluationContext,
-  ): String? {
-    val label = control.choices.find { it.value_ == choiceVal }?.label ?: return null
-    val itextVal =
-      if (label.text_id.isNotEmpty()) {
-        resolveItext(label.text_id, context).takeIf { it.isNotEmpty() }
-      } else {
-        null
-      }
-    return itextVal ?: label.text.takeIf { it.isNotEmpty() }
-  }
+  private fun resolveStaticChoiceLabel(control: ControlDef, choiceVal: String): String? =
+    control.choices.find { it.value_ == choiceVal }?.label?.text?.takeIf { it.isNotEmpty() }
 
   private fun resolveItemsetChoiceLabel(
     itemset: ItemsetDef,
@@ -149,11 +120,10 @@ internal object LookupFunctions {
   ): String? {
     if (itemset.instance_id.isEmpty() || choiceVal.isEmpty()) return null
     val valCol = itemset.value_ref.ifEmpty { "name" }
-    val rawLabelRef = itemset.label_ref.ifEmpty { "label" }
-    val labelCol = SecondaryInstanceItems.unwrapItextCall(rawLabelRef) ?: rawLabelRef
-    val rawLabelVal = lookupItemsetLabelValue(itemset, valCol, labelCol, choiceVal, context)
-    if (rawLabelVal.isNullOrEmpty()) return null
-    return resolveItext(rawLabelVal, context).ifEmpty { rawLabelVal }
+    val labelCol = itemset.label_ref.ifEmpty { "label" }
+    return lookupItemsetLabelValue(itemset, valCol, labelCol, choiceVal, context)?.takeIf {
+      it.isNotEmpty()
+    }
   }
 
   private fun lookupItemsetLabelValue(

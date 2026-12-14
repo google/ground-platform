@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.Surface
@@ -214,8 +215,7 @@ private fun LikertChoiceCardRow(
   val colorStyle = rememberChoiceOptionColorStyle(option, isSelected)
   val choiceBitmap =
     ChoiceImageRegistry.rememberChoiceImageBitmap(
-      imageUri = option.label.media?.image_uri,
-      inlineImageDataUri = option.properties["collectone_image"],
+      imageUri = option.properties[ChoiceImages.IMAGE_COLUMN]
     )
   val displayLabel = formatLikertOptionLabel(option.label.text, stepNumber)
   val optionColors = likertOptionColors(colors, isSelected, colorStyle)
@@ -263,10 +263,8 @@ private fun LikertChoiceCardRow(
         }
         LikertOptionTextColumn(
           displayLabel = displayLabel,
-          option = option,
           isSelected = isSelected,
           optionColors = optionColors,
-          hasBitmap = choiceBitmap != null,
           spacing = metrics.textSpacing,
           modifier = Modifier.weight(1f),
         )
@@ -279,10 +277,8 @@ private fun LikertChoiceCardRow(
 @Composable
 private fun LikertOptionTextColumn(
   displayLabel: String,
-  option: ResolvedChoiceOption,
   isSelected: Boolean,
   optionColors: LikertOptionColors,
-  hasBitmap: Boolean,
   spacing: Dp,
   modifier: Modifier = Modifier,
 ) {
@@ -295,16 +291,6 @@ private fun LikertOptionTextColumn(
           color = optionColors.label,
         ),
     )
-    if (!option.label.guidanceText.isNullOrBlank()) {
-      Text(
-        text = option.label.guidanceText.orEmpty(),
-        style = MaterialTheme.typography.bodySmall,
-        color = optionColors.supporting,
-      )
-    }
-    option.label.media?.let { media ->
-      ChoiceMediaBadges(media = media, hasBitmap = hasBitmap)
-    }
   }
 }
 

@@ -250,7 +250,6 @@ class ProtoFieldCoverageTest {
         "SurveyDef.form_launch_configs",
         "SurveyDef.forms",
         "SurveyDef.map_config",
-        "SurveyDef.translations",
       )
 
     /**

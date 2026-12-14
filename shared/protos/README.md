@@ -71,7 +71,6 @@ package convention with a 1:1 subpackage mapping.
     -   `form_def.proto`: `FormDef`, the root form definition.
     -   `field_binding.proto`: The data schema and its bindings (`RecordSchema`,
         `PrimaryInstance`, `SecondaryInstance`, `FieldBinding`).
-    -   `translation.proto`: The multilingual `TranslationCatalog`.
     -   `model_def.proto`: `ModelDef` and its actions, entity declarations, and
         submission settings (`ActionDef`, `EntityDeclaration`,
         `SubmissionConfig`).
@@ -234,7 +233,7 @@ delete), upsert)`:
     -   **Scalar field** set to any non-default value in `delete` → clears the
         field on `base` to its proto3 default (`""`, `false`, `0`,
         `UNSPECIFIED`).
-    -   **Repeated value list** (e.g., `supported_languages`, `purpose_ids`,
+    -   **Repeated value list** (e.g., `purpose_ids`,
         `program_ids`, `quarantined_user_ids`, `hidden_global_entry_ids`, or
         geometry vertices) non-empty in `delete` → clears the list to `[]`.
     -   **Map entry** `k -> v` in `delete`: if `v` is a primitive or an empty

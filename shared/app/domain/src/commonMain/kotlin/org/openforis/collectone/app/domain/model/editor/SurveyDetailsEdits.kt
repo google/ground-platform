@@ -13,49 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-/**
- * These details with language [code] among the supported ones. Codes are stored trimmed and in
- * lower case; the first language added also becomes the default. A blank [code] changes nothing.
- */
-fun SurveyDetails.withSupportedLanguage(code: String): SurveyDetails {
-  val normalized = code.trim().lowercase()
-  if (normalized.isEmpty()) return this
-  return copy(
-    supportedLanguages =
-      if (normalized in supportedLanguages) supportedLanguages else supportedLanguages + normalized,
-    defaultLanguage = defaultLanguage.ifEmpty { normalized },
-  )
-}
-
-/**
- * These details without supported language [code], compared ignoring case. When it was the default
- * language, the first remaining language becomes the default (none if no language remains).
- */
-fun SurveyDetails.withoutSupportedLanguage(code: String): SurveyDetails {
-  val normalized = code.trim().lowercase()
-  val remaining = supportedLanguages.filterNot { it.lowercase() == normalized }
-  return copy(
-    supportedLanguages = remaining,
-    defaultLanguage =
-      if (defaultLanguage.lowercase() == normalized) remaining.firstOrNull() ?: ""
-      else defaultLanguage,
-  )
-}
-
-/**
- * These details with language [code] as the default, adding it to the supported languages when it
- * isn't one yet. A blank [code] changes nothing.
- */
-fun SurveyDetails.withDefaultLanguage(code: String): SurveyDetails {
-  val normalized = code.trim().lowercase()
-  if (normalized.isEmpty()) return this
-  return copy(
-    defaultLanguage = normalized,
-    supportedLanguages =
-      if (normalized in supportedLanguages) supportedLanguages else supportedLanguages + normalized,
-  )
-}
-
 /** This sharing with the collaborator invited as [email] given [role]. */
 fun SharingSettings.withCollaboratorRole(email: String, role: CollaboratorRole): SharingSettings =
   copy(collaborators = collaborators.map { if (it.email == email) it.copy(role = role) else it })

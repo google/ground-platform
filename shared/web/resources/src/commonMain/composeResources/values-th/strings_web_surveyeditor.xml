@@ -24,9 +24,7 @@
   <string name="surveyeditor_import">นำเข้า</string>
   <!-- Button that confirms importing a file. %1$s is the file name. -->
   <string name="surveyeditor_import_file">นำเข้า %1$s</string>
-  <string name="surveyeditor_select">เลือก</string>
   <string name="surveyeditor_description">คำอธิบาย</string>
-  <string name="surveyeditor_clear_search">ล้างการค้นหา</string>
   <string name="surveyeditor_delete">ลบ</string>
   <string name="surveyeditor_done">เสร็จสิ้น</string>
   <!-- Header button that saves edits of a draft survey. -->
@@ -172,28 +170,6 @@
   <!-- Quota tier option. -->
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">นำ %1$s ออก</string>
-
-  <!-- Survey languages. -->
-  <string name="surveyeditor_language_title">ภาษา</string>
-  <string name="surveyeditor_language_hint">เลือกภาษาที่ใช้สร้างและเก็บข้อมูลแบบฟอร์มและคำถามในแบบสำรวจ ระบบจะแสดงภาษาเริ่มต้นเมื่อไม่มีคำแปลในภาษาที่ต้องการ</string>
-  <string name="surveyeditor_language_supported">ภาษาที่รองรับ</string>
-  <!-- Chip for the survey's default language. %1$s is the language name. -->
-  <string name="surveyeditor_language_default_chip">%1$s • ค่าเริ่มต้น</string>
-  <string name="surveyeditor_language_add">เพิ่มภาษา</string>
-  <string name="surveyeditor_language_none_selected">ไม่ได้เลือก</string>
-  <string name="surveyeditor_language_default">ภาษาเริ่มต้น</string>
-  <string name="surveyeditor_language_picker_title">เลือกภาษา</string>
-  <string name="surveyeditor_language_search_label">ค้นหาตามชื่อภาษา</string>
-  <string name="surveyeditor_language_search_placeholder">เช่น ภาษาสวาฮีลี ภาษาอังกฤษ ภาษาสเปน ภาษาอัมฮาริก...</string>
-  <string name="surveyeditor_language_popular">ภาษายอดนิยมและตัวอย่างแคตตาล็อก:</string>
-  <!-- %1$d is the number of languages matching the search. -->
-  <plurals name="surveyeditor_language_matches">
-    <item quantity="other">พบ %1$d รายการที่ตรงกัน:</item>
-  </plurals>
-  <!-- %1$s is the search query. -->
-  <string name="surveyeditor_language_no_matches">ไม่มีภาษาที่ตรงกับ “%1$s”</string>
-  <!-- Badge on a language that is already supported by the survey. -->
-  <string name="surveyeditor_language_added">เพิ่มแล้ว</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">พื้นที่สำรวจ *</string>

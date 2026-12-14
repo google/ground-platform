@@ -560,7 +560,7 @@ sync state behind it is kept on the device
     kept), and the title and description shown in the survey list. The seed
     only stores drafts for the two sample surveys with extras that cannot be
     derived (`SampleSurveyEditorData`: sharing people, survey area,
-    languages, Data tables).
+    Data tables).
 -   **Backends**: `InMemoryLocalStore` holds the working copy everywhere.
     `PersistentLocalStore` adds the device's database for the sync state; it
     passes `LocalStoreContractTest` over SQLite (`PersistentLocalStoreContractTest`

@@ -71,7 +71,6 @@ import org.openforis.collectone.web.resources.formeditor_choice_image_too_large
 import org.openforis.collectone.web.resources.formeditor_filter_all
 import org.openforis.collectone.web.resources.formeditor_filter_label
 import org.openforis.collectone.web.resources.formeditor_label
-import org.openforis.collectone.web.resources.formeditor_label_in_language
 import org.openforis.collectone.web.resources.formeditor_parent_choice
 import org.openforis.collectone.web.resources.formeditor_parent_value
 import org.openforis.collectone.web.resources.formeditor_remove_choice
@@ -83,10 +82,7 @@ import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
-import org.openforis.collectone.web.ui.formeditor.languageDisplayName
 import org.openforis.collectone.web.ui.formeditor.text
 
 private enum class ChoiceVisualOption(val label: StringResource) {
@@ -422,10 +418,6 @@ private fun ManualChoiceItemBody(
   hasColorStyle: Boolean,
   onImageErrorChange: (String?) -> Unit,
 ) {
-  val activeLang = uiState.activeLanguage
-  val defaultLang = uiState.defaultLanguage
-  val isDefaultLang = uiState.isDefaultLanguageSelected
-  val activeLangName = languageDisplayName(activeLang)
   Row(
     modifier =
       if (hasColorStyle) {
@@ -450,17 +442,10 @@ private fun ManualChoiceItemBody(
     }
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       OutlinedTextField(
-        value = choice.labelIn(activeLang, defaultLang),
+        value = choice.label,
         onValueChange = { choiceActions.updateChoiceLabel(questionKey, choiceIndex, it) },
         enabled = !uiState.isReadOnly,
-        label = {
-          Text(
-            if (isDefaultLang) stringResource(Res.string.formeditor_label)
-            else stringResource(Res.string.formeditor_label_in_language, activeLangName)
-          )
-        },
-        placeholder =
-          if (!isDefaultLang && choice.label.isNotBlank()) ({ Text(choice.label) }) else null,
+        label = { Text(stringResource(Res.string.formeditor_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
       )

@@ -152,14 +152,7 @@ fun formEditorViewModel(
   form: EditorForm =
     EditorFormTemplates.blank(formId = FormIds.newFormId(), title = "Untitled form"),
   datasets: List<EditorDataset> = emptyList(),
-  languages: org.openforis.collectone.web.ui.formeditor.FormLanguageContext =
-    org.openforis.collectone.web.ui.formeditor.FormLanguageContext(),
-): FormEditorViewModels =
-  FormEditorViewModels.standalone(
-    initialForm = form,
-    datasets = datasets,
-    languages = languages,
-  )
+): FormEditorViewModels = FormEditorViewModels.standalone(initialForm = form, datasets = datasets)
 
 /** The current UI state, for assertions. */
 val SurveyEditorViewModel.ui: SurveyEditorUiState

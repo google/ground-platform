@@ -18,10 +18,7 @@ package org.openforis.collectone.app.data.sync.diff
 import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.core.mutation.MutationKeys
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
 import org.openforis.collectone.proto.forms.ModelDef
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.EntityDatasetDef
@@ -47,7 +44,6 @@ internal object SurveyMutationDiffs {
     diffSurveyScalars(old, new, ::emit)
     diffSurveyCollections(old, new, ::emit)
     diffMapConfig(old.map_config, new.map_config, ::emit)
-    diffTranslations(old.translations, new.translations, ::emit)
     return mutations
   }
 
@@ -69,15 +65,11 @@ internal object SurveyMutationDiffs {
     string(old.title, new.title) { SurveyDef(title = it) }
     string(old.description, new.description) { SurveyDef(description = it) }
     string(old.owner_id, new.owner_id) { SurveyDef(owner_id = it) }
-    string(old.default_language, new.default_language) { SurveyDef(default_language = it) }
     string(old.version, new.version) { SurveyDef(version = it) }
     string(old.location_label, new.location_label) { SurveyDef(location_label = it) }
     string(old.primary_form_id, new.primary_form_id) { SurveyDef(primary_form_id = it) }
     string(old.thumbnail_theme, new.thumbnail_theme) { SurveyDef(thumbnail_theme = it) }
     diffSurveyLifecycleFields(old, new, emit)
-    strings(old.supported_languages, new.supported_languages) {
-      SurveyDef(supported_languages = it)
-    }
   }
 
   private fun diffSurveyLifecycleFields(
@@ -279,114 +271,9 @@ internal object SurveyMutationDiffs {
         form_id = next.form_id,
         title = if (next.title.isEmpty()) prev.title.ifEmpty { "_" } else "",
         version = if (next.version.isEmpty()) prev.version.ifEmpty { "_" } else "",
-        default_language =
-          if (next.default_language.isEmpty()) prev.default_language.ifEmpty { "_" } else "",
         model = if (prev.model != null || next.model != null) ModelDef() else null,
         view = if (prev.view != null || next.view != null) ViewDef() else null,
       )
     return del.takeIf { it != FormDef(form_id = next.form_id) }
-  }
-
-  private fun diffTranslations(
-    old: TranslationCatalog?,
-    new: TranslationCatalog?,
-    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
-  ) {
-    if (old == new) return
-    when {
-      new == null -> emit(SurveyDef(translations = TranslationCatalog()), null)
-      old == null -> emit(null, SurveyDef(translations = new))
-      needsCatalogReplace(old, new) ->
-        emit(SurveyDef(translations = TranslationCatalog()), SurveyDef(translations = new))
-      else -> diffTranslationLanguages(old, new, emit)
-    }
-  }
-
-  private fun needsCatalogReplace(old: TranslationCatalog, new: TranslationCatalog): Boolean {
-    val oldByLang = old.languages.associateBy { it.language }
-    val clearedSortOrder =
-      new.languages.any { (oldByLang[it.language]?.sort_order ?: 0) != 0 && it.sort_order == 0 }
-    if (clearedSortOrder) return true
-    if (new.languages.any { it.sort_order != 0 }) return false
-    val newKeys = new.languages.map { it.language }
-    val newKeySet = newKeys.toSet()
-    val expectedOrder =
-      old.languages.map { it.language }.filter { it in newKeySet } +
-        newKeys.filter { it !in oldByLang }
-    return expectedOrder != newKeys
-  }
-
-  private fun diffTranslationLanguages(
-    old: TranslationCatalog,
-    new: TranslationCatalog,
-    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
-  ) {
-    val oldByLang = old.languages.associateBy { it.language }
-    MutationDiffs.keyed(old.languages, new.languages, { it.language }) { lang, next ->
-      val prev = oldByLang[lang]
-      when {
-        next == null ->
-          emit(
-            SurveyDef(
-              translations = TranslationCatalog(languages = listOf(LanguageTranslation(lang)))
-            ),
-            null,
-          )
-        prev == null ->
-          emit(null, SurveyDef(translations = TranslationCatalog(languages = listOf(next))))
-        else -> diffLanguageTranslation(prev, next, emit)
-      }
-    }
-  }
-
-  private fun diffLanguageTranslation(
-    old: LanguageTranslation,
-    new: LanguageTranslation,
-    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
-  ) {
-    val delDefault = old.is_default && !new.is_default
-    val upDefault = !old.is_default && new.is_default
-    val delStrings =
-      old.strings.keys.filter { it !in new.strings }.associateWith { LocalizedString() }
-    val upStrings = new.strings.filter { (key, value) -> old.strings[key] != value }
-    val upSortOrder = if (new.sort_order != old.sort_order) new.sort_order else 0
-    val delete =
-      if (delDefault || delStrings.isNotEmpty()) {
-        SurveyDef(
-          translations =
-            TranslationCatalog(
-              languages =
-                listOf(
-                  LanguageTranslation(
-                    language = new.language,
-                    is_default = delDefault,
-                    strings = delStrings,
-                  )
-                )
-            )
-        )
-      } else {
-        null
-      }
-    val upsert =
-      if (upDefault || upStrings.isNotEmpty() || upSortOrder != 0) {
-        SurveyDef(
-          translations =
-            TranslationCatalog(
-              languages =
-                listOf(
-                  LanguageTranslation(
-                    language = new.language,
-                    is_default = upDefault,
-                    strings = upStrings,
-                    sort_order = upSortOrder,
-                  )
-                )
-            )
-        )
-      } else {
-        null
-      }
-    if (delete != null || upsert != null) emit(delete, upsert)
   }
 }

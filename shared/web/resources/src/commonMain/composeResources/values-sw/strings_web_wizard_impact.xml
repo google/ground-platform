@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Kushiriki</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Ipe utafiti wako jina, chagua shirika linaloliendesha, weka lugha, na uchague jinsi ungependa kuanza.</string>
+  <string name="wizard_overview_subtitle">Ipe utafiti wako jina, chagua shirika linaloliendesha, na uchague jinsi ungependa kuanza.</string>
   <string name="wizard_survey_identity">Utambulisho wa utafiti</string>
   <string name="wizard_validation_title_required">Weka kichwa cha utafiti ili kuendelea.</string>
   <!-- Label of a required text field (* marks it required). -->

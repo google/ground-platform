@@ -366,7 +366,6 @@ class MutationDiffsTest {
         form_id = "f1",
         title = "Plot Visit",
         version = "1",
-        default_language = "en",
         model =
           ModelDef(
             bindings =
@@ -383,7 +382,6 @@ class MutationDiffsTest {
         form_id = "f1",
         title = "Plot Visit",
         version = "1",
-        default_language = "",
         model =
           ModelDef(
             bindings =

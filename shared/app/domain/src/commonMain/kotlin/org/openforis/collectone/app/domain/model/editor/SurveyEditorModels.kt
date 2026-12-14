@@ -68,8 +68,6 @@ data class SurveyDetails(
   val surveyId: String,
   val title: String,
   val description: String,
-  val defaultLanguage: String = "en",
-  val supportedLanguages: List<String> = listOf("en"),
   val surveyArea: SurveyArea? = null,
 )
 

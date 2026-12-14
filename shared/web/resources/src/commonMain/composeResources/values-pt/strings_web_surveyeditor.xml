@@ -24,9 +24,7 @@
   <string name="surveyeditor_import">Importar</string>
   <!-- Button that confirms importing a file. %1$s is the file name. -->
   <string name="surveyeditor_import_file">Importar %1$s</string>
-  <string name="surveyeditor_select">Selecionar</string>
   <string name="surveyeditor_description">Descrição</string>
-  <string name="surveyeditor_clear_search">Limpar pesquisa</string>
   <string name="surveyeditor_delete">Excluir</string>
   <string name="surveyeditor_done">Concluído</string>
   <!-- Header button that saves edits of a draft survey. -->
@@ -175,29 +173,6 @@
   <!-- Quota tier option. -->
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Remover %1$s</string>
-
-  <!-- Survey languages. -->
-  <string name="surveyeditor_language_title">Idiomas</string>
-  <string name="surveyeditor_language_hint">Escolha os idiomas em que os formulários e as perguntas da pesquisa podem ser criados e respondidos. O idioma padrão é exibido quando uma tradução específica não está disponível.</string>
-  <string name="surveyeditor_language_supported">Idiomas compatíveis</string>
-  <!-- Chip for the survey's default language. %1$s is the language name. -->
-  <string name="surveyeditor_language_default_chip">%1$s • Padrão</string>
-  <string name="surveyeditor_language_add">Adicionar idioma</string>
-  <string name="surveyeditor_language_none_selected">Nenhum selecionado</string>
-  <string name="surveyeditor_language_default">Idioma padrão</string>
-  <string name="surveyeditor_language_picker_title">Selecionar idioma</string>
-  <string name="surveyeditor_language_search_label">Pesquisar pelo nome do idioma</string>
-  <string name="surveyeditor_language_search_placeholder">ex.: suaíli, inglês, espanhol, amárico...</string>
-  <string name="surveyeditor_language_popular">Idiomas populares e prévia do catálogo:</string>
-  <!-- %1$d is the number of languages matching the search. -->
-  <plurals name="surveyeditor_language_matches">
-    <item quantity="one">%1$d correspondência encontrada:</item>
-    <item quantity="other">%1$d correspondências encontradas:</item>
-  </plurals>
-  <!-- %1$s is the search query. -->
-  <string name="surveyeditor_language_no_matches">Nenhum idioma corresponde a “%1$s”</string>
-  <!-- Badge on a language that is already supported by the survey. -->
-  <string name="surveyeditor_language_added">Adicionado</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Área da pesquisa *</string>

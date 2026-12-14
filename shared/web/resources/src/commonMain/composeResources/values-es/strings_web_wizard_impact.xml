@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">Compartir</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">Asigne un nombre a su encuesta, elija la organización que la realiza, configure los idiomas y elija cómo quiere empezar.</string>
+  <string name="wizard_overview_subtitle">Asigne un nombre a su encuesta, elija la organización que la realiza y elija cómo quiere empezar.</string>
   <string name="wizard_survey_identity">Identidad de la encuesta</string>
   <string name="wizard_validation_title_required">Ingrese un título para la encuesta para continuar.</string>
   <!-- Label of a required text field (* marks it required). -->

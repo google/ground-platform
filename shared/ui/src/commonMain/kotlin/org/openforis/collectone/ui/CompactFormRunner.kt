@@ -134,7 +134,7 @@ fun CompactFormRunner(
       verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
       if (showHeader) {
-        CompactFormHeaderSection(state, derived, readOnly, controller, layoutState)
+        CompactFormHeaderSection(state, derived, layoutState)
       }
       val itemPresentation =
         CompactItemPresentation(
@@ -172,16 +172,11 @@ private class CompactFormSubmitState {
 private fun CompactFormHeaderSection(
   state: FormState,
   derived: CompactFormDerivedData,
-  readOnly: Boolean,
-  controller: FormRunnerViewModel,
   layoutState: CompactFormLayoutState,
 ) {
   CompactFormHeader(
     title = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form),
     progress = derived.progress,
-    languages = state.availableLanguages,
-    activeLanguage = state.activeLanguage,
-    onLanguage = if (readOnly) null else controller::setLanguage,
     onExpandAll = { layoutState.expandAll(derived.questionPaths) },
     onCollapseAll = { layoutState.collapseAll(derived.questionPaths) },
   )

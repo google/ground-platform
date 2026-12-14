@@ -253,7 +253,6 @@ private fun FormEditorContent(
       uiState,
       state.preview,
       toolActions.preview,
-      shellActions.selection,
       previewController,
       isDarkTheme,
     )

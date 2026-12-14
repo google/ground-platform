@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.isDefaultEditorLanguage
 import org.openforis.collectone.app.domain.model.editor.xpathStringLiteral
 import org.openforis.collectone.core.forms.media.ChoiceImages
 import org.openforis.collectone.core.forms.model.FormDefinition
@@ -83,12 +82,12 @@ object EditorXFormsGenerator {
   const val CHOICE_COLOR_COLUMN = "color"
 
   /**
-   * Element name of the extra choices column carrying an inline [EditorChoice.image] data URI
-   * (`data:<mimeType>;base64,<base64>`) when the image is not one of [ChoiceImages]'s built-in
-   * icons, so exported XForms XML and [FormDef]s remain self-contained without a mutable
-   * process-wide registry.
+   * Element name of the extra choices column carrying [EditorChoice.image]: the URI of one of
+   * [ChoiceImages]'s built-in icons (`jr://images/<file>`), or else an inline data URI
+   * (`data:<mimeType>;base64,<base64>`), so exported XForms XML and [FormDef]s remain
+   * self-contained without a mutable process-wide registry.
    */
-  const val CHOICE_IMAGE_COLUMN = "collectone_image"
+  const val CHOICE_IMAGE_COLUMN = ChoiceImages.IMAGE_COLUMN
 
   /**
    * Element name of the extra choices column carrying [EditorChoice.code] (an underscore rather
@@ -110,8 +109,8 @@ object EditorXFormsGenerator {
 
   /**
    * Whether [question]'s choices are exported as an internal secondary instance plus `itemset`
-   * rather than inline `<item>`s: needed as soon as any choice carries extra columns (color, code)
-   * or media (image) when the choices are defined manually on the question.
+   * rather than inline `<item>`s: needed as soon as any choice carries extra columns (color, code,
+   * image) when the choices are defined manually on the question.
    */
   fun usesChoiceInstance(question: EditorQuestion): Boolean =
     question.type.hasChoices &&
@@ -136,22 +135,9 @@ object EditorXFormsGenerator {
     target: EditorDataset? = null,
     inlineRows: Boolean = false,
     datasets: List<EditorDataset> = emptyList(),
-    defaultLanguage: String = "default",
   ): FormDefinition {
     val entity = target?.let { XFormsEntityPlan(form, it) }
     val choiceInstances = form.questions.filter(::usesChoiceInstance)
-    val translatedLanguages =
-      form.translationLanguages.filter {
-        !isDefaultEditorLanguage(it, defaultLanguage)
-      }
-    val hasMultiLanguageTranslations = translatedLanguages.isNotEmpty()
-    val itextQuestions = choiceInstances.filter {
-      EditorXFormsItext.choicesRequireItext(it, hasMultiLanguageTranslations)
-    }
-
-    val effectiveDefaultLang = defaultLanguage.ifBlank { "default" }
-    val translations =
-      EditorXFormsItext.itextCatalog(form, defaultLanguage, translatedLanguages, itextQuestions)
 
     val schemaFields = EditorXFormsModel.instanceSchemaFields(form, entity)
 
@@ -179,7 +165,7 @@ object EditorXFormsGenerator {
           }
         }
       }
-      addAll(EditorXFormsModel.choiceListInstances(choiceInstances, hasMultiLanguageTranslations))
+      addAll(EditorXFormsModel.choiceListInstances(choiceInstances))
     }
 
     val bindings = EditorXFormsModel.modelBindings(form, entity)
@@ -188,8 +174,7 @@ object EditorXFormsGenerator {
 
     val entities = listOfNotNull(entity?.declaration(bindings))
 
-    val viewComponents =
-      EditorXFormsBody.bodyComponents(form, entity, hasMultiLanguageTranslations, datasets)
+    val viewComponents = EditorXFormsBody.bodyComponents(form, entity, datasets)
 
     return FormDefinition(
       proto =
@@ -197,13 +182,11 @@ object EditorXFormsGenerator {
           form_id = form.formId,
           title = form.title,
           version = "1",
-          default_language = if (hasMultiLanguageTranslations) effectiveDefaultLang else "",
           model =
             ModelDef(
               primary_instance = primaryInstance,
               secondary_instances = secondaryInstances,
               bindings = bindings,
-              translations = translations,
               actions = actions,
               entities = entities,
             ),
@@ -221,17 +204,9 @@ object EditorXFormsGenerator {
     target: EditorDataset? = null,
     inlineRows: Boolean = false,
     datasets: List<EditorDataset> = emptyList(),
-    defaultLanguage: String = "default",
   ): String =
     XFormsXmlSerializer.serialize(
-      compile(
-          form = form,
-          target = target,
-          inlineRows = inlineRows,
-          datasets = datasets,
-          defaultLanguage = defaultLanguage,
-        )
-        .proto,
+      compile(form = form, target = target, inlineRows = inlineRows, datasets = datasets).proto,
       prettyPrint = true,
     )
 

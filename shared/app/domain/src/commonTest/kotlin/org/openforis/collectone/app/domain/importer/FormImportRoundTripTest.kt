@@ -370,65 +370,6 @@ class FormImportRoundTripTest {
   }
 
   @Test
-  fun multiLanguageLabelsHintsAndChoices_roundTripThroughItext() {
-    val draft =
-      SurveyEditorSamples.draft()
-        .copy(
-          details =
-            SurveyEditorSamples.draft()
-              .details
-              .copy(defaultLanguage = "en", supportedLanguages = listOf("en", "es", "fr"))
-        )
-    val base = FormEditorSamples.shadeTreeVisit()
-    val translated =
-      base.copy(
-        questions =
-          base.questions.map { q ->
-            when (q.name) {
-              "farm_location" ->
-                q.copy(
-                  labelTranslations = mapOf("es" to "Ubicación de la finca", "fr" to "Emplacement"),
-                  hintTranslations = mapOf("es" to "Párese cerca del centro."),
-                )
-              "has_shade_trees" ->
-                q.copy(
-                  labelTranslations = mapOf("es" to "¿Hay árboles de sombra?"),
-                  choices =
-                    q.choices.map { c ->
-                      when (c.value) {
-                        "yes" -> c.copy(labelTranslations = mapOf("es" to "Sí", "fr" to "Oui"))
-                        "no" -> c.copy(labelTranslations = mapOf("es" to "No", "fr" to "Non"))
-                        else -> c
-                      }
-                    },
-                )
-              else -> q
-            }
-          }
-      )
-    val entry = SurveyEditorForm("f1", translated)
-    val xml = draft.copy(forms = listOf(entry)).publishedFormXml(entry)
-    val imported = assertNotNull(FormImport.fromXml(xml, translated.formId)).form
-    assertSameQuestions(translated, imported)
-
-    val byName = imported.questions.associateBy { it.name }
-    val farmLoc = byName.getValue("farm_location")
-    assertEquals("Farm location", farmLoc.label)
-    assertEquals("Ubicación de la finca", farmLoc.labelIn("es", "en"))
-    assertEquals("Emplacement", farmLoc.labelIn("fr", "en"))
-    assertEquals("Stand near the center of the plot.", farmLoc.hint)
-    assertEquals("Párese cerca del centro.", farmLoc.hintIn("es", "en"))
-
-    val shadeTrees = byName.getValue("has_shade_trees")
-    assertEquals("Are shade trees present?", shadeTrees.label)
-    assertEquals("¿Hay árboles de sombra?", shadeTrees.labelIn("es", "en"))
-    val yesChoice = shadeTrees.choices.first { it.value == "yes" }
-    assertEquals("Yes", yesChoice.label)
-    assertEquals("Sí", yesChoice.labelIn("es", "en"))
-    assertEquals("Oui", yesChoice.labelIn("fr", "en"))
-  }
-
-  @Test
   fun exampleFormsAndCustomChoices_preserveColorsAndImagesAcrossRoundTrip() {
     var totalChoicesWithColor = 0
     var totalChoicesWithImage = 0

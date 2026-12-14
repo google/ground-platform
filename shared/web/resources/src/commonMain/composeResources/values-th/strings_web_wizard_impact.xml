@@ -64,7 +64,7 @@
   <string name="wizard_step_sharing">การแชร์</string>
 
   <!-- Wizard step 1: Overview. -->
-  <string name="wizard_overview_subtitle">ตั้งชื่อแบบสำรวจ เลือกองค์กรที่ดำเนินการ กำหนดค่าภาษา และเลือกวิธีที่คุณต้องการเริ่มต้น</string>
+  <string name="wizard_overview_subtitle">ตั้งชื่อแบบสำรวจ เลือกองค์กรที่ดำเนินการ และเลือกวิธีที่คุณต้องการเริ่มต้น</string>
   <string name="wizard_survey_identity">ข้อมูลระบุแบบสำรวจ</string>
   <string name="wizard_validation_title_required">ป้อนชื่อแบบสำรวจเพื่อดำเนินการต่อ</string>
   <!-- Label of a required text field (* marks it required). -->

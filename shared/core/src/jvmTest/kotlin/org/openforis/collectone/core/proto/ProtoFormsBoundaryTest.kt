@@ -151,7 +151,6 @@ class ProtoFormsBoundaryTest {
         "ChoiceItem.sort_order",
         "FieldDefinition.sort_order",
         "FormDef.sort_order",
-        "LanguageTranslation.sort_order",
         "RecordNode.sort_order",
         "SecondaryInstance.sort_order",
         "ViewComponent.sort_order",

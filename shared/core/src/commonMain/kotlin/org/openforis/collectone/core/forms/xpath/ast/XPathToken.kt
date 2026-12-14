@@ -40,7 +40,7 @@ public enum class TokenType {
   GTE, // >=
   DOUBLE_COLON, // ::
   VARIABLE_REF, // ${var} or $var
-  IDENTIFIER, // QName or NCName (e.g., person, jr:itext, count-non-empty)
+  IDENTIFIER, // QName or NCName (e.g., person, jr:choice-name, count-non-empty)
   STRING_LITERAL, // 'abc' or "abc"
   NUMBER_LITERAL, // 123 or 45.67
   EOF,

@@ -15,13 +15,11 @@ package org.openforis.collectone.app.domain.importer.formdef
 
 import org.openforis.collectone.app.domain.importer.ConstraintImport
 import org.openforis.collectone.app.domain.importer.ImportXPath.COMPARISON
-import org.openforis.collectone.app.domain.importer.ImportXPath.JR_ITEXT
 import org.openforis.collectone.app.domain.importer.ImportXPath.OR_OPERATOR
 import org.openforis.collectone.app.domain.importer.ImportXPath.REF
 import org.openforis.collectone.app.domain.importer.ImportXPath.SELECTED_CALL
 import org.openforis.collectone.app.domain.importer.ImportXPath.isTrue
 import org.openforis.collectone.app.domain.importer.ImportXPath.stripOuterParens
-import org.openforis.collectone.app.domain.importer.ImportXPath.unquote
 import org.openforis.collectone.app.domain.importer.RelevanceImport
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
@@ -59,7 +57,7 @@ internal fun FormDefImporter.validationOf(
     ConstraintImport.parse(
       type = question.type,
       constraint = constraint,
-      message = constraintMessage(binding, path),
+      message = constraintMessage(binding),
       resolveQuestion = ::resolveAny,
       resolveEarlierQuestion = ::resolveEarlier,
     )
@@ -82,21 +80,7 @@ internal fun FormDefImporter.noteConditionalRequired(
   notes += "\"${question.label}\" is required only when \"$raw\"; imported as not required."
 }
 
-internal fun FormDefImporter.constraintMessage(binding: FieldBinding, path: String): String {
-  val raw = binding.constraint_message.trim()
-  if (raw.isNotEmpty()) {
-    val itextMatch = JR_ITEXT.matchEntire(raw)
-    if (itextMatch != null) {
-      val id = unquote(itextMatch.groupValues[1])
-      return strings[id]?.trim() ?: raw
-    }
-    return raw
-  }
-  return strings["/$rootName/$path:jr:constraintMsg"]?.trim()
-    ?: strings["/data/$path:jr:constraintMsg"]?.trim()
-    ?: strings["$path:jr:constraintMsg"]?.trim()
-    ?: ""
-}
+internal fun constraintMessage(binding: FieldBinding): String = binding.constraint_message.trim()
 
 internal fun FormDefImporter.parseRelevance(
   key: String,

@@ -51,12 +51,8 @@
   <string name="formeditor_form_settings">Paramètres du formulaire</string>
   <!-- Field label for a question or choice label. -->
   <string name="formeditor_label">Libellé</string>
-  <!-- Field label for a question or choice label in a non-default language. %1$s: language name. -->
-  <string name="formeditor_label_in_language">Libellé (%1$s)</string>
   <!-- Short question number badge. %1$d: question number (Q1, Q2, …). -->
   <string name="formeditor_question_number_badge">Q%1$d</string>
-  <!-- Language menu entry for the survey's default language. %1$s: language name. -->
-  <string name="formeditor_language_default">%1$s • Par défaut</string>
   <!-- Title of the form preview window. %1$s: form title. -->
   <string name="formeditor_preview_title">Aperçu • %1$s</string>
 
@@ -88,9 +84,6 @@
   <string name="formeditor_more_options">Plus d’options</string>
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">Télécharger le fichier XML XForms</string>
-  <!-- Menu item that opens the save-as-template dialog. -->
-  <!-- Screen reader description of the language selector. %1$s: active language name. -->
-  <string name="formeditor_form_language_description">Langue du formulaire : %1$s</string>
   <!-- Flow summary for the mobile preview. %1$s: screen count (e.g. "5 screens"); %2$s: path count (e.g. "3 potential paths"). -->
   <string name="formeditor_flow_summary_mobile">%1$s • %2$s</string>
   <!-- Number of question screens in the mobile flow. -->
@@ -182,14 +175,11 @@
   <string name="formeditor_question_type">Type de question</string>
   <!-- Field label for a question's optional hint text. -->
   <string name="formeditor_hint_optional">Indice (facultatif)</string>
-  <!-- Field label for a question's optional hint in a non-default language. %1$s: language name. -->
-  <string name="formeditor_hint_in_language_optional">Indice (%1$s, facultatif)</string>
   <!-- Toggle: the question must be answered. -->
   <string name="formeditor_required">Obligatoire</string>
   <!-- Explains why a note (read-only) question can't be made required. -->
   <string name="formeditor_notes_cant_be_required">Les notes ne peuvent pas être obligatoires.</string>
   <string name="formeditor_required_description">Les collecteurs doivent répondre avant de continuer.</string>
-
 
   <!-- Number question settings. -->
   <string name="formeditor_decimal_places">Décimales</string>
@@ -361,8 +351,6 @@
   <!-- Flow preview side panel. -->
   <string name="formeditor_flow_preview">Aperçu du parcours</string>
   <string name="formeditor_close_preview">Fermer l’aperçu</string>
-  <!-- Field label: language used in the preview. -->
-  <string name="formeditor_language">Langue</string>
   <!-- %1$s: technical error message. -->
   <string name="formeditor_preview_load_error">Impossible de charger le XForms généré :\n%1$s</string>
   <string name="formeditor_preview_mobile_description">Les écrans se mettent à jour en direct pendant que vous répondez : les questions conditionnelles apparaissent ou disparaissent selon la logique d’affichage.</string>
@@ -388,12 +376,8 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">Titre du formulaire</string>
-  <!-- Field label for the form title translated to another language. %1$s: language name. -->
-  <string name="formeditor_form_title_in_language">Titre du formulaire (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">Libellé du bouton</string>
-  <!-- %1$s: language name. -->
-  <string name="formeditor_button_label_in_language">Libellé du bouton (%1$s)</string>
   <string name="formeditor_button_label_help">Affiché sur les boutons qui lancent la collecte de données pour ce formulaire. Par défaut, le titre du formulaire.</string>
   <string name="formeditor_form_no_questions_yet">Ce formulaire n’a pas encore de questions. Utilisez « + » sur le canevas pour en ajouter une.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -546,8 +530,6 @@
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">Texte de la note</string>
-  <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
-  <string name="formeditor_note_text_in_language">Texte de la note (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
   <!-- %1$s: question label. %2$s: organization name. -->
   <!-- %1$s: question label. Used when the organization name is unknown. -->

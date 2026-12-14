@@ -63,9 +63,6 @@ import org.openforis.collectone.web.resources.wizard_validation_title_required
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.ValidationErrorBanner
 import org.openforis.collectone.web.ui.common.WizardOverviewHeroGraphic
-import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
-import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
-import org.openforis.collectone.web.ui.surveyeditor.details.LanguageSelectorSection
 import org.openforis.collectone.web.ui.text.descriptionRes
 import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
@@ -80,8 +77,6 @@ import org.openforis.collectone.web.ui.wizard.WizardOverviewState
 internal fun OverviewStepContent(
   uiState: CreateSurveyWizardUiState,
   actions: CreateSurveyWizardActions,
-  editorUiState: SurveyEditorUiState,
-  editorActions: SurveyEditorActions,
   scrollState: ScrollState,
 ) {
   var titleHadFocus by remember { mutableStateOf(false) }
@@ -150,17 +145,6 @@ internal fun OverviewStepContent(
     },
     onPositioned = { identityCardY = it },
   )
-
-  ElevatedCard(
-    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      LanguageSelectorSection(uiState = editorUiState, actions = editorActions)
-    }
-  }
 
   StartMethodCard(
     uiState = uiState,

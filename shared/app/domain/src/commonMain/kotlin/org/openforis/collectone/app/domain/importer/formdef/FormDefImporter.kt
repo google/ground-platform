@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.domain.importer.formdef
 
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
-import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsItext
 import org.openforis.collectone.app.domain.importer.ImportXPath.REF
 import org.openforis.collectone.app.domain.importer.ImportXPath.isTrue
 import org.openforis.collectone.app.domain.importer.ImportedForm
@@ -36,47 +35,34 @@ import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
+import org.openforis.collectone.core.forms.model.LegacyTranslations
+import org.openforis.collectone.core.forms.model.withLegacyTranslationsResolved
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
- * One import of [formDef]. It accumulates questions and path ↔ key maps while walking the body, and
- * resolves display logic only after the walk, when every question it may refer to is known; so an
- * instance is used for a single [run].
+ * One import of a form definition. It accumulates questions and path ↔ key maps while walking the
+ * body, and resolves display logic only after the walk, when every question it may refer to is
+ * known; so an instance is used for a single [run].
+ *
+ * A Form saved with translations is imported with the texts of its default language.
  */
-internal class FormDefImporter(private val formDef: FormDef) {
+internal class FormDefImporter(savedFormDef: FormDef) {
+  /**
+   * The translations [savedFormDef] was saved with, for the questions of its groups and repeats.
+   */
+  private val legacyTranslations = LegacyTranslations.of(savedFormDef)
+  private val formDef = savedFormDef.withLegacyTranslationsResolved()
   private val model = formDef.model
   internal val rootName: String =
     model?.primary_instance?.record_schema?.name?.ifBlank { "data" } ?: "data"
   private val bindings: Map<String, FieldBinding> =
     model?.bindings.orEmpty().associateBy { rootRelative(it.field_path) }
   internal val instances = model?.secondary_instances.orEmpty().associateBy { it.id }
-  private val orderedLanguages =
-    model?.translations?.languages.orEmpty().let { languages ->
-      languages.filter { it.is_default } + languages.filterNot { it.is_default }
-    }
-  internal val nonDefaultLanguages = orderedLanguages.drop(1)
-  internal val strings: Map<String, String> = buildMap {
-    // Later languages don't override the default one.
-    orderedLanguages.forEach { lang ->
-      lang.strings.forEach { (id, text) -> if (id !in this) put(id, text.value_) }
-    }
-  }
-  internal val mediaByTextId: Map<String, MediaRef> = buildMap {
-    orderedLanguages.forEach { lang ->
-      lang.strings.forEach { (id, text) ->
-        val media = text.media
-        if (id !in this && media != null && media.image_uri.isNotBlank()) {
-          put(id, media)
-        }
-      }
-    }
-  }
   internal val notes = mutableListOf<String>()
   internal val questions = mutableListOf<EditorQuestion>()
   internal val keyByPath = mutableMapOf<String, String>()
@@ -111,8 +97,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
             status = importStatus(),
           ),
         deletedQuestions = importDeletedQuestions(),
-        titleTranslations = translationsForTextId(EditorXFormsItext.FORM_TITLE_TEXT_ID),
-        ctaLabelTranslations = translationsForTextId(EditorXFormsItext.FORM_CTA_LABEL_TEXT_ID),
       )
     return ImportedForm(
       form = withImportedValidationMessages(form),
@@ -268,14 +252,21 @@ internal class FormDefImporter(private val formDef: FormDef) {
   ) {
     val path = join(enclosing, container.fieldRef)
     if (container.isRepeat) {
-      val title = text(container.label) ?: path.substringAfterLast('/')
+      val label = container.label?.let { legacyTranslations?.resolve(it) ?: it }
+      val title = text(label) ?: path.substringAfterLast('/')
       notes += "Repeated group \"$title\" isn't supported; its questions were imported once."
     }
     val relevant = bindings[path]?.relevant_expression?.trim().orEmpty()
     val nextRelevance =
       if (relevant.isNotEmpty() && !isTrue(relevant)) RelevanceContext(relevant, path)
       else enclosingRelevance
-    walk(container.components, path, nextRelevance)
+    val components =
+      container.components.map { component ->
+        val control = component.control
+        if (control == null || legacyTranslations == null) component
+        else component.copy(control = legacyTranslations.resolve(control))
+      }
+    walk(components, path, nextRelevance)
   }
 
   private data class ControlChoiceData(
@@ -328,8 +319,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
         capture = geometryCaptureFor(type, appearance),
         mediaSource = mediaSourceFor(type, appearance),
         foreignAttributes = foreignAttributes,
-        labelTranslations = translations(control.label),
-        hintTranslations = translations(control.hint),
         parentQuestionKey = control.parent_question_key.ifBlank { choiceData.inferredParentRef },
       )
     keyByPath[path] = key
@@ -350,7 +339,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
           code =
             choice.properties[EditorXFormsGenerator.CHOICE_CODE_COLUMN]
               ?: choice.properties[EditorXFormsGenerator.LEGACY_CHOICE_CODE_COLUMN],
-          labelTranslations = translations(choice.label),
           parentValue = parentVal,
         )
       }
@@ -492,7 +480,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
   }
 
   internal companion object {
-    val PARENTHESIZED_LANG_CODE = Regex("""^.*\(([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)\)$""")
     val ID_BY_QUESTION =
       Regex(
         """^instance\('([^']+)'\)/root/item\[([A-Za-z_][A-Za-z0-9_.\-]*)\s*=\s*([^\]]+)\]/name$"""

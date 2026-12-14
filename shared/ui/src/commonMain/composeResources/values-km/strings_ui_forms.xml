@@ -64,8 +64,6 @@
   <!-- Toggle that opens the list of all form steps. %1$d = number of steps. -->
   <string name="forms_steps_count">ជំហាន (%1$d)</string>
   <string name="forms_close_form">បិទសំណុំបែបបទ</string>
-  <!-- Content description of the icon in front of the form's language selector. -->
-  <string name="forms_language">ភាសា</string>
   <!-- Button that goes back to the previous question. -->
   <string name="forms_back">ថយក្រោយ</string>
   <!-- Button that moves on to the final review step. -->
@@ -84,9 +82,6 @@
   <!-- Badge on a question whose value is computed by the form. -->
   <string name="forms_badge_calculated">បានគណនា</string>
   <string name="forms_badge_read_only">សម្រាប់តែមើល</string>
-  <!-- Toggle for the extra instructions written for enumerators (data collectors). -->
-  <string name="forms_hide_guidance">លាក់ការណែនាំសម្រាប់អ្នកប្រមូលទិន្នន័យ</string>
-  <string name="forms_show_guidance">បង្ហាញការណែនាំសម្រាប់អ្នកប្រមូលទិន្នន័យ</string>
   <!-- Collapsed card summary of a question the collector skipped. -->
   <string name="forms_status_skipped">បានរំលង</string>
   <!-- Collapsed card summary of a question with no answer yet. -->

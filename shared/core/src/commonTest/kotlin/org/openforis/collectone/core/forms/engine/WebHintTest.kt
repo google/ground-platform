@@ -54,32 +54,6 @@ class WebHintTest {
   }
 
   @Test
-  fun translatedHint_inTheDefaultLanguage_resolvesTheWebWording() {
-    val boundary = FormEngine.initialize(translatedForm).control("/data/boundary")
-
-    assertEquals("Walk or draw the plot boundary.", boundary.hint?.text)
-    assertEquals("Draw the plot boundary.", boundary.webHint?.text)
-  }
-
-  @Test
-  fun translatedHint_inAnotherLanguage_hasNoWebWording() {
-    val state = FormEngine.setLanguage(FormEngine.initialize(translatedForm), "fr")
-    val boundary = state.control("/data/boundary")
-
-    assertEquals("Parcourez ou dessinez la limite de la parcelle.", boundary.hint?.text)
-    assertNull(boundary.webHint)
-  }
-
-  @Test
-  fun hintMissingInTheActiveLanguage_fallsBackToTheDefaultOne_andResolvesTheWebWording() {
-    val state = FormEngine.setLanguage(FormEngine.initialize(translatedForm), "es")
-    val boundary = state.control("/data/boundary")
-
-    assertEquals("Walk or draw the plot boundary.", boundary.hint?.text)
-    assertEquals("Draw the plot boundary.", boundary.webHint?.text)
-  }
-
-  @Test
   fun webHint_roundTripsThroughXForms() {
     val xml = XFormsXmlSerializer.serializeFormDef(form)
     val reread = XFormsXmlSerializer.deserializeFormDef(xml)
@@ -120,38 +94,6 @@ class WebHintTest {
         <input ref="/data/centre"><label>Centre</label></input>
         <input ref="/data/notes">
           <label>Notes</label><hint>Anything else worth recording.</hint>
-        </input>
-        """,
-    )
-
-  private val translatedForm =
-    xform(
-      model =
-        """
-        <itext>
-          <translation lang="en" default="true()">
-            <text id="/data/boundary:label"><value>Boundary</value></text>
-            <text id="/data/boundary:hint"><value>Walk or draw the plot boundary.</value></text>
-          </translation>
-          <translation lang="fr">
-            <text id="/data/boundary:label"><value>Limite</value></text>
-            <text id="/data/boundary:hint">
-              <value>Parcourez ou dessinez la limite de la parcelle.</value>
-            </text>
-          </translation>
-          <translation lang="es">
-            <text id="/data/boundary:label"><value>Límite</value></text>
-          </translation>
-        </itext>
-        <instance><data id="plots" version="1"><boundary/></data></instance>
-        <bind nodeset="/data/boundary" type="geoshape"
-              collectone:webHint="Draw the plot boundary."/>
-        """,
-      body =
-        """
-        <input ref="/data/boundary">
-          <label ref="jr:itext('/data/boundary:label')"/>
-          <hint ref="jr:itext('/data/boundary:hint')"/>
         </input>
         """,
     )

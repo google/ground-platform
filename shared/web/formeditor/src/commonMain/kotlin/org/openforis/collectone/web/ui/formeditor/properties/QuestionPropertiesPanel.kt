@@ -75,13 +75,10 @@ import org.openforis.collectone.web.resources.formeditor_delete_question_message
 import org.openforis.collectone.web.resources.formeditor_delete_question_title
 import org.openforis.collectone.web.resources.formeditor_duplicate
 import org.openforis.collectone.web.resources.formeditor_duplicate_branch
-import org.openforis.collectone.web.resources.formeditor_hint_in_language_optional
 import org.openforis.collectone.web.resources.formeditor_hint_optional
 import org.openforis.collectone.web.resources.formeditor_label
-import org.openforis.collectone.web.resources.formeditor_label_in_language
 import org.openforis.collectone.web.resources.formeditor_next
 import org.openforis.collectone.web.resources.formeditor_note_text
-import org.openforis.collectone.web.resources.formeditor_note_text_in_language
 import org.openforis.collectone.web.resources.formeditor_previous
 import org.openforis.collectone.web.resources.formeditor_question_options
 import org.openforis.collectone.web.resources.formeditor_question_position
@@ -96,11 +93,8 @@ import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.choices.ChoicesEditor
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
-import org.openforis.collectone.web.ui.formeditor.languageDisplayName
 import org.openforis.collectone.web.ui.formeditor.questionTypeIcon
 import org.openforis.collectone.web.ui.formeditor.text
 
@@ -478,22 +472,11 @@ private fun QuestionHintField(
   question: EditorQuestion,
   questionActions: QuestionActions,
 ) {
-  val activeLang = uiState.activeLanguage
-  val defaultLang = uiState.defaultLanguage
-  val isDefaultLang = uiState.isDefaultLanguageSelected
-  val activeLangName = languageDisplayName(activeLang)
   OutlinedTextField(
-    value = question.hintIn(activeLang, defaultLang),
+    value = question.hint,
     onValueChange = { v -> questionActions.updateQuestionHint(question.key, v) },
     enabled = !uiState.isReadOnly,
-    label = {
-      Text(
-        if (isDefaultLang) stringResource(Res.string.formeditor_hint_optional)
-        else stringResource(Res.string.formeditor_hint_in_language_optional, activeLangName)
-      )
-    },
-    placeholder =
-      if (!isDefaultLang && question.hint.isNotBlank()) ({ Text(question.hint) }) else null,
+    label = { Text(stringResource(Res.string.formeditor_hint_optional)) },
     modifier = Modifier.fillMaxWidth(),
   )
 }
@@ -505,23 +488,13 @@ private fun QuestionLabelField(
   questionActions: QuestionActions,
 ) {
   val isNote = question.type == EditorQuestionType.NOTE
-  val activeLang = uiState.activeLanguage
-  val defaultLang = uiState.defaultLanguage
-  val isDefaultLang = uiState.isDefaultLanguageSelected
-  val activeLangName = languageDisplayName(activeLang)
   val fieldLabel =
-    when {
-      isDefaultLang && isNote -> stringResource(Res.string.formeditor_note_text)
-      isDefaultLang -> stringResource(Res.string.formeditor_label)
-      isNote -> stringResource(Res.string.formeditor_note_text_in_language, activeLangName)
-      else -> stringResource(Res.string.formeditor_label_in_language, activeLangName)
-    }
+    stringResource(if (isNote) Res.string.formeditor_note_text else Res.string.formeditor_label)
   OutlinedTextField(
-    value = question.labelIn(activeLang, defaultLang),
+    value = question.label,
     onValueChange = { v -> questionActions.updateQuestionLabel(question.key, v) },
     enabled = !uiState.isReadOnly,
     label = { Text(fieldLabel) },
-    placeholder = question.label.takeIf { !isDefaultLang && it.isNotBlank() }?.let { { Text(it) } },
     minLines = 2,
     modifier = Modifier.fillMaxWidth(),
   )

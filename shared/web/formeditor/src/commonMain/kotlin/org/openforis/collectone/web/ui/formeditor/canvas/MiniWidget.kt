@@ -83,9 +83,7 @@ import org.openforis.collectone.web.resources.formeditor_walk_line_gps
 import org.openforis.collectone.web.resources.formeditor_walk_line_or_draw
 import org.openforis.collectone.web.resources.formeditor_walk_polygon_gps
 import org.openforis.collectone.web.resources.formeditor_walk_polygon_or_draw
-import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.choices.rememberChoiceImageBitmap
-import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.featureNounText
 import org.openforis.collectone.web.ui.formeditor.saveto.datasetIcon
 import org.openforis.collectone.web.ui.formeditor.text
@@ -94,8 +92,6 @@ import org.openforis.collectone.web.ui.formeditor.text
 internal fun MiniWidget(
   question: EditorQuestion,
   datasets: List<EditorDataset>,
-  activeLanguage: String = "en",
-  defaultLanguage: String = "en",
 ) {
   when (question.type) {
     EditorQuestionType.TEXT -> MiniField(stringResource(Res.string.formeditor_answer), 26.dp)
@@ -107,8 +103,6 @@ internal fun MiniWidget(
       MiniSelectChoices(
         question = question,
         datasets = datasets,
-        activeLanguage = activeLanguage,
-        defaultLanguage = defaultLanguage,
       )
     EditorQuestionType.LOCATION,
     EditorQuestionType.LINE,
@@ -184,8 +178,6 @@ private fun MiniNoteWidget() {
 private fun MiniSelectChoices(
   question: EditorQuestion,
   datasets: List<EditorDataset>,
-  activeLanguage: String,
-  defaultLanguage: String,
 ) {
   val colors = MaterialTheme.colorScheme
   val round = question.type == EditorQuestionType.SELECT_ONE
@@ -204,8 +196,6 @@ private fun MiniSelectChoices(
     MiniChoicePreviewRow(
       choice = choice,
       round = round,
-      activeLanguage = activeLanguage,
-      defaultLanguage = defaultLanguage,
     )
   }
   if (previewChoices.size > maxItems) {
@@ -270,11 +260,9 @@ private fun MiniDatasetChoiceHeader(
 private fun MiniChoicePreviewRow(
   choice: org.openforis.collectone.app.domain.model.editor.EditorChoice,
   round: Boolean,
-  activeLanguage: String,
-  defaultLanguage: String,
 ) {
   val colors = MaterialTheme.colorScheme
-  val label = choice.displayLabel(activeLanguage, defaultLanguage).ifBlank { choice.value }
+  val label = choice.label.ifBlank { choice.value }
   val colorStyle =
     ChoiceImageRegistry.parseChoiceColor(choice.colorHex)?.let { choiceColor ->
       ChoiceImageRegistry.choiceOptionColorStyle(

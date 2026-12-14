@@ -53,7 +53,6 @@ object SurveyEditorSamples {
       title = "Kenya Coffee Shade Monitoring",
       description =
         "Monitor shade tree cover and parcel boundaries across smallholder coffee farms.",
-      supportedLanguages = listOf("en", "sw"),
       surveyArea = SampleSurveyEditorData.kenyaSurveyArea(),
     )
 

@@ -24,9 +24,7 @@
   <string name="surveyeditor_import">Nhập</string>
   <!-- Button that confirms importing a file. %1$s is the file name. -->
   <string name="surveyeditor_import_file">Nhập %1$s</string>
-  <string name="surveyeditor_select">Chọn</string>
   <string name="surveyeditor_description">Mô tả</string>
-  <string name="surveyeditor_clear_search">Xóa nội dung tìm kiếm</string>
   <string name="surveyeditor_delete">Xóa</string>
   <string name="surveyeditor_done">Xong</string>
   <!-- Header button that saves edits of a draft survey. -->
@@ -172,28 +170,6 @@
   <!-- Quota tier option. -->
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Gỡ bỏ %1$s</string>
-
-  <!-- Survey languages. -->
-  <string name="surveyeditor_language_title">Ngôn ngữ</string>
-  <string name="surveyeditor_language_hint">Chọn các ngôn ngữ dùng để soạn và thu thập biểu mẫu cũng như câu hỏi khảo sát. Ngôn ngữ mặc định sẽ hiển thị khi không có bản dịch cụ thể.</string>
-  <string name="surveyeditor_language_supported">Ngôn ngữ được hỗ trợ</string>
-  <!-- Chip for the survey's default language. %1$s is the language name. -->
-  <string name="surveyeditor_language_default_chip">%1$s • Mặc định</string>
-  <string name="surveyeditor_language_add">Thêm ngôn ngữ</string>
-  <string name="surveyeditor_language_none_selected">Chưa chọn ngôn ngữ nào</string>
-  <string name="surveyeditor_language_default">Ngôn ngữ mặc định</string>
-  <string name="surveyeditor_language_picker_title">Chọn ngôn ngữ</string>
-  <string name="surveyeditor_language_search_label">Tìm theo tên ngôn ngữ</string>
-  <string name="surveyeditor_language_search_placeholder">VD: Tiếng Swahili, Tiếng Anh, Tiếng Tây Ban Nha, Tiếng Amhara...</string>
-  <string name="surveyeditor_language_popular">Ngôn ngữ phổ biến và xem trước danh mục:</string>
-  <!-- %1$d is the number of languages matching the search. -->
-  <plurals name="surveyeditor_language_matches">
-    <item quantity="other">Tìm thấy %1$d kết quả khớp:</item>
-  </plurals>
-  <!-- %1$s is the search query. -->
-  <string name="surveyeditor_language_no_matches">Không có ngôn ngữ nào khớp với “%1$s”</string>
-  <!-- Badge on a language that is already supported by the survey. -->
-  <string name="surveyeditor_language_added">Đã thêm</string>
 
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Khu vực khảo sát *</string>

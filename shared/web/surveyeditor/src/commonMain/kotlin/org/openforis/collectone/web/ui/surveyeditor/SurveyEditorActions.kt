@@ -102,24 +102,9 @@ interface SurveyLifecycleActions {
   fun continueWorkingCopy()
 }
 
-/** Edits to the survey details: title, languages, area, and organization. */
+/** Edits to the survey details: title, area, and organization. */
 interface SurveyDetailsActions {
   fun updateDetails(transform: (SurveyDetails) -> SurveyDetails)
-
-  /**
-   * Adds a language to the supported languages list if not already present. If the default language
-   * is currently empty, sets it to this language as well.
-   */
-  fun addSupportedLanguage(code: String)
-
-  /**
-   * Removes a language from supported languages. If the removed language was the default language,
-   * resets it to the first remaining supported language or empty string.
-   */
-  fun removeSupportedLanguage(code: String)
-
-  /** Sets the default language. Also ensures the language is included in supported languages. */
-  fun setDefaultLanguage(code: String)
 
   /** Sets or clears the survey area and boundaries. */
   fun setSurveyArea(area: SurveyArea?)

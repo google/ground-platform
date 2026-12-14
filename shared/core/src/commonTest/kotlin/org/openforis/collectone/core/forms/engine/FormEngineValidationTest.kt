@@ -29,15 +29,11 @@ import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ItemsetDef
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RangeConfig
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
@@ -157,37 +153,24 @@ class FormEngineValidationTest {
     )
 
   @Test
-  fun requiredMessage_fromConventionItext_isReported() {
-    val session = FormSession(itextMessagesForm)
+  fun requiredMessage_ofTheBinding_isReported() {
+    val session = FormSession(messagesForm)
 
     assertEquals("Age is mandatory", session.state.validationErrors.first().message)
   }
 
   @Test
-  fun constraintMessage_fromConventionItext_isReported() {
-    val session = FormSession(itextMessagesForm)
+  fun constraintMessage_ofTheBinding_isReported() {
+    val session = FormSession(messagesForm)
 
     session.updateInt("age", 12)
 
     assertEquals("Must be 18 or older", session.state.validationErrors.first().message)
   }
 
-  @Test
-  fun choiceLabel_fromItext_resolvesEveryItextForm() {
-    val session = FormSession(itextMessagesForm)
-
-    val speciesControl = session.state.controls[1]
-    val oakLabel = speciesControl.options.first { it.value == "oak" }.label
-    assertEquals("White Oak", oakLabel.text)
-    assertEquals("Oak", oakLabel.shortText)
-    assertEquals("Look for rounded lobes", oakLabel.guidanceText)
-    assertEquals("jr://images/oak.png", oakLabel.media?.image_uri)
-  }
-
-  private val itextMessagesForm: FormDef =
+  private val messagesForm: FormDef =
     FormDef(
-      form_id = "itext_msg_form",
-      default_language = "English",
+      form_id = "msg_form",
       model =
         ModelDef(
           primary_instance =
@@ -210,11 +193,11 @@ class FormEngineValidationTest {
                   listOf(
                     org.openforis.collectone.core.forms.model.secondaryInstanceRow(
                       "name" to "oak",
-                      "itextId" to "oak_id",
+                      "label" to "White Oak",
                     ),
                     org.openforis.collectone.core.forms.model.secondaryInstanceRow(
                       "name" to "pine",
-                      "itextId" to "pine_id",
+                      "label" to "Eastern Pine",
                     ),
                   ),
               )
@@ -226,32 +209,10 @@ class FormEngineValidationTest {
                 type = DataType.TYPE_INT32,
                 required_expression = "true()",
                 constraint_expression = ". >= 18",
+                required_message = "Age is mandatory",
+                constraint_message = "Must be 18 or older",
               ),
               FieldBinding(field_path = "species", type = DataType.TYPE_SELECT_ONE),
-            ),
-          translations =
-            TranslationCatalog(
-              languages =
-                listOf(
-                  LanguageTranslation(
-                    language = "English",
-                    is_default = true,
-                    strings =
-                      mapOf(
-                        "/data/age:jr:requiredMsg" to LocalizedString(value_ = "Age is mandatory"),
-                        "/data/age:jr:constraintMsg" to
-                          LocalizedString(value_ = "Must be 18 or older"),
-                        "oak_id" to
-                          LocalizedString(
-                            value_ = "White Oak",
-                            short_value = "Oak",
-                            guidance_value = "Look for rounded lobes",
-                            media = MediaRef(image_uri = "jr://images/oak.png"),
-                          ),
-                        "pine_id" to LocalizedString(value_ = "Eastern Pine"),
-                      ),
-                  )
-                )
             ),
         ),
       view =
@@ -270,7 +231,7 @@ class FormEngineValidationTest {
                       ItemsetDef(
                         instance_id = "trees",
                         value_ref = "name",
-                        label_ref = "itextId",
+                        label_ref = "label",
                       ),
                   )
               ),

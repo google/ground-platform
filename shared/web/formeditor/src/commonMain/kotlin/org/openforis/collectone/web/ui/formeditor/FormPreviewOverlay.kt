@@ -76,13 +76,10 @@ import org.openforis.collectone.web.resources.formeditor_back_to_editor
 import org.openforis.collectone.web.resources.formeditor_close_preview
 import org.openforis.collectone.web.resources.formeditor_current_path
 import org.openforis.collectone.web.resources.formeditor_flow_preview
-import org.openforis.collectone.web.resources.formeditor_language
-import org.openforis.collectone.web.resources.formeditor_language_default
 import org.openforis.collectone.web.resources.formeditor_preview_mobile_description
 import org.openforis.collectone.web.resources.formeditor_preview_title
 import org.openforis.collectone.web.resources.formeditor_restart
 import org.openforis.collectone.web.resources.formeditor_submission_passed_validation
-import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.SectionLabel
 
 // ---------------------------------------------------------------------------------------------
@@ -115,7 +112,6 @@ internal fun FormPreviewOverlay(
   uiState: FormEditorUiState,
   previewUiState: FormPreviewUiState,
   previewActions: PreviewActions,
-  selectionActions: FormSelectionActions,
   controller: FormRunnerViewModel?,
   isDarkTheme: Boolean,
 ) {
@@ -165,7 +161,6 @@ internal fun FormPreviewOverlay(
           uiState = uiState,
           previewUiState = previewUiState,
           previewActions = previewActions,
-          selectionActions = selectionActions,
           controller = controller,
           modifier = Modifier.heightIn(max = maxPanelHeight),
         )
@@ -179,7 +174,6 @@ private fun PreviewSidePanel(
   uiState: FormEditorUiState,
   previewUiState: FormPreviewUiState,
   previewActions: PreviewActions,
-  selectionActions: FormSelectionActions,
   controller: FormRunnerViewModel?,
   modifier: Modifier = Modifier,
 ) {
@@ -204,9 +198,6 @@ private fun PreviewSidePanel(
         modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        if (uiState.supportedLanguages.size > 1) {
-          PreviewLanguageDropdown(uiState = uiState, selectionActions = selectionActions)
-        }
         previewUiState.previewError?.let { error ->
           Text(
             text = error.text(),
@@ -247,29 +238,6 @@ private fun PreviewSidePanel(
       }
     }
   }
-}
-
-@Composable
-private fun PreviewLanguageDropdown(
-  uiState: FormEditorUiState,
-  selectionActions: FormSelectionActions,
-) {
-  val languageOptionTexts =
-    uiState.supportedLanguages.associateWith { code ->
-      val name = languageDisplayName(code)
-      if (code == uiState.defaultLanguage) {
-        stringResource(Res.string.formeditor_language_default, name)
-      } else {
-        name
-      }
-    }
-  DropdownSelector(
-    label = stringResource(Res.string.formeditor_language),
-    selectedText = languageDisplayName(uiState.activeLanguage),
-    options = uiState.supportedLanguages,
-    optionText = { code -> languageOptionTexts.getValue(code) },
-    onSelect = { selectionActions.selectLanguage(it) },
-  )
 }
 
 @Composable

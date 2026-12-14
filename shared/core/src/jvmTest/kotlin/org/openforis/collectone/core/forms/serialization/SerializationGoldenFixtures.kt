@@ -35,9 +35,6 @@ import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.GeoShape
 import org.openforis.collectone.proto.forms.GeoTrace
 import org.openforis.collectone.proto.forms.IntentConfig
-import org.openforis.collectone.proto.forms.LanguageTranslation
-import org.openforis.collectone.proto.forms.LocalizedString
-import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
@@ -48,7 +45,6 @@ import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
-import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -72,7 +68,6 @@ internal object SerializationGoldenFixtures {
         FormDef(
           form_id = TRICKY_TEXT,
           version = "v1",
-          default_language = "en",
           model =
             ModelDef(
               primary_instance =
@@ -118,21 +113,6 @@ internal object SerializationGoldenFixtures {
                     max_pixels = -5,
                   ),
                   FieldBinding(),
-                ),
-              translations =
-                TranslationCatalog(
-                  languages =
-                    listOf(
-                      LanguageTranslation(
-                        language = "fr",
-                        strings =
-                          linkedMapOf(
-                            "b" to LocalizedString(value_ = "B"),
-                            "a" to LocalizedString(),
-                            "c" to LocalizedString(media = MediaRef(image_uri = "x.png")),
-                          ),
-                      )
-                    )
                 ),
               actions =
                 listOf(
@@ -338,8 +318,6 @@ internal object SerializationGoldenFixtures {
              {"fieldPath": "p", "type": "type_double", "readOnly": "true", "maxPixels": "12",
               "preload": "nonsense", "foreign_attributes": [{"value": "v"}]},
              5, "x"],
-           "translations": {"languages": [{"language": "en", "isDefault": 1,
-             "strings": [{"key": "k", "value": {"value": "V"}}, {"key": "k2"}]}]},
            "actions": [
              {"events": ["event_value_changed", "BOGUS", 3], "literalValue": "2026-01-02",
               "valueExpression": "x"},
@@ -405,10 +383,6 @@ internal object SerializationGoldenFixtures {
             value_expression: "v"
             literal_value { int32_value: 3 }
           }
-          translations { languages {
-            strings { key: "k" value { value: "v" } }
-            strings { key: "no_value" }
-          } }
           submission { action_url: "a" }
         }
         model { submission { method: "m" } }

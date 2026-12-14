@@ -109,7 +109,6 @@ internal fun SurveyDetailsPane(
         modifier = Modifier.fillMaxWidth(),
       )
       SurveyStatusSection(uiState = uiState, issueCount = issueCount, actions = lifecycleActions)
-      LanguageSelectorSection(uiState = uiState, actions = detailsActions)
       SurveyAreaSection(
         uiState = uiState,
         actions = detailsActions,

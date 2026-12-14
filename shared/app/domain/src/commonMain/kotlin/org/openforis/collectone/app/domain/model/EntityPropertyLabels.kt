@@ -90,13 +90,7 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
 
     private fun formQuestions(formDef: FormDef): FormQuestions {
       val model = formDef.model
-      val translations =
-        model?.translations?.languages?.let { languages ->
-          (languages.firstOrNull { it.is_default } ?: languages.firstOrNull())?.strings
-        }
-      fun text(label: LabelDef?): String =
-        label?.text?.takeIf { it.isNotBlank() }
-          ?: label?.text_id?.let { translations?.get(it)?.value_ }.orEmpty()
+      fun text(label: LabelDef?): String = label?.text.orEmpty()
 
       // The choices of questions that list them in a secondary instance (`itemset`).
       val instanceChoices =
@@ -106,10 +100,7 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
               .mapNotNull { row ->
                 fun field(name: String) = row.fields[name]?.scalar_value?.string_value?.trim()
                 val name = field("name")?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-                val label =
-                  field("label")?.takeIf { it.isNotEmpty() }
-                    ?: field("itextId")?.let { translations?.get(it)?.value_ }
-                name to label?.takeIf { it.isNotBlank() }.orEmpty().ifEmpty { name }
+                name to field("label")?.takeIf { it.isNotBlank() }.orEmpty().ifEmpty { name }
               }
               .toMap()
         }

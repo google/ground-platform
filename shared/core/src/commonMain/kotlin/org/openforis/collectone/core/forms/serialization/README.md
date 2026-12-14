@@ -30,8 +30,8 @@ The library bridges XForms XML and strongly-typed Protocol Buffer
 representations defined in the `openforis.collectone.v1.forms` schema:
 
 -   **Form Definitions (`FormDef`)**: Converts `<h:html>` XForms
-    documents—including `<model>` (`<instance>`, `<bind>`, `<itext>`
-    translations, secondary `<instance>` choice datasets) and `<body>` UI
+    documents—including `<model>` (`<instance>`, `<bind>`,
+    secondary `<instance>` choice datasets) and `<body>` UI
     controls (`<input>`, `<select1>`, `<select>`, `<range>`, `<rank>`,
     `<upload>`, `<trigger>`)—to and from
     `openforis.collectone.v1.forms.FormDef` messages.

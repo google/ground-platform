@@ -59,7 +59,7 @@ service SurveyService {
   rpc ListSurveyOverviews(ListSurveyOverviewsRequest) returns (ListSurveyOverviewsResponse);
 
   // Retrieves the complete `SurveyDef` (including all forms, entity dataset
-  // schemas, map configs, and translations) for a survey the user has
+  // schemas, and map configs) for a survey the user has
   // downloaded for offline mobile sync or opened for web editing.
   rpc GetSurvey(GetSurveyRequest) returns (GetSurveyResponse);
 
@@ -186,7 +186,7 @@ message SurveyMutation {
   SurveyDef delete = 1;
 
   // Sparse `SurveyDef` fields and keyed sub-resources (`forms`,
-  // `entity_datasets`, `form_launch_configs`, `map_config`, `translations`,
+  // `entity_datasets`, `form_launch_configs`, `map_config`,
   // etc.) to create or update on the target revision (the working copy when `MutateSurveyRequest.working_copy` is true,
   // otherwise the saved revision). Setting `upsert.trash_time` moves the survey
   // to Trash (stamped with the server's commit time when first trashed).

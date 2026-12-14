@@ -24,8 +24,8 @@ import "shared/protos/forms/view_def.proto";
 
 option java_package = "org.openforis.collectone.proto.forms";
 
-// Top-level form definition encapsulating schema, logic, translations, and user
-// interface layout.
+// Top-level form definition encapsulating schema, logic, and user interface
+// layout.
 message FormDef {
   // Globally unique identifier for this form definition across all versions.
   string form_id = 1;
@@ -38,12 +38,12 @@ message FormDef {
   // submission compatibility.
   string version = 3;
 
-  // Default language code matching an entry in ModelDef.translations (e.g.
-  // "English", "es-MX").
-  string default_language = 4;
+  // Default translation language (held out of the MVP).
+  reserved 4;
+  reserved "default_language";
 
-  // Data model defining schemas, instances, field bindings, translations,
-  // actions, and submission settings.
+  // Data model defining schemas, instances, field bindings, actions, and
+  // submission settings.
   ModelDef model = 5;
 
   // View presentation hierarchy defining controls and display order.
