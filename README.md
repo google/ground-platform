@@ -21,6 +21,11 @@ This directory contains the Kotlin Multiplatform (KMP) and Compose Multiplatform
 (`androidApp`, `iosApp`, `webApp`, `mobileWebApp`, `balloonFormApp`), developer tools, and technical documentation
 for **Collect One**.
 
+This branch currently ships the app as **Open Foris Ground**: a trimmed-down
+subset of Collect One. The features held out of it are tracked in
+[#2768](https://github.com/google/ground-platform/issues/2768), and the
+[roadmap](ROADMAP.md) describes the order in which they return.
+
 > [!NOTE]
 > iOS targets (`iosApp/` and `ios*` source sets) are opt-in in Gradle via `-Pcollectone.ios=true` so default Linux builds don't require Xcode. On macOS (and in the dedicated `iOS Simulator IPA` / `iOS Device IPA` CI workflows), `iosApp/` builds and runs with Xcode (`xcodegen generate` from `iosApp/project.yml`).
 
