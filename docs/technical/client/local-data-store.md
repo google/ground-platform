@@ -441,9 +441,8 @@ sync state behind it is kept on the device
     functions inside `LocalStore.transaction`, which is atomic and can be
     nested. Use cases that touch several repositories run in one transaction via
     `TransactionRunner`. Alongside the core survey, organization, library, and
-    offline-map repositories, `DataModule.kt` wires `FeedbackRepository`
-    (`FeedbackRepositoryImpl`, which queues feedback mutations to the outbox and
-    uploads attachments), `SubmissionMediaLoader` (`SubmissionMediaLoaderImpl`),
+    offline-map repositories, `DataModule.kt` wires
+    `SubmissionMediaLoader` (`SubmissionMediaLoaderImpl`),
     `EntityTableRepository` (`GrpcEntityTableRepository` for lazy-loaded web
     tables), `ClientVersionRepository` (`ClientVersionRepositoryImpl`),
     `SurveyMapThumbnailRepository` (`SurveyMapThumbnailRepositoryImpl`), and

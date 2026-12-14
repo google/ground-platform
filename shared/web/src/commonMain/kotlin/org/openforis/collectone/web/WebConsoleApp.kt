@@ -52,8 +52,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.requireUserDataServiceUrl
-import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
-import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.ui.common.DevToolsFooterBar
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
 import org.openforis.collectone.app.ui.common.currentAppEnvironment
@@ -74,7 +72,6 @@ import org.openforis.collectone.web.navigation.WebLink
 import org.openforis.collectone.web.navigation.WebNavigator
 import org.openforis.collectone.web.navigation.WebRoute
 import org.openforis.collectone.web.navigation.WebUrls
-import org.openforis.collectone.web.navigation.feedbackElementId
 import org.openforis.collectone.web.navigation.navigate
 import org.openforis.collectone.web.navigation.toWebRoute
 import org.openforis.collectone.web.navigation.webNavigationRequests
@@ -84,7 +81,6 @@ import org.openforis.collectone.web.ui.InviteDeepLink
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.WebDevToolsDialog
-import org.openforis.collectone.web.ui.common.WebFeedbackHost
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl
@@ -181,28 +177,14 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
 
   ProvideAppLocale(settingsUiState.languageCode) {
     AppTheme(darkTheme = settingsUiState.isDarkTheme) {
-      WebFeedbackHost(
-        feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
-        deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
-        fallbackElementId = {
-          when {
-            !onboardingUiState.isSignedIn -> "web.screen.sign_in"
-            !onboardingUiState.hasAcceptedTerms -> "web.screen.terms_of_service"
-            else -> currentRoute?.feedbackElementId() ?: "web.screen.surveys"
-          }
-        },
-        reporterName = { onboardingUiState.profile.displayName },
-        reporterEmail = { onboardingUiState.profile.email },
-      ) {
-        WebConsoleScaffold(
-          state = state,
-          navController = navController,
-          navigator = navigator,
-          startRoute = initialBackStack.first(),
-          isMapShowing = isMapShowing,
-          isDarkTheme = settingsUiState.isDarkTheme,
-        )
-      }
+      WebConsoleScaffold(
+        state = state,
+        navController = navController,
+        navigator = navigator,
+        startRoute = initialBackStack.first(),
+        isMapShowing = isMapShowing,
+        isDarkTheme = settingsUiState.isDarkTheme,
+      )
     }
   }
 }

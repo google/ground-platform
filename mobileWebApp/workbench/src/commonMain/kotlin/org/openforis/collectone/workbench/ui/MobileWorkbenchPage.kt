@@ -34,17 +34,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.openforis.collectone.app.domain.model.editor.toLatLng
-import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
-import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
 import org.openforis.collectone.app.ui.common.device.DevicePreviewFrame
 import org.openforis.collectone.app.ui.navigation.AppScreen
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileTouchFeedback
 import org.openforis.collectone.mobile.mobileSystemBarColors
-import org.openforis.collectone.mobile.ui.feedback.FeedbackHost
 import org.openforis.collectone.mobile.ui.navigation.appScreen
-import org.openforis.collectone.mobile.ui.navigation.feedbackElementId
 import org.openforis.collectone.mobile.ui.onboarding.MobileScreenHost
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.ui.LocalGeoLocationSource
@@ -213,19 +209,11 @@ fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
       onOpenApkBuilds = { uriHandler.openUri(ANDROID_APK_BUILDS_URL) },
     ) {
       // The screens are touch screens here too, although a mouse drives the preview device.
-      // Wrap with ProvideAppLocale and FeedbackHost just like MobileApp so language switching and
-      // in-app feedback work identically inside the Wasm workbench preview.
+      // Wrap with ProvideAppLocale just like MobileApp so language switching works identically
+      // inside the Wasm workbench preview.
       ProvideAppLocale(settingsUiState.languageCode) {
         MobileTouchFeedback {
-          FeedbackHost(
-            feedbackRepository = mobile.dataHolder.koin.get<FeedbackRepository>(),
-            deviceInfoProvider = mobile.dataHolder.koin.get<DeviceInfoProvider>(),
-            fallbackElementId = { mobile.currentRoute.feedbackElementId() },
-            reporterName = { onboardingUiState.profile.displayName },
-            reporterEmail = { onboardingUiState.profile.email },
-          ) {
-            MobileScreenHost(mobile)
-          }
+          MobileScreenHost(mobile)
         }
       }
     }

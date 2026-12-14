@@ -55,13 +55,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
-import org.openforis.collectone.proto.feedback.FeedbackCategory
-import org.openforis.collectone.proto.feedback.FeedbackMutation
-import org.openforis.collectone.proto.feedback.FeedbackReviewStatus
-import org.openforis.collectone.proto.feedback.ListFeedbackRequest
-import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadRequest
-import org.openforis.collectone.proto.feedback.SubmitFeedbackRequest
-import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewRequest
 import org.openforis.collectone.proto.library.GetLibraryRequest
 import org.openforis.collectone.proto.library.GetResolvedLibraryRequest
 import org.openforis.collectone.proto.library.ListLibrariesRequest
@@ -777,17 +770,6 @@ private fun geoSyncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
           UpdateClientVersionPolicyRequest(policy = ClientVersionPolicy())
         )
       }),
-    "openforis.collectone.v1.feedback.FeedbackService/ListFeedback" to
-      ScopedRpcProbe({ ListFeedbackRequest.ADAPTER.encode(ListFeedbackRequest()) }),
-    "openforis.collectone.v1.feedback.FeedbackService/UpdateFeedbackReview" to
-      ScopedRpcProbe({
-        UpdateFeedbackReviewRequest.ADAPTER.encode(
-          UpdateFeedbackReviewRequest(
-            feedback_id = "00000000-0000-0000-0000-000000000001",
-            review_status = FeedbackReviewStatus.FEEDBACK_REVIEW_STATUS_ACCEPTED,
-          )
-        )
-      }),
   )
 
 /** A client with an applied mutation in the data scope of the restricted survey. */
@@ -920,43 +902,6 @@ private fun reportingAndClientAuthenticatedUserProbes(): Map<String, Authenticat
       AuthenticatedUserRpcProbe(
         encoder = {
           GetClientVersionPolicyRequest.ADAPTER.encode(GetClientVersionPolicyRequest())
-        },
-        verifyOutsiderResponse = { _, _ -> },
-      ),
-  ) + feedbackAuthenticatedUserProbes()
-
-private fun feedbackAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcProbe> =
-  mapOf(
-    "openforis.collectone.v1.feedback.FeedbackService/SubmitFeedback" to
-      AuthenticatedUserRpcProbe(
-        encoder = {
-          SubmitFeedbackRequest.ADAPTER.encode(
-            SubmitFeedbackRequest(
-              mutations =
-                listOf(
-                  FeedbackMutation(
-                    feedback_id = "00000000-0000-0000-0000-000000000101",
-                    category = FeedbackCategory.FEEDBACK_CATEGORY_BUG,
-                    description = "Button does not respond",
-                    ui_element_id = "mobile.map.layers_button",
-                  )
-                )
-            )
-          )
-        },
-        verifyOutsiderResponse = { _, _ -> },
-      ),
-    "openforis.collectone.v1.feedback.FeedbackService/PrepareFeedbackMediaUpload" to
-      AuthenticatedUserRpcProbe(
-        encoder = {
-          PrepareFeedbackMediaUploadRequest.ADAPTER.encode(
-            PrepareFeedbackMediaUploadRequest(
-              feedback_id = "00000000-0000-0000-0000-000000000101",
-              sha256_hash = "a".repeat(64),
-              mime_type = "image/jpeg",
-              byte_size = 1024L,
-            )
-          )
         },
         verifyOutsiderResponse = { _, _ -> },
       ),

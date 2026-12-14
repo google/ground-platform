@@ -30,5 +30,4 @@ fun remoteUserDataGrpcClient(transport: GrpcWebTransport): CollectOneGrpcClient 
     geoDataService = RemoteGeoDataService(transport),
     syncService = RemoteSyncService(transport),
     clientVersionService = RemoteClientVersionService(transport),
-    feedbackService = RemoteFeedbackService(transport),
   )

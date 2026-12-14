@@ -45,13 +45,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import org.openforis.collectone.app.domain.repository.DeviceInfoProvider
-import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.mobile.ui.MobileAppState
-import org.openforis.collectone.mobile.ui.feedback.FeedbackHost
-import org.openforis.collectone.mobile.ui.navigation.feedbackElementId
 import org.openforis.collectone.mobile.ui.onboarding.MobileScreenHost
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.ui.LocalInteractivePointerIcon
@@ -143,15 +139,7 @@ fun MobileApp(
                     .windowInsetsPadding(safeDrawingInsets.only(WindowInsetsSides.Horizontal))
                     .consumeWindowInsets(consumedInsets)
               ) {
-                FeedbackHost(
-                  feedbackRepository = state.dataHolder.koin.get<FeedbackRepository>(),
-                  deviceInfoProvider = state.dataHolder.koin.get<DeviceInfoProvider>(),
-                  fallbackElementId = { state.currentRoute.feedbackElementId() },
-                  reporterName = { onboardingUiState.profile.displayName },
-                  reporterEmail = { onboardingUiState.profile.email },
-                ) {
-                  MobileScreenHost(state, navController)
-                }
+                MobileScreenHost(state, navController)
               }
               Spacer(
                 modifier =

@@ -37,15 +37,6 @@ import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
 import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.RecordImpactEventsResponse
-import org.openforis.collectone.proto.feedback.FeedbackServiceServer
-import org.openforis.collectone.proto.feedback.ListFeedbackRequest
-import org.openforis.collectone.proto.feedback.ListFeedbackResponse
-import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadRequest
-import org.openforis.collectone.proto.feedback.PrepareFeedbackMediaUploadResponse
-import org.openforis.collectone.proto.feedback.SubmitFeedbackRequest
-import org.openforis.collectone.proto.feedback.SubmitFeedbackResponse
-import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewRequest
-import org.openforis.collectone.proto.feedback.UpdateFeedbackReviewResponse
 import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.library.ListLibrariesRequest
 import org.openforis.collectone.proto.library.ListLibrariesResponse
@@ -112,8 +103,6 @@ class CollectOneGrpcClient(
   val syncService: SyncServiceServer? = null,
   /** `ClientVersionService`, or null when the service doesn't expose version policies. */
   val clientVersionService: ClientVersionServiceServer? = null,
-  /** `FeedbackService`, or null when the service doesn't accept in-app feedback. */
-  val feedbackService: FeedbackServiceServer? = null,
 ) {
   // ---------------------------------------------------------------------------
   // SyncService RPCs
@@ -270,25 +259,4 @@ class CollectOneGrpcClient(
   ): UpdateClientVersionPolicyResponse =
     checkNotNull(clientVersionService) { "ClientVersionService not configured" }
       .UpdateClientVersionPolicy(request)
-
-  // ---------------------------------------------------------------------------
-  // FeedbackService RPCs
-  // ---------------------------------------------------------------------------
-
-  suspend fun submitFeedback(request: SubmitFeedbackRequest): SubmitFeedbackResponse =
-    checkNotNull(feedbackService) { "FeedbackService not configured" }.SubmitFeedback(request)
-
-  suspend fun prepareFeedbackMediaUpload(
-    request: PrepareFeedbackMediaUploadRequest
-  ): PrepareFeedbackMediaUploadResponse =
-    checkNotNull(feedbackService) { "FeedbackService not configured" }
-      .PrepareFeedbackMediaUpload(request)
-
-  suspend fun listFeedback(request: ListFeedbackRequest): ListFeedbackResponse =
-    checkNotNull(feedbackService) { "FeedbackService not configured" }.ListFeedback(request)
-
-  suspend fun updateFeedbackReview(
-    request: UpdateFeedbackReviewRequest
-  ): UpdateFeedbackReviewResponse =
-    checkNotNull(feedbackService) { "FeedbackService not configured" }.UpdateFeedbackReview(request)
 }

@@ -37,16 +37,12 @@ import org.koin.core.context.startKoin
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
 import org.openforis.collectone.app.client.auth.platformDevSignIn
-import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.client.offline.SimulatedOfflineRegionClient
 import org.openforis.collectone.app.client.storage.BrowserSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.attachments.InMemorySubmissionAttachmentRepository
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
-import org.openforis.collectone.app.domain.model.AppBuildConfig
 import org.openforis.collectone.app.domain.model.AppEnvironment
-import org.openforis.collectone.app.domain.model.FeedbackPlatform
-import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
 import org.openforis.collectone.app.domain.model.resolveWebEnvironment
 import org.openforis.collectone.app.logging.BrowserCrashReporter
 import org.openforis.collectone.app.logging.configureAppLogging
@@ -132,13 +128,6 @@ private fun mount(
           val platform =
             platformModule(
               authClient = { authClient },
-              deviceInfoProvider = {
-                defaultDeviceInfoProvider(
-                  appVersion = AppBuildConfig.APP_VERSION,
-                  platform = FeedbackPlatform.MOBILE_WEB,
-                  buildNumber = resolveFeedbackBuildIdentifier(environment),
-                )
-              },
               // Offline edits and the last synced data survive reloads, as on a device.
               localDatabase = ::BrowserSqlDriverFactory,
               // Mapbox GL JS v1 has no offline storage: saving map areas is mocked (and the app

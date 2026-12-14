@@ -75,17 +75,13 @@ place; opening another page adds a browser history entry.
 -   **Hosting**: Firebase Hosting (`webApp/firebase.json`) and the dev server serve
     `index.html` for every page path, and its `<base href="/">` resolves the
     bundle's relative URLs against the site root.
--   **Header menu & in-app feedback**: `WebAppHeader` (`ui/header/WebAppHeader.kt`)
+-   **Header menu**: `WebAppHeader` (`ui/header/WebAppHeader.kt`)
     places global navigation and tools inside its top-right **`⋮` overflow menu**
     (`WebHeaderOverflowMenu`): page-specific actions (such as **Manage survey**
     on the Web Dashboard), **Manage organizations**, **Admin panel** (platform
-    administrators only), **Send feedback**, and **About** (whose dialog links to
+    administrators only), and **About** (whose dialog links to
     Live Metrics at `/impact`). The user avatar card holds only account info and
-    **Sign out**. `WebFeedbackHost` (`ui/common/WebFeedbackHost.kt`) wraps the
-    console and opens `WebFeedbackDialog` (`ui/common/WebFeedbackDialog.kt`) from
-    either **Send feedback** in the overflow menu or an **extra-long press**
-    anywhere on a console page, attaching a pre-dialog screenshot, the innermost
-    static UI element ID, and platform/version metadata.
+    **Sign out**.
 
 ## Web Surveys Page (`/surveys`)
 
@@ -247,8 +243,7 @@ surveys in it and find them in their list.
 Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 the `directory` subpackage for the directory's cards and its create dialog, `details` for the
 Details tab, `library` for the library tabs, `cost` for the cost tabs,
-`feedback` for the Admin panel's `FeedbackReviewPane.kt`, `FeedbackReportCard.kt`,
-and `GitHubFeedbackIssueUrl.kt`, `MobileClientVersionPane.kt` for mobile version
+`MobileClientVersionPane.kt` for mobile version
 policy, `OrganizationImagerySourcesPane.kt` for the imagery tab,
 `OrganizationProfileFields.kt` for the Type and Country pickers, and
 `OrganizationTab.kt` for the page's tabs). Both pages are stateless `(uiState, actions)` screens
@@ -295,12 +290,6 @@ the directory, and invites are for platform administrators only).
 -   **Mobile app** (`MobileClientVersionPane.kt`): View and update the server's
     `MobileClientVersionPolicy` (`latestVersion`, `minRequiredVersion`, and
     `updateUrl`) via `ClientVersionRepository`.
--   **User feedback** (`feedback/FeedbackReviewPane.kt`,
-    `FeedbackReportCard.kt`, `GitHubFeedbackIssueUrl.kt`): List submitted
-    in-app feedback reports via `FeedbackRepository`, filter by date range (All,
-    Last 7 days, Last 30 days, or Custom) and triage status (Pending, Accepted,
-    Rejected), record admin notes and priority (P0–P2) on accepted items, and
-    open sanitized, pre-filled GitHub issues (`buildGitHubFeedbackIssueUrl`).
 
 ## Impact Views
 

@@ -29,8 +29,6 @@ import org.openforis.collectone.web.resources.org_details_subtitle_manager
 import org.openforis.collectone.web.resources.org_details_subtitle_member
 import org.openforis.collectone.web.resources.org_dictionary_subtitle
 import org.openforis.collectone.web.resources.org_dictionary_subtitle_admins
-import org.openforis.collectone.web.resources.org_feedback_subtitle
-import org.openforis.collectone.web.resources.org_feedback_title
 import org.openforis.collectone.web.resources.org_imagery_subtitle_admins
 import org.openforis.collectone.web.resources.org_imagery_subtitle_manager
 import org.openforis.collectone.web.resources.org_imagery_subtitle_member
@@ -60,8 +58,7 @@ internal fun organizationTabShowsAdminBadge(
 ): Boolean =
   when (tab) {
     OrganizationTab.COST_TRACKING,
-    OrganizationTab.MOBILE_APP,
-    OrganizationTab.FEEDBACK -> true
+    OrganizationTab.MOBILE_APP -> true
     OrganizationTab.DETAILS,
     OrganizationTab.SURVEYS -> false
     else -> organization.isSynthetic
@@ -84,7 +81,6 @@ internal fun organizationTabTitle(tab: OrganizationTab, organization: Organizati
       else stringResource(Res.string.org_tab_cost_controls)
     OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_title)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_title)
-    OrganizationTab.FEEDBACK -> stringResource(Res.string.org_feedback_title)
   }
 
 @Composable
@@ -110,7 +106,6 @@ private fun syntheticOrganizationTabSubtitle(tab: OrganizationTab): String =
     OrganizationTab.COST_CONTROLS -> stringResource(Res.string.org_cost_controls_subtitle_global)
     OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
-    OrganizationTab.FEEDBACK -> stringResource(Res.string.org_feedback_subtitle)
     OrganizationTab.DETAILS,
     OrganizationTab.SURVEYS -> ""
   }
@@ -153,5 +148,4 @@ private fun regularOrganizationTabSubtitle(
       )
     OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
-    OrganizationTab.FEEDBACK -> stringResource(Res.string.org_feedback_subtitle)
   }

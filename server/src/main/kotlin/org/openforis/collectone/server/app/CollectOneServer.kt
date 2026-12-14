@@ -27,7 +27,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.proto.data.DataServiceServer
-import org.openforis.collectone.proto.feedback.FeedbackServiceServer
 import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.survey.GeoDataServiceServer
 import org.openforis.collectone.proto.survey.OrganizationServiceServer
@@ -134,7 +133,6 @@ object CollectOneServer {
         .addService(bind(GeoDataServiceServer::class.java))
         .addService(bind(SyncServiceServer::class.java))
         .addService(bind(ClientVersionServiceServer::class.java))
-        .addService(bind(FeedbackServiceServer::class.java))
         .apply { if (debugUiEnabled) intercept(rpcRecorder.interceptor()) }
         .intercept(ClientVersionInterceptor(backend::currentMobileClientVersionPolicy))
         .intercept(authenticator.interceptor())

@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.feedback.FeedbackReport
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
@@ -288,10 +287,6 @@ private constructor(
     override fun surveysInOrganization(organizationId: String): List<SurveyDef> =
       p.surveysInOrganization(organizationId).mapNotNull(::patchUneditedSeedSurvey) +
         o.surveysInOrganization(organizationId)
-
-    override fun feedbackReports(): List<FeedbackReport> = p.feedbackReports()
-
-    override fun feedbackReport(feedbackId: String): FeedbackReport? = p.feedbackReport(feedbackId)
   }
 
   private fun isOverlayScope(scope: String): Boolean =
@@ -353,10 +348,6 @@ private constructor(
 
     override fun putImpactEvent(event: ImpactEvent) =
       route(event.survey_id in overlaySurveyIds) { putImpactEvent(event) }
-
-    override fun putFeedbackReport(report: FeedbackReport) = strategy.primary {
-      putFeedbackReport(report)
-    }
 
     override fun putUser(user: UserAccount) = strategy.user { putUser(user) }
 

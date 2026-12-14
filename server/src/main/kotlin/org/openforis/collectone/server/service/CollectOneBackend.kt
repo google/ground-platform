@@ -19,7 +19,6 @@ import org.openforis.collectone.core.sync.ListBackedSyncService
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.feedback.FeedbackServiceServer
 import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.GeoDataServiceServer
@@ -91,7 +90,6 @@ private constructor(
   data: DataServiceImpl,
   geoData: GeoDataServiceImpl,
   private val clientVersions: ClientVersionServiceImpl,
-  feedback: FeedbackServiceImpl,
 ) :
   SurveyServiceServer by surveys,
   OrganizationServiceServer by organizations,
@@ -99,7 +97,6 @@ private constructor(
   DataServiceServer by data,
   GeoDataServiceServer by geoData,
   ClientVersionServiceServer by clientVersions,
-  FeedbackServiceServer by feedback,
   SyncServiceServer by ListBackedSyncService(
     surveyService = surveys,
     organizationService = organizations,
@@ -160,7 +157,6 @@ private constructor(
     ),
     GeoDataServiceImpl(store, earthEngineTileClient, imageryAnalytics),
     ClientVersionServiceImpl(store, defaultMobileClientVersionPolicy),
-    FeedbackServiceImpl(store, collaborators.mediaStore),
   )
 
   /** Current effective mobile client version policy (cached for fast interceptor access). */

@@ -62,7 +62,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ClientVersionRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
@@ -155,7 +154,6 @@ class AppDataHolder(
   val locationRepository: LocationRepository = koin.get()
   val authRepository: AuthRepository = koin.get()
   val clientVersionRepository: ClientVersionRepository = koin.get()
-  val feedbackRepository: FeedbackRepository = koin.get()
   val initialSyncRepository: InitialSyncRepository = koin.get()
   val surveyEditorRepository: SurveyEditorRepository = koin.get()
   val impactEventRepository: ImpactEventRepository = koin.get()

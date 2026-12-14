@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PlaceRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.feedback.FeedbackReport
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
@@ -57,7 +56,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private val submissions = linkedMapOf<String, LinkedHashMap<String, SubmissionRecord>>()
   private val plotLocks = linkedMapOf<Pair<String, String>, PlotLock>()
   private val impactEvents = linkedMapOf<String, ImpactEvent>()
-  private val feedbackReports = linkedMapOf<String, FeedbackReport>()
   private val auditRecords = linkedMapOf<String, AuditRecord>()
   private val places = mutableListOf<PlaceRecord>()
   private val mutationLogs = mutableListOf<MutationLogRecord>()
@@ -121,7 +119,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     submissions.clear()
     plotLocks.clear()
     impactEvents.clear()
-    feedbackReports.clear()
     auditRecords.clear()
     places.clear()
     mutationLogs.clear()
@@ -223,10 +220,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
     override fun appliedWatermarks(clientId: String) =
       watermarks.filterKeys { it.first == clientId }.values.toList()
-
-    override fun feedbackReports() = feedbackReports.values.toList()
-
-    override fun feedbackReport(feedbackId: String) = feedbackReports[feedbackId]
   }
 
   private open inner class Reader : BaseReader() {
@@ -372,10 +365,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
     override fun putImpactEvent(event: ImpactEvent) {
       writes += { ts -> impactEvents[event.event_id] = event.copy(commit_timestamp = ts) }
-    }
-
-    override fun putFeedbackReport(report: FeedbackReport) {
-      writes += { ts -> feedbackReports[report.feedback_id] = report.copy(commit_timestamp = ts) }
     }
 
     override fun putUser(user: UserAccount) {

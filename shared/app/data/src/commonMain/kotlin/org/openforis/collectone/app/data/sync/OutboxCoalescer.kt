@@ -123,7 +123,6 @@ object OutboxCoalescer {
         if (keys.isNotEmpty() && keys.all(::superseded)) null else mutation
       }
       is MutationPayload.Data -> stripDataMutation(mutation, payload, ::superseded)
-      is MutationPayload.Feedback -> mutation
     }
   }
 
@@ -167,7 +166,6 @@ object OutboxCoalescer {
         if (isWholeRecord(payload)) emptySet() else libraryKeys(payload.mutation)
       is MutationPayload.Data ->
         if (isWholeRecord(payload)) emptySet() else dataKeys(payload.mutation)
-      is MutationPayload.Feedback -> emptySet()
     }
 
   private fun surveyKeys(m: SurveyMutation): Set<String> {
@@ -343,7 +341,6 @@ object OutboxCoalescer {
           payload.mutation.upsert?.organization_id?.isNotEmpty() == true &&
           payload.mutation.upsert?.is_deleted != true
       is MutationPayload.Data -> isDataUpsert(payload)
-      is MutationPayload.Feedback -> false
     }
 
   private fun isWholeRecord(payload: MutationPayload): Boolean =
@@ -359,7 +356,6 @@ object OutboxCoalescer {
         payload.mutation.upsert?.organization_id?.isNotEmpty() == true ||
           payload.mutation.upsert?.is_deleted == true
       is MutationPayload.Data -> isDataUpsert(payload) || isDataDelete(payload)
-      is MutationPayload.Feedback -> true
     }
 
   private fun isDiscardWorkingCopy(payload: MutationPayload): Boolean =

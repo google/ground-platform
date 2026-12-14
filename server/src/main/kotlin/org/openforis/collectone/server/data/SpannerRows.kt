@@ -26,7 +26,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.feedback.FeedbackReport
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AclEntry
@@ -243,16 +242,6 @@ internal fun impactEventRow(event: ImpactEvent): Mutation =
     .to(Value.COMMIT_TIMESTAMP)
     .build()
 
-internal fun feedbackReportRow(report: FeedbackReport): Mutation =
-  Mutation.newInsertOrUpdateBuilder("FeedbackReports")
-    .set("FeedbackId")
-    .to(uuid(report.feedback_id))
-    .set("Record")
-    .to(proto(FeedbackReport.ADAPTER, report.copy(commit_timestamp = null), FEEDBACK_REPORT))
-    .set("CommitTs")
-    .to(Value.COMMIT_TIMESTAMP)
-    .build()
-
 /**
  * A user's row. Its key is the auth provider's user ID (not a UUID); an account without an email
  * stores a null `EmailNormalized`, and one without a [UserAccount.createTime] is stamped now.
@@ -337,4 +326,3 @@ private const val ENTITY = "openforis.collectone.v1.data.EntityRecord"
 private const val SUBMISSION = "openforis.collectone.v1.data.SubmissionRecord"
 private const val PLOT_LOCK = "openforis.collectone.v1.data.PlotLock"
 private const val IMPACT_EVENT = "openforis.collectone.v1.data.ImpactEvent"
-private const val FEEDBACK_REPORT = "openforis.collectone.v1.feedback.FeedbackReport"

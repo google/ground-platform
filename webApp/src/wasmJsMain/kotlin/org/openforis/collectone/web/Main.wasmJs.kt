@@ -27,16 +27,12 @@ import org.koin.core.context.startKoin
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
 import org.openforis.collectone.app.client.auth.platformDevSignIn
-import org.openforis.collectone.app.client.device.defaultDeviceInfoProvider
 import org.openforis.collectone.app.data.datasource.local.attachments.InMemorySubmissionAttachmentRepository
 import org.openforis.collectone.app.data.datasource.local.session.webConsoleSignedInSessionStore
 import org.openforis.collectone.app.di.AppConfig
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
-import org.openforis.collectone.app.domain.model.AppBuildConfig
 import org.openforis.collectone.app.domain.model.AppEnvironment
-import org.openforis.collectone.app.domain.model.FeedbackPlatform
-import org.openforis.collectone.app.domain.model.resolveFeedbackBuildIdentifier
 import org.openforis.collectone.app.domain.model.resolveMobileRedirectUrl
 import org.openforis.collectone.app.domain.model.resolveWebEnvironment
 import org.openforis.collectone.app.logging.BrowserCrashReporter
@@ -134,13 +130,6 @@ private fun mount(
           val platform =
             platformModule(
               authClient = { authClient },
-              deviceInfoProvider = {
-                defaultDeviceInfoProvider(
-                  appVersion = AppBuildConfig.APP_VERSION,
-                  platform = FeedbackPlatform.WEB,
-                  buildNumber = resolveFeedbackBuildIdentifier(environment),
-                )
-              },
               // Keeps the Terms of Service acceptance across page reloads, until signing out.
               signedInSessionStore = ::webConsoleSignedInSessionStore,
               submissionAttachments = ::InMemorySubmissionAttachmentRepository,

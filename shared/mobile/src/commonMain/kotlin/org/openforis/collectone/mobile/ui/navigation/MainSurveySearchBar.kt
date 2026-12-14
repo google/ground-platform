@@ -88,7 +88,6 @@ import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.clickable
-import org.openforis.collectone.ui.feedback.feedbackTarget
 
 /** Test tag of the full-screen mobile search overlay. */
 internal const val FULL_SCREEN_SEARCH_TAG = "mobileFullScreenSearchOverlay"
@@ -114,7 +113,7 @@ internal fun MobileMapSearchBar(
 ) {
   val query = uiState.listSearchQuery
   Surface(
-    modifier = modifier.fillMaxWidth().feedbackTarget("mobile.map.search_bar"),
+    modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.extraLarge,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor = MaterialTheme.colorScheme.onSurface,
@@ -127,7 +126,7 @@ internal fun MobileMapSearchBar(
     ) {
       IconButton(
         onClick = { actions.updateDrawerOpen(true) },
-        modifier = Modifier.size(40.dp).feedbackTarget("mobile.map.drawer_button"),
+        modifier = Modifier.size(40.dp),
       ) {
         Icon(
           imageVector = Icons.Outlined.Menu,
@@ -141,7 +140,6 @@ internal fun MobileMapSearchBar(
         modifier =
           Modifier.weight(1f)
             .height(40.dp)
-            .feedbackTarget("mobile.map.search_input")
             .clickable(onClick = onOpenSearch)
             .padding(horizontal = 4.dp),
         contentAlignment = Alignment.CenterStart,

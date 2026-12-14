@@ -22,7 +22,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.feedback.FeedbackReport
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -149,8 +148,6 @@ internal class SpannerDataWriter(
   }
 
   override fun putImpactEvent(event: ImpactEvent) = tx.buffer(impactEventRow(event))
-
-  override fun putFeedbackReport(report: FeedbackReport) = tx.buffer(feedbackReportRow(report))
 
   override fun putUser(user: UserAccount) = tx.buffer(userRow(user))
 

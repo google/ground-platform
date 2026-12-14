@@ -36,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Settings
@@ -65,7 +64,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
-import org.openforis.collectone.app.resources.app_send_feedback
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.app.ui.text.nameRes
@@ -82,7 +80,6 @@ import org.openforis.collectone.mobile.resources.mobile_drawer_surveys_downloade
 import org.openforis.collectone.mobile.resources.mobile_drawer_tos_subtitle
 import org.openforis.collectone.mobile.resources.mobile_terms_of_service_title
 import org.openforis.collectone.mobile.resources.mobile_uploads_title
-import org.openforis.collectone.mobile.ui.feedback.LocalOpenFeedback
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.LocalAppBrandFontFamily
@@ -317,19 +314,6 @@ private fun DrawerMenuItems(
       selected = false,
       onClick = actions::drawerViewTermsOfService,
     )
-    val openFeedback = LocalOpenFeedback.current
-    if (openFeedback != null) {
-      DrawerMenuItem(
-        icon = Icons.Outlined.Feedback,
-        title = stringResource(AppRes.string.app_send_feedback),
-        subtitle = null,
-        selected = false,
-        onClick = {
-          actions.updateDrawerOpen(false)
-          openFeedback("mobile.drawer.feedback")
-        },
-      )
-    }
     DrawerMenuItem(
       icon = Icons.Outlined.Info,
       title = stringResource(AppRes.string.app_about),

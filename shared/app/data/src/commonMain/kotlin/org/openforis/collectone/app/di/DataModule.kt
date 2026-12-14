@@ -55,7 +55,6 @@ import org.openforis.collectone.app.data.repository.ClientVersionRepositoryImpl
 import org.openforis.collectone.app.data.repository.ConnectivityRepositoryImpl
 import org.openforis.collectone.app.data.repository.DebugRepositoryImpl
 import org.openforis.collectone.app.data.repository.DeviceStorageRepositoryImpl
-import org.openforis.collectone.app.data.repository.FeedbackRepositoryImpl
 import org.openforis.collectone.app.data.repository.GrpcEntityTableRepository
 import org.openforis.collectone.app.data.repository.GrpcOverlayTileUrlRepository
 import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
@@ -95,7 +94,6 @@ import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.DebugRepository
 import org.openforis.collectone.app.domain.repository.DeviceStorageRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.FeedbackRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
@@ -302,15 +300,6 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
     SurveyRepositoryImpl(get(EditStore), get(), thumbnailRepository = getOrNull())
   }
   single<MutationRepository> { MutationRepositoryImpl(get(), trackOutbox = config.runsSyncEngine) }
-  single<FeedbackRepository> {
-    FeedbackRepositoryImpl(
-      store = get(),
-      outbox = OutboxRecorder(clock = get()),
-      attachments = getOrNull(),
-      grpcClient = getOrNull(),
-      clock = get(),
-    )
-  }
   single<SettingsRepository> { SettingsRepositoryImpl(get()) }
   single<PlaceRepository> {
     PlaceRepositoryImpl(store = get(), remoteDataSource = MapboxPlacesDataSource())

@@ -146,9 +146,7 @@ internal fun OrganizationDestination(
   Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.runtime.CompositionLocalProvider(
       org.openforis.collectone.web.ui.organization.LocalClientVersionRepository provides
-        web.dataHolder.clientVersionRepository,
-      org.openforis.collectone.web.ui.organization.feedback.LocalFeedbackRepository provides
-        web.dataHolder.feedbackRepository,
+        web.dataHolder.clientVersionRepository
     ) {
       OrganizationPage(
         uiState = uiState,

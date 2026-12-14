@@ -29,8 +29,6 @@ CREATE PROTO BUNDLE (
   openforis.collectone.v1.data.PlotLock,
   openforis.collectone.v1.data.ReviewStatus,
   openforis.collectone.v1.data.SubmissionRecord,
-  openforis.collectone.v1.feedback.FeedbackCategory,
-  openforis.collectone.v1.feedback.FeedbackReport,
   openforis.collectone.v1.forms.DataType,
   openforis.collectone.v1.library.ConceptDef,
   openforis.collectone.v1.library.OrganizationLibraryRecord,
@@ -252,14 +250,3 @@ CREATE TABLE ClientMutationWatermarks (
 ) PRIMARY KEY (ClientId, Scope),
   ROW DELETION POLICY (OLDER_THAN(CommitTs, INTERVAL 365 DAY));
 
--- In-app feedback reports submitted by users via FeedbackService.
-CREATE TABLE FeedbackReports (
-  FeedbackId UUID NOT NULL,
-  Record openforis.collectone.v1.feedback.FeedbackReport NOT NULL,
-  Category openforis.collectone.v1.feedback.FeedbackCategory AS (Record.category) STORED,
-  UiElementId STRING(256) AS (Record.ui_element_id) STORED,
-  ReporterUserId STRING(128) AS (Record.reporter_user_id) STORED,
-  CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (FeedbackId);
-
-CREATE INDEX FeedbackByCommitTs ON FeedbackReports(CommitTs DESC, FeedbackId);

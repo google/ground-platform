@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
@@ -59,7 +58,6 @@ import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
 import org.openforis.collectone.app.resources.app_admin_panel
 import org.openforis.collectone.app.resources.app_manage_organizations
-import org.openforis.collectone.app.resources.app_send_feedback
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.UserAvatarProfileMenu
@@ -70,7 +68,6 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_more_options
-import org.openforis.collectone.web.ui.common.LocalOpenWebFeedback
 import org.openforis.collectone.web.ui.common.WebAboutDialog
 import org.openforis.collectone.web.ui.common.WebCompactLanguageSelector
 import org.openforis.collectone.web.ui.common.WebHeaderContext
@@ -344,23 +341,6 @@ private fun WebOverflowAppMenuItems(
     )
   }
   HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-  val openWebFeedback = LocalOpenWebFeedback.current
-  if (openWebFeedback != null) {
-    DropdownMenuItem(
-      text = { Text(stringResource(AppRes.string.app_send_feedback)) },
-      leadingIcon = {
-        Icon(
-          imageVector = Icons.Outlined.Feedback,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-      },
-      onClick = {
-        onDismiss()
-        openWebFeedback()
-      },
-    )
-  }
   DropdownMenuItem(
     text = { Text(stringResource(AppRes.string.app_about)) },
     leadingIcon = {
