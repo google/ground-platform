@@ -15,13 +15,9 @@ package org.openforis.collectone.web.data.repository
 
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -89,13 +85,6 @@ internal class WizardDraftSeeder(
         s.purpose.starterTemplateId != s.purpose.seededStarterTemplateId
     var seededFormKeys = s.purpose.seededFormKeys
 
-    val review = activePlotReview()
-    val keepsReview =
-      SurveyWizardRules.offersPlotFieldValidation(s.mapFeatures.mapFeatureSource, effectiveMode)
-    if (review != null && !keepsReview) {
-      wizardSession.replaceWorkingDraft({ removePlotReview(it, review.first, effectiveMode) })
-    }
-
     wizardSession.replaceWorkingDraft({ current ->
       val syncResult =
         configureWizardSurveyDraft.synchronizePrimaryLayerAndForms(
@@ -126,27 +115,7 @@ internal class WizardDraftSeeder(
         )
       }
     }
-    if (review != null && keepsReview) applyPlotReview(review.second)
   }
-
-  private fun activePlotReview(): Pair<String, PlotReviewOptions>? =
-    configureWizardSurveyDraft.activePlotReview(wizardSession.draft)
-
-  fun applyPlotReview(options: PlotReviewOptions) {
-    val draft = wizardSession.draft
-    val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
-    val primaryFormKey = draft.forms.firstOrNull()?.key ?: return
-    wizardSession.replaceWorkingDraft({ current ->
-      PlotReviewWorkflow.apply(current, layer.key, options, deskFormKey = primaryFormKey)
-    })
-  }
-
-  fun removePlotReview(
-    draft: SurveyEditorDraft,
-    layerKey: String,
-    effectiveMode: SurveyCollectionMode,
-  ): SurveyEditorDraft =
-    configureWizardSurveyDraft.withoutPlotReview(draft, layerKey, effectiveMode)
 
   fun starterTemplateIds(
     purposeIds: List<String>,

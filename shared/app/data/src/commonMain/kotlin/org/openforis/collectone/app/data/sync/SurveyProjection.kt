@@ -20,10 +20,6 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyEditorDraftMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
-import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.editor.derivation.SamplePlotDatasets
-import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.proto.survey.SurveyOverview
 
 /**
@@ -38,8 +34,7 @@ internal fun LocalStoreTransaction.projectSurvey(
   val surveyDef = effective.saved ?: effective.workingCopy ?: return
   val existingDraft = surveyEditorDraft(surveyId)
   val forms = ProtoSurveyMapper.formsFromProto(surveyDef)
-  val mapLayers =
-    ProtoSurveyMapper.mapLayersFromProto(surveyDef).preservingSampleDesigns(existingDraft)
+  val mapLayers = ProtoSurveyMapper.mapLayersFromProto(surveyDef)
   val config = ProtoSurveyMapper.surveyConfigFromProto(surveyDef, effective.acl)
   val currentEntities = entities(surveyId)
   val isDownloaded = surveyId in syncState().downloadedSurveyIds
@@ -87,7 +82,7 @@ internal fun LocalStoreTransaction.projectSurvey(
         mapLayers = mapLayers,
         entities = currentEntities,
       )
-    putSurveyEditorDraft(surveyId, mappedDraft.preservingGeneratedLayers(existingDraft))
+    putSurveyEditorDraft(surveyId, mappedDraft)
   }
   putSurveyWorkingCopyDraft(
     surveyId,
@@ -95,79 +90,10 @@ internal fun LocalStoreTransaction.projectSurvey(
       ?.takeIf { SurveyEditorDraftMapper.differsFromSaved(it, surveyDef) }
       ?.let {
         SurveyEditorDraftMapper.surveyEditorDraftFromWorkingCopyProto(
-            workingCopy = it,
-            acl = effective.acl,
-            entities = currentEntities,
-          )
-          .preservingGeneratedLayers(surveyWorkingCopyDraft(surveyId) ?: existingDraft)
-      },
-  )
-}
-
-/**
- * Preserves sample designs from [existing] on any projected map layer whose saved definition didn't
- * carry its dataset's `sampling` block yet.
- */
-private fun List<MapLayerItem>.preservingSampleDesigns(
-  existing: SurveyEditorDraft?
-): List<MapLayerItem> {
-  val designsByDatasetId =
-    existing
-      ?.datasets
-      ?.mapNotNull { ds -> ds.generator?.let { ds.id to it.toSampleDesign() } }
-      ?.toMap()
-  if (designsByDatasetId.isNullOrEmpty()) return this
-  return map { layer ->
-    val fallback =
-      if (layer.sampleDesign == null) layer.datasetId?.let(designsByDatasetId::get) else null
-    if (fallback != null) layer.copy(sampleDesign = fallback) else layer
-  }
-}
-
-/**
- * This draft with the sample designs, schema, style, and (when the mapped layer has none) rows of
- * the generated Map layers in [existing], which the survey's runtime data doesn't fully carry.
- */
-private fun SurveyEditorDraft.preservingGeneratedLayers(
-  existing: SurveyEditorDraft?
-): SurveyEditorDraft {
-  val existingById =
-    existing?.datasets?.mapNotNull { ds -> ds.generator?.let { ds.id to (ds to it) } }?.toMap()
-  if (existingById.isNullOrEmpty()) return this
-  return copy(
-    datasets =
-      datasets.map { ds ->
-        val (existingDs, existingGen) = existingById[ds.id] ?: return@map ds
-        val normalizedExisting = SamplePlotDatasets.normalizeSamplePlotDataset(existingDs)
-        val existingNames = normalizedExisting.properties.map { it.name }.toSet()
-        val extraDsProps =
-          ds.properties.filterNot {
-            it.name in existingNames ||
-              it.name == SurveyEditorDerivation.ID_PROPERTY ||
-              it.name == SurveyEditorDerivation.LABEL_PROPERTY
-          }
-        val dsGen = ds.generator
-        val mergedGen =
-          if (
-            dsGen != null &&
-              (dsGen.toSampleDesign() != existingGen.toSampleDesign() ||
-                dsGen.areaSource != existingGen.areaSource)
-          ) {
-            dsGen.copy(gridSpacingAuto = existingGen.gridSpacingAuto)
-          } else {
-            existingGen.copy(lastRun = dsGen?.lastRun ?: existingGen.lastRun)
-          }
-        SamplePlotDatasets.normalizeSamplePlotDataset(
-          ds.copy(
-            geometryType = normalizedExisting.geometryType,
-            keyProperty = normalizedExisting.keyProperty,
-            labelProperty = normalizedExisting.labelProperty,
-            properties = normalizedExisting.properties + extraDsProps,
-            rows = if (ds.rows.isEmpty()) normalizedExisting.rows else ds.rows,
-            style = normalizedExisting.style,
-            generator = mergedGen,
-          )
+          workingCopy = it,
+          acl = effective.acl,
+          entities = currentEntities,
         )
-      }
+      },
   )
 }

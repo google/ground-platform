@@ -34,10 +34,8 @@ import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
-import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
 
@@ -88,19 +86,8 @@ class CreateSurveyWizardViewModel(
         FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),
       checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase = CheckWizardSurveyQuotaUseCase(),
       outboxSyncRepository: OutboxSyncRepository? = null,
-      sampleGenerator: DraftSamplePlotGenerator =
-        DraftSamplePlotGenerator(
-          draftEditing,
-          GenerateSamplePlotsUseCase(),
-          organizationRepository,
-          CoroutineScope(SupervisorJob() + dispatcher),
-        ),
       draftSession: SurveyDraftSessionUseCase =
-        SurveyDraftSessionUseCase(
-          draftEditing,
-          sampleGenerator,
-          SaveSurveyDraftUseCase(surveyEditorRepository),
-        ),
+        SurveyDraftSessionUseCase(draftEditing, SaveSurveyDraftUseCase(surveyEditorRepository)),
     ): CreateSurveyWizardViewModel {
       val wizardSession =
         WizardSessionRepository(

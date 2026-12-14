@@ -17,10 +17,6 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -28,19 +24,14 @@ import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
-import org.openforis.collectone.web.domain.model.editor.SamplePlotLayers
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftDatasets
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
-import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 
-/**
- * Step 4 (Map features) ViewModel: primary layer source, geometry type, sample plots, and field
- * review.
- */
+/** Step 4 (Map features) ViewModel: primary layer source and geometry type. */
 class WizardMapFeaturesViewModel
 internal constructor(
   private val wizardSession: WizardSessionRepository,
@@ -54,37 +45,9 @@ internal constructor(
     wizardSession.editDraft { it.withDataset(key, transform) }
   }
 
-  override fun setPlotFieldValidation(enabled: Boolean) {
-    val draft = wizardSession.draft
-    val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
-    if (enabled) {
-      val options = PlotReviewWorkflow.setup(draft, layer.key).options
-      seeder.applyPlotReview(options.copy(fieldValidation = true))
-    } else {
-      val effectiveMode = session.value.effectiveCollectionMode(draft.details.purposeIds)
-      wizardSession.replaceWorkingDraft({ seeder.removePlotReview(it, layer.key, effectiveMode) })
-      seeder.ensurePrimaryLayerAndForm()
-    }
-  }
-
-  override fun updatePlotFieldValidation(options: PlotReviewOptions) {
-    if (options.fieldValidation) seeder.applyPlotReview(options) else setPlotFieldValidation(false)
-  }
-
-  private fun addSamplePlotsLayer(defaultSubPlot: SubPlotMode) {
-    var addedKey = ""
-    wizardSession.editDraftWithSection { before ->
-      val (updated, layerKey) = SamplePlotLayers.newLayer(before.draft)
-      addedKey = layerKey
-      before.copy(draft = updated, section = SurveyEditorSection.Dataset(layerKey))
-    }
-    if (defaultSubPlot == SampleDesignConfig().subPlot || addedKey.isEmpty()) return
-    updateDataset(addedKey) { layer -> WizardDraftEdits.withSubPlotMode(layer, defaultSubPlot) }
-  }
-
   override fun selectMapFeatureSource(source: WizardMapFeatureSource) {
     val purposeIds = wizardSession.draft.details.purposeIds
-    val nextMode = SurveyWizardRules.defaultCollectionMode(purposeIds, source)
+    val nextMode = SurveyWizardRules.defaultCollectionMode(purposeIds)
     wizardSession.update {
       it.copy(
         mapFeatures =
@@ -94,43 +57,8 @@ internal constructor(
     }
     val draft = wizardSession.draft
     val primaryLayer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
-    when (source) {
-      WizardMapFeatureSource.SAMPLE_PLOTS -> {
-        val defaultSubPlot = SurveyWizardRules.defaultSubPlotMode(purposeIds)
-        if (primaryLayer == null) {
-          addSamplePlotsLayer(defaultSubPlot)
-        } else if (!primaryLayer.isGenerated) {
-          updateDataset(primaryLayer.key) { layer ->
-            WizardDraftEdits.asSamplePlotsLayer(layer, defaultSubPlot)
-          }
-        }
-      }
-      WizardMapFeatureSource.FIELD_FREEFORM -> {
-        if (primaryLayer != null && primaryLayer.isGenerated) {
-          val geometryType =
-            SurveyWizardRules.defaultGeometryType(
-              purposeIds = draft.details.purposeIds,
-              mapFeatureSource = source,
-              eudrPlotsUnderFourHaConfirmed =
-                session.value.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
-              starterTemplateIds =
-                seeder.starterTemplateIds(
-                  draft.details.purposeIds,
-                  session.value.purpose.starterTemplateId,
-                ),
-            )
-          updateDataset(primaryLayer.key) { layer ->
-            WizardDraftEdits.asFieldFreeformLayer(layer, draft.details.title, geometryType)
-          }
-        } else if (primaryLayer != null) {
-          updateDataset(primaryLayer.key) { it.copy(fieldCreationEnabled = true) }
-        }
-      }
-      WizardMapFeatureSource.IMPORT_FILE -> {
-        if (primaryLayer != null && primaryLayer.isGenerated) {
-          updateDataset(primaryLayer.key) { WizardDraftEdits.asImportTarget(it) }
-        }
-      }
+    if (source == WizardMapFeatureSource.FIELD_FREEFORM && primaryLayer != null) {
+      updateDataset(primaryLayer.key) { it.copy(fieldCreationEnabled = true) }
     }
     if (wizardSession.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
       seeder.ensurePrimaryLayerAndForm()

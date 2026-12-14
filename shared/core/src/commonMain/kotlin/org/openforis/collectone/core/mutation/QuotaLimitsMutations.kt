@@ -36,7 +36,6 @@ internal object QuotaLimitsMutations {
     if (del.max_submissions_per_entity_per_user != 0) {
       q = q.copy(max_submissions_per_entity_per_user = 0)
     }
-    if (del.max_generated_entities != 0) q = q.copy(max_generated_entities = 0)
     if (del.max_area_vertices != 0) q = q.copy(max_area_vertices = 0)
     return q
   }
@@ -62,9 +61,6 @@ internal object QuotaLimitsMutations {
     }
     if (up.max_submissions_per_entity_per_user != 0) {
       q = q.copy(max_submissions_per_entity_per_user = up.max_submissions_per_entity_per_user)
-    }
-    if (up.max_generated_entities != 0) {
-      q = q.copy(max_generated_entities = up.max_generated_entities)
     }
     if (up.max_area_vertices != 0) q = q.copy(max_area_vertices = up.max_area_vertices)
     return q

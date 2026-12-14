@@ -28,12 +28,11 @@ val EditorQuestion.hasOnlyPlaceholderChoices: Boolean
   get() = choices.map { it.value } == PLACEHOLDER_CHOICE_VALUES
 
 /**
- * Whether collectors can add a feature to this dataset while answering a choice question: never to
- * a generated one, otherwise when another Form adds its features or it isn't saved in the survey
- * yet (blank [EditorDataset.key]).
+ * Whether collectors can add a feature to this dataset while answering a choice question: when
+ * another Form adds its features or it isn't saved in the survey yet (blank [EditorDataset.key]).
  */
 private val EditorDataset.acceptsFeaturesFromChoices: Boolean
-  get() = !isGenerated && (hasCreationForm || key.isEmpty())
+  get() = hasCreationForm || key.isEmpty()
 
 /**
  * This question taking its choices from [source].

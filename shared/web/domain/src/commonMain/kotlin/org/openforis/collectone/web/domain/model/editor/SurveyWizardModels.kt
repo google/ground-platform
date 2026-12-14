@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
@@ -70,7 +69,7 @@ enum class SurveyCollectionMode(
     defaultGeometryCapture = GeometryCapture.GPS_OR_MAP,
     defaultFieldCreationEnabled = false,
     defaultSaveToMode = SaveToMode.UPDATE,
-    defaultFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
+    defaultFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
     defaultPreviewTarget = FormPreviewTarget.WEB,
     surveyAreaRequired = true,
   ),
@@ -80,7 +79,7 @@ enum class SurveyCollectionMode(
     defaultGeometryCapture = GeometryCapture.GPS_OR_MAP,
     defaultFieldCreationEnabled = true,
     defaultSaveToMode = SaveToMode.UPDATE,
-    defaultFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
+    defaultFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
     defaultPreviewTarget = FormPreviewTarget.MOBILE,
     surveyAreaRequired = true,
   ),
@@ -89,7 +88,6 @@ enum class SurveyCollectionMode(
 /** How the primary Map layer's features are populated in Step 4 (`Map features`). */
 enum class WizardMapFeatureSource(val tags: List<String> = emptyList()) {
   FIELD_FREEFORM(tags = listOf("Ground")),
-  SAMPLE_PLOTS(tags = listOf("Collect Earth Online")),
   IMPORT_FILE,
 }
 
@@ -173,32 +171,23 @@ object SurveyWizardRules {
    */
   fun purposeMapFeatureSource(purposeIds: List<String>): WizardMapFeatureSource? =
     when {
-      "lulc_training_data" in purposeIds ||
-        "deforestation_activity_data" in purposeIds ||
-        "forest_carbon_inventory" in purposeIds -> WizardMapFeatureSource.SAMPLE_PLOTS
+      "lulc_training_data" in purposeIds || "deforestation_activity_data" in purposeIds ->
+        WizardMapFeatureSource.IMPORT_FILE
       else -> null
     }
 
   /** Purpose Pack of Deforestation & land-use change (Activity Data). */
   const val ACTIVITY_DATA_PURPOSE_ID = "deforestation_activity_data"
 
-  /** Default [SubPlotMode] for generated sample plots driven by the selected [purposeIds]. */
-  fun defaultSubPlotMode(purposeIds: List<String>): SubPlotMode =
-    if (ACTIVITY_DATA_PURPOSE_ID in purposeIds) SubPlotMode.GRID else SubPlotMode.NONE
-
-  /**
-   * Default [GeometryType] for the primary Map layer driven by [purposeIds] and [mapFeatureSource].
-   */
+  /** Default [GeometryType] for the primary Map layer driven by [purposeIds]. */
   fun defaultGeometryType(
     purposeIds: List<String>,
-    mapFeatureSource: WizardMapFeatureSource,
     eudrPlotsUnderFourHaConfirmed: Boolean = false,
     starterTemplateIds: Map<String, String> = emptyMap(),
   ): GeometryType =
     when {
       requiresEudrPolygonGuardrail(purposeIds, starterTemplateIds) &&
         !eudrPlotsUnderFourHaConfirmed -> GeometryType.POLYGON
-      mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS -> GeometryType.POLYGON
       purposeIds.any {
         it == "ferm_restoration" ||
           it == "iplc_land_mapping" ||
@@ -209,32 +198,15 @@ object SurveyWizardRules {
 
   /**
    * Resolves the effective [SurveyCollectionMode] (form availability, geometry capture, preview
-   * target, and save-to defaults) from the selected [purposeIds] and [mapFeatureSource].
+   * target, and save-to defaults) from the selected [purposeIds].
    */
-  fun defaultCollectionMode(
-    purposeIds: List<String>,
-    mapFeatureSource: WizardMapFeatureSource,
-  ): SurveyCollectionMode =
+  fun defaultCollectionMode(purposeIds: List<String>): SurveyCollectionMode =
     when {
       "lulc_training_data" in purposeIds || "deforestation_activity_data" in purposeIds ->
         SurveyCollectionMode.VISUAL_CLASSIFICATION
       "forest_carbon_inventory" in purposeIds -> SurveyCollectionMode.FIELD_SURVEY
-      mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS ->
-        SurveyCollectionMode.VISUAL_CLASSIFICATION
       else -> SurveyCollectionMode.FIELD_SURVEY
     }
-
-  /**
-   * Whether sample plots can be verified in the field after a desk check (see
-   * `PlotReviewWorkflow`): the plots are interpreted on imagery, so the primary Form can be the
-   * desk check.
-   */
-  fun offersPlotFieldValidation(
-    mapFeatureSource: WizardMapFeatureSource,
-    mode: SurveyCollectionMode,
-  ): Boolean =
-    mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS &&
-      mode != SurveyCollectionMode.FIELD_SURVEY
 
   /** Starter template of the EUDR purpose whose rules include the Article 9 polygon requirement. */
   const val EUDR_STARTER_TEMPLATE_ID = "eudr"
@@ -364,7 +336,7 @@ object SurveyWizardRules {
   ): Pair<WizardMapFeatureSource, SurveyCollectionMode> {
     if (isOverridden) return source to mode
     val nextSource = defaultMapFeatureSource(purposeIds)
-    return nextSource to defaultCollectionMode(purposeIds, nextSource)
+    return nextSource to defaultCollectionMode(purposeIds)
   }
 
   /**

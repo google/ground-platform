@@ -74,7 +74,7 @@ object CostTrackingCalculator {
     }
     val totalSubs = surveySummaries.sumOf { it.submissionCount }
     val totalEntities = surveySummaries.sumOf {
-      it.predefinedEntityCount + it.adhocEntityCount + it.generatedEntityCount
+      it.predefinedEntityCount + it.adhocEntityCount
     }
     val totalPhotos = surveySummaries.sumOf { it.photoCount }
 
@@ -86,14 +86,11 @@ object CostTrackingCalculator {
       totalPhotosCount = totalPhotos,
       organizations =
         orgSummaries.sortedByDescending {
-          it.submissionCount + it.predefinedEntityCount + it.generatedEntityCount + it.surveyCount
+          it.submissionCount + it.predefinedEntityCount + it.surveyCount
         },
       surveys =
         surveySummaries.sortedByDescending {
-          it.submissionCount +
-            it.predefinedEntityCount +
-            it.generatedEntityCount +
-            it.adhocEntityCount
+          it.submissionCount + it.predefinedEntityCount + it.adhocEntityCount
         },
       users = userSummaries.sortedByDescending { it.submissionCount + it.adhocEntityCount },
     )
@@ -119,8 +116,7 @@ object CostTrackingCalculator {
         survey = survey.quotaLimits,
         hasOrganization = hasOrg,
       )
-    val predefined = entities.count { !it.isFieldCreated && !it.isGenerated }
-    val generated = entities.count { it.isGenerated }
+    val predefined = entities.count { !it.isFieldCreated }
     val adhoc = entities.count { it.isFieldCreated }
     val maxQuestions = forms.maxOfOrNull { it.questionCount } ?: 0
     val violations =
@@ -129,7 +125,6 @@ object CostTrackingCalculator {
         formCount = forms.size,
         maxQuestions = maxQuestions,
         predefined = predefined,
-        generated = generated,
         aclUserCount = acl.size,
       )
 
@@ -145,7 +140,6 @@ object CostTrackingCalculator {
       maxPhotoQuestionsInAnyForm =
         0, // In preview, question types are aggregated into questionCount
       predefinedEntityCount = predefined,
-      generatedEntityCount = generated,
       adhocEntityCount = adhoc,
       submissionCount = subs.size,
       photoCount = subs.sumOf { countPhotos(it) },
@@ -160,7 +154,6 @@ object CostTrackingCalculator {
     formCount: Int,
     maxQuestions: Int,
     predefined: Int,
-    generated: Int,
     aclUserCount: Int,
   ): List<String> = buildList {
     if (limits.maxFormsPerSurvey in 1 until formCount) {
@@ -171,9 +164,6 @@ object CostTrackingCalculator {
     }
     if (limits.maxPredefinedEntities in 1 until predefined) {
       add("Predefined entities limit exceeded ($predefined > ${limits.maxPredefinedEntities})")
-    }
-    if (limits.maxGeneratedEntities in 1 until generated) {
-      add("Generated entities limit exceeded ($generated > ${limits.maxGeneratedEntities})")
     }
     if (limits.maxAclUsers in 1 until aclUserCount) {
       add("ACL users limit exceeded ($aclUserCount > ${limits.maxAclUsers})")
@@ -196,7 +186,6 @@ object CostTrackingCalculator {
           surveyCount = orgSurveys.size,
           memberCount = org.activeMembers.size,
           predefinedEntityCount = orgSurveys.sumOf { it.predefinedEntityCount },
-          generatedEntityCount = orgSurveys.sumOf { it.generatedEntityCount },
           submissionCount = orgSurveys.sumOf { it.submissionCount },
           photoCount = orgSurveys.sumOf { it.photoCount },
           violations = orgSurveys.flatMap { s -> s.violations.map { "${s.surveyTitle}: $it" } },

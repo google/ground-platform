@@ -22,44 +22,12 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 
 /** What a survey created in the wizard starts with: its primary Map layer and its first Form. */
 internal object WizardStarterContent {
-  /**
-   * A layer of sample plots, generated from a default sample design with sub-plots
-   * [defaultSubPlot].
-   */
-  fun samplePlotsLayer(
-    layerKey: String,
-    layerTitle: String,
-    datasets: List<EntityDataset>,
-    defaultSubPlot: SubPlotMode,
-    effectiveMode: SurveyCollectionMode,
-  ): EntityDataset {
-    val design = SampleDesignConfig(subPlot = defaultSubPlot)
-    return EntityDataset(
-      key = layerKey,
-      kind = DatasetKind.MAP_LAYER,
-      id = DatasetIds.forName(layerTitle, datasets.map { it.id }),
-      displayName = layerTitle,
-      description = "Sample plots generated from a statistical sample design.",
-      geometryType = design.geometryType,
-      keyProperty = SamplePlotProperties.PLOT_ID,
-      labelProperty = SamplePlotProperties.PLOT_ID,
-      fieldCreationEnabled = effectiveMode.defaultFieldCreationEnabled,
-      properties = SamplePlotProperties.schema,
-      style = LayerStyle(colorHex = "#F9A825", fillOpacity = 0.15),
-      generator = design,
-    )
-  }
-
   /** A layer of sites of geometry type [defaultGeomKind], identified by an `id` property. */
   fun surveySitesLayer(
     layerKey: String,

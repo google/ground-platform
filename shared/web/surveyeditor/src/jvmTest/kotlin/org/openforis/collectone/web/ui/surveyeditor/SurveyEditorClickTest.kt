@@ -70,7 +70,6 @@ class SurveyEditorClickTest {
             navigationActions = state.editor,
             formCatalogActions = state.forms,
             datasetActions = state.datasets,
-            samplePlotActions = state.datasets,
             modifier = Modifier.width(280.dp).fillMaxHeight(),
           )
         }

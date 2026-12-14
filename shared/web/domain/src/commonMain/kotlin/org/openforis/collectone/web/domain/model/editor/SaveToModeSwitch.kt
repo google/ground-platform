@@ -99,7 +99,7 @@ object SaveToModeSwitch {
         val property =
           when {
             target.kind == DatasetKind.MAP_LAYER && question.key == geometryKey ->
-              if (target.isGenerated) null else SaveToRules.GEOMETRY_PROPERTY
+              SaveToRules.GEOMETRY_PROPERTY
             question.type.isGeometry -> null
             else -> question.name
           }

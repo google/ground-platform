@@ -14,17 +14,15 @@
 package org.openforis.collectone.server.service
 
 import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.QuotaLimits
-import org.openforis.collectone.proto.survey.SurveyDef
 
 // The quota checks of a data mutation: new entities per dataset and created in the field, and new
 // submissions.
 
 /** Quotas on creating entity [upsert]: polygon vertices, and per-kind entity counts. */
-internal fun DataMutationApplier.checkNewEntityQuotas(em: EntityMutation, upsert: EntityRecord) {
+internal fun DataMutationApplier.checkNewEntityQuotas(upsert: EntityRecord) {
   val survey = tx.survey(surveyId)
   val limits = tx.resolveEffectiveQuota(survey, survey?.organization_id)
   val shapeVertices = GeometryProtos.of(upsert)?.let(GeometryProtos::polygonVertexCount) ?: 0
@@ -37,7 +35,7 @@ internal fun DataMutationApplier.checkNewEntityQuotas(em: EntityMutation, upsert
   if (upsert.is_field_created) {
     checkFieldCreatedEntityQuota(limits)
   } else {
-    checkDatasetEntityQuota(em.dataset_id.ifBlank { upsert.dataset_id }, survey, limits)
+    checkDatasetEntityQuota(limits)
   }
 }
 
@@ -58,31 +56,14 @@ internal fun DataMutationApplier.checkFieldCreatedEntityQuota(limits: QuotaLimit
   }
 }
 
-/** Entities of generated (sampled) datasets and of predefined datasets have separate limits. */
-internal fun DataMutationApplier.checkDatasetEntityQuota(
-  datasetId: String,
-  survey: SurveyDef?,
-  limits: QuotaLimits,
-) {
-  val generatedDatasetIds =
-    survey?.entity_datasets.orEmpty().filter { it.sampling != null }.map { it.id }.toSet()
-  val all = allEntities().values.filter { !it.is_deleted && !it.is_field_created }
-  if (datasetId in generatedDatasetIds) {
-    val generatedCount = all.count { it.dataset_id in generatedDatasetIds }
-    if (limits.max_generated_entities > 0 && generatedCount >= limits.max_generated_entities) {
-      throw quotaExceeded(
-        "Generated entity quota exceeded: maximum generated entities reached " +
-          "(${limits.max_generated_entities})"
-      )
-    }
-  } else {
-    val predefined = all.count { it.dataset_id !in generatedDatasetIds }
-    if (limits.max_predefined_entities > 0 && predefined >= limits.max_predefined_entities) {
-      throw quotaExceeded(
-        "Predefined entity quota exceeded: maximum predefined entities reached " +
-          "(${limits.max_predefined_entities})"
-      )
-    }
+/** Predefined dataset entities are bounded per survey. */
+internal fun DataMutationApplier.checkDatasetEntityQuota(limits: QuotaLimits) {
+  val predefined = allEntities().values.count { !it.is_deleted && !it.is_field_created }
+  if (limits.max_predefined_entities > 0 && predefined >= limits.max_predefined_entities) {
+    throw quotaExceeded(
+      "Predefined entity quota exceeded: maximum predefined entities reached " +
+        "(${limits.max_predefined_entities})"
+    )
   }
 }
 

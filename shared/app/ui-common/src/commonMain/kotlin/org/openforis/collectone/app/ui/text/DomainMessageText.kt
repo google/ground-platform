@@ -35,7 +35,6 @@ import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
-import org.openforis.collectone.app.domain.model.editor.AllocationMode
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.ComparisonOperator
@@ -49,14 +48,11 @@ import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.library.ConceptAggregation
 import org.openforis.collectone.app.domain.model.library.ConceptDataType
@@ -72,7 +68,6 @@ import org.openforis.collectone.app.resources.domain_issue_cascade_choice_parent
 import org.openforis.collectone.app.resources.domain_issue_cascade_parent_deleted
 import org.openforis.collectone.app.resources.domain_issue_cascade_parent_later
 import org.openforis.collectone.app.resources.domain_issue_cascade_parent_not_choice
-import org.openforis.collectone.app.resources.domain_issue_choice_dataset_generated
 import org.openforis.collectone.app.resources.domain_issue_choice_dataset_missing
 import org.openforis.collectone.app.resources.domain_issue_choice_dataset_no_creation_form_data_table
 import org.openforis.collectone.app.resources.domain_issue_choice_dataset_no_creation_form_map_layer
@@ -169,7 +164,6 @@ import org.openforis.collectone.app.resources.domain_quota_max_area_vertices
 import org.openforis.collectone.app.resources.domain_quota_max_collaborators
 import org.openforis.collectone.app.resources.domain_quota_max_dataset_polygon_vertices
 import org.openforis.collectone.app.resources.domain_quota_max_forms
-import org.openforis.collectone.app.resources.domain_quota_max_generated_entities
 import org.openforis.collectone.app.resources.domain_quota_max_photo_questions
 import org.openforis.collectone.app.resources.domain_quota_max_predefined_entities
 import org.openforis.collectone.app.resources.domain_quota_max_questions
@@ -237,10 +231,6 @@ private fun labelResource(value: Enum<*>): StringResource =
     is SharingPolicy -> value.labelRes
     is PeerDataVisibility -> value.labelRes
     is PropertyType -> value.labelRes
-    is SampleMethod -> value.labelRes
-    is AllocationMode -> value.labelRes
-    is PlotShapeOption -> value.labelRes
-    is SubPlotMode -> value.labelRes
     is FormPreviewTarget -> value.labelRes
     is EditorQuestionType -> value.labelRes
     is MediaSource -> value.labelRes
@@ -268,8 +258,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_choose_choice_data_table
       EditorIssueMessage.CHOOSE_CHOICE_MAP_LAYER -> Res.string.domain_issue_choose_choice_map_layer
       EditorIssueMessage.CHOICE_DATASET_MISSING -> Res.string.domain_issue_choice_dataset_missing
-      EditorIssueMessage.CHOICE_DATASET_GENERATED ->
-        Res.string.domain_issue_choice_dataset_generated
       EditorIssueMessage.CHOICE_DATASET_NO_CREATION_FORM_MAP_LAYER ->
         Res.string.domain_issue_choice_dataset_no_creation_form_map_layer
       EditorIssueMessage.CHOICE_DATASET_NO_CREATION_FORM_DATA_TABLE ->
@@ -448,7 +436,6 @@ private val QuotaCountedMessage.resource: PluralStringResource
       QuotaCountedMessage.MAX_PHOTO_QUESTIONS -> Res.plurals.domain_quota_max_photo_questions
       QuotaCountedMessage.MAX_PREDEFINED_ENTITIES ->
         Res.plurals.domain_quota_max_predefined_entities
-      QuotaCountedMessage.MAX_GENERATED_ENTITIES -> Res.plurals.domain_quota_max_generated_entities
       QuotaCountedMessage.MAX_AREA_VERTICES -> Res.plurals.domain_quota_max_area_vertices
       QuotaCountedMessage.MAX_DATASET_POLYGON_VERTICES ->
         Res.plurals.domain_quota_max_dataset_polygon_vertices

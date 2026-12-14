@@ -75,41 +75,6 @@ data class FormEditingState(
   val importMatches: List<ImportMatchState> = emptyList(),
 )
 
-/** Why the sample plots of a layer couldn't be generated. */
-sealed interface SampleGenerationFailure {
-  /** Another generation is still running. */
-  data object AlreadyGenerating : SampleGenerationFailure
-
-  /** The survey is closed or archived ([state]), so its draft can't change. */
-  data class SurveyReadOnly(val state: SurveyLifecycleState) : SampleGenerationFailure
-
-  /** The draft has no such layer. */
-  data object LayerMissing : SampleGenerationFailure
-
-  /** The design or its sampling area doesn't allow it; [message] says why. */
-  data class Message(val message: DomainMessage) : SampleGenerationFailure
-
-  /** The sampling engine can't satisfy the design, as its [explanation] (a sentence) says. */
-  data class DesignRejected(val explanation: String) : SampleGenerationFailure
-
-  /** The design produced [totalPlots] plots, more than the [limit] that applies to the survey. */
-  data class QuotaExceeded(val totalPlots: Int, val limit: Int) : SampleGenerationFailure
-}
-
-/** How generating the sample plots of a layer of the draft ended. */
-sealed interface DraftSampleGenerationResult {
-  data class Generated(val plotCount: Int) : DraftSampleGenerationResult
-
-  /** Stopped by a cancel request; existing plots are unchanged. */
-  data object Cancelled : DraftSampleGenerationResult
-
-  /** The design couldn't be generated; existing plots are unchanged. */
-  data class Failed(val failure: SampleGenerationFailure) : DraftSampleGenerationResult
-
-  /** Regeneration isn't allowed: [submissions] submissions reference the layer's plots. */
-  data class Blocked(val submissions: Int) : DraftSampleGenerationResult
-}
-
 /** Why the editor changed something of the draft by itself, for the organizer to read. */
 sealed interface SurveyDraftNotice {
   /** Moving the survey out of its organization restricted who can open it. */
@@ -141,10 +106,6 @@ data class SurveyDraftEditingSession(
   val notice: SurveyDraftNotice? = null,
   /** The undo and redo history of each dataset edited in this session, by dataset key. */
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
-  /** The running sample plot generation's progress, or `null` while none is running. */
-  val generation: SampleGenerationProgress? = null,
-  /** Why the last sample plot generation of a layer failed, by dataset key. */
-  val generationErrors: Map<String, SampleGenerationFailure> = emptyMap(),
   /** The editing state of each Form whose editor was opened in this session, by Form key. */
   val forms: Map<String, FormEditingState> = emptyMap(),
 ) {

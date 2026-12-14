@@ -17,10 +17,9 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.model.library.LibraryPrograms
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.model.library.PurposePack
@@ -61,7 +60,7 @@ internal data class CreateSurveyWizardSession(
     if (mapFeatures.isMapFeatureSourceOverridden) {
       purpose.collectionMode
     } else {
-      SurveyWizardRules.defaultCollectionMode(purposeIds, mapFeatures.mapFeatureSource)
+      SurveyWizardRules.defaultCollectionMode(purposeIds)
     }
 }
 
@@ -160,8 +159,8 @@ internal data class WizardSharingChoice(
  * them), a primary Form available on another device than the purposes' default mode means a
  * collection mode picked by hand, a primary layer geometry other than the default means it was
  * overridden, and Forms from templates were seeded from the purposes. Without this, moving on from
- * Step 1 would re-apply the purposes' defaults over the organizer's choices (wiping a sample
- * design, resetting the geometry type, or seeding duplicate Forms).
+ * Step 1 would re-apply the purposes' defaults over the organizer's choices (resetting the map
+ * feature source, resetting the geometry type, or seeding duplicate Forms).
  */
 internal fun resumedWizardSession(
   workingSurveyId: String,
@@ -175,14 +174,16 @@ internal fun resumedWizardSession(
   val primaryLayer = workingCopy.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = workingCopy.forms.firstOrNull()?.form
   val purposeSource = SurveyWizardRules.defaultMapFeatureSource(purposeIds)
+  val defaultMode = SurveyWizardRules.defaultCollectionMode(purposeIds)
   val mapFeatureSource =
     when {
-      primaryLayer?.isGenerated == true -> WizardMapFeatureSource.SAMPLE_PLOTS
-      primaryLayer != null && purposeSource == WizardMapFeatureSource.SAMPLE_PLOTS ->
-        WizardMapFeatureSource.FIELD_FREEFORM
+      primaryForm?.saveTo?.mode == SaveToMode.UPDATE &&
+        defaultMode.defaultSaveToMode != SaveToMode.UPDATE -> WizardMapFeatureSource.IMPORT_FILE
+      primaryLayer?.rows?.isNotEmpty() == true -> WizardMapFeatureSource.IMPORT_FILE
+      primaryForm?.saveTo?.mode == SaveToMode.CREATE &&
+        purposeSource == WizardMapFeatureSource.IMPORT_FILE -> WizardMapFeatureSource.FIELD_FREEFORM
       else -> purposeSource
     }
-  val defaultMode = SurveyWizardRules.defaultCollectionMode(purposeIds, mapFeatureSource)
   val collectionMode =
     primaryForm
       ?.takeIf { it.availability != defaultMode.formAvailability }
@@ -193,11 +194,9 @@ internal fun resumedWizardSession(
     primaryForm?.templateOrigin?.templateId?.takeIf { purposeIds.isNotEmpty() }.orEmpty()
   val isGeometryTypeOverridden =
     primaryLayer != null &&
-      !primaryLayer.isGenerated &&
       primaryLayer.geometryType !=
         SurveyWizardRules.defaultGeometryType(
           purposeIds = purposeIds,
-          mapFeatureSource = mapFeatureSource,
           starterTemplateIds =
             purposeIds
               .firstOrNull()
@@ -296,7 +295,7 @@ internal fun buildCreateSurveyWizardUiState(
         showFormQuestionsValidationErrors = s.validation.showFormQuestionsValidationErrors,
         primaryForm = primaryForm,
       ),
-    mapFeatures = mapFeaturesState(s, draft, primaryLayer, primaryForm),
+    mapFeatures = mapFeaturesState(s, draft, primaryLayer),
     sharing = sharingState(s, draft, resolved.readiness),
   )
 }
@@ -351,7 +350,6 @@ private fun mapFeaturesState(
   s: CreateSurveyWizardSession,
   draft: SurveyEditorDraft,
   primaryLayer: EntityDataset?,
-  primaryForm: SurveyEditorForm?,
 ): WizardMapFeaturesState {
   val details = draft.details
   return WizardMapFeaturesState(
@@ -361,14 +359,6 @@ private fun mapFeaturesState(
         SurveyWizardRules.purposeMapFeatureSource(details.purposeIds) != null,
     eudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
     primaryMapLayer = primaryLayer,
-    offersPlotFieldValidation =
-      primaryLayer?.isGenerated == true &&
-        primaryForm != null &&
-        SurveyWizardRules.offersPlotFieldValidation(
-          s.mapFeatures.mapFeatureSource,
-          s.effectiveCollectionMode(details.purposeIds),
-        ),
-    plotReview = primaryLayer?.let { PlotReviewWorkflow.setup(draft, it.key) },
   )
 }
 

@@ -17,7 +17,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.job
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
@@ -31,12 +30,9 @@ import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
-import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
-import org.openforis.collectone.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
@@ -59,9 +55,7 @@ data class SurveyEditorViewModels(
   FormCatalogActions by forms,
   PurposeActions by details,
   FormDatasetLinkActions by forms,
-  DatasetActions by datasets,
-  SamplePlotActions by datasets,
-  PlotReviewActions by datasets {
+  DatasetActions by datasets {
   val uiState: StateFlow<SurveyEditorUiState>
     get() = editor.uiState
 
@@ -83,9 +77,6 @@ data class SurveyEditorViewModels(
 
   fun syncDatasetsLinkedToForm(formKey: String) = editor.syncDatasetsLinkedToForm(formKey)
 
-  suspend fun generateSample(datasetKey: String): SampleGenerationOutcome =
-    datasets.generateSample(datasetKey)
-
   /** Cancels the coroutine scopes owned by every ViewModel in this bundle. */
   fun dispose() {
     editor.dispose()
@@ -102,7 +93,6 @@ data class SurveyEditorViewModels(
       surveyEditorRepository: SurveyEditorRepository,
       organizationRepository: OrganizationRepository,
       authRepository: AuthRepository,
-      generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
       inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
       libraryRepository: LibraryRepository? = null,
@@ -115,13 +105,6 @@ data class SurveyEditorViewModels(
         ::loadEditorDefaultNames,
       draftEditing: SurveyDraftEditingRepository,
       coroutineScope: CoroutineScope = viewModelScopeOn(dispatcher),
-      sampleGenerator: DraftSamplePlotGenerator =
-        DraftSamplePlotGenerator(
-          draftEditing,
-          generateSamplePlots,
-          organizationRepository,
-          viewModelScopeOn(dispatcher, parent = coroutineScope.coroutineContext.job),
-        ),
     ): SurveyEditorViewModels {
       return SurveyEditorViewModels(
         editor =
@@ -131,7 +114,6 @@ data class SurveyEditorViewModels(
             organizationRepository = organizationRepository,
             authRepository = authRepository,
             draftEditing = draftEditing,
-            generateSamplePlots = generateSamplePlots,
             dispatcher = dispatcher,
             libraryRepository = libraryRepository,
             manageLibraryUseCase = manageLibraryUseCase,
@@ -141,7 +123,6 @@ data class SurveyEditorViewModels(
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
             scope = coroutineScope,
-            sampleGenerator = sampleGenerator,
           ),
         details =
           SurveyDetailsViewModel(
@@ -165,8 +146,6 @@ data class SurveyEditorViewModels(
         datasets =
           SurveyDatasetsViewModel(
             draftEditing = draftEditing,
-            sampleGenerator = sampleGenerator,
-            generateSamplePlots = generateSamplePlots,
             entityTableRepository = entityTableRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,

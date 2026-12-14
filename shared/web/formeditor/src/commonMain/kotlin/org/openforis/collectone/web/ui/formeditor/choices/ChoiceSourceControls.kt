@@ -55,7 +55,6 @@ import org.openforis.collectone.web.resources.formeditor_dataset_has_no_form
 import org.openforis.collectone.web.resources.formeditor_missing_question
 import org.openforis.collectone.web.resources.formeditor_none
 import org.openforis.collectone.web.resources.formeditor_open_form
-import org.openforis.collectone.web.resources.formeditor_sample_plots_cant_be_added
 import org.openforis.collectone.web.resources.formeditor_uses_form_to_add_new
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
@@ -117,13 +116,6 @@ internal fun AllowAddEntityControl(
   val colors = MaterialTheme.colorScheme
   val key = question.key
   when {
-    dataset.isGenerated -> {
-      Text(
-        text = stringResource(Res.string.formeditor_sample_plots_cant_be_added),
-        style = MaterialTheme.typography.bodySmall,
-        color = colors.onSurfaceVariant,
-      )
-    }
     dataset.hasCreationForm || (dataset.key.isEmpty() && dataset.linkedFormKey == null) -> {
       AllowAddEntityToggle(
         question = question,

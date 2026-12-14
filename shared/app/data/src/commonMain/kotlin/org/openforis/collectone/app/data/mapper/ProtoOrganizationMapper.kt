@@ -217,7 +217,6 @@ object ProtoOrganizationMapper {
       max_surveys_per_user = limits.maxSurveysPerUser,
       max_adhoc_entities_per_user = limits.maxAdhocEntitiesPerUser,
       max_submissions_per_entity_per_user = limits.maxSubmissionsPerEntityPerUser,
-      max_generated_entities = limits.maxGeneratedEntities,
       max_area_vertices = limits.maxAreaVertices,
     )
 
@@ -234,7 +233,6 @@ object ProtoOrganizationMapper {
       maxSurveysPerUser = proto.max_surveys_per_user,
       maxAdhocEntitiesPerUser = proto.max_adhoc_entities_per_user,
       maxSubmissionsPerEntityPerUser = proto.max_submissions_per_entity_per_user,
-      maxGeneratedEntities = proto.max_generated_entities,
       maxAreaVertices = proto.max_area_vertices,
     )
   }

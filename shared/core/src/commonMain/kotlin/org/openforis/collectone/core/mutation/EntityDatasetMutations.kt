@@ -39,7 +39,6 @@ internal object EntityDatasetMutations {
     if (del.geometry_type != DataType.DATA_TYPE_UNSPECIFIED) {
       d = d.copy(geometry_type = DataType.DATA_TYPE_UNSPECIFIED)
     }
-    if (del.sampling != null) d = d.copy(sampling = null)
     if (del.imported != null) d = d.copy(imported = null)
     if (del.default_style != null) d = d.copy(default_style = null)
     if (del.visible_by_default) d = d.copy(visible_by_default = false)
@@ -105,24 +104,13 @@ internal object EntityDatasetMutations {
     if (up.geometry_type != DataType.DATA_TYPE_UNSPECIFIED) {
       d = d.copy(geometry_type = up.geometry_type)
     }
-    d = mergeOrigin(d, up)
+    if (up.imported != null) d = d.copy(imported = up.imported)
     if (up.editor_key.isNotEmpty()) d = d.copy(editor_key = up.editor_key)
     if (up.linked_form_key.isNotEmpty()) d = d.copy(linked_form_key = up.linked_form_key)
     if (up.default_style != null) d = d.copy(default_style = up.default_style)
     if (up.visible_by_default) d = d.copy(visible_by_default = true)
     if (up.sort_order != 0) d = d.copy(sort_order = up.sort_order)
     return mergeKeyedLists(d, up)
-  }
-
-  /**
-   * A dataset comes either from a sampling design or from an imported file, never both: setting one
-   * clears the other. When an upsert sets both, the import wins.
-   */
-  private fun mergeOrigin(base: EntityDatasetDef, up: EntityDatasetDef): EntityDatasetDef {
-    var d = base
-    if (up.sampling != null) d = d.copy(sampling = up.sampling, imported = null)
-    if (up.imported != null) d = d.copy(imported = up.imported, sampling = null)
-    return d
   }
 
   private fun mergeKeyedLists(base: EntityDatasetDef, up: EntityDatasetDef): EntityDatasetDef {

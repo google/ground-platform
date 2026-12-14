@@ -154,27 +154,9 @@
   <string name="domain_geometry_kind_polygon">Poligoni</string>
   <string name="domain_property_type_boolean">Ndiyo / Hapana</string>
   <!-- Sampling method option for generated sample plots. -->
-  <string name="domain_sample_method_systematic_grid">Gridi ya kimfumo</string>
-  <string name="domain_sample_method_systematic_grid_description">Viwanja kwenye gridi ya kawaida yenye sehemu ya kuanzia ya nasibu.</string>
-  <string name="domain_sample_method_simple_random">Nasibu sahili</string>
-  <string name="domain_sample_method_simple_random_description">Idadi maalum ya viwanja vilivyowekwa kwa nasibu.</string>
-  <string name="domain_sample_method_stratified_random">Nasibu kwa matabaka</string>
-  <string name="domain_sample_method_stratified_random_description">Viwanja vilivyowekwa kwa nasibu ndani ya kila tabaka.</string>
-  <string name="domain_sample_method_cluster">Kundi</string>
-  <string name="domain_sample_method_cluster_description">Makundi ya viwanja yaliyowekwa kwa nasibu.</string>
   <!-- How sample plots are allocated across strata. -->
-  <string name="domain_allocation_mode_equal">Sawa</string>
-  <string name="domain_allocation_mode_proportional">Kulingana na eneo</string>
-  <string name="domain_allocation_mode_custom">Maalum</string>
   <!-- Shape of a sample plot. -->
-  <string name="domain_plot_shape_option_square">Mraba</string>
-  <string name="domain_plot_shape_option_circle">Duara</string>
-  <string name="domain_plot_shape_option_point">Nukta (katikati pekee)</string>
   <!-- How sub-plot sample points are placed within a plot. -->
-  <string name="domain_sub_plot_mode_none">Hakuna</string>
-  <string name="domain_sub_plot_mode_center">Moja katikati</string>
-  <string name="domain_sub_plot_mode_grid">Gridi</string>
-  <string name="domain_sub_plot_mode_random">Nasibu</string>
   <!-- Device to preview a form on. -->
   <string name="domain_form_preview_target_mobile">Simu</string>
   <string name="domain_form_preview_target_web">Wavuti</string>
@@ -236,7 +218,6 @@
   <!-- %1$s: ID of the map layer or data table that was deleted. -->
   <string name="domain_issue_choice_dataset_missing">Tabaka la ramani au jedwali la data "%1$s" halipo tena.</string>
   <!-- %1$s: name of a map layer of generated sample plots. -->
-  <string name="domain_issue_choice_dataset_generated">Viwanja vya sampuli katika "%1$s" vinatengenezwa kiotomatiki na haviwezi kuongezwa na wakusanyaji.</string>
   <!-- %1$s: name of a map layer. -->
   <string name="domain_issue_choice_dataset_no_creation_form_map_layer">"%1$s" haina fomu ya kuongeza vipengele vipya vya ramani.</string>
   <!-- %1$s: name of a data table. -->
@@ -381,10 +362,6 @@
     <item quantity="other">Utafiti una vipengele %1$d vilivyobainishwa awali, ukizidi kikomo cha %2$d.</item>
   </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
-  <plurals name="domain_quota_max_generated_entities">
-    <item quantity="one">Muundo wa sampuli umetengeneza kiwanja %1$d, ukizidi kikomo cha %2$d.</item>
-    <item quantity="other">Muundo wa sampuli umetengeneza viwanja %1$d, ukizidi kikomo cha %2$d.</item>
-  </plurals>
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
   <plurals name="domain_quota_max_area_vertices">
     <item quantity="one">Eneo la utafiti lina kipeo %1$d, likizidi kikomo cha %2$d.</item>

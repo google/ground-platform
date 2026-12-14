@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
-import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -66,36 +65,6 @@ class WizardPrimaryLayerNameTest {
 
     assertEquals("", primaryLayer.displayName)
     assertEquals("dataset_1", primaryLayer.id)
-  }
-
-  @Test
-  fun switchingBetweenSamplePlotsAndFreeform_usesSamplePlotsThenBlankWhenUntitled() = runNow {
-    val library = loadLibrary()
-    val seeded = sync(library, SurveyEditorDraft.blank(surveyId = "s-switch", title = ""))
-
-    val asPlots =
-      sync(
-        library,
-        seeded.draft,
-        source = WizardMapFeatureSource.SAMPLE_PLOTS,
-        seededKeys = seeded.seededFormKeys,
-      )
-    assertEquals(
-      WizardDraftEdits.DEFAULT_SAMPLE_PLOTS_LAYER_NAME,
-      asPlots.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }.displayName,
-    )
-
-    val backToFreeform =
-      sync(
-        library,
-        asPlots.draft,
-        source = WizardMapFeatureSource.FIELD_FREEFORM,
-        seededKeys = asPlots.seededFormKeys,
-      )
-    assertEquals(
-      "",
-      backToFreeform.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }.displayName,
-    )
   }
 
   @Test

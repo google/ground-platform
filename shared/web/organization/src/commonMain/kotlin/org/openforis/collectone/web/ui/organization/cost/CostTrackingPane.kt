@@ -59,7 +59,6 @@ import org.openforis.collectone.web.resources.org_cost_tracked_surveys
 import org.openforis.collectone.web.resources.org_cost_within
 import org.openforis.collectone.web.resources.org_count_active_in_surveys
 import org.openforis.collectone.web.resources.org_count_entities
-import org.openforis.collectone.web.resources.org_count_generated
 import org.openforis.collectone.web.resources.org_count_photos
 import org.openforis.collectone.web.resources.org_count_predefined
 import org.openforis.collectone.web.resources.org_count_submissions
@@ -156,7 +155,7 @@ private fun CostReportTabContent(
     when (selectedTab) {
       0 ->
         report.organizations.forEach { item ->
-          val entityCount = item.predefinedEntityCount + item.generatedEntityCount
+          val entityCount = item.predefinedEntityCount
           CostReportRowCard(
             title = item.organizationName,
             subtitle =
@@ -181,7 +180,6 @@ private fun CostReportTabContent(
             subtitle =
               costCountsText(
                 stringResource(Res.string.org_count_predefined, item.predefinedEntityCount),
-                stringResource(Res.string.org_count_generated, item.generatedEntityCount),
                 submissionCount = item.submissionCount,
                 photoCount = item.photoCount,
               ),

@@ -19,7 +19,6 @@ import com.google.cloud.spanner.Mutation
 import com.google.cloud.spanner.TransactionContext
 import com.squareup.wire.Instant
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
@@ -87,7 +86,6 @@ internal class SpannerDataWriter(
         "SurveyWorkingCopies",
         "SurveyRevisions",
         "SurveyAclEntries",
-        "PlotLocks",
         "Entities",
         "Submissions",
         "AuditRecords",
@@ -137,14 +135,6 @@ internal class SpannerDataWriter(
 
   override fun putSubmission(submission: SubmissionRecord) =
     tx.buffer(submissionRow(submission, null))
-
-  override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) {
-    if (lock == null) {
-      tx.buffer(Mutation.delete("PlotLocks", Key.of(uuid(surveyId), uuid(entityId))))
-    } else {
-      tx.buffer(plotLockRow(surveyId, entityId, lock))
-    }
-  }
 
   override fun putUser(user: UserAccount) = tx.buffer(userRow(user))
 

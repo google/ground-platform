@@ -59,24 +59,9 @@
   <string name="surveyeditor_import_ambiguous_dates">Les dates de %1$s peuvent commencer par le jour ou par le mois. Elles sont lues au format %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
-  <string name="surveyeditor_sampling_area_missing">Définissez une zone d’enquête dans Détails de l’enquête, ou utilisez une couche cartographique de polygones comme strates.</string>
-  <string name="surveyeditor_sampling_strata_deleted">La couche cartographique des strates a été supprimée. Choisissez-en une autre.</string>
-  <string name="surveyeditor_sampling_strata_not_polygon">Les strates doivent provenir d’une couche cartographique de polygones.</string>
   <!-- %1$s is the name of a map layer. -->
-  <string name="surveyeditor_sampling_strata_no_polygons">« %1$s » ne contient pas encore de polygones. Ajoutez-en pour l’utiliser comme strates.</string>
-  <string name="surveyeditor_sampling_cant_generate_design">Impossible de générer ce plan.</string>
   <!-- %1$s is a technical error message. -->
-  <string name="surveyeditor_sampling_generate_failed_reason">Impossible de générer les placettes d’échantillonnage : %1$s</string>
-  <string name="surveyeditor_sampling_generate_failed">Impossible de générer les placettes d’échantillonnage. Vérifiez le plan et réessayez.</string>
-  <string name="surveyeditor_sampling_no_plots_fit">Aucune placette d’échantillonnage ne tient dans la zone. Essayez un espacement ou une taille de placette plus petits, ou une zone plus grande.</string>
-  <string name="surveyeditor_sampling_no_design">Cette couche cartographique n’a pas de plan d’échantillonnage.</string>
-  <string name="surveyeditor_sampling_already_generating">Les placettes d’échantillonnage sont déjà en cours de génération.</string>
-  <string name="surveyeditor_sampling_layer_missing">Cette couche cartographique n’existe plus.</string>
   <!-- %1$d is the number of submissions. -->
-  <plurals name="surveyeditor_regenerate_blocked">
-    <item quantity="one">La régénération est désactivée, car %1$d soumission fait référence à ces placettes d’échantillonnage. Pour essayer un autre plan, ajoutez une nouvelle couche cartographique de placettes d’échantillonnage.</item>
-    <item quantity="other">La régénération est désactivée, car %1$d soumissions font référence à ces placettes d’échantillonnage. Pour essayer un autre plan, ajoutez une nouvelle couche cartographique de placettes d’échantillonnage.</item>
-  </plurals>
 
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Enquête sans titre</string>
@@ -205,10 +190,6 @@
     <item quantity="other">%1$d prédéfinies</item>
   </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <plurals name="surveyeditor_details_cost_sample_plots">
-    <item quantity="one">%1$d placette d’échantillonnage</item>
-    <item quantity="other">%1$d placettes d’échantillonnage</item>
-  </plurals>
   <string name="surveyeditor_details_cost_tier_override">Forcer le niveau :</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
   <string name="surveyeditor_details_cost_tier_inherit">Hériter</string>
@@ -222,7 +203,6 @@
   <string name="surveyeditor_details_cost_max_questions_per_form">Questions max. / formulaire</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Questions photo max. / formulaire</string>
   <string name="surveyeditor_details_cost_max_predefined_entities">Entités prédéfinies max.</string>
-  <string name="surveyeditor_details_cost_max_sample_plots">Placettes d’échantillonnage max.</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Sommets de zone max.</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Collaborateurs ACL max.</string>
   <string name="surveyeditor_details_purpose_hint">L'usage prévu des données de cette enquête ; une enquête peut avoir plusieurs finalités. Les champs standard de ses finalités sont proposés en premier lorsque vous rédigez des questions. Modifier les finalités ici n'ajoute ni ne supprime de formulaires ; pour ajouter les formulaires de départ d'une finalité, utilisez Ajouter un formulaire &gt; Pour une finalité.</string>
@@ -381,21 +361,14 @@
   <string name="surveyeditor_dataset_column_label">%1$s (libellé)</string>
   <!-- Header of the column where feature geometry is typed as coordinates. -->
   <string name="surveyeditor_dataset_column_geometry">Géométrie (lat, lng ; …)</string>
-  <string name="surveyeditor_dataset_empty_sample_plots">Aucune placette d’échantillonnage pour le moment. Générez-les à partir du plan d’échantillonnage.</string>
   <string name="surveyeditor_dataset_empty_features">Aucune entité pour le moment. Ajoutez-en une ici ou sur la carte.</string>
   <string name="surveyeditor_dataset_empty_rows">Aucune ligne pour le moment.</string>
   <!-- Sample points of a sample plot, shown when a plot has none. -->
-  <string name="surveyeditor_dataset_samples_none">Aucun</string>
   <!-- Number of sample points of a sample plot. -->
-  <plurals name="surveyeditor_dataset_samples_count">
-    <item quantity="one">%1$d point</item>
-    <item quantity="other">%1$d points</item>
-  </plurals>
   <!-- Section label of the dataset settings panel. -->
   <string name="surveyeditor_dataset_settings">Paramètres</string>
   <string name="surveyeditor_dataset_name">Nom</string>
   <string name="surveyeditor_dataset_geometry_type">Type de géométrie</string>
-  <string name="surveyeditor_dataset_sample_design">Plan d’échantillonnage</string>
   <string name="surveyeditor_dataset_key_property">Propriété clé (ID unique)</string>
   <!-- Shown in a dropdown when nothing has been chosen yet. -->
   <string name="surveyeditor_dataset_choose">Choisir…</string>
@@ -468,10 +441,7 @@
   <string name="surveyeditor_add_layer_empty_body">Ajoutez des entités en les dessinant sur la carte ou en les saisissant dans le tableau.</string>
   <string name="surveyeditor_add_layer_import_file">Importer un fichier</string>
   <string name="surveyeditor_add_layer_import_file_body">Créez une couche cartographique à partir des points, lignes ou polygones d’un fichier GeoJSON ou KML.</string>
-  <string name="surveyeditor_add_layer_generate_plots">Générer des placettes d’échantillonnage</string>
-  <string name="surveyeditor_add_layer_generate_plots_body">Concevez un plan d’échantillonnage et générez des placettes dans la zone d’enquête ou les strates.</string>
   <!-- Shown when sample plots can't be generated yet. -->
-  <string name="surveyeditor_add_layer_generate_plots_need_area">Définissez d’abord une zone d’enquête ou ajoutez une couche cartographique de polygones.</string>
   <string name="surveyeditor_add_layer_no_features">Aucune entité n’a pu être lue dans ce fichier.</string>
   <!-- Number of features in an imported file. %1$d is the count, %2$s the lowercase geometry type (e.g. "polygon"). -->
   <string name="surveyeditor_add_layer_feature_count">%1$d %2$s</string>
@@ -528,14 +498,8 @@
   <string name="surveyeditor_basemap_none">Aucune</string>
 
   <!-- Short labels of sample design thumbnail cards. -->
-  <string name="surveyeditor_thumbnail_grid">Grille</string>
-  <string name="surveyeditor_thumbnail_random">Aléatoire</string>
-  <string name="surveyeditor_thumbnail_stratified">Stratifié</string>
-  <string name="surveyeditor_thumbnail_cluster">Grappes</string>
   <!-- Plot shape: a single point. -->
-  <string name="surveyeditor_thumbnail_point">Point</string>
   <!-- Sample point layout: one point at the plot center. -->
-  <string name="surveyeditor_thumbnail_center">Centre</string>
 
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Invité</string>
@@ -642,138 +606,28 @@
   </plurals>
 
   <!-- Sampling design panel (SamplingDesignPanel.kt). -->
-  <string name="surveyeditor_sampling_update_preview">Mettre à jour l’aperçu</string>
-  <string name="surveyeditor_sampling_show_preview">Afficher l’aperçu</string>
-  <string name="surveyeditor_sampling_stale_title">L’aperçu n’est plus à jour — mettez-le à jour</string>
-  <string name="surveyeditor_sampling_stale_body">Le plan ou sa zone a changé depuis la génération de cet aperçu.</string>
-  <string name="surveyeditor_sampling_in_use_title">Les placettes d’échantillonnage sont utilisées</string>
-  <string name="surveyeditor_sampling_generate_failed_title">Impossible de générer les placettes d’échantillonnage</string>
-  <string name="surveyeditor_sampling_method">Méthode</string>
   <!-- %1$s is the sampling method name, %2$s its description. -->
-  <string name="surveyeditor_sampling_method_description">%1$s : %2$s</string>
-  <string name="surveyeditor_sampling_plot_shape">Forme des placettes</string>
-  <string name="surveyeditor_sampling_plot_diameter">Diamètre des placettes (m)</string>
-  <string name="surveyeditor_sampling_plot_side">Côté des placettes (m)</string>
-  <string name="surveyeditor_sampling_sample_points">Points d’échantillonnage par placette</string>
-  <string name="surveyeditor_sampling_sample_points_require_shape">Les points d’échantillonnage à l’intérieur des placettes nécessitent des placettes carrées ou circulaires.</string>
-  <string name="surveyeditor_sampling_points_per_side">Points par côté</string>
   <!-- %1$d is the number of sample points in each plot. -->
-  <plurals name="surveyeditor_sampling_points_per_plot">
-    <item quantity="one">%1$d point d’échantillonnage par placette</item>
-    <item quantity="other">%1$d points d’échantillonnage par placette</item>
-  </plurals>
-  <string name="surveyeditor_sampling_point_spacing">Espacement entre les points (m)</string>
-  <string name="surveyeditor_sampling_number_of_points">Nombre de points</string>
-  <string name="surveyeditor_sampling_shuffle">Mélanger l’ordre de visite</string>
-  <string name="surveyeditor_sampling_shuffle_description">Numéroter les placettes dans un ordre aléatoire pour que des placettes voisines ne soient pas visitées l’une après l’autre.</string>
-  <string name="surveyeditor_sampling_random_seed">Graine aléatoire</string>
-  <string name="surveyeditor_sampling_random_seed_description">Une même graine donne toujours les mêmes placettes.</string>
-  <string name="surveyeditor_sampling_reroll_seed">Choisir une nouvelle graine aléatoire</string>
   <!-- Progress while generating plots. %1$s is the number generated so far (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_generating">
-    <item quantity="one">Génération… %1$s placette</item>
-    <item quantity="other">Génération… %1$s placettes</item>
-  </plurals>
   <!-- Progress while generating plots. %1$s is the number generated so far, %2$s the expected total. -->
-  <plurals name="surveyeditor_sampling_generating_of_about">
-    <item quantity="one">Génération… %1$s placettes sur environ %2$s</item>
-    <item quantity="other">Génération… %1$s placettes sur environ %2$s</item>
-  </plurals>
   <!-- %1$s is the number of plots in the preview (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_previewing_plots">
-    <item quantity="one">Aperçu de %1$s placette d’échantillonnage</item>
-    <item quantity="other">Aperçu de %1$s placettes d’échantillonnage</item>
-  </plurals>
   <!-- Sample area option: the survey's own area. -->
-  <string name="surveyeditor_sampling_area_survey_area">Zone d’enquête</string>
   <!-- Sample area option. %1$s is the name of a polygon map layer whose features are strata. -->
-  <string name="surveyeditor_sampling_area_strata_from">Strates de %1$s</string>
-  <string name="surveyeditor_sampling_area_deleted_layer">Couche cartographique supprimée</string>
-  <string name="surveyeditor_sampling_area">Zone</string>
-  <string name="surveyeditor_sampling_stratum_property">Propriété de strate</string>
-  <string name="surveyeditor_sampling_choose">Choisir…</string>
   <!-- %1$d is the number of strata, %2$s a comma-separated list of the first few stratum IDs. -->
-  <plurals name="surveyeditor_sampling_strata_list">
-    <item quantity="one">%1$d strate : %2$s</item>
-    <item quantity="other">%1$d strates : %2$s</item>
-  </plurals>
-  <string name="surveyeditor_sampling_min_distance">Distance minimale entre les placettes (m)</string>
-  <string name="surveyeditor_sampling_grid_spacing">Espacement de la grille (m)</string>
   <!-- %1$d is the target number of plots used to suggest a grid spacing. -->
-  <string name="surveyeditor_sampling_grid_spacing_auto_description">Distance entre les centres de placettes voisines. Définie selon la taille de la zone (environ %1$d placettes) ; plus la zone est grande, plus l’espacement est large.</string>
-  <string name="surveyeditor_sampling_grid_spacing_description">Distance entre les centres de placettes voisines.</string>
   <!-- %1$s is the suggested grid spacing in meters. -->
-  <string name="surveyeditor_sampling_match_area_size">Adapter à la taille de la zone (%1$s m)</string>
-  <string name="surveyeditor_sampling_number_of_plots">Nombre de placettes</string>
-  <string name="surveyeditor_sampling_survey_area_one_stratum">La zone d’enquête compte comme une seule strate. Pour échantillonner des strates séparément, choisissez une couche cartographique de polygones comme zone.</string>
-  <string name="surveyeditor_sampling_allocation">Répartition</string>
   <!-- Label of a field for the number of plots in one stratum. %1$s is the stratum ID. -->
-  <string name="surveyeditor_sampling_plots_in_stratum">Placettes dans %1$s</string>
   <!-- Label of the plot count field when there are no strata. -->
-  <string name="surveyeditor_sampling_plots_in_survey_area">Placettes dans la zone d’enquête</string>
   <!-- %1$d is the number of strata not listed. -->
-  <plurals name="surveyeditor_sampling_more_strata">
-    <item quantity="one">%1$d autre strate ne reçoit aucune placette sauf si elle est définie.</item>
-    <item quantity="other">%1$d autres strates ne reçoivent aucune placette sauf si elles sont définies.</item>
-  </plurals>
-  <string name="surveyeditor_sampling_total_plots">Total des placettes</string>
-  <string name="surveyeditor_sampling_number_of_clusters">Nombre de grappes</string>
-  <string name="surveyeditor_sampling_plots_per_side">Placettes par côté</string>
   <!-- %1$d is the number of plots in each cluster. -->
-  <plurals name="surveyeditor_sampling_plots_per_cluster">
-    <item quantity="one">%1$d placette par grappe</item>
-    <item quantity="other">%1$d placettes par grappe</item>
-  </plurals>
-  <string name="surveyeditor_sampling_cluster_spacing">Espacement entre les placettes d’une grappe (m)</string>
-  <string name="surveyeditor_sampling_estimate_unavailable">Estimation pas encore disponible.</string>
   <!-- %1$s is the formatted area (e.g. "850 ha"), %2$s the estimated plot count with thousands separators. -->
-  <plurals name="surveyeditor_sampling_estimate">
-    <item quantity="one">Zone %1$s • environ %2$s placette</item>
-    <item quantity="other">Zone %1$s • environ %2$s placettes</item>
-  </plurals>
-  <string name="surveyeditor_sampling_estimate_title">Estimation</string>
-  <string name="surveyeditor_sampling_large_design_warning">Les plans de grande taille peuvent être lents à générer et à modifier.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_number_at_least">Saisissez un nombre supérieur ou égal à %1$s.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_whole_number_at_least">Saisissez un nombre entier supérieur ou égal à %1$s.</string>
   <!-- Validation message. %1$s and %2$s are the minimum and maximum allowed values. -->
-  <string name="surveyeditor_sampling_enter_whole_number_range">Saisissez un nombre entier compris entre %1$s et %2$s.</string>
 
-  <string name="surveyeditor_plot_review">Révision des placettes</string>
-  <string name="surveyeditor_plot_review_description">Vérifiez d’abord chaque placette sur l’imagerie satellitaire, puis envoyez aux équipes de terrain les placettes qui le nécessitent.</string>
-  <string name="surveyeditor_plot_review_desk">Vérifier les placettes sur l’imagerie (web)</string>
-  <string name="surveyeditor_plot_review_desk_on">Les interprètes remplissent un formulaire pour chaque placette dans le tableau de bord web.</string>
-  <string name="surveyeditor_plot_review_desk_off">Ajoute un formulaire web pour classer chaque placette à partir de l’imagerie.</string>
-  <string name="surveyeditor_plot_review_field">Vérifier les placettes sur le terrain (mobile)</string>
-  <string name="surveyeditor_plot_review_field_on">Les placettes à visiter reçoivent un marqueur !. Les équipes de terrain les vérifient dans l’application mobile.</string>
-  <string name="surveyeditor_plot_review_field_off">Ajoute un formulaire mobile pour que les équipes de terrain vérifient les placettes à visiter.</string>
-  <string name="surveyeditor_plot_review_confidence">Envoyer les placettes sous ce niveau de confiance</string>
-  <string name="surveyeditor_plot_review_confidence_description">Les interprètes notent leur confiance de 0 à 100. Saisissez 0 pour n’envoyer que les placettes qu’ils signalent.</string>
-  <string name="surveyeditor_plot_review_spot_checks">Contrôles aléatoires</string>
-  <string name="surveyeditor_plot_review_spot_checks_description">Des placettes choisies au hasard sont aussi envoyées sur le terrain pour mesurer la précision des vérifications au bureau. Saisissez 0 pour aucune.</string>
-  <plurals name="surveyeditor_plot_review_spot_checks_share">
-    <item quantity="one">%1$s de %2$s placette. Choisie au hasard pour mesurer la précision des vérifications au bureau.</item>
-    <item quantity="other">%1$s des %2$s placettes. Choisies au hasard pour mesurer la précision des vérifications au bureau.</item>
-  </plurals>
-  <string name="surveyeditor_plot_review_spot_checks_unshuffled">Activez Mélanger l’ordre de visite pour que les contrôles soient choisis au hasard.</string>
-  <string name="surveyeditor_plot_review_desk_form">%1$s devient la vérification au bureau : web uniquement, avec des questions de confiance et de signalement.</string>
-  <string name="surveyeditor_plot_review_show_desk">Montrer les réponses du bureau aux équipes de terrain</string>
-  <string name="surveyeditor_plot_review_show_desk_on">Les équipes voient sur chaque placette l’occupation du sol et la confiance issues de la vérification au bureau.</string>
-  <string name="surveyeditor_plot_review_show_desk_off">Contrôle à l’aveugle : les équipes voient seulement pourquoi une placette a été signalée.</string>
-  <string name="surveyeditor_plot_review_open_form">Ouvrir %1$s</string>
-  <string name="surveyeditor_plot_review_remove_title">Arrêter de vérifier les placettes sur l’imagerie ?</string>
-  <string name="surveyeditor_plot_review_remove_body">Les formulaires et questions de révision des placettes seront retirés de l’enquête, y compris les modifications que vous y avez apportées.</string>
-  <string name="surveyeditor_plot_review_remove_field_title">Arrêter de vérifier les placettes sur le terrain ?</string>
-  <string name="surveyeditor_plot_review_remove_field_body">Le formulaire de vérification sur le terrain sera retiré de l’enquête, y compris les modifications que vous y avez apportées.</string>
-  <string name="surveyeditor_plot_review_remove">Retirer les formulaires</string>
-  <string name="surveyeditor_plot_review_remove_field">Retirer le formulaire</string>
   <!-- Sampling design: button that uploads a strata file. -->
-  <string name="surveyeditor_sampling_upload_strata_file">Téléverser un fichier de strates (GeoJSON / KML)</string>
   <!-- Error under the strata file upload when the file has no polygons. %1$s = file name. -->
-  <string name="surveyeditor_sampling_strata_file_no_polygons">Aucune entité polygonale trouvée dans %1$s.</string>
   <!-- Error under the strata file upload when the file has points or lines instead of polygons. -->
-  <string name="surveyeditor_sampling_strata_file_not_polygons">Le fichier de strates doit contenir des entités polygonales.</string>
 
   <!-- Problems found in an uploaded GeoJSON or KML file (GeoIssueText.kt). Shown in the survey area, map layer, and strata uploads. %1$d is the feature's number in the file, counted from 1. -->
   <string name="geo_issue_unsupported_file_type">Ce type de fichier n'est pas pris en charge. Importez un fichier GeoJSON (.geojson, .json) ou KML (.kml).</string>

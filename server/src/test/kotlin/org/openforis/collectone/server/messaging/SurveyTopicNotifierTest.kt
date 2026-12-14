@@ -17,12 +17,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
@@ -142,7 +140,7 @@ class SurveyTopicNotifierTest {
   }
 
   @Test
-  fun dataAndPlotLockMutations_publishEntitiesTopicOnlyWhenEntitiesChange() = devTest {
+  fun dataMutations_publishEntitiesTopicOnlyWhenEntitiesChange() = devTest {
     sent.clear()
 
     // 1. Submission-only mutation does NOT publish to survey_<id>_entities.
@@ -189,30 +187,5 @@ class SurveyTopicNotifierTest {
     assertEquals("survey_${RecordVersionTest.KENYA}_entities", sent.single().topic)
     assertEquals("entities", sent.single().data["scope"])
     assertEquals(RecordVersionTest.KENYA, sent.single().data["survey_id"])
-
-    // 3. AcquirePlotLock and ReleasePlotLock publish to survey_<id>_entities.
-    sent.clear()
-    backend.AcquirePlotLock(
-      AcquirePlotLockRequest(
-        survey_id = RecordVersionTest.KENYA,
-        dataset_id = RecordVersionTest.DATASET,
-        entity_id = RecordVersionTest.ENTITY,
-        user_id = "u-1",
-      )
-    )
-    assertEquals(1, sent.size)
-    assertEquals("survey_${RecordVersionTest.KENYA}_entities", sent.single().topic)
-
-    sent.clear()
-    backend.ReleasePlotLock(
-      ReleasePlotLockRequest(
-        survey_id = RecordVersionTest.KENYA,
-        dataset_id = RecordVersionTest.DATASET,
-        entity_id = RecordVersionTest.ENTITY,
-        user_id = "u-1",
-      )
-    )
-    assertEquals(1, sent.size)
-    assertEquals("survey_${RecordVersionTest.KENYA}_entities", sent.single().topic)
   }
 }

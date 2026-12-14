@@ -115,7 +115,7 @@ internal fun RowsTableCard(
     Column(modifier = Modifier.fillMaxSize()) {
       RowsTableToolbar(
         isMap = isMap,
-        canAddRow = !dataset.isGenerated && !uiState.isReadOnly,
+        canAddRow = !uiState.isReadOnly,
         groups = groupState.groupedLayout.groups,
         expandedGroupIds = groupState.expandedGroupIds,
         onToggleGroup = { group -> groupState.toggle(group.id, true) },

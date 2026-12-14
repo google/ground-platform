@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import org.openforis.collectone.core.sampling.SampleDesign
 import org.openforis.collectone.map.GeometryType
 
 /** Specification for the horizontal map scale bar widget. */
@@ -82,11 +81,6 @@ data class MapLayerItem(
    * `"park"`), or `null` for a plain pin. See `map/LayerIcons.kt` for the available icons.
    */
   val iconName: String? = null,
-  /**
-   * Statistical sampling design of this layer's dataset (`EntityDatasetDef.sampling`), if it was
-   * generated from one; used to resolve and scale sub-plot sample rings when a plot is selected.
-   */
-  val sampleDesign: SampleDesign? = null,
 ) {
   /**
    * The icon to display for this layer: [iconName] for point layers, `null` for line and polygon

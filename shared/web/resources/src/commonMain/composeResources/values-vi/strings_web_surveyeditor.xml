@@ -58,23 +58,9 @@
   <string name="surveyeditor_import_ambiguous_dates">Ngày trong %1$s có thể là ngày trước hoặc tháng trước. Chúng sẽ được đọc theo dạng %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
-  <string name="surveyeditor_sampling_area_missing">Hãy đặt khu vực khảo sát trong Chi tiết khảo sát, hoặc dùng một lớp bản đồ đa giác làm các tầng.</string>
-  <string name="surveyeditor_sampling_strata_deleted">Lớp bản đồ dùng làm tầng đã bị xóa. Hãy chọn lớp khác.</string>
-  <string name="surveyeditor_sampling_strata_not_polygon">Các tầng phải lấy từ một lớp bản đồ đa giác.</string>
   <!-- %1$s is the name of a map layer. -->
-  <string name="surveyeditor_sampling_strata_no_polygons">"%1$s" chưa có đa giác nào. Hãy thêm đa giác để dùng lớp này làm các tầng.</string>
-  <string name="surveyeditor_sampling_cant_generate_design">Không thể tạo thiết kế này.</string>
   <!-- %1$s is a technical error message. -->
-  <string name="surveyeditor_sampling_generate_failed_reason">Không thể tạo lô mẫu: %1$s</string>
-  <string name="surveyeditor_sampling_generate_failed">Không thể tạo lô mẫu. Hãy kiểm tra thiết kế và thử lại.</string>
-  <string name="surveyeditor_sampling_no_plots_fit">Không có lô mẫu nào vừa trong khu vực. Hãy thử khoảng cách hoặc kích thước lô nhỏ hơn, hoặc khu vực lớn hơn.</string>
-  <string name="surveyeditor_sampling_no_design">Lớp bản đồ này không có thiết kế lấy mẫu.</string>
-  <string name="surveyeditor_sampling_already_generating">Lô mẫu đang được tạo.</string>
-  <string name="surveyeditor_sampling_layer_missing">Lớp bản đồ này không còn tồn tại.</string>
   <!-- %1$d is the number of submissions. -->
-  <plurals name="surveyeditor_regenerate_blocked">
-    <item quantity="other">Tính năng tạo lại đã bị tắt vì có %1$d bài gửi tham chiếu đến các lô mẫu này. Để thử thiết kế khác, hãy thêm một lớp bản đồ lô mẫu mới.</item>
-  </plurals>
 
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Khảo sát chưa đặt tên</string>
@@ -198,9 +184,6 @@
     <item quantity="other">%1$d mục định sẵn</item>
   </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <plurals name="surveyeditor_details_cost_sample_plots">
-    <item quantity="other">%1$d lô mẫu</item>
-  </plurals>
   <string name="surveyeditor_details_cost_tier_override">Ghi đè cấp:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
   <string name="surveyeditor_details_cost_tier_inherit">Kế thừa</string>
@@ -214,7 +197,6 @@
   <string name="surveyeditor_details_cost_max_questions_per_form">Số câu hỏi tối đa / biểu mẫu</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Số câu hỏi ảnh tối đa / biểu mẫu</string>
   <string name="surveyeditor_details_cost_max_predefined_entities">Số đối tượng định sẵn tối đa</string>
-  <string name="surveyeditor_details_cost_max_sample_plots">Số lô mẫu tối đa</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Số đỉnh khu vực tối đa</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Số cộng tác viên ACL tối đa</string>
   <string name="surveyeditor_details_purpose_hint">Dữ liệu của khảo sát này sẽ được dùng để làm gì; một khảo sát có thể có nhiều mục đích. Các trường chuẩn của những mục đích này được gợi ý trước khi bạn viết câu hỏi. Thay đổi mục đích ở đây không thêm hay xóa biểu mẫu; để thêm biểu mẫu khởi đầu của một mục đích, hãy dùng Thêm biểu mẫu &gt; Cho một mục đích.</string>
@@ -365,20 +347,14 @@
   <string name="surveyeditor_dataset_column_label">%1$s (nhãn)</string>
   <!-- Header of the column where feature geometry is typed as coordinates. -->
   <string name="surveyeditor_dataset_column_geometry">Hình học (vĩ độ, kinh độ; …)</string>
-  <string name="surveyeditor_dataset_empty_sample_plots">Chưa có lô mẫu nào. Hãy tạo từ thiết kế lấy mẫu.</string>
   <string name="surveyeditor_dataset_empty_features">Chưa có đối tượng nào. Hãy thêm tại đây hoặc trên bản đồ.</string>
   <string name="surveyeditor_dataset_empty_rows">Chưa có hàng nào.</string>
   <!-- Sample points of a sample plot, shown when a plot has none. -->
-  <string name="surveyeditor_dataset_samples_none">Không có</string>
   <!-- Number of sample points of a sample plot. -->
-  <plurals name="surveyeditor_dataset_samples_count">
-    <item quantity="other">%1$d điểm</item>
-  </plurals>
   <!-- Section label of the dataset settings panel. -->
   <string name="surveyeditor_dataset_settings">Cài đặt</string>
   <string name="surveyeditor_dataset_name">Tên</string>
   <string name="surveyeditor_dataset_geometry_type">Loại hình học</string>
-  <string name="surveyeditor_dataset_sample_design">Thiết kế lấy mẫu</string>
   <string name="surveyeditor_dataset_key_property">Thuộc tính khóa (ID duy nhất)</string>
   <!-- Shown in a dropdown when nothing has been chosen yet. -->
   <string name="surveyeditor_dataset_choose">Chọn…</string>
@@ -450,10 +426,7 @@
   <string name="surveyeditor_add_layer_empty_body">Thêm đối tượng bằng cách vẽ trên bản đồ hoặc nhập vào bảng.</string>
   <string name="surveyeditor_add_layer_import_file">Nhập tệp</string>
   <string name="surveyeditor_add_layer_import_file_body">Tạo lớp bản đồ từ các điểm, đường hoặc đa giác trong tệp GeoJSON hay KML.</string>
-  <string name="surveyeditor_add_layer_generate_plots">Tạo lô mẫu</string>
-  <string name="surveyeditor_add_layer_generate_plots_body">Thiết kế mẫu và tạo các lô bên trong khu vực khảo sát hoặc các tầng.</string>
   <!-- Shown when sample plots can't be generated yet. -->
-  <string name="surveyeditor_add_layer_generate_plots_need_area">Hãy đặt khu vực khảo sát hoặc thêm một lớp bản đồ đa giác trước.</string>
   <string name="surveyeditor_add_layer_no_features">Không đọc được đối tượng nào từ tệp này.</string>
   <!-- Number of features in an imported file. %1$d is the count, %2$s the lowercase geometry type (e.g. "polygon"). -->
   <string name="surveyeditor_add_layer_feature_count">%1$d %2$s</string>
@@ -507,14 +480,8 @@
   <string name="surveyeditor_basemap_none">Không có</string>
 
   <!-- Short labels of sample design thumbnail cards. -->
-  <string name="surveyeditor_thumbnail_grid">Lưới</string>
-  <string name="surveyeditor_thumbnail_random">Ngẫu nhiên</string>
-  <string name="surveyeditor_thumbnail_stratified">Phân tầng</string>
-  <string name="surveyeditor_thumbnail_cluster">Cụm</string>
   <!-- Plot shape: a single point. -->
-  <string name="surveyeditor_thumbnail_point">Điểm</string>
   <!-- Sample point layout: one point at the plot center. -->
-  <string name="surveyeditor_thumbnail_center">Tâm</string>
 
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Đã mời</string>
@@ -615,129 +582,28 @@
   </plurals>
 
   <!-- Sampling design panel (SamplingDesignPanel.kt). -->
-  <string name="surveyeditor_sampling_update_preview">Cập nhật bản xem trước</string>
-  <string name="surveyeditor_sampling_show_preview">Hiển thị bản xem trước</string>
-  <string name="surveyeditor_sampling_stale_title">Bản xem trước đã cũ — hãy cập nhật bản xem trước</string>
-  <string name="surveyeditor_sampling_stale_body">Thiết kế hoặc khu vực của nó đã thay đổi sau khi bản xem trước này được tạo.</string>
-  <string name="surveyeditor_sampling_in_use_title">Lô mẫu đang được sử dụng</string>
-  <string name="surveyeditor_sampling_generate_failed_title">Không thể tạo lô mẫu</string>
-  <string name="surveyeditor_sampling_method">Phương pháp</string>
   <!-- %1$s is the sampling method name, %2$s its description. -->
-  <string name="surveyeditor_sampling_method_description">%1$s: %2$s</string>
-  <string name="surveyeditor_sampling_plot_shape">Hình dạng lô</string>
-  <string name="surveyeditor_sampling_plot_diameter">Đường kính lô (m)</string>
-  <string name="surveyeditor_sampling_plot_side">Cạnh lô (m)</string>
-  <string name="surveyeditor_sampling_sample_points">Điểm mẫu trong mỗi lô</string>
-  <string name="surveyeditor_sampling_sample_points_require_shape">Điểm mẫu bên trong lô yêu cầu lô hình vuông hoặc hình tròn.</string>
-  <string name="surveyeditor_sampling_points_per_side">Số điểm mỗi cạnh</string>
   <!-- %1$d is the number of sample points in each plot. -->
-  <plurals name="surveyeditor_sampling_points_per_plot">
-    <item quantity="other">%1$d điểm mẫu mỗi lô</item>
-  </plurals>
-  <string name="surveyeditor_sampling_point_spacing">Khoảng cách giữa các điểm (m)</string>
-  <string name="surveyeditor_sampling_number_of_points">Số điểm</string>
-  <string name="surveyeditor_sampling_shuffle">Xáo trộn thứ tự thăm</string>
-  <string name="surveyeditor_sampling_shuffle_description">Đánh số các lô theo thứ tự ngẫu nhiên để các lô lân cận không được thăm liên tiếp nhau.</string>
-  <string name="surveyeditor_sampling_random_seed">Hạt giống ngẫu nhiên</string>
-  <string name="surveyeditor_sampling_random_seed_description">Cùng một hạt giống luôn cho ra cùng các lô.</string>
-  <string name="surveyeditor_sampling_reroll_seed">Chọn hạt giống ngẫu nhiên mới</string>
   <!-- Progress while generating plots. %1$s is the number generated so far (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_generating">
-    <item quantity="other">Đang tạo… %1$s lô</item>
-  </plurals>
   <!-- Progress while generating plots. %1$s is the number generated so far, %2$s the expected total. -->
-  <plurals name="surveyeditor_sampling_generating_of_about">
-    <item quantity="other">Đang tạo… %1$s trên khoảng %2$s lô</item>
-  </plurals>
   <!-- %1$s is the number of plots in the preview (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_previewing_plots">
-    <item quantity="other">Đang xem trước %1$s lô mẫu</item>
-  </plurals>
   <!-- Sample area option: the survey's own area. -->
-  <string name="surveyeditor_sampling_area_survey_area">Khu vực khảo sát</string>
   <!-- Sample area option. %1$s is the name of a polygon map layer whose features are strata. -->
-  <string name="surveyeditor_sampling_area_strata_from">Các tầng từ %1$s</string>
-  <string name="surveyeditor_sampling_area_deleted_layer">Lớp bản đồ đã xóa</string>
-  <string name="surveyeditor_sampling_area">Khu vực</string>
-  <string name="surveyeditor_sampling_stratum_property">Thuộc tính tầng</string>
-  <string name="surveyeditor_sampling_choose">Chọn…</string>
   <!-- %1$d is the number of strata, %2$s a comma-separated list of the first few stratum IDs. -->
-  <plurals name="surveyeditor_sampling_strata_list">
-    <item quantity="other">%1$d tầng: %2$s</item>
-  </plurals>
-  <string name="surveyeditor_sampling_min_distance">Khoảng cách tối thiểu giữa các lô (m)</string>
-  <string name="surveyeditor_sampling_grid_spacing">Khoảng cách lưới (m)</string>
   <!-- %1$d is the target number of plots used to suggest a grid spacing. -->
-  <string name="surveyeditor_sampling_grid_spacing_auto_description">Khoảng cách giữa tâm các lô lân cận. Được đặt theo kích thước khu vực (khoảng %1$d lô); khu vực lớn hơn sẽ có khoảng cách rộng hơn.</string>
-  <string name="surveyeditor_sampling_grid_spacing_description">Khoảng cách giữa tâm các lô lân cận.</string>
   <!-- %1$s is the suggested grid spacing in meters. -->
-  <string name="surveyeditor_sampling_match_area_size">Khớp với kích thước khu vực (%1$s m)</string>
-  <string name="surveyeditor_sampling_number_of_plots">Số lô</string>
-  <string name="surveyeditor_sampling_survey_area_one_stratum">Khu vực khảo sát được tính là một tầng. Để lấy mẫu riêng cho từng tầng, hãy chọn một lớp bản đồ đa giác làm khu vực.</string>
-  <string name="surveyeditor_sampling_allocation">Phân bổ</string>
   <!-- Label of a field for the number of plots in one stratum. %1$s is the stratum ID. -->
-  <string name="surveyeditor_sampling_plots_in_stratum">Số lô trong %1$s</string>
   <!-- Label of the plot count field when there are no strata. -->
-  <string name="surveyeditor_sampling_plots_in_survey_area">Số lô trong khu vực khảo sát</string>
   <!-- %1$d is the number of strata not listed. -->
-  <plurals name="surveyeditor_sampling_more_strata">
-    <item quantity="other">%1$d tầng khác sẽ không có lô nào trừ khi được thiết lập.</item>
-  </plurals>
-  <string name="surveyeditor_sampling_total_plots">Tổng số lô</string>
-  <string name="surveyeditor_sampling_number_of_clusters">Số cụm</string>
-  <string name="surveyeditor_sampling_plots_per_side">Số lô mỗi cạnh</string>
   <!-- %1$d is the number of plots in each cluster. -->
-  <plurals name="surveyeditor_sampling_plots_per_cluster">
-    <item quantity="other">%1$d lô trong mỗi cụm</item>
-  </plurals>
-  <string name="surveyeditor_sampling_cluster_spacing">Khoảng cách giữa các lô trong một cụm (m)</string>
-  <string name="surveyeditor_sampling_estimate_unavailable">Chưa có ước tính.</string>
   <!-- %1$s is the formatted area (e.g. "850 ha"), %2$s the estimated plot count with thousands separators. -->
-  <plurals name="surveyeditor_sampling_estimate">
-    <item quantity="other">Diện tích %1$s • khoảng %2$s lô</item>
-  </plurals>
-  <string name="surveyeditor_sampling_estimate_title">Ước tính</string>
-  <string name="surveyeditor_sampling_large_design_warning">Thiết kế lớn có thể mất nhiều thời gian để tạo và chỉnh sửa.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_number_at_least">Hãy nhập một số tối thiểu là %1$s.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_whole_number_at_least">Hãy nhập một số nguyên tối thiểu là %1$s.</string>
   <!-- Validation message. %1$s and %2$s are the minimum and maximum allowed values. -->
-  <string name="surveyeditor_sampling_enter_whole_number_range">Hãy nhập một số nguyên từ %1$s đến %2$s.</string>
 
-  <string name="surveyeditor_plot_review">Rà soát lô</string>
-  <string name="surveyeditor_plot_review_description">Trước tiên, kiểm tra từng lô trên ảnh vệ tinh, sau đó gửi các lô cần thiết cho tổ thực địa.</string>
-  <string name="surveyeditor_plot_review_desk">Kiểm tra lô trên ảnh (web)</string>
-  <string name="surveyeditor_plot_review_desk_on">Người giải đoán điền biểu mẫu cho từng lô trong bảng điều khiển web.</string>
-  <string name="surveyeditor_plot_review_desk_off">Thêm biểu mẫu web để phân loại từng lô từ ảnh.</string>
-  <string name="surveyeditor_plot_review_field">Xác minh lô tại thực địa (di động)</string>
-  <string name="surveyeditor_plot_review_field_on">Các lô cần đến kiểm tra sẽ có dấu !. Tổ thực địa xác minh các lô này trong ứng dụng di động.</string>
-  <string name="surveyeditor_plot_review_field_off">Thêm biểu mẫu di động để tổ thực địa xác minh các lô cần đến kiểm tra.</string>
-  <string name="surveyeditor_plot_review_confidence">Gửi các lô có độ tin cậy dưới mức này</string>
-  <string name="surveyeditor_plot_review_confidence_description">Người giải đoán đánh giá độ tin cậy từ 0 đến 100. Nhập 0 để chỉ gửi các lô họ gắn cờ.</string>
-  <string name="surveyeditor_plot_review_spot_checks">Kiểm tra ngẫu nhiên</string>
-  <string name="surveyeditor_plot_review_spot_checks_description">Các lô được chọn ngẫu nhiên cũng được gửi ra thực địa để đo độ chính xác của việc kiểm tra trong phòng. Nhập 0 nếu không cần.</string>
-  <plurals name="surveyeditor_plot_review_spot_checks_share">
-    <item quantity="other">%1$s trong số %2$s lô. Được chọn ngẫu nhiên để đo độ chính xác của việc kiểm tra trong phòng.</item>
-  </plurals>
-  <string name="surveyeditor_plot_review_spot_checks_unshuffled">Bật Xáo trộn thứ tự thăm để các lô kiểm tra được chọn ngẫu nhiên.</string>
-  <string name="surveyeditor_plot_review_desk_form">%1$s trở thành biểu mẫu kiểm tra trong phòng: chỉ trên web, có câu hỏi về độ tin cậy và gắn cờ.</string>
-  <string name="surveyeditor_plot_review_show_desk">Hiển thị câu trả lời trong phòng cho tổ thực địa</string>
-  <string name="surveyeditor_plot_review_show_desk_on">Tổ thực địa thấy lớp phủ đất và độ tin cậy từ kiểm tra trong phòng trên từng lô.</string>
-  <string name="surveyeditor_plot_review_show_desk_off">Kiểm tra mù: tổ thực địa chỉ thấy lý do lô bị gắn cờ.</string>
-  <string name="surveyeditor_plot_review_open_form">Mở %1$s</string>
-  <string name="surveyeditor_plot_review_remove_title">Ngừng kiểm tra lô trên ảnh?</string>
-  <string name="surveyeditor_plot_review_remove_body">Thao tác này xóa các biểu mẫu và câu hỏi rà soát lô khỏi khảo sát, kể cả các thay đổi bạn đã thực hiện.</string>
-  <string name="surveyeditor_plot_review_remove_field_title">Ngừng xác minh lô tại thực địa?</string>
-  <string name="surveyeditor_plot_review_remove_field_body">Thao tác này xóa biểu mẫu xác minh thực địa khỏi khảo sát, kể cả các thay đổi bạn đã thực hiện.</string>
-  <string name="surveyeditor_plot_review_remove">Xóa biểu mẫu</string>
-  <string name="surveyeditor_plot_review_remove_field">Xóa biểu mẫu</string>
   <!-- Sampling design: button that uploads a strata file. -->
-  <string name="surveyeditor_sampling_upload_strata_file">Tải lên tệp các tầng (GeoJSON / KML)</string>
   <!-- Error under the strata file upload when the file has no polygons. %1$s = file name. -->
-  <string name="surveyeditor_sampling_strata_file_no_polygons">Không tìm thấy đối tượng đa giác nào trong %1$s.</string>
   <!-- Error under the strata file upload when the file has points or lines instead of polygons. -->
-  <string name="surveyeditor_sampling_strata_file_not_polygons">Tệp các tầng phải chứa đối tượng đa giác.</string>
 
   <!-- Problems found in an uploaded GeoJSON or KML file (GeoIssueText.kt). Shown in the survey area, map layer, and strata uploads. %1$d is the feature's number in the file, counted from 1. -->
   <string name="geo_issue_unsupported_file_type">Loại tệp này không được hỗ trợ. Hãy tải lên tệp GeoJSON (.geojson, .json) hoặc KML (.kml).</string>

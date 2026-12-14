@@ -155,9 +155,6 @@ internal object OrganizationMutationDiffs {
     intLimit(old.max_submissions_per_entity_per_user, new.max_submissions_per_entity_per_user) {
       QuotaLimits(max_submissions_per_entity_per_user = it)
     }
-    intLimit(old.max_generated_entities, new.max_generated_entities) {
-      QuotaLimits(max_generated_entities = it)
-    }
     intLimit(old.max_area_vertices, new.max_area_vertices) { QuotaLimits(max_area_vertices = it) }
   }
 

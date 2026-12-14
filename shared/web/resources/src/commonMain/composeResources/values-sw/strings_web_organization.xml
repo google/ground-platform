@@ -231,7 +231,6 @@
   <string name="org_limit_questions_per_form">Upeo wa maswali / fomu</string>
   <string name="org_limit_photo_questions_per_form">Upeo wa maswali ya picha / fomu</string>
   <string name="org_limit_predefined_entities">Upeo wa vipengele vilivyobainishwa awali</string>
-  <string name="org_limit_sample_plots">Upeo wa viwanja vya sampuli</string>
   <string name="org_limit_boundary_vertices">Upeo wa vipeo vya mpaka</string>
   <string name="org_limit_acl_collaborators">Upeo wa washirika wa ACL</string>
   <string name="org_limits_collector_title">Vikomo vya wakusanyaji na mawasilisho</string>
@@ -269,7 +268,6 @@
   <!-- %1$d: number of predefined map features. -->
   <string name="org_count_predefined">%1$d vilivyobainishwa awali</string>
   <!-- %1$d: number of generated map features (sample plots). -->
-  <string name="org_count_generated">%1$d vilivyozalishwa</string>
   <!-- A collector's activity. %1$d: number of surveys. -->
   <plurals name="org_count_active_in_surveys">
     <item quantity="one">Amilifu katika utafiti %1$d</item>

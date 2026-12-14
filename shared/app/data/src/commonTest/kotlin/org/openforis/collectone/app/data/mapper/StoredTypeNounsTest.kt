@@ -27,7 +27,6 @@ class StoredTypeNounsTest {
     ProtoRecordMapper.entityFromProto(
         EntityRecord(entity_id = "e1", singular_type_label = stored),
         submissions = emptyList(),
-        isGenerated = false,
       )
       .typeNoun
 

@@ -19,7 +19,6 @@ import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -52,7 +51,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private val acls = linkedMapOf<String, SurveyAcl>()
   private val entities = linkedMapOf<String, LinkedHashMap<String, EntityRecord>>()
   private val submissions = linkedMapOf<String, LinkedHashMap<String, SubmissionRecord>>()
-  private val plotLocks = linkedMapOf<Pair<String, String>, PlotLock>()
   private val auditRecords = linkedMapOf<String, AuditRecord>()
   private val mutationLogs = mutableListOf<MutationLogRecord>()
   private val users = linkedMapOf<String, UserAccount>()
@@ -113,7 +111,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     acls.clear()
     entities.clear()
     submissions.clear()
-    plotLocks.clear()
     auditRecords.clear()
     mutationLogs.clear()
     watermarks.clear()
@@ -261,8 +258,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
         )
         .orEmpty()
 
-    override fun plotLock(surveyId: String, entityId: String) = plotLocks[surveyId to entityId]
-
     override fun surveysOwnedBy(userId: String, email: String) =
       surveys.values.filter { s ->
         (userId.isNotBlank() && s.owner_id == userId) ||
@@ -315,7 +310,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
         acls.remove(id)
         entities.remove(id)
         submissions.remove(id)
-        plotLocks.keys.removeAll { it.first == id }
         auditRecords.values.removeAll { it.survey_id == id }
       }
     }
@@ -342,13 +336,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
       writes += { ts ->
         submissions.getOrPut(submission.survey_id) { LinkedHashMap() }[submission.submission_id] =
           submission.copy(commit_timestamp = ts)
-      }
-    }
-
-    override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) {
-      writes += {
-        if (lock == null) plotLocks.remove(surveyId to entityId)
-        else plotLocks[surveyId to entityId] = lock
       }
     }
 

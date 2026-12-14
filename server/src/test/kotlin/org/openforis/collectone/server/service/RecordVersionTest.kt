@@ -17,14 +17,12 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.GetSubmissionRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.GetLibraryRequest
@@ -77,7 +75,7 @@ open class RecordVersionTest {
     )
 
   @Test
-  fun entityWrites_bumpTheRevision_includingPlotLocks() = devTest {
+  fun entityWrites_bumpTheRevision() = devTest {
     var revision = entityRevision()
     suspend fun assertBumped(what: String) {
       val next = entityRevision()
@@ -97,26 +95,6 @@ open class RecordVersionTest {
     val stored = backend.GetEntity(GetEntityRequest(survey_id = KENYA, entity_id = ENTITY)).entity!!
     mutateEntity(EntityMutation(entity_id = ENTITY, dataset_id = DATASET, upsert = stored))
     assertBumped("upsert")
-
-    backend.AcquirePlotLock(
-      AcquirePlotLockRequest(
-        survey_id = KENYA,
-        dataset_id = DATASET,
-        entity_id = ENTITY,
-        user_id = "u1",
-      )
-    )
-    assertBumped("acquire plot lock")
-
-    backend.ReleasePlotLock(
-      ReleasePlotLockRequest(
-        survey_id = KENYA,
-        dataset_id = DATASET,
-        entity_id = ENTITY,
-        user_id = "u1",
-      )
-    )
-    assertBumped("release plot lock")
 
     mutateEntity(
       EntityMutation(

@@ -36,14 +36,10 @@ import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.web.domain.model.editor.SamplePlotLayers
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
@@ -99,7 +95,7 @@ class WizardStepRulesTest {
     val source = SurveyWizardRules.defaultMapFeatureSource(purposes)
 
     assertEquals(
-      source to SurveyWizardRules.defaultCollectionMode(purposes, source),
+      source to SurveyWizardRules.defaultCollectionMode(purposes),
       SurveyWizardRules.sourceAndModeFor(
         purposes,
         isOverridden = false,
@@ -213,54 +209,12 @@ class WizardStepRulesTest {
   }
 
   @Test
-  fun layerEdits_setTheSubPlotMode_andClearALayerForImportedFeatures() {
-    val (withPlots, key) = SamplePlotLayers.newLayer(draft)
-    val plots = withPlots.datasets.first { it.key == key }
-    val mode = SubPlotMode.entries.first { it != SampleDesignConfig().subPlot }
+  fun layerEdits_clearALayerForImportedFeatures() {
     val filled = draft.datasets.first { it.rows.isNotEmpty() }
 
-    assertEquals(mode, WizardDraftEdits.withSubPlotMode(plots, mode).generator?.subPlot)
-    assertEquals(filled, WizardDraftEdits.withSubPlotMode(filled, mode))
-    val target = WizardDraftEdits.asImportTarget(plots.copy(rows = filled.rows))
-    assertNull(target.generator)
+    val target = WizardDraftEdits.asImportTarget(filled)
     assertTrue(target.rows.isEmpty())
-    assertEquals(plots.properties, target.properties)
-  }
-
-  @Test
-  fun configureDraft_carriesPlotReviewOver() {
-    val configure = ConfigureWizardSurveyDraftUseCase()
-    val (withPlots, key) = SamplePlotLayers.newLayer(draft.copy(datasets = emptyList()))
-    val options = PlotReviewWorkflow.setup(withPlots, key).options.copy(fieldValidation = true)
-    val deskFormKey = withPlots.forms.first().key
-    val reviewed = PlotReviewWorkflow.apply(withPlots, key, options, deskFormKey = deskFormKey)
-
-    assertNull(configure.activePlotReview(withPlots))
-    assertNull(configure.activePlotReview(draft.copy(datasets = emptyList())))
-    val active = assertNotNull(configure.activePlotReview(reviewed))
-    assertEquals(key, active.first)
-    assertTrue(active.second.fieldValidation)
-    val removed = configure.withoutPlotReview(reviewed, key, SurveyCollectionMode.BOTH)
-    assertNull(configure.activePlotReview(removed))
-    // The Form the review adopted stays, available as the collection mode has it.
-    val deskKey = PlotReviewWorkflow.setup(reviewed, key).deskFormKey
-    val mode = SurveyCollectionMode.BOTH
-    assertEquals(
-      PlotReviewWorkflow.remove(reviewed, key).let { plain ->
-        plain.copy(
-          forms =
-            plain.forms.map {
-              if (it.key != deskKey) it
-              else it.copy(form = it.form.copy(availability = mode.formAvailability))
-            }
-        )
-      },
-      removed,
-    )
-    assertEquals(
-      PlotReviewWorkflow.remove(withPlots, key),
-      configure.withoutPlotReview(withPlots, key, SurveyCollectionMode.BOTH),
-    )
+    assertEquals(filled.properties, target.properties)
   }
 
   @Test

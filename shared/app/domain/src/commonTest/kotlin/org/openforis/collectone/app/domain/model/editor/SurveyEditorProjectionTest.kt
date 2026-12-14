@@ -19,11 +19,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.FormAvailability
-import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
-import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
-import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
@@ -76,140 +73,6 @@ class SurveyEditorProjectionTest {
     assertFalse(item.requiresEntity)
     assertFalse(item.hasEntitySelectQuestion)
   }
-
-  @Test
-  fun samplePlotRowsProjectToDeterministicUuidsAndRoundTripPlotIds() {
-    val surveyId = "00000099-56d7-5c1d-9457-7457267120a3"
-    val sampleLayer = samplePlotDataset()
-    val draft = SurveyEditorDraft.blank(surveyId).copy(datasets = listOf(sampleLayer))
-
-    val projected =
-      SurveyEditorProjection.project(
-        draft = draft,
-        previous = SurveyEditorDraft.blank(surveyId),
-        surveyId = surveyId,
-        forms = emptyList(),
-        mapLayers = emptyList(),
-        entities = emptyList(),
-      )
-
-    assertEquals(2, projected.entities.size)
-    assertTrue(projected.entities.all { RecordIds.isUuid(it.id) }, "${projected.entities}")
-    assertTrue(projected.entities.all { it.isGenerated }, "${projected.entities}")
-    assertEquals(
-      sampleLayer.generator?.toSampleDesign(),
-      projected.mapLayers.single().sampleDesign,
-    )
-    assertEquals(listOf("P001", "P002"), projected.entities.map { it.label })
-    assertEquals(
-      listOf(
-        AgStackGeoId.computeCandidate(GeometryProtos.point(-1.29, 36.82)),
-        AgStackGeoId.computeCandidate(GeometryProtos.point(-1.30, 36.83)),
-      ),
-      projected.entities.map { it.geoId },
-    )
-    assertEquals(
-      listOf("P001", "P002"),
-      projected.entities.map { it.properties[SamplePlotProperties.PLOT_ID] },
-    )
-
-    val refreshedDataset =
-      SurveyEditorDerivation.refresh(
-          draft = draft,
-          surveyId = surveyId,
-          mapLayers = projected.mapLayers,
-          entities = projected.entities,
-        )
-        .datasets
-        .single()
-    assertEquals(SamplePlotProperties.schema, refreshedDataset.properties)
-    assertEquals(listOf("d1-P001", "d1-P002"), refreshedDataset.rows.map { it.key })
-    assertEquals(
-      listOf("P001", "P002"),
-      refreshedDataset.rows.map { it.values[SamplePlotProperties.PLOT_ID] },
-    )
-    assertEquals(emptyList(), EntityDatasetValidator.validate(refreshedDataset, emptyList()))
-
-    // Deriving directly from runtime entities of a generated sample plots layer preserves plot_id
-    // as the key property without injecting a blank required "id" column.
-    val derivedDataset =
-      SurveyEditorDerivation.deriveDataset(projected.mapLayers.single(), projected.entities)
-    assertEquals(SamplePlotProperties.PLOT_ID, derivedDataset.keyProperty)
-    assertEquals(SamplePlotProperties.PLOT_ID, derivedDataset.labelProperty)
-    assertEquals(SamplePlotProperties.schema, derivedDataset.properties)
-    assertEquals(
-      listOf("P001", "P002"),
-      derivedDataset.rows.map { it.values[SamplePlotProperties.PLOT_ID] },
-    )
-    assertEquals(emptyList(), EntityDatasetValidator.validate(derivedDataset, emptyList()))
-
-    // Previously saved drafts polluted with derived "id"/"label" columns are healed on refresh.
-    val healedDataset =
-      SurveyEditorDerivation.refresh(
-          draft = pollutedSamplePlotDraft(draft, sampleLayer),
-          surveyId = surveyId,
-          mapLayers = projected.mapLayers,
-          entities = projected.entities,
-        )
-        .datasets
-        .single()
-    assertEquals(SamplePlotProperties.PLOT_ID, healedDataset.keyProperty)
-    assertEquals(SamplePlotProperties.schema, healedDataset.properties)
-    assertEquals(emptyList(), EntityDatasetValidator.validate(healedDataset, emptyList()))
-  }
-
-  private fun samplePlotDataset(): EntityDataset =
-    EntityDataset(
-      key = "d1",
-      kind = DatasetKind.MAP_LAYER,
-      id = "sample_plots",
-      displayName = "Sample plots",
-      keyProperty = SamplePlotProperties.PLOT_ID,
-      labelProperty = SamplePlotProperties.PLOT_ID,
-      properties = SamplePlotProperties.schema,
-      rows =
-        listOf(
-          EntityRow(
-            key = "d1-P001",
-            values =
-              mapOf(
-                SamplePlotProperties.PLOT_ID to "P001",
-                SamplePlotProperties.STRATUM to "1",
-                SamplePlotProperties.SAMPLE_ORDER to "1",
-              ),
-            geometry = listOf(LatLng(-1.29, 36.82)),
-          ),
-          EntityRow(
-            key = "d1-P002",
-            values =
-              mapOf(
-                SamplePlotProperties.PLOT_ID to "P002",
-                SamplePlotProperties.STRATUM to "1",
-                SamplePlotProperties.SAMPLE_ORDER to "2",
-              ),
-            geometry = listOf(LatLng(-1.30, 36.83)),
-          ),
-        ),
-      generator = SampleDesignConfig(),
-    )
-
-  private fun pollutedSamplePlotDraft(
-    draft: SurveyEditorDraft,
-    sampleLayer: EntityDataset,
-  ): SurveyEditorDraft =
-    draft.copy(
-      datasets =
-        listOf(
-          sampleLayer.copy(
-            properties =
-              listOf(
-                EntityProperty("id", "ID", PropertyType.TEXT, required = true),
-                EntityProperty("label", "Label", PropertyType.TEXT),
-                EntityProperty("plot_id", "plot_id", PropertyType.TEXT),
-              )
-          )
-        )
-    )
 
   @Test
   fun editingRowGeometry_recomputesAgStackGeoId_whileUnchangedGeometryPreservesFallbackGeoId() {

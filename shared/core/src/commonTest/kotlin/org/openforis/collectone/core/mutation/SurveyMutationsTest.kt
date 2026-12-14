@@ -15,7 +15,6 @@ package org.openforis.collectone.core.mutation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.forms.ChoiceItem
 import org.openforis.collectone.proto.forms.ControlDef
@@ -33,11 +32,9 @@ import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.DataTableRow
 import org.openforis.collectone.proto.survey.EntityDatasetDef
-import org.openforis.collectone.proto.survey.ImportProvenance
 import org.openforis.collectone.proto.survey.QuotaLimits
 import org.openforis.collectone.proto.survey.QuotaTier
 import org.openforis.collectone.proto.survey.Role
-import org.openforis.collectone.proto.survey.SamplingDesign
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 
@@ -100,36 +97,6 @@ class SurveyMutationsTest {
     assertEquals(mapOf("species" to "oak", "dbh" to "12"), r1.values)
     assertEquals(geometry, r1.geometry)
     assertEquals(2, r1.sort_order)
-  }
-
-  @Test
-  fun datasetUpsert_samplingAndImportReplaceEachOther() {
-    val imported =
-      SurveyDef(entity_datasets = listOf(EntityDatasetDef(id = "plots"))).let {
-        SurveyMutations.apply(
-          it,
-          upsert =
-            SurveyDef(
-              entity_datasets =
-                listOf(
-                  EntityDatasetDef(id = "plots", imported = ImportProvenance(file_name = "a.kml"))
-                )
-            ),
-        )
-      }
-
-    val sampled =
-      SurveyMutations.apply(
-        imported,
-        upsert =
-          SurveyDef(
-            entity_datasets = listOf(EntityDatasetDef(id = "plots", sampling = SamplingDesign()))
-          ),
-      )
-
-    val dataset = sampled.entity_datasets.single()
-    assertEquals(SamplingDesign(), dataset.sampling)
-    assertNull(dataset.imported)
   }
 
   @Test

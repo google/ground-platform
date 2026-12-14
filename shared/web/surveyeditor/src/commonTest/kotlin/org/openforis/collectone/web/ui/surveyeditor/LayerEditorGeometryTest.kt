@@ -26,24 +26,15 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnit
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.formatFixed
-import org.openforis.collectone.app.domain.model.editor.toGeoCoord
-import org.openforis.collectone.app.domain.model.editor.toLatLng
-import org.openforis.collectone.core.sampling.PlotGeometry
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.map.MapContent
 import org.openforis.collectone.map.MapLayer
-import org.openforis.collectone.map.StyleValue
 import org.openforis.collectone.web.ui.surveyeditor.area.surveyAreaThumbnailContent
-import org.openforis.collectone.web.ui.surveyeditor.layermap.DEFAULT_SAMPLE_SIZE_M
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_CENTROIDS_SOURCE
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_SELECTED
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_SOURCE
@@ -52,10 +43,7 @@ import org.openforis.collectone.web.ui.surveyeditor.layermap.ScreenPoint
 import org.openforis.collectone.web.ui.surveyeditor.layermap.hitTestFeature
 import org.openforis.collectone.web.ui.surveyeditor.layermap.layerEditorContent
 import org.openforis.collectone.web.ui.surveyeditor.layermap.midpoints
-import org.openforis.collectone.web.ui.surveyeditor.layermap.samplePointSizeM
-import org.openforis.collectone.web.ui.surveyeditor.layermap.selectedPlotSamples
 import org.openforis.collectone.web.ui.surveyeditor.layermap.toMapGeometry
-import org.openforis.collectone.web.ui.surveyeditor.layermap.withSamplePointsOverlay
 
 class LayerEditorGeometryTest {
   private val w = 800.0
@@ -217,64 +205,5 @@ class LayerEditorGeometryTest {
     val key = state.addRow(parcels.key, geometry = drawn)
     val row = state.ui.datasets.first { it.key == parcels.key }.rows.first { it.key == key }
     assertEquals(drawn, row.geometry)
-  }
-
-  @Test
-  fun samplePointsOverlay_drawsHollowSquareBoxesSizedOnTheGround() {
-    val samples = listOf(LatLng(-0.42, 36.95), LatLng(-0.421, 36.951))
-    val content = withSamplePointsOverlay(MapContent(), samples, Color.Red, sizeM = 3.0)
-
-    // Outlines only (no fill), so the imagery inside each box stays visible.
-    assertTrue(content.layers.none { it is MapLayer.Fill || it is MapLayer.Circle })
-    val outlines = content.layers.filterIsInstance<MapLayer.Line>()
-    assertEquals(2, outlines.size)
-    assertEquals(StyleValue.Constant(Color.Red), outlines.last().color)
-
-    // Each sample is a 4-corner square matching PlotGeometry.subPlotBox (shared with KML export),
-    // so it scales with the map instead of keeping a fixed size on screen.
-    val features = content.sources.single().features
-    assertEquals(samples.size, features.size)
-    val ring = assertIs<Geometry.Polygon>(features.first().geometry).rings.single()
-    val expected =
-      PlotGeometry.subPlotBox(samples.first().toGeoCoord(), 3.0).dropLast(1).map { it.toLatLng() }
-    assertEquals(4, ring.size)
-    assertEquals(expected, ring)
-  }
-
-  @Test
-  fun samplePointSize_followsPlotSizeAndStaysClearOfNeighbors() {
-    val design = SampleDesignConfig(plotSizeM = 40.0, subPlot = SubPlotMode.CENTER)
-    assertEquals(4.0, samplePointSizeM(design))
-    // A tight grid keeps boxes at most half the spacing, so neighbors never touch.
-    assertEquals(
-      2.0,
-      samplePointSizeM(design.copy(subPlot = SubPlotMode.GRID, subPlotSpacingM = 4.0)),
-    )
-    assertEquals(DEFAULT_SAMPLE_SIZE_M, samplePointSizeM(design.copy(plotSizeM = Double.NaN)))
-  }
-
-  @Test
-  fun samplePointsOverlay_noSamples_returnsContentUnchanged() {
-    val content = MapContent()
-    assertEquals(content, withSamplePointsOverlay(content, emptyList(), Color.Red))
-  }
-
-  @Test
-  fun selectedPlotSamples_onlyReturnsTheSelectedPlotsSamples() {
-    val base = SurveyEditorSamples.shadePlots()
-    val plots =
-      base.copy(
-        rows =
-          base.rows.mapIndexed { i, row ->
-            row.copy(
-              values = row.values + (SamplePlotProperties.SAMPLES to "$i.0 1.0 0 0;$i.0 2.0 0 0")
-            )
-          }
-      )
-    val second = plots.rows[1].key
-
-    assertEquals(listOf(LatLng(1.0, 1.0), LatLng(1.0, 2.0)), selectedPlotSamples(plots, second))
-    assertTrue(selectedPlotSamples(plots, null).isEmpty(), "no plot selected")
-    assertTrue(selectedPlotSamples(plots, "missing").isEmpty(), "selected plot no longer exists")
   }
 }

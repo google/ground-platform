@@ -138,8 +138,6 @@
   <string name="wizard_map_features_source_title">Vipengele vya ramani vinaundwa vipi?</string>
   <string name="wizard_source_field_freeform">Wakusanyaji data huongeza vipengele vya ramani uwandani</string>
   <string name="wizard_source_field_freeform_description">Wakusanyaji hunasa nukta au poligoni mpya papo hapo wakati wa ziara za uwandani.</string>
-  <string name="wizard_source_sample_plots">Zalisha viwanja vya sampuli</string>
-  <string name="wizard_source_sample_plots_description">Unda viwanja vya sampuli vya kimfumo au vya nasibu (na gridi za viwanja vidogo) ndani ya eneo la utafiti.</string>
   <string name="wizard_source_import_file">Leta vipengele vya ramani (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">Pakia mipaka ya viwanja, vipande vya ardhi, au nukta zilizobainishwa awali kutoka kwenye faili.</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -157,8 +155,6 @@
   <string name="wizard_freeform_example_preview_note">Ramani inaonyesha mifano ya %1$s (iliyochorwa kwa mistari ya nukta) ili kuonyesha kile wakusanyaji watakachoongeza uwanjani. Mifano hii ni ya mwonekano wa awali pekee na haitahifadhiwa kwenye utafiti wako.</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">Mfano %1$d</string>
-  <string name="wizard_sample_design_title">Muundo wa kitakwimu wa sampuli na nukta za viwanja vidogo</string>
-  <string name="wizard_sample_design_supporting">Weka viwanja vya gridi ya kimfumo, nasibu rahisi, au nasibu ya matabaka, umbo la kiwanja (Nukta, Mraba, Duara), na gridi za ndani za nukta za sampuli za viwanja vidogo.</string>
   <string name="wizard_import_features_title">Leta vipengele vya ramani kutoka GeoJSON au KML</string>
   <string name="wizard_import_features_supporting">Pakia mipaka ya mashamba iliyopo, viwanja vya ufuatiliaji, au maeneo ya kuvutia. Sifa zilizo kwenye faili zitakuwa sifa za Tabaka la ramani.</string>
   <string name="wizard_import_features_choose_file">Chagua faili ya GeoJSON au KML</string>

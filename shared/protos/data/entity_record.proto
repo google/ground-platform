@@ -25,14 +25,6 @@ import "shared/protos/forms/types.proto";
 
 option java_package = "org.openforis.collectone.proto.data";
 
-// Active 5-minute plot lease acquired by a desk interpreter in the Web Console.
-message PlotLock {
-  string entity_id = 1;
-  string locked_by_user_id = 2;
-  google.protobuf.Timestamp locked_at = 3;
-  google.protobuf.Timestamp expires_at = 4;
-}
-
 // Multi-interpreter consensus and QA/QC rollup summary for an entity/plot.
 message QualityRollup {
   int32 completed_reviews = 1;
@@ -63,8 +55,8 @@ message EntityRecord {
   string dataset_id = 2;
 
   // Version of the record, incremented on every write to the entity,
-  // including deletes and plot lock changes. Clients keep the copy with the
-  // higher revision; `EntityMutation.base_revision` refers to it.
+  // including deletes. Clients keep the copy with the higher revision;
+  // `EntityMutation.base_revision` refers to it.
   int64 revision = 3;
 
   // Human-readable entity label.
@@ -106,8 +98,9 @@ message EntityRecord {
   // (`docs/technical/sync-engine.md`, "Sync Tokens").
   google.protobuf.Timestamp commit_timestamp = 14;
 
-  // Active 5-minute CEO desk interpretation lease, if currently locked.
-  PlotLock active_lock = 15;
+  // Active plot lease for desk interpretation (held out of the MVP).
+  reserved 15;
+  reserved "active_lock";
 
   // Multi-interpreter consensus and QA/QC rollup summary.
   QualityRollup quality_rollup = 16;

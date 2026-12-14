@@ -38,7 +38,6 @@ class ProtoOrganizationMapperRoundTripTest {
       maxSurveysPerUser = 7,
       maxAdhocEntitiesPerUser = 8,
       maxSubmissionsPerEntityPerUser = 9,
-      maxGeneratedEntities = 10,
       maxAreaVertices = 11,
     )
 

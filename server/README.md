@@ -36,8 +36,7 @@ console and the mobile apps sync from it as described in
 -   **Services and store.** One class per gRPC service in
     [`service/`](src/main/kotlin/org/openforis/collectone/server/service/) (`SurveyServiceImpl`,
     `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl`;
-    `DataServiceImpl` hands plot locks to `PlotLocks` and
-    the reporting RPCs to `DataReports`), composed by
+    `DataServiceImpl` hands the reporting RPCs to `DataReports`), composed by
     [`CollectOneBackend`](src/main/kotlin/org/openforis/collectone/server/service/CollectOneBackend.kt),
     implements the RPCs' rules on top of a
     [`CollectOneStore`](src/main/kotlin/org/openforis/collectone/server/data/CollectOneStore.kt),
@@ -200,7 +199,7 @@ unset or blank, and says which values it accepts.
     Otherwise calls name a user with the `x-dev-user-id`, `x-dev-user-email`,
     and optional `x-dev-user-name` headers (the email counts as verified), or
     run as the sample organizer, Maya Lin (`uid-maya-lin`), keeping request
-    fields such as `AcquirePlotLockRequest.user_id`, so clients with fake
+    fields such as `AcceptSurveyInviteRequest.user_id`, so clients with fake
     sign-in keep working.
 -   **`firebase`.** Calls must send a Firebase Authentication ID token for the
     project in `FIREBASE_PROJECT_ID` (required in `firebase` mode and when

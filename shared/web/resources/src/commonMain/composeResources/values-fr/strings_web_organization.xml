@@ -231,7 +231,6 @@
   <string name="org_limit_questions_per_form">Questions max. / formulaire</string>
   <string name="org_limit_photo_questions_per_form">Questions photo max. / formulaire</string>
   <string name="org_limit_predefined_entities">Entités prédéfinies max.</string>
-  <string name="org_limit_sample_plots">Placettes d’échantillonnage max.</string>
   <string name="org_limit_boundary_vertices">Sommets de limite max.</string>
   <string name="org_limit_acl_collaborators">Collaborateurs ACL max.</string>
   <string name="org_limits_collector_title">Limites des collecteurs et soumissions</string>
@@ -269,7 +268,6 @@
   <!-- %1$d: number of predefined map features. -->
   <string name="org_count_predefined">Prédéfinies : %1$d</string>
   <!-- %1$d: number of generated map features (sample plots). -->
-  <string name="org_count_generated">Générées : %1$d</string>
   <!-- A collector's activity. %1$d: number of surveys. -->
   <plurals name="org_count_active_in_surveys">
     <item quantity="one">Actif dans %1$d enquête</item>

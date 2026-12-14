@@ -55,7 +55,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.ui.text.labelRes
@@ -108,12 +107,11 @@ internal fun LazyListScope.datasetPropertiesTableItems(
     }
   }
   itemsIndexed(dataset.properties, key = { index, _ -> "property-$index" }) { index, property ->
-    val reserved = dataset.isGenerated && property.name in SamplePlotProperties.all
     CompactDeclaredPropertyRow(
       property = property,
-      readOnly = dataset.isLinkedToForm || reserved || uiState.isReadOnly,
+      readOnly = dataset.isLinkedToForm || uiState.isReadOnly,
       showActionsColumn = hasEditableRows,
-      canRemove = hasEditableRows && !reserved && dataset.properties.size > 1,
+      canRemove = hasEditableRows && dataset.properties.size > 1,
       onChange = { actions.updateProperty(key, index, it) },
       onRemove = { actions.removeProperty(key, index) },
     )

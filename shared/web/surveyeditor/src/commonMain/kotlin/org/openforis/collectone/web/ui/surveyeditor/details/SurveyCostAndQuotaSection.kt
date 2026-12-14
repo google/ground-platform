@@ -51,10 +51,8 @@ import org.openforis.collectone.web.resources.surveyeditor_details_cost_max_form
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_max_photo_questions_per_form
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_max_predefined_entities
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_max_questions_per_form
-import org.openforis.collectone.web.resources.surveyeditor_details_cost_max_sample_plots
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_predefined
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_questions
-import org.openforis.collectone.web.resources.surveyeditor_details_cost_sample_plots
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_tier_basic
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_tier_inherit
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_tier_override
@@ -70,8 +68,7 @@ internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyD
   val limits = details.quotaLimits
   var expanded by remember { mutableStateOf(false) }
 
-  val predefinedEntitiesCount = uiState.datasets.filter { !it.isGenerated }.sumOf { it.rows.size }
-  val generatedEntitiesCount = uiState.datasets.filter { it.isGenerated }.sumOf { it.rows.size }
+  val predefinedEntitiesCount = uiState.datasets.sumOf { it.rows.size }
   val formCount = uiState.forms.size
   val questionCount = uiState.forms.sumOf { it.form.questions.size }
 
@@ -102,11 +99,6 @@ internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyD
                 Res.plurals.surveyeditor_details_cost_predefined,
                 predefinedEntitiesCount,
                 predefinedEntitiesCount,
-              ),
-              pluralStringResource(
-                Res.plurals.surveyeditor_details_cost_sample_plots,
-                generatedEntitiesCount,
-                generatedEntitiesCount,
               ),
             )
             .joinToString(" · "),
@@ -224,27 +216,20 @@ private fun CustomQuotaLimitsFields(
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       QuotaIntField(
-        value = limits.maxGeneratedEntities,
-        label = stringResource(Res.string.surveyeditor_details_cost_max_sample_plots),
-        enabled = !isReadOnly,
-        onValueChange = { v -> onUpdateLimits { it.copy(maxGeneratedEntities = v) } },
-        modifier = Modifier.weight(1f),
-      )
-      QuotaIntField(
         value = limits.maxAreaVertices,
         label = stringResource(Res.string.surveyeditor_details_cost_max_area_vertices),
         enabled = !isReadOnly,
         onValueChange = { v -> onUpdateLimits { it.copy(maxAreaVertices = v) } },
         modifier = Modifier.weight(1f),
       )
+      QuotaIntField(
+        value = limits.maxAclUsers,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_acl_collaborators),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxAclUsers = v) } },
+        modifier = Modifier.weight(1f),
+      )
     }
-    QuotaIntField(
-      value = limits.maxAclUsers,
-      label = stringResource(Res.string.surveyeditor_details_cost_max_acl_collaborators),
-      enabled = !isReadOnly,
-      onValueChange = { v -> onUpdateLimits { it.copy(maxAclUsers = v) } },
-      modifier = Modifier.fillMaxWidth(),
-    )
   }
 }
 

@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.web.domain.model.GroupedTableColumn
@@ -52,8 +51,7 @@ internal fun rememberDatasetColumnGroupState(
         isGroupable = { col ->
           col.property.name != dataset.keyProperty &&
             col.property.name != dataset.labelProperty &&
-            col.property.name != SurveyEditorDerivation.ID_PROPERTY &&
-            col.property.name !in SamplePlotProperties.all
+            col.property.name != SurveyEditorDerivation.ID_PROPERTY
         },
       )
     }

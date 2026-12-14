@@ -31,19 +31,13 @@ object SurveyDraftEditingTransitions {
   fun commitEdit(
     session: SurveyDraftEditingSession,
     active: ActiveSurveyDraft,
-    applySuggestedGridSpacing: Boolean,
     transform: (SurveyDraftEdit) -> SurveyDraftEdit,
   ): SurveyDraftEditingSession {
     if (session.isReadOnly(active)) return session
     val before = session.draft(active)
     val openedBefore = session.opened(active)
     val edit = transform(SurveyDraftEdit(before, session.section, session.notice))
-    val after =
-      if (applySuggestedGridSpacing && edit.draft != before) {
-        SuggestedGridSpacing.applyTo(before, edit.draft)
-      } else {
-        edit.draft
-      }
+    val after = edit.draft
     if (after == before && edit.section == session.section && edit.notice == session.notice) {
       return session
     }
@@ -65,11 +59,10 @@ object SurveyDraftEditingTransitions {
     session: SurveyDraftEditingSession,
     active: ActiveSurveyDraft,
     datasetKey: String,
-    applySuggestedGridSpacing: Boolean,
     transform: (SurveyDraftEdit) -> SurveyDraftEdit,
   ): SurveyDraftEditingSession {
     val before = session.draft(active)
-    val edited = commitEdit(session, active, applySuggestedGridSpacing, transform)
+    val edited = commitEdit(session, active, transform)
     if (edited === session) return session
     val after = edited.draft(active)
     val mutation = SurveyEditorMutation.between(before, after)
@@ -88,12 +81,11 @@ object SurveyDraftEditingTransitions {
     session: SurveyDraftEditingSession,
     active: ActiveSurveyDraft,
     formKey: String,
-    applySuggestedGridSpacing: Boolean,
     selectAfter: ((EditorForm) -> String?)? = null,
     transform: (SurveyDraftEdit) -> SurveyDraftEdit,
   ): SurveyDraftEditingSession {
     val before = session.draft(active)
-    val edited = commitEdit(session, active, applySuggestedGridSpacing, transform)
+    val edited = commitEdit(session, active, transform)
     if (edited === session) return session
     val after = edited.draft(active)
     val formAfter = after.forms.firstOrNull { it.key == formKey }?.form ?: return edited

@@ -16,7 +16,6 @@ package org.openforis.collectone.core.geo.io
 import kotlin.math.PI
 import kotlin.math.cos
 import org.openforis.collectone.core.geo.GeoCoord
-import org.openforis.collectone.core.sampling.Ring
 
 /**
  * Douglas–Peucker line simplification, for **display only** (thumbnails, previews). Sampling and

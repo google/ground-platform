@@ -14,22 +14,17 @@
 package org.openforis.collectone.web.ui.wizard
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -234,25 +229,26 @@ class CreateSurveyWizardPageTest {
       }
       waitForIdle()
 
-      val sampling = "Generate sample plots"
+      val fieldFreeform = "Data collectors add map features in the field"
       val importing = "Import map features (GeoJSON / KML)"
       // All options are offered until one is chosen.
+      onNodeWithText(fieldFreeform).assertIsDisplayed()
       onNodeWithText(importing).assertIsDisplayed()
       onAllNodesWithText("Change").assertCountEquals(0)
 
-      onNodeWithText(sampling).performClick()
+      onNodeWithText(importing).performClick()
       waitForIdle()
       assertEquals(
-        WizardMapFeatureSource.SAMPLE_PLOTS,
+        WizardMapFeatureSource.IMPORT_FILE,
         wizard.uiState.value.mapFeatures.mapFeatureSource,
       )
-      // Collapsed to the chosen option; the others are gone.
-      onNodeWithText(sampling).assertIsDisplayed()
-      onAllNodesWithText(importing).assertCountEquals(0)
+      // Collapsed to the chosen option; the other is gone.
+      onNodeWithText(importing).assertIsDisplayed()
+      onAllNodesWithText(fieldFreeform).assertCountEquals(0)
 
       onNodeWithText("Change").performClick()
       waitForIdle()
-      onNodeWithText(importing).assertIsDisplayed()
+      onNodeWithText(fieldFreeform).assertIsDisplayed()
     }
 
   @Test
@@ -263,13 +259,13 @@ class CreateSurveyWizardPageTest {
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Map features test")
       wizard.nextStep() // MODE_AND_PURPOSE
-      // LULC training data calls for sample plots.
+      // LULC training data calls for imported map features.
       wizard.togglePurposePack("lulc_training_data")
       wizard.nextStep() // SURVEY_AREA
       state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
       assertEquals(
-        WizardMapFeatureSource.SAMPLE_PLOTS,
+        WizardMapFeatureSource.IMPORT_FILE,
         wizard.uiState.value.mapFeatures.mapFeatureSource,
       )
       assertTrue(wizard.uiState.value.mapFeatures.mapFeatureSourcePreselected)
@@ -287,58 +283,14 @@ class CreateSurveyWizardPageTest {
       }
       waitForIdle()
 
-      val importing = "Import map features (GeoJSON / KML)"
-      onNodeWithText("Generate sample plots").assertIsDisplayed()
+      val fieldFreeform = "Data collectors add map features in the field"
+      onNodeWithText("Import map features (GeoJSON / KML)").assertIsDisplayed()
       onNodeWithText("Preselected for the purpose", substring = true).assertIsDisplayed()
-      onAllNodesWithText(importing).assertCountEquals(0)
+      onAllNodesWithText(fieldFreeform).assertCountEquals(0)
 
       onNodeWithText("Change").performClick()
       waitForIdle()
-      onNodeWithText(importing).assertIsDisplayed()
-    }
-
-  @Test
-  fun mapStaysInViewWhileScrollingTheMapLayerSettings() =
-    runDesktopComposeUiTest(width = 1280, height = 1000) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val wizard = state.createSurveyWizard
-      wizard.updateTitle("Map features test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      wizard.togglePurposePack("lulc_training_data")
-      wizard.nextStep() // SURVEY_AREA
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-      wizard.nextStep() // MAP_FEATURES
-      wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
-
-      setContent {
-        MaterialTheme {
-          ProvideWebSession(state) {
-            CreateSurveyWizardDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      val page =
-        onNode(hasScrollAction() and hasAnyDescendant(hasText("How are map features created?")))
-      val settings =
-        onNode(
-          hasScrollAction() and
-            hasAnyDescendant(hasText("Primary map layer settings")) and
-            !hasAnyDescendant(hasText("How are map features created?"))
-        )
-      // Scroll the page down to the map, then the settings (the sample design is longer than the
-      // map) all the way down with their own scroll.
-      page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
-      settings.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
-      waitForIdle()
-      onNodeWithText("Random seed").assertIsDisplayed()
-      onNodeWithContentDescription("Zoom in").assertIsDisplayed()
+      onNodeWithText(fieldFreeform).assertIsDisplayed()
     }
 
   @Test
@@ -386,66 +338,6 @@ class CreateSurveyWizardPageTest {
         state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == firstWorkingId }
       )
       assertEquals("", state.createSurveyWizard.uiState.value.overview.title)
-    }
-
-  @Test
-  fun sampleDesignPreview_enablesUpdatePreviewButtonAfterChangingDesign() =
-    runDesktopComposeUiTest(width = 1280, height = 1400) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val wizard = state.createSurveyWizard
-      wizard.updateTitle("Sampling preview button test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      wizard.togglePurposePack("lulc_training_data")
-      wizard.nextStep() // SURVEY_AREA (keep default Kenya survey area)
-      wizard.nextStep() // MAP_FEATURES
-      wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
-
-      setContent {
-        MaterialTheme {
-          ProvideWebSession(state) {
-            CreateSurveyWizardDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      val page =
-        onNode(hasScrollAction() and hasAnyDescendant(hasText("How are map features created?")))
-      val settings =
-        onNode(
-          hasScrollAction() and
-            hasAnyDescendant(hasText("Primary map layer settings")) and
-            !hasAnyDescendant(hasText("How are map features created?"))
-        )
-      page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
-      settings.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
-      waitForIdle()
-
-      onNodeWithText("Show preview").assertIsDisplayed().assertIsEnabled().performClick()
-      waitForIdle()
-
-      onNodeWithText("Update preview").assertIsDisplayed().assertIsEnabled()
-
-      // Change sampling design parameters and verify "Update preview" remains enabled and clickable
-      val layerKey = wizard.uiState.value.mapFeatures.primaryMapLayer!!.key
-      state.surveyEditor.updateSampleDesign(layerKey) { it.copy(seed = 42L) }
-      waitForIdle()
-
-      settings.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -10_000f) }
-      waitForIdle()
-      onNodeWithText("Preview is out of date — update preview").assertIsDisplayed()
-      settings.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
-      waitForIdle()
-      onNodeWithText("Update preview").assertIsDisplayed().assertIsEnabled().performClick()
-      waitForIdle()
-
-      onAllNodesWithText("Preview is out of date — update preview").assertCountEquals(0)
-      onNodeWithText("Update preview").assertIsDisplayed().assertIsEnabled()
     }
 
   private val organizationHint = "Running a survey under an organization unlocks"

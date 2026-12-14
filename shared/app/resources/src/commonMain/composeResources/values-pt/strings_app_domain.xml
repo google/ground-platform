@@ -154,27 +154,9 @@
   <string name="domain_geometry_kind_polygon">Polígonos</string>
   <string name="domain_property_type_boolean">Sim / Não</string>
   <!-- Sampling method option for generated sample plots. -->
-  <string name="domain_sample_method_systematic_grid">Grade sistemática</string>
-  <string name="domain_sample_method_systematic_grid_description">Parcelas em uma grade regular com ponto de partida aleatório.</string>
-  <string name="domain_sample_method_simple_random">Aleatória simples</string>
-  <string name="domain_sample_method_simple_random_description">Um número definido de parcelas posicionadas aleatoriamente.</string>
-  <string name="domain_sample_method_stratified_random">Aleatória estratificada</string>
-  <string name="domain_sample_method_stratified_random_description">Parcelas posicionadas aleatoriamente dentro de cada estrato.</string>
-  <string name="domain_sample_method_cluster">Por conglomerados</string>
-  <string name="domain_sample_method_cluster_description">Grupos de parcelas posicionados aleatoriamente.</string>
   <!-- How sample plots are allocated across strata. -->
-  <string name="domain_allocation_mode_equal">Igual</string>
-  <string name="domain_allocation_mode_proportional">Proporcional à área</string>
-  <string name="domain_allocation_mode_custom">Personalizado</string>
   <!-- Shape of a sample plot. -->
-  <string name="domain_plot_shape_option_square">Quadrado</string>
-  <string name="domain_plot_shape_option_circle">Círculo</string>
-  <string name="domain_plot_shape_option_point">Ponto (somente o centro)</string>
   <!-- How sub-plot sample points are placed within a plot. -->
-  <string name="domain_sub_plot_mode_none">Nenhum</string>
-  <string name="domain_sub_plot_mode_center">Um no centro</string>
-  <string name="domain_sub_plot_mode_grid">Grade</string>
-  <string name="domain_sub_plot_mode_random">Aleatório</string>
   <!-- Device to preview a form on. -->
   <string name="domain_form_preview_target_mobile">Celular</string>
   <string name="domain_form_preview_target_web">Web</string>
@@ -236,7 +218,6 @@
   <!-- %1$s: ID of the map layer or data table that was deleted. -->
   <string name="domain_issue_choice_dataset_missing">A camada do mapa ou tabela de dados "%1$s" não existe mais.</string>
   <!-- %1$s: name of a map layer of generated sample plots. -->
-  <string name="domain_issue_choice_dataset_generated">As parcelas amostrais em "%1$s" são geradas e não podem ser adicionadas pelos coletores.</string>
   <!-- %1$s: name of a map layer. -->
   <string name="domain_issue_choice_dataset_no_creation_form_map_layer">"%1$s" não tem formulário para adicionar novos elementos do mapa.</string>
   <!-- %1$s: name of a data table. -->
@@ -387,11 +368,6 @@
     <item quantity="other">A pesquisa tem %1$d elementos predefinidos, ultrapassando o limite de %2$d.</item>
   </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
-  <plurals name="domain_quota_max_generated_entities">
-    <item quantity="one">O desenho amostral gerou %1$d parcela, ultrapassando o limite de %2$d.</item>
-    <item quantity="many">O desenho amostral gerou %1$d parcelas, ultrapassando o limite de %2$d.</item>
-    <item quantity="other">O desenho amostral gerou %1$d parcelas, ultrapassando o limite de %2$d.</item>
-  </plurals>
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
   <plurals name="domain_quota_max_area_vertices">
     <item quantity="one">A área da pesquisa tem %1$d vértice, ultrapassando o limite de %2$d.</item>

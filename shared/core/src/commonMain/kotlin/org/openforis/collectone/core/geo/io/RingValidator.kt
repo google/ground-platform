@@ -18,7 +18,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 import org.openforis.collectone.core.geo.GeoCoord
-import org.openforis.collectone.core.sampling.Ring
 
 /**
  * Checks and normalizes polygon rings read from files.

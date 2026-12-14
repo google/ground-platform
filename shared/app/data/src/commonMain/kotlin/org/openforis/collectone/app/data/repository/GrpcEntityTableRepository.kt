@@ -16,7 +16,6 @@ package org.openforis.collectone.app.data.repository
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
-import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.EntityTableSchema
@@ -91,12 +90,9 @@ class GrpcEntityTableRepository(
     surveyId: String,
     datasetId: String,
   ): List<GeospatialEntityItem> {
-    val (submissionsByEntity, generatedDatasetIds) =
-      store.transaction {
-        val subs = entities(surveyId).associate { it.id to it.submissions }
-        val gen = ProtoSurveyMapper.generatedDatasetIds(surveyBase(surveyId)?.saved)
-        subs to gen
-      }
+    val submissionsByEntity = store.transaction {
+      entities(surveyId).associate { it.id to it.submissions }
+    }
     val all = mutableListOf<GeospatialEntityItem>()
     var pageToken = ""
     while (true) {
@@ -114,7 +110,6 @@ class GrpcEntityTableRepository(
           ProtoRecordMapper.entityFromProto(
             proto = proto,
             submissions = submissionsByEntity[proto.entity_id].orEmpty(),
-            isGenerated = proto.dataset_id in generatedDatasetIds,
           )
       }
       if (response.next_page_token.isEmpty()) break

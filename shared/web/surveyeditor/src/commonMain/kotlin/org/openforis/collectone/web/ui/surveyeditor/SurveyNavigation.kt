@@ -100,7 +100,6 @@ internal fun SurveyNavigation(
   navigationActions: SurveyNavigationActions,
   formCatalogActions: FormCatalogActions,
   datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
   modifier: Modifier = Modifier,
 ) {
   var showAddForm by remember { mutableStateOf(false) }
@@ -151,7 +150,6 @@ internal fun SurveyNavigation(
         navigationActions = navigationActions,
         formCatalogActions = formCatalogActions,
         datasetActions = datasetActions,
-        samplePlotActions = samplePlotActions,
         kind = DatasetKind.MAP_LAYER,
         datasets = uiState.mapLayers,
         icon = Icons.Outlined.Layers,
@@ -161,7 +159,6 @@ internal fun SurveyNavigation(
         navigationActions = navigationActions,
         formCatalogActions = formCatalogActions,
         datasetActions = datasetActions,
-        samplePlotActions = samplePlotActions,
         kind = DatasetKind.DATA_TABLE,
         datasets = uiState.dataTables,
         icon = Icons.AutoMirrored.Outlined.List,
@@ -204,7 +201,6 @@ private fun DatasetNavGroup(
   navigationActions: SurveyNavigationActions,
   formCatalogActions: FormCatalogActions,
   datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
   kind: DatasetKind,
   datasets: List<EntityDataset>,
   icon: ImageVector,
@@ -213,10 +209,8 @@ private fun DatasetNavGroup(
   var showAddDataTable by remember { mutableStateOf(false) }
   if (showAddMapLayer) {
     AddMapLayerDialog(
-      uiState = uiState.toDatasetsUiState(),
       library = uiState.context.library,
       datasetActions = datasetActions,
-      samplePlotActions = samplePlotActions,
       formCatalogActions = formCatalogActions,
       onDismiss = { showAddMapLayer = false },
       offerTemplates = true,

@@ -152,7 +152,6 @@ class CreateSurveyWizardImportAndAreaTest {
     assertEquals(listOf("Ground", "Collect Earth Online"), SurveyCollectionMode.BOTH.tags)
 
     assertEquals(listOf("Ground"), WizardMapFeatureSource.FIELD_FREEFORM.tags)
-    assertEquals(listOf("Collect Earth Online"), WizardMapFeatureSource.SAMPLE_PLOTS.tags)
     assertTrue(WizardMapFeatureSource.IMPORT_FILE.tags.isEmpty())
   }
 
@@ -177,43 +176,5 @@ class CreateSurveyWizardImportAndAreaTest {
       state.viewModels.dashboardSurveys.uiState.value.surveys.map { it.id }.toSet(),
     )
     assertEquals(NavigationRequest.Back(fallback = SurveysRoute), navigation.requests.single())
-  }
-
-  @Test
-  fun samplePlots_deferredUntilPreviewClickedOrWizardSaved() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val wizard = state.createSurveyWizard
-    val workingId = wizard.uiState.value.progress.workingSurveyId
-
-    wizard.updateTitle("Deferred Sample Plots Survey")
-    wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.selectCollectionMode(SurveyCollectionMode.VISUAL_CLASSIFICATION)
-    wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
-    wizard.updateOtherPurpose("Canopy interpretation")
-    wizard.nextStep() // SURVEY_AREA
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-    wizard.nextStep() // MAP_FEATURES
-
-    val layerBeforeFinish = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
-    assertTrue(layerBeforeFinish.isGenerated)
-    assertTrue(layerBeforeFinish.rows.isEmpty())
-    assertEquals(null, layerBeforeFinish.generator?.lastRun)
-
-    wizard.nextStep() // FORM_QUESTIONS
-    wizard.nextStep() // ACCESS_AND_SHARING
-    wizard.finishWizard()
-
-    val savedLayer =
-      assertNotNull(
-        state.surveyEditor.uiState.value.datasets.firstOrNull { it.key == layerBeforeFinish.key }
-      )
-    assertTrue(savedLayer.rows.isNotEmpty())
-    assertNotNull(savedLayer.generator?.lastRun)
-    val surveyCard =
-      assertNotNull(
-        state.viewModels.dashboardSurveys.uiState.value.surveys.firstOrNull { it.id == workingId }
-      )
-    assertEquals(savedLayer.rows.size, surveyCard.entityCount)
   }
 }

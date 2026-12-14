@@ -227,7 +227,6 @@
   <string name="org_limit_questions_per_form">คำถามสูงสุด / แบบฟอร์ม</string>
   <string name="org_limit_photo_questions_per_form">คำถามรูปภาพสูงสุด / แบบฟอร์ม</string>
   <string name="org_limit_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
-  <string name="org_limit_sample_plots">แปลงตัวอย่างสูงสุด</string>
   <string name="org_limit_boundary_vertices">จุดยอดขอบเขตสูงสุด</string>
   <string name="org_limit_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
   <string name="org_limits_collector_title">ขีดจำกัดของผู้เก็บข้อมูลและการส่งข้อมูล</string>
@@ -262,7 +261,6 @@
   <!-- %1$d: number of predefined map features. -->
   <string name="org_count_predefined">กำหนดไว้ล่วงหน้า %1$d</string>
   <!-- %1$d: number of generated map features (sample plots). -->
-  <string name="org_count_generated">สร้างอัตโนมัติ %1$d</string>
   <!-- A collector's activity. %1$d: number of surveys. -->
   <plurals name="org_count_active_in_surveys">
     <item quantity="other">ใช้งานอยู่ในแบบสำรวจ %1$d รายการ</item>

@@ -136,8 +136,6 @@
   <string name="wizard_map_features_source_title">តើធាតុផែនទីត្រូវបានបង្កើតដោយរបៀបណា?</string>
   <string name="wizard_source_field_freeform">អ្នកប្រមូលទិន្នន័យបន្ថែមធាតុផែនទីនៅទីវាល</string>
   <string name="wizard_source_field_freeform_description">អ្នកប្រមូលទិន្នន័យកត់ត្រាចំណុច ឬពហុកោណថ្មីនៅនឹងកន្លែង ក្នុងអំឡុងពេលចុះទីវាល។</string>
-  <string name="wizard_source_sample_plots">បង្កើតក្បាលដីសំណាក</string>
-  <string name="wizard_source_sample_plots_description">បង្កើតក្បាលដីសំណាកជាប្រព័ន្ធ ឬចៃដន្យ (និងក្រឡាក្បាលដីរង) នៅក្នុងតំបន់ស្ទង់មតិ។</string>
   <string name="wizard_source_import_file">នាំចូលធាតុផែនទី (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">ផ្ទុកឡើងព្រំដែនក្បាលដី ក្បាលដីធ្លី ឬចំណុចដែលបានកំណត់ជាមុនពីឯកសារ។</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -155,8 +153,6 @@
   <string name="wizard_freeform_example_preview_note">ផែនទីបង្ហាញឧទាហរណ៍ %1$s (គូសដោយបន្ទាត់ដាច់ៗ) ដើម្បីមើលជាមុននូវអ្វីដែលអ្នកប្រមូលទិន្នន័យនឹងបន្ថែមនៅលើទីវាល។ ឧទាហរណ៍ទាំងនេះគ្រាន់តែសម្រាប់មើលជាមុនប៉ុណ្ណោះ ហើយនឹងមិនត្រូវបានរក្សាទុកក្នុងការស្ទង់មតិរបស់អ្នកទេ។</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">ឧទាហរណ៍ %1$d</string>
-  <string name="wizard_sample_design_title">ការរចនាសំណាកស្ថិតិ និងចំណុចក្បាលដីរង</string>
-  <string name="wizard_sample_design_supporting">កំណត់ក្បាលដីតាមក្រឡាជាប្រព័ន្ធ ចៃដន្យសាមញ្ញ ឬចៃដន្យតាមស្រទាប់ រាងក្បាលដី (ចំណុច ការ៉េ រង្វង់) និងក្រឡាចំណុចសំណាកក្បាលដីរងខាងក្នុង។</string>
   <string name="wizard_import_features_title">នាំចូលធាតុផែនទីពី GeoJSON ឬ KML</string>
   <string name="wizard_import_features_supporting">ផ្ទុកឡើងព្រំដែនកសិដ្ឋាន ក្បាលដីតាមដាន ឬចំណុចចំណាប់អារម្មណ៍ដែលមានស្រាប់។ គុណលក្ខណៈក្នុងឯកសារនឹងក្លាយជាលក្ខណៈសម្បត្តិនៃស្រទាប់ផែនទី។</string>
   <string name="wizard_import_features_choose_file">ជ្រើសរើសឯកសារ GeoJSON ឬ KML</string>

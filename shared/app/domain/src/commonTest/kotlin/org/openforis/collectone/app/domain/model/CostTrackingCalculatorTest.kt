@@ -49,7 +49,6 @@ class CostTrackingCalculatorTest {
               listOf(
                 entity("e1"),
                 entity("e2"),
-                entity("e3", isGenerated = true),
                 entity("e4", isFieldCreated = true),
               )
           ),
@@ -58,13 +57,12 @@ class CostTrackingCalculatorTest {
 
     val summary = report.surveys.single()
     assertEquals(2, summary.predefinedEntityCount)
-    assertEquals(1, summary.generatedEntityCount)
     assertEquals(1, summary.adhocEntityCount)
     assertEquals(2, summary.submissionCount)
     assertEquals(1, summary.photoCount)
     assertEquals("Personal Survey", summary.organizationName)
     assertEquals(QuotaTier.BASIC, summary.effectiveQuotaLimits.tier)
-    assertEquals(4, report.totalEntitiesCount)
+    assertEquals(3, report.totalEntitiesCount)
     assertEquals(2, report.totalSubmissionsCount)
     assertEquals(1, report.totalPhotosCount)
   }
@@ -76,7 +74,6 @@ class CostTrackingCalculatorTest {
         maxFormsPerSurvey = 1,
         maxQuestionsPerForm = 3,
         maxPredefinedEntities = 1,
-        maxGeneratedEntities = 1,
         maxAclUsers = 1,
       )
     val report =
@@ -84,16 +81,7 @@ class CostTrackingCalculatorTest {
         organizations = emptyList(),
         surveys = listOf(survey("s1", quotaLimits = limits)),
         formsBySurvey = mapOf("s1" to listOf(form("f1", questions = 4), form("f2", questions = 1))),
-        entitiesBySurvey =
-          mapOf(
-            "s1" to
-              listOf(
-                entity("e1"),
-                entity("e2"),
-                entity("g1", isGenerated = true),
-                entity("g2", isGenerated = true),
-              )
-          ),
+        entitiesBySurvey = mapOf("s1" to listOf(entity("e1"), entity("e2"))),
         aclsBySurvey =
           mapOf("s1" to listOf(collaborator("a@example.org"), collaborator("b@example.org"))),
       )
@@ -103,7 +91,6 @@ class CostTrackingCalculatorTest {
         "Forms limit exceeded (2 > 1)",
         "Questions per form limit exceeded (4 > 3)",
         "Predefined entities limit exceeded (2 > 1)",
-        "Generated entities limit exceeded (2 > 1)",
         "ACL users limit exceeded (2 > 1)",
       ),
       report.surveys.single().violations,
@@ -277,7 +264,6 @@ class CostTrackingCalculatorTest {
 
   private fun entity(
     id: String,
-    isGenerated: Boolean = false,
     isFieldCreated: Boolean = false,
     submissions: List<SubmissionPreviewItem> = emptyList(),
   ) =
@@ -294,7 +280,6 @@ class CostTrackingCalculatorTest {
       colorHex = 0,
       properties = emptyMap(),
       submissions = submissions,
-      isGenerated = isGenerated,
       isFieldCreated = isFieldCreated,
     )
 

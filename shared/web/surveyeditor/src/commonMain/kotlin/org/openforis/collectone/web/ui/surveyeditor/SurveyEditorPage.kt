@@ -63,11 +63,9 @@ data class SurveyEditorMetadataActions(
   val sharing: SharingActions,
 )
 
-/** Actions for editing survey datasets, sample plots, plot reviews, and forms. */
+/** Actions for editing survey datasets and forms. */
 data class SurveyEditorContentActions(
   val dataset: DatasetActions,
-  val samplePlot: SamplePlotActions,
-  val plotReview: PlotReviewActions,
   val formCatalog: FormCatalogActions,
   val formDatasetLink: FormDatasetLinkActions,
 )
@@ -113,8 +111,6 @@ fun SurveyEditorPage(
     contentActions =
       SurveyEditorContentActions(
         dataset = viewModels.datasets,
-        samplePlot = viewModels.datasets,
-        plotReview = viewModels.datasets,
         formCatalog = viewModels.forms,
         formDatasetLink = viewModels.forms,
       ),
@@ -161,8 +157,6 @@ fun SurveyEditorPage(
         uiState = state.datasets,
         library = uiState.context.library,
         datasetActions = contentActions.dataset,
-        samplePlotActions = contentActions.samplePlot,
-        plotReviewActions = contentActions.plotReview,
         formCatalogActions = contentActions.formCatalog,
         formDatasetLinkActions = contentActions.formDatasetLink,
         navigationActions = shellActions.navigation,
@@ -179,7 +173,6 @@ fun SurveyEditorPage(
             navigationActions = shellActions.navigation,
             formCatalogActions = contentActions.formCatalog,
             datasetActions = contentActions.dataset,
-            samplePlotActions = contentActions.samplePlot,
             modifier = Modifier.width(uiState.session.sidePanelWidthDp.dp).fillMaxHeight(),
           )
           SidePanelSeparator(
@@ -247,8 +240,6 @@ private fun SurveyEditorSectionContent(
             uiState = state.datasets,
             dataset = dataset,
             datasetActions = contentActions.dataset,
-            samplePlotActions = contentActions.samplePlot,
-            plotReviewActions = contentActions.plotReview,
             formDatasetLinkActions = contentActions.formDatasetLink,
             navigationActions = shellActions.navigation,
           )

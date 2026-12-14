@@ -42,7 +42,6 @@ import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.map.GeometryType
@@ -188,7 +187,7 @@ class CreateSurveyWizardViewModelUnitTest {
   }
 
   @Test
-  fun startMethods_coverCopyExistingAndSamplePlotsValidation() {
+  fun startMethods_coverCopyExistingAndImport() {
     val f = Fixture()
     val wizard = f.wizard
     wizard.startWizard(kfs)
@@ -202,11 +201,6 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.selectStartMethod(WizardStartMethod.FROM_SCRATCH)
     wizard.selectCollectionMode(SurveyCollectionMode.BOTH)
     wizard.togglePurposePack("lulc_training_data")
-    wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
-    wizard.setPlotFieldValidation(true)
-    assertNotNull(wizard.uiState.value.mapFeatures.plotReview)
-    wizard.updatePlotFieldValidation(PlotReviewOptions())
-    wizard.setPlotFieldValidation(false)
 
     val geoJson =
       """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"id":"P1"},"geometry":{"type":"Point","coordinates":[36.8,-1.2]}}]}"""

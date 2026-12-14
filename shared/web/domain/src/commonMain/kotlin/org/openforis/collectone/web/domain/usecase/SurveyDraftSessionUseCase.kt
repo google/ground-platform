@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.domain.usecase
 
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
@@ -25,7 +24,6 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
  */
 class SurveyDraftSessionUseCase(
   private val draftEditing: SurveyDraftEditingRepository,
-  private val sampleGenerator: DraftSamplePlotGenerator,
   private val saveSurveyDraft: SaveSurveyDraftUseCase,
 ) {
   /**
@@ -49,12 +47,10 @@ class SurveyDraftSessionUseCase(
   }
 
   /**
-   * Starts a new editing session of the active survey without discarding its stored working copy,
-   * and forgets the cached sample design fingerprints.
+   * Starts a new editing session of the active survey without discarding its stored working copy.
    */
   fun reset() {
     start(surveyId = draftEditing.activeSurvey.value.surveyId)
-    sampleGenerator.resetInputHashes()
   }
 
   /**
@@ -67,13 +63,7 @@ class SurveyDraftSessionUseCase(
     initialDraft: SurveyEditorDraft,
     opened: SurveyEditorDraft = initialDraft,
   ) {
-    val withSuggestedSpacing = SuggestedGridSpacing.applyTo(initialDraft, initialDraft)
-    start(
-      surveyId = surveyId,
-      opened = if (opened === initialDraft) withSuggestedSpacing else opened,
-      draft = withSuggestedSpacing,
-    )
-    sampleGenerator.resetInputHashes()
+    start(surveyId = surveyId, opened = opened, draft = initialDraft)
   }
 
   /** Saves the working draft now; `null` if there is no survey to save it to. */
@@ -101,7 +91,6 @@ class SurveyDraftSessionUseCase(
       draftEditing.session.value.surveyId == surveyId &&
         draftEditing.activeSurvey.value.surveyId == surveyId
     try {
-      if (isSameSession()) sampleGenerator.generatePending()
       val toSave =
         if (isSameSession() && draftEditing.session.value.draft != null) draftEditing.draft
         else snapshot
@@ -119,7 +108,6 @@ class SurveyDraftSessionUseCase(
               opened = null,
               isPromptingWorkingCopy = false,
               isSaving = false,
-              generationErrors = emptyMap(),
               notice = null,
               datasetUndoRedo = emptyMap(),
             )
@@ -153,7 +141,6 @@ class SurveyDraftSessionUseCase(
           draft = null,
           opened = null,
           isPromptingWorkingCopy = false,
-          generationErrors = emptyMap(),
           notice = null,
           datasetUndoRedo = emptyMap(),
           section = if (stillExists) current else SurveyEditorSection.Details,

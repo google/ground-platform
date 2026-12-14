@@ -22,14 +22,11 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.app.ui.map.AppPin
 import org.openforis.collectone.app.ui.map.EntityGeometry
-import org.openforis.collectone.app.ui.map.EntitySubPlots
 import org.openforis.collectone.app.ui.map.SurveyMapIds
 import org.openforis.collectone.app.ui.map.SurveyMapScene
 import org.openforis.collectone.app.ui.map.SurveyMarker
-import org.openforis.collectone.core.sampling.SampleDesign
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapFeature
 import org.openforis.collectone.map.MapIcon
 import org.openforis.collectone.map.MapMarker
@@ -92,8 +89,6 @@ internal object SurveyMapEntityFeatures {
       val stroke = if (selected && satellite) colorKey(0xFFFFFF) else colorKey(layerColor)
       val common =
         mapOf(SurveyMapContent.PROP_VARIANT to variant, SurveyMapContent.PROP_STROKE to stroke)
-      val subPlots = if (selected) EntitySubPlots.resolve(entity, layer) else emptyList()
-      val hasSubPlots = subPlots.isNotEmpty()
       if (geometry.type == GeometryType.POINT) {
         val pinColor = formatHexColorCss(layerColor)
         val pinId = AppPin.iconId(pinColor, layer?.iconName, pending)
@@ -109,12 +104,9 @@ internal object SurveyMapEntityFeatures {
               ),
           )
       } else {
-        addShape(entity.id, geometry, common, colorKey(layerColor), selected, hasSubPlots)
+        addShape(entity.id, geometry, common, colorKey(layerColor), selected)
       }
-      if (hasSubPlots) {
-        addSubPlots(entity.id, subPlots, layer?.sampleDesign, common, colorKey(layerColor))
-      }
-      markers += marker(entity, geometry, Color(layerColor), selected, pending, hasSubPlots)
+      markers += marker(entity, geometry, Color(layerColor), selected, pending)
     }
 
     /** A line or polygon of entity [id], plus a circle per vertex. */
@@ -124,15 +116,8 @@ internal object SurveyMapEntityFeatures {
       common: Map<String, String>,
       fill: String,
       selected: Boolean,
-      hasSubPlots: Boolean,
     ) {
       val isPolygon = geometry.type == GeometryType.POLYGON
-      val fillStyle =
-        if (isPolygon && selected && hasSubPlots) {
-          SurveyMapContent.FillStyle.SELECTED_SUBPLOTS
-        } else {
-          common.getValue(SurveyMapContent.PROP_VARIANT)
-        }
       features +=
         MapFeature(
           SurveyMapIds.entity(id),
@@ -142,7 +127,7 @@ internal object SurveyMapEntityFeatures {
               SurveyMapContent.PROP_KIND to
                 if (isPolygon) SurveyMapContent.KIND_POLYGON else SurveyMapContent.KIND_LINE,
               SurveyMapContent.PROP_FILL to fill,
-              SurveyMapContent.PROP_FILL_STYLE to fillStyle,
+              SurveyMapContent.PROP_FILL_STYLE to common.getValue(SurveyMapContent.PROP_VARIANT),
             ),
         )
       val size = (if (isPolygon) "polygon" else "line") + if (selected) "-selected" else ""
@@ -160,36 +145,12 @@ internal object SurveyMapEntityFeatures {
       }
     }
 
-    /** Hollow ground-scaled square boxes for the selected plot's sub-plot sample points. */
-    private fun addSubPlots(
-      id: String,
-      subPlots: List<LatLng>,
-      design: SampleDesign?,
-      common: Map<String, String>,
-      fill: String,
-    ) {
-      val sizeM = EntitySubPlots.sizeM(design, subPlots)
-      subPlots.forEachIndexed { index, center ->
-        features +=
-          MapFeature(
-            SurveyMapIds.subPlot(id, index),
-            Geometry.Polygon(listOf(EntitySubPlots.groundSquare(center, sizeM))),
-            common +
-              mapOf(
-                SurveyMapContent.PROP_KIND to SurveyMapContent.KIND_SUBPLOT,
-                SurveyMapContent.PROP_FILL to fill,
-              ),
-          )
-      }
-    }
-
     private fun marker(
       entity: GeospatialEntityItem,
       geometry: Geometry,
       color: Color,
       selected: Boolean,
       pending: Boolean,
-      hasSubPlots: Boolean,
     ): Pair<MapMarker, SurveyMarker> {
       val label = entity.label.substringBefore(" •").ifBlank { entity.id }
       val status =
@@ -198,33 +159,21 @@ internal object SurveyMapEntityFeatures {
         } else {
           null
         }
-      return when {
-        geometry.type == GeometryType.POINT ->
-          MapMarker(
-            SurveyMapIds.entity(entity.id),
-            geometry.representativePoint,
-            MarkerAnchor.TOP,
-            DpOffset(0.dp, 6.dp),
-            collides = true,
-          ) to SurveyMarker.PinLabel(label, color, selected, pending, status)
-        selected && hasSubPlots && geometry.type == GeometryType.POLYGON -> {
-          // Place the pill below the selected plot so it doesn't obscure internal sub-plot rings.
-          val bounds = geometry.bounds()
-          MapMarker(
-            SurveyMapIds.entity(entity.id),
-            LatLng(bounds.south, bounds.center.longitude),
-            MarkerAnchor.TOP,
-            DpOffset(0.dp, 8.dp),
-            collides = true,
-          ) to SurveyMarker.GeometryPill(label, color, selected, pending, status)
-        }
-        else ->
-          MapMarker(
-            SurveyMapIds.entity(entity.id),
-            EntityGeometry.labelPosition(geometry),
-            MarkerAnchor.CENTER,
-            collides = true,
-          ) to SurveyMarker.GeometryPill(label, color, selected, pending, status)
+      return if (geometry.type == GeometryType.POINT) {
+        MapMarker(
+          SurveyMapIds.entity(entity.id),
+          geometry.representativePoint,
+          MarkerAnchor.TOP,
+          DpOffset(0.dp, 6.dp),
+          collides = true,
+        ) to SurveyMarker.PinLabel(label, color, selected, pending, status)
+      } else {
+        MapMarker(
+          SurveyMapIds.entity(entity.id),
+          EntityGeometry.labelPosition(geometry),
+          MarkerAnchor.CENTER,
+          collides = true,
+        ) to SurveyMarker.GeometryPill(label, color, selected, pending, status)
       }
     }
   }

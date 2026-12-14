@@ -21,31 +21,22 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
-import org.openforis.collectone.app.domain.model.editor.LayerStyle
-import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.library.FormTemplate
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
-import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -68,13 +59,7 @@ class ConfigureWizardSurveyDraftUseCase {
     targetDraft: SurveyEditorDraft,
     sourceDraft: SurveyEditorDraft,
   ): SurveyEditorDraft {
-    val copiedDatasets =
-      sourceDraft.datasets.map { dataset ->
-        dataset.copy(
-          rows = emptyList(),
-          generator = dataset.generator?.copy(lastRun = null),
-        )
-      }
+    val copiedDatasets = sourceDraft.datasets.map { dataset -> dataset.copy(rows = emptyList()) }
     val copiedForms =
       sourceDraft.forms.map { entry ->
         entry.copy(form = entry.form.copy(formId = FormIds.newFormId()))
@@ -128,7 +113,6 @@ class ConfigureWizardSurveyDraftUseCase {
     val defaultGeomKind =
       SurveyWizardRules.defaultGeometryType(
         purposeIds = current.details.purposeIds,
-        mapFeatureSource = mapFeatureSource,
         eudrPlotsUnderFourHaConfirmed = isEudrPlotsUnderFourHaConfirmed,
         starterTemplateIds = starterTemplateIds,
       )
@@ -141,7 +125,6 @@ class ConfigureWizardSurveyDraftUseCase {
     ensurePrimaryMapLayer(
       state = state,
       defaultGeomKind = defaultGeomKind,
-      hasPurposeSelectionChanged = hasPurposeSelectionChanged,
       isGeometryTypeOverridden = isGeometryTypeOverridden,
     )
     ensureInitialFormAndExtraTemplates(state, extraTemplates)
@@ -217,13 +200,11 @@ class ConfigureWizardSurveyDraftUseCase {
   private fun ensurePrimaryMapLayer(
     state: DraftSyncState,
     defaultGeomKind: GeometryType,
-    hasPurposeSelectionChanged: Boolean,
     isGeometryTypeOverridden: Boolean,
   ) {
-    val defaultSubPlot = SurveyWizardRules.defaultSubPlotMode(state.current.details.purposeIds)
     val existing = state.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
     if (existing == null) {
-      val created = createPrimaryMapLayer(state, defaultSubPlot, defaultGeomKind)
+      val created = createPrimaryMapLayer(state, defaultGeomKind)
       state.datasets = listOf(created) + state.datasets
       return
     }
@@ -231,9 +212,7 @@ class ConfigureWizardSurveyDraftUseCase {
       updatePrimaryMapLayer(
         existing = existing,
         state = state,
-        defaultSubPlot = defaultSubPlot,
         defaultGeomKind = defaultGeomKind,
-        hasPurposeSelectionChanged = hasPurposeSelectionChanged,
         isGeometryTypeOverridden = isGeometryTypeOverridden,
       )
     if (updated !== existing) {
@@ -243,89 +222,31 @@ class ConfigureWizardSurveyDraftUseCase {
 
   private fun createPrimaryMapLayer(
     state: DraftSyncState,
-    defaultSubPlot: SubPlotMode,
     defaultGeomKind: GeometryType,
   ): EntityDataset {
-    val layerTitle =
-      when (state.mapFeatureSource) {
-        WizardMapFeatureSource.SAMPLE_PLOTS -> WizardDraftEdits.DEFAULT_SAMPLE_PLOTS_LAYER_NAME
-        else -> state.current.details.title.ifBlank { "" }
-      }
+    val layerTitle = state.current.details.title.ifBlank { "" }
     val layerKey = state.newKey("d")
-    return if (state.mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS) {
-      WizardStarterContent.samplePlotsLayer(
-        layerKey,
-        layerTitle,
-        state.datasets,
-        defaultSubPlot,
-        state.effectiveMode,
-      )
-    } else {
-      WizardStarterContent.surveySitesLayer(
-        layerKey,
-        layerTitle,
-        state.datasets,
-        defaultGeomKind,
-        state.effectiveMode,
-      )
-    }
+    return WizardStarterContent.surveySitesLayer(
+      layerKey,
+      layerTitle,
+      state.datasets,
+      defaultGeomKind,
+      state.effectiveMode,
+    )
   }
 
   private fun updatePrimaryMapLayer(
     existing: EntityDataset,
     state: DraftSyncState,
-    defaultSubPlot: SubPlotMode,
     defaultGeomKind: GeometryType,
-    hasPurposeSelectionChanged: Boolean,
     isGeometryTypeOverridden: Boolean,
   ): EntityDataset {
-    val isSamplePlots = state.mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS
-    return when {
-      isSamplePlots && !existing.isGenerated -> {
-        val design = SampleDesignConfig(subPlot = defaultSubPlot)
-        existing.copy(
-          displayName =
-            if (existing.displayName.isBlank() || existing.displayName == existing.id) {
-              WizardDraftEdits.DEFAULT_SAMPLE_PLOTS_LAYER_NAME
-            } else {
-              existing.displayName
-            },
-          description = "Sample plots generated from a statistical sample design.",
-          geometryType = design.geometryType,
-          keyProperty = SamplePlotProperties.PLOT_ID,
-          labelProperty = SamplePlotProperties.PLOT_ID,
-          fieldCreationEnabled = false,
-          linkedFormKey = null,
-          properties = SamplePlotProperties.schema,
-          style = LayerStyle(colorHex = "#F9A825", fillOpacity = 0.15),
-          rows = emptyList(),
-          generator = design,
-        )
-      }
-      isSamplePlots && hasPurposeSelectionChanged && existing.isGeneratedButNotRun ->
-        existing.copy(generator = existing.generator?.copy(subPlot = defaultSubPlot))
-      !isSamplePlots && existing.isGenerated ->
-        existing.copy(
-          displayName = state.current.details.title.ifBlank { "" },
-          geometryType = defaultGeomKind,
-          keyProperty = "id",
-          labelProperty = "id",
-          fieldCreationEnabled = true,
-          properties = listOf(EntityProperty("id", "ID", PropertyType.TEXT, required = true)),
-          rows = emptyList(),
-          generator = null,
-        )
-      !existing.isGenerated -> {
-        val updatedName =
-          existing.displayName.ifBlank { state.current.details.title.ifBlank { "" } }
-        val updatedGeom = if (!isGeometryTypeOverridden) defaultGeomKind else existing.geometryType
-        if (updatedName != existing.displayName || updatedGeom != existing.geometryType) {
-          existing.copy(displayName = updatedName, geometryType = updatedGeom)
-        } else {
-          existing
-        }
-      }
-      else -> existing
+    val updatedName = existing.displayName.ifBlank { state.current.details.title.ifBlank { "" } }
+    val updatedGeom = if (!isGeometryTypeOverridden) defaultGeomKind else existing.geometryType
+    return if (updatedName != existing.displayName || updatedGeom != existing.geometryType) {
+      existing.copy(displayName = updatedName, geometryType = updatedGeom)
+    } else {
+      existing
     }
   }
 
@@ -361,20 +282,11 @@ class ConfigureWizardSurveyDraftUseCase {
 
   private fun configureFormsForLayer(state: DraftSyncState, activeLayer: EntityDataset) {
     val usesUpdateMode =
-      state.mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS ||
-        state.mapFeatureSource == WizardMapFeatureSource.IMPORT_FILE ||
+      state.mapFeatureSource == WizardMapFeatureSource.IMPORT_FILE ||
         state.effectiveMode.defaultSaveToMode == SaveToMode.UPDATE
-    // Plot review decides where its Forms are available, what they save, and their status rules.
-    val reviewFormKeys =
-      PlotReviewWorkflow.setup(
-          state.current.copy(forms = state.forms, datasets = state.datasets),
-          activeLayer.key,
-        )
-        .let { setOfNotNull(it.deskFormKey, it.fieldFormKey) }
 
     state.forms =
       state.forms.mapIndexed { index, entry ->
-        if (entry.key in reviewFormKeys) return@mapIndexed entry
         configureFormEntry(state, entry, index == 0, usesUpdateMode, activeLayer)
       }
   }
@@ -460,8 +372,7 @@ class ConfigureWizardSurveyDraftUseCase {
       SaveToRules.savableQuestions(form).mapNotNull { q ->
         val property =
           when {
-            q.key == geometryKey ->
-              if (activeLayer.isGenerated) null else SaveToRules.GEOMETRY_PROPERTY
+            q.key == geometryKey -> SaveToRules.GEOMETRY_PROPERTY
             q.type.isGeometry -> null
             else -> q.name
           }
@@ -482,7 +393,7 @@ class ConfigureWizardSurveyDraftUseCase {
     state.datasets =
       state.datasets.map { d ->
         if (d.key != activeLayer.key) d
-        else if (firstForm.form.saveTo.mode == SaveToMode.CREATE && !d.isGenerated) {
+        else if (firstForm.form.saveTo.mode == SaveToMode.CREATE) {
           FormDatasetLinks.syncedWithForm(
               d.copy(
                 linkedFormKey = firstForm.key,
@@ -522,45 +433,4 @@ class ConfigureWizardSurveyDraftUseCase {
 
     fun newKey(prefix: String): String = "$prefix${nextId++}"
   }
-
-  /**
-   * The key of [draft]'s primary Map layer and its review options while field validation of its
-   * sample plots is on, else `null`.
-   */
-  fun activePlotReview(draft: SurveyEditorDraft): Pair<String, PlotReviewOptions>? {
-    val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return null
-    val options = PlotReviewWorkflow.setup(draft, layer.key).options
-    return if (options.fieldValidation) layer.key to options else null
-  }
-
-  /**
-   * [draft] without the plot review of layer [layerKey]. The Form the review adopted as its desk
-   * check stays, available where collection mode [effectiveMode] makes Forms available.
-   */
-  fun withoutPlotReview(
-    draft: SurveyEditorDraft,
-    layerKey: String,
-    effectiveMode: SurveyCollectionMode,
-  ): SurveyEditorDraft {
-    val deskKey = PlotReviewWorkflow.setup(draft, layerKey).deskFormKey
-    val removed = PlotReviewWorkflow.remove(draft, layerKey)
-    return if (deskKey == null) {
-      removed
-    } else {
-      removed.copy(
-        forms =
-          removed.forms.map { entry ->
-            if (entry.key == deskKey) {
-              entry.copy(form = entry.form.copy(availability = effectiveMode.formAvailability))
-            } else {
-              entry
-            }
-          }
-      )
-    }
-  }
 }
-
-/** Whether this layer has a sample design whose plots haven't been generated yet. */
-private val EntityDataset.isGeneratedButNotRun: Boolean
-  get() = isGenerated && generator?.lastRun == null

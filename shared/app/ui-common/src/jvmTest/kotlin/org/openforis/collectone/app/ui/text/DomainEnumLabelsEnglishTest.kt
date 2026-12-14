@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
-import org.openforis.collectone.app.domain.model.editor.AllocationMode
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -33,13 +32,10 @@ import org.openforis.collectone.app.domain.model.editor.DateRule
 import org.openforis.collectone.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
-import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.library.ConceptAggregation
 import org.openforis.collectone.app.domain.model.library.ConceptDataType
@@ -375,69 +371,6 @@ class DomainEnumLabelsEnglishTest {
         PropertyType.DECIMAL to "Decimal",
         PropertyType.BOOLEAN to "Yes / No",
         PropertyType.DATE to "Date",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun sampleMethod_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        SampleMethod.SYSTEMATIC_GRID to "Systematic grid",
-        SampleMethod.SIMPLE_RANDOM to "Simple random",
-        SampleMethod.STRATIFIED_RANDOM to "Stratified random",
-        SampleMethod.CLUSTER to "Cluster",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun sampleMethod_descriptions_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        SampleMethod.SYSTEMATIC_GRID to "Plots on a regular grid with a random starting point.",
-        SampleMethod.SIMPLE_RANDOM to "A set number of plots placed at random.",
-        SampleMethod.STRATIFIED_RANDOM to "Plots placed at random within each stratum.",
-        SampleMethod.CLUSTER to "Groups of plots placed at random.",
-      ),
-      { it.descriptionRes },
-    )
-  }
-
-  @Test
-  fun allocationMode_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        AllocationMode.EQUAL to "Equal",
-        AllocationMode.PROPORTIONAL to "Proportional to area",
-        AllocationMode.CUSTOM to "Custom",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun plotShapeOption_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        PlotShapeOption.SQUARE to "Square",
-        PlotShapeOption.CIRCLE to "Circle",
-        PlotShapeOption.POINT to "Point (center only)",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun subPlotMode_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        SubPlotMode.NONE to "None",
-        SubPlotMode.CENTER to "One at the center",
-        SubPlotMode.GRID to "Grid",
-        SubPlotMode.RANDOM to "Random",
       ),
       { it.labelRes },
     )

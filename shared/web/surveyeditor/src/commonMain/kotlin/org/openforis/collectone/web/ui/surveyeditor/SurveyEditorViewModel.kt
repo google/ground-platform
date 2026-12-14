@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
@@ -50,8 +49,6 @@ import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.DeleteSurveyUseCase
-import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
-import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.GetRestorableWorkingCopyUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
@@ -72,7 +69,6 @@ class SurveyEditorViewModel(
   private val surveyEditorRepository: SurveyEditorRepository,
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
-  generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   libraryRepository: LibraryRepository? = null,
   manageLibraryUseCase: ManageLibraryUseCase? = libraryRepository?.let(::ManageLibraryUseCase),
@@ -83,18 +79,10 @@ class SurveyEditorViewModel(
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = ::loadEditorDefaultNames,
   private val draftEditing: SurveyDraftEditingRepository,
   private val scope: CoroutineScope = viewModelScopeOn(dispatcher),
-  private val sampleGenerator: DraftSamplePlotGenerator =
-    DraftSamplePlotGenerator(
-      draftEditing,
-      generateSamplePlots,
-      organizationRepository,
-      viewModelScopeOn(dispatcher, parent = scope.coroutineContext.job),
-    ),
 ) : ViewModel(scope), SurveyNavigationActions, SurveyLifecycleActions {
 
   private val saveSurveyDraft = SaveSurveyDraftUseCase(surveyEditorRepository)
-  private val draftSession =
-    SurveyDraftSessionUseCase(draftEditing, sampleGenerator, saveSurveyDraft)
+  private val draftSession = SurveyDraftSessionUseCase(draftEditing, saveSurveyDraft)
   private val deleteSurveyUseCase = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
   private val getRestorableWorkingCopy = GetRestorableWorkingCopyUseCase(surveyEditorRepository)
 
@@ -407,9 +395,7 @@ class SurveyEditorViewModel(
       } else {
         null
       }
-    val shouldSave =
-      state == SurveyLifecycleState.PUBLISHED &&
-        (current.canPublish || current.survey.draft.datasets.any(sampleGenerator::needsGeneration))
+    val shouldSave = state == SurveyLifecycleState.PUBLISHED && current.canPublish
     scope.launch {
       if (discardedSurveyId != null) {
         surveyEditorRepository.discardWorkingCopy(discardedSurveyId)

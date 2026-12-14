@@ -88,7 +88,6 @@ class StandaloneSurveyDraftEditingRepository(
       SurveyDraftEditingTransitions.commitEdit(
         session = current,
         active = mutableActiveSurvey.value,
-        applySuggestedGridSpacing = false,
         transform = transform,
       )
     }
@@ -100,7 +99,6 @@ class StandaloneSurveyDraftEditingRepository(
         session = current,
         active = mutableActiveSurvey.value,
         datasetKey = datasetKey,
-        applySuggestedGridSpacing = false,
         transform = transform,
       )
     }
@@ -127,7 +125,6 @@ class StandaloneSurveyDraftEditingRepository(
         session = current,
         active = mutableActiveSurvey.value,
         formKey = formKey,
-        applySuggestedGridSpacing = false,
         selectAfter = selectAfter,
         transform = transform,
       )

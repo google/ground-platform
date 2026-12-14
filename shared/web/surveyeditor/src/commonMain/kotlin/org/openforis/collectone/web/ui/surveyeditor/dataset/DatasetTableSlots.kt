@@ -336,7 +336,7 @@ private fun RowTrailingCells(
   actions: DatasetActions,
 ) {
   val colors = MaterialTheme.colorScheme
-  val locked = dataset.isGenerated || isReadOnly
+  val locked = isReadOnly
   if (isMap && locked) {
     ReadOnlyCell(
       GeometryText.format(row.geometry),

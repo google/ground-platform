@@ -227,7 +227,6 @@
   <string name="org_limit_questions_per_form">ຄຳຖາມສູງສຸດ / ແບບຟອມ</string>
   <string name="org_limit_photo_questions_per_form">ຄຳຖາມຮູບພາບສູງສຸດ / ແບບຟອມ</string>
   <string name="org_limit_predefined_entities">ອົງປະກອບທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
-  <string name="org_limit_sample_plots">ແປງຕົວຢ່າງສູງສຸດ</string>
   <string name="org_limit_boundary_vertices">ຈຸດຍອດຂອບເຂດສູງສຸດ</string>
   <string name="org_limit_acl_collaborators">ຜູ້ຮ່ວມງານ ACL ສູງສຸດ</string>
   <string name="org_limits_collector_title">ຂີດຈຳກັດຜູ້ເກັບຂໍ້ມູນ ແລະ ການສົ່ງຂໍ້ມູນ</string>
@@ -262,7 +261,6 @@
   <!-- %1$d: number of predefined map features. -->
   <string name="org_count_predefined">ກຳນົດໄວ້ລ່ວງໜ້າ %1$d</string>
   <!-- %1$d: number of generated map features (sample plots). -->
-  <string name="org_count_generated">ສ້າງອັດຕະໂນມັດ %1$d</string>
   <!-- A collector's activity. %1$d: number of surveys. -->
   <plurals name="org_count_active_in_surveys">
     <item quantity="other">ເຄື່ອນໄຫວໃນ %1$d ແບບສຳຫຼວດ</item>

@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
@@ -41,7 +40,6 @@ import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.service.ServiceTestSeed.DATASET
-import org.openforis.collectone.server.service.ServiceTestSeed.ENTITY_A
 import org.openforis.collectone.server.service.ServiceTestSeed.ORGANIZATION
 import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
 
@@ -193,24 +191,6 @@ open class SurveyLifecycleTest {
                   ),
               )
             ),
-        )
-      )
-    }
-
-    assertEquals(Status.Code.FAILED_PRECONDITION, failure)
-  }
-
-  @Test
-  fun closedSurvey_refusesPlotLocks() = devTest {
-    closeSurvey()
-
-    val failure = failureOf {
-      backend.AcquirePlotLock(
-        AcquirePlotLockRequest(
-          survey_id = SURVEY,
-          dataset_id = DATASET,
-          entity_id = ENTITY_A,
-          user_id = "uid-collector-one",
         )
       )
     }

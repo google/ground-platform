@@ -39,7 +39,6 @@ import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
-import org.openforis.collectone.app.domain.model.editor.AllocationMode
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DateRule
@@ -52,14 +51,11 @@ import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.library.ConceptAggregation
 import org.openforis.collectone.app.domain.model.library.ConceptDataType
@@ -105,10 +101,6 @@ class DomainMessageTextTest {
         SharingPolicy.entries,
         PeerDataVisibility.entries,
         PropertyType.entries,
-        SampleMethod.entries,
-        AllocationMode.entries,
-        PlotShapeOption.entries,
-        SubPlotMode.entries,
         FormPreviewTarget.entries,
         EditorQuestionType.entries,
         MediaSource.entries,

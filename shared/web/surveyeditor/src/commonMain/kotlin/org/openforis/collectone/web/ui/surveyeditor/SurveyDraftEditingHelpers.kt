@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
@@ -30,21 +29,15 @@ import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
-import org.openforis.collectone.web.domain.model.editor.SampleGenerationFailure
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_changed_no_organization
-import org.openforis.collectone.web.resources.surveyeditor_read_only_archived
-import org.openforis.collectone.web.resources.surveyeditor_read_only_closed
-import org.openforis.collectone.web.resources.surveyeditor_sampling_already_generating
-import org.openforis.collectone.web.resources.surveyeditor_sampling_layer_missing
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.EditorText
-import org.openforis.collectone.web.ui.text.toEditorText
 
 internal fun SurveyDraftEditingRepository.applyEdit(
   defaultNames: EditorDefaultNames,
@@ -129,25 +122,6 @@ internal fun canManageSurveyFor(
       isPlatformAdmin = organizations.hasPlatformAdmin(email),
     )
 }
-
-internal fun SampleGenerationFailure.toEditorText(): EditorText =
-  when (this) {
-    SampleGenerationFailure.AlreadyGenerating ->
-      EditorText.Resource(Res.string.surveyeditor_sampling_already_generating)
-    is SampleGenerationFailure.SurveyReadOnly ->
-      EditorText.Resource(
-        if (state == SurveyLifecycleState.ARCHIVED) Res.string.surveyeditor_read_only_archived
-        else Res.string.surveyeditor_read_only_closed
-      )
-    SampleGenerationFailure.LayerMissing ->
-      EditorText.Resource(Res.string.surveyeditor_sampling_layer_missing)
-    is SampleGenerationFailure.Message -> message.toEditorText()
-    is SampleGenerationFailure.DesignRejected -> EditorText.Verbatim(explanation)
-    is SampleGenerationFailure.QuotaExceeded ->
-      EditorText.Verbatim(
-        "Sample design generated $totalPlots plots, exceeding the limit of $limit."
-      )
-  }
 
 internal fun SurveyDraftNotice.toEditorText(): EditorText =
   when (this) {

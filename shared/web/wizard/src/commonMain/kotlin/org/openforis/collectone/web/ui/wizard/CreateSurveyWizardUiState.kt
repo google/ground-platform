@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewSetup
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.text.UiText
@@ -230,14 +229,6 @@ data class WizardMapFeaturesState(
   val mapFeatureSourcePreselected: Boolean = false,
   val eudrPlotsUnderFourHaConfirmed: Boolean = false,
   val primaryMapLayer: EntityDataset? = null,
-  /**
-   * Whether Step 4 offers field validation of the sample plots, with
-   * [WizardFormQuestionsState.primaryForm] as the check (see
-   * `SurveyWizardRules.offersPlotFieldValidation`).
-   */
-  val offersPlotFieldValidation: Boolean = false,
-  /** Review of [primaryMapLayer]'s plots (field validation and its options), or `null`. */
-  val plotReview: PlotReviewSetup? = null,
 )
 
 /** Step 5 (`Form questions`): the primary Form. */

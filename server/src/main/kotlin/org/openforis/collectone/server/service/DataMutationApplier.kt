@@ -210,7 +210,7 @@ internal class DataMutationApplier(
         emDelete == null
     if (isEntityWholeUpsert) {
       checkBaseVersion(em.base_revision, stored?.revision, "entity $targetId")
-      if (existing.revision == 0L) checkNewEntityQuotas(em, emUpsert)
+      if (existing.revision == 0L) checkNewEntityQuotas(emUpsert)
     }
     val mutated: EntityRecord =
       when {

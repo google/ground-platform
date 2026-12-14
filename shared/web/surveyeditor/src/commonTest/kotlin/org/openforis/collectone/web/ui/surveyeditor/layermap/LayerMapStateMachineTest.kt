@@ -22,7 +22,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.ui.surveyeditor.MapFeatureEditor
@@ -108,7 +107,6 @@ class LayerMapStateMachineTest {
   private fun datasetOf(
     geometryType: GeometryType,
     rows: List<EntityRow> = emptyList(),
-    generator: SampleDesignConfig? = null,
   ): EntityDataset =
     EntityDataset(
       key = "layer-1",
@@ -120,7 +118,6 @@ class LayerMapStateMachineTest {
       labelProperty = "name",
       properties = emptyList(),
       rows = rows,
-      generator = generator,
     )
 
   // --- Point placement ---
@@ -577,28 +574,12 @@ class LayerMapStateMachineTest {
   }
 
   @Test
-  fun zoomInFocusPoint_prefersSelectedCentroidThenNearestGeneratedRow() {
+  fun zoomInFocusPoint_returnsSelectedCentroidOrNull() {
     val nearRow = EntityRow("near", geometry = listOf(LatLng(0.1, 0.1)))
     val farRow = EntityRow("far", geometry = listOf(LatLng(5.0, 5.0)))
-    val generatedDataset =
-      datasetOf(
-        GeometryType.POINT,
-        rows = listOf(farRow, nearRow),
-        generator = SampleDesignConfig(),
-      )
+    val dataset = datasetOf(GeometryType.POINT, rows = listOf(farRow, nearRow))
 
-    // Selected row wins over proximity.
-    assertEquals(
-      LatLng(5.0, 5.0),
-      zoomInFocusPoint(generatedDataset, selectedRow = "far", cameraCenter = LatLng(0.0, 0.0)),
-    )
-    // Generated layer without selection focuses on nearest row to camera center.
-    assertEquals(
-      LatLng(0.1, 0.1),
-      zoomInFocusPoint(generatedDataset, selectedRow = null, cameraCenter = LatLng(0.0, 0.0)),
-    )
-    // Non-generated layer without selection returns null (zoom around current center).
-    val manualDataset = datasetOf(GeometryType.POINT, rows = listOf(nearRow))
-    assertNull(zoomInFocusPoint(manualDataset, selectedRow = null, cameraCenter = LatLng(0.0, 0.0)))
+    assertEquals(LatLng(5.0, 5.0), zoomInFocusPoint(dataset, selectedRow = "far"))
+    assertNull(zoomInFocusPoint(dataset, selectedRow = null))
   }
 }

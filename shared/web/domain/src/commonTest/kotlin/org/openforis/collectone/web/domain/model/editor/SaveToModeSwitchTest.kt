@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.map.GeometryType
@@ -50,12 +49,7 @@ class SaveToModeSwitchTest {
       isLinkedToThisForm = isLinkedToThisForm,
     )
 
-  private fun dataset(
-    key: String,
-    linkedFormKey: String?,
-    rows: Int = 0,
-    generated: Boolean = false,
-  ) =
+  private fun dataset(key: String, linkedFormKey: String?, rows: Int = 0) =
     EntityDataset(
       key = key,
       kind = DatasetKind.MAP_LAYER,
@@ -67,7 +61,6 @@ class SaveToModeSwitchTest {
       properties = emptyList(),
       linkedFormKey = linkedFormKey,
       rows = List(rows) { EntityRow("$key-$it", emptyMap(), emptyList()) },
-      generator = if (generated) SampleDesignConfig() else null,
     )
 
   @Test
@@ -134,10 +127,9 @@ class SaveToModeSwitchTest {
   }
 
   @Test
-  fun defaultUpdateMappings_skipTheIdQuestionAndLockedGeometry() {
-    val mappings =
-      SaveToModeSwitch.defaultUpdateMappings(form, "q1", dataset("a", null, generated = true))
+  fun defaultUpdateMappings_skipTheIdQuestion() {
+    val mappings = SaveToModeSwitch.defaultUpdateMappings(form, "q1", dataset("a", null))
 
-    assertEquals(emptyList(), mappings)
+    assertEquals(listOf(EditorFieldMapping("q2", SaveToRules.GEOMETRY_PROPERTY)), mappings)
   }
 }

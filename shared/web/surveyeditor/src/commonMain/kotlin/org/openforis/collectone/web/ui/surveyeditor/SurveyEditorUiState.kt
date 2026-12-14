@@ -32,13 +32,11 @@ import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.SaveToValidator
-import org.openforis.collectone.web.domain.model.editor.SampleGenerationProgress
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.SurveyUndoRedoStack
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_read_only_archived
 import org.openforis.collectone.web.resources.surveyeditor_read_only_closed
-import org.openforis.collectone.web.resources.surveyeditor_regenerate_blocked
 import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
@@ -57,7 +55,6 @@ data class SurveyEditorUiState(
   val survey: SurveyEditorSurveyState = SurveyEditorSurveyState(),
   val context: SurveyEditorContextState = SurveyEditorContextState(),
   val session: SurveyEditorSessionState = SurveyEditorSessionState(),
-  val sampling: SampleGenerationState = SampleGenerationState(),
 ) {
   /** Whether the survey is in draft mode and not yet published for field collection. */
   val isDraft: Boolean
@@ -204,8 +201,7 @@ data class SurveyEditorUiState(
       )
 
   /** Number of validation issues of [dataset], plus its last sample generation error, if any. */
-  fun datasetIssueCount(dataset: EntityDataset): Int =
-    datasetIssues(dataset).size + if (dataset.key in sampling.generationErrors) 1 else 0
+  fun datasetIssueCount(dataset: EntityDataset): Int = datasetIssues(dataset).size
 
   /** Forms whose submissions update features of [dataset]. */
   fun formsUpdating(dataset: EntityDataset): List<SurveyEditorForm> = forms.filter {
@@ -294,14 +290,6 @@ data class SurveyEditorSessionState(
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
 )
 
-/** Sample plot generation: the one in progress, and the last error per dataset. */
-data class SampleGenerationState(
-  /** The sample generation in progress, if any. */
-  val generation: SampleGenerationProgress? = null,
-  /** Last generation error per dataset key, shown as a dataset issue until the next attempt. */
-  val generationErrors: Map<String, EditorText> = emptyMap(),
-)
-
 /** One-off outcomes of Survey editor actions that the app shell applies outside this slice. */
 sealed interface SurveyEditorEvent {
   /** The draft was published to the local data store; the shell leaves the editor. */
@@ -313,7 +301,3 @@ sealed interface SurveyEditorEvent {
   /** The survey was moved to Trash; the shell leaves the editor and the survey's pages. */
   data object Deleted : SurveyEditorEvent
 }
-
-/** Why sample plots that [submissions] submissions reference can't be regenerated. */
-internal fun regenerateBlockedText(submissions: Int): EditorText =
-  EditorText.Plural(Res.plurals.surveyeditor_regenerate_blocked, submissions)

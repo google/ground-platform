@@ -59,24 +59,9 @@
   <string name="surveyeditor_import_ambiguous_dates">As datas em %1$s podem começar pelo dia ou pelo mês. Elas são lidas como %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
-  <string name="surveyeditor_sampling_area_missing">Defina uma área da pesquisa em Detalhes da pesquisa ou use uma camada do mapa de polígonos como estratos.</string>
-  <string name="surveyeditor_sampling_strata_deleted">A camada do mapa de estratos foi excluída. Escolha outra.</string>
-  <string name="surveyeditor_sampling_strata_not_polygon">Os estratos precisam vir de uma camada do mapa de polígonos.</string>
   <!-- %1$s is the name of a map layer. -->
-  <string name="surveyeditor_sampling_strata_no_polygons">"%1$s" ainda não tem polígonos. Adicione polígonos para usá-la como estratos.</string>
-  <string name="surveyeditor_sampling_cant_generate_design">Não é possível gerar este desenho.</string>
   <!-- %1$s is a technical error message. -->
-  <string name="surveyeditor_sampling_generate_failed_reason">Não foi possível gerar as parcelas amostrais: %1$s</string>
-  <string name="surveyeditor_sampling_generate_failed">Não foi possível gerar as parcelas amostrais. Verifique o desenho e tente novamente.</string>
-  <string name="surveyeditor_sampling_no_plots_fit">Nenhuma parcela amostral cabe na área. Tente um espaçamento ou tamanho de parcela menor, ou uma área maior.</string>
-  <string name="surveyeditor_sampling_no_design">Esta camada do mapa não tem um desenho amostral.</string>
-  <string name="surveyeditor_sampling_already_generating">As parcelas amostrais já estão sendo geradas.</string>
-  <string name="surveyeditor_sampling_layer_missing">Esta camada do mapa não existe mais.</string>
   <!-- %1$d is the number of submissions. -->
-  <plurals name="surveyeditor_regenerate_blocked">
-    <item quantity="one">A regeneração está desativada porque %1$d submissão faz referência a estas parcelas amostrais. Para testar outro desenho, adicione uma nova camada do mapa de parcelas amostrais.</item>
-    <item quantity="other">A regeneração está desativada porque %1$d submissões fazem referência a estas parcelas amostrais. Para testar outro desenho, adicione uma nova camada do mapa de parcelas amostrais.</item>
-  </plurals>
 
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Pesquisa sem título</string>
@@ -205,10 +190,6 @@
     <item quantity="other">%1$d predefinidos</item>
   </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <plurals name="surveyeditor_details_cost_sample_plots">
-    <item quantity="one">%1$d parcela amostral</item>
-    <item quantity="other">%1$d parcelas amostrais</item>
-  </plurals>
   <string name="surveyeditor_details_cost_tier_override">Substituição de nível:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
   <string name="surveyeditor_details_cost_tier_inherit">Herdar</string>
@@ -222,7 +203,6 @@
   <string name="surveyeditor_details_cost_max_questions_per_form">Máx. de perguntas / formulário</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Máx. de perguntas de foto / formulário</string>
   <string name="surveyeditor_details_cost_max_predefined_entities">Máx. de elementos predefinidos</string>
-  <string name="surveyeditor_details_cost_max_sample_plots">Máx. de parcelas amostrais</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Máx. de vértices da área</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Máx. de colaboradores na ACL</string>
   <string name="surveyeditor_details_purpose_hint">Para que os dados desta pesquisa serão usados; uma pesquisa pode ter várias finalidades. Os campos padrão de suas finalidades são sugeridos primeiro ao escrever perguntas. Alterar as finalidades aqui não adiciona nem remove formulários; para adicionar os formulários iniciais de uma finalidade, use Adicionar formulário &gt; Para uma finalidade.</string>
@@ -381,21 +361,14 @@
   <string name="surveyeditor_dataset_column_label">%1$s (rótulo)</string>
   <!-- Header of the column where feature geometry is typed as coordinates. -->
   <string name="surveyeditor_dataset_column_geometry">Geometria (lat, lng; …)</string>
-  <string name="surveyeditor_dataset_empty_sample_plots">Nenhuma parcela amostral ainda. Gere-as a partir do desenho amostral.</string>
   <string name="surveyeditor_dataset_empty_features">Nenhum elemento ainda. Adicione um aqui ou no mapa.</string>
   <string name="surveyeditor_dataset_empty_rows">Nenhuma linha ainda.</string>
   <!-- Sample points of a sample plot, shown when a plot has none. -->
-  <string name="surveyeditor_dataset_samples_none">Nenhum</string>
   <!-- Number of sample points of a sample plot. -->
-  <plurals name="surveyeditor_dataset_samples_count">
-    <item quantity="one">%1$d ponto</item>
-    <item quantity="other">%1$d pontos</item>
-  </plurals>
   <!-- Section label of the dataset settings panel. -->
   <string name="surveyeditor_dataset_settings">Configurações</string>
   <string name="surveyeditor_dataset_name">Nome</string>
   <string name="surveyeditor_dataset_geometry_type">Tipo de geometria</string>
-  <string name="surveyeditor_dataset_sample_design">Desenho amostral</string>
   <string name="surveyeditor_dataset_key_property">Propriedade-chave (ID exclusivo)</string>
   <!-- Shown in a dropdown when nothing has been chosen yet. -->
   <string name="surveyeditor_dataset_choose">Escolher…</string>
@@ -468,10 +441,7 @@
   <string name="surveyeditor_add_layer_empty_body">Adicione elementos desenhando-os no mapa ou inserindo-os na tabela.</string>
   <string name="surveyeditor_add_layer_import_file">Importar arquivo</string>
   <string name="surveyeditor_add_layer_import_file_body">Crie uma camada do mapa a partir dos pontos, linhas ou polígonos de um arquivo GeoJSON ou KML.</string>
-  <string name="surveyeditor_add_layer_generate_plots">Gerar parcelas amostrais</string>
-  <string name="surveyeditor_add_layer_generate_plots_body">Crie um desenho amostral e gere parcelas dentro da área da pesquisa ou dos estratos.</string>
   <!-- Shown when sample plots can't be generated yet. -->
-  <string name="surveyeditor_add_layer_generate_plots_need_area">Defina uma área da pesquisa ou adicione uma camada do mapa de polígonos primeiro.</string>
   <string name="surveyeditor_add_layer_no_features">Não foi possível ler nenhum elemento deste arquivo.</string>
   <!-- Number of features in an imported file. %1$d is the count, %2$s the lowercase geometry type (e.g. "polygon"). -->
   <string name="surveyeditor_add_layer_feature_count">%1$d %2$s</string>
@@ -528,14 +498,8 @@
   <string name="surveyeditor_basemap_none">Nenhum</string>
 
   <!-- Short labels of sample design thumbnail cards. -->
-  <string name="surveyeditor_thumbnail_grid">Grade</string>
-  <string name="surveyeditor_thumbnail_random">Aleatório</string>
-  <string name="surveyeditor_thumbnail_stratified">Estratificado</string>
-  <string name="surveyeditor_thumbnail_cluster">Conglomerado</string>
   <!-- Plot shape: a single point. -->
-  <string name="surveyeditor_thumbnail_point">Ponto</string>
   <!-- Sample point layout: one point at the plot center. -->
-  <string name="surveyeditor_thumbnail_center">Centro</string>
 
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Convidado</string>
@@ -642,138 +606,28 @@
   </plurals>
 
   <!-- Sampling design panel (SamplingDesignPanel.kt). -->
-  <string name="surveyeditor_sampling_update_preview">Atualizar prévia</string>
-  <string name="surveyeditor_sampling_show_preview">Mostrar prévia</string>
-  <string name="surveyeditor_sampling_stale_title">A prévia está desatualizada — atualize a prévia</string>
-  <string name="surveyeditor_sampling_stale_body">O desenho ou a área dele mudou depois que esta prévia foi gerada.</string>
-  <string name="surveyeditor_sampling_in_use_title">As parcelas amostrais estão em uso</string>
-  <string name="surveyeditor_sampling_generate_failed_title">Não foi possível gerar as parcelas amostrais</string>
-  <string name="surveyeditor_sampling_method">Método</string>
   <!-- %1$s is the sampling method name, %2$s its description. -->
-  <string name="surveyeditor_sampling_method_description">%1$s: %2$s</string>
-  <string name="surveyeditor_sampling_plot_shape">Formato da parcela</string>
-  <string name="surveyeditor_sampling_plot_diameter">Diâmetro da parcela (m)</string>
-  <string name="surveyeditor_sampling_plot_side">Lado da parcela (m)</string>
-  <string name="surveyeditor_sampling_sample_points">Pontos amostrais em cada parcela</string>
-  <string name="surveyeditor_sampling_sample_points_require_shape">Pontos amostrais dentro das parcelas exigem parcelas quadradas ou circulares.</string>
-  <string name="surveyeditor_sampling_points_per_side">Pontos por lado</string>
   <!-- %1$d is the number of sample points in each plot. -->
-  <plurals name="surveyeditor_sampling_points_per_plot">
-    <item quantity="one">%1$d ponto amostral por parcela</item>
-    <item quantity="other">%1$d pontos amostrais por parcela</item>
-  </plurals>
-  <string name="surveyeditor_sampling_point_spacing">Espaçamento entre pontos (m)</string>
-  <string name="surveyeditor_sampling_number_of_points">Número de pontos</string>
-  <string name="surveyeditor_sampling_shuffle">Embaralhar a ordem de visita</string>
-  <string name="surveyeditor_sampling_shuffle_description">Numerar as parcelas em ordem aleatória para que parcelas vizinhas não sejam visitadas uma após a outra.</string>
-  <string name="surveyeditor_sampling_random_seed">Semente aleatória</string>
-  <string name="surveyeditor_sampling_random_seed_description">A mesma semente sempre gera as mesmas parcelas.</string>
-  <string name="surveyeditor_sampling_reroll_seed">Escolher uma nova semente aleatória</string>
   <!-- Progress while generating plots. %1$s is the number generated so far (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_generating">
-    <item quantity="one">Gerando… %1$s parcela</item>
-    <item quantity="other">Gerando… %1$s parcelas</item>
-  </plurals>
   <!-- Progress while generating plots. %1$s is the number generated so far, %2$s the expected total. -->
-  <plurals name="surveyeditor_sampling_generating_of_about">
-    <item quantity="one">Gerando… %1$s de cerca de %2$s parcelas</item>
-    <item quantity="other">Gerando… %1$s de cerca de %2$s parcelas</item>
-  </plurals>
   <!-- %1$s is the number of plots in the preview (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_previewing_plots">
-    <item quantity="one">Prévia de %1$s parcela amostral</item>
-    <item quantity="other">Prévia de %1$s parcelas amostrais</item>
-  </plurals>
   <!-- Sample area option: the survey's own area. -->
-  <string name="surveyeditor_sampling_area_survey_area">Área da pesquisa</string>
   <!-- Sample area option. %1$s is the name of a polygon map layer whose features are strata. -->
-  <string name="surveyeditor_sampling_area_strata_from">Estratos de %1$s</string>
-  <string name="surveyeditor_sampling_area_deleted_layer">Camada do mapa excluída</string>
-  <string name="surveyeditor_sampling_area">Área</string>
-  <string name="surveyeditor_sampling_stratum_property">Propriedade do estrato</string>
-  <string name="surveyeditor_sampling_choose">Escolher…</string>
   <!-- %1$d is the number of strata, %2$s a comma-separated list of the first few stratum IDs. -->
-  <plurals name="surveyeditor_sampling_strata_list">
-    <item quantity="one">%1$d estrato: %2$s</item>
-    <item quantity="other">%1$d estratos: %2$s</item>
-  </plurals>
-  <string name="surveyeditor_sampling_min_distance">Distância mínima entre parcelas (m)</string>
-  <string name="surveyeditor_sampling_grid_spacing">Espaçamento da grade (m)</string>
   <!-- %1$d is the target number of plots used to suggest a grid spacing. -->
-  <string name="surveyeditor_sampling_grid_spacing_auto_description">Distância entre os centros de parcelas vizinhas. Definida a partir do tamanho da área (cerca de %1$d parcelas); áreas maiores recebem um espaçamento maior.</string>
-  <string name="surveyeditor_sampling_grid_spacing_description">Distância entre os centros de parcelas vizinhas.</string>
   <!-- %1$s is the suggested grid spacing in meters. -->
-  <string name="surveyeditor_sampling_match_area_size">Ajustar ao tamanho da área (%1$s m)</string>
-  <string name="surveyeditor_sampling_number_of_plots">Número de parcelas</string>
-  <string name="surveyeditor_sampling_survey_area_one_stratum">A área da pesquisa conta como um único estrato. Para amostrar estratos separadamente, escolha uma camada do mapa de polígonos como área.</string>
-  <string name="surveyeditor_sampling_allocation">Alocação</string>
   <!-- Label of a field for the number of plots in one stratum. %1$s is the stratum ID. -->
-  <string name="surveyeditor_sampling_plots_in_stratum">Parcelas em %1$s</string>
   <!-- Label of the plot count field when there are no strata. -->
-  <string name="surveyeditor_sampling_plots_in_survey_area">Parcelas na área da pesquisa</string>
   <!-- %1$d is the number of strata not listed. -->
-  <plurals name="surveyeditor_sampling_more_strata">
-    <item quantity="one">Mais %1$d estrato não recebe parcelas, a menos que seja definido.</item>
-    <item quantity="other">Mais %1$d estratos não recebem parcelas, a menos que sejam definidos.</item>
-  </plurals>
-  <string name="surveyeditor_sampling_total_plots">Total de parcelas</string>
-  <string name="surveyeditor_sampling_number_of_clusters">Número de conglomerados</string>
-  <string name="surveyeditor_sampling_plots_per_side">Parcelas por lado</string>
   <!-- %1$d is the number of plots in each cluster. -->
-  <plurals name="surveyeditor_sampling_plots_per_cluster">
-    <item quantity="one">%1$d parcela em cada conglomerado</item>
-    <item quantity="other">%1$d parcelas em cada conglomerado</item>
-  </plurals>
-  <string name="surveyeditor_sampling_cluster_spacing">Espaçamento entre parcelas em um conglomerado (m)</string>
-  <string name="surveyeditor_sampling_estimate_unavailable">Estimativa ainda não disponível.</string>
   <!-- %1$s is the formatted area (e.g. "850 ha"), %2$s the estimated plot count with thousands separators. -->
-  <plurals name="surveyeditor_sampling_estimate">
-    <item quantity="one">Área de %1$s • cerca de %2$s parcela</item>
-    <item quantity="other">Área de %1$s • cerca de %2$s parcelas</item>
-  </plurals>
-  <string name="surveyeditor_sampling_estimate_title">Estimativa</string>
-  <string name="surveyeditor_sampling_large_design_warning">Desenhos grandes podem demorar para ser gerados e editados.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_number_at_least">Insira um número maior ou igual a %1$s.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_whole_number_at_least">Insira um número inteiro maior ou igual a %1$s.</string>
   <!-- Validation message. %1$s and %2$s are the minimum and maximum allowed values. -->
-  <string name="surveyeditor_sampling_enter_whole_number_range">Insira um número inteiro de %1$s a %2$s.</string>
 
-  <string name="surveyeditor_plot_review">Revisão de parcelas</string>
-  <string name="surveyeditor_plot_review_description">Verifique primeiro cada parcela em imagens de satélite e depois envie às equipes de campo as parcelas que precisarem.</string>
-  <string name="surveyeditor_plot_review_desk">Verificar parcelas em imagens (web)</string>
-  <string name="surveyeditor_plot_review_desk_on">Os intérpretes preenchem um formulário para cada parcela no painel web.</string>
-  <string name="surveyeditor_plot_review_desk_off">Adiciona um formulário web para classificar cada parcela a partir de imagens.</string>
-  <string name="surveyeditor_plot_review_field">Verificar parcelas em campo (dispositivo móvel)</string>
-  <string name="surveyeditor_plot_review_field_on">As parcelas que precisam de visita recebem um marcador !. As equipes de campo as verificam no aplicativo para dispositivos móveis.</string>
-  <string name="surveyeditor_plot_review_field_off">Adiciona um formulário para dispositivos móveis para que as equipes de campo verifiquem as parcelas que precisam de visita.</string>
-  <string name="surveyeditor_plot_review_confidence">Enviar parcelas abaixo desta confiança</string>
-  <string name="surveyeditor_plot_review_confidence_description">Os intérpretes avaliam a confiança de 0 a 100. Digite 0 para enviar só as parcelas que eles marcarem.</string>
-  <string name="surveyeditor_plot_review_spot_checks">Verificações aleatórias</string>
-  <string name="surveyeditor_plot_review_spot_checks_description">Parcelas escolhidas ao acaso também vão a campo, para medir a precisão das verificações de escritório. Digite 0 para nenhuma.</string>
-  <plurals name="surveyeditor_plot_review_spot_checks_share">
-    <item quantity="one">%1$s de %2$s parcela. Escolhida ao acaso para medir a precisão das verificações de escritório.</item>
-    <item quantity="other">%1$s de %2$s parcelas. Escolhidas ao acaso para medir a precisão das verificações de escritório.</item>
-  </plurals>
-  <string name="surveyeditor_plot_review_spot_checks_unshuffled">Ative Embaralhar a ordem de visita para que as verificações sejam escolhidas ao acaso.</string>
-  <string name="surveyeditor_plot_review_desk_form">%1$s passa a ser a verificação de escritório: somente web, com perguntas de confiança e de marcação.</string>
-  <string name="surveyeditor_plot_review_show_desk">Mostrar as respostas de escritório às equipes de campo</string>
-  <string name="surveyeditor_plot_review_show_desk_on">As equipes veem em cada parcela a cobertura do solo e a confiança da verificação de escritório.</string>
-  <string name="surveyeditor_plot_review_show_desk_off">Verificação cega: as equipes só veem por que uma parcela foi marcada.</string>
-  <string name="surveyeditor_plot_review_open_form">Abrir %1$s</string>
-  <string name="surveyeditor_plot_review_remove_title">Parar de verificar parcelas em imagens?</string>
-  <string name="surveyeditor_plot_review_remove_body">Isso remove da pesquisa os formulários e as perguntas de revisão de parcelas, incluindo as alterações que você fez neles.</string>
-  <string name="surveyeditor_plot_review_remove_field_title">Parar de verificar parcelas em campo?</string>
-  <string name="surveyeditor_plot_review_remove_field_body">Isso remove da pesquisa o formulário de verificação em campo, incluindo as alterações que você fez nele.</string>
-  <string name="surveyeditor_plot_review_remove">Remover formulários</string>
-  <string name="surveyeditor_plot_review_remove_field">Remover formulário</string>
   <!-- Sampling design: button that uploads a strata file. -->
-  <string name="surveyeditor_sampling_upload_strata_file">Enviar arquivo de estratos (GeoJSON / KML)</string>
   <!-- Error under the strata file upload when the file has no polygons. %1$s = file name. -->
-  <string name="surveyeditor_sampling_strata_file_no_polygons">Nenhuma feição de polígono encontrada em %1$s.</string>
   <!-- Error under the strata file upload when the file has points or lines instead of polygons. -->
-  <string name="surveyeditor_sampling_strata_file_not_polygons">O arquivo de estratos deve conter feições de polígono.</string>
 
   <!-- Problems found in an uploaded GeoJSON or KML file (GeoIssueText.kt). Shown in the survey area, map layer, and strata uploads. %1$d is the feature's number in the file, counted from 1. -->
   <string name="geo_issue_unsupported_file_type">Este tipo de arquivo não é compatível. Envie um arquivo GeoJSON (.geojson, .json) ou KML (.kml).</string>

@@ -176,20 +176,10 @@ object FormDatasetLinks {
     val keyProp =
       if (combinedProps.any { it.name == dataset.keyProperty }) dataset.keyProperty
       else combinedProps.first().name
-    val labelProp =
-      when {
-        kind == DatasetKind.MAP_LAYER &&
-          dataset.isGenerated &&
-          activeProps.any { it.name == dataset.labelProperty } -> dataset.labelProperty
-        kind == DatasetKind.MAP_LAYER -> labelProperty.name
-        else -> keyProp
-      }
+    val labelProp = if (kind == DatasetKind.MAP_LAYER) labelProperty.name else keyProp
     return dataset.copy(
       kind = kind,
-      // Generated layers take their geometry from the sample design, not the form.
-      geometryType =
-        if (form.hasGeometry && !dataset.isGenerated) geometryTypeFor(form)
-        else dataset.geometryType,
+      geometryType = if (form.hasGeometry) geometryTypeFor(form) else dataset.geometryType,
       properties = combinedProps,
       keyProperty = keyProp,
       labelProperty = labelProp,
@@ -204,11 +194,7 @@ object FormDatasetLinks {
     val idProp = dataset.properties.firstOrNull { it.name == dataset.keyProperty } ?: idProperty
     return buildList {
       if (formProps.none { it.name == idProp.name }) add(idProp)
-      if (
-        kind == DatasetKind.MAP_LAYER &&
-          !dataset.isGenerated &&
-          formProps.none { it.name == labelProperty.name }
-      ) {
+      if (kind == DatasetKind.MAP_LAYER && formProps.none { it.name == labelProperty.name }) {
         add(dataset.properties.firstOrNull { it.name == labelProperty.name } ?: labelProperty)
       }
     }

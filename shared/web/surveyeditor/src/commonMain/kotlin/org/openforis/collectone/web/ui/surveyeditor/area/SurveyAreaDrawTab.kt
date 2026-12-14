@@ -62,11 +62,11 @@ import org.openforis.collectone.web.resources.surveyeditor_area_part_number
 import org.openforis.collectone.web.resources.surveyeditor_area_part_vertices_area
 import org.openforis.collectone.web.resources.surveyeditor_area_parts
 import org.openforis.collectone.web.resources.surveyeditor_map_add_part
+import org.openforis.collectone.web.ui.surveyeditor.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.SurveyAreaEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyAreaEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.layermap.InteractiveLayerMapCard
 import org.openforis.collectone.web.ui.surveyeditor.layermap.MapFeatureNoun
-import org.openforis.collectone.web.ui.surveyeditor.sampling.InfoLine
 import org.openforis.collectone.web.ui.text.resolve
 
 @Composable

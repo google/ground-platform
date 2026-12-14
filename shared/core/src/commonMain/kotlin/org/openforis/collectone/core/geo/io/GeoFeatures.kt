@@ -14,7 +14,11 @@
 package org.openforis.collectone.core.geo.io
 
 import org.openforis.collectone.core.geo.GeoCoord
-import org.openforis.collectone.core.sampling.Ring
+
+/**
+ * A closed polygon ring. The first and last coordinates may or may not repeat; both are accepted.
+ */
+public typealias Ring = List<GeoCoord>
 
 /**
  * Geometry read from a GeoJSON or KML file, reduced to the shapes Collect One stores: points, lines

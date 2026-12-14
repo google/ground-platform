@@ -525,12 +525,11 @@ sync state behind it is kept on the device
     `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`, plus
     `SurveyAreaEditorViewModel`) drive the Survey editor over a shared
     `SurveyDraftEditingRepository`: the working draft, section navigation and
-    panel width, lifecycle and publishing/discarding, sharing, Map layer / Data
-    table editing, and sample plot generation. They observe the active survey's
+    panel width, lifecycle and publishing/discarding, sharing, and Map layer / Data
+    table editing. They observe the active survey's
     draft through `SurveyEditorRepository`, Submission counts through
     `SurveyRepository`, organizations through `OrganizationRepository`, and the
-    signed-in user through `AuthRepository`; sample plots run with
-    `GenerateSamplePlotsUseCase` and invites with `InviteCollaboratorUseCase`,
+    signed-in user through `AuthRepository`; invites run with `InviteCollaboratorUseCase`,
     and `SurveyEditorViewModel.formEditor(key)` hands each Form a
     `FormEditorViewModels` bundle (`FormEditorViewModel`,
     `FormQuestionsViewModel`, `FormChoicesViewModel`,

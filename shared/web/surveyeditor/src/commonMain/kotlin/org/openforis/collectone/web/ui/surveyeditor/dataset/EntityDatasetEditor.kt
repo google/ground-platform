@@ -53,15 +53,12 @@ import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.FormDatasetLinkActions
-import org.openforis.collectone.web.ui.surveyeditor.PlotReviewActions
-import org.openforis.collectone.web.ui.surveyeditor.SamplePlotActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyNavigationActions
 import org.openforis.collectone.web.ui.surveyeditor.layermap.InteractiveLayerMapCard
 import org.openforis.collectone.web.ui.surveyeditor.toDatasetsUiState
-import org.openforis.collectone.web.ui.text.resolve
 
 private fun buildDatasetTableColumns(
   dataset: EntityDataset,
@@ -142,8 +139,6 @@ fun EntityDatasetEditor(
     uiState = uiState.toDatasetsUiState(),
     dataset = dataset,
     datasetActions = actions,
-    samplePlotActions = actions,
-    plotReviewActions = actions,
     formDatasetLinkActions = actions,
     navigationActions = actions,
   )
@@ -153,16 +148,12 @@ fun EntityDatasetEditor(
   uiState: SurveyDatasetsUiState,
   dataset: EntityDataset,
   datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
-  plotReviewActions: PlotReviewActions,
   formDatasetLinkActions: FormDatasetLinkActions,
   navigationActions: SurveyNavigationActions,
 ) {
   var selectedRow by remember { mutableStateOf<String?>(null) }
-  val generationError = uiState.generationError(dataset.key)?.resolve()
   val issues =
-    uiState.datasetIssues(dataset).map { DatasetIssueText(it.displayMessage(), it.rowKey) } +
-      listOfNotNull(generationError?.let { DatasetIssueText(it, rowKey = null) })
+    uiState.datasetIssues(dataset).map { DatasetIssueText(it.displayMessage(), it.rowKey) }
   val isMap = dataset.kind == DatasetKind.MAP_LAYER
   val surveyId = uiState.surveyId.ifBlank { uiState.details.surveyId }
   val tableCache =
@@ -217,8 +208,6 @@ fun EntityDatasetEditor(
       actions =
         DatasetEditorActions(
           dataset = datasetActions,
-          samplePlot = samplePlotActions,
-          plotReview = plotReviewActions,
           formDatasetLink = formDatasetLinkActions,
           navigation = navigationActions,
         ),
@@ -239,8 +228,6 @@ fun EntityDatasetEditor(
 
 private data class DatasetEditorActions(
   val dataset: DatasetActions,
-  val samplePlot: SamplePlotActions,
-  val plotReview: PlotReviewActions,
   val formDatasetLink: FormDatasetLinkActions,
   val navigation: SurveyNavigationActions,
 )
@@ -278,7 +265,7 @@ private fun DatasetEditorBody(
           onSelectRow = onSelectRow,
           modifier = Modifier.fillMaxWidth().weight(1.4f),
           backdropPolygons = uiState.details.surveyArea?.parts.orEmpty(),
-          geometryEditable = !content.dataset.isGenerated && !uiState.isReadOnly,
+          geometryEditable = !uiState.isReadOnly,
         )
       }
       RowsTableCard(
@@ -296,8 +283,6 @@ private fun DatasetEditorBody(
     DatasetSettingsPanel(
       uiState = uiState,
       datasetActions = actions.dataset,
-      samplePlotActions = actions.samplePlot,
-      plotReviewActions = actions.plotReview,
       formDatasetLinkActions = actions.formDatasetLink,
       navigationActions = actions.navigation,
       dataset = content.dataset,

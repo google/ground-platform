@@ -43,7 +43,6 @@ import org.openforis.collectone.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_dataset_empty_features
 import org.openforis.collectone.web.resources.surveyeditor_dataset_empty_rows
-import org.openforis.collectone.web.resources.surveyeditor_dataset_empty_sample_plots
 import org.openforis.collectone.web.ui.common.table.VirtualDataTable
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
@@ -143,7 +142,7 @@ internal fun DatasetVirtualTable(
     scrollToRowIndex = selectedIndex,
     onVisibleWindowChanged = if (data.tableCache != null) interaction.onViewportChanged else null,
     modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-    emptyContent = { DatasetTableEmptyState(dataset, data.isMap) },
+    emptyContent = { DatasetTableEmptyState(data.isMap) },
     leadingHeader = { HeaderCell("#", IndexCellWidth) },
     headerCell = { colIndex, width ->
       DatasetTableHeaderSlot(
@@ -196,14 +195,11 @@ internal fun DatasetVirtualTable(
 }
 
 @Composable
-private fun DatasetTableEmptyState(dataset: EntityDataset, isMap: Boolean) {
+private fun DatasetTableEmptyState(isMap: Boolean) {
   Text(
     stringResource(
-      when {
-        dataset.isGenerated -> Res.string.surveyeditor_dataset_empty_sample_plots
-        isMap -> Res.string.surveyeditor_dataset_empty_features
-        else -> Res.string.surveyeditor_dataset_empty_rows
-      }
+      if (isMap) Res.string.surveyeditor_dataset_empty_features
+      else Res.string.surveyeditor_dataset_empty_rows
     ),
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,

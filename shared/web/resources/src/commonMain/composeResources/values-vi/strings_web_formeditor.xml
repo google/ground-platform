@@ -379,7 +379,6 @@
   </plurals>
   <!-- %1$s: identifier of an external choice list. -->
   <string name="formeditor_choices_from_external_list">Các lựa chọn được tải từ danh sách bên ngoài "%1$s".</string>
-  <string name="formeditor_sample_plots_cant_be_added">Các lô mẫu được tạo từ thiết kế lấy mẫu và người thu thập dữ liệu không thể thêm.</string>
   <!-- Toggle. %1$s: plural feature noun (e.g. "plots", "trees"). -->
   <string name="formeditor_allow_add_new">Cho phép người thu thập dữ liệu thêm %1$s mới</string>
   <!-- %1$s: form title; %2$s: plural feature noun (e.g. "plots"). -->

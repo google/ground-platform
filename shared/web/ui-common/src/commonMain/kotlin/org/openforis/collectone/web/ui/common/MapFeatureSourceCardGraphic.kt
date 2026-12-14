@@ -28,13 +28,11 @@ import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_map_source_field_freeform
 import org.openforis.collectone.web.resources.wizard_map_source_import_file
-import org.openforis.collectone.web.resources.wizard_map_source_sample_plots
 
 /**
  * Illustration for each [WizardMapFeatureSource] card on Step 4 (`Map features`):
  * - [WizardMapFeatureSource.FIELD_FREEFORM]: Data collectors capturing points and walked polygons
  *   in the field.
- * - [WizardMapFeatureSource.SAMPLE_PLOTS]: Systematic sample plot grid inside a survey area.
  * - [WizardMapFeatureSource.IMPORT_FILE]: Pre-defined parcel polygons imported from GeoJSON / KML.
  */
 @Composable
@@ -47,7 +45,6 @@ fun MapFeatureSourceCardGraphic(
   val drawableRes =
     when (source) {
       WizardMapFeatureSource.FIELD_FREEFORM -> Res.drawable.wizard_map_source_field_freeform
-      WizardMapFeatureSource.SAMPLE_PLOTS -> Res.drawable.wizard_map_source_sample_plots
       WizardMapFeatureSource.IMPORT_FILE -> Res.drawable.wizard_map_source_import_file
     }
   Image(

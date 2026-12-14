@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddLocationAlt
-import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -79,7 +78,6 @@ internal fun MapFeatureSourceCard(
       fun iconOf(source: WizardMapFeatureSource) =
         when (source) {
           WizardMapFeatureSource.FIELD_FREEFORM -> Icons.Outlined.AddLocationAlt
-          WizardMapFeatureSource.SAMPLE_PLOTS -> Icons.Outlined.GridOn
           WizardMapFeatureSource.IMPORT_FILE -> Icons.Outlined.UploadFile
         }
       if (sourceCollapsed) {

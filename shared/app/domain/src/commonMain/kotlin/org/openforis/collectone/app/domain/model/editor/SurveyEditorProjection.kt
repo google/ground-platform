@@ -119,7 +119,6 @@ object SurveyEditorProjection {
       .associate { dataset ->
         val existing = RuntimeEntityRows.runtimeLayerFor(dataset, mapLayers)
         val color = parseHexColor(dataset.style.colorHex)
-        val sampleDesign = dataset.generator?.toSampleDesign()
         val layer =
           existing?.copy(
             label = dataset.displayName,
@@ -127,7 +126,6 @@ object SurveyEditorProjection {
             iconName = dataset.style.iconName,
             datasetId = dataset.id,
             geometryType = dataset.geometryType,
-            sampleDesign = sampleDesign,
           )
             ?: MapLayerItem(
               id = newLayerId(dataset, takenIds),
@@ -138,7 +136,6 @@ object SurveyEditorProjection {
               sourceType = LayerSourceType.ENTITY_DATASET,
               datasetId = dataset.id,
               iconName = dataset.style.iconName,
-              sampleDesign = sampleDesign,
             )
         dataset.key to layer
       }
@@ -254,7 +251,6 @@ object SurveyEditorProjection {
       areaHectares = measures.areaHectares,
       perimeterMeters = measures.perimeterMeters,
       properties = properties,
-      isGenerated = dataset.isGenerated,
     )
       ?: GeospatialEntityItem(
         id = id,
@@ -269,7 +265,6 @@ object SurveyEditorProjection {
         colorHex = ctx.layer.colorHex,
         properties = properties,
         submissions = emptyList(),
-        isGenerated = dataset.isGenerated,
       )
   }
 

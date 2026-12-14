@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.wizard
 
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
@@ -148,16 +147,6 @@ interface WizardMapFeaturesActions {
 
   /** Imports [plan] as the primary layer, replacing an empty one the wizard created. */
   fun importPrimaryMapLayer(plan: MapLayerImportPlan)
-
-  /**
-   * Turns field validation of the sample plots on or off. On, the primary Form becomes a web-only
-   * desk check that sends plots to a new mobile-only field verification Form (see
-   * `PlotReviewWorkflow`); off, it goes back to how it was.
-   */
-  fun setPlotFieldValidation(enabled: Boolean)
-
-  /** Changes which plots go to the field and what field crews see on them. */
-  fun updatePlotFieldValidation(options: PlotReviewOptions)
 
   /**
    * Creates a new Map layer or Data table of [kind] and automatically binds question at

@@ -22,8 +22,6 @@ import org.openforis.collectone.app.domain.model.MessageKey
 import org.openforis.collectone.web.domain.model.OrganizationError
 import org.openforis.collectone.web.domain.model.editor.DataTableImportCountedNote
 import org.openforis.collectone.web.domain.model.editor.DataTableImportNote
-import org.openforis.collectone.web.domain.model.editor.SamplingMessage
-import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_already_invited
@@ -50,15 +48,6 @@ import org.openforis.collectone.web.resources.surveyeditor_import_file_empty
 import org.openforis.collectone.web.resources.surveyeditor_import_id_column_not_unique
 import org.openforis.collectone.web.resources.surveyeditor_import_no_data_rows
 import org.openforis.collectone.web.resources.surveyeditor_import_ragged_rows
-import org.openforis.collectone.web.resources.surveyeditor_sampling_area_missing
-import org.openforis.collectone.web.resources.surveyeditor_sampling_cant_generate_design
-import org.openforis.collectone.web.resources.surveyeditor_sampling_generate_failed
-import org.openforis.collectone.web.resources.surveyeditor_sampling_generate_failed_reason
-import org.openforis.collectone.web.resources.surveyeditor_sampling_no_design
-import org.openforis.collectone.web.resources.surveyeditor_sampling_no_plots_fit
-import org.openforis.collectone.web.resources.surveyeditor_sampling_strata_deleted
-import org.openforis.collectone.web.resources.surveyeditor_sampling_strata_no_polygons
-import org.openforis.collectone.web.resources.surveyeditor_sampling_strata_not_polygon
 
 // Localizes the DomainMessages of web-only domain code, whose keys shared/app's
 // DomainMessage.toUiText() doesn't know, into the web console's presentation text types.
@@ -156,17 +145,9 @@ fun DomainMessage.toEditorText(): EditorText =
     else -> throw IllegalArgumentException("No editor text for the message $this")
   }
 
-/** Why sample plots couldn't be generated, as [EditorText]. */
-fun GenerateSamplePlotsUseCase.Result.Failure.toEditorText(): EditorText =
-  when (this) {
-    is GenerateSamplePlotsUseCase.Result.Failed -> message.toEditorText()
-    is GenerateSamplePlotsUseCase.Result.DesignRejected -> EditorText.Verbatim(explanation)
-  }
-
 private fun MessageKey.resource(): StringResource =
   when (this) {
     is OrganizationError -> resource
-    is SamplingMessage -> resource
     is DataTableImportNote -> resource
     else -> throw IllegalArgumentException("No string resource for the message $this")
   }
@@ -188,21 +169,6 @@ private val OrganizationError.resource: StringResource
       OrganizationError.ALREADY_REQUESTED -> Res.string.org_error_already_requested
       OrganizationError.CONCEPT_MISSING -> Res.string.org_error_concept_missing
       OrganizationError.CONCEPT_NOT_DRAFT -> Res.string.org_error_concept_not_draft
-    }
-
-private val SamplingMessage.resource: StringResource
-  get() =
-    when (this) {
-      SamplingMessage.AREA_MISSING -> Res.string.surveyeditor_sampling_area_missing
-      SamplingMessage.STRATA_DELETED -> Res.string.surveyeditor_sampling_strata_deleted
-      SamplingMessage.STRATA_NOT_POLYGON -> Res.string.surveyeditor_sampling_strata_not_polygon
-      SamplingMessage.STRATA_NO_POLYGONS -> Res.string.surveyeditor_sampling_strata_no_polygons
-      SamplingMessage.NO_DESIGN -> Res.string.surveyeditor_sampling_no_design
-      SamplingMessage.CANT_GENERATE_DESIGN -> Res.string.surveyeditor_sampling_cant_generate_design
-      SamplingMessage.GENERATE_FAILED -> Res.string.surveyeditor_sampling_generate_failed
-      SamplingMessage.GENERATE_FAILED_WITH_REASON ->
-        Res.string.surveyeditor_sampling_generate_failed_reason
-      SamplingMessage.NO_PLOTS_FIT -> Res.string.surveyeditor_sampling_no_plots_fit
     }
 
 private val DataTableImportNote.resource: StringResource

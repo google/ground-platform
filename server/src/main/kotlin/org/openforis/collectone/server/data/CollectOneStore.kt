@@ -19,7 +19,6 @@ import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -191,8 +190,6 @@ interface CollectOneStoreReader {
     limit: Int,
   ): List<SubmissionRecord>
 
-  fun plotLock(surveyId: String, entityId: String): PlotLock?
-
   fun auditRecords(): List<AuditRecord>
 
   fun mutationLogs(): List<MutationLogRecord>
@@ -248,8 +245,8 @@ interface CollectOneStoreWriter : CollectOneStoreReader {
   fun putSurveyRevision(survey: SurveyDef)
 
   /**
-   * Purges a trashed survey: removes its working copy, revisions, ACL, entities, plot locks,
-   * submissions, and audit records, and replaces its saved definition with [tombstone].
+   * Purges a trashed survey: removes its working copy, revisions, ACL, entities, submissions, and
+   * audit records, and replaces its saved definition with [tombstone].
    */
   fun purgeSurvey(tombstone: SurveyDef)
 
@@ -261,9 +258,6 @@ interface CollectOneStoreWriter : CollectOneStoreReader {
   fun putEntity(entity: EntityRecord)
 
   fun putSubmission(submission: SubmissionRecord)
-
-  /** Stores the plot lock of an entity, or removes it when [lock] is null. */
-  fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?)
 
   fun putUser(user: UserAccount)
 

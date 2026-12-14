@@ -54,11 +54,8 @@ class WebDomainTextGuardrailTest {
   /** Starter user-editable draft content literals (not UI chrome/errors); shrink-only. */
   private val sentenceLiteralAllowlist: Set<String> =
     setOf(
-      "ConfigureWizardSurveyDraftUseCase.kt: Sample plots generated from a statistical sample design.",
-      "SamplePlotLayers.kt: Sample plots generated from a statistical sample design.",
       "SurveyWizardModels.kt: the organizing institution under its data governance policy.",
       "SurveyWizardModels.kt: restrict, or withdraw consent at any time.",
-      "WizardStarterContent.kt: Sample plots generated from a statistical sample design.",
       "WizardStarterContent.kt: What is the primary land cover?",
     )
 

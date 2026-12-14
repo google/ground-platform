@@ -25,8 +25,6 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
-import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
-import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 
 class SurveyEditorScopeOwnershipTest {
   @Test
@@ -68,27 +66,5 @@ class SurveyEditorScopeOwnershipTest {
     assertTrue(scope.isActive)
     viewModel.close()
     assertFalse(scope.isActive)
-  }
-
-  @Test
-  fun draftSamplePlotGenerator_closeCancelsOwnedScope() {
-    val store = InMemoryLocalStore()
-    val surveyRepository = SurveyRepositoryImpl(store)
-    val surveyEditorRepository = SurveyEditorRepositoryImpl(store)
-    val draftEditing =
-      InMemorySurveyDraftEditingRepository(surveyRepository, surveyEditorRepository)
-    val scope = viewModelScopeOn(ViewModelDispatcher)
-    val generator =
-      DraftSamplePlotGenerator(
-        draftEditing = draftEditing,
-        generateSamplePlots = GenerateSamplePlotsUseCase(),
-        organizationRepository = OrganizationRepositoryImpl(store),
-        scope = scope,
-      )
-
-    assertTrue(scope.isActive)
-    generator.close()
-    assertFalse(scope.isActive)
-    draftEditing.close()
   }
 }

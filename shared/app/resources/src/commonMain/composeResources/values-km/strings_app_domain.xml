@@ -154,27 +154,9 @@
   <string name="domain_geometry_kind_polygon">ពហុកោណ</string>
   <string name="domain_property_type_boolean">បាទ/ចាស / ទេ</string>
   <!-- Sampling method option for generated sample plots. -->
-  <string name="domain_sample_method_systematic_grid">ក្រឡាចត្រង្គជាប្រព័ន្ធ</string>
-  <string name="domain_sample_method_systematic_grid_description">ឡូត៍ដីលើក្រឡាចត្រង្គទៀងទាត់ ដែលមានចំណុចចាប់ផ្តើមចៃដន្យ។</string>
-  <string name="domain_sample_method_simple_random">ចៃដន្យសាមញ្ញ</string>
-  <string name="domain_sample_method_simple_random_description">ចំនួនឡូត៍ដីកំណត់ ដែលដាក់ដោយចៃដន្យ។</string>
-  <string name="domain_sample_method_stratified_random">ចៃដន្យតាមស្រទាប់</string>
-  <string name="domain_sample_method_stratified_random_description">ឡូត៍ដីដាក់ដោយចៃដន្យក្នុងស្រទាប់នីមួយៗ។</string>
-  <string name="domain_sample_method_cluster">ចង្កោម</string>
-  <string name="domain_sample_method_cluster_description">ក្រុមឡូត៍ដីដាក់ដោយចៃដន្យ។</string>
   <!-- How sample plots are allocated across strata. -->
-  <string name="domain_allocation_mode_equal">ស្មើគ្នា</string>
-  <string name="domain_allocation_mode_proportional">សមាមាត្រនឹងផ្ទៃក្រឡា</string>
-  <string name="domain_allocation_mode_custom">ផ្ទាល់ខ្លួន</string>
   <!-- Shape of a sample plot. -->
-  <string name="domain_plot_shape_option_square">ការេ</string>
-  <string name="domain_plot_shape_option_circle">រង្វង់</string>
-  <string name="domain_plot_shape_option_point">ចំណុច (តែចំណុចកណ្ដាល)</string>
   <!-- How sub-plot sample points are placed within a plot. -->
-  <string name="domain_sub_plot_mode_none">គ្មាន</string>
-  <string name="domain_sub_plot_mode_center">មួយនៅកណ្ដាល</string>
-  <string name="domain_sub_plot_mode_grid">ក្រឡាចត្រង្គ</string>
-  <string name="domain_sub_plot_mode_random">ចៃដន្យ</string>
   <!-- Device to preview a form on. -->
   <string name="domain_form_preview_target_mobile">ទូរសព្ទ</string>
   <string name="domain_form_preview_target_web">គេហទំព័រ</string>
@@ -236,7 +218,6 @@
   <!-- %1$s: ID of the map layer or data table that was deleted. -->
   <string name="domain_issue_choice_dataset_missing">ស្រទាប់ផែនទី ឬតារាងទិន្នន័យ "%1$s" លែងមានទៀតហើយ។</string>
   <!-- %1$s: name of a map layer of generated sample plots. -->
-  <string name="domain_issue_choice_dataset_generated">ឡូត៍ដីគំរូក្នុង "%1$s" ត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិ ហើយអ្នកប្រមូលមិនអាចបន្ថែមបានទេ។</string>
   <!-- %1$s: name of a map layer. -->
   <string name="domain_issue_choice_dataset_no_creation_form_map_layer">"%1$s" មិនមានសំណុំបែបបទសម្រាប់បន្ថែមធាតុផែនទីថ្មីទេ។</string>
   <!-- %1$s: name of a data table. -->
@@ -375,9 +356,6 @@
     <item quantity="other">ការស្ទង់មតិមាន %1$d ធាតុដែលបានកំណត់ជាមុន ដែលលើសពីដែនកំណត់ %2$d។</item>
   </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
-  <plurals name="domain_quota_max_generated_entities">
-    <item quantity="other">ការរចនាគំរូបានបង្កើត %1$d ឡូត៍ដី ដែលលើសពីដែនកំណត់ %2$d។</item>
-  </plurals>
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
   <plurals name="domain_quota_max_area_vertices">
     <item quantity="other">តំបន់ស្ទង់មតិមាន %1$d ចំណុចកំពូល ដែលលើសពីដែនកំណត់ %2$d។</item>

@@ -19,7 +19,6 @@ import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -270,10 +269,6 @@ private constructor(
       if (surveyId in overlaySurveyIds) o.submissionsChangedAfter(surveyId, after, limit)
       else p.submissionsChangedAfter(surveyId, after, limit)
 
-    override fun plotLock(surveyId: String, entityId: String): PlotLock? =
-      if (surveyId in overlaySurveyIds) o.plotLock(surveyId, entityId)
-      else p.plotLock(surveyId, entityId)
-
     override fun surveysOwnedBy(userId: String, email: String): List<SurveyDef> =
       p.surveysOwnedBy(userId, email).mapNotNull(::patchUneditedSeedSurvey) +
         o.surveysOwnedBy(userId, email)
@@ -336,9 +331,6 @@ private constructor(
 
     override fun putSubmission(submission: SubmissionRecord) =
       route(submission.survey_id in overlaySurveyIds) { putSubmission(submission) }
-
-    override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) =
-      route(surveyId in overlaySurveyIds) { putPlotLock(surveyId, entityId, lock) }
 
     override fun putUser(user: UserAccount) = strategy.user { putUser(user) }
 

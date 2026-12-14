@@ -44,7 +44,6 @@ data class GeospatialEntityItem(
   val typeNoun: String = "",
   val syncStatus: SyncStatus = deriveEntitySyncStatus(submissions),
   val isFieldCreated: Boolean = false,
-  val isGenerated: Boolean = false,
 ) {
   val isUploading: Boolean
     get() = syncStatus == SyncStatus.UPLOADING

@@ -18,7 +18,6 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
@@ -85,12 +84,6 @@ class ClosedSurveyPreconditionTest {
     )
   }
 
-  private suspend fun lockPlot() {
-    backend.AcquirePlotLock(
-      AcquirePlotLockRequest(survey_id = KENYA, dataset_id = DATASET, entity_id = SEEDED_ENTITY)
-    )
-  }
-
   @Test
   fun closedSurvey_refusesDesignEdits_asReadOnly() = devTest {
     setState(SurveyState.CLOSED)
@@ -127,20 +120,9 @@ class ClosedSurveyPreconditionTest {
     assertEquals("This survey is closed and no longer accepts data changes.", status.description)
   }
 
-  @Test
-  fun archivedSurvey_refusesPlotLocks() = devTest {
-    setState(SurveyState.ARCHIVED)
-
-    val status = failureOf { lockPlot() }
-
-    assertEquals(Status.Code.FAILED_PRECONDITION, status.code)
-    assertEquals("This survey is archived and no longer accepts plot locks.", status.description)
-  }
-
   private companion object {
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
     const val DATASET = "coffee_parcels"
-    const val SEEDED_ENTITY = "00000007-640e-5ed7-9874-4d6b6717f21d"
     val NEW_ENTITY = testId("closed-survey-entity")
   }
 }

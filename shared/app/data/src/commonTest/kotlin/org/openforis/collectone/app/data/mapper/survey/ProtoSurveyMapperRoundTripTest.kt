@@ -32,18 +32,9 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
-import org.openforis.collectone.core.sampling.PlotLayout
-import org.openforis.collectone.core.sampling.PlotShape
-import org.openforis.collectone.core.sampling.SampleDesign
-import org.openforis.collectone.core.sampling.SamplingDesignProtos
-import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.proto.survey.EntityDatasetDef
-import org.openforis.collectone.proto.survey.ImportProvenance
-import org.openforis.collectone.proto.survey.SamplingDesign
-import org.openforis.collectone.proto.survey.SurveyDef
 
 class ProtoSurveyMapperRoundTripTest {
   private val mapLayers =
@@ -200,63 +191,6 @@ class ProtoSurveyMapperRoundTripTest {
       listOf(layer.copy(formId = null, fieldPath = null)),
       ProtoSurveyMapper.mapLayersFromProto(surveyDef),
     )
-  }
-
-  @Test
-  fun generatedDatasetIds_areTheSampledDatasets() {
-    val surveyDef =
-      SurveyDef(
-        entity_datasets =
-          listOf(
-            EntityDatasetDef(id = "sample_plots", sampling = SamplingDesign()),
-            EntityDatasetDef(id = "imported_parcels", imported = ImportProvenance()),
-            EntityDatasetDef(id = "hand_drawn"),
-          )
-      )
-
-    assertEquals(setOf("sample_plots"), ProtoSurveyMapper.generatedDatasetIds(surveyDef))
-  }
-
-  @Test
-  fun mapLayersFromProto_attachesDatasetSampleDesign() {
-    val design =
-      SampleDesign(
-        layout = PlotLayout.SystematicGrid(spacingM = 500.0),
-        plotShape = PlotShape.SQUARE,
-        plotSizeM = 30.0,
-        subPlot = SubPlotLayout.Grid(n = 3, spacingM = 10.0),
-        seed = 7L,
-      )
-    val layer =
-      MapLayerItem(
-        id = "layer-sample-plots",
-        label = "Sample plots",
-        colorHex = 0xFFF9A825L,
-        geometryType = GeometryType.POLYGON,
-        isVisible = true,
-        datasetId = "sample_plots",
-      )
-    val (baseDef, _) =
-      ProtoSurveyMapper.surveyToProto(
-        survey = survey,
-        forms = forms,
-        mapLayers = listOf(layer),
-        config = null,
-        editorDraft = null,
-      )
-    val surveyDef =
-      baseDef.copy(
-        entity_datasets =
-          listOf(
-            EntityDatasetDef(
-              id = "sample_plots",
-              sampling = SamplingDesignProtos.toProto(design),
-            )
-          )
-      )
-
-    val restored = ProtoSurveyMapper.mapLayersFromProto(surveyDef)
-    assertEquals(listOf(layer.copy(sampleDesign = design)), restored)
   }
 
   @Test

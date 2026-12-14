@@ -23,7 +23,6 @@ import com.squareup.wire.Message
 import com.squareup.wire.ProtoAdapter
 import java.util.UUID
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -221,16 +220,6 @@ internal fun purgedSurveyRow(tombstone: SurveyDef): Mutation =
     .to(Value.COMMIT_TIMESTAMP)
     .build()
 
-internal fun plotLockRow(surveyId: String, entityId: String, lock: PlotLock): Mutation =
-  Mutation.newInsertOrUpdateBuilder("PlotLocks")
-    .set("SurveyId")
-    .to(uuid(surveyId))
-    .set("EntityId")
-    .to(uuid(entityId))
-    .set("Lock")
-    .to(proto(PlotLock.ADAPTER, lock, PLOT_LOCK))
-    .build()
-
 internal fun userRow(user: UserAccount): Mutation =
   Mutation.newInsertOrUpdateBuilder("Users")
     .set("UserId")
@@ -309,4 +298,3 @@ private const val ACL_ENTRY = "openforis.collectone.v1.survey.AclEntry"
 private const val CACHED_PROFILE = "openforis.collectone.v1.survey.CachedProfile"
 private const val ENTITY = "openforis.collectone.v1.data.EntityRecord"
 private const val SUBMISSION = "openforis.collectone.v1.data.SubmissionRecord"
-private const val PLOT_LOCK = "openforis.collectone.v1.data.PlotLock"

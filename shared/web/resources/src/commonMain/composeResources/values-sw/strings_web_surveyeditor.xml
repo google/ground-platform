@@ -59,24 +59,9 @@
   <string name="surveyeditor_import_ambiguous_dates">Tarehe katika %1$s zinaweza kuanza na siku au mwezi. Zinasomwa kama %2$s.</string>
 
   <!-- Sample plots: why plots can't be generated. -->
-  <string name="surveyeditor_sampling_area_missing">Weka eneo la utafiti katika Maelezo ya utafiti, au tumia tabaka la ramani la poligoni kama matabaka-sampuli.</string>
-  <string name="surveyeditor_sampling_strata_deleted">Tabaka la ramani la matabaka-sampuli limefutwa. Chagua lingine.</string>
-  <string name="surveyeditor_sampling_strata_not_polygon">Matabaka-sampuli lazima yatoke kwenye tabaka la ramani la poligoni.</string>
   <!-- %1$s is the name of a map layer. -->
-  <string name="surveyeditor_sampling_strata_no_polygons">"%1$s" bado halina poligoni. Ongeza poligoni ili kulitumia kama matabaka-sampuli.</string>
-  <string name="surveyeditor_sampling_cant_generate_design">Muundo huu hauwezi kuzalishwa.</string>
   <!-- %1$s is a technical error message. -->
-  <string name="surveyeditor_sampling_generate_failed_reason">Imeshindwa kuzalisha viwanja vya sampuli: %1$s</string>
-  <string name="surveyeditor_sampling_generate_failed">Imeshindwa kuzalisha viwanja vya sampuli. Kagua muundo kisha ujaribu tena.</string>
-  <string name="surveyeditor_sampling_no_plots_fit">Hakuna viwanja vya sampuli vinavyotosha katika eneo hili. Jaribu nafasi au ukubwa mdogo wa kiwanja, au eneo kubwa zaidi.</string>
-  <string name="surveyeditor_sampling_no_design">Tabaka hili la ramani halina muundo wa sampuli.</string>
-  <string name="surveyeditor_sampling_already_generating">Viwanja vya sampuli tayari vinazalishwa.</string>
-  <string name="surveyeditor_sampling_layer_missing">Tabaka hili la ramani halipo tena.</string>
   <!-- %1$d is the number of submissions. -->
-  <plurals name="surveyeditor_regenerate_blocked">
-    <item quantity="one">Kuzalisha upya kumezimwa kwa sababu wasilisho %1$d linarejelea viwanja hivi vya sampuli. Ili kujaribu muundo tofauti, ongeza tabaka jipya la ramani la viwanja vya sampuli.</item>
-    <item quantity="other">Kuzalisha upya kumezimwa kwa sababu mawasilisho %1$d yanarejelea viwanja hivi vya sampuli. Ili kujaribu muundo tofauti, ongeza tabaka jipya la ramani la viwanja vya sampuli.</item>
-  </plurals>
 
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">Utafiti usio na jina</string>
@@ -205,10 +190,6 @@
     <item quantity="other">%1$d vilivyobainishwa awali</item>
   </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <plurals name="surveyeditor_details_cost_sample_plots">
-    <item quantity="one">kiwanja %1$d cha sampuli</item>
-    <item quantity="other">viwanja %1$d vya sampuli</item>
-  </plurals>
   <string name="surveyeditor_details_cost_tier_override">Badilisha kiwango:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
   <string name="surveyeditor_details_cost_tier_inherit">Rithi</string>
@@ -222,7 +203,6 @@
   <string name="surveyeditor_details_cost_max_questions_per_form">Idadi ya juu ya maswali / fomu</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Idadi ya juu ya maswali ya picha / fomu</string>
   <string name="surveyeditor_details_cost_max_predefined_entities">Idadi ya juu ya vipengele vilivyobainishwa awali</string>
-  <string name="surveyeditor_details_cost_max_sample_plots">Idadi ya juu ya viwanja vya sampuli</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Idadi ya juu ya vipeo vya eneo</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Idadi ya juu ya washirika wa ACL</string>
   <string name="surveyeditor_details_purpose_hint">Data ya utafiti huu itatumika kwa nini; utafiti unaweza kuwa na madhumuni kadhaa. Sehemu za kawaida za madhumuni yake hupendekezwa kwanza unapoandika maswali. Kubadilisha madhumuni hapa hakuongezi wala kuondoa fomu; ili kuongeza fomu za kuanzia za madhumuni, tumia Ongeza fomu &gt; Kwa madhumuni.</string>
@@ -381,21 +361,14 @@
   <string name="surveyeditor_dataset_column_label">%1$s (lebo)</string>
   <!-- Header of the column where feature geometry is typed as coordinates. -->
   <string name="surveyeditor_dataset_column_geometry">Jiometri (lat, lng; …)</string>
-  <string name="surveyeditor_dataset_empty_sample_plots">Bado hakuna viwanja vya sampuli. Vizalishe kutoka kwenye muundo wa sampuli.</string>
   <string name="surveyeditor_dataset_empty_features">Bado hakuna vipengele. Ongeza kimoja hapa au kwenye ramani.</string>
   <string name="surveyeditor_dataset_empty_rows">Bado hakuna safu.</string>
   <!-- Sample points of a sample plot, shown when a plot has none. -->
-  <string name="surveyeditor_dataset_samples_none">Hakuna</string>
   <!-- Number of sample points of a sample plot. -->
-  <plurals name="surveyeditor_dataset_samples_count">
-    <item quantity="one">nukta %1$d</item>
-    <item quantity="other">nukta %1$d</item>
-  </plurals>
   <!-- Section label of the dataset settings panel. -->
   <string name="surveyeditor_dataset_settings">Mipangilio</string>
   <string name="surveyeditor_dataset_name">Jina</string>
   <string name="surveyeditor_dataset_geometry_type">Aina ya jiometri</string>
-  <string name="surveyeditor_dataset_sample_design">Muundo wa sampuli</string>
   <string name="surveyeditor_dataset_key_property">Sifa ya ufunguo (kitambulisho cha kipekee)</string>
   <!-- Shown in a dropdown when nothing has been chosen yet. -->
   <string name="surveyeditor_dataset_choose">Chagua…</string>
@@ -468,10 +441,7 @@
   <string name="surveyeditor_add_layer_empty_body">Ongeza vipengele kwa kuvichora kwenye ramani au kuviweka kwenye jedwali.</string>
   <string name="surveyeditor_add_layer_import_file">Leta faili</string>
   <string name="surveyeditor_add_layer_import_file_body">Unda tabaka la ramani kutoka kwenye nukta, mistari au poligoni za faili ya GeoJSON au KML.</string>
-  <string name="surveyeditor_add_layer_generate_plots">Zalisha viwanja vya sampuli</string>
-  <string name="surveyeditor_add_layer_generate_plots_body">Buni sampuli na uzalishe viwanja ndani ya eneo la utafiti au matabaka-sampuli.</string>
   <!-- Shown when sample plots can't be generated yet. -->
-  <string name="surveyeditor_add_layer_generate_plots_need_area">Weka eneo la utafiti au ongeza tabaka la ramani la poligoni kwanza.</string>
   <string name="surveyeditor_add_layer_no_features">Hakuna vipengele vilivyoweza kusomwa kutoka kwenye faili hii.</string>
   <!-- Number of features in an imported file. %1$d is the count, %2$s the lowercase geometry type (e.g. "polygon"). -->
   <string name="surveyeditor_add_layer_feature_count">%2$s %1$d</string>
@@ -528,14 +498,8 @@
   <string name="surveyeditor_basemap_none">Hakuna</string>
 
   <!-- Short labels of sample design thumbnail cards. -->
-  <string name="surveyeditor_thumbnail_grid">Gridi</string>
-  <string name="surveyeditor_thumbnail_random">Nasibu</string>
-  <string name="surveyeditor_thumbnail_stratified">Kwa matabaka</string>
-  <string name="surveyeditor_thumbnail_cluster">Kishada</string>
   <!-- Plot shape: a single point. -->
-  <string name="surveyeditor_thumbnail_point">Nukta</string>
   <!-- Sample point layout: one point at the plot center. -->
-  <string name="surveyeditor_thumbnail_center">Katikati</string>
 
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">Amealikwa</string>
@@ -642,138 +606,28 @@
   </plurals>
 
   <!-- Sampling design panel (SamplingDesignPanel.kt). -->
-  <string name="surveyeditor_sampling_update_preview">Sasisha onyesho la kukagua</string>
-  <string name="surveyeditor_sampling_show_preview">Onyesha onyesho la kukagua</string>
-  <string name="surveyeditor_sampling_stale_title">Onyesho la kukagua limepitwa na wakati — lisasishe</string>
-  <string name="surveyeditor_sampling_stale_body">Muundo au eneo lake limebadilika baada ya onyesho hili la kukagua kuzalishwa.</string>
-  <string name="surveyeditor_sampling_in_use_title">Viwanja vya sampuli vinatumika</string>
-  <string name="surveyeditor_sampling_generate_failed_title">Imeshindwa kuzalisha viwanja vya sampuli</string>
-  <string name="surveyeditor_sampling_method">Mbinu</string>
   <!-- %1$s is the sampling method name, %2$s its description. -->
-  <string name="surveyeditor_sampling_method_description">%1$s: %2$s</string>
-  <string name="surveyeditor_sampling_plot_shape">Umbo la kiwanja</string>
-  <string name="surveyeditor_sampling_plot_diameter">Kipenyo cha kiwanja (m)</string>
-  <string name="surveyeditor_sampling_plot_side">Upande wa kiwanja (m)</string>
-  <string name="surveyeditor_sampling_sample_points">Nukta za sampuli katika kila kiwanja</string>
-  <string name="surveyeditor_sampling_sample_points_require_shape">Nukta za sampuli ndani ya viwanja zinahitaji viwanja vya mraba au duara.</string>
-  <string name="surveyeditor_sampling_points_per_side">Nukta kwa kila upande</string>
   <!-- %1$d is the number of sample points in each plot. -->
-  <plurals name="surveyeditor_sampling_points_per_plot">
-    <item quantity="one">nukta %1$d ya sampuli kwa kila kiwanja</item>
-    <item quantity="other">nukta %1$d za sampuli kwa kila kiwanja</item>
-  </plurals>
-  <string name="surveyeditor_sampling_point_spacing">Nafasi kati ya nukta (m)</string>
-  <string name="surveyeditor_sampling_number_of_points">Idadi ya nukta</string>
-  <string name="surveyeditor_sampling_shuffle">Changanya mpangilio wa kutembelea</string>
-  <string name="surveyeditor_sampling_shuffle_description">Panga namba za viwanja kwa mpangilio wa nasibu ili viwanja jirani visitembelewe kimoja baada ya kingine.</string>
-  <string name="surveyeditor_sampling_random_seed">Mbegu ya nasibu</string>
-  <string name="surveyeditor_sampling_random_seed_description">Mbegu ile ile hutoa viwanja vile vile kila wakati.</string>
-  <string name="surveyeditor_sampling_reroll_seed">Chagua mbegu mpya ya nasibu</string>
   <!-- Progress while generating plots. %1$s is the number generated so far (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_generating">
-    <item quantity="one">Inazalisha… kiwanja %1$s</item>
-    <item quantity="other">Inazalisha… viwanja %1$s</item>
-  </plurals>
   <!-- Progress while generating plots. %1$s is the number generated so far, %2$s the expected total. -->
-  <plurals name="surveyeditor_sampling_generating_of_about">
-    <item quantity="one">Inazalisha… %1$s kati ya takriban viwanja %2$s</item>
-    <item quantity="other">Inazalisha… %1$s kati ya takriban viwanja %2$s</item>
-  </plurals>
   <!-- %1$s is the number of plots in the preview (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_previewing_plots">
-    <item quantity="one">Inaonyesha kiwanja %1$s cha sampuli</item>
-    <item quantity="other">Inaonyesha viwanja %1$s vya sampuli</item>
-  </plurals>
   <!-- Sample area option: the survey's own area. -->
-  <string name="surveyeditor_sampling_area_survey_area">Eneo la utafiti</string>
   <!-- Sample area option. %1$s is the name of a polygon map layer whose features are strata. -->
-  <string name="surveyeditor_sampling_area_strata_from">Matabaka-sampuli kutoka %1$s</string>
-  <string name="surveyeditor_sampling_area_deleted_layer">Tabaka la ramani lililofutwa</string>
-  <string name="surveyeditor_sampling_area">Eneo</string>
-  <string name="surveyeditor_sampling_stratum_property">Sifa ya tabaka-sampuli</string>
-  <string name="surveyeditor_sampling_choose">Chagua…</string>
   <!-- %1$d is the number of strata, %2$s a comma-separated list of the first few stratum IDs. -->
-  <plurals name="surveyeditor_sampling_strata_list">
-    <item quantity="one">Tabaka-sampuli %1$d: %2$s</item>
-    <item quantity="other">Matabaka-sampuli %1$d: %2$s</item>
-  </plurals>
-  <string name="surveyeditor_sampling_min_distance">Umbali wa chini kati ya viwanja (m)</string>
-  <string name="surveyeditor_sampling_grid_spacing">Nafasi ya gridi (m)</string>
   <!-- %1$d is the target number of plots used to suggest a grid spacing. -->
-  <string name="surveyeditor_sampling_grid_spacing_auto_description">Umbali kati ya vitovu vya viwanja jirani. Huwekwa kulingana na ukubwa wa eneo (takriban viwanja %1$d); maeneo makubwa zaidi hupata nafasi pana zaidi.</string>
-  <string name="surveyeditor_sampling_grid_spacing_description">Umbali kati ya vitovu vya viwanja jirani.</string>
   <!-- %1$s is the suggested grid spacing in meters. -->
-  <string name="surveyeditor_sampling_match_area_size">Linganisha na ukubwa wa eneo (m %1$s)</string>
-  <string name="surveyeditor_sampling_number_of_plots">Idadi ya viwanja</string>
-  <string name="surveyeditor_sampling_survey_area_one_stratum">Eneo la utafiti huhesabiwa kama tabaka-sampuli moja. Ili kuchukua sampuli za matabaka-sampuli kando, chagua tabaka la ramani la poligoni kama eneo.</string>
-  <string name="surveyeditor_sampling_allocation">Mgawanyo</string>
   <!-- Label of a field for the number of plots in one stratum. %1$s is the stratum ID. -->
-  <string name="surveyeditor_sampling_plots_in_stratum">Viwanja katika %1$s</string>
   <!-- Label of the plot count field when there are no strata. -->
-  <string name="surveyeditor_sampling_plots_in_survey_area">Viwanja katika eneo la utafiti</string>
   <!-- %1$d is the number of strata not listed. -->
-  <plurals name="surveyeditor_sampling_more_strata">
-    <item quantity="one">Tabaka-sampuli %1$d zaidi halipati viwanja isipokuwa likiwekwa.</item>
-    <item quantity="other">Matabaka-sampuli %1$d zaidi hayapati viwanja isipokuwa yakiwekwa.</item>
-  </plurals>
-  <string name="surveyeditor_sampling_total_plots">Jumla ya viwanja</string>
-  <string name="surveyeditor_sampling_number_of_clusters">Idadi ya vishada</string>
-  <string name="surveyeditor_sampling_plots_per_side">Viwanja kwa kila upande</string>
   <!-- %1$d is the number of plots in each cluster. -->
-  <plurals name="surveyeditor_sampling_plots_per_cluster">
-    <item quantity="one">kiwanja %1$d katika kila kishada</item>
-    <item quantity="other">viwanja %1$d katika kila kishada</item>
-  </plurals>
-  <string name="surveyeditor_sampling_cluster_spacing">Nafasi kati ya viwanja katika kishada (m)</string>
-  <string name="surveyeditor_sampling_estimate_unavailable">Makadirio bado hayapatikani.</string>
   <!-- %1$s is the formatted area (e.g. "850 ha"), %2$s the estimated plot count with thousands separators. -->
-  <plurals name="surveyeditor_sampling_estimate">
-    <item quantity="one">Eneo %1$s • takriban kiwanja %2$s</item>
-    <item quantity="other">Eneo %1$s • takriban viwanja %2$s</item>
-  </plurals>
-  <string name="surveyeditor_sampling_estimate_title">Makadirio</string>
-  <string name="surveyeditor_sampling_large_design_warning">Miundo mikubwa inaweza kuchukua muda mrefu kuzalisha na kuhariri.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_number_at_least">Weka namba isiyopungua %1$s.</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_whole_number_at_least">Weka namba kamili isiyopungua %1$s.</string>
   <!-- Validation message. %1$s and %2$s are the minimum and maximum allowed values. -->
-  <string name="surveyeditor_sampling_enter_whole_number_range">Weka namba kamili kuanzia %1$s hadi %2$s.</string>
 
-  <string name="surveyeditor_plot_review">Mapitio ya viwanja</string>
-  <string name="surveyeditor_plot_review_description">Kagua kwanza kila kiwanja kwenye picha za setilaiti, kisha tuma kwa timu za uwandani viwanja vinavyohitaji kutembelewa.</string>
-  <string name="surveyeditor_plot_review_desk">Kagua viwanja kwenye picha (wavuti)</string>
-  <string name="surveyeditor_plot_review_desk_on">Wafasiri hujaza fomu kwa kila kiwanja kwenye dashibodi ya wavuti.</string>
-  <string name="surveyeditor_plot_review_desk_off">Huongeza fomu ya wavuti ya kuainisha kila kiwanja kutoka kwenye picha.</string>
-  <string name="surveyeditor_plot_review_field">Thibitisha viwanja uwandani (simu)</string>
-  <string name="surveyeditor_plot_review_field_on">Viwanja vinavyohitaji kutembelewa hupata alama !. Timu za uwandani huvithibitisha kwenye programu ya simu.</string>
-  <string name="surveyeditor_plot_review_field_off">Huongeza fomu ya simu ili timu za uwandani zithibitishe viwanja vinavyohitaji kutembelewa.</string>
-  <string name="surveyeditor_plot_review_confidence">Tuma viwanja vilivyo chini ya kiwango hiki cha uhakika</string>
-  <string name="surveyeditor_plot_review_confidence_description">Wafasiri hukadiria uhakika wao kuanzia 0 hadi 100. Weka 0 ili kutuma tu viwanja wanavyovialamisha.</string>
-  <string name="surveyeditor_plot_review_spot_checks">Ukaguzi wa nasibu</string>
-  <string name="surveyeditor_plot_review_spot_checks_description">Viwanja vilivyochaguliwa kwa nasibu pia hupelekwa uwandani ili kupima usahihi wa ukaguzi wa ofisini. Weka 0 kama hutaki yoyote.</string>
-  <plurals name="surveyeditor_plot_review_spot_checks_share">
-    <item quantity="one">%1$s ya kiwanja %2$s. Kimechaguliwa kwa nasibu ili kupima usahihi wa ukaguzi wa ofisini.</item>
-    <item quantity="other">%1$s ya viwanja %2$s. Vimechaguliwa kwa nasibu ili kupima usahihi wa ukaguzi wa ofisini.</item>
-  </plurals>
-  <string name="surveyeditor_plot_review_spot_checks_unshuffled">Washa Changanya mpangilio wa kutembelea ili viwanja vya ukaguzi vichaguliwe kwa nasibu.</string>
-  <string name="surveyeditor_plot_review_desk_form">%1$s inakuwa ukaguzi wa ofisini: wavuti pekee, pamoja na maswali ya uhakika na ya kualamisha.</string>
-  <string name="surveyeditor_plot_review_show_desk">Onyesha majibu ya ofisini kwa timu za uwandani</string>
-  <string name="surveyeditor_plot_review_show_desk_on">Timu huona aina ya ardhi na kiwango cha uhakika kutoka kwenye ukaguzi wa ofisini kwenye kila kiwanja.</string>
-  <string name="surveyeditor_plot_review_show_desk_off">Ukaguzi bila kujua majibu: timu huona tu sababu ya kiwanja kualamishwa.</string>
-  <string name="surveyeditor_plot_review_open_form">Fungua %1$s</string>
-  <string name="surveyeditor_plot_review_remove_title">Ungependa kuacha kukagua viwanja kwenye picha?</string>
-  <string name="surveyeditor_plot_review_remove_body">Hii itaondoa fomu na maswali ya mapitio ya viwanja kwenye utafiti, pamoja na mabadiliko uliyoyafanya.</string>
-  <string name="surveyeditor_plot_review_remove_field_title">Ungependa kuacha kuthibitisha viwanja uwandani?</string>
-  <string name="surveyeditor_plot_review_remove_field_body">Hii itaondoa fomu ya uthibitishaji wa uwandani kwenye utafiti, pamoja na mabadiliko uliyoifanyia.</string>
-  <string name="surveyeditor_plot_review_remove">Ondoa fomu</string>
-  <string name="surveyeditor_plot_review_remove_field">Ondoa fomu</string>
   <!-- Sampling design: button that uploads a strata file. -->
-  <string name="surveyeditor_sampling_upload_strata_file">Pakia faili ya matabaka-sampuli (GeoJSON / KML)</string>
   <!-- Error under the strata file upload when the file has no polygons. %1$s = file name. -->
-  <string name="surveyeditor_sampling_strata_file_no_polygons">Hakuna vipengele vya poligoni vilivyopatikana katika %1$s.</string>
   <!-- Error under the strata file upload when the file has points or lines instead of polygons. -->
-  <string name="surveyeditor_sampling_strata_file_not_polygons">Faili ya matabaka-sampuli lazima iwe na vipengele vya poligoni.</string>
 
   <!-- Problems found in an uploaded GeoJSON or KML file (GeoIssueText.kt). Shown in the survey area, map layer, and strata uploads. %1$d is the feature's number in the file, counted from 1. -->
   <string name="geo_issue_unsupported_file_type">Aina hii ya faili haitumiki. Pakia faili ya GeoJSON (.geojson, .json) au KML (.kml).</string>

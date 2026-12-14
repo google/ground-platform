@@ -23,14 +23,12 @@ import "shared/protos/data/data_mutation.proto";
 import "shared/protos/data/entity_queries.proto";
 import "shared/protos/data/media_transfer.proto";
 import "shared/protos/data/mutation_log.proto";
-import "shared/protos/data/plot_lock.proto";
 import "shared/protos/data/submission_queries.proto";
 
 option java_package = "org.openforis.collectone.proto.data";
 
 // Core gRPC service for reading, syncing, and atomically mutating
-// `EntityRecord`, `SubmissionRecord`, plot locks, media attachments, and audit
-// logs.
+// `EntityRecord`, `SubmissionRecord`, media attachments, and audit logs.
 //
 // Follows `docs/technical/sync-engine.md`:
 //   - Outbox drain via `MutateData`, which assigns authoritative monotonic
@@ -93,13 +91,6 @@ service DataService {
   // submission mutations (`update` and hard `delete`), returning the assigned
   // server `commit_timestamp`.
   rpc MutateData(MutateDataRequest) returns (MutateDataResponse);
-
-  // Acquires or renews a 5-minute collaborative plot lock for CEO desk
-  // interpretation.
-  rpc AcquirePlotLock(AcquirePlotLockRequest) returns (AcquirePlotLockResponse);
-
-  // Releases an active collaborative plot lock.
-  rpc ReleasePlotLock(ReleasePlotLockRequest) returns (ReleasePlotLockResponse);
 
   // Prepares a signed upload URL for a media attachment of a submission, named
   // by the submission and the SHA-256 of its bytes (`sha256_hash`).

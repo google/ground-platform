@@ -18,11 +18,8 @@ import org.koin.core.module.dsl.onClose
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.withOptions
 import org.koin.dsl.module
-import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
-import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
@@ -45,15 +42,6 @@ val surveyEditorModule: Module
         )
       }
       .withOptions { onClose { (it as? AutoCloseable)?.close() } }
-    single {
-      DraftSamplePlotGenerator(
-        draftEditing = get(),
-        generateSamplePlots = get(),
-        organizationRepository = get(),
-        scope = viewModelScopeOn(ViewModelDispatcher),
-      )
-    }
-      .withOptions { onClose { it?.close() } }
     viewModel {
       SurveyEditorViewModel(
         surveyRepository = get(),
@@ -61,14 +49,12 @@ val surveyEditorModule: Module
         organizationRepository = get(),
         authRepository = get(),
         draftEditing = get(),
-        generateSamplePlots = get(),
         libraryRepository = get(),
         manageLibraryUseCase = get(),
         resolveLibraryUseCase = get(),
         surveyLifecycle = get(),
         entityTableRepository = getOrNull(),
         settingsRepository = get(),
-        sampleGenerator = get(),
       )
     }
     viewModel {
@@ -92,8 +78,6 @@ val surveyEditorModule: Module
     viewModel {
       SurveyDatasetsViewModel(
         draftEditing = get(),
-        sampleGenerator = get(),
-        generateSamplePlots = get(),
         entityTableRepository = getOrNull(),
         settingsRepository = get(),
       )

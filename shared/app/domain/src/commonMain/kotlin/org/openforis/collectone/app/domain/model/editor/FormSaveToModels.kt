@@ -208,8 +208,6 @@ data class EditorDataset(
   val linkedFormKey: String? = null,
   /** Display title of the Form whose submissions add new features/rows to this dataset, if any. */
   val linkedFormTitle: String? = null,
-  /** Whether this dataset's features are generated from a statistical sample design. */
-  val isGenerated: Boolean = false,
 ) {
   /** Whether another Form in the survey adds new features/rows to this dataset. */
   val hasCreationForm: Boolean
@@ -217,7 +215,7 @@ data class EditorDataset(
 
   /** Whether a new Form can be generated to add features/rows to this dataset. */
   val canCreateForm: Boolean
-    get() = linkedFormKey == null && !isGenerated
+    get() = linkedFormKey == null
 
   fun property(name: String?): EditorDatasetProperty? = properties.firstOrNull { it.name == name }
 

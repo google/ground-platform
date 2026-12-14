@@ -243,9 +243,9 @@ message QuotaLimits {
   // 50).
   int32 max_submissions_per_entity_per_user = 10;
 
-  // Maximum entities a sample design may generate into one dataset (Sponsored:
-  // 100,000). Counted separately from `max_predefined_entities`.
-  int32 max_generated_entities = 11;
+  // Maximum generated sample plot entities per dataset (held out of the MVP).
+  reserved 11;
+  reserved "max_generated_entities";
 
   // Maximum vertices per polygon ring, for survey area parts and entity
   // geometries. This per-tier quota replaces the former fixed 50-vertex

@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -267,15 +266,6 @@ internal open class SpannerDataReader(
       limit,
       ::submissionOf,
     )
-
-  override fun plotLock(surveyId: String, entityId: String) =
-    one(
-      "SELECT Lock AS Record FROM PlotLocks WHERE SurveyId = @id AND EntityId = @id2",
-      surveyId,
-      entityId,
-    ) {
-      decode(PlotLock.ADAPTER, it)
-    }
 
   override fun auditRecords() =
     all("SELECT Record, CommitTs FROM AuditRecords") {

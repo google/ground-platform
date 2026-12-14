@@ -156,44 +156,7 @@ class ProtoRecordMapperRoundTripTest {
 
     assertEquals(
       entity,
-      ProtoRecordMapper.entityFromProto(
-        proto,
-        submissions = listOf(submission),
-        isGenerated = false,
-      ),
-    )
-  }
-
-  @Test
-  fun generatedEntity_roundTripsWhenItsDatasetIsGenerated() {
-    // `EntityRecord` has no generated flag; the dataset's generator decides it.
-    val entity =
-      GeospatialEntityItem(
-        id = "sample-plot-1",
-        label = "Sample plot 1",
-        datasetId = "sample_plots",
-        datasetName = "Sample plots",
-        layerId = "layer-sample-plots",
-        geoId = "",
-        geometry =
-          Geometry.Polygon(
-            listOf(
-              listOf(LatLng(-0.4190, 36.9500), LatLng(-0.4190, 36.9520), LatLng(-0.4205, 36.9520))
-            )
-          ),
-        areaHectares = 0.1,
-        perimeterMeters = 126,
-        colorHex = 0xFF2E7D32L,
-        properties = emptyMap(),
-        submissions = emptyList(),
-        isGenerated = true,
-      )
-
-    val proto = ProtoRecordMapper.entityToProto(surveyId = "survey-1", entity = entity)
-
-    assertEquals(
-      entity,
-      ProtoRecordMapper.entityFromProto(proto, submissions = emptyList(), isGenerated = true),
+      ProtoRecordMapper.entityFromProto(proto, submissions = listOf(submission)),
     )
   }
 

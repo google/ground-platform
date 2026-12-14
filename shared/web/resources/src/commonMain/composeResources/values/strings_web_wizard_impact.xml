@@ -142,8 +142,6 @@
   <string name="wizard_map_features_source_title">How are map features created?</string>
   <string name="wizard_source_field_freeform">Data collectors add map features in the field</string>
   <string name="wizard_source_field_freeform_description">Collectors capture new points or polygons on site during field visits.</string>
-  <string name="wizard_source_sample_plots">Generate sample plots</string>
-  <string name="wizard_source_sample_plots_description">Create systematic or random sample plots (and sub-plot grids) inside the survey area.</string>
   <string name="wizard_source_import_file">Import map features (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">Upload pre-defined plot boundaries, parcels, or points from a file.</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -161,8 +159,6 @@
   <string name="wizard_freeform_example_preview_note">The map shows example %1$s (drawn with dashed outlines) to preview what collectors will add in the field. These examples are for preview only and won't be saved to your survey.</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">Example %1$d</string>
-  <string name="wizard_sample_design_title">Statistical sample design &amp; sub-plot points</string>
-  <string name="wizard_sample_design_supporting">Configure Systematic grid, Simple random, or Stratified random plots, plot shape (Point, Square, Circle), and internal sub-plot sample point grids.</string>
   <string name="wizard_import_features_title">Import map features from GeoJSON or KML</string>
   <string name="wizard_import_features_supporting">Upload existing farm boundaries, monitoring plots, or points of interest. Attributes in the file become Map layer properties.</string>
   <string name="wizard_import_features_choose_file">Choose GeoJSON or KML file</string>

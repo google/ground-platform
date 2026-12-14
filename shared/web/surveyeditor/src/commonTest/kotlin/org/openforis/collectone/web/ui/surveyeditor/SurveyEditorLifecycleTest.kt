@@ -41,7 +41,6 @@ import org.openforis.collectone.web.resources.surveyeditor_read_only_closed
 import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.ui.surveyeditor.details.lifecycleActionOptions
-import org.openforis.collectone.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 
 /** Closing, archiving, and reopening a survey from the Survey editor. */
 class SurveyEditorLifecycleTest {
@@ -126,7 +125,7 @@ class SurveyEditorLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_ignoresEdits_publishing_andSampleGeneration() {
+  fun closedSurvey_ignoresEditsAndPublishing() {
     val f = Fixture()
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
     val before = f.ui.survey.draft
@@ -139,8 +138,6 @@ class SurveyEditorLifecycleTest {
     assertFalse(f.ui.session.isDirty)
     assertFalse(f.ui.canPublish)
     assertFalse(f.ui.session.isSaving)
-    val generated = runNow { f.viewModel.generateSample("missing") }
-    assertIs<SampleGenerationOutcome.Failed>(generated)
     // Navigating stays possible.
     f.viewModel.select(SurveyEditorSection.Sharing)
     assertIs<SurveyEditorSection.Sharing>(f.ui.session.section)
@@ -316,7 +313,6 @@ class SurveyEditorLifecycleTest {
     f.viewModel.deleteForm(form.key)
     f.viewModel.formEditor(form.key).editor.updateTitle("Edited while closed")
     // Actions that return the key of what they add return an empty one.
-    assertEquals("", f.viewModel.addSamplePlotsLayer())
     assertEquals("", f.viewModel.addRow(draft.datasets.first().key, null, null))
 
     assertEquals(draft, f.ui.survey.draft)

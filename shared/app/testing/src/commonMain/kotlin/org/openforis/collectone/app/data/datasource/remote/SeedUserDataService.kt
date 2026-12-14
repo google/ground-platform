@@ -22,8 +22,6 @@ import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.app.data.seed.UserDataSeedGenerator
 import org.openforis.collectone.core.sync.ListBackedSyncService
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
-import org.openforis.collectone.proto.data.AcquirePlotLockResponse
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
@@ -49,8 +47,6 @@ import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockResponse
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.GetLibraryRequest
 import org.openforis.collectone.proto.library.GetLibraryResponse
@@ -513,12 +509,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
 
   override suspend fun MutateData(request: MutateDataRequest): MutateDataResponse = unsupported()
 
-  override suspend fun AcquirePlotLock(request: AcquirePlotLockRequest): AcquirePlotLockResponse =
-    unsupported()
-
-  override suspend fun ReleasePlotLock(request: ReleasePlotLockRequest): ReleasePlotLockResponse =
-    unsupported()
-
   override suspend fun PrepareMediaUpload(
     request: PrepareMediaUploadRequest
   ): PrepareMediaUploadResponse = unsupported()
@@ -569,7 +559,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     val entities =
       seed.entities
         .filter { !it.is_deleted }
-        .map { ProtoRecordMapper.entityFromProto(it, emptyList(), isGenerated = false) }
+        .map { ProtoRecordMapper.entityFromProto(it, emptyList()) }
     return SurveyOverviewMapper.surveyOverviewFromDef(
       surveyDef = surveyDef,
       acl = seed.acl,

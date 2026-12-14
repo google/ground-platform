@@ -68,7 +68,6 @@ class FormEditorValidatorTest {
   private fun dataset(
     id: String,
     isMapLayer: Boolean = true,
-    isGenerated: Boolean = false,
     key: String = "",
     linkedFormKey: String? = null,
   ) =
@@ -81,7 +80,6 @@ class FormEditorValidatorTest {
       properties = emptyList(),
       key = key,
       linkedFormKey = linkedFormKey,
-      isGenerated = isGenerated,
     )
 
   private fun messages(form: EditorForm, datasets: List<EditorDataset> = emptyList()) =
@@ -208,10 +206,6 @@ class FormEditorValidatorTest {
         allowAddEntity = true,
       )
 
-    assertEquals(
-      listOf("q1" to EditorIssueMessage.CHOICE_DATASET_GENERATED),
-      messages(form(q), listOf(dataset("plots", isGenerated = true))),
-    )
     assertEquals(
       listOf("q1" to EditorIssueMessage.CHOICE_DATASET_NO_CREATION_FORM_MAP_LAYER),
       messages(form(q), listOf(dataset("plots", key = "k"))),

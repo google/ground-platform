@@ -73,7 +73,6 @@ val wizardModule: Module
         draftSession =
           SurveyDraftSessionUseCase(
             draftEditing = get(),
-            sampleGenerator = get(),
             saveSurveyDraft = SaveSurveyDraftUseCase(surveyEditorRepository),
           ),
         findUnfinishedWizardSurvey = FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),

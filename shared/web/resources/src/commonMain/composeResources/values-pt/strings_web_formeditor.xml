@@ -387,7 +387,6 @@
   </plurals>
   <!-- %1$s: identifier of an external choice list. -->
   <string name="formeditor_choices_from_external_list">As opções são carregadas da lista externa "%1$s".</string>
-  <string name="formeditor_sample_plots_cant_be_added">As parcelas amostrais são geradas a partir de um desenho amostral e não podem ser adicionadas pelos coletores.</string>
   <!-- Toggle. %1$s: plural feature noun (e.g. "plots", "trees"). -->
   <string name="formeditor_allow_add_new">Permitir que os coletores adicionem %1$s</string>
   <!-- %1$s: form title; %2$s: plural feature noun (e.g. "plots"). -->

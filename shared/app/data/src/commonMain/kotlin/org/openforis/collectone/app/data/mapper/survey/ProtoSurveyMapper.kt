@@ -22,12 +22,10 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.core.sampling.SamplingDesignProtos
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -147,16 +145,14 @@ object ProtoSurveyMapper {
     )
 
   /**
-   * The editor draft's datasets the survey keeps besides its map layers: data tables, generated
-   * datasets, and datasets with properties linked to standard fields.
+   * The editor draft's datasets the survey keeps besides its map layers: data tables and datasets
+   * with properties linked to standard fields.
    */
   private fun extraDatasetsToProto(editorDraft: SurveyEditorDraft?): List<EntityDatasetDef> =
     editorDraft
       ?.datasets
       ?.filter {
-        it.kind == DatasetKind.DATA_TABLE ||
-          it.isGenerated ||
-          it.properties.any { p -> p.conceptLink != null }
+        it.kind == DatasetKind.DATA_TABLE || it.properties.any { p -> p.conceptLink != null }
       }
       ?.map(SurveyDatasetMapper::entityDatasetToProto)
       .orEmpty()
@@ -259,22 +255,8 @@ object ProtoSurveyMapper {
     return checkComponents(formDef.view?.components.orEmpty())
   }
 
-  fun mapLayersFromProto(surveyDef: SurveyDef): List<MapLayerItem> {
-    val designsByDatasetId =
-      surveyDef.entity_datasets
-        .mapNotNull { ds ->
-          ds.sampling?.let(SamplingDesignProtos::fromProto)?.let { ds.id to it }
-        }
-        .toMap()
-    return surveyDef.map_config
-      ?.layers
-      ?.map { proto ->
-        val layer = SurveyDatasetMapper.mapLayerFromProto(proto)
-        val design = layer.datasetId?.let { designsByDatasetId[it] }
-        if (design != null) layer.copy(sampleDesign = design) else layer
-      }
-      .orEmpty()
-  }
+  fun mapLayersFromProto(surveyDef: SurveyDef): List<MapLayerItem> =
+    surveyDef.map_config?.layers?.map(SurveyDatasetMapper::mapLayerFromProto).orEmpty()
 
   /**
    * The survey's form definitions and settings. The primary form is the one stored under
@@ -307,11 +289,4 @@ object ProtoSurveyMapper {
       ownerProfile = acl?.owner_profile?.let(ProtoOrganizationMapper::cachedProfileFromProto),
     )
   }
-
-  /**
-   * IDs of [surveyDef]'s datasets whose features are generated sample plots
-   * (`EntityDatasetDef.sampling`), matching [EntityDataset.isGenerated].
-   */
-  fun generatedDatasetIds(surveyDef: SurveyDef?): Set<String> =
-    surveyDef?.entity_datasets.orEmpty().filter { it.sampling != null }.map { it.id }.toSet()
 }

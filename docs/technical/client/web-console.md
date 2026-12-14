@@ -554,19 +554,19 @@ rows are refreshed from the current map features so field edits show up too.
 
 The editor's models are pure Kotlin in `shared/app/domain`'s
 `domain/model/editor/` (`SurveyEditorDraft.kt`, `SurveyEditorModels.kt`,
-`SampleDesignModels.kt`, `SurveyAreaGeometry.kt`,
+`SurveyAreaGeometry.kt`,
 `derivation/SurveyEditorDerivation.kt`, `SurveyEditorProjection.kt`,
 `SurveyAccess.kt`, `FormDatasetLinks.kt`) and `shared/web/domain`'s
-`domain/model/editor/` (`SampleGeneration.kt`, `MapLayerImporter.kt`,
+`domain/model/editor/` (`MapLayerImporter.kt`,
 `DataTableImporter.kt`), so repositories and the local data store depend only on
 the domain. The page is driven by the decomposed `SurveyEditorViewModels` bundle
 (`ui/surveyeditor/`: `SurveyEditorViewModel`, `SurveyDetailsViewModel`,
 `SurveySharingViewModel`, `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`,
 plus `SurveyAreaEditorViewModel`), exposing a `StateFlow` of
-`SurveyEditorUiState`—grouped into four immutable sub-states (`survey`,
-`context`, `session`, and `sampling`)—and implementing `SurveyEditorActions`;
+`SurveyEditorUiState`—grouped into three immutable sub-states (`survey`,
+`context`, and `session`)—and implementing `SurveyEditorActions`;
 the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`, and in its
-subpackages `dataset/EntityDatasetEditor.kt`, `sampling/SamplingDesignPanel.kt`,
+subpackages `dataset/EntityDatasetEditor.kt`,
 `area/SurveyAreaEditor.kt` (`SurveyAreaEditorViewModel`), `layermap/InteractiveLayerMap.kt`, and
 `layermap/LayerEditorGeometry.kt`) take `(uiState, actions)`
 and hold only transient UI state such as dialogs and the selected table row.
@@ -587,10 +587,7 @@ copy with `saveDraft(surveyId, draft, previous = opened)` and emits
 `SurveyEditorEvent.Published`; **Discard** / **Close** throws it away and emits
 `SurveyEditorEvent.Closed`; **Delete survey** emits `SurveyEditorEvent.Deleted`;
 the app shell returns to the dashboard (or surveys list on delete).
-Switching the active survey resets the session. Sample plot generation runs
-through `DraftSamplePlotGenerator` and `GenerateSamplePlotsUseCase` (progress and
-per-layer errors are part of `SampleGenerationState`; map features with
-Submissions block regenerating, counted from `SurveyRepository`), and invites go
+Switching the active survey resets the session. Invites go
 through `InviteCollaboratorUseCase`. The map inside the Map layer editor and the survey
 area **Draw** tab only need `MapFeatureEditor` (add a feature, replace its
 vertices), which `SurveyEditorActions` extends and the Draw tab backs with a

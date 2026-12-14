@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.web.ui.surveyeditor
 
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,11 +37,8 @@ import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.testing.FakeClock
-import org.openforis.collectone.core.sampling.SamplingEngine
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModel
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
@@ -115,9 +110,6 @@ fun surveyEditorViewModel(
   store: LocalStore = InMemoryLocalStore(),
   editorRepository: SurveyEditorRepository = FakeSurveyEditorRepository(draft),
   surveyRepository: SurveyRepository = SurveyRepositoryImpl(store),
-  samplingEngine: SamplingEngine? = null,
-  yieldBetweenChunks: suspend () -> Unit = {},
-  clock: Clock = FakeClock(Instant.parse("2026-01-01T00:00:00Z")),
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = {
     EditorDefaultNames.ENGLISH
@@ -133,12 +125,6 @@ fun surveyEditorViewModel(
     surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
-    generateSamplePlots =
-      GenerateSamplePlotsUseCase(
-        samplingEngine = samplingEngine,
-        yieldBetweenChunks = yieldBetweenChunks,
-        clock = clock,
-      ),
     settingsRepository = settingsRepository,
     loadDefaultNames = loadDefaultNames,
     draftEditing = draftEditing,

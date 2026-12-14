@@ -137,11 +137,6 @@ object FormEditorValidator {
           key,
           message = EditorIssueMessage.CHOICE_DATASET_MISSING.message(choiceDatasetId),
         )
-      question.allowAddEntity && dataset != null && dataset.isGenerated ->
-        EditorIssue(
-          key,
-          message = EditorIssueMessage.CHOICE_DATASET_GENERATED.message(dataset.displayName),
-        )
       dataset != null && dataset.lacksCreationFormForAdd(question.allowAddEntity) ->
         EditorIssue(
           key,

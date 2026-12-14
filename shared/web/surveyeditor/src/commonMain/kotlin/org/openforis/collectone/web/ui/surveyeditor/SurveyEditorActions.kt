@@ -20,23 +20,18 @@ import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.core.sampling.SampleEstimate
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.domain.model.editor.DataTableImportPlan
 import org.openforis.collectone.web.domain.model.editor.DataTableImportPreview
 import org.openforis.collectone.web.domain.model.editor.DateOrder
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
-import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
 
@@ -314,64 +309,6 @@ interface DatasetActions : MapFeatureEditor {
   fun redoDataset(key: String) {}
 }
 
-/** Generated sample plots Map layers: their sample design and the generation runs. */
-interface SamplePlotActions {
-  /**
-   * Adds an empty sample plots Map layer with a default design and opens it. The design uses the
-   * survey area if there is one, otherwise the first polygon Map layer as strata. Returns its key.
-   */
-  fun addSamplePlotsLayer(): String
-
-  /** Edits the sample design of generated layer [key]. */
-  fun updateSampleDesign(key: String, transform: (SampleDesignConfig) -> SampleDesignConfig)
-
-  /** Picks a new random seed for generated layer [key]. */
-  fun rerollSeed(key: String)
-
-  /** The area [config] draws plots from, or why it isn't available. */
-  fun samplingArea(config: SampleDesignConfig): SamplingAreaResult
-
-  /** Distinct stratum IDs of [config]'s strata layer, in order of first appearance. */
-  fun strataIds(config: SampleDesignConfig): List<String>
-
-  /**
-   * Live estimate (area and approximate plot count) for generated layer [key], or `null` if the
-   * area isn't available or the engine can't estimate.
-   */
-  fun estimateSample(key: String): SampleEstimate?
-
-  /**
-   * Whether [dataset]'s sample plots were generated from a different area or design than the
-   * current one, so they should be regenerated.
-   */
-  fun isDesignStale(dataset: EntityDataset): Boolean
-
-  /**
-   * Generates (or regenerates) the sample plots of layer [datasetKey] from its design in the
-   * background; progress shows in [SurveyEditorUiState.generation].
-   */
-  fun generateSamplePlots(datasetKey: String)
-
-  /**
-   * Cancels the running generation, which stops at the next chunk boundary and keeps the previous
-   * plots.
-   */
-  fun cancelGeneration()
-}
-
-/** The Forms that review the plots of a generated sample plots layer. */
-interface PlotReviewActions {
-  /**
-   * Sets up the Forms that review the plots of generated layer [datasetKey] for [options]: a
-   * web-only desk check and, with [PlotReviewOptions.fieldValidation], a mobile-only field check
-   * (see [PlotReviewWorkflow.apply]).
-   */
-  fun updatePlotReview(datasetKey: String, options: PlotReviewOptions)
-
-  /** Removes the Forms that review the plots of generated layer [datasetKey]. */
-  fun removePlotReview(datasetKey: String)
-}
-
 /**
  * User intents of the Survey editor page, grouped into focused interfaces so each pane can depend
  * on just the ones it uses. Implemented by [SurveyEditorViewModel].
@@ -384,6 +321,4 @@ interface SurveyEditorActions :
   FormCatalogActions,
   PurposeActions,
   FormDatasetLinkActions,
-  DatasetActions,
-  SamplePlotActions,
-  PlotReviewActions
+  DatasetActions

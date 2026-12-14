@@ -91,7 +91,6 @@ package convention with a 1:1 subpackage mapping.
         and a form's template origin and concept links.
     -   `entity_dataset_def.proto`: `EntityDatasetDef`, its properties and
         rows, and `GeometryStyle`.
-    -   `sampling_design.proto`: `SamplingDesign` and `SubPlotDesign`.
     -   `map_config.proto`: `MapConfig`, `SurveyArea`, `LayerDef`, and offline
         tile packages.
     -   `acl.proto`: Access control lists (`SurveyAcl`, `AclEntry`, `Role`),
@@ -126,8 +125,6 @@ package convention with a 1:1 subpackage mapping.
     -   `data_mutation.proto`: `MutateData` request and response,
         `DataMutation` and its `EntityMutation` and `SubmissionMutation` steps,
         `DataMutationResult`, and `ConflictResolutionStatus`.
-    -   `plot_lock.proto`: `AcquirePlotLock` and `ReleasePlotLock` requests and
-        responses.
     -   `media_transfer.proto`: `PrepareMediaUpload` and `GetMediaDownloadUrl`
         requests and responses.
     -   `audit_queries.proto`: `ListAuditRecords` request and response.

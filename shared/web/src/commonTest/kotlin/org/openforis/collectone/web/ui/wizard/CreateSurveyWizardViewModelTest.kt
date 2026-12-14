@@ -82,7 +82,7 @@ class CreateSurveyWizardViewModelTest {
     // packs.
     wizard.selectCollectionMode(SurveyCollectionMode.VISUAL_CLASSIFICATION)
     val visualUi = wizard.uiState.value
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, visualUi.mapFeatures.mapFeatureSource)
+    assertEquals(WizardMapFeatureSource.IMPORT_FILE, visualUi.mapFeatures.mapFeatureSource)
     val globalPackIds =
       visualUi.purpose.sortedPurposePacks
         .filterNot { visualUi.purpose.library.isOrganizationEntry(it.id) }
@@ -104,7 +104,6 @@ class CreateSurveyWizardViewModelTest {
     val mapFeaturesUi = wizard.uiState.value
     assertEquals(CreateSurveyWizardStep.MAP_FEATURES, mapFeaturesUi.progress.currentStep)
     val primaryLayer = assertNotNull(mapFeaturesUi.mapFeatures.primaryMapLayer)
-    assertTrue(primaryLayer.isGenerated)
     assertFalse(primaryLayer.fieldCreationEnabled)
 
     wizard.nextStep() // FORM_QUESTIONS
@@ -127,11 +126,11 @@ class CreateSurveyWizardViewModelTest {
     wizard.nextStep() // PURPOSE
     assertEquals(Res.string.wizard_step_purpose, CreateSurveyWizardStep.MODE_AND_PURPOSE.labelRes)
 
-    // 1. Selecting LULC Training Data sets SAMPLE_PLOTS automatically.
+    // 1. Selecting LULC Training Data sets IMPORT_FILE automatically.
     wizard.togglePurposePack("lulc_training_data")
     assertEquals(listOf("lulc_training_data"), wizard.uiState.value.purpose.purposeIds)
     assertEquals(
-      WizardMapFeatureSource.SAMPLE_PLOTS,
+      WizardMapFeatureSource.IMPORT_FILE,
       wizard.uiState.value.mapFeatures.mapFeatureSource,
     )
 
@@ -157,7 +156,6 @@ class CreateSurveyWizardViewModelTest {
     wizard.nextStep() // MAP_FEATURES
 
     val producerLayer = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
-    assertFalse(producerLayer.isGenerated)
     assertEquals(GeometryType.POINT, producerLayer.geometryType)
     val producerForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
     assertEquals("Producer & farm registration", producerForm.form.title)
@@ -468,7 +466,7 @@ class CreateSurveyWizardViewModelTest {
     wizard.nextStep() // MODE_AND_PURPOSE
 
     // 1. Selecting Deforestation & land-use change (Activity Data) offers only art_trees,
-    // defaults to SAMPLE_PLOTS + VISUAL_CLASSIFICATION, and enables ART-TREES Activity Data export.
+    // defaults to IMPORT_FILE + VISUAL_CLASSIFICATION, and enables ART-TREES Activity Data export.
     wizard.togglePurposePack("deforestation_activity_data")
     assertEquals(listOf("deforestation_activity_data"), wizard.uiState.value.purpose.purposeIds)
     assertEquals(listOf("art_trees"), wizard.uiState.value.purpose.offeredProgramIds)
@@ -477,7 +475,7 @@ class CreateSurveyWizardViewModelTest {
       state.surveyEditor.uiState.value.survey.draft.details.programIds,
     )
     assertEquals(
-      WizardMapFeatureSource.SAMPLE_PLOTS,
+      WizardMapFeatureSource.IMPORT_FILE,
       wizard.uiState.value.mapFeatures.mapFeatureSource,
     )
 
@@ -493,7 +491,7 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(listOf("art_trees_activity_data_geojson"), enabledExportProfileIds(state))
 
     // 2. Switching to Forest carbon & biomass inventory (Emission Factors) also offers only
-    // art_trees, keeps SAMPLE_PLOTS, and seeds the ground biomass inventory plot form.
+    // art_trees, defaults to FIELD_FREEFORM, and seeds the ground biomass inventory plot form.
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
     wizard.togglePurposePack("forest_carbon_inventory")
     assertEquals(listOf("forest_carbon_inventory"), wizard.uiState.value.purpose.purposeIds)
@@ -503,7 +501,7 @@ class CreateSurveyWizardViewModelTest {
       state.surveyEditor.uiState.value.survey.draft.details.programIds,
     )
     assertEquals(
-      WizardMapFeatureSource.SAMPLE_PLOTS,
+      WizardMapFeatureSource.FIELD_FREEFORM,
       wizard.uiState.value.mapFeatures.mapFeatureSource,
     )
 

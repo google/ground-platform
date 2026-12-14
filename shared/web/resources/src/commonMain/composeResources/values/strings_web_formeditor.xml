@@ -392,7 +392,6 @@
   </plurals>
   <!-- %1$s: identifier of an external choice list. -->
   <string name="formeditor_choices_from_external_list">Choices are loaded from external list "%1$s".</string>
-  <string name="formeditor_sample_plots_cant_be_added">Sample plots are generated from a sample design and can't be added by collectors.</string>
   <!-- Toggle. %1$s: plural feature noun (e.g. "plots", "trees"). -->
   <string name="formeditor_allow_add_new">Allow collectors to add new %1$s</string>
   <!-- %1$s: form title; %2$s: plural feature noun (e.g. "plots"). -->

@@ -23,11 +23,9 @@ import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
@@ -35,20 +33,11 @@ class WizardActivityDataDefaultsTest {
   private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
 
   @Test
-  fun activityDataPurpose_defaultsSubPlotToGrid_andSeedsLandUseColorsAndStratumIcons() = runNow {
+  fun activityDataPurpose_seedsLandUseColorsAndStratumIcons() = runNow {
     val store = seededStore()
     val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
     val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
     val useCase = ConfigureWizardSurveyDraftUseCase()
-
-    assertEquals(
-      SubPlotMode.GRID,
-      SurveyWizardRules.defaultSubPlotMode(listOf("deforestation_activity_data")),
-    )
-    assertEquals(
-      SubPlotMode.NONE,
-      SurveyWizardRules.defaultSubPlotMode(listOf("lulc_training_data")),
-    )
 
     val baseDraft = SurveyEditorDraft.blank(surveyId = "s-ad")
     val activityDraft =
@@ -62,15 +51,12 @@ class WizardActivityDataDefaultsTest {
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
         effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
-        mapFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
+        mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
         hasPurposeSelectionChanged = true,
         previousSeededFormKeys = emptySet(),
       )
-
-    val primaryLayer = synced.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
-    assertEquals(SubPlotMode.GRID, primaryLayer.generator?.subPlot)
 
     val form = synced.draft.forms.first().form
     val baselineLandUse = form.questions.first { it.name == "baseline_land_use_ipcc" }
@@ -79,25 +65,6 @@ class WizardActivityDataDefaultsTest {
     assertTrue(baselineLandUse.choices.all { !it.colorHex.isNullOrBlank() })
     assertTrue(currentLandUse.choices.all { !it.colorHex.isNullOrBlank() })
     assertTrue(forestStratum.choices.all { it.image != null })
-
-    // Switching from Activity Data to LULC training before generating plots resets subPlot to NONE.
-    val switched =
-      useCase.synchronizePrimaryLayerAndForms(
-        current =
-          synced.draft.copy(
-            details = synced.draft.details.copy(purposeIds = listOf("lulc_training_data"))
-          ),
-        library = library,
-        startMethod = WizardStartMethod.FROM_SCRATCH,
-        effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
-        mapFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
-        isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = true,
-        previousSeededFormKeys = synced.seededFormKeys,
-      )
-    val switchedLayer = switched.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
-    assertEquals(SubPlotMode.NONE, switchedLayer.generator?.subPlot)
   }
 
   @Test
@@ -121,7 +88,7 @@ class WizardActivityDataDefaultsTest {
         SurveyEditorDraft.blank(surveyId = "s-tables").copy(datasets = listOf(dataTable))
 
       for (source in
-        listOf(WizardMapFeatureSource.FIELD_FREEFORM, WizardMapFeatureSource.SAMPLE_PLOTS)) {
+        listOf(WizardMapFeatureSource.FIELD_FREEFORM, WizardMapFeatureSource.IMPORT_FILE)) {
         val synced =
           useCase.synchronizePrimaryLayerAndForms(
             current = draftWithTable,
@@ -177,7 +144,7 @@ class WizardActivityDataDefaultsTest {
           library = library,
           startMethod = WizardStartMethod.FROM_SCRATCH,
           effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
-          mapFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
+          mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
           hasPurposeSelectionChanged = true,
         )
       assertTrue(firstSync.draft.datasets.any { it.key == dataTable.key })

@@ -157,26 +157,17 @@ object QuotaAndCostEnforcer {
     draft: SurveyEditorDraft,
     limits: QuotaLimitsConfig,
   ): QuotaCheckResult.Exceeded? {
-    val predefined = draft.datasets.filter { !it.isGenerated }.sumOf { it.rows.size }
-    val generated = draft.datasets.filter { it.isGenerated }.sumOf { it.rows.size }
-    return when {
-      limits.maxPredefinedEntities in 1 until predefined ->
-        QuotaCheckResult.Exceeded(
-          QuotaCountedMessage.MAX_PREDEFINED_ENTITIES.message(
-            predefined,
-            predefined,
-            limits.maxPredefinedEntities,
-          )
+    val predefined = draft.datasets.sumOf { it.rows.size }
+    return if (limits.maxPredefinedEntities in 1 until predefined) {
+      QuotaCheckResult.Exceeded(
+        QuotaCountedMessage.MAX_PREDEFINED_ENTITIES.message(
+          predefined,
+          predefined,
+          limits.maxPredefinedEntities,
         )
-      limits.maxGeneratedEntities in 1 until generated ->
-        QuotaCheckResult.Exceeded(
-          QuotaCountedMessage.MAX_GENERATED_ENTITIES.message(
-            generated,
-            generated,
-            limits.maxGeneratedEntities,
-          )
-        )
-      else -> null
+      )
+    } else {
+      null
     }
   }
 

@@ -174,12 +174,10 @@ private fun LocalStoreTransaction.putSyncedSurvey(
       ProtoRecordMapper.geometryPolygonFromProto(it)
     }
   }
-  val generatedDatasetIds = ProtoSurveyMapper.generatedDatasetIds(surveyDef)
   val entities = surveyEntities.map { entProto ->
     ProtoRecordMapper.entityFromProto(
       proto = entProto,
       submissions = linkedByEntityId[entProto.entity_id].orEmpty(),
-      isGenerated = entProto.dataset_id in generatedDatasetIds,
     )
   }
 

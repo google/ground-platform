@@ -14,8 +14,6 @@
 package org.openforis.collectone.app.client.grpc.services
 
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
-import org.openforis.collectone.proto.data.AcquirePlotLockResponse
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
@@ -39,8 +37,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockResponse
 
 /**
  * [DataServiceServer] that calls `openforis.collectone.v1.data.DataService` over
@@ -95,22 +91,6 @@ class RemoteDataService(private val transport: GrpcWebTransport) : DataServiceSe
       request,
       MutateDataRequest.ADAPTER,
       MutateDataResponse.ADAPTER,
-    )
-
-  override suspend fun AcquirePlotLock(request: AcquirePlotLockRequest): AcquirePlotLockResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/AcquirePlotLock",
-      request,
-      AcquirePlotLockRequest.ADAPTER,
-      AcquirePlotLockResponse.ADAPTER,
-    )
-
-  override suspend fun ReleasePlotLock(request: ReleasePlotLockRequest): ReleasePlotLockResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/ReleasePlotLock",
-      request,
-      ReleasePlotLockRequest.ADAPTER,
-      ReleasePlotLockResponse.ADAPTER,
     )
 
   override suspend fun PrepareMediaUpload(

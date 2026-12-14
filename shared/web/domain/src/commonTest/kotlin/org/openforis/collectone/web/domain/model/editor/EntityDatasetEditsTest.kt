@@ -13,10 +13,8 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -27,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.map.LatLng
 
 class EntityDatasetEditsTest {
@@ -43,7 +40,6 @@ class EntityDatasetEditsTest {
       rows = listOf(EntityRow("r1", mapOf("id" to "FAR-1", "name" to "Wanjiru"), emptyList())),
     )
   private val layer = table.copy(kind = DatasetKind.MAP_LAYER)
-  private val generated = layer.copy(generator = SampleDesignConfig())
   private val triangle = listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0))
 
   @Test
@@ -127,53 +123,5 @@ class EntityDatasetEditsTest {
     assertEquals(two.rows.last(), two.withCell("r1", "name", "Njeri").rows.last())
     assertEquals(triangle, two.withRowGeometry("r1", triangle).rows.first().geometry)
     assertEquals(listOf("r2"), two.withoutRow("r1").rows.map { it.key })
-    // The plots of a generated layer come from its design, so their shapes can't be changed.
-    assertSame(generated, generated.withRowGeometry("r1", triangle))
-  }
-
-  @Test
-  fun withSampleDesign_aSpacingSetByHandStopsFollowingTheArea() {
-    val auto = generated.copy(generator = SampleDesignConfig(gridSpacingAuto = true))
-    val spacing = auto.generator!!.gridSpacingM
-
-    val byHand = auto.withSampleDesign { it.copy(gridSpacingM = spacing + 10) }
-    val suggested =
-      auto.copy(generator = auto.generator!!.copy(gridSpacingAuto = false)).withSampleDesign {
-        it.copy(gridSpacingM = spacing + 10, gridSpacingAuto = true)
-      }
-    val other = auto.withSampleDesign { it.copy(seed = 7) }
-
-    assertFalse(byHand.generator!!.gridSpacingAuto)
-    assertEquals(spacing + 10, byHand.generator!!.gridSpacingM)
-    assertTrue(suggested.generator!!.gridSpacingAuto)
-    assertTrue(other.generator!!.gridSpacingAuto)
-    assertEquals(7, other.generator!!.seed)
-    assertSame(layer, layer.withSampleDesign { it.copy(seed = 7) })
-  }
-
-  @Test
-  fun withNewSeed_drawsTheSeedFromTheGivenSource() {
-    val seed = SampleDesignConfig().withNewSeed(Random(42)).seed
-
-    assertEquals(Random(42).nextLong(1, 1_000_000), seed)
-    assertTrue(seed in 1 until 1_000_000)
-  }
-
-  @Test
-  fun withGeneratedPlots_takesRowsShapeTypeAndRunRecord_keepingItsOwnDesign() {
-    val design = SampleDesignConfig(seed = 3)
-    val result =
-      generated.copy(
-        rows = listOf(EntityRow("p1", mapOf("id" to "P-1"), triangle)),
-        generator = SampleDesignConfig(seed = 99),
-      )
-
-    val own = generated.copy(generator = design).withGeneratedPlots(result, SampleDesignConfig())
-    val fallback = layer.withGeneratedPlots(result, design)
-
-    assertEquals(result.rows, own.rows)
-    assertEquals(result.geometryType, own.geometryType)
-    assertEquals(design.copy(lastRun = result.generator?.lastRun), own.generator)
-    assertEquals(design.copy(lastRun = result.generator?.lastRun), fallback.generator)
   }
 }

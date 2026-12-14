@@ -22,14 +22,10 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
@@ -46,9 +42,6 @@ import org.openforis.collectone.map.GeometryType
  * `ConfigureWizardSurveyDraftUseCase`.
  */
 object WizardDraftEdits {
-  /** Name of the primary layer once it holds generated sample plots. */
-  const val DEFAULT_SAMPLE_PLOTS_LAYER_NAME = "Sample plots"
-
   /** Survey location shown on survey cards when neither the area nor the organization names one. */
   const val NO_SURVEY_AREA_LOCATION = "No survey area yet"
 
@@ -111,40 +104,9 @@ object WizardDraftEdits {
   }
 
   /**
-   * Turns an existing, non-generated primary [layer] into an (empty) sample plot layer with the
-   * default [SampleDesignConfig]: plots are generated, never created in the field, and keyed and
-   * labeled by their plot ID. A layer with a blank name or still using its generated ID is renamed
-   * to "Sample plots"; a name the organizer typed is kept. Existing rows and the Form link are
-   * dropped because they described field sites, not plots.
-   */
-  fun asSamplePlotsLayer(
-    layer: EntityDataset,
-    defaultSubPlot: SubPlotMode = SubPlotMode.NONE,
-  ): EntityDataset {
-    val design = SampleDesignConfig(subPlot = defaultSubPlot)
-    return layer.copy(
-      displayName =
-        if (layer.displayName.isBlank() || layer.displayName == layer.id) {
-          DEFAULT_SAMPLE_PLOTS_LAYER_NAME
-        } else {
-          layer.displayName
-        },
-      geometryType = design.geometryType,
-      keyProperty = SamplePlotProperties.PLOT_ID,
-      labelProperty = SamplePlotProperties.PLOT_ID,
-      fieldCreationEnabled = false,
-      linkedFormKey = null,
-      properties = SamplePlotProperties.schema,
-      style = LayerStyle(colorHex = SAMPLE_PLOTS_COLOR_HEX, fillOpacity = 0.15),
-      rows = emptyList(),
-      generator = design,
-    )
-  }
-
-  /**
-   * Turns a generated sample plot [layer] back into an empty layer of map features that collectors
-   * draw in the field, named after [surveyTitle] (or blank when [surveyTitle] is blank) with the
-   * [geometryType] the purposes call for, keyed by a required `id` property.
+   * Turns a primary [layer] into an empty layer of map features that collectors draw in the field,
+   * named after [surveyTitle] (or blank when [surveyTitle] is blank) with the [geometryType] the
+   * purposes call for, keyed by a required `id` property.
    */
   fun asFieldFreeformLayer(
     layer: EntityDataset,
@@ -160,7 +122,6 @@ object WizardDraftEdits {
       properties =
         listOf(EntityProperty(FIELD_KEY_PROPERTY, "ID", PropertyType.TEXT, required = true)),
       rows = emptyList(),
-      generator = null,
     )
 
   /**
@@ -259,16 +220,8 @@ object WizardDraftEdits {
   ): SharingSettings =
     sharing.copy(collectorConsentRequired = required, collectorConsentText = notice)
 
-  /** Sample plots [layer] with [mode] as the sub-plot mode of its design. */
-  fun withSubPlotMode(layer: EntityDataset, mode: SubPlotMode): EntityDataset =
-    layer.copy(generator = layer.generator?.copy(subPlot = mode))
-
-  /** [layer] ready to hold features imported from a file: no sample design and no features. */
-  fun asImportTarget(layer: EntityDataset): EntityDataset =
-    layer.copy(generator = null, rows = emptyList())
+  /** [layer] ready to hold features imported from a file: no features. */
+  fun asImportTarget(layer: EntityDataset): EntityDataset = layer.copy(rows = emptyList())
 
   private const val FIELD_KEY_PROPERTY = "id"
-
-  /** Amber outline of generated sample plots, so they stand out from field-drawn features. */
-  private const val SAMPLE_PLOTS_COLOR_HEX = "#F9A825"
 }

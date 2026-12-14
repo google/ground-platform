@@ -79,7 +79,6 @@ fun EntityDataset.toEditorDataset(
     key = key,
     linkedFormKey = linkedFormKey,
     linkedFormTitle = linkedFormKey?.let { fk -> forms.firstOrNull { it.key == fk }?.form?.title },
-    isGenerated = isGenerated,
   )
 
 /**

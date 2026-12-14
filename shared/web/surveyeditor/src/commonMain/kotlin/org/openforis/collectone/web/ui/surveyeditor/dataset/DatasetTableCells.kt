@@ -45,21 +45,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.GeometryText
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.ui.appMonospaceFontFamily
 import org.openforis.collectone.ui.controls.Checkbox
 import org.openforis.collectone.ui.controls.clickable
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_dataset_samples_count
-import org.openforis.collectone.web.resources.surveyeditor_dataset_samples_none
 
 internal val CellWidth = 160.dp
 
@@ -83,13 +77,8 @@ internal fun DatasetPropertyCell(
   onStopEditing: () -> Unit,
   onValueChange: (String) -> Unit,
 ) {
-  val reserved = dataset.isGenerated && property.name in SamplePlotProperties.all
-  if (reserved || (isReadOnly && property.type != PropertyType.BOOLEAN)) {
-    ReadOnlyCell(
-      if (property.name == SamplePlotProperties.SAMPLES) samplesSummary(value) else value,
-      width = width,
-      onClick = onSelectRow,
-    )
+  if (isReadOnly && property.type != PropertyType.BOOLEAN) {
+    ReadOnlyCell(value, width = width, onClick = onSelectRow)
   } else if (property.type == PropertyType.BOOLEAN) {
     BooleanCell(value, width = width, enabled = !isReadOnly, onValueChange = onValueChange)
   } else {
@@ -233,14 +222,6 @@ internal fun ReadOnlyCell(
     )
   }
 }
-
-/** "25 points", for a plot's `samples` geotrace. */
-@Composable
-private fun samplesSummary(geotrace: String): String =
-  when (val n = SamplePlotProperties.geotraceSize(geotrace)) {
-    0 -> stringResource(Res.string.surveyeditor_dataset_samples_none)
-    else -> pluralStringResource(Res.plurals.surveyeditor_dataset_samples_count, n, n)
-  }
 
 @Composable
 private fun BooleanCell(

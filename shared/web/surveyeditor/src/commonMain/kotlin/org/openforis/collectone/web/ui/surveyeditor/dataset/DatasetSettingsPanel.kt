@@ -73,28 +73,20 @@ import org.openforis.collectone.web.resources.surveyeditor_dataset_key_property
 import org.openforis.collectone.web.resources.surveyeditor_dataset_label_property
 import org.openforis.collectone.web.resources.surveyeditor_dataset_map_style
 import org.openforis.collectone.web.resources.surveyeditor_dataset_name
-import org.openforis.collectone.web.resources.surveyeditor_dataset_sample_design
 import org.openforis.collectone.web.resources.surveyeditor_dataset_settings
 import org.openforis.collectone.web.resources.surveyeditor_dataset_show
 import org.openforis.collectone.web.resources.surveyeditor_description
-import org.openforis.collectone.web.resources.surveyeditor_plot_review
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.FormDatasetLinkActions
-import org.openforis.collectone.web.ui.surveyeditor.PlotReviewActions
-import org.openforis.collectone.web.ui.surveyeditor.SamplePlotActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyNavigationActions
-import org.openforis.collectone.web.ui.surveyeditor.sampling.PlotReviewPanel
-import org.openforis.collectone.web.ui.surveyeditor.sampling.SamplingDesignPanel
 
 @Composable
 internal fun DatasetSettingsPanel(
   uiState: SurveyDatasetsUiState,
   datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
-  plotReviewActions: PlotReviewActions,
   formDatasetLinkActions: FormDatasetLinkActions,
   navigationActions: SurveyNavigationActions,
   dataset: EntityDataset,
@@ -131,14 +123,6 @@ internal fun DatasetSettingsPanel(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       datasetIdentityItems(uiState, datasetActions, dataset, isMap)
-      datasetSamplingItems(
-        uiState = uiState,
-        datasetActions = datasetActions,
-        samplePlotActions = samplePlotActions,
-        plotReviewActions = plotReviewActions,
-        navigationActions = navigationActions,
-        dataset = dataset,
-      )
       datasetStyleItems(
         uiState = uiState,
         datasetActions = datasetActions,
@@ -223,7 +207,7 @@ private fun LazyListScope.datasetIdentityItems(
       modifier = Modifier.fillMaxWidth(),
     )
   }
-  if (isMap && !dataset.isGenerated) {
+  if (isMap) {
     item(key = "geometry-type") {
       DropdownSelector(
         label = stringResource(Res.string.surveyeditor_dataset_geometry_type),
@@ -233,30 +217,6 @@ private fun LazyListScope.datasetIdentityItems(
         enabled = !uiState.isReadOnly,
         onSelect = { g -> actions.updateDataset(key) { it.copy(geometryType = g) } },
       )
-    }
-  }
-}
-
-private fun LazyListScope.datasetSamplingItems(
-  uiState: SurveyDatasetsUiState,
-  datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
-  plotReviewActions: PlotReviewActions,
-  navigationActions: SurveyNavigationActions,
-  dataset: EntityDataset,
-) {
-  if (dataset.generator != null) {
-    item(key = "sample-design") {
-      Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SectionLabel(stringResource(Res.string.surveyeditor_dataset_sample_design))
-        SamplingDesignPanel(uiState, samplePlotActions, datasetActions, dataset)
-      }
-    }
-    item(key = "plot-review") {
-      Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SectionLabel(stringResource(Res.string.surveyeditor_plot_review))
-        PlotReviewPanel(uiState, plotReviewActions, navigationActions, dataset)
-      }
     }
   }
 }

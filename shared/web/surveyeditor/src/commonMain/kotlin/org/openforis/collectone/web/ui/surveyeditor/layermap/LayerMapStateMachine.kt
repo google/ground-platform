@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.web.ui.surveyeditor.layermap
 
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -304,28 +302,10 @@ internal class LayerMapStateMachine(
   }
 }
 
-internal fun zoomInFocusPoint(
-  dataset: EntityDataset,
-  selectedRow: String?,
-  cameraCenter: LatLng,
-): LatLng? {
-  val selectedCenter = selectedRow?.let { sel ->
+internal fun zoomInFocusPoint(dataset: EntityDataset, selectedRow: String?): LatLng? =
+  selectedRow?.let { sel ->
     dataset.rows.firstOrNull { it.key == sel }?.geometry?.centroidOrNull()
   }
-  return when {
-    selectedCenter != null -> selectedCenter
-    dataset.isGenerated && dataset.rows.isNotEmpty() ->
-      dataset.rows
-        .mapNotNull { it.geometry.centroidOrNull() }
-        .minByOrNull { c ->
-          val dLat = c.latitude - cameraCenter.latitude
-          val dLng =
-            (c.longitude - cameraCenter.longitude) * cos(cameraCenter.latitude * PI / 180.0)
-          dLat * dLat + dLng * dLng
-        }
-    else -> null
-  }
-}
 
 private fun ScreenPoint.isNear(other: ScreenPoint, tolerance: Double): Boolean {
   val dx = x - other.x

@@ -29,7 +29,6 @@ class ChoiceEditsTest {
     isLinkedToThisForm: Boolean = false,
     key: String = "",
     linkedFormKey: String? = null,
-    isGenerated: Boolean = false,
   ) =
     EditorDataset(
       id = id,
@@ -41,7 +40,6 @@ class ChoiceEditsTest {
       isLinkedToThisForm = isLinkedToThisForm,
       key = key,
       linkedFormKey = linkedFormKey,
-      isGenerated = isGenerated,
     )
 
   private fun select(
@@ -127,7 +125,6 @@ class ChoiceEditsTest {
     assertTrue(allowAddOn(dataset("plots", isMapLayer = true)))
     assertTrue(allowAddOn(dataset("plots", isMapLayer = true, key = "p", linkedFormKey = "other")))
     assertFalse(allowAddOn(dataset("plots", isMapLayer = true, key = "p")))
-    assertFalse(allowAddOn(dataset("plots", isMapLayer = true, isGenerated = true)))
     assertFalse(allowAddOn(null))
     assertFalse(
       select()

@@ -80,7 +80,6 @@ class SurveyDraftEditingTransitionsTest {
         session = initial,
         active = active,
         formKey = "f1",
-        applySuggestedGridSpacing = false,
         selectAfter = { "q2" },
       ) { edit ->
         edit.copy(draft = edit.draft.withForm("f1") { it.copy(title = "Renamed Form") })
@@ -124,7 +123,6 @@ class SurveyDraftEditingTransitionsTest {
         session = initial,
         active = active,
         datasetKey = "d1",
-        applySuggestedGridSpacing = false,
       ) { edit ->
         edit.copy(draft = edit.draft.withDataset("d1") { it.copy(displayName = "Trees") })
       }
@@ -177,7 +175,6 @@ class SurveyDraftEditingTransitionsTest {
         session = initial,
         active = closed,
         formKey = "f1",
-        applySuggestedGridSpacing = false,
       ) { edit ->
         edit.copy(draft = edit.draft.withForm("f1") { it.copy(title = "Blocked") })
       }
@@ -186,7 +183,6 @@ class SurveyDraftEditingTransitionsTest {
         session = initial,
         active = closed,
         datasetKey = "d1",
-        applySuggestedGridSpacing = false,
       ) { edit ->
         edit.copy(draft = edit.draft.withDataset("d1") { it.copy(displayName = "Blocked") })
       }

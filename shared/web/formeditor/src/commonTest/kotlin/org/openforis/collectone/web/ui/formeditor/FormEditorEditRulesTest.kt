@@ -51,7 +51,6 @@ class FormEditorEditRulesTest {
     isLinkedToThisForm: Boolean = false,
     key: String = "",
     linkedFormKey: String? = null,
-    isGenerated: Boolean = false,
     rows: List<EditorDatasetRow> = emptyList(),
   ) =
     EditorDataset(
@@ -65,7 +64,6 @@ class FormEditorEditRulesTest {
       isLinkedToThisForm = isLinkedToThisForm,
       key = key,
       linkedFormKey = linkedFormKey,
-      isGenerated = isGenerated,
     )
 
   private fun select(
@@ -186,7 +184,6 @@ class FormEditorEditRulesTest {
       )
     )
     assertFalse(allowAddAfterSwitchingTo(dataset("plots", isMapLayer = true, key = "plots")))
-    assertFalse(allowAddAfterSwitchingTo(dataset("plots", isMapLayer = true, isGenerated = true)))
     assertFalse(allowAddAfterSwitchingTo(null))
   }
 

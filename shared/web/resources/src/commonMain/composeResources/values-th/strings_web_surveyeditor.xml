@@ -58,23 +58,9 @@
   <string name="surveyeditor_import_ambiguous_dates">วันที่ใน %1$s อาจเป็นแบบวันขึ้นก่อนหรือเดือนขึ้นก่อน ระบบจะอ่านเป็น %2$s</string>
 
   <!-- Sample plots: why plots can't be generated. -->
-  <string name="surveyeditor_sampling_area_missing">กำหนดพื้นที่สำรวจในรายละเอียดแบบสำรวจ หรือใช้ชั้นข้อมูลแผนที่แบบรูปหลายเหลี่ยมเป็นชั้นภูมิ</string>
-  <string name="surveyeditor_sampling_strata_deleted">ชั้นข้อมูลแผนที่ที่ใช้เป็นชั้นภูมิถูกลบแล้ว กรุณาเลือกชั้นอื่น</string>
-  <string name="surveyeditor_sampling_strata_not_polygon">ชั้นภูมิต้องมาจากชั้นข้อมูลแผนที่แบบรูปหลายเหลี่ยม</string>
   <!-- %1$s is the name of a map layer. -->
-  <string name="surveyeditor_sampling_strata_no_polygons">“%1$s” ยังไม่มีรูปหลายเหลี่ยม เพิ่มรูปหลายเหลี่ยมเพื่อใช้เป็นชั้นภูมิ</string>
-  <string name="surveyeditor_sampling_cant_generate_design">ไม่สามารถสร้างตามแบบแผนนี้ได้</string>
   <!-- %1$s is a technical error message. -->
-  <string name="surveyeditor_sampling_generate_failed_reason">ไม่สามารถสร้างแปลงตัวอย่างได้: %1$s</string>
-  <string name="surveyeditor_sampling_generate_failed">ไม่สามารถสร้างแปลงตัวอย่างได้ ตรวจสอบแบบแผนแล้วลองอีกครั้ง</string>
-  <string name="surveyeditor_sampling_no_plots_fit">ไม่มีแปลงตัวอย่างที่พอดีกับพื้นที่ ลองลดระยะห่างหรือขนาดแปลง หรือใช้พื้นที่ที่ใหญ่ขึ้น</string>
-  <string name="surveyeditor_sampling_no_design">ชั้นข้อมูลแผนที่นี้ไม่มีแบบแผนการสุ่มตัวอย่าง</string>
-  <string name="surveyeditor_sampling_already_generating">กำลังสร้างแปลงตัวอย่างอยู่แล้ว</string>
-  <string name="surveyeditor_sampling_layer_missing">ชั้นข้อมูลแผนที่นี้ไม่มีอยู่แล้ว</string>
   <!-- %1$d is the number of submissions. -->
-  <plurals name="surveyeditor_regenerate_blocked">
-    <item quantity="other">ปิดการสร้างใหม่แล้ว เนื่องจากมีการส่งข้อมูล %1$d รายการอ้างอิงแปลงตัวอย่างเหล่านี้ หากต้องการลองแบบแผนอื่น ให้เพิ่มชั้นข้อมูลแผนที่แปลงตัวอย่างใหม่</item>
-  </plurals>
 
   <!-- Fallback title for a survey without a title. -->
   <string name="surveyeditor_untitled_survey">แบบสำรวจที่ไม่มีชื่อ</string>
@@ -198,9 +184,6 @@
     <item quantity="other">กำหนดไว้ล่วงหน้า %1$d รายการ</item>
   </plurals>
   <!-- Part of the cost summary. %1$d is the number of generated sample plots. -->
-  <plurals name="surveyeditor_details_cost_sample_plots">
-    <item quantity="other">%1$d แปลงตัวอย่าง</item>
-  </plurals>
   <string name="surveyeditor_details_cost_tier_override">กำหนดระดับแทน:</string>
   <!-- Quota tier option: inherit the tier from the organization or default. -->
   <string name="surveyeditor_details_cost_tier_inherit">สืบทอด</string>
@@ -214,7 +197,6 @@
   <string name="surveyeditor_details_cost_max_questions_per_form">คำถามสูงสุด / แบบฟอร์ม</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">คำถามรูปภาพสูงสุด / แบบฟอร์ม</string>
   <string name="surveyeditor_details_cost_max_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
-  <string name="surveyeditor_details_cost_max_sample_plots">แปลงตัวอย่างสูงสุด</string>
   <string name="surveyeditor_details_cost_max_area_vertices">จุดยอดของพื้นที่สูงสุด</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
   <string name="surveyeditor_details_purpose_hint">ข้อมูลของแบบสำรวจนี้จะนำไปใช้ทำอะไร แบบสำรวจหนึ่งมีได้หลายวัตถุประสงค์ ฟิลด์มาตรฐานของวัตถุประสงค์เหล่านั้นจะแนะนำก่อนเมื่อคุณเขียนคำถาม การเปลี่ยนวัตถุประสงค์ที่นี่ไม่ได้เพิ่มหรือลบแบบฟอร์ม หากต้องการเพิ่มแบบฟอร์มเริ่มต้นของวัตถุประสงค์ ให้ใช้ เพิ่มแบบฟอร์ม &gt; สำหรับวัตถุประสงค์</string>
@@ -365,20 +347,14 @@
   <string name="surveyeditor_dataset_column_label">%1$s (ป้ายกำกับ)</string>
   <!-- Header of the column where feature geometry is typed as coordinates. -->
   <string name="surveyeditor_dataset_column_geometry">รูปทรงเรขาคณิต (lat, lng; …)</string>
-  <string name="surveyeditor_dataset_empty_sample_plots">ยังไม่มีแปลงตัวอย่าง สร้างได้จากแบบแผนการสุ่มตัวอย่าง</string>
   <string name="surveyeditor_dataset_empty_features">ยังไม่มีฟีเจอร์ เพิ่มได้ที่นี่หรือบนแผนที่</string>
   <string name="surveyeditor_dataset_empty_rows">ยังไม่มีแถว</string>
   <!-- Sample points of a sample plot, shown when a plot has none. -->
-  <string name="surveyeditor_dataset_samples_none">ไม่มี</string>
   <!-- Number of sample points of a sample plot. -->
-  <plurals name="surveyeditor_dataset_samples_count">
-    <item quantity="other">%1$d จุด</item>
-  </plurals>
   <!-- Section label of the dataset settings panel. -->
   <string name="surveyeditor_dataset_settings">การตั้งค่า</string>
   <string name="surveyeditor_dataset_name">ชื่อ</string>
   <string name="surveyeditor_dataset_geometry_type">ประเภทรูปทรงเรขาคณิต</string>
-  <string name="surveyeditor_dataset_sample_design">แบบแผนการสุ่มตัวอย่าง</string>
   <string name="surveyeditor_dataset_key_property">คุณสมบัติคีย์ (ID ที่ไม่ซ้ำกัน)</string>
   <!-- Shown in a dropdown when nothing has been chosen yet. -->
   <string name="surveyeditor_dataset_choose">เลือก…</string>
@@ -450,10 +426,7 @@
   <string name="surveyeditor_add_layer_empty_body">เพิ่มฟีเจอร์โดยวาดบนแผนที่หรือกรอกในตาราง</string>
   <string name="surveyeditor_add_layer_import_file">นำเข้าไฟล์</string>
   <string name="surveyeditor_add_layer_import_file_body">สร้างชั้นข้อมูลแผนที่จากจุด เส้น หรือรูปหลายเหลี่ยมในไฟล์ GeoJSON หรือ KML</string>
-  <string name="surveyeditor_add_layer_generate_plots">สร้างแปลงตัวอย่าง</string>
-  <string name="surveyeditor_add_layer_generate_plots_body">ออกแบบการสุ่มตัวอย่างและสร้างแปลงภายในพื้นที่สำรวจหรือชั้นภูมิ</string>
   <!-- Shown when sample plots can't be generated yet. -->
-  <string name="surveyeditor_add_layer_generate_plots_need_area">กำหนดพื้นที่สำรวจหรือเพิ่มชั้นข้อมูลแผนที่แบบรูปหลายเหลี่ยมก่อน</string>
   <string name="surveyeditor_add_layer_no_features">ไม่สามารถอ่านฟีเจอร์ใดจากไฟล์นี้ได้</string>
   <!-- Number of features in an imported file. %1$d is the count, %2$s the lowercase geometry type (e.g. "polygon"). -->
   <string name="surveyeditor_add_layer_feature_count">%2$s %1$d รายการ</string>
@@ -507,14 +480,8 @@
   <string name="surveyeditor_basemap_none">ไม่มี</string>
 
   <!-- Short labels of sample design thumbnail cards. -->
-  <string name="surveyeditor_thumbnail_grid">ตาราง</string>
-  <string name="surveyeditor_thumbnail_random">สุ่ม</string>
-  <string name="surveyeditor_thumbnail_stratified">แบ่งชั้นภูมิ</string>
-  <string name="surveyeditor_thumbnail_cluster">กลุ่ม</string>
   <!-- Plot shape: a single point. -->
-  <string name="surveyeditor_thumbnail_point">จุด</string>
   <!-- Sample point layout: one point at the plot center. -->
-  <string name="surveyeditor_thumbnail_center">กึ่งกลาง</string>
 
   <!-- Badge of a person who was invited but hasn't joined yet. -->
   <string name="surveyeditor_people_invited">ได้รับเชิญแล้ว</string>
@@ -615,129 +582,28 @@
   </plurals>
 
   <!-- Sampling design panel (SamplingDesignPanel.kt). -->
-  <string name="surveyeditor_sampling_update_preview">อัปเดตตัวอย่าง</string>
-  <string name="surveyeditor_sampling_show_preview">แสดงตัวอย่าง</string>
-  <string name="surveyeditor_sampling_stale_title">ตัวอย่างไม่เป็นปัจจุบัน — อัปเดตตัวอย่าง</string>
-  <string name="surveyeditor_sampling_stale_body">แบบแผนหรือพื้นที่มีการเปลี่ยนแปลงหลังจากสร้างตัวอย่างนี้</string>
-  <string name="surveyeditor_sampling_in_use_title">แปลงตัวอย่างกำลังถูกใช้งาน</string>
-  <string name="surveyeditor_sampling_generate_failed_title">ไม่สามารถสร้างแปลงตัวอย่างได้</string>
-  <string name="surveyeditor_sampling_method">วิธีการ</string>
   <!-- %1$s is the sampling method name, %2$s its description. -->
-  <string name="surveyeditor_sampling_method_description">%1$s: %2$s</string>
-  <string name="surveyeditor_sampling_plot_shape">รูปทรงแปลง</string>
-  <string name="surveyeditor_sampling_plot_diameter">เส้นผ่านศูนย์กลางแปลง (ม.)</string>
-  <string name="surveyeditor_sampling_plot_side">ความยาวด้านของแปลง (ม.)</string>
-  <string name="surveyeditor_sampling_sample_points">จุดตัวอย่างในแต่ละแปลง</string>
-  <string name="surveyeditor_sampling_sample_points_require_shape">จุดตัวอย่างภายในแปลงต้องใช้แปลงรูปสี่เหลี่ยมจัตุรัสหรือวงกลม</string>
-  <string name="surveyeditor_sampling_points_per_side">จำนวนจุดต่อด้าน</string>
   <!-- %1$d is the number of sample points in each plot. -->
-  <plurals name="surveyeditor_sampling_points_per_plot">
-    <item quantity="other">%1$d จุดตัวอย่างต่อแปลง</item>
-  </plurals>
-  <string name="surveyeditor_sampling_point_spacing">ระยะห่างระหว่างจุด (ม.)</string>
-  <string name="surveyeditor_sampling_number_of_points">จำนวนจุด</string>
-  <string name="surveyeditor_sampling_shuffle">สุ่มลำดับการเยี่ยมชม</string>
-  <string name="surveyeditor_sampling_shuffle_description">กำหนดหมายเลขแปลงแบบสุ่ม เพื่อไม่ให้ต้องไปแปลงที่อยู่ติดกันต่อเนื่องกัน</string>
-  <string name="surveyeditor_sampling_random_seed">ค่าเริ่มต้นการสุ่ม (Seed)</string>
-  <string name="surveyeditor_sampling_random_seed_description">ค่าเริ่มต้นการสุ่มเดียวกันจะให้แปลงชุดเดิมเสมอ</string>
-  <string name="surveyeditor_sampling_reroll_seed">เลือกค่าเริ่มต้นการสุ่มใหม่</string>
   <!-- Progress while generating plots. %1$s is the number generated so far (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_generating">
-    <item quantity="other">กำลังสร้าง… %1$s แปลง</item>
-  </plurals>
   <!-- Progress while generating plots. %1$s is the number generated so far, %2$s the expected total. -->
-  <plurals name="surveyeditor_sampling_generating_of_about">
-    <item quantity="other">กำลังสร้าง… %1$s จากประมาณ %2$s แปลง</item>
-  </plurals>
   <!-- %1$s is the number of plots in the preview (with thousands separators). -->
-  <plurals name="surveyeditor_sampling_previewing_plots">
-    <item quantity="other">กำลังแสดงตัวอย่างแปลงตัวอย่าง %1$s แปลง</item>
-  </plurals>
   <!-- Sample area option: the survey's own area. -->
-  <string name="surveyeditor_sampling_area_survey_area">พื้นที่สำรวจ</string>
   <!-- Sample area option. %1$s is the name of a polygon map layer whose features are strata. -->
-  <string name="surveyeditor_sampling_area_strata_from">ชั้นภูมิจาก %1$s</string>
-  <string name="surveyeditor_sampling_area_deleted_layer">ชั้นข้อมูลแผนที่ที่ถูกลบ</string>
-  <string name="surveyeditor_sampling_area">พื้นที่</string>
-  <string name="surveyeditor_sampling_stratum_property">คุณสมบัติชั้นภูมิ</string>
-  <string name="surveyeditor_sampling_choose">เลือก…</string>
   <!-- %1$d is the number of strata, %2$s a comma-separated list of the first few stratum IDs. -->
-  <plurals name="surveyeditor_sampling_strata_list">
-    <item quantity="other">%1$d ชั้นภูมิ: %2$s</item>
-  </plurals>
-  <string name="surveyeditor_sampling_min_distance">ระยะห่างขั้นต่ำระหว่างแปลง (ม.)</string>
-  <string name="surveyeditor_sampling_grid_spacing">ระยะห่างของตาราง (ม.)</string>
   <!-- %1$d is the target number of plots used to suggest a grid spacing. -->
-  <string name="surveyeditor_sampling_grid_spacing_auto_description">ระยะห่างระหว่างจุดกึ่งกลางของแปลงที่อยู่ติดกัน กำหนดจากขนาดพื้นที่ (ประมาณ %1$d แปลง) พื้นที่ที่ใหญ่กว่าจะมีระยะห่างกว้างกว่า</string>
-  <string name="surveyeditor_sampling_grid_spacing_description">ระยะห่างระหว่างจุดกึ่งกลางของแปลงที่อยู่ติดกัน</string>
   <!-- %1$s is the suggested grid spacing in meters. -->
-  <string name="surveyeditor_sampling_match_area_size">ตามขนาดพื้นที่ (%1$s ม.)</string>
-  <string name="surveyeditor_sampling_number_of_plots">จำนวนแปลง</string>
-  <string name="surveyeditor_sampling_survey_area_one_stratum">พื้นที่สำรวจนับเป็นหนึ่งชั้นภูมิ หากต้องการสุ่มตัวอย่างแยกแต่ละชั้นภูมิ ให้เลือกชั้นข้อมูลแผนที่แบบรูปหลายเหลี่ยมเป็นพื้นที่</string>
-  <string name="surveyeditor_sampling_allocation">การจัดสรร</string>
   <!-- Label of a field for the number of plots in one stratum. %1$s is the stratum ID. -->
-  <string name="surveyeditor_sampling_plots_in_stratum">แปลงใน %1$s</string>
   <!-- Label of the plot count field when there are no strata. -->
-  <string name="surveyeditor_sampling_plots_in_survey_area">แปลงในพื้นที่สำรวจ</string>
   <!-- %1$d is the number of strata not listed. -->
-  <plurals name="surveyeditor_sampling_more_strata">
-    <item quantity="other">อีก %1$d ชั้นภูมิจะไม่มีแปลงหากไม่ได้กำหนด</item>
-  </plurals>
-  <string name="surveyeditor_sampling_total_plots">จำนวนแปลงทั้งหมด</string>
-  <string name="surveyeditor_sampling_number_of_clusters">จำนวนกลุ่ม</string>
-  <string name="surveyeditor_sampling_plots_per_side">จำนวนแปลงต่อด้าน</string>
   <!-- %1$d is the number of plots in each cluster. -->
-  <plurals name="surveyeditor_sampling_plots_per_cluster">
-    <item quantity="other">%1$d แปลงในแต่ละกลุ่ม</item>
-  </plurals>
-  <string name="surveyeditor_sampling_cluster_spacing">ระยะห่างระหว่างแปลงในกลุ่ม (ม.)</string>
-  <string name="surveyeditor_sampling_estimate_unavailable">ยังไม่มีค่าประมาณ</string>
   <!-- %1$s is the formatted area (e.g. "850 ha"), %2$s the estimated plot count with thousands separators. -->
-  <plurals name="surveyeditor_sampling_estimate">
-    <item quantity="other">พื้นที่ %1$s • ประมาณ %2$s แปลง</item>
-  </plurals>
-  <string name="surveyeditor_sampling_estimate_title">ค่าประมาณ</string>
-  <string name="surveyeditor_sampling_large_design_warning">แบบแผนขนาดใหญ่อาจใช้เวลานานในการสร้างและแก้ไข</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_number_at_least">กรุณากรอกตัวเลขอย่างน้อย %1$s</string>
   <!-- Validation message. %1$s is the minimum allowed value. -->
-  <string name="surveyeditor_sampling_enter_whole_number_at_least">กรุณากรอกจำนวนเต็มอย่างน้อย %1$s</string>
   <!-- Validation message. %1$s and %2$s are the minimum and maximum allowed values. -->
-  <string name="surveyeditor_sampling_enter_whole_number_range">กรุณากรอกจำนวนเต็มตั้งแต่ %1$s ถึง %2$s</string>
 
-  <string name="surveyeditor_plot_review">การตรวจทานแปลง</string>
-  <string name="surveyeditor_plot_review_description">ตรวจแต่ละแปลงบนภาพถ่ายดาวเทียมก่อน แล้วส่งแปลงที่จำเป็นให้ทีมภาคสนาม</string>
-  <string name="surveyeditor_plot_review_desk">ตรวจแปลงบนภาพถ่าย (เว็บ)</string>
-  <string name="surveyeditor_plot_review_desk_on">ผู้แปลภาพกรอกแบบฟอร์มสำหรับแต่ละแปลงในแดชบอร์ดเว็บ</string>
-  <string name="surveyeditor_plot_review_desk_off">เพิ่มแบบฟอร์มเว็บสำหรับจำแนกแต่ละแปลงจากภาพถ่าย</string>
-  <string name="surveyeditor_plot_review_field">ยืนยันแปลงในภาคสนาม (มือถือ)</string>
-  <string name="surveyeditor_plot_review_field_on">แปลงที่ต้องลงพื้นที่จะมีเครื่องหมาย ! ทีมภาคสนามยืนยันแปลงเหล่านี้ในแอปมือถือ</string>
-  <string name="surveyeditor_plot_review_field_off">เพิ่มแบบฟอร์มมือถือให้ทีมภาคสนามยืนยันแปลงที่ต้องลงพื้นที่</string>
-  <string name="surveyeditor_plot_review_confidence">ส่งแปลงที่มีความมั่นใจต่ำกว่าค่านี้</string>
-  <string name="surveyeditor_plot_review_confidence_description">ผู้แปลภาพให้คะแนนความมั่นใจตั้งแต่ 0 ถึง 100 ป้อน 0 เพื่อส่งเฉพาะแปลงที่ผู้แปลภาพทำเครื่องหมายไว้</string>
-  <string name="surveyeditor_plot_review_spot_checks">การสุ่มตรวจ</string>
-  <string name="surveyeditor_plot_review_spot_checks_description">แปลงที่สุ่มเลือกจะถูกส่งไปภาคสนามด้วย เพื่อวัดความแม่นยำของการตรวจในสำนักงาน ป้อน 0 หากไม่ต้องการ</string>
-  <plurals name="surveyeditor_plot_review_spot_checks_share">
-    <item quantity="other">%1$s จาก %2$s แปลง สุ่มเลือกเพื่อวัดความแม่นยำของการตรวจในสำนักงาน</item>
-  </plurals>
-  <string name="surveyeditor_plot_review_spot_checks_unshuffled">เปิด “สุ่มลำดับการเยี่ยมชม” เพื่อให้สุ่มเลือกแปลงที่จะตรวจ</string>
-  <string name="surveyeditor_plot_review_desk_form">%1$s จะเป็นแบบฟอร์มตรวจในสำนักงาน: ใช้บนเว็บเท่านั้น พร้อมคำถามเรื่องความมั่นใจและการทำเครื่องหมาย</string>
-  <string name="surveyeditor_plot_review_show_desk">แสดงคำตอบจากสำนักงานให้ทีมภาคสนาม</string>
-  <string name="surveyeditor_plot_review_show_desk_on">ทีมเห็นสิ่งปกคลุมดินและความมั่นใจจากการตรวจในสำนักงานบนแต่ละแปลง</string>
-  <string name="surveyeditor_plot_review_show_desk_off">ตรวจแบบปิดตา: ทีมเห็นเพียงเหตุผลที่แปลงถูกทำเครื่องหมาย</string>
-  <string name="surveyeditor_plot_review_open_form">เปิด %1$s</string>
-  <string name="surveyeditor_plot_review_remove_title">หยุดตรวจแปลงบนภาพถ่ายหรือไม่?</string>
-  <string name="surveyeditor_plot_review_remove_body">การดำเนินการนี้จะนำแบบฟอร์มและคำถามตรวจทานแปลงออกจากแบบสำรวจ รวมถึงการเปลี่ยนแปลงที่คุณทำไว้</string>
-  <string name="surveyeditor_plot_review_remove_field_title">หยุดยืนยันแปลงในภาคสนามหรือไม่?</string>
-  <string name="surveyeditor_plot_review_remove_field_body">การดำเนินการนี้จะนำแบบฟอร์มยืนยันภาคสนามออกจากแบบสำรวจ รวมถึงการเปลี่ยนแปลงที่คุณทำไว้</string>
-  <string name="surveyeditor_plot_review_remove">นำแบบฟอร์มออก</string>
-  <string name="surveyeditor_plot_review_remove_field">นำแบบฟอร์มออก</string>
   <!-- Sampling design: button that uploads a strata file. -->
-  <string name="surveyeditor_sampling_upload_strata_file">อัปโหลดไฟล์ชั้นภูมิ (GeoJSON / KML)</string>
   <!-- Error under the strata file upload when the file has no polygons. %1$s = file name. -->
-  <string name="surveyeditor_sampling_strata_file_no_polygons">ไม่พบฟีเจอร์รูปหลายเหลี่ยมใน %1$s</string>
   <!-- Error under the strata file upload when the file has points or lines instead of polygons. -->
-  <string name="surveyeditor_sampling_strata_file_not_polygons">ไฟล์ชั้นภูมิต้องมีฟีเจอร์รูปหลายเหลี่ยม</string>
 
   <!-- Problems found in an uploaded GeoJSON or KML file (GeoIssueText.kt). Shown in the survey area, map layer, and strata uploads. %1$d is the feature's number in the file, counted from 1. -->
   <string name="geo_issue_unsupported_file_type">ไม่รองรับไฟล์ประเภทนี้ อัปโหลดไฟล์ GeoJSON (.geojson, .json) หรือ KML (.kml)</string>

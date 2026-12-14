@@ -63,7 +63,6 @@ import org.openforis.collectone.web.resources.org_limit_forms_per_survey
 import org.openforis.collectone.web.resources.org_limit_photo_questions_per_form
 import org.openforis.collectone.web.resources.org_limit_predefined_entities
 import org.openforis.collectone.web.resources.org_limit_questions_per_form
-import org.openforis.collectone.web.resources.org_limit_sample_plots
 import org.openforis.collectone.web.resources.org_limit_submissions_per_feature
 import org.openforis.collectone.web.resources.org_limit_surveys_per_owner
 import org.openforis.collectone.web.resources.org_limits_collector_title
@@ -290,24 +289,29 @@ private fun SurveyLimitsCard(
         onRightChange = { onLimitsChange(limits.copy(maxPhotoQuestionsPerForm = it)) },
         enabled = isManager,
       )
-      QuotaLimitPairRow(
-        leftValue = limits.maxPredefinedEntities,
-        leftLabel = stringResource(Res.string.org_limit_predefined_entities),
-        onLeftChange = { onLimitsChange(limits.copy(maxPredefinedEntities = it)) },
-        rightValue = limits.maxGeneratedEntities,
-        rightLabel = stringResource(Res.string.org_limit_sample_plots),
-        onRightChange = { onLimitsChange(limits.copy(maxGeneratedEntities = it)) },
-        enabled = isManager,
-      )
-      QuotaLimitPairRow(
-        leftValue = limits.maxAreaVertices,
-        leftLabel = stringResource(Res.string.org_limit_boundary_vertices),
-        onLeftChange = { onLimitsChange(limits.copy(maxAreaVertices = it)) },
-        rightValue = limits.maxAclUsers,
-        rightLabel = stringResource(Res.string.org_limit_acl_collaborators),
-        onRightChange = { onLimitsChange(limits.copy(maxAclUsers = it)) },
-        enabled = isManager,
-      )
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        QuotaIntField(
+          value = limits.maxPredefinedEntities,
+          label = stringResource(Res.string.org_limit_predefined_entities),
+          enabled = isManager,
+          onValueChange = { onLimitsChange(limits.copy(maxPredefinedEntities = it)) },
+          modifier = Modifier.weight(1f),
+        )
+        QuotaIntField(
+          value = limits.maxAreaVertices,
+          label = stringResource(Res.string.org_limit_boundary_vertices),
+          enabled = isManager,
+          onValueChange = { onLimitsChange(limits.copy(maxAreaVertices = it)) },
+          modifier = Modifier.weight(1f),
+        )
+        QuotaIntField(
+          value = limits.maxAclUsers,
+          label = stringResource(Res.string.org_limit_acl_collaborators),
+          enabled = isManager,
+          onValueChange = { onLimitsChange(limits.copy(maxAclUsers = it)) },
+          modifier = Modifier.weight(1f),
+        )
+      }
     }
   }
 }

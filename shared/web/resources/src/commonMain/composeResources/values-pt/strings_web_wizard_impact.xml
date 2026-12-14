@@ -138,8 +138,6 @@
   <string name="wizard_map_features_source_title">Como os elementos do mapa são criados?</string>
   <string name="wizard_source_field_freeform">Os coletores de dados adicionam elementos do mapa em campo</string>
   <string name="wizard_source_field_freeform_description">Os coletores capturam novos pontos ou polígonos no local durante as visitas de campo.</string>
-  <string name="wizard_source_sample_plots">Gerar parcelas amostrais</string>
-  <string name="wizard_source_sample_plots_description">Crie parcelas amostrais sistemáticas ou aleatórias (e grades de subparcelas) dentro da área da pesquisa.</string>
   <string name="wizard_source_import_file">Importar elementos do mapa (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">Envie limites de parcelas, lotes ou pontos predefinidos a partir de um arquivo.</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -157,8 +155,6 @@
   <string name="wizard_freeform_example_preview_note">O mapa mostra exemplos de %1$s (com contornos tracejados) para visualizar o que os coletores adicionarão em campo. Estes exemplos são apenas para prévia e não serão salvos na sua pesquisa.</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">Exemplo %1$d</string>
-  <string name="wizard_sample_design_title">Desenho amostral estatístico e pontos de subparcela</string>
-  <string name="wizard_sample_design_supporting">Configure parcelas em grade sistemática, aleatórias simples ou aleatórias estratificadas, o formato da parcela (ponto, quadrado, círculo) e as grades internas de pontos amostrais de subparcela.</string>
   <string name="wizard_import_features_title">Importar elementos do mapa de GeoJSON ou KML</string>
   <string name="wizard_import_features_supporting">Envie limites de propriedades, parcelas de monitoramento ou pontos de interesse existentes. Os atributos do arquivo se tornam propriedades da camada do mapa.</string>
   <string name="wizard_import_features_choose_file">Escolher arquivo GeoJSON ou KML</string>

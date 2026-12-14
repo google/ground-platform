@@ -138,8 +138,6 @@
   <string name="wizard_map_features_source_title">¿Cómo se crean los elementos del mapa?</string>
   <string name="wizard_source_field_freeform">Los recolectores de datos agregan elementos del mapa en campo</string>
   <string name="wizard_source_field_freeform_description">Los recolectores capturan nuevos puntos o polígonos en el lugar durante las visitas de campo.</string>
-  <string name="wizard_source_sample_plots">Generar parcelas de muestreo</string>
-  <string name="wizard_source_sample_plots_description">Cree parcelas de muestreo sistemáticas o aleatorias (y cuadrículas de subparcelas) dentro del área de la encuesta.</string>
   <string name="wizard_source_import_file">Importar elementos del mapa (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">Suba desde un archivo límites de parcelas, predios o puntos predefinidos.</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -157,8 +155,6 @@
   <string name="wizard_freeform_example_preview_note">El mapa muestra ejemplos de %1$s (con contornos discontinuos) para previsualizar lo que los recolectores añadirán en el campo. Estos ejemplos son solo para vista previa y no se guardarán en tu encuesta.</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">Ejemplo %1$d</string>
-  <string name="wizard_sample_design_title">Diseño estadístico del muestreo y puntos de subparcela</string>
-  <string name="wizard_sample_design_supporting">Configure parcelas en cuadrícula sistemática, aleatorias simples o aleatorias estratificadas, la forma de la parcela (punto, cuadrado, círculo) y las cuadrículas internas de puntos de muestreo de subparcela.</string>
   <string name="wizard_import_features_title">Importar elementos del mapa desde GeoJSON o KML</string>
   <string name="wizard_import_features_supporting">Suba límites de fincas, parcelas de monitoreo o puntos de interés existentes. Los atributos del archivo se convierten en propiedades de la capa de mapa.</string>
   <string name="wizard_import_features_choose_file">Elegir archivo GeoJSON o KML</string>

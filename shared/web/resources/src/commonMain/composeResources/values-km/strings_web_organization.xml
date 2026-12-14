@@ -227,7 +227,6 @@
   <string name="org_limit_questions_per_form">សំណួរអតិបរមា / សំណុំបែបបទ</string>
   <string name="org_limit_photo_questions_per_form">សំណួររូបថតអតិបរមា / សំណុំបែបបទ</string>
   <string name="org_limit_predefined_entities">ធាតុកំណត់ជាមុនអតិបរមា</string>
-  <string name="org_limit_sample_plots">ក្បាលដីសំណាកអតិបរមា</string>
   <string name="org_limit_boundary_vertices">ចំណុចកំពូលព្រំដែនអតិបរមា</string>
   <string name="org_limit_acl_collaborators">អ្នកសហការ ACL អតិបរមា</string>
   <string name="org_limits_collector_title">ដែនកំណត់អ្នកប្រមូលទិន្នន័យ និងការដាក់ស្នើ</string>
@@ -262,7 +261,6 @@
   <!-- %1$d: number of predefined map features. -->
   <string name="org_count_predefined">%1$d កំណត់ជាមុន</string>
   <!-- %1$d: number of generated map features (sample plots). -->
-  <string name="org_count_generated">%1$d បានបង្កើត</string>
   <!-- A collector's activity. %1$d: number of surveys. -->
   <plurals name="org_count_active_in_surveys">
     <item quantity="other">សកម្មក្នុងការស្ទង់មតិ %1$d</item>

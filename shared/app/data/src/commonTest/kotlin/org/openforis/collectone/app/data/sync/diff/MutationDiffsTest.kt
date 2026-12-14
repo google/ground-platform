@@ -25,7 +25,6 @@ import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.ControlDef
@@ -180,9 +179,8 @@ class MutationDiffsTest {
   }
 
   @Test
-  fun entity_fieldCreatedTokenAndLock_becomeSparsePatches() {
-    val lock = PlotLock(entity_id = "e1", locked_by_user_id = "u1")
-    val edited = entity.copy(is_field_created = true, s2_cell_token = "182f", active_lock = lock)
+  fun entity_fieldCreatedAndToken_becomeSparsePatches() {
+    val edited = entity.copy(is_field_created = true, s2_cell_token = "182f")
 
     val setDiff = MutationDiffs.entity(entity, edited)
     assertFalse(setDiff.requiresUpsert)

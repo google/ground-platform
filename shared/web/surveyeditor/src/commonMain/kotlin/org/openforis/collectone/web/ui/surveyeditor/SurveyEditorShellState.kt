@@ -81,11 +81,6 @@ internal fun buildShellUiState(
         organizationNotice = editing.notice?.toEditorText(),
         datasetUndoRedo = editing.datasetUndoRedo,
       ),
-    sampling =
-      SampleGenerationState(
-        generation = editing.generation,
-        generationErrors = editing.generationErrors.mapValues { (_, err) -> err.toEditorText() },
-      ),
   )
 }
 

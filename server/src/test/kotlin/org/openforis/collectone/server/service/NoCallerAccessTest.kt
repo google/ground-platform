@@ -26,7 +26,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
@@ -173,15 +172,6 @@ class NoCallerAccessTest {
     }
     assertRefusedWithoutACaller {
       backend.MutateData(MutateDataRequest(KENYA, listOf(entityCreationMutation("no-caller"))))
-    }
-    assertRefusedWithoutACaller {
-      backend.AcquirePlotLock(
-        AcquirePlotLockRequest(
-          survey_id = KENYA,
-          entity_id = testId("none"),
-          user_id = "uid-maya-lin",
-        )
-      )
     }
   }
 

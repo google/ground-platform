@@ -118,10 +118,7 @@ internal fun MapFeaturesStepContent(
     sourcePreselected = sourcePreselected,
   )
 
-  if (
-    requiresEudrGuardrail &&
-      uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.SAMPLE_PLOTS
-  ) {
+  if (requiresEudrGuardrail) {
     EudrPolygonGuardrailNotice(uiState = uiState.mapFeatures, actions = actions)
   }
 
@@ -211,8 +208,7 @@ private fun PrimaryMapLayerEditorRow(
           onSelectRow = onSelectPreviewRow,
           modifier = Modifier.fillMaxSize(),
           geometryEditable =
-            !primaryLayer.isGenerated &&
-              uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
+            uiState.mapFeatures.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
           showAddButtonInHeader = false,
           backdropPolygons = surveyArea?.parts.orEmpty(),
           isExamplePreview = showingExampleFeatures,
@@ -223,7 +219,6 @@ private fun PrimaryMapLayerEditorRow(
     PrimaryLayerSettingsCard(
       uiState = uiState,
       actions = actions,
-      editorUiState = editorUiState,
       editorActions = editorActions,
       primaryLayer = primaryLayer,
       requiresEudrGuardrail = requiresEudrGuardrail,
@@ -241,7 +236,6 @@ private fun PrimaryMapLayerEditorRow(
 private fun PrimaryLayerSettingsCard(
   uiState: CreateSurveyWizardUiState,
   actions: CreateSurveyWizardActions,
-  editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
   primaryLayer: org.openforis.collectone.app.domain.model.editor.EntityDataset,
   requiresEudrGuardrail: Boolean,
@@ -278,16 +272,6 @@ private fun PrimaryLayerSettingsCard(
             primaryLayer = primaryLayer,
             requiresEudrGuardrail = requiresEudrGuardrail,
             showingExampleFeatures = showingExampleFeatures,
-          )
-
-        WizardMapFeatureSource.SAMPLE_PLOTS ->
-          SamplePlotsLayerSettings(
-            uiState = uiState,
-            actions = actions,
-            editorUiState = editorUiState,
-            editorActions = editorActions,
-            primaryLayer = primaryLayer,
-            pickTextFile = pickTextFile,
           )
 
         WizardMapFeatureSource.IMPORT_FILE ->

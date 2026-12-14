@@ -43,11 +43,8 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.GenerationRecord
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
@@ -80,7 +77,6 @@ class WizardDomainTest {
     displayName: String = "",
     geometryType: GeometryType = GeometryType.POINT,
     rows: List<EntityRow> = emptyList(),
-    generator: SampleDesignConfig? = null,
   ) =
     EntityDataset(
       key = key,
@@ -92,7 +88,6 @@ class WizardDomainTest {
       labelProperty = "id",
       properties = listOf(EntityProperty("id", "ID")),
       rows = rows,
-      generator = generator,
     )
 
   @Test
@@ -127,29 +122,18 @@ class WizardDomainTest {
   fun wizardDraftEdits_transformsLayersAndForms() {
     val freeformLayer = simpleLayer(rows = listOf(EntityRow("r1", mapOf("id" to "1"))))
 
-    val plotsLayer = WizardDraftEdits.asSamplePlotsLayer(freeformLayer)
-    assertEquals(WizardDraftEdits.DEFAULT_SAMPLE_PLOTS_LAYER_NAME, plotsLayer.displayName)
-    assertTrue(plotsLayer.isGenerated)
-    assertTrue(plotsLayer.rows.isEmpty())
-    assertEquals(SamplePlotProperties.PLOT_ID, plotsLayer.keyProperty)
-
-    val customNamedPlotsLayer =
-      WizardDraftEdits.asSamplePlotsLayer(freeformLayer.copy(displayName = "Coffee stands"))
-    assertEquals("Coffee stands", customNamedPlotsLayer.displayName)
-
     val backToField =
       WizardDraftEdits.asFieldFreeformLayer(
-        customNamedPlotsLayer,
+        freeformLayer,
         surveyTitle = "  ",
         geometryType = GeometryType.LINE_STRING,
       )
     assertEquals("", backToField.displayName)
     assertEquals(GeometryType.LINE_STRING, backToField.geometryType)
-    assertFalse(backToField.isGenerated)
 
     val titledBackToField =
       WizardDraftEdits.asFieldFreeformLayer(
-        customNamedPlotsLayer,
+        freeformLayer,
         surveyTitle = "Mau Forest Inventory",
         geometryType = GeometryType.POINT,
       )
@@ -350,14 +334,7 @@ class WizardDomainTest {
             programIds = listOf("eudr"),
           ),
         forms = listOf(SurveyEditorForm("f1", EditorForm("fid-1", "Form 1", emptyList()))),
-        datasets =
-          listOf(
-            simpleLayer(
-              rows = listOf(EntityRow("r1", mapOf("id" to "1"))),
-              generator =
-                SampleDesignConfig(lastRun = GenerationRecord("2026-01-01T00:00:00Z", "h", 1)),
-            )
-          ),
+        datasets = listOf(simpleLayer(rows = listOf(EntityRow("r1", mapOf("id" to "1"))))),
         nextKeyId = 120,
       )
     val copied =
@@ -366,7 +343,6 @@ class WizardDomainTest {
     assertEquals(listOf("eudr_due_diligence"), copied.details.purposeIds)
     assertEquals("Custom", copied.details.otherPurpose)
     assertTrue(copied.datasets.single().rows.isEmpty())
-    assertNull(copied.datasets.single().generator?.lastRun)
     assertEquals(130, copied.nextKeyId)
 
     val visualSync =
@@ -375,14 +351,13 @@ class WizardDomainTest {
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
         effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
-        mapFeatureSource = WizardMapFeatureSource.SAMPLE_PLOTS,
+        mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
         isGeometryTypeOverridden = false,
         isEudrPlotsUnderFourHaConfirmed = false,
         hasPurposeSelectionChanged = false,
         previousSeededFormKeys = emptySet(),
       )
     val visualLayer = visualSync.draft.datasets.single()
-    assertTrue(visualLayer.isGenerated)
     assertEquals("Plot interpretation", visualSync.draft.forms.single().form.title)
     assertEquals(SaveToMode.UPDATE, visualSync.draft.forms.single().form.saveTo.mode)
 
@@ -391,8 +366,7 @@ class WizardDomainTest {
         current =
           visualSync.draft.copy(
             forms = emptyList(),
-            datasets =
-              listOf(visualLayer.copy(generator = null, geometryType = GeometryType.LINE_STRING)),
+            datasets = listOf(visualLayer.copy(geometryType = GeometryType.LINE_STRING)),
           ),
         library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
@@ -557,7 +531,7 @@ class WizardDomainTest {
     assertEquals(fieldSorted.size, bothSorted.size)
 
     assertEquals(
-      WizardMapFeatureSource.SAMPLE_PLOTS,
+      WizardMapFeatureSource.IMPORT_FILE,
       SurveyWizardRules.defaultMapFeatureSource(listOf("lulc_training_data")),
     )
     assertEquals(
@@ -566,29 +540,11 @@ class WizardDomainTest {
     )
     assertEquals(
       SurveyCollectionMode.VISUAL_CLASSIFICATION,
-      SurveyWizardRules.defaultCollectionMode(
-        listOf("deforestation_activity_data"),
-        WizardMapFeatureSource.FIELD_FREEFORM,
-      ),
+      SurveyWizardRules.defaultCollectionMode(listOf("deforestation_activity_data")),
     )
     assertEquals(
       SurveyCollectionMode.FIELD_SURVEY,
-      SurveyWizardRules.defaultCollectionMode(
-        listOf("forest_carbon_inventory"),
-        WizardMapFeatureSource.SAMPLE_PLOTS,
-      ),
-    )
-    assertTrue(
-      SurveyWizardRules.offersPlotFieldValidation(
-        WizardMapFeatureSource.SAMPLE_PLOTS,
-        SurveyCollectionMode.BOTH,
-      )
-    )
-    assertFalse(
-      SurveyWizardRules.offersPlotFieldValidation(
-        WizardMapFeatureSource.SAMPLE_PLOTS,
-        SurveyCollectionMode.FIELD_SURVEY,
-      )
+      SurveyWizardRules.defaultCollectionMode(listOf("forest_carbon_inventory")),
     )
     assertTrue(
       SurveyWizardRules.requiresEudrPolygonGuardrail(

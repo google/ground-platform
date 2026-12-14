@@ -50,7 +50,6 @@ internal fun CollectOneStoreReader.resolveEffectiveQuota(
     max_surveys_per_user = pick(QuotaLimits::max_surveys_per_user),
     max_adhoc_entities_per_user = pick(QuotaLimits::max_adhoc_entities_per_user),
     max_submissions_per_entity_per_user = pick(QuotaLimits::max_submissions_per_entity_per_user),
-    max_generated_entities = pick(QuotaLimits::max_generated_entities),
     max_area_vertices = pick(QuotaLimits::max_area_vertices),
   )
 }
@@ -86,7 +85,6 @@ private val BASIC_DEFAULT_QUOTA =
     max_surveys_per_user = 5,
     max_adhoc_entities_per_user = 100,
     max_submissions_per_entity_per_user = 10,
-    max_generated_entities = 10_000,
     max_area_vertices = 5_000,
   )
 
@@ -102,7 +100,6 @@ private val SPONSORED_DEFAULT_QUOTA =
     max_surveys_per_user = 100,
     max_adhoc_entities_per_user = 200,
     max_submissions_per_entity_per_user = 50,
-    max_generated_entities = 100_000,
     max_area_vertices = 50_000,
   )
 
@@ -255,24 +252,11 @@ private fun checkFormContentQuotas(form: FormDef, limits: QuotaLimits) {
 
 private fun checkDatasetQuotas(design: SurveyDef, limits: QuotaLimits) {
   if (limits.max_predefined_entities > 0) {
-    val predefinedDatasetRows =
-      design.entity_datasets.filter { it.sampling == null }.sumOf { it.rows.size }
+    val predefinedDatasetRows = design.entity_datasets.sumOf { it.rows.size }
     if (predefinedDatasetRows > limits.max_predefined_entities) {
       throw quotaExceeded(
         "Predefined entity quota exceeded: survey datasets contain $predefinedDatasetRows " +
           "predefined rows, exceeding maximum of ${limits.max_predefined_entities}"
-      )
-    }
-  }
-  if (limits.max_generated_entities > 0) {
-    val generatedDatasetEntities =
-      design.entity_datasets
-        .filter { it.sampling != null }
-        .sumOf { ds -> maxOf(ds.rows.size.toLong(), ds.sampling?.feature_count ?: 0L) }
-    if (generatedDatasetEntities > limits.max_generated_entities) {
-      throw quotaExceeded(
-        "Generated entity quota exceeded: survey datasets contain $generatedDatasetEntities " +
-          "generated sample plots, exceeding maximum of ${limits.max_generated_entities}"
       )
     }
   }

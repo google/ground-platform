@@ -33,17 +33,15 @@ import org.openforis.collectone.app.data.sync.RecordFolds
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.editor.SampleMethod
+import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_owner
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
 import org.openforis.collectone.web.ui.surveyEditor
-import org.openforis.collectone.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
 class CreateSurveyWizardPersistenceAndFinishTest {
@@ -205,9 +203,16 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     wizard.togglePurposePack("producer_registration")
     wizard.nextStep() // SURVEY_AREA
     wizard.nextStep() // MAP_FEATURES
-    // Sample plots aren't the purpose's default, so this is the organizer's own choice.
-    wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
-    assertTrue(assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer).isGenerated)
+    // Import file isn't the purpose's default, so this is the organizer's own choice.
+    wizard.selectMapFeatureSource(WizardMapFeatureSource.IMPORT_FILE)
+    assertEquals(
+      WizardMapFeatureSource.IMPORT_FILE,
+      wizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
+    assertEquals(
+      SaveToMode.UPDATE,
+      state.surveyEditor.uiState.value.forms.single().form.saveTo.mode,
+    )
 
     val resumed = reloaded(holder)
     val resumedWizard = resumed.createSurveyWizard
@@ -221,12 +226,18 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     assertEquals("Kept across reloads", ui.overview.description)
     assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.overview.organizationId)
     assertEquals(listOf("producer_registration"), ui.purpose.purposeIds)
-    assertEquals(WizardMapFeatureSource.SAMPLE_PLOTS, ui.mapFeatures.mapFeatureSource)
+    assertEquals(WizardMapFeatureSource.IMPORT_FILE, ui.mapFeatures.mapFeatureSource)
 
     // Moving on keeps the organizer's choices instead of re-applying the purpose's defaults.
     resumedWizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
-    val layer = assertNotNull(resumedWizard.uiState.value.mapFeatures.primaryMapLayer)
-    assertTrue(layer.isGenerated)
+    assertEquals(
+      WizardMapFeatureSource.IMPORT_FILE,
+      resumedWizard.uiState.value.mapFeatures.mapFeatureSource,
+    )
+    assertEquals(
+      SaveToMode.UPDATE,
+      resumed.surveyEditor.uiState.value.forms.single().form.saveTo.mode,
+    )
     assertEquals(1, resumed.surveyEditor.uiState.value.forms.size)
   }
 
@@ -295,53 +306,4 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     assertEquals("", wizard.uiState.value.overview.title)
     assertEquals(CreateSurveyWizardStep.OVERVIEW, wizard.uiState.value.progress.currentStep)
   }
-
-  @Test
-  fun sampleDesignPreview_withSyncEngineAndWorkingCopyAutosave_preservesAreaAndEnablesRegenerate() =
-    withSyncEngineDataHolder { dataHolder ->
-      val state = WebAppState(dataHolder = dataHolder)
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val wizard = state.createSurveyWizard
-      val surveyId = wizard.uiState.value.progress.workingSurveyId
-
-      wizard.updateTitle("Synced Sampling Preview")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      wizard.togglePurposePack("lulc_training_data")
-      wizard.nextStep() // SURVEY_AREA (keep default Kenya survey area)
-      assertNotNull(wizard.uiState.value.area.surveyArea)
-      wizard.nextStep() // MAP_FEATURES
-      wizard.selectMapFeatureSource(WizardMapFeatureSource.SAMPLE_PLOTS)
-
-      val layerKey = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer).key
-      val firstOutcome = runDirect { state.surveyEditor.generateSample(layerKey) }
-      val firstGenerated = assertIs<SampleGenerationOutcome.Generated>(firstOutcome)
-      assertTrue(firstGenerated.plotCount > 0)
-
-      // Simulate debounced working-copy autosave syncing to the server while in Step 4.
-      simulateWorkingCopyAutosave(dataHolder, surveyId)
-
-      state.surveyEditor.updateSampleDesign(layerKey) {
-        it.copy(method = SampleMethod.SIMPLE_RANDOM, count = 25)
-      }
-
-      val updatedDataset = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
-      val updatedConfig = assertNotNull(updatedDataset.generator)
-      assertNotNull(updatedConfig.lastRun)
-      assertTrue(state.surveyEditor.isDesignStale(updatedDataset))
-      assertNull(state.surveyEditor.datasets.uiState.value.regenerateBlockedReason(updatedDataset))
-      assertIs<SamplingAreaResult.Ready>(state.surveyEditor.samplingArea(updatedConfig))
-
-      // Regenerating ("Update preview") succeeds with the new count.
-      val secondOutcome = runDirect { state.surveyEditor.generateSample(layerKey) }
-      val secondGenerated = assertIs<SampleGenerationOutcome.Generated>(secondOutcome)
-      assertEquals(25, secondGenerated.plotCount)
-
-      val regenerated = assertNotNull(wizard.uiState.value.mapFeatures.primaryMapLayer)
-      assertEquals(25, regenerated.rows.size)
-      assertEquals(SampleMethod.SIMPLE_RANDOM, regenerated.generator?.method)
-      assertFalse(state.surveyEditor.isDesignStale(regenerated))
-      val editorLayer =
-        assertNotNull(state.surveyEditor.uiState.value.datasets.firstOrNull { it.key == layerKey })
-      assertEquals(regenerated.rows, editorLayer.rows)
-    }
 }

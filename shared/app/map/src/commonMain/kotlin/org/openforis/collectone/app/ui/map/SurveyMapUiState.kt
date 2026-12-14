@@ -23,7 +23,9 @@ import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
+import org.openforis.collectone.app.domain.model.geometryType
 import org.openforis.collectone.app.domain.model.labelPositionOr
+import org.openforis.collectone.app.domain.model.maxFramingZoom
 import org.openforis.collectone.app.domain.model.scaleBarLength
 import org.openforis.collectone.app.domain.model.sum
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
@@ -96,18 +98,9 @@ data class SurveyMapUiState(
   fun clusterCountText(featureCount: Int): UiText =
     survey.activeEntitiesCountNoun.countText(featureCount)
 
-  /**
-   * Maximum camera zoom used when framing [entity]: zooms closer for polygon plots with sub-plots
-   * so internal sample rings are immediately visible.
-   */
-  fun maxFramingZoom(entity: GeospatialEntityItem): Double {
-    val layer =
-      survey.mapLayers.firstOrNull { it.id == entity.layerId }
-        ?: survey.mapLayers.firstOrNull {
-          it.datasetId != null && entity.datasetId.isNotBlank() && it.datasetId == entity.datasetId
-        }
-    return EntitySubPlots.maxFramingZoom(entity, layer)
-  }
+  /** Maximum camera zoom used when framing [entity]. */
+  fun maxFramingZoom(entity: GeospatialEntityItem): Double =
+    entity.geometryType.maxFramingZoom.toDouble()
 
   /**
    * The geographic coordinates `(lng, lat)` of [entity]: where its name is drawn

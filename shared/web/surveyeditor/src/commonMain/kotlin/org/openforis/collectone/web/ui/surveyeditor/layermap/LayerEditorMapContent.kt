@@ -18,13 +18,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.app.domain.model.editor.toGeoCoord
-import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.app.ui.map.AppPin
-import org.openforis.collectone.core.sampling.PlotGeometry
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.FeatureFilter
 import org.openforis.collectone.map.GeoJsonSource
@@ -245,100 +240,6 @@ internal fun withBackdropPolygons(
     sources = listOf(GeoJsonSource(LAYER_EDITOR_BACKDROP_SOURCE, features)) + content.sources,
     layers = backdropLayers + content.layers,
   )
-}
-
-internal const val LAYER_EDITOR_SAMPLES_SOURCE = "layer-editor-samples"
-
-/** Maximum number of subplot sample point rings drawn at once on the preview map. */
-internal const val MAX_VISIBLE_PLOT_SAMPLES = 2_500
-
-/**
- * The sample points of plot [selectedRow] in [dataset], or none when no plot (or a plot that no
- * longer exists) is selected.
- */
-internal fun selectedPlotSamples(dataset: EntityDataset, selectedRow: String?): List<LatLng> {
-  if (selectedRow == null) return emptyList()
-  val row = dataset.rows.firstOrNull { it.key == selectedRow } ?: return emptyList()
-  return SamplePlotProperties.parseGeotrace(row.values[SamplePlotProperties.SAMPLES].orEmpty())
-}
-
-/**
- * Sample points to draw on the preview map for [dataset]: includes [selectedRow]'s decoded sample
- * points first when a plot is selected, and includes decoded sample points across [dataset]'s rows
- * (capped at [maxSamples]) even when [selectedRow] is `null`.
- */
-internal fun visiblePlotSamples(
-  dataset: EntityDataset,
-  selectedRow: String? = null,
-  maxSamples: Int = MAX_VISIBLE_PLOT_SAMPLES,
-): List<LatLng> {
-  if (dataset.rows.isEmpty() || maxSamples <= 0) return emptyList()
-  // Lazy, so rows past the cap are never decoded.
-  val others =
-    dataset.rows
-      .asSequence()
-      .filter { it.key != selectedRow }
-      .mapNotNull { row -> row.values[SamplePlotProperties.SAMPLES]?.takeIf { it.isNotBlank() } }
-      .flatMap { SamplePlotProperties.parseGeotrace(it) }
-  return (selectedPlotSamples(dataset, selectedRow).asSequence() + others).take(maxSamples).toList()
-}
-
-/**
- * [content] plus [samples] (the selected plot's sample points) drawn above everything else. Returns
- * [content] unchanged when there are none.
- *
- * Sample points are hollow square boxes with a fixed side on the ground, [sizeM] meters, so they
- * shrink when zooming out and grow when zooming in, like the plots around them (matching the survey
- * map and Google Earth KML). Each box is a line in [layerColor] over a slightly wider white halo,
- * keeping it legible on both dark and bright imagery while interpreters can still see the imagery
- * inside it.
- */
-internal fun withSamplePointsOverlay(
-  content: MapContent,
-  samples: List<LatLng>,
-  layerColor: Color,
-  sizeM: Double = DEFAULT_SAMPLE_SIZE_M,
-): MapContent {
-  if (samples.isEmpty()) return content
-  val features = samples.mapIndexed { i, p ->
-    MapFeature(
-      id = "sample-${i + 1}",
-      geometry = Geometry.Polygon(listOf(groundSquare(p, sizeM))),
-    )
-  }
-  return content.copy(
-    sources = content.sources + GeoJsonSource(LAYER_EDITOR_SAMPLES_SOURCE, features),
-    layers =
-      content.layers +
-        listOf(
-          MapLayer.Line(
-            id = "layer-editor-samples-halo",
-            sourceId = LAYER_EDITOR_SAMPLES_SOURCE,
-            color = StyleValue.Constant(Color.White),
-            width = StyleValue.Constant(3.dp),
-          ),
-          MapLayer.Line(
-            id = "layer-editor-samples",
-            sourceId = LAYER_EDITOR_SAMPLES_SOURCE,
-            color = StyleValue.Constant(layerColor),
-            width = StyleValue.Constant(1.5.dp),
-          ),
-        ),
-  )
-}
-
-/** Ground side length in meters of sample boxes when a layer has no sample design. */
-internal const val DEFAULT_SAMPLE_SIZE_M = PlotGeometry.DEFAULT_SUBPLOT_SIZE_M
-
-/** Ground side length in meters of the sample boxes of [config]'s plots (shared with KML). */
-internal fun samplePointSizeM(config: SampleDesignConfig): Double =
-  PlotGeometry.subPlotSizeM(config.toSampleDesign())
-
-/** Open 4-corner ring of a ground-scaled square [sizeM] meters wide centered on [center]. */
-internal fun groundSquare(center: LatLng, sizeM: Double): List<LatLng> {
-  val closed = PlotGeometry.subPlotBox(center.toGeoCoord(), sizeM)
-  val open = if (closed.size > 1 && closed.first() == closed.last()) closed.dropLast(1) else closed
-  return open.map { it.toLatLng() }
 }
 
 /**

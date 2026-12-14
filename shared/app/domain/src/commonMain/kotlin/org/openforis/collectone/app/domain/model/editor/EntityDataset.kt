@@ -46,18 +46,9 @@ data class EntityDataset(
   val properties: List<EntityProperty>,
   val rows: List<EntityRow> = emptyList(),
   val style: LayerStyle = LayerStyle(),
-  /**
-   * How this Map layer's features were generated (`EntityDatasetDef.generator`), or `null` for
-   * hand-made and imported layers. Generated layers have their geometry locked.
-   */
-  val generator: SampleDesignConfig? = null,
 ) {
   val isLinkedToForm: Boolean
     get() = linkedFormKey != null
-
-  /** Whether features are generated sample plots, whose geometry can't be edited by hand. */
-  val isGenerated: Boolean
-    get() = generator != null
 
   fun property(name: String): EntityProperty? = properties.firstOrNull { it.name == name }
 

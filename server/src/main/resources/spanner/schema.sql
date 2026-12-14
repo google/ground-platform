@@ -24,7 +24,6 @@ CREATE PROTO BUNDLE (
   openforis.collectone.v1.common.AuditInfo,
   openforis.collectone.v1.data.AuditRecord,
   openforis.collectone.v1.data.EntityRecord,
-  openforis.collectone.v1.data.PlotLock,
   openforis.collectone.v1.data.ReviewStatus,
   openforis.collectone.v1.data.SubmissionRecord,
   openforis.collectone.v1.forms.DataType,
@@ -196,13 +195,6 @@ CREATE TABLE Entities (
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
 
 CREATE INDEX EntitiesDelta ON Entities(SurveyId, CommitTs, EntityId), INTERLEAVE IN Surveys;
-
-CREATE TABLE PlotLocks (
-  SurveyId UUID NOT NULL,
-  EntityId UUID NOT NULL,
-  Lock openforis.collectone.v1.data.PlotLock NOT NULL,
-) PRIMARY KEY (SurveyId, EntityId),
-  INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
 
 CREATE TABLE Submissions (
   SurveyId UUID NOT NULL,

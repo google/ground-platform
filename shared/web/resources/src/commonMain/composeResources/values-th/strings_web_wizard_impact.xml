@@ -136,8 +136,6 @@
   <string name="wizard_map_features_source_title">ฟีเจอร์แผนที่สร้างขึ้นอย่างไร</string>
   <string name="wizard_source_field_freeform">ผู้เก็บข้อมูลเพิ่มฟีเจอร์แผนที่ในภาคสนาม</string>
   <string name="wizard_source_field_freeform_description">ผู้เก็บข้อมูลบันทึกจุดหรือรูปหลายเหลี่ยมใหม่ ณ สถานที่จริงระหว่างการลงพื้นที่</string>
-  <string name="wizard_source_sample_plots">สร้างแปลงตัวอย่าง</string>
-  <string name="wizard_source_sample_plots_description">สร้างแปลงตัวอย่างแบบมีระบบหรือแบบสุ่ม (และตารางแปลงย่อย) ภายในพื้นที่สำรวจ</string>
   <string name="wizard_source_import_file">นำเข้าฟีเจอร์แผนที่ (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">อัปโหลดขอบเขตแปลง ที่ดิน หรือจุดที่กำหนดไว้ล่วงหน้าจากไฟล์</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -155,8 +153,6 @@
   <string name="wizard_freeform_example_preview_note">แผนที่แสดงตัวอย่าง %1$s (วาดด้วยเส้นประ) เพื่อแสดงตัวอย่างสิ่งที่ผู้เก็บข้อมูลจะเพิ่มในภาคสนาม ตัวอย่างเหล่านี้มีไว้เพื่อดูตัวอย่างเท่านั้นและจะไม่ถูกบันทึกลงในแบบสำรวจของคุณ</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">ตัวอย่าง %1$d</string>
-  <string name="wizard_sample_design_title">การออกแบบตัวอย่างทางสถิติและจุดในแปลงย่อย</string>
-  <string name="wizard_sample_design_supporting">กำหนดค่าแปลงแบบตารางมีระบบ แบบสุ่มอย่างง่าย หรือแบบสุ่มแบ่งชั้น รูปร่างแปลง (จุด สี่เหลี่ยมจัตุรัส วงกลม) และตารางจุดตัวอย่างในแปลงย่อย</string>
   <string name="wizard_import_features_title">นำเข้าฟีเจอร์แผนที่จาก GeoJSON หรือ KML</string>
   <string name="wizard_import_features_supporting">อัปโหลดขอบเขตฟาร์ม แปลงติดตาม หรือจุดที่น่าสนใจที่มีอยู่ แอตทริบิวต์ในไฟล์จะกลายเป็นพร็อพเพอร์ตีของชั้นข้อมูลแผนที่</string>
   <string name="wizard_import_features_choose_file">เลือกไฟล์ GeoJSON หรือ KML</string>

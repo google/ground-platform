@@ -154,27 +154,9 @@
   <string name="domain_geometry_kind_polygon">รูปหลายเหลี่ยม</string>
   <string name="domain_property_type_boolean">ใช่ / ไม่ใช่</string>
   <!-- Sampling method option for generated sample plots. -->
-  <string name="domain_sample_method_systematic_grid">ตารางกริดอย่างเป็นระบบ</string>
-  <string name="domain_sample_method_systematic_grid_description">แปลงบนตารางกริดสม่ำเสมอ โดยมีจุดเริ่มต้นแบบสุ่ม</string>
-  <string name="domain_sample_method_simple_random">สุ่มอย่างง่าย</string>
-  <string name="domain_sample_method_simple_random_description">แปลงตามจำนวนที่กำหนดซึ่งวางแบบสุ่ม</string>
-  <string name="domain_sample_method_stratified_random">สุ่มแบบแบ่งชั้น</string>
-  <string name="domain_sample_method_stratified_random_description">แปลงที่วางแบบสุ่มภายในแต่ละชั้นภูมิ</string>
-  <string name="domain_sample_method_cluster">แบบกลุ่ม</string>
-  <string name="domain_sample_method_cluster_description">กลุ่มของแปลงที่วางแบบสุ่ม</string>
   <!-- How sample plots are allocated across strata. -->
-  <string name="domain_allocation_mode_equal">เท่ากัน</string>
-  <string name="domain_allocation_mode_proportional">ตามสัดส่วนพื้นที่</string>
-  <string name="domain_allocation_mode_custom">กำหนดเอง</string>
   <!-- Shape of a sample plot. -->
-  <string name="domain_plot_shape_option_square">สี่เหลี่ยมจัตุรัส</string>
-  <string name="domain_plot_shape_option_circle">วงกลม</string>
-  <string name="domain_plot_shape_option_point">จุด (เฉพาะจุดศูนย์กลาง)</string>
   <!-- How sub-plot sample points are placed within a plot. -->
-  <string name="domain_sub_plot_mode_none">ไม่มี</string>
-  <string name="domain_sub_plot_mode_center">หนึ่งจุดที่ศูนย์กลาง</string>
-  <string name="domain_sub_plot_mode_grid">ตารางกริด</string>
-  <string name="domain_sub_plot_mode_random">สุ่ม</string>
   <!-- Device to preview a form on. -->
   <string name="domain_form_preview_target_mobile">มือถือ</string>
   <string name="domain_form_preview_target_web">เว็บ</string>
@@ -236,7 +218,6 @@
   <!-- %1$s: ID of the map layer or data table that was deleted. -->
   <string name="domain_issue_choice_dataset_missing">ไม่มีชั้นข้อมูลแผนที่หรือตารางข้อมูล “%1$s” แล้ว</string>
   <!-- %1$s: name of a map layer of generated sample plots. -->
-  <string name="domain_issue_choice_dataset_generated">แปลงตัวอย่างใน “%1$s” ถูกสร้างโดยระบบ ผู้เก็บข้อมูลจึงเพิ่มไม่ได้</string>
   <!-- %1$s: name of a map layer. -->
   <string name="domain_issue_choice_dataset_no_creation_form_map_layer">“%1$s” ไม่มีแบบฟอร์มสำหรับเพิ่มฟีเจอร์แผนที่ใหม่</string>
   <!-- %1$s: name of a data table. -->
@@ -375,9 +356,6 @@
     <item quantity="other">แบบสำรวจมีฟีเจอร์แผนที่ที่กำหนดไว้ล่วงหน้า %1$d รายการ ซึ่งเกินขีดจำกัด %2$d รายการ</item>
   </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
-  <plurals name="domain_quota_max_generated_entities">
-    <item quantity="other">การออกแบบตัวอย่างสร้างแปลง %1$d แปลง ซึ่งเกินขีดจำกัด %2$d แปลง</item>
-  </plurals>
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
   <plurals name="domain_quota_max_area_vertices">
     <item quantity="other">พื้นที่สำรวจมีจุดยอด %1$d จุด ซึ่งเกินขีดจำกัด %2$d จุด</item>

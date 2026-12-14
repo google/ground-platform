@@ -32,7 +32,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
 import org.openforis.collectone.proto.data.GetEntityRequest
@@ -46,7 +45,6 @@ import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.library.GetLibraryRequest
 import org.openforis.collectone.proto.library.GetResolvedLibraryRequest
 import org.openforis.collectone.proto.library.ListLibrariesRequest
@@ -550,18 +548,6 @@ private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
       ScopedRpcProbe({
         MutateDataRequest.ADAPTER.encode(
           MutateDataRequest(survey_id = KENYA, mutations = listOf(entityCreationMutation("e-out")))
-        )
-      }),
-    "openforis.collectone.v1.data.DataService/AcquirePlotLock" to
-      ScopedRpcProbe({
-        AcquirePlotLockRequest.ADAPTER.encode(
-          AcquirePlotLockRequest(survey_id = KENYA, entity_id = "any-entity")
-        )
-      }),
-    "openforis.collectone.v1.data.DataService/ReleasePlotLock" to
-      ScopedRpcProbe({
-        ReleasePlotLockRequest.ADAPTER.encode(
-          ReleasePlotLockRequest(survey_id = KENYA, entity_id = "any-entity")
         )
       }),
     "openforis.collectone.v1.data.DataService/PrepareMediaUpload" to

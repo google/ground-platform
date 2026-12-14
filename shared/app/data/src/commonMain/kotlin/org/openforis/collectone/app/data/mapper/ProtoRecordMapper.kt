@@ -72,15 +72,10 @@ object ProtoRecordMapper {
       sync_status_key = entity.syncStatus.name,
     )
 
-  /**
-   * Maps [proto] to a map feature. `EntityRecord` has no generated flag: whether a feature is a
-   * generated sample plot is a property of its dataset (`EntityDatasetDef.generator`), so callers
-   * pass [isGenerated] from [ProtoSurveyMapper.generatedDatasetIds].
-   */
+  /** Maps [proto] to a map feature. */
   fun entityFromProto(
     proto: EntityRecord,
     submissions: List<SubmissionPreviewItem>,
-    isGenerated: Boolean,
   ): GeospatialEntityItem {
     val fallbackSyncStatus =
       SyncStatus.entries.firstOrNull { it.name == proto.sync_status_key } ?: SyncStatus.SYNCED
@@ -100,7 +95,6 @@ object ProtoRecordMapper {
       submissions = submissions,
       typeNoun = proto.singular_type_label.takeUnless { it in LEGACY_TYPE_NOUNS }.orEmpty(),
       isFieldCreated = proto.is_field_created,
-      isGenerated = isGenerated,
       syncStatus =
         if (submissions.isNotEmpty()) {
           org.openforis.collectone.app.domain.model.deriveEntitySyncStatus(

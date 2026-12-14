@@ -17,7 +17,6 @@ package org.openforis.collectone.app.data.sync.diff
 
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -114,11 +113,6 @@ object MutationDiffs {
     builder.diffScalar(old.s2_cell_token, new.s2_cell_token, String::isEmpty) {
       copy(s2_cell_token = it)
     }
-    if (old.active_lock != new.active_lock) {
-      val lock = new.active_lock
-      if (lock == null) builder.recordDelete { it.copy(active_lock = PlotLock()) }
-      else builder.recordUpsert { it.copy(active_lock = lock) }
-    }
 
     return EntityDiff(
       builder.toSparseDiff(),
@@ -176,7 +170,6 @@ object MutationDiffs {
         singular_type_label = "",
         is_field_created = false,
         s2_cell_token = "",
-        active_lock = null,
       )
 
   /** Sparse diff for a submission, and whether other fields changed too. */

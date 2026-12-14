@@ -13,14 +13,12 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import kotlin.random.Random
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.map.LatLng
 
 /**
@@ -103,48 +101,10 @@ fun EntityDataset.withCell(rowKey: String, property: String, value: String): Ent
       rows.map { if (it.key == rowKey) it.copy(values = it.values + (property to value)) else it }
   )
 
-/**
- * This dataset with [geometry] as the shape of row [rowKey]. Generated layers keep their shapes:
- * their plots come from the sample design.
- */
+/** This dataset with [geometry] as the shape of row [rowKey]. */
 fun EntityDataset.withRowGeometry(rowKey: String, geometry: List<LatLng>): EntityDataset =
-  if (isGenerated) this
-  else copy(rows = rows.map { if (it.key == rowKey) it.copy(geometry = geometry) else it })
+  copy(rows = rows.map { if (it.key == rowKey) it.copy(geometry = geometry) else it })
 
 /** This dataset without row [rowKey]. */
 fun EntityDataset.withoutRow(rowKey: String): EntityDataset =
   copy(rows = rows.filterNot { it.key == rowKey })
-
-/**
- * This generated layer with its sample design replaced by [transform] of it. A grid spacing changed
- * without changing whether it follows the area's size is a spacing set by hand, which stops
- * following the area. A dataset without a sample design is returned as it is.
- */
-fun EntityDataset.withSampleDesign(
-  transform: (SampleDesignConfig) -> SampleDesignConfig
-): EntityDataset {
-  val config = generator ?: return this
-  val next = transform(config)
-  val manualSpacing =
-    next.gridSpacingM != config.gridSpacingM && next.gridSpacingAuto == config.gridSpacingAuto
-  return copy(generator = if (manualSpacing) next.copy(gridSpacingAuto = false) else next)
-}
-
-/** This sample design with a new seed drawn from [random], so its random plots are drawn anew. */
-fun SampleDesignConfig.withNewSeed(random: Random = Random): SampleDesignConfig =
-  copy(seed = random.nextLong(1, 1_000_000))
-
-/**
- * This layer holding the plots of [generated], the result of generating its sample: its rows,
- * geometry type, and the record of the run. The layer keeps its own design, or takes [design] when
- * it has none.
- */
-fun EntityDataset.withGeneratedPlots(
-  generated: EntityDataset,
-  design: SampleDesignConfig,
-): EntityDataset =
-  copy(
-    rows = generated.rows,
-    geometryType = generated.geometryType,
-    generator = (generator ?: design).copy(lastRun = generated.generator?.lastRun),
-  )

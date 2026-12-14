@@ -27,8 +27,6 @@ import org.openforis.collectone.web.resources.wizard_source_field_freeform
 import org.openforis.collectone.web.resources.wizard_source_field_freeform_description
 import org.openforis.collectone.web.resources.wizard_source_import_file
 import org.openforis.collectone.web.resources.wizard_source_import_file_description
-import org.openforis.collectone.web.resources.wizard_source_sample_plots
-import org.openforis.collectone.web.resources.wizard_source_sample_plots_description
 import org.openforis.collectone.web.resources.wizard_start_copy_existing
 import org.openforis.collectone.web.resources.wizard_start_copy_existing_description
 import org.openforis.collectone.web.resources.wizard_start_from_scratch
@@ -78,7 +76,6 @@ val WizardMapFeatureSource.labelRes: StringResource
   get() =
     when (this) {
       WizardMapFeatureSource.FIELD_FREEFORM -> Res.string.wizard_source_field_freeform
-      WizardMapFeatureSource.SAMPLE_PLOTS -> Res.string.wizard_source_sample_plots
       WizardMapFeatureSource.IMPORT_FILE -> Res.string.wizard_source_import_file
     }
 
@@ -86,6 +83,5 @@ val WizardMapFeatureSource.descriptionRes: StringResource
   get() =
     when (this) {
       WizardMapFeatureSource.FIELD_FREEFORM -> Res.string.wizard_source_field_freeform_description
-      WizardMapFeatureSource.SAMPLE_PLOTS -> Res.string.wizard_source_sample_plots_description
       WizardMapFeatureSource.IMPORT_FILE -> Res.string.wizard_source_import_file_description
     }

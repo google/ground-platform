@@ -47,7 +47,6 @@ import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.QuotaLimits
 import org.openforis.collectone.proto.survey.Role
-import org.openforis.collectone.proto.survey.SamplingDesign
 import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -194,7 +193,7 @@ open class SurveyServiceImplTest {
   @Test
   fun listSurveyOverviews_includesTheSurveysQuotaLimits() = devTest {
     val surveyId = testId("survey-with-limits")
-    val limits = QuotaLimits(max_forms_per_survey = 1, max_generated_entities = 50)
+    val limits = QuotaLimits(max_forms_per_survey = 1, max_predefined_entities = 50)
     createSurvey(SurveyDef(survey_id = surveyId, title = "Limited", quota_limits = limits))
 
     val overview =
@@ -219,25 +218,6 @@ open class SurveyServiceImplTest {
 
     assertEquals(Status.Code.RESOURCE_EXHAUSTED, error.status.code)
     assertTrue(error.message!!.contains("Form quota exceeded"))
-  }
-
-  @Test
-  fun mutateSurvey_withMoreGeneratedFeaturesThanTheQuota_failsWithResourceExhausted() = devTest {
-    val error =
-      quotaFailure(
-        SurveyDef(
-          survey_id = testId("survey-too-many-generated-features"),
-          title = "Too many generated features",
-          quota_limits = QuotaLimits(max_generated_entities = 50),
-          entity_datasets =
-            listOf(
-              EntityDatasetDef(id = "sample-plots", sampling = SamplingDesign(feature_count = 75L))
-            ),
-        )
-      )
-
-    assertEquals(Status.Code.RESOURCE_EXHAUSTED, error.status.code)
-    assertTrue(error.message!!.contains("Generated entity quota exceeded"))
   }
 
   @Test

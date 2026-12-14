@@ -136,8 +136,6 @@
   <string name="wizard_map_features_source_title">ອົງປະກອບແຜນທີ່ຖືກສ້າງແນວໃດ?</string>
   <string name="wizard_source_field_freeform">ຜູ້ເກັບຂໍ້ມູນເພີ່ມອົງປະກອບແຜນທີ່ໃນພາກສະໜາມ</string>
   <string name="wizard_source_field_freeform_description">ຜູ້ເກັບຂໍ້ມູນບັນທຶກຈຸດ ຫຼື ຮູບຫຼາຍແຈໃໝ່ໃນສະຖານທີ່ ລະຫວ່າງການລົງພາກສະໜາມ.</string>
-  <string name="wizard_source_sample_plots">ສ້າງແປງຕົວຢ່າງ</string>
-  <string name="wizard_source_sample_plots_description">ສ້າງແປງຕົວຢ່າງແບບເປັນລະບົບ ຫຼື ແບບສຸ່ມ (ແລະ ຕາໜ່າງແປງຍ່ອຍ) ພາຍໃນພື້ນທີ່ສຳຫຼວດ.</string>
   <string name="wizard_source_import_file">ນຳເຂົ້າອົງປະກອບແຜນທີ່ (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">ອັບໂຫຼດຂອບເຂດແປງດິນ, ຕອນດິນ ຫຼື ຈຸດທີ່ກຳນົດໄວ້ລ່ວງໜ້າຈາກໄຟລ໌.</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -155,8 +153,6 @@
   <string name="wizard_freeform_example_preview_note">ແຜນທີ່ສະແດງຕົວຢ່າງ %1$s (ແຕ້ມດ້ວຍເສັ້ນປະ) ເພື່ອສະແດງຕົວຢ່າງສິ່ງທີ່ຜູ້ເກັບກຳຂໍ້ມູນຈະເພີ່ມຢູ່ພາກສະໜາມ. ຕົວຢ່າງເຫຼົ່ານີ້ແມ່ນເພື່ອເບິ່ງຕົວຢ່າງເທົ່ານັ້ນ ແລະ ຈະບໍ່ຖືກບັນທຶກໄວ້ໃນການສຳຫຼວດຂອງທ່ານ.</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">ຕົວຢ່າງ %1$d</string>
-  <string name="wizard_sample_design_title">ແບບແຜນການສຸ່ມຕົວຢ່າງທາງສະຖິຕິ ແລະ ຈຸດແປງຍ່ອຍ</string>
-  <string name="wizard_sample_design_supporting">ຕັ້ງຄ່າແປງແບບຕາໜ່າງເປັນລະບົບ, ແບບສຸ່ມງ່າຍ ຫຼື ແບບສຸ່ມແບ່ງຊັ້ນ, ຮູບຮ່າງແປງ (ຈຸດ, ສີ່ຫຼ່ຽມ, ວົງມົນ) ແລະ ຕາໜ່າງຈຸດຕົວຢ່າງແປງຍ່ອຍພາຍໃນ.</string>
   <string name="wizard_import_features_title">ນຳເຂົ້າອົງປະກອບແຜນທີ່ຈາກ GeoJSON ຫຼື KML</string>
   <string name="wizard_import_features_supporting">ອັບໂຫຼດຂອບເຂດກະສິກຳ, ແປງຕິດຕາມ ຫຼື ຈຸດທີ່ນ່າສົນໃຈທີ່ມີຢູ່. ຄຸນລັກສະນະໃນໄຟລ໌ຈະກາຍເປັນຄຸນສົມບັດຂອງຊັ້ນແຜນທີ່.</string>
   <string name="wizard_import_features_choose_file">ເລືອກໄຟລ໌ GeoJSON ຫຼື KML</string>

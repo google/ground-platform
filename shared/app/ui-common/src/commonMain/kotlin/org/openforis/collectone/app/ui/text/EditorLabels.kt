@@ -15,7 +15,6 @@
 package org.openforis.collectone.app.ui.text
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.app.domain.model.editor.AllocationMode
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.ComparisonOperator
@@ -27,19 +26,13 @@ import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.domain_allocation_mode_custom
-import org.openforis.collectone.app.resources.domain_allocation_mode_equal
-import org.openforis.collectone.app.resources.domain_allocation_mode_proportional
 import org.openforis.collectone.app.resources.domain_choice_source_manual
 import org.openforis.collectone.app.resources.domain_collaborator_role_data_collector
 import org.openforis.collectone.app.resources.domain_collaborator_role_data_collector_description
@@ -93,9 +86,6 @@ import org.openforis.collectone.app.resources.domain_peer_data_visibility_all
 import org.openforis.collectone.app.resources.domain_peer_data_visibility_all_description
 import org.openforis.collectone.app.resources.domain_peer_data_visibility_own_only
 import org.openforis.collectone.app.resources.domain_peer_data_visibility_own_only_description
-import org.openforis.collectone.app.resources.domain_plot_shape_option_circle
-import org.openforis.collectone.app.resources.domain_plot_shape_option_point
-import org.openforis.collectone.app.resources.domain_plot_shape_option_square
 import org.openforis.collectone.app.resources.domain_property_type_boolean
 import org.openforis.collectone.app.resources.domain_relevance_operator_equals
 import org.openforis.collectone.app.resources.domain_relevance_operator_greater_than
@@ -103,14 +93,6 @@ import org.openforis.collectone.app.resources.domain_relevance_operator_includes
 import org.openforis.collectone.app.resources.domain_relevance_operator_is_answered
 import org.openforis.collectone.app.resources.domain_relevance_operator_less_than
 import org.openforis.collectone.app.resources.domain_relevance_operator_not_equals
-import org.openforis.collectone.app.resources.domain_sample_method_cluster
-import org.openforis.collectone.app.resources.domain_sample_method_cluster_description
-import org.openforis.collectone.app.resources.domain_sample_method_simple_random
-import org.openforis.collectone.app.resources.domain_sample_method_simple_random_description
-import org.openforis.collectone.app.resources.domain_sample_method_stratified_random
-import org.openforis.collectone.app.resources.domain_sample_method_stratified_random_description
-import org.openforis.collectone.app.resources.domain_sample_method_systematic_grid
-import org.openforis.collectone.app.resources.domain_sample_method_systematic_grid_description
 import org.openforis.collectone.app.resources.domain_sharing_policy_anyone_with_link
 import org.openforis.collectone.app.resources.domain_sharing_policy_anyone_with_link_description
 import org.openforis.collectone.app.resources.domain_sharing_policy_organization
@@ -127,10 +109,6 @@ import org.openforis.collectone.app.resources.domain_status_marker_symbol_check
 import org.openforis.collectone.app.resources.domain_status_marker_symbol_cross
 import org.openforis.collectone.app.resources.domain_status_marker_symbol_half
 import org.openforis.collectone.app.resources.domain_status_marker_symbol_open
-import org.openforis.collectone.app.resources.domain_sub_plot_mode_center
-import org.openforis.collectone.app.resources.domain_sub_plot_mode_grid
-import org.openforis.collectone.app.resources.domain_sub_plot_mode_none
-import org.openforis.collectone.app.resources.domain_sub_plot_mode_random
 import org.openforis.collectone.app.resources.domain_text_pattern_custom
 import org.openforis.collectone.app.resources.domain_text_pattern_digits
 import org.openforis.collectone.app.resources.domain_text_pattern_email
@@ -235,55 +213,6 @@ val PropertyType.labelRes: StringResource
       PropertyType.BOOLEAN -> Res.string.domain_property_type_boolean
       PropertyType.DATE -> Res.string.domain_data_type_date
       PropertyType.MEDIA -> Res.string.domain_concept_data_type_media
-    }
-
-/** Display label of [SampleMethod]; resolve with `stringResource`. */
-val SampleMethod.labelRes: StringResource
-  get() =
-    when (this) {
-      SampleMethod.SYSTEMATIC_GRID -> Res.string.domain_sample_method_systematic_grid
-      SampleMethod.SIMPLE_RANDOM -> Res.string.domain_sample_method_simple_random
-      SampleMethod.STRATIFIED_RANDOM -> Res.string.domain_sample_method_stratified_random
-      SampleMethod.CLUSTER -> Res.string.domain_sample_method_cluster
-    }
-
-/** Explanation of [SampleMethod]; resolve with `stringResource`. */
-val SampleMethod.descriptionRes: StringResource
-  get() =
-    when (this) {
-      SampleMethod.SYSTEMATIC_GRID -> Res.string.domain_sample_method_systematic_grid_description
-      SampleMethod.SIMPLE_RANDOM -> Res.string.domain_sample_method_simple_random_description
-      SampleMethod.STRATIFIED_RANDOM ->
-        Res.string.domain_sample_method_stratified_random_description
-      SampleMethod.CLUSTER -> Res.string.domain_sample_method_cluster_description
-    }
-
-/** Display label of [AllocationMode]; resolve with `stringResource`. */
-val AllocationMode.labelRes: StringResource
-  get() =
-    when (this) {
-      AllocationMode.EQUAL -> Res.string.domain_allocation_mode_equal
-      AllocationMode.PROPORTIONAL -> Res.string.domain_allocation_mode_proportional
-      AllocationMode.CUSTOM -> Res.string.domain_allocation_mode_custom
-    }
-
-/** Display label of [PlotShapeOption]; resolve with `stringResource`. */
-val PlotShapeOption.labelRes: StringResource
-  get() =
-    when (this) {
-      PlotShapeOption.SQUARE -> Res.string.domain_plot_shape_option_square
-      PlotShapeOption.CIRCLE -> Res.string.domain_plot_shape_option_circle
-      PlotShapeOption.POINT -> Res.string.domain_plot_shape_option_point
-    }
-
-/** Display label of [SubPlotMode]; resolve with `stringResource`. */
-val SubPlotMode.labelRes: StringResource
-  get() =
-    when (this) {
-      SubPlotMode.NONE -> Res.string.domain_sub_plot_mode_none
-      SubPlotMode.CENTER -> Res.string.domain_sub_plot_mode_center
-      SubPlotMode.GRID -> Res.string.domain_sub_plot_mode_grid
-      SubPlotMode.RANDOM -> Res.string.domain_sub_plot_mode_random
     }
 
 /** Localized name of this preview platform; resolve with `stringResource`. */

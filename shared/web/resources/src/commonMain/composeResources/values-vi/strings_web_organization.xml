@@ -227,7 +227,6 @@
   <string name="org_limit_questions_per_form">Số câu hỏi tối đa / biểu mẫu</string>
   <string name="org_limit_photo_questions_per_form">Số câu hỏi ảnh tối đa / biểu mẫu</string>
   <string name="org_limit_predefined_entities">Số đối tượng định sẵn tối đa</string>
-  <string name="org_limit_sample_plots">Số lô mẫu tối đa</string>
   <string name="org_limit_boundary_vertices">Số đỉnh ranh giới tối đa</string>
   <string name="org_limit_acl_collaborators">Số cộng tác viên ACL tối đa</string>
   <string name="org_limits_collector_title">Giới hạn người thu thập dữ liệu &amp; bài gửi</string>
@@ -262,7 +261,6 @@
   <!-- %1$d: number of predefined map features. -->
   <string name="org_count_predefined">%1$d định sẵn</string>
   <!-- %1$d: number of generated map features (sample plots). -->
-  <string name="org_count_generated">%1$d được tạo tự động</string>
   <!-- A collector's activity. %1$d: number of surveys. -->
   <plurals name="org_count_active_in_surveys">
     <item quantity="other">Hoạt động trong %1$d khảo sát</item>

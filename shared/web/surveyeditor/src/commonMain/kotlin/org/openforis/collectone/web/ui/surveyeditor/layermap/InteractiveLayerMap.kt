@@ -88,7 +88,7 @@ fun InteractiveLayerMapCard(
   selectedRow: String?,
   onSelectRow: (String?) -> Unit,
   modifier: Modifier = Modifier,
-  geometryEditable: Boolean = !dataset.isGenerated,
+  geometryEditable: Boolean = true,
   featureNoun: MapFeatureNoun? = null,
   showLabels: Boolean = true,
   emptyCamera: CameraPosition = DEFAULT_EDITOR_CAMERA,
@@ -244,12 +244,7 @@ private fun InteractiveLayerMapCardContent(
           LayerMapViewportActions(
             onZoomIn = {
               scope.launch {
-                val focus =
-                  zoomInFocusPoint(
-                    currentDataset,
-                    currentSelected,
-                    controller.cameraState.position.center,
-                  )
+                val focus = zoomInFocusPoint(currentDataset, currentSelected)
                 controller.cameraState.zoomBy(1.0, focus)
               }
             },
@@ -308,12 +303,9 @@ private fun LayerMapCameraEffects(
   var fitted by remember(dataset.key) { mutableStateOf(false) }
   val viewport = cameraState.viewportSize
   val viewportReady = viewport.width > 4.dp && viewport.height > 4.dp
-  val hasRows = dataset.rows.isNotEmpty()
-  val lastRun = dataset.generator?.lastRun
 
-  LaunchedEffect(dataset.key, viewportReady, hasRows, lastRun, backdropPolygons) {
-    val shouldRefit = !fitted || (dataset.isGenerated && hasRows)
-    if (viewportReady && shouldRefit) {
+  LaunchedEffect(dataset.key, viewportReady, backdropPolygons) {
+    if (viewportReady && !fitted) {
       cameraState.fitLayerFeatures(dataset, backdropPolygons, emptyCamera, durationMs = 0)
       fitted = true
     }
@@ -368,15 +360,8 @@ private fun rememberLayerMapContent(
         isExamplePreview = isExamplePreview,
       )
     }
-  val withBackdrop =
-    remember(baseContent, backdropPolygons, colors.primary) {
-      withBackdropPolygons(baseContent, backdropPolygons, colors.primary)
-    }
-  val samplePoints =
-    remember(dataset.rows, selectedRow) { visiblePlotSamples(dataset, selectedRow) }
-  val sampleSizeM = dataset.generator?.let(::samplePointSizeM) ?: DEFAULT_SAMPLE_SIZE_M
-  return remember(withBackdrop, samplePoints, layerColor, sampleSizeM) {
-    withSamplePointsOverlay(withBackdrop, samplePoints, layerColor, sampleSizeM)
+  return remember(baseContent, backdropPolygons, colors.primary) {
+    withBackdropPolygons(baseContent, backdropPolygons, colors.primary)
   }
 }
 

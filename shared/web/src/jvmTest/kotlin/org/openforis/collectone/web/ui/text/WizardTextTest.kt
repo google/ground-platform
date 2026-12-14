@@ -67,7 +67,6 @@ class WizardTextTest {
     assertEquals(
       listOf(
         "Data collectors add map features in the field",
-        "Generate sample plots",
         "Import map features (GeoJSON / KML)",
       ),
       english(WizardMapFeatureSource.entries.map { it.labelRes }),
@@ -75,7 +74,6 @@ class WizardTextTest {
     assertEquals(
       listOf(
         "Collectors capture new points or polygons on site during field visits.",
-        "Create systematic or random sample plots (and sub-plot grids) inside the survey area.",
         "Upload pre-defined plot boundaries, parcels, or points from a file.",
       ),
       english(WizardMapFeatureSource.entries.map { it.descriptionRes }),

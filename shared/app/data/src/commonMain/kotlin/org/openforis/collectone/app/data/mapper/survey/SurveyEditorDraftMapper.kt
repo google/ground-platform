@@ -84,9 +84,6 @@ object SurveyEditorDraftMapper {
           entities = entities,
         )
       }
-    val baseDatasetIds = base.datasets.map { it.id }.toSet()
-    val unprojectedGeneratedDatasets =
-      geospatialDatasetsById.values.filter { it.id !in baseDatasetIds && it.isGenerated }
     val sharing =
       if (acl != null) {
         SharingSettings(
@@ -116,7 +113,7 @@ object SurveyEditorDraftMapper {
           programIds = surveyDef.program_ids,
           quotaLimits = ProtoOrganizationMapper.quotaLimitsFromProto(surveyDef.quota_limits),
         ),
-      datasets = mergedMapDatasets + unprojectedGeneratedDatasets + tabularDatasets,
+      datasets = mergedMapDatasets + tabularDatasets,
       sharing = sharing,
     )
   }
@@ -134,10 +131,7 @@ object SurveyEditorDraftMapper {
           p.conceptLink?.let { p.name to it.copy(version = it.version.coerceAtLeast(1)) }
         }
         .toMap()
-    if (
-      !stored.isGenerated &&
-        (stored.keyProperty.isBlank() || stored.keyProperty == SurveyEditorDerivation.ID_PROPERTY)
-    ) {
+    if (stored.keyProperty.isBlank() || stored.keyProperty == SurveyEditorDerivation.ID_PROPERTY) {
       return if (propLinks.isEmpty()) {
         derived
       } else {

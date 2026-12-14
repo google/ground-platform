@@ -38,7 +38,6 @@ internal object DataPatchCoalescer {
     for (k in record.properties.keys) out += "properties/$k"
     if (record.is_field_created) out += "is_field_created"
     if (record.s2_cell_token.isNotEmpty()) out += "s2_cell_token"
-    if (record.active_lock != null) out += "active_lock"
     if (record.dataset_name.isNotEmpty()) out += "dataset_name"
     if (record.layer_id.isNotEmpty()) out += "layer_id"
     if (record.geo_id.isNotEmpty()) out += "geo_id"
@@ -60,7 +59,6 @@ internal object DataPatchCoalescer {
         properties = record.properties.filterKeys { !superseded("properties/$it") },
         is_field_created = record.is_field_created && !superseded("is_field_created"),
         s2_cell_token = clearString(record.s2_cell_token, "s2_cell_token", superseded),
-        active_lock = clearNullable(record.active_lock, "active_lock", superseded),
       )
     val next = stripEntityMetadata(core, superseded)
     return next.takeIf { it != EntityRecord() }
@@ -342,7 +340,6 @@ internal object DataPatchCoalescer {
     if (limits.max_submissions_per_entity_per_user != 0) {
       out += "quota_limits/max_submissions_per_entity_per_user"
     }
-    if (limits.max_generated_entities != 0) out += "quota_limits/max_generated_entities"
     if (limits.max_area_vertices != 0) out += "quota_limits/max_area_vertices"
   }
 }

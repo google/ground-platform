@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.map.GeometryType
@@ -48,7 +47,6 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_plot_review
 import org.openforis.collectone.web.resources.wizard_allow_field_creation
 import org.openforis.collectone.web.resources.wizard_allow_field_creation_supporting
 import org.openforis.collectone.web.resources.wizard_also_allow_field_creation
@@ -59,20 +57,14 @@ import org.openforis.collectone.web.resources.wizard_import_features_choose_file
 import org.openforis.collectone.web.resources.wizard_import_features_loaded
 import org.openforis.collectone.web.resources.wizard_import_features_supporting
 import org.openforis.collectone.web.resources.wizard_import_features_title
-import org.openforis.collectone.web.resources.wizard_sample_design_supporting
-import org.openforis.collectone.web.resources.wizard_sample_design_title
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.TextFilePickResult
 import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.IssueList
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
-import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
-import org.openforis.collectone.web.ui.surveyeditor.sampling.PlotFieldValidationPanel
-import org.openforis.collectone.web.ui.surveyeditor.sampling.SamplingDesignPanel
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
-import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 import org.openforis.collectone.web.ui.wizard.WizardMapFeaturesState
 import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 
@@ -150,50 +142,6 @@ internal fun FreeformLayerSettings(
     Switch(
       checked = primaryLayer.fieldCreationEnabled,
       onCheckedChange = actions::updatePrimaryLayerFieldCreation,
-    )
-  }
-}
-
-/** Settings of a layer of generated sample plots: the sample design and plot review. */
-@Composable
-internal fun SamplePlotsLayerSettings(
-  uiState: CreateSurveyWizardUiState,
-  actions: CreateSurveyWizardActions,
-  editorUiState: SurveyEditorUiState,
-  editorActions: SurveyEditorActions,
-  primaryLayer: EntityDataset,
-  pickTextFile: TextFilePicker,
-) {
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    WizardSectionTitle(stringResource(Res.string.wizard_sample_design_title))
-    TonalBadge(
-      text = "Collect Earth Online",
-      tone = BadgeTone.PRIMARY,
-    )
-  }
-  Text(
-    text = stringResource(Res.string.wizard_sample_design_supporting),
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-  )
-  SamplingDesignPanel(
-    uiState = editorUiState,
-    actions = editorActions,
-    dataset = primaryLayer,
-    pickTextFile = pickTextFile,
-  )
-  val deskForm = uiState.formQuestions.primaryForm
-  if (uiState.mapFeatures.offersPlotFieldValidation && deskForm != null) {
-    WizardSectionTitle(stringResource(Res.string.surveyeditor_plot_review))
-    PlotFieldValidationPanel(
-      dataset = primaryLayer,
-      options = uiState.mapFeatures.plotReview?.options ?: PlotReviewOptions(),
-      deskFormTitle = deskForm.form.title,
-      onFieldValidationChange = actions::setPlotFieldValidation,
-      onOptionsChange = actions::updatePlotFieldValidation,
     )
   }
 }

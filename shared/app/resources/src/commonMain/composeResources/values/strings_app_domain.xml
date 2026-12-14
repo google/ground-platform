@@ -154,27 +154,9 @@
   <string name="domain_geometry_kind_polygon">Polygons</string>
   <string name="domain_property_type_boolean">Yes / No</string>
   <!-- Sampling method option for generated sample plots. -->
-  <string name="domain_sample_method_systematic_grid">Systematic grid</string>
-  <string name="domain_sample_method_systematic_grid_description">Plots on a regular grid with a random starting point.</string>
-  <string name="domain_sample_method_simple_random">Simple random</string>
-  <string name="domain_sample_method_simple_random_description">A set number of plots placed at random.</string>
-  <string name="domain_sample_method_stratified_random">Stratified random</string>
-  <string name="domain_sample_method_stratified_random_description">Plots placed at random within each stratum.</string>
-  <string name="domain_sample_method_cluster">Cluster</string>
-  <string name="domain_sample_method_cluster_description">Groups of plots placed at random.</string>
   <!-- How sample plots are allocated across strata. -->
-  <string name="domain_allocation_mode_equal">Equal</string>
-  <string name="domain_allocation_mode_proportional">Proportional to area</string>
-  <string name="domain_allocation_mode_custom">Custom</string>
   <!-- Shape of a sample plot. -->
-  <string name="domain_plot_shape_option_square">Square</string>
-  <string name="domain_plot_shape_option_circle">Circle</string>
-  <string name="domain_plot_shape_option_point">Point (center only)</string>
   <!-- How sub-plot sample points are placed within a plot. -->
-  <string name="domain_sub_plot_mode_none">None</string>
-  <string name="domain_sub_plot_mode_center">One at the center</string>
-  <string name="domain_sub_plot_mode_grid">Grid</string>
-  <string name="domain_sub_plot_mode_random">Random</string>
   <!-- Device to preview a form on. -->
   <string name="domain_form_preview_target_mobile">Mobile</string>
   <string name="domain_form_preview_target_web">Web</string>
@@ -236,7 +218,6 @@
   <!-- %1$s: ID of the map layer or data table that was deleted. -->
   <string name="domain_issue_choice_dataset_missing">Map layer or data table "%1$s" no longer exists.</string>
   <!-- %1$s: name of a map layer of generated sample plots. -->
-  <string name="domain_issue_choice_dataset_generated">Sample plots in "%1$s" are generated and can't be added by collectors.</string>
   <!-- %1$s: name of a map layer. -->
   <string name="domain_issue_choice_dataset_no_creation_form_map_layer">"%1$s" has no form to add new map features.</string>
   <!-- %1$s: name of a data table. -->
@@ -384,10 +365,6 @@
     <item quantity="other">Survey has %1$d predefined entities, exceeding the limit of %2$d.</item>
   </plurals>
   <!-- %1$d: number of generated sample plots; %2$d: the limit. -->
-  <plurals name="domain_quota_max_generated_entities">
-    <item quantity="one">Sample design generated %1$d plot, exceeding the limit of %2$d.</item>
-    <item quantity="other">Sample design generated %1$d plots, exceeding the limit of %2$d.</item>
-  </plurals>
   <!-- %1$d: number of vertices of the survey area; %2$d: the limit. -->
   <plurals name="domain_quota_max_area_vertices">
     <item quantity="one">Survey area has %1$d vertex, exceeding the limit of %2$d.</item>

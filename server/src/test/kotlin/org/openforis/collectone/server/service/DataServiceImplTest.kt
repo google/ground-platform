@@ -22,7 +22,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
@@ -30,7 +29,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.TypedValue
@@ -177,14 +175,6 @@ open class DataServiceImplTest {
     } while (pageToken.isNotEmpty())
     return pages
   }
-
-  private fun lockRequest(userId: String) =
-    AcquirePlotLockRequest(
-      survey_id = SURVEY,
-      dataset_id = DATASET,
-      entity_id = ENTITY_A,
-      user_id = userId,
-    )
 
   @Test
   fun listEntities_fullSync_returnsEntitiesInCommitOrder() = devTest {
@@ -493,56 +483,6 @@ open class DataServiceImplTest {
     val serverUpdatedAt = assertNotNull(stored.server_updated_at)
     assertNotEquals(Instant.EPOCH, serverUpdatedAt, "server time, not the client's value")
     assertEquals(stored.audit_info?.last_modify_time, serverUpdatedAt, "the write's server clock")
-  }
-
-  @Test
-  fun acquirePlotLock_onAnUnlockedPlot_locksItForTheCaller() = devTest {
-    val lock = backend.AcquirePlotLock(lockRequest("uid-collector-one")).lock
-
-    assertEquals("uid-collector-one", lock?.locked_by_user_id)
-  }
-
-  @Test
-  fun acquirePlotLock_onAPlotLockedByAnother_returnsTheHolder() = devTest {
-    backend.AcquirePlotLock(lockRequest("uid-collector-one"))
-
-    val lock = backend.AcquirePlotLock(lockRequest("uid-field-lead")).lock
-
-    assertEquals("uid-collector-one", lock?.locked_by_user_id)
-  }
-
-  @Test
-  fun releasePlotLock_byTheHolder_releasesIt() = devTest {
-    backend.AcquirePlotLock(lockRequest("uid-collector-one"))
-
-    val response =
-      backend.ReleasePlotLock(
-        ReleasePlotLockRequest(
-          survey_id = SURVEY,
-          dataset_id = DATASET,
-          entity_id = ENTITY_A,
-          user_id = "uid-collector-one",
-        )
-      )
-
-    assertTrue(response.released)
-  }
-
-  @Test
-  fun acquirePlotLock_afterRelease_locksItForTheNextCaller() = devTest {
-    backend.AcquirePlotLock(lockRequest("uid-collector-one"))
-    backend.ReleasePlotLock(
-      ReleasePlotLockRequest(
-        survey_id = SURVEY,
-        dataset_id = DATASET,
-        entity_id = ENTITY_A,
-        user_id = "uid-collector-one",
-      )
-    )
-
-    val lock = backend.AcquirePlotLock(lockRequest("uid-field-lead")).lock
-
-    assertEquals("uid-field-lead", lock?.locked_by_user_id)
   }
 
   @Test

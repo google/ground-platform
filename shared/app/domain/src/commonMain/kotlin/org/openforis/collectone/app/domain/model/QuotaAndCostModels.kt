@@ -35,7 +35,6 @@ data class QuotaLimitsConfig(
   val maxSurveysPerUser: Int = 0,
   val maxAdhocEntitiesPerUser: Int = 0,
   val maxSubmissionsPerEntityPerUser: Int = 0,
-  val maxGeneratedEntities: Int = 0,
   val maxAreaVertices: Int = 0,
 ) {
   companion object {
@@ -54,7 +53,6 @@ data class QuotaLimitsConfig(
         maxSurveysPerUser = 5,
         maxAdhocEntitiesPerUser = 100,
         maxSubmissionsPerEntityPerUser = 10,
-        maxGeneratedEntities = 10_000,
         maxAreaVertices = 5_000,
       )
 
@@ -71,7 +69,6 @@ data class QuotaLimitsConfig(
         maxSurveysPerUser = 100,
         maxAdhocEntitiesPerUser = 200,
         maxSubmissionsPerEntityPerUser = 50,
-        maxGeneratedEntities = 100_000,
         maxAreaVertices = 50_000,
       )
 
@@ -130,7 +127,6 @@ private fun overlayQuotaLimits(
       override.maxAdhocEntitiesPerUser.positiveOr(current.maxAdhocEntitiesPerUser),
     maxSubmissionsPerEntityPerUser =
       override.maxSubmissionsPerEntityPerUser.positiveOr(current.maxSubmissionsPerEntityPerUser),
-    maxGeneratedEntities = override.maxGeneratedEntities.positiveOr(current.maxGeneratedEntities),
     maxAreaVertices = override.maxAreaVertices.positiveOr(current.maxAreaVertices),
   )
 }
@@ -147,7 +143,6 @@ data class SurveyCostSummary(
   val maxQuestionsInAnyForm: Int,
   val maxPhotoQuestionsInAnyForm: Int,
   val predefinedEntityCount: Int,
-  val generatedEntityCount: Int,
   val adhocEntityCount: Int,
   val submissionCount: Int,
   val photoCount: Int,
@@ -167,7 +162,6 @@ data class OrganizationCostSummary(
   val surveyCount: Int,
   val memberCount: Int,
   val predefinedEntityCount: Int,
-  val generatedEntityCount: Int,
   val submissionCount: Int,
   val photoCount: Int,
   val violations: List<String> = emptyList(),

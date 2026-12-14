@@ -17,9 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.exporter.publishedForm
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
-import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorDatasetProperty
@@ -33,22 +31,10 @@ import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.EditorStatusConfig
 import org.openforis.collectone.app.domain.model.editor.EditorStatusRule
-import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorProjection
-import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
-import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
-import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.map.LatLng
 
 /** Status marker rules survive publishing a Form and importing it back. */
 class StatusRulesImportTest {
@@ -218,74 +204,5 @@ class StatusRulesImportTest {
         questionKey = { null },
       ),
     )
-  }
-
-  @Test
-  fun plotReviewSetup_survivesPublishingAndDerivingTheDraftAgain() {
-    val layer =
-      EntityDataset(
-        key = "d1",
-        kind = DatasetKind.MAP_LAYER,
-        id = "sample_plots",
-        displayName = "Sample plots",
-        geometryType = GeometryType.POINT,
-        keyProperty = SamplePlotProperties.PLOT_ID,
-        labelProperty = SamplePlotProperties.PLOT_ID,
-        properties = SamplePlotProperties.schema,
-        rows =
-          (1..20).map { n ->
-            EntityRow(
-              key = "r$n",
-              values =
-                mapOf(
-                  SamplePlotProperties.PLOT_ID to "P$n",
-                  SamplePlotProperties.SAMPLE_ORDER to "$n",
-                ),
-              geometry = listOf(LatLng(-1.0 + n / 1000.0, 36.0)),
-            )
-          },
-        generator = SampleDesignConfig(plotShape = PlotShapeOption.POINT),
-      )
-    val options =
-      PlotReviewOptions(
-        fieldValidation = true,
-        autoFlagBelowConfidence = 40,
-        spotCheckCount = 5,
-        showDeskAnswersInField = false,
-      )
-    var formIds = 0
-    val draft =
-      PlotReviewWorkflow.apply(
-        SurveyEditorDraft.blank("s").copy(datasets = listOf(layer)),
-        layer.key,
-        options,
-      ) {
-        "form_${++formIds}"
-      }
-
-    // Publish, then derive the editor draft from the published Forms, as a sync does.
-    val runtime =
-      SurveyEditorProjection.project(
-        draft = draft,
-        previous = SurveyEditorDraft.blank("s"),
-        surveyId = "s",
-        forms = emptyList(),
-        mapLayers = emptyList(),
-        entities = emptyList(),
-      )
-    val published = draft.forms.associate { it.form.formId to draft.publishedForm(it) }
-    val derived =
-      SurveyEditorDerivation.derive(
-        surveyId = "s",
-        survey = null,
-        forms = runtime.forms,
-        formDefinition = { published[it.id] },
-        mapLayers = runtime.mapLayers,
-        entities = runtime.entities,
-      )
-    val derivedLayer = derived.datasets.single { it.id == layer.id }
-    val setup = PlotReviewWorkflow.setup(derived, derivedLayer.key)
-    assertTrue(setup.isEnabled)
-    assertEquals(options, setup.options)
   }
 }

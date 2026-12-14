@@ -36,7 +36,6 @@ internal object SurveyMapStyleLayers {
     return savedAreaLayers(satellite) +
       entityShapeLayers(palette, strokeColor) +
       SurveyMapHover.shapeLayers(strokeColor) +
-      entitySubPlotLayers(palette) +
       entityPointLayers(strokeColor, pinIds) +
       SurveyMapHover.pinLayer(pinIds) +
       formAndDraftLayers()
@@ -125,29 +124,6 @@ internal object SurveyMapStyleLayers {
             ),
             3.2.dp,
           ),
-      ),
-    )
-
-  /**
-   * Hollow ground-scaled sub-plot rings of the selected plot: a layer-colored stroke over a wider
-   * white halo so each ring stays readable on both satellite and terrain basemaps without obscuring
-   * the imagery inside it.
-   */
-  private fun entitySubPlotLayers(palette: Map<String, Color>) =
-    listOf(
-      MapLayer.Line(
-        id = "entity-subplots-halo",
-        sourceId = SurveyMapContent.ENTITY_SOURCE,
-        filter = kind(SurveyMapContent.KIND_SUBPLOT),
-        color = StyleValue.Constant(Color.White),
-        width = StyleValue.Constant(3.dp),
-      ),
-      MapLayer.Line(
-        id = "entity-subplots",
-        sourceId = SurveyMapContent.ENTITY_SOURCE,
-        filter = kind(SurveyMapContent.KIND_SUBPLOT),
-        color = StyleValue.Match(SurveyMapContent.PROP_FILL, palette, Color.Gray),
-        width = StyleValue.Constant(1.5.dp),
       ),
     )
 

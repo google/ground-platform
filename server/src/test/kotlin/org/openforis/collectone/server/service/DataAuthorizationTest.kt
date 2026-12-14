@@ -21,14 +21,12 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AclEntry
@@ -417,51 +415,6 @@ open class DataAuthorizationTest {
         )
       )
     }
-  }
-
-  @Test
-  fun releasePlotLock_rejectsOtherCollectorsUnlessOrganizer() = runTest {
-    val entityId = testId("plot-lock-ent")
-    asCaller(COLLECTOR) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-plot-ent",
-                client_seq = 301L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = entityId,
-                    upsert =
-                      EntityRecord(
-                        entity_id = entityId,
-                        label = "Lock Plot",
-                        is_field_created = true,
-                      ),
-                  ),
-              )
-            ),
-        )
-      )
-      backend.AcquirePlotLock(AcquirePlotLockRequest(survey_id = KENYA, entity_id = entityId))
-    }
-
-    val anotherCollector = caller("uid-col-3", "col3@example.org")
-    addCollectorToKenya(anotherCollector)
-
-    // Another collector cannot release collector's active lock.
-    assertDenied(anotherCollector) {
-      backend.ReleasePlotLock(ReleasePlotLockRequest(survey_id = KENYA, entity_id = entityId))
-    }
-
-    // Survey organizer CAN release the lock.
-    val released =
-      asCaller(FIELD_LEAD) {
-        backend.ReleasePlotLock(ReleasePlotLockRequest(survey_id = KENYA, entity_id = entityId))
-      }
-    assertTrue(released.released)
   }
 
   @Test

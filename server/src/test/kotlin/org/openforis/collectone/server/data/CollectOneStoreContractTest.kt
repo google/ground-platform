@@ -114,25 +114,14 @@ abstract class CollectOneStoreContractTest {
   }
 
   @Test
-  fun workingCopiesAndPlotLocks_canBeRemoved() = runTest {
+  fun workingCopies_canBeRemoved() = runTest {
     createSurveys(SURVEY)
     store.write { tx ->
       tx.putWorkingCopy(SURVEY, SurveyDef(survey_id = SURVEY, title = "Draft"))
-      tx.putPlotLock(
-        SURVEY,
-        ENTITY,
-        org.openforis.collectone.proto.data.PlotLock(entity_id = ENTITY),
-      )
     }
-    store.write { tx ->
-      tx.putWorkingCopy(SURVEY, null)
-      tx.putPlotLock(SURVEY, ENTITY, null)
-    }
+    store.write { tx -> tx.putWorkingCopy(SURVEY, null) }
 
-    store.read { r ->
-      assertNull(r.workingCopy(SURVEY))
-      assertNull(r.plotLock(SURVEY, ENTITY))
-    }
+    store.read { r -> assertNull(r.workingCopy(SURVEY)) }
   }
 
   @Test

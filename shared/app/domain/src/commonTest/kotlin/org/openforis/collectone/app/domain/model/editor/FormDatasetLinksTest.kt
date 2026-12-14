@@ -133,17 +133,6 @@ class FormDatasetLinksTest {
   }
 
   @Test
-  fun syncedWithForm_generatedLayersKeepTheirGeometryType() {
-    val generated =
-      dataset(geometryType = GeometryType.POLYGON).copy(generator = SampleDesignConfig())
-
-    val synced =
-      FormDatasetLinks.syncedWithForm(generated, form(q("loc", EditorQuestionType.LOCATION)))
-
-    assertEquals(GeometryType.POLYGON, synced.geometryType)
-  }
-
-  @Test
   fun syncedWithForm_withoutTheKeyInTheSchemaUsesTheIdProperty() {
     val synced =
       FormDatasetLinks.syncedWithForm(

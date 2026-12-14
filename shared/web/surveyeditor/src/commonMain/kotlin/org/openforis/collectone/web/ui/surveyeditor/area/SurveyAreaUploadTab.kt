@@ -55,12 +55,12 @@ import org.openforis.collectone.web.resources.surveyeditor_area_upload_geojson_t
 import org.openforis.collectone.web.resources.surveyeditor_area_upload_shapefile_body
 import org.openforis.collectone.web.resources.surveyeditor_area_upload_shapefile_title
 import org.openforis.collectone.web.ui.common.TextFilePicker
+import org.openforis.collectone.web.ui.surveyeditor.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.IssueLine
 import org.openforis.collectone.web.ui.surveyeditor.IssueList
 import org.openforis.collectone.web.ui.surveyeditor.MAX_DRAW_EDIT_VERTICES
 import org.openforis.collectone.web.ui.surveyeditor.SurveyAreaEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyAreaEditorViewModel
-import org.openforis.collectone.web.ui.surveyeditor.sampling.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 import org.openforis.collectone.web.ui.text.resolve
 

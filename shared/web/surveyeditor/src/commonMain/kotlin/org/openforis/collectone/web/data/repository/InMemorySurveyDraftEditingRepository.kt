@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
-import org.openforis.collectone.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingTransitions
@@ -116,7 +115,6 @@ class InMemorySurveyDraftEditingRepository(
       SurveyDraftEditingTransitions.commitEdit(
         session = current,
         active = activeSurvey.value,
-        applySuggestedGridSpacing = true,
         transform = transform,
       )
     }
@@ -128,7 +126,6 @@ class InMemorySurveyDraftEditingRepository(
         session = current,
         active = activeSurvey.value,
         datasetKey = datasetKey,
-        applySuggestedGridSpacing = true,
         transform = transform,
       )
     }
@@ -155,7 +152,6 @@ class InMemorySurveyDraftEditingRepository(
         session = current,
         active = activeSurvey.value,
         formKey = formKey,
-        applySuggestedGridSpacing = true,
         selectAfter = selectAfter,
         transform = transform,
       )
@@ -196,7 +192,7 @@ class InMemorySurveyDraftEditingRepository(
     if (isReadOnly) return
     val before = draft
     val openedBefore = opened
-    val after = SuggestedGridSpacing.applyTo(before, transform(before))
+    val after = transform(before)
     val editedSurveyId = surveyId
     mutableSession.update {
       it.copy(

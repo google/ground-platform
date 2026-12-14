@@ -38,7 +38,7 @@ class LegacyGeometryDecodingTest {
   private val surveyId = "00000033-6b50-51cd-ac94-baea2ea06d65"
 
   private fun entityOf(record: EntityRecord) =
-    ProtoRecordMapper.entityFromProto(record, submissions = emptyList(), isGenerated = false)
+    ProtoRecordMapper.entityFromProto(record, submissions = emptyList())
 
   /** A string field as an older client wrote it, before its number was reserved. */
   private fun storedField(tag: Int, value: String): ByteString {

@@ -18,11 +18,8 @@ import io.grpc.StatusException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
-import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
@@ -186,36 +183,6 @@ open class AccessEpochTest {
         }
       }
     assertEquals(Status.Code.FAILED_PRECONDITION, error.status.code)
-  }
-
-  @Test
-  fun authenticatedCallers_overrideRequestUserIds() = devTest {
-    val entities = backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)).entities
-    val entityId = entities.first().entity_id
-    val other = entities.last().entity_id
-    val collector = caller("uid-collector-one", COLLECTOR_ONE)
-
-    val lock =
-      asCaller(collector) {
-        backend.AcquirePlotLock(
-          AcquirePlotLockRequest(
-            survey_id = KENYA,
-            entity_id = entityId,
-            user_id = "someone-else",
-          )
-        )
-      }
-
-    assertEquals("uid-collector-one", lock.lock?.locked_by_user_id)
-    // The development fallback caller keeps the request's user ID, so fake clients keep working.
-    val fallback =
-      asCaller(Authenticator.DEFAULT_DEV_CALLER) {
-        backend.AcquirePlotLock(
-          AcquirePlotLockRequest(survey_id = KENYA, entity_id = other, user_id = "uid-fake")
-        )
-      }
-    assertEquals("uid-fake", fallback.lock?.locked_by_user_id)
-    assertTrue(other != entityId)
   }
 
   @Test

@@ -15,7 +15,6 @@ package org.openforis.collectone.server.service
 
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.sync.EntityFieldMask
-import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutationResult
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.EntityRecord
@@ -38,7 +37,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.QueueFilterMode
-import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
@@ -51,9 +49,9 @@ import org.openforis.collectone.server.media.MediaStore
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 
 /**
- * `DataService`: map features (entities) and submissions, plot locks, media URLs, and the reporting
- * records (audit records, mutation logs) of the surveys a caller can see. Plot locks are in
- * [PlotLocks], the media RPCs in [SubmissionMedia], and the reporting RPCs in [DataReports].
+ * `DataService`: map features (entities) and submissions, media URLs, and the reporting records
+ * (audit records, mutation logs) of the surveys a caller can see. The media RPCs are in
+ * [SubmissionMedia], and the reporting RPCs in [DataReports].
  */
 internal class DataServiceImpl(
   private val store: CollectOneStore,
@@ -65,7 +63,6 @@ internal class DataServiceImpl(
   mediaStore: MediaStore? = null,
 ) : DataServiceServer {
   private val media = SubmissionMedia(store, mediaStore)
-  private val plotLocks = PlotLocks(store, topicNotifier)
   private val reports = DataReports(store, syncLists)
 
   /**
@@ -410,10 +407,6 @@ internal class DataServiceImpl(
       commit_timestamp = ts,
     )
   }
-
-  override suspend fun AcquirePlotLock(request: AcquirePlotLockRequest) = plotLocks.acquire(request)
-
-  override suspend fun ReleasePlotLock(request: ReleasePlotLockRequest) = plotLocks.release(request)
 
   override suspend fun PrepareMediaUpload(request: PrepareMediaUploadRequest) =
     media.prepareUpload(request)

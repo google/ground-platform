@@ -138,8 +138,6 @@
   <string name="wizard_map_features_source_title">Comment les entités cartographiques sont-elles créées ?</string>
   <string name="wizard_source_field_freeform">Les collecteurs de données ajoutent des entités cartographiques sur le terrain</string>
   <string name="wizard_source_field_freeform_description">Les collecteurs saisissent de nouveaux points ou polygones sur place lors des visites de terrain.</string>
-  <string name="wizard_source_sample_plots">Générer des placettes d’échantillonnage</string>
-  <string name="wizard_source_sample_plots_description">Créez des placettes d’échantillonnage systématiques ou aléatoires (et des grilles de sous-placettes) dans la zone d’enquête.</string>
   <string name="wizard_source_import_file">Importer des entités cartographiques (GeoJSON / KML)</string>
   <string name="wizard_source_import_file_description">Téléversez depuis un fichier des limites de parcelles, des parcelles cadastrales ou des points prédéfinis.</string>
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
@@ -157,8 +155,6 @@
   <string name="wizard_freeform_example_preview_note">La carte affiche des exemples de %1$s (avec des contours en pointillés) pour prévisualiser ce que les collecteurs ajouteront sur le terrain. Ces exemples sont purement illustratifs et ne seront pas enregistrés dans votre enquête.</string>
   <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
   <string name="wizard_freeform_example_label">Exemple %1$d</string>
-  <string name="wizard_sample_design_title">Plan d’échantillonnage statistique et points de sous-placettes</string>
-  <string name="wizard_sample_design_supporting">Configurez des placettes en grille systématique, aléatoires simples ou aléatoires stratifiées, leur forme (point, carré, cercle) et les grilles internes de points d’échantillonnage des sous-placettes.</string>
   <string name="wizard_import_features_title">Importer des entités cartographiques depuis un fichier GeoJSON ou KML</string>
   <string name="wizard_import_features_supporting">Téléversez des limites d’exploitations, des placettes de suivi ou des points d’intérêt existants. Les attributs du fichier deviennent des propriétés de la couche cartographique.</string>
   <string name="wizard_import_features_choose_file">Choisir un fichier GeoJSON ou KML</string>

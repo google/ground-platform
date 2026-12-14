@@ -37,7 +37,6 @@ import org.openforis.collectone.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
@@ -217,7 +216,7 @@ object SurveyEditorDerivation {
         if (dataset.kind != DatasetKind.MAP_LAYER) return@map dataset
         val layer =
           RuntimeEntityRows.runtimeLayerFor(dataset, mapLayers)
-            ?: return@map SamplePlotDatasets.normalizeSamplePlotDataset(dataset)
+            ?: return@map stripGeometryProperty(dataset)
         val layerEntities = entities.filter { it.layerId == layer.id }
         refreshDataset(dataset, surveyId, layerEntities)
       }
@@ -225,15 +224,15 @@ object SurveyEditorDerivation {
   }
 
   /**
-   * Refreshes a single Map layer [dataset] against its runtime [layerEntities], normalizing sample
-   * plot schemas and avoiding duplicate key/label columns.
+   * Refreshes a single Map layer [dataset] against its runtime [layerEntities], avoiding duplicate
+   * key/label columns.
    */
   fun refreshDataset(
     dataset: EntityDataset,
     surveyId: String,
     layerEntities: List<GeospatialEntityItem>,
   ): EntityDataset {
-    val normalized = SamplePlotDatasets.normalizeSamplePlotDataset(dataset, layerEntities)
+    val normalized = stripGeometryProperty(dataset)
     val declared = normalized.properties
     val runtimeKeys = RuntimeEntityRows.runtimeKeysFor(normalized, layerEntities)
     val discovered =
@@ -243,11 +242,11 @@ object SurveyEditorDerivation {
         .filterNot {
           it in NON_PROPERTY_KEYS ||
             it in runtimeKeys.values ||
-            it == normalized.keyProperty ||
-            it == normalized.labelProperty ||
-            RuntimeEntityRows.propertyName(it) == normalized.keyProperty ||
-            RuntimeEntityRows.propertyName(it) == normalized.labelProperty ||
-            (normalized.keyProperty != ID_PROPERTY && it == ID_PROPERTY)
+            it == dataset.keyProperty ||
+            it == dataset.labelProperty ||
+            RuntimeEntityRows.propertyName(it) == dataset.keyProperty ||
+            RuntimeEntityRows.propertyName(it) == dataset.labelProperty ||
+            (dataset.keyProperty != ID_PROPERTY && it == ID_PROPERTY)
         }
     val taken = declared.map { it.name }.toMutableSet()
     val newProperties = discovered.map { key ->
@@ -268,24 +267,19 @@ object SurveyEditorDerivation {
       val preservedKey =
         previous?.key?.takeIf { !previous.values[updated.keyProperty].isNullOrBlank() }
       val values = RuntimeEntityRows.rowValues(updated, entity, keys)
-      val keyVal = values[updated.keyProperty]?.takeIf { it.isNotBlank() }
-      val defaultRowKey =
-        if (
-          updated.keyProperty == SamplePlotProperties.PLOT_ID &&
-            keyVal != null &&
-            keyVal != entity.id
-        ) {
-          "${updated.key}-$keyVal"
-        } else {
-          entity.id
-        }
       EntityRow(
-        key = preservedKey ?: defaultRowKey,
+        key = preservedKey ?: entity.id,
         values = values,
         geometry = previous?.geometry ?: RuntimeEntityRows.rowGeometry(entity),
       )
     }
     return updated.copy(rows = rows)
+  }
+
+  private fun stripGeometryProperty(dataset: EntityDataset): EntityDataset {
+    val withoutGeometry = dataset.properties.filterNot { it.name == SaveToRules.GEOMETRY_PROPERTY }
+    return if (withoutGeometry.size == dataset.properties.size) dataset
+    else dataset.copy(properties = withoutGeometry)
   }
 
   /** The editor's Map layer for a runtime [layer] and its map features. */
@@ -294,9 +288,6 @@ object SurveyEditorDerivation {
     entities: List<GeospatialEntityItem>,
   ): EntityDataset {
     val geometryType = layer.geometryType ?: GeometryType.POINT
-    if (SamplePlotDatasets.isSamplePlotEntities(entities)) {
-      return SamplePlotDatasets.deriveSamplePlotDataset(layer, entities, geometryType)
-    }
     val keys =
       entities
         .flatMap { it.properties.keys }

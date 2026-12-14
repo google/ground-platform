@@ -17,7 +17,6 @@ package org.openforis.collectone.app.data.sync
 
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
-import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
@@ -53,8 +52,7 @@ internal fun LocalStoreTransaction.projectEntityAndSubmissionDeltas(
     entityMap[ent.id] = ent.copy(submissions = linkedSubsByEntityId[ent.id].orEmpty())
   }
 
-  val generatedDatasetIds = ProtoSurveyMapper.generatedDatasetIds(surveyBase(surveyId)?.saved)
-  applyEntityDeltas(entDeltas, entityMap, linkedSubsByEntityId, generatedDatasetIds)
+  applyEntityDeltas(entDeltas, entityMap, linkedSubsByEntityId)
 
   val updatedEntities = entityMap.values.toList()
   putEntities(surveyId, updatedEntities)
@@ -90,19 +88,13 @@ private fun applyEntityDeltas(
   entDeltas: List<EntityRecord>,
   entityMap: MutableMap<String, GeospatialEntityItem>,
   linkedSubsByEntityId: Map<String, List<SubmissionPreviewItem>>,
-  generatedDatasetIds: Set<String>,
 ) {
   for (entProto in entDeltas) {
     if (entProto.is_deleted) {
       entityMap.remove(entProto.entity_id)
     } else {
       val subs = linkedSubsByEntityId[entProto.entity_id].orEmpty()
-      entityMap[entProto.entity_id] =
-        ProtoRecordMapper.entityFromProto(
-          entProto,
-          subs,
-          isGenerated = entProto.dataset_id in generatedDatasetIds,
-        )
+      entityMap[entProto.entity_id] = ProtoRecordMapper.entityFromProto(entProto, subs)
     }
   }
 }

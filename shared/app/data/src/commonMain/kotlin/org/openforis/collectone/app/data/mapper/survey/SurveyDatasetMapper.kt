@@ -15,35 +15,18 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import org.openforis.collectone.app.data.mapper.GeometryMapper
 import org.openforis.collectone.app.data.mapper.LegacyEntityGeometry
-import org.openforis.collectone.app.data.mapper.parseIsoToInstant
-import org.openforis.collectone.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.app.domain.model.editor.AllocationMode
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.GenerationRecord
 import org.openforis.collectone.app.domain.model.editor.LayerStyle
-import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SampleAreaSource
-import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.app.domain.model.editor.SampleMethod
-import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
-import org.openforis.collectone.app.domain.model.editor.derivation.SamplePlotDatasets
-import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.app.domain.model.parseHexColorOrDefault
-import org.openforis.collectone.core.sampling.Allocation
-import org.openforis.collectone.core.sampling.PlotLayout
-import org.openforis.collectone.core.sampling.PlotShape
-import org.openforis.collectone.core.sampling.SAMPLING_ENGINE_VERSION
-import org.openforis.collectone.core.sampling.SamplingDesignProtos
-import org.openforis.collectone.core.sampling.SubPlotLayout
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.common.ConceptRef
@@ -55,7 +38,6 @@ import org.openforis.collectone.proto.survey.EntityType
 import org.openforis.collectone.proto.survey.FormGeometrySource
 import org.openforis.collectone.proto.survey.GeometryStyle
 import org.openforis.collectone.proto.survey.LayerDef
-import org.openforis.collectone.proto.survey.SamplingDesign
 import org.openforis.collectone.proto.survey.SurveyArea as SurveyAreaProto
 
 /**
@@ -179,22 +161,6 @@ internal object SurveyDatasetMapper {
           GeometryType.LINE_STRING -> DataType.TYPE_GEOTRACE
           GeometryType.POLYGON -> DataType.TYPE_GEOSHAPE
         },
-      sampling =
-        ds.generator?.let { gen ->
-          val strataRef =
-            (gen.areaSource as? SampleAreaSource.StrataLayer)?.let { s ->
-              SamplingDesign.StrataLayerRef(
-                entity_dataset_id = s.datasetKey,
-                stratum_property = s.stratumProperty,
-              )
-            }
-          SamplingDesignProtos.toProto(gen.toSampleDesign(), strataRef)
-            .copy(
-              generated_at = gen.lastRun?.generatedAt?.let(::parseIsoToInstant),
-              input_hash = gen.lastRun?.inputHash.orEmpty(),
-              feature_count = (gen.lastRun?.featureCount ?: ds.rows.size).toLong(),
-            )
-        },
       editor_key = ds.key,
       linked_form_key = ds.linkedFormKey.orEmpty(),
       default_style =
@@ -215,171 +181,66 @@ internal object SurveyDatasetMapper {
         },
     )
 
-  fun entityDatasetFromProto(proto: EntityDatasetDef): EntityDataset {
-    val generator = proto.sampling?.let { sampleDesignConfigFromProto(it, proto.rows.size) }
-    val raw =
-      EntityDataset(
-        key = proto.editor_key.ifBlank { proto.id },
-        kind =
-          when (proto.type) {
-            EntityType.TABULAR -> DatasetKind.DATA_TABLE
-            else -> DatasetKind.MAP_LAYER
-          },
-        id = proto.id,
-        displayName = proto.display_name,
-        description = proto.description,
-        geometryType =
-          when (proto.geometry_type) {
-            DataType.TYPE_GEOTRACE -> GeometryType.LINE_STRING
-            DataType.TYPE_GEOSHAPE -> GeometryType.POLYGON
-            else -> GeometryType.POINT
-          },
-        keyProperty = proto.key_property,
-        labelProperty = proto.label_property,
-        fieldCreationEnabled = proto.field_creation_enabled,
-        linkedFormKey = proto.linked_form_key.takeIf { it.isNotBlank() },
-        properties =
-          proto.properties.map { p ->
-            EntityProperty(
-              name = p.name,
-              label = p.label,
-              type =
-                when (p.type) {
-                  DataType.TYPE_INT32,
-                  DataType.TYPE_INT64 -> PropertyType.INTEGER
-                  DataType.TYPE_DOUBLE -> PropertyType.DECIMAL
-                  DataType.TYPE_BOOLEAN -> PropertyType.BOOLEAN
-                  DataType.TYPE_DATE -> PropertyType.DATE
-                  DataType.TYPE_BINARY -> PropertyType.MEDIA
-                  else -> PropertyType.TEXT
-                },
-              required = p.required,
-              conceptLink =
-                p.concept_ref
-                  ?.takeIf { it.concept_id.isNotBlank() }
-                  ?.let { ConceptLink(it.concept_id, it.version) },
-            )
-          },
-        rows =
-          proto.rows.map { r ->
-            EntityRow(
-              key = r.row_key,
-              values = r.values,
-              geometry = SurveyGeometryMapper.rowVertices(r),
-            )
-          },
-        style =
-          proto.default_style?.let { s ->
-            LayerStyle(
-              colorHex = s.color.ifBlank { "#2E7D32" },
-              strokeWidth = if (s.stroke_width > 0.0) s.stroke_width else 2.0,
-              fillOpacity = if (s.fill_opacity > 0.0) s.fill_opacity else 0.3,
-              visibleByDefault = proto.visible_by_default,
-              iconName = s.icon.takeIf { it.isNotBlank() },
-            )
-          } ?: LayerStyle(),
-        generator = generator,
-      )
-    return SamplePlotDatasets.normalizeSamplePlotDataset(raw)
-  }
-
-  private fun sampleDesignConfigFromProto(
-    proto: SamplingDesign,
-    rowCount: Int,
-  ): SampleDesignConfig? {
-    val design = SamplingDesignProtos.fromProto(proto) ?: return null
-    val defaults = SampleDesignConfig()
-    val areaSource =
-      proto.strata_layer
-        ?.takeIf { it.entity_dataset_id.isNotBlank() }
-        ?.let { SampleAreaSource.StrataLayer(it.entity_dataset_id, it.stratum_property) }
-        ?: SampleAreaSource.SurveyArea
-    val subPlotGrid = design.subPlot as? SubPlotLayout.Grid
-    val subPlotRandom = design.subPlot as? SubPlotLayout.Random
-    val base =
-      defaults.copy(
-        areaSource = areaSource,
-        plotShape = mapPlotShape(design.plotShape),
-        plotSizeM = if (design.plotSizeM > 0.0) design.plotSizeM else defaults.plotSizeM,
-        subPlot = mapSubPlotMode(design.subPlot),
-        subPlotGridN = subPlotGrid?.n ?: defaults.subPlotGridN,
-        subPlotSpacingM = subPlotGrid?.spacingM ?: defaults.subPlotSpacingM,
-        subPlotRandomCount = subPlotRandom?.count ?: defaults.subPlotRandomCount,
-        shuffle = design.shuffle,
-        seed = design.seed,
-        lastRun = generationRecordFromProto(proto, rowCount),
-      )
-    return applyPlotLayout(base, defaults, design.layout)
-  }
-
-  private fun mapPlotShape(shape: PlotShape): PlotShapeOption =
-    when (shape) {
-      PlotShape.SQUARE -> PlotShapeOption.SQUARE
-      PlotShape.CIRCLE -> PlotShapeOption.CIRCLE
-      PlotShape.POINT -> PlotShapeOption.POINT
-    }
-
-  private fun mapSubPlotMode(subPlot: SubPlotLayout): SubPlotMode =
-    when (subPlot) {
-      SubPlotLayout.None -> SubPlotMode.NONE
-      SubPlotLayout.Center -> SubPlotMode.CENTER
-      is SubPlotLayout.Grid -> SubPlotMode.GRID
-      is SubPlotLayout.Random -> SubPlotMode.RANDOM
-    }
-
-  private fun generationRecordFromProto(
-    proto: SamplingDesign,
-    rowCount: Int,
-  ): GenerationRecord? {
-    val hasRecord =
-      proto.generated_at != null || proto.input_hash.isNotBlank() || proto.feature_count > 0L
-    if (!hasRecord) return null
-    return GenerationRecord(
-      generatedAt = proto.generated_at?.let { isoUtc(it.toKotlinInstant()) }.orEmpty(),
-      inputHash = proto.input_hash,
-      featureCount = if (proto.feature_count > 0L) proto.feature_count.toInt() else rowCount,
-      engineVersion =
-        if (proto.engine_version > 0) proto.engine_version else SAMPLING_ENGINE_VERSION,
+  fun entityDatasetFromProto(proto: EntityDatasetDef): EntityDataset =
+    EntityDataset(
+      key = proto.editor_key.ifBlank { proto.id },
+      kind =
+        when (proto.type) {
+          EntityType.TABULAR -> DatasetKind.DATA_TABLE
+          else -> DatasetKind.MAP_LAYER
+        },
+      id = proto.id,
+      displayName = proto.display_name,
+      description = proto.description,
+      geometryType =
+        when (proto.geometry_type) {
+          DataType.TYPE_GEOTRACE -> GeometryType.LINE_STRING
+          DataType.TYPE_GEOSHAPE -> GeometryType.POLYGON
+          else -> GeometryType.POINT
+        },
+      keyProperty = proto.key_property,
+      labelProperty = proto.label_property,
+      fieldCreationEnabled = proto.field_creation_enabled,
+      linkedFormKey = proto.linked_form_key.takeIf { it.isNotBlank() },
+      properties =
+        proto.properties.map { p ->
+          EntityProperty(
+            name = p.name,
+            label = p.label,
+            type =
+              when (p.type) {
+                DataType.TYPE_INT32,
+                DataType.TYPE_INT64 -> PropertyType.INTEGER
+                DataType.TYPE_DOUBLE -> PropertyType.DECIMAL
+                DataType.TYPE_BOOLEAN -> PropertyType.BOOLEAN
+                DataType.TYPE_DATE -> PropertyType.DATE
+                DataType.TYPE_BINARY -> PropertyType.MEDIA
+                else -> PropertyType.TEXT
+              },
+            required = p.required,
+            conceptLink =
+              p.concept_ref
+                ?.takeIf { it.concept_id.isNotBlank() }
+                ?.let { ConceptLink(it.concept_id, it.version) },
+          )
+        },
+      rows =
+        proto.rows.map { r ->
+          EntityRow(
+            key = r.row_key,
+            values = r.values,
+            geometry = SurveyGeometryMapper.rowVertices(r),
+          )
+        },
+      style =
+        proto.default_style?.let { s ->
+          LayerStyle(
+            colorHex = s.color.ifBlank { "#2E7D32" },
+            strokeWidth = if (s.stroke_width > 0.0) s.stroke_width else 2.0,
+            fillOpacity = if (s.fill_opacity > 0.0) s.fill_opacity else 0.3,
+            visibleByDefault = proto.visible_by_default,
+            iconName = s.icon.takeIf { it.isNotBlank() },
+          )
+        } ?: LayerStyle(),
     )
-  }
-
-  private fun applyPlotLayout(
-    base: SampleDesignConfig,
-    defaults: SampleDesignConfig,
-    layout: PlotLayout,
-  ): SampleDesignConfig =
-    when (layout) {
-      is PlotLayout.SystematicGrid ->
-        base.copy(
-          method = SampleMethod.SYSTEMATIC_GRID,
-          gridSpacingM = if (layout.spacingM > 0.0) layout.spacingM else defaults.gridSpacingM,
-        )
-      is PlotLayout.SimpleRandom ->
-        base.copy(
-          method = SampleMethod.SIMPLE_RANDOM,
-          count = layout.count,
-          minDistanceM = layout.minDistanceM,
-        )
-      is PlotLayout.StratifiedRandom ->
-        base.copy(
-          method = SampleMethod.STRATIFIED_RANDOM,
-          count = layout.totalCount,
-          minDistanceM = layout.minDistanceM,
-          allocation =
-            when (layout.allocation) {
-              Allocation.Equal -> AllocationMode.EQUAL
-              Allocation.Proportional -> AllocationMode.PROPORTIONAL
-              is Allocation.Custom -> AllocationMode.CUSTOM
-            },
-          customCounts = (layout.allocation as? Allocation.Custom)?.countsByStratum.orEmpty(),
-        )
-      is PlotLayout.Cluster ->
-        base.copy(
-          method = SampleMethod.CLUSTER,
-          clusterCount = layout.clusterCount,
-          plotsPerSide = layout.plotsPerSide,
-          clusterSpacingM = layout.plotSpacingM,
-          minDistanceM = layout.minDistanceM,
-        )
-    }
 }

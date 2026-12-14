@@ -156,18 +156,17 @@ class SurveyMutationDiffsTest {
             max_surveys_per_user = 16,
             max_adhoc_entities_per_user = 17,
             max_submissions_per_entity_per_user = 18,
-            max_generated_entities = 19,
             max_area_vertices = 20,
           )
       )
     val empty = base.copy(quota_limits = QuotaLimits())
 
     val setAll = SurveyMutationDiffs.survey(empty, populated)
-    assertEquals(12, setAll.size)
+    assertEquals(11, setAll.size)
     assertEquals(populated, empty.applying(setAll))
 
     val clearAll = SurveyMutationDiffs.survey(populated, empty)
-    assertEquals(12, clearAll.size)
+    assertEquals(11, clearAll.size)
     assertEquals(empty, populated.applying(clearAll))
   }
 

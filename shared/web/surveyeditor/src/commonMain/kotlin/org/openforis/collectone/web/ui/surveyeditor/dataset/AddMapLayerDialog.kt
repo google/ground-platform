@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -58,9 +57,6 @@ import org.openforis.collectone.web.resources.surveyeditor_add_layer_empty
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_empty_body
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_feature_count
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_from_template_body
-import org.openforis.collectone.web.resources.surveyeditor_add_layer_generate_plots
-import org.openforis.collectone.web.resources.surveyeditor_add_layer_generate_plots_body
-import org.openforis.collectone.web.resources.surveyeditor_add_layer_generate_plots_need_area
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_import_file
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_import_file_body
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_no_features
@@ -77,16 +73,13 @@ import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.FormCatalogActions
+import org.openforis.collectone.web.ui.surveyeditor.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.IssueList
-import org.openforis.collectone.web.ui.surveyeditor.SamplePlotActions
-import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.addform.TemplatePickerDialog
 import org.openforis.collectone.web.ui.surveyeditor.addform.templatesFeeding
 import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
-import org.openforis.collectone.web.ui.surveyeditor.sampling.InfoLine
-import org.openforis.collectone.web.ui.surveyeditor.toDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 
 /**
@@ -105,10 +98,8 @@ fun AddMapLayerDialog(
   offerTemplates: Boolean = false,
 ) =
   AddMapLayerDialog(
-    uiState = uiState.toDatasetsUiState(),
     library = uiState.context.library,
     datasetActions = actions,
-    samplePlotActions = actions,
     formCatalogActions = actions,
     onDismiss = onDismiss,
     pickTextFile = pickTextFile,
@@ -117,10 +108,8 @@ fun AddMapLayerDialog(
 
 @Composable
 fun AddMapLayerDialog(
-  uiState: SurveyDatasetsUiState,
   library: org.openforis.collectone.web.ui.formeditor.FormLibraryContext,
   datasetActions: DatasetActions,
-  samplePlotActions: SamplePlotActions,
   formCatalogActions: FormCatalogActions,
   onDismiss: () -> Unit,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
@@ -157,7 +146,6 @@ fun AddMapLayerDialog(
   }
 
   AddMapLayerOptionsDialog(
-    uiState = uiState,
     library = library,
     offerTemplates = offerTemplates,
     message = message,
@@ -177,27 +165,20 @@ fun AddMapLayerDialog(
       }
     },
     onChooseTemplate = { choosingTemplate = true },
-    onGeneratePlots = {
-      samplePlotActions.addSamplePlotsLayer()
-      onDismiss()
-    },
     onDismiss = onDismiss,
   )
 }
 
 @Composable
 private fun AddMapLayerOptionsDialog(
-  uiState: SurveyDatasetsUiState,
   library: org.openforis.collectone.web.ui.formeditor.FormLibraryContext,
   offerTemplates: Boolean,
   message: UiText?,
   onAddEmpty: () -> Unit,
   onImportFile: () -> Unit,
   onChooseTemplate: () -> Unit,
-  onGeneratePlots: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val canGenerate = uiState.canGenerateSamplePlots
   AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.surveyeditor_add_layer_title)) },
@@ -226,17 +207,6 @@ private fun AddMapLayerOptionsDialog(
             onClick = onChooseTemplate,
           )
         }
-        AddOption(
-          icon = Icons.Outlined.GridOn,
-          title = stringResource(Res.string.surveyeditor_add_layer_generate_plots),
-          body =
-            stringResource(
-              if (canGenerate) Res.string.surveyeditor_add_layer_generate_plots_body
-              else Res.string.surveyeditor_add_layer_generate_plots_need_area
-            ),
-          enabled = canGenerate,
-          onClick = onGeneratePlots,
-        )
         message?.let { InfoLine(it.resolve()) }
       }
     },

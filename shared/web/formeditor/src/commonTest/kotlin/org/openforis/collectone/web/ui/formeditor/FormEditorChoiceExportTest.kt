@@ -243,24 +243,13 @@ class FormEditorChoiceExportTest {
         linkedFormKey = "f_species",
         linkedFormTitle = "Tree species form",
       )
-    val generatedPlots =
-      EditorDataset(
-        id = "sample_plots",
-        displayName = "Sample plots",
-        isMapLayer = true,
-        keyProperty = "plot_id",
-        labelProperty = "plot_id",
-        properties = emptyList(),
-        key = "d_plots",
-        isGenerated = true,
-      )
 
     // With a dataset that has a creation form, allowAddEntity is valid and emits
     // appearance="add-entity".
     val state =
       formEditorViewModel(
         form = FormEditorSamples.shadeTreeVisit(),
-        datasets = listOf(linkedDataset, generatedPlots),
+        datasets = listOf(linkedDataset),
       )
     state.choices.setChoiceSource("q3", ChoiceSource.DATA_TABLE)
     state.choices.setAllowAddEntity("q3", true)
@@ -268,18 +257,6 @@ class FormEditorChoiceExportTest {
     assertTrue(state.ui.issues.isEmpty())
     assertTrue(
       """<select1 ref="/data/has_shade_trees" appearance="add-entity">""" in state.ui.xformsXml
-    )
-
-    // Switching to a generated dataset clears allowAddEntity; if forced on, validator reports an
-    // issue.
-    state.choices.setChoiceSource("q3", ChoiceSource.MAP_LAYER)
-    assertEquals(false, state.ui.form.find("q3")?.allowAddEntity)
-    state.choices.setAllowAddEntity("q3", true)
-    assertTrue(
-      state.ui.issues.any {
-        it.questionKey == "q3" &&
-          it.message.messageKey == EditorIssueMessage.CHOICE_DATASET_GENERATED
-      }
     )
 
     // If the dataset has no creation form, validator reports an issue.
