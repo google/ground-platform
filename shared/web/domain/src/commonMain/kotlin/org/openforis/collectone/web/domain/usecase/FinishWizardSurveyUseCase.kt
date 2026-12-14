@@ -15,7 +15,6 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.coroutines.cancellation.CancellationException
 import org.openforis.collectone.app.domain.error.DomainError
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -48,7 +47,6 @@ class FinishWizardSurveyUseCase(
     surveyId: String,
     title: String,
     draft: SurveyEditorDraft,
-    organization: Organization?,
     saveDraft: suspend () -> SurveyEditorDraft,
   ): DomainError? = runCatching {
     outboxSyncRepository?.retryRejected(surveyId)
@@ -58,8 +56,6 @@ class FinishWizardSurveyUseCase(
         preview = preview,
         title = title,
         description = draft.details.description.trim(),
-        organizationId = draft.details.organizationId,
-        organization = organization,
         savedDraft = savedDraft,
       )
     }

@@ -14,7 +14,6 @@
  */
 package org.openforis.collectone.web.navigation
 
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.web.ui.InviteDeepLink
 
 /** What a web console URL opens. */
@@ -22,7 +21,7 @@ sealed interface WebLink {
   /** A console page. */
   data class Page(val route: WebRoute) : WebLink
 
-  /** An invitation to a survey or an organization, redeemed once the user is signed in. */
+  /** An invitation to a survey, redeemed once the user is signed in. */
   data class Invite(val invite: InviteDeepLink) : WebLink
 
   /** A URL that names no console page. */
@@ -32,24 +31,19 @@ sealed interface WebLink {
 /**
  * The URLs of the web console's pages, and the pages named by URLs:
  * - `/surveys` (or `/`): [SurveysRoute]
- * - `/surveys/new[/<step>]` and `/organizations/<id>/surveys/new[/<step>]`: [CreateSurveyRoute]
+ * - `/surveys/new[/<step>]`: [CreateSurveyRoute]
  * - `/surveys/<id>/dashboard` (or `/surveys/<id>`): [SurveyDashboardRoute]
  * - `/surveys/<id>/editor[/sharing | /forms/<key> | /datasets/<key>]`: [SurveyEditorRoute]
- * - `/organizations`: [OrganizationsRoute]
- * - `/organizations/<id>[/<tab>]`: [OrganizationRoute]
- * - `/admin[/<tab>]`: [AdminRoute]
  *
- * Invitation emails link to `/#join/<surveyId>/<token>` and `/#org-join/<organizationId>/<token>`.
- * The hashes of earlier versions of the console (`/#organizations`, `/#organization/<id>`, ...)
- * still open their pages; their survey pages named no survey, so they open the surveys list.
+ * Invitation emails link to `/#join/<surveyId>/<token>`. The hashes of earlier versions of the
+ * console still open their pages; their survey pages named no survey, so they open the surveys
+ * list.
  */
 object WebUrls {
   private const val SURVEYS = "surveys"
   private const val NEW = "new"
   private const val DASHBOARD = "dashboard"
   private const val EDITOR = "editor"
-  private const val ORGANIZATIONS = "organizations"
-  private const val ADMIN = "admin"
 
   /** The path of [route]'s URL, e.g. `/surveys/abc/dashboard`. */
   fun pathOf(route: WebRoute): String =
@@ -58,12 +52,7 @@ object WebUrls {
       is SurveyDashboardRoute -> path(SURVEYS, route.surveyId, DASHBOARD)
       is SurveyEditorRoute ->
         path(listOf(SURVEYS, route.surveyId, EDITOR) + route.section?.split('/').orEmpty())
-      is CreateSurveyRoute ->
-        route.organizationId?.let { path(ORGANIZATIONS, it) }.orEmpty() +
-          path(listOfNotNull(SURVEYS, NEW, route.step))
-      OrganizationsRoute -> path(ORGANIZATIONS)
-      is OrganizationRoute -> path(listOfNotNull(ORGANIZATIONS, route.organizationId, route.tab))
-      is AdminRoute -> path(listOfNotNull(ADMIN, route.tab))
+      is CreateSurveyRoute -> path(listOfNotNull(SURVEYS, NEW, route.step))
     }
 
   /**
@@ -86,8 +75,6 @@ object WebUrls {
     val rest = segments.drop(1)
     return when (segments.first()) {
       SURVEYS -> surveyRoute(rest)
-      ORGANIZATIONS -> organizationRoute(rest)
-      ADMIN -> if (rest.size > 1) null else adminRoute(rest.firstOrNull())
       else -> null
     }
   }
@@ -95,7 +82,7 @@ object WebUrls {
   /** `/surveys/...`, without the `surveys` segment. */
   private fun surveyRoute(segments: List<String>): WebRoute? {
     if (segments.isEmpty()) return SurveysRoute
-    if (segments.first() == NEW) return createSurveyRoute(organizationId = null, segments.drop(1))
+    if (segments.first() == NEW) return createSurveyRoute(segments.drop(1))
     val surveyId = segments.first()
     val page = segments.getOrNull(1)
     return when {
@@ -109,38 +96,18 @@ object WebUrls {
     }
   }
 
-  private fun createSurveyRoute(organizationId: String?, segments: List<String>): WebRoute? {
+  private fun createSurveyRoute(segments: List<String>): WebRoute? {
     val step = segments.singleOrNull()
     return when {
-      segments.isEmpty() -> CreateSurveyRoute(organizationId)
-      step != null && RouteSegments.wizardStep(step) != null ->
-        CreateSurveyRoute(organizationId, step)
+      segments.isEmpty() -> CreateSurveyRoute()
+      step != null && RouteSegments.wizardStep(step) != null -> CreateSurveyRoute(step)
       else -> null
     }
   }
 
-  /** `/organizations/...`, without the `organizations` segment. */
-  private fun organizationRoute(segments: List<String>): WebRoute? {
-    val organizationId = segments.firstOrNull() ?: return OrganizationsRoute
-    val rest = segments.drop(1)
-    val tab = rest.singleOrNull()
-    return when {
-      rest.size >= 2 && rest[0] == SURVEYS && rest[1] == NEW ->
-        createSurveyRoute(organizationId, rest.drop(2))
-      rest.size > 1 -> null
-      organizationId == Organization.ALL_USERS_ID -> adminRoute(tab)
-      tab != null && RouteSegments.organizationTab(tab) == null -> null
-      else -> OrganizationRoute(organizationId, tab)
-    }
-  }
-
-  private fun adminRoute(tab: String?): WebRoute? =
-    if (tab == null || RouteSegments.organizationTab(tab) != null) AdminRoute(tab) else null
-
   /** The page named by a hash of an earlier version of the console, or `null`. */
   private fun legacyRoute(fragment: String): WebRoute? {
     val page = fragment.substringBefore('/')
-    val id = fragment.substringAfter('/', missingDelimiterValue = "").ifBlank { null }
     return when (page) {
       SURVEYS,
       DASHBOARD,
@@ -148,21 +115,12 @@ object WebUrls {
       "survey-editor",
       "form-editor" -> SurveysRoute
       "create-survey" -> CreateSurveyRoute()
-      ORGANIZATIONS -> OrganizationsRoute
-      "organization" ->
-        when (id) {
-          null -> OrganizationsRoute
-          Organization.ALL_USERS_ID -> AdminRoute()
-          else -> OrganizationRoute(id)
-        }
-      ADMIN -> AdminRoute()
       else -> null
     }
   }
 
   /**
-   * Parses a survey (`join/<surveyId>/<token>`) or organization
-   * (`org-join/<organizationId>/<token>`) invitation from a URL [fragment] (without `#`), or
+   * Parses a survey (`join/<surveyId>/<token>`) invitation from a URL [fragment] (without `#`), or
    * returns `null` if it isn't one.
    */
   private fun inviteFromHash(fragment: String): InviteDeepLink? {
@@ -170,7 +128,6 @@ object WebUrls {
     val kind =
       when (parts.first()) {
         "join" -> InviteDeepLink.Kind.SURVEY
-        "org-join" -> InviteDeepLink.Kind.ORGANIZATION
         else -> null
       }
     val targetId = parts.getOrNull(1)?.trim().orEmpty()

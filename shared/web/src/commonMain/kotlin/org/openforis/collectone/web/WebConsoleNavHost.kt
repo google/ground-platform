@@ -42,22 +42,16 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.session.collectActiveSurveyAccess
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.destinations.CreateSurveyWizardDestination
-import org.openforis.collectone.web.destinations.OrganizationDestination
-import org.openforis.collectone.web.destinations.OrganizationsDestination
 import org.openforis.collectone.web.destinations.SurveyEditorDestination
 import org.openforis.collectone.web.destinations.WebDashboardDestination
 import org.openforis.collectone.web.destinations.WebSignInDestination
 import org.openforis.collectone.web.destinations.WebSurveysDestination
 import org.openforis.collectone.web.destinations.WebTermsOfServiceDestination
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.navigation.AdminRoute
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
-import org.openforis.collectone.web.navigation.OrganizationRoute
-import org.openforis.collectone.web.navigation.OrganizationsRoute
 import org.openforis.collectone.web.navigation.RouteDecision
 import org.openforis.collectone.web.navigation.RouteSegments
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
@@ -68,8 +62,6 @@ import org.openforis.collectone.web.navigation.WebRoute
 import org.openforis.collectone.web.navigation.WebRouteAccess
 import org.openforis.collectone.web.navigation.WebRouteGuard
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.organization.OrganizationTab
-import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.web.ui.sessionViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
@@ -101,7 +93,6 @@ internal fun WebConsoleNavHost(
     popExitTransition = { ExitTransition.None },
   ) {
     surveyDestinations(web, navigator, onSignOut)
-    organizationDestinations(web, navigator, onSignOut)
   }
 }
 
@@ -136,59 +127,6 @@ private fun NavGraphBuilder.surveyDestinations(
     ConsolePage(web, navigator, route) {
       SyncWizardWithRoute(navigator, route)
       CreateSurveyWizardDestination(web = web, navigation = navigator, onSignOut = onSignOut)
-    }
-  }
-}
-
-/** The organizations list, an organization's page, and the admin panel. */
-private fun NavGraphBuilder.organizationDestinations(
-  web: WebAppState,
-  navigator: WebNavigator,
-  onSignOut: () -> Unit,
-) {
-  composable<OrganizationsRoute> {
-    ConsolePage(web, navigator, OrganizationsRoute) {
-      OrganizationsDestination(web = web, navigation = navigator, onSignOut = onSignOut)
-    }
-  }
-  composable<OrganizationRoute> { entry ->
-    val route = navigator.routeOf<OrganizationRoute>(entry)
-    ConsolePage(web, navigator, route) {
-      val organization = sessionViewModel<OrganizationViewModel>()
-      LaunchedEffect(route.organizationId) {
-        if (organization.uiState.value.openOrganizationId != route.organizationId) {
-          organization.openOrganization(route.organizationId)
-        }
-      }
-      OrganizationDestination(
-        web = web,
-        navigation = navigator,
-        onSignOut = onSignOut,
-        initialTab = route.tab?.let(RouteSegments::organizationTab),
-        onTabChange = { tab ->
-          navigator.update(route.copy(tab = RouteSegments.of(tab, OrganizationTab.DETAILS)))
-        },
-      )
-    }
-  }
-  composable<AdminRoute> { entry ->
-    val route = navigator.routeOf<AdminRoute>(entry)
-    ConsolePage(web, navigator, route) {
-      val organization = sessionViewModel<OrganizationViewModel>()
-      LaunchedEffect(Unit) {
-        if (organization.uiState.value.openOrganizationId != Organization.ALL_USERS_ID) {
-          organization.openAdminPanel()
-        }
-      }
-      OrganizationDestination(
-        web = web,
-        navigation = navigator,
-        onSignOut = onSignOut,
-        initialTab = route.tab?.let(RouteSegments::organizationTab),
-        onTabChange = { tab ->
-          navigator.update(route.copy(tab = RouteSegments.of(tab, OrganizationTab.MEMBERS)))
-        },
-      )
     }
   }
 }
@@ -252,19 +190,13 @@ private fun ConsolePage(
 @Composable
 private fun rememberWebRouteAccess(web: WebAppState): WebRouteAccess {
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
-  val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
   val appData by web.dataHolder.appData.collectAsState()
   val access = collectActiveSurveyAccess(web.viewModels, web.dataHolder.appData)
   return WebRouteAccess(
     hasCompletedInitialSync = hasCompletedInitialSync,
     surveyIds = appData.surveys.mapTo(mutableSetOf()) { it.id },
     activeSurveyId = appData.activeSurveyId,
-    canManageActiveSurvey = access.canManageSurvey(organizationUiState.isPlatformAdmin),
-    isPlatformAdmin = organizationUiState.isPlatformAdmin,
-    canOpenOrganization =
-      organizationUiState.organizations.associate { organization ->
-        organization.id to (organization.isListed || organizationUiState.isMemberOf(organization))
-      },
+    canManageActiveSurvey = access.canManageSurvey(access.isPlatformAdmin),
   )
 }
 
@@ -319,7 +251,7 @@ private fun SyncWizardWithRoute(navigator: WebNavigator, route: CreateSurveyRout
   val wizard = sessionCreateSurveyWizardViewModel()
   val currentRoute by rememberUpdatedState(route)
   LaunchedEffect(Unit) {
-    wizard.startWizard(route.organizationId, personal = route.personal)
+    wizard.startWizard()
     wizard.uiState
       .map { it.progress.currentStep }
       .distinctUntilChanged()

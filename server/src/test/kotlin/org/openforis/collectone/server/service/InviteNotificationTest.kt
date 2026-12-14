@@ -18,13 +18,7 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.MembershipStatus
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -34,21 +28,15 @@ import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
-import org.openforis.collectone.server.messaging.OrganizationInviteNotification
 import org.openforis.collectone.server.messaging.SurveyInviteNotification
 
 class InviteNotificationTest {
 
   private class RecordingInviteNotifier : InviteNotifier {
     val surveyInvites = mutableListOf<SurveyInviteNotification>()
-    val organizationInvites = mutableListOf<OrganizationInviteNotification>()
 
     override fun notifySurveyInvites(invites: List<SurveyInviteNotification>) {
       surveyInvites += invites
-    }
-
-    override fun notifyOrganizationInvites(invites: List<OrganizationInviteNotification>) {
-      organizationInvites += invites
     }
   }
 
@@ -126,75 +114,6 @@ class InviteNotificationTest {
       backend.mutateInviteSurvey(clientSeq = 3L, aclUpsert = pendingCollectorAcl("tok-rotated"))
       assertEquals(2, notifier.surveyInvites.size)
       assertEquals("tok-rotated", notifier.surveyInvites.last().inviteToken)
-    }
-  }
-
-  @Test
-  fun mutateOrganization_notifiesOnlyNewlyAddedOrRotatedPendingMemberInvites() = runTest {
-    val store = InMemoryDataStore(UserDataSeed())
-    val notifier = RecordingInviteNotifier()
-    val backend = CollectOneBackend(store = store, inviteNotifier = notifier)
-    val caller =
-      Caller(
-        userId = "uid-admin",
-        email = "admin@example.org",
-        emailVerified = true,
-        displayName = "Org Admin",
-        isAdmin = true,
-      )
-
-    withContext(CallerElement(caller)) {
-      backend.registerCaller(caller)
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = "org-1",
-          mutations =
-            listOf(
-              OrganizationMutation(
-                client_id = "c1",
-                client_seq = 1L,
-                upsert =
-                  Organization(
-                    organization_id = "org-1",
-                    name = "Earth Engine Partners",
-                    members =
-                      listOf(
-                        OrganizationMember(
-                          email = "partner@example.org",
-                          role = OrganizationRole.MANAGER,
-                          status = MembershipStatus.INVITED,
-                          invite_token = "org-tok-1",
-                        )
-                      ),
-                  ),
-              )
-            ),
-        )
-      )
-      assertEquals(1, notifier.organizationInvites.size)
-      val invite = notifier.organizationInvites.single()
-      assertEquals("org-1", invite.organizationId)
-      assertEquals("Earth Engine Partners", invite.organizationName)
-      assertEquals("partner@example.org", invite.recipientEmail)
-      assertEquals(OrganizationRole.MANAGER, invite.role)
-      assertEquals("org-tok-1", invite.inviteToken)
-      assertEquals("admin@example.org", invite.inviterEmail)
-
-      // Unrelated organization description update does not resend the invite.
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = "org-1",
-          mutations =
-            listOf(
-              OrganizationMutation(
-                client_id = "c1",
-                client_seq = 2L,
-                upsert = Organization(description = "Updated description"),
-              )
-            ),
-        )
-      )
-      assertEquals(1, notifier.organizationInvites.size)
     }
   }
 }

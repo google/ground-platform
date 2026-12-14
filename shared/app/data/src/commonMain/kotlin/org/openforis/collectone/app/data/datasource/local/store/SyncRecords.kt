@@ -18,7 +18,6 @@ package org.openforis.collectone.app.data.datasource.local.store
 import com.squareup.wire.Instant
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.proto.data.DataMutation
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
@@ -46,12 +45,6 @@ sealed interface MutationTarget {
     override val scope: String
       get() = "surveys/$surveyId/data"
   }
-
-  /** `MutateOrganization` for [organizationId]. */
-  data class Organization(val organizationId: String) : MutationTarget {
-    override val scope: String
-      get() = "organizations/$organizationId"
-  }
 }
 
 /**
@@ -62,8 +55,6 @@ sealed interface MutationPayload {
   data class Survey(val mutation: SurveyMutation) : MutationPayload
 
   data class Data(val mutation: DataMutation) : MutationPayload
-
-  data class Organization(val mutation: OrganizationMutation) : MutationPayload
 }
 
 /** Lifecycle of a [PendingMutation] in the outbox. */
@@ -152,9 +143,7 @@ data class SurveyBase(
  * An empty token means the scope hasn't been synced, so its next sync is a full sync.
  */
 data class SyncTokens(
-  /** `ListOrganizations`. */
-  val organizations: String = "",
-  /** `ListSurveyOverviews` for every organization. */
+  /** `ListSurveyOverviews`. */
   val surveys: String = "",
   /** `ListEntities`, keyed by survey ID. */
   val entitiesBySurvey: Map<String, String> = emptyMap(),

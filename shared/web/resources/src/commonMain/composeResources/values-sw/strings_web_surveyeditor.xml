@@ -163,15 +163,9 @@
   <string name="surveyeditor_details_people">Watu</string>
   <string name="surveyeditor_details_survey_status">Hali ya utafiti</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">Shirika</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">Hakuna (utafiti binafsi)</string>
-  <string name="surveyeditor_details_organization_hint">Ukipenda, endesha utafiti huu kwa niaba ya shirika ambalo wewe ni mwanachama wake. Utabaki kuwa mmiliki. Wasimamizi wa shirika wanaweza pia kuhariri utafiti, kudhibiti kushiriki na kuhamisha data, na wanachama wake wanaweza kuuona utafiti katika orodha yao.</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">Shirika lisilojulikana (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">Shirika hili halipo tena. Chagua lingine au ufanye utafiti kuwa binafsi.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">Ondoa</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

@@ -20,7 +20,6 @@ import org.openforis.collectone.app.client.storage.SqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.db.LocalDatabase
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.userdata.ClientSyncState
 import org.openforis.collectone.proto.userdata.PendingMutationRecord
 import org.openforis.collectone.proto.userdata.SurveyBaseRecord
@@ -53,11 +52,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
           .selectSubmissionBases()
           .awaitAsList()
           .map(SubmissionRecord.ADAPTER::decode),
-      organization_bases =
-        db.serverBaseQueries
-          .selectOrganizationBases()
-          .awaitAsList()
-          .map(OrganizationProto.ADAPTER::decode),
       client_id = state?.client_id.orEmpty(),
       next_client_seq = state?.next_client_seq ?: 0L,
       sync_tokens = state?.sync_tokens?.let(SyncTokensRecord.ADAPTER::decode),
@@ -83,7 +77,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
       state.submission_bases.forEach {
         putSubmissionBase(db, SurveyRecordKey(it.survey_id, it.submission_id), it)
       }
-      state.organization_bases.forEach { putOrganizationBase(db, it.organization_id, it) }
       putSyncState(
         db,
         clientId = state.client_id,
@@ -114,7 +107,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
         }
         change.entityBases.forEach { (key, record) -> putEntityBase(db, key, record) }
         change.submissionBases.forEach { (key, record) -> putSubmissionBase(db, key, record) }
-        change.organizationBases.forEach { (id, record) -> putOrganizationBase(db, id, record) }
         change.syncState?.let { state ->
           putSyncState(
             db,
@@ -177,21 +169,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
         key.surveyId,
         key.recordId,
         SubmissionRecord.ADAPTER.encode(record),
-      )
-    }
-  }
-
-  private suspend fun putOrganizationBase(
-    db: LocalDatabase,
-    organizationId: String,
-    record: OrganizationProto?,
-  ) {
-    if (record == null) {
-      db.serverBaseQueries.deleteOrganizationBase(organizationId)
-    } else {
-      db.serverBaseQueries.upsertOrganizationBase(
-        organizationId,
-        OrganizationProto.ADAPTER.encode(record),
       )
     }
   }

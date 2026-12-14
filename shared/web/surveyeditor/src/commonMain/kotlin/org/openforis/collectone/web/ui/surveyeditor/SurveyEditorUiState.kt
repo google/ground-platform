@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetIssue
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -111,11 +110,9 @@ data class SurveyEditorUiState(
       }
     }
 
-  /**
-   * Problems in the sharing settings (e.g. an organization-only policy without an organization).
-   */
+  /** Problems in the sharing settings. */
   val sharingIssues: List<DomainMessage>
-    get() = SurveyAccess.issues(sharing, details.organizationId)
+    get() = emptyList()
 
   /**
    * Number of validation issues across survey details, sharing, and all Forms, Map layers, and Data
@@ -209,12 +206,6 @@ data class SurveyEditorUiState(
     saveTo.mode == SaveToMode.UPDATE && saveTo.targetDatasetId == dataset.id
   }
 
-  // --- Organizations ---
-
-  fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
-    context.organizations.firstOrNull { it.id == id }
-  }
-
   companion object {
     /** Default width of the Survey editor's left-hand navigation panel, in dp. */
     const val DEFAULT_SIDE_PANEL_WIDTH_DP = 280f
@@ -248,10 +239,8 @@ data class SurveyEditorSurveyState(
   val submissionCountByDatasetId: Map<String, Int> = emptyMap(),
 )
 
-/** What the editor offers around the survey: organizations and languages. */
+/** What the editor offers around the survey: languages. */
 data class SurveyEditorContextState(
-  /** All organizations, for the survey's organization picker and header. */
-  val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
   /** The survey's default and supported languages for Form editors. */
   val languages: FormLanguageContext = FormLanguageContext(),

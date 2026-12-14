@@ -18,12 +18,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
@@ -45,8 +43,7 @@ class DashboardViewModelTest {
     assertTrue(f.surveysState.hasOpenableActiveSurvey)
     assertTrue(f.uiState.survey.entities.isNotEmpty())
     assertTrue(f.uiState.entityDatasetLayers.isNotEmpty())
-    assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, f.surveysState.signedInUserEmail)
-    assertTrue(f.surveysState.signedInUserOrganizations.isNotEmpty())
+    assertEquals("maya.lin@collect-one.example.org", f.surveysState.signedInUserEmail)
     assertEquals(9, f.uploadsState.allMutationsSorted.size)
     assertEquals(4, f.uploadsState.outboxMutationCount)
     assertEquals(5, f.uploadsState.uploadedMutations.size)
@@ -216,35 +213,30 @@ class DashboardViewModelTest {
   }
 
   @Test
-  fun createSurvey_addsAnOwnedSurveyInTheOrganization_opensIt_andNotifies() = runTest {
+  fun createSurvey_addsAnOwnedSurvey_opensIt_andNotifies() = runTest {
     val f = DashboardFixture()
     f.surveys.events.test {
       val before = f.surveysState.surveys.size
-      val kfs =
-        assertNotNull(f.surveysState.organization(SampleOrganizationsData.KENYA_FOREST_SERVICE))
 
-      val id = f.surveys.createSurvey("Mangrove Nursery Audit", kfs.id)
+      val id = f.surveys.createSurvey("Mangrove Nursery Audit")
       assertEquals(before + 1, f.surveysState.surveys.size)
       val created = f.surveysState.surveys.last()
       assertEquals(id, created.id)
       assertEquals("Mangrove Nursery Audit", created.title)
-      assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, created.ownerEmail)
-      assertEquals(kfs.id, created.organizationId)
+      assertEquals("maya.lin@collect-one.example.org", created.ownerEmail)
       assertEquals(id, f.surveysState.activeSurveyId)
       val draft = runNow { f.surveyEditorRepository.getDraft(id) }
-      assertEquals(kfs.id, draft.details.organizationId)
-      assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, draft.sharing.ownerEmail)
+      assertEquals("maya.lin@collect-one.example.org", draft.sharing.ownerEmail)
       assertEquals(DashboardEvent.SurveyActivated(id), awaitItem())
       assertEquals(DashboardEvent.Notice("Created survey \"Mangrove Nursery Audit\"."), awaitItem())
 
       // A second survey with the same title gets its own random ID.
       assertNotEquals(id, f.surveys.createSurvey("Mangrove Nursery Audit"))
-      val personal = f.surveys.createSurvey("   ")
+      val untitled = f.surveys.createSurvey("   ")
       assertEquals(
         CreateSurveyUseCase.DEFAULT_TITLE,
-        f.surveysState.surveys.first { it.id == personal }.title,
+        f.surveysState.surveys.first { it.id == untitled }.title,
       )
-      assertNull(f.surveysState.surveys.first { it.id == personal }.organizationId)
       cancelAndIgnoreRemainingEvents()
     }
   }

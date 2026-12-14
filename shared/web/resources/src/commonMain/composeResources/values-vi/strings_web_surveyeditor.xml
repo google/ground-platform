@@ -160,15 +160,9 @@
   <string name="surveyeditor_details_people">Mọi người</string>
   <string name="surveyeditor_details_survey_status">Trạng thái khảo sát</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">Tổ chức</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">Không có (khảo sát cá nhân)</string>
-  <string name="surveyeditor_details_organization_hint">Bạn có thể tùy chọn chạy khảo sát này thay mặt cho một tổ chức mà bạn là thành viên. Bạn vẫn là chủ sở hữu. Người quản lý của tổ chức cũng có thể chỉnh sửa khảo sát, quản lý việc chia sẻ và xuất dữ liệu, và các thành viên của tổ chức có thể tìm thấy khảo sát trong danh sách của họ.</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">Tổ chức không xác định (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">Tổ chức này không còn tồn tại. Hãy chọn tổ chức khác hoặc chuyển khảo sát thành khảo sát cá nhân.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">Đóng lại</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

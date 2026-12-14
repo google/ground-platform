@@ -23,9 +23,6 @@ import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
-import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.OrganizationType
 import org.openforis.collectone.proto.survey.PeerDataVisibility
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
@@ -115,8 +112,7 @@ object OutboxCoalescer {
   private fun withoutKeys(mutation: PendingMutation, newKeys: Set<String>): PendingMutation? {
     fun superseded(key: String) = newKeys.any { supersedes(it, key) }
     return when (val payload = mutation.payload) {
-      is MutationPayload.Survey,
-      is MutationPayload.Organization -> {
+      is MutationPayload.Survey -> {
         val keys = fieldKeys(payload)
         if (keys.isNotEmpty() && keys.all(::superseded)) null else mutation
       }
@@ -158,8 +154,6 @@ object OutboxCoalescer {
     when (payload) {
       is MutationPayload.Survey ->
         if (isWholeRecord(payload)) emptySet() else surveyKeys(payload.mutation)
-      is MutationPayload.Organization ->
-        if (isWholeRecord(payload)) emptySet() else organizationKeys(payload.mutation)
       is MutationPayload.Data ->
         if (isWholeRecord(payload)) emptySet() else dataKeys(payload.mutation)
     }
@@ -185,7 +179,6 @@ object OutboxCoalescer {
   ) {
     if (s.title.isNotEmpty()) keys += "title"
     if (s.description.isNotEmpty()) keys += "description"
-    if (s.organization_id.isNotEmpty()) keys += "organization_id"
     if (s.owner_id.isNotEmpty()) keys += "owner_id"
     if (s.default_language.isNotEmpty()) keys += "default_language"
     if (s.state != SurveyState.SURVEY_STATE_UNSPECIFIED) keys += "state"
@@ -246,29 +239,6 @@ object OutboxCoalescer {
     return hasPolicy || hasConsentOrOwner
   }
 
-  private fun organizationKeys(m: OrganizationMutation): Set<String> {
-    val keys = mutableSetOf<String>()
-    for (o in listOfNotNull(m.delete, m.upsert)) {
-      if (o.name.isNotEmpty()) keys += "name"
-      if (o.description.isNotEmpty()) keys += "description"
-      if (o.website_url.isNotEmpty()) keys += "website_url"
-      if (o.logo_url.isNotEmpty()) keys += "logo_url"
-      if (o.country_code.isNotEmpty()) keys += "country_code"
-      if (o.listed) keys += "listed"
-      if (o.organization_type != OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED) {
-        keys += "organization_type"
-      }
-      if (
-        o.organization_creation_policy !=
-          OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
-      ) {
-        keys += "organization_creation_policy"
-      }
-      for (mem in o.members) keys += "members/${MutationKeys.memberKey(mem)}"
-    }
-    return keys
-  }
-
   private fun dataKeys(m: DataMutation): Set<String> {
     val keys = mutableSetOf<String>()
     val em = m.entity_mutation
@@ -299,10 +269,6 @@ object OutboxCoalescer {
           payload.mutation.delete == null) ||
           (payload.mutation.acl_upsert?.survey_id?.isNotEmpty() == true &&
             payload.mutation.acl_delete == null)
-      is MutationPayload.Organization ->
-        payload.mutation.delete == null &&
-          payload.mutation.upsert?.organization_id?.isNotEmpty() == true &&
-          payload.mutation.upsert?.is_deleted != true
       is MutationPayload.Data -> isDataUpsert(payload)
     }
 
@@ -312,9 +278,6 @@ object OutboxCoalescer {
         payload.mutation.upsert?.survey_id?.isNotEmpty() == true ||
           payload.mutation.acl_upsert?.let { it.survey_id.isNotEmpty() && it.entries.isEmpty() } ==
             true
-      is MutationPayload.Organization ->
-        payload.mutation.upsert?.organization_id?.isNotEmpty() == true ||
-          payload.mutation.upsert?.is_deleted == true
       is MutationPayload.Data -> isDataUpsert(payload) || isDataDelete(payload)
     }
 

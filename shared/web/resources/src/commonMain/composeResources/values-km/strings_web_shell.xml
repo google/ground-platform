@@ -28,14 +28,10 @@
   <string name="web_not_saved">មិនទាន់បានរក្សាទុក</string>
   <string name="web_create_survey">បង្កើតការស្ទង់មតិ</string>
   <!-- Create survey dialog title; %1$s is the organization name. -->
-  <string name="web_create_survey_in_organization">បង្កើតការស្ទង់មតិក្នុង %1$s</string>
   <string name="web_survey_title_label">ចំណងជើងការស្ទង់មតិ</string>
-  <string name="web_organization">ស្ថាប័ន</string>
   <!-- Organization picker option for a survey that belongs to no organization. -->
-  <string name="web_no_organization_personal">គ្មាន (ការស្ទង់មតិផ្ទាល់ខ្លួន)</string>
   <string name="web_personal_survey_access_hint">មានតែមនុស្សដែលអ្នកចែករំលែកជាមួយប៉ុណ្ណោះ ដែលអាចបើកការស្ទង់មតិផ្ទាល់ខ្លួនបាន។</string>
   <!-- %1$s is the organization name. -->
-  <string name="web_organization_survey_access_hint">អ្នកនៅតែជាម្ចាស់។ អ្នកគ្រប់គ្រងនៃ %1$s ក៏អាចកែសម្រួលការស្ទង់មតិនេះ គ្រប់គ្រងការចែករំលែក និងនាំចេញទិន្នន័យបានផងដែរ។</string>
   <string name="web_create">បង្កើត</string>
   <string name="web_cancel">បោះបង់</string>
   <string name="web_back">ថយក្រោយ</string>
@@ -80,25 +76,20 @@
   <!-- Survey card chip: the signed-in user owns the survey. -->
   <string name="web_survey_access_owner">ម្ចាស់</string>
   <!-- Survey card chip: the user manages the survey's organization. -->
-  <string name="web_survey_access_organization_manager">អ្នកគ្រប់គ្រងស្ថាប័ន</string>
   <!-- Survey card chip: the user is a member of the survey's organization. -->
-  <string name="web_survey_access_organization_member">សមាជិកស្ថាប័ន</string>
   <!-- Survey card chip: the survey was shared with the user. -->
   <string name="web_survey_access_shared">បានចែករំលែកជាមួយអ្នក</string>
   <!-- Heading of the group of surveys that belong to no organization. -->
   <string name="web_personal_surveys">ការស្ទង់មតិផ្ទាល់ខ្លួន</string>
   <string name="web_surveys">ការស្ទង់មតិ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_surveys_header_summary">%1$s · %2$s</string>
   <string name="web_search_surveys_placeholder">ស្វែងរកការស្ទង់មតិតាមឈ្មោះ ទីតាំង ឬស្ថាប័ន</string>
   <string name="web_clear_search">សម្អាតការស្វែងរក</string>
   <string name="web_search_surveys">ស្វែងរកការស្ទង់មតិ</string>
   <string name="web_no_surveys_match_search">គ្មានការស្ទង់មតិត្រូវនឹងការស្វែងរករបស់អ្នកទេ។</string>
   <string name="web_no_surveys_yet">មិនទាន់មានការស្ទង់មតិទេ។ បង្កើតមួយ ដើម្បីចាប់ផ្តើម។</string>
   <!-- Badge next to an organization heading: the signed-in user is a manager of it. -->
-  <string name="web_organization_role_you_manage">អ្នកគ្រប់គ្រង</string>
   <!-- Badge next to an organization heading: the signed-in user is a member of it. -->
-  <string name="web_organization_role_member">សមាជិក</string>
   <string name="web_no_description_yet">មិនទាន់មានការពិពណ៌នាទេ។</string>
   <string name="web_public_data">ទិន្នន័យសាធារណៈ</string>
   <string name="web_private_submissions">ការដាក់ស្នើឯកជន</string>
@@ -135,9 +126,6 @@
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
   <plurals name="web_survey_count">
     <item quantity="other">%1$d ការស្ទង់មតិ</item>
-  </plurals>
-  <plurals name="web_organization_count">
-    <item quantity="other">%1$d ស្ថាប័ន</item>
   </plurals>
   <!-- Survey card: number of locations (map features) in the survey. -->
   <plurals name="web_survey_location_count">

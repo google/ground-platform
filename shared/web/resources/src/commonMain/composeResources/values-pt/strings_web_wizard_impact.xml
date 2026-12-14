@@ -73,10 +73,7 @@
   <string name="wizard_description_label">Descrição (opcional)</string>
   <string name="wizard_description_placeholder">Descreva as metas e as instruções para os coletores de dados.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">Organização</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">Nenhuma (pesquisa pessoal)</string>
-  <string name="wizard_organization_supporting">Realizar uma pesquisa em nome de uma organização libera os pacotes de finalidade, conceitos do dicionário, modelos de formulário e imagens personalizadas do mapa base compartilhados por ela.</string>
   <string name="wizard_start_method_title">Como você quer começar?</string>
   <string name="wizard_start_from_scratch">Criar uma nova pesquisa</string>
   <string name="wizard_start_from_scratch_description">Configure camadas do mapa e formulários passo a passo ou a partir de pacotes de finalidade.</string>

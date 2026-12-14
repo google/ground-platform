@@ -21,14 +21,10 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 
-/**
- * [downloadSurveySections] groups Download survey's list by organization name, in case-insensitive
- * order, with the surveys of no known organization last.
- */
+/** [downloadSurveySections] groups Download survey's list, sorting closed surveys last. */
 class DownloadSurveySectionsTest {
   private fun survey(
     id: String,
-    organizationId: String? = null,
     state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   ) =
     SurveyPreviewItem(
@@ -38,7 +34,6 @@ class DownloadSurveySectionsTest {
       location = "",
       isDownloaded = false,
       entityCount = 0,
-      organizationId = organizationId,
       state = state,
     )
 
@@ -47,93 +42,26 @@ class DownloadSurveySectionsTest {
   }
 
   @Test
-  fun organizations_sortCaseInsensitively_andPublicComesLast() {
-    val sections =
-      downloadSurveySections(
-        surveys =
-          listOf(
-            survey("public-1"),
-            survey("zeta-1", "z"),
-            survey("acme-1", "a"),
-            survey("zeta-2", "z"),
-          ),
-        organizationNames = mapOf("z" to "Zeta Trust", "a" to "acme"),
-        publicSectionTitle = "Public",
-      )
-
-    assertEquals(
-      listOf(
-        "acme" to listOf("acme-1"),
-        "Zeta Trust" to listOf("zeta-1", "zeta-2"),
-        "Public" to listOf("public-1"),
-      ),
-      sections.ids(),
-    )
-  }
-
-  @Test
-  fun surveyOfAnUnknownOrganization_goesToThePublicSection() {
-    val sections =
-      downloadSurveySections(
-        surveys = listOf(survey("s1", "not-a-member"), survey("s2", "a")),
-        organizationNames = mapOf("a" to "Acme"),
-        publicSectionTitle = "Public",
-      )
-
-    assertEquals(listOf("Acme" to listOf("s2"), "Public" to listOf("s1")), sections.ids())
-  }
-
-  @Test
-  fun noPublicSurveys_leavesOutThePublicSection() {
-    val sections =
-      downloadSurveySections(
-        surveys = listOf(survey("s1", "a")),
-        organizationNames = mapOf("a" to "Acme"),
-        publicSectionTitle = "Public",
-      )
-
-    assertEquals(listOf("Acme" to listOf("s1")), sections.ids())
-  }
-
-  @Test
-  fun organizationsWithTheSameName_shareOneSection() {
-    val sections =
-      downloadSurveySections(
-        surveys = listOf(survey("s1", "a"), survey("s2", "b")),
-        organizationNames = mapOf("a" to "Forest Service", "b" to "Forest Service"),
-        publicSectionTitle = "Public",
-      )
-
-    assertEquals(listOf("Forest Service" to listOf("s1", "s2")), sections.ids())
-  }
-
-  @Test
   fun noSurveys_noSections() {
-    assertTrue(downloadSurveySections(emptyList(), mapOf("a" to "Acme"), "Public").isEmpty())
+    assertTrue(downloadSurveySections(emptyList(), "Surveys").isEmpty())
   }
 
   @Test
-  fun closedSurveys_sortToTheEndOfEachOrganizationAndPublicSection() {
+  fun closedSurveys_sortToTheEndOfTheSection() {
     val sections =
       downloadSurveySections(
         surveys =
           listOf(
-            survey("acme-closed-1", "a", SurveyLifecycleState.CLOSED),
-            survey("acme-open-1", "a", SurveyLifecycleState.PUBLISHED),
-            survey("acme-archived", "a", SurveyLifecycleState.ARCHIVED),
-            survey("acme-open-2", "a", SurveyLifecycleState.PUBLISHED),
-            survey("pub-closed", null, SurveyLifecycleState.CLOSED),
-            survey("pub-open", null, SurveyLifecycleState.PUBLISHED),
+            survey("closed-1", SurveyLifecycleState.CLOSED),
+            survey("open-1", SurveyLifecycleState.PUBLISHED),
+            survey("archived", SurveyLifecycleState.ARCHIVED),
+            survey("open-2", SurveyLifecycleState.PUBLISHED),
           ),
-        organizationNames = mapOf("a" to "Acme"),
-        publicSectionTitle = "Public",
+        publicSectionTitle = "Surveys",
       )
 
     assertEquals(
-      listOf(
-        "Acme" to listOf("acme-open-1", "acme-open-2", "acme-closed-1", "acme-archived"),
-        "Public" to listOf("pub-open", "pub-closed"),
-      ),
+      listOf("Surveys" to listOf("open-1", "open-2", "closed-1", "archived")),
       sections.ids(),
     )
   }

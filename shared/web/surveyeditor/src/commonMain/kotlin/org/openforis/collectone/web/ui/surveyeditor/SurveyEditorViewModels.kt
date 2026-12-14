@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -87,7 +86,6 @@ data class SurveyEditorViewModels(
     fun create(
       surveyRepository: SurveyRepository,
       surveyEditorRepository: SurveyEditorRepository,
-      organizationRepository: OrganizationRepository,
       authRepository: AuthRepository,
       inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
@@ -104,7 +102,6 @@ data class SurveyEditorViewModels(
           SurveyEditorViewModel(
             surveyRepository = surveyRepository,
             surveyEditorRepository = surveyEditorRepository,
-            organizationRepository = organizationRepository,
             authRepository = authRepository,
             draftEditing = draftEditing,
             dispatcher = dispatcher,
@@ -117,7 +114,6 @@ data class SurveyEditorViewModels(
         details =
           SurveyDetailsViewModel(
             draftEditing = draftEditing,
-            organizationRepository = organizationRepository,
             authRepository = authRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
@@ -126,7 +122,6 @@ data class SurveyEditorViewModels(
         sharing =
           SurveySharingViewModel(
             draftEditing = draftEditing,
-            organizationRepository = organizationRepository,
             authRepository = authRepository,
             surveyEditorRepository = surveyEditorRepository,
             inviteCollaboratorUseCase = inviteCollaboratorUseCase,

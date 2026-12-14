@@ -24,9 +24,7 @@ import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyOverview
 
@@ -80,11 +78,6 @@ internal class SyncPageFetcher(private val grpcClient: CollectOneGrpcClient) {
   }
 
   // Page fetchers: one `List*` call each, in query mode when `syncToken` is empty.
-
-  suspend fun organizationsPage(syncToken: String, pageToken: String) =
-    grpcClient
-      .listOrganizations(ListOrganizationsRequest(sync_token = syncToken, page_token = pageToken))
-      .let { ListPage<Organization>(it.organizations, it.next_page_token, it.next_sync_token) }
 
   suspend fun overviewsPage(syncToken: String, pageToken: String) =
     grpcClient

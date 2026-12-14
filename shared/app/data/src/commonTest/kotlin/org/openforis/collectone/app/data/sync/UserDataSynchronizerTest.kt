@@ -56,7 +56,6 @@ class UserDataSynchronizerTest {
     GrpcSyncDataSource(
       CollectOneGrpcClient(
         surveyService = service,
-        organizationService = service,
         dataService = service,
       )
     )

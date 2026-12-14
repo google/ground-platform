@@ -19,23 +19,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.ui.organization.OrganizationTab
 
 class RouteSegmentsTest {
-
-  @Test
-  fun everyOrganizationTab_roundTrips_andTheDefaultHasNoSegment() {
-    for (tab in OrganizationTab.entries) {
-      val segment = RouteSegments.of(tab, defaultTab = OrganizationTab.DETAILS)
-      if (tab == OrganizationTab.DETAILS) {
-        assertNull(segment)
-      } else {
-        assertEquals(tab, RouteSegments.organizationTab(checkNotNull(segment)))
-      }
-    }
-    assertEquals("details", RouteSegments.of(OrganizationTab.DETAILS, OrganizationTab.MEMBERS))
-    assertNull(RouteSegments.organizationTab("history"))
-  }
 
   @Test
   fun everyWizardStep_roundTrips_andTheFirstHasNoSegment() {

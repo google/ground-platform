@@ -18,10 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.MembershipStatus
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.PeerDataVisibility
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
@@ -31,9 +27,7 @@ import org.openforis.collectone.proto.survey.SurveyDef
 class AccessControlTest {
 
   private val owner = AccessCaller(userId = "uid-owner", email = "owner@example.org")
-  private val manager = AccessCaller(userId = "uid-mgr", email = "manager@example.org")
-  private val member = AccessCaller(userId = "uid-mem", email = "member@example.org")
-  private val requester = AccessCaller(userId = "uid-req", email = "requester@example.org")
+  private val organizer = AccessCaller(userId = "uid-org", email = "organizer@example.org")
   private val collector = AccessCaller(userId = "uid-col", email = "collector@example.org")
   private val viewer = AccessCaller(userId = "uid-view", email = "viewer@example.org")
   private val invitee = AccessCaller(userId = "uid-inv", email = "invitee@example.org")
@@ -41,40 +35,7 @@ class AccessControlTest {
   private val admin =
     AccessCaller(userId = "uid-admin", email = "admin@example.org", isAdmin = true)
 
-  private val organization =
-    Organization(
-      organization_id = "org-1",
-      name = "Test Org",
-      listed = true,
-      members =
-        listOf(
-          OrganizationMember(
-            user_id = manager.userId,
-            email = manager.email,
-            role = OrganizationRole.MANAGER,
-            status = MembershipStatus.ACTIVE,
-          ),
-          OrganizationMember(
-            user_id = member.userId,
-            email = member.email,
-            role = OrganizationRole.MEMBER,
-            status = MembershipStatus.ACTIVE,
-          ),
-          OrganizationMember(
-            user_id = requester.userId,
-            email = requester.email,
-            role = OrganizationRole.MEMBER,
-            status = MembershipStatus.REQUESTED,
-          ),
-        ),
-    )
-
-  private val baseSurvey =
-    SurveyDef(
-      survey_id = "survey-1",
-      owner_id = owner.userId,
-      organization_id = organization.organization_id,
-    )
+  private val baseSurvey = SurveyDef(survey_id = "survey-1", owner_id = owner.userId)
 
   private val baseAcl =
     SurveyAcl(
@@ -83,6 +44,12 @@ class AccessControlTest {
       sharing_policy = SharingPolicy.RESTRICTED,
       entries =
         listOf(
+          AclEntry(
+            user_id = organizer.userId,
+            email = organizer.email,
+            role = Role.SURVEY_ORGANIZER,
+            invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+          ),
           AclEntry(
             user_id = collector.userId,
             email = collector.email,
@@ -191,17 +158,19 @@ class AccessControlTest {
 
   @Test
   fun surveyRole_surveyOwner_isOwner() {
-    assertEquals(
-      SurveyRole.OWNER,
-      AccessControl.surveyRole(baseSurvey, baseAcl, owner, organization),
-    )
+    assertEquals(SurveyRole.OWNER, AccessControl.surveyRole(baseSurvey, baseAcl, owner))
   }
 
   @Test
   fun surveyRole_admin_isOwner() {
+    assertEquals(SurveyRole.OWNER, AccessControl.surveyRole(baseSurvey, baseAcl, admin))
+  }
+
+  @Test
+  fun surveyRole_acceptedAclOrganizer_isSurveyOrganizer() {
     assertEquals(
-      SurveyRole.OWNER,
-      AccessControl.surveyRole(baseSurvey, baseAcl, admin, organization),
+      SurveyRole.SURVEY_ORGANIZER,
+      AccessControl.surveyRole(baseSurvey, baseAcl, organizer),
     )
   }
 
@@ -209,81 +178,25 @@ class AccessControlTest {
   fun surveyRole_acceptedAclCollector_isDataCollector() {
     assertEquals(
       SurveyRole.DATA_COLLECTOR,
-      AccessControl.surveyRole(baseSurvey, baseAcl, collector, organization),
+      AccessControl.surveyRole(baseSurvey, baseAcl, collector),
     )
   }
 
   @Test
   fun surveyRole_acceptedAclViewer_isViewer() {
-    assertEquals(
-      SurveyRole.VIEWER,
-      AccessControl.surveyRole(baseSurvey, baseAcl, viewer, organization),
-    )
+    assertEquals(SurveyRole.VIEWER, AccessControl.surveyRole(baseSurvey, baseAcl, viewer))
   }
 
   @Test
   fun surveyRole_pendingAclInvitee_isNone() {
     // A pending collaborator does not get access until accepted.
-    assertEquals(
-      SurveyRole.NONE,
-      AccessControl.surveyRole(baseSurvey, baseAcl, invitee, organization),
-    )
+    assertEquals(SurveyRole.NONE, AccessControl.surveyRole(baseSurvey, baseAcl, invitee))
   }
 
   @Test
-  fun surveyRole_organizationManager_isSurveyOrganizer() {
-    assertEquals(
-      SurveyRole.SURVEY_ORGANIZER,
-      AccessControl.surveyRole(baseSurvey, baseAcl, manager, organization),
-    )
+  fun surveyRole_restrictedPolicy_strangerIsNone() {
+    assertEquals(SurveyRole.NONE, AccessControl.surveyRole(baseSurvey, baseAcl, stranger))
   }
-
-  @Test
-  fun surveyRole_restrictedPolicy_activeOrganizationMemberIsNone() {
-    assertEquals(
-      SurveyRole.NONE,
-      AccessControl.surveyRole(baseSurvey, baseAcl, member, organization),
-    )
-  }
-
-  @Test
-  fun surveyRole_organizationPolicy_activeMemberGetsDefaultRole() {
-    assertEquals(
-      SurveyRole.DATA_COLLECTOR,
-      AccessControl.surveyRole(baseSurvey, orgAclDefaultCollector, member, organization),
-    )
-  }
-
-  @Test
-  fun surveyRole_organizationPolicy_requestedMemberIsNone() {
-    assertEquals(
-      SurveyRole.NONE,
-      AccessControl.surveyRole(baseSurvey, orgAclDefaultCollector, requester, organization),
-    )
-  }
-
-  @Test
-  fun surveyRole_organizationPolicy_nonMemberIsNone() {
-    assertEquals(
-      SurveyRole.NONE,
-      AccessControl.surveyRole(baseSurvey, orgAclDefaultCollector, stranger, organization),
-    )
-  }
-
-  @Test
-  fun surveyRole_organizationPolicyWithViewerDefault_activeMemberCanViewButNotCollect() {
-    val orgAclDefaultViewer =
-      baseAcl.copy(sharing_policy = SharingPolicy.ORGANIZATION, default_role = Role.VIEWER)
-
-    val viewerRole = AccessControl.surveyRole(baseSurvey, orgAclDefaultViewer, member, organization)
-
-    assertEquals(SurveyRole.VIEWER, viewerRole)
-    assertTrue(viewerRole.canView)
-    assertFalse(viewerRole.canCollectData)
-  }
-
-  private val orgAclDefaultCollector =
-    baseAcl.copy(sharing_policy = SharingPolicy.ORGANIZATION, default_role = Role.DATA_COLLECTOR)
 
   @Test
   fun surveyRole_linkOrPublicPolicyWithCollectorDefault_strangerIsDataCollector() {
@@ -293,7 +206,7 @@ class AccessControlTest {
 
       assertEquals(
         SurveyRole.DATA_COLLECTOR,
-        AccessControl.surveyRole(baseSurvey, linkAclCollector, stranger, organization = null),
+        AccessControl.surveyRole(baseSurvey, linkAclCollector, stranger),
         "policy $policy",
       )
     }
@@ -304,8 +217,7 @@ class AccessControlTest {
     for (policy in listOf(SharingPolicy.ANYONE_WITH_LINK, SharingPolicy.PUBLIC)) {
       val linkAclViewer = baseAcl.copy(sharing_policy = policy, default_role = Role.VIEWER)
 
-      val evaluatedRole =
-        AccessControl.surveyRole(baseSurvey, linkAclViewer, stranger, organization = null)
+      val evaluatedRole = AccessControl.surveyRole(baseSurvey, linkAclViewer, stranger)
 
       assertEquals(SurveyRole.VIEWER, evaluatedRole, "policy $policy")
       assertTrue(evaluatedRole.canView, "policy $policy")
@@ -315,74 +227,40 @@ class AccessControlTest {
 
   @Test
   fun surveyRole_highestRoleWins() {
-    // If a manager is also explicitly given DATA_COLLECTOR on the ACL, manager's SURVEY_ORGANIZER
-    // wins.
-    val managerAsCollectorAcl =
-      baseAcl.copy(
-        entries =
-          baseAcl.entries +
-            AclEntry(
-              user_id = manager.userId,
-              email = manager.email,
-              role = Role.DATA_COLLECTOR,
-              invitation_status = AclEntry.InvitationStatus.ACCEPTED,
-            )
-      )
+    // If an organizer also has a VIEWER link policy, SURVEY_ORGANIZER wins.
+    val publicViewerAcl =
+      baseAcl.copy(sharing_policy = SharingPolicy.PUBLIC, default_role = Role.VIEWER)
     assertEquals(
       SurveyRole.SURVEY_ORGANIZER,
-      AccessControl.surveyRole(baseSurvey, managerAsCollectorAcl, manager, organization),
+      AccessControl.surveyRole(baseSurvey, publicViewerAcl, organizer),
     )
   }
 
   @Test
   fun listsSurvey_owner_isListed() {
-    assertTrue(AccessControl.listsSurvey(baseSurvey, baseAcl, owner, organization))
+    assertTrue(AccessControl.listsSurvey(baseSurvey, baseAcl, owner))
   }
 
   @Test
   fun listsSurvey_acceptedAclCollaborator_isListed() {
-    assertTrue(AccessControl.listsSurvey(baseSurvey, baseAcl, collector, organization))
-  }
-
-  @Test
-  fun listsSurvey_organizationManager_isListed() {
-    assertTrue(AccessControl.listsSurvey(baseSurvey, baseAcl, manager, organization))
+    assertTrue(AccessControl.listsSurvey(baseSurvey, baseAcl, collector))
   }
 
   @Test
   fun listsSurvey_pendingAclInvitee_isNotListed() {
-    assertFalse(AccessControl.listsSurvey(baseSurvey, baseAcl, invitee, organization))
-  }
-
-  @Test
-  fun listsSurvey_restrictedPolicy_activeOrganizationMemberIsNotListed() {
-    assertFalse(AccessControl.listsSurvey(baseSurvey, baseAcl, member, organization))
+    assertFalse(AccessControl.listsSurvey(baseSurvey, baseAcl, invitee))
   }
 
   @Test
   fun listsSurvey_stranger_isNotListed() {
-    assertFalse(AccessControl.listsSurvey(baseSurvey, baseAcl, stranger, organization))
-  }
-
-  @Test
-  fun listsSurvey_organizationPolicy_activeMemberIsListed() {
-    val orgShared = baseAcl.copy(sharing_policy = SharingPolicy.ORGANIZATION)
-
-    assertTrue(AccessControl.listsSurvey(baseSurvey, orgShared, member, organization))
-  }
-
-  @Test
-  fun listsSurvey_organizationPolicy_requestedMemberIsNotListed() {
-    val orgShared = baseAcl.copy(sharing_policy = SharingPolicy.ORGANIZATION)
-
-    assertFalse(AccessControl.listsSurvey(baseSurvey, orgShared, requester, organization))
+    assertFalse(AccessControl.listsSurvey(baseSurvey, baseAcl, stranger))
   }
 
   @Test
   fun listsSurvey_linkPolicy_strangerIsNotListed() {
     val linkAcl = baseAcl.copy(sharing_policy = SharingPolicy.ANYONE_WITH_LINK)
 
-    assertFalse(AccessControl.listsSurvey(baseSurvey, linkAcl, stranger, organization))
+    assertFalse(AccessControl.listsSurvey(baseSurvey, linkAcl, stranger))
   }
 
   @Test

@@ -27,7 +27,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.proto.data.DataServiceServer
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.proto.sync.SyncServiceServer
 import org.openforis.collectone.proto.userdata.ClientVersionServiceServer
@@ -118,7 +117,6 @@ object CollectOneServer {
     val grpcService =
       GrpcService.builder()
         .addService(bind(SurveyServiceServer::class.java))
-        .addService(bind(OrganizationServiceServer::class.java))
         .addService(bind(DataServiceServer::class.java))
         .addService(bind(SyncServiceServer::class.java))
         .addService(bind(ClientVersionServiceServer::class.java))

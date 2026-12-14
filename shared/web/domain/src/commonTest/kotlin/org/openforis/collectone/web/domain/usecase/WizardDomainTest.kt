@@ -22,10 +22,8 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -35,10 +33,7 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
-import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
-import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
@@ -50,8 +45,6 @@ import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
 class WizardDomainTest {
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-
   private fun fixedClock(iso: String = "2026-10-05T12:00:00Z") =
     object : Clock {
       override fun now(): Instant = Instant.parse(iso)
@@ -76,25 +69,12 @@ class WizardDomainTest {
     )
 
   @Test
-  fun wizardDraftEdits_handlesSharingAndInitialDraft() = runNow {
-    val store = seededStore()
-    val organizations = OrganizationRepositoryImpl(store).getOrganizations()
-    val kenyaOrg = organizations.first { it.id == kfs }
-    val defaultSharing = SharingSettings(ownerEmail = "maya@example.org")
-    val orgSharing = WizardDraftEdits.organizationSharing(defaultSharing)
-    assertEquals(SharingPolicy.ORGANIZATION, orgSharing.policy)
-    assertEquals(PeerDataVisibility.ALL, orgSharing.peerDataVisibility)
-
+  fun wizardDraftEdits_handlesInitialDraft() {
     val baseDraft = SurveyEditorDraft.blank(surveyId = "s-1", title = "Placeholder")
-    val initializedWithOrg = WizardDraftEdits.initialDraft(baseDraft, kenyaOrg)
-    assertEquals("", initializedWithOrg.details.title)
-    assertEquals("", initializedWithOrg.details.description)
-    assertEquals(kenyaOrg.id, initializedWithOrg.details.organizationId)
-    assertEquals(SharingPolicy.ORGANIZATION, initializedWithOrg.sharing.policy)
-
-    val initializedNoOrg = WizardDraftEdits.initialDraft(baseDraft, null)
-    assertNull(initializedNoOrg.details.organizationId)
-    assertEquals(baseDraft.sharing.policy, initializedNoOrg.sharing.policy)
+    val initialized = WizardDraftEdits.initialDraft(baseDraft)
+    assertEquals("", initialized.details.title)
+    assertEquals("", initialized.details.description)
+    assertEquals(baseDraft.sharing.policy, initialized.sharing.policy)
   }
 
   @Test
@@ -153,7 +133,6 @@ class WizardDomainTest {
   @Test
   fun wizardDraftEdits_buildsFinishedSurveyPreviewWithLocationFallbacks() = runNow {
     val store = seededStore()
-    val kenyaOrg = OrganizationRepositoryImpl(store).getOrganizations().first { it.id == kfs }
     val freeformLayer = simpleLayer(rows = listOf(EntityRow("r1", mapOf("id" to "1"))))
     val baseDraft = SurveyEditorDraft.blank(surveyId = "s-1")
     val surveyPreview = SurveyRepositoryImpl(store).getSurveys().first()
@@ -163,8 +142,6 @@ class WizardDomainTest {
         preview = surveyPreview,
         title = "Final title",
         description = "Final desc",
-        organizationId = kfs,
-        organization = kenyaOrg,
         savedDraft =
           baseDraft.copy(
             details =
@@ -177,24 +154,11 @@ class WizardDomainTest {
     assertEquals("Mau Forest", finishedWithArea.location)
     assertEquals(1, finishedWithArea.entityCount)
 
-    val finishedWithOrgCountry =
-      WizardDraftEdits.finishedSurveyPreview(
-        preview = surveyPreview,
-        title = "Final title",
-        description = "Final desc",
-        organizationId = kfs,
-        organization = kenyaOrg,
-        savedDraft = baseDraft.copy(details = baseDraft.details.copy(surveyArea = null)),
-      )
-    assertEquals("Kenya", finishedWithOrgCountry.location)
-
     val finishedWithoutLocation =
       WizardDraftEdits.finishedSurveyPreview(
         preview = surveyPreview,
         title = "Final title",
         description = "Final desc",
-        organizationId = null,
-        organization = null,
         savedDraft = baseDraft.copy(details = baseDraft.details.copy(surveyArea = null)),
       )
     assertEquals(WizardDraftEdits.NO_SURVEY_AREA_LOCATION, finishedWithoutLocation.location)
@@ -206,12 +170,11 @@ class WizardDomainTest {
     val surveysRepo = SurveyRepositoryImpl(store)
     val editorRepo = SurveyEditorRepositoryImpl(store)
     val useCase = FindUnfinishedWizardSurveyUseCase(editorRepo)
-    val owner = SampleOrganizationsData.SIGNED_IN_EMAIL
+    val draftSurvey = surveysRepo.getSurveys().first()
+    val owner = draftSurvey.ownerEmail
 
     assertNull(useCase(surveysRepo.getSurveys(), owner))
 
-    val draftSurvey =
-      surveysRepo.getSurveys().first { it.ownerEmail.equals(owner, ignoreCase = true) }
     surveysRepo.setSurveyState(draftSurvey.id, SurveyLifecycleState.DRAFT, null)
     val saved = editorRepo.getDraft(draftSurvey.id)
     val withoutForms = saved.copy(forms = emptyList())

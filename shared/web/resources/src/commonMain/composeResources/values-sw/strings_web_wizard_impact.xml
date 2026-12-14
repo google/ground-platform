@@ -73,10 +73,7 @@
   <string name="wizard_description_label">Maelezo (si lazima)</string>
   <string name="wizard_description_placeholder">Eleza malengo na maagizo kwa wakusanyaji data.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">Shirika</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">Hakuna (utafiti binafsi)</string>
-  <string name="wizard_organization_supporting">Kuendesha utafiti chini ya shirika kunafungua Vifurushi vyake vya Madhumuni vinavyoshirikiwa, dhana za Kamusi, violezo vya Fomu, na taswira maalum ya ramani ya msingi.</string>
   <string name="wizard_start_method_title">Ungependa kuanza vipi?</string>
   <string name="wizard_start_from_scratch">Tengeneza utafiti mpya</string>
   <string name="wizard_start_from_scratch_description">Weka matabaka ya ramani na fomu hatua kwa hatua au kutoka kwa vifurushi vya madhumuni.</string>

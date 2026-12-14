@@ -41,8 +41,6 @@ val wizardModule: Module
       WizardSessionRepository(
         scope = CoroutineScope(SupervisorJob() + ViewModelDispatcher),
         surveyRepository = get(),
-        organizationRepository = get(),
-        authRepository = get(),
         draftEditing = get(),
       )
     }
@@ -61,7 +59,6 @@ val wizardModule: Module
         seeder = get(),
         surveyRepository = get(),
         surveyEditorRepository = surveyEditorRepository,
-        organizationRepository = get(),
         authRepository = get(),
         createSurveyUseCase = get(),
         draftSession =

@@ -28,46 +28,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_cancel
 import org.openforis.collectone.web.resources.web_create
 import org.openforis.collectone.web.resources.web_create_survey
-import org.openforis.collectone.web.resources.web_create_survey_in_organization
-import org.openforis.collectone.web.resources.web_no_organization_personal
-import org.openforis.collectone.web.resources.web_organization
-import org.openforis.collectone.web.resources.web_organization_survey_access_hint
 import org.openforis.collectone.web.resources.web_personal_survey_access_hint
 import org.openforis.collectone.web.resources.web_survey_title_label
-import org.openforis.collectone.web.ui.common.DropdownSelector
 
-/**
- * Creates a blank survey with a title and optional organization.
- *
- * [organization] fixes the organization (when creating from its page); otherwise the user picks one
- * of [organizations] or a personal survey.
- */
+/** Creates a blank survey with a title. */
 @Composable
 fun CreateSurveyDialog(
-  organizations: List<Organization>,
   onCreate: (CreateSurveyRequest) -> Unit,
   onDismiss: () -> Unit,
-  organization: Organization? = null,
 ) {
   var title by remember { mutableStateOf("") }
-  var selectedOrganization by remember { mutableStateOf(organization) }
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    title = {
-      Text(
-        organization?.let {
-          stringResource(Res.string.web_create_survey_in_organization, it.name)
-        } ?: stringResource(Res.string.web_create_survey)
-      )
-    },
+    title = { Text(stringResource(Res.string.web_create_survey)) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
@@ -77,26 +57,8 @@ fun CreateSurveyDialog(
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
-        if (organization == null) {
-          val options: List<Organization?> = listOf(null) + organizations
-          val personalSurveyOption = stringResource(Res.string.web_no_organization_personal)
-          DropdownSelector(
-            label = stringResource(Res.string.web_organization),
-            selectedText = selectedOrganization?.name ?: personalSurveyOption,
-            options = options,
-            optionText = { it?.name ?: personalSurveyOption },
-            onSelect = { selectedOrganization = it },
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
-        val selectedOrg = selectedOrganization
         Text(
-          text =
-            if (selectedOrg == null) {
-              stringResource(Res.string.web_personal_survey_access_hint)
-            } else {
-              stringResource(Res.string.web_organization_survey_access_hint, selectedOrg.name)
-            },
+          text = stringResource(Res.string.web_personal_survey_access_hint),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -104,9 +66,7 @@ fun CreateSurveyDialog(
     },
     confirmButton = {
       Button(
-        onClick = {
-          onCreate(CreateSurveyRequest(title = title, organizationId = selectedOrganization?.id))
-        },
+        onClick = { onCreate(CreateSurveyRequest(title = title)) },
         enabled = title.isNotBlank(),
       ) {
         Text(stringResource(Res.string.web_create))

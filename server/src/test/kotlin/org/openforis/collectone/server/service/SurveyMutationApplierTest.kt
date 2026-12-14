@@ -29,11 +29,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.proto.common.AuditInfo
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.MembershipStatus
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -48,7 +44,6 @@ import org.openforis.collectone.server.data.UserAccount
 import org.openforis.collectone.server.web.FailedPreconditionException
 
 private val SURVEY_ID = testId("applier-survey")
-private val ORG_ID = testId("applier-org")
 private val CREATOR =
   Caller(
     userId = "u-creator",
@@ -56,8 +51,6 @@ private val CREATOR =
     emailVerified = true,
     displayName = "Creator",
   )
-private val ADMIN =
-  Caller(userId = "u-admin", email = "admin@example.org", emailVerified = true, isAdmin = true)
 private val DEFAULT_CALLER =
   Caller(
     userId = "u-dev",
@@ -67,10 +60,8 @@ private val DEFAULT_CALLER =
     isAdmin = true,
   )
 
-private fun newStore(
-  surveys: List<SurveySeed> = emptyList(),
-  organizations: List<Organization> = emptyList(),
-) = InMemoryDataStore(UserDataSeed(surveys = surveys, organizations = organizations))
+private fun newStore(surveys: List<SurveySeed> = emptyList()) =
+  InMemoryDataStore(UserDataSeed(surveys = surveys))
 
 private suspend fun InMemoryDataStore.applyMutations(
   vararg mutations: SurveyMutation,
@@ -97,7 +88,6 @@ private fun seededSurvey(
   version: String = "1",
   state: SurveyState = SurveyState.PUBLISHED,
   ownerId: String = CREATOR.userId,
-  orgId: String = "",
   savedRevision: Long = 1L,
   recordVersion: Long = 1L,
   workingCopy: SurveyDef? = null,
@@ -111,7 +101,6 @@ private fun seededSurvey(
         version = version,
         state = state,
         owner_id = ownerId,
-        organization_id = orgId,
         saved_revision_number = savedRevision,
         record_version = recordVersion,
         audit_info =
@@ -124,21 +113,6 @@ private fun seededSurvey(
       ),
     working_copy = workingCopy,
     acl = acl,
-  )
-
-private fun orgWithMember(name: String, userId: String, email: String, role: OrganizationRole) =
-  Organization(
-    organization_id = ORG_ID,
-    name = name,
-    members =
-      listOf(
-        OrganizationMember(
-          user_id = userId,
-          email = email,
-          role = role,
-          status = MembershipStatus.ACTIVE,
-        )
-      ),
   )
 
 private fun pendingInvite(email: String, role: Role = Role.DATA_COLLECTOR, token: String) =
@@ -342,10 +316,7 @@ class SurveyMutationApplierTest {
 
   @Test
   fun acl_rejectsOrganizerDefaultRoleAndBindsVerifiedUserOnInvite() = runTest {
-    val org =
-      orgWithMember("Forest Service", CREATOR.userId, CREATOR.email, OrganizationRole.MANAGER)
-    val store =
-      newStore(surveys = listOf(seededSurvey(orgId = ORG_ID)), organizations = listOf(org))
+    val store = newStore(surveys = listOf(seededSurvey()))
     store.write { tx ->
       tx.putUser(UserAccount(userId = "u-ana", email = "ana@example.org", emailVerified = true))
     }
@@ -381,7 +352,6 @@ class SurveyMutationApplierTest {
     assertEquals("survey:$SURVEY_ID:ana@example.org:tok-1", notice.idempotencyKey)
     assertEquals("Ana@Example.org", notice.recipientEmail)
     assertEquals("Baseline", notice.surveyTitle)
-    assertEquals("Forest Service", notice.organizationName)
     assertEquals(CREATOR.email, notice.inviterEmail)
     assertEquals(CREATOR.displayName, notice.inviterDisplayName)
   }
@@ -455,37 +425,6 @@ class SurveyMutationApplierTest {
       )
     assertEquals(SurveyState.DRAFT, reopened.saved.state)
     assertEquals("Reopened", reopened.saved.title)
-  }
-
-  @Test
-  fun organizationMembership_rejectsNonMemberAndAllowsActiveMemberOrAdmin() = runTest {
-    val org = orgWithMember("Coop", "u-member", "member@example.org", OrganizationRole.MEMBER)
-    val store = newStore(organizations = listOf(org))
-
-    val denied =
-      assertFailsWith<StatusException> {
-        store.applyMutations(
-          SurveyMutation(upsert = SurveyDef(title = "S", organization_id = ORG_ID))
-        )
-      }
-    assertEquals(Status.Code.PERMISSION_DENIED, denied.status.code)
-
-    val member = Caller(userId = "u-member", email = "member@example.org", emailVerified = true)
-    val byMember =
-      store.applyMutations(
-        SurveyMutation(upsert = SurveyDef(title = "M", organization_id = ORG_ID)),
-        id = testId("s-member"),
-        caller = member,
-      )
-    assertEquals(ORG_ID, byMember.saved.organization_id)
-
-    val byAdmin =
-      store.applyMutations(
-        SurveyMutation(upsert = SurveyDef(title = "A", organization_id = ORG_ID)),
-        id = testId("s-admin"),
-        caller = ADMIN,
-      )
-    assertEquals(ORG_ID, byAdmin.saved.organization_id)
   }
 
   @Test

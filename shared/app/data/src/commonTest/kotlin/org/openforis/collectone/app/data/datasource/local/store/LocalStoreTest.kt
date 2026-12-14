@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import org.openforis.collectone.app.data.seed.SampleEntitiesData
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSubmissionsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
@@ -40,7 +39,6 @@ import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 
@@ -69,7 +67,6 @@ abstract class LocalStoreContractTest {
     runNow {
       store.transaction {
         assertEquals(surveys, surveys())
-        assertEquals(SampleOrganizationsData.defaultOrganizations(), organizations())
         for (survey in surveys) {
           assertEquals(SampleEntitiesData.entitiesForSurvey(survey.id), entities(survey.id))
           assertEquals(SampleSurveysData.formsForSurvey(survey.id), forms(survey.id))
@@ -87,45 +84,6 @@ abstract class LocalStoreContractTest {
           kenyaDraft.forms.map { it.form.formId },
         )
         assertEquals(SampleSurveyEditorData.kenyaSharing(), kenyaDraft.sharing)
-      }
-    }
-  }
-
-  @Test
-  fun deleteOrganization_makesItsSurveysPersonal() {
-    val store = seededStore()
-    val orgId = SampleOrganizationsData.KENYA_FOREST_SERVICE
-    runNow {
-      store.transaction {
-        assertTrue(surveys().any { it.organizationId == orgId })
-        deleteOrganization(orgId)
-        assertNull(organization(orgId))
-        assertTrue(surveys().none { it.organizationId == orgId })
-        // Other organizations and their surveys are untouched.
-        assertNotNull(organization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE))
-        assertTrue(
-          surveys().any {
-            it.organizationId == SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
-          }
-        )
-      }
-    }
-  }
-
-  @Test
-  fun upsertOrganization_appendsNewAndReplacesExisting() {
-    val store = seededStore()
-    runNow {
-      store.transaction {
-        val before = organizations()
-        val renamed = before.first().copy(name = "Renamed")
-        upsertOrganization(renamed)
-        assertEquals(renamed, organizations().first())
-        assertEquals(before.size, organizations().size)
-        val added = renamed.copy(id = "org-new", name = "New org")
-        upsertOrganization(added)
-        assertEquals(added, organizations().last())
-        assertEquals(before.size + 1, organizations().size)
       }
     }
   }
@@ -294,14 +252,12 @@ abstract class LocalStoreContractTest {
     val survey = "s1"
     val entity = EntityRecord(entity_id = "e1", survey_id = survey, revision = 3)
     val submission = SubmissionRecord(submission_id = "sub1", survey_id = survey, revision = 2)
-    val org = OrganizationProto(organization_id = "o1", version = 4)
     val surveyBase = SurveyBase(saved = SurveyDef(survey_id = survey, title = "Saved"))
     runNow {
       store.transaction {
         putSurveyBase(survey, surveyBase)
         putEntityBase(survey, "e1", entity)
         putSubmissionBase(survey, "sub1", submission)
-        putOrganizationBase("o1", org)
       }
     }
     runNow {
@@ -309,15 +265,12 @@ abstract class LocalStoreContractTest {
         assertEquals(surveyBase, surveyBase(survey))
         assertEquals(entity, entityBase(survey, "e1"))
         assertEquals(mapOf("sub1" to submission), submissionBases(survey))
-        assertEquals(org, organizationBase("o1"))
         putEntityBase(survey, "e1", null)
-        putOrganizationBase("o1", null)
       }
     }
     runNow {
       store.transaction {
         assertNull(entityBase(survey, "e1"))
-        assertNull(organizationBase("o1"))
       }
     }
   }

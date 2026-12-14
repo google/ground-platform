@@ -25,26 +25,6 @@ import org.openforis.collectone.proto.sync.SyncScope
 // The scopes a GrpcSyncDataSource catches up with SyncChanges: for each, where its sync token is
 // stored and how its pages are applied to the store.
 
-internal fun GrpcSyncDataSource.organizationsScope() =
-  ScopeSync(
-    scope = SyncScope(organizations = SyncScope.All()),
-    token = { it.organizations },
-    withToken = { tokens, token -> tokens.copy(organizations = token) },
-    records = ScopeRecords::organizations,
-    applyDelta = { records -> { records.forEach(Rebaser(this)::acceptOrganization) } },
-    applyFull = { records ->
-      {
-        val rebaser = Rebaser(this)
-        records.forEach { rebaser.acceptOrganization(it, replace = true) }
-        val listed = records.map { it.organization_id }.toSet()
-        organizations()
-          .map { it.id }
-          .filter { it !in listed && organizationBase(it) != null }
-          .forEach(rebaser::forgetOrganization)
-      }
-    },
-  )
-
 /** Every survey the caller can list, with its stored `ListSurveyOverviews` token. */
 internal fun GrpcSyncDataSource.surveyOverviewsScope() =
   ScopeSync(

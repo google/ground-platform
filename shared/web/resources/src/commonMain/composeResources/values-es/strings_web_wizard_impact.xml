@@ -73,10 +73,7 @@
   <string name="wizard_description_label">Descripción (opcional)</string>
   <string name="wizard_description_placeholder">Describa los objetivos y las instrucciones para los recolectores de datos.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">Organización</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">Ninguna (encuesta personal)</string>
-  <string name="wizard_organization_supporting">Realizar una encuesta en nombre de una organización desbloquea sus paquetes de propósitos, conceptos del diccionario, plantillas de formulario e imágenes personalizadas del mapa base compartidos.</string>
   <string name="wizard_start_method_title">¿Cómo quiere empezar?</string>
   <string name="wizard_start_from_scratch">Crear una encuesta nueva</string>
   <string name="wizard_start_from_scratch_description">Configure las capas de mapa y los formularios paso a paso o a partir de paquetes de propósitos.</string>

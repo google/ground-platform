@@ -13,13 +13,16 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
+import org.openforis.collectone.app.data.mapper.formatInstantDateOrIso
+import org.openforis.collectone.app.data.mapper.parseIsoToInstant
+import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.proto.survey.AclEntry
+import org.openforis.collectone.proto.survey.CachedProfile as CachedProfileProto
 import org.openforis.collectone.proto.survey.PeerDataVisibility as PeerDataVisibilityProto
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy as SharingPolicyProto
@@ -57,7 +60,7 @@ internal object SurveyAclMapper {
           InvitationStatus.ACCEPTED -> AclEntry.InvitationStatus.ACCEPTED
         },
       invite_token = c.inviteToken.orEmpty(),
-      profile = c.profile?.let(ProtoOrganizationMapper::cachedProfileToProto),
+      profile = c.profile?.let(::cachedProfileToProto),
     )
 
   fun collaboratorFromProto(proto: AclEntry): Collaborator =
@@ -71,20 +74,32 @@ internal object SurveyAclMapper {
         },
       inviteToken = proto.invite_token.takeIf { it.isNotBlank() },
       userId = proto.user_id.takeIf { it.isNotBlank() },
-      profile = proto.profile?.let(ProtoOrganizationMapper::cachedProfileFromProto),
+      profile = proto.profile?.let(::cachedProfileFromProto),
+    )
+
+  fun cachedProfileToProto(profile: CachedProfile): CachedProfileProto =
+    CachedProfileProto(
+      display_name = profile.displayName,
+      avatar_url = profile.photoUrl.orEmpty(),
+      cached_on = parseIsoToInstant(profile.cachedOn),
+    )
+
+  fun cachedProfileFromProto(proto: CachedProfileProto): CachedProfile =
+    CachedProfile(
+      displayName = proto.display_name,
+      photoUrl = proto.avatar_url.takeIf { it.isNotBlank() },
+      cachedOn = formatInstantDateOrIso(proto.cached_on),
     )
 
   fun sharingPolicyToProto(policy: SharingPolicy): SharingPolicyProto =
     when (policy) {
       SharingPolicy.RESTRICTED -> SharingPolicyProto.RESTRICTED
-      SharingPolicy.ORGANIZATION -> SharingPolicyProto.ORGANIZATION
       SharingPolicy.ANYONE_WITH_LINK -> SharingPolicyProto.ANYONE_WITH_LINK
       SharingPolicy.PUBLIC -> SharingPolicyProto.PUBLIC
     }
 
   fun sharingPolicyFromProto(proto: SharingPolicyProto): SharingPolicy =
     when (proto) {
-      SharingPolicyProto.ORGANIZATION -> SharingPolicy.ORGANIZATION
       SharingPolicyProto.ANYONE_WITH_LINK -> SharingPolicy.ANYONE_WITH_LINK
       SharingPolicyProto.PUBLIC -> SharingPolicy.PUBLIC
       else -> SharingPolicy.RESTRICTED

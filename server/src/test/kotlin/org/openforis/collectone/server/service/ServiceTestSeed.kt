@@ -18,7 +18,6 @@ import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.userdata.SurveySeed
@@ -29,18 +28,11 @@ import org.openforis.collectone.server.data.InMemoryDataStore
  * A small, explicit seed for the service tests, so they assert on records they can see rather than
  * on the bundled sample data. Each record has its own commit timestamp, in declaration order.
  *
- * Organizations: [ORGANIZATION] and [OTHER_ORGANIZATION] are listed in the directory,
- * [UNLISTED_ORGANIZATION] is not, and [DELETED_ORGANIZATION] is a tombstone. [SURVEY] belongs to
- * [ORGANIZATION], has a working copy, three [DATASET] map features ([ENTITY_C], [ENTITY_A],
- * [ENTITY_B], committed in that order so label order differs from commit order) and three
- * submissions. [OTHER_SURVEY] is empty.
+ * [SURVEY] has a working copy, three [DATASET] map features ([ENTITY_C], [ENTITY_A], [ENTITY_B],
+ * committed in that order so label order differs from commit order) and three submissions.
+ * [OTHER_SURVEY] is empty.
  */
 object ServiceTestSeed {
-  val ORGANIZATION = testId("org-forest-service")
-  val OTHER_ORGANIZATION = testId("org-agroforestry-cooperative")
-  val UNLISTED_ORGANIZATION = testId("org-private-lab")
-  val DELETED_ORGANIZATION = testId("org-closed-trust")
-
   val SURVEY = testId("survey-parcels")
   val OTHER_SURVEY = testId("survey-other")
   const val SURVEY_TITLE = "Parcel baseline"
@@ -59,15 +51,6 @@ object ServiceTestSeed {
   private const val BASE_EPOCH_SECOND = 1_767_225_600L // 2026-01-01T00:00:00Z
 
   private fun committedAt(order: Long): Instant = ofEpochSecond(BASE_EPOCH_SECOND + order, 0L)
-
-  private fun organization(id: String, name: String, order: Long) =
-    Organization(
-      organization_id = id,
-      name = name,
-      listed = true,
-      version = 1L,
-      commit_timestamp = committedAt(order),
-    )
 
   private fun entity(id: String, label: String, order: Long) =
     EntityRecord(
@@ -92,7 +75,6 @@ object ServiceTestSeed {
   private fun survey(id: String, title: String, order: Long) =
     SurveyDef(
       survey_id = id,
-      organization_id = ORGANIZATION,
       title = title,
       state = SurveyState.PUBLISHED,
       forms = listOf(FormDef(form_id = FORM)),
@@ -102,13 +84,6 @@ object ServiceTestSeed {
 
   val seed: UserDataSeed =
     UserDataSeed(
-      organizations =
-        listOf(
-          organization(ORGANIZATION, "Forest Service", order = 1),
-          organization(OTHER_ORGANIZATION, "Agroforestry Cooperative", order = 2),
-          organization(UNLISTED_ORGANIZATION, "Private Lab", order = 3).copy(listed = false),
-          organization(DELETED_ORGANIZATION, "Closed Trust", order = 4).copy(is_deleted = true),
-        ),
       surveys =
         listOf(
           SurveySeed(
@@ -128,7 +103,7 @@ object ServiceTestSeed {
               ),
           ),
           SurveySeed(survey = survey(OTHER_SURVEY, "Other survey", order = 15)),
-        ),
+        )
     )
 }
 

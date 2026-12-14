@@ -17,12 +17,8 @@ package org.openforis.collectone.app.ui.session
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.di.AppData
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationMember
-import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
@@ -48,45 +44,6 @@ class ActiveSurveyAccessTest {
   }
 
   @Test
-  fun organization_isTheActiveSurveysOrganization() {
-    val data = data(survey("s", organizationId = FOREST_ORG.id), organizations = listOf(FOREST_ORG))
-
-    assertEquals(FOREST_ORG, ActiveSurveyAccess(data, OWNER, isSignedIn = true).organization)
-    assertNull(ActiveSurveyAccess(data(survey("s")), OWNER, isSignedIn = true).organization)
-  }
-
-  @Test
-  fun platformAdmin_isAManagerOfTheSyntheticOrganization_onlyWhileSignedIn() {
-    val allUsers =
-      Organization(
-        id = Organization.ALL_USERS_ID,
-        name = "All users",
-        isSynthetic = true,
-        members = listOf(OrganizationMember(ADMIN, OrganizationRole.MANAGER)),
-      )
-    val data = data(survey("s"), organizations = listOf(allUsers, FOREST_ORG))
-
-    assertTrue(ActiveSurveyAccess(data, ADMIN, isSignedIn = true).isPlatformAdmin)
-    assertFalse(ActiveSurveyAccess(data, ADMIN, isSignedIn = false).isPlatformAdmin)
-    // Managing a regular organization doesn't make anyone a platform administrator.
-    assertFalse(ActiveSurveyAccess(data, FOREST_MANAGER, isSignedIn = true).isPlatformAdmin)
-  }
-
-  @Test
-  fun affiliation_joinsTheUsersOrganizations() {
-    val river =
-      Organization(id = "river", name = "River Trust", members = listOf(OrganizationMember(OWNER)))
-    val forest = FOREST_ORG.copy(members = FOREST_ORG.members + OrganizationMember(OWNER))
-    val data = data(survey("s"), organizations = listOf(forest, river))
-
-    assertEquals(
-      "Forest Society • River Trust",
-      ActiveSurveyAccess(data, OWNER, isSignedIn = true).affiliation,
-    )
-    assertEquals("", ActiveSurveyAccess(data, "stranger@example.org", true).affiliation)
-  }
-
-  @Test
   fun canCollectData_neverOnceTheSurveyIsClosed() {
     val open = data(survey("s"))
     val closed = data(survey("s", state = SurveyLifecycleState.CLOSED))
@@ -108,15 +65,14 @@ class ActiveSurveyAccessTest {
 
   @Test
   fun submissionViewer_isAnOrganizerForWhoeverMayManageTheSurvey() {
-    val data = data(survey("s", organizationId = FOREST_ORG.id), organizations = listOf(FOREST_ORG))
+    val data = data(survey("s"))
 
-    assertTrue(ActiveSurveyAccess(data, FOREST_MANAGER, true).submissionViewer.isOrganizer)
+    assertTrue(ActiveSurveyAccess(data, OWNER, true).submissionViewer.isOrganizer)
     assertFalse(ActiveSurveyAccess(data, "stranger@example.org", true).submissionViewer.isOrganizer)
   }
 
   private fun survey(
     id: String,
-    organizationId: String? = null,
     state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   ) =
     SurveyPreviewItem(
@@ -127,15 +83,13 @@ class ActiveSurveyAccessTest {
       isDownloaded = true,
       entityCount = 0,
       ownerEmail = OWNER,
-      organizationId = organizationId,
       state = state,
     )
 
   /** [survey] as the active survey, owned by [OWNER] in the Survey editor's sharing settings. */
-  private fun data(survey: SurveyPreviewItem, organizations: List<Organization> = emptyList()) =
+  private fun data(survey: SurveyPreviewItem) =
     AppData(
       surveys = listOf(survey),
-      organizations = organizations,
       activeSurveyId = survey.id,
       editorDraft =
         SurveyEditorDraft.blank(surveyId = survey.id)
@@ -144,13 +98,5 @@ class ActiveSurveyAccessTest {
 
   private companion object {
     const val OWNER = "owner@example.org"
-    const val ADMIN = "admin@example.org"
-    const val FOREST_MANAGER = "manager@forest.example.org"
-    val FOREST_ORG =
-      Organization(
-        id = "forest",
-        name = "Forest Society",
-        members = listOf(OrganizationMember(FOREST_MANAGER, OrganizationRole.MANAGER)),
-      )
   }
 }

@@ -15,21 +15,16 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
@@ -41,26 +36,7 @@ class WizardStepRulesTest {
   private val store = seededStore()
   private val surveys = SurveyRepositoryImpl(store)
   private val editor = SurveyEditorRepositoryImpl(store)
-  private val organizations = OrganizationRepositoryImpl(store)
   private val draft = SurveyEditorSamples.draft()
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-  private val email = SampleOrganizationsData.SIGNED_IN_EMAIL
-
-  @Test
-  fun defaultOrganization_isTheOneBrowsed_elseTheFirstTheUserIsAMemberOf() {
-    val all = runNow { organizations.observeOrganizations().first() }
-    val firstOwn = all.first { !it.isSynthetic && it.isMember(email) }
-    val browsed = all.last { !it.isSynthetic }
-
-    assertEquals(browsed, SurveyWizardRules.defaultOrganization(browsed.id, all, email))
-    assertEquals(firstOwn, SurveyWizardRules.defaultOrganization(null, all, email))
-    assertEquals(firstOwn, SurveyWizardRules.defaultOrganization("unknown", all, email))
-    assertEquals(
-      firstOwn,
-      SurveyWizardRules.defaultOrganization(Organization.ALL_USERS_ID, all, email),
-    )
-    assertNull(SurveyWizardRules.defaultOrganization(null, all, "stranger@example.org"))
-  }
 
   @Test
   fun collectorConsent_getsTheDefaultNoticeOnlyWhenRequiredWithoutOne() {
@@ -78,22 +54,6 @@ class WizardStepRulesTest {
   }
 
   @Test
-  fun followsOrganizationArea_whenThereIsNoneOrItIsStillTheOrganizationsDefault() {
-    val organization = runNow {
-      organizations.observeOrganizations().first()
-    }
-      .first { it.defaultSurveyArea() != null }
-    val defaultArea = assertNotNull(organization.defaultSurveyArea())
-
-    assertTrue(WizardDraftEdits.followsOrganizationArea(null, null))
-    assertTrue(WizardDraftEdits.followsOrganizationArea(defaultArea, organization))
-    assertFalse(WizardDraftEdits.followsOrganizationArea(defaultArea, null))
-    assertFalse(
-      WizardDraftEdits.followsOrganizationArea(defaultArea.copy(name = "Drawn"), organization)
-    )
-  }
-
-  @Test
   fun layerEdits_clearALayerForImportedFeatures() {
     val filled = draft.datasets.first { it.rows.isNotEmpty() }
 
@@ -103,7 +63,7 @@ class WizardStepRulesTest {
   }
 
   @Test
-  fun startWizardSurvey_createsABlankDraftSurveyInTheDefaultOrganization() {
+  fun startWizardSurvey_createsABlankDraftSurvey() {
     val auth = AuthRepositoryImpl()
     runNow { auth.signInWithGoogle() }
     val create =
@@ -112,20 +72,17 @@ class WizardStepRulesTest {
         editor,
         LocalStoreTransactionRunner(store),
       )
-    val start = StartWizardSurveyUseCase(surveys, organizations, auth, create)
+    val start = StartWizardSurveyUseCase(surveys, auth, create)
     val before = runNow { surveys.getSurveys() }
 
-    val blank = runNow { start.createBlankSurvey(kfs) }
+    val blank = runNow { start.createBlankSurvey() }
 
     assertEquals(before, blank.existingSurveys)
-    assertEquals(kfs, blank.organization?.id)
-    assertEquals(kfs, blank.draft.details.organizationId)
     assertTrue(blank.draft.forms.isEmpty())
     val stored = runNow { surveys.getSurveys() }.first { it.id == blank.survey.id }
     assertEquals(CreateSurveyUseCase.DEFAULT_TITLE, stored.title)
     assertEquals(SurveyLifecycleState.DRAFT, stored.state)
     assertTrue(before.none { it.id == blank.survey.id })
-    assertEquals(blank.organization?.defaultSurveyArea(), blank.draft.details.surveyArea)
     assertEquals(blank.draft.sharing, runNow { editor.getDraft(blank.survey.id) }.sharing)
   }
 
@@ -139,14 +96,12 @@ class WizardStepRulesTest {
 
     val title = finish.finalTitle(edited)
     val error = runNow {
-      finish(survey.id, title, edited, organization = null) {
+      finish(survey.id, title, edited) {
         saves++
         edited
       }
     }
-    val failure = runNow {
-      finish(survey.id, title, edited, organization = null) { error("offline") }
-    }
+    val failure = runNow { finish(survey.id, title, edited) { error("offline") } }
 
     assertEquals(CreateSurveyUseCase.DEFAULT_TITLE, title)
     assertEquals(

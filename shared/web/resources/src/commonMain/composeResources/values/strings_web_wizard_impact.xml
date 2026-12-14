@@ -73,10 +73,7 @@
   <string name="wizard_description_label">Description (optional)</string>
   <string name="wizard_description_placeholder">Describe the goals and instructions for data collectors.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">Organization</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">None (personal survey)</string>
-  <string name="wizard_organization_supporting">Running a survey under an organization unlocks its shared Purpose Packs, Dictionary concepts, Form templates, and custom basemap imagery.</string>
   <string name="wizard_start_method_title">How would you like to start?</string>
   <string name="wizard_start_from_scratch">Build a new survey</string>
   <string name="wizard_start_from_scratch_description">Configure map layers and forms step by step or from purpose packs.</string>

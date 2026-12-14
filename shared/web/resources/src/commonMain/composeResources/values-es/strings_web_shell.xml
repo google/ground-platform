@@ -28,14 +28,10 @@
   <string name="web_not_saved">No guardado</string>
   <string name="web_create_survey">Crear encuesta</string>
   <!-- Create survey dialog title; %1$s is the organization name. -->
-  <string name="web_create_survey_in_organization">Crear encuesta en %1$s</string>
   <string name="web_survey_title_label">Título de la encuesta</string>
-  <string name="web_organization">Organización</string>
   <!-- Organization picker option for a survey that belongs to no organization. -->
-  <string name="web_no_organization_personal">Ninguna (encuesta personal)</string>
   <string name="web_personal_survey_access_hint">Solo las personas con quienes la comparta pueden abrir una encuesta personal.</string>
   <!-- %1$s is the organization name. -->
-  <string name="web_organization_survey_access_hint">Usted sigue siendo el propietario. Los administradores de %1$s también pueden editar esta encuesta, administrar el uso compartido y exportar datos.</string>
   <string name="web_create">Crear</string>
   <string name="web_cancel">Cancelar</string>
   <string name="web_back">Volver</string>
@@ -80,25 +76,20 @@
   <!-- Survey card chip: the signed-in user owns the survey. -->
   <string name="web_survey_access_owner">Propietario</string>
   <!-- Survey card chip: the user manages the survey's organization. -->
-  <string name="web_survey_access_organization_manager">Administrador de la organización</string>
   <!-- Survey card chip: the user is a member of the survey's organization. -->
-  <string name="web_survey_access_organization_member">Miembro de la organización</string>
   <!-- Survey card chip: the survey was shared with the user. -->
   <string name="web_survey_access_shared">Compartida con usted</string>
   <!-- Heading of the group of surveys that belong to no organization. -->
   <string name="web_personal_surveys">Encuestas personales</string>
   <string name="web_surveys">Encuestas</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_surveys_header_summary">%1$s · %2$s</string>
   <string name="web_search_surveys_placeholder">Buscar encuestas por nombre, ubicación u organización</string>
   <string name="web_clear_search">Borrar búsqueda</string>
   <string name="web_search_surveys">Buscar encuestas</string>
   <string name="web_no_surveys_match_search">Ninguna encuesta coincide con su búsqueda.</string>
   <string name="web_no_surveys_yet">Aún no hay encuestas. Cree una para comenzar.</string>
   <!-- Badge next to an organization heading: the signed-in user is a manager of it. -->
-  <string name="web_organization_role_you_manage">Usted la administra</string>
   <!-- Badge next to an organization heading: the signed-in user is a member of it. -->
-  <string name="web_organization_role_member">Miembro</string>
   <string name="web_no_description_yet">Aún no hay descripción.</string>
   <string name="web_public_data">Datos públicos</string>
   <string name="web_private_submissions">Envíos privados</string>
@@ -136,10 +127,6 @@
   <plurals name="web_survey_count">
     <item quantity="one">%1$d encuesta</item>
     <item quantity="other">%1$d encuestas</item>
-  </plurals>
-  <plurals name="web_organization_count">
-    <item quantity="one">%1$d organización</item>
-    <item quantity="other">%1$d organizaciones</item>
   </plurals>
   <!-- Survey card: number of locations (map features) in the survey. -->
   <plurals name="web_survey_location_count">

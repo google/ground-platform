@@ -17,7 +17,6 @@ package org.openforis.collectone.web.navigation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
-import org.openforis.collectone.web.ui.organization.OrganizationEvent
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorEvent
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardEvent
 
@@ -51,11 +50,8 @@ fun WebNavigator.navigate(request: NavigationRequest) {
 }
 
 /**
- * The page changes that the outcomes of the console's ViewModels ask for ([organizationEvents],
- * [surveyEditorEvents], and [createSurveyWizardEvents]), on the page [currentRoute] returns when
- * each outcome arrives:
- * - Opening an organization, the admin panel, or the organizations list (also after leaving or
- *   deleting an organization) shows that page.
+ * The page changes that the outcomes of the console's ViewModels ask for ([surveyEditorEvents] and
+ * [createSurveyWizardEvents]), on the page [currentRoute] returns when each outcome arrives:
  * - Publishing or closing the Survey editor returns to the survey's dashboard; a publish that
  *   completes after the organizer left the editor doesn't pull them back. Deleting the survey
  *   returns to the surveys list.
@@ -63,28 +59,15 @@ fun WebNavigator.navigate(request: NavigationRequest) {
  *   returns to the page it was opened from.
  */
 fun webNavigationRequests(
-  organizationEvents: Flow<OrganizationEvent>,
   surveyEditorEvents: Flow<SurveyEditorEvent>,
   createSurveyWizardEvents: Flow<CreateSurveyWizardEvent>,
   activeSurveyId: () -> String,
   currentRoute: () -> WebRoute?,
 ): Flow<NavigationRequest> =
   merge(
-    organizationEvents.mapNotNull { organizationRequest(it, currentRoute()) },
     surveyEditorEvents.mapNotNull { surveyEditorRequest(it, currentRoute(), activeSurveyId()) },
     createSurveyWizardEvents.mapNotNull { createSurveyWizardRequest(it, currentRoute()) },
   )
-
-private fun organizationRequest(event: OrganizationEvent, current: WebRoute?): NavigationRequest? =
-  when (event) {
-    is OrganizationEvent.OrganizationOpened ->
-      NavigationRequest.Open(OrganizationRoute(event.organizationId)).takeUnless {
-        (current as? OrganizationRoute)?.organizationId == event.organizationId
-      }
-    OrganizationEvent.AdminPanelOpened ->
-      NavigationRequest.Open(AdminRoute()).takeUnless { current is AdminRoute }
-    OrganizationEvent.OrganizationsOpened -> NavigationRequest.ReturnTo(OrganizationsRoute)
-  }
 
 private fun surveyEditorRequest(
   event: SurveyEditorEvent,
@@ -117,9 +100,5 @@ private fun createSurveyWizardRequest(
       } else {
         NavigationRequest.Open(SurveyEditorRoute(event.surveyId))
       }
-    CreateSurveyWizardEvent.Cancelled ->
-      NavigationRequest.Back(
-        fallback =
-          (current as? CreateSurveyRoute)?.organizationId?.let(::OrganizationRoute) ?: SurveysRoute
-      )
+    CreateSurveyWizardEvent.Cancelled -> NavigationRequest.Back(fallback = SurveysRoute)
   }

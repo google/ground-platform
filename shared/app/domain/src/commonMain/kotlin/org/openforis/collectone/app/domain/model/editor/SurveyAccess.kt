@@ -13,39 +13,26 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.InviteLinks
-import org.openforis.collectone.app.domain.model.MembershipStatus
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.model.hasPlatformAdmin
-import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.core.access.AccessCaller
 import org.openforis.collectone.core.access.AccessControl
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.proto.survey.AclEntry as ProtoAclEntry
-import org.openforis.collectone.proto.survey.MembershipStatus as ProtoMembershipStatus
-import org.openforis.collectone.proto.survey.Organization as ProtoOrganization
-import org.openforis.collectone.proto.survey.OrganizationMember as ProtoOrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationRole as ProtoOrganizationRole
 import org.openforis.collectone.proto.survey.Role as ProtoRole
 import org.openforis.collectone.proto.survey.SharingPolicy as ProtoSharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl as ProtoSurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef as ProtoSurveyDef
 
 /**
- * Resolves what a person may do in a survey from its sharing settings and the organization it
- * belongs to. Pure functions, shared by the web editor, the survey list, and tests.
+ * Resolves what a person may do in a survey from its sharing settings. Pure functions, shared by
+ * the web editor, the survey list, and tests.
  *
  * Access sources, from strongest to weakest:
  * 1. The survey owner is always a [CollaboratorRole.SURVEY_ORGANIZER].
  * 2. People on the survey's access control list get their accepted role.
- * 3. Managers of the survey's organization inherit [CollaboratorRole.SURVEY_ORGANIZER].
- * 4. With [SharingPolicy.ORGANIZATION], every active member of the organization can access the
- *    survey with [SharingSettings.defaultRole].
- * 5. With [SharingPolicy.ANYONE_WITH_LINK] or [SharingPolicy.PUBLIC], anyone can access the survey
+ * 3. With [SharingPolicy.ANYONE_WITH_LINK] or [SharingPolicy.PUBLIC], anyone can access the survey
  *    with [SharingSettings.defaultRole].
  */
 object SurveyAccess {
@@ -82,13 +69,12 @@ object SurveyAccess {
     Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
   /**
-   * The strongest role [email] or [userId] has in a survey with [sharing] that belongs to
-   * [organization] (or `null` for a personal survey), or `null` if they can't open it at all.
+   * The strongest role [email] or [userId] has in a survey with [sharing], or `null` if they can't
+   * open it at all.
    */
   fun roleOf(
     email: String,
     sharing: SharingSettings,
-    organization: Organization?,
     isPlatformAdmin: Boolean = false,
     userId: String = "",
   ): CollaboratorRole? {
@@ -99,8 +85,7 @@ object SurveyAccess {
         emailVerified = true,
         isAdmin = isPlatformAdmin,
       )
-    val orgId = organization?.let { it.id.ifBlank { "org" } }.orEmpty()
-    val surveyDef = ProtoSurveyDef(owner_id = sharing.ownerEmail, organization_id = orgId)
+    val surveyDef = ProtoSurveyDef(owner_id = sharing.ownerEmail)
     val surveyAcl =
       ProtoSurveyAcl(
         owner_id = sharing.ownerEmail,
@@ -120,31 +105,7 @@ object SurveyAccess {
             )
           },
       )
-    val protoOrg = organization?.let { org ->
-      ProtoOrganization(
-        organization_id = orgId,
-        listed = org.isListed,
-        members =
-          org.members.map { member ->
-            ProtoOrganizationMember(
-              user_id = member.userId.orEmpty(),
-              email = member.email,
-              role =
-                when (member.role) {
-                  OrganizationRole.MANAGER -> ProtoOrganizationRole.MANAGER
-                  OrganizationRole.MEMBER -> ProtoOrganizationRole.MEMBER
-                },
-              status =
-                when (member.status) {
-                  MembershipStatus.ACTIVE -> ProtoMembershipStatus.ACTIVE
-                  MembershipStatus.INVITED -> ProtoMembershipStatus.INVITED
-                  MembershipStatus.REQUESTED -> ProtoMembershipStatus.REQUESTED
-                },
-            )
-          },
-      )
-    }
-    return when (AccessControl.surveyRole(surveyDef, surveyAcl, caller, protoOrg)) {
+    return when (AccessControl.surveyRole(surveyDef, surveyAcl, caller)) {
       SurveyRole.OWNER,
       SurveyRole.SURVEY_ORGANIZER -> CollaboratorRole.SURVEY_ORGANIZER
       SurveyRole.DATA_COLLECTOR -> CollaboratorRole.DATA_COLLECTOR
@@ -163,47 +124,36 @@ object SurveyAccess {
   private fun SharingPolicy.toProto(): ProtoSharingPolicy =
     when (this) {
       SharingPolicy.RESTRICTED -> ProtoSharingPolicy.RESTRICTED
-      SharingPolicy.ORGANIZATION -> ProtoSharingPolicy.ORGANIZATION
       SharingPolicy.ANYONE_WITH_LINK -> ProtoSharingPolicy.ANYONE_WITH_LINK
       SharingPolicy.PUBLIC -> ProtoSharingPolicy.PUBLIC
     }
 
-  /**
-   * Whether [email] or [userId] can open the Survey editor for a survey with [sharing] in
-   * [organization].
-   */
+  /** Whether [email] or [userId] can open the Survey editor for a survey with [sharing]. */
   fun canManage(
     email: String,
     sharing: SharingSettings,
-    organization: Organization?,
     isPlatformAdmin: Boolean = false,
     userId: String = "",
-  ): Boolean =
-    roleOf(email, sharing, organization, isPlatformAdmin, userId) ==
-      CollaboratorRole.SURVEY_ORGANIZER
+  ): Boolean = roleOf(email, sharing, isPlatformAdmin, userId) == CollaboratorRole.SURVEY_ORGANIZER
 
   /**
    * Whether the user signed in as [email] may collect data in [survey]: never in a closed survey or
    * without one, always while nobody is signed in (the workbench and sample sessions have a blank
-   * email), and otherwise as the survey's sharing settings and its organization among
-   * [organizations] decide.
-   *
-   * A manager of the all-users or a synthetic (platform) organization is a platform admin, who may
-   * collect in every survey.
+   * email), and otherwise as the survey's sharing settings decide.
    */
   fun canCollectData(
     survey: SurveyPreviewItem?,
     email: String,
-    organizations: List<Organization>,
+    isPlatformAdmin: Boolean = false,
+    collaborators: List<Collaborator> = emptyList(),
   ): Boolean {
     if (survey == null || survey.isClosed) return false
     if (email.isBlank()) return true
-    val org = survey.organizationId?.let { orgId -> organizations.firstOrNull { it.id == orgId } }
-    val isPlatformAdmin = organizations.hasPlatformAdmin(email)
     val sharing =
       SharingSettings(
         ownerEmail = survey.ownerEmail,
         policy = survey.sharingPolicy,
+        collaborators = collaborators,
         peerDataVisibility = survey.peerDataVisibility,
         collectorConsentRequired = survey.collectorConsentRequired,
         collectorConsentText = survey.collectorConsentText,
@@ -212,45 +162,28 @@ object SurveyAccess {
     return canCollectData(
       email = email,
       sharing = sharing,
-      organization = org,
       isPlatformAdmin = isPlatformAdmin,
     )
   }
 
-  /** Whether [email] or [userId] can collect data in a survey with [sharing] in [organization]. */
+  /** Whether [email] or [userId] can collect data in a survey with [sharing]. */
   fun canCollectData(
     email: String,
     sharing: SharingSettings,
-    organization: Organization?,
     isPlatformAdmin: Boolean = false,
     userId: String = "",
   ): Boolean {
-    val role = roleOf(email, sharing, organization, isPlatformAdmin, userId) ?: return false
+    val role = roleOf(email, sharing, isPlatformAdmin, userId) ?: return false
     return role == CollaboratorRole.DATA_COLLECTOR || role == CollaboratorRole.SURVEY_ORGANIZER
   }
 
-  /** Whether [email] or [userId] can view a survey with [sharing] in [organization]. */
+  /** Whether [email] or [userId] can view a survey with [sharing]. */
   fun canView(
     email: String,
     sharing: SharingSettings,
-    organization: Organization?,
     isPlatformAdmin: Boolean = false,
     userId: String = "",
-  ): Boolean = roleOf(email, sharing, organization, isPlatformAdmin, userId) != null
-
-  /**
-   * Problems in [sharing] given the survey's [organizationId], shown in the Sharing pane and
-   * counted as publish-blocking issues.
-   */
-  fun issues(sharing: SharingSettings, organizationId: String?): List<DomainMessage> = buildList {
-    if (sharing.policy == SharingPolicy.ORGANIZATION && organizationId == null) {
-      add(
-        EditorIssueMessage.SHARING_ORGANIZATION_MISSING.message(
-          DomainMessage.Label(SharingPolicy.ORGANIZATION)
-        )
-      )
-    }
-  }
+  ): Boolean = roleOf(email, sharing, isPlatformAdmin, userId) != null
 }
 
 /** Direct URL for opening or sharing a survey by [surveyId]. */

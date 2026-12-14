@@ -66,7 +66,6 @@ class DomainTextGuardrailTest {
       "MapLayerItem.pluralNoun",
       "MapLayerItem.singularNoun",
       "MutationLogItem.targetLabel",
-      "Organization.description",
       "Single.groupLabel",
       "SubmissionFieldEntry.questionLabel",
       "SubmissionGeometryPolygon.questionLabel",

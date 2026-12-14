@@ -109,12 +109,8 @@ class MobileSurveyCardLayoutTest {
       visibilityIcon.performMouseInput { exit() }
       it.waitForIdle()
 
-      // Restricted and organization surveys get a visibility icon too.
-      for ((policy, label) in
-        listOf(
-          SharingPolicy.RESTRICTED to "Restricted",
-          SharingPolicy.ORGANIZATION to "Anyone in the organization",
-        )) {
+      // Restricted surveys get a visibility icon too.
+      for ((policy, label) in listOf(SharingPolicy.RESTRICTED to "Restricted")) {
         val survey = surveys.first { it.sharingPolicy == policy }
         it.onNodeWithContentDescription("Search surveys").performTextReplacement(survey.title)
         it.waitForIdle()

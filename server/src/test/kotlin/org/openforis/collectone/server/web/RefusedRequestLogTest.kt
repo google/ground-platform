@@ -26,7 +26,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.slf4j.event.Level
 
 class RefusedRequestLogTest {
@@ -56,13 +55,7 @@ class RefusedRequestLogTest {
   }
 
   @Test
-  fun theOrganizationARequestNames_isLogged_andARequestWithoutScopeHasNone() {
-    log.record(
-      "openforis.collectone.v1.survey.OrganizationService/MutateOrganization",
-      refusal(Status.PERMISSION_DENIED, "No access"),
-      MutateOrganizationRequest(organization_id = "org-1"),
-      "uid-1",
-    )
+  fun aRequestWithoutScope_hasNoScopeInLog() {
     log.record(
       LIST_OVERVIEWS,
       refusal(Status.INVALID_ARGUMENT, null),
@@ -73,8 +66,6 @@ class RefusedRequestLogTest {
 
     assertEquals(
       listOf(
-        "Refused RPC [method=openforis.collectone.v1.survey.OrganizationService/MutateOrganization, " +
-          "status=PERMISSION_DENIED, organization=org-1, caller=uid-1] No access",
         "Refused RPC [method=$LIST_OVERVIEWS, status=INVALID_ARGUMENT] (no description)",
         "Refused RPC [method=$LIST_OVERVIEWS, status=NOT_FOUND] Gone",
       ),

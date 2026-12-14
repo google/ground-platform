@@ -54,7 +54,6 @@ object SurveyEditorSamples {
       description =
         "Monitor shade tree cover and parcel boundaries across smallholder coffee farms.",
       supportedLanguages = listOf("en", "sw"),
-      organizationId = SampleOrganizationsData.KENYA_FOREST_SERVICE,
       surveyArea = SampleSurveyEditorData.kenyaSurveyArea(),
     )
 

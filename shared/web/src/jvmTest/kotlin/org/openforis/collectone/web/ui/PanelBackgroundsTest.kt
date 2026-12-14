@@ -40,7 +40,6 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.ui.AppLightColorScheme
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.WebConsoleApp
-import org.openforis.collectone.web.destinations.OrganizationDestination
 import org.openforis.collectone.web.destinations.SurveyEditorDestination
 import org.openforis.collectone.web.destinations.WebDashboardDestination
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
@@ -326,60 +325,6 @@ class PanelBackgroundsTest {
         surfaceArgb,
         detailsBitmap.pixelAtDp(rootBounds.width.value - 24f, 120f, scale),
         "Survey editor details main canvas should use surface",
-      )
-    }
-
-  @Test
-  fun orgAndAdminPages_leftPanelAndMainCanvas_useSurface() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state =
-        WebAppState(dataHolder = sampleDataHolder()).apply {
-          viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
-          viewModels.onboarding.acceptTermsOfService()
-        }
-      val org = state.organization.uiState.value.organizations.first { !it.isSynthetic }
-      state.organization.openOrganization(org.id)
-
-      setContent {
-        AppTheme(darkTheme = false) {
-          ProvideWebSession(state) {
-            OrganizationDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      val rootBounds = onRoot().getUnclippedBoundsInRoot()
-      val orgBitmap = captureBitmap("organization_editor")
-      val scale = orgBitmap.width / rootBounds.width.value
-
-      assertEquals(
-        surfaceArgb,
-        orgBitmap.pixelAtDp(16f, rootBounds.height.value - 24f, scale),
-        "Organization editor left panel background should use surface",
-      )
-      assertEquals(
-        surfaceArgb,
-        orgBitmap.pixelAtDp(rootBounds.width.value - 24f, 120f, scale),
-        "Organization editor main canvas should use surface",
-      )
-
-      state.organization.openAdminPanel()
-      waitForIdle()
-      val adminBitmap = captureBitmap("admin_page")
-      assertEquals(
-        surfaceArgb,
-        adminBitmap.pixelAtDp(16f, rootBounds.height.value - 24f, scale),
-        "Admin page left panel background should use surface",
-      )
-      assertEquals(
-        surfaceArgb,
-        adminBitmap.pixelAtDp(rootBounds.width.value - 24f, 120f, scale),
-        "Admin page main canvas should use surface",
       )
     }
 }

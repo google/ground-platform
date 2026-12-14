@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.map.GeometryType
@@ -199,17 +198,6 @@ class SurveyEditorViewModelTest {
   }
 
   @Test
-  fun clearingTheOrganization_fallsBackToRestricted_withANotice() {
-    val f = Fixture()
-    f.viewModel.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    f.viewModel.setOrganization(null)
-    assertEquals(SharingPolicy.RESTRICTED, f.uiState.sharing.policy)
-    assertNotNull(f.uiState.session.organizationNotice)
-    f.viewModel.dismissOrganizationNotice()
-    assertNull(f.uiState.session.organizationNotice)
-  }
-
-  @Test
   fun sidePanelWidth_isClamped() {
     val f = Fixture()
     f.viewModel.updateSidePanelWidth(SurveyEditorUiState.MIN_SIDE_PANEL_WIDTH_DP - 100f)
@@ -238,7 +226,6 @@ class SurveyEditorViewModelTest {
     val activeId = viewModel.uiState.value.survey.surveyId
     assertTrue(activeId.isNotBlank())
     assertEquals(activeId, viewModel.uiState.value.details.surveyId)
-    assertTrue(viewModel.uiState.value.context.organizations.isNotEmpty())
 
     viewModel.updateDetails { it.copy(title = "Published title") }
     viewModel.publish()

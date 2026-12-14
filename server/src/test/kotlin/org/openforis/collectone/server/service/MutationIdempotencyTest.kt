@@ -37,12 +37,8 @@ import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.server.web.FailedPreconditionException
@@ -415,28 +411,10 @@ open class MutationIdempotencyTest {
           ),
       )
     )
-    backend.MutateOrganization(
-      MutateOrganizationRequest(
-        organization_id = ORG,
-        mutations =
-          listOf(
-            OrganizationMutation(
-              mutation_id = "o-4",
-              client_id = CLIENT,
-              client_seq = 4,
-              upsert = Organization(description = "D"),
-            )
-          ),
-      )
-    )
 
     val all = backend.GetAppliedMutations(GetAppliedMutationsRequest(client_id = CLIENT))
     assertEquals(
-      mapOf(
-        "surveys/$KENYA/data" to 3L,
-        "surveys/$KENYA" to 2L,
-        "organizations/$ORG" to 4L,
-      ),
+      mapOf("surveys/$KENYA/data" to 3L, "surveys/$KENYA" to 2L),
       all.watermarks.associate { it.scope to it.client_seq },
     )
     val filtered =
@@ -487,43 +465,8 @@ open class MutationIdempotencyTest {
     assertEquals("Theirs", workingCopy.survey?.title)
   }
 
-  @Test
-  fun organizationUpsert_checksBaseVersion_butFieldPatchesDoNot() = devTest {
-    val staleVersion =
-      backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization!!.version
-    // Another writer bumps the version past the client's base (a base of 0 means "unchecked").
-    backend.MutateOrganization(
-      MutateOrganizationRequest(
-        organization_id = ORG,
-        mutations = listOf(OrganizationMutation(upsert = Organization(description = "Newer"))),
-      )
-    )
-    assertTrue(staleVersion > 0L)
-
-    assertFailsWith<FailedPreconditionException> {
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = ORG,
-          base_version = staleVersion,
-          mutations = listOf(OrganizationMutation(upsert = Organization(organization_id = ORG))),
-        )
-      )
-    }
-
-    val patched =
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = ORG,
-          base_version = staleVersion,
-          mutations = listOf(OrganizationMutation(upsert = Organization(name = "Renamed"))),
-        )
-      )
-    assertEquals("Renamed", patched.organization?.name)
-  }
-
   private companion object {
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
-    const val ORG = "00000013-31cc-5c95-90ea-379f624a5c72"
     const val DATASET = "coffee_parcels"
     val ENTITY = testId("entity-idempotency-1")
     val OTHER_ENTITY = testId("entity-idempotency-2")

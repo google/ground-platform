@@ -20,14 +20,12 @@ import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.di.dashboardModule
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
@@ -55,7 +53,6 @@ internal class DashboardFixture {
         single<SurveyRepository> { surveyRepository }
         single<MutationRepository> { mutationRepository }
         single<SurveyEditorRepository> { surveyEditorRepository }
-        single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
         single<AuthRepository> { AuthRepositoryImpl() }
         factory {
           CreateSurveyUseCase(surveyRepository, surveyEditorRepository, transactionRunner)

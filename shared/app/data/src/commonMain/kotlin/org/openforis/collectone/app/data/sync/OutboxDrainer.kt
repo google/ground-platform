@@ -39,7 +39,6 @@ import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.core.model.EntityPropertyKeys
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 
 private val log = Logger.withTag("OutboxDrainer")
@@ -234,8 +233,6 @@ class OutboxDrainer(
           }
         entityRev ?: submissionRev ?: 0L
       }
-      is MutationTarget.Organization ->
-        organizationBase(target.organizationId)?.takeUnless { it.is_deleted }?.version ?: 0L
       is MutationTarget.Survey -> 0L
     }
 
@@ -467,7 +464,6 @@ class OutboxDrainer(
     when (val target = batch.first().target) {
       is MutationTarget.Data -> sendData(target, batch, clientId)
       is MutationTarget.Survey -> sendSurvey(target, batch, clientId)
-      is MutationTarget.Organization -> sendOrganization(target, batch, clientId)
     }
 
   /**
@@ -582,29 +578,6 @@ class OutboxDrainer(
     )
   }
 
-  private suspend fun sendOrganization(
-    target: MutationTarget.Organization,
-    batch: List<PendingMutation>,
-    clientId: String,
-  ): (LocalStoreTransaction) -> Unit =
-    sendStamped<MutationPayload.Organization, _, _>(
-      batch = batch,
-      stamp = { payload, m ->
-        payload.mutation.copy(
-          mutation_id = m.mutationId,
-          client_id = clientId,
-          client_seq = m.clientSeq,
-          client_timestamp = m.clientTimestamp,
-        )
-      },
-      rpc = {
-        grpcClient.mutateOrganization(
-          MutateOrganizationRequest(organization_id = target.organizationId, mutations = it)
-        )
-      },
-      accept = { rebaser, response -> response.organization?.let(rebaser::acceptOrganization) },
-    )
-
   private fun LocalStoreTransaction.markBatch(
     batch: List<PendingMutation>,
     state: OutboxState,
@@ -684,7 +657,6 @@ internal fun LocalStoreTransaction.rebaseRecords(mutations: List<PendingMutation
           rebaser.rebaseData(target.surveyId, entityIds, submissionIds)
         }
         is MutationTarget.Survey -> rebaser.rebaseSurvey(target.surveyId)
-        is MutationTarget.Organization -> rebaser.rebaseOrganization(target.organizationId)
       }
     }
 }

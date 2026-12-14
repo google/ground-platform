@@ -17,12 +17,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.hasPlatformAdmin
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
@@ -87,15 +85,12 @@ internal fun canManageSurveyFor(
   editing: SurveyDraftEditingSession,
   draft: SurveyEditorDraft,
   email: String,
-  organizations: List<Organization>,
 ): Boolean {
   val dataMatchesSession = editing.surveyId == null || editing.surveyId == activeSurvey.surveyId
   return !dataMatchesSession ||
     SurveyAccess.canManage(
       email = email,
       sharing = draft.sharing,
-      organization = organizations.firstOrNull { it.id == draft.details.organizationId },
-      isPlatformAdmin = organizations.hasPlatformAdmin(email),
     )
 }
 

@@ -20,7 +20,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
-import org.openforis.collectone.web.ui.organization
 import org.openforis.collectone.web.ui.surveyEditor
 
 /**
@@ -60,7 +59,6 @@ class NavigationRecorder(state: WebAppState, start: WebRoute) : AutoCloseable {
   init {
     scope.launch {
       webNavigationRequests(
-          organizationEvents = state.organization.events,
           surveyEditorEvents = state.surveyEditor.events,
           createSurveyWizardEvents = state.createSurveyWizard.events,
           activeSurveyId = { state.viewModels.dashboardSurveys.uiState.value.activeSurveyId },

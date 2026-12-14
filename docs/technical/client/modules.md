@@ -79,11 +79,9 @@ module may also declare a module it already reaches through another one
 (`:shared:app` and `:shared:mobile` name `:shared:core`, `:shared:ui`, and
 `:shared:map` directly, for example). The solid edges between the `shared/`
 modules are `api` dependencies, so each module re-exports what it builds on and
-the modules above `:shared:app` keep compiling against the same classes. Four
-groups use `implementation` instead: `:shared:app:onboarding` depends on
+the modules above `:shared:app` keep compiling against the same classes. Three groups use `implementation` instead: `:shared:app:onboarding` depends on
 `:shared:app:data` with `implementation` (only its Koin module reads the initial
-sync state), in the web graph `:shared:web:organization` depends on
-`:shared:web:formeditor` with `implementation`, `:mobileWebApp:workbench`
+sync state), `:mobileWebApp:workbench`
 depends on `:shared:ui:testing` with `implementation` (while re-exporting
 `:shared:mobile` with `api`), and the hosts use
 `implementation` because nothing builds on them.
@@ -211,13 +209,11 @@ its own module.
 flowchart TD
   webApp --> shell[":shared:web"]
   shell --> wizard[":shared:web:wizard"]
-  shell --> organization[":shared:web:organization"]
+  shell --> surveys[":shared:web:surveys"]
   shell --> app[":shared:app"]
   wizard --> surveyeditor[":shared:web:surveyeditor"]
   surveyeditor --> formeditor[":shared:web:formeditor"]
   surveyeditor --> appmap[":shared:app:map"]
-  organization --> surveys[":shared:web:surveys"]
-  organization --> formeditor
   surveys --> dashboard[":shared:app:dashboard"]
   surveys --> appmap
   formeditor --> webuicommon[":shared:web:ui-common"]
@@ -242,7 +238,6 @@ for the detailed per-module package and class breakdown:
 | `:shared:web:surveyeditor` | `:shared:web:formeditor`, `:shared:app:map` |
 | `:shared:web:wizard` | `:shared:web:surveyeditor` |
 | `:shared:web:surveys` | `:shared:web:ui-common`, `:shared:app:dashboard`, `:shared:app:map` |
-| `:shared:web:organization` | `:shared:web:surveys`, `:shared:web:formeditor` |
 | `:shared:web` | all of the above, `:shared:app` |
 | `:shared:web:testing` | `:shared:web:surveyeditor`, `:shared:app:testing` |
 

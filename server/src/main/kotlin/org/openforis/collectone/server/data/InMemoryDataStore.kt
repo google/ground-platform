@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -41,7 +40,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   override var dataEpoch: String = newDataEpoch()
     private set
 
-  private val organizations = linkedMapOf<String, Organization>()
   private val surveys = linkedMapOf<String, SurveyDef>()
   private val surveyRevisions = linkedMapOf<Pair<String, String>, SurveyDef>()
   private val workingCopies = linkedMapOf<String, SurveyDef>()
@@ -100,7 +98,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
   private fun loadInitialData() {
     dataEpoch = newDataEpoch()
-    organizations.clear()
     surveys.clear()
     surveyRevisions.clear()
     workingCopies.clear()
@@ -114,10 +111,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     storedClientVersionPolicy = null
 
     val timestamps = mutableListOf<Instant?>()
-    seed.organizations.forEach {
-      organizations[it.organization_id] = it
-      timestamps += it.commit_timestamp
-    }
     for (surveySeed in seed.surveys) {
       val survey = surveySeed.survey ?: continue
       val surveyId = survey.survey_id
@@ -143,14 +136,7 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private abstract inner class BaseReader : CollectOneStoreReader {
     override val snapshotTimestamp: Instant = latestCommit()
 
-    override fun organization(organizationId: String) = organizations[organizationId]
-
-    override fun organizations() = organizations.values.toList()
-
     // Search candidates are every record passing the non-text filters; callers match the text.
-    override fun searchOrganizations(query: String) =
-      organizations.values.filter { it.listed && !it.is_deleted }
-
     override fun searchPublicSurveys(query: String) =
       surveys.values.filter { acls[it.survey_id]?.sharing_policy == SharingPolicy.PUBLIC }
 
@@ -167,22 +153,10 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
         .filter { acl -> acl.entries.any { it.email.trim().lowercase() == email } }
         .map { it.survey_id }
 
-    override fun organizationIdsWithMemberEmail(email: String) =
-      organizations.values
-        .filter { org -> org.members.any { it.email.trim().lowercase() == email } }
-        .map { it.organization_id }
-
     override fun surveyIdsWithAclUser(userId: String) =
       if (userId.isBlank()) emptyList()
       else
         acls.values.filter { acl -> acl.entries.any { it.user_id == userId } }.map { it.survey_id }
-
-    override fun organizationIdsWithMemberUser(userId: String) =
-      if (userId.isBlank()) emptyList()
-      else
-        organizations.values
-          .filter { org -> org.members.any { it.user_id == userId } }
-          .map { it.organization_id }
 
     override fun appliedWatermarks(clientId: String) =
       watermarks.filterKeys { it.first == clientId }.values.toList()
@@ -244,20 +218,11 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
           (email.isNotBlank() &&
             (s.owner_id == email || acls[s.survey_id]?.owner_id?.trim()?.lowercase() == email))
       }
-
-    override fun surveysInOrganization(organizationId: String) =
-      surveys.values.filter { it.organization_id == organizationId }
   }
 
   /** Reads committed data and buffers writes, applied in order once the block returns. */
   private inner class Writer(override val now: Instant) : Reader(), CollectOneStoreWriter {
     val writes = mutableListOf<(Instant) -> Unit>()
-
-    override fun putOrganization(organization: Organization) {
-      writes += { ts ->
-        organizations[organization.organization_id] = organization.copy(commit_timestamp = ts)
-      }
-    }
 
     override fun putSurvey(survey: SurveyDef) {
       writes += { ts ->

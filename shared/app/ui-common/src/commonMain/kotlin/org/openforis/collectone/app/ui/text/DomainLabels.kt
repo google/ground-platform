@@ -19,12 +19,9 @@ import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.OfflineImageryType
-import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
@@ -40,9 +37,6 @@ import org.openforis.collectone.app.resources.domain_location_lock_state_locked_
 import org.openforis.collectone.app.resources.domain_location_lock_state_panned
 import org.openforis.collectone.app.resources.domain_measurement_unit_system_imperial
 import org.openforis.collectone.app.resources.domain_measurement_unit_system_metric
-import org.openforis.collectone.app.resources.domain_membership_status_active
-import org.openforis.collectone.app.resources.domain_membership_status_invited
-import org.openforis.collectone.app.resources.domain_membership_status_requested
 import org.openforis.collectone.app.resources.domain_mutation_operation_kind_create_entity
 import org.openforis.collectone.app.resources.domain_mutation_operation_kind_create_submission
 import org.openforis.collectone.app.resources.domain_mutation_operation_kind_delete_entity
@@ -52,17 +46,6 @@ import org.openforis.collectone.app.resources.domain_mutation_operation_kind_upd
 import org.openforis.collectone.app.resources.domain_mutation_operation_kind_upload_media
 import org.openforis.collectone.app.resources.domain_offline_imagery_type_satellite
 import org.openforis.collectone.app.resources.domain_offline_imagery_type_terrain
-import org.openforis.collectone.app.resources.domain_organization_role_manager
-import org.openforis.collectone.app.resources.domain_organization_role_manager_description
-import org.openforis.collectone.app.resources.domain_organization_role_member
-import org.openforis.collectone.app.resources.domain_organization_role_member_description
-import org.openforis.collectone.app.resources.domain_organization_type_company
-import org.openforis.collectone.app.resources.domain_organization_type_cooperative
-import org.openforis.collectone.app.resources.domain_organization_type_government_agency
-import org.openforis.collectone.app.resources.domain_organization_type_iplc_organization
-import org.openforis.collectone.app.resources.domain_organization_type_ngo
-import org.openforis.collectone.app.resources.domain_organization_type_other
-import org.openforis.collectone.app.resources.domain_organization_type_research
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_archived
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_closed
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_draft
@@ -148,44 +131,6 @@ val OfflineImageryType.labelRes: StringResource
     when (this) {
       OfflineImageryType.SATELLITE -> Res.string.domain_offline_imagery_type_satellite
       OfflineImageryType.TERRAIN -> Res.string.domain_offline_imagery_type_terrain
-    }
-
-/** Display label of [OrganizationRole]; resolve with `stringResource`. */
-val OrganizationRole.labelRes: StringResource
-  get() =
-    when (this) {
-      OrganizationRole.MEMBER -> Res.string.domain_organization_role_member
-      OrganizationRole.MANAGER -> Res.string.domain_organization_role_manager
-    }
-
-/** Explanation of [OrganizationRole]; resolve with `stringResource`. */
-val OrganizationRole.descriptionRes: StringResource
-  get() =
-    when (this) {
-      OrganizationRole.MEMBER -> Res.string.domain_organization_role_member_description
-      OrganizationRole.MANAGER -> Res.string.domain_organization_role_manager_description
-    }
-
-/** Display label of [MembershipStatus]; resolve with `stringResource`. */
-val MembershipStatus.labelRes: StringResource
-  get() =
-    when (this) {
-      MembershipStatus.INVITED -> Res.string.domain_membership_status_invited
-      MembershipStatus.REQUESTED -> Res.string.domain_membership_status_requested
-      MembershipStatus.ACTIVE -> Res.string.domain_membership_status_active
-    }
-
-/** Display label of [OrganizationType]; resolve with `stringResource`. */
-val OrganizationType.labelRes: StringResource
-  get() =
-    when (this) {
-      OrganizationType.GOVERNMENT_AGENCY -> Res.string.domain_organization_type_government_agency
-      OrganizationType.COOPERATIVE -> Res.string.domain_organization_type_cooperative
-      OrganizationType.IPLC_ORGANIZATION -> Res.string.domain_organization_type_iplc_organization
-      OrganizationType.NGO -> Res.string.domain_organization_type_ngo
-      OrganizationType.COMPANY -> Res.string.domain_organization_type_company
-      OrganizationType.RESEARCH -> Res.string.domain_organization_type_research
-      OrganizationType.OTHER -> Res.string.domain_organization_type_other
     }
 
 /** Display label of [UploadStatusFilter]; resolve with `stringResource`. */

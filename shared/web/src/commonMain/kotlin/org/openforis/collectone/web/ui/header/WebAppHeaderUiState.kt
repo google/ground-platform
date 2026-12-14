@@ -32,10 +32,8 @@ internal data class WebAppHeaderUiState(
   val userEmail: String = "",
   val userInitials: String = "",
   val userPhotoUrl: String? = null,
-  /** Names of the signed-in user's organizations, as one line. */
+  /** The signed-in user's affiliation, as one line. */
   val userOrganizations: String = "",
-  /** Whether the signed-in user is a platform administrator, who can open the admin panel. */
-  val isPlatformAdmin: Boolean = false,
 )
 
 /**
@@ -68,12 +66,6 @@ internal interface WebAppHeaderActions {
   fun openSurveys()
 
   fun updateLanguage(languageCode: String)
-
-  /** Opens the organizations directory from the profile menu. */
-  fun openOrganizations()
-
-  /** Opens the platform admin panel; only offered when [WebAppHeaderUiState.isPlatformAdmin]. */
-  fun openAdminPanel()
 }
 
 /**
@@ -83,8 +75,6 @@ internal interface WebAppHeaderActions {
 internal data class WebSurveyToolbarUiState(
   val activeSurveyId: String,
   val activeSurvey: SurveyPreviewItem,
-  /** Name of the active survey's organization, if it belongs to one. */
-  val organizationName: String? = null,
   /** Up to 5 recently viewed surveys, starting with the active one. */
   val recentSurveys: List<SurveyPreviewItem> = emptyList(),
   /** Whether the signed-in user may open the Survey editor. */

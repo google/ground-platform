@@ -56,7 +56,6 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.PUBLIC
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.VIEWER
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.caller
 
 /**
  * Contributor identities (collector names and emails, the device identifiers and audit file
@@ -714,17 +713,9 @@ open class ContributorIdentityAuthorizationTest {
   @Test
   fun surveyOrganizer_seesEveryIdentity() = runTest { assertSeesEveryIdentity(FIELD_LEAD, KENYA) }
 
-  @Test
-  fun organizationManager_seesEveryIdentity() = runTest {
-    assertSeesEveryIdentity(ORGANIZATION_MANAGER, PUBLIC)
-  }
-
   @Test fun platformAdmin_seesEveryIdentity() = runTest { assertSeesEveryIdentity(ADMIN, KENYA) }
 
   private companion object {
-    /** A manager of the organization of [PUBLIC], with no role on the survey itself. */
-    val ORGANIZATION_MANAGER = caller("uid-organizer", "organizer@example.org")
-
     /** The development fallback caller: no authenticated user, so writes name no creator. */
     val FALLBACK = ADMIN.copy(isDefault = true)
 

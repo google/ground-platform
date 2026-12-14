@@ -18,7 +18,6 @@ import org.openforis.collectone.core.sync.ListBackedSyncService
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.proto.survey.SurveyState
@@ -77,17 +76,14 @@ private constructor(
   private val store: CollectOneStore,
   private val collaborators: Collaborators,
   surveys: SurveyServiceImpl,
-  organizations: OrganizationServiceImpl,
   data: DataServiceImpl,
   private val clientVersions: ClientVersionServiceImpl,
 ) :
   SurveyServiceServer by surveys,
-  OrganizationServiceServer by organizations,
   DataServiceServer by data,
   ClientVersionServiceServer by clientVersions,
   SyncServiceServer by ListBackedSyncService(
     surveyService = surveys,
-    organizationService = organizations,
     dataService = data,
     scopeErrorCode = StatusMapper::scopeErrorCode,
   ) {
@@ -125,7 +121,6 @@ private constructor(
     store,
     collaborators,
     SurveyServiceImpl(store, syncLists, collaborators.topicNotifier, collaborators.inviteNotifier),
-    OrganizationServiceImpl(store, syncLists, collaborators.inviteNotifier),
     DataServiceImpl(
       store,
       syncLists,
@@ -218,7 +213,6 @@ private constructor(
               tx.purgeSurvey(
                 SurveyDef(
                   survey_id = s.survey_id,
-                  organization_id = s.organization_id,
                   owner_id = s.owner_id,
                   state = SurveyState.DELETED,
                   record_version = recordVersion,

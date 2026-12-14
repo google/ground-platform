@@ -21,7 +21,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
@@ -30,16 +29,8 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MembershipStatus
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.OrganizationRole
-import org.openforis.collectone.proto.survey.SearchOrganizationsRequest
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
@@ -48,7 +39,6 @@ import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.ADMIN
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.COLLECTOR
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
 
 /**
@@ -70,41 +60,6 @@ class MutationTargetAuthorizationTest {
     assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
   }
 
-  private suspend fun organization(id: String): Organization =
-    asCaller(ADMIN) { backend.GetOrganization(GetOrganizationRequest(organization_id = id)) }
-      .organization!!
-
-  private suspend fun createOutsiderOrganization(): String {
-    val id = testId("outsider-org")
-    asCaller(OUTSIDER) {
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = id,
-          mutations =
-            listOf(
-              OrganizationMutation(
-                upsert =
-                  Organization(
-                    organization_id = id,
-                    name = "Outsider Org",
-                    members =
-                      listOf(
-                        OrganizationMember(
-                          user_id = OUTSIDER.userId,
-                          email = OUTSIDER.email,
-                          role = OrganizationRole.MANAGER,
-                          status = MembershipStatus.ACTIVE,
-                        )
-                      ),
-                  )
-              )
-            ),
-        )
-      )
-    }
-    return id
-  }
-
   private suspend fun createOutsiderSurvey(): String {
     val id = testId("outsider-own-survey")
     asCaller(OUTSIDER) {
@@ -116,53 +71,6 @@ class MutationTargetAuthorizationTest {
       )
     }
     return id
-  }
-
-  @Test
-  fun organizationPatch_namingAnotherOrganizationInItsUpsert_changesOnlyTheRequestedOne() =
-    runTest {
-      val own = createOutsiderOrganization()
-      val allUsersBefore = organization(ALL_USERS_ORGANIZATION_ID)
-      val kfsBefore = organization(KENYA_FOREST_SERVICE)
-
-      for (victim in listOf(ALL_USERS_ORGANIZATION_ID, KENYA_FOREST_SERVICE)) {
-        val response =
-          asCaller(OUTSIDER) {
-            backend.MutateOrganization(
-              MutateOrganizationRequest(
-                organization_id = own,
-                mutations =
-                  listOf(
-                    OrganizationMutation(
-                      client_id = "c-move-$victim",
-                      client_seq = 1L,
-                      delete = Organization(description = "x"),
-                      upsert = Organization(organization_id = victim),
-                    )
-                  ),
-              )
-            )
-          }
-        assertEquals(own, response.organization_id)
-      }
-
-      assertEquals(allUsersBefore.members, organization(ALL_USERS_ORGANIZATION_ID).members)
-      assertEquals(kfsBefore.members, organization(KENYA_FOREST_SERVICE).members)
-      assertEquals(kfsBefore.name, organization(KENYA_FOREST_SERVICE).name)
-    }
-
-  @Test
-  fun organizationUpsert_withoutARequestId_isAuthorizedAgainstTheOrganizationItNames() = runTest {
-    val kfs = organization(KENYA_FOREST_SERVICE)
-    assertDenied(OUTSIDER) {
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          mutations =
-            listOf(OrganizationMutation(upsert = kfs.copy(name = "Taken over", members = listOf())))
-        )
-      )
-    }
-    assertEquals(kfs.name, organization(KENYA_FOREST_SERVICE).name)
   }
 
   @Test
@@ -298,17 +206,5 @@ class MutationTargetAuthorizationTest {
         )
       }
     }
-  }
-
-  @Test
-  fun searchOrganizations_showsMembersOnlyToMembers() = runTest {
-    val asOutsider =
-      asCaller(OUTSIDER) { backend.SearchOrganizations(SearchOrganizationsRequest()) }
-    assertTrue(asOutsider.organizations.isNotEmpty())
-    assertTrue(asOutsider.organizations.all { it.members.isEmpty() })
-
-    val asMember = asCaller(COLLECTOR) { backend.SearchOrganizations(SearchOrganizationsRequest()) }
-    val kfs = asMember.organizations.single { it.organization_id == KENYA_FOREST_SERVICE }
-    assertTrue(kfs.members.any { it.email == COLLECTOR.email })
   }
 }

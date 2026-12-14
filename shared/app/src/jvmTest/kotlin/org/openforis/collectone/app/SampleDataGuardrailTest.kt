@@ -20,7 +20,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SampleEntitiesData
 import org.openforis.collectone.app.data.seed.SampleMapLayersData
 import org.openforis.collectone.app.data.seed.SampleMutationsData
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSubmissionsData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
 
@@ -56,12 +55,6 @@ class SampleDataGuardrailTest {
       .map { it.id }
       .toSet()
 
-  private val sampleOrganizationIds: Set<String> =
-    SampleOrganizationsData.defaultOrganizations()
-      .filterNot { it.isSynthetic }
-      .map { it.id }
-      .toSet()
-
   private val sampleEntities =
     SampleEntitiesData.defaultGeospatialEntities() +
       sampleSurveys.flatMap { SampleEntitiesData.entitiesForSurvey(it.id) }
@@ -87,7 +80,6 @@ class SampleDataGuardrailTest {
   private val allSampleIds: Set<String> =
     sampleSurveyIds +
       sampleFormIds +
-      sampleOrganizationIds +
       sampleEntityIds +
       sampleSubmissionIds +
       sampleMutationIds +
@@ -158,10 +150,6 @@ class SampleDataGuardrailTest {
   fun scopeCoversProductionModules() {
     assertTrue(sampleSurveyIds.size >= 2, "Expected sample surveys in fixtures: $sampleSurveyIds")
     assertTrue(sampleFormIds.size >= 2, "Expected sample forms in fixtures: $sampleFormIds")
-    assertTrue(
-      sampleOrganizationIds.size >= 2,
-      "Expected sample organizations in fixtures: $sampleOrganizationIds",
-    )
     assertTrue(sampleEntityIds.size >= 2, "Expected sample entities in fixtures: $sampleEntityIds")
     assertTrue(
       sampleSubmissionIds.size >= 2,

@@ -24,17 +24,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withCollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.withoutCollaborator
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -46,7 +43,6 @@ import org.openforis.collectone.web.ui.text.messageRes
 data class SurveySharingUiState(
   val surveyId: String = "",
   val draft: SurveyEditorDraft = SurveyEditorDraft.blank(surveyId = ""),
-  val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
   val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
 ) {
@@ -56,20 +52,13 @@ data class SurveySharingUiState(
   val sharing: SharingSettings
     get() = draft.sharing
 
-  val organization: Organization?
-    get() = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
-
   val isReadOnly: Boolean
     get() =
       lifecycleState == SurveyLifecycleState.CLOSED ||
         lifecycleState == SurveyLifecycleState.ARCHIVED
 
   val sharingIssues: List<DomainMessage>
-    get() = SurveyAccess.issues(sharing, details.organizationId)
-
-  fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
-    organizations.firstOrNull { it.id == id }
-  }
+    get() = emptyList()
 }
 
 /**
@@ -78,7 +67,6 @@ data class SurveySharingUiState(
  */
 class SurveySharingViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
-  organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
   private val surveyEditorRepository: SurveyEditorRepository? = null,
   private val inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
@@ -91,13 +79,11 @@ class SurveySharingViewModel(
         draftEditing.session.distinctUntilChanged { old, new ->
           old.copy(forms = new.forms) == new
         },
-        organizationRepository.observeOrganizations(),
         authRepository.observeSession(),
-      ) { active, editing, orgs, auth ->
+      ) { active, editing, auth ->
         SurveySharingUiState(
           surveyId = active.surveyId,
           draft = editing.draft(active),
-          organizations = orgs,
           signedInUserEmail = auth.profile.email,
           lifecycleState = active.survey?.state ?: SurveyLifecycleState.PUBLISHED,
         )

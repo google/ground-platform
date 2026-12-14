@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -21,11 +20,8 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.PropertyType
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
@@ -45,35 +41,20 @@ object WizardDraftEdits {
   const val NO_SURVEY_AREA_LOCATION = "No survey area yet"
 
   /**
-   * The sharing an organization's surveys start with: shared with the whole organization and
-   * collectors seeing all peer submissions.
-   */
-  fun organizationSharing(sharing: SharingSettings): SharingSettings =
-    sharing.copy(policy = SharingPolicy.ORGANIZATION, peerDataVisibility = PeerDataVisibility.ALL)
-
-  /**
    * The draft a fresh wizard session stores for [created]: a blank title and description (so Step 1
-   * prompts cleanly for a title even though the survey has a default one), English as the only
-   * language, and, with an [organization], its default survey area and sharing. Applying it in the
-   * same transaction that creates the survey means no half-configured draft is ever synced.
+   * prompts cleanly for a title even though the survey has a default one) and English as the only
+   * language. Applying it in the same transaction that creates the survey means no half-configured
+   * draft is ever synced.
    */
-  fun initialDraft(created: SurveyEditorDraft, organization: Organization?): SurveyEditorDraft =
+  fun initialDraft(created: SurveyEditorDraft): SurveyEditorDraft =
     created.copy(
       details =
         created.details.copy(
           title = "",
           description = "",
-          organizationId = organization?.id,
           defaultLanguage = "en",
           supportedLanguages = listOf("en"),
-          surveyArea = organization?.defaultSurveyArea(),
-        ),
-      sharing =
-        if (organization != null) {
-          organizationSharing(created.sharing)
-        } else {
-          created.sharing
-        },
+        )
     )
 
   /**
@@ -145,18 +126,12 @@ object WizardDraftEdits {
     preview: SurveyPreviewItem,
     title: String,
     description: String,
-    organizationId: String?,
-    organization: Organization?,
     savedDraft: SurveyEditorDraft,
   ): SurveyPreviewItem =
     preview.copy(
       title = title,
       description = description,
-      organizationId = organizationId,
-      location =
-        savedDraft.details.surveyArea?.name?.ifBlank { null }
-          ?: organization?.country?.name
-          ?: NO_SURVEY_AREA_LOCATION,
+      location = savedDraft.details.surveyArea?.name?.ifBlank { null } ?: NO_SURVEY_AREA_LOCATION,
       surveyArea = savedDraft.details.surveyArea ?: preview.surveyArea,
       state = SurveyLifecycleState.DRAFT,
       sharingPolicy = savedDraft.sharing.policy,
@@ -167,14 +142,6 @@ object WizardDraftEdits {
         savedDraft.datasets.filter { it.kind == DatasetKind.MAP_LAYER }.sumOf { it.rows.size },
       thumbnail = SurveyThumbnailGenerator.fromDraft(savedDraft),
     )
-
-  /**
-   * Whether survey area [area] follows the survey's organization: there is none yet, or it is still
-   * the default area of [organization], the organization the survey was in. Such an area is
-   * replaced by the next organization's default; an area the organizer drew is kept.
-   */
-  fun followsOrganizationArea(area: SurveyArea?, organization: Organization?): Boolean =
-    area == null || area == organization?.defaultSurveyArea()
 
   /** [sharing] with collector consent [required] or not, and [notice] as the consent notice. */
   fun withCollectorConsent(

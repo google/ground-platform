@@ -14,30 +14,21 @@
 package org.openforis.collectone.web.data.repository
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withForm
-import org.openforis.collectone.app.domain.model.editor.withOrganization
-import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardSession
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
@@ -51,8 +42,6 @@ import org.openforis.collectone.web.ui.wizard.buildCreateSurveyWizardUiState
 internal class WizardSessionRepository(
   val scope: CoroutineScope,
   private val surveyRepository: SurveyRepository,
-  organizationRepository: OrganizationRepository,
-  authRepository: AuthRepository,
   val draftEditing: SurveyDraftEditingRepository,
 ) {
   private val mutableSession = MutableStateFlow(CreateSurveyWizardSession())
@@ -60,33 +49,9 @@ internal class WizardSessionRepository(
   /** The session state, which only [update] replaces. */
   val session: StateFlow<CreateSurveyWizardSession> = mutableSession.asStateFlow()
 
-  /** Applies the default organization once organizations load; cancelled when one is chosen. */
-  private var defaultOrganizationJob: Job? = null
-
-  /** Stops waiting to apply the default organization. */
-  fun cancelDefaultOrganizationJob() {
-    defaultOrganizationJob?.cancel()
-  }
-
-  /** Remembers [job], which applies the default organization, so that a choice can cancel it. */
-  fun trackDefaultOrganizationJob(job: Job) {
-    defaultOrganizationJob = job
-  }
-
   /** Replaces the session state with [transform] of it. */
   fun update(transform: (CreateSurveyWizardSession) -> CreateSurveyWizardSession) =
     mutableSession.update(transform)
-
-  val organizations: StateFlow<List<Organization>> =
-    organizationRepository
-      .observeOrganizations()
-      .stateIn(scope, SharingStarted.Eagerly, emptyList())
-
-  val signedInUserEmail: StateFlow<String> =
-    authRepository
-      .observeSession()
-      .map { it.profile.email }
-      .stateIn(scope, SharingStarted.Eagerly, "")
 
   val draft: SurveyEditorDraft
     get() = draftEditing.draft
@@ -120,63 +85,19 @@ internal class WizardSessionRepository(
     }
   }
 
-  /**
-   * Sets the working survey's organization to [organizationId] ([known] when the editor's list may
-   * not have it yet), moving its survey area along if it was the previous organization's default.
-   */
-  fun applyOrganization(organizationId: String?, known: Organization? = null) {
-    val orgs = organizations.value
-    val previousOrgId = draft.details.organizationId
-    val previousOrg = previousOrgId?.let { id -> orgs.firstOrNull { it.id == id } }
-    editDraftWithSection { before ->
-      val updated = before.draft.withOrganization(organizationId)
-      val fellBack = updated.sharing.policy != before.draft.sharing.policy
-      val nextNotice =
-        if (fellBack) SurveyDraftNotice.AccessRestrictedWithoutOrganization else before.notice
-      before.copy(draft = updated, notice = nextNotice)
-    }
-    val org =
-      known?.takeIf { it.id == organizationId }
-        ?: organizationId?.let { id -> orgs.firstOrNull { it.id == id } }
-    val currentArea = draft.details.surveyArea
-    if (WizardDraftEdits.followsOrganizationArea(currentArea, previousOrg)) {
-      editDraft { it.copy(details = it.details.copy(surveyArea = org?.defaultSurveyArea())) }
-    }
-    if (org != null) {
-      editDraft { it.copy(sharing = WizardDraftEdits.organizationSharing(it.sharing)) }
-    }
-  }
-
   private val draftInputs =
     combine(
       draftEditing.activeSurvey,
       draftEditing.session.distinctUntilChanged { a, b ->
         a.draft == b.draft && a.surveyId == b.surveyId
       },
-      signedInUserEmail,
-    ) { active, editing, email ->
-      editing.draft(active) to email
-    }
-
-  private val catalogInputs =
-    combine(surveyRepository.observeSurveys(), organizations) { surveys, orgs ->
-      CatalogInputs(surveys, orgs)
+    ) { active, editing ->
+      editing.draft(active)
     }
 
   val uiState: StateFlow<CreateSurveyWizardUiState> =
-    combine(session, draftInputs, catalogInputs) { s, (currentDraft, email), catalog ->
-        buildCreateSurveyWizardUiState(
-          s = s,
-          draft = currentDraft,
-          signedInUserEmail = email,
-          surveys = catalog.surveys,
-          organizations = catalog.organizations,
-        )
+    combine(session, draftInputs, surveyRepository.observeSurveys()) { s, currentDraft, surveys ->
+        buildCreateSurveyWizardUiState(s = s, draft = currentDraft, surveys = surveys)
       }
       .stateIn(scope, SharingStarted.Eagerly, CreateSurveyWizardUiState())
-
-  private class CatalogInputs(
-    val surveys: List<SurveyPreviewItem>,
-    val organizations: List<Organization>,
-  )
 }

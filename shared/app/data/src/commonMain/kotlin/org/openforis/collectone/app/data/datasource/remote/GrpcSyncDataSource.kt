@@ -150,7 +150,7 @@ class GrpcSyncDataSource(
     initialSyncVersion: Int,
   ) {
     resetSyncTokens()
-    val snapshot = fetchInitialSync(store)
+    val snapshot = fetchInitialSync()
     val live = snapshot.overviews.records.filter { it.state != SurveyState.DELETED }
     val downloaded = live.filter { it.is_downloaded }.map { it.survey_id }.toSet()
     val catalogOnly =
@@ -158,7 +158,6 @@ class GrpcSyncDataSource(
 
     val syncedTokens =
       SyncTokens(
-        organizations = snapshot.organizations.syncToken,
         surveys = if (downloadedSurveysOnly) "" else snapshot.overviews.syncToken,
         entitiesBySurvey = snapshot.entities.mapValues { it.value.syncToken },
         submissionsBySurvey = snapshot.submissions.mapValues { it.value.syncToken },
@@ -192,7 +191,7 @@ class GrpcSyncDataSource(
    */
   suspend fun pullIncrementalCatchUp(store: LocalStore, surveyId: String? = null): SyncTokens {
     syncTokens = store.transaction { syncState().syncTokens }
-    val scopes = mutableListOf<ScopeSync<*>>(organizationsScope())
+    val scopes = mutableListOf<ScopeSync<*>>()
     val dataSurveyIds =
       if (downloadedSurveysOnly) {
         if (catalog.isListOpen) catalog.syncCatalog(store)

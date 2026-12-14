@@ -24,8 +24,6 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.app.ui.session.searchableListUiState
 import org.openforis.collectone.app.ui.session.surveyRecordsUiStatesOf
-import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
-import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
@@ -57,14 +55,6 @@ inline fun <reified T : ViewModel> storedViewModel(
 inline fun <reified T : ViewModel> WebAppState.sessionViewModelForTest(vararg parameters: Any): T =
   storedViewModel(sessionViewModels, dataHolder, *parameters)
 
-/** The session's organizations directory and organization pages. */
-val WebAppState.organization: OrganizationViewModel
-  get() = sessionViewModelForTest()
-
-/** The session's organization membership and invitations. */
-val WebAppState.organizationMembers: OrganizationMembersViewModel
-  get() = sessionViewModelForTest()
-
 /** The session's Survey editor. */
 val WebAppState.surveyEditor: SurveyEditorViewModels
   get() =
@@ -80,13 +70,9 @@ val WebAppState.surveyEditor: SurveyEditorViewModels
 val WebAppState.createSurveyWizard: CreateSurveyWizardViewModel
   get() = sessionViewModelForTest()
 
-/** The ID of the organization the organization page shows, or `null`. */
-val WebAppState.openOrganizationId: String?
-  get() = organization.uiState.value.openOrganizationId
-
 /** Whether the signed-in user may open the Survey editor for the active survey. */
 val WebAppState.canManageActiveSurvey: Boolean
-  get() = activeSurveyAccess.canManageSurvey(organization.uiState.value.isPlatformAdmin)
+  get() = activeSurveyAccess.canManageSurvey(activeSurveyAccess.isPlatformAdmin)
 
 /** The session's record surfaces as the dashboard would build them now. */
 val WebAppState.surveyRecords: SurveyRecordsUiStates

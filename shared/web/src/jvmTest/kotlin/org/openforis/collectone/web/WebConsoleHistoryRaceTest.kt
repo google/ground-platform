@@ -16,10 +16,11 @@ package org.openforis.collectone.web
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,23 +41,19 @@ class WebConsoleHistoryRaceTest {
       viewModels.onboarding.acceptTermsOfService()
     }
 
-  /** Opens the console on the surveys list, then the organizations directory from it. */
-  private fun ComposeUiTest.openOrganizationsFromSurveys(history: MemoryBrowserHistory) {
+  /** Opens the console on the surveys list, then the create survey wizard from it. */
+  private fun ComposeUiTest.openCreateSurveyFromSurveys(history: MemoryBrowserHistory) {
     setContent { WebConsoleApp(state = signedInState(), browserHistory = history) }
     waitForIdle()
-    onNodeWithContentDescription("More options").performClick()
+    onNodeWithContentDescription("Create survey").performScrollTo().performClick()
     waitForIdle()
-    onNodeWithText("Manage organizations").performClick()
-    waitForIdle()
-    assertEquals(listOf("/surveys", "/organizations"), history.paths)
+    assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
   }
 
-  /** How many copies of the organizations directory and of the surveys list are composed. */
+  /** How many copies of the create survey wizard and of the surveys list are composed. */
   private fun ComposeUiTest.copies(): Pair<Int, Int> =
-    onAllNodesWithText("Search organizations").fetchSemanticsNodes().size to
-      onAllNodesWithText("Search surveys by name, location, or organization")
-        .fetchSemanticsNodes()
-        .size
+    onAllNodesWithText("Survey title *").fetchSemanticsNodes().size to
+      onAllNodesWithContentDescription("Search surveys").fetchSemanticsNodes().size
 
   private fun ComposeUiTest.settle() {
     mainClock.autoAdvance = true
@@ -71,7 +68,7 @@ class WebConsoleHistoryRaceTest {
       // Forward arrives 0, 1, 2, ... frames after Back, while Back is still replacing the page.
       for (framesBetween in 0..5) {
         val history = MemoryBrowserHistory("/surveys")
-        openOrganizationsFromSurveys(history)
+        openCreateSurveyFromSurveys(history)
         mainClock.autoAdvance = false
         val seen = mutableListOf<Pair<Int, Int>>()
 
@@ -87,15 +84,15 @@ class WebConsoleHistoryRaceTest {
         }
         val context = "Forward $framesBetween frames after Back, copies per frame: $seen"
         assertTrue(
-          seen.all { (organizations, surveys) -> organizations <= 1 && surveys <= 1 },
+          seen.all { (wizard, surveys) -> wizard <= 1 && surveys <= 1 },
           context,
         )
         // Within a few frames, not after the wait for the page change gave up.
         assertEquals(1 to 0, seen.last(), context)
         settle()
         assertEquals(1 to 0, copies(), context)
-        assertEquals("/organizations", history.path)
-        assertEquals(listOf("/surveys", "/organizations"), history.paths)
+        assertEquals("/surveys/new", history.path)
+        assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
       }
     }
 
@@ -103,7 +100,7 @@ class WebConsoleHistoryRaceTest {
   fun backForwardBack_inOneFrame_endsOnTheEntryTheBrowserIsOn() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val history = MemoryBrowserHistory("/surveys")
-      openOrganizationsFromSurveys(history)
+      openCreateSurveyFromSurveys(history)
 
       history.back()
       history.forward()
@@ -112,16 +109,16 @@ class WebConsoleHistoryRaceTest {
 
       assertEquals(0 to 1, copies())
       assertEquals("/surveys", history.path)
-      // Each entry kept its own back stack, so Forward still leads to the organizations directory.
-      assertEquals(listOf("/surveys", "/organizations"), history.paths)
+      // Each entry kept its own back stack, so Forward still leads to the create survey wizard.
+      assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
       history.forward()
       settle()
       assertEquals(1 to 0, copies())
-      assertEquals("/organizations", history.path)
+      assertEquals("/surveys/new", history.path)
       history.back()
       settle()
       assertEquals(0 to 1, copies())
-      assertEquals(listOf("/surveys", "/organizations"), history.paths)
+      assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
     }
 
   @Test
@@ -129,19 +126,17 @@ class WebConsoleHistoryRaceTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       // Restoring an entry must not leave the next page change marked as replacing it.
       val history = MemoryBrowserHistory("/surveys")
-      openOrganizationsFromSurveys(history)
+      openCreateSurveyFromSurveys(history)
       history.back()
       history.forward()
       history.back()
       settle()
 
-      onNodeWithContentDescription("More options").performClick()
-      waitForIdle()
-      onNodeWithText("Manage organizations").performClick()
+      onNodeWithContentDescription("Create survey").performScrollTo().performClick()
       settle()
 
-      assertEquals(listOf("/surveys", "/organizations"), history.paths)
-      assertEquals("/organizations", history.path)
+      assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
+      assertEquals("/surveys/new", history.path)
       history.back()
       settle()
       assertEquals("/surveys", history.path)

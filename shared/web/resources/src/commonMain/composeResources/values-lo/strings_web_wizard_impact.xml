@@ -73,10 +73,7 @@
   <string name="wizard_description_label">ຄຳອະທິບາຍ (ບໍ່ບັງຄັບ)</string>
   <string name="wizard_description_placeholder">ອະທິບາຍເປົ້າໝາຍ ແລະ ຄຳແນະນຳສຳລັບຜູ້ເກັບຂໍ້ມູນ.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">ອົງກອນ</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">ບໍ່ມີ (ແບບສຳຫຼວດສ່ວນຕົວ)</string>
-  <string name="wizard_organization_supporting">ການດຳເນີນແບບສຳຫຼວດພາຍໃຕ້ອົງກອນ ຈະເປີດໃຫ້ໃຊ້ຊຸດຈຸດປະສົງ, ແນວຄິດໃນວັດຈະນານຸກົມ, ແມ່ແບບແບບຟອມ ແລະ ຮູບແຜນທີ່ພື້ນຖານແບບກຳນົດເອງທີ່ແບ່ງປັນຂອງອົງກອນ.</string>
   <string name="wizard_start_method_title">ທ່ານຕ້ອງການເລີ່ມຕົ້ນແນວໃດ?</string>
   <string name="wizard_start_from_scratch">ສ້າງແບບສຳຫຼວດໃໝ່</string>
   <string name="wizard_start_from_scratch_description">ຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເທື່ອລະຂັ້ນ ຫຼື ຈາກຊຸດຈຸດປະສົງ.</string>

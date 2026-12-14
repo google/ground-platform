@@ -26,7 +26,6 @@ import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -57,7 +56,6 @@ class DashboardExportTest {
   private val dashboardSurveys =
     DashboardSurveysViewModel(
       surveyRepository = surveys,
-      organizationRepository = OrganizationRepositoryImpl(store),
       authRepository = AuthRepositoryImpl(),
       createSurveyUseCase = CreateSurveyUseCase(surveys, editor, runner),
     )

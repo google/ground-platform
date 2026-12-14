@@ -21,13 +21,9 @@ import kotlin.test.assertFailsWith
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.server.auth.Authenticator
@@ -58,18 +54,10 @@ open class AccessEpochTest {
     }
 
   @Test
-  fun verifiedSignIn_bindsPendingSurveyAndOrganizationInvites() = devTest {
+  fun verifiedSignIn_bindsPendingSurveyInvites() = devTest {
     asCaller(caller("uid-collector-two", COLLECTOR_TWO)) {}
-    asCaller(caller("uid-wanjiku", WANJIKU)) {}
 
     assertEquals("uid-collector-two", aclEntry(COLLECTOR_TWO)?.user_id)
-    val members =
-      backend
-        .GetOrganization(GetOrganizationRequest(organization_id = KENYA_FOREST_SERVICE))
-        .organization
-        ?.members
-        .orEmpty()
-    assertEquals("uid-wanjiku", members.single { it.email == WANJIKU }.user_id)
   }
 
   @Test
@@ -115,39 +103,6 @@ open class AccessEpochTest {
     asCaller(fieldLead) {
       backend.ListSurveyOverviews(ListSurveyOverviewsRequest(sync_token = fieldLeadToken))
     }
-  }
-
-  @Test
-  fun membershipChanges_invalidateOrganizationListTokens() = runTest {
-    val collector = caller("uid-collector-one", COLLECTOR_ONE)
-    val token =
-      asCaller(collector) { backend.ListOrganizations(ListOrganizationsRequest()) }.next_sync_token
-
-    asCaller(Authenticator.DEFAULT_DEV_CALLER) {
-      val org =
-        backend
-          .GetOrganization(GetOrganizationRequest(organization_id = KENYA_FOREST_SERVICE))
-          .organization!!
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = KENYA_FOREST_SERVICE,
-          mutations =
-            listOf(
-              OrganizationMutation(
-                upsert = org.copy(members = org.members.filterNot { it.email == COLLECTOR_ONE })
-              )
-            ),
-        )
-      )
-    }
-
-    val error =
-      assertFailsWith<StatusException> {
-        asCaller(collector) {
-          backend.ListOrganizations(ListOrganizationsRequest(sync_token = token))
-        }
-      }
-    assertEquals(Status.Code.FAILED_PRECONDITION, error.status.code)
   }
 
   @Test
@@ -208,10 +163,8 @@ open class AccessEpochTest {
 
   companion object {
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
-    const val KENYA_FOREST_SERVICE = "00000013-31cc-5c95-90ea-379f624a5c72"
     const val COLLECTOR_ONE = "collector.one@example.org"
     const val COLLECTOR_TWO = "collector.two@example.org"
     const val FIELD_LEAD = "field.lead@example.org"
-    const val WANJIKU = "wanjiku.m@example.org"
   }
 }

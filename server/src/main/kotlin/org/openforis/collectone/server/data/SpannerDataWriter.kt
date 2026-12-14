@@ -20,7 +20,6 @@ import com.google.cloud.spanner.TransactionContext
 import com.squareup.wire.Instant
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.userdata.UserDataSeed
@@ -40,13 +39,6 @@ internal class SpannerDataWriter(
   override val now: Instant,
   seed: UserDataSeed,
 ) : SpannerDataReader(tx, now, seed), CollectOneStoreWriter {
-
-  override fun putOrganization(organization: Organization) {
-    val id = uuid(organization.organization_id)
-    tx.buffer(organizationRow(organization, null))
-    tx.buffer(Mutation.delete("OrganizationMembers", KeySet.prefixRange(Key.of(id))))
-    organization.members.forEach { tx.buffer(memberRow(organization.organization_id, it, null)) }
-  }
 
   // A survey and its ACL share a row; a new row must be written with its definition, so writes
   // to both are merged into one mutation when the block ends ([flush]).

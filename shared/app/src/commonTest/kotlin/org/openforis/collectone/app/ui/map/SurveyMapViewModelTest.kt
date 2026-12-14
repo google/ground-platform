@@ -27,7 +27,6 @@ import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainResult
@@ -59,7 +58,6 @@ class SurveyMapViewModelTest {
     val viewModel =
       SurveyMapViewModel(
         surveyRepository = surveyRepository,
-        organizationRepository = OrganizationRepositoryImpl(store),
         settingsRepository = settingsRepository,
         locationRepository = locationRepository,
         connectivityRepository = ConnectivityRepository(),

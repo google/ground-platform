@@ -26,8 +26,6 @@ import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -48,47 +46,6 @@ internal open class SpannerDataReader(
   override val snapshotTimestamp: Instant,
   private val seed: UserDataSeed,
 ) : CollectOneStoreReader {
-  override fun organization(organizationId: String) =
-    one("SELECT Record, CommitTs FROM Organizations WHERE OrganizationId = @id", organizationId) {
-      decode(Organization.ADAPTER, it)
-        .copy(members = members(organizationId), commit_timestamp = it.commitTs())
-    }
-
-  override fun organizations(): List<Organization> =
-    withMembers(Statement.of("SELECT Record, CommitTs FROM Organizations"))
-
-  override fun searchOrganizations(query: String): List<Organization> {
-    val sql = buildString {
-      append("SELECT Record, CommitTs FROM Organizations ")
-      append("WHERE IFNULL(Listed, FALSE) AND NOT IFNULL(IsDeleted, FALSE)")
-      if (query.isNotBlank()) append(" AND SEARCH_SUBSTRING(SearchTokens, @q)")
-    }
-    val statement = Statement.newBuilder(sql)
-    if (query.isNotBlank()) statement.bind("q").to(query.trim())
-    return withMembers(statement.build())
-  }
-
-  /** Organizations read by [statement] (`Record`, `CommitTs`), with their members attached. */
-  private fun withMembers(statement: Statement): List<Organization> {
-    val orgs =
-      query(statement) { decode(Organization.ADAPTER, it).copy(commit_timestamp = it.commitTs()) }
-    if (orgs.isEmpty()) return orgs
-    val membersByOrg =
-      query(
-          Statement.newBuilder(
-              "SELECT OrganizationId, Record FROM OrganizationMembers " +
-                "WHERE CAST(OrganizationId AS STRING) IN UNNEST(@ids)"
-            )
-            .bind("ids")
-            .toStringArray(orgs.map { it.organization_id })
-            .build()
-        ) {
-          it.getUuid("OrganizationId").toString() to decode(OrganizationMember.ADAPTER, it)
-        }
-        .groupBy({ it.first }, { it.second })
-    return orgs.map { it.copy(members = membersByOrg[it.organization_id].orEmpty()) }
-  }
-
   override fun searchPublicSurveys(query: String): List<SurveyDef> {
     val sql = buildString {
       append("SELECT SavedDef AS Record, CommitTs FROM Surveys ")
@@ -101,11 +58,6 @@ internal open class SpannerDataReader(
       decode(SurveyDef.ADAPTER, it).copy(commit_timestamp = it.commitTs())
     }
   }
-
-  private fun members(organizationId: String): List<OrganizationMember> =
-    all("SELECT Record FROM OrganizationMembers WHERE OrganizationId = @id", organizationId) {
-      decode(OrganizationMember.ADAPTER, it)
-    }
 
   override fun survey(surveyId: String) =
     one("SELECT SavedDef AS Record, CommitTs FROM Surveys WHERE SurveyId = @id", surveyId) {
@@ -263,18 +215,6 @@ internal open class SpannerDataReader(
       it.getUuid("SurveyId").toString()
     }
 
-  override fun organizationIdsWithMemberEmail(email: String): List<String> =
-    query(
-      Statement.newBuilder(
-          "SELECT DISTINCT OrganizationId FROM OrganizationMembers WHERE EmailNormalized = @email"
-        )
-        .bind("email")
-        .to(email)
-        .build()
-    ) {
-      it.getUuid("OrganizationId").toString()
-    }
-
   override fun surveysOwnedBy(userId: String, email: String): List<SurveyDef> {
     val owners = listOf(userId, email).filter { it.isNotBlank() }.distinct()
     if (owners.isEmpty()) return emptyList()
@@ -309,25 +249,6 @@ internal open class SpannerDataReader(
       ) {
         it.getUuid("SurveyId").toString()
       }
-
-  override fun organizationIdsWithMemberUser(userId: String): List<String> =
-    if (userId.isBlank()) emptyList()
-    else
-      query(
-        Statement.newBuilder(
-            "SELECT DISTINCT OrganizationId FROM OrganizationMembers WHERE UserId = @user"
-          )
-          .bind("user")
-          .to(userId)
-          .build()
-      ) {
-        it.getUuid("OrganizationId").toString()
-      }
-
-  override fun surveysInOrganization(organizationId: String): List<SurveyDef> =
-    all("$SURVEY_COLUMNS WHERE OrganizationId = @id", organizationId) {
-      decode(SurveyDef.ADAPTER, it).copy(commit_timestamp = it.commitTs())
-    }
 
   private fun surveysWhere(statement: Statement): List<SurveyDef> =
     query(statement) { decode(SurveyDef.ADAPTER, it).copy(commit_timestamp = it.commitTs()) }

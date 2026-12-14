@@ -28,14 +28,10 @@
   <string name="web_not_saved">ຍັງບໍ່ໄດ້ບັນທຶກ</string>
   <string name="web_create_survey">ສ້າງແບບສຳຫຼວດ</string>
   <!-- Create survey dialog title; %1$s is the organization name. -->
-  <string name="web_create_survey_in_organization">ສ້າງແບບສຳຫຼວດໃນ %1$s</string>
   <string name="web_survey_title_label">ຊື່ແບບສຳຫຼວດ</string>
-  <string name="web_organization">ອົງກອນ</string>
   <!-- Organization picker option for a survey that belongs to no organization. -->
-  <string name="web_no_organization_personal">ບໍ່ມີ (ແບບສຳຫຼວດສ່ວນຕົວ)</string>
   <string name="web_personal_survey_access_hint">ສະເພາະຜູ້ທີ່ທ່ານແບ່ງປັນໃຫ້ເທົ່ານັ້ນທີ່ສາມາດເປີດແບບສຳຫຼວດສ່ວນຕົວໄດ້.</string>
   <!-- %1$s is the organization name. -->
-  <string name="web_organization_survey_access_hint">ທ່ານຍັງເປັນເຈົ້າຂອງ. ຜູ້ຈັດການຂອງ %1$s ກໍສາມາດແກ້ໄຂແບບສຳຫຼວດນີ້, ຈັດການການແບ່ງປັນ ແລະ ສົ່ງອອກຂໍ້ມູນໄດ້ເຊັ່ນກັນ.</string>
   <string name="web_create">ສ້າງ</string>
   <string name="web_cancel">ຍົກເລີກ</string>
   <string name="web_back">ກັບຄືນ</string>
@@ -80,25 +76,20 @@
   <!-- Survey card chip: the signed-in user owns the survey. -->
   <string name="web_survey_access_owner">ເຈົ້າຂອງ</string>
   <!-- Survey card chip: the user manages the survey's organization. -->
-  <string name="web_survey_access_organization_manager">ຜູ້ຈັດການອົງກອນ</string>
   <!-- Survey card chip: the user is a member of the survey's organization. -->
-  <string name="web_survey_access_organization_member">ສະມາຊິກອົງກອນ</string>
   <!-- Survey card chip: the survey was shared with the user. -->
   <string name="web_survey_access_shared">ແບ່ງປັນໃຫ້ທ່ານ</string>
   <!-- Heading of the group of surveys that belong to no organization. -->
   <string name="web_personal_surveys">ແບບສຳຫຼວດສ່ວນຕົວ</string>
   <string name="web_surveys">ແບບສຳຫຼວດ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_surveys_header_summary">%1$s · %2$s</string>
   <string name="web_search_surveys_placeholder">ຊອກຫາແບບສຳຫຼວດຕາມຊື່, ສະຖານທີ່ ຫຼື ອົງກອນ</string>
   <string name="web_clear_search">ລ້າງການຊອກຫາ</string>
   <string name="web_search_surveys">ຊອກຫາແບບສຳຫຼວດ</string>
   <string name="web_no_surveys_match_search">ບໍ່ມີແບບສຳຫຼວດທີ່ກົງກັບການຊອກຫາຂອງທ່ານ.</string>
   <string name="web_no_surveys_yet">ຍັງບໍ່ມີແບບສຳຫຼວດ. ສ້າງແບບສຳຫຼວດເພື່ອເລີ່ມຕົ້ນ.</string>
   <!-- Badge next to an organization heading: the signed-in user is a manager of it. -->
-  <string name="web_organization_role_you_manage">ທ່ານເປັນຜູ້ຈັດການ</string>
   <!-- Badge next to an organization heading: the signed-in user is a member of it. -->
-  <string name="web_organization_role_member">ສະມາຊິກ</string>
   <string name="web_no_description_yet">ຍັງບໍ່ມີຄຳອະທິບາຍ.</string>
   <string name="web_public_data">ຂໍ້ມູນສາທາລະນະ</string>
   <string name="web_private_submissions">ການສົ່ງຂໍ້ມູນແບບສ່ວນຕົວ</string>
@@ -135,9 +126,6 @@
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
   <plurals name="web_survey_count">
     <item quantity="other">%1$d ແບບສຳຫຼວດ</item>
-  </plurals>
-  <plurals name="web_organization_count">
-    <item quantity="other">%1$d ອົງກອນ</item>
   </plurals>
   <!-- Survey card: number of locations (map features) in the survey. -->
   <plurals name="web_survey_location_count">

@@ -25,7 +25,6 @@ import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.RecordFolds
@@ -83,13 +82,14 @@ class CreateSurveyWizardPersistenceAndFinishTest {
   fun finishWizard_withSyncEngineAndSyncedWorkingCopy_savesFormsAndMapLayers() =
     withSyncEngineDataHolder { dataHolder ->
       val state = WebAppState(dataHolder = dataHolder)
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
       val wizard = state.createSurveyWizard
       val surveyId = wizard.uiState.value.progress.workingSurveyId
 
       // Step 1: Overview -> Step 2: Survey area -> Step 3: Map features
       wizard.updateTitle("Synced Survey")
       wizard.nextStep()
+      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep()
       assertTrue(state.surveyEditor.uiState.value.survey.draft.forms.isNotEmpty())
       assertTrue(state.surveyEditor.uiState.value.survey.draft.datasets.isNotEmpty())
@@ -134,11 +134,12 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val holder = sampleDataHolder()
     val state = WebAppState(dataHolder = holder)
     val wizard = state.createSurveyWizard
-    wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    wizard.startWizard()
     val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Resumable Survey")
     wizard.updateDescription("Kept across reloads")
     wizard.nextStep() // SURVEY_AREA
+    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     wizard.nextStep() // MAP_FEATURES
     // Import file isn't the default, so this is the organizer's own choice.
     wizard.selectMapFeatureSource(WizardMapFeatureSource.IMPORT_FILE)
@@ -153,7 +154,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
 
     val resumed = reloaded(holder)
     val resumedWizard = resumed.createSurveyWizard
-    resumedWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    resumedWizard.startWizard()
     assertTrue(resumedWizard.uiState.value.progress.isPromptingUnsavedDraft)
     assertEquals(workingId, resumedWizard.uiState.value.progress.workingSurveyId)
 
@@ -161,7 +162,6 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val ui = resumedWizard.uiState.value
     assertEquals("Resumable Survey", ui.overview.title)
     assertEquals("Kept across reloads", ui.overview.description)
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.overview.organizationId)
     assertEquals(WizardMapFeatureSource.IMPORT_FILE, ui.mapFeatures.mapFeatureSource)
 
     // Moving on keeps the organizer's choices instead of re-applying the purpose's defaults.
@@ -182,17 +182,14 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val holder = sampleDataHolder()
     val state = WebAppState(dataHolder = holder)
     val wizard = state.createSurveyWizard
-    wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    wizard.startWizard()
     val firstWorkingId = wizard.uiState.value.progress.workingSurveyId
-    // As when organizations load after the wizard opened: the default organization (with its
-    // survey area and sharing) is applied by the wizard, leaving a working copy behind.
-    state.surveyEditor.setOrganization(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
     assertNotNull(runDirect { holder.surveyEditorRepository.getWorkingCopyDraft(firstWorkingId) })
 
     // After a reload, the empty unfinished survey is replaced by a fresh one without asking.
     val resumed = reloaded(holder)
-    resumed.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    resumed.createSurveyWizard.startWizard()
     val ui = resumed.createSurveyWizard.uiState.value
     assertFalse(ui.progress.isPromptingUnsavedDraft)
     assertTrue(
@@ -206,7 +203,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
   @Test
   fun returningToWizardWithUnsavedDraft_promptsToContinueOrDiscard() {
     val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    state.createSurveyWizard.startWizard()
     val wizard = state.createSurveyWizard
     val firstWorkingId = wizard.uiState.value.progress.workingSurveyId
 
@@ -216,7 +213,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
 
     // Leaving the wizard without canceling (e.g., clicking the logo) and re-opening it prompts
     // whether to continue or discard the unsaved draft.
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    state.createSurveyWizard.startWizard()
     assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
     assertEquals(firstWorkingId, wizard.uiState.value.progress.workingSurveyId)
     assertEquals("Unsaved Wizard Draft", wizard.uiState.value.overview.title)
@@ -229,7 +226,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     assertEquals("Unsaved Wizard Draft", wizard.uiState.value.overview.title)
 
     // Leaving and re-opening again, then discarding deletes the old draft and starts fresh.
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    state.createSurveyWizard.startWizard()
     assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
 
     wizard.discardUnsavedDraft()

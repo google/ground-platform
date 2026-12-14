@@ -96,7 +96,6 @@ internal class SurveyMutationApplier(
     }
     assignToCreator()
     checkNotClosed()
-    checkOrganizationMembership()
     return write()
   }
 
@@ -223,18 +222,6 @@ internal class SurveyMutationApplier(
     }
   }
 
-  /** Moving a survey into an organization takes an active membership there (or administrator). */
-  private fun checkOrganizationMembership() {
-    val newOrgId = target.organization_id
-    val oldOrgId = existingSaved?.organization_id.orEmpty()
-    if (newOrgId.isNotBlank() && (isNewSurvey || newOrgId != oldOrgId)) {
-      val access = Access(tx, caller)
-      if (!access.isAdmin && !access.isActiveMember(newOrgId)) {
-        throw Access.denied("organization $newOrgId")
-      }
-    }
-  }
-
   /**
    * Always writes the saved revision, so overview delta polls see working-copy and access changes,
    * and bumps the survey's shared record version on all of its parts.
@@ -321,11 +308,6 @@ internal class SurveyMutationApplier(
   ): List<SurveyInviteNotification> {
     val previousInviteTokens =
       PreviousInviteTokens.of(beforeAcl?.entries, { it.email }, { it.invite_token })
-    val orgName =
-      effectiveDef.organization_id
-        .takeIf { it.isNotBlank() }
-        ?.let { tx.organization(it)?.name }
-        .orEmpty()
     return writtenAcl.entries
       .filter { entry ->
         entry.invitation_status == AclEntry.InvitationStatus.PENDING &&
@@ -337,8 +319,6 @@ internal class SurveyMutationApplier(
           idempotencyKey = "survey:$surveyId:$normalizedEmail:${entry.invite_token}",
           surveyId = surveyId,
           surveyTitle = effectiveDef.title.ifBlank { finalSaved.title },
-          organizationId = effectiveDef.organization_id,
-          organizationName = orgName,
           recipientEmail = entry.email.trim(),
           role = entry.role,
           inviteToken = entry.invite_token,

@@ -16,7 +16,6 @@ package org.openforis.collectone.app.data.datasource.remote
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.StoredPreferences
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyEditorDraftMapper
@@ -29,14 +28,12 @@ import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyState
 
 /** Everything [GrpcSyncDataSource.pullInitialSync] fetched, before it's written. */
 internal class InitialSyncSnapshot(
-  val organizations: FullList<Organization>,
   val overviews: FullList<SurveyOverview>,
   val fullSurveys: List<SurveyRevisions>,
   val entities: Map<String, FullList<EntityRecord>>,
@@ -74,10 +71,6 @@ internal fun LocalStoreTransaction.applyInitialSyncSnapshot(
       if (trackOutbox) list.records.map { it.copy(sync_status_key = SyncStatus.SYNCED.name) }
       else list.records
     }
-  snapshot.organizations.records.forEach {
-    putOrganizationBase(it.organization_id, it)
-    upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
-  }
   entityDeltas.forEach { putEntityBase(it.survey_id, it.entity_id, it) }
   submissionDeltas.forEach { putSubmissionBase(it.survey_id, it.submission_id, it) }
 

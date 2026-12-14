@@ -14,8 +14,8 @@
 import java.util.Properties
 import org.openforis.collectone.buildlogic.koverJvmLineCoverageMinBound
 
-// Collect One backend server: serves SurveyService, OrganizationService,
-// DataService, and SyncService over native gRPC and gRPC-Web, plus in-process
+// Collect One backend server: serves SurveyService, DataService,
+// and SyncService over native gRPC and gRPC-Web, plus in-process
 // transactional invite emails and FCM topic tickles. Run locally with `./gradlew :server:run`;
 // package for Cloud Run with `./gradlew :server:installDist` and the Dockerfile in this directory.
 plugins {

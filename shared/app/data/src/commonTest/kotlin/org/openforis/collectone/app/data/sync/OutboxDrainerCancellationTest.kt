@@ -60,7 +60,7 @@ class OutboxDrainerCancellationTest {
       ): GetAppliedMutationsResponse = GetAppliedMutationsResponse()
     }
 
-  private val drainer = OutboxDrainer(store, CollectOneGrpcClient(seed, seed, dataService))
+  private val drainer = OutboxDrainer(store, CollectOneGrpcClient(seed, dataService))
 
   private fun outbox() = runNow { store.transaction { outbox() } }
 

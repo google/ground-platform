@@ -24,7 +24,6 @@ import org.openforis.collectone.app.domain.model.debug.LocalTableSummary
 import org.openforis.collectone.core.forms.serialization.textproto.ProtoDebugText
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.userdata.PendingMutationRecord
 import org.openforis.collectone.proto.userdata.SurveyBaseRecord
 import org.openforis.collectone.proto.userdata.SyncTokensRecord
@@ -142,7 +141,6 @@ class LocalDatabaseInspector(private val connection: LocalDatabaseConnection) {
         ("survey_base" to "record") to SurveyBaseRecord.ADAPTER,
         ("entity_base" to "record") to EntityRecord.ADAPTER,
         ("submission_base" to "record") to SubmissionRecord.ADAPTER,
-        ("organization_base" to "record") to Organization.ADAPTER,
         ("sync_state" to "sync_tokens") to SyncTokensRecord.ADAPTER,
       )
   }

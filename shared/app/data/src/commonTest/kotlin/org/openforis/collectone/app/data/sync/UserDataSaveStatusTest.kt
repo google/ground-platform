@@ -51,9 +51,9 @@ import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /**
  * [UserDataSynchronizer.saveStatus], behind the web console header's "Saving…" indicator: it
@@ -81,7 +81,7 @@ class UserDataSaveStatusTest {
   private var failOnce = false
   private var sends = 0
 
-  /** Holds the pull (`ListOrganizations`) open until completed, when set. */
+  /** Holds the pull (`ListSurveyOverviews`) open until completed, when set. */
   private var pullGate: CompletableDeferred<Unit>? = null
   private var pullStarted = false
 
@@ -111,18 +111,18 @@ class UserDataSaveStatusTest {
       }
     }
 
-  private val organizationService =
-    object : OrganizationServiceServer by seed {
-      override suspend fun ListOrganizations(
-        request: ListOrganizationsRequest
-      ): ListOrganizationsResponse {
+  private val surveyService =
+    object : SurveyServiceServer by seed {
+      override suspend fun ListSurveyOverviews(
+        request: ListSurveyOverviewsRequest
+      ): ListSurveyOverviewsResponse {
         pullStarted = true
         pullGate?.await()
-        return seed.ListOrganizations(request)
+        return seed.ListSurveyOverviews(request)
       }
     }
 
-  private val client = CollectOneGrpcClient(seed, organizationService, dataService)
+  private val client = CollectOneGrpcClient(surveyService, dataService)
   private val connectivity = ConnectivityRepository(initialIsOnline = true)
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
   private val coordinator =

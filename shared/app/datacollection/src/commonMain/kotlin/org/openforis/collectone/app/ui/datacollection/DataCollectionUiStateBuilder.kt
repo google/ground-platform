@@ -49,7 +49,11 @@ internal fun buildDataCollectionUiState(
         isActiveSurveyPublicData = activeSurvey?.isPublicData == true,
         isActiveSurveyPrivateSubmissions = activeSurvey?.isPrivateSubmissions == true,
         canCollectData =
-          SurveyAccess.canCollectData(activeSurvey, data.profile.email, data.organizations),
+          SurveyAccess.canCollectData(
+            survey = activeSurvey,
+            email = data.profile.email,
+            collaborators = data.content.config?.collaborators.orEmpty(),
+          ),
         pendingCollectorConsent =
           if (session.pendingConsentLaunch != null && activeSurvey != null) {
             CollectorConsentPrompt(

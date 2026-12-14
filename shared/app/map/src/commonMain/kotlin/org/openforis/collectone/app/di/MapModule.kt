@@ -29,7 +29,6 @@ val mapModule: Module = module {
   viewModel { params ->
     SurveyMapViewModel(
       surveyRepository = get(),
-      organizationRepository = get(),
       settingsRepository = get(),
       locationRepository = get(),
       connectivityRepository = get(),

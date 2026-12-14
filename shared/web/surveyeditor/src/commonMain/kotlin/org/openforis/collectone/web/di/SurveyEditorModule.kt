@@ -46,7 +46,6 @@ val surveyEditorModule: Module
       SurveyEditorViewModel(
         surveyRepository = get(),
         surveyEditorRepository = get(),
-        organizationRepository = get(),
         authRepository = get(),
         draftEditing = get(),
         surveyLifecycle = get(),
@@ -57,7 +56,6 @@ val surveyEditorModule: Module
     viewModel {
       SurveyDetailsViewModel(
         draftEditing = get(),
-        organizationRepository = get(),
         authRepository = get(),
         settingsRepository = get(),
       )
@@ -65,7 +63,6 @@ val surveyEditorModule: Module
     viewModel {
       SurveySharingViewModel(
         draftEditing = get(),
-        organizationRepository = get(),
         authRepository = get(),
         surveyEditorRepository = get(),
         inviteCollaboratorUseCase = get(),

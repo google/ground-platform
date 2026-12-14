@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -63,7 +62,6 @@ class FormLabelFieldTest {
     SurveyEditorViewModel(
       surveyRepository = surveyRepository,
       surveyEditorRepository = editorRepository,
-      organizationRepository = OrganizationRepositoryImpl(store),
       authRepository = AuthRepositoryImpl(),
       draftEditing = draftEditing,
     )

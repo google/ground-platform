@@ -64,7 +64,6 @@ class UserDataSyncLifecycleTest {
       grpcClient =
         CollectOneGrpcClient(
           surveyService = service,
-          organizationService = service,
           dataService = service,
         ),
     )

@@ -45,7 +45,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
@@ -53,10 +52,7 @@ import org.openforis.collectone.web.resources.wizard_copy_source_label
 import org.openforis.collectone.web.resources.wizard_copy_source_supporting
 import org.openforis.collectone.web.resources.wizard_description_label
 import org.openforis.collectone.web.resources.wizard_description_placeholder
-import org.openforis.collectone.web.resources.wizard_no_organization
 import org.openforis.collectone.web.resources.wizard_no_surveys_to_copy
-import org.openforis.collectone.web.resources.wizard_organization
-import org.openforis.collectone.web.resources.wizard_organization_supporting
 import org.openforis.collectone.web.resources.wizard_overview_subtitle
 import org.openforis.collectone.web.resources.wizard_start_method_title
 import org.openforis.collectone.web.resources.wizard_step_overview
@@ -75,12 +71,6 @@ import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 import org.openforis.collectone.web.ui.wizard.WizardOverviewState
-
-/**
- * Sentinel for the "None (personal survey)" option in the Organization selector; its name is
- * `wizard_no_organization`.
- */
-private val NoOrganizationOption = Organization(id = "", name = "")
 
 // ---------------------------------------------------------------------------------------------
 // Step 1: Overview
@@ -235,43 +225,8 @@ private fun SurveyIdentityCard(
         maxLines = 4,
         modifier = Modifier.fillMaxWidth(),
       )
-
-      // Organizers who aren't in any organization can only create personal surveys, so there's
-      // nothing to choose.
-      if (uiState.memberOrganizations.isNotEmpty() || uiState.selectedOrganization != null) {
-        OrganizationSelectorSection(uiState = uiState, onSelect = actions::selectOrganization)
-      }
     }
   }
-}
-
-@Composable
-private fun OrganizationSelectorSection(
-  uiState: WizardOverviewState,
-  onSelect: (String?) -> Unit,
-) {
-  val orgOptions =
-    remember(uiState.memberOrganizations, uiState.selectedOrganization) {
-      buildList {
-        add(NoOrganizationOption)
-        addAll(uiState.memberOrganizations)
-        val sel = uiState.selectedOrganization
-        if (sel != null && none { it.id == sel.id }) add(sel)
-      }
-    }
-  val noOrganization = stringResource(Res.string.wizard_no_organization)
-  DropdownSelector(
-    label = stringResource(Res.string.wizard_organization),
-    selectedText = uiState.selectedOrganization?.name ?: noOrganization,
-    options = orgOptions,
-    optionText = { if (it.id.isEmpty()) noOrganization else it.name },
-    onSelect = { picked -> onSelect(picked.id.ifBlank { null }) },
-  )
-  Text(
-    text = stringResource(Res.string.wizard_organization_supporting),
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-  )
 }
 
 @Composable

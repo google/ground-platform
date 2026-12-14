@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
@@ -37,7 +36,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
  * Ephemeral, in-memory [LocalStore] used on web (as a cache) and in tests.
@@ -52,9 +50,6 @@ class InMemoryLocalStore : LocalStore {
 
   override fun observeSurveys(): Flow<List<SurveyPreviewItem>> =
     state.map { it.surveys }.distinctUntilChanged { a, b -> a === b }
-
-  override fun observeOrganizations(): Flow<List<Organization>> =
-    state.map { it.organizations }.distinctUntilChanged { a, b -> a === b }
 
   override fun observeForms(surveyId: String): Flow<List<FormPreviewItem>> =
     observeSurvey(surveyId) { it.forms }
@@ -147,11 +142,9 @@ class InMemoryLocalStore : LocalStore {
   private data class StoreState(
     val surveys: List<SurveyPreviewItem> = emptyList(),
     val surveyData: Map<String, SurveyData> = emptyMap(),
-    val organizations: List<Organization> = emptyList(),
     val mutations: List<MutationLogItem> = emptyList(),
     val preferences: StoredPreferences = StoredPreferences(),
     val outbox: List<PendingMutation> = emptyList(),
-    val organizationBases: Map<String, OrganizationProto> = emptyMap(),
     val syncState: SyncState = SyncState(),
   )
 
@@ -211,30 +204,6 @@ class InMemoryLocalStore : LocalStore {
           surveys = working.surveys.filterNot { it.id == surveyId },
           surveyData = working.surveyData - surveyId,
           mutations = working.mutations.filterNot { it.surveyId == surveyId },
-        )
-    }
-
-    override fun organizations(): List<Organization> = working.organizations
-
-    override fun upsertOrganization(organization: Organization) {
-      val index = working.organizations.indexOfFirst { it.id == organization.id }
-      val updated =
-        if (index < 0) {
-          working.organizations + organization
-        } else {
-          working.organizations.toMutableList().also { it[index] = organization }
-        }
-      working = working.copy(organizations = updated)
-    }
-
-    override fun deleteOrganization(organizationId: String) {
-      working =
-        working.copy(
-          organizations = working.organizations.filterNot { it.id == organizationId },
-          surveys =
-            working.surveys.map {
-              if (it.organizationId == organizationId) it.copy(organizationId = null) else it
-            },
         )
     }
 
@@ -395,21 +364,6 @@ class InMemoryLocalStore : LocalStore {
             }
         )
       }
-
-    override fun organizationBase(organizationId: String): OrganizationProto? =
-      working.organizationBases[organizationId]
-
-    override fun putOrganizationBase(organizationId: String, record: OrganizationProto?) {
-      working =
-        working.copy(
-          organizationBases =
-            if (record == null) {
-              working.organizationBases - organizationId
-            } else {
-              working.organizationBases + (organizationId to record)
-            }
-        )
-    }
 
     override fun syncState(): SyncState = working.syncState
 

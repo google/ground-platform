@@ -81,21 +81,6 @@ fun SurveyEditorDraft.withDatasetsSyncedToForm(formKey: String): SurveyEditorDra
 }
 
 /**
- * The draft moved to organization [organizationId] (`null` or blank for none). A survey without an
- * organization can't be shared with one, so [SharingPolicy.ORGANIZATION] falls back to
- * [SharingPolicy.RESTRICTED].
- */
-fun SurveyEditorDraft.withOrganization(organizationId: String?): SurveyEditorDraft {
-  val normalized = organizationId?.takeIf { it.isNotBlank() }
-  val moved = copy(details = details.copy(organizationId = normalized))
-  return if (normalized == null && sharing.policy == SharingPolicy.ORGANIZATION) {
-    moved.copy(sharing = sharing.copy(policy = SharingPolicy.RESTRICTED))
-  } else {
-    moved
-  }
-}
-
-/**
  * Whether this draft and [other] hold the same survey content. The key counter is ignored: it moves
  * when keys are allocated, even if what they were allocated for is removed again.
  */

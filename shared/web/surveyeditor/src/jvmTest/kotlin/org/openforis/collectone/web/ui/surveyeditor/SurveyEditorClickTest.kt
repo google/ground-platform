@@ -41,7 +41,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.domain.error.DomainError
@@ -145,31 +144,13 @@ class SurveyEditorClickTest {
       // Column headers should be displayed with constant-length labels.
       onNodeWithText("Contributors & organizers").assertIsDisplayed()
       onNodeWithText("Invited people").assertIsDisplayed()
-      onNodeWithText("Anyone in your organization").assertIsDisplayed()
       onNodeWithText("Anyone").assertIsDisplayed()
-
-      // Click "Anyone in your organization" on "Who can collect data".
-      onNodeWithContentDescription("Who can collect data: Anyone in your organization")
-        .performClick()
-      waitForIdle()
-      assertEquals(SharingPolicy.ORGANIZATION, state.ui.sharing.policy)
-      // Hints mention the organization name (Kenya Forest Service) and contributor identity rules.
-      onNodeWithText(
-          "Anyone in Kenya Forest Service can view all map features, answers, photos, and other " +
-            "uploaded media. Only survey organizers can view contributor identities."
-        )
-        .assertIsDisplayed()
-      onNodeWithText(
-          "Members of Kenya Forest Service can open this survey and collect data. " +
-            "Managers of Kenya Forest Service can also edit the survey."
-        )
-        .assertIsDisplayed()
 
       // Click "Contributors & organizers" on "Who can view data" to restrict viewing to own data.
       onNodeWithContentDescription("Who can view data: Contributors & organizers").performClick()
       waitForIdle()
       assertEquals(PeerDataVisibility.OWN_ONLY, state.ui.sharing.peerDataVisibility)
-      assertEquals(SharingPolicy.ORGANIZATION, state.ui.sharing.policy)
+      assertEquals(SharingPolicy.RESTRICTED, state.ui.sharing.policy)
 
       // Click "Anyone" on "Who can collect data" -> opens to PUBLIC with private submissions.
       onNodeWithContentDescription("Who can collect data: Anyone").performClick()
@@ -207,7 +188,6 @@ class SurveyEditorClickTest {
         SurveyEditorViewModels.create(
           surveyRepository = lifecycle.surveyRepository,
           surveyEditorRepository = editorRepository,
-          organizationRepository = OrganizationRepositoryImpl(lifecycle.store),
           authRepository = lifecycle.authRepository,
           surveyLifecycle = lifecycle.lifecycle,
           draftEditing =

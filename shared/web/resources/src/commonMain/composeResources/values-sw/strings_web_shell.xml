@@ -28,14 +28,10 @@
   <string name="web_not_saved">Haijahifadhiwa</string>
   <string name="web_create_survey">Unda utafiti</string>
   <!-- Create survey dialog title; %1$s is the organization name. -->
-  <string name="web_create_survey_in_organization">Unda utafiti katika %1$s</string>
   <string name="web_survey_title_label">Kichwa cha utafiti</string>
-  <string name="web_organization">Shirika</string>
   <!-- Organization picker option for a survey that belongs to no organization. -->
-  <string name="web_no_organization_personal">Hakuna (utafiti binafsi)</string>
   <string name="web_personal_survey_access_hint">Ni watu unaoshiriki nao tu wanaoweza kufungua utafiti binafsi.</string>
   <!-- %1$s is the organization name. -->
-  <string name="web_organization_survey_access_hint">Utabaki kuwa mmiliki. Wasimamizi wa %1$s pia wanaweza kuhariri utafiti huu, kusimamia ushiriki na kuhamisha data.</string>
   <string name="web_create">Unda</string>
   <string name="web_cancel">Ghairi</string>
   <string name="web_back">Rudi</string>
@@ -80,25 +76,20 @@
   <!-- Survey card chip: the signed-in user owns the survey. -->
   <string name="web_survey_access_owner">Mmiliki</string>
   <!-- Survey card chip: the user manages the survey's organization. -->
-  <string name="web_survey_access_organization_manager">Msimamizi wa shirika</string>
   <!-- Survey card chip: the user is a member of the survey's organization. -->
-  <string name="web_survey_access_organization_member">Mwanachama wa shirika</string>
   <!-- Survey card chip: the survey was shared with the user. -->
   <string name="web_survey_access_shared">Umeshirikiwa</string>
   <!-- Heading of the group of surveys that belong to no organization. -->
   <string name="web_personal_surveys">Tafiti binafsi</string>
   <string name="web_surveys">Tafiti</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_surveys_header_summary">%1$s · %2$s</string>
   <string name="web_search_surveys_placeholder">Tafuta tafiti kwa jina, mahali au shirika</string>
   <string name="web_clear_search">Futa utafutaji</string>
   <string name="web_search_surveys">Tafuta tafiti</string>
   <string name="web_no_surveys_match_search">Hakuna tafiti zinazolingana na utafutaji wako.</string>
   <string name="web_no_surveys_yet">Bado hakuna tafiti. Unda mmoja ili kuanza.</string>
   <!-- Badge next to an organization heading: the signed-in user is a manager of it. -->
-  <string name="web_organization_role_you_manage">Unasimamia</string>
   <!-- Badge next to an organization heading: the signed-in user is a member of it. -->
-  <string name="web_organization_role_member">Mwanachama</string>
   <string name="web_no_description_yet">Bado hakuna maelezo.</string>
   <string name="web_public_data">Data ya umma</string>
   <string name="web_private_submissions">Mawasilisho ya faragha</string>
@@ -136,10 +127,6 @@
   <plurals name="web_survey_count">
     <item quantity="one">Utafiti %1$d</item>
     <item quantity="other">Tafiti %1$d</item>
-  </plurals>
-  <plurals name="web_organization_count">
-    <item quantity="one">Shirika %1$d</item>
-    <item quantity="other">Mashirika %1$d</item>
   </plurals>
   <!-- Survey card: number of locations (map features) in the survey. -->
   <plurals name="web_survey_location_count">

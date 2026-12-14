@@ -16,7 +16,6 @@ package org.openforis.collectone.core.ids
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 
 class RecordIdsTest {
   private val uuidV4 =
@@ -28,10 +27,5 @@ class RecordIdsTest {
 
     assertTrue(ids.all { uuidV4.matches(it) }, ids.first())
     assertEquals(ids.size, ids.toSet().size)
-  }
-
-  @Test
-  fun allUsersOrganizationId_isAReservedUuid() {
-    assertTrue(uuidV4.matches(ALL_USERS_ORGANIZATION_ID))
   }
 }

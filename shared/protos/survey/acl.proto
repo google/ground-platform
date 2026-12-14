@@ -110,12 +110,9 @@ enum SharingPolicy {
   // is the link.
   ANYONE_WITH_LINK = 2;
 
-  // Anyone in the organization: Every active member of the survey's
-  // organization (`SurveyDef.organization_id`) can access the survey with
-  // `default_role` without being on the ACL. Invalid for surveys with no
-  // organization. Organization managers can manage the survey under every
-  // policy (see `organization.proto`).
-  ORGANIZATION = 3;
+  // Organization-scoped sharing (held out of the MVP).
+  reserved 3;
+  reserved "ORGANIZATION";
 
   // Restricted: Only users explicitly added to the survey Access Control
   // List (ACL) can open and access the survey.
@@ -146,7 +143,7 @@ message SurveyAcl {
   repeated AclEntry entries = 2;
 
   // Sharing policy controlling general access to the survey (Public, Anyone
-  // with Link / QR Code, Anyone in the organization, Restricted).
+  // with Link / QR Code, Restricted).
   SharingPolicy sharing_policy = 3;
 
   // Peer data visibility configuration controlling whether data collectors can

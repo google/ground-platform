@@ -160,15 +160,9 @@
   <string name="surveyeditor_details_people">ບຸກຄົນ</string>
   <string name="surveyeditor_details_survey_status">ສະຖານະແບບສຳຫຼວດ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">ອົງກອນ</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">ບໍ່ມີ (ແບບສຳຫຼວດສ່ວນຕົວ)</string>
-  <string name="surveyeditor_details_organization_hint">ທ່ານສາມາດດຳເນີນແບບສຳຫຼວດນີ້ໃນນາມຂອງອົງກອນທີ່ທ່ານເປັນສະມາຊິກ (ບໍ່ບັງຄັບ). ທ່ານຍັງເປັນເຈົ້າຂອງຢູ່. ຜູ້ຈັດການຂອງອົງກອນສາມາດແກ້ໄຂແບບສຳຫຼວດ, ຈັດການການແບ່ງປັນ ແລະ ສົ່ງອອກຂໍ້ມູນໄດ້ເຊັ່ນກັນ, ແລະ ສະມາຊິກຂອງອົງກອນສາມາດເຫັນແບບສຳຫຼວດໃນລາຍການຂອງເຂົາເຈົ້າ.</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">ອົງກອນທີ່ບໍ່ຮູ້ຈັກ (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">ອົງກອນນີ້ບໍ່ມີຢູ່ອີກແລ້ວ. ເລືອກອົງກອນອື່ນ ຫຼື ປ່ຽນແບບສຳຫຼວດເປັນສ່ວນຕົວ.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">ປິດແຈ້ງເຕືອນ</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

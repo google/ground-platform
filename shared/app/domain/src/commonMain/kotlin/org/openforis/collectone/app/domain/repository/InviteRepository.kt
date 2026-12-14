@@ -33,7 +33,7 @@ enum class InviteRedemption {
   NO_SERVICE,
 }
 
-/** Redeems invitations to surveys and organizations with the user data service. */
+/** Redeems invitations to surveys with the user data service. */
 interface InviteRepository {
   /**
    * Accepts the invitation [token] to survey [surveyId] for [invitee], stores the survey and access
@@ -41,17 +41,6 @@ interface InviteRepository {
    */
   suspend fun acceptSurveyInvite(
     surveyId: String,
-    token: String,
-    invitee: Invitee,
-  ): DomainResult<InviteRedemption>
-
-  /**
-   * Joins organization [organizationId] with the invitation [token] for [invitee], stores the
-   * organization the service returns, and asks for a sync. Fails with why the service didn't accept
-   * it.
-   */
-  suspend fun joinOrganization(
-    organizationId: String,
     token: String,
     invitee: Invitee,
   ): DomainResult<InviteRedemption>

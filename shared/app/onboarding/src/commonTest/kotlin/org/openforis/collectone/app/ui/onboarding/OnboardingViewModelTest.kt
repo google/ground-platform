@@ -38,7 +38,6 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.error.DomainResult
@@ -110,7 +109,6 @@ class OnboardingViewModelTest {
       OnboardingViewModel(
         authRepository = AuthRepositoryImpl(AuthDataSource(authClient)),
         surveyRepository = surveyRepository,
-        organizationRepository = OrganizationRepositoryImpl(store),
         connectivityRepository = connectivity,
         hasCompletedInitialSync = hasCompletedInitialSync,
         surveyDirectoryRepository = directory,
@@ -282,13 +280,6 @@ class OnboardingViewModelTest {
 
     f.viewModel.updateSearchQuery("mangrove")
     assertTrue(f.uiState.filteredSurveys.all { it.title.contains("Mangrove", ignoreCase = true) })
-
-    f.viewModel.updateSearchQuery("Kenya Forest Service")
-    val orgMatches = f.uiState.filteredSurveys
-    assertTrue(orgMatches.isNotEmpty())
-    assertTrue(
-      orgMatches.all { f.uiState.organizationNames[it.organizationId] == "Kenya Forest Service" }
-    )
 
     f.viewModel.updateSearchQuery("no-such-survey-xyz")
     assertTrue(f.uiState.filteredSurveys.isEmpty())

@@ -33,7 +33,6 @@ import org.openforis.collectone.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -52,7 +51,6 @@ import org.openforis.collectone.map.LngLatBounds
  */
 class SurveyMapViewModel(
   private val surveyRepository: SurveyRepository,
-  organizationRepository: OrganizationRepository,
   settingsRepository: SettingsRepository,
   private val locationRepository: LocationRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
@@ -73,7 +71,6 @@ class SurveyMapViewModel(
   private val data: StateFlow<SurveyMapData> =
     observeSurveyMapData(
         surveyRepository = surveyRepository,
-        organizationRepository = organizationRepository,
         settingsRepository = settingsRepository,
         connectivityRepository = connectivityRepository,
         offlineMapRepository = offlineMapRepository,

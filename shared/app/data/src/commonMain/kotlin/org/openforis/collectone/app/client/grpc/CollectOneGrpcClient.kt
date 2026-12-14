@@ -37,21 +37,12 @@ import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
-import org.openforis.collectone.proto.survey.GetOrganizationResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
-import org.openforis.collectone.proto.survey.JoinOrganizationResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationResponse
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.MutateSurveyResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
 import org.openforis.collectone.proto.survey.SearchPublicSurveysResponse
 import org.openforis.collectone.proto.survey.SurveyServiceServer
@@ -77,7 +68,6 @@ import org.openforis.collectone.proto.userdata.UpdateClientVersionPolicyResponse
  */
 class CollectOneGrpcClient(
   val surveyService: SurveyServiceServer,
-  val organizationService: OrganizationServiceServer,
   val dataService: DataServiceServer,
   /** `SyncService`, or null to answer [syncChanges] with the `List*` RPCs. */
   val syncService: SyncServiceServer? = null,
@@ -92,7 +82,6 @@ class CollectOneGrpcClient(
   private val listBackedSyncService =
     ListBackedSyncService(
       surveyService = surveyService,
-      organizationService = organizationService,
       dataService = dataService,
       scopeErrorCode = { (it as? GrpcWebException)?.status },
     )
@@ -116,22 +105,6 @@ class CollectOneGrpcClient(
     }
     return listBackedSyncService.SyncChanges(request)
   }
-
-  // ---------------------------------------------------------------------------
-  // OrganizationService RPCs
-  // ---------------------------------------------------------------------------
-
-  suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
-    organizationService.GetOrganization(request)
-
-  suspend fun listOrganizations(request: ListOrganizationsRequest): ListOrganizationsResponse =
-    organizationService.ListOrganizations(request)
-
-  suspend fun mutateOrganization(request: MutateOrganizationRequest): MutateOrganizationResponse =
-    organizationService.MutateOrganization(request)
-
-  suspend fun joinOrganization(request: JoinOrganizationRequest): JoinOrganizationResponse =
-    organizationService.JoinOrganization(request)
 
   // ---------------------------------------------------------------------------
   // SurveyService RPCs

@@ -92,7 +92,7 @@ class WebConsoleTermsOfServiceTest {
   fun signingIn_showsTheTerms_inPlaceOfThePage_andKeepsItsUrl() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val history = MemoryBrowserHistory("/organizations")
+      val history = MemoryBrowserHistory("/surveys/new")
       showConsole(state, history)
 
       state.signIn()
@@ -110,7 +110,7 @@ class WebConsoleTermsOfServiceTest {
         )
         .assertIsDisplayed()
       onNodeWithText(signIn).assertDoesNotExist()
-      assertEquals("/organizations", history.path)
+      assertEquals("/surveys/new", history.path)
       assertFalse(state.hasAcceptedTerms)
     }
 
@@ -205,7 +205,7 @@ class WebConsoleTermsOfServiceTest {
   fun declining_signsOut_andReturnsToTheSignInPage_keepingTheUrl() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val history = MemoryBrowserHistory("/organizations")
+      val history = MemoryBrowserHistory("/surveys/new")
       showConsole(state, history)
       state.signIn()
       waitForIdle()
@@ -216,7 +216,7 @@ class WebConsoleTermsOfServiceTest {
       onNodeWithText(signIn).assertIsDisplayed()
       onNodeWithText(continueButton).assertDoesNotExist()
       assertFalse(state.viewModels.onboarding.uiState.value.isSignedIn)
-      assertEquals("/organizations", history.path)
+      assertEquals("/surveys/new", history.path)
     }
 
   @Test

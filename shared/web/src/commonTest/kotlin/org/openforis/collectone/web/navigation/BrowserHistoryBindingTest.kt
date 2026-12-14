@@ -43,16 +43,21 @@ class BrowserHistoryBindingTest {
 
   @Test
   fun onReload_theStoredBackStackOpens() {
-    val history = MemoryBrowserHistory("/admin", initialState = "/surveys\n/admin")
+    val history =
+      MemoryBrowserHistory(
+        "/surveys/s-1/dashboard",
+        initialState = "/surveys\n/surveys/s-1/dashboard",
+      )
 
-    assertEquals(listOf(SurveysRoute, AdminRoute()), initialBackStack(history))
+    assertEquals(listOf(SurveysRoute, SurveyDashboardRoute("s-1")), initialBackStack(history))
   }
 
   @Test
   fun aStoredBackStackOfAnotherPage_isIgnored() {
-    val history = MemoryBrowserHistory("/organizations", initialState = "/surveys\n/admin")
+    val history =
+      MemoryBrowserHistory("/surveys/new", initialState = "/surveys\n/surveys/s-1/dashboard")
 
-    assertEquals(listOf(OrganizationsRoute), initialBackStack(history))
+    assertEquals(listOf(CreateSurveyRoute()), initialBackStack(history))
   }
 
   @Test
@@ -69,11 +74,11 @@ class BrowserHistoryBindingTest {
   @Test
   fun memoryHistory_dropsForwardEntriesOnPush_likeABrowser() {
     val history = MemoryBrowserHistory("/surveys")
-    history.push("/admin", "/surveys\n/admin")
+    history.push("/surveys/s-1/dashboard", "/surveys\n/surveys/s-1/dashboard")
     history.back()
 
-    history.push("/organizations", "/surveys\n/organizations")
+    history.push("/surveys/new", "/surveys\n/surveys/new")
 
-    assertEquals(listOf("/surveys", "/organizations"), history.paths)
+    assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
   }
 }

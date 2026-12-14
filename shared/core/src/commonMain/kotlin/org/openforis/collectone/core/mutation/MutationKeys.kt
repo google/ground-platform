@@ -26,7 +26,6 @@ import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.EntityPropertyDefinition
-import org.openforis.collectone.proto.survey.OrganizationMember
 
 /**
  * Keys that match items of a repeated message between stored data and a sparse mask (see
@@ -38,9 +37,6 @@ import org.openforis.collectone.proto.survey.OrganizationMember
 public object MutationKeys {
   public fun aclEntryKey(e: AclEntry): String =
     e.id.ifBlank { e.email.ifBlank { e.user_id } }.trim().lowercase()
-
-  public fun memberKey(m: OrganizationMember): String =
-    m.id.ifBlank { m.email.ifBlank { m.user_id } }.trim().lowercase()
 
   public fun fieldDefKey(f: FieldDefinition): String = f.id.ifBlank { f.name }
 

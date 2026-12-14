@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">ផ្កាយរណប</string>
   <string name="domain_offline_imagery_type_terrain">ភូមិសាស្ត្រ</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">សមាជិក</string>
-  <string name="domain_organization_role_member_description">ត្រូវបានចុះក្នុងបញ្ជីថាមានទំនាក់ទំនង អាចមើលការស្ទង់មតិរបស់ស្ថាប័ន និងបង្កើតការស្ទង់មតិថ្មី។</string>
-  <string name="domain_organization_role_manager">អ្នកគ្រប់គ្រង</string>
-  <string name="domain_organization_role_manager_description">អាចកែសម្រួលស្ថាប័ន គ្រប់គ្រងសមាជិក និងគ្រប់គ្រងការស្ទង់មតិទាំងអស់របស់ស្ថាប័ន។</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">បានអញ្ជើញ</string>
-  <string name="domain_membership_status_requested">បានស្នើសុំចូលរួម</string>
-  <string name="domain_membership_status_active">សមាជិក</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">ស្ថាប័នរដ្ឋាភិបាល</string>
-  <string name="domain_organization_type_cooperative">សហករណ៍</string>
-  <string name="domain_organization_type_iplc_organization">អង្គការជនជាតិដើមភាគតិច ឬសហគមន៍មូលដ្ឋាន</string>
-  <string name="domain_organization_type_ngo">អង្គការមិនមែនរដ្ឋាភិបាល</string>
-  <string name="domain_organization_type_company">ក្រុមហ៊ុន</string>
-  <string name="domain_organization_type_research">ស្ថាប័នស្រាវជ្រាវ</string>
-  <string name="domain_organization_type_other">ផ្សេងទៀត</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">កំពុងរង់ចាំ</string>
   <string name="domain_upload_status_filter_in_progress">កំពុងដំណើរការ</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">មានការកំណត់</string>
   <string name="domain_sharing_policy_restricted_description">មានតែមនុស្សដែលបានបន្ថែមខាងលើប៉ុណ្ណោះ ដែលអាចបើកការស្ទង់មតិនេះ។</string>
-  <string name="domain_sharing_policy_organization">អ្នកណាក៏បានក្នុងស្ថាប័ន</string>
-  <string name="domain_sharing_policy_organization_description">សមាជិកនៃស្ថាប័នរបស់ការស្ទង់មតិអាចប្រមូលទិន្នន័យ។ អ្នកគ្រប់គ្រងក៏អាចកែសម្រួលការស្ទង់មតិផងដែរ។</string>
   <string name="domain_sharing_policy_anyone_with_link">ត្រូវការតំណ ឬកូដ QR</string>
   <string name="domain_sharing_policy_anyone_with_link_description">អ្នកប្រើត្រូវការតំណ ឬកូដ QR ដើម្បីចូលប្រើការស្ទង់មតិនេះ និងប្រមូលទិន្នន័យ។</string>
   <string name="domain_sharing_policy_public">មានក្នុងបញ្ជីឈ្មោះ</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">"%1$s" ខ្វះ %2$s។</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">"%1$s"៖ %2$s ត្រូវតែជា %3$s។</string>
-  <string name="domain_issue_sharing_organization_missing">"%1$s" ត្រូវការអង្គភាព។ ជ្រើសរើសមួយនៅក្នុងព័ត៌មានលម្អិតនៃការស្ទង់មតិ ឬជ្រើសរើសជម្រើសចូលប្រើទូទៅផ្សេងទៀត។</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">"%1$s" ត្រូវការយ៉ាងហោចណាស់ %2$d ចំណុចកំពូល។</item>

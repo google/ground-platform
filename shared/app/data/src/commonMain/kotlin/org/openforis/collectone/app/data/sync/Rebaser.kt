@@ -21,11 +21,9 @@ import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.mapper.OutboxStateMapper
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyState
 
@@ -121,44 +119,6 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     drop(noOps)
   }
 
-  // Organizations and libraries -------------------------------------------------------------------
-
-  /** Accepts a server copy of an organization and rebases it ([replace]: see [acceptData]). */
-  fun acceptOrganization(record: OrganizationProto, replace: Boolean = false) {
-    val id = record.organization_id
-    val target = MutationTarget.Organization(id)
-    val key = organizationKey(id)
-    if (replace || isNewer(record.version, tx.organizationBase(id)?.version)) {
-      tx.putOrganizationBase(id, record)
-    }
-    if (record.is_deleted) {
-      reject(target, key, DELETED_ELSEWHERE)
-    } else {
-      tx
-        .organizationBase(id)
-        ?.takeUnless { it.is_deleted }
-        ?.let { refreshBaseRevisions(target, mapOf(key to it.version)) }
-    }
-    rebaseOrganization(id)
-  }
-
-  /** Recomputes the local copy of organization [organizationId]. */
-  fun rebaseOrganization(organizationId: String) {
-    val folded =
-      RecordFolds.organization(
-        tx.organizationBase(organizationId),
-        organizationId,
-        pending(MutationTarget.Organization(organizationId), organizationKey(organizationId)),
-      )
-    val value = folded.value
-    if (value == null) {
-      if (tx.organization(organizationId) != null) tx.deleteOrganization(organizationId)
-    } else {
-      tx.upsertOrganization(ProtoOrganizationMapper.organizationFromProto(value))
-    }
-    drop(folded.noOpMutationIds)
-  }
-
   // Surveys ---------------------------------------------------------------------------------------
 
   /**
@@ -231,12 +191,6 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     entityIds.forEach { tx.putEntityBase(surveyId, it, null) }
     submissionIds.forEach { tx.putSubmissionBase(surveyId, it, null) }
     rebaseData(surveyId, entityIds, submissionIds)
-  }
-
-  /** Forgets the server copy of an organization and rebases it. */
-  fun forgetOrganization(organizationId: String) {
-    tx.putOrganizationBase(organizationId, null)
-    rebaseOrganization(organizationId)
   }
 
   /**
@@ -332,8 +286,6 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     fun entityKey(entityId: String) = "entity/$entityId"
 
     fun submissionKey(submissionId: String) = "submission/$submissionId"
-
-    fun organizationKey(organizationId: String) = "organization/$organizationId"
 
     /**
      * True when a server copy with version [incoming] should replace the stored base with version

@@ -28,9 +28,6 @@ import org.openforis.collectone.app.domain.repository.InviteRedemption
 import org.openforis.collectone.app.domain.repository.Invitee
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
-import org.openforis.collectone.proto.survey.JoinOrganizationResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 class InviteRepositoryImplTest {
@@ -43,16 +40,12 @@ class InviteRepositoryImplTest {
       photoUrl = null,
     )
 
-  private fun repositoryOver(
-    surveyService: SurveyServiceServer = seed,
-    organizationService: OrganizationServiceServer = seed,
-  ) =
+  private fun repositoryOver(surveyService: SurveyServiceServer = seed) =
     InviteRepositoryImpl(
       localStore = InMemoryLocalStore(),
       grpcClient =
         CollectOneGrpcClient(
           surveyService = surveyService,
-          organizationService = organizationService,
           dataService = seed,
         ),
       syncCoordinator = null,
@@ -69,19 +62,6 @@ class InviteRepositoryImplTest {
       override suspend fun AcceptSurveyInvite(
         request: AcceptSurveyInviteRequest
       ): AcceptSurveyInviteResponse = throw GrpcWebException(status, "/Accept", "detail")
-    }
-
-  private val joiningOrganizationService =
-    object : OrganizationServiceServer by seed {
-      override suspend fun JoinOrganization(request: JoinOrganizationRequest) =
-        JoinOrganizationResponse()
-    }
-
-  private fun organizationServiceFailingWith(status: Int) =
-    object : OrganizationServiceServer by seed {
-      override suspend fun JoinOrganization(
-        request: JoinOrganizationRequest
-      ): JoinOrganizationResponse = throw GrpcWebException(status, "/Join", "detail")
     }
 
   @Test
@@ -114,27 +94,6 @@ class InviteRepositoryImplTest {
   }
 
   @Test
-  fun joinOrganization_acceptedByTheService() = runTest {
-    val repository = repositoryOver(organizationService = joiningOrganizationService)
-
-    val result = repository.joinOrganization("org-1", "token", invitee)
-
-    assertEquals(DomainResult.Success(InviteRedemption.ACCEPTED_BY_SERVICE), result)
-  }
-
-  @Test
-  fun joinOrganization_offline_failsWithANetworkError() = runTest {
-    val repository =
-      repositoryOver(
-        organizationService = organizationServiceFailingWith(GrpcWebTransport.UNAVAILABLE)
-      )
-
-    val result = repository.joinOrganization("org-1", "token", invitee)
-
-    assertEquals(DomainResult.Failure(DomainError.Network), result)
-  }
-
-  @Test
   fun withoutAUserDataService_invitesAreLeftToTheCaller() = runTest {
     val repository =
       InviteRepositoryImpl(
@@ -146,10 +105,6 @@ class InviteRepositoryImplTest {
     assertEquals(
       DomainResult.Success(InviteRedemption.NO_SERVICE),
       repository.acceptSurveyInvite("survey-1", "token", invitee),
-    )
-    assertEquals(
-      DomainResult.Success(InviteRedemption.NO_SERVICE),
-      repository.joinOrganization("org-1", "token", invitee),
     )
   }
 }

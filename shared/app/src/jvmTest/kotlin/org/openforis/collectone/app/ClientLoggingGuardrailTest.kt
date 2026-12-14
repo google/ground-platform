@@ -51,7 +51,6 @@ class ClientLoggingGuardrailTest {
       "shared/web/wizard",
       "shared/web/surveyeditor",
       "shared/web/formeditor",
-      "shared/web/organization",
       "shared/web/surveys",
       "shared/web",
       "shared/mobile",

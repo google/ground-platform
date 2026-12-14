@@ -15,7 +15,6 @@ package org.openforis.collectone.app.domain.usecase
 
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.MapThumbnailTheme
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
@@ -26,8 +25,8 @@ import org.openforis.collectone.app.domain.repository.TransactionRunner
 import org.openforis.collectone.core.ids.RecordIds
 
 /**
- * Creates a new survey owned by the signed-in user, optionally in an organization, and makes it the
- * active survey. The survey starts in [SurveyLifecycleState.DRAFT] mode with an empty draft.
+ * Creates a new survey owned by the signed-in user and makes it the active survey. The survey
+ * starts in [SurveyLifecycleState.DRAFT] mode with an empty draft.
  *
  * Building the survey ([newSurvey]) is pure, so callers can hand out its ID right away; persisting
  * it ([invoke]) writes the survey list entry and a blank Survey editor draft in one transaction.
@@ -40,14 +39,12 @@ class CreateSurveyUseCase(
   private val newSurveyId: () -> String = RecordIds::newId,
 ) {
   /**
-   * A new survey titled [title] (or `"Untitled survey"` when blank) owned by [ownerEmail] in
-   * [organization] (or personal when `null`), with a new random ID. [existingSurveys] picks the
-   * thumbnail theme.
+   * A new survey titled [title] (or `"Untitled survey"` when blank) owned by [ownerEmail], with a
+   * new random ID. [existingSurveys] picks the thumbnail theme.
    */
   fun newSurvey(
     title: String,
     existingSurveys: List<SurveyPreviewItem>,
-    organization: Organization?,
     ownerEmail: String,
   ): SurveyPreviewItem {
     val trimmedTitle = title.trim().ifBlank { DEFAULT_TITLE }
@@ -56,14 +53,13 @@ class CreateSurveyUseCase(
       id = id,
       title = trimmedTitle,
       description = "",
-      location = organization?.country?.name ?: "No survey area yet",
+      location = "No survey area yet",
       isDownloaded = false,
       thumbnailTheme =
         MapThumbnailTheme.entries[existingSurveys.size % MapThumbnailTheme.entries.size],
       entityCount = 0,
       thumbnail = SurveyThumbnailGenerator.forNewSurvey(),
       ownerEmail = ownerEmail,
-      organizationId = organization?.id,
       state = SurveyLifecycleState.DRAFT,
     )
   }
@@ -90,12 +86,11 @@ class CreateSurveyUseCase(
   fun newDraft(survey: SurveyPreviewItem, ownerName: String): SurveyEditorDraft {
     val blank = SurveyEditorDraft.blank(survey.id, title = survey.title)
     return blank.copy(
-      details = blank.details.copy(organizationId = survey.organizationId),
       sharing =
         blank.sharing.copy(
           ownerEmail = survey.ownerEmail,
           ownerProfile = CachedProfile(ownerName),
-        ),
+        )
     )
   }
 

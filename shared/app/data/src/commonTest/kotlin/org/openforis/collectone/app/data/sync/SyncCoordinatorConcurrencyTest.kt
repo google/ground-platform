@@ -37,11 +37,8 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.InitialSyncRepository
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,18 +48,18 @@ class SyncCoordinatorConcurrencyTest {
     store: InMemoryLocalStore = InMemoryLocalStore(),
     seed: SeedUserDataService = SeedUserDataService(),
     connectivity: ConnectivityRepository = ConnectivityRepository(initialIsOnline = true),
-    onListOrganizations: suspend () -> Unit = {},
+    onListSurveyOverviews: suspend () -> Unit = {},
   ): SyncCoordinator {
-    val orgService =
-      object : OrganizationServiceServer by seed {
-        override suspend fun ListOrganizations(
-          request: ListOrganizationsRequest
-        ): ListOrganizationsResponse {
-          onListOrganizations()
-          return seed.ListOrganizations(request)
+    val surveyService =
+      object : SurveyServiceServer by seed {
+        override suspend fun ListSurveyOverviews(
+          request: ListSurveyOverviewsRequest
+        ): ListSurveyOverviewsResponse {
+          onListSurveyOverviews()
+          return seed.ListSurveyOverviews(request)
         }
       }
-    val client = CollectOneGrpcClient(seed, orgService, seed)
+    val client = CollectOneGrpcClient(surveyService, seed)
     return SyncCoordinator(
       store = store,
       syncDataSource = GrpcSyncDataSource(client),
@@ -145,7 +142,7 @@ class SyncCoordinatorConcurrencyTest {
     val releaseSeed = CompletableDeferred<Unit>()
     val coordinator =
       newCoordinator(
-        onListOrganizations = {
+        onListSurveyOverviews = {
           events += "pull"
         }
       )
@@ -177,7 +174,7 @@ class SyncCoordinatorConcurrencyTest {
     val releasePull = CompletableDeferred<Unit>()
     val coordinator =
       newCoordinator(
-        onListOrganizations = {
+        onListSurveyOverviews = {
           events += "pull-start"
           pullStarted.complete(Unit)
           releasePull.await()
@@ -202,7 +199,8 @@ class SyncCoordinatorConcurrencyTest {
   fun start_calledMultipleTimes_doesNotLaunchDuplicateLoops() = runTest {
     var pulls = 0
     val connectivity = ConnectivityRepository(initialIsOnline = false)
-    val coordinator = newCoordinator(connectivity = connectivity, onListOrganizations = { pulls++ })
+    val coordinator =
+      newCoordinator(connectivity = connectivity, onListSurveyOverviews = { pulls++ })
 
     repeat(5) { coordinator.start() }
     runCurrent()
@@ -220,7 +218,7 @@ class SyncCoordinatorConcurrencyTest {
     var pulls = 0
     val coordinator =
       newCoordinator(
-        onListOrganizations = {
+        onListSurveyOverviews = {
           pulls++
           pullStarted.complete(Unit)
           releasePull.await()
@@ -261,7 +259,7 @@ class SyncCoordinatorConcurrencyTest {
           return seed.ListSurveyOverviews(request)
         }
       }
-    val client = CollectOneGrpcClient(surveyService, seed, seed, seed)
+    val client = CollectOneGrpcClient(surveyService, seed, seed)
     val seeder = InitialSyncLoader(store, GrpcSyncDataSource(client))
 
     val jobs = List(3) { async { seeder.syncIfNeeded() } }

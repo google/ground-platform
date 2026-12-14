@@ -39,11 +39,10 @@ import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.UserDataSyncState
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.MutateSurveyResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyServiceServer
@@ -51,20 +50,20 @@ import org.openforis.collectone.proto.survey.SurveyServiceServer
 /** [AppDataHolder] reports a failed sync from the user data service and recovers on retry. */
 class UserDataSyncStateTest {
   /** Fails every sync while [isDown] is true, as if the service were unreachable. */
-  private class FlakyOrganizationService(private val delegate: SeedUserDataService) :
-    OrganizationServiceServer by delegate {
+  private class FlakySurveyService(private val delegate: SeedUserDataService) :
+    SurveyServiceServer by delegate {
     var isDown = true
 
-    override suspend fun ListOrganizations(
-      request: ListOrganizationsRequest
-    ): ListOrganizationsResponse {
+    override suspend fun ListSurveyOverviews(
+      request: ListSurveyOverviewsRequest
+    ): ListSurveyOverviewsResponse {
       if (isDown) throw GrpcWebException(UNAVAILABLE, PATH, "connection refused")
-      return delegate.ListOrganizations(request)
+      return delegate.ListSurveyOverviews(request)
     }
   }
 
   private val service = SeedUserDataService()
-  private val organizations = FlakyOrganizationService(service)
+  private val surveys = FlakySurveyService(service)
   private val store = InMemoryLocalStore()
 
   private fun holder() =
@@ -73,8 +72,7 @@ class UserDataSyncStateTest {
       userDataServiceUrl = "http://service.test",
       grpcClient =
         CollectOneGrpcClient(
-          surveyService = service,
-          organizationService = organizations,
+          surveyService = surveys,
           dataService = service,
         ),
     )
@@ -87,7 +85,7 @@ class UserDataSyncStateTest {
     assertEquals(DomainError.Network, failed.error)
     assertEquals(0, runDirect { store.transaction { surveys().size } })
 
-    organizations.isDown = false
+    surveys.isDown = false
     holder.retryUserDataSync()
 
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
@@ -105,13 +103,13 @@ class UserDataSyncStateTest {
   @Test
   fun realAccountSignIn_resetsHasCompletedInitialSyncUntilSeedCompletes() {
     var gate: CompletableDeferred<Unit>? = CompletableDeferred()
-    val gatedOrgs =
-      object : OrganizationServiceServer by service {
-        override suspend fun ListOrganizations(
-          request: ListOrganizationsRequest
-        ): ListOrganizationsResponse {
+    val gatedSurveys =
+      object : SurveyServiceServer by service {
+        override suspend fun ListSurveyOverviews(
+          request: ListSurveyOverviewsRequest
+        ): ListSurveyOverviewsResponse {
           gate?.await()
-          return service.ListOrganizations(request)
+          return service.ListSurveyOverviews(request)
         }
       }
     val userFlow = MutableStateFlow<AuthenticatedCollectorProfile?>(null)
@@ -146,8 +144,7 @@ class UserDataSyncStateTest {
         authClient = realAuth,
         grpcClient =
           CollectOneGrpcClient(
-            surveyService = service,
-            organizationService = gatedOrgs,
+            surveyService = gatedSurveys,
             dataService = service,
           ),
       )
@@ -197,7 +194,6 @@ class UserDataSyncStateTest {
         grpcClient =
           CollectOneGrpcClient(
             surveyService = rejectingSurveys,
-            organizationService = service,
             dataService = service,
           ),
       )
@@ -233,6 +229,6 @@ class UserDataSyncStateTest {
 
   companion object {
     private const val UNAVAILABLE = 14
-    private const val PATH = "/openforis.collectone.v1.survey.OrganizationService/ListOrganizations"
+    private const val PATH = "/openforis.collectone.v1.survey.SurveyService/ListSurveyOverviews"
   }
 }

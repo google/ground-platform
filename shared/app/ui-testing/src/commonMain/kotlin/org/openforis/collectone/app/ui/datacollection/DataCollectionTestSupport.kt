@@ -32,7 +32,6 @@ import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.backend.SampleFallbackForms
@@ -40,7 +39,6 @@ import org.openforis.collectone.app.di.dataCollectionModule
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
@@ -118,7 +116,6 @@ class DataCollectionFixture(
         single<AuthRepository> { authRepository }
         single<LocationRepository> { locationRepository }
         single<ConnectivityRepository> { connectivity }
-        single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
         single<SelectionRepository> { selectionRepository }
         single<PdfExportClient> { pdfExportClient }
         single<Clock> { FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)) }

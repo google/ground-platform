@@ -39,7 +39,6 @@ val dataCollectionModule: Module = module {
       launchForm = get(),
       clock = get(),
       selectionRepository = params.getOrNull<SelectionRepository>() ?: get(),
-      organizationRepository = get(),
       savedState = get(),
     )
   }

@@ -57,7 +57,6 @@ data class SurveyEditorDraft(
           base.details.copy(
             title = survey.title,
             description = survey.description,
-            organizationId = survey.organizationId,
           ),
         sharing =
           if (inheritSharingFromSurvey) {
@@ -92,7 +91,6 @@ data class SurveyEditorDraft(
           draft.details.copy(
             title = workingCopy.details.title,
             description = workingCopy.details.description,
-            organizationId = workingCopy.details.organizationId,
           )
       )
     }

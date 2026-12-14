@@ -25,7 +25,7 @@ import kotlinx.serialization.Serializable
  */
 sealed interface WebRoute
 
-/** The landing page: the surveys the signed-in user can open, grouped by organization. */
+/** The landing page: the surveys the signed-in user can open. */
 @Serializable data object SurveysRoute : WebRoute
 
 /** The map and data tables of the survey [surveyId]. */
@@ -38,24 +38,5 @@ sealed interface WebRoute
 @Serializable
 data class SurveyEditorRoute(val surveyId: String, val section: String? = null) : WebRoute
 
-/**
- * The 6-step Survey Creation Wizard, pre-selecting [organizationId] when it was opened from an
- * organization (or no organization when [personal] is `true`), on [step] (`null` for the first
- * step).
- */
-@Serializable
-data class CreateSurveyRoute(
-  val organizationId: String? = null,
-  val step: String? = null,
-  val personal: Boolean = false,
-) : WebRoute
-
-/** The organizations the signed-in user belongs to, and listed ones they can ask to join. */
-@Serializable data object OrganizationsRoute : WebRoute
-
-/** One organization's page, on [tab] (`null` for its default tab). */
-@Serializable
-data class OrganizationRoute(val organizationId: String, val tab: String? = null) : WebRoute
-
-/** Platform administration and the global library, on [tab] (`null` for its default tab). */
-@Serializable data class AdminRoute(val tab: String? = null) : WebRoute
+/** The 5-step Survey Creation Wizard, on [step] (`null` for the first step). */
+@Serializable data class CreateSurveyRoute(val step: String? = null) : WebRoute

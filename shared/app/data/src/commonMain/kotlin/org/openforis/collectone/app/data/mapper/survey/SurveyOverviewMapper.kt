@@ -71,7 +71,6 @@ object SurveyOverviewMapper {
       survey_id = surveyDef.survey_id,
       title = surveyDef.title,
       description = surveyDef.description,
-      organization_id = surveyDef.organization_id,
       owner_id = surveyDef.owner_id,
       // A trashed survey's overview is a tombstone, matching the server's survey list.
       state = if (surveyDef.trash_time != null) SurveyState.DELETED else surveyDef.state,
@@ -259,7 +258,6 @@ object SurveyOverviewMapper {
       surveyArea = surveyArea,
       thumbnail = thumbnail,
       ownerEmail = overview.owner_id,
-      organizationId = overview.organization_id.takeIf { it.isNotBlank() },
       state = SurveyLifecycleMapper.surveyStateFromProto(overview.state),
       closedAt = overview.closed_at?.let { isoUtc(it.toKotlinInstant()) },
       sharingPolicy = SurveyAclMapper.sharingPolicyFromProto(overview.sharing_policy),

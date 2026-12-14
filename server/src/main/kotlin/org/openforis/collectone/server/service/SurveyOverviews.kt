@@ -70,7 +70,6 @@ internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverv
     survey_id = surveyDef.survey_id,
     title = surveyDef.title,
     description = surveyDef.description,
-    organization_id = surveyDef.organization_id,
     owner_id = surveyDef.owner_id,
     state = if (surveyDef.trash_time != null) SurveyState.DELETED else surveyDef.state,
     trash_time = surveyDef.trash_time,

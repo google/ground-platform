@@ -16,7 +16,6 @@ package org.openforis.collectone.server.messaging
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.Role
 
 class InviteEmailTemplatesTest {
@@ -28,8 +27,6 @@ class InviteEmailTemplatesTest {
         idempotencyKey = "survey:s-1:alice@example.org:tok-123",
         surveyId = "s-1",
         surveyTitle = "Amazon <Canopy> & Plots",
-        organizationId = "org-1",
-        organizationName = "FAO Forestry",
         recipientEmail = "alice@example.org",
         role = Role.DATA_COLLECTOR,
         inviteToken = "tok-123",
@@ -52,42 +49,10 @@ class InviteEmailTemplatesTest {
       email.subject,
     )
     assertTrue(email.htmlBody.contains("Amazon &lt;Canopy&gt; &amp; Plots"))
-    assertTrue(email.htmlBody.contains("FAO Forestry"))
     assertTrue(email.htmlBody.contains("Data Collector"))
     assertTrue(email.htmlBody.contains("https://collectone.example.org/#join/s-1/tok-123"))
     assertTrue(email.textBody.contains("Alex Rivera (alex@example.org)"))
     assertTrue(email.textBody.contains("https://collectone.example.org/#join/s-1/tok-123"))
-  }
-
-  @Test
-  fun buildOrganizationInviteEmail_rendersSubjectAndOrgJoinDeepLink() {
-    val invite =
-      OrganizationInviteNotification(
-        organizationId = "org-42",
-        organizationName = "Kenya Forest Service",
-        recipientEmail = "lead@forestry.example.org",
-        role = OrganizationRole.MANAGER,
-        inviteToken = "org-tok-999",
-        inviterEmail = "admin@forestry.example.org",
-        inviterDisplayName = "Wanjiku Mwangi",
-      )
-
-    val email =
-      InviteEmailTemplates.buildOrganizationInviteEmail(
-        invite = invite,
-        publicWebUrl = "https://collectone.example.org",
-      )
-
-    assertEquals("org:org-42:lead@forestry.example.org:org-tok-999", email.idempotencyKey)
-    assertEquals("organization_invite", email.kind)
-    assertEquals("lead@forestry.example.org", email.recipientEmail)
-    assertEquals("https://collectone.example.org/#org-join/org-42/org-tok-999", email.ctaUrl)
-    assertEquals("You're invited to join Kenya Forest Service on Collect One", email.subject)
-    assertTrue(email.htmlBody.contains("Kenya Forest Service"))
-    assertTrue(email.htmlBody.contains("Assigned Role: Manager"))
-    assertTrue(
-      email.htmlBody.contains("https://collectone.example.org/#org-join/org-42/org-tok-999")
-    )
   }
 
   @Test

@@ -30,7 +30,6 @@ import org.openforis.collectone.web.ui.header.WebAppHeaderUiState
 import org.openforis.collectone.web.ui.header.WebSurveyToolbarUiState
 import org.openforis.collectone.web.ui.header.WebTopToolbar
 import org.openforis.collectone.web.ui.header.headerSaveStatus
-import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.sessionViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 
@@ -44,7 +43,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 @Composable
 internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState {
   val surveyEditorUiState by sessionViewModel<SurveyEditorViewModel>().uiState.collectAsState()
-  val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
   val outboxSaveStatus by web.dataHolder.saveStatus.collectAsState()
   val backendError by web.dataHolder.backendError.collectAsState()
   val settingsUiState by web.viewModels.settings.uiState.collectAsState()
@@ -53,7 +51,7 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
   return WebAppHeaderUiState(
     saveStatus =
       headerSaveStatus(
-        isSavingLocally = surveyEditorUiState.session.isSaving || isSavingOrganizations(),
+        isSavingLocally = surveyEditorUiState.session.isSaving,
         outbox = outboxSaveStatus,
         // A rejected edit isn't retried (canRetry is false); the header says so until dismissed.
         hasUnacknowledgedRejection = backendError?.canRetry == false,
@@ -65,31 +63,16 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
     userPhotoUrl = profile.photoUrl,
     userOrganizations =
       collectActiveSurveyAccess(web.viewModels, web.dataHolder.appData).affiliation,
-    isPlatformAdmin = organizationUiState.isPlatformAdmin,
   )
 }
 
-/**
- * Whether a write to an organization or its memberships is in flight, from the session's
- * organization ViewModel.
- */
-@Composable
-internal fun isSavingOrganizations(): Boolean {
-  val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
-  return organizationUiState.isSaving
-}
-
-/**
- * The [WebAppHeader] intents of every console page, applied to [web], the session's organizations,
- * and [navigation].
- */
+/** The [WebAppHeader] intents of every console page, applied to [web] and [navigation]. */
 @Composable
 internal fun rememberWebAppHeaderActions(
   web: WebAppState,
   navigation: WebPageNavigation,
 ): WebAppHeaderActions {
-  val organization = sessionViewModel<OrganizationViewModel>()
-  return remember(web, navigation, organization) {
+  return remember(web, navigation) {
     object : WebAppHeaderActions {
       override fun openSurveys() {
         navigation.returnTo(SurveysRoute)
@@ -97,14 +80,6 @@ internal fun rememberWebAppHeaderActions(
 
       override fun updateLanguage(languageCode: String) {
         web.viewModels.settings.updateLanguage(languageCode)
-      }
-
-      override fun openOrganizations() {
-        organization.openOrganizations()
-      }
-
-      override fun openAdminPanel() {
-        if (organization.uiState.value.isPlatformAdmin) organization.openAdminPanel()
       }
     }
   }
@@ -145,15 +120,13 @@ internal fun WebConsoleHeader(
  */
 @Composable
 internal fun rememberWebSurveyToolbarUiState(web: WebAppState): WebSurveyToolbarUiState {
-  val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
   val appData by web.dataHolder.appData.collectAsState()
   val access = collectActiveSurveyAccess(web.viewModels, web.dataHolder.appData)
   return WebSurveyToolbarUiState(
     activeSurveyId = appData.activeSurveyId,
     activeSurvey = access.activeSurvey,
-    organizationName = access.organization?.name,
     recentSurveys = web.recentSurveys(appData),
-    canManageSurvey = access.canManageSurvey(organizationUiState.isPlatformAdmin),
+    canManageSurvey = access.canManageSurvey(access.isPlatformAdmin),
     canCollectData = access.canCollectData,
   )
 }

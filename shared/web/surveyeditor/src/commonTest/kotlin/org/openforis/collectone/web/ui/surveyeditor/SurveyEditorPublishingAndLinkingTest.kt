@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.hasGeometry
@@ -295,61 +294,6 @@ class SurveyEditorPublishingAndLinkingTest {
     assertTrue(updateXml.contains("<item>"))
   }
 
-  // Organizations -----------------------------------------------------------------------------
-
-  @Test
-  fun organizationPolicy_withoutOrganization_isAnIssueThatBlocksPublishing() {
-    val state = surveyEditorViewModel()
-    state.setOrganization(null)
-    state.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-
-    assertEquals(1, state.ui.sharingIssues.size)
-    assertEquals(1, state.ui.issueCount)
-    assertTrue(state.ui.hasUnpublishedChanges)
-    assertFalse(state.ui.canPublish)
-
-    state.setOrganization("org-1")
-    assertEquals(emptyList(), state.ui.sharingIssues)
-    assertTrue(state.ui.canPublish)
-  }
-
-  @Test
-  fun clearingOrganization_downgradesOrganizationPolicy_andExplainsWhy() {
-    val state = surveyEditorViewModel()
-    state.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    assertNull(state.ui.session.organizationNotice)
-
-    state.setOrganization("")
-
-    assertNull(state.ui.details.organizationId)
-    assertEquals(SharingPolicy.RESTRICTED, state.ui.sharing.policy)
-    assertNotNull(state.ui.session.organizationNotice)
-    state.dismissOrganizationNotice()
-    assertNull(state.ui.session.organizationNotice)
-  }
-
-  @Test
-  fun clearingOrganization_keepsOtherPolicies() {
-    val state = surveyEditorViewModel()
-    state.updateSharing { it.copy(policy = SharingPolicy.PUBLIC) }
-    state.setOrganization(null)
-    assertEquals(SharingPolicy.PUBLIC, state.ui.sharing.policy)
-    assertNull(state.ui.session.organizationNotice)
-  }
-
-  @Test
-  fun discardChanges_restoresOrganizationAndClearsNotice() {
-    val state = surveyEditorViewModel()
-    val original = state.ui.details.organizationId
-    state.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    state.setOrganization(null)
-    state.discardChanges()
-    assertEquals(original, state.ui.details.organizationId)
-    assertEquals(SharingPolicy.RESTRICTED, state.ui.sharing.policy)
-    assertNull(state.ui.session.organizationNotice)
-    assertFalse(state.ui.hasUnpublishedChanges)
-  }
-
   @Test
   fun forSurvey_copiesOwnerFromSurveyListOnlyWhenDraftHasNone() {
     val survey =
@@ -362,24 +306,13 @@ class SurveyEditorPublishingAndLinkingTest {
         thumbnailTheme = MapThumbnailTheme.entries.first(),
         entityCount = 0,
         ownerEmail = "list.owner@example.org",
-        organizationId = "org-1",
       )
     val blank = SurveyEditorDraft.forSurvey("s1", stored = null, survey = survey)
     assertEquals("list.owner@example.org", blank.sharing.ownerEmail)
-    assertEquals("org-1", blank.details.organizationId)
 
     val stored = SurveyEditorSamples.draft()
     val kept = SurveyEditorDraft.forSurvey("s1", stored = stored, survey = survey)
     assertEquals(stored.sharing.ownerEmail, kept.sharing.ownerEmail)
-  }
-
-  @Test
-  fun organizationSharedSample_isValidAndOpenToTheOrganization() {
-    val draft = SurveyEditorSamples.organizationSharedDraft()
-    val state = surveyEditorViewModel(draft)
-    assertEquals(SharingPolicy.ORGANIZATION, state.ui.sharing.policy)
-    assertNotNull(state.ui.details.organizationId)
-    assertEquals(0, state.ui.issueCount)
   }
 
   // Form import -------------------------------------------------------------------------------

@@ -84,9 +84,7 @@
   <!-- Accessibility label of the close button in the account menu. -->
   <string name="app_close_account_menu">បិទម៉ឺនុយគណនី</string>
   <!-- Account menu item. -->
-  <string name="app_manage_organizations">គ្រប់គ្រងស្ថាប័ន</string>
   <!-- Account menu item. -->
-  <string name="app_admin_panel">ផ្ទាំងគ្រប់គ្រង</string>
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">អំពី</string>
   <!-- Product name on the About screen. Product name: do not translate. -->

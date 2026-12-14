@@ -67,7 +67,6 @@ public object SurveyMutations {
     var s = survey
     if (delete.title.isNotEmpty()) s = s.copy(title = "")
     if (delete.description.isNotEmpty()) s = s.copy(description = "")
-    if (delete.organization_id.isNotEmpty()) s = s.copy(organization_id = "")
     if (delete.owner_id.isNotEmpty()) s = s.copy(owner_id = "")
     if (delete.state != SurveyState.SURVEY_STATE_UNSPECIFIED) {
       s = s.copy(state = SurveyState.SURVEY_STATE_UNSPECIFIED)
@@ -155,7 +154,6 @@ public object SurveyMutations {
     if (upsert.survey_id.isNotEmpty()) s = s.copy(survey_id = upsert.survey_id)
     if (upsert.title.isNotEmpty()) s = s.copy(title = upsert.title)
     if (upsert.description.isNotEmpty()) s = s.copy(description = upsert.description)
-    if (upsert.organization_id.isNotEmpty()) s = s.copy(organization_id = upsert.organization_id)
     if (upsert.owner_id.isNotEmpty()) s = s.copy(owner_id = upsert.owner_id)
     if (upsert.state != SurveyState.SURVEY_STATE_UNSPECIFIED) s = s.copy(state = upsert.state)
     if (upsert.version.isNotEmpty()) s = s.copy(version = upsert.version)

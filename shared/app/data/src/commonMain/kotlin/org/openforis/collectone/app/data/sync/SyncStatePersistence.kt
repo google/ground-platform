@@ -90,11 +90,6 @@ class SyncStatePersistence(
   private fun LocalStoreTransaction.rebaseRestoredState(saved: ClientSyncState) {
     val rebaser = Rebaser(this)
     val pending = outbox()
-    val organizationIds =
-      (saved.organization_bases.map { it.organization_id } +
-          pending.mapNotNull { (it.target as? MutationTarget.Organization)?.organizationId })
-        .distinct()
-    organizationIds.forEach(rebaser::rebaseOrganization)
     val dataSurveyIds =
       (saved.entity_bases.map { it.survey_id } +
           saved.submission_bases.map { it.survey_id } +

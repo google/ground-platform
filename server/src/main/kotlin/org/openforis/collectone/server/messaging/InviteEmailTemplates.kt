@@ -13,12 +13,11 @@
  */
 package org.openforis.collectone.server.messaging
 
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.Role
 
 /**
- * Renders HTML and plain-text invitation emails for survey collaborators and organization members,
- * with deep-link CTA buttons targeting the Collect One web console.
+ * Renders HTML and plain-text invitation emails for survey collaborators, with deep-link CTA
+ * buttons targeting the Collect One web console.
  */
 object InviteEmailTemplates {
   const val DEFAULT_PUBLIC_WEB_URL = "https://collectone.example.org"
@@ -34,15 +33,13 @@ object InviteEmailTemplates {
     val surveyTitle = invite.surveyTitle.trim().ifBlank { "Untitled survey" }
     val roleLabel = surveyRoleLabel(invite.role)
     val inviterDisplay = formatInviter(invite.inviterDisplayName, invite.inviterEmail)
-    val orgLine =
-      invite.organizationName.trim().takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
     val subject = "You're invited to collaborate on \"$surveyTitle\" in Collect One"
 
     val textBody = buildString {
       appendLine("Hello,")
       appendLine()
       appendLine(
-        "$inviterDisplay invited you to join the survey \"$surveyTitle\"$orgLine as a $roleLabel in Collect One."
+        "$inviterDisplay invited you to join the survey \"$surveyTitle\" as a $roleLabel in Collect One."
       )
       appendLine()
       appendLine("Accept your invitation and open the survey:")
@@ -67,9 +64,6 @@ object InviteEmailTemplates {
               append(escapeHtml(inviterDisplay))
               append(" invited you to collaborate on ")
               append("<strong>${escapeHtml(surveyTitle)}</strong>")
-              if (invite.organizationName.isNotBlank()) {
-                append(" under <strong>${escapeHtml(invite.organizationName.trim())}</strong>")
-              }
               append(" in Collect One.")
             },
           roleLabel = roleLabel,
@@ -99,72 +93,6 @@ object InviteEmailTemplates {
     )
   }
 
-  fun buildOrganizationInviteEmail(
-    invite: OrganizationInviteNotification,
-    publicWebUrl: String = DEFAULT_PUBLIC_WEB_URL,
-    fromEmail: String = OutboundEmail.DEFAULT_FROM_EMAIL,
-    fromName: String = OutboundEmail.DEFAULT_FROM_NAME,
-  ): OutboundEmail {
-    val baseUrl = publicWebUrl.trim().trimEnd('/').ifBlank { DEFAULT_PUBLIC_WEB_URL }
-    val ctaUrl = "$baseUrl/#org-join/${invite.organizationId}/${invite.inviteToken}"
-    val orgName = invite.organizationName.trim().ifBlank { "Organization" }
-    val roleLabel = organizationRoleLabel(invite.role)
-    val inviterDisplay = formatInviter(invite.inviterDisplayName, invite.inviterEmail)
-    val subject = "You're invited to join $orgName on Collect One"
-
-    val textBody = buildString {
-      appendLine("Hello,")
-      appendLine()
-      appendLine(
-        "$inviterDisplay invited you to join the organization \"$orgName\" as a $roleLabel on Collect One."
-      )
-      appendLine()
-      appendLine("Accept your invitation:")
-      appendLine(ctaUrl)
-      appendLine()
-      appendLine("What you can do as an organization $roleLabel:")
-      appendLine("- ${organizationRoleDescription(invite.role)}")
-      appendLine()
-      appendLine("Sign in with ${invite.recipientEmail} when prompted to activate your membership.")
-      appendLine()
-      appendLine("— The Collect One Team")
-    }
-      .trimEnd()
-
-    val htmlBody =
-      renderHtmlCard(
-        HtmlCardContent(
-          badge = "Organization Invitation",
-          headline = "Join ${escapeHtml(orgName)}",
-          leadHtml =
-            "${escapeHtml(inviterDisplay)} invited you to join <strong>${escapeHtml(orgName)}</strong> on Collect One.",
-          roleLabel = roleLabel,
-          roleDescription = organizationRoleDescription(invite.role),
-          ctaLabel = "Accept Invitation & Join Organization",
-          ctaUrl = ctaUrl,
-          recipientEmail = invite.recipientEmail,
-        )
-      )
-
-    val idempotencyKey =
-      invite.idempotencyKey.ifBlank {
-        "org:${invite.organizationId}:${invite.recipientEmail.trim().lowercase()}:${invite.inviteToken}"
-      }
-
-    return OutboundEmail(
-      idempotencyKey = idempotencyKey,
-      kind = "organization_invite",
-      recipientEmail = invite.recipientEmail.trim(),
-      subject = subject,
-      htmlBody = htmlBody,
-      textBody = textBody,
-      ctaUrl = ctaUrl,
-      fromEmail = fromEmail,
-      fromName = fromName,
-      replyToEmail = invite.inviterEmail.trim().takeIf { it.isNotEmpty() },
-    )
-  }
-
   internal fun surveyRoleLabel(role: Role): String =
     when (role) {
       Role.SURVEY_ORGANIZER -> "Survey Organizer"
@@ -182,22 +110,6 @@ object InviteEmailTemplates {
       Role.VIEWER,
       Role.ROLE_UNSPECIFIED ->
         "Explore the survey map, inspect geospatial features, and view collected submissions."
-    }
-
-  internal fun organizationRoleLabel(role: OrganizationRole): String =
-    when (role) {
-      OrganizationRole.MANAGER -> "Manager"
-      OrganizationRole.MEMBER,
-      OrganizationRole.ORGANIZATION_ROLE_UNSPECIFIED -> "Member"
-    }
-
-  private fun organizationRoleDescription(role: OrganizationRole): String =
-    when (role) {
-      OrganizationRole.MANAGER ->
-        "Manage organization settings, member roster, shared libraries, and all organization surveys."
-      OrganizationRole.MEMBER,
-      OrganizationRole.ORGANIZATION_ROLE_UNSPECIFIED ->
-        "Access surveys shared with the organization and use shared concept libraries and imagery."
     }
 
   private fun formatInviter(displayName: String, email: String): String {

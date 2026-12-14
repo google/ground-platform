@@ -34,7 +34,6 @@ kotlin {
         api(projects.shared.web.wizard)
         api(projects.shared.web.surveyeditor)
         api(projects.shared.web.formeditor)
-        api(projects.shared.web.organization)
         api(projects.shared.web.surveys)
         implementation(libs.compose.runtime)
         implementation(libs.compose.foundation)

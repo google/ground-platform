@@ -21,7 +21,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,13 +33,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
+import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
-import org.openforis.collectone.web.ui.openOrganizationId
-import org.openforis.collectone.web.ui.organization
 import org.openforis.collectone.web.ui.surveyEditor
 
 /**
@@ -75,19 +72,6 @@ class WebConsoleNavigationTest {
     }
 
   @Test
-  fun anOrganizationLink_opensTheOrganization() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = signedInState()
-      val organizationId = SampleOrganizationsData.KENYA_FOREST_SERVICE
-      val history = MemoryBrowserHistory("/organizations/$organizationId")
-
-      showConsole(state, history)
-
-      assertEquals("/organizations/$organizationId", history.path)
-      assertEquals(organizationId, state.openOrganizationId)
-    }
-
-  @Test
   fun aSurveyDashboardLink_opensThatSurvey() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = signedInState()
@@ -109,53 +93,30 @@ class WebConsoleNavigationTest {
       val history = MemoryBrowserHistory("/surveys")
       showConsole(signedInState(), history)
 
-      onNodeWithContentDescription("More options").performClick()
+      onNodeWithContentDescription("Create survey").performScrollTo().performClick()
       waitForIdle()
-      onNodeWithText("Manage organizations").performClick()
-      waitForIdle()
-      assertEquals(listOf("/surveys", "/organizations"), history.paths)
-      onNodeWithText("Search organizations").assertIsDisplayed()
+      assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
 
       history.back()
       waitForIdle()
       assertEquals("/surveys", history.path)
-      onAllNodesWithText("Create survey").onFirst().assertIsDisplayed()
+      onNodeWithContentDescription("Create survey").assertExists()
 
       history.forward()
       waitForIdle()
-      assertEquals("/organizations", history.path)
-      onNodeWithText("Search organizations").assertIsDisplayed()
-      onNodeWithContentDescription("Back to surveys").assertIsDisplayed()
-    }
-
-  @Test
-  fun anUpArrow_returnsToAnEarlierPageOfTheBackStack() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val history = MemoryBrowserHistory("/surveys")
-      showConsole(signedInState(), history)
-      onNodeWithContentDescription("More options").performClick()
-      waitForIdle()
-      onNodeWithText("Manage organizations").performClick()
-      waitForIdle()
-
-      onNodeWithContentDescription("Back to surveys").performClick()
-      waitForIdle()
-
-      assertEquals("/surveys", history.path)
-      assertEquals("/surveys", history.state)
+      assertEquals("/surveys/new", history.path)
     }
 
   @Test
   fun reloading_restoresTheBackStackStoredWithTheHistoryEntry() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
-      val history =
-        MemoryBrowserHistory("/organizations", initialState = "/surveys\n/organizations")
+      val history = MemoryBrowserHistory("/surveys/new", initialState = "/surveys\n/surveys/new")
 
       showConsole(signedInState(), history)
 
-      assertEquals("/organizations", history.path)
-      assertEquals("/surveys\n/organizations", history.state)
-      assertEquals(listOf("/organizations"), history.paths)
+      assertEquals("/surveys/new", history.path)
+      assertEquals("/surveys\n/surveys/new", history.state)
+      assertEquals(listOf("/surveys/new"), history.paths)
     }
 
   @Test
@@ -181,42 +142,29 @@ class WebConsoleNavigationTest {
     }
 
   @Test
-  fun theAdminPanelLink_ofANonAdministrator_opensTheSurveysListWithANotice() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = signedInState()
-      val history = MemoryBrowserHistory("/admin")
-      if (state.organization.uiState.value.isPlatformAdmin) return@runDesktopComposeUiTest
-
-      showConsole(state, history)
-
-      assertEquals("/surveys", history.path)
-      onNodeWithText(unavailable).assertIsDisplayed()
-    }
-
-  @Test
   fun aHashOfAnEarlierConsoleVersion_opensItsPage() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
-      val history = MemoryBrowserHistory("/", initialHash = "#organizations")
+      val history = MemoryBrowserHistory("/", initialHash = "#create-survey")
 
       showConsole(signedInState(), history)
 
-      assertEquals("/organizations", history.path)
+      assertEquals("/surveys/new", history.path)
     }
 
   @Test
   fun signedOut_aLinkShowsTheSignInPage_andKeepsItsUrl() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val history = MemoryBrowserHistory("/organizations")
+      val history = MemoryBrowserHistory("/surveys/new")
 
       showConsole(state, history)
 
       onNodeWithText("Sign in with Google").assertIsDisplayed()
-      assertEquals("/organizations", history.path)
+      assertEquals("/surveys/new", history.path)
       state.viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
       state.viewModels.onboarding.acceptTermsOfService()
       waitForIdle()
-      assertEquals("/organizations", history.path)
+      assertEquals("/surveys/new", history.path)
       onNodeWithText("Sign in with Google").assertDoesNotExist()
     }
 
@@ -250,14 +198,9 @@ class WebConsoleNavigationTest {
       val history = MemoryBrowserHistory("/surveys")
       showConsole(state, history)
 
-      val kfsId = SampleOrganizationsData.KENYA_FOREST_SERVICE
-      onNodeWithContentDescription("Create survey in Kenya Forest Service").performClick()
+      onNodeWithContentDescription("Create survey").performScrollTo().performClick()
       waitForIdle()
-      assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new"),
-        history.paths,
-      )
-      assertEquals(kfsId, state.createSurveyWizard.uiState.value.overview.organizationId)
+      assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
 
       onNode(hasSetTextAction() and hasText("Survey title *")).performTextInput("Forest Inventory")
@@ -266,30 +209,24 @@ class WebConsoleNavigationTest {
       onNodeWithText("Next").performClick()
       waitForIdle()
 
-      assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
-        history.paths,
-      )
+      assertEquals(listOf("/surveys", "/surveys/new/survey-area"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
+
+      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
+      waitForIdle()
 
       onNodeWithText("Next").performClick()
       waitForIdle()
 
-      assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/map-features"),
-        history.paths,
-      )
+      assertEquals(listOf("/surveys", "/surveys/new/map-features"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
       // Stepping back in the wizard updates the URL in place without prompting.
       onNodeWithText("Back").performClick()
       waitForIdle()
-      assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
-        history.paths,
-      )
+      assertEquals(listOf("/surveys", "/surveys/new/survey-area"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
 
       // Leaving the wizard to Surveys and reopening it prompts once; continuing and clicking Next
@@ -298,7 +235,7 @@ class WebConsoleNavigationTest {
       waitForIdle()
       assertEquals("/surveys", history.path)
 
-      onNodeWithContentDescription("Create survey in Kenya Forest Service").performClick()
+      onNodeWithContentDescription("Create survey").performScrollTo().performClick()
       waitForIdle()
       onNodeWithText("Continue editing unsaved draft?").assertIsDisplayed()
       onNodeWithText("Continue editing").performClick()
@@ -306,10 +243,7 @@ class WebConsoleNavigationTest {
 
       onNodeWithText("Next").performClick()
       waitForIdle()
-      assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/map-features"),
-        history.paths,
-      )
+      assertEquals(listOf("/surveys", "/surveys/new/map-features"), history.paths)
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
     }
@@ -332,35 +266,5 @@ class WebConsoleNavigationTest {
       assertEquals(listOf("/surveys/$surveyId/editor/sharing"), history.paths)
       assertFalse(state.surveyEditor.uiState.value.session.isPromptingWorkingCopy)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
-    }
-
-  @Test
-  fun clickingCreateSurveyCardInOrganizationOrPersonalSection_preselectsThatOrgInWizard() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = signedInState()
-      val history = MemoryBrowserHistory("/surveys")
-      showConsole(state, history)
-
-      onNodeWithContentDescription("Create survey in Mekong Delta Mangrove Alliance")
-        .performScrollTo()
-        .performClick()
-      waitForIdle()
-      assertEquals(
-        "/organizations/${SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE}/surveys/new",
-        history.path,
-      )
-      assertEquals(
-        SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE,
-        state.createSurveyWizard.uiState.value.overview.organizationId,
-      )
-
-      history.back()
-      waitForIdle()
-      assertEquals("/surveys", history.path)
-
-      onNodeWithContentDescription("Create survey").performScrollTo().performClick()
-      waitForIdle()
-      assertEquals("/surveys/new", history.path)
-      assertNull(state.createSurveyWizard.uiState.value.overview.organizationId)
     }
 }

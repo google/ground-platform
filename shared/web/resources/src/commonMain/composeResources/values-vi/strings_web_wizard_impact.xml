@@ -73,10 +73,7 @@
   <string name="wizard_description_label">Mô tả (không bắt buộc)</string>
   <string name="wizard_description_placeholder">Mô tả mục tiêu và hướng dẫn cho người thu thập dữ liệu.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">Tổ chức</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">Không có (khảo sát cá nhân)</string>
-  <string name="wizard_organization_supporting">Thực hiện khảo sát dưới một tổ chức sẽ mở khóa các Gói mục đích, khái niệm Từ điển, Mẫu biểu mẫu và hình ảnh bản đồ nền tùy chỉnh dùng chung của tổ chức đó.</string>
   <string name="wizard_start_method_title">Bạn muốn bắt đầu như thế nào?</string>
   <string name="wizard_start_from_scratch">Xây dựng khảo sát mới</string>
   <string name="wizard_start_from_scratch_description">Cấu hình lớp bản đồ và biểu mẫu theo từng bước hoặc từ các gói mục đích.</string>

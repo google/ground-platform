@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.CollectOneStoreReader
@@ -44,28 +43,5 @@ internal fun CollectOneStoreReader.listCandidates(
   for (id in aclSurveyIds.distinct()) {
     if (id !in candidates) survey(id)?.let { candidates[id] = it }
   }
-  for (organizationId in memberOrganizationIds(caller, email)) {
-    surveysInOrganization(organizationId).forEach { candidates.putIfAbsent(it.survey_id, it) }
-  }
   return candidates.values.toList()
 }
-
-/** Organizations that may belong in [caller]'s organization list (all for administrators). */
-internal fun CollectOneStoreReader.organizationCandidates(
-  access: Access,
-  caller: Caller?,
-): List<Organization> {
-  if (caller == null) return emptyList()
-  if (access.isAdmin) return organizations()
-  val email = if (caller.emailVerified) caller.normalizedEmail else ""
-  return memberOrganizationIds(caller, email).mapNotNull(::organization)
-}
-
-/** Organizations with a membership (or invitation) for [caller]'s user ID or verified [email]. */
-internal fun CollectOneStoreReader.memberOrganizationIds(
-  caller: Caller,
-  email: String,
-): List<String> =
-  (organizationIdsWithMemberUser(caller.userId) +
-      (if (email.isBlank()) emptyList() else organizationIdsWithMemberEmail(email)))
-    .distinct()

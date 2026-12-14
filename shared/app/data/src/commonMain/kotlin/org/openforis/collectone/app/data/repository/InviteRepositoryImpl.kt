@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.repository.InviteRepository
 import org.openforis.collectone.app.domain.repository.Invitee
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
 
 /**
  * [InviteRepository] over the user data service ([grpcClient], null without one): accepted surveys
@@ -74,30 +73,6 @@ class InviteRepositoryImpl(
               replace = true,
             )
         }
-      }
-      syncCoordinator?.requestSync()
-      InviteRedemption.ACCEPTED_BY_SERVICE
-    }
-  }
-
-  override suspend fun joinOrganization(
-    organizationId: String,
-    token: String,
-    invitee: Invitee,
-  ): DomainResult<InviteRedemption> {
-    val client = grpcClient ?: return DomainResult.Success(InviteRedemption.NO_SERVICE)
-    return domainResultOf {
-      val response =
-        client.joinOrganization(
-          JoinOrganizationRequest(
-            organization_id = organizationId,
-            invite_token = token,
-            user_id = invitee.userId,
-            email = invitee.email,
-          )
-        )
-      response.organization?.let { orgProto ->
-        localStore.transaction { Rebaser(this).acceptOrganization(orgProto, replace = true) }
       }
       syncCoordinator?.requestSync()
       InviteRedemption.ACCEPTED_BY_SERVICE

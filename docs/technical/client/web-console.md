@@ -153,99 +153,17 @@ discard it (`isPromptingUnsavedDraft`).
 6.  **Sharing** (`/sharing`): General access permissions and collector consent.
     Finishing opens either the Web Dashboard or the full **Survey editor**.
 
-## Organizations Pages (`/organizations`, `/organizations/<id>`)
-
-Open from **Manage organizations** in the top-right header **`⋮`** overflow menu
-(`WebHeaderOverflowMenu`), or deep-link to `/organizations`. Organizations
-are the Open Foris Collect One counterpart of Collect Earth Online institutions: a survey
-can optionally belong to one, and the organization's **Managers** inherit
-Survey organizer access to all of its surveys while **Members** can create
-surveys in it and find them in their list.
-
--   **Organizations list**: *Your organizations* (Managers first, with member,
-    survey, and pending-request counts) and *Other organizations* (listed ones
-    you can **Request to join**; unlisted organizations are invite-only), with
-    search and a **Create organization** dialog (name, description, optional
-    **Type** and **Country**, directory listing; the creator becomes its first
-    Manager, subject to the platform's organization creation policy).
--   **Organization page**: Laid out like the survey editor, with a resizable
-    left panel (`OrganizationNavigation.kt`) that switches between
-    **Organization details**, **Surveys** (cards like the Surveys page; surveys
-    are created from the Surveys page), and **Members**. Each pane opens with a heading that
-    explains what it is for, and the header labels the page as an *Organization*.
-    -   **Organization details**: Logo upload, name, description, website, type,
-        country, and directory listing. **Type** is an exposed dropdown
-        (government agency, cooperative, Indigenous Peoples or local community
-        organization, NGO, company, research institution, other, or *Not
-        specified*); **Country** is a searchable dropdown over the ISO 3166-1
-        alpha-2 list (`domain/model/Countries.kt`) that filters by name or code
-        and shows plain text like *Kenya (KE)*. Managers edit them in place with
-        **Save** / **Discard** and can **Delete organization** (its surveys
-        become personal surveys of their owners; no data is deleted); everyone
-        else sees them read-only.
-    -   **Members**: Managers see *Requests to join* (**Approve** / **Decline**),
-        can invite people by email as Member or Manager (each invite gets an
-        invite link row via `PendingInviteLinkRow` with **Copy link** and **New
-        link**), change roles, and remove people. Anyone can **Leave
-        organization**. The last Manager can't be demoted, removed, or leave;
-        the page says why.
-    -   **Dictionary**: A search field (accent- and case-insensitive; labels,
-        keywords, and list values in every language, with typo tolerance) over
-        the organization's concepts, then the global concepts. Managers **Add
-        concept** and edit or delete their organization's concepts in a dialog
-        (name, English label and description, data type, unit, list values,
-        aggregation, privacy, goals, pillar, and Draft / Stable / Deprecated
-        status). Only drafts can be deleted, list values can't be removed, and
-        a stable concept's type, unit, or aggregation can't change. Global
-        concepts open read-only.
-    -   **Templates** and **Purposes**: The organization's Form templates and
-        Purpose Packs (Managers can rename, edit templates in the shared Form
-        editor in portable template mode, or delete them; templates are created
-        with the Form editor's **Save as template**), then the global ones, which
-        Managers can **Hide** from the organization's pickers. A global purpose
-        whose templates are all hidden is hidden too.
-    -   **Synthetic `"All users"` organization**: Rendered as the platform
-        [Admin Panel](#admin-panel-admin) at `/admin` rather than a regular
-        organization page.
-
-Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
-the `directory` subpackage for the directory's cards and its create dialog, `details` for the
-Details tab,
-`MobileClientVersionPane.kt` for mobile version
-policy,
-`OrganizationProfileFields.kt` for the Type and Country pickers, and
-`OrganizationTab.kt` for the page's tabs). Both pages are stateless `(uiState, actions)` screens
-driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the
-organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations), coordinated through
-`OpenOrganizationRepository`. The directory, relation,
-and member-grouping rules live in `domain/model/OrganizationDirectory.kt`.
-
-## Admin Panel (`/admin`)
-
-Open from **Admin panel** in the header **`⋮`** overflow menu (shown only to
-platform administrators, enforced by `WebRouteGuard`), or deep-link to
-`/admin[/<tab>]`. Backed by `OrganizationPage` over the synthetic `"All users"`
-organization (`Organization.ALL_USERS_ID`, `isSynthetic = true`; never listed in
-the directory, and invites are for platform administrators only).
-
--   **Platform admins** (`MEMBERS`, default tab): Manage platform administrator
-    memberships and invitations.
--   **Mobile app** (`MobileClientVersionPane.kt`): View and update the server's
-    `MobileClientVersionPolicy` (`latestVersion`, `minRequiredVersion`, and
-    `updateUrl`) via `ClientVersionRepository`.
-
 ## Web Dashboard Page (`/surveys/<id>/dashboard`)
 
 Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboard`.
 
 -   **Top toolbar** (`ui/header/WebTopToolbar.kt`): Displays Collect One
-    branding, the active survey title as a **survey switcher** dropdown (other
-    surveys grouped by organization, plus **All surveys…**) with its
-    organization, location, and read-only `SurveyStatusBadge` pill, and the
+    branding, the active survey title as a **survey switcher** dropdown (recent
+    surveys plus **All surveys…**) with its
+    location and read-only `SurveyStatusBadge` pill, and the
     right-hand controls. For users who can manage the survey, **Manage survey**
     (which opens the **Survey editor**) lives inside the top-right **`⋮`**
-    overflow menu alongside **Manage organizations**, **Admin panel**, **Send
-    feedback**, and **About**.
+    overflow menu alongside **About**.
 -   **Left panel**: The searchable list of map features. Each map
     feature is a single line: a geometry icon (point, line, polygon, or none
     for data table records), its label, and its marker circle (filled

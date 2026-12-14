@@ -26,12 +26,8 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.server.app.DEFAULT_RPC_PARALLELISM
@@ -92,26 +88,6 @@ open class ConcurrentMutationTest {
   }
 
   @Test
-  fun duplicateOrganizationMutations_applyOnce() = devTest {
-    val before = organizationVersion()
-    val describe =
-      OrganizationMutation(
-        client_id = CLIENT,
-        client_seq = 1,
-        upsert = Organization(description = "Described"),
-      )
-
-    concurrentAttempts {
-      MutateOrganization(
-        MutateOrganizationRequest(organization_id = ORG, mutations = listOf(describe))
-      )
-    }
-
-    assertEquals(before + 1, organizationVersion())
-    assertEquals(1L, appliedSeq("organizations/$ORG"))
-  }
-
-  @Test
   fun duplicateDataMutations_applyOnce_andOneAttemptReportsADuplicate() = devTest {
     val create =
       DataMutation(
@@ -142,9 +118,6 @@ open class ConcurrentMutationTest {
   private suspend fun surveyRecordVersion(): Long =
     backend.GetSurvey(GetSurveyRequest(survey_id = KENYA)).survey!!.record_version
 
-  private suspend fun organizationVersion(): Long =
-    backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization!!.version
-
   private suspend fun entityRevision(): Long =
     backend.GetEntity(GetEntityRequest(survey_id = KENYA, entity_id = ENTITY)).entity!!.revision
 
@@ -152,7 +125,6 @@ open class ConcurrentMutationTest {
     /** As many attempts as the server runs RPC handlers at once. */
     const val ATTEMPTS = DEFAULT_RPC_PARALLELISM
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
-    const val ORG = "00000013-31cc-5c95-90ea-379f624a5c72"
     const val DATASET = "coffee_parcels"
     val ENTITY = testId("entity-concurrent-1")
     const val CLIENT = "client-concurrent"

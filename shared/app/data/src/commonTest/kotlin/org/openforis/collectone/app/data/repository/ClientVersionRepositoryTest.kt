@@ -107,7 +107,6 @@ class ClientVersionRepositoryTest {
     val grpcClient =
       CollectOneGrpcClient(
         surveyService = seed,
-        organizationService = seed,
         dataService = seed,
         syncService = seed,
         clientVersionService = fakeVersionService,

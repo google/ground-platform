@@ -118,7 +118,6 @@ wire {
           listOf(
               "openforis.collectone.v1.data.EntityRecord",
               "openforis.collectone.v1.data.SubmissionRecord",
-              "openforis.collectone.v1.survey.Organization",
               "openforis.collectone.v1.userdata.PendingMutationRecord",
               "openforis.collectone.v1.userdata.SurveyBaseRecord",
               "openforis.collectone.v1.userdata.SyncTokensRecord",

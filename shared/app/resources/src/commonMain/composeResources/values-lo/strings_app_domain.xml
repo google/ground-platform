@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">ດາວທຽມ</string>
   <string name="domain_offline_imagery_type_terrain">ພູມສັນຖານ</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">ສະມາຊິກ</string>
-  <string name="domain_organization_role_member_description">ຖືກລະບຸວ່າເປັນສະມາຊິກ, ສາມາດເບິ່ງແບບສຳຫຼວດຂອງອົງກອນ ແລະ ສ້າງແບບສຳຫຼວດໃໝ່ໄດ້.</string>
-  <string name="domain_organization_role_manager">ຜູ້ຈັດການ</string>
-  <string name="domain_organization_role_manager_description">ສາມາດແກ້ໄຂອົງກອນ, ຈັດການສະມາຊິກ ແລະ ຈັດການແບບສຳຫຼວດທັງໝົດຂອງອົງກອນໄດ້.</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">ໄດ້ຮັບເຊີນແລ້ວ</string>
-  <string name="domain_membership_status_requested">ຂໍເຂົ້າຮ່ວມແລ້ວ</string>
-  <string name="domain_membership_status_active">ສະມາຊິກ</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">ໜ່ວຍງານລັດ</string>
-  <string name="domain_organization_type_cooperative">ສະຫະກອນ</string>
-  <string name="domain_organization_type_iplc_organization">ອົງກອນຂອງຊົນເຜົ່າພື້ນເມືອງ ຫຼື ຊຸມຊົນທ້ອງຖິ່ນ</string>
-  <string name="domain_organization_type_ngo">ອົງກອນບໍ່ສັງກັດລັດ (NGO)</string>
-  <string name="domain_organization_type_company">ບໍລິສັດ</string>
-  <string name="domain_organization_type_research">ສະຖາບັນຄົ້ນຄວ້າ</string>
-  <string name="domain_organization_type_other">ອື່ນໆ</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">ລໍຖ້າ</string>
   <string name="domain_upload_status_filter_in_progress">ກຳລັງດຳເນີນການ</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">ຈຳກັດ</string>
   <string name="domain_sharing_policy_restricted_description">ສະເພາະຜູ້ທີ່ຖືກເພີ່ມຂ້າງເທິງເທົ່ານັ້ນທີ່ສາມາດເປີດແບບສຳຫຼວດນີ້ໄດ້.</string>
-  <string name="domain_sharing_policy_organization">ທຸກຄົນໃນອົງກອນ</string>
-  <string name="domain_sharing_policy_organization_description">ສະມາຊິກຂອງອົງກອນເຈົ້າຂອງແບບສຳຫຼວດສາມາດເກັບຂໍ້ມູນໄດ້. ຜູ້ຈັດການຍັງສາມາດແກ້ໄຂແບບສຳຫຼວດໄດ້ອີກດ້ວຍ.</string>
   <string name="domain_sharing_policy_anyone_with_link">ຕ້ອງມີລິ້ງ ຫຼື QR code</string>
   <string name="domain_sharing_policy_anyone_with_link_description">ຜູ້ໃຊ້ຕ້ອງມີລິ້ງ ຫຼື QR code ເພື່ອເຂົ້າເຖິງແບບສຳຫຼວດນີ້ ແລະ ເກັບຂໍ້ມູນ.</string>
   <string name="domain_sharing_policy_public">ສະແດງໃນລາຍຊື່</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">"%1$s" ບໍ່ມີ %2$s.</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">"%1$s": %2$s ຕ້ອງເປັນ %3$s.</string>
-  <string name="domain_issue_sharing_organization_missing">"%1$s" ຕ້ອງມີອົງກອນ. ເລືອກອົງກອນໃນລາຍລະອຽດແບບສຳຫຼວດ ຫຼື ເລືອກຕົວເລືອກການເຂົ້າເຖິງທົ່ວໄປອື່ນ.</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">"%1$s" ຕ້ອງມີຢ່າງໜ້ອຍ %2$d ຈຸດຍອດ.</item>

@@ -15,14 +15,12 @@ package org.openforis.collectone.app.data.seed
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.seed.backend.AllQuestionTypesShowcaseData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticEntitiesData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMapLayersData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMutationsData
-import org.openforis.collectone.app.data.seed.backend.BackendStaticOrganizationsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSubmissionsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveyEditorData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveysData
@@ -52,11 +50,6 @@ object UserDataSeedGenerator {
       epochSecond += 1L
       return ofEpochSecond(epochSecond, 0L)
     }
-
-    val organizations =
-      BackendStaticOrganizationsData.defaultOrganizations().map { org ->
-        ProtoOrganizationMapper.organizationToProto(org, commitTimestamp = nextCommitTimestamp())
-      }
 
     val surveys =
       BackendStaticSurveysData.defaultSampleSurveys().map { survey ->
@@ -186,7 +179,6 @@ object UserDataSeedGenerator {
       }
 
     return UserDataSeed(
-      organizations = organizations,
       surveys = surveys,
       mutation_logs = mutationLogs,
     )

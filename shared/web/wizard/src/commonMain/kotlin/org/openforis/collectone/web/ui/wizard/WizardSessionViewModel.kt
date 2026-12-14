@@ -20,14 +20,9 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -40,7 +35,6 @@ import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.domain.usecase.DeleteSurveyUseCase
@@ -61,7 +55,6 @@ internal constructor(
   private val seeder: WizardDraftSeeder,
   private val surveyRepository: SurveyRepository,
   private val surveyEditorRepository: SurveyEditorRepository,
-  private val organizationRepository: OrganizationRepository,
   private val authRepository: AuthRepository,
   private val createSurveyUseCase: CreateSurveyUseCase,
   private val draftSession: SurveyDraftSessionUseCase,
@@ -75,23 +68,13 @@ internal constructor(
 
   /** Creates the blank survey a fresh session works on. */
   private val startWizardSurvey =
-    StartWizardSurveyUseCase(
-      surveyRepository,
-      organizationRepository,
-      authRepository,
-      createSurveyUseCase,
-    )
+    StartWizardSurveyUseCase(surveyRepository, authRepository, createSurveyUseCase)
 
   /** Saves the working survey when the wizard finishes. */
   private val finishWizardSurvey = FinishWizardSurveyUseCase(surveyRepository, outboxSyncRepository)
 
-  /** Shows the organizer why a step can't be left yet. */
-
   /** Deletes working surveys the organizer abandons. */
   private val deleteSurvey = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
-
-  private fun applyOrganization(organizationId: String?, known: Organization? = null) =
-    wizardSession.applyOrganization(organizationId, known)
 
   private suspend fun applyOverviewStartMethodIfNeeded() = seeder.applyOverviewStartMethodIfNeeded()
 
@@ -107,7 +90,7 @@ internal constructor(
 
   val uiState = wizardSession.uiState
 
-  override fun startWizard(defaultOrganizationId: String?, personal: Boolean) {
+  override fun startWizard() {
     viewModelScope.launch {
       val previousActiveId = surveyRepository.getActiveSurveyId()
       val existingSurveys = surveyRepository.getSurveys()
@@ -118,9 +101,6 @@ internal constructor(
       val currentWorkingId = currentSession.progress.workingSurveyId
       var discardedId = currentWorkingId
       if (currentWorkingId.isNotBlank() && existingSurveys.any { it.id == currentWorkingId }) {
-        // Only what the organizer entered counts: a fresh session fills in the organization, its
-        // survey area, and sharing by itself (possibly once organizations load, which leaves a
-        // working copy behind), and that alone is no draft worth asking about.
         val editorDraft =
           wizardSession.draft.takeIf { wizardSession.draftEditing.surveyId == currentWorkingId }
         val hasInMemoryEdits =
@@ -137,14 +117,7 @@ internal constructor(
           }
           wizardSession.draftEditing.update { it.copy(isPromptingWorkingCopy = false) }
           wizardSession.update {
-            it.copy(
-              progress =
-                it.progress.copy(
-                  isPromptingUnsavedDraft = true,
-                  pendingOrganizationId = defaultOrganizationId,
-                  pendingPersonal = personal,
-                )
-            )
+            it.copy(progress = it.progress.copy(isPromptingUnsavedDraft = true))
           }
           return@launch
         } else {
@@ -175,8 +148,6 @@ internal constructor(
                 workingCopy = unfinished.workingCopy,
                 previousActiveSurveyId = previousActiveId.takeIf { it != unfinishedId }.orEmpty(),
                 copySourceSurveyId = existingSurveys.firstOrNull { it.id != unfinishedId }?.id,
-                pendingOrganizationId = defaultOrganizationId,
-                pendingPersonal = personal,
               )
             }
             return@launch
@@ -185,25 +156,14 @@ internal constructor(
       }
 
       createFreshWizardSession(
-        defaultOrganizationId = defaultOrganizationId,
-        personal = personal,
-        previousActiveId = previousActiveId.takeIf { it != discardedId }.orEmpty(),
+        previousActiveId = previousActiveId.takeIf { it != discardedId }.orEmpty()
       )
     }
   }
 
   override fun continueUnsavedDraft() {
     wizardSession.draftEditing.update { it.copy(isPromptingWorkingCopy = false) }
-    wizardSession.update {
-      it.copy(
-        progress =
-          it.progress.copy(
-            isPromptingUnsavedDraft = false,
-            pendingOrganizationId = null,
-            pendingPersonal = false,
-          )
-      )
-    }
+    wizardSession.update { it.copy(progress = it.progress.copy(isPromptingUnsavedDraft = false)) }
   }
 
   override fun discardUnsavedDraft() {
@@ -211,26 +171,16 @@ internal constructor(
       val currentSession = session.value
       val workingId = currentSession.progress.workingSurveyId
       val previousId = currentSession.progress.previousActiveSurveyId
-      val pendingOrgId = currentSession.progress.pendingOrganizationId
-      val pendingPersonal = currentSession.progress.pendingPersonal
       discardDraftAndWorkingCopy()
       if (workingId.isNotBlank()) {
         deleteSurvey.deleteUnfinished(workingId)
       }
-      createFreshWizardSession(
-        defaultOrganizationId = pendingOrgId,
-        personal = pendingPersonal,
-        previousActiveId = previousId,
-      )
+      createFreshWizardSession(previousActiveId = previousId)
     }
   }
 
-  private suspend fun createFreshWizardSession(
-    defaultOrganizationId: String?,
-    personal: Boolean,
-    previousActiveId: String,
-  ) {
-    val blank = startWizardSurvey.createBlankSurvey(defaultOrganizationId, personal = personal)
+  private suspend fun createFreshWizardSession(previousActiveId: String) {
+    val blank = startWizardSurvey.createBlankSurvey()
     val surveyId = blank.survey.id
     // Open the draft right away so later data emissions can't race with the wizard's first edits.
     draftSession.open(surveyId, blank.draft)
@@ -242,52 +192,9 @@ internal constructor(
             workingSurveyId = surveyId,
             previousActiveSurveyId = previousActiveId,
           ),
-        start =
-          WizardStartChoice(
-            copySourceSurveyId = blank.existingSurveys.firstOrNull()?.id,
-            isOrganizationChosen = personal,
-          ),
+        start = WizardStartChoice(copySourceSurveyId = blank.existingSurveys.firstOrNull()?.id),
       )
     }
-    if (!personal && blank.organization == null) {
-      applyDefaultOrganizationWhenLoaded(surveyId, defaultOrganizationId)
-    }
-  }
-
-  /**
-   * Right after sign-in or a page load, organizations (or the signed-in profile) may not have
-   * loaded yet when the wizard starts. Once they do, selects the default organization for survey
-   * [surveyId], with its survey area and sharing defaults, unless the organizer has already chosen
-   * one or moved on to another survey.
-   */
-  private fun applyDefaultOrganizationWhenLoaded(surveyId: String, defaultOrganizationId: String?) {
-    wizardSession.cancelDefaultOrganizationJob()
-    val job = viewModelScope.launch {
-      val org =
-        combine(
-            organizationRepository.observeOrganizations(),
-            authRepository.observeSession(),
-          ) { organizations, auth ->
-            SurveyWizardRules.defaultOrganization(
-              defaultOrganizationId,
-              organizations,
-              auth.profile.email,
-            )
-          }
-          .filterNotNull()
-          .first()
-      val current = session.value
-      val isUntouchedWizardSession =
-        current.progress.workingSurveyId == surveyId && !current.start.isOrganizationChosen
-      if (
-        isUntouchedWizardSession &&
-          wizardSession.draftEditing.surveyId == surveyId &&
-          wizardSession.draft.details.organizationId == null
-      ) {
-        applyOrganization(org.id, org)
-      }
-    }
-    wizardSession.trackDefaultOrganizationJob(job)
   }
 
   override fun selectStep(step: CreateSurveyWizardStep) {
@@ -386,7 +293,6 @@ internal constructor(
     applyOverviewStartMethodIfNeeded()
     ensurePrimaryLayerAndForm()
     val draft = wizardSession.draft
-    val organizations = wizardSession.organizations.value
     val firstVariantIssue = firstFormVariantIssue(draft)
     if (firstVariantIssue != null) {
       wizardSession.selectFirstFormVariantIssueQuestion()
@@ -403,15 +309,13 @@ internal constructor(
       return
     }
 
-    val finalOrgId = draft.details.organizationId
-    val finalOrg = finalOrgId?.let { id -> organizations.firstOrNull { it.id == id } }
     val finalTitle = finishWizardSurvey.finalTitle(draft)
 
     wizardSession.editDraft { it.copy(details = it.details.copy(title = finalTitle)) }
     val surveyId =
       session.value.progress.workingSurveyId.ifBlank { surveyRepository.getActiveSurveyId() }
     val saveError =
-      finishWizardSurvey(surveyId, finalTitle, draft, finalOrg) {
+      finishWizardSurvey(surveyId, finalTitle, draft) {
         draftSession.saveNow() ?: wizardSession.draft
       }
     if (saveError != null) {

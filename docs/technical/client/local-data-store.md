@@ -36,13 +36,10 @@ schema.
     `initialSyncVersion` differs from `InitialSyncLoader.INITIAL_SYNC_VERSION`,
     and again on **Reset**.
 -   The collections the UI observes hold domain models (`SurveyPreviewItem`,
-    `GeospatialEntityItem`, `SurveyEditorDraft`, `Organization`, …). The sync
+    `GeospatialEntityItem`, `SurveyEditorDraft`, …). The sync
     engine also keeps the last server copy of each synced record as a proto
     (`SurveyDef`, `EntityRecord`, `SubmissionRecord`) and projects it into
     these collections ([Sync Engine Handoff](#sync-engine-handoff)).
--   Organizations are a top-level collection. A survey points at its
-    organization by ID (`SurveyPreviewItem.organizationId`); deleting an
-    organization clears that pointer on its surveys in the same transaction.
 
 ## Sync State on the Device
 
@@ -325,7 +322,6 @@ the keys used to find, replace, or delete them are columns.
 | `survey_base`       | `survey_id`                   | `record` (`SurveyBaseRecord`: saved revision, working copy, ACL) |
 | `entity_base`       | `survey_id`, `entity_id`      | `record` (`EntityRecord`)                                 |
 | `submission_base`   | `survey_id`, `submission_id`  | `record` (`SubmissionRecord`)                             |
-| `organization_base` | `organization_id`             | `record` (`Organization`)                                 |
 | `sync_state`        | single row (`id = 0`)         | `client_id`, `next_client_seq`, `sync_tokens` (`SyncTokensRecord`) |
 | `downloaded_survey` | `survey_id`                   |                                                           |
 | `stored_account`    | single row (`id = 0`)         | `account` (whose state is stored; blank for sample accounts) |
@@ -409,8 +405,8 @@ the network directly.
     store's outbox in the same transaction as the edit. The engine drains the
     outbox and removes mutations once the server confirms them.
 -   **Bases and rebase**: The store keeps the last server copy (base) of every
-    synced record as a proto (`SurveyDef`, `EntityRecord`, `SubmissionRecord`,
-    `Organization`). When a newer copy arrives,
+    synced record as a proto (`SurveyDef`, `EntityRecord`, `SubmissionRecord`).
+    When a newer copy arrives,
     the engine replaces the base and re-applies pending mutations on top of it
     with the shared patch functions in `shared/core`, then projects the result
     into the domain collections the UI observes. See
@@ -465,7 +461,7 @@ sync state behind it is kept on the device
     their own.
     `OnboardingViewModel` (Sign In → Terms of Service → Download survey) reads
     the account from `AuthRepository` (over the platform's `AuthClient`) and the
-    survey directory from `SurveyRepository` and `OrganizationRepository`, and
+    survey directory from `SurveyRepository`, and
     publishes navigation and notices as `OnboardingEvent`s that the app shell
     applies. `SettingsViewModel` (Settings and the Sign In language selector)
     reads and writes preferences through `SettingsRepository` and computes the
@@ -477,9 +473,8 @@ sync state behind it is kept on the device
     `SurveyMapViewModel` (the survey map viewport: camera and GPS
     following, map layers, zoomed-out clustering,
     and the selected map feature or cluster)
-    observes survey content and organizations through `SurveyRepository` and
-    `OrganizationRepository`, writes the device location through
-    `LocationRepository`, and
+    observes survey content through `SurveyRepository`, writes the device
+    location through `LocationRepository`, and
     models clustering with `ClusterMapFeaturesUseCase`; outcomes beyond the map (list
     selection, drawer, notices) are `SurveyMapEvent`s the app shell applies.
     `SurveyMapWayfindingViewModel` owns the device location and the
@@ -502,18 +497,7 @@ sync state behind it is kept on the device
     `MutationRepository`, and the active survey and its map features through
     `SurveyRepository`, and uploads with `SyncMutationsUseCase`. Showing
     the `Uploads` sub-screen and sync notices are `UploadsEvent`s the shell
-    applies. `OrganizationViewModel` (the web organizations directory and the
-    organization page's details and surveys) observes organizations
-    through `OrganizationRepository`, surveys through `SurveyRepository`, and
-    the signed-in user through `AuthRepository`; it creates organizations
-    with `CreateOrganizationUseCase` and updates them with
-    `UpdateOrganizationUseCase`. `OrganizationMembersViewModel` owns member lists,
-    role changes, and invitations (`InviteOrganizationMemberUseCase`,
-    `ManageOrganizationMembersUseCase`). Both coordinate the active organization
-    through `OpenOrganizationRepository` (in memory) and emit typed
-    `OrganizationNotice`s. Page switches are `OrganizationEvent`s the shell applies; the
-    resizable left panel's width stays with `DashboardViewModel`, shared with
-    the dashboard. `SurveyEditorViewModels` (`SurveyEditorViewModel`,
+    applies. `SurveyEditorViewModels` (`SurveyEditorViewModel`,
     `SurveyDetailsViewModel`, `SurveySharingViewModel`,
     `SurveyDatasetsViewModel`, and `SurveyFormsViewModel`, plus
     `SurveyAreaEditorViewModel`) drive the Survey editor over a shared
@@ -521,7 +505,7 @@ sync state behind it is kept on the device
     panel width, lifecycle and publishing/discarding, sharing, and Map layer / Data
     table editing. They observe the active survey's
     draft through `SurveyEditorRepository`, Submission counts through
-    `SurveyRepository`, organizations through `OrganizationRepository`, and the
+    `SurveyRepository`, and the
     signed-in user through `AuthRepository`; invites run with `InviteCollaboratorUseCase`,
     and `SurveyEditorViewModel.formEditor(key)` hands each Form a
     `FormEditorViewModels` bundle (`FormEditorViewModel`,

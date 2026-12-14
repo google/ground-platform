@@ -163,7 +163,6 @@ if (!serverOnly) {
   includeIfPresent(":shared:web:surveys")
 
   // The organization feature of the web console (the Organizations and Organization pages).
-  includeIfPresent(":shared:web:organization")
 
   // The form editor feature of the web console (the Form editor).
   includeIfPresent(":shared:web:formeditor")

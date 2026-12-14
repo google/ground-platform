@@ -20,10 +20,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.di.AppDataHolder
 
-/** Redeeming `#join/…` and `#org-join/…` invitation deep links in the web console. */
+/** Redeeming `#join/…` invitation deep links in the web console. */
 class WebAppStateInviteTest {
   private var isRedeemed = false
 
@@ -36,8 +35,7 @@ class WebAppStateInviteTest {
       }
 
     state.redeemInviteDeepLink(
-      InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
-      state.organization,
+      InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token")
     ) {
       isRedeemed = true
     }
@@ -50,29 +48,15 @@ class WebAppStateInviteTest {
   }
 
   @Test
-  fun organizationInvite_opensTheOrganizationOnceSignedIn() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-
-    state.redeemInviteDeepLink(
-      ORGANIZATION_INVITE,
-      state.organization,
-    ) {
-      isRedeemed = true
-    }
-    state.viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
-    state.viewModels.onboarding.acceptTermsOfService()
-
-    assertTrue(isRedeemed)
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, state.openOrganizationId)
-  }
-
-  @Test
-  fun organizationInvite_withoutUserDataService_opensTheOrganizationOnceSignedIn() {
+  fun surveyInvite_withoutUserDataService_opensTheSurveyOnceSignedIn() {
     val state = WebAppState(dataHolder = AppDataHolder(localStore = seededStore()))
+    val invited =
+      state.viewModels.dashboardSurveys.uiState.value.surveys.last {
+        it.id != state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
+      }
 
     state.redeemInviteDeepLink(
-      ORGANIZATION_INVITE,
-      state.organization,
+      InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token")
     ) {
       isRedeemed = true
     }
@@ -80,16 +64,19 @@ class WebAppStateInviteTest {
     state.viewModels.onboarding.acceptTermsOfService()
 
     assertTrue(isRedeemed)
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, state.openOrganizationId)
+    assertEquals(invited.id, state.viewModels.dashboardSurveys.uiState.value.activeSurveyId)
   }
 
   @Test
   fun invite_waitsForTheTermsOfService() {
     val state = WebAppState(dataHolder = sampleDataHolder())
+    val invited =
+      state.viewModels.dashboardSurveys.uiState.value.surveys.last {
+        it.id != state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
+      }
 
     state.redeemInviteDeepLink(
-      ORGANIZATION_INVITE,
-      state.organization,
+      InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token")
     ) {
       isRedeemed = true
     }
@@ -99,7 +86,7 @@ class WebAppStateInviteTest {
     state.viewModels.onboarding.acceptTermsOfService()
 
     assertTrue(isRedeemed)
-    assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, state.openOrganizationId)
+    assertEquals(invited.id, state.viewModels.dashboardSurveys.uiState.value.activeSurveyId)
   }
 
   @Test
@@ -110,8 +97,7 @@ class WebAppStateInviteTest {
       state.viewModels.dashboardSurveys.uiState.value.surveys.last { it.id != activeSurveyId }
 
     state.redeemInviteDeepLink(
-      InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
-      state.organization,
+      InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token")
     ) {
       isRedeemed = true
     }
@@ -120,14 +106,5 @@ class WebAppStateInviteTest {
 
     assertFalse(isRedeemed)
     assertEquals(activeSurveyId, state.viewModels.dashboardSurveys.uiState.value.activeSurveyId)
-  }
-
-  private companion object {
-    val ORGANIZATION_INVITE =
-      InviteDeepLink(
-        kind = InviteDeepLink.Kind.ORGANIZATION,
-        targetId = SampleOrganizationsData.KENYA_FOREST_SERVICE,
-        token = "token",
-      )
   }
 }

@@ -52,7 +52,6 @@ class PersistentLocalStoreContractTest : LocalStoreContractTest() {
           for (base in expected.entity_bases) assertTrue(base in stored.entity_bases, "$base")
           for (base in expected.submission_bases) assertTrue(base in stored.submission_bases)
           for (base in expected.survey_bases) assertTrue(base in stored.survey_bases, "$base")
-          for (base in expected.organization_bases) assertTrue(base in stored.organization_bases)
           stored.entity_bases.forEach { assertEquals(it, entityBase(it.survey_id, it.entity_id)) }
           stored.submission_bases.forEach {
             assertEquals(it, submissionBase(it.survey_id, it.submission_id))
@@ -62,9 +61,6 @@ class PersistentLocalStoreContractTest : LocalStoreContractTest() {
               it,
               surveyBase(it.survey_id)?.let { b -> ClientSyncStateCodec.toRecord(it.survey_id, b) },
             )
-          }
-          stored.organization_bases.forEach {
-            assertEquals(it, organizationBase(it.organization_id))
           }
         }
       }

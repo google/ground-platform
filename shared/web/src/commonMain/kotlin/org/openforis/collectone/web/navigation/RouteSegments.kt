@@ -16,12 +16,11 @@ package org.openforis.collectone.web.navigation
 
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.ui.organization.OrganizationTab
 
 /**
- * The URL segments that name a part of a page in a [WebRoute] argument: an organization tab, a
- * wizard step, or a Survey editor section. Each part has one segment; a page's default part has
- * none (`null`), so its URL stays short.
+ * The URL segments that name a part of a page in a [WebRoute] argument: a wizard step or a Survey
+ * editor section. Each part has one segment; a page's default part has none (`null`), so its URL
+ * stays short.
  */
 object RouteSegments {
   private const val SHARING = "sharing"
@@ -31,14 +30,6 @@ object RouteSegments {
   /** `SURVEY_AREA` -> `survey-area`. */
   private val Enum<*>.slug: String
     get() = name.lowercase().replace('_', '-')
-
-  /** The segment of [tab] on a page whose default tab is [defaultTab]. */
-  fun of(tab: OrganizationTab, defaultTab: OrganizationTab): String? =
-    tab.slug.takeIf { tab != defaultTab }
-
-  /** The organization tab named by [segment], or `null` if it names none. */
-  fun organizationTab(segment: String): OrganizationTab? =
-    OrganizationTab.entries.firstOrNull { it.slug == segment }
 
   /** The segment of [step]; the first step has none. */
   fun of(step: CreateSurveyWizardStep): String? =

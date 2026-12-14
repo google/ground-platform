@@ -15,9 +15,7 @@ package org.openforis.collectone.web.domain.usecase
 
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.InvitationStatus
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 
 /** Result of simulating a collaborator invite acceptance in tests. */
 sealed interface SimulatedCollaboratorAcceptance {
@@ -81,25 +79,4 @@ fun SharingSettings.simulateAcceptInvite(
         )
       )
   }
-}
-
-/**
- * Test helper that simulates invitee [email] accepting their pending invite to [organizationId]
- * directly in [OrganizationRepository]. Returns `null` when [displayName] is blank or the
- * repository refuses the update.
- */
-suspend fun OrganizationRepository.simulateAcceptInvite(
-  organizationId: String,
-  email: String,
-  displayName: String,
-  photoUrl: String? = null,
-): Organization? {
-  val trimmed = displayName.trim()
-  if (trimmed.isEmpty()) return null
-  return acceptInvite(
-    organizationId = organizationId,
-    email = email,
-    userId = simulatedInviteUserId(email),
-    profile = CachedProfile(trimmed, photoUrl, ""),
-  )
 }

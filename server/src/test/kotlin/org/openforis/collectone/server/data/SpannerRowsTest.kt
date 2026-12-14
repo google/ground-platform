@@ -26,15 +26,13 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
- * The Spanner rows the store writes ([organizationRow], [entityRow], ...): what each record stores,
- * which commit timestamp it gets, and the keys of member and ACL entry rows. The Spanner store
- * tests (`./gradlew :server:spannerTest`) check the round trip through the emulator.
+ * The Spanner rows the store writes ([surveyRow], [entityRow], ...): what each record stores, which
+ * commit timestamp it gets, and the keys of ACL entry rows. The Spanner store tests (`./gradlew
+ * :server:spannerTest`) check the round trip through the emulator.
  */
 class SpannerRowsTest {
   private val seedTime = Instant.parse("2026-01-02T03:04:05.000000006Z")
@@ -88,19 +86,6 @@ class SpannerRowsTest {
         .column("DeletedAt")
         .timestamp,
     )
-  }
-
-  @Test
-  fun organizations_storeTheirMembersInTheirOwnRows() {
-    val member = OrganizationMember(email = " Ana@Example.ORG ", user_id = "user-1")
-    val org = Organization(organization_id = ORGANIZATION, members = listOf(member))
-
-    val stored = organizationRow(org, null).record("Record", Organization.ADAPTER)
-    val memberRow = memberRow(ORGANIZATION, member, null)
-
-    assertEquals(emptyList(), stored.members)
-    assertEquals("ana@example.org", memberRow.column("EmailNormalized").string)
-    assertEquals(member, memberRow.record("Record", OrganizationMember.ADAPTER))
   }
 
   @Test
@@ -208,6 +193,5 @@ class SpannerRowsTest {
     const val SURVEY = "00000000-0000-4000-8000-000000000001"
     const val ENTITY = "00000000-0000-4000-8000-000000000002"
     const val SUBMISSION = "00000000-0000-4000-8000-000000000003"
-    const val ORGANIZATION = "00000000-0000-4000-8000-000000000004"
   }
 }

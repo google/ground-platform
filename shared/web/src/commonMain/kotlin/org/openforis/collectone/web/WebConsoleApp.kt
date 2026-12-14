@@ -46,7 +46,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.di.AppDataHolder
@@ -63,7 +62,6 @@ import org.openforis.collectone.web.navigation.BrowserHistory
 import org.openforis.collectone.web.navigation.BrowserHistoryBinding
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.navigation.NavigationNotice
-import org.openforis.collectone.web.navigation.OrganizationRoute
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.SurveyEditorRoute
 import org.openforis.collectone.web.navigation.SurveysRoute
@@ -84,8 +82,6 @@ import org.openforis.collectone.web.ui.common.WebDevToolsDialog
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl
-import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
-import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.web.ui.sessionViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
@@ -111,8 +107,6 @@ fun WebConsoleApp(
 
 @Composable
 private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory) {
-  val organization = sessionViewModel<OrganizationViewModel>()
-  val organizationMembers = sessionViewModel<OrganizationMembersViewModel>()
   val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
   val createSurveyWizard = sessionCreateSurveyWizardViewModel()
   val initialLink =
@@ -132,7 +126,7 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
       when (link) {
         is WebLink.Page -> navigator.open(link.route)
         is WebLink.Invite ->
-          state.redeemInviteDeepLink(link.invite, organization) {
+          state.redeemInviteDeepLink(link.invite) {
             redeemedInvites.trySend(link.invite.route)
           }
         WebLink.Unknown -> navigator.redirect(SurveysRoute, NavigationNotice.LINK_UNAVAILABLE)
@@ -146,7 +140,6 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
     launch { for (route in redeemedInvites) navigator.open(route) }
     launch {
       webNavigationRequests(
-          organizationEvents = merge(organization.events, organizationMembers.events),
           surveyEditorEvents = surveyEditor.events,
           createSurveyWizardEvents = createSurveyWizard.events,
           activeSurveyId = { state.dataHolder.appData.value.activeSurveyId },
@@ -322,5 +315,4 @@ private val InviteDeepLink.route: WebRoute
   get() =
     when (kind) {
       InviteDeepLink.Kind.SURVEY -> SurveyDashboardRoute(targetId)
-      InviteDeepLink.Kind.ORGANIZATION -> OrganizationRoute(targetId)
     }

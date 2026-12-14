@@ -436,7 +436,7 @@ internal class DataServiceImpl(
         store.read { r ->
           val access = Access(r, caller)
           r.appliedWatermarks(request.client_id).filter {
-            (scopes.isEmpty() || it.scope in scopes) && access.sendsMutationsIn(r, it.scope)
+            (scopes.isEmpty() || it.scope in scopes) && access.sendsMutationsIn(it.scope)
           }
         }
     )

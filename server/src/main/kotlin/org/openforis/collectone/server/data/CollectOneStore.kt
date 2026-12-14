@@ -21,7 +21,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 
@@ -99,18 +98,11 @@ interface CollectOneStoreReader {
    */
   val snapshotTimestamp: Instant
 
-  fun organization(organizationId: String): Organization?
-
-  fun organizations(): List<Organization>
-
   /*
    * Search candidates. Each returns at least every record whose searched text contains [query]
    * (case-insensitive) and may return more, so callers apply the exact match. A blank query
    * matches everything.
    */
-
-  /** Listed, live organizations that may match [query] on name or description. */
-  fun searchOrganizations(query: String): List<Organization>
 
   /** Surveys whose sharing policy is `PUBLIC` that may match [query] on title or description. */
   fun searchPublicSurveys(query: String): List<SurveyDef>
@@ -190,9 +182,6 @@ interface CollectOneStoreReader {
   /** Surveys with an ACL entry for normalized email [email]. */
   fun surveyIdsWithAclEmail(email: String): List<String>
 
-  /** Organizations with a member (or invite) for normalized email [email]. */
-  fun organizationIdsWithMemberEmail(email: String): List<String>
-
   /**
    * Saved revisions of the surveys owned by user [userId] or normalized email [email]
    * (`SurveyDef.owner_id`, or the ACL's `owner_email`). Blank arguments match nothing.
@@ -201,12 +190,6 @@ interface CollectOneStoreReader {
 
   /** Surveys with an ACL entry bound to user [userId]. */
   fun surveyIdsWithAclUser(userId: String): List<String>
-
-  /** Organizations with a member bound to user [userId]. */
-  fun organizationIdsWithMemberUser(userId: String): List<String>
-
-  /** Saved revisions of the surveys that belong to organization [organizationId]. */
-  fun surveysInOrganization(organizationId: String): List<SurveyDef>
 
   /** Highest applied `client_seq` per scope for [clientId]. */
   fun appliedWatermarks(clientId: String): List<AppliedMutationWatermark>
@@ -222,8 +205,6 @@ interface CollectOneStoreWriter : CollectOneStoreReader {
    * timestamp, which only exists once the transaction commits ([Committed.commitTimestamp]).
    */
   val now: Instant
-
-  fun putOrganization(organization: Organization)
 
   fun putSurvey(survey: SurveyDef)
 

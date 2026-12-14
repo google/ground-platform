@@ -48,20 +48,11 @@ import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.SearchOrganizationsRequest
-import org.openforis.collectone.proto.survey.SearchOrganizationsResponse
 import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
 import org.openforis.collectone.proto.survey.SearchPublicSurveysResponse
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -77,7 +68,6 @@ import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.entityCreationMutation
 import org.openforis.collectone.server.web.unauthenticated
@@ -107,22 +97,6 @@ class RouteAuthorizationCoverageTest {
         MutateDataRequest(
           KENYA,
           listOf(entityCreationMutation("watermarked").copy(client_id = KENYA_CLIENT)),
-        )
-      )
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = UNLISTED_ORG,
-          mutations =
-            listOf(
-              OrganizationMutation(
-                upsert =
-                  Organization(
-                    organization_id = UNLISTED_ORG,
-                    name = "Private Unlisted Org",
-                    listed = false,
-                  )
-              )
-            ),
         )
       )
     }
@@ -346,7 +320,6 @@ class RouteAuthorizationCoverageTest {
 
   private companion object {
     const val OUTSIDER_TOKEN = "outsider-token"
-    const val UNLISTED_ORG = "00000019-9999-5000-8000-000000000001"
     val AUTH_HEADER_KEY: Metadata.Key<String> =
       Metadata.Key.of("authorization", Metadata.ASCII_STRING_MARSHALLER)
 
@@ -361,7 +334,7 @@ class RouteAuthorizationCoverageTest {
 
     /**
      * HTTP routes requiring caller authentication (operate on the caller's own session rather than
-     * a specific survey or organization). None in the MVP.
+     * a specific survey). None in the MVP.
      */
     val AUTHENTICATED_USER_HTTP_ROUTES: Set<String> = emptySet()
 
@@ -372,8 +345,8 @@ class RouteAuthorizationCoverageTest {
     val SCOPED_HTTP_ROUTES: Set<String> = setOf("/media/objects/*")
 
     /**
-     * gRPC methods scoped to a survey, organization, library, entity, submission, or admin policy
-     * that must deny an authenticated non-member outsider.
+     * gRPC methods scoped to a survey, entity, submission, or admin policy that must deny an
+     * authenticated non-member outsider.
      */
     val SCOPED_DENY_OUTSIDER_RPCS: Map<String, ScopedRpcProbe> = buildScopedRpcProbes()
 
@@ -415,9 +388,9 @@ private fun assertPermissionDenied(method: String, result: GrpcWebResult) {
 }
 
 private fun buildScopedRpcProbes(): Map<String, ScopedRpcProbe> =
-  surveyAndOrgScopedProbes() + dataScopedProbes() + syncAndVersionScopedProbes()
+  surveyScopedProbes() + dataScopedProbes() + syncAndVersionScopedProbes()
 
-private fun surveyAndOrgScopedProbes(): Map<String, ScopedRpcProbe> =
+private fun surveyScopedProbes(): Map<String, ScopedRpcProbe> =
   mapOf(
     "openforis.collectone.v1.survey.SurveyService/GetSurvey" to
       ScopedRpcProbe({ GetSurveyRequest.ADAPTER.encode(GetSurveyRequest(survey_id = KENYA)) }),
@@ -455,32 +428,6 @@ private fun surveyAndOrgScopedProbes(): Map<String, ScopedRpcProbe> =
           assertNull(item.overview, "$method must not return overview for denied survey")
         },
       ),
-    "openforis.collectone.v1.survey.OrganizationService/GetOrganization" to
-      ScopedRpcProbe({
-        GetOrganizationRequest.ADAPTER.encode(
-          GetOrganizationRequest(organization_id = "00000019-9999-5000-8000-000000000001")
-        )
-      }),
-    "openforis.collectone.v1.survey.OrganizationService/MutateOrganization" to
-      ScopedRpcProbe({
-        MutateOrganizationRequest.ADAPTER.encode(
-          MutateOrganizationRequest(
-            organization_id = KENYA_FOREST_SERVICE,
-            mutations = listOf(OrganizationMutation(upsert = Organization(name = "Hijacked"))),
-          )
-        )
-      }),
-    "openforis.collectone.v1.survey.OrganizationService/JoinOrganization" to
-      ScopedRpcProbe({
-        JoinOrganizationRequest.ADAPTER.encode(
-          JoinOrganizationRequest(
-            organization_id = KENYA_FOREST_SERVICE,
-            user_id = OUTSIDER.userId,
-            email = OUTSIDER.email,
-            invite_token = "invalid-invite-token",
-          )
-        )
-      }),
   )
 
 private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
@@ -596,34 +543,6 @@ private fun catalogAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcPr
           assertFalse(
             decoded.overviews.any { it.survey_id == KENYA },
             "$method leaked restricted survey to outsider",
-          )
-        },
-      ),
-    "openforis.collectone.v1.survey.OrganizationService/ListOrganizations" to
-      AuthenticatedUserRpcProbe(
-        encoder = { ListOrganizationsRequest.ADAPTER.encode(ListOrganizationsRequest()) },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = ListOrganizationsResponse.ADAPTER.decode(result.messages.single())
-          assertTrue(
-            decoded.organizations.isEmpty(),
-            "$method leaked organizations to outsider",
-          )
-        },
-      ),
-    "openforis.collectone.v1.survey.OrganizationService/SearchOrganizations" to
-      AuthenticatedUserRpcProbe(
-        encoder = { SearchOrganizationsRequest.ADAPTER.encode(SearchOrganizationsRequest()) },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = SearchOrganizationsResponse.ADAPTER.decode(result.messages.single())
-          assertTrue(
-            decoded.organizations.none {
-              it.organization_id == "00000019-9999-5000-8000-000000000001"
-            },
-            "$method leaked unlisted organization to outsider",
-          )
-          assertTrue(
-            decoded.organizations.all { it.members.isEmpty() },
-            "$method leaked organization members to outsider",
           )
         },
       ),

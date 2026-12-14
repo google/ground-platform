@@ -73,10 +73,7 @@
   <string name="wizard_description_label">ការពិពណ៌នា (ស្រេចចិត្ត)</string>
   <string name="wizard_description_placeholder">ពិពណ៌នាគោលដៅ និងការណែនាំសម្រាប់អ្នកប្រមូលទិន្នន័យ។</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">ស្ថាប័ន</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">គ្មាន (ការស្ទង់មតិផ្ទាល់ខ្លួន)</string>
-  <string name="wizard_organization_supporting">ការដំណើរការការស្ទង់មតិក្រោមស្ថាប័នមួយ នឹងបើកលទ្ធភាពប្រើកញ្ចប់គោលបំណង គោលគំនិតវចនានុក្រម គំរូសំណុំបែបបទ និងរូបភាពផែនទីមូលដ្ឋានផ្ទាល់ខ្លួន ដែលបានចែករំលែករបស់វា។</string>
   <string name="wizard_start_method_title">តើអ្នកចង់ចាប់ផ្តើមដោយរបៀបណា?</string>
   <string name="wizard_start_from_scratch">បង្កើតការស្ទង់មតិថ្មី</string>
   <string name="wizard_start_from_scratch_description">កំណត់ស្រទាប់ផែនទី និងសំណុំបែបបទម្តងមួយជំហាន ឬពីកញ្ចប់គោលបំណង។</string>

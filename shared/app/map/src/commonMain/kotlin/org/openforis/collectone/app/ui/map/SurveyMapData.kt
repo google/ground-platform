@@ -26,14 +26,12 @@ import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.OfflineAreaLayerStatus
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OfflineMapArea
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -47,7 +45,6 @@ internal data class SurveyMapData(
   val surveys: List<SurveyPreviewItem> = emptyList(),
   val activeSurveyId: String = "",
   val content: SurveyContent = SurveyContent(),
-  val organizations: List<Organization> = emptyList(),
   val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
   val isOnline: Boolean = true,
   val savedImagery: SavedImagery = SavedImagery(),
@@ -89,7 +86,6 @@ internal data class SavedImagery(
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun observeSurveyMapData(
   surveyRepository: SurveyRepository,
-  organizationRepository: OrganizationRepository,
   settingsRepository: SettingsRepository,
   connectivityRepository: ConnectivityRepository,
   offlineMapRepository: OfflineMapRepository?,
@@ -100,19 +96,17 @@ internal fun observeSurveyMapData(
       surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
         surveyRepository.observeSurveyContent(id).map { id to it }
       },
-      organizationRepository.observeOrganizations(),
-    ) { surveys, (activeId, content), organizations ->
-      Triple(surveys, activeId to content, organizations)
+    ) { surveys, activePair ->
+      surveys to activePair
     },
     settingsRepository.observeUserSettings(),
     connectivityRepository.observeIsOnline(),
     observeSavedImagery(offlineMapRepository),
-  ) { (surveys, activePair, organizations), settings, isOnline, savedImagery ->
+  ) { (surveys, activePair), settings, isOnline, savedImagery ->
     SurveyMapData(
       surveys = surveys,
       activeSurveyId = activePair.first,
       content = activePair.second,
-      organizations = organizations,
       unitSystem = settings.measurementUnits,
       isOnline = isOnline,
       savedImagery = savedImagery,

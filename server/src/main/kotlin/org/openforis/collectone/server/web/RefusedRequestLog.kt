@@ -87,7 +87,7 @@ class RefusedRequestLog(
     private const val TRUNCATED = "…"
 
     /** The request fields that say what a call is about, by their label in the line. */
-    private val SCOPE_FIELDS = listOf("survey" to "survey_id", "organization" to "organization_id")
+    private val SCOPE_FIELDS = listOf("survey" to "survey_id")
 
     /** The characters of record, user, and method IDs: no spaces, quotes, brackets, or `@`. */
     private val ID = Regex("""[A-Za-z0-9_.:/~-]+""")

@@ -53,12 +53,6 @@ object InviteLinks {
     baseUrl: String = DEFAULT_WEB_BASE_URL,
   ): String = "${baseUrl.trimEnd('/')}/#join/${surveyId.ifBlank { "draft" }}/$token"
 
-  fun organizationInviteUrl(
-    organizationId: String,
-    token: String,
-    baseUrl: String = DEFAULT_WEB_BASE_URL,
-  ): String = "${baseUrl.trimEnd('/')}/#org-join/$organizationId/$token"
-
   /**
    * A fresh random invite token such as `k7q2-mx4p-9tgh-w3nd` (no ambiguous characters). Whoever
    * holds it can accept the invitation, so it comes from the platform's secure random source

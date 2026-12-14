@@ -15,11 +15,6 @@ package org.openforis.collectone.core.access
 
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.MembershipStatus
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.PeerDataVisibility
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
@@ -72,16 +67,8 @@ public enum class SurveyRole {
     get() = atLeast(SURVEY_ORGANIZER)
 }
 
-/**
- * Shared, cross-platform access control evaluation logic for surveys, organizations, and datasets.
- */
+/** Shared, cross-platform access control evaluation logic for surveys and datasets. */
 public object AccessControl {
-
-  /**
-   * Reserved ID of the synthetic `"All users"` organization, which owns the global library. Like
-   * every record ID it's a UUID; this one is fixed so every deployment and client agrees on it.
-   */
-  public const val ALL_USERS_ORGANIZATION_ID: String = "00000000-0000-4000-8000-000000000001"
 
   public fun Role.toSurveyRole(): SurveyRole =
     when (this) {
@@ -98,53 +85,11 @@ public object AccessControl {
   public fun effectiveSharingRole(defaultRole: Role?): Role =
     defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR
 
-  /** The caller's membership in [organization], if any. */
-  public fun membership(organization: Organization?, caller: AccessCaller): OrganizationMember? =
-    organization?.members.orEmpty().firstOrNull { caller.matches(it.user_id, it.email) }
-
-  /** Whether the caller is an active member or manager of [organization]. */
-  public fun isActiveMember(organization: Organization?, caller: AccessCaller): Boolean =
-    caller.isAdmin || membership(organization, caller)?.status == MembershipStatus.ACTIVE
-
-  /** Whether the caller is an active manager of [organization], or a platform administrator. */
-  public fun managesOrganization(organization: Organization?, caller: AccessCaller): Boolean =
-    caller.isAdmin ||
-      membership(organization, caller)?.let {
-        it.status == MembershipStatus.ACTIVE && it.role == OrganizationRole.MANAGER
-      } == true
-
-  /**
-   * Whether the caller belongs to [organization] (active, invited, or requested), or is an
-   * administrator.
-   */
-  public fun belongsToOrganization(organization: Organization?, caller: AccessCaller): Boolean =
-    caller.isAdmin || membership(organization, caller) != null
-
-  /**
-   * Whether [caller] is allowed to create a new organization under [policy].
-   *
-   * Platform administrators can always create organizations.
-   */
-  public fun canCreateOrganization(
-    caller: AccessCaller,
-    policy: OrganizationCreationPolicy,
-  ): Boolean {
-    if (caller.isAdmin) return true
-    return when (policy) {
-      OrganizationCreationPolicy.ADMINS_ONLY -> false
-      OrganizationCreationPolicy.ANYONE,
-      OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED -> true
-    }
-  }
-
-  /**
-   * Evaluates the caller's [SurveyRole] on [survey] governed by [acl] and optional [organization].
-   */
+  /** Evaluates the caller's [SurveyRole] on [survey] governed by [acl]. */
   public fun surveyRole(
     survey: SurveyDef?,
     acl: SurveyAcl?,
     caller: AccessCaller,
-    organization: Organization? = null,
   ): SurveyRole {
     if (caller.isAdmin) return SurveyRole.OWNER
     if (survey == null) return SurveyRole.NONE
@@ -164,11 +109,7 @@ public object AccessControl {
             it.invitation_status != AclEntry.InvitationStatus.PENDING
         }
         .forEach { add(it.role) }
-      if (survey.organization_id.isNotBlank() && managesOrganization(organization, caller)) {
-        add(Role.SURVEY_ORGANIZER)
-      }
       when (acl?.sharing_policy) {
-        SharingPolicy.ORGANIZATION -> if (isActiveMember(organization, caller)) add(sharingRole)
         SharingPolicy.PUBLIC,
         SharingPolicy.ANYONE_WITH_LINK -> add(sharingRole)
         else -> {}
@@ -178,14 +119,13 @@ public object AccessControl {
   }
 
   /**
-   * Whether survey [survey] belongs in the caller's survey list: owned, on the ACL, or shared with
-   * the caller's organization. Link and public surveys are not listed in the personal library.
+   * Whether survey [survey] belongs in the caller's survey list: owned or on the ACL. Link and
+   * public surveys are not listed in the personal library.
    */
   public fun listsSurvey(
     survey: SurveyDef,
     acl: SurveyAcl?,
     caller: AccessCaller,
-    organization: Organization? = null,
   ): Boolean {
     if (caller.isAdmin) return true
     if (
@@ -194,18 +134,10 @@ public object AccessControl {
     ) {
       return true
     }
-    if (
-      acl?.entries.orEmpty().any {
-        caller.matches(it.user_id, it.email) &&
-          it.invitation_status != AclEntry.InvitationStatus.PENDING
-      }
-    ) {
-      return true
+    return acl?.entries.orEmpty().any {
+      caller.matches(it.user_id, it.email) &&
+        it.invitation_status != AclEntry.InvitationStatus.PENDING
     }
-    if (survey.organization_id.isNotBlank() && managesOrganization(organization, caller)) {
-      return true
-    }
-    return acl?.sharing_policy == SharingPolicy.ORGANIZATION && isActiveMember(organization, caller)
   }
 
   /** Whether the caller sees only records they created in the survey. */

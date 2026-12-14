@@ -34,9 +34,9 @@ import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.domain.model.UserDataSyncState
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /**
  * The app opens offline with the last synced data of the account that synced it, after a restart
@@ -47,17 +47,17 @@ class UserDataSyncPersistenceTest {
    * Fails every sync while [isDown] is true, as if the device were offline, and never answers while
    * [isUnresponsive] is true, as on a very slow connection.
    */
-  private class OfflineOrganizationService(private val delegate: SeedUserDataService) :
-    OrganizationServiceServer by delegate {
+  private class OfflineSurveyService(private val delegate: SeedUserDataService) :
+    SurveyServiceServer by delegate {
     var isDown = false
     var isUnresponsive = false
 
-    override suspend fun ListOrganizations(
-      request: ListOrganizationsRequest
-    ): ListOrganizationsResponse {
+    override suspend fun ListSurveyOverviews(
+      request: ListSurveyOverviewsRequest
+    ): ListSurveyOverviewsResponse {
       if (isDown) throw GrpcWebException(UNAVAILABLE, PATH, "connection refused")
       if (isUnresponsive) awaitCancellation()
-      return delegate.ListOrganizations(request)
+      return delegate.ListSurveyOverviews(request)
     }
   }
 
@@ -83,7 +83,7 @@ class UserDataSyncPersistenceTest {
 
   private val databaseFile = Files.createTempFile("collect-one-app", ".db").toFile()
   private val service = SeedUserDataService()
-  private val organizations = OfflineOrganizationService(service)
+  private val surveys = OfflineSurveyService(service)
 
   @AfterTest
   fun deleteDatabase() {
@@ -94,8 +94,7 @@ class UserDataSyncPersistenceTest {
   private fun launch(authClient: AuthClient): AppDataHolder {
     val client =
       CollectOneGrpcClient(
-        surveyService = service,
-        organizationService = organizations,
+        surveyService = surveys,
         dataService = service,
       )
     return createAppDataHolder(
@@ -118,7 +117,7 @@ class UserDataSyncPersistenceTest {
   @Test
   fun realAccount_opensOfflineWithItsLastSyncedData() {
     assertEquals(8, launch(realAccount(COLLECTOR)).surveyCount())
-    organizations.isDown = true
+    surveys.isDown = true
 
     val relaunched = launch(realAccount(COLLECTOR))
 
@@ -129,7 +128,7 @@ class UserDataSyncPersistenceTest {
   @Test
   fun anotherRealAccount_doesNotSeeTheStoredData() {
     assertEquals(8, launch(realAccount(COLLECTOR)).surveyCount())
-    organizations.isDown = true
+    surveys.isDown = true
 
     val other = launch(realAccount("other@example.org"))
 
@@ -140,7 +139,7 @@ class UserDataSyncPersistenceTest {
   @Test
   fun sampleAccount_opensOfflineWithTheLastSyncedData() {
     assertEquals(8, launch(sampleAccount()).surveyCount())
-    organizations.isDown = true
+    surveys.isDown = true
 
     val relaunched = launch(sampleAccount())
 
@@ -156,7 +155,7 @@ class UserDataSyncPersistenceTest {
       first.surveyRepository.getSurveys().first { it.id != activeId }.id
     }
     runBlocking { first.surveyRepository.setActiveSurveyId(opened) }
-    organizations.isDown = true
+    surveys.isDown = true
 
     val relaunched = launch(realAccount(COLLECTOR))
 
@@ -167,7 +166,7 @@ class UserDataSyncPersistenceTest {
   @Test
   fun relaunch_loadsTheStoredDataWithoutWaitingForTheNetwork() {
     assertEquals(8, launch(realAccount(COLLECTOR)).surveyCount())
-    organizations.isUnresponsive = true
+    surveys.isUnresponsive = true
 
     val relaunched = launch(realAccount(COLLECTOR))
 
@@ -182,6 +181,6 @@ class UserDataSyncPersistenceTest {
   companion object {
     private const val COLLECTOR = "collector@example.org"
     private const val UNAVAILABLE = 14
-    private const val PATH = "/openforis.collectone.v1.survey.OrganizationService/ListOrganizations"
+    private const val PATH = "/openforis.collectone.v1.survey.SurveyService/ListSurveyOverviews"
   }
 }

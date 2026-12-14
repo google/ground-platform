@@ -160,15 +160,9 @@
   <string name="surveyeditor_details_people">មនុស្ស</string>
   <string name="surveyeditor_details_survey_status">ស្ថានភាពការស្ទង់មតិ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">ស្ថាប័ន</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">គ្មាន (ការស្ទង់មតិផ្ទាល់ខ្លួន)</string>
-  <string name="surveyeditor_details_organization_hint">អ្នកអាចដំណើរការការស្ទង់មតិនេះក្នុងនាមស្ថាប័នដែលអ្នកជាសមាជិក (ស្រេចចិត្ត)។ អ្នកនៅតែជាម្ចាស់។ អ្នកគ្រប់គ្រងនៃស្ថាប័នក៏អាចកែសម្រួលការស្ទង់មតិ គ្រប់គ្រងការចែករំលែក និងនាំចេញទិន្នន័យបានដែរ ហើយសមាជិករបស់ស្ថាប័នអាចរកឃើញការស្ទង់មតិក្នុងបញ្ជីរបស់ពួកគេ។</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">ស្ថាប័នមិនស្គាល់ (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">ស្ថាប័ននេះលែងមានទៀតហើយ។ សូមជ្រើសរើសស្ថាប័នផ្សេង ឬធ្វើឱ្យការស្ទង់មតិក្លាយជាផ្ទាល់ខ្លួន។</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">បោះបង់ការជូនដំណឹង</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

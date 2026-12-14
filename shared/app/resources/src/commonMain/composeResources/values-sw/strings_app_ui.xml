@@ -84,9 +84,7 @@
   <!-- Accessibility label of the close button in the account menu. -->
   <string name="app_close_account_menu">Funga menyu ya akaunti</string>
   <!-- Account menu item. -->
-  <string name="app_manage_organizations">Simamia mashirika</string>
   <!-- Account menu item. -->
-  <string name="app_admin_panel">Paneli ya msimamizi</string>
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">Kuhusu</string>
   <!-- Product name on the About screen. Product name: do not translate. -->

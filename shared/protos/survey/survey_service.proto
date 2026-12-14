@@ -33,8 +33,8 @@ option java_package = "org.openforis.collectone.proto.survey";
 // the full `SurveyDef` for surveys the user opens or has downloaded for
 // offline use.
 service SurveyService {
-  // Lists the overviews of surveys the caller can access as the owner,
-  // through an ACL entry, or through `ORGANIZATION` sharing. Surveys the
+  // Lists the overviews of surveys the caller can access as the owner or
+  // through an ACL entry. Surveys the
   // caller can open only through `ANYONE_WITH_LINK` or `PUBLIC` sharing aren't
   // listed; clients reach them by ID (`BatchGetSurveyOverviews`, `GetSurvey`)
   // or find public ones with `SearchPublicSurveys`. Whether `sync_token` is
@@ -53,7 +53,7 @@ service SurveyService {
   //     so a client can store it after applying a page.
   // Delivery is at least once: an overview can appear in a query page and in
   // the delta that follows. Fails with `INVALID_ARGUMENT` when `sync_token` is
-  // malformed or was issued for a different scope (`organization_id`), and
+  // malformed, and
   // with `FAILED_PRECONDITION` when the server can no longer serve changes
   // from `sync_token`; the client then discards it and runs a full sync.
   rpc ListSurveyOverviews(ListSurveyOverviewsRequest) returns (ListSurveyOverviewsResponse);
@@ -93,9 +93,9 @@ service SurveyService {
 
 // Request to list the overviews of surveys accessible to the caller.
 message ListSurveyOverviewsRequest {
-  // Scope: optional organization ID. Empty lists surveys across all of the
-  // caller's organizations and personal surveys.
-  string organization_id = 1;
+  // Organization scope filter (held out of the MVP).
+  reserved 1;
+  reserved "organization_id";
 
   // Maximum number of overviews to return. The server picks a default when
   // unset and caps large values.

@@ -117,7 +117,6 @@ enum class EditorIssueMessage : MessageKey {
   DATASET_ROW_KEY_DUPLICATE,
   DATASET_ROW_VALUE_MISSING,
   DATASET_ROW_VALUE_WRONG_TYPE,
-  SHARING_ORGANIZATION_MISSING,
 }
 
 /** An [EditorIssueMessage] whose wording depends on a count. */

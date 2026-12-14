@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.datacollection
 
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
@@ -32,7 +31,6 @@ internal data class DataCollectionData(
   val content: SurveyContent = SurveyContent(),
   val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
   val profile: AuthProfile = AuthProfile("", "", ""),
-  val organizations: List<Organization> = emptyList(),
 ) {
   /**
    * The survey [activeSurveyId] names, or the first survey on the device while the stored ID is

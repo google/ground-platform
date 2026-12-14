@@ -17,7 +17,6 @@ package org.openforis.collectone.app.data.datasource.local.persistence
 import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.userdata.ClientSyncState
 import org.openforis.collectone.proto.userdata.PendingMutationRecord
 import org.openforis.collectone.proto.userdata.SurveyBaseRecord
@@ -66,7 +65,6 @@ data class SyncStateChange(
   val surveyBases: Map<String, SurveyBaseRecord?> = emptyMap(),
   val entityBases: Map<SurveyRecordKey, EntityRecord?> = emptyMap(),
   val submissionBases: Map<SurveyRecordKey, SubmissionRecord?> = emptyMap(),
-  val organizationBases: Map<String, OrganizationProto?> = emptyMap(),
   /** The new sync state, or `null` when it didn't change. */
   val syncState: SyncState? = null,
 ) {

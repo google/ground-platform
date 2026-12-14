@@ -1,223 +1,10 @@
 {
-  "organizations": [
-    {
-      "organizationId": "00000000-0000-4000-8000-000000000001",
-      "name": "All users",
-      "description": "Synthetic platform-wide organization providing the global library to every Collect One user across all surveys.",
-      "createdAt": "2025-01-01T00:00:00Z",
-      "version": "1",
-      "commitTimestamp": "2026-02-02T02:40:01Z",
-      "members": [
-        {
-          "userId": "uid-maya-lin",
-          "email": "maya.lin@collect-one.example.org",
-          "role": "MANAGER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Maya Lin",
-            "avatarUrl": "avatar:2",
-            "cachedOn": "2026-02-10T00:00:00Z"
-          }
-        }
-      ]
-    },
-    {
-      "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
-      "name": "Kenya Forest Service",
-      "description": "National forest monitoring, agroforestry extension, and EUDR traceability programs across Kenya's highland counties.",
-      "websiteUrl": "https://forestry.example.org",
-      "listed": true,
-      "createdAt": "2026-01-12T00:00:00Z",
-      "organizationType": "GOVERNMENT_AGENCY",
-      "countryCode": "KE",
-      "version": "1",
-      "commitTimestamp": "2026-02-02T02:40:02Z",
-      "members": [
-        {
-          "userId": "uid-maya-lin",
-          "email": "maya.lin@collect-one.example.org",
-          "role": "MANAGER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Maya Lin",
-            "avatarUrl": "avatar:2",
-            "cachedOn": "2026-02-10T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-organizer",
-          "email": "organizer@example.org",
-          "role": "MANAGER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Amina Wanjiru",
-            "avatarUrl": "avatar:3",
-            "cachedOn": "2026-01-12T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-field-lead",
-          "email": "field.lead@example.org",
-          "role": "MEMBER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Daniel Kiprop",
-            "avatarUrl": "avatar:0",
-            "cachedOn": "2026-01-20T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-collector-one",
-          "email": "collector.one@example.org",
-          "role": "MEMBER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Grace Njeri",
-            "avatarUrl": "avatar:5",
-            "cachedOn": "2026-02-02T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-ima-user",
-          "email": "ima.user@example.org",
-          "role": "MEMBER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Ima User",
-            "avatarUrl": "avatar:3",
-            "cachedOn": "2026-02-10T00:00:00Z"
-          }
-        },
-        {
-          "email": "james.otieno@example.org",
-          "role": "MEMBER",
-          "status": "REQUESTED",
-          "profile": {
-            "displayName": "James Otieno",
-            "avatarUrl": "avatar:7"
-          }
-        },
-        {
-          "email": "wanjiku.m@example.org",
-          "role": "MEMBER",
-          "status": "INVITED",
-          "inviteToken": "kfs-7f3a9c"
-        }
-      ]
-    },
-    {
-      "organizationId": "00000014-1894-5118-9a64-566bbe3875bf",
-      "name": "Mekong Delta Mangrove Alliance",
-      "description": "Coalition of provincial agencies and NGOs restoring intertidal mangrove belts in the Mekong Delta.",
-      "websiteUrl": "https://example.org/mekong-mangroves",
-      "listed": true,
-      "createdAt": "2025-11-03T00:00:00Z",
-      "organizationType": "NGO",
-      "countryCode": "VN",
-      "version": "1",
-      "commitTimestamp": "2026-02-02T02:40:03Z",
-      "members": [
-        {
-          "userId": "uid-linh-tran",
-          "email": "linh.tran@example.org",
-          "role": "MANAGER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Linh Trần",
-            "avatarUrl": "avatar:1",
-            "cachedOn": "2025-11-03T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-maya-lin",
-          "email": "maya.lin@collect-one.example.org",
-          "role": "MEMBER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Maya Lin",
-            "avatarUrl": "avatar:2",
-            "cachedOn": "2026-02-10T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-minh-nguyen",
-          "email": "minh.nguyen@example.org",
-          "role": "MEMBER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Minh Nguyễn",
-            "avatarUrl": "avatar:6",
-            "cachedOn": "2025-12-15T00:00:00Z"
-          }
-        }
-      ]
-    },
-    {
-      "organizationId": "00000015-d5d3-5e48-aea5-de421811bc13",
-      "name": "Open Foris Community",
-      "description": "Open community of practice sharing survey templates and methods for forest and land monitoring.",
-      "websiteUrl": "https://openforis.org",
-      "listed": true,
-      "createdAt": "2025-09-01T00:00:00Z",
-      "organizationType": "OTHER",
-      "version": "1",
-      "commitTimestamp": "2026-02-02T02:40:04Z",
-      "members": [
-        {
-          "userId": "uid-community",
-          "email": "community@example.org",
-          "role": "MANAGER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Sofia Rossi",
-            "avatarUrl": "avatar:1",
-            "cachedOn": "2025-09-01T00:00:00Z"
-          }
-        }
-      ]
-    },
-    {
-      "organizationId": "00000016-5b7e-5c11-9f32-7a8c9d4e2b10",
-      "name": "Template testers",
-      "description": "Sandbox organization preseeded with one survey for each global form template.",
-      "listed": true,
-      "createdAt": "2026-03-01T00:00:00Z",
-      "organizationType": "OTHER",
-      "version": "1",
-      "commitTimestamp": "2026-02-02T02:40:05Z",
-      "members": [
-        {
-          "userId": "uid-maya-lin",
-          "email": "maya.lin@collect-one.example.org",
-          "role": "MANAGER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Maya Lin",
-            "avatarUrl": "avatar:2",
-            "cachedOn": "2026-02-10T00:00:00Z"
-          }
-        },
-        {
-          "userId": "uid-ima-user",
-          "email": "ima.user@example.org",
-          "role": "MEMBER",
-          "status": "ACTIVE",
-          "profile": {
-            "displayName": "Ima User",
-            "avatarUrl": "avatar:3",
-            "cachedOn": "2026-03-01T00:00:00Z"
-          }
-        }
-      ]
-    }
-  ],
   "surveys": [
     {
       "survey": {
         "surveyId": "00000036-1a1c-5c51-997f-28b67d813aa3",
         "title": "Simple Point & Land Use Survey",
         "description": "Single GPS point (map pan allowed, <= 10m accuracy required) and land-use classification. Forms auto-create land_use_observations entities via save_to.",
-        "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
         "ownerId": "maya.lin@collect-one.example.org",
         "state": "PUBLISHED",
         "version": "2026092401",
@@ -290,7 +77,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:06Z",
+        "commitTimestamp": "2026-02-02T02:40:01Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Arusha, Tanzania",
         "isDownloaded": true,
@@ -940,7 +727,7 @@
         "sharingPolicy": "PUBLIC",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:06Z",
+        "commitTimestamp": "2026-02-02T02:40:01Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -951,7 +738,7 @@
           "revision": "1",
           "label": "Primary Forest • -0.4182°, 36.9491°",
           "surveyId": "00000036-1a1c-5c51-997f-28b67d813aa3",
-          "commitTimestamp": "2026-02-02T02:40:07Z",
+          "commitTimestamp": "2026-02-02T02:40:02Z",
           "datasetName": "Land Use Observations",
           "layerId": "layer-land-use-observations",
           "geoId": "ENT-SPLU-01",
@@ -982,7 +769,7 @@
           "revision": "1",
           "label": "Agroforestry • -0.4209°, 36.9524°",
           "surveyId": "00000036-1a1c-5c51-997f-28b67d813aa3",
-          "commitTimestamp": "2026-02-02T02:40:09Z",
+          "commitTimestamp": "2026-02-02T02:40:04Z",
           "datasetName": "Land Use Observations",
           "layerId": "layer-land-use-observations",
           "geoId": "ENT-SPLU-02",
@@ -1013,7 +800,7 @@
           "revision": "1",
           "label": "Wetland Riparian • -0.4168°, 36.9538°",
           "surveyId": "00000036-1a1c-5c51-997f-28b67d813aa3",
-          "commitTimestamp": "2026-02-02T02:40:11Z",
+          "commitTimestamp": "2026-02-02T02:40:06Z",
           "datasetName": "Land Use Observations",
           "layerId": "layer-land-use-observations",
           "geoId": "ENT-SPLU-03",
@@ -1050,7 +837,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@demo.collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:08Z",
+          "commitTimestamp": "2026-02-02T02:40:03Z",
           "entityLabel": "Primary Forest • -0.4182°, 36.9491°",
           "formTitle": "Simple Point & Land Use Observation",
           "collectorName": "Maya Lin",
@@ -1138,7 +925,7 @@
           "auditInfo": {
             "createdBy": "d.kamau@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:10Z",
+          "commitTimestamp": "2026-02-02T02:40:05Z",
           "entityLabel": "Agroforestry • -0.4209°, 36.9524°",
           "formTitle": "Simple Point & Land Use Observation",
           "collectorName": "David Kamau",
@@ -1226,7 +1013,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:12Z",
+          "commitTimestamp": "2026-02-02T02:40:07Z",
           "entityLabel": "Wetland Riparian • -0.4168°, 36.9538°",
           "formTitle": "Simple Point & Land Use Observation",
           "collectorName": "Grace Wanjiku",
@@ -1383,7 +1170,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:13Z",
+        "commitTimestamp": "2026-02-02T02:40:08Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Pará, Brazil",
         "isDownloaded": true,
@@ -2662,7 +2449,7 @@
         "sharingPolicy": "RESTRICTED",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:13Z",
+        "commitTimestamp": "2026-02-02T02:40:08Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -2673,7 +2460,7 @@
           "revision": "1",
           "label": "Plot SP-01 • Upper Montane Buffer",
           "surveyId": "00000034-c088-5ab9-8b98-e6bccb3dca71",
-          "commitTimestamp": "2026-02-02T02:40:14Z",
+          "commitTimestamp": "2026-02-02T02:40:09Z",
           "datasetName": "Permanent Forest Sample Plots",
           "layerId": "layer-sample-plots",
           "geoId": "SP-01-MONTANE",
@@ -2749,7 +2536,7 @@
           "revision": "1",
           "label": "Plot SP-02 • Riparian Gallery Transect",
           "surveyId": "00000034-c088-5ab9-8b98-e6bccb3dca71",
-          "commitTimestamp": "2026-02-02T02:40:16Z",
+          "commitTimestamp": "2026-02-02T02:40:11Z",
           "datasetName": "Permanent Forest Sample Plots",
           "layerId": "layer-sample-plots",
           "geoId": "SP-02-RIPARIAN",
@@ -2825,7 +2612,7 @@
           "revision": "1",
           "label": "Plot SP-03 • Shade Agroforestry Core",
           "surveyId": "00000034-c088-5ab9-8b98-e6bccb3dca71",
-          "commitTimestamp": "2026-02-02T02:40:18Z",
+          "commitTimestamp": "2026-02-02T02:40:13Z",
           "datasetName": "Permanent Forest Sample Plots",
           "layerId": "layer-sample-plots",
           "geoId": "SP-03-AGROFOREST",
@@ -2901,7 +2688,7 @@
           "revision": "1",
           "label": "Plot SP-04 • Community Forest Edge",
           "surveyId": "00000034-c088-5ab9-8b98-e6bccb3dca71",
-          "commitTimestamp": "2026-02-02T02:40:20Z",
+          "commitTimestamp": "2026-02-02T02:40:15Z",
           "datasetName": "Permanent Forest Sample Plots",
           "layerId": "layer-sample-plots",
           "geoId": "SP-04-EDGE",
@@ -2977,7 +2764,7 @@
           "revision": "1",
           "label": "Plot SP-05 • Ridge Benchmark Control",
           "surveyId": "00000034-c088-5ab9-8b98-e6bccb3dca71",
-          "commitTimestamp": "2026-02-02T02:40:21Z",
+          "commitTimestamp": "2026-02-02T02:40:16Z",
           "datasetName": "Permanent Forest Sample Plots",
           "layerId": "layer-sample-plots",
           "geoId": "SP-05-BENCHMARK",
@@ -3059,7 +2846,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@demo.collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:15Z",
+          "commitTimestamp": "2026-02-02T02:40:10Z",
           "entityLabel": "Plot SP-01 • Upper Montane Buffer",
           "formTitle": "Sample Plot Entity & Forest Stand Assessment",
           "collectorName": "Maya Lin",
@@ -3173,7 +2960,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:17Z",
+          "commitTimestamp": "2026-02-02T02:40:12Z",
           "entityLabel": "Plot SP-02 • Riparian Gallery Transect",
           "formTitle": "Sample Plot Entity & Forest Stand Assessment",
           "collectorName": "Samuel Kariuki",
@@ -3277,7 +3064,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@demo.collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:19Z",
+          "commitTimestamp": "2026-02-02T02:40:14Z",
           "entityLabel": "Plot SP-03 • Shade Agroforestry Core",
           "formTitle": "Sample Plot Entity & Forest Stand Assessment",
           "collectorName": "Maya Lin",
@@ -3445,7 +3232,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:22Z",
+        "commitTimestamp": "2026-02-02T02:40:17Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Ashanti Region, Ghana",
         "isDownloaded": true,
@@ -4461,7 +4248,7 @@
         "sharingPolicy": "ANYONE_WITH_LINK",
         "peerDataVisibility": "OWN_ONLY",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:22Z",
+        "commitTimestamp": "2026-02-02T02:40:17Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -4472,7 +4259,7 @@
           "revision": "1",
           "label": "Cocoa • EUDR-GH-0419",
           "surveyId": "00000031-ffc6-5c8e-934c-d14ec07533ad",
-          "commitTimestamp": "2026-02-02T02:40:23Z",
+          "commitTimestamp": "2026-02-02T02:40:18Z",
           "datasetName": "Commodity Plots",
           "layerId": "layer-commodity-plots",
           "geoId": "EUDR-GH-0419",
@@ -4548,7 +4335,7 @@
           "revision": "1",
           "label": "Coffee • EUDR-GH-0422",
           "surveyId": "00000031-ffc6-5c8e-934c-d14ec07533ad",
-          "commitTimestamp": "2026-02-02T02:40:25Z",
+          "commitTimestamp": "2026-02-02T02:40:20Z",
           "datasetName": "Commodity Plots",
           "layerId": "layer-commodity-plots",
           "geoId": "EUDR-GH-0422",
@@ -4621,7 +4408,7 @@
           "revision": "1",
           "label": "Rubber • EUDR-GH-0428",
           "surveyId": "00000031-ffc6-5c8e-934c-d14ec07533ad",
-          "commitTimestamp": "2026-02-02T02:40:27Z",
+          "commitTimestamp": "2026-02-02T02:40:22Z",
           "datasetName": "Commodity Plots",
           "layerId": "layer-commodity-plots",
           "geoId": "EUDR-GH-0428",
@@ -4697,7 +4484,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@demo.collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:24Z",
+          "commitTimestamp": "2026-02-02T02:40:19Z",
           "entityLabel": "Cocoa • EUDR-GH-0419",
           "formTitle": "Commodity Plot Perimeter & Center Mapping",
           "collectorName": "Maya Lin",
@@ -4800,7 +4587,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:26Z",
+          "commitTimestamp": "2026-02-02T02:40:21Z",
           "entityLabel": "Coffee • EUDR-GH-0422",
           "formTitle": "Commodity Plot Perimeter & Center Mapping",
           "collectorName": "Samuel Kariuki",
@@ -4898,7 +4685,7 @@
           "auditInfo": {
             "createdBy": "d.kamau@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:28Z",
+          "commitTimestamp": "2026-02-02T02:40:23Z",
           "entityLabel": "Rubber • EUDR-GH-0428",
           "formTitle": "Commodity Plot Perimeter & Center Mapping",
           "collectorName": "David Kamau",
@@ -4988,7 +4775,6 @@
         "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
         "title": "Household Panel Survey (Past Individuals)",
         "description": "Household longitudinal survey using a preloaded roster of past household individuals (IND-101 to IND-106) for residency reconciliation, occupation updates, and new member enrollment.",
-        "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
         "ownerId": "maya.lin@collect-one.example.org",
         "state": "CLOSED",
         "version": "2026092401",
@@ -5061,7 +4847,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:29Z",
+        "commitTimestamp": "2026-02-02T02:40:24Z",
         "closedAt": "2026-05-29T14:00:00Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Kakamega, Western Province",
@@ -6503,7 +6289,7 @@
         "sharingPolicy": "RESTRICTED",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:29Z",
+        "commitTimestamp": "2026-02-02T02:40:24Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -6514,7 +6300,7 @@
           "revision": "1",
           "label": "IND-101 • Amina Wanjiku (HH-KAK-014, Head)",
           "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-          "commitTimestamp": "2026-02-02T02:40:30Z",
+          "commitTimestamp": "2026-02-02T02:40:25Z",
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-101-KAK014",
@@ -6567,7 +6353,7 @@
           "revision": "1",
           "label": "IND-102 • Samuel Ochieng (HH-KAK-014, Spouse)",
           "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-          "commitTimestamp": "2026-02-02T02:40:32Z",
+          "commitTimestamp": "2026-02-02T02:40:27Z",
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-102-KAK014",
@@ -6620,7 +6406,7 @@
           "revision": "1",
           "label": "IND-103 • Grace Atieno (HH-KAK-022, Head)",
           "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-          "commitTimestamp": "2026-02-02T02:40:34Z",
+          "commitTimestamp": "2026-02-02T02:40:29Z",
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-103-KAK022",
@@ -6673,7 +6459,7 @@
           "revision": "1",
           "label": "IND-104 • David Barasa (HH-KAK-014, Child)",
           "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-          "commitTimestamp": "2026-02-02T02:40:36Z",
+          "commitTimestamp": "2026-02-02T02:40:31Z",
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-104-KAK014",
@@ -6726,7 +6512,7 @@
           "revision": "1",
           "label": "IND-105 • Esther Nekesa (HH-KAK-031, Head)",
           "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-          "commitTimestamp": "2026-02-02T02:40:38Z",
+          "commitTimestamp": "2026-02-02T02:40:33Z",
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-105-KAK031",
@@ -6779,7 +6565,7 @@
           "revision": "1",
           "label": "IND-106 • Peter Wafula (HH-KAK-039, Head)",
           "surveyId": "00000032-8d62-5717-8074-f4917e0cd76d",
-          "commitTimestamp": "2026-02-02T02:40:39Z",
+          "commitTimestamp": "2026-02-02T02:40:34Z",
           "datasetName": "Preloaded Past Household Individuals",
           "layerId": "layer-past-individuals",
           "geoId": "IND-106-KAK039",
@@ -6838,7 +6624,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:31Z",
+          "commitTimestamp": "2026-02-02T02:40:26Z",
           "entityLabel": "IND-101 • Amina Wanjiku (HH-KAK-014, Head)",
           "formTitle": "Household Follow-Up Survey (Past Individuals)",
           "collectorName": "Grace Wanjiku",
@@ -6937,7 +6723,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@coop.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:33Z",
+          "commitTimestamp": "2026-02-02T02:40:28Z",
           "entityLabel": "IND-102 • Samuel Ochieng (HH-KAK-014, Spouse)",
           "formTitle": "Household Follow-Up Survey (Past Individuals)",
           "collectorName": "Grace Wanjiku",
@@ -6978,7 +6764,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@demo.collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:35Z",
+          "commitTimestamp": "2026-02-02T02:40:30Z",
           "entityLabel": "IND-103 • Grace Atieno (HH-KAK-022, Head)",
           "formTitle": "Household Follow-Up Survey (Past Individuals)",
           "collectorName": "Maya Lin",
@@ -7067,7 +6853,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@demo.collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:37Z",
+          "commitTimestamp": "2026-02-02T02:40:32Z",
           "entityLabel": "IND-104 • David Barasa (HH-KAK-014, Child)",
           "formTitle": "Household Follow-Up Survey (Past Individuals)",
           "collectorName": "Maya Lin",
@@ -7105,7 +6891,6 @@
         "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
         "title": "Kenya Coffee Traceability & Shade-Tree Survey",
         "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
-        "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
         "ownerId": "organizer@example.org",
         "state": "PUBLISHED",
         "version": "v2026.09.1",
@@ -7204,7 +6989,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:40Z",
+        "commitTimestamp": "2026-02-02T02:40:35Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Nyeri County, Kenya",
         "isDownloaded": true,
@@ -10576,10 +10361,21 @@
           "avatarUrl": "avatar:3",
           "cachedOn": "2026-03-02T00:00:00Z"
         },
-        "commitTimestamp": "2026-02-02T02:40:40Z",
+        "commitTimestamp": "2026-02-02T02:40:35Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR",
         "entries": [
+          {
+            "userId": "uid-maya-lin",
+            "role": "SURVEY_ORGANIZER",
+            "invitationStatus": "ACCEPTED",
+            "email": "maya.lin@collect-one.example.org",
+            "profile": {
+              "displayName": "Maya Lin",
+              "avatarUrl": "avatar:2",
+              "cachedOn": "2026-02-10T00:00:00Z"
+            }
+          },
           {
             "userId": "uid-field-lead",
             "role": "SURVEY_ORGANIZER",
@@ -10631,7 +10427,6 @@
         "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
         "title": "Kenya Coffee Traceability & Shade-Tree Survey",
         "description": "EUDR traceability polygon mapping, shade-tree biodiversity inventory, and cooperative coffee parcel monitoring in Nyeri County.",
-        "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
         "ownerId": "organizer@example.org",
         "state": "PUBLISHED",
         "version": "v2026.09.1",
@@ -10730,7 +10525,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:40Z",
+        "commitTimestamp": "2026-02-02T02:40:35Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Nyeri County, Kenya",
         "isDownloaded": true,
@@ -14099,7 +13894,7 @@
           "revision": "1",
           "label": "Plot NYR-104 • Kamau Family Parcel",
           "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-          "commitTimestamp": "2026-02-02T02:40:41Z",
+          "commitTimestamp": "2026-02-02T02:40:36Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a89e2f",
@@ -14190,7 +13985,7 @@
           "revision": "1",
           "label": "Transect SHD-201 • Chinga North Agroforestry",
           "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-          "commitTimestamp": "2026-02-02T02:40:43Z",
+          "commitTimestamp": "2026-02-02T02:40:38Z",
           "datasetName": "Shade Tree Monitoring Plots",
           "layerId": "layer-shade-transects",
           "geoId": "S2-10c4b12d9a",
@@ -14253,7 +14048,7 @@
           "revision": "1",
           "label": "Plot NYR-108 • Njeri Cooperative Block B",
           "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-          "commitTimestamp": "2026-02-02T02:40:47Z",
+          "commitTimestamp": "2026-02-02T02:40:42Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a91c04",
@@ -14344,7 +14139,7 @@
           "revision": "1",
           "label": "Plot NYR-112 • Kariuki Hillside Parcel",
           "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-          "commitTimestamp": "2026-02-02T02:40:49Z",
+          "commitTimestamp": "2026-02-02T02:40:44Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a98e7b",
@@ -14435,7 +14230,7 @@
           "revision": "1",
           "label": "Station WSH-01 • Gura River Wet Mill",
           "surveyId": "00000033-6b50-51cd-ac94-baea2ea06d65",
-          "commitTimestamp": "2026-02-02T02:40:50Z",
+          "commitTimestamp": "2026-02-02T02:40:45Z",
           "datasetName": "Cooperative Washing Stations",
           "layerId": "layer-water-points",
           "geoId": "S2-10c4a77f11",
@@ -14490,7 +14285,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:42Z",
+          "commitTimestamp": "2026-02-02T02:40:37Z",
           "entityLabel": "Plot NYR-104 • Kamau Family Parcel",
           "formTitle": "EUDR Parcel Baseline Registration",
           "collectorName": "Maya Lin",
@@ -14590,7 +14385,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:44Z",
+          "commitTimestamp": "2026-02-02T02:40:39Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Maya Lin",
@@ -14685,7 +14480,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:45Z",
+          "commitTimestamp": "2026-02-02T02:40:40Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Samuel Kariuki",
@@ -14722,7 +14517,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:46Z",
+          "commitTimestamp": "2026-02-02T02:40:41Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "GLAD Canopy Disturbance Alert Verification",
           "collectorName": "Grace Wanjiku",
@@ -14754,7 +14549,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:48Z",
+          "commitTimestamp": "2026-02-02T02:40:43Z",
           "entityLabel": "Plot NYR-108 • Njeri Cooperative Block B",
           "formTitle": "Smallholder Household Socio-Economic Survey",
           "collectorName": "Samuel Kariuki",
@@ -14844,7 +14639,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:51Z",
+          "commitTimestamp": "2026-02-02T02:40:46Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Maya Lin",
@@ -14929,7 +14724,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:52Z",
+          "commitTimestamp": "2026-02-02T02:40:47Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Grace Wanjiku",
@@ -14960,7 +14755,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:53Z",
+          "commitTimestamp": "2026-02-02T02:40:48Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
@@ -15055,7 +14850,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:54Z",
+          "commitTimestamp": "2026-02-02T02:40:49Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
@@ -15153,7 +14948,7 @@
           }
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:55Z",
+        "commitTimestamp": "2026-02-02T02:40:50Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Geneva, Switzerland",
         "isDownloaded": true,
@@ -17866,7 +17661,7 @@
         "sharingPolicy": "PUBLIC",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:55Z",
+        "commitTimestamp": "2026-02-02T02:40:50Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       }
@@ -17948,7 +17743,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:40:56Z",
+        "commitTimestamp": "2026-02-02T02:40:51Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Central Kalimantan, Indonesia",
         "isDownloaded": true,
@@ -19359,7 +19154,7 @@
         "sharingPolicy": "PUBLIC",
         "peerDataVisibility": "ALL",
         "ownerId": "maya.lin@collect-one.example.org",
-        "commitTimestamp": "2026-02-02T02:40:56Z",
+        "commitTimestamp": "2026-02-02T02:40:51Z",
         "recordVersion": "1",
         "defaultRole": "DATA_COLLECTOR"
       },
@@ -19370,7 +19165,7 @@
           "revision": "1",
           "label": "PLT-GE-01 • Sebangau North Dome",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:40:57Z",
+          "commitTimestamp": "2026-02-02T02:40:52Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "d67c0cc5273764e5b46eb4e6773654fdc1863f383ecb0ea711a9d65bbafcd71b",
@@ -19461,7 +19256,7 @@
           "revision": "1",
           "label": "PLT-GE-02 • Kahayan Canal Block",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:40:59Z",
+          "commitTimestamp": "2026-02-02T02:40:54Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "56af30405c994cc1dd089787f69a6afa5f841409b1997e2f7ec0db39f98acd5a",
@@ -19552,7 +19347,7 @@
           "revision": "1",
           "label": "PLT-GE-03 • Central Peat Core",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:01Z",
+          "commitTimestamp": "2026-02-02T02:40:56Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "81eb57e5d4948cafc34062107a709edfb11271593a6422c1f70373be43177d57",
@@ -19643,7 +19438,7 @@
           "revision": "1",
           "label": "PLT-GE-04 • West Blackwater Buffer",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:03Z",
+          "commitTimestamp": "2026-02-02T02:40:58Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "8d21cd9c8b0f17d04833de6afd406c045514309d9f3624355208f2fda5f6ea33",
@@ -19713,7 +19508,7 @@
           "revision": "1",
           "label": "PLT-GE-05 • South Drainage Margin",
           "surveyId": "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-          "commitTimestamp": "2026-02-02T02:41:04Z",
+          "commitTimestamp": "2026-02-02T02:40:59Z",
           "datasetName": "Satellite Interpretation Sample Plots",
           "layerId": "layer-interpretation-plots",
           "geoId": "4081eb2f12daebd85858f1d15a1521ef3269ec534ff57ffe9370e1f07d9e3c56",
@@ -19789,7 +19584,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:40:58Z",
+          "commitTimestamp": "2026-02-02T02:40:53Z",
           "entityLabel": "PLT-GE-01 • Sebangau North Dome",
           "formTitle": "Peatland & Canopy Change Interpretation (Google Earth)",
           "collectorName": "Maya Lin",
@@ -19850,7 +19645,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:00Z",
+          "commitTimestamp": "2026-02-02T02:40:55Z",
           "entityLabel": "PLT-GE-02 • Kahayan Canal Block",
           "formTitle": "Peatland & Canopy Change Interpretation (Google Earth)",
           "collectorName": "Maya Lin",
@@ -19911,7 +19706,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:02Z",
+          "commitTimestamp": "2026-02-02T02:40:57Z",
           "entityLabel": "PLT-GE-03 • Central Peat Core",
           "formTitle": "Peatland & Canopy Change Interpretation (Google Earth)",
           "collectorName": "Maya Lin",
@@ -19969,7 +19764,6 @@
         "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
         "title": "Mekong Delta Mangrove Restoration",
         "description": "Coastal shoreline erosion monitoring and sapling survival rate audits across intertidal restoration zones.",
-        "organizationId": "00000014-1894-5118-9a64-566bbe3875bf",
         "ownerId": "linh.tran@example.org",
         "state": "PUBLISHED",
         "version": "v2026.09.1",
@@ -20068,7 +19862,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:05Z",
+        "commitTimestamp": "2026-02-02T02:41:00Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Cần Thơ, Vietnam",
         "thumbnailTheme": "PEATLAND",
@@ -23272,7 +23066,7 @@
       },
       "acl": {
         "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-        "sharingPolicy": "ORGANIZATION",
+        "sharingPolicy": "RESTRICTED",
         "peerDataVisibility": "ALL",
         "ownerId": "linh.tran@example.org",
         "ownerProfile": {
@@ -23280,15 +23074,27 @@
           "avatarUrl": "avatar:6",
           "cachedOn": "2026-02-11T00:00:00Z"
         },
-        "commitTimestamp": "2026-02-02T02:41:05Z",
+        "commitTimestamp": "2026-02-02T02:41:00Z",
         "recordVersion": "1",
-        "defaultRole": "DATA_COLLECTOR"
+        "defaultRole": "DATA_COLLECTOR",
+        "entries": [
+          {
+            "userId": "uid-maya-lin",
+            "role": "DATA_COLLECTOR",
+            "invitationStatus": "ACCEPTED",
+            "email": "maya.lin@collect-one.example.org",
+            "profile": {
+              "displayName": "Maya Lin",
+              "avatarUrl": "avatar:2",
+              "cachedOn": "2026-02-10T00:00:00Z"
+            }
+          }
+        ]
       },
       "workingCopy": {
         "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
         "title": "Mekong Delta Mangrove Restoration",
         "description": "Coastal shoreline erosion monitoring and sapling survival rate audits across intertidal restoration zones.",
-        "organizationId": "00000014-1894-5118-9a64-566bbe3875bf",
         "ownerId": "linh.tran@example.org",
         "state": "PUBLISHED",
         "version": "v2026.09.1",
@@ -23387,7 +23193,7 @@
           ]
         },
         "defaultLanguage": "en",
-        "commitTimestamp": "2026-02-02T02:41:05Z",
+        "commitTimestamp": "2026-02-02T02:41:00Z",
         "savedRevisionNumber": "1",
         "locationLabel": "Cần Thơ, Vietnam",
         "thumbnailTheme": "PEATLAND",
@@ -26596,7 +26402,7 @@
           "revision": "1",
           "label": "Plot NYR-104 • Kamau Family Parcel",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:06Z",
+          "commitTimestamp": "2026-02-02T02:41:01Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a89e2f",
@@ -26687,7 +26493,7 @@
           "revision": "1",
           "label": "Transect SHD-201 • Chinga North Agroforestry",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:08Z",
+          "commitTimestamp": "2026-02-02T02:41:03Z",
           "datasetName": "Shade Tree Monitoring Plots",
           "layerId": "layer-shade-transects",
           "geoId": "S2-10c4b12d9a",
@@ -26750,7 +26556,7 @@
           "revision": "1",
           "label": "Plot NYR-108 • Njeri Cooperative Block B",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:12Z",
+          "commitTimestamp": "2026-02-02T02:41:07Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a91c04",
@@ -26841,7 +26647,7 @@
           "revision": "1",
           "label": "Plot NYR-112 • Kariuki Hillside Parcel",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:14Z",
+          "commitTimestamp": "2026-02-02T02:41:09Z",
           "datasetName": "Smallholder Coffee Parcels",
           "layerId": "layer-coffee-parcels",
           "geoId": "S2-10c4a98e7b",
@@ -26932,7 +26738,7 @@
           "revision": "1",
           "label": "Station WSH-01 • Gura River Wet Mill",
           "surveyId": "00000035-caf4-571e-b907-f506f92666ab",
-          "commitTimestamp": "2026-02-02T02:41:15Z",
+          "commitTimestamp": "2026-02-02T02:41:10Z",
           "datasetName": "Cooperative Washing Stations",
           "layerId": "layer-water-points",
           "geoId": "S2-10c4a77f11",
@@ -26987,7 +26793,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:07Z",
+          "commitTimestamp": "2026-02-02T02:41:02Z",
           "entityLabel": "Plot NYR-104 • Kamau Family Parcel",
           "formTitle": "EUDR Parcel Baseline Registration",
           "collectorName": "Maya Lin",
@@ -27087,7 +26893,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:09Z",
+          "commitTimestamp": "2026-02-02T02:41:04Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Maya Lin",
@@ -27182,7 +26988,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:10Z",
+          "commitTimestamp": "2026-02-02T02:41:05Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Samuel Kariuki",
@@ -27219,7 +27025,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:11Z",
+          "commitTimestamp": "2026-02-02T02:41:06Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "GLAD Canopy Disturbance Alert Verification",
           "collectorName": "Grace Wanjiku",
@@ -27251,7 +27057,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:13Z",
+          "commitTimestamp": "2026-02-02T02:41:08Z",
           "entityLabel": "Plot NYR-108 • Njeri Cooperative Block B",
           "formTitle": "Smallholder Household Socio-Economic Survey",
           "collectorName": "Samuel Kariuki",
@@ -27341,7 +27147,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:16Z",
+          "commitTimestamp": "2026-02-02T02:41:11Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Maya Lin",
@@ -27426,7 +27232,7 @@
           "auditInfo": {
             "createdBy": "g.wanjiku@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:17Z",
+          "commitTimestamp": "2026-02-02T02:41:12Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Grace Wanjiku",
@@ -27457,7 +27263,7 @@
           "auditInfo": {
             "createdBy": "maya.lin@collect-one.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:18Z",
+          "commitTimestamp": "2026-02-02T02:41:13Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Maya Lin",
           "collectorEmail": "maya.lin@collect-one.example.org",
@@ -27552,7 +27358,7 @@
           "auditInfo": {
             "createdBy": "s.kariuki@forestry.example.org"
           },
-          "commitTimestamp": "2026-02-02T02:41:19Z",
+          "commitTimestamp": "2026-02-02T02:41:14Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
           "collectorEmail": "s.kariuki@forestry.example.org",
@@ -27604,7 +27410,7 @@
       "operationTimestamp": "2026-09-19 09:40:18 UTC",
       "startedTimestamp": "2026-09-19 09:40:22 UTC",
       "payloadSummary": "5 responses",
-      "commitTimestamp": "2026-02-02T02:41:20Z"
+      "commitTimestamp": "2026-02-02T02:41:15Z"
     },
     {
       "id": "mut-outbox-03",
@@ -27619,7 +27425,7 @@
       "operationTimestamp": "2026-09-19 09:34:05 UTC",
       "startedTimestamp": "2026-09-19 09:34:12 UTC",
       "payloadSummary": "Updated household interview",
-      "commitTimestamp": "2026-02-02T02:41:21Z"
+      "commitTimestamp": "2026-02-02T02:41:16Z"
     },
     {
       "id": "mut-outbox-02",
@@ -27634,7 +27440,7 @@
       "operationTimestamp": "2026-09-19 09:21:40 UTC",
       "startedTimestamp": "2026-09-19 09:21:44 UTC",
       "payloadSummary": "Coffee Parcel status updated",
-      "commitTimestamp": "2026-02-02T02:41:22Z"
+      "commitTimestamp": "2026-02-02T02:41:17Z"
     },
     {
       "id": "mut-outbox-01",
@@ -27649,7 +27455,7 @@
       "operationTimestamp": "2026-09-19 08:55:10 UTC",
       "startedTimestamp": "2026-09-19 08:55:15 UTC",
       "payloadSummary": "Deleted draft submission",
-      "commitTimestamp": "2026-02-02T02:41:23Z"
+      "commitTimestamp": "2026-02-02T02:41:18Z"
     },
     {
       "id": "mut-uploaded-05",
@@ -27666,7 +27472,7 @@
       "startedTimestamp": "2026-09-18 17:30:11 UTC",
       "completedTimestamp": "2026-09-18 17:30:15 UTC",
       "payloadSummary": "3 responses",
-      "commitTimestamp": "2026-02-02T02:41:24Z"
+      "commitTimestamp": "2026-02-02T02:41:19Z"
     },
     {
       "id": "mut-uploaded-04",
@@ -27683,7 +27489,7 @@
       "startedTimestamp": "2026-09-18 10:14:25 UTC",
       "completedTimestamp": "2026-09-18 10:14:27 UTC",
       "payloadSummary": "Coffee Parcel status updated",
-      "commitTimestamp": "2026-02-02T02:41:25Z"
+      "commitTimestamp": "2026-02-02T02:41:20Z"
     },
     {
       "id": "mut-uploaded-03",
@@ -27700,7 +27506,7 @@
       "startedTimestamp": "2026-09-18 10:14:15 UTC",
       "completedTimestamp": "2026-09-18 10:14:24 UTC",
       "payloadSummary": "4 responses",
-      "commitTimestamp": "2026-02-02T02:41:26Z"
+      "commitTimestamp": "2026-02-02T02:41:21Z"
     },
     {
       "id": "mut-uploaded-02",
@@ -27716,7 +27522,7 @@
       "startedTimestamp": "2026-09-17 16:05:00 UTC",
       "completedTimestamp": "2026-09-17 16:05:08 UTC",
       "payloadSummary": "4 responses",
-      "commitTimestamp": "2026-02-02T02:41:27Z"
+      "commitTimestamp": "2026-02-02T02:41:22Z"
     },
     {
       "id": "mut-uploaded-01",
@@ -27733,7 +27539,7 @@
       "startedTimestamp": "2026-06-14 14:22:30 UTC",
       "completedTimestamp": "2026-06-14 14:22:36 UTC",
       "payloadSummary": "3 responses",
-      "commitTimestamp": "2026-02-02T02:41:28Z"
+      "commitTimestamp": "2026-02-02T02:41:23Z"
     }
   ]
 }

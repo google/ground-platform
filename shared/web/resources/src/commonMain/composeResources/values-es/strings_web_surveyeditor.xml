@@ -163,15 +163,9 @@
   <string name="surveyeditor_details_people">Personas</string>
   <string name="surveyeditor_details_survey_status">Estado de la encuesta</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">Organización</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">Ninguna (encuesta personal)</string>
-  <string name="surveyeditor_details_organization_hint">Opcionalmente, realice esta encuesta en nombre de una organización a la que pertenece. Usted sigue siendo el propietario. Los administradores de la organización también pueden editar la encuesta, administrar el uso compartido y exportar datos, y sus miembros pueden encontrar la encuesta en su lista.</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">Organización desconocida (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">Esta organización ya no existe. Elija otra o convierta la encuesta en personal.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">Descartar</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

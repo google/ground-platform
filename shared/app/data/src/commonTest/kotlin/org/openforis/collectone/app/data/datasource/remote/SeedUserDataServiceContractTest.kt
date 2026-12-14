@@ -26,9 +26,7 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.userdata.SurveySeed
 import org.openforis.collectone.proto.userdata.UserDataSeed
@@ -38,19 +36,6 @@ import org.openforis.collectone.proto.userdata.UserDataSeed
  * sync, and token-validation contract declared in `shared/protos/data/data_service.proto`.
  */
 class SeedUserDataServiceContractTest {
-
-  private fun organization(
-    id: String,
-    name: String,
-    epochSecond: Long,
-    isDeleted: Boolean = false,
-  ) =
-    Organization(
-      organization_id = id,
-      name = name,
-      is_deleted = isDeleted,
-      commit_timestamp = ofEpochSecond(epochSecond, 0L),
-    )
 
   private fun entity(
     id: String,
@@ -85,19 +70,12 @@ class SeedUserDataServiceContractTest {
 
   private fun contractSeed(): UserDataSeed =
     UserDataSeed(
-      organizations =
-        listOf(
-          organization("org-b", "Org B", epochSecond = 200L),
-          organization("org-a", "Org A", epochSecond = 100L),
-          organization("org-deleted", "Deleted Org", epochSecond = 150L, isDeleted = true),
-        ),
       surveys =
         listOf(
           SurveySeed(
             survey =
               SurveyDef(
                 survey_id = SURVEY_A,
-                organization_id = "org-a",
                 title = "Survey A",
                 commit_timestamp = ofEpochSecond(100L, 0L),
               ),
@@ -121,13 +99,12 @@ class SeedUserDataServiceContractTest {
             survey =
               SurveyDef(
                 survey_id = SURVEY_B,
-                organization_id = "org-b",
                 title = "Survey B",
                 commit_timestamp = ofEpochSecond(200L, 0L),
               ),
             entities = listOf(entity("eb-1", surveyId = SURVEY_B, epochSecond = 100L)),
           ),
-        ),
+        )
     )
 
   @Test
@@ -302,22 +279,10 @@ class SeedUserDataServiceContractTest {
   fun otherListRpcs_filterOrderAndTerminateCleanly() = runDirect {
     val service = SeedUserDataService(contractSeed())
 
-    val orgs = service.ListOrganizations(ListOrganizationsRequest())
-    assertEquals(listOf("org-a", "org-b"), orgs.organizations.map { it.organization_id })
-    assertTrue(orgs.next_sync_token.isNotEmpty())
-
     val allSurveys = service.ListSurveyOverviews(ListSurveyOverviewsRequest())
     assertEquals(listOf(SURVEY_A, SURVEY_B), allSurveys.overviews.map { it.survey_id })
-
-    val orgASurveys =
-      service.ListSurveyOverviews(ListSurveyOverviewsRequest(organization_id = "org-a"))
-    assertEquals(listOf(SURVEY_A), orgASurveys.overviews.map { it.survey_id })
-
-    val emptySurveys =
-      service.ListSurveyOverviews(ListSurveyOverviewsRequest(organization_id = "unknown-org"))
-    assertEquals(emptyList(), emptySurveys.overviews)
-    assertEquals("", emptySurveys.next_page_token)
-    assertTrue(emptySurveys.next_sync_token.isNotEmpty())
+    assertEquals("", allSurveys.next_page_token)
+    assertTrue(allSurveys.next_sync_token.isNotEmpty())
 
     val logs = service.ListMutationLogs(ListMutationLogsRequest(survey_id = "unknown"))
     assertEquals(emptyList(), logs.mutation_logs)
@@ -359,7 +324,7 @@ class SeedUserDataServiceContractTest {
 
     val wrongScopeRpc =
       assertFailsWith<GrpcWebException> {
-        service.ListOrganizations(ListOrganizationsRequest(sync_token = deltaSyncToken))
+        service.ListSurveyOverviews(ListSurveyOverviewsRequest(sync_token = deltaSyncToken))
       }
     assertEquals(GrpcWebTransport.INVALID_ARGUMENT, wrongScopeRpc.status)
 

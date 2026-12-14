@@ -47,11 +47,9 @@ message SurveyDef {
   // characters).
   string description = 3;
 
-  // Multi-tenant organization identifier governing ownership, billing, and
-  // pooled quotas (`Organization.organization_id` in `organization.proto`).
-  // Empty for a personal survey. Managers of the organization have
-  // `SURVEY_ORGANIZER` access to the survey in addition to its ACL.
-  string organization_id = 4;
+  // Multi-tenant organization identifier (held out of the MVP).
+  reserved 4;
+  reserved "organization_id";
 
   // User ID (e.g., Firebase Auth UID) of the primary survey owner/creator.
   string owner_id = 5;
@@ -208,9 +206,9 @@ message SurveyOverview {
   // Detailed description of the survey's goals and scope.
   string description = 3;
 
-  // Multi-tenant organization identifier (`Organization.organization_id`), or
-  // empty for a personal survey.
-  string organization_id = 4;
+  // Multi-tenant organization identifier (held out of the MVP).
+  reserved 4;
+  reserved "organization_id";
 
   // User ID or email of the primary survey owner/creator.
   string owner_id = 5;

@@ -86,10 +86,6 @@ internal fun WebTopToolbar(
           onOpenSurvey = onOpenSurvey,
           onOpenAllSurveys = headerActions::openSurveys,
         ) {
-          survey.organizationName?.let { organizationName ->
-            WebHeaderSupportingText(organizationName, color = MaterialTheme.colorScheme.primary)
-            WebHeaderSupportingText("·")
-          }
           Icon(
             imageVector = Icons.Outlined.LocationOn,
             contentDescription = null,

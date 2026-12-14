@@ -16,7 +16,6 @@ package org.openforis.collectone.web.navigation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.web.ui.InviteDeepLink
 
 class WebUrlsTest {
@@ -36,13 +35,6 @@ class WebUrlsTest {
         SurveyEditorRoute("survey-1", section = "datasets/d1"),
         CreateSurveyRoute(),
         CreateSurveyRoute(step = "survey-area"),
-        CreateSurveyRoute(organizationId = "org-kfs"),
-        CreateSurveyRoute(organizationId = "org-kfs", step = "sharing"),
-        OrganizationsRoute,
-        OrganizationRoute("org-kfs"),
-        OrganizationRoute("org-kfs", tab = "members"),
-        AdminRoute(),
-        AdminRoute(tab = "mobile-app"),
       )
 
     for (route in routes) {
@@ -59,15 +51,7 @@ class WebUrlsTest {
       WebUrls.pathOf(SurveyEditorRoute("s-1", "forms/q1")),
     )
     assertEquals("/surveys/new", WebUrls.pathOf(CreateSurveyRoute()))
-    assertEquals(
-      "/organizations/org-kfs/surveys/new/survey-area",
-      WebUrls.pathOf(CreateSurveyRoute("org-kfs", "survey-area")),
-    )
-    assertEquals(
-      "/organizations/org-kfs/members",
-      WebUrls.pathOf(OrganizationRoute("org-kfs", "members")),
-    )
-    assertEquals("/admin", WebUrls.pathOf(AdminRoute()))
+    assertEquals("/surveys/new/survey-area", WebUrls.pathOf(CreateSurveyRoute("survey-area")))
   }
 
   @Test
@@ -89,15 +73,6 @@ class WebUrlsTest {
   }
 
   @Test
-  fun theAllUsersOrganization_opensTheAdminPanel() {
-    assertEquals(AdminRoute(), page("/organizations/${Organization.ALL_USERS_ID}"))
-    assertEquals(
-      AdminRoute(tab = "members"),
-      page("/organizations/${Organization.ALL_USERS_ID}/members"),
-    )
-  }
-
-  @Test
   fun unknownPagesTabsStepsAndSections_areUnknownLinks() {
     for (path in
       listOf(
@@ -106,9 +81,8 @@ class WebUrlsTest {
         "/surveys/s-1/editor/forms",
         "/surveys/s-1/editor/questions/q1",
         "/surveys/new/step-7",
-        "/organizations/org-kfs/history",
-        "/organizations/org-kfs/members/extra",
-        "/admin/history",
+        "/organizations",
+        "/admin",
       )) {
       assertEquals(WebLink.Unknown, WebUrls.parse(path), path)
     }
@@ -120,10 +94,6 @@ class WebUrlsTest {
       WebLink.Invite(InviteDeepLink(InviteDeepLink.Kind.SURVEY, "survey-123", "inv_token_abc")),
       WebUrls.parse("/", "#join/survey-123/inv_token_abc"),
     )
-    assertEquals(
-      WebLink.Invite(InviteDeepLink(InviteDeepLink.Kind.ORGANIZATION, "org-kfs", "tok/en")),
-      WebUrls.parse("/", "#org-join/org-kfs/tok/en"),
-    )
     // Incomplete invitations open the surveys list.
     assertEquals(SurveysRoute, page("/", "#join/survey-123"))
   }
@@ -132,17 +102,12 @@ class WebUrlsTest {
   fun hashesOfEarlierConsoleVersions_openTheirPages() {
     assertEquals(SurveysRoute, page("/", "#surveys"))
     assertEquals(CreateSurveyRoute(), page("/", "#create-survey"))
-    assertEquals(OrganizationsRoute, page("/", "#organizations"))
-    assertEquals(OrganizationRoute("org-kfs"), page("/", "#organization/org-kfs"))
-    assertEquals(OrganizationsRoute, page("/", "#organization"))
-    assertEquals(AdminRoute(), page("/", "#organization/${Organization.ALL_USERS_ID}"))
-    assertEquals(AdminRoute(), page("/", "#admin"))
     // Their survey pages named no survey.
     for (hash in listOf("#dashboard", "#web", "#survey-editor", "#form-editor")) {
       assertEquals(SurveysRoute, page("/", hash), hash)
     }
     // Unknown hashes are ignored, and hashes are only read on the root path.
     assertEquals(SurveysRoute, page("/", "#prototype"))
-    assertEquals(OrganizationsRoute, page("/organizations", "#admin"))
+    assertEquals(CreateSurveyRoute(), page("/surveys/new", "#surveys"))
   }
 }

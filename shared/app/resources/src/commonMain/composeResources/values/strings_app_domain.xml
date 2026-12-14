@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">Satellite</string>
   <string name="domain_offline_imagery_type_terrain">Terrain</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">Member</string>
-  <string name="domain_organization_role_member_description">Listed as affiliated, can see the organization's surveys and create new ones.</string>
-  <string name="domain_organization_role_manager">Manager</string>
-  <string name="domain_organization_role_manager_description">Can edit the organization, manage members, and manage all of its surveys.</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">Invited</string>
-  <string name="domain_membership_status_requested">Requested to join</string>
-  <string name="domain_membership_status_active">Member</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">Government agency</string>
-  <string name="domain_organization_type_cooperative">Cooperative</string>
-  <string name="domain_organization_type_iplc_organization">Indigenous Peoples or local community organization</string>
-  <string name="domain_organization_type_ngo">NGO</string>
-  <string name="domain_organization_type_company">Company</string>
-  <string name="domain_organization_type_research">Research institution</string>
-  <string name="domain_organization_type_other">Other</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">Pending</string>
   <string name="domain_upload_status_filter_in_progress">In progress</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">Restricted</string>
   <string name="domain_sharing_policy_restricted_description">Only people added above can open this survey.</string>
-  <string name="domain_sharing_policy_organization">Anyone in the organization</string>
-  <string name="domain_sharing_policy_organization_description">Members of the survey's organization can collect data. Managers can also edit the survey.</string>
   <string name="domain_sharing_policy_anyone_with_link">Link or QR code required</string>
   <string name="domain_sharing_policy_anyone_with_link_description">Users need a link or QR code to access this survey and collect data.</string>
   <string name="domain_sharing_policy_public">Listed in the directory</string>
@@ -299,7 +283,6 @@
   <string name="domain_issue_dataset_row_value_missing">"%1$s" is missing %2$s.</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">"%1$s": %2$s must be %3$s.</string>
-  <string name="domain_issue_sharing_organization_missing">"%1$s" needs an organization. Choose one in Survey details or pick another general access option.</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="one">"%1$s" needs at least %2$d coordinate.</item>

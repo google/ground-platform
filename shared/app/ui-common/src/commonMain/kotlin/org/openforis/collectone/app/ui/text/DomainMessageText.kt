@@ -22,12 +22,9 @@ import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.MessageKey
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
-import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -130,7 +127,6 @@ import org.openforis.collectone.app.resources.domain_issue_save_to_target_missin
 import org.openforis.collectone.app.resources.domain_issue_save_to_type_mismatch
 import org.openforis.collectone.app.resources.domain_issue_save_to_unknown_property
 import org.openforis.collectone.app.resources.domain_issue_section_display_logic_source_inside
-import org.openforis.collectone.app.resources.domain_issue_sharing_organization_missing
 import org.openforis.collectone.app.resources.domain_issue_status_default_label_missing
 import org.openforis.collectone.app.resources.domain_issue_status_rule_label_missing
 import org.openforis.collectone.app.resources.domain_issue_status_rule_min_submissions
@@ -186,9 +182,6 @@ private fun labelResource(value: Enum<*>): StringResource =
     is MeasurementUnitSystem -> value.labelRes
     is LocationLockState -> value.labelRes
     is BasemapType -> value.labelRes
-    is OrganizationRole -> value.labelRes
-    is MembershipStatus -> value.labelRes
-    is OrganizationType -> value.labelRes
     is UploadStatusFilter -> value.labelRes
     is MutationSyncState -> value.labelRes
     is MutationOperationKind -> value.labelRes
@@ -362,8 +355,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_dataset_row_value_missing
       EditorIssueMessage.DATASET_ROW_VALUE_WRONG_TYPE ->
         Res.string.domain_issue_dataset_row_value_wrong_type
-      EditorIssueMessage.SHARING_ORGANIZATION_MISSING ->
-        Res.string.domain_issue_sharing_organization_missing
     }
 
 private val EditorIssueCountedMessage.resource: PluralStringResource

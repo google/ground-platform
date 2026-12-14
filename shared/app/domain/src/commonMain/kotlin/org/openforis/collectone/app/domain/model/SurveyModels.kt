@@ -77,8 +77,6 @@ data class SurveyPreviewItem(
   val surveyArea: SurveyArea? = null,
   /** Email of the survey's owner (`SurveyDef.owner_id`), or empty if unknown. */
   val ownerEmail: String = "",
-  /** Organization the survey belongs to (`SurveyDef.organization_id`), or `null` if personal. */
-  val organizationId: String? = null,
   /** Lifecycle state (`SurveyDef.state`); closed and archived surveys are read-only. */
   val state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   /** When the survey stopped collecting data (ISO 8601 UTC), or `null` while it's published. */
@@ -91,9 +89,7 @@ data class SurveyPreviewItem(
   val collectorConsentRequired: Boolean = false,
   /** Custom consent text displayed before collecting data when configured. */
   val collectorConsentText: String = "",
-  /**
-   * Default role granted under public, link, and organization policies (`SurveyAcl.default_role`).
-   */
+  /** Default role granted under public and link policies (`SurveyAcl.default_role`). */
   val defaultRole: CollaboratorRole = CollaboratorRole.DATA_COLLECTOR,
   /**
    * Whether this downloaded survey can no longer be synced: it was deleted, or the user lost

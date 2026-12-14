@@ -26,48 +26,14 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 
 // The Spanner rows of each record type, and the encoding they share with the reads in
 // SpannerDataReader. SpannerDataStore.reset passes the seed's commit timestamps;
 // SpannerDataWriter passes null, for Spanner's commit timestamp. Records are stored without
-// their commit_timestamp (reads take it from CommitTs), organizations without their members and
-// ACLs without their entries (each has its own table).
-
-internal fun organizationRow(org: Organization, commitTs: Instant?): Mutation =
-  Mutation.newInsertOrUpdateBuilder("Organizations")
-    .set("OrganizationId")
-    .to(uuid(org.organization_id))
-    .set("Record")
-    .to(
-      proto(
-        Organization.ADAPTER,
-        org.copy(members = emptyList(), commit_timestamp = null),
-        ORGANIZATION,
-      )
-    )
-    .set("CommitTs")
-    .to(commitTimestampValue(commitTs))
-    .build()
-
-internal fun memberRow(
-  organizationId: String,
-  member: OrganizationMember,
-  commitTs: Instant?,
-): Mutation =
-  Mutation.newInsertOrUpdateBuilder("OrganizationMembers")
-    .set("OrganizationId")
-    .to(uuid(organizationId))
-    .set("EmailNormalized")
-    .to(emailKey(member.email, member.user_id))
-    .set("Record")
-    .to(proto(OrganizationMember.ADAPTER, member, ORGANIZATION_MEMBER))
-    .set("CommitTs")
-    .to(commitTimestampValue(commitTs))
-    .build()
+// their commit_timestamp (reads take it from CommitTs) and ACLs without their entries (which
+// have their own table).
 
 /** Writes [survey], and [acl] if set (seed loads pass the seed's ACL commit timestamp). */
 internal fun surveyRow(survey: SurveyDef, commitTs: Instant?, acl: SurveyAcl? = null): Mutation {
@@ -259,8 +225,6 @@ internal fun ResultSet.commitTs(): Instant = getTimestamp("CommitTs").toInstant(
 internal fun Timestamp.toInstant(): Instant = Instant.ofEpochSecond(seconds, nanos.toLong())
 
 // The fully qualified types of the PROTO columns (schema.sql's proto bundle).
-private const val ORGANIZATION = "openforis.collectone.v1.survey.Organization"
-private const val ORGANIZATION_MEMBER = "openforis.collectone.v1.survey.OrganizationMember"
 private const val SURVEY_DEF = "openforis.collectone.v1.survey.SurveyDef"
 private const val SURVEY_ACL = "openforis.collectone.v1.survey.SurveyAcl"
 private const val ACL_ENTRY = "openforis.collectone.v1.survey.AclEntry"

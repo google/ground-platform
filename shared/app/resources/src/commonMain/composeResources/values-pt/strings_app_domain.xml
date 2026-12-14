@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">Satélite</string>
   <string name="domain_offline_imagery_type_terrain">Terreno</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">Membro</string>
-  <string name="domain_organization_role_member_description">Aparece como afiliado, pode ver as pesquisas da organização e criar novas.</string>
-  <string name="domain_organization_role_manager">Gerente</string>
-  <string name="domain_organization_role_manager_description">Pode editar a organização, gerenciar membros e gerenciar todas as pesquisas dela.</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">Convidado</string>
-  <string name="domain_membership_status_requested">Solicitou participação</string>
-  <string name="domain_membership_status_active">Membro</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">Órgão governamental</string>
-  <string name="domain_organization_type_cooperative">Cooperativa</string>
-  <string name="domain_organization_type_iplc_organization">Organização de povos indígenas ou comunidade local</string>
-  <string name="domain_organization_type_ngo">ONG</string>
-  <string name="domain_organization_type_company">Empresa</string>
-  <string name="domain_organization_type_research">Instituição de pesquisa</string>
-  <string name="domain_organization_type_other">Outro</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">Pendente</string>
   <string name="domain_upload_status_filter_in_progress">Em andamento</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">Restrito</string>
   <string name="domain_sharing_policy_restricted_description">Somente as pessoas adicionadas acima podem abrir esta pesquisa.</string>
-  <string name="domain_sharing_policy_organization">Qualquer pessoa da organização</string>
-  <string name="domain_sharing_policy_organization_description">Os membros da organização da pesquisa podem coletar dados. Os gerentes também podem editar a pesquisa.</string>
   <string name="domain_sharing_policy_anyone_with_link">Link ou código QR obrigatório</string>
   <string name="domain_sharing_policy_anyone_with_link_description">Os usuários precisam de um link ou código QR para acessar esta pesquisa e coletar dados.</string>
   <string name="domain_sharing_policy_public">Listada no diretório</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">"%1$s" está sem %2$s.</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">"%1$s": %2$s precisa ser do tipo %3$s.</string>
-  <string name="domain_issue_sharing_organization_missing">"%1$s" precisa de uma organização. Escolha uma em Detalhes da pesquisa ou selecione outra opção de acesso geral.</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="one">"%1$s" precisa de pelo menos %2$d coordenada.</item>

@@ -53,7 +53,6 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.create_survey_hero
 import org.openforis.collectone.web.resources.web_create_survey
-import org.openforis.collectone.web.resources.web_create_survey_in_organization
 
 /**
  * Minimum height of the body below the hero when no survey card beside it sets the row's height,
@@ -71,22 +70,15 @@ private val CreateSurveyCardBodyMinHeight = 152.dp
 internal fun CreateSurveyCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-  organizationName: String? = null,
   traversalIndex: Float = 0f,
 ) {
   val label = stringResource(Res.string.web_create_survey)
-  val description =
-    if (organizationName != null) {
-      stringResource(Res.string.web_create_survey_in_organization, organizationName)
-    } else {
-      label
-    }
   Card(
     onClick = onClick,
     modifier =
       modifier.width(SurveyCardWidth).semantics(mergeDescendants = true) {
         role = Role.Button
-        contentDescription = description
+        contentDescription = label
         this.traversalIndex = traversalIndex
       },
     shape = MaterialTheme.shapes.large,

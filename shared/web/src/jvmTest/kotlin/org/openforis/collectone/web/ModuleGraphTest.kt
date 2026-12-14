@@ -109,7 +109,6 @@ class ModuleGraphTest {
             "shared.app.testing",
             "shared.web.testing",
           ),
-        "organization" to setOf("shared.web.surveys", "shared.app.testing"),
         "formeditor" to setOf("shared.web.uiCommon", "shared.app.testing", "shared.web.testing"),
         "surveyeditor" to
           setOf(
@@ -136,7 +135,6 @@ class ModuleGraphTest {
         "resources",
         "ui-common",
         "surveys",
-        "organization",
         "formeditor",
         "surveyeditor",
         "wizard",
@@ -157,7 +155,6 @@ class ModuleGraphTest {
         "resources",
         "ui-common",
         "surveys",
-        "organization",
         "formeditor",
         "surveyeditor",
         "wizard",

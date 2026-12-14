@@ -22,7 +22,6 @@ import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/mutation_log.proto";
 import "shared/protos/data/submission_record.proto";
 import "shared/protos/survey/acl.proto";
-import "shared/protos/survey/organization.proto";
 import "shared/protos/survey/survey_def.proto";
 
 option java_package = "org.openforis.collectone.proto.userdata";
@@ -35,13 +34,12 @@ option java_package = "org.openforis.collectone.proto.userdata";
 // `shared/app/testing` (see `UserDataSeedGenerator`) and checked in as
 // `server/src/main/resources/seed/user_data_seed.json`.
 message UserDataSeed {
-  repeated openforis.collectone.v1.survey.Organization organizations = 1;
   repeated SurveySeed surveys = 3;
   repeated openforis.collectone.v1.data.MutationLogRecord mutation_logs = 5;
 
-  // Libraries and places (held out of the MVP).
-  reserved 2, 4;
-  reserved "libraries", "places";
+  // Organizations, libraries, and places (held out of the MVP).
+  reserved 1, 2, 4;
+  reserved "organizations", "libraries", "places";
 }
 
 // A survey with its access rules, optional working copy, and data.

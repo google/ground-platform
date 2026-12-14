@@ -25,8 +25,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -52,15 +50,15 @@ abstract class CollectOneStoreContractTest {
     val before = store.watermark()
 
     val committed = store.write { tx ->
-      tx.putOrganization(Organization(organization_id = ORG, name = "Org"))
       tx.putSurvey(SurveyDef(survey_id = SURVEY, title = "Survey"))
+      tx.putSurvey(SurveyDef(survey_id = OTHER_SURVEY, title = "Other"))
     }
 
     assertTrue(committed.commitTimestamp > before)
     assertTrue(store.watermark() >= committed.commitTimestamp)
     store.read { r ->
-      assertEquals(committed.commitTimestamp, r.organization(ORG)?.commit_timestamp)
       assertEquals(committed.commitTimestamp, r.survey(SURVEY)?.commit_timestamp)
+      assertEquals(committed.commitTimestamp, r.survey(OTHER_SURVEY)?.commit_timestamp)
     }
   }
 
@@ -218,16 +216,7 @@ abstract class CollectOneStoreContractTest {
   }
 
   @Test
-  fun organizationMembers_andAclEntries_canBeUpdatedAndRemoved() = runTest {
-    val org =
-      Organization(
-        organization_id = ORG,
-        members =
-          listOf(
-            OrganizationMember(email = "alice@example.org"),
-            OrganizationMember(email = "bob@example.org"),
-          ),
-      )
+  fun aclEntries_canBeUpdatedAndRemoved() = runTest {
     val acl =
       SurveyAcl(
         survey_id = SURVEY,
@@ -235,34 +224,15 @@ abstract class CollectOneStoreContractTest {
           listOf(AclEntry(email = "alice@example.org"), AclEntry(email = "bob@example.org")),
       )
     store.write { tx ->
-      tx.putOrganization(org)
       tx.putSurvey(SurveyDef(survey_id = SURVEY))
       tx.putAcl(acl)
     }
     store.write { tx ->
-      tx.putOrganization(org.copy(members = listOf(OrganizationMember(email = "bob@example.org"))))
       tx.putAcl(acl.copy(entries = listOf(AclEntry(email = "alice@example.org"))))
     }
 
     store.read { r ->
-      assertEquals(listOf("bob@example.org"), r.organization(ORG)?.members?.map { it.email })
-      assertEquals(listOf("bob@example.org"), r.organizations().single().members.map { it.email })
       assertEquals(listOf("alice@example.org"), r.acl(SURVEY)?.entries?.map { it.email })
-    }
-  }
-
-  @Test
-  fun searchOrganizations_returnsMatches_amongListedLiveOrganizations() = runTest {
-    store.write { tx ->
-      tx.putOrganization(Organization(organization_id = ORG, name = "Kenya Forest", listed = true))
-      tx.putOrganization(
-        Organization(organization_id = OTHER_ORG, name = "Kenya Hidden", listed = false)
-      )
-    }
-
-    store.read { r ->
-      assertEquals(listOf(ORG), r.searchOrganizations("FOREST").map { it.organization_id })
-      assertEquals(listOf(ORG), r.searchOrganizations("").map { it.organization_id })
     }
   }
 
@@ -303,12 +273,6 @@ abstract class CollectOneStoreContractTest {
   @Test
   fun invitesCanBeFoundByEmail() = runTest {
     store.write { tx ->
-      tx.putOrganization(
-        Organization(
-          organization_id = ORG,
-          members = listOf(OrganizationMember(email = "Ana@Example.org")),
-        )
-      )
       tx.putSurvey(SurveyDef(survey_id = SURVEY))
       tx.putAcl(
         SurveyAcl(survey_id = SURVEY, entries = listOf(AclEntry(email = "ana@example.org")))
@@ -317,22 +281,15 @@ abstract class CollectOneStoreContractTest {
 
     store.read { r ->
       assertEquals(listOf(SURVEY), r.surveyIdsWithAclEmail("ana@example.org"))
-      assertEquals(listOf(ORG), r.organizationIdsWithMemberEmail("ana@example.org"))
       assertTrue(r.surveyIdsWithAclEmail("bob@example.org").isEmpty())
     }
   }
 
   @Test
-  fun surveyListCandidates_areFoundByOwnerAclUserMembershipAndOrganization() = runTest {
+  fun surveyListCandidates_areFoundByOwnerAndAclUser() = runTest {
     store.write { tx ->
-      tx.putOrganization(
-        Organization(
-          organization_id = ORG,
-          members = listOf(OrganizationMember(email = "ana@example.org", user_id = "uid-ana")),
-        )
-      )
       tx.putSurvey(SurveyDef(survey_id = SURVEY, owner_id = "uid-ana"))
-      tx.putSurvey(SurveyDef(survey_id = OTHER_SURVEY, organization_id = ORG))
+      tx.putSurvey(SurveyDef(survey_id = OTHER_SURVEY))
       tx.putAcl(
         SurveyAcl(
           survey_id = OTHER_SURVEY,
@@ -351,10 +308,6 @@ abstract class CollectOneStoreContractTest {
       )
       assertTrue(r.surveysOwnedBy("", "").isEmpty())
       assertEquals(listOf(OTHER_SURVEY), r.surveyIdsWithAclUser("uid-ana"))
-      assertEquals(listOf(ORG), r.organizationIdsWithMemberUser("uid-ana"))
-      assertTrue(r.organizationIdsWithMemberUser("uid-bob").isEmpty())
-      assertEquals(listOf(OTHER_SURVEY), r.surveysInOrganization(ORG).map { it.survey_id })
-      assertTrue(r.surveysInOrganization(OTHER_ORG).isEmpty())
     }
   }
 
@@ -383,9 +336,6 @@ abstract class CollectOneStoreContractTest {
   }
 
   companion object {
-    const val ORG = "00000000-0000-4000-8000-0000000000a1"
-    const val OTHER_ORG = "00000000-0000-4000-8000-0000000000a2"
-    const val GLOBAL_ORG = "00000000-0000-4000-8000-000000000001"
     const val SURVEY = "00000000-0000-4000-8000-0000000000b1"
     const val OTHER_SURVEY = "00000000-0000-4000-8000-0000000000b2"
     const val ENTITY = "00000000-0000-4000-8000-0000000000c1"

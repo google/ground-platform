@@ -20,15 +20,12 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
-/** Step 1 (Overview) ViewModel: title, description, organization, and how the survey starts. */
+/** Step 1 (Overview) ViewModel: title, description, and how the survey starts. */
 class WizardOverviewViewModel
 internal constructor(
   private val wizardSession: WizardSessionRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
 ) : ViewModel(viewModelScopeOn(dispatcher)), WizardOverviewActions {
-  private val session
-    get() = wizardSession.session
-
   override fun updateTitle(title: String) {
     wizardSession.update {
       it.copy(
@@ -41,12 +38,6 @@ internal constructor(
 
   override fun updateDescription(description: String) {
     wizardSession.editDraft { it.copy(details = it.details.copy(description = description)) }
-  }
-
-  override fun selectOrganization(organizationId: String?) {
-    wizardSession.cancelDefaultOrganizationJob()
-    wizardSession.update { it.copy(start = it.start.copy(isOrganizationChosen = true)) }
-    wizardSession.applyOrganization(organizationId)
   }
 
   override fun selectStartMethod(method: WizardStartMethod) {

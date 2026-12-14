@@ -29,7 +29,6 @@ val onboardingModule: Module = module {
     OnboardingViewModel(
       authRepository = get(),
       surveyRepository = get(),
-      organizationRepository = get(),
       connectivityRepository = get(),
       hasCompletedInitialSync = get<UserDataSyncRepository>().hasCompletedInitialSync,
       surveyDirectoryRepository = getOrNull(),

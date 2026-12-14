@@ -20,7 +20,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.common.Geometry
 import org.openforis.collectone.proto.data.EntityRecord
@@ -38,9 +37,6 @@ import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationType
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -282,71 +278,6 @@ class MutationDiffsTest {
       MutationDiffs.upsertOf(submission.copy(server_updated_at = ofEpochSecond(1L, 0L))),
     )
   }
-
-  // Organizations
-
-  private val organization =
-    Organization(
-      organization_id = "org",
-      name = "Forest Watch",
-      description = "Monitors forests",
-      listed = true,
-      organization_type = OrganizationType.GOVERNMENT_AGENCY,
-      members =
-        listOf(
-          OrganizationMember(email = "ana@example.org"),
-          OrganizationMember(email = "bo@example.org"),
-        ),
-    )
-
-  private fun Organization.applying(
-    mutations: List<org.openforis.collectone.proto.survey.OrganizationMutation>
-  ) = mutations.fold(this) { org, m -> OrganizationMutations.apply(org, m.delete, m.upsert) }
-
-  @Test
-  fun organization_emitsOneMutationPerChangedFieldOrItem() {
-    val edited =
-      organization.copy(
-        name = "Forest Watch Intl",
-        description = "",
-        listed = false,
-        organization_type = OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED,
-        members = listOf(OrganizationMember(email = "ana@example.org")),
-      )
-
-    val diff = OrganizationMutationDiffs.organization(organization, edited)
-
-    assertFalse(diff.requiresUpsert)
-    assertEquals(5, diff.mutations.size)
-    assertEquals(Organization(name = "Forest Watch Intl"), diff.mutations.first().upsert)
-    assertEquals(
-      Organization(members = listOf(OrganizationMember(email = "bo@example.org"))),
-      diff.mutations.last().delete,
-    )
-    assertEquals(edited, organization.applying(diff.mutations))
-  }
-
-  @Test
-  fun organization_versionChangesAreIgnored_otherFieldsRequireUpsert() {
-    val bumped = organization.copy(version = 9L, commit_timestamp = ofEpochSecond(3L, 0L))
-
-    assertEquals(
-      OrganizationDiffShape(0, false),
-      OrganizationMutationDiffs.organization(organization, bumped).shape(),
-    )
-    assertTrue(
-      OrganizationMutationDiffs.organization(
-          organization,
-          organization.copy(organization_id = "o2"),
-        )
-        .requiresUpsert
-    )
-  }
-
-  private data class OrganizationDiffShape(val mutations: Int, val requiresUpsert: Boolean)
-
-  private fun OrganizationMutationDiffs.OrganizationDiff.shape() =
-    OrganizationDiffShape(mutations.size, requiresUpsert)
 
   // Surveys
 

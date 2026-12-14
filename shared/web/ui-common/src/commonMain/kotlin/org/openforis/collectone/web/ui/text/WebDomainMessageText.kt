@@ -19,16 +19,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.CountedMessageKey
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.MessageKey
-import org.openforis.collectone.web.domain.model.OrganizationError
 import org.openforis.collectone.web.domain.model.editor.DataTableImportCountedNote
 import org.openforis.collectone.web.domain.model.editor.DataTableImportNote
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_error_already_invited
-import org.openforis.collectone.web.resources.org_error_already_member
-import org.openforis.collectone.web.resources.org_error_already_requested
-import org.openforis.collectone.web.resources.org_error_invalid_email
-import org.openforis.collectone.web.resources.org_error_invite_all_users
-import org.openforis.collectone.web.resources.org_error_not_found
 import org.openforis.collectone.web.resources.surveyeditor_import_ambiguous_dates
 import org.openforis.collectone.web.resources.surveyeditor_import_file_empty
 import org.openforis.collectone.web.resources.surveyeditor_import_id_column_not_unique
@@ -37,13 +30,6 @@ import org.openforis.collectone.web.resources.surveyeditor_import_ragged_rows
 
 // Localizes the DomainMessages of web-only domain code, whose keys shared/app's
 // DomainMessage.toUiText() doesn't know, into the web console's presentation text types.
-
-/** This organization refusal as an [OrganizationMessage]. */
-fun DomainMessage.toOrganizationMessage(): OrganizationMessage =
-  when (this) {
-    is DomainMessage.Text -> OrganizationMessage.Resource(key.resource(), args)
-    else -> throw IllegalArgumentException("Organization messages are plain text: $this")
-  }
 
 /** This Survey editor message as [EditorText]. */
 fun DomainMessage.toEditorText(): EditorText =
@@ -55,7 +41,6 @@ fun DomainMessage.toEditorText(): EditorText =
 
 private fun MessageKey.resource(): StringResource =
   when (this) {
-    is OrganizationError -> resource
     is DataTableImportNote -> resource
     else -> throw IllegalArgumentException("No string resource for the message $this")
   }
@@ -65,17 +50,6 @@ private fun CountedMessageKey.resource(): PluralStringResource =
     is DataTableImportCountedNote -> resource
     else -> throw IllegalArgumentException("No plural resource for the message $this")
   }
-
-private val OrganizationError.resource: StringResource
-  get() =
-    when (this) {
-      OrganizationError.INVALID_EMAIL -> Res.string.org_error_invalid_email
-      OrganizationError.ORGANIZATION_NOT_FOUND -> Res.string.org_error_not_found
-      OrganizationError.EVERYONE_ALREADY_MEMBER -> Res.string.org_error_invite_all_users
-      OrganizationError.ALREADY_MEMBER -> Res.string.org_error_already_member
-      OrganizationError.ALREADY_INVITED -> Res.string.org_error_already_invited
-      OrganizationError.ALREADY_REQUESTED -> Res.string.org_error_already_requested
-    }
 
 private val DataTableImportNote.resource: StringResource
   get() =

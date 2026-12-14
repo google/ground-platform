@@ -20,7 +20,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -65,7 +64,6 @@ class CreateSurveyWizardViewModel(
     fun create(
       surveyRepository: SurveyRepository,
       surveyEditorRepository: SurveyEditorRepository,
-      organizationRepository: OrganizationRepository,
       authRepository: AuthRepository,
       createSurveyUseCase: CreateSurveyUseCase,
       draftEditing: SurveyDraftEditingRepository,
@@ -82,8 +80,6 @@ class CreateSurveyWizardViewModel(
         WizardSessionRepository(
           scope = CoroutineScope(SupervisorJob() + dispatcher),
           surveyRepository = surveyRepository,
-          organizationRepository = organizationRepository,
-          authRepository = authRepository,
           draftEditing = draftEditing,
         )
       val seeder =
@@ -99,7 +95,6 @@ class CreateSurveyWizardViewModel(
             seeder = seeder,
             surveyRepository = surveyRepository,
             surveyEditorRepository = surveyEditorRepository,
-            organizationRepository = organizationRepository,
             authRepository = authRepository,
             createSurveyUseCase = createSurveyUseCase,
             draftSession = draftSession,

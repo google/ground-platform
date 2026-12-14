@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnit
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
@@ -100,14 +99,6 @@ class DomainStringsParityTest {
         MutationSyncState.RETRYING to "In progress",
         MutationSyncState.FAILED to "Failed",
         MutationSyncState.UPLOADED to "Uploaded",
-      ),
-      { it.labelRes },
-    )
-    assertEnglish(
-      mapOf(
-        MembershipStatus.INVITED to "Invited",
-        MembershipStatus.REQUESTED to "Requested to join",
-        MembershipStatus.ACTIVE to "Member",
       ),
       { it.labelRes },
     )

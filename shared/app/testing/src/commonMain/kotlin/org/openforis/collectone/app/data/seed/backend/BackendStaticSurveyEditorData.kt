@@ -60,10 +60,7 @@ object BackendStaticSurveyEditorData {
   fun organizationSharedDraft(derived: SurveyEditorDraft): SurveyEditorDraft =
     derived.copy(
       details =
-        derived.details.copy(
-          organizationId = BackendStaticOrganizationsData.MEKONG_MANGROVE_ALLIANCE,
-          surveyArea = derived.details.surveyArea ?: mekongDeltaSurveyArea(),
-        ),
+        derived.details.copy(surveyArea = derived.details.surveyArea ?: mekongDeltaSurveyArea()),
       sharing = organizationSharing(),
     )
 
@@ -194,6 +191,13 @@ object BackendStaticSurveyEditorData {
       collaborators =
         listOf(
           Collaborator(
+            BackendStaticSurveysData.SIGNED_IN_EMAIL,
+            CollaboratorRole.SURVEY_ORGANIZER,
+            InvitationStatus.ACCEPTED,
+            userId = "uid-maya-lin",
+            profile = CachedProfile("Maya Lin", "avatar:2", "2026-02-10"),
+          ),
+          Collaborator(
             "field.lead@example.org",
             CollaboratorRole.SURVEY_ORGANIZER,
             InvitationStatus.ACCEPTED,
@@ -226,10 +230,19 @@ object BackendStaticSurveyEditorData {
 
   fun organizationSharing() =
     SharingSettings(
-      ownerEmail =
-        BackendStaticOrganizationsData.ownerEmailForSurvey(ORGANIZATION_SHARED_SURVEY_ID),
+      ownerEmail = BackendStaticSurveysData.ownerEmailForSurvey(ORGANIZATION_SHARED_SURVEY_ID),
       ownerProfile = CachedProfile("Linh Tran", "avatar:6", "2026-02-11"),
-      policy = SharingPolicy.ORGANIZATION,
+      policy = SharingPolicy.RESTRICTED,
+      collaborators =
+        listOf(
+          Collaborator(
+            BackendStaticSurveysData.SIGNED_IN_EMAIL,
+            CollaboratorRole.DATA_COLLECTOR,
+            InvitationStatus.ACCEPTED,
+            userId = "uid-maya-lin",
+            profile = CachedProfile("Maya Lin", "avatar:2", "2026-02-10"),
+          )
+        ),
     )
 
   fun farmers() =

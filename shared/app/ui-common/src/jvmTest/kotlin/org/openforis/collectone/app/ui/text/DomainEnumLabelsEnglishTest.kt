@@ -20,8 +20,6 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.app.domain.model.MutationOperationKind
-import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
@@ -91,46 +89,6 @@ class DomainEnumLabelsEnglishTest {
   }
 
   @Test
-  fun organizationRole_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        OrganizationRole.MEMBER to "Member",
-        OrganizationRole.MANAGER to "Manager",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun organizationRole_descriptions_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        OrganizationRole.MEMBER to
-          "Listed as affiliated, can see the organization's surveys and create new ones.",
-        OrganizationRole.MANAGER to
-          "Can edit the organization, manage members, and manage all of its surveys.",
-      ),
-      { it.descriptionRes },
-    )
-  }
-
-  @Test
-  fun organizationType_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        OrganizationType.GOVERNMENT_AGENCY to "Government agency",
-        OrganizationType.COOPERATIVE to "Cooperative",
-        OrganizationType.IPLC_ORGANIZATION to "Indigenous Peoples or local community organization",
-        OrganizationType.NGO to "NGO",
-        OrganizationType.COMPANY to "Company",
-        OrganizationType.RESEARCH to "Research institution",
-        OrganizationType.OTHER to "Other",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
   fun mutationOperationKind_labels_keepTheirEnglishText() {
     assertEnglish(
       mapOf(
@@ -188,7 +146,6 @@ class DomainEnumLabelsEnglishTest {
     assertEnglish(
       mapOf(
         SharingPolicy.RESTRICTED to "Restricted",
-        SharingPolicy.ORGANIZATION to "Anyone in the organization",
         SharingPolicy.ANYONE_WITH_LINK to "Link or QR code required",
         SharingPolicy.PUBLIC to "Listed in the directory",
       ),
@@ -201,8 +158,6 @@ class DomainEnumLabelsEnglishTest {
     assertEnglish(
       mapOf(
         SharingPolicy.RESTRICTED to "Only people added above can open this survey.",
-        SharingPolicy.ORGANIZATION to
-          "Members of the survey's organization can collect data. Managers can also edit the survey.",
         SharingPolicy.ANYONE_WITH_LINK to
           "Users need a link or QR code to access this survey and collect data.",
         SharingPolicy.PUBLIC to

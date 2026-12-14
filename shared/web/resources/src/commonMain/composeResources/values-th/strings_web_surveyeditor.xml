@@ -160,15 +160,9 @@
   <string name="surveyeditor_details_people">บุคคล</string>
   <string name="surveyeditor_details_survey_status">สถานะแบบสำรวจ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">องค์กร</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">ไม่มี (แบบสำรวจส่วนตัว)</string>
-  <string name="surveyeditor_details_organization_hint">คุณเลือกดำเนินแบบสำรวจนี้ในนามขององค์กรที่คุณเป็นสมาชิกได้ (ไม่บังคับ) คุณยังคงเป็นเจ้าของ ผู้จัดการขององค์กรจะแก้ไขแบบสำรวจ จัดการการแชร์ และส่งออกข้อมูลได้ด้วย และสมาชิกขององค์กรจะเห็นแบบสำรวจนี้ในรายการของตน</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">องค์กรที่ไม่รู้จัก (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">องค์กรนี้ไม่มีอยู่แล้ว กรุณาเลือกองค์กรอื่นหรือตั้งเป็นแบบสำรวจส่วนตัว</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">ปิด</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

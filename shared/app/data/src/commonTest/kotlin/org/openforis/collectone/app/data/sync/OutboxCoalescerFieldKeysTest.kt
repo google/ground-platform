@@ -32,15 +32,10 @@ import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
-import org.openforis.collectone.proto.survey.OrganizationMember
-import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.OrganizationType
 
 /**
- * [OutboxCoalescer] keys organization, library, and submission patches per field or keyed item, so
- * the outbox keeps one pending value for each.
+ * [OutboxCoalescer] keys submission and entity patches per field or keyed item, so the outbox keeps
+ * one pending value for each.
  */
 class OutboxCoalescerFieldKeysTest {
   private var seq = 0L
@@ -52,13 +47,6 @@ class OutboxCoalescerFieldKeysTest {
       target = target,
       recordKey = key,
       payload = payload,
-    )
-
-  private fun org(delete: Organization? = null, upsert: Organization? = null) =
-    pending(
-      MutationTarget.Organization("org"),
-      Rebaser.organizationKey("org"),
-      MutationPayload.Organization(OrganizationMutation(delete = delete, upsert = upsert)),
     )
 
   private fun submission(upsert: SubmissionRecord) =
@@ -85,60 +73,6 @@ class OutboxCoalescerFieldKeysTest {
     mutations.fold(emptyList<PendingMutation>()) { outbox, m ->
       OutboxCoalescer.coalesce(outbox, m)
     }
-
-  @Test
-  fun organizationKeys_nameEachFieldAndKeyedItem() {
-    val keys =
-      OutboxCoalescer.fieldKeys(
-        org(
-            upsert =
-              Organization(
-                name = "n",
-                description = "d",
-                website_url = "w",
-                logo_url = "l",
-                country_code = "KE",
-                listed = true,
-                organization_type = OrganizationType.GOVERNMENT_AGENCY,
-                organization_creation_policy = OrganizationCreationPolicy.ADMINS_ONLY,
-                members = listOf(OrganizationMember(email = "Ana@Example.org")),
-              )
-          )
-          .payload
-      )
-
-    assertEquals(
-      setOf(
-        "name",
-        "description",
-        "website_url",
-        "logo_url",
-        "country_code",
-        "listed",
-        "organization_type",
-        "organization_creation_policy",
-        "members/ana@example.org",
-      ),
-      keys,
-    )
-  }
-
-  @Test
-  fun wholeOrganizationUpsert_hasNoFieldKeys() {
-    assertEquals(
-      emptySet(),
-      OutboxCoalescer.fieldKeys(org(upsert = Organization(organization_id = "org")).payload),
-    )
-  }
-
-  @Test
-  fun organizationPatches_keepTheLatestValuePerField() {
-    val first = org(upsert = Organization(name = "A"))
-    val other = org(upsert = Organization(description = "D"))
-    val latest = org(upsert = Organization(name = "B"))
-
-    assertEquals(listOf(other, latest), enqueue(first, other, latest))
-  }
 
   @Test
   fun submissionPatches_dropOnlyTheSupersededFields() {

@@ -19,7 +19,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
@@ -34,42 +33,9 @@ import org.openforis.collectone.web.ui.surveyEditor
 class CreateSurveyWizardImportAndAreaTest {
 
   @Test
-  fun defaultSurveyArea_usesOrganizationCountry_orNullWhenNoCountrySet() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val wizard = state.createSurveyWizard
-
-    // Kenya Forest Service has countryCode = "KE", so default survey area is "Kenya" (not org
-    // name).
-    assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
-    assertTrue(wizard.uiState.value.area.isSurveyAreaValid)
-
-    // Switching to Mekong Mangrove Alliance (countryCode = "VN") updates default area to "Vietnam".
-    wizard.selectOrganization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
-    assertEquals("Vietnam", wizard.uiState.value.area.surveyArea?.name)
-
-    // Switching to Open Foris Community (countryCode = null) clears default survey area to null.
-    wizard.selectOrganization(SampleOrganizationsData.OPEN_FORIS_COMMUNITY)
-    assertNull(wizard.uiState.value.area.surveyArea)
-    assertFalse(wizard.uiState.value.area.isSurveyAreaValid)
-
-    // Switching to personal survey (organizationId = null) also leaves survey area null.
-    wizard.selectOrganization(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    assertEquals("Kenya", wizard.uiState.value.area.surveyArea?.name)
-    wizard.selectOrganization(null)
-    assertNull(wizard.uiState.value.area.surveyArea)
-
-    // Once a custom survey area is chosen, changing the organization preserves the custom area.
-    val customArea = SampleSurveyEditorData.kenyaSurveyArea()
-    state.surveyEditor.setSurveyArea(customArea)
-    wizard.selectOrganization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
-    assertEquals(customArea, wizard.uiState.value.area.surveyArea)
-  }
-
-  @Test
   fun surveyArea_isRequired_andCannotBeSkipped() {
     val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.OPEN_FORIS_COMMUNITY)
+    state.createSurveyWizard.startWizard()
     val wizard = state.createSurveyWizard
 
     wizard.updateTitle("Field Survey Requiring Area")
@@ -110,7 +76,7 @@ class CreateSurveyWizardImportAndAreaTest {
     val state = WebAppState(dataHolder = sampleDataHolder())
     val initialSurveyIds =
       state.viewModels.dashboardSurveys.uiState.value.surveys.map { it.id }.toSet()
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+    state.createSurveyWizard.startWizard()
     val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
 
     val workingId = state.createSurveyWizard.uiState.value.progress.workingSurveyId

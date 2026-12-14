@@ -18,9 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.organization
 import org.openforis.collectone.web.ui.surveyEditor
 
 /** The page changes that ViewModel outcomes ask for ([webNavigationRequests]). */
@@ -30,45 +28,6 @@ class WebNavigationRequestsTest {
       viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
       viewModels.onboarding.acceptTermsOfService()
     }
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-
-  @Test
-  fun openingAnOrganization_opensItsPage_unlessItIsAlreadyShowing() {
-    NavigationRecorder(state, start = OrganizationsRoute).use { navigation ->
-      state.organization.openOrganization(kfs)
-      state.organization.openOrganization(kfs)
-
-      assertEquals<List<NavigationRequest>>(
-        listOf(NavigationRequest.Open(OrganizationRoute(kfs))),
-        navigation.requests,
-      )
-    }
-  }
-
-  @Test
-  fun theOrganizationsList_isReturnedTo() {
-    NavigationRecorder(state, start = OrganizationRoute(kfs)).use { navigation ->
-      state.organization.openOrganizations()
-
-      assertEquals<List<NavigationRequest>>(
-        listOf(NavigationRequest.ReturnTo(OrganizationsRoute)),
-        navigation.requests,
-      )
-    }
-  }
-
-  @Test
-  fun theAdminPanel_opensOnce() {
-    NavigationRecorder(state, start = SurveysRoute).use { navigation ->
-      state.organization.openAdminPanel()
-      state.organization.openAdminPanel()
-
-      assertEquals<List<NavigationRequest>>(
-        listOf(NavigationRequest.Open(AdminRoute())),
-        navigation.requests,
-      )
-    }
-  }
 
   @Test
   fun closingTheSurveyEditor_leavesItForTheSurveysDashboard() {

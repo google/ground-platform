@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.map
 
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapFeatureCluster
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.toClusterFeatures
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.domain.repository.SelectionState
@@ -40,14 +39,8 @@ internal class SurveyMapUiStateBuilder(
     selection: SelectionState = SelectionState(),
     location: DeviceLocationSnapshot = DeviceLocationSnapshot(),
   ): SurveyMapUiState {
-    val organizations = data.organizations
-    val surveyOrganization =
-      data.activeSurvey
-        ?.organizationId
-        ?.let { id -> organizations.firstOrNull { it.id == id } }
-        ?.takeIf { !it.isAllUsers }
     return SurveyMapUiState(
-      survey = surveyState(data, session, surveyOrganization),
+      survey = surveyState(data, session),
       isLayersSheetOpen = session.isLayersSheetOpen,
       offline = offlineState(data, session),
       camera = cameraState(data, session, location),
@@ -65,7 +58,6 @@ internal class SurveyMapUiStateBuilder(
   private fun surveyState(
     data: SurveyMapData,
     session: SurveyMapSession,
-    surveyOrganization: Organization?,
   ): SurveyMapDataState {
     val visibleLayerIds = data.visibleLayerIds
     val entities = data.entities
@@ -73,7 +65,7 @@ internal class SurveyMapUiStateBuilder(
       activeSurveyId = data.activeSurveyId,
       anchor = data.anchor,
       surveyLocationLabel = data.activeSurvey?.location.orEmpty(),
-      activeSurveyOrganizationName = surveyOrganization?.name,
+      activeSurveyOrganizationName = null,
       mapLayers = data.mapLayers,
       entities = entities,
       visibleMapEntities = entities.filter { it.layerId in visibleLayerIds },

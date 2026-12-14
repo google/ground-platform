@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.messaging
 
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.Role
 
 /** Delivery outcome status for an outbound invitation email. */
@@ -29,22 +28,8 @@ data class SurveyInviteNotification(
   val idempotencyKey: String = "",
   val surveyId: String,
   val surveyTitle: String = "",
-  val organizationId: String = "",
-  val organizationName: String = "",
   val recipientEmail: String,
   val role: Role = Role.ROLE_UNSPECIFIED,
-  val inviteToken: String,
-  val inviterEmail: String = "",
-  val inviterDisplayName: String = "",
-)
-
-/** In-process organization member invitation payload emitted by `MutateOrganization`. */
-data class OrganizationInviteNotification(
-  val idempotencyKey: String = "",
-  val organizationId: String,
-  val organizationName: String = "",
-  val recipientEmail: String,
-  val role: OrganizationRole = OrganizationRole.ORGANIZATION_ROLE_UNSPECIFIED,
   val inviteToken: String,
   val inviterEmail: String = "",
   val inviterDisplayName: String = "",

@@ -20,7 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.userdata.UserDataSeed
@@ -37,7 +36,6 @@ internal class StagedOverlayDataStore
 private constructor(
   private val primary: CollectOneStore,
   private val overlay: InMemoryDataStore,
-  private val overlayOrganizationIds: Set<String>,
   private val overlaySurveyIds: Set<String>,
   private val seedLaunchConfigsBySurveyId:
     Map<String, List<org.openforis.collectone.proto.survey.FormLaunchConfig>>,
@@ -136,17 +134,6 @@ private constructor(
   ) : CollectOneStoreReader {
     override val snapshotTimestamp: Instant = maxInstant(p.snapshotTimestamp, o.snapshotTimestamp)
 
-    override fun organization(organizationId: String): Organization? =
-      if (organizationId in overlayOrganizationIds) o.organization(organizationId)
-      else p.organization(organizationId) ?: o.organization(organizationId)
-
-    override fun organizations(): List<Organization> =
-      p.organizations() + o.organizations().filter { it.organization_id in overlayOrganizationIds }
-
-    override fun searchOrganizations(query: String): List<Organization> =
-      p.searchOrganizations(query) +
-        o.searchOrganizations(query).filter { it.organization_id in overlayOrganizationIds }
-
     override fun searchPublicSurveys(query: String): List<SurveyDef> =
       p.searchPublicSurveys(query).mapNotNull(::patchUneditedSeedSurvey) +
         o.searchPublicSurveys(query)
@@ -163,18 +150,8 @@ private constructor(
     override fun surveyIdsWithAclEmail(email: String): List<String> =
       (p.surveyIdsWithAclEmail(email) + o.surveyIdsWithAclEmail(email)).distinct()
 
-    override fun organizationIdsWithMemberEmail(email: String): List<String> =
-      (p.organizationIdsWithMemberEmail(email) +
-          o.organizationIdsWithMemberEmail(email).filter { it in overlayOrganizationIds })
-        .distinct()
-
     override fun surveyIdsWithAclUser(userId: String): List<String> =
       (p.surveyIdsWithAclUser(userId) + o.surveyIdsWithAclUser(userId)).distinct()
-
-    override fun organizationIdsWithMemberUser(userId: String): List<String> =
-      (p.organizationIdsWithMemberUser(userId) +
-          o.organizationIdsWithMemberUser(userId).filter { it in overlayOrganizationIds })
-        .distinct()
 
     override fun appliedWatermarks(clientId: String): List<AppliedMutationWatermark> {
       val merged = LinkedHashMap<String, AppliedMutationWatermark>()
@@ -260,21 +237,11 @@ private constructor(
     override fun surveysOwnedBy(userId: String, email: String): List<SurveyDef> =
       p.surveysOwnedBy(userId, email).mapNotNull(::patchUneditedSeedSurvey) +
         o.surveysOwnedBy(userId, email)
-
-    override fun surveysInOrganization(organizationId: String): List<SurveyDef> =
-      p.surveysInOrganization(organizationId).mapNotNull(::patchUneditedSeedSurvey) +
-        o.surveysInOrganization(organizationId)
   }
 
-  private fun isOverlayScope(scope: String): Boolean =
-    overlaySurveyIds.any { id ->
-      scope == "surveys/$id" || scope.startsWith("surveys/$id/") || scope == "data/$id"
-    } ||
-      overlayOrganizationIds.any { id ->
-        scope == "organizations/$id" ||
-          scope.startsWith("organizations/$id/") ||
-          scope == "libraries/$id"
-      }
+  private fun isOverlayScope(scope: String): Boolean = overlaySurveyIds.any { id ->
+    scope == "surveys/$id" || scope.startsWith("surveys/$id/") || scope == "data/$id"
+  }
 
   private class WriteStrategy(
     val overlay: (CollectOneStoreWriter.() -> Unit) -> Unit,
@@ -291,11 +258,6 @@ private constructor(
     private fun route(toOverlay: Boolean, write: CollectOneStoreWriter.() -> Unit) {
       if (toOverlay) strategy.overlay(write) else strategy.primary(write)
     }
-
-    override fun putOrganization(organization: Organization) =
-      route(organization.organization_id in overlayOrganizationIds) {
-        putOrganization(organization)
-      }
 
     override fun putSurvey(survey: SurveyDef) =
       route(survey.survey_id in overlaySurveyIds) { putSurvey(survey) }
@@ -325,39 +287,27 @@ private constructor(
 
   companion object {
     suspend fun create(primary: CollectOneStore, seed: UserDataSeed): CollectOneStore {
-      val (missingOrgs, missingSeeds) =
-        primary.read { r ->
-          val orgs =
-            seed.organizations.filter { org ->
-              org.organization_id.isNotBlank() && r.organization(org.organization_id) == null
-            }
-          val surveys =
-            seed.surveys.filter { surveySeed ->
-              val id = surveySeed.survey?.survey_id
-              !id.isNullOrBlank() && r.survey(id) == null
-            }
-          orgs to surveys
+      val missingSeeds = primary.read { r ->
+        seed.surveys.filter { surveySeed ->
+          val id = surveySeed.survey?.survey_id
+          !id.isNullOrBlank() && r.survey(id) == null
         }
+      }
       val seedLaunchConfigs =
         seed.surveys
           .mapNotNull { s -> s.survey?.let { it.survey_id to it.form_launch_configs } }
           .toMap()
-      if (missingOrgs.isEmpty() && missingSeeds.isEmpty() && seedLaunchConfigs.isEmpty()) {
+      if (missingSeeds.isEmpty() && seedLaunchConfigs.isEmpty()) {
         return primary
       }
       val primaryWatermark = primary.watermark()
       val overlay =
-        InMemoryDataStore(
-            UserDataSeed(
-              organizations = seed.organizations,
-              surveys = missingSeeds,
-            )
-          )
-          .also { it.advanceClockAtLeast(primaryWatermark.epochSecond) }
+        InMemoryDataStore(UserDataSeed(surveys = missingSeeds)).also {
+          it.advanceClockAtLeast(primaryWatermark.epochSecond)
+        }
       return StagedOverlayDataStore(
         primary = primary,
         overlay = overlay,
-        overlayOrganizationIds = missingOrgs.map { it.organization_id }.toSet(),
         overlaySurveyIds = missingSeeds.mapNotNull { it.survey?.survey_id }.toSet(),
         seedLaunchConfigsBySurveyId = seedLaunchConfigs,
       )

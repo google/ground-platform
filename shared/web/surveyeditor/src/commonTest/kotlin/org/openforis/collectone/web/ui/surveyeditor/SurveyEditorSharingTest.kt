@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
@@ -119,16 +118,5 @@ class SurveyEditorSharingTest {
     } finally {
       viewModel.dispose()
     }
-  }
-
-  @Test
-  fun leavingAnOrganization_turnsOrganizationAccessIntoRestricted_withANotice() {
-    val viewModel = surveyEditorViewModel()
-    viewModel.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-
-    viewModel.setOrganization(null)
-
-    assertEquals(SharingPolicy.RESTRICTED, viewModel.ui.sharing.policy)
-    assertNotNull(viewModel.ui.session.organizationNotice)
   }
 }

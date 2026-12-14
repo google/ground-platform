@@ -68,7 +68,6 @@ internal object SurveyMutationDiffs {
     }
     string(old.title, new.title) { SurveyDef(title = it) }
     string(old.description, new.description) { SurveyDef(description = it) }
-    string(old.organization_id, new.organization_id) { SurveyDef(organization_id = it) }
     string(old.owner_id, new.owner_id) { SurveyDef(owner_id = it) }
     string(old.default_language, new.default_language) { SurveyDef(default_language = it) }
     string(old.version, new.version) { SurveyDef(version = it) }

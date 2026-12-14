@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.ui.surveyeditor
 
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
@@ -48,12 +47,10 @@ internal fun buildShellUiState(
           active.submissionCounts.takeIf { dataMatchesSession }.orEmpty(),
         lifecycleState = lifecycleState,
         closedAt = active.survey?.closedAt.takeIf { dataMatchesSession },
-        canManageSurvey =
-          canManageSurveyFor(active, editing, draft, base.signedInUserEmail, base.organizations),
+        canManageSurvey = canManageSurveyFor(active, editing, draft, base.signedInUserEmail),
       ),
     context =
       SurveyEditorContextState(
-        organizations = base.organizations,
         signedInUserEmail = base.signedInUserEmail,
         languages = resolveLanguageContextFor(draft.details),
         lazyLoadedProperties = hasLazyLoadedProperties,
@@ -75,6 +72,5 @@ internal fun buildShellUiState(
 internal data class BaseShellInputs(
   val active: ActiveSurveyDraft,
   val editing: SurveyDraftEditingSession,
-  val organizations: List<Organization>,
   val signedInUserEmail: String,
 )

@@ -82,17 +82,6 @@ class RecordingLocalStoreTest {
   }
 
   @Test
-  fun renamingAnOrganization_recordsANamePatch() {
-    val org = runNow { raw.transaction { organizations().first { it.name.isNotBlank() } } }
-    runNow { store.transaction { updateOrganization(org.id) { it.copy(name = "Renamed") } } }
-
-    val pending = outbox().single()
-    assertEquals(MutationTarget.Organization(org.id), pending.target)
-    val upsert = (pending.payload as MutationPayload.Organization).mutation.upsert!!
-    assertEquals("Renamed", upsert.name)
-  }
-
-  @Test
   fun editingASurveyTitle_recordsASavedRevisionPatch() {
     runNow { store.transaction { updateSurvey(surveyId) { it.copy(title = "New title") } } }
 

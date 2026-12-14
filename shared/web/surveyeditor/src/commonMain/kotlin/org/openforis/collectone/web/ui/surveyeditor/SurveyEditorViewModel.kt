@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -60,7 +59,6 @@ import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 class SurveyEditorViewModel(
   surveyRepository: SurveyRepository,
   private val surveyEditorRepository: SurveyEditorRepository,
-  organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   private val surveyLifecycle: SurveyLifecycleUseCase? = null,
@@ -95,10 +93,9 @@ class SurveyEditorViewModel(
     combine(
       draftEditing.activeSurvey,
       draftEditing.session.distinctUntilChanged { old, new -> old.copy(forms = new.forms) == new },
-      organizationRepository.observeOrganizations(),
       authRepository.observeSession(),
-    ) { active, editing, orgs, auth ->
-      BaseShellInputs(active, editing, orgs, auth.profile.email)
+    ) { active, editing, auth ->
+      BaseShellInputs(active, editing, auth.profile.email)
     }
 
   /** The editor's screen state (navigation, validation summary, lifecycle). */

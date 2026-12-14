@@ -23,10 +23,7 @@ import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Tag
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.sync.ScopeCursor
@@ -41,9 +38,7 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.ADMIN
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.COLLECTOR
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.FIELD_LEAD
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.caller
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.entityCreationMutation
 
 /**
@@ -69,7 +64,7 @@ open class AppliedMutationAccessTest {
       .watermarks
       .associate { it.scope to it.client_seq }
 
-  /** Applies one mutation of [CLIENT] in each of the four mutation scopes. */
+  /** Applies one mutation of [CLIENT] in each mutation scope. */
   private suspend fun mutateEveryScope() {
     asCaller(ADMIN) {
       backend.MutateData(
@@ -93,20 +88,6 @@ open class AppliedMutationAccessTest {
             ),
         )
       )
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = KENYA_FOREST_SERVICE,
-          mutations =
-            listOf(
-              OrganizationMutation(
-                mutation_id = "o-3",
-                client_id = CLIENT,
-                client_seq = 3L,
-                upsert = Organization(description = "D"),
-              )
-            ),
-        )
-      )
     }
   }
 
@@ -115,12 +96,10 @@ open class AppliedMutationAccessTest {
     mutateEveryScope()
     val data = "surveys/$KENYA/data"
     val survey = "surveys/$KENYA"
-    val organization = "organizations/$KENYA_FOREST_SERVICE"
-    val all = mapOf(data to 1L, survey to 2L, organization to 3L)
+    val all = mapOf(data to 1L, survey to 2L)
 
     assertEquals(all, appliedScopes(ADMIN))
-    assertEquals(all, appliedScopes(ORGANIZATION_MANAGER))
-    assertEquals(mapOf(data to 1L, survey to 2L), appliedScopes(FIELD_LEAD))
+    assertEquals(all, appliedScopes(FIELD_LEAD))
     assertEquals(mapOf(data to 1L), appliedScopes(COLLECTOR))
     assertEquals(emptyMap(), appliedScopes(OUTSIDER))
   }
@@ -133,10 +112,7 @@ open class AppliedMutationAccessTest {
       emptyMap(),
       appliedScopes(OUTSIDER, listOf("surveys/$KENYA/data", "surveys/$KENYA")),
     )
-    assertEquals(
-      emptyMap(),
-      appliedScopes(COLLECTOR, listOf("surveys/$KENYA", "organizations/$KENYA_FOREST_SERVICE")),
-    )
+    assertEquals(emptyMap(), appliedScopes(COLLECTOR, listOf("surveys/$KENYA")))
   }
 
   @Test
@@ -146,8 +122,8 @@ open class AppliedMutationAccessTest {
 
     store.read { r ->
       for (scope in scopes) {
-        assertFalse(Access(r, FIELD_LEAD).sendsMutationsIn(r, scope), scope)
-        assertTrue(Access(r, ADMIN).sendsMutationsIn(r, scope), scope)
+        assertFalse(Access(r, FIELD_LEAD).sendsMutationsIn(scope), scope)
+        assertTrue(Access(r, ADMIN).sendsMutationsIn(scope), scope)
       }
     }
   }
@@ -176,9 +152,6 @@ open class AppliedMutationAccessTest {
 
   private companion object {
     const val CLIENT = "client-under-test"
-
-    /** A manager of [KENYA_FOREST_SERVICE] and the owner of [KENYA]. */
-    val ORGANIZATION_MANAGER = caller("uid-organizer", "organizer@example.org")
   }
 }
 

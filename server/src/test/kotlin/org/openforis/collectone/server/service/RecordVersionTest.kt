@@ -28,14 +28,9 @@ import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -136,64 +131,6 @@ open class RecordVersionTest {
     )
     // Each mutation in the request is its own write.
     assertEquals(before + 2, submissionRevision(id))
-  }
-
-  @Test
-  fun organizationWrites_bumpTheVersionByOnePerRequest() = devTest {
-    suspend fun version() =
-      backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization!!.version
-    val start = version()
-
-    backend.MutateOrganization(
-      MutateOrganizationRequest(
-        organization_id = ORG,
-        mutations =
-          listOf(
-            OrganizationMutation(upsert = Organization(description = "a")),
-            OrganizationMutation(upsert = Organization(name = "b")),
-          ),
-      )
-    )
-    assertEquals(start + 1, version(), "patches")
-
-    val current =
-      backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization
-    backend.MutateOrganization(
-      MutateOrganizationRequest(
-        organization_id = ORG,
-        // A client-supplied version is ignored: the server owns it.
-        mutations = listOf(OrganizationMutation(upsert = current!!.copy(version = 99L))),
-      )
-    )
-    assertEquals(start + 2, version(), "upsert")
-
-    backend.JoinOrganization(
-      JoinOrganizationRequest(organization_id = ORG, user_id = "u2", email = "u2@example.com")
-    )
-    assertEquals(start + 3, version(), "join")
-
-    backend.MutateOrganization(
-      MutateOrganizationRequest(
-        organization_id = ORG,
-        mutations = listOf(OrganizationMutation(upsert = Organization(is_deleted = true))),
-      )
-    )
-    assertEquals(start + 4, version(), "delete")
-    val created =
-      backend
-        .MutateOrganization(
-          MutateOrganizationRequest(
-            organization_id = testId("org-new"),
-            mutations =
-              listOf(
-                OrganizationMutation(
-                  upsert = Organization(organization_id = testId("org-new"), name = "New")
-                )
-              ),
-          )
-        )
-        .organization!!
-    assertEquals(1L, created.version)
   }
 
   @Test
@@ -313,6 +250,5 @@ open class RecordVersionTest {
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
     const val ENTITY = "00000007-640e-5ed7-9874-4d6b6717f21d"
     const val DATASET = "coffee_parcels"
-    const val ORG = "00000013-31cc-5c95-90ea-379f624a5c72"
   }
 }

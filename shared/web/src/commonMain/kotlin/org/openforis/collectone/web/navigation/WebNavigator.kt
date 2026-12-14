@@ -216,13 +216,7 @@ private fun WebRoute.isSamePageAs(other: WebRoute): Boolean =
     SurveysRoute -> other is SurveysRoute
     is SurveyDashboardRoute -> other is SurveyDashboardRoute && other.surveyId == surveyId
     is SurveyEditorRoute -> other is SurveyEditorRoute && other.surveyId == surveyId
-    is CreateSurveyRoute ->
-      other is CreateSurveyRoute &&
-        other.organizationId == organizationId &&
-        other.personal == personal
-    OrganizationsRoute -> other is OrganizationsRoute
-    is OrganizationRoute -> other is OrganizationRoute && other.organizationId == organizationId
-    is AdminRoute -> other is AdminRoute
+    is CreateSurveyRoute -> other is CreateSurveyRoute
   }
 
 /** The [WebRoute] this entry shows, or `null` for the navigation graph's own entry. */
@@ -233,9 +227,6 @@ internal fun NavBackStackEntry.toWebRoute(): WebRoute? =
       hasRoute<SurveyDashboardRoute>() -> toRoute<SurveyDashboardRoute>()
       hasRoute<SurveyEditorRoute>() -> toRoute<SurveyEditorRoute>()
       hasRoute<CreateSurveyRoute>() -> toRoute<CreateSurveyRoute>()
-      hasRoute<OrganizationsRoute>() -> OrganizationsRoute
-      hasRoute<OrganizationRoute>() -> toRoute<OrganizationRoute>()
-      hasRoute<AdminRoute>() -> toRoute<AdminRoute>()
       else -> null
     }
   }

@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
@@ -103,29 +102,6 @@ class StagedOverlayDataStoreTest {
     assertEquals(0, primaryWriteCalls, "Expected zero writes to primary store on staged revision")
     assertEquals(4, store.read { it.submissions(earthSurveyId, includeDeleted = false).size })
     assertNull(basePrimary.read { it.survey(earthSurveyId) })
-  }
-
-  @Test
-  fun overlaysMissingSeedOrganizationAndItsSurveysWithoutMutatingPrimary() = runTest {
-    val orgId = "00000013-31cc-5c95-90ea-379f624a5c72"
-    val primarySeed =
-      fullSeed.copy(
-        organizations = fullSeed.organizations.filterNot { it.organization_id == orgId },
-        surveys = fullSeed.surveys.filterNot { it.survey?.organization_id == orgId },
-      )
-    val basePrimary = InMemoryDataStore(primarySeed)
-    val store = StagedOverlayDataStore.create(primary = basePrimary, seed = fullSeed)
-
-    assertNull(basePrimary.read { it.organization(orgId) })
-    val overlaidOrg = assertNotNull(store.read { it.organization(orgId) })
-    assertEquals("Kenya Forest Service", overlaidOrg.name)
-    assertTrue(store.read { it.organizations() }.any { it.organization_id == orgId })
-    assertTrue(store.read { it.searchOrganizations("Kenya") }.any { it.organization_id == orgId })
-    assertTrue(
-      orgId in store.read { it.organizationIdsWithMemberEmail("maya.lin@collect-one.example.org") }
-    )
-    val orgSurveys = store.read { it.surveysInOrganization(orgId) }
-    assertTrue(orgSurveys.isNotEmpty())
   }
 
   @Test

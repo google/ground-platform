@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorD
  * pulls from a user data service loaded with [UserDataSeedGenerator]'s seed.
  */
 fun LocalStoreTransaction.writeSampleData() {
-  SampleOrganizationsData.defaultOrganizations().forEach { upsertOrganization(it) }
   val surveys = SampleSurveysData.defaultSampleSurveys()
   surveys.forEach { upsertSurvey(it) }
   for (survey in surveys) {
@@ -41,11 +40,20 @@ fun LocalStoreTransaction.writeSampleData() {
       SampleSubmissionsData.standaloneSubmissionsForSurvey(surveyId),
     )
     putSubmissionGeometries(surveyId, SampleSubmissionsData.submissionGeometriesForSurvey(surveyId))
+    val customSharing =
+      when (surveyId) {
+        SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID -> SampleSurveyEditorData.kenyaSharing()
+        SampleSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
+          SampleSurveyEditorData.organizationSharing()
+        else -> null
+      }
     putSurveyConfig(
       surveyId,
       SurveyConfig(
         primaryForm = SampleSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
         formsById = forms.associate { it.id to SampleSurveysData.builtInFallbackFormForForm(it) },
+        collaborators = customSharing?.collaborators.orEmpty(),
+        ownerProfile = customSharing?.ownerProfile,
       ),
     )
   }

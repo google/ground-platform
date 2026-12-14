@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -84,7 +83,7 @@ object SurveyEditorDraftMapper {
       if (acl != null) {
         SharingSettings(
           ownerEmail = acl.owner_id.ifBlank { surveyPreview.ownerEmail },
-          ownerProfile = acl.owner_profile?.let(ProtoOrganizationMapper::cachedProfileFromProto),
+          ownerProfile = acl.owner_profile?.let(SurveyAclMapper::cachedProfileFromProto),
           policy = SurveyAclMapper.sharingPolicyFromProto(acl.sharing_policy),
           peerDataVisibility =
             SurveyAclMapper.peerDataVisibilityFromProto(acl.peer_data_visibility),
@@ -103,7 +102,6 @@ object SurveyEditorDraftMapper {
           defaultLanguage = surveyDef.default_language.ifBlank { "en" },
           supportedLanguages = surveyDef.supported_languages.ifEmpty { listOf("en") },
           surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft },
-          organizationId = surveyDef.organization_id.takeIf { it.isNotBlank() },
         ),
       datasets = mergedMapDatasets + tabularDatasets,
       sharing = sharing,

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Shield
@@ -44,9 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.domain_sharing_policy_organization
 import org.openforis.collectone.app.resources.domain_sharing_policy_restricted
 
 /** Test tag prefix for a survey card's visibility icon (`$SURVEY_VISIBILITY_ICON_TAG-<id>`). */
@@ -78,8 +75,6 @@ fun SurveyVisibilityIcon(
     when {
       survey.isPublicData -> Icons.Outlined.Public to publicDataLabel
       survey.isPrivateSubmissions -> Icons.Outlined.Shield to privateSubmissionsLabel
-      survey.sharingPolicy == SharingPolicy.ORGANIZATION ->
-        Icons.Outlined.Groups to stringResource(Res.string.domain_sharing_policy_organization)
       else -> Icons.Outlined.Lock to stringResource(Res.string.domain_sharing_policy_restricted)
     }
   val iconContent =

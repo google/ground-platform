@@ -46,7 +46,6 @@ class LayerDependencyArchitectureTest {
       "shared/web/domain",
       "shared/web/ui-common",
       "shared/web/surveys",
-      "shared/web/organization",
       "shared/web/formeditor",
       "shared/web/surveyeditor",
       "shared/web/wizard",

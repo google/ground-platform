@@ -32,13 +32,11 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.model.AuthSession
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SimulatedRole
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.navigation.AppScreen
@@ -112,7 +110,6 @@ interface OnboardingActions {
 class OnboardingViewModel(
   private val authRepository: AuthRepository,
   private val surveyRepository: SurveyRepository,
-  private val organizationRepository: OrganizationRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   private val connectivityRepository: ConnectivityRepository,
   /** Whether the first sync from the user data service has finished. */
@@ -175,25 +172,20 @@ class OnboardingViewModel(
     combine(
         authRepository.observeSession(),
         surveyRepository.observeSurveys(),
-        organizationRepository.observeOrganizations(),
         combine(hasCompletedInitialSync, connectivityRepository.observeIsOnline(), ::SyncProgress),
         combine(session, directorySearch.state, ::Pair),
-      ) { auth, surveys, organizations, syncProgress, (session, directory) ->
-        buildUiState(auth, surveys, organizations, syncProgress, session, directory)
+      ) { auth, surveys, syncProgress, (session, directory) ->
+        buildUiState(auth, surveys, syncProgress, session, directory)
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, OnboardingUiState())
 
   private fun buildUiState(
     auth: AuthSession,
     surveys: List<SurveyPreviewItem>,
-    organizations: List<Organization>,
     syncProgress: SyncProgress,
     session: Session,
     directory: SurveyDirectorySearch.State,
   ): OnboardingUiState {
-    val organizationNames = organizations.associate { it.id to it.name }
-    val userOrganization =
-      userOrganizationLine(organizations, auth.profile.email, auth.profile.organizationName)
     return OnboardingUiState(
       isSignedIn = auth.isSignedIn && !session.isAwaitingDevRole && session.devSignIn == null,
       isSigningIn = session.isSigningIn,
@@ -208,10 +200,9 @@ class OnboardingViewModel(
       isLoadingSurveys = !syncProgress.hasCompletedInitialSync && surveys.isEmpty(),
       isOnline = syncProgress.isOnline,
       surveys = surveys,
-      filteredSurveys = surveys.matchingQuery(session.searchQuery, organizationNames),
+      filteredSurveys = surveys.matchingQuery(session.searchQuery),
       downloadedSurveyCount = surveys.count { it.isDownloaded },
-      organizationNames = organizationNames,
-      userOrganization = userOrganization,
+      userOrganization = auth.profile.organizationName,
       pendingRemovalSurveyId = session.pendingRemovalSurveyId,
       devSignIn = session.devSignIn,
       directoryResults =

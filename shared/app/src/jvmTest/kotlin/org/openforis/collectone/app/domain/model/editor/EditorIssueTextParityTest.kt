@@ -164,19 +164,4 @@ class EditorIssueTextParityTest {
       runBlocking { issues.map { it.rowKey to it.message.toUiText().resolveString() } },
     )
   }
-
-  @Test
-  fun sharingIssue_matchesEnglish() {
-    val sharing =
-      SharingSettings(ownerEmail = "owner@example.com", policy = SharingPolicy.ORGANIZATION)
-    assertEquals(
-      listOf(
-        "\"Anyone in the organization\" needs an organization. Choose one in Survey details or pick another " +
-          "general access option."
-      ),
-      runBlocking {
-        SurveyAccess.issues(sharing, organizationId = null).map { it.toUiText().resolveString() }
-      },
-    )
-  }
 }

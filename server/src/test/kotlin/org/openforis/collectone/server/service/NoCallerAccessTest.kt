@@ -20,8 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -29,14 +27,9 @@ import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
-import org.openforis.collectone.proto.survey.SearchOrganizationsRequest
 import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
@@ -44,7 +37,6 @@ import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.ADMIN
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.PUBLIC
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.entityCreationMutation
 
@@ -70,7 +62,7 @@ class NoCallerAccessTest {
   }
 
   @Test
-  fun aNullCaller_isNotAnAdministrator_andHasNoRoleMembershipOrLibrary() = runTest {
+  fun aNullCaller_isNotAnAdministrator_andHasNoSurveyRole() = runTest {
     InMemoryDataStore(loadSeed(null)).read { r ->
       val access = Access(r, null)
 
@@ -78,19 +70,11 @@ class NoCallerAccessTest {
       assertFalse(access.accessCaller.isAdmin)
       assertFalse(access.accessCaller.emailVerified)
       assertEquals("", access.userId)
-      // Public sharing grants every caller a role, and the shared library is open to every caller:
-      // neither applies without a caller.
+      // Public sharing grants every caller a role; it does not apply without a caller.
       assertEquals(SurveyRole.NONE, access.surveyRole(PUBLIC))
       assertEquals(SurveyRole.NONE, access.surveyRole(KENYA))
-      val organization = assertNotNull(r.organization(KENYA_FOREST_SERVICE))
-      assertFalse(access.belongsTo(organization))
-      assertFalse(access.manages(organization))
-      assertFalse(access.isActiveMember(KENYA_FOREST_SERVICE))
-      assertNull(access.membership(organization))
-      assertEquals(emptyList(), access.viewOf(organization).members)
       assertFalse(access.isCaller("", ""))
       assertEquals(emptyList(), r.listCandidates(access, null))
-      assertEquals(emptyList(), r.organizationCandidates(access, null))
       assertFailsWith<StatusException> { access.requireSurvey(PUBLIC, SurveyRole.VIEWER) }
     }
   }
@@ -121,28 +105,6 @@ class NoCallerAccessTest {
   }
 
   @Test
-  fun organizationRpcs_refuseACallWithoutACaller() = runTest {
-    assertRefusedWithoutACaller {
-      backend.GetOrganization(GetOrganizationRequest(organization_id = KENYA_FOREST_SERVICE))
-    }
-    assertRefusedWithoutACaller { backend.ListOrganizations(ListOrganizationsRequest()) }
-    assertRefusedWithoutACaller { backend.SearchOrganizations(SearchOrganizationsRequest()) }
-    assertRefusedWithoutACaller {
-      backend.MutateOrganization(MutateOrganizationRequest(organization_id = KENYA_FOREST_SERVICE))
-    }
-    // The request's user and email name the joiner only for the development fallback caller.
-    assertRefusedWithoutACaller {
-      backend.JoinOrganization(
-        JoinOrganizationRequest(
-          organization_id = KENYA_FOREST_SERVICE,
-          user_id = "uid-nobody",
-          email = "nobody@example.org",
-        )
-      )
-    }
-  }
-
-  @Test
   fun dataRpcs_refuseACallWithoutACaller() = runTest {
     assertRefusedWithoutACaller { backend.ListEntities(ListEntitiesRequest(survey_id = PUBLIC)) }
     assertRefusedWithoutACaller {
@@ -167,7 +129,7 @@ class NoCallerAccessTest {
       Caller(userId = "uid-new", email = "new@example.org", emailVerified = true)
     )
     assertFalse(backend.isStoredAdministrator(Caller("uid-new", "new@example.org", true)))
-    assertTrue(backend.isStoredAdministrator(ADMIN))
+    assertFalse(backend.isStoredAdministrator(ADMIN))
     backend.reset()
   }
 }

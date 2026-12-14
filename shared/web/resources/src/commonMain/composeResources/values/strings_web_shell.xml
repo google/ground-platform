@@ -29,14 +29,10 @@
   <string name="web_not_saved">Not saved</string>
   <string name="web_create_survey">Create survey</string>
   <!-- Create survey dialog title; %1$s is the organization name. -->
-  <string name="web_create_survey_in_organization">Create survey in %1$s</string>
   <string name="web_survey_title_label">Survey title</string>
-  <string name="web_organization">Organization</string>
   <!-- Organization picker option for a survey that belongs to no organization. -->
-  <string name="web_no_organization_personal">None (personal survey)</string>
   <string name="web_personal_survey_access_hint">Only people you share it with can open a personal survey.</string>
   <!-- %1$s is the organization name. -->
-  <string name="web_organization_survey_access_hint">You stay the owner. Managers of %1$s can also edit this survey, manage sharing, and export data.</string>
   <string name="web_create">Create</string>
   <string name="web_cancel">Cancel</string>
   <string name="web_back">Back</string>
@@ -86,25 +82,20 @@
   <!-- Survey card chip: the signed-in user owns the survey. -->
   <string name="web_survey_access_owner">Owner</string>
   <!-- Survey card chip: the user manages the survey's organization. -->
-  <string name="web_survey_access_organization_manager">Organization manager</string>
   <!-- Survey card chip: the user is a member of the survey's organization. -->
-  <string name="web_survey_access_organization_member">Organization member</string>
   <!-- Survey card chip: the survey was shared with the user. -->
   <string name="web_survey_access_shared">Shared with you</string>
   <!-- Heading of the group of surveys that belong to no organization. -->
   <string name="web_personal_surveys">Personal surveys</string>
   <string name="web_surveys">Surveys</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
-  <string name="web_surveys_header_summary">%1$s · %2$s</string>
   <string name="web_search_surveys_placeholder">Search surveys by name, location, or organization</string>
   <string name="web_clear_search">Clear search</string>
   <string name="web_search_surveys">Search surveys</string>
   <string name="web_no_surveys_match_search">No surveys match your search.</string>
   <string name="web_no_surveys_yet">No surveys yet. Create one to get started.</string>
   <!-- Badge next to an organization heading: the signed-in user is a manager of it. -->
-  <string name="web_organization_role_you_manage">You manage</string>
   <!-- Badge next to an organization heading: the signed-in user is a member of it. -->
-  <string name="web_organization_role_member">Member</string>
   <string name="web_no_description_yet">No description yet.</string>
   <string name="web_public_data">Public data</string>
   <string name="web_private_submissions">Private submissions</string>
@@ -146,10 +137,6 @@
   <plurals name="web_survey_count">
     <item quantity="one">%1$d survey</item>
     <item quantity="other">%1$d surveys</item>
-  </plurals>
-  <plurals name="web_organization_count">
-    <item quantity="one">%1$d organization</item>
-    <item quantity="other">%1$d organizations</item>
   </plurals>
   <!-- Survey card: number of locations (map features) in the survey. -->
   <plurals name="web_survey_location_count">

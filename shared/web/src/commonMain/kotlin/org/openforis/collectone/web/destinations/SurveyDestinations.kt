@@ -28,10 +28,8 @@ import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.SurveyEditorRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.web_organization_count
 import org.openforis.collectone.web.resources.web_survey_count
 import org.openforis.collectone.web.resources.web_surveys
-import org.openforis.collectone.web.resources.web_surveys_header_summary
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
@@ -67,9 +65,7 @@ internal fun WebSurveysDestination(
     uiState = uiState,
     onOpenSurvey = { surveyId -> navigation.open(SurveyDashboardRoute(surveyId)) },
     onCreateSurvey = { request -> navigation.open(SurveyEditorRoute(web.createSurvey(request))) },
-    onOpenCreateSurveyWizard = { organizationId, personal ->
-      navigation.open(CreateSurveyRoute(organizationId = organizationId, personal = personal))
-    },
+    onOpenCreateSurveyWizard = { navigation.open(CreateSurveyRoute()) },
     isLoading = !hasCompletedInitialSync && uiState.surveys.isEmpty(),
     header = {
       WebConsoleHeader(
@@ -80,17 +76,8 @@ internal fun WebSurveysDestination(
         context = {
           WebHeaderContext(title = stringResource(Res.string.web_surveys)) {
             val surveyCount = uiState.surveys.size
-            val organizationCount = uiState.signedInUserOrganizations.size
             WebHeaderSupportingText(
-              stringResource(
-                Res.string.web_surveys_header_summary,
-                pluralStringResource(Res.plurals.web_survey_count, surveyCount, surveyCount),
-                pluralStringResource(
-                  Res.plurals.web_organization_count,
-                  organizationCount,
-                  organizationCount,
-                ),
-              )
+              pluralStringResource(Res.plurals.web_survey_count, surveyCount, surveyCount)
             )
           }
         },

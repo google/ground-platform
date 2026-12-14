@@ -43,7 +43,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.InviteLinks
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
@@ -58,10 +57,6 @@ import org.openforis.collectone.web.resources.surveyeditor_sharing_data_access
 import org.openforis.collectone.web.resources.surveyeditor_sharing_invite
 import org.openforis.collectone.web.resources.surveyeditor_sharing_joined
 import org.openforis.collectone.web.resources.surveyeditor_sharing_joined_now
-import org.openforis.collectone.web.resources.surveyeditor_sharing_manager_of
-import org.openforis.collectone.web.resources.surveyeditor_sharing_no_managers
-import org.openforis.collectone.web.resources.surveyeditor_sharing_org_managers
-import org.openforis.collectone.web.resources.surveyeditor_sharing_org_managers_hint
 import org.openforis.collectone.web.resources.surveyeditor_sharing_owner
 import org.openforis.collectone.web.resources.surveyeditor_sharing_owner_detail
 import org.openforis.collectone.web.resources.surveyeditor_sharing_pending_detail
@@ -113,7 +108,6 @@ fun SharingContent(
       SurveySharingUiState(
         surveyId = uiState.survey.surveyId,
         draft = uiState.survey.draft,
-        organizations = uiState.context.organizations,
         signedInUserEmail = uiState.context.signedInUserEmail,
         lifecycleState = uiState.survey.lifecycleState,
       ),
@@ -128,11 +122,9 @@ fun SharingContent(
   modifier: Modifier = Modifier,
 ) {
   val sharing = uiState.sharing
-  val organization = uiState.organization(uiState.details.organizationId)
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
     PeopleWithAccessCard(uiState = uiState, actions = actions)
-    if (organization != null) InheritedManagersCard(organization)
-    DataAccessCard(uiState = uiState, organization = organization, actions = actions)
+    DataAccessCard(uiState = uiState, actions = actions)
     CollectorConsentCard(
       sharing = sharing,
       isReadOnly = uiState.isReadOnly,
@@ -251,7 +243,6 @@ private fun CollaboratorAccessRow(
 @Composable
 private fun DataAccessCard(
   uiState: SurveySharingUiState,
-  organization: Organization?,
   actions: SharingActions,
 ) {
   ElevatedCard(
@@ -279,7 +270,6 @@ private fun DataAccessCard(
       }
       GeneralAccessPermissionSliders(
         sharing = uiState.sharing,
-        organization = organization,
         onUpdateSharing = actions::updateSharing,
         surveyId = uiState.surveyId,
         surveyTitle = uiState.details.title,
@@ -369,48 +359,4 @@ internal fun InviteRow(onInvite: (email: String, role: CollaboratorRole) -> Stri
       if (error == null) email = ""
     },
   )
-}
-
-/**
- * Read-only list of the people who can manage this survey because they manage [organization]. They
- * aren't on the survey's own access list, so they can't be removed here.
- */
-@Composable
-private fun InheritedManagersCard(organization: Organization) {
-  ElevatedCard(
-    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-  ) {
-    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      SectionLabel(stringResource(Res.string.surveyeditor_sharing_org_managers))
-      Text(
-        stringResource(Res.string.surveyeditor_sharing_org_managers_hint, organization.name),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      if (organization.managers.isEmpty()) {
-        Text(
-          stringResource(Res.string.surveyeditor_sharing_no_managers),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      organization.managers.forEach { manager ->
-        key(manager.email) {
-          PersonRow(
-            displayName = manager.displayName,
-            email = manager.email,
-            photoUrl = manager.profile?.photoUrl,
-            detail = stringResource(Res.string.surveyeditor_sharing_manager_of, organization.name),
-          ) {
-            Text(
-              stringResource(CollaboratorRole.SURVEY_ORGANIZER.labelRes),
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.padding(top = 10.dp, end = 12.dp),
-            )
-          }
-        }
-      }
-    }
-  }
 }

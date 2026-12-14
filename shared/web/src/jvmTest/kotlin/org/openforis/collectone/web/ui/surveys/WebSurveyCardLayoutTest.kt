@@ -30,6 +30,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -89,8 +92,8 @@ class WebSurveyCardLayoutTest {
       setContent {
         SurveyCardTestGrid {
           GridCard(minimalCard, SurveyAccessLabel.OWNER, isActive = true)
-          GridCard(closedCard, SurveyAccessLabel.ORGANIZATION_MANAGER)
-          GridCard(draftPrivateCard, SurveyAccessLabel.ORGANIZATION_MEMBER)
+          GridCard(closedCard, SurveyAccessLabel.SHARED)
+          GridCard(draftPrivateCard, SurveyAccessLabel.SHARED)
           GridCard(compactCardA, SurveyAccessLabel.OWNER)
           GridCard(compactCardB, SurveyAccessLabel.SHARED)
         }
@@ -137,8 +140,8 @@ class WebSurveyCardLayoutTest {
       setContent {
         SurveyCardTestGrid {
           GridCard(testingCard, SurveyAccessLabel.OWNER)
-          GridCard(simplePointCard, SurveyAccessLabel.ORGANIZATION_MEMBER)
-          GridCard(multiLineCard, SurveyAccessLabel.ORGANIZATION_MANAGER, isActive = true)
+          GridCard(simplePointCard, SurveyAccessLabel.SHARED)
+          GridCard(multiLineCard, SurveyAccessLabel.OWNER, isActive = true)
         }
       }
       waitForIdle()
@@ -153,7 +156,7 @@ class WebSurveyCardLayoutTest {
         titleText = "Simple Point & Land Use Survey",
         locationText = "Arusha, Tanzania",
         descriptionSubstring = "Single GPS point",
-        footerText = "Organization member",
+        footerText = "Shared with you",
       )
     }
 
@@ -187,22 +190,12 @@ class WebSurveyCardLayoutTest {
           sharingPolicy = SharingPolicy.RESTRICTED,
           peerDataVisibility = PeerDataVisibility.ALL,
         )
-      val organizationCard =
-        surveyFixture(
-          id = "card-organization",
-          title = "Organization Survey",
-          location = "Can Tho, Vietnam",
-          description = "Organization members only.",
-          sharingPolicy = SharingPolicy.ORGANIZATION,
-          peerDataVisibility = PeerDataVisibility.OWN_ONLY,
-        )
 
       setContent {
         SurveyCardTestGrid {
           GridCard(publicCard, SurveyAccessLabel.OWNER)
           GridCard(privateCard, SurveyAccessLabel.OWNER)
           GridCard(restrictedCard, SurveyAccessLabel.OWNER)
-          GridCard(organizationCard, SurveyAccessLabel.OWNER)
         }
       }
       waitForIdle()
@@ -223,14 +216,12 @@ class WebSurveyCardLayoutTest {
         "Expected visibility icon to the right of title ($publicIconBounds vs $publicTitleBounds)",
       )
 
-      // Every sharing policy shows a visibility icon with its label in a hover tooltip (including
-      // organization surveys whose peer submissions are own-only).
+      // Every sharing policy shows a visibility icon with its label in a hover tooltip.
       for ((card, tooltipText) in
         listOf(
           publicCard to "Public data",
           privateCard to "Private submissions",
           restrictedCard to "Restricted",
-          organizationCard to "Anyone in the organization",
         )) {
         val icon = onNodeWithTag("$SURVEY_VISIBILITY_ICON_TAG-${card.id}", useUnmergedTree = true)
         icon.assertIsDisplayed()
@@ -324,7 +315,7 @@ class WebSurveyCardLayoutTest {
     location: String,
     description: String,
     state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
-    sharingPolicy: SharingPolicy = SharingPolicy.ORGANIZATION,
+    sharingPolicy: SharingPolicy = SharingPolicy.RESTRICTED,
     peerDataVisibility: PeerDataVisibility = PeerDataVisibility.ALL,
   ): SurveyPreviewItem =
     baseSurvey.copy(
@@ -364,7 +355,13 @@ class WebSurveyCardLayoutTest {
     val descBounds =
       onNodeWithText(descriptionSubstring, substring = true, useUnmergedTree = true)
         .getUnclippedBoundsInRoot()
-    val footerBounds = onNodeWithText(footerText, useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val footerBounds =
+      onNode(
+          hasText(footerText) and
+            hasAnyAncestor(hasContentDescription(titleText, substring = true)),
+          useUnmergedTree = true,
+        )
+        .getUnclippedBoundsInRoot()
 
     val titleToLocation = locationBounds.top - titleBounds.bottom
     val locationToDesc = descBounds.top - locationBounds.bottom

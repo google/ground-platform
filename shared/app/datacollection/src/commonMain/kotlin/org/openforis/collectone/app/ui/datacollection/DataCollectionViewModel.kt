@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -46,7 +45,6 @@ import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.domain.repository.LocationRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SelectionState
 import org.openforis.collectone.app.domain.repository.SettingsRepository
@@ -86,7 +84,6 @@ class DataCollectionViewModel(
   private val clock: Clock = Clock.System,
   private val selectionRepository: SelectionRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  organizationRepository: OrganizationRepository? = null,
   /** Keeps the selected map feature and submission across Android process death. */
   savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel(viewModelScopeOn(dispatcher)), DataCollectionActions {
@@ -99,15 +96,13 @@ class DataCollectionViewModel(
         },
         settingsRepository.observeUserSettings(),
         authRepository.observeSession(),
-        organizationRepository?.observeOrganizations() ?: flowOf(emptyList()),
-      ) { surveys, (activeId, content), settings, auth, orgs ->
+      ) { surveys, (activeId, content), settings, auth ->
         DataCollectionData(
           surveys = surveys,
           activeSurveyId = activeId,
           content = content,
           unitSystem = settings.measurementUnits,
           profile = auth.profile,
-          organizations = orgs,
         )
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DataCollectionData())

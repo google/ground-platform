@@ -40,7 +40,7 @@ class SurveyEditorRepositoryTest {
   private fun draft(surveyId: String): SurveyEditorDraft = runNow { repository.getDraft(surveyId) }
 
   @Test
-  fun workingCopy_keepsUnsavedTitleDescriptionAndOrganization() {
+  fun workingCopy_keepsUnsavedTitleAndDescription() {
     val surveyId = "00000032-8d62-5717-8074-f4917e0cd76d"
     val saved = draft(surveyId)
     val edited =
@@ -49,17 +49,15 @@ class SurveyEditorRepositoryTest {
           saved.details.copy(
             title = "Renamed, not saved yet",
             description = "Unsaved description",
-            organizationId = "unsaved-organization",
           )
       )
     runNow { repository.autosaveDraft(surveyId, edited) }
 
-    // Edits to only the title, description, and organization are still a working copy, and it
-    // shows them rather than the survey list's (saved) ones.
+    // Edits to only the title and description are still a working copy, and it shows them rather
+    // than the survey list's (saved) ones.
     val workingCopy = assertNotNull(runNow { repository.getWorkingCopyDraft(surveyId) })
     assertEquals("Renamed, not saved yet", workingCopy.details.title)
     assertEquals("Unsaved description", workingCopy.details.description)
-    assertEquals("unsaved-organization", workingCopy.details.organizationId)
     assertEquals(workingCopy, runNow { repository.observeWorkingCopyDraft(surveyId).first() })
     assertEquals(saved.details.title, draft(surveyId).details.title)
   }
@@ -110,14 +108,12 @@ class SurveyEditorRepositoryTest {
       SurveyAccess.canManage(
         email = "field.lead@example.org",
         sharing = derived.sharing,
-        organization = null,
       )
     )
     assertTrue(
       SurveyAccess.canManage(
         email = "admin@example.org",
         sharing = derived.sharing,
-        organization = null,
         isPlatformAdmin = true,
       )
     )

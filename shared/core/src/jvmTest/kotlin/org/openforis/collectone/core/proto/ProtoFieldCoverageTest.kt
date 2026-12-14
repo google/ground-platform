@@ -19,14 +19,12 @@ import kotlin.test.fail
 import org.openforis.collectone.core.forms.serialization.ProtoJsonSerializer
 import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyAclMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 
@@ -87,12 +85,6 @@ class ProtoFieldCoverageTest {
     }
 
   @Test
-  fun organizationUpsert_setsEveryField() =
-    assertRoundTrips(Organization::class.java, SERVER_STAMPED) {
-      OrganizationMutations.merge(Organization(), it)
-    }
-
-  @Test
   fun entityUpsert_setsEveryField() =
     assertRoundTrips(EntityRecord::class.java, SERVER_STAMPED + SERVER_DERIVED + SUPERSEDED) {
       DataMutations.mergeEntity(EntityRecord(), it)
@@ -111,14 +103,6 @@ class ProtoFieldCoverageTest {
   @Test
   fun surveyAclDelete_clearsEveryClearableField() =
     assertClears(SurveyAcl::class.java, NOT_CLEARED_BY_DELETE, SurveyAclMutations::applyAclDelete)
-
-  @Test
-  fun organizationDelete_clearsEveryClearableField() =
-    assertClears(
-      Organization::class.java,
-      NOT_CLEARED_BY_DELETE,
-      OrganizationMutations::applyDelete,
-    )
 
   @Test
   fun entityDelete_clearsEveryClearableField() =
@@ -222,8 +206,6 @@ class ProtoFieldCoverageTest {
       setOf(
         "EntityRecord.commit_timestamp",
         "EntityRecord.revision",
-        "Organization.commit_timestamp",
-        "Organization.version",
         "SubmissionRecord.commit_timestamp",
         "SubmissionRecord.revision",
         "SubmissionRecord.server_updated_at",
@@ -248,7 +230,6 @@ class ProtoFieldCoverageTest {
         "EntityRecord.dataset_id",
         "EntityRecord.entity_id",
         "EntityRecord.survey_id",
-        "Organization.organization_id",
         "SubmissionRecord.form_id",
         "SubmissionRecord.submission_id",
         "SubmissionRecord.survey_id",
@@ -263,7 +244,6 @@ class ProtoFieldCoverageTest {
      */
     val NESTED_DELETE_MASKS =
       setOf(
-        "Organization.members",
         "SubmissionRecord.record",
         "SurveyAcl.entries",
         "SurveyDef.entity_datasets",

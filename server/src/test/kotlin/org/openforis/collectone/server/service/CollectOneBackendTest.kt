@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.SurveyArea
@@ -38,8 +37,7 @@ import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY_TITLE
 /**
  * Behavior of [CollectOneBackend] itself on [ServiceTestSeed]: resetting to the seed, refusing sync
  * tokens from another data epoch, and backfilling the seed's survey areas. The RPCs it delegates
- * are covered by the per-service tests ([SurveyServiceImplTest], [OrganizationServiceImplTest],
- * [LibraryServiceImplTest], [DataServiceImplTest]).
+ * are covered by the per-service tests ([SurveyServiceImplTest], [DataServiceImplTest]).
  */
 open class CollectOneBackendTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
@@ -79,12 +77,12 @@ open class CollectOneBackendTest {
 
   @Test
   fun syncTokenFromBeforeReset_failsWithFailedPrecondition() = devTest {
-    val token = backend.ListOrganizations(ListOrganizationsRequest()).next_sync_token
+    val token = backend.ListEntities(ListEntitiesRequest(survey_id = SURVEY)).next_sync_token
     backend.reset()
 
     val error =
       assertFailsWith<StatusException> {
-        backend.ListOrganizations(ListOrganizationsRequest(sync_token = token))
+        backend.ListEntities(ListEntitiesRequest(survey_id = SURVEY, sync_token = token))
       }
 
     assertEquals(Status.Code.FAILED_PRECONDITION, error.status.code)

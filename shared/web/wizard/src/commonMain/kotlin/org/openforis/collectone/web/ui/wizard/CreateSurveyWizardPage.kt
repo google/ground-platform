@@ -57,7 +57,6 @@ import org.openforis.collectone.web.resources.wizard_working_copy_prompt_body
 import org.openforis.collectone.web.resources.wizard_working_copy_prompt_title
 import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.common.WebHeaderContext
-import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
@@ -118,9 +117,7 @@ fun CreateSurveyWizardPage(
       {
         WebHeaderContext(
           title = uiState.overview.title.ifBlank { stringResource(Res.string.wizard_create_survey) }
-        ) {
-          uiState.overview.selectedOrganization?.let { org -> WebHeaderSupportingText(org.name) }
-        }
+        )
       },
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

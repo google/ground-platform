@@ -143,8 +143,7 @@ constructor(
   /** What the running server is and how it is configured, one line per topic, for the log. */
   fun startupSummary(): List<String> =
     listOf(
-      "Collect One server listening on port $port (${inputs.seed.surveys.size} surveys, " +
-        "${inputs.seed.organizations.size} organizations)",
+      "Collect One server listening on port $port (${inputs.seed.surveys.size} surveys)",
       "Spanner: ${database.description}",
       "RPC parallelism: ${config.rpcParallelism}",
       "Auth: ${config.authMode}; debug UI: ${enabledText(config.debugUiEnabled)}; debug reset: " +

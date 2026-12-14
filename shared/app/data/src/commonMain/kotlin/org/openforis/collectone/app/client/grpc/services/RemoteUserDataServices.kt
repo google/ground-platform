@@ -24,7 +24,6 @@ import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 fun remoteUserDataGrpcClient(transport: GrpcWebTransport): CollectOneGrpcClient =
   CollectOneGrpcClient(
     surveyService = RemoteSurveyService(transport),
-    organizationService = RemoteOrganizationService(transport),
     dataService = RemoteDataService(transport),
     syncService = RemoteSyncService(transport),
     clientVersionService = RemoteClientVersionService(transport),

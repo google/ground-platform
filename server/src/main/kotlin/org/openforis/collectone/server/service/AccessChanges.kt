@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
@@ -49,7 +48,7 @@ internal class AccessChanges {
   }
 }
 
-/** Sets [userId] on unbound ACL entries and organization invites addressed to [email]. */
+/** Sets [userId] on unbound ACL entries addressed to [email]. */
 internal fun CollectOneStoreWriter.bindInvites(
   userId: String,
   email: String,
@@ -57,9 +56,6 @@ internal fun CollectOneStoreWriter.bindInvites(
 ) {
   for (surveyId in surveyIdsWithAclEmail(email)) {
     bindSurveyAclInvites(surveyId, userId, email, access)
-  }
-  for (organizationId in organizationIdsWithMemberEmail(email)) {
-    bindOrganizationMemberInvites(organizationId, userId, email, access)
   }
 }
 
@@ -79,21 +75,6 @@ private fun CollectOneStoreWriter.bindSurveyAclInvites(
       if (isUnboundInvite(it.email, it.user_id, email)) it.copy(user_id = userId) else it
     }
   putAclWithRecordVersion(surveyId, acl.copy(entries = entries), access)
-}
-
-private fun CollectOneStoreWriter.bindOrganizationMemberInvites(
-  organizationId: String,
-  userId: String,
-  email: String,
-  access: AccessChanges,
-) {
-  val org = organization(organizationId) ?: return
-  if (org.members.none { isUnboundInvite(it.email, it.user_id, email) }) return
-  val members =
-    org.members.map {
-      if (isUnboundInvite(it.email, it.user_id, email)) it.copy(user_id = userId) else it
-    }
-  putOrganizationTracked(org.copy(members = members, version = org.version + 1L), access)
 }
 
 /**
@@ -127,32 +108,9 @@ internal fun CollectOneStoreReader.verifiedUserByEmail(email: String): UserAccou
     ?.let { e -> usersByEmail(e).filter { it.emailVerified }.singleOrNull() }
 
 /**
- * Writes [updated], binding invites for known verified users and recording membership changes in
- * [access]. Returns the written organization.
+ * Writes [updated], binding invites for known verified users and recording ACL changes in [access].
+ * Returns the written ACL.
  */
-internal fun CollectOneStoreWriter.putOrganizationTracked(
-  updated: Organization,
-  access: AccessChanges,
-): Organization {
-  val bound =
-    updated.copy(
-      members =
-        updated.members.map { m ->
-          if (m.user_id.isBlank())
-            verifiedUserByEmail(m.email)?.let { m.copy(user_id = it.userId) } ?: m
-          else m
-        }
-    )
-  val before = organization(updated.organization_id)?.members.orEmpty()
-  access.record(
-    before.map { Triple(it.user_id, it.email, it.role to it.status) },
-    bound.members.map { Triple(it.user_id, it.email, it.role to it.status) },
-  )
-  putOrganization(bound)
-  return bound
-}
-
-/** Like [putOrganizationTracked], for a survey's ACL entries. */
 internal fun CollectOneStoreWriter.putAclTracked(
   updated: SurveyAcl,
   access: AccessChanges,

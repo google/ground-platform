@@ -21,11 +21,9 @@ import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyState
@@ -133,49 +131,6 @@ object RecordFolds {
               submission_id = submissionId,
               form_id = sm.form_id.ifBlank { upsert?.form_id.orEmpty().ifBlank { from.form_id } },
               revision = current?.revision ?: base?.revision ?: 0L,
-              commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
-            )
-        if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId
-        next
-      }
-      else -> current
-    }
-  }
-
-  /** The organization after [pending] (deleted: `null`). */
-  fun organization(
-    base: Organization?,
-    organizationId: String,
-    pending: List<PendingMutation>,
-  ): Folded<Organization> {
-    var current = base?.takeUnless { it.is_deleted }
-    val noOps = mutableSetOf<String>()
-    for (m in pending.filter { it.applies() }) {
-      val om = (m.payload as? MutationPayload.Organization)?.mutation ?: continue
-      current = applyOrganizationMutation(base, current, organizationId, m, om, noOps)
-    }
-    return Folded(current?.takeUnless { it.is_deleted }, noOps)
-  }
-
-  private fun applyOrganizationMutation(
-    base: Organization?,
-    current: Organization?,
-    organizationId: String,
-    mutation: PendingMutation,
-    om: org.openforis.collectone.proto.survey.OrganizationMutation,
-    noOps: MutableSet<String>,
-  ): Organization? {
-    val delete = om.delete
-    val upsert = om.upsert
-    return when {
-      upsert?.is_deleted == true -> null
-      delete != null || upsert != null -> {
-        val from = current ?: Organization(organization_id = organizationId)
-        val next =
-          OrganizationMutations.apply(from, delete, upsert)
-            .copy(
-              organization_id = organizationId,
-              version = current?.version ?: base?.version ?: 0L,
               commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
             )
         if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId

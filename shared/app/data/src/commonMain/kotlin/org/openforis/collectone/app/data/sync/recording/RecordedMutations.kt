@@ -18,51 +18,20 @@ package org.openforis.collectone.app.data.sync.recording
 import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.data.sync.diff.MutationDiffs
-import org.openforis.collectone.app.data.sync.diff.OrganizationMutationDiffs
 import org.openforis.collectone.app.data.sync.diff.SurveyMutationDiffs
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 
 // Turns what a RecordingTransaction changed (its snapshots from before the writes against the store
 // now) into outbox mutations.
-
-internal fun RecordingTransaction.recordOrganization(
-  recorder: OutboxRecorder,
-  id: String,
-  before: OrganizationProto?,
-) {
-  val after = raw.organization(id)?.let { ProtoOrganizationMapper.organizationToProto(it) }
-  val target = MutationTarget.Organization(id)
-  val key = Rebaser.organizationKey(id)
-  val base = raw.organizationBase(id)?.version ?: 0L
-  fun record(m: OrganizationMutation) =
-    recorder.record(raw, target, key, MutationPayload.Organization(m), baseRevision = base)
-  when {
-    before == null && after == null -> Unit
-    before == null -> record(OrganizationMutation(upsert = after))
-    after == null -> record(OrganizationMutation(upsert = OrganizationProto(is_deleted = true)))
-    else -> {
-      val diff = OrganizationMutationDiffs.organization(before, after)
-      if (diff.requiresUpsert) {
-        record(OrganizationMutation(upsert = after))
-      } else {
-        diff.mutations.forEach(::record)
-      }
-    }
-  }
-}
 
 internal fun RecordingTransaction.recordSurvey(
   recorder: OutboxRecorder,

@@ -179,10 +179,6 @@ class SpannerDataStore(
           .build()
     )
     val mutations = mutableListOf<Mutation>()
-    for (org in seed.organizations) {
-      mutations += organizationRow(org, org.commit_timestamp)
-      org.members.forEach { mutations += memberRow(org.organization_id, it, org.commit_timestamp) }
-    }
     for (surveySeed in seed.surveys) {
       val survey = surveySeed.survey ?: continue
       mutations += surveyRow(survey, survey.commit_timestamp, surveySeed.acl)
@@ -199,21 +195,6 @@ class SpannerDataStore(
       surveySeed.submissions.forEach { mutations += submissionRow(it, it.commit_timestamp) }
     }
     mutations.chunked(SEED_BATCH_SIZE).forEach { client.write(it) }
-  }
-
-  /**
-   * Inserts any sample organizations from [seed] that have never been stored in Spanner without
-   * touching existing organizations.
-   */
-  suspend fun syncMissingOrganizationsFromSeed() {
-    val missingOrgs = read { reader ->
-      seed.organizations.filter { org ->
-        org.organization_id.isNotBlank() && reader.organization(org.organization_id) == null
-      }
-    }
-    for (org in missingOrgs) {
-      write { writer -> writer.putOrganization(org) }
-    }
   }
 
   /**

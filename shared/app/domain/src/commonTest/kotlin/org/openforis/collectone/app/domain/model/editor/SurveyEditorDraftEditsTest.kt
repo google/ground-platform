@@ -135,24 +135,8 @@ class SurveyEditorDraftEditsTest {
   }
 
   @Test
-  fun withOrganization_removingTheOrganization_restrictsASurveySharedWithIt() {
-    val shared = draft.copy(sharing = draft.sharing.copy(policy = SharingPolicy.ORGANIZATION))
-
-    val moved = shared.withOrganization("another-organization")
-    val removed = shared.withOrganization(" ")
-    val restrictedAlready = draft.withOrganization(null)
-
-    assertEquals("another-organization", moved.details.organizationId)
-    assertEquals(SharingPolicy.ORGANIZATION, moved.sharing.policy)
-    assertNull(removed.details.organizationId)
-    assertEquals(SharingPolicy.RESTRICTED, removed.sharing.policy)
-    assertNull(restrictedAlready.details.organizationId)
-    assertEquals(draft.sharing, restrictedAlready.sharing)
-  }
-
-  @Test
   fun hasSameContentAs_ignoresTheKeyCounter() {
     assertTrue(draft.hasSameContentAs(draft.copy(nextKeyId = draft.nextKeyId + 5)))
-    assertTrue(!draft.hasSameContentAs(draft.withOrganization("another-organization")))
+    assertTrue(!draft.hasSameContentAs(draft.copy(details = draft.details.copy(title = "Other"))))
   }
 }

@@ -49,7 +49,6 @@ import org.openforis.collectone.app.data.sync.SyncCoordinator
 import org.openforis.collectone.app.data.sync.UserDataSynchronizer
 import org.openforis.collectone.app.domain.model.BackendOperationError
 import org.openforis.collectone.app.domain.model.MutationLogItem
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
@@ -65,7 +64,6 @@ import org.openforis.collectone.app.domain.repository.InviteRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.MediaCacheInfo
 import org.openforis.collectone.app.domain.repository.MutationRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
@@ -80,7 +78,6 @@ import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmis
  */
 data class AppData(
   val surveys: List<SurveyPreviewItem> = emptyList(),
-  val organizations: List<Organization> = emptyList(),
   val activeSurveyId: String = "",
   val content: SurveyContent = SurveyContent(),
   /** The Survey editor's draft of the active survey (stored, or derived from [content]). */
@@ -143,7 +140,6 @@ class AppDataHolder(
   val surveyRepository: SurveyRepository = koin.get()
   val mutationRepository: MutationRepository = koin.get()
   val settingsRepository: SettingsRepository = koin.get()
-  val organizationRepository: OrganizationRepository = koin.get()
   val locationRepository: LocationRepository = koin.get()
   val authRepository: AuthRepository = koin.get()
   val clientVersionRepository: ClientVersionRepository = koin.get()
@@ -232,7 +228,6 @@ class AppDataHolder(
           surveyRepository.observeSurveyStats(),
           surveyRepository.observeSurveyConfigs(),
           mutationRepository.observeMutations(),
-          organizationRepository.observeOrganizations(),
           ::DeviceData,
         ),
         combine(
@@ -243,7 +238,6 @@ class AppDataHolder(
       ) { surveys, (activeId, content, draft), device, (settings, media) ->
         AppData(
           surveys = surveys,
-          organizations = device.organizations,
           activeSurveyId = activeId,
           content = content,
           editorDraft = draft,
@@ -279,7 +273,6 @@ private data class DeviceData(
   val stats: Map<String, SurveyStats>,
   val configs: Map<String, SurveyConfig>,
   val mutations: List<MutationLogItem>,
-  val organizations: List<Organization>,
 )
 
 /**

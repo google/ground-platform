@@ -19,7 +19,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.isActive
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -39,7 +38,6 @@ class SurveyEditorScopeOwnershipTest {
       SurveyEditorViewModels.create(
         surveyRepository = surveyRepository,
         surveyEditorRepository = surveyEditorRepository,
-        organizationRepository = OrganizationRepositoryImpl(store),
         authRepository = AuthRepositoryImpl(),
         draftEditing = draftEditing,
         coroutineScope = sharedScope,

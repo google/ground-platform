@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Groups
@@ -26,27 +25,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.ui.controls.Surface
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.web_organization_role_member
-import org.openforis.collectone.web.resources.web_organization_role_you_manage
-import org.openforis.collectone.web.ui.common.people.OrganizationAvatar
 
 internal val SurveyCardSpacing = 16.dp
 
@@ -55,7 +41,6 @@ internal val SurveyCardSpacing = 16.dp
 internal fun SurveySection(
   section: SurveyListSection,
   userEmail: String,
-  organizations: List<Organization>,
   activeSurveyId: String,
   onOpenSurvey: (String) -> Unit,
   traversalIndex: Float = 0f,
@@ -72,7 +57,7 @@ internal fun SurveySection(
       },
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    SectionHeading(section = section, userEmail = userEmail)
+    SectionHeading(section = section)
     FlowRow(
       horizontalArrangement = Arrangement.spacedBy(SurveyCardSpacing),
       verticalArrangement = Arrangement.spacedBy(SurveyCardSpacing),
@@ -80,7 +65,7 @@ internal fun SurveySection(
       section.surveys.forEachIndexed { index, survey ->
         WebSurveyCard(
           survey = survey,
-          access = WebSurveysList.accessLabel(survey, organizations, userEmail),
+          access = WebSurveysList.accessLabel(survey, userEmail),
           isActive = survey.id == activeSurveyId,
           onClick = { onOpenSurvey(survey.id) },
           modifier = Modifier.fillMaxRowHeight(),
@@ -91,7 +76,6 @@ internal fun SurveySection(
         CreateSurveyCard(
           onClick = onCreateSurvey,
           modifier = Modifier.fillMaxRowHeight(),
-          organizationName = section.organization?.name,
           traversalIndex = (section.surveys.size + 1).toFloat(),
         )
       }
@@ -100,8 +84,7 @@ internal fun SurveySection(
 }
 
 @Composable
-private fun SectionHeading(section: SurveyListSection, userEmail: String) {
-  val organization = section.organization
+private fun SectionHeading(section: SurveyListSection) {
   Row(
     modifier =
       Modifier.semantics(mergeDescendants = true) {
@@ -111,42 +94,17 @@ private fun SectionHeading(section: SurveyListSection, userEmail: String) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    if (organization != null) {
-      OrganizationAvatar(name = organization.name, logoUrl = organization.logoUrl, size = 28.dp)
-    } else {
-      Icon(
-        imageVector = Icons.Outlined.Groups,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(28.dp),
-      )
-    }
+    Icon(
+      imageVector = Icons.Outlined.Groups,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(28.dp),
+    )
     Text(
       text = section.title,
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.SemiBold,
     )
-    organization?.roleOf(userEmail)?.let { role ->
-      Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      ) {
-        Text(
-          text =
-            stringResource(
-              if (role == OrganizationRole.MANAGER) Res.string.web_organization_role_you_manage
-              else Res.string.web_organization_role_member
-            ),
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSecondaryContainer,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          softWrap = false,
-          modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-        )
-      }
-    }
     Text(
       text = "${section.surveys.size}",
       style = MaterialTheme.typography.labelMedium,

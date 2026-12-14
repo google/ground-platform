@@ -84,9 +84,7 @@
   <!-- Accessibility label of the close button in the account menu. -->
   <string name="app_close_account_menu">Fermer le menu du compte</string>
   <!-- Account menu item. -->
-  <string name="app_manage_organizations">Gérer les organisations</string>
   <!-- Account menu item. -->
-  <string name="app_admin_panel">Panneau d’administration</string>
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">À propos</string>
   <!-- Product name on the About screen. Product name: do not translate. -->

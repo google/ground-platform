@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">Setilaiti</string>
   <string name="domain_offline_imagery_type_terrain">Ardhi</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">Mwanachama</string>
-  <string name="domain_organization_role_member_description">Ameorodheshwa kama mshirika, anaweza kuona tafiti za shirika na kuunda mpya.</string>
-  <string name="domain_organization_role_manager">Msimamizi</string>
-  <string name="domain_organization_role_manager_description">Anaweza kuhariri shirika, kusimamia wanachama na kusimamia tafiti zake zote.</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">Amealikwa</string>
-  <string name="domain_membership_status_requested">Ameomba kujiunga</string>
-  <string name="domain_membership_status_active">Mwanachama</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">Wakala wa serikali</string>
-  <string name="domain_organization_type_cooperative">Chama cha ushirika</string>
-  <string name="domain_organization_type_iplc_organization">Shirika la Watu wa Asili au jamii ya wenyeji</string>
-  <string name="domain_organization_type_ngo">Shirika lisilo la kiserikali</string>
-  <string name="domain_organization_type_company">Kampuni</string>
-  <string name="domain_organization_type_research">Taasisi ya utafiti</string>
-  <string name="domain_organization_type_other">Nyingine</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">Inasubiri</string>
   <string name="domain_upload_status_filter_in_progress">Inaendelea</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">Imezuiliwa</string>
   <string name="domain_sharing_policy_restricted_description">Ni watu walioongezwa hapo juu pekee wanaoweza kufungua utafiti huu.</string>
-  <string name="domain_sharing_policy_organization">Mtu yeyote katika shirika</string>
-  <string name="domain_sharing_policy_organization_description">Wanachama wa shirika la utafiti wanaweza kukusanya data. Wasimamizi wanaweza pia kuhariri utafiti.</string>
   <string name="domain_sharing_policy_anyone_with_link">Kiungo au msimbo wa QR unahitajika</string>
   <string name="domain_sharing_policy_anyone_with_link_description">Watumiaji wanahitaji kiungo au msimbo wa QR ili kufikia utafiti huu na kukusanya data.</string>
   <string name="domain_sharing_policy_public">Umeorodheshwa kwenye saraka</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">"%1$s" inakosa %2$s.</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">"%1$s": %2$s lazima iwe %3$s.</string>
-  <string name="domain_issue_sharing_organization_missing">"%1$s" inahitaji shirika. Chagua moja katika Maelezo ya utafiti au chagua chaguo jingine la ufikiaji wa jumla.</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="one">"%1$s" inahitaji angalau kiwianishi %2$d.</item>

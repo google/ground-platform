@@ -20,7 +20,6 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
@@ -124,16 +123,6 @@ interface SurveyDetailsActions {
 
   /** Sets or clears the survey area and boundaries. */
   fun setSurveyArea(area: SurveyArea?)
-
-  /**
-   * Moves the survey into [organizationId], or makes it a personal survey when `null`. Clearing the
-   * organization while general access is [SharingPolicy.ORGANIZATION] falls back to
-   * [SharingPolicy.RESTRICTED] and sets [SurveyEditorUiState.organizationNotice], since nobody
-   * could use that policy.
-   */
-  fun setOrganization(organizationId: String?)
-
-  fun dismissOrganizationNotice()
 }
 
 /** Who can open the survey: general access and the collaborators on its access list. */

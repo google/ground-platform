@@ -48,7 +48,6 @@ import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
 import org.openforis.collectone.web.ui.formeditor.saveto.StatusBadgeChip
-import org.openforis.collectone.web.ui.organization
 import org.openforis.collectone.web.ui.surveyEditor
 
 /**
@@ -192,22 +191,6 @@ class ThemeScreenshotTest {
         },
       ),
       WebScene(
-        id = "13_web_organizations",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          state to MemoryBrowserHistory(initialPath = "/organizations")
-        },
-      ),
-      WebScene(
-        id = "14_web_organization_detail",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          val orgId = state.organization.uiState.value.organizations.first().id
-          state.organization.openOrganization(orgId)
-          state to MemoryBrowserHistory(initialPath = "/organizations/$orgId")
-        },
-      ),
-      WebScene(
         id = "17_web_about",
         prepare = { dark ->
           val state = makeState(dark, signedIn = true)
@@ -258,7 +241,6 @@ class ThemeScreenshotTest {
                   userInitials = "AL",
                   organization = "Forest Service",
                   onSignOut = {},
-                  onOpenOrganizations = {},
                 )
                 listOf(
                     EditorStatusBadge.SURVEYED,

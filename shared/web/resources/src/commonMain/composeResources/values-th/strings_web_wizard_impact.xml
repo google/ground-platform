@@ -73,10 +73,7 @@
   <string name="wizard_description_label">คำอธิบาย (ไม่บังคับ)</string>
   <string name="wizard_description_placeholder">อธิบายเป้าหมายและคำแนะนำสำหรับผู้เก็บข้อมูล</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">องค์กร</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">ไม่มี (แบบสำรวจส่วนตัว)</string>
-  <string name="wizard_organization_supporting">การดำเนินแบบสำรวจภายใต้องค์กรจะปลดล็อกชุดวัตถุประสงค์ แนวคิดในพจนานุกรม เทมเพลตแบบฟอร์ม และภาพแผนที่ฐานที่กำหนดเองซึ่งองค์กรแชร์ไว้</string>
   <string name="wizard_start_method_title">คุณต้องการเริ่มต้นอย่างไร</string>
   <string name="wizard_start_from_scratch">สร้างแบบสำรวจใหม่</string>
   <string name="wizard_start_from_scratch_description">กำหนดค่าชั้นข้อมูลแผนที่และแบบฟอร์มทีละขั้นตอนหรือจากชุดวัตถุประสงค์</string>

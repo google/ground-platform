@@ -145,10 +145,6 @@ private fun SurveyEditorHeaderContext(
       color = MaterialTheme.colorScheme.primary,
     )
     WebHeaderSupportingText("·")
-    uiState.organization(uiState.details.organizationId)?.let { organization ->
-      WebHeaderSupportingText(organization.name)
-      WebHeaderSupportingText("·")
-    }
     SurveyEditorStatusText(uiState = uiState, issueCount = issueCount, hasChanges = hasChanges)
   }
 }

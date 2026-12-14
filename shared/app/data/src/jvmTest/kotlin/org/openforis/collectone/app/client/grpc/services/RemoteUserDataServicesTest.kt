@@ -37,7 +37,6 @@ import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.proto.userdata.ClientVersionServiceServer
@@ -67,7 +66,6 @@ class RemoteUserDataServicesTest {
     val services =
       listOf(
         SurveyServiceServer::class.java to client.surveyService,
-        OrganizationServiceServer::class.java to client.organizationService,
         DataServiceServer::class.java to client.dataService,
         ClientVersionServiceServer::class.java to requireNotNull(client.clientVersionService),
       )
@@ -83,7 +81,7 @@ class RemoteUserDataServicesTest {
         rpcCount++
       }
     }
-    assertEquals(25, rpcCount)
+    assertEquals(20, rpcCount)
   }
 
   @Test

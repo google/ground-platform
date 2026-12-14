@@ -25,8 +25,6 @@ class WebRouteGuardTest {
       surveyIds = setOf("survey-1", "survey-2"),
       activeSurveyId = "survey-1",
       canManageActiveSurvey = true,
-      isPlatformAdmin = false,
-      canOpenOrganization = mapOf("org-listed" to true, "org-unlisted" to false),
     )
 
   private fun decide(
@@ -76,41 +74,8 @@ class WebRouteGuardTest {
   }
 
   @Test
-  fun theAdminPanel_isOnlyForPlatformAdministrators() {
-    assertEquals(RouteDecision.Show, decide(AdminRoute(), synced.copy(isPlatformAdmin = true)))
-    assertEquals(
-      RouteDecision.Wait,
-      decide(AdminRoute(), synced.copy(hasCompletedInitialSync = false)),
-    )
-    assertEquals(RouteDecision.Redirect(SurveysRoute, unavailable), decide(AdminRoute()))
-  }
-
-  @Test
-  fun organizationPages_ofListedOrJoinedOrganizationsShow_andOthersGoToTheOrganizationsList() {
-    assertEquals(RouteDecision.Show, decide(OrganizationRoute("org-listed")))
-    assertEquals(
-      RouteDecision.Redirect(OrganizationsRoute, unavailable),
-      decide(OrganizationRoute("org-unlisted")),
-    )
-  }
-
-  @Test
-  fun anUnknownOrganization_waitsForTheInitialSync_thenGoesToTheSurveysList() {
-    assertEquals(
-      RouteDecision.Wait,
-      decide(OrganizationRoute("org-9"), synced.copy(hasCompletedInitialSync = false)),
-    )
-    assertEquals(
-      RouteDecision.Redirect(SurveysRoute, unavailable),
-      decide(OrganizationRoute("org-9")),
-    )
-    // A page that showed explains itself that its organization is gone.
-    assertEquals(RouteDecision.Show, decide(OrganizationRoute("org-9"), hasBeenShown = true))
-  }
-
-  @Test
   fun pagesWithoutAccessRules_alwaysShow() {
-    for (route in listOf(SurveysRoute, OrganizationsRoute, CreateSurveyRoute())) {
+    for (route in listOf(SurveysRoute, CreateSurveyRoute())) {
       assertEquals(RouteDecision.Show, decide(route, synced.copy(hasCompletedInitialSync = false)))
     }
   }

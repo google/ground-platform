@@ -23,16 +23,15 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -48,15 +47,12 @@ import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModels
 
 class CreateSurveyWizardViewModelUnitTest {
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-
   private class Fixture(
     val store: LocalStore = seededStore(),
     val outbox: OutboxSyncRepository? = null,
   ) {
     val surveys = SurveyRepositoryImpl(store)
     val editorRepo = SurveyEditorRepositoryImpl(store)
-    val organizations = OrganizationRepositoryImpl(store)
     val auth = AuthRepositoryImpl()
     val createSurvey =
       CreateSurveyUseCase(
@@ -73,7 +69,6 @@ class CreateSurveyWizardViewModelUnitTest {
       SurveyEditorViewModels.create(
         surveyRepository = surveys,
         surveyEditorRepository = editorRepo,
-        organizationRepository = organizations,
         authRepository = auth,
         draftEditing = draftEditing,
       )
@@ -81,7 +76,6 @@ class CreateSurveyWizardViewModelUnitTest {
       CreateSurveyWizardViewModel.create(
         surveyRepository = surveys,
         surveyEditorRepository = editorRepo,
-        organizationRepository = organizations,
         authRepository = auth,
         createSurveyUseCase = createSurvey,
         draftEditing = draftEditing,
@@ -100,7 +94,7 @@ class CreateSurveyWizardViewModelUnitTest {
   fun startWizard_navigatesStepsValidatesInputsAndCompletesWizard() {
     val f = Fixture()
     val wizard = f.wizard
-    wizard.startWizard(kfs)
+    wizard.startWizard()
 
     assertEquals(CreateSurveyWizardStep.OVERVIEW, wizard.uiState.value.progress.currentStep)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
@@ -111,7 +105,6 @@ class CreateSurveyWizardViewModelUnitTest {
 
     wizard.updateTitle("Mau Forest Inventory")
     wizard.updateDescription("Annual inventory")
-    wizard.selectOrganization(kfs)
     assertFalse(wizard.uiState.value.overview.isTitleInvalid)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
@@ -149,7 +142,7 @@ class CreateSurveyWizardViewModelUnitTest {
   fun startMethods_coverCopyExistingAndImport() {
     val f = Fixture()
     val wizard = f.wizard
-    wizard.startWizard(kfs)
+    wizard.startWizard()
     wizard.updateTitle("Imported Survey")
 
     wizard.selectStartMethod(WizardStartMethod.COPY_EXISTING)
@@ -176,9 +169,9 @@ class CreateSurveyWizardViewModelUnitTest {
     val store = seededStore()
     val f = Fixture(store)
     val wizard = f.wizard
-    wizard.startWizard(kfs)
+    wizard.startWizard()
     assertEquals(
-      SharingPolicy.ORGANIZATION,
+      SharingPolicy.RESTRICTED,
       f.surveyEditor.uiState.value.survey.draft.sharing.policy,
     )
 
@@ -187,15 +180,16 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.openInSurveyEditor()
     assertIs<CreateSurveyWizardEvent.OpenSurveyEditor>(f.events.last())
 
-    wizard.startWizard(kfs)
+    wizard.startWizard()
     val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.cancelWizard()
     assertIs<CreateSurveyWizardEvent.Cancelled>(f.events.last())
     assertTrue(runDirect { f.surveys.getSurveys() }.none { it.id == workingId })
 
     runDirect {
-      val orphan =
-        f.surveys.getSurveys().first { it.ownerEmail == SampleOrganizationsData.SIGNED_IN_EMAIL }
+      val ownerEmail = f.auth.observeSession().first().profile.email
+      val orphan = f.surveys.getSurveys().first()
+      f.surveys.updateSurvey(orphan.id) { it.copy(ownerEmail = ownerEmail) }
       f.surveys.setSurveyState(orphan.id, SurveyLifecycleState.DRAFT, null)
       val saved = f.editorRepo.getDraft(orphan.id)
       val withoutForms = saved.copy(forms = emptyList())
@@ -205,13 +199,13 @@ class CreateSurveyWizardViewModelUnitTest {
         withoutForms.copy(details = withoutForms.details.copy(description = "Unsaved progress")),
       )
       // A titled draft with unsaved edits wasn't left behind by the wizard: no prompt.
-      wizard.startWizard(kfs)
+      wizard.startWizard()
       assertFalse(wizard.uiState.value.progress.isPromptingUnsavedDraft)
       wizard.cancelWizard()
 
       // The wizard's own surveys keep the default title until it finishes.
       f.surveys.updateSurvey(orphan.id) { it.copy(title = CreateSurveyUseCase.DEFAULT_TITLE) }
-      wizard.startWizard(kfs)
+      wizard.startWizard()
       assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
       assertEquals(orphan.id, wizard.uiState.value.progress.workingSurveyId)
       wizard.continueUnsavedDraft()
@@ -242,7 +236,7 @@ class CreateSurveyWizardViewModelUnitTest {
     val outbox = FakeOutbox(saveError = DomainError.Validation)
     val f = Fixture(outbox = outbox)
     val wizard = f.wizard
-    wizard.startWizard(kfs)
+    wizard.startWizard()
     val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Sampled Survey")
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
@@ -277,7 +271,7 @@ class CreateSurveyWizardViewModelUnitTest {
   fun copyExistingStart_copiesTheSourceSurveysStructureOnce_whenLeavingTheOverview() {
     val f = Fixture()
     val wizard = f.wizard
-    wizard.startWizard(kfs)
+    wizard.startWizard()
     wizard.updateTitle("Copied survey")
     wizard.selectStartMethod(WizardStartMethod.COPY_EXISTING)
     val sourceId = assertNotNull(wizard.uiState.value.overview.copySourceSurveyId)

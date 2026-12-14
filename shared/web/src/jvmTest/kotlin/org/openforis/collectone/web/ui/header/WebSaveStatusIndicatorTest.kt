@@ -24,7 +24,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.client.offline.UnavailableOfflineRegionClient
 import org.openforis.collectone.app.data.datasource.local.store.SampleDeviceStorage
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
@@ -32,23 +31,19 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.di.AppDataHolder
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.web.WebConsoleApp
-import org.openforis.collectone.web.navigation.AdminRoute
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
-import org.openforis.collectone.web.navigation.OrganizationRoute
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.WebUrls
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.WebHeaderContext
-import org.openforis.collectone.web.ui.organization
 
 /**
- * The header's save status indicator on the survey map page ([WebTopToolbar]) and on the admin and
- * organization pages ([WebAppHeader]): "Saving…" only while saving, "Not saved" while edits wait to
- * retry, "Saved" briefly after a save finishes without failing, and nothing while idle.
+ * The header's save status indicator on the survey map page ([WebTopToolbar]) and generic console
+ * header ([WebAppHeader]): "Saving…" only while saving, "Not saved" while edits wait to retry,
+ * "Saved" briefly after a save finishes without failing, and nothing while idle.
  */
 @OptIn(ExperimentalTestApi::class)
 class WebSaveStatusIndicatorTest {
@@ -56,10 +51,6 @@ class WebSaveStatusIndicatorTest {
     override fun openSurveys() = Unit
 
     override fun updateLanguage(languageCode: String) = Unit
-
-    override fun openOrganizations() = Unit
-
-    override fun openAdminPanel() = Unit
   }
 
   /** The survey map page's toolbar showing [saveStatus]. */
@@ -87,14 +78,14 @@ class WebSaveStatusIndicatorTest {
     )
   }
 
-  /** The admin panel's header showing [saveStatus]. */
+  /** A generic [WebAppHeader] showing [saveStatus]. */
   @Composable
-  private fun AdminHeader(saveStatus: SaveStatus) {
+  private fun AppHeader(saveStatus: SaveStatus) {
     WebAppHeader(
-      uiState = WebAppHeaderUiState(saveStatus = saveStatus, isPlatformAdmin = true),
+      uiState = WebAppHeaderUiState(saveStatus = saveStatus),
       headerActions = NoHeaderActions,
       onSignOut = {},
-      context = { WebHeaderContext(title = "Platform administration") },
+      context = { WebHeaderContext(title = "Surveys") },
     )
   }
 
@@ -170,9 +161,9 @@ class WebSaveStatusIndicatorTest {
     }
 
   @Test
-  fun adminHeader_showsIdleSavingErrorAndCompletion() =
+  fun appHeader_showsIdleSavingErrorAndCompletion() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
-      checkSaveStatusTransitions { AdminHeader(it) }
+      checkSaveStatusTransitions { AppHeader(it) }
     }
 
   /** A web app state with the sample user signed in. */
@@ -196,30 +187,6 @@ class WebSaveStatusIndicatorTest {
 
       showConsole(state, WebUrls.pathOf(SurveyDashboardRoute(surveyId)))
 
-      assertShowsNoSaveStatus()
-    }
-
-  @Test
-  fun organizationPage_withNothingToSave_showsNoSaveStatus() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = signedInState()
-      val organizations = state.organization.uiState.value.organizations
-      assertTrue(organizations.isNotEmpty(), "the sample user belongs to an organization")
-
-      showConsole(state, WebUrls.pathOf(OrganizationRoute(organizations.first().id)))
-
-      assertShowsNoSaveStatus()
-    }
-
-  @Test
-  fun adminPage_withNothingToSave_showsNoSaveStatus() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = signedInState()
-      assertTrue(state.organization.uiState.value.isPlatformAdmin)
-
-      showConsole(state, WebUrls.pathOf(AdminRoute()))
-
-      assertEquals(Organization.ALL_USERS_ID, state.organization.uiState.value.openOrganizationId)
       assertShowsNoSaveStatus()
     }
 
@@ -262,25 +229,6 @@ class WebSaveStatusIndicatorTest {
       try {
         showConsole(state, WebUrls.pathOf(SurveyDashboardRoute(surveyId)))
 
-        assertShowsNoSaveStatus()
-        val outbox = runDirect { state.dataHolder.localStore.transaction { outbox() } }
-        assertEquals(emptyList(), outbox)
-      } finally {
-        state.close()
-        state.dataHolder.koin.close()
-      }
-    }
-
-  @Test
-  fun adminPage_withStoredWorkingCopyOnActiveSurvey_doesNotAutosaveOrShowSaving() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val (state, _) = connectedStateWithStoredWorkingCopy()
-      try {
-        assertTrue(state.organization.uiState.value.isPlatformAdmin)
-
-        showConsole(state, WebUrls.pathOf(AdminRoute()))
-
-        assertEquals(Organization.ALL_USERS_ID, state.organization.uiState.value.openOrganizationId)
         assertShowsNoSaveStatus()
         val outbox = runDirect { state.dataHolder.localStore.transaction { outbox() } }
         assertEquals(emptyList(), outbox)

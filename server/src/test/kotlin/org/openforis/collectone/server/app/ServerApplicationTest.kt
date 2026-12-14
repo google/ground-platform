@@ -144,7 +144,7 @@ class ServerApplicationTest {
 
     assertEquals(
       "Collect One server listening on port ${application.port} " +
-        "(${inputs.seed.surveys.size} surveys, ${inputs.seed.organizations.size} organizations)",
+        "(${inputs.seed.surveys.size} surveys)",
       summary.first(),
     )
     assertTrue("Spanner: in memory" in summary)

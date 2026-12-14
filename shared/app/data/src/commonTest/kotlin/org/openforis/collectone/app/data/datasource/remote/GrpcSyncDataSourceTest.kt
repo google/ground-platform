@@ -13,11 +13,6 @@
  */
 package org.openforis.collectone.app.data.datasource.remote
 
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.resume
-import kotlin.coroutines.startCoroutine
-import kotlin.coroutines.suspendCoroutine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -38,11 +33,9 @@ import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.data.DataMutation
-import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
-import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.SurveyServiceServer
@@ -194,7 +187,6 @@ class GrpcSyncDataSourceTest {
     val request = service.syncChangesRequests.single()
     val scopes = request.cursors.map { it.scope!! }
     val surveyIds = store.transaction { surveys().map { it.id } }
-    assertEquals(1, scopes.count { it.organizations != null })
     assertEquals(1, scopes.count { it.survey_overviews != null })
     assertEquals(surveyIds.toSet(), scopes.mapNotNull { it.survey_entities }.toSet())
     assertEquals(surveyIds.toSet(), scopes.mapNotNull { it.survey_submissions }.toSet())
@@ -216,7 +208,6 @@ class GrpcSyncDataSourceTest {
     val client =
       CollectOneGrpcClient(
         surveyService = countingSurveyService,
-        organizationService = service,
         dataService = service,
         syncService = service,
       )
@@ -249,7 +240,6 @@ class GrpcSyncDataSourceTest {
     val client =
       CollectOneGrpcClient(
         surveyService = service,
-        organizationService = service,
         dataService = service,
         syncService = unimplemented,
       )
@@ -262,48 +252,5 @@ class GrpcSyncDataSourceTest {
     assertEquals(1, syncChangesCalls)
     assertTrue(service.listRequests.filterIsInstance<ListEntitiesRequest>().isNotEmpty())
     store.transaction { assertTrue(entityCount(kenyaId) > 0) }
-  }
-
-  @Test
-  fun seed_storesOrganizations_beforeSurveyDataArrives() {
-    val pendingEntityCalls = mutableListOf<Continuation<Unit>>()
-    val slowDataService =
-      object : DataServiceServer by service {
-        override suspend fun ListEntities(request: ListEntitiesRequest): ListEntitiesResponse {
-          suspendCoroutine<Unit> { pendingEntityCalls += it }
-          return service.ListEntities(request)
-        }
-      }
-    val client =
-      CollectOneGrpcClient(
-        surveyService = service,
-        organizationService = service,
-        dataService = slowDataService,
-        syncService = service,
-      )
-    var seeded: Result<Unit>? = null
-    suspend {
-        GrpcSyncDataSource(client)
-          .pullInitialSync(
-            store = store,
-            defaultActiveSurveyId = kenyaId,
-            initialSyncVersion = InitialSyncLoader.INITIAL_SYNC_VERSION,
-          )
-      }
-      .startCoroutine(Continuation(EmptyCoroutineContext) { seeded = it })
-
-    // Entities are still loading, but organizations are already stored.
-    assertTrue(pendingEntityCalls.isNotEmpty())
-    assertNull(seeded)
-    runDirect {
-      store.transaction {
-        assertTrue(organizations().isNotEmpty())
-        assertTrue(surveys().isEmpty())
-      }
-    }
-
-    while (pendingEntityCalls.isNotEmpty()) pendingEntityCalls.removeAt(0).resume(Unit)
-    assertNotNull(seeded).getOrThrow()
-    runDirect { store.transaction { assertTrue(entityCount(kenyaId) > 0) } }
   }
 }

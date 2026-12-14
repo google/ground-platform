@@ -64,7 +64,7 @@ class SurveyEditorMutationTest {
     val after =
       before.copy(
         details = before.details.copy(title = "After"),
-        sharing = before.sharing.copy(policy = SharingPolicy.ORGANIZATION),
+        sharing = before.sharing.copy(policy = SharingPolicy.ANYONE_WITH_LINK),
         forms = listOf(updatedForm2, form3),
         datasets = listOf(updatedDs2, ds3),
         nextKeyId = 15,

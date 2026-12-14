@@ -26,12 +26,9 @@ import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
-import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.MessageKey
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
-import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -70,9 +67,6 @@ class DomainMessageTextTest {
         MeasurementUnitSystem.entries,
         LocationLockState.entries,
         BasemapType.entries,
-        OrganizationRole.entries,
-        MembershipStatus.entries,
-        OrganizationType.entries,
         UploadStatusFilter.entries,
         MutationSyncState.entries,
         MutationOperationKind.entries,

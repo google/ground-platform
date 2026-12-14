@@ -217,7 +217,6 @@ suspend fun spannerStore(
       return InMemoryDataStore(seed)
     }
   } else if (syncSeedMutations) {
-    store.syncMissingOrganizationsFromSeed()
     store.syncMissingSurveysFromSeed()
   }
   return if (syncSeedMutations) {

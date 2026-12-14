@@ -78,7 +78,7 @@ class SyncCoordinatorTest {
           )
           .also { sent += request }
     }
-  private val client = CollectOneGrpcClient(seed, seed, dataService)
+  private val client = CollectOneGrpcClient(seed, dataService)
   private val connectivity = ConnectivityRepository(initialIsOnline = false)
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
   private val coordinator =
@@ -144,7 +144,7 @@ class SyncCoordinatorTest {
           return dataService.MutateData(request)
         }
       }
-    val failingClient = CollectOneGrpcClient(seed, seed, failingDataService)
+    val failingClient = CollectOneGrpcClient(seed, failingDataService)
     return SyncCoordinator(
       store = store,
       syncDataSource = GrpcSyncDataSource(failingClient),
@@ -283,7 +283,7 @@ class SyncCoordinatorTest {
         override suspend fun ListSubmissions(request: ListSubmissionsRequest) =
           seed.ListSubmissions(request).also { listSubmissionsCalls++ }
       }
-    val trackingClient = CollectOneGrpcClient(trackingSurveyService, seed, trackingDataService)
+    val trackingClient = CollectOneGrpcClient(trackingSurveyService, trackingDataService)
     val mobileDataSource = GrpcSyncDataSource(trackingClient, downloadedSurveysOnly = true)
     val mobileCoordinator =
       SyncCoordinator(
@@ -355,7 +355,6 @@ class SyncCoordinatorTest {
   private val trackingDataSource =
     GrpcSyncDataSource(
       CollectOneGrpcClient(
-        seed,
         seed,
         object : DataServiceServer by seed {
           override suspend fun ListEntities(request: ListEntitiesRequest) =

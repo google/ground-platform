@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">Satellite</string>
   <string name="domain_offline_imagery_type_terrain">Relief</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">Membre</string>
-  <string name="domain_organization_role_member_description">Affilié à l’organisation, peut voir ses enquêtes et en créer de nouvelles.</string>
-  <string name="domain_organization_role_manager">Gestionnaire</string>
-  <string name="domain_organization_role_manager_description">Peut modifier l’organisation, gérer ses membres et gérer toutes ses enquêtes.</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">Invité</string>
-  <string name="domain_membership_status_requested">Demande d’adhésion envoyée</string>
-  <string name="domain_membership_status_active">Membre</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">Organisme public</string>
-  <string name="domain_organization_type_cooperative">Coopérative</string>
-  <string name="domain_organization_type_iplc_organization">Organisation de peuples autochtones ou de communautés locales</string>
-  <string name="domain_organization_type_ngo">ONG</string>
-  <string name="domain_organization_type_company">Entreprise</string>
-  <string name="domain_organization_type_research">Institution de recherche</string>
-  <string name="domain_organization_type_other">Autre</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">En attente</string>
   <string name="domain_upload_status_filter_in_progress">En cours</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">Restreint</string>
   <string name="domain_sharing_policy_restricted_description">Seules les personnes ajoutées ci-dessus peuvent ouvrir cette enquête.</string>
-  <string name="domain_sharing_policy_organization">Toute personne de l’organisation</string>
-  <string name="domain_sharing_policy_organization_description">Les membres de l’organisation de l’enquête peuvent collecter des données. Les gestionnaires peuvent aussi modifier l’enquête.</string>
   <string name="domain_sharing_policy_anyone_with_link">Lien ou code QR requis</string>
   <string name="domain_sharing_policy_anyone_with_link_description">Les utilisateurs ont besoin d’un lien ou d’un code QR pour accéder à cette enquête et collecter des données.</string>
   <string name="domain_sharing_policy_public">Répertoriée dans l’annuaire</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">« %1$s » : valeur manquante pour %2$s.</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">« %1$s » : %2$s doit être de type %3$s.</string>
-  <string name="domain_issue_sharing_organization_missing">« %1$s » nécessite une organisation. Choisissez-en une dans Détails de l’enquête ou sélectionnez une autre option d’accès général.</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="one">« %1$s » nécessite au moins %2$d coordonnée.</item>

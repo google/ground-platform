@@ -31,7 +31,6 @@ val dashboardModule: Module = module {
   viewModel {
     DashboardSurveysViewModel(
       surveyRepository = get(),
-      organizationRepository = get(),
       authRepository = get(),
       createSurveyUseCase = get(),
     )

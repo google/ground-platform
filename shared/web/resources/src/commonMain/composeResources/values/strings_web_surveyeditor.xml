@@ -165,15 +165,9 @@
   <string name="surveyeditor_details_people">People</string>
   <string name="surveyeditor_details_survey_status">Survey status</string>
   <!-- Section title and dropdown label for the survey's organization. -->
-  <string name="surveyeditor_details_organization">Organization</string>
   <!-- Organization dropdown option for a survey that doesn't belong to an organization. -->
-  <string name="surveyeditor_details_organization_none">None (personal survey)</string>
-  <string name="surveyeditor_details_organization_hint">Optionally run this survey on behalf of an organization you belong to. You stay the owner. Managers of the organization can also edit the survey, manage sharing, and export data, and its members can find the survey in their list.</string>
   <!-- Selected organization that couldn't be found. %1$s is its ID. -->
-  <string name="surveyeditor_details_organization_unknown">Unknown organization (%1$s)</string>
-  <string name="surveyeditor_details_organization_missing">This organization no longer exists. Choose another one or make the survey personal.</string>
   <!-- Screen reader label of the button that dismisses a notice. -->
-  <string name="surveyeditor_details_dismiss">Dismiss</string>
   <!-- Part of the cost summary, e.g. "3 forms · 12 questions · …". -->
   <!-- Part of the cost summary. %1$d is the number of questions. -->
   <!-- Part of the cost summary. %1$d is the number of predefined entities. -->

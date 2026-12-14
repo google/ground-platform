@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
@@ -63,11 +62,8 @@ import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_anyone
-import org.openforis.collectone.web.resources.surveyeditor_access_anyone_in_organization
 import org.openforis.collectone.web.resources.surveyeditor_access_collect_hint_anyone
 import org.openforis.collectone.web.resources.surveyeditor_access_collect_hint_invited
-import org.openforis.collectone.web.resources.surveyeditor_access_collect_hint_organization
-import org.openforis.collectone.web.resources.surveyeditor_access_collect_hint_organization_unset
 import org.openforis.collectone.web.resources.surveyeditor_access_contributors_and_organizers
 import org.openforis.collectone.web.resources.surveyeditor_access_invited_people
 import org.openforis.collectone.web.resources.surveyeditor_access_public_hint
@@ -78,8 +74,6 @@ import org.openforis.collectone.web.resources.surveyeditor_access_unlisted_optio
 import org.openforis.collectone.web.resources.surveyeditor_access_view_hint_anyone
 import org.openforis.collectone.web.resources.surveyeditor_access_view_hint_contributors
 import org.openforis.collectone.web.resources.surveyeditor_access_view_hint_invited
-import org.openforis.collectone.web.resources.surveyeditor_access_view_hint_organization
-import org.openforis.collectone.web.resources.surveyeditor_access_view_hint_organization_unset
 import org.openforis.collectone.web.resources.surveyeditor_access_who_can_collect
 import org.openforis.collectone.web.resources.surveyeditor_access_who_can_find
 import org.openforis.collectone.web.resources.surveyeditor_access_who_can_view
@@ -88,7 +82,6 @@ import org.openforis.collectone.web.ui.common.DropdownSelector
 private enum class AccessAudienceStop(val label: StringResource) {
   CONTRIBUTORS_AND_ORGANIZERS(Res.string.surveyeditor_access_contributors_and_organizers),
   INVITED_PEOPLE(Res.string.surveyeditor_access_invited_people),
-  ANYONE_IN_ORGANIZATION(Res.string.surveyeditor_access_anyone_in_organization),
   ANYONE(Res.string.surveyeditor_access_anyone),
 }
 
@@ -102,22 +95,14 @@ private val PermissionLabelWidth = 176.dp
 @Composable
 internal fun GeneralAccessPermissionSliders(
   sharing: SharingSettings,
-  organization: Organization?,
   onUpdateSharing: ((SharingSettings) -> SharingSettings) -> Unit,
   surveyId: String = "",
   surveyTitle: String = "",
   enabled: Boolean = true,
 ) {
-  val visibleStops =
-    remember(organization != null) {
-      if (organization != null) {
-        AccessAudienceStop.entries
-      } else {
-        AccessAudienceStop.entries.filterNot { it == AccessAudienceStop.ANYONE_IN_ORGANIZATION }
-      }
-    }
-  val collectStop = resolveCollectStop(sharing.policy, hasOrganization = organization != null)
-  val viewStop = resolveViewStop(sharing, hasOrganization = organization != null)
+  val visibleStops = AccessAudienceStop.entries
+  val collectStop = resolveCollectStop(sharing.policy)
+  val viewStop = resolveViewStop(sharing)
 
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     AudienceColumnHeaders(visibleStops)
@@ -125,7 +110,7 @@ internal fun GeneralAccessPermissionSliders(
       title = stringResource(Res.string.surveyeditor_access_who_can_view),
       selectedStop = viewStop,
       stops = visibleStops,
-      hint = viewAccessHint(viewStop, organization),
+      hint = viewAccessHint(viewStop),
       enabled = enabled,
       onSelectStop = { target -> onUpdateSharing { applyViewStop(it, target) } },
     )
@@ -133,7 +118,7 @@ internal fun GeneralAccessPermissionSliders(
       title = stringResource(Res.string.surveyeditor_access_who_can_collect),
       selectedStop = collectStop,
       stops = visibleStops,
-      hint = collectAccessHint(collectStop, organization),
+      hint = collectAccessHint(collectStop),
       enabled = enabled,
       onSelectStop = { rawTarget -> onUpdateSharing { applyCollectStop(it, rawTarget) } },
     )
@@ -149,27 +134,18 @@ internal fun GeneralAccessPermissionSliders(
   }
 }
 
-private fun resolveCollectStop(
-  policy: SharingPolicy,
-  hasOrganization: Boolean,
-): AccessAudienceStop =
+private fun resolveCollectStop(policy: SharingPolicy): AccessAudienceStop =
   when (policy) {
     SharingPolicy.RESTRICTED -> AccessAudienceStop.INVITED_PEOPLE
-    SharingPolicy.ORGANIZATION ->
-      if (hasOrganization) AccessAudienceStop.ANYONE_IN_ORGANIZATION
-      else AccessAudienceStop.INVITED_PEOPLE
     SharingPolicy.ANYONE_WITH_LINK,
     SharingPolicy.PUBLIC -> AccessAudienceStop.ANYONE
   }
 
-private fun resolveViewStop(
-  sharing: SharingSettings,
-  hasOrganization: Boolean,
-): AccessAudienceStop =
+private fun resolveViewStop(sharing: SharingSettings): AccessAudienceStop =
   if (sharing.peerDataVisibility == PeerDataVisibility.OWN_ONLY) {
     AccessAudienceStop.CONTRIBUTORS_AND_ORGANIZERS
   } else {
-    resolveCollectStop(sharing.effectiveViewPolicy, hasOrganization)
+    resolveCollectStop(sharing.effectiveViewPolicy)
   }
 
 private fun applyViewStop(
@@ -185,11 +161,6 @@ private fun applyViewStop(
     AccessAudienceStop.INVITED_PEOPLE ->
       current.copy(
         viewPolicy = SharingPolicy.RESTRICTED,
-        peerDataVisibility = PeerDataVisibility.ALL,
-      )
-    AccessAudienceStop.ANYONE_IN_ORGANIZATION ->
-      current.copy(
-        viewPolicy = SharingPolicy.ORGANIZATION,
         peerDataVisibility = PeerDataVisibility.ALL,
       )
     AccessAudienceStop.ANYONE ->
@@ -213,7 +184,6 @@ private fun applyCollectStop(
   return when (target) {
     AccessAudienceStop.CONTRIBUTORS_AND_ORGANIZERS,
     AccessAudienceStop.INVITED_PEOPLE -> current.copy(policy = SharingPolicy.RESTRICTED)
-    AccessAudienceStop.ANYONE_IN_ORGANIZATION -> current.copy(policy = SharingPolicy.ORGANIZATION)
     AccessAudienceStop.ANYONE -> {
       val wasOpenToAnyone = current.policy.isOpenToAnyone
       current.copy(
@@ -227,33 +197,21 @@ private fun applyCollectStop(
 }
 
 @Composable
-private fun viewAccessHint(stop: AccessAudienceStop, organization: Organization?): String =
+private fun viewAccessHint(stop: AccessAudienceStop): String =
   when (stop) {
     AccessAudienceStop.CONTRIBUTORS_AND_ORGANIZERS ->
       stringResource(Res.string.surveyeditor_access_view_hint_contributors)
     AccessAudienceStop.INVITED_PEOPLE ->
       stringResource(Res.string.surveyeditor_access_view_hint_invited)
-    AccessAudienceStop.ANYONE_IN_ORGANIZATION ->
-      if (organization != null) {
-        stringResource(Res.string.surveyeditor_access_view_hint_organization, organization.name)
-      } else {
-        stringResource(Res.string.surveyeditor_access_view_hint_organization_unset)
-      }
     AccessAudienceStop.ANYONE -> stringResource(Res.string.surveyeditor_access_view_hint_anyone)
   }
 
 @Composable
-private fun collectAccessHint(stop: AccessAudienceStop, organization: Organization?): String =
+private fun collectAccessHint(stop: AccessAudienceStop): String =
   when (stop) {
     AccessAudienceStop.CONTRIBUTORS_AND_ORGANIZERS,
     AccessAudienceStop.INVITED_PEOPLE ->
       stringResource(Res.string.surveyeditor_access_collect_hint_invited)
-    AccessAudienceStop.ANYONE_IN_ORGANIZATION ->
-      if (organization != null) {
-        stringResource(Res.string.surveyeditor_access_collect_hint_organization, organization.name)
-      } else {
-        stringResource(Res.string.surveyeditor_access_collect_hint_organization_unset)
-      }
     AccessAudienceStop.ANYONE -> stringResource(Res.string.surveyeditor_access_collect_hint_anyone)
   }
 

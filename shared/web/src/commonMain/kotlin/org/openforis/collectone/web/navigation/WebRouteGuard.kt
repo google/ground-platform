@@ -23,12 +23,6 @@ data class WebRouteAccess(
   val activeSurveyId: String,
   /** Whether the signed-in user may open the Survey editor of the active survey. */
   val canManageActiveSurvey: Boolean,
-  val isPlatformAdmin: Boolean,
-  /**
-   * Every known organization by ID: whether the signed-in user may open its page (it's listed, or
-   * they are a member).
-   */
-  val canOpenOrganization: Map<String, Boolean>,
 )
 
 /** Whether a page shows, waits for data, or sends the user elsewhere. */
@@ -46,8 +40,6 @@ sealed interface RouteDecision {
  * Decides whether the signed-in user can see a page they opened, by link or from another page:
  * - A survey page whose survey they can't see goes to the surveys list, and the Survey editor of a
  *   survey they can't manage goes to its dashboard.
- * - The admin panel is only for platform administrators.
- * - An unlisted organization's page is only for its members; others go to the organizations list.
  *
  * Missing data counts as missing only once the initial sync finished. A page that already showed
  * redirects silently when its data goes away (a survey was deleted, say); a link that never showed
@@ -68,26 +60,7 @@ object WebRouteGuard {
             RouteDecision.Redirect(SurveyDashboardRoute(route.surveyId), notice = null)
           }
         }
-      is AdminRoute ->
-        when {
-          access.isPlatformAdmin -> RouteDecision.Show
-          !access.hasCompletedInitialSync -> RouteDecision.Wait
-          else -> RouteDecision.Redirect(SurveysRoute, notice)
-        }
-      is OrganizationRoute ->
-        when (access.canOpenOrganization[route.organizationId]) {
-          true -> RouteDecision.Show
-          false -> RouteDecision.Redirect(OrganizationsRoute, notice)
-          null ->
-            when {
-              !access.hasCompletedInitialSync -> RouteDecision.Wait
-              // The page explains that its organization is gone.
-              hasBeenShown -> RouteDecision.Show
-              else -> RouteDecision.Redirect(SurveysRoute, notice)
-            }
-        }
       SurveysRoute,
-      OrganizationsRoute,
       is CreateSurveyRoute -> RouteDecision.Show
     }
   }

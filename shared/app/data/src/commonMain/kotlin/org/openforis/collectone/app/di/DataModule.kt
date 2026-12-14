@@ -63,7 +63,6 @@ import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OfflineMapRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OutboxSyncRepositoryImpl
 import org.openforis.collectone.app.data.repository.ProfileImageLoaderImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
@@ -94,7 +93,6 @@ import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.ProfileImageLoader
 import org.openforis.collectone.app.domain.repository.SelectionRepository
@@ -288,7 +286,6 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
   }
   single<MutationRepository> { MutationRepositoryImpl(get(), trackOutbox = config.runsSyncEngine) }
   single<SettingsRepository> { SettingsRepositoryImpl(get()) }
-  single<OrganizationRepository> { OrganizationRepositoryImpl(get(EditStore)) }
   single<AuthRepository> {
     val grpcClient = getOrNull<CollectOneGrpcClient>()
     AuthRepositoryImpl(

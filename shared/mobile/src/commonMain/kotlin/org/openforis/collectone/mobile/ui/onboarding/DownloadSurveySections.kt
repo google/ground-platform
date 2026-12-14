@@ -29,25 +29,10 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
  */
 internal fun downloadSurveySections(
   surveys: List<SurveyPreviewItem>,
-  organizationNames: Map<String, String>,
   publicSectionTitle: String,
 ): List<Pair<String, List<SurveyPreviewItem>>> {
-  val organizationSections =
-    surveys
-      .mapNotNull { survey -> organizationNames[survey.organizationId]?.let { it to survey } }
-      .groupBy({ it.first }, { it.second })
-      .entries
-      .sortedBy { it.key.lowercase() }
-      .map { it.key to it.value.sortedBy { survey -> survey.isClosed } }
-  val publicSurveys =
-    surveys
-      .filter { organizationNames[it.organizationId] == null }
-      .sortedBy { survey -> survey.isClosed }
-  return if (publicSurveys.isNotEmpty()) {
-    organizationSections + (publicSectionTitle to publicSurveys)
-  } else {
-    organizationSections
-  }
+  val sorted = surveys.sortedBy { survey -> survey.isClosed }
+  return if (sorted.isNotEmpty()) listOf(publicSectionTitle to sorted) else emptyList()
 }
 
 /**

@@ -144,15 +144,13 @@ object BackendStaticSurveysData {
           isDownloaded = false,
           thumbnailTheme = MapThumbnailTheme.PEATLAND,
           entityCount = 204,
-          sharingPolicy = SharingPolicy.ORGANIZATION,
+          sharingPolicy = SharingPolicy.RESTRICTED,
           peerDataVisibility = PeerDataVisibility.ALL,
         ),
       ))
       .map { survey ->
-        val orgId = BackendStaticOrganizationsData.organizationIdForSurvey(survey.id)
         survey.copy(
-          ownerEmail = BackendStaticOrganizationsData.ownerEmailForSurvey(survey.id),
-          organizationId = orgId,
+          ownerEmail = ownerEmailForSurvey(survey.id),
           thumbnail =
             SurveyThumbnailGenerator.fromRuntime(
               surveyArea = survey.surveyArea,
@@ -161,6 +159,17 @@ object BackendStaticSurveysData {
             ),
         )
       }
+
+  /** Email of the sample signed-in user. */
+  const val SIGNED_IN_EMAIL = "maya.lin@collect-one.example.org"
+
+  /** Owner of each sample survey. */
+  fun ownerEmailForSurvey(surveyId: String): String =
+    when (surveyId) {
+      "00000033-6b50-51cd-ac94-baea2ea06d65" -> "organizer@example.org"
+      "00000035-caf4-571e-b907-f506f92666ab" -> "linh.tran@example.org"
+      else -> SIGNED_IN_EMAIL
+    }
 
   /** Maps a [WorkbenchExampleForm] to its canonical Example Survey ID. */
   fun surveyIdForExampleForm(example: WorkbenchExampleForm): String =

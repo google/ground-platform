@@ -20,10 +20,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.InviteLinks
-import org.openforis.collectone.app.domain.model.MembershipStatus
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationMember
-import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
@@ -34,24 +30,9 @@ import org.openforis.collectone.app.domain.model.editor.surveyUrl
 
 class SurveyAccessTest {
   private val owner = "owner@example.org"
-  private val manager = "manager@example.org"
-  private val member = "member@example.org"
-  private val requester = "requester@example.org"
   private val collector = "collector@example.org"
   private val invitee = "invitee@example.org"
   private val stranger = "stranger@example.org"
-
-  private val organization =
-    Organization(
-      id = "org",
-      name = "Org",
-      members =
-        listOf(
-          OrganizationMember(manager, OrganizationRole.MANAGER),
-          OrganizationMember(member, OrganizationRole.MEMBER),
-          OrganizationMember(requester, OrganizationRole.MEMBER, MembershipStatus.REQUESTED),
-        ),
-    )
 
   private val sharing =
     SharingSettings(
@@ -67,7 +48,7 @@ class SurveyAccessTest {
   fun owner_isAlwaysOrganizer_evenInAnotherCase() {
     assertEquals(
       CollaboratorRole.SURVEY_ORGANIZER,
-      SurveyAccess.roleOf("Owner@Example.org", sharing, organization = null),
+      SurveyAccess.roleOf("Owner@Example.org", sharing),
     )
   }
 
@@ -75,9 +56,9 @@ class SurveyAccessTest {
   fun acceptedCollaborators_getTheirRole_pendingOnesDoNot() {
     assertEquals(
       CollaboratorRole.DATA_COLLECTOR,
-      SurveyAccess.roleOf(collector, sharing, organization = null),
+      SurveyAccess.roleOf(collector, sharing),
     )
-    assertNull(SurveyAccess.roleOf(invitee, sharing, organization = null))
+    assertNull(SurveyAccess.roleOf(invitee, sharing))
   }
 
   @Test
@@ -90,38 +71,16 @@ class SurveyAccessTest {
           sharing.collaborators +
             Collaborator(organizer, CollaboratorRole.SURVEY_ORGANIZER, InvitationStatus.ACCEPTED)
       )
-    assertTrue(SurveyAccess.canManage(owner, personalSharing, organization = null))
-    assertTrue(SurveyAccess.canManage(organizer, personalSharing, organization = null))
-    assertFalse(SurveyAccess.canManage(admin, personalSharing, organization = null))
+    assertTrue(SurveyAccess.canManage(owner, personalSharing))
+    assertTrue(SurveyAccess.canManage(organizer, personalSharing))
+    assertFalse(SurveyAccess.canManage(admin, personalSharing))
     assertTrue(
       SurveyAccess.canManage(
         admin,
         personalSharing,
-        organization = null,
         isPlatformAdmin = true,
       )
     )
-  }
-
-  @Test
-  fun organizationManagers_inheritOrganizer_membersDoNot_whenRestricted() {
-    assertEquals(
-      CollaboratorRole.SURVEY_ORGANIZER,
-      SurveyAccess.roleOf(manager, sharing, organization),
-    )
-    assertNull(SurveyAccess.roleOf(member, sharing, organization))
-    assertTrue(SurveyAccess.canManage(manager, sharing, organization))
-    assertFalse(SurveyAccess.canManage(member, sharing, organization))
-  }
-
-  @Test
-  fun organizationPolicy_letsActiveMembersCollect_butNotPendingRequestsOrStrangers() {
-    val shared = sharing.copy(policy = SharingPolicy.ORGANIZATION)
-    assertEquals(CollaboratorRole.DATA_COLLECTOR, SurveyAccess.roleOf(member, shared, organization))
-    assertNull(SurveyAccess.roleOf(requester, shared, organization))
-    assertNull(SurveyAccess.roleOf(stranger, shared, organization))
-    // Without an organization the policy grants nothing.
-    assertNull(SurveyAccess.roleOf(member, shared, organization = null))
   }
 
   @Test
@@ -129,20 +88,10 @@ class SurveyAccessTest {
     for (policy in listOf(SharingPolicy.ANYONE_WITH_LINK, SharingPolicy.PUBLIC)) {
       assertEquals(
         CollaboratorRole.DATA_COLLECTOR,
-        SurveyAccess.roleOf(stranger, sharing.copy(policy = policy), organization = null),
+        SurveyAccess.roleOf(stranger, sharing.copy(policy = policy)),
         policy.name,
       )
     }
-  }
-
-  @Test
-  fun defaultRole_viewer_restrictsOrgMembersFromCollectingData() {
-    val shared =
-      sharing.copy(policy = SharingPolicy.ORGANIZATION, defaultRole = CollaboratorRole.VIEWER)
-    assertEquals(CollaboratorRole.VIEWER, SurveyAccess.roleOf(member, shared, organization))
-    assertFalse(SurveyAccess.canCollectData(member, shared, organization))
-    assertTrue(SurveyAccess.canView(member, shared, organization))
-    assertFalse(SurveyAccess.canManage(member, shared, organization))
   }
 
   @Test
@@ -151,11 +100,11 @@ class SurveyAccessTest {
       val shared = sharing.copy(policy = policy, defaultRole = CollaboratorRole.VIEWER)
       assertEquals(
         CollaboratorRole.VIEWER,
-        SurveyAccess.roleOf(stranger, shared, organization = null),
+        SurveyAccess.roleOf(stranger, shared),
         policy.name,
       )
-      assertFalse(SurveyAccess.canCollectData(stranger, shared, organization = null), policy.name)
-      assertTrue(SurveyAccess.canView(stranger, shared, organization = null), policy.name)
+      assertFalse(SurveyAccess.canCollectData(stranger, shared), policy.name)
+      assertTrue(SurveyAccess.canView(stranger, shared), policy.name)
     }
   }
 
@@ -179,7 +128,6 @@ class SurveyAccessTest {
       SurveyAccess.roleOf(
         email = userEmail,
         sharing = shared,
-        organization = null,
         userId = userId,
       ),
     )
@@ -187,7 +135,6 @@ class SurveyAccessTest {
       SurveyAccess.canManage(
         email = userEmail,
         sharing = shared,
-        organization = null,
         userId = userId,
       )
     )
@@ -195,7 +142,6 @@ class SurveyAccessTest {
       SurveyAccess.canCollectData(
         email = userEmail,
         sharing = shared,
-        organization = null,
         userId = userId,
       )
     )
@@ -203,39 +149,15 @@ class SurveyAccessTest {
       SurveyAccess.canView(
         email = userEmail,
         sharing = shared,
-        organization = null,
         userId = userId,
       )
     )
   }
 
   @Test
-  fun strongestRoleWins() {
-    // A manager who is also an accepted data collector is still an organizer.
-    val withManagerOnAcl =
-      sharing.copy(
-        collaborators =
-          sharing.collaborators +
-            Collaborator(manager, CollaboratorRole.DATA_COLLECTOR, InvitationStatus.ACCEPTED)
-      )
-    assertEquals(
-      CollaboratorRole.SURVEY_ORGANIZER,
-      SurveyAccess.roleOf(manager, withManagerOnAcl, organization),
-    )
-  }
-
-  @Test
-  fun blankEmail_neverMatchesOwnerOrOrganization() {
+  fun blankEmail_neverMatchesOwner() {
     val ownerless = sharing.copy(ownerEmail = "")
-    assertNull(SurveyAccess.roleOf("", ownerless, organization))
-  }
-
-  @Test
-  fun issues_flagOrganizationPolicyWithoutOrganization() {
-    val shared = sharing.copy(policy = SharingPolicy.ORGANIZATION)
-    assertEquals(1, SurveyAccess.issues(shared, organizationId = null).size)
-    assertEquals(emptyList(), SurveyAccess.issues(shared, organizationId = "org"))
-    assertEquals(emptyList(), SurveyAccess.issues(sharing, organizationId = null))
+    assertNull(SurveyAccess.roleOf("", ownerless))
   }
 
   @Test

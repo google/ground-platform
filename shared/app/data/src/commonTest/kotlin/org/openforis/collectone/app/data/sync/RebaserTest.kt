@@ -34,8 +34,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 
@@ -131,39 +129,6 @@ class RebaserTest {
   }
 
   @Test
-  fun organizationAndLibrary_compareVersionsNotTimestamps() {
-    val org =
-      OrganizationProto(
-        organization_id = "o1",
-        name = "V2",
-        version = 2L,
-        commit_timestamp = ofEpochSecond(1_000L, 0L),
-      )
-    runNow {
-      store.transaction {
-        val rebaser = Rebaser(this)
-        rebaser.acceptOrganization(org)
-        rebaser.acceptOrganization(
-          org.copy(name = "Stale", version = 2L, commit_timestamp = ofEpochSecond(9_000L, 0L))
-        )
-        rebaser.acceptOrganization(
-          org.copy(name = "Older", version = 1L, commit_timestamp = ofEpochSecond(9_001L, 0L))
-        )
-      }
-    }
-    assertEquals("V2", runNow { store.transaction { organization("o1") } }!!.name)
-    runNow {
-      store.transaction {
-        Rebaser(this)
-          .acceptOrganization(
-            org.copy(name = "V3", version = 3L, commit_timestamp = ofEpochSecond(1L, 0L))
-          )
-      }
-    }
-    assertEquals("V3", runNow { store.transaction { organization("o1") } }!!.name)
-  }
-
-  @Test
   fun survey_comparesTheSharedRecordVersion() {
     fun base(title: String, recordVersion: Long, seconds: Long) =
       SurveyBase(
@@ -201,49 +166,6 @@ class RebaserTest {
     assertEquals(OutboxState.REJECTED, pending.state)
     assertEquals(DomainError.NotFound, pending.lastError)
     assertEquals(Rebaser.DELETED_ELSEWHERE, pending.lastErrorDetail)
-  }
-
-  @Test
-  fun organization_rebasesPendingRename_onRemoteChange() {
-    val base =
-      OrganizationProto(
-        organization_id = "o1",
-        name = "Old",
-        description = "D1",
-        version = 1L,
-        commit_timestamp = ofEpochSecond(1_000L, 0L),
-      )
-    runNow { store.transaction { Rebaser(this).acceptOrganization(base) } }
-    runNow {
-      store.transaction {
-        recorder.record(
-          this,
-          MutationTarget.Organization("o1"),
-          Rebaser.organizationKey("o1"),
-          MutationPayload.Organization(
-            OrganizationMutation(upsert = OrganizationProto(name = "Renamed"))
-          ),
-        )
-        Rebaser(this).rebaseOrganization("o1")
-      }
-    }
-
-    runNow {
-      store.transaction {
-        Rebaser(this)
-          .acceptOrganization(
-            base.copy(
-              description = "D2",
-              version = 2L,
-              commit_timestamp = ofEpochSecond(1_001L, 0L),
-            )
-          )
-      }
-    }
-
-    val org = runNow { store.transaction { organization("o1") } }!!
-    assertEquals("Renamed", org.name)
-    assertEquals("D2", org.description)
   }
 
   @Test
@@ -369,27 +291,6 @@ class RebaserTest {
     assertEquals(0L, byKey.getValue(Rebaser.entityKey("e-new")).baseRevision)
     assertEquals(2L, byKey.getValue(Rebaser.submissionKey("sub-1")).baseRevision)
     assertEquals(9L, byKey.getValue(Rebaser.submissionKey("sub-2")).baseRevision)
-  }
-
-  @Test
-  fun acceptOrganization_refreshesBaseRevisionOnWholeRecordUpserts() {
-    runNow {
-      store.transaction {
-        recorder.record(
-          this,
-          MutationTarget.Organization("o1"),
-          Rebaser.organizationKey("o1"),
-          MutationPayload.Organization(
-            OrganizationMutation(upsert = OrganizationProto(organization_id = "o1", name = "New"))
-          ),
-          baseRevision = 1L,
-        )
-        Rebaser(this).acceptOrganization(OrganizationProto(organization_id = "o1", version = 4L))
-      }
-    }
-
-    val byKey = runNow { store.transaction { outbox() } }.associateBy { it.recordKey }
-    assertEquals(4L, byKey.getValue(Rebaser.organizationKey("o1")).baseRevision)
   }
 
   private companion object {

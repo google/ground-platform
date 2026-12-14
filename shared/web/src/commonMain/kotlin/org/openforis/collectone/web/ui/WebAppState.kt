@@ -29,7 +29,6 @@ import org.openforis.collectone.app.ui.session.SessionCoordinator
 import org.openforis.collectone.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.app.ui.session.SessionShell
-import org.openforis.collectone.web.ui.organization.OrganizationActions
 import org.openforis.collectone.web.ui.shell.WebShellViewModel
 import org.openforis.collectone.web.ui.surveys.CreateSurveyRequest
 
@@ -108,35 +107,29 @@ class WebAppState(
   }
 
   /**
-   * Creates a new, empty survey owned by the signed-in user, optionally in [organizationId], makes
-   * it active, and returns its ID. The caller normally opens the Survey editor next.
+   * Creates a new, empty survey owned by the signed-in user, makes it active, and returns its ID.
+   * The caller normally opens the Survey editor next.
    */
-  fun createSurvey(title: String, organizationId: String? = null): String {
-    val id = viewModels.dashboardSurveys.createSurvey(title, organizationId)
+  fun createSurvey(title: String): String {
+    val id = viewModels.dashboardSurveys.createSurvey(title)
     shellViewModel.recordSurveyOpened(id)
     return id
   }
 
   /** Creates a survey from the Create survey dialog. */
   fun createSurvey(request: CreateSurveyRequest): String {
-    val id =
-      viewModels.dashboardSurveys.createSurvey(
-        title = request.title,
-        organizationId = request.organizationId,
-      )
+    val id = viewModels.dashboardSurveys.createSurvey(title = request.title)
     shellViewModel.recordSurveyOpened(id)
     return id
   }
 
   /**
-   * Redeems an invitation deep link (`#join/<surveyId>/<token>` or
-   * `#org-join/<organizationId>/<token>`) once the user is signed in and has accepted the Terms of
-   * Service, and the initial sync has finished; opens the survey or the [organization], then calls
+   * Redeems an invitation deep link (`#join/<surveyId>/<token>`) once the user is signed in and has
+   * accepted the Terms of Service, and the initial sync has finished; opens the survey, then calls
    * [onRedeemed] to show its page. A user who declines the terms joins nothing.
    */
   fun redeemInviteDeepLink(
     invite: InviteDeepLink,
-    organization: OrganizationActions,
     onRedeemed: () -> Unit,
   ) {
     dataHolder.launch {
@@ -156,10 +149,6 @@ class WebAppState(
           // Opens even when redeeming failed, with whatever the device has.
           invites.acceptSurveyInvite(invite.targetId, invite.token, invitee)
           openSurveyOnWeb(invite.targetId)
-        }
-        InviteDeepLink.Kind.ORGANIZATION -> {
-          invites.joinOrganization(invite.targetId, invite.token, invitee)
-          organization.openOrganization(invite.targetId)
         }
       }
       onRedeemed()

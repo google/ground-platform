@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">ดาวเทียม</string>
   <string name="domain_offline_imagery_type_terrain">ภูมิประเทศ</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">สมาชิก</string>
-  <string name="domain_organization_role_member_description">แสดงเป็นผู้มีสังกัด ดูแบบสำรวจขององค์กรและสร้างแบบสำรวจใหม่ได้</string>
-  <string name="domain_organization_role_manager">ผู้จัดการ</string>
-  <string name="domain_organization_role_manager_description">แก้ไของค์กร จัดการสมาชิก และจัดการแบบสำรวจทั้งหมดขององค์กรได้</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">ได้รับเชิญแล้ว</string>
-  <string name="domain_membership_status_requested">ขอเข้าร่วมแล้ว</string>
-  <string name="domain_membership_status_active">สมาชิก</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">หน่วยงานภาครัฐ</string>
-  <string name="domain_organization_type_cooperative">สหกรณ์</string>
-  <string name="domain_organization_type_iplc_organization">องค์กรชนพื้นเมืองหรือชุมชนท้องถิ่น</string>
-  <string name="domain_organization_type_ngo">องค์กรพัฒนาเอกชน (NGO)</string>
-  <string name="domain_organization_type_company">บริษัท</string>
-  <string name="domain_organization_type_research">สถาบันวิจัย</string>
-  <string name="domain_organization_type_other">อื่น ๆ</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">รอดำเนินการ</string>
   <string name="domain_upload_status_filter_in_progress">กำลังดำเนินการ</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">จำกัด</string>
   <string name="domain_sharing_policy_restricted_description">เฉพาะผู้ที่เพิ่มไว้ด้านบนเท่านั้นที่เปิดแบบสำรวจนี้ได้</string>
-  <string name="domain_sharing_policy_organization">ทุกคนในองค์กร</string>
-  <string name="domain_sharing_policy_organization_description">สมาชิกขององค์กรเจ้าของแบบสำรวจเก็บข้อมูลได้ ผู้จัดการแก้ไขแบบสำรวจได้ด้วย</string>
   <string name="domain_sharing_policy_anyone_with_link">ต้องใช้ลิงก์หรือรหัส QR</string>
   <string name="domain_sharing_policy_anyone_with_link_description">ผู้ใช้ต้องมีลิงก์หรือรหัส QR เพื่อเข้าถึงแบบสำรวจนี้และเก็บข้อมูล</string>
   <string name="domain_sharing_policy_public">แสดงในไดเรกทอรี</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">“%1$s” ไม่มี %2$s</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">“%1$s”: %2$s ต้องเป็น %3$s</string>
-  <string name="domain_issue_sharing_organization_missing">“%1$s” ต้องมีองค์กร เลือกองค์กรในรายละเอียดแบบสำรวจ หรือเลือกตัวเลือกการเข้าถึงทั่วไปอื่น</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">“%1$s” ต้องมีจุดยอดอย่างน้อย %2$d จุด</item>

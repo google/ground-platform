@@ -66,8 +66,10 @@ class WebConsoleHeaderTest {
   @Test
   fun logoClick_opensTheSurveysPage() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
-      val history = showConsole(signedInState(), "/organizations")
-      assertEquals("/organizations", history.path)
+      val state = dashboardState()
+      val surveyId = state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
+      val history = showConsole(state, "/surveys/$surveyId/dashboard")
+      assertEquals("/surveys/$surveyId/dashboard", history.path)
 
       onNodeWithText("Collect One").performClick()
       waitForIdle()

@@ -57,7 +57,6 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.dashboard.DashboardSurveysUiState
 import org.openforis.collectone.ui.controls.Button
@@ -71,7 +70,6 @@ import org.openforis.collectone.web.resources.web_no_surveys_yet
 import org.openforis.collectone.web.resources.web_search_surveys
 import org.openforis.collectone.web.resources.web_search_surveys_placeholder
 import org.openforis.collectone.web.ui.common.WizardOverviewHeroGraphic
-import org.openforis.collectone.web.ui.common.people.OrganizationAvatar
 
 private const val SURVEY_CARDS_PER_ROW = 3
 
@@ -103,28 +101,24 @@ fun WebSurveysPage(
   onOpenSurvey: (surveyId: String) -> Unit,
   onCreateSurvey: (CreateSurveyRequest) -> Unit,
   header: @Composable () -> Unit,
-  onOpenCreateSurveyWizard: ((organizationId: String?, personal: Boolean) -> Unit)? = null,
+  onOpenCreateSurveyWizard: (() -> Unit)? = null,
   isLoading: Boolean = false,
 ) {
   var filter by remember { mutableStateOf<SurveyListFilter>(SurveyListFilter.All) }
   var query by remember { mutableStateOf("") }
   var isCreating by remember { mutableStateOf(false) }
-  var creatingOrganization by remember { mutableStateOf<Organization?>(null) }
 
   val userEmail = uiState.signedInUserEmail
-  val organizations = uiState.organizations
-  val chips = SurveyListFilter.chipsFor(organizations, userEmail)
-  val visible = WebSurveysList.filter(uiState.surveys, organizations, userEmail, filter, query)
-  val sections = WebSurveysList.sections(visible, organizations)
-  val openCreateSurvey: (organization: Organization?, personal: Boolean) -> Unit =
-    { organization, personal ->
-      if (onOpenCreateSurveyWizard != null) {
-        onOpenCreateSurveyWizard(organization?.id, personal)
-      } else {
-        creatingOrganization = organization
-        isCreating = true
-      }
+  val chips = SurveyListFilter.chips()
+  val visible = WebSurveysList.filter(uiState.surveys, userEmail, filter, query)
+  val sections = WebSurveysList.sections(visible)
+  val openCreateSurvey: () -> Unit = {
+    if (onOpenCreateSurveyWizard != null) {
+      onOpenCreateSurveyWizard()
+    } else {
+      isCreating = true
     }
+  }
 
   Surface(
     modifier = Modifier.fillMaxSize(),
@@ -154,7 +148,6 @@ fun WebSurveysPage(
 
           SurveysSectionsContent(
             sections = sections,
-            filter = filter,
             isLoading = isLoading,
             hasQuery = query.isNotBlank(),
             uiState = uiState,
@@ -168,17 +161,11 @@ fun WebSurveysPage(
 
   if (isCreating) {
     CreateSurveyDialog(
-      organizations = uiState.signedInUserOrganizations,
       onCreate = { request ->
         isCreating = false
-        creatingOrganization = null
         onCreateSurvey(request)
       },
-      onDismiss = {
-        isCreating = false
-        creatingOrganization = null
-      },
-      organization = creatingOrganization,
+      onDismiss = { isCreating = false },
     )
   }
 }
@@ -186,12 +173,11 @@ fun WebSurveysPage(
 @Composable
 private fun SurveysSectionsContent(
   sections: List<SurveyListSection>,
-  filter: SurveyListFilter,
   isLoading: Boolean,
   hasQuery: Boolean,
   uiState: DashboardSurveysUiState,
   onOpenSurvey: (surveyId: String) -> Unit,
-  onCreateSurvey: (organization: Organization?, personal: Boolean) -> Unit,
+  onCreateSurvey: () -> Unit,
 ) {
   if (sections.isEmpty()) {
     if (isLoading) {
@@ -202,31 +188,19 @@ private fun SurveysSectionsContent(
         CircularProgressIndicator()
       }
     } else {
-      val filteredOrg = (filter as? SurveyListFilter.InOrganization)?.organization
-      EmptySurveysMessage(
-        hasQuery = hasQuery,
-        onCreateSurvey = { onCreateSurvey(filteredOrg, false) },
-      )
+      EmptySurveysMessage(hasQuery = hasQuery, onCreateSurvey = onCreateSurvey)
     }
     return
   }
 
   sections.forEachIndexed { index, section ->
-    val canCreateInSection =
-      section.organization == null || section.organization.isMember(uiState.signedInUserEmail)
     SurveySection(
       section = section,
       userEmail = uiState.signedInUserEmail,
-      organizations = uiState.organizations,
       activeSurveyId = uiState.activeSurveyId,
       onOpenSurvey = onOpenSurvey,
       traversalIndex = (index + 1).toFloat(),
-      onCreateSurvey =
-        if (canCreateInSection) {
-          { onCreateSurvey(section.organization, section.organization == null) }
-        } else {
-          null
-        },
+      onCreateSurvey = onCreateSurvey,
     )
   }
 }
@@ -300,16 +274,6 @@ private fun SurveysToolbar(
                 role = Role.Button
                 contentDescription = chipLabel
                 traversalIndex = (index + 1).toFloat()
-              },
-            leadingIcon =
-              (chip as? SurveyListFilter.InOrganization)?.let { org ->
-                {
-                  OrganizationAvatar(
-                    name = org.organization.name,
-                    logoUrl = org.organization.logoUrl,
-                    size = 18.dp,
-                  )
-                }
               },
           )
         }

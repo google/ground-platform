@@ -19,11 +19,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.di.AppData
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
-import org.openforis.collectone.app.domain.model.hasPlatformAdmin
 import org.openforis.collectone.app.ui.AppViewModels
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 
@@ -46,22 +44,11 @@ class ActiveSurveyAccess(
       ?: data.surveys.firstOrNull()
       ?: NO_SURVEY
 
-  /** The organization the active survey belongs to, if any. */
-  val organization: Organization? =
-    activeSurvey.organizationId?.let { id -> data.organizations.firstOrNull { it.id == id } }
+  /** Whether the signed-in user is a platform administrator. */
+  val isPlatformAdmin: Boolean = false
 
-  /**
-   * Whether the signed-in user is a platform administrator (active Manager of the synthetic `"All
-   * users"` organization).
-   */
-  val isPlatformAdmin: Boolean = isSignedIn && data.organizations.hasPlatformAdmin(email)
-
-  /**
-   * Short affiliation line for profile cards: the user's organizations joined with " • ", or empty
-   * if they belong to none.
-   */
-  val affiliation: String =
-    data.organizations.filter { it.isMember(email) }.joinToString(" • ") { it.name }
+  /** Short affiliation line for profile cards. */
+  val affiliation: String = ""
 
   /** Whether the user can collect data in the active survey (never once it's closed). */
   val canCollectData: Boolean =
@@ -69,7 +56,6 @@ class ActiveSurveyAccess(
       SurveyAccess.canCollectData(
         email = email,
         sharing = data.editorDraft.sharing,
-        organization = organization,
         isPlatformAdmin = isPlatformAdmin,
       )
 
@@ -82,8 +68,8 @@ class ActiveSurveyAccess(
 
   /**
    * Whether the signed-in user may open the Survey editor for the active survey: they own it, are
-   * an accepted Survey organizer on its access list, manage its organization, or are a platform
-   * administrator ([isPlatformAdmin], as the caller knows it) (see [SurveyAccess]).
+   * an accepted Survey organizer on its access list, or are a platform administrator
+   * ([isPlatformAdmin], as the caller knows it) (see [SurveyAccess]).
    */
   fun canManageSurvey(isPlatformAdmin: Boolean): Boolean = isSignedIn && canManage(isPlatformAdmin)
 
@@ -91,7 +77,6 @@ class ActiveSurveyAccess(
     SurveyAccess.canManage(
       email = email,
       sharing = data.editorDraft.sharing,
-      organization = organization,
       isPlatformAdmin = isPlatformAdmin,
     )
 

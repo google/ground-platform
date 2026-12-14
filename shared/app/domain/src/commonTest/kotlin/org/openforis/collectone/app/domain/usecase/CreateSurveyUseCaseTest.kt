@@ -16,15 +16,12 @@ package org.openforis.collectone.app.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.MapThumbnailTheme
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 
@@ -39,8 +36,8 @@ class CreateSurveyUseCaseTest {
         LocalStoreTransactionRunner(store),
       )
 
-    val first = useCase.newSurvey("Plots", emptyList(), null, "maya@example.org")
-    val second = useCase.newSurvey("Plots", listOf(first), null, "maya@example.org")
+    val first = useCase.newSurvey("Plots", emptyList(), "maya@example.org")
+    val second = useCase.newSurvey("Plots", listOf(first), "maya@example.org")
 
     assertTrue(UUID.matches(first.id), first.id)
     assertTrue(UUID.matches(second.id), second.id)
@@ -48,7 +45,7 @@ class CreateSurveyUseCaseTest {
   }
 
   @Test
-  fun newSurvey_isEmptyPersonalOrOrganizational_startsInDraft_andCyclesThumbnailThemes() {
+  fun newSurvey_startsInDraft_andCyclesThumbnailThemes() {
     val store = seededStore()
     val surveyRepository = SurveyRepositoryImpl(store)
     val useCase =
@@ -58,34 +55,25 @@ class CreateSurveyUseCaseTest {
         LocalStoreTransactionRunner(store),
       )
     val existing = runNow { surveyRepository.getSurveys() }
-    val organizations = runNow { OrganizationRepositoryImpl(store).getOrganizations() }
-    val kfs = organizations.first { it.id == SampleOrganizationsData.KENYA_FOREST_SERVICE }
-    val ofc = organizations.first { it.id == SampleOrganizationsData.OPEN_FORIS_COMMUNITY }
 
-    val inOrg = useCase.newSurvey("Mangrove Nursery Audit", existing, kfs, "maya@example.org")
-    assertTrue(UUID.matches(inOrg.id), inOrg.id)
-    assertEquals(kfs.id, inOrg.organizationId)
-    assertEquals("Kenya", inOrg.location)
-    assertEquals("maya@example.org", inOrg.ownerEmail)
-    assertEquals(0, inOrg.entityCount)
-    assertFalse(inOrg.isDownloaded)
-    assertEquals(SurveyLifecycleState.DRAFT, inOrg.state)
-    assertTrue(inOrg.isDraft)
-    assertFalse(inOrg.isClosed)
+    val survey = useCase.newSurvey("Mangrove Nursery Audit", existing, "maya@example.org")
+    assertTrue(UUID.matches(survey.id), survey.id)
+    assertEquals("No survey area yet", survey.location)
+    assertEquals("maya@example.org", survey.ownerEmail)
+    assertEquals(0, survey.entityCount)
+    assertFalse(survey.isDownloaded)
+    assertEquals(SurveyLifecycleState.DRAFT, survey.state)
+    assertTrue(survey.isDraft)
+    assertFalse(survey.isClosed)
     assertEquals(
       MapThumbnailTheme.entries[existing.size % MapThumbnailTheme.entries.size],
-      inOrg.thumbnailTheme,
+      survey.thumbnailTheme,
     )
 
-    val inCountrylessOrg = useCase.newSurvey("Global Audit", existing, ofc, "maya@example.org")
-    assertEquals(ofc.id, inCountrylessOrg.organizationId)
-    assertEquals("No survey area yet", inCountrylessOrg.location)
-
-    val personal = useCase.newSurvey("   ", existing, null, "maya@example.org")
-    assertEquals(CreateSurveyUseCase.DEFAULT_TITLE, personal.title)
-    assertNull(personal.organizationId)
-    assertEquals("No survey area yet", personal.location)
-    assertEquals(SurveyLifecycleState.DRAFT, personal.state)
+    val untitled = useCase.newSurvey("   ", existing, "maya@example.org")
+    assertEquals(CreateSurveyUseCase.DEFAULT_TITLE, untitled.title)
+    assertEquals("No survey area yet", untitled.location)
+    assertEquals(SurveyLifecycleState.DRAFT, untitled.state)
   }
 
   @Test
@@ -96,11 +84,7 @@ class CreateSurveyUseCaseTest {
     val useCase =
       CreateSurveyUseCase(surveyRepository, editorRepository, LocalStoreTransactionRunner(store))
     val existing = runNow { surveyRepository.getSurveys() }
-    val kfs = runNow {
-      OrganizationRepositoryImpl(store).getOrganizations()
-    }
-      .first { it.id == SampleOrganizationsData.KENYA_FOREST_SERVICE }
-    val survey = useCase.newSurvey("Mangrove Nursery Audit", existing, kfs, "maya@example.org")
+    val survey = useCase.newSurvey("Mangrove Nursery Audit", existing, "maya@example.org")
 
     runNow { useCase(survey, ownerName = "Maya Lin") }
 
@@ -110,7 +94,6 @@ class CreateSurveyUseCaseTest {
     assertEquals(survey.id, runNow { surveyRepository.getActiveSurveyId() })
     val draft = runNow { editorRepository.getDraft(survey.id) }
     assertEquals("Mangrove Nursery Audit", draft.details.title)
-    assertEquals(kfs.id, draft.details.organizationId)
     assertEquals("maya@example.org", draft.sharing.ownerEmail)
     assertEquals("Maya Lin", draft.sharing.ownerProfile?.displayName)
   }

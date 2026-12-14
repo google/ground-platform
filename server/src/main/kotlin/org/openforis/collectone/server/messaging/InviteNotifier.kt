@@ -19,13 +19,11 @@ import java.util.concurrent.Executors
 import org.slf4j.LoggerFactory
 
 /**
- * Dispatches invitation notifications in-process whenever `MutateSurvey` or `MutateOrganization`
- * commits newly invited or re-invited collaborators/members.
+ * Dispatches invitation notifications in-process whenever `MutateSurvey` commits newly invited or
+ * re-invited collaborators.
  */
 interface InviteNotifier : AutoCloseable {
   fun notifySurveyInvites(invites: List<SurveyInviteNotification>)
-
-  fun notifyOrganizationInvites(invites: List<OrganizationInviteNotification>)
 
   /** Clears any deduplication cache and recorded message history (used by `POST /debug/reset`). */
   fun reset() {}
@@ -36,10 +34,6 @@ interface InviteNotifier : AutoCloseable {
 /** Default no-op [InviteNotifier] used in tests that don't exercise invitation email delivery. */
 object NoopInviteNotifier : InviteNotifier {
   override fun notifySurveyInvites(invites: List<SurveyInviteNotification>) {
-    // Intentionally empty: no-op notifier suppresses invite delivery.
-  }
-
-  override fun notifyOrganizationInvites(invites: List<OrganizationInviteNotification>) {
     // Intentionally empty: no-op notifier suppresses invite delivery.
   }
 }
@@ -70,11 +64,6 @@ class EmailInviteNotifier(
     dispatch { deliverSurveyInvites(invites) }
   }
 
-  override fun notifyOrganizationInvites(invites: List<OrganizationInviteNotification>) {
-    if (invites.isEmpty()) return
-    dispatch { deliverOrganizationInvites(invites) }
-  }
-
   /** Synchronously renders and delivers [invites], returning per-recipient results. */
   fun deliverSurveyInvites(invites: List<SurveyInviteNotification>): List<InviteDeliveryResult> =
     invites.map { invite ->
@@ -90,23 +79,6 @@ class EmailInviteNotifier(
         )
       deliverOnce(email)
     }
-
-  /** Synchronously renders and delivers [invites], returning per-recipient results. */
-  fun deliverOrganizationInvites(
-    invites: List<OrganizationInviteNotification>
-  ): List<InviteDeliveryResult> = invites.map { invite ->
-    require(invite.recipientEmail.isNotBlank()) { "recipientEmail is required" }
-    require(invite.organizationId.isNotBlank()) { "organizationId is required" }
-    require(invite.inviteToken.isNotBlank()) { "inviteToken is required" }
-    val email =
-      InviteEmailTemplates.buildOrganizationInviteEmail(
-        invite = invite,
-        publicWebUrl = publicWebUrl,
-        fromEmail = fromEmail,
-        fromName = fromName,
-      )
-    deliverOnce(email)
-  }
 
   override fun reset() {
     processedIdempotencyKeys.clear()

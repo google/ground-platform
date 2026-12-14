@@ -73,10 +73,7 @@
   <string name="wizard_description_label">Description (facultatif)</string>
   <string name="wizard_description_placeholder">Décrivez les objectifs et les instructions pour les collecteurs de données.</string>
   <!-- Label of the organization dropdown. -->
-  <string name="wizard_organization">Organisation</string>
   <!-- Organization dropdown option for a survey not run by any organization. -->
-  <string name="wizard_no_organization">Aucune (enquête personnelle)</string>
-  <string name="wizard_organization_supporting">Mener une enquête au sein d’une organisation donne accès à ses packs de finalités, concepts du dictionnaire, modèles de formulaires et imagerie de carte de base personnalisée partagés.</string>
   <string name="wizard_start_method_title">Comment souhaitez-vous commencer ?</string>
   <string name="wizard_start_from_scratch">Créer une nouvelle enquête</string>
   <string name="wizard_start_from_scratch_description">Configurez les couches cartographiques et les formulaires étape par étape ou à partir de packs de finalités.</string>

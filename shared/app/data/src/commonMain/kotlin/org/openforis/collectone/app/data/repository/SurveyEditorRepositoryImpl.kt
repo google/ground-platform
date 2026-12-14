@@ -203,7 +203,6 @@ class SurveyEditorRepositoryImpl(
         item.copy(
           title = draft.details.title.ifBlank { item.title },
           description = draft.details.description.ifBlank { item.description },
-          organizationId = draft.details.organizationId,
           sharingPolicy = draft.sharing.policy,
           peerDataVisibility = draft.sharing.peerDataVisibility,
           collectorConsentRequired = draft.sharing.collectorConsentRequired,

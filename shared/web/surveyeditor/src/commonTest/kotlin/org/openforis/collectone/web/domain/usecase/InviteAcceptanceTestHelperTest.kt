@@ -16,15 +16,8 @@ package org.openforis.collectone.web.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.InvitationStatus
-import org.openforis.collectone.app.domain.model.MembershipStatus
-import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
@@ -59,27 +52,5 @@ class InviteAcceptanceTestHelperTest {
       SimulatedCollaboratorAcceptance.Rejected(Rejection.ALREADY_JOINED),
       accepted.sharing.simulateAcceptInvite("p@example.org", "Pat"),
     )
-  }
-
-  @Test
-  fun simulateAcceptInvite_onOrganizationRepository_activatesPendingMember() = runNow {
-    val repository = OrganizationRepositoryImpl(seededStore())
-    val useCase = InviteOrganizationMemberUseCase(repository)
-    val orgId = SampleOrganizationsData.KENYA_FOREST_SERVICE
-
-    assertNotNull(useCase(orgId, "grace.njeri@example.org", OrganizationRole.MANAGER))
-    assertNull(repository.simulateAcceptInvite(orgId, "grace.njeri@example.org", "  "))
-
-    val accepted =
-      assertNotNull(
-          repository.simulateAcceptInvite(orgId, "grace.njeri@example.org", " Grace ", "avatar:4")
-        )
-        .member("grace.njeri@example.org")
-    assertNotNull(accepted)
-    assertEquals(MembershipStatus.ACTIVE, accepted.status)
-    assertEquals("Grace", accepted.displayName)
-    assertEquals("avatar:4", accepted.profile?.photoUrl)
-    assertEquals("uid-grace-njeri", accepted.userId)
-    assertNull(accepted.inviteToken)
   }
 }

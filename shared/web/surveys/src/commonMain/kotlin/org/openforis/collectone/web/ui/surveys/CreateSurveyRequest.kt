@@ -14,4 +14,4 @@
 package org.openforis.collectone.web.ui.surveys
 
 /** What the Create survey dialog asks for. */
-data class CreateSurveyRequest(val title: String, val organizationId: String?)
+data class CreateSurveyRequest(val title: String)

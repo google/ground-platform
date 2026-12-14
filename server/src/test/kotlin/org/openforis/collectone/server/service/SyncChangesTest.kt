@@ -24,7 +24,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.sync.ScopeCursor
@@ -46,7 +45,6 @@ class SyncChangesTest {
         SyncChangesRequest(
           cursors =
             listOf(
-              cursor(SyncScope(organizations = all)),
               cursor(SyncScope(survey_overviews = all)),
               cursor(SyncScope(survey_entities = KENYA)),
               cursor(SyncScope(survey_submissions = KENYA)),
@@ -54,14 +52,9 @@ class SyncChangesTest {
         )
       )
 
-    val orgs = response.scopes[0]
-    val overviews = response.scopes[1]
-    val entities = response.scopes[2]
-    val submissions = response.scopes[3]
-    assertEquals(
-      backend.ListOrganizations(ListOrganizationsRequest()).organizations,
-      orgs.records!!.organizations,
-    )
+    val overviews = response.scopes[0]
+    val entities = response.scopes[1]
+    val submissions = response.scopes[2]
     assertEquals(
       backend.ListSurveyOverviews(ListSurveyOverviewsRequest()).overviews,
       overviews.records!!.survey_overviews,
@@ -155,16 +148,16 @@ class SyncChangesTest {
           cursors =
             listOf(
               cursor(SyncScope(survey_entities = KENYA), syncToken = "not-a-token"),
-              cursor(SyncScope(organizations = SyncScope.All())),
+              cursor(SyncScope(survey_overviews = SyncScope.All())),
               cursor(SyncScope()),
             )
         )
       )
 
-    val (badToken, orgs, noScope) = response.scopes
+    val (badToken, overviews, noScope) = response.scopes
     assertEquals(Status.Code.INVALID_ARGUMENT.value(), badToken.error_code)
-    assertEquals(0, orgs.error_code)
-    assertTrue(orgs.records!!.organizations.isNotEmpty())
+    assertEquals(0, overviews.error_code)
+    assertTrue(overviews.records!!.survey_overviews.isNotEmpty())
     assertEquals(Status.Code.INVALID_ARGUMENT.value(), noScope.error_code)
   }
 

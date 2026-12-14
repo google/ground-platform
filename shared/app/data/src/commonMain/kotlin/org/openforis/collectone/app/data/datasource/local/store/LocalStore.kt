@@ -18,7 +18,6 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
@@ -29,7 +28,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
  * Local data store: the app's single source of truth for survey data.
@@ -49,11 +47,6 @@ import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 interface LocalStore {
   /** All surveys shared with the user, in display order. */
   fun observeSurveys(): Flow<List<SurveyPreviewItem>>
-
-  /**
-   * All organizations known to the user (ones they belong to or can discover), in display order.
-   */
-  fun observeOrganizations(): Flow<List<Organization>>
 
   fun observeForms(surveyId: String): Flow<List<FormPreviewItem>>
 
@@ -152,32 +145,6 @@ interface LocalStoreTransaction {
    */
   fun updateSurveySharing(surveyId: String, sharing: SharingSettings)
 
-  // Organizations -------------------------------------------------------------------------------
-
-  fun organizations(): List<Organization>
-
-  fun organization(organizationId: String): Organization? =
-    organizations().firstOrNull { it.id == organizationId }
-
-  /** Inserts or replaces an organization. New organizations are appended. */
-  fun upsertOrganization(organization: Organization)
-
-  /** Replaces the organization with [organizationId] with `transform(existing)`; returns it. */
-  fun updateOrganization(
-    organizationId: String,
-    transform: (Organization) -> Organization,
-  ): Organization? {
-    val existing = organization(organizationId) ?: return null
-    val updated = transform(existing)
-    upsertOrganization(updated)
-    return updated
-  }
-
-  /**
-   * Deletes an organization and its library. Surveys that belonged to it become personal surveys.
-   */
-  fun deleteOrganization(organizationId: String)
-
   // Forms ---------------------------------------------------------------------------------------
 
   fun forms(surveyId: String): List<FormPreviewItem>
@@ -270,12 +237,6 @@ interface LocalStoreTransaction {
 
   /** Stores (or with `null`, forgets) the server copy of one submission. */
   fun putSubmissionBase(surveyId: String, submissionId: String, record: SubmissionRecord?)
-
-  /** Last server copy of an organization, or `null` if never received. */
-  fun organizationBase(organizationId: String): OrganizationProto?
-
-  /** Stores (or with `null`, forgets) the server copy of an organization. */
-  fun putOrganizationBase(organizationId: String, record: OrganizationProto?)
 
   // Sync state ----------------------------------------------------------------------------------
 

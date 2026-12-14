@@ -42,8 +42,7 @@ class DownloadSurveySectionToggleTest {
       val (sectionTitle, sectionSurveys) =
         downloadSurveySections(
             uiState.filteredSurveys.matchingStatusFilter(DownloadSurveyFilter.OPEN),
-            uiState.organizationNames,
-            "Public",
+            "Public surveys",
           )
           .first()
       val heading = "$sectionTitle (${sectionSurveys.size})"

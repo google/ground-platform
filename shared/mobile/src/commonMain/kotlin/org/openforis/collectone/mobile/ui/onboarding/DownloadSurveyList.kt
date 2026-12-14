@@ -224,7 +224,7 @@ internal fun ColumnScope.DownloadSurveyList(
   val publicSectionLabel = stringResource(Res.string.mobile_download_survey_public_section)
   val groupedSurveys =
     remember(filtered, uiState.organizationNames, publicSectionLabel) {
-      downloadSurveySections(filtered, uiState.organizationNames, publicSectionLabel)
+      downloadSurveySections(filtered, publicSectionLabel)
     }
   var collapsedGroups by remember { mutableStateOf(emptySet<String>()) }
 
@@ -281,7 +281,7 @@ internal fun ColumnScope.DownloadSurveyList(
       ) { _, survey ->
         SurveyListItemCard(
           survey = survey,
-          organizationName = uiState.organizationNames[survey.organizationId],
+          organizationName = null,
           onDownloadClick = { actions.downloadDirectorySurvey(survey.id) },
           onRemoveClick = {},
           onOpenSurveyClick = { actions.downloadDirectorySurvey(survey.id) },

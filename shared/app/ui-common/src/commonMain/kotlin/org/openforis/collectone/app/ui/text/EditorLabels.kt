@@ -92,8 +92,6 @@ import org.openforis.collectone.app.resources.domain_relevance_operator_less_tha
 import org.openforis.collectone.app.resources.domain_relevance_operator_not_equals
 import org.openforis.collectone.app.resources.domain_sharing_policy_anyone_with_link
 import org.openforis.collectone.app.resources.domain_sharing_policy_anyone_with_link_description
-import org.openforis.collectone.app.resources.domain_sharing_policy_organization
-import org.openforis.collectone.app.resources.domain_sharing_policy_organization_description
 import org.openforis.collectone.app.resources.domain_sharing_policy_public
 import org.openforis.collectone.app.resources.domain_sharing_policy_public_description
 import org.openforis.collectone.app.resources.domain_sharing_policy_restricted
@@ -140,7 +138,6 @@ val SharingPolicy.labelRes: StringResource
   get() =
     when (this) {
       SharingPolicy.RESTRICTED -> Res.string.domain_sharing_policy_restricted
-      SharingPolicy.ORGANIZATION -> Res.string.domain_sharing_policy_organization
       SharingPolicy.ANYONE_WITH_LINK -> Res.string.domain_sharing_policy_anyone_with_link
       SharingPolicy.PUBLIC -> Res.string.domain_sharing_policy_public
     }
@@ -150,7 +147,6 @@ val SharingPolicy.descriptionRes: StringResource
   get() =
     when (this) {
       SharingPolicy.RESTRICTED -> Res.string.domain_sharing_policy_restricted_description
-      SharingPolicy.ORGANIZATION -> Res.string.domain_sharing_policy_organization_description
       SharingPolicy.ANYONE_WITH_LINK ->
         Res.string.domain_sharing_policy_anyone_with_link_description
       SharingPolicy.PUBLIC -> Res.string.domain_sharing_policy_public_description

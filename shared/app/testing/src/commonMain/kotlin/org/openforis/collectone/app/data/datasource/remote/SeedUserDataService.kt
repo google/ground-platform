@@ -52,25 +52,14 @@ import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
-import org.openforis.collectone.proto.survey.GetOrganizationResponse
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
-import org.openforis.collectone.proto.survey.JoinOrganizationRequest
-import org.openforis.collectone.proto.survey.JoinOrganizationResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.MutateOrganizationRequest
-import org.openforis.collectone.proto.survey.MutateOrganizationResponse
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.MutateSurveyResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
-import org.openforis.collectone.proto.survey.SearchOrganizationsRequest
-import org.openforis.collectone.proto.survey.SearchOrganizationsResponse
 import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
 import org.openforis.collectone.proto.survey.SearchPublicSurveysResponse
 import org.openforis.collectone.proto.survey.SharingPolicy
@@ -99,12 +88,11 @@ import org.openforis.collectone.proto.userdata.UserDataSeed
  * Its sync tokens use a format of its own: like the real service's, they are opaque to clients.
  */
 class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate()) :
-  SurveyServiceServer, OrganizationServiceServer, DataServiceServer, SyncServiceServer {
+  SurveyServiceServer, DataServiceServer, SyncServiceServer {
 
   private val syncService =
     ListBackedSyncService(
       surveyService = this,
-      organizationService = this,
       dataService = this,
       scopeErrorCode = { (it as? GrpcWebException)?.status },
     )
@@ -117,17 +105,14 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     return syncService.SyncChanges(request)
   }
 
-  private val organizations = seed.organizations.toMutableList()
   private val surveys = seed.surveys.associateByTo(LinkedHashMap()) { it.requireSurvey().survey_id }
   private val mutationLogs = seed.mutation_logs
   internal var latestEpochSecond =
-    (seed.organizations.map { it.commit_timestamp } +
-        seed.surveys.flatMap { s ->
-          listOf(s.survey?.commit_timestamp, s.acl?.commit_timestamp) +
-            s.entities.map { it.commit_timestamp } +
-            s.submissions.map { it.commit_timestamp }
-        } +
-        seed.mutation_logs.map { it.commit_timestamp })
+    (seed.surveys.flatMap { s ->
+        listOf(s.survey?.commit_timestamp, s.acl?.commit_timestamp) +
+          s.entities.map { it.commit_timestamp } +
+          s.submissions.map { it.commit_timestamp }
+      } + seed.mutation_logs.map { it.commit_timestamp })
       .maxOfOrNull { it?.getEpochSecond() ?: 0L } ?: 0L
 
   /** Largest page any `List*` call returns, so tests can exercise paging. */
@@ -151,7 +136,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   fun client(withSyncService: Boolean = true): CollectOneGrpcClient =
     CollectOneGrpcClient(
       surveyService = this,
-      organizationService = this,
       dataService = this,
       syncService = if (withSyncService) this else null,
     )
@@ -256,14 +240,8 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     listRequests += request
     val page =
       list(
-        scope = "surveys/${request.organization_id}",
-        records =
-          surveys.values
-            .filter {
-              request.organization_id.isBlank() ||
-                it.requireSurvey().organization_id == request.organization_id
-            }
-            .map(::overviewOf),
+        scope = "surveys",
+        records = surveys.values.map(::overviewOf),
         timestamp = SurveyOverview::commit_timestamp,
         id = SurveyOverview::survey_id,
         pageSize = request.page_size,
@@ -322,47 +300,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
           }
     )
   }
-
-  // OrganizationService
-
-  override suspend fun GetOrganization(request: GetOrganizationRequest) =
-    GetOrganizationResponse(
-      organization = organizations.firstOrNull { it.organization_id == request.organization_id }
-    )
-
-  override suspend fun SearchOrganizations(
-    request: SearchOrganizationsRequest
-  ): SearchOrganizationsResponse = unsupported()
-
-  override suspend fun ListOrganizations(
-    request: ListOrganizationsRequest
-  ): ListOrganizationsResponse {
-    listRequests += request
-    val page =
-      list(
-        scope = "organizations",
-        records = organizations,
-        timestamp = { it.commit_timestamp },
-        id = { it.organization_id },
-        pageSize = request.page_size,
-        pageToken = request.page_token,
-        syncToken = request.sync_token,
-        inQuery = { !it.is_deleted },
-      )
-    return ListOrganizationsResponse(
-      organizations = page.records,
-      next_page_token = page.nextPageToken,
-      next_sync_token = page.nextSyncToken,
-    )
-  }
-
-  override suspend fun MutateOrganization(
-    request: MutateOrganizationRequest
-  ): MutateOrganizationResponse = unsupported()
-
-  override suspend fun JoinOrganization(
-    request: JoinOrganizationRequest
-  ): JoinOrganizationResponse = unsupported()
 
   // DataService
 

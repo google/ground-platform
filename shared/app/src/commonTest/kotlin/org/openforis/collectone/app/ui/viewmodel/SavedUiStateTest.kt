@@ -86,7 +86,6 @@ class SavedUiStateTest {
     OnboardingViewModel(
       authRepository = holder.authRepository,
       surveyRepository = holder.surveyRepository,
-      organizationRepository = holder.organizationRepository,
       connectivityRepository = holder.connectivityRepository,
       hasCompletedInitialSync = holder.hasCompletedInitialSync,
       savedState = savedState,

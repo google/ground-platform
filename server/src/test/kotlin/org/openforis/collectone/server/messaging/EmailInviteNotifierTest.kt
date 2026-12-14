@@ -16,13 +16,12 @@ package org.openforis.collectone.server.messaging
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.proto.survey.OrganizationRole
 import org.openforis.collectone.proto.survey.Role
 
 class EmailInviteNotifierTest {
 
   @Test
-  fun deliverSurveyAndOrganizationInvites_deduplicatesByIdempotencyKey_andResets() {
+  fun deliverSurveyInvites_deduplicatesByIdempotencyKey_andResets() {
     val sentEmails = mutableListOf<OutboundEmail>()
     val sender = EmailSender { email ->
       sentEmails += email
@@ -72,28 +71,14 @@ class EmailInviteNotifierTest {
       val rotatedResults = notifier.deliverSurveyInvites(listOf(rotatedInvite))
       assertEquals(DeliveryStatus.SENT, rotatedResults.single().status)
       assertEquals(2, sentEmails.size)
-
-      // Organization invite
-      val orgInvite =
-        OrganizationInviteNotification(
-          idempotencyKey = "org:o-1:member@example.org:org-tok-1",
-          organizationId = "o-1",
-          organizationName = "Geo Makers",
-          recipientEmail = "member@example.org",
-          role = OrganizationRole.MEMBER,
-          inviteToken = "org-tok-1",
-        )
-      val orgResults = notifier.deliverOrganizationInvites(listOf(orgInvite))
-      assertEquals(DeliveryStatus.SENT, orgResults.single().status)
-      assertEquals(3, sentEmails.size)
-      assertEquals(3, logRecorder.snapshot().size)
+      assertEquals(2, logRecorder.snapshot().size)
 
       // Reset clears both the deduplication cache and the message log.
       notifier.reset()
       assertTrue(logRecorder.snapshot().isEmpty())
       val afterResetResults = notifier.deliverSurveyInvites(listOf(surveyInvite))
       assertEquals(DeliveryStatus.SENT, afterResetResults.single().status)
-      assertEquals(4, sentEmails.size)
+      assertEquals(3, sentEmails.size)
     } finally {
       notifier.close()
     }

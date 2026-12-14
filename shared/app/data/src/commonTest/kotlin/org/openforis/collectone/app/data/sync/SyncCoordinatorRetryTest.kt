@@ -42,9 +42,9 @@ import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
+import org.openforis.collectone.proto.survey.SurveyServiceServer
 
 /**
  * When the sync engine sends the outbox after connectivity changes and failures, in virtual time:
@@ -95,20 +95,20 @@ class SyncCoordinatorRetryTest {
       }
     }
 
-  /** Every pull starts with the organizations scope, so this counts (and fails) pulls. */
-  private val organizationService =
-    object : OrganizationServiceServer by seed {
-      override suspend fun ListOrganizations(
-        request: ListOrganizationsRequest
-      ): ListOrganizationsResponse {
+  /** Every pull starts with the survey overviews scope, so this counts (and fails) pulls. */
+  private val surveyService =
+    object : SurveyServiceServer by seed {
+      override suspend fun ListSurveyOverviews(
+        request: ListSurveyOverviewsRequest
+      ): ListSurveyOverviewsResponse {
         pullAttempts++
         onPull()
-        if (!isServerReachable) throw unavailable("/ListOrganizations")
-        return seed.ListOrganizations(request)
+        if (!isServerReachable) throw unavailable("/ListSurveyOverviews")
+        return seed.ListSurveyOverviews(request)
       }
     }
 
-  private val client = CollectOneGrpcClient(seed, organizationService, dataService)
+  private val client = CollectOneGrpcClient(surveyService, dataService)
 
   /** Backoff without jitter, so retry times are exact: 2, 4, 8, 16, 32, then 60 seconds. */
   private val backoff = RetryBackoff(jitterRatio = 0.0)
@@ -251,7 +251,7 @@ class SyncCoordinatorRetryTest {
     val warning = logged.first { it.tag == "SyncCoordinator" }
     assertEquals(Severity.Warn, warning.severity)
     assertTrue(warning.message.startsWith("Sync failed: "), warning.message)
-    assertTrue("gRPC status 14 for /ListOrganizations" in warning.message, warning.message)
+    assertTrue("gRPC status 14 for /ListSurveyOverviews" in warning.message, warning.message)
   }
 
   @Test

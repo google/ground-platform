@@ -96,7 +96,7 @@ class SyncTickleTest {
       override suspend fun ListEntities(request: ListEntitiesRequest) =
         if (isServerDown) error("Server unavailable") else seed.ListEntities(request)
     }
-  private val client = CollectOneGrpcClient(seed, seed, dataService)
+  private val client = CollectOneGrpcClient(seed, dataService)
   private val syncDataSource = GrpcSyncDataSource(client)
   private val connectivity = ConnectivityRepository(initialIsOnline = true)
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

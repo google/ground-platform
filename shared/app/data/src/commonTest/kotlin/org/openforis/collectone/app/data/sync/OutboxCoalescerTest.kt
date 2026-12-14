@@ -36,8 +36,6 @@ import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -264,27 +262,6 @@ class OutboxCoalescerTest {
     val a2 = role("A@example.org", Role.DATA_COLLECTOR)
 
     assertEquals(listOf(b, a2), emptyList<PendingMutation>().enqueue(a1, b, a2))
-  }
-
-  @Test
-  fun organizationDelete_replacesQueuedFieldPatches() {
-    val target = MutationTarget.Organization("o1")
-    val rename =
-      pending(
-        target,
-        "organization/o1",
-        MutationPayload.Organization(OrganizationMutation(upsert = Organization(name = "N"))),
-      )
-    val delete =
-      pending(
-        target,
-        "organization/o1",
-        MutationPayload.Organization(
-          OrganizationMutation(upsert = Organization(is_deleted = true))
-        ),
-      )
-
-    assertEquals(listOf(delete), emptyList<PendingMutation>().enqueue(rename, delete))
   }
 
   @Test

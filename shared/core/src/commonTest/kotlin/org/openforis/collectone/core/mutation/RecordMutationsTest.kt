@@ -34,8 +34,6 @@ import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.Organization
-import org.openforis.collectone.proto.survey.OrganizationMember
 import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -198,37 +196,6 @@ class RecordMutationsTest {
 
   private val collectorGrant =
     SurveyAcl(entries = listOf(AclEntry(email = "a@example.org", role = Role.DATA_COLLECTOR)))
-
-  @Test
-  fun organizationPatches_areIdempotent() {
-    val upserts =
-      listOf(
-        Organization(name = "Org"),
-        Organization(listed = true),
-        Organization(members = listOf(OrganizationMember(email = "a@example.org", user_id = "u1"))),
-      )
-
-    for (upsert in upserts) {
-      val once = OrganizationMutations.apply(organization, upsert = upsert)
-      assertEquals(once, OrganizationMutations.apply(once, upsert = upsert))
-    }
-  }
-
-  @Test
-  fun organizationPatch_memberUpsert_matchesExistingMemberEmailCaseInsensitively() {
-    val upsert =
-      Organization(members = listOf(OrganizationMember(email = "a@example.org", user_id = "u1")))
-
-    val result = OrganizationMutations.apply(organization, upsert = upsert)
-
-    assertEquals("u1", result.members.single().user_id)
-  }
-
-  private val organization =
-    Organization(
-      organization_id = "o1",
-      members = listOf(OrganizationMember(email = "A@Example.org")),
-    )
 
   @Test
   fun entityPatch_appliedTwice_isIdempotent() {
@@ -421,24 +388,5 @@ class RecordMutationsTest {
 
     assertEquals(false, restored.is_deleted)
     assertEquals("Plot 1", restored.label)
-  }
-
-  @Test
-  fun organizationUpsert_isDeleted_softDeletesOrganization() {
-    val org = Organization(organization_id = "o1", name = "Org")
-
-    val deleted = OrganizationMutations.apply(org, upsert = Organization(is_deleted = true))
-
-    assertEquals(true, deleted.is_deleted)
-  }
-
-  @Test
-  fun organizationDelete_isDeleted_restoresOrganizationWithItsFields() {
-    val deleted = Organization(organization_id = "o1", name = "Org", is_deleted = true)
-
-    val restored = OrganizationMutations.apply(deleted, delete = Organization(is_deleted = true))
-
-    assertEquals(false, restored.is_deleted)
-    assertEquals("Org", restored.name)
   }
 }

@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -30,20 +29,16 @@ import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.withDefaultLanguage
-import org.openforis.collectone.app.domain.model.editor.withOrganization
 import org.openforis.collectone.app.domain.model.editor.withSupportedLanguage
 import org.openforis.collectone.app.domain.model.editor.withoutSupportedLanguage
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
-import org.openforis.collectone.web.ui.text.EditorText
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
 /** Screen state of the Survey editor's Details pane (metadata, area, languages, quotas). */
@@ -53,14 +48,12 @@ data class SurveyDetailsUiState(
   val sharing: SharingSettings = SharingSettings(ownerEmail = ""),
   val forms: List<SurveyEditorForm> = emptyList(),
   val datasets: List<EntityDataset> = emptyList(),
-  val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
   val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   val canManageSurvey: Boolean = false,
   val isDirty: Boolean = false,
   val hasUnpublishedChanges: Boolean = false,
   val isSaving: Boolean = false,
-  val organizationNotice: EditorText? = null,
 ) {
   val isDraft: Boolean
     get() = lifecycleState == SurveyLifecycleState.DRAFT
@@ -85,25 +78,14 @@ data class SurveyDetailsUiState(
         emptyList()
       }
     }
-
-  fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
-    organizations.firstOrNull { it.id == id }
-  }
-
-  val organization: Organization?
-    get() = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
-
-  val signedInUserOrganizations: List<Organization>
-    get() = organizations.filter { it.isMember(signedInUserEmail) }
 }
 
 /**
- * ViewModel for the Survey editor's Details pane: title, description, languages, survey area,
- * organization, and quota limits over [draftEditing].
+ * ViewModel for the Survey editor's Details pane: title, description, languages, and survey area
+ * over [draftEditing].
  */
 class SurveyDetailsViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
-  organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (String) -> EditorDefaultNames = ::loadEditorDefaultNames,
@@ -120,9 +102,8 @@ class SurveyDetailsViewModel(
         draftEditing.session.distinctUntilChanged { old, new ->
           old.copy(forms = new.forms) == new
         },
-        organizationRepository.observeOrganizations(),
         authRepository.observeSession(),
-      ) { active, editing, orgs, auth ->
+      ) { active, editing, auth ->
         val email = auth.profile.email
         val draft = editing.draft(active)
         val opened = editing.opened(active)
@@ -133,14 +114,12 @@ class SurveyDetailsViewModel(
           sharing = draft.sharing,
           forms = draft.forms,
           datasets = draft.datasets,
-          organizations = orgs,
           signedInUserEmail = email,
           lifecycleState = lifecycleState,
-          canManageSurvey = canManageSurveyFor(active, editing, draft, email, orgs),
+          canManageSurvey = canManageSurveyFor(active, editing, draft, email),
           isDirty = editing.draft != null && draft != opened,
           hasUnpublishedChanges = draft.copy(nextKeyId = 0) != opened.copy(nextKeyId = 0),
           isSaving = editing.isSaving,
-          organizationNotice = editing.notice?.toEditorText(),
         )
       }
       .stateIn(coroutineScope, SharingStarted.Eagerly, SurveyDetailsUiState())
@@ -158,21 +137,6 @@ class SurveyDetailsViewModel(
   override fun setDefaultLanguage(code: String) = updateDetails { it.withDefaultLanguage(code) }
 
   override fun setSurveyArea(area: SurveyArea?) = updateDetails { it.copy(surveyArea = area) }
-
-  override fun setOrganization(organizationId: String?) =
-    draftEditing.editWith(defaultNames.value) {
-      organizationNotice = null
-      val moved = toDraft().withOrganization(organizationId)
-      val accessRestricted = moved.sharing.policy != sharing.policy
-      setDraft(moved)
-      if (accessRestricted) {
-        organizationNotice = SurveyDraftNotice.AccessRestrictedWithoutOrganization
-      }
-    }
-
-  override fun dismissOrganizationNotice() {
-    draftEditing.setNotice(null)
-  }
 
   /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
   fun close() = coroutineScope.cancel()

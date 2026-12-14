@@ -15,7 +15,6 @@ package org.openforis.collectone.app.data.mapper.survey
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.parseIsoToInstant
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -75,7 +74,6 @@ object ProtoSurveyMapper {
         survey_id = survey.id,
         title = survey.title,
         description = survey.description,
-        organization_id = survey.organizationId.orEmpty(),
         owner_id = survey.ownerEmail,
         state = SurveyLifecycleMapper.surveyStateToProto(survey.state),
         version = forms.firstOrNull()?.version ?: "1",
@@ -156,9 +154,7 @@ object ProtoSurveyMapper {
         ),
       owner_id = sharing?.ownerEmail ?: survey.ownerEmail,
       owner_profile =
-        (sharing?.ownerProfile ?: config?.ownerProfile)?.let(
-          ProtoOrganizationMapper::cachedProfileToProto
-        ),
+        (sharing?.ownerProfile ?: config?.ownerProfile)?.let(SurveyAclMapper::cachedProfileToProto),
       collector_consent_required =
         sharing?.collectorConsentRequired ?: survey.collectorConsentRequired,
       collector_consent_text = sharing?.collectorConsentText ?: survey.collectorConsentText,
@@ -257,7 +253,7 @@ object ProtoSurveyMapper {
       primaryForm = primaryForm,
       formsById = formsById,
       collaborators = acl?.entries?.map(SurveyAclMapper::collaboratorFromProto).orEmpty(),
-      ownerProfile = acl?.owner_profile?.let(ProtoOrganizationMapper::cachedProfileFromProto),
+      ownerProfile = acl?.owner_profile?.let(SurveyAclMapper::cachedProfileFromProto),
     )
   }
 }

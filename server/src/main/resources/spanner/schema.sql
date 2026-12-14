@@ -28,10 +28,6 @@ CREATE PROTO BUNDLE (
   openforis.collectone.v1.data.SubmissionRecord,
   openforis.collectone.v1.survey.AclEntry,
   openforis.collectone.v1.survey.CachedProfile,
-  openforis.collectone.v1.survey.MembershipStatus,
-  openforis.collectone.v1.survey.Organization,
-  openforis.collectone.v1.survey.OrganizationMember,
-  openforis.collectone.v1.survey.OrganizationRole,
   openforis.collectone.v1.survey.PeerDataVisibility,
   openforis.collectone.v1.survey.Role,
   openforis.collectone.v1.survey.SharingPolicy,
@@ -49,8 +45,8 @@ CREATE TABLE ServiceMetadata (
   MobileUpdateUrl STRING(512),
 ) PRIMARY KEY (Singleton);
 
--- Signed-in users. AccessEpoch increases when the user's ACL entries or memberships change;
--- survey overview and organization list tokens carry it.
+-- Signed-in users. AccessEpoch increases when the user's ACL entries change;
+-- survey overview list tokens carry it.
 CREATE TABLE Users (
   UserId STRING(128) NOT NULL,
   EmailNormalized STRING(320),
@@ -63,44 +59,12 @@ CREATE TABLE Users (
 
 CREATE NULL_FILTERED INDEX UsersByEmail ON Users(EmailNormalized);
 
-CREATE TABLE Organizations (
-  OrganizationId UUID NOT NULL,
-  Record openforis.collectone.v1.survey.Organization NOT NULL,
-  Name STRING(MAX) AS (Record.name) STORED,
-  Listed BOOL AS (Record.listed) STORED,
-  IsDeleted BOOL AS (Record.is_deleted) STORED,
-  SearchTokens TOKENLIST AS (TOKENIZE_SUBSTRING(CONCAT(IFNULL(Record.name, ''), ' ', IFNULL(Record.description, '')))) HIDDEN,
-  CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (OrganizationId);
-
--- SearchOrganizations: case-insensitive substring search on name and description.
-CREATE SEARCH INDEX OrganizationsSearch ON Organizations(SearchTokens) STORING (Listed, IsDeleted);
-
-CREATE TABLE OrganizationMembers (
-  OrganizationId UUID NOT NULL,
-  EmailNormalized STRING(320) NOT NULL,
-  Record openforis.collectone.v1.survey.OrganizationMember NOT NULL,
-  UserId STRING(128) AS (NULLIF(Record.user_id, '')) STORED,
-  Role openforis.collectone.v1.survey.OrganizationRole AS (Record.role) STORED,
-  Status openforis.collectone.v1.survey.MembershipStatus AS (Record.status) STORED,
-  InviteToken STRING(64) AS (NULLIF(Record.invite_token, '')) STORED,
-  CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (OrganizationId, EmailNormalized),
-  INTERLEAVE IN PARENT Organizations ON DELETE CASCADE;
-
-CREATE NULL_FILTERED INDEX MembersByUser ON OrganizationMembers(UserId) STORING (Status, Role);
-
-CREATE INDEX MembersByEmail ON OrganizationMembers(EmailNormalized);
-
-CREATE UNIQUE NULL_FILTERED INDEX MembersByInvite ON OrganizationMembers(InviteToken);
-
 CREATE TABLE Surveys (
   SurveyId UUID NOT NULL,
   SavedDef openforis.collectone.v1.survey.SurveyDef NOT NULL,
   AclRules openforis.collectone.v1.survey.SurveyAcl,
   -- When AclRules last changed; sharing changes don't restamp the survey definition.
   AclCommitTs TIMESTAMP OPTIONS (allow_commit_timestamp = true),
-  OrganizationId UUID AS (CAST(NULLIF(SavedDef.organization_id, '') AS UUID)) STORED,
   OwnerId STRING(MAX) AS (SavedDef.owner_id) STORED,
   OwnerEmail STRING(320) AS (LOWER(AclRules.owner_id)) STORED,
   State openforis.collectone.v1.survey.SurveyState AS (SavedDef.state) STORED,
@@ -113,9 +77,6 @@ CREATE TABLE Surveys (
 
 -- SearchPublicSurveys: case-insensitive substring search on title and description.
 CREATE SEARCH INDEX SurveysSearch ON Surveys(SearchTokens) STORING (SharingPolicy, State);
-
-CREATE NULL_FILTERED INDEX SurveysByOrganization ON Surveys(OrganizationId, CommitTs)
-  STORING (SharingPolicy, State, OwnerId);
 
 -- A caller's own surveys, for survey lists.
 CREATE INDEX SurveysByOwner ON Surveys(OwnerId);

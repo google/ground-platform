@@ -18,29 +18,18 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.app.data.datasource.local.store.LocalStore
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
-import org.openforis.collectone.app.domain.model.Organization as DomainOrganization
-import org.openforis.collectone.proto.survey.GetOrganizationRequest
-import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyState
 
 // The initial sync of a GrpcSyncDataSource: a full list of every scope, fetched concurrently.
 
 /**
  * Fetches everything an initial sync stores, concurrently: every scope in query mode, the full
- * revisions of the synced surveys, places, and the mutation log. Only organizations and libraries
- * are written as they arrive (see below); the rest waits for [applyInitialSyncSnapshot]. Runs on
- * the caller's dispatcher (falling back to [GrpcSyncDataSource.fallbackDispatcher] when it has
- * none).
+ * revisions of the synced surveys, and the mutation log. Runs on the caller's dispatcher (falling
+ * back to [GrpcSyncDataSource.fallbackDispatcher] when it has none).
  */
-internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): InitialSyncSnapshot {
+internal suspend fun GrpcSyncDataSource.fetchInitialSync(): InitialSyncSnapshot {
   val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: fallbackDispatcher
   return withContext(dispatcher) {
-    // Organizations and libraries are small and independent of survey data, so they're stored
-    // as soon as they arrive: the survey wizard's purposes don't wait for every survey's
-    // entities and submissions. The final transaction below stores them again with the rest.
-    val organizationsDeferred = async { fetchOrganizations(store) }
     val overviewsDeferred = async {
       pages.fullList { pages.overviewsPage(syncToken = "", pageToken = it) }
     }
@@ -72,42 +61,11 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
     }
 
     InitialSyncSnapshot(
-      organizations = organizationsDeferred.await(),
       overviews = overviewsResult,
       fullSurveys = fullSurveys ?: fullSurveysDeferred.awaitAll(),
       entities = entitiesDeferred.associate { (sid, deferred) -> sid to deferred.await() },
       submissions = submissionsDeferred.associate { (sid, deferred) -> sid to deferred.await() },
       mutationLogs = mutationLogsDeferred.await(),
     )
-  }
-}
-
-private suspend fun GrpcSyncDataSource.fetchOrganizations(
-  store: LocalStore
-): FullList<Organization> {
-  val listed = pages.fullList { pages.organizationsPage(syncToken = "", pageToken = it) }
-  val allUsersPresent = listed.records.any { it.organization_id == DomainOrganization.ALL_USERS_ID }
-  val records =
-    if (allUsersPresent) {
-      listed.records
-    } else {
-      val allUsers = runCatching {
-        grpcClient
-          .getOrganization(
-            GetOrganizationRequest(organization_id = DomainOrganization.ALL_USERS_ID)
-          )
-          .organization
-          ?.takeIf { it.organization_id == DomainOrganization.ALL_USERS_ID && !it.is_deleted }
-      }
-        .getOrNull()
-      if (allUsers != null) listed.records + allUsers else listed.records
-    }
-  return FullList(records = records, syncToken = listed.syncToken).also { orgs ->
-    store.transaction {
-      orgs.records.forEach {
-        putOrganizationBase(it.organization_id, it)
-        upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
-      }
-    }
   }
 }

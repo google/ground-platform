@@ -44,22 +44,8 @@
   <string name="domain_offline_imagery_type_satellite">Vệ tinh</string>
   <string name="domain_offline_imagery_type_terrain">Địa hình</string>
   <!-- Role of a person in an organization. -->
-  <string name="domain_organization_role_member">Thành viên</string>
-  <string name="domain_organization_role_member_description">Được liệt kê là có liên kết, có thể xem các khảo sát của tổ chức và tạo khảo sát mới.</string>
-  <string name="domain_organization_role_manager">Người quản lý</string>
-  <string name="domain_organization_role_manager_description">Có thể chỉnh sửa tổ chức, quản lý thành viên và quản lý tất cả các khảo sát của tổ chức.</string>
   <!-- Status of a person's membership in an organization. -->
-  <string name="domain_membership_status_invited">Đã mời</string>
-  <string name="domain_membership_status_requested">Đã yêu cầu tham gia</string>
-  <string name="domain_membership_status_active">Thành viên</string>
   <!-- Kind of organization. -->
-  <string name="domain_organization_type_government_agency">Cơ quan chính phủ</string>
-  <string name="domain_organization_type_cooperative">Hợp tác xã</string>
-  <string name="domain_organization_type_iplc_organization">Tổ chức của người bản địa hoặc cộng đồng địa phương</string>
-  <string name="domain_organization_type_ngo">Tổ chức phi chính phủ</string>
-  <string name="domain_organization_type_company">Công ty</string>
-  <string name="domain_organization_type_research">Viện nghiên cứu</string>
-  <string name="domain_organization_type_other">Khác</string>
   <!-- Upload status filter and upload state of a pending change. -->
   <string name="domain_upload_status_filter_pending">Đang chờ</string>
   <string name="domain_upload_status_filter_in_progress">Đang thực hiện</string>
@@ -105,8 +91,6 @@
   <!-- General access option of a survey. -->
   <string name="domain_sharing_policy_restricted">Hạn chế</string>
   <string name="domain_sharing_policy_restricted_description">Chỉ những người được thêm ở trên mới có thể mở khảo sát này.</string>
-  <string name="domain_sharing_policy_organization">Mọi người trong tổ chức</string>
-  <string name="domain_sharing_policy_organization_description">Thành viên của tổ chức sở hữu khảo sát có thể thu thập dữ liệu. Người quản lý cũng có thể chỉnh sửa khảo sát.</string>
   <string name="domain_sharing_policy_anyone_with_link">Cần liên kết hoặc mã QR</string>
   <string name="domain_sharing_policy_anyone_with_link_description">Người dùng cần có liên kết hoặc mã QR để truy cập khảo sát này và thu thập dữ liệu.</string>
   <string name="domain_sharing_policy_public">Được liệt kê trong danh bạ</string>
@@ -296,7 +280,6 @@
   <string name="domain_issue_dataset_row_value_missing">"%1$s" thiếu %2$s.</string>
   <!-- %1$s: row or map feature name; %2$s: property label; %3$s: expected type in lowercase (e.g. "integer"). -->
   <string name="domain_issue_dataset_row_value_wrong_type">"%1$s": %2$s phải là %3$s.</string>
-  <string name="domain_issue_sharing_organization_missing">"%1$s" cần một tổ chức. Hãy chọn một tổ chức trong Chi tiết khảo sát hoặc chọn tùy chọn truy cập chung khác.</string>
   <!-- %1$s: map feature name; %2$d: minimum number of vertices. -->
   <plurals name="domain_issue_dataset_row_geometry_too_short">
     <item quantity="other">"%1$s" cần ít nhất %2$d đỉnh.</item>

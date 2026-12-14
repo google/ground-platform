@@ -17,7 +17,6 @@ package org.openforis.collectone.app.data.sync.recording
 
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
-import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyEditorDraftMapper
@@ -26,7 +25,6 @@ import org.openforis.collectone.app.data.sync.RecordFolds
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
@@ -35,7 +33,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 
@@ -62,7 +59,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
   internal val draftsWritten = mutableSetOf<String>()
   private val sharingUpdated = mutableMapOf<String, SharingSettings>()
   private val dataBefore = LinkedHashMap<String, DataSnapshot>()
-  private val organizationsBefore = LinkedHashMap<String, OrganizationProto?>()
 
   // Surveys ---------------------------------------------------------------------------------------
 
@@ -113,28 +109,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
     raw.putMapLayers(surveyId, layers)
   }
 
-  // Organizations and libraries -------------------------------------------------------------------
-
-  override fun upsertOrganization(organization: Organization) {
-    touchOrganization(organization.id)
-    raw.upsertOrganization(organization)
-  }
-
-  override fun updateOrganization(
-    organizationId: String,
-    transform: (Organization) -> Organization,
-  ): Organization? {
-    val existing = organization(organizationId) ?: return null
-    val updated = transform(existing)
-    upsertOrganization(updated)
-    return updated
-  }
-
-  override fun deleteOrganization(organizationId: String) {
-    touchOrganization(organizationId)
-    raw.deleteOrganization(organizationId)
-  }
-
   // Map features and submissions ------------------------------------------------------------------
 
   override fun upsertEntities(surveyId: String, entities: List<GeospatialEntityItem>) {
@@ -179,13 +153,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
 
   private fun touchData(surveyId: String) {
     if (surveyId !in dataBefore) dataBefore[surveyId] = dataSnapshot(surveyId)
-  }
-
-  private fun touchOrganization(organizationId: String) {
-    if (organizationId !in organizationsBefore) {
-      organizationsBefore[organizationId] =
-        raw.organization(organizationId)?.let { ProtoOrganizationMapper.organizationToProto(it) }
-    }
   }
 
   internal fun surveySnapshot(surveyId: String): SurveySnapshot? {
@@ -258,7 +225,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
   // Recording -------------------------------------------------------------------------------------
 
   fun recordChanges(recorder: OutboxRecorder) {
-    for ((id, before) in organizationsBefore) recordOrganization(recorder, id, before)
     for ((id, before) in surveysBefore) recordSurvey(recorder, id, before)
     for ((id, before) in dataBefore) recordData(recorder, id, before)
   }

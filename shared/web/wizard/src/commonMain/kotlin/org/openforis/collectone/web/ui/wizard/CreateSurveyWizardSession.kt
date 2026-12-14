@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.ui.wizard
 
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -53,10 +52,6 @@ internal data class WizardSessionProgress(
   val isFinishing: Boolean = false,
   /** Whether to ask if the previous unfinished survey should be continued or discarded. */
   val isPromptingUnsavedDraft: Boolean = false,
-  /** Organization to start a fresh survey in if the organizer discards the unfinished one. */
-  val pendingOrganizationId: String? = null,
-  /** Whether a fresh survey after discarding an unfinished one should be personal (no org). */
-  val pendingPersonal: Boolean = false,
 )
 
 /**
@@ -72,8 +67,6 @@ internal data class WizardValidationFlags(
 /** Step 1's choices: the title, and what the survey starts from. */
 internal data class WizardStartChoice(
   val title: String = "",
-  /** Whether the organizer picked the organization (or none) themselves in Step 1. */
-  val isOrganizationChosen: Boolean = false,
   val startMethod: WizardStartMethod = WizardStartMethod.FROM_SCRATCH,
   val copySourceSurveyId: String? = null,
   /**
@@ -107,8 +100,6 @@ internal fun resumedWizardSession(
   workingCopy: SurveyEditorDraft,
   previousActiveSurveyId: String,
   copySourceSurveyId: String?,
-  pendingOrganizationId: String?,
-  pendingPersonal: Boolean = false,
 ): CreateSurveyWizardSession {
   val primaryLayer = workingCopy.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = workingCopy.forms.firstOrNull()?.form
@@ -128,8 +119,6 @@ internal fun resumedWizardSession(
         workingSurveyId = workingSurveyId,
         previousActiveSurveyId = previousActiveSurveyId,
         isPromptingUnsavedDraft = true,
-        pendingOrganizationId = pendingOrganizationId,
-        pendingPersonal = pendingPersonal,
       ),
     start =
       WizardStartChoice(
@@ -139,7 +128,6 @@ internal fun resumedWizardSession(
         // The draft already holds whatever the start method put in it.
         appliedStartMethod =
           WizardStartMethod.FROM_SCRATCH.takeIf { workingCopy.forms.isNotEmpty() },
-        isOrganizationChosen = true,
       ),
     mapFeatures =
       WizardMapFeatureChoice(
@@ -156,31 +144,23 @@ internal fun resumedWizardSession(
 }
 
 /**
- * The wizard's UI state from its [session][s], the Survey editor's state, and the stored surveys
- * and organizations. A pure function of its inputs, so the ViewModel recomputes it on every
- * emission and tests can call it directly.
+ * The wizard's UI state from its [session][s], the Survey editor's state, and the stored surveys. A
+ * pure function of its inputs, so the ViewModel recomputes it on every emission and tests can call
+ * it directly.
  */
 internal fun buildCreateSurveyWizardUiState(
   s: CreateSurveyWizardSession,
   draft: SurveyEditorDraft,
-  signedInUserEmail: String,
   surveys: List<SurveyPreviewItem>,
-  organizations: List<Organization>,
 ): CreateSurveyWizardUiState {
   val details = draft.details
-  val resolved =
-    resolveWizardCatalogState(
-      s = s,
-      draft = draft,
-      signedInUserEmail = signedInUserEmail,
-      surveys = surveys,
-      organizations = organizations,
-    )
+  val existingSurveys =
+    surveys.filter { it.id != s.progress.workingSurveyId }.sortedBy { it.title.lowercase() }
   val primaryLayer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = draft.forms.firstOrNull()
   return CreateSurveyWizardUiState(
     progress = progressState(s),
-    overview = overviewState(s, details, resolved),
+    overview = overviewState(s, details, existingSurveys),
     area =
       WizardSurveyAreaState(
         surveyArea = details.surveyArea,
@@ -210,18 +190,15 @@ private fun progressState(s: CreateSurveyWizardSession) =
 private fun overviewState(
   s: CreateSurveyWizardSession,
   details: SurveyDetails,
-  resolved: ResolvedWizardCatalogState,
+  existingSurveys: List<SurveyPreviewItem>,
 ) =
   WizardOverviewState(
     title = s.start.title,
     showOverviewValidationErrors = s.validation.showOverviewValidationErrors,
     description = details.description,
-    organizationId = details.organizationId,
     startMethod = s.start.startMethod,
-    copySourceSurveyId = s.start.copySourceSurveyId ?: resolved.existingSurveys.firstOrNull()?.id,
-    existingSurveys = resolved.existingSurveys,
-    memberOrganizations = resolved.memberOrgs,
-    selectedOrganization = resolved.selectedOrg,
+    copySourceSurveyId = s.start.copySourceSurveyId ?: existingSurveys.firstOrNull()?.id,
+    existingSurveys = existingSurveys,
   )
 
 private fun mapFeaturesState(
@@ -241,28 +218,3 @@ private fun sharingState(s: CreateSurveyWizardSession, draft: SurveyEditorDraft)
     collectorConsentText =
       draft.sharing.collectorConsentText.ifBlank { s.sharing.collectorConsentText },
   )
-
-private class ResolvedWizardCatalogState(
-  val memberOrgs: List<Organization>,
-  val selectedOrg: Organization?,
-  val existingSurveys: List<SurveyPreviewItem>,
-)
-
-private fun resolveWizardCatalogState(
-  s: CreateSurveyWizardSession,
-  draft: SurveyEditorDraft,
-  signedInUserEmail: String,
-  surveys: List<SurveyPreviewItem>,
-  organizations: List<Organization>,
-): ResolvedWizardCatalogState {
-  val details = draft.details
-  val email = signedInUserEmail
-  val memberOrgs = organizations.filter { !it.isSynthetic && it.isMember(email) }
-  val selectedOrg = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
-  return ResolvedWizardCatalogState(
-    memberOrgs = memberOrgs,
-    selectedOrg = selectedOrg,
-    existingSurveys =
-      surveys.filter { it.id != s.progress.workingSurveyId }.sortedBy { it.title.lowercase() },
-  )
-}

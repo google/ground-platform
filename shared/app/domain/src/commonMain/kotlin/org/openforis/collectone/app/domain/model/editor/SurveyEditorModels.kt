@@ -71,11 +71,6 @@ data class SurveyDetails(
   val defaultLanguage: String = "en",
   val supportedLanguages: List<String> = listOf("en"),
   val surveyArea: SurveyArea? = null,
-  /**
-   * Organization this survey belongs to (`SurveyDef.organization_id`), or `null` for a personal
-   * survey. Managers of the organization inherit survey organizer access.
-   */
-  val organizationId: String? = null,
 )
 
 /** Collaborator roles (mirrors `openforis.collectone.v1.survey.Role`). */
@@ -104,8 +99,6 @@ data class Collaborator(
 /** Mirrors `openforis.collectone.v1.survey.SharingPolicy`. */
 enum class SharingPolicy {
   RESTRICTED,
-  /** Only valid when the survey belongs to an organization ([SurveyDetails.organizationId]). */
-  ORGANIZATION,
   ANYONE_WITH_LINK,
   PUBLIC;
 

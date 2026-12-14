@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.wizard
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
@@ -115,16 +114,11 @@ data class WizardProgressState(
   val isPromptingUnsavedDraft: Boolean = false,
 )
 
-/**
- * Step 1 (`Overview`): the survey's title, description, and organization, and what it starts from.
- */
+/** Step 1 (`Overview`): the survey's title, description, and what it starts from. */
 data class WizardOverviewState(
   val title: String = "",
   val showOverviewValidationErrors: Boolean = false,
   val description: String = "",
-  val organizationId: String? = null,
-  val selectedOrganization: Organization? = null,
-  val memberOrganizations: List<Organization> = emptyList(),
   val startMethod: WizardStartMethod = WizardStartMethod.FROM_SCRATCH,
   val copySourceSurveyId: String? = null,
   val existingSurveys: List<SurveyPreviewItem> = emptyList(),

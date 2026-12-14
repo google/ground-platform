@@ -200,8 +200,6 @@ class DataReportsTest {
   }
 
   private companion object {
-    val ORGANIZATION = testId("org-reports")
-    val OTHER_ORGANIZATION = testId("org-reports-other")
     val SURVEY = testId("survey-reports")
     val OTHER_SURVEY = testId("survey-reports-other")
     val TRASHED_SURVEY = testId("survey-reports-trashed")
@@ -231,7 +229,6 @@ class DataReportsTest {
 
     private fun surveySeed(
       surveyId: String,
-      organizationId: String,
       entities: List<EntityRecord>,
       acl: List<AclEntry> = emptyList(),
       state: SurveyState = SurveyState.PUBLISHED,
@@ -241,7 +238,6 @@ class DataReportsTest {
         survey =
           SurveyDef(
             survey_id = surveyId,
-            organization_id = organizationId,
             state = state,
             trash_time = if (trashed) ofEpochSecond(1_767_225_600L, 0L) else null,
           ),
@@ -255,7 +251,6 @@ class DataReportsTest {
           listOf(
             surveySeed(
               SURVEY,
-              ORGANIZATION,
               listOf(
                 entity(SURVEY, "a", 1.5),
                 entity(SURVEY, "b", 2.0),
@@ -268,16 +263,14 @@ class DataReportsTest {
                   entry(ORGANIZER, Role.SURVEY_ORGANIZER),
                 ),
             ),
-            surveySeed(OTHER_SURVEY, OTHER_ORGANIZATION, listOf(entity(OTHER_SURVEY, "c", 3.0))),
+            surveySeed(OTHER_SURVEY, listOf(entity(OTHER_SURVEY, "c", 3.0))),
             surveySeed(
               TRASHED_SURVEY,
-              ORGANIZATION,
               listOf(entity(TRASHED_SURVEY, "d", 100.0)),
               trashed = true,
             ),
             surveySeed(
               DELETED_SURVEY,
-              ORGANIZATION,
               listOf(entity(DELETED_SURVEY, "e", 100.0)),
               state = SurveyState.DELETED,
             ),

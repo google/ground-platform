@@ -24,7 +24,6 @@ import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.userdata.ClientSyncState
@@ -91,7 +90,6 @@ class SqlDelightSyncStateStoreTest {
               SurveyRecordKey("s1", "e1") to entity("s1", "e1", label = "Updated"),
               SurveyRecordKey("s1", "e2") to null,
             ),
-          organizationBases = mapOf("o1" to null),
         )
       )
     }
@@ -100,7 +98,6 @@ class SqlDelightSyncStateStoreTest {
       fullState.copy(
         outbox = listOf(mutation("m2", seq = 2), mutation("m3", seq = 3)),
         entity_bases = listOf(entity("s1", "e1", label = "Updated")),
-        organization_bases = emptyList(),
       ),
       runBlocking { store.load() },
     )
@@ -173,7 +170,6 @@ class SqlDelightSyncStateStoreTest {
       entity_bases =
         listOf(entity("s1", "e1", label = "Server"), entity("s1", "e2", label = "Other")),
       submission_bases = listOf(SubmissionRecord(survey_id = "s1", submission_id = "sub1")),
-      organization_bases = listOf(OrganizationProto(organization_id = "o1", name = "Org")),
       client_id = "client-1",
       next_client_seq = 3,
       sync_tokens =

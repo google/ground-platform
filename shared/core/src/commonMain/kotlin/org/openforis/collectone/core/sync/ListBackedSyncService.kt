@@ -19,9 +19,7 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.proto.survey.SurveyState
@@ -47,7 +45,6 @@ import org.openforis.collectone.proto.sync.SyncServiceServer
  */
 public class ListBackedSyncService(
   private val surveyService: SurveyServiceServer,
-  private val organizationService: OrganizationServiceServer,
   private val dataService: DataServiceServer,
   private val scopeErrorCode: (Throwable) -> Int?,
 ) : SyncServiceServer {
@@ -77,7 +74,6 @@ public class ListBackedSyncService(
     val surveyEntities = scope.survey_entities
     val surveySubmissions = scope.survey_submissions
     return when {
-      scope.organizations != null -> pageOrganizations(scope, params)
       scope.survey_overviews != null ->
         pageSurveyOverviews(scope, params, request.include_survey_definitions)
       surveyEntities != null -> pageEntities(scope, surveyEntities, cursor, params)
@@ -90,24 +86,6 @@ public class ListBackedSyncService(
         )
     }
   }
-
-  private suspend fun pageOrganizations(scope: SyncScope, params: PageParams): ScopeChanges =
-    organizationService
-      .ListOrganizations(
-        ListOrganizationsRequest(
-          page_size = params.pageSize,
-          page_token = params.pageToken,
-          sync_token = params.syncToken,
-        )
-      )
-      .let {
-        scopeChanges(
-          scope,
-          ScopeRecords(organizations = it.organizations),
-          it.next_page_token,
-          it.next_sync_token,
-        )
-      }
 
   private suspend fun pageSurveyOverviews(
     scope: SyncScope,

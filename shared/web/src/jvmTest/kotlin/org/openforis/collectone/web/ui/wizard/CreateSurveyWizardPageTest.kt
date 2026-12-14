@@ -30,9 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.destinations.CreateSurveyWizardDestination
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
@@ -54,7 +52,7 @@ class CreateSurveyWizardPageTest {
   fun clickingCloseButtonPromptsConfirmationBeforeDiscardingSurvey() =
     runDesktopComposeUiTest(width = 1280, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
       val workingId = state.createSurveyWizard.uiState.value.progress.workingSurveyId
       val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
 
@@ -109,7 +107,7 @@ class CreateSurveyWizardPageTest {
   fun surveyTitleIsFocusedWhenTheDesignerOpens_withoutFlaggingItOnBlur() =
     runDesktopComposeUiTest(width = 1280, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
 
       setContent {
         MaterialTheme {
@@ -138,7 +136,7 @@ class CreateSurveyWizardPageTest {
   fun choosingHowMapFeaturesAreCreatedCollapsesTheChoice_untilChange() =
     runDesktopComposeUiTest(width = 1280, height = 1400) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Map features test")
       wizard.nextStep() // SURVEY_AREA
@@ -185,12 +183,12 @@ class CreateSurveyWizardPageTest {
   fun returningToWizardWithUnsavedDraftDisplaysContinueOrDiscardDialog() =
     runDesktopComposeUiTest(width = 1280, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
       val firstWorkingId = state.createSurveyWizard.uiState.value.progress.workingSurveyId
       state.createSurveyWizard.updateTitle("Previous Draft Survey")
 
       // Leave the wizard without canceling and come back.
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
 
       setContent {
         MaterialTheme {
@@ -214,7 +212,7 @@ class CreateSurveyWizardPageTest {
       assertEquals(firstWorkingId, state.createSurveyWizard.uiState.value.progress.workingSurveyId)
 
       // Leave and re-open again, then click "Discard draft".
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
       waitForIdle()
 
       onNodeWithText("Continue editing unsaved draft?").assertIsDisplayed()
@@ -228,65 +226,15 @@ class CreateSurveyWizardPageTest {
       assertEquals("", state.createSurveyWizard.uiState.value.overview.title)
     }
 
-  private val organizationHint = "Running a survey under an organization unlocks"
-
-  @Test
-  fun overviewStep_showsOrganizationSelector_forOrganizationMembers() =
-    runDesktopComposeUiTest(width = 1280, height = 1400) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-
-      setContent {
-        MaterialTheme {
-          ProvideWebSession(state) {
-            CreateSurveyWizardDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      onNodeWithText(organizationHint, substring = true).assertIsDisplayed()
-    }
-
-  @Test
-  fun overviewStep_hidesOrganizationSelector_whenNotAMemberOfAnyOrganization() =
-    runDesktopComposeUiTest(width = 1280, height = 1400) {
-      val dataHolder = sampleDataHolder()
-      runDirect {
-        dataHolder.localStore.transaction { organizations().forEach { deleteOrganization(it.id) } }
-      }
-      val state = WebAppState(dataHolder = dataHolder)
-      state.createSurveyWizard.startWizard(null)
-      assertTrue(state.createSurveyWizard.uiState.value.overview.memberOrganizations.isEmpty())
-
-      setContent {
-        MaterialTheme {
-          ProvideWebSession(state) {
-            CreateSurveyWizardDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      onAllNodesWithText(organizationHint, substring = true).assertCountEquals(0)
-    }
-
   @Test
   fun mapFeaturesStep_freeformExamplePreviewClarifiesExamplesAreNotSaved() =
     runDesktopComposeUiTest(width = 1280, height = 1400) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val wizard = state.createSurveyWizard
-      wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      wizard.startWizard()
       wizard.updateTitle("Freeform example preview test")
       wizard.nextStep() // SURVEY_AREA
+      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
       assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
       wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
@@ -317,7 +265,7 @@ class CreateSurveyWizardPageTest {
   fun formsStep_showsCollapsedLeftNavigationRailWithCountsAndExpandAction() =
     runDesktopComposeUiTest(width = 1280, height = 1000) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      state.createSurveyWizard.startWizard()
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Forms rail test")
       wizard.nextStep() // SURVEY_AREA

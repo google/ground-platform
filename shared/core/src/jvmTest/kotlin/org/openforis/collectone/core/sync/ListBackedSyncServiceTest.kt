@@ -28,10 +28,8 @@ import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
-import org.openforis.collectone.proto.survey.ListOrganizationsRequest
-import org.openforis.collectone.proto.survey.ListOrganizationsResponse
+import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyServiceServer
@@ -60,12 +58,10 @@ class ListBackedSyncServiceTest {
 
   private fun service(
     survey: Map<String, (Any) -> Any> = emptyMap(),
-    organization: Map<String, (Any) -> Any> = emptyMap(),
     data: Map<String, (Any) -> Any> = emptyMap(),
   ) =
     ListBackedSyncService(
       surveyService = fake<SurveyServiceServer>(survey.recording()),
-      organizationService = fake<OrganizationServiceServer>(organization.recording()),
       dataService = fake<DataServiceServer>(data.recording()),
       scopeErrorCode = { if (it is ScopeFailure) NOT_FOUND else null },
     )
@@ -85,11 +81,11 @@ class ListBackedSyncServiceTest {
   fun forwardsTokensAndPageSizeToTheMatchingListCall() = runBlocking {
     val service =
       service(
-        organization =
+        survey =
           mapOf(
-            "ListOrganizations" to
+            "ListSurveyOverviews" to
               { _ ->
-                ListOrganizationsResponse(next_page_token = "p2", next_sync_token = "s2")
+                ListSurveyOverviewsResponse(next_page_token = "p2", next_sync_token = "s2")
               }
           )
       )
@@ -99,35 +95,39 @@ class ListBackedSyncServiceTest {
         SyncChangesRequest(
           cursors =
             listOf(
-              cursor(SyncScope(organizations = SyncScope.All()), syncToken = "s1", pageToken = "p1")
+              cursor(
+                SyncScope(survey_overviews = SyncScope.All()),
+                syncToken = "s1",
+                pageToken = "p1",
+              )
             ),
           page_size = 50,
         )
       )
 
     assertEquals(
-      ListOrganizationsRequest(page_size = 50, page_token = "p1", sync_token = "s1"),
+      ListSurveyOverviewsRequest(page_size = 50, page_token = "p1", sync_token = "s1"),
       requests.single(),
     )
     val scope = response.scopes.single()
     assertEquals("p2", scope.next_page_token)
     assertEquals("s2", scope.next_sync_token)
-    assertEquals(SyncScope(organizations = SyncScope.All()), scope.scope)
+    assertEquals(SyncScope(survey_overviews = SyncScope.All()), scope.scope)
   }
 
   @Test
   fun negativePageSize_isSentAsZero() = runBlocking {
     val service =
-      service(organization = mapOf("ListOrganizations" to { _ -> ListOrganizationsResponse() }))
+      service(survey = mapOf("ListSurveyOverviews" to { _ -> ListSurveyOverviewsResponse() }))
 
     service.SyncChanges(
       SyncChangesRequest(
-        cursors = listOf(cursor(SyncScope(organizations = SyncScope.All()))),
+        cursors = listOf(cursor(SyncScope(survey_overviews = SyncScope.All()))),
         page_size = -5,
       )
     )
 
-    assertEquals(0, (requests.single() as ListOrganizationsRequest).page_size)
+    assertEquals(0, (requests.single() as ListSurveyOverviewsRequest).page_size)
   }
 
   @Test
@@ -252,7 +252,6 @@ class ListBackedSyncServiceTest {
     val service =
       ListBackedSyncService(
         surveyService = fake(emptyMap()),
-        organizationService = fake(emptyMap()),
         dataService =
           fake<DataServiceServer>(
             mapOf("ListEntities" to { _ -> throw CancellationException("cancelled") })

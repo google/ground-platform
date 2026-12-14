@@ -63,32 +63,28 @@ internal class SurveyServiceImpl(
   override suspend fun ListSurveyOverviews(
     request: ListSurveyOverviewsRequest
   ): ListSurveyOverviewsResponse {
-    val orgId = request.organization_id
     val caller = currentCaller()
     val page = store.read { r ->
       val access = Access(r, caller)
       // Surveys the caller can't list appear as tombstones, so a delta removes surveys whose
-      // sharing
-      // policy no longer grants access.
+      // sharing policy no longer grants access.
       val overviews =
-        r.listCandidates(access, caller)
-          .filter { s -> orgId.isBlank() || s.organization_id == orgId }
-          .map { s ->
-            val overview = r.overviewOf(s)
-            if (access.listsSurvey(s, r.acl(s.survey_id))) overview
-            else
-              SurveyOverview(
-                survey_id = s.survey_id,
-                state = SurveyState.DELETED,
-                commit_timestamp = overview.commit_timestamp,
-                record_version = overview.record_version,
-              )
-          }
+        r.listCandidates(access, caller).map { s ->
+          val overview = r.overviewOf(s)
+          if (access.listsSurvey(s, r.acl(s.survey_id))) overview
+          else
+            SurveyOverview(
+              survey_id = s.survey_id,
+              state = SurveyState.DELETED,
+              commit_timestamp = overview.commit_timestamp,
+              record_version = overview.record_version,
+            )
+        }
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
         spec =
           SyncListSpec(
-            scopeKey = "surveys|organization_id=$orgId",
+            scopeKey = "surveys",
             commitTimestamp = SurveyOverview::commit_timestamp,
             id = SurveyOverview::survey_id,
             query =

@@ -20,7 +20,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -57,7 +56,6 @@ class SurveyEditorLifecycleTest {
       SurveyEditorViewModels.create(
         surveyRepository = lifecycle.surveyRepository,
         surveyEditorRepository = editorRepository,
-        organizationRepository = OrganizationRepositoryImpl(store),
         authRepository = lifecycle.authRepository,
         surveyLifecycle = lifecycle.lifecycle,
         draftEditing =

@@ -20,7 +20,6 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
  * A [LocalStoreTransaction] that notes which parts of the sync state (outbox, bases, sync state)
@@ -39,7 +38,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
   private val surveyBaseIds = mutableSetOf<String>()
   private val entityBaseKeys = mutableSetOf<SurveyRecordKey>()
   private val submissionBaseKeys = mutableSetOf<SurveyRecordKey>()
-  private val organizationBaseIds = mutableSetOf<String>()
 
   /** Whether the stored outbox may differ from the one before this transaction. */
   val outboxChanged: Boolean
@@ -54,7 +52,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
     surveyBaseIds.clear()
     entityBaseKeys.clear()
     submissionBaseKeys.clear()
-    organizationBaseIds.clear()
   }
 
   override fun putOutbox(mutations: List<PendingMutation>) {
@@ -84,11 +81,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
   ) {
     tx.putSubmissionBase(surveyId, submissionId, record)
     submissionBaseKeys += SurveyRecordKey(surveyId, submissionId)
-  }
-
-  override fun putOrganizationBase(organizationId: String, record: OrganizationProto?) {
-    tx.putOrganizationBase(organizationId, record)
-    organizationBaseIds += organizationId
   }
 
   override fun putSyncState(state: SyncState) {
@@ -124,7 +116,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
       entityBases = entityBaseKeys.associateWith { entityBase(it.surveyId, it.recordId) },
       submissionBases =
         submissionBaseKeys.associateWith { submissionBase(it.surveyId, it.recordId) },
-      organizationBases = organizationBaseIds.associateWith(::organizationBase),
       syncState = if (syncStateWritten) syncState() else null,
     )
   }

@@ -16,13 +16,9 @@ package org.openforis.collectone.web.ui.surveys
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_personal_surveys
-import org.openforis.collectone.web.resources.web_survey_access_organization_manager
-import org.openforis.collectone.web.resources.web_survey_access_organization_member
 import org.openforis.collectone.web.resources.web_survey_access_owner
 import org.openforis.collectone.web.resources.web_survey_access_shared
 import org.openforis.collectone.web.resources.web_survey_filter_all
@@ -33,68 +29,49 @@ sealed interface SurveyListFilter {
   /** Every survey the user can open. */
   data object All : SurveyListFilter
 
-  /** Surveys the user owns or that belong to the personal surveys section. */
+  /** Surveys the user owns. */
   data object Mine : SurveyListFilter
 
-  /** Surveys that belong to one organization the user is a member of. */
-  data class InOrganization(val organization: Organization) : SurveyListFilter
-
   companion object {
-    /** The chips to show [userEmail]: `All`, `My surveys`, then one per organization they're in. */
-    fun chipsFor(organizations: List<Organization>, userEmail: String): List<SurveyListFilter> =
-      listOf(All, Mine) + organizations.filter { it.isMember(userEmail) }.map { InOrganization(it) }
+    /** The chips to show: `All` and `My surveys`. */
+    fun chips(): List<SurveyListFilter> = listOf(All, Mine)
   }
 }
 
-/** Display label of this filter chip: `All`, `My surveys`, or the organization's name. */
+/** Display label of this filter chip: `All` or `My surveys`. */
 val SurveyListFilter.label: String
   @Composable
   get() =
     when (this) {
       SurveyListFilter.All -> stringResource(Res.string.web_survey_filter_all)
       SurveyListFilter.Mine -> stringResource(Res.string.web_survey_filter_mine)
-      is SurveyListFilter.InOrganization -> organization.name
     }
 
 /** How the signed-in user relates to a survey, shown as a chip on its card. */
 enum class SurveyAccessLabel(val label: StringResource) {
   OWNER(Res.string.web_survey_access_owner),
-  ORGANIZATION_MANAGER(Res.string.web_survey_access_organization_manager),
-  ORGANIZATION_MEMBER(Res.string.web_survey_access_organization_member),
   SHARED(Res.string.web_survey_access_shared),
 }
 
 /** A group of survey cards under one heading on the web surveys page. */
-data class SurveyListSection(
-  /** The organization the surveys belong to, or `null` for personal surveys. */
-  val organization: Organization?,
-  val surveys: List<SurveyPreviewItem>,
-) {
+data class SurveyListSection(val surveys: List<SurveyPreviewItem>) {
   val title: String
-    @Composable get() = organization?.name ?: stringResource(Res.string.web_personal_surveys)
+    @Composable get() = stringResource(Res.string.web_personal_surveys)
 }
 
 /** Pure list logic behind the web surveys page, kept free of Compose so it can be unit tested. */
 object WebSurveysList {
-  /** Relationship between [userEmail] and [survey], given the [organizations] it may belong to. */
-  fun accessLabel(
-    survey: SurveyPreviewItem,
-    organizations: List<Organization>,
-    userEmail: String,
-  ): SurveyAccessLabel {
-    if (survey.ownerEmail.equals(userEmail, ignoreCase = true)) return SurveyAccessLabel.OWNER
-    val organization = organizations.firstOrNull { it.id == survey.organizationId }
-    return when (organization?.roleOf(userEmail)) {
-      OrganizationRole.MANAGER -> SurveyAccessLabel.ORGANIZATION_MANAGER
-      OrganizationRole.MEMBER -> SurveyAccessLabel.ORGANIZATION_MEMBER
-      null -> SurveyAccessLabel.SHARED
+  /** Relationship between [userEmail] and [survey]. */
+  fun accessLabel(survey: SurveyPreviewItem, userEmail: String): SurveyAccessLabel =
+    if (survey.ownerEmail.equals(userEmail, ignoreCase = true)) {
+      SurveyAccessLabel.OWNER
+    } else {
+      SurveyAccessLabel.SHARED
     }
-  }
 
-  /** Surveys matching [filter] and the free-text [query] (title, description, location, or org). */
+  /** Surveys matching [filter] and the free-text [query] (title, description, or location). */
   fun filter(
     surveys: List<SurveyPreviewItem>,
-    organizations: List<Organization>,
     userEmail: String,
     filter: SurveyListFilter,
     query: String = "",
@@ -104,45 +81,24 @@ object WebSurveysList {
       val inFilter =
         when (filter) {
           SurveyListFilter.All -> true
-          SurveyListFilter.Mine ->
-            survey.ownerEmail.equals(userEmail, ignoreCase = true) ||
-              organizations.none { it.id == survey.organizationId }
-          is SurveyListFilter.InOrganization -> survey.organizationId == filter.organization.id
+          SurveyListFilter.Mine -> survey.ownerEmail.equals(userEmail, ignoreCase = true)
         }
       inFilter &&
         (trimmed.isEmpty() ||
           survey.title.contains(trimmed, ignoreCase = true) ||
           survey.description.contains(trimmed, ignoreCase = true) ||
-          survey.location.contains(trimmed, ignoreCase = true) ||
-          organizations
-            .firstOrNull { it.id == survey.organizationId }
-            ?.name
-            ?.contains(trimmed, ignoreCase = true) == true)
+          survey.location.contains(trimmed, ignoreCase = true))
     }
   }
 
   /**
-   * Groups [surveys] into sections: one per organization in [organizations] order (only those with
-   * surveys), then personal surveys last. Surveys whose organization is unknown count as personal.
-   * Within each section, closed surveys appear last (so they sit right before the "Create survey"
-   * card), preserving relative order among active surveys and among closed surveys.
+   * Groups [surveys] into a single section, with closed surveys last (so they sit right before the
+   * "Create survey" card), preserving relative order among active surveys and among closed surveys.
    */
-  fun sections(
-    surveys: List<SurveyPreviewItem>,
-    organizations: List<Organization>,
-  ): List<SurveyListSection> {
-    val byOrganization = surveys.groupBy { survey ->
-      organizations.firstOrNull { it.id == survey.organizationId }
+  fun sections(surveys: List<SurveyPreviewItem>): List<SurveyListSection> =
+    if (surveys.isEmpty()) {
+      emptyList()
+    } else {
+      listOf(SurveyListSection(surveys = surveys.sortedBy { survey -> survey.isClosed }))
     }
-    val organizationSections = organizations.mapNotNull { org ->
-      byOrganization[org]?.let {
-        SurveyListSection(organization = org, surveys = it.sortedBy { survey -> survey.isClosed })
-      }
-    }
-    val personal =
-      byOrganization[null]?.let {
-        SurveyListSection(organization = null, surveys = it.sortedBy { survey -> survey.isClosed })
-      }
-    return organizationSections + listOfNotNull(personal)
-  }
 }

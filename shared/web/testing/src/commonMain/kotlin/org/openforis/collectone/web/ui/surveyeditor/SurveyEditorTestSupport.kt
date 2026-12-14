@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
@@ -122,7 +121,6 @@ fun surveyEditorViewModel(
   return SurveyEditorViewModels.create(
     surveyRepository = surveyRepository,
     surveyEditorRepository = editorRepository,
-    organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
     settingsRepository = settingsRepository,
     loadDefaultNames = loadDefaultNames,
@@ -142,7 +140,6 @@ fun seededSurveyEditorViewModel(store: LocalStore): SurveyEditorViewModels {
   return SurveyEditorViewModels.create(
     surveyRepository = surveyRepository,
     surveyEditorRepository = editorRepository,
-    organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
     draftEditing = draftEditing,
   )

@@ -33,9 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -71,9 +69,7 @@ import org.openforis.collectone.app.resources.app_about
 import org.openforis.collectone.app.resources.app_account
 import org.openforis.collectone.app.resources.app_account_menu
 import org.openforis.collectone.app.resources.app_account_menu_for_user
-import org.openforis.collectone.app.resources.app_admin_panel
 import org.openforis.collectone.app.resources.app_close_account_menu
-import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.resources.app_sign_out
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.ui.SurfaceAlphas
@@ -151,8 +147,6 @@ fun UserAvatarProfileMenu(
   containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
   contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
   borderColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = SurfaceAlphas.SOFT),
-  onOpenOrganizations: (() -> Unit)? = null,
-  onOpenAdminPanel: (() -> Unit)? = null,
   onOpenAbout: (() -> Unit)? = null,
 ) {
   var isProfileOpen by remember { mutableStateOf(false) }
@@ -184,20 +178,6 @@ fun UserAvatarProfileMenu(
         userInitials = displayInitials,
         organization = organization,
         userPhotoUrl = userPhotoUrl,
-        onOpenOrganizations =
-          onOpenOrganizations?.let { openOrgs ->
-            {
-              isProfileOpen = false
-              openOrgs()
-            }
-          },
-        onOpenAdminPanel =
-          onOpenAdminPanel?.let { openAdmin ->
-            {
-              isProfileOpen = false
-              openAdmin()
-            }
-          },
         onOpenAbout =
           onOpenAbout?.let { openAbout ->
             {
@@ -228,8 +208,6 @@ fun UserProfileSidePanelOverlay(
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
   userPhotoUrl: String? = null,
-  onOpenOrganizations: (() -> Unit)? = null,
-  onOpenAdminPanel: (() -> Unit)? = null,
 ) {
   Box(modifier = modifier.fillMaxSize()) {
     // Scrim backdrop
@@ -279,20 +257,6 @@ fun UserProfileSidePanelOverlay(
           userInitials = userInitials.ifBlank { "U" },
           organization = organization,
           userPhotoUrl = userPhotoUrl,
-          onOpenOrganizations =
-            onOpenOrganizations?.let { openOrgs ->
-              {
-                onDismissRequest()
-                openOrgs()
-              }
-            },
-          onOpenAdminPanel =
-            onOpenAdminPanel?.let { openAdmin ->
-              {
-                onDismissRequest()
-                openAdmin()
-              }
-            },
           onSignOut = {
             onDismissRequest()
             onSignOut()
@@ -304,8 +268,7 @@ fun UserProfileSidePanelOverlay(
 }
 
 /**
- * Standard user profile card showing avatar, user name, email, organizations (with an optional
- * button to open the organizations page when [onOpenOrganizations] is provided), an optional About
+ * Standard user profile card showing avatar, user name, email, affiliation, an optional About
  * button ([onOpenAbout]), and sign out.
  */
 @Composable
@@ -317,8 +280,6 @@ fun UserProfileCard(
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
   userPhotoUrl: String? = null,
-  onOpenOrganizations: (() -> Unit)? = null,
-  onOpenAdminPanel: (() -> Unit)? = null,
   onOpenAbout: (() -> Unit)? = null,
 ) {
   Card(
@@ -346,22 +307,6 @@ fun UserProfileCard(
             overflow = TextOverflow.Ellipsis,
           )
         }
-      }
-
-      if (onOpenOrganizations != null) {
-        ProfileCardButton(
-          icon = Icons.Outlined.Groups,
-          text = stringResource(Res.string.app_manage_organizations),
-          onClick = onOpenOrganizations,
-        )
-      }
-
-      if (onOpenAdminPanel != null) {
-        ProfileCardButton(
-          icon = Icons.Outlined.AdminPanelSettings,
-          text = stringResource(Res.string.app_admin_panel),
-          onClick = onOpenAdminPanel,
-        )
       }
 
       if (onOpenAbout != null) {

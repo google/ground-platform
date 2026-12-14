@@ -15,8 +15,7 @@
 package org.openforis.collectone.web.ui
 
 /**
- * Invitation deep link parsed from `#join/<surveyId>/<token>` or
- * `#org-join/<organizationId>/<token>` in an invitation email CTA button.
+ * Invitation deep link parsed from `#join/<surveyId>/<token>` in an invitation email CTA button.
  */
 data class InviteDeepLink(
   val kind: Kind,
@@ -24,7 +23,6 @@ data class InviteDeepLink(
   val token: String,
 ) {
   enum class Kind {
-    SURVEY,
-    ORGANIZATION,
+    SURVEY
   }
 }

@@ -21,14 +21,12 @@ import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
-import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.di.mapModule
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -44,7 +42,6 @@ internal const val SEEDED_ENTITY_ID = "00000007-640e-5ed7-9874-4d6b6717f21d"
 internal fun seededMapData(store: InMemoryLocalStore = seededStore()): SurveyMapData = runNow {
   observeSurveyMapData(
       surveyRepository = SurveyRepositoryImpl(store),
-      organizationRepository = OrganizationRepositoryImpl(store),
       settingsRepository = SettingsRepositoryImpl(store),
       connectivityRepository = ConnectivityRepository(),
       offlineMapRepository = null,
@@ -68,7 +65,6 @@ internal class MapViewModelFixture(offlineMapRepository: OfflineMapRepository? =
     modules(
       module {
         single<SurveyRepository> { surveyRepository }
-        single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
         single<SettingsRepository> { SettingsRepositoryImpl(store) }
         single<LocationRepository> { locationRepository }
         single<ConnectivityRepository> { ConnectivityRepository() }

@@ -19,23 +19,15 @@ import org.koin.dsl.module
 import org.openforis.collectone.app.di.AppConfig
 import org.openforis.collectone.app.di.appModules
 import org.openforis.collectone.app.di.platformModule
-import org.openforis.collectone.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
-import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
-import org.openforis.collectone.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
- * Domain Use Cases only the web console uses (organizations and survey lifecycle). The use cases
- * both clients use are in the shared `domainModule`.
+ * Domain Use Cases only the web console uses (survey lifecycle and invitations). The use cases both
+ * clients use are in the shared `domainModule`.
  */
 val webDomainModule: Module = module {
-  factory { CreateOrganizationUseCase(get()) }
-  factory { UpdateOrganizationUseCase(get()) }
-  factory { ManageOrganizationMembersUseCase(get()) }
-  factory { InviteOrganizationMemberUseCase(get()) }
   factory { InviteCollaboratorUseCase() }
   factory {
     SurveyLifecycleUseCase(
@@ -49,13 +41,12 @@ val webDomainModule: Module = module {
  * ViewModels only the web console uses: each feature's module. The Survey Creation Wizard takes a
  * parameter from the session: it edits through the session's [SurveyEditorViewModel].
  *
- * A new module each time it's read, since the Survey editor's and the organization pages' modules
- * keep per-graph instances (see [surveyEditorModule] and [organizationModule]).
+ * A new module each time it's read, since the Survey editor's module keeps per-graph instances (see
+ * [surveyEditorModule]).
  */
 val webViewModelModule: Module
   get() = module {
     includes(
-      organizationModule,
       surveyEditorModule,
       wizardModule,
     )

@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -56,8 +54,6 @@ import androidx.compose.ui.zIndex
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
-import org.openforis.collectone.app.resources.app_admin_panel
-import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.UserAvatarProfileMenu
@@ -205,8 +201,6 @@ private fun WebAppHeaderTrailingSection(
 
     if (onSignOut != null || overflowActions != null) {
       WebHeaderOverflowMenu(
-        uiState = uiState,
-        headerActions = headerActions,
         showAppItems = onSignOut != null,
         overflowActions = overflowActions,
       )
@@ -260,12 +254,10 @@ private fun WebAppHeaderBrand(onLogoClick: (() -> Unit)?) {
 
 /**
  * Overflow menu (`⋮`) in the top-right of [WebAppHeader] holding page-specific [overflowActions]
- * (e.g. Manage survey), Manage organizations, Admin panel (for platform admins), and About.
+ * (e.g. Manage survey) and About.
  */
 @Composable
 private fun WebHeaderOverflowMenu(
-  uiState: WebAppHeaderUiState,
-  headerActions: WebAppHeaderActions,
   showAppItems: Boolean,
   overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?,
 ) {
@@ -287,8 +279,6 @@ private fun WebHeaderOverflowMenu(
       }
       if (showAppItems) {
         WebOverflowAppMenuItems(
-          isPlatformAdmin = uiState.isPlatformAdmin,
-          headerActions = headerActions,
           onDismiss = { expanded = false },
           onOpenAbout = { isAboutOpen = true },
         )
@@ -302,42 +292,9 @@ private fun WebHeaderOverflowMenu(
 
 @Composable
 private fun WebOverflowAppMenuItems(
-  isPlatformAdmin: Boolean,
-  headerActions: WebAppHeaderActions,
   onDismiss: () -> Unit,
   onOpenAbout: () -> Unit,
 ) {
-  DropdownMenuItem(
-    text = { Text(stringResource(AppRes.string.app_manage_organizations)) },
-    leadingIcon = {
-      Icon(
-        imageVector = Icons.Outlined.Groups,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-    },
-    onClick = {
-      onDismiss()
-      headerActions.openOrganizations()
-    },
-  )
-  if (isPlatformAdmin) {
-    DropdownMenuItem(
-      text = { Text(stringResource(AppRes.string.app_admin_panel)) },
-      leadingIcon = {
-        Icon(
-          imageVector = Icons.Outlined.AdminPanelSettings,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-      },
-      onClick = {
-        onDismiss()
-        headerActions.openAdminPanel()
-      },
-    )
-  }
-  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
   DropdownMenuItem(
     text = { Text(stringResource(AppRes.string.app_about)) },
     leadingIcon = {

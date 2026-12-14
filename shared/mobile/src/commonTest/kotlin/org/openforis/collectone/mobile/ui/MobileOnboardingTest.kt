@@ -114,18 +114,6 @@ class MobileOnboardingTest {
   }
 
   @Test
-  fun searchQuery_matchesOrganizationNames() {
-    onboarding.updateSearchQuery("Forest Service")
-
-    assertEquals(3, onboardingUiState.filteredSurveys.size)
-    assertTrue(
-      onboardingUiState.filteredSurveys.all {
-        it.organizationId == "00000013-31cc-5c95-90ea-379f624a5c72"
-      }
-    )
-  }
-
-  @Test
   fun clearSearchQuery_listsEverySurveyAgain() {
     onboarding.updateSearchQuery("Brazil")
 

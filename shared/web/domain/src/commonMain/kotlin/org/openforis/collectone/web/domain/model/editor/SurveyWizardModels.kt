@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.Organization
-
 /** The 5 guided steps of the Open Foris Collect One Survey Creation Wizard. */
 enum class CreateSurveyWizardStep(val stepNumber: Int) {
   OVERVIEW(stepNumber = 1),
@@ -45,20 +43,6 @@ object SurveyWizardRules {
   const val DEFAULT_COLLECTOR_CONSENT_TEXT: String =
     "I consent to share the field observations and geospatial data collected in this survey with " +
       "the organizing institution under its data governance policy."
-
-  /**
-   * The organization a new survey starts in: [defaultOrganizationId] (the one being browsed) if it
-   * is a real organization, else the first one [ownerEmail] is a member of.
-   */
-  fun defaultOrganization(
-    defaultOrganizationId: String?,
-    organizations: List<Organization>,
-    ownerEmail: String,
-  ): Organization? =
-    defaultOrganizationId
-      ?.takeIf { it.isNotBlank() && it != Organization.ALL_USERS_ID }
-      ?.let { id -> organizations.firstOrNull { it.id == id && !it.isSynthetic } }
-      ?: organizations.firstOrNull { !it.isSynthetic && it.isMember(ownerEmail) }
 
   /**
    * The consent notice once consent is [required] or not: [current], or the default notice when
