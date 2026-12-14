@@ -74,7 +74,7 @@ const val ADMIN_ONLY_BADGE_TEXT = "Admin only"
 const val DEMO_ATTRIBUTION_COPYRIGHT_YEAR = 2026
 
 /** Contributors label displayed and linked in the attribution line. */
-const val DEMO_ATTRIBUTION_CONTRIBUTORS_LABEL = "The Collect One Contributors"
+const val DEMO_ATTRIBUTION_CONTRIBUTORS_LABEL = "The Open Foris Ground Contributors"
 
 /** Contributors graph URL linked from the attribution line. */
 const val DEMO_ATTRIBUTION_CONTRIBUTORS_URL =

@@ -194,7 +194,7 @@
   <string name="surveyeditor_sharing_joined">Se unió el %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">Rol</string>
-  <string name="surveyeditor_sharing_profile_note">Los nombres y las fotos provienen de la cuenta de cada persona. Collect One los guarda cuando aceptan su enlace de invitación y los actualiza cuando inician sesión.</string>
+  <string name="surveyeditor_sharing_profile_note">Los nombres y las fotos provienen de la cuenta de cada persona. Open Foris Ground los guarda cuando aceptan su enlace de invitación y los actualiza cuando inician sesión.</string>
   <string name="surveyeditor_sharing_data_access">Acceso y visibilidad de datos</string>
   <string name="surveyeditor_sharing_add_by_email">Añadir personas por correo electrónico</string>
   <string name="surveyeditor_sharing_invite">Invitar</string>
@@ -216,7 +216,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">Compartir “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">Enlace para compartir y código QR de la encuesta</string>
-  <string name="surveyeditor_sharing_qr_hint">Los recolectores de datos pueden escanear este código QR con la cámara de su teléfono o con la app Collect One para abrir la encuesta directamente.</string>
+  <string name="surveyeditor_sharing_qr_hint">Los recolectores de datos pueden escanear este código QR con la cámara de su teléfono o con la app Open Foris Ground para abrir la encuesta directamente.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Colaboradores y organizadores</string>
@@ -553,8 +553,8 @@
   <string name="geo_issue_feature_collection_without_features">La FeatureCollection no tiene entidades.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="one">Se quitó %1$d hueco de los polígonos. Collect One solo usa los límites exteriores.</item>
-    <item quantity="other">Se quitaron %1$d huecos de los polígonos. Collect One solo usa los límites exteriores.</item>
+    <item quantity="one">Se quitó %1$d hueco de los polígonos. Open Foris Ground solo usa los límites exteriores.</item>
+    <item quantity="other">Se quitaron %1$d huecos de los polígonos. Open Foris Ground solo usa los límites exteriores.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">La entidad %1$d no es una Feature de GeoJSON válida.</string>
   <string name="geo_issue_feature_without_geometry">La entidad %1$d no tiene geometría y se omitió.</string>

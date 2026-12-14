@@ -1,6 +1,6 @@
 {
-  "name": "Collect One",
-  "short_name": "Collect One",
+  "name": "Open Foris Ground",
+  "short_name": "Ground",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#1A4728",

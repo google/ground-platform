@@ -191,7 +191,7 @@
   <string name="surveyeditor_sharing_joined">Đã tham gia %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">Vai trò</string>
-  <string name="surveyeditor_sharing_profile_note">Tên và ảnh lấy từ tài khoản của mỗi người. Collect One lưu chúng khi người đó chấp nhận liên kết mời và làm mới khi họ đăng nhập.</string>
+  <string name="surveyeditor_sharing_profile_note">Tên và ảnh lấy từ tài khoản của mỗi người. Open Foris Ground lưu chúng khi người đó chấp nhận liên kết mời và làm mới khi họ đăng nhập.</string>
   <string name="surveyeditor_sharing_data_access">Quyền truy cập và khả năng hiển thị dữ liệu</string>
   <string name="surveyeditor_sharing_add_by_email">Thêm người bằng email</string>
   <string name="surveyeditor_sharing_invite">Mời</string>
@@ -213,7 +213,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">Chia sẻ “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">Liên kết chia sẻ khảo sát và mã QR</string>
-  <string name="surveyeditor_sharing_qr_hint">Người thu thập dữ liệu có thể quét mã QR này bằng máy ảnh điện thoại hoặc ứng dụng Collect One để mở trực tiếp khảo sát.</string>
+  <string name="surveyeditor_sharing_qr_hint">Người thu thập dữ liệu có thể quét mã QR này bằng máy ảnh điện thoại hoặc ứng dụng Open Foris Ground để mở trực tiếp khảo sát.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Người đóng góp và người tổ chức</string>
@@ -535,7 +535,7 @@
   <string name="geo_issue_feature_collection_without_features">FeatureCollection không có đối tượng nào.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="other">Đã xóa %1$d lỗ khỏi các đa giác. Collect One chỉ dùng ranh giới bên ngoài.</item>
+    <item quantity="other">Đã xóa %1$d lỗ khỏi các đa giác. Open Foris Ground chỉ dùng ranh giới bên ngoài.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">Đối tượng %1$d không phải Feature GeoJSON hợp lệ.</string>
   <string name="geo_issue_feature_without_geometry">Đối tượng %1$d không có hình học và đã bị bỏ qua.</string>

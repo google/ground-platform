@@ -103,10 +103,10 @@
 
   if (isAppMissing) {
     missingNotice.hidden = false;
-    statusText.textContent = 'Install Collect One, then scan the QR code or open the link again.';
+    statusText.textContent = 'Install Open Foris Ground, then scan the QR code or open the link again.';
     return;
   }
-  statusText.textContent = 'Open this survey in the Collect One app to start collecting data.';
+  statusText.textContent = 'Open this survey in the Open Foris Ground app to start collecting data.';
 
   // Android opens the app right away, once per visit, so going Back to this page doesn't open it
   // again; when the app isn't installed, the browser loads the intent's fallback URL instead. iOS

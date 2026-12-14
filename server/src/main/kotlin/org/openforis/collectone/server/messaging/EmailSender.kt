@@ -39,7 +39,7 @@ data class OutboundEmail(
 ) {
   companion object {
     const val DEFAULT_FROM_EMAIL = "noreply@example.org"
-    const val DEFAULT_FROM_NAME = "Collect One"
+    const val DEFAULT_FROM_NAME = "Open Foris Ground"
   }
 }
 

@@ -238,7 +238,7 @@ private fun WebAppHeaderBrand(onLogoClick: (() -> Unit)?) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
-        text = "Collect One",
+        text = "Ground",
         style =
           MaterialTheme.typography.titleMedium.copy(
             fontFamily = brandFont,

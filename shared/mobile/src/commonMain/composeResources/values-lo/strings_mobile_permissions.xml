@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">ອະນຸຍາດໃຫ້ເຂົ້າເຖິງສະຖານທີ່</string>
-  <string name="mobile_location_rationale_message">ຄຳຖາມສະຖານທີ່ຈະບັນທຶກບ່ອນທີ່ທ່ານຢູ່. ອະນຸຍາດໃຫ້ Collect One ໃຊ້ສະຖານທີ່ຂອງອຸປະກອນນີ້ ເພື່ອບັນທຶກຈຸດ, ເສັ້ນ ແລະ ພື້ນທີ່.</string>
+  <string name="mobile_location_rationale_message">ຄຳຖາມສະຖານທີ່ຈະບັນທຶກບ່ອນທີ່ທ່ານຢູ່. ອະນຸຍາດໃຫ້ Open Foris Ground ໃຊ້ສະຖານທີ່ຂອງອຸປະກອນນີ້ ເພື່ອບັນທຶກຈຸດ, ເສັ້ນ ແລະ ພື້ນທີ່.</string>
   <string name="mobile_location_rationale_continue">ສືບຕໍ່</string>
   <string name="mobile_location_rationale_not_now">ບໍ່ແມ່ນຕອນນີ້</string>
 </resources>

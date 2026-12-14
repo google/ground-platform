@@ -51,7 +51,7 @@ test('browser Back and Forward move between pages', async ({ page }) => {
   await signIn(page);
   await expect(dashboardOfTheSurvey(page)).toBeVisible();
 
-  await tap(page, page.getByRole('button', { name: 'OPEN FORIS Collect One' }));
+  await tap(page, page.getByRole('button', { name: 'OPEN FORIS Ground' }));
   await expect(surveyCard(page)).toBeVisible();
   expect(path(page)).toBe('/surveys');
 

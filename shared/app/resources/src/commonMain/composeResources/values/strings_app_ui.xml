@@ -36,10 +36,10 @@
   <string name="app_cancel">Cancel</string>
   <!-- Native media capture (Android): permission rationale and capture errors. -->
   <string name="app_media_camera_rationale_title">Allow camera access</string>
-  <string name="app_media_camera_rationale_message">Collect One needs the camera to take photos for this question.</string>
+  <string name="app_media_camera_rationale_message">Open Foris Ground needs the camera to take photos for this question.</string>
   <string name="app_media_rationale_not_now">Not now</string>
-  <string name="app_media_camera_denied">Collect One needs camera access to take photos. Allow it and try again.</string>
-  <string name="app_media_camera_blocked">Camera access is turned off for Collect One. Turn it on in the device settings, then try again.</string>
+  <string name="app_media_camera_denied">Open Foris Ground needs camera access to take photos. Allow it and try again.</string>
+  <string name="app_media_camera_blocked">Camera access is turned off for Open Foris Ground. Turn it on in the device settings, then try again.</string>
   <string name="app_media_capture_unavailable">This device can't capture or choose this kind of media.</string>
   <string name="app_media_capture_failed">Couldn't read the captured media. Try again.</string>
   <string name="app_discard_collected_data_title">Discard collected data?</string>
@@ -95,11 +95,11 @@
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">About</string>
   <!-- Product name on the About screen. Product name: do not translate. -->
-  <string name="app_about_product_name">Open Foris Collect One</string>
+  <string name="app_about_product_name">Open Foris Ground</string>
   <!-- App version on the About screen. %1$s = version number (e.g. 2.0.0). -->
   <string name="app_about_version">Version %1$s</string>
-  <!-- What Collect One is for and its mission, on the About screen. “Collect One” is a product name: do not translate. -->
-  <string name="app_about_blurb">Collect One is an open-source tool for collecting map-based data in the field. Organizers design surveys and forms in the web console, and data collectors fill them out on their phones, with or without a connection. Our mission is to make this kind of data collection open to everyone, so local communities, cooperatives, researchers, and public institutions can manage land sustainably and restore ecosystems.</string>
+  <!-- What Open Foris Ground is for and its mission, on the About screen. “Open Foris Ground” is a product name: do not translate. -->
+  <string name="app_about_blurb">Open Foris Ground is an open-source tool for collecting map-based data in the field. Organizers design surveys and forms in the web console, and data collectors fill them out on their phones, with or without a connection. Our mission is to make this kind of data collection open to everyone, so local communities, cooperatives, researchers, and public institutions can manage land sustainably and restore ecosystems.</string>
   <!-- Account menu item. -->
   <string name="app_sign_out">Sign out</string>
   <!-- Label before a map feature's GeoID (a registry identifier). %1$s = the GeoID. -->
@@ -211,7 +211,7 @@
   <!-- Accessibility label of the QR code image. %1$s = map feature name. -->
   <string name="app_entity_qr_matrix_description">%1$s QR Matrix</string>
   <!-- %1$s = map feature type in lowercase. EUDR = EU Deforestation Regulation. -->
-  <string name="app_entity_qr_code_hint">Scan with Collect One or any EUDR compliance reader to verify %1$s geometry &amp; GeoID.</string>
+  <string name="app_entity_qr_code_hint">Scan with Open Foris Ground or any EUDR compliance reader to verify %1$s geometry &amp; GeoID.</string>
   <!-- Generic button label / accessibility label to close a dialog or sheet. -->
   <string name="app_close">Close</string>
   <!-- Number of pages in a generated PDF. -->

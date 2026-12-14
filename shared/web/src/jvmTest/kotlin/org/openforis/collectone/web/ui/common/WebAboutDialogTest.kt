@@ -69,9 +69,9 @@ class WebAboutDialogTest {
         formatAppVersionWithBuild(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
       onNodeWithTag(WEB_ABOUT_DIALOG_TAG).assertExists()
       onNodeWithTag(ABOUT_CONTENT_TAG).assertExists()
-      onNodeWithText("Open Foris Collect One").assertExists()
+      onNodeWithText("Open Foris Ground").assertExists()
       onNodeWithText("Version $expectedVersion").assertExists()
-      onNodeWithText("Collect One is an open-source tool", substring = true).assertExists()
+      onNodeWithText("Open Foris Ground is an open-source tool", substring = true).assertExists()
       onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertExists()
 
       onNodeWithText("Close").performClick()

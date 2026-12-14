@@ -215,7 +215,7 @@ android {
     applicationId = "org.openforis.collectone.android"
     versionCode = appVersionCodeValue
     versionName = appVersionName
-    manifestPlaceholders["appLabel"] = "Collect One"
+    manifestPlaceholders["appLabel"] = "Open Foris Ground"
     resValue("string", "mapbox_access_token", mapboxAccessToken)
     resValue("string", "user_data_service_url", userDataServiceUrl)
     resValue("string", "app_environment", appEnvironment)
@@ -260,7 +260,7 @@ android {
       initWith(getByName("release"))
       signingConfig = signingConfigs.getByName("debug")
       versionNameSuffix = "-internal"
-      manifestPlaceholders["appLabel"] = "Collect One (internal)"
+      manifestPlaceholders["appLabel"] = "Open Foris Ground (internal)"
       // Library modules have only debug and release variants.
       matchingFallbacks += "release"
     }

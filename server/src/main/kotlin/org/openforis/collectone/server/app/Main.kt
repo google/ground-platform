@@ -64,7 +64,7 @@ import org.openforis.collectone.server.service.CollectOneBackend
  *   `BREVO_API_KEY` is configured, and `log` otherwise.
  * - `BREVO_API_KEY`: Brevo transactional email HTTP API key (`xkeysib-...`).
  * - `EMAIL_FROM`: sender email address (default `noreply@example.org`).
- * - `EMAIL_FROM_NAME`: sender display name (default `Collect One`).
+ * - `EMAIL_FROM_NAME`: sender display name (default `Open Foris Ground`).
  * - `PUBLIC_WEB_URL`: base URL of the Collect One web console used in invitation deep links
  *   (default `https://collectone.example.org`).
  * - `WHISP_API_KEY`: Open Foris Whisp API key (`X-API-KEY`) for asynchronous geospatial entity

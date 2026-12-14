@@ -130,7 +130,7 @@ class MobileBackStackTest {
       it.onAllNodesWithContentDescription("Continue").assertCountEquals(0)
       it
         .onAllNodesWithContentDescription(
-          "I have read and agree to the Collect One Terms of Service."
+          "I have read and agree to the Open Foris Ground Terms of Service."
         )
         .assertCountEquals(0)
 

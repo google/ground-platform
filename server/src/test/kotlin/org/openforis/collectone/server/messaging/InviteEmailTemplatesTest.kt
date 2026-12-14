@@ -45,7 +45,7 @@ class InviteEmailTemplatesTest {
     assertEquals("alice@example.org", email.recipientEmail)
     assertEquals("https://collectone.example.org/#join/s-1/tok-123", email.ctaUrl)
     assertEquals(
-      "You're invited to collaborate on \"Amazon <Canopy> & Plots\" in Collect One",
+      "You're invited to collaborate on \"Amazon <Canopy> & Plots\" in Open Foris Ground",
       email.subject,
     )
     assertTrue(email.htmlBody.contains("Amazon &lt;Canopy&gt; &amp; Plots"))

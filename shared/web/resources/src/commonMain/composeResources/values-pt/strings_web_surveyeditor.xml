@@ -194,7 +194,7 @@
   <string name="surveyeditor_sharing_joined">Entrou em %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">Função</string>
-  <string name="surveyeditor_sharing_profile_note">Os nomes e as fotos vêm da conta de cada pessoa. O Collect One os salva quando a pessoa aceita o link de convite e os atualiza quando ela entra.</string>
+  <string name="surveyeditor_sharing_profile_note">Os nomes e as fotos vêm da conta de cada pessoa. O Open Foris Ground os salva quando a pessoa aceita o link de convite e os atualiza quando ela entra.</string>
   <string name="surveyeditor_sharing_data_access">Acesso e visibilidade dos dados</string>
   <string name="surveyeditor_sharing_add_by_email">Adicionar pessoas por e-mail</string>
   <string name="surveyeditor_sharing_invite">Convidar</string>
@@ -216,7 +216,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">Compartilhar “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">Link e código QR de compartilhamento da pesquisa</string>
-  <string name="surveyeditor_sharing_qr_hint">Os coletores de dados podem ler este código QR com a câmera do celular ou com o app Collect One para abrir a pesquisa diretamente.</string>
+  <string name="surveyeditor_sharing_qr_hint">Os coletores de dados podem ler este código QR com a câmera do celular ou com o app Open Foris Ground para abrir a pesquisa diretamente.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Colaboradores e organizadores</string>
@@ -553,8 +553,8 @@
   <string name="geo_issue_feature_collection_without_features">A FeatureCollection não tem feições.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="one">%1$d buraco foi removido dos polígonos. O Collect One usa apenas os limites externos.</item>
-    <item quantity="other">%1$d buracos foram removidos dos polígonos. O Collect One usa apenas os limites externos.</item>
+    <item quantity="one">%1$d buraco foi removido dos polígonos. O Open Foris Ground usa apenas os limites externos.</item>
+    <item quantity="other">%1$d buracos foram removidos dos polígonos. O Open Foris Ground usa apenas os limites externos.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">A feição %1$d não é uma Feature GeoJSON válida.</string>
   <string name="geo_issue_feature_without_geometry">A feição %1$d não tem geometria e foi ignorada.</string>

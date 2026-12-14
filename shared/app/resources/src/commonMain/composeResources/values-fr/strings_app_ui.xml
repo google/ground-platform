@@ -35,10 +35,10 @@
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Annuler</string>
   <string name="app_media_camera_rationale_title">Autoriser l’accès à la caméra</string>
-  <string name="app_media_camera_rationale_message">Collect One a besoin de la caméra pour prendre des photos pour cette question.</string>
+  <string name="app_media_camera_rationale_message">Open Foris Ground a besoin de la caméra pour prendre des photos pour cette question.</string>
   <string name="app_media_rationale_not_now">Pas maintenant</string>
-  <string name="app_media_camera_denied">Collect One a besoin d’accéder à la caméra pour prendre des photos. Autorisez l’accès, puis réessayez.</string>
-  <string name="app_media_camera_blocked">L’accès à la caméra est désactivé pour Collect One. Activez-le dans les paramètres de l’appareil, puis réessayez.</string>
+  <string name="app_media_camera_denied">Open Foris Ground a besoin d’accéder à la caméra pour prendre des photos. Autorisez l’accès, puis réessayez.</string>
+  <string name="app_media_camera_blocked">L’accès à la caméra est désactivé pour Open Foris Ground. Activez-le dans les paramètres de l’appareil, puis réessayez.</string>
   <string name="app_media_capture_unavailable">Cet appareil ne peut ni capturer ni sélectionner ce type de média.</string>
   <string name="app_media_capture_failed">Impossible de lire le média capturé. Réessayez.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
@@ -88,11 +88,11 @@
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">À propos</string>
   <!-- Product name on the About screen. Product name: do not translate. -->
-  <string name="app_about_product_name">Open Foris Collect One</string>
+  <string name="app_about_product_name">Open Foris Ground</string>
   <!-- App version on the About screen. %1$s = version number (e.g. 2.0.0). -->
   <string name="app_about_version">Version %1$s</string>
-  <!-- What Collect One is for and its mission, on the About screen. “Collect One” is a product name: do not translate. -->
-  <string name="app_about_blurb">Collect One est un outil open source pour collecter des données cartographiques sur le terrain. Les organisateurs conçoivent des enquêtes et des formulaires dans la console web, et les collecteurs de données les remplissent sur leur téléphone, avec ou sans connexion. Notre mission est de rendre ce type de collecte de données accessible à tous, afin que les communautés locales, les coopératives, les chercheurs et les institutions publiques puissent gérer les terres de façon durable et restaurer les écosystèmes.</string>
+  <!-- What Open Foris Ground is for and its mission, on the About screen. “Open Foris Ground” is a product name: do not translate. -->
+  <string name="app_about_blurb">Open Foris Ground est un outil open source pour collecter des données cartographiques sur le terrain. Les organisateurs conçoivent des enquêtes et des formulaires dans la console web, et les collecteurs de données les remplissent sur leur téléphone, avec ou sans connexion. Notre mission est de rendre ce type de collecte de données accessible à tous, afin que les communautés locales, les coopératives, les chercheurs et les institutions publiques puissent gérer les terres de façon durable et restaurer les écosystèmes.</string>
   <!-- Account menu item. -->
   <string name="app_sign_out">Se déconnecter</string>
   <!-- Label before a map feature's GeoID (a registry identifier). %1$s = the GeoID. -->
@@ -199,7 +199,7 @@
   <!-- Accessibility label of the QR code image. %1$s = map feature name. -->
   <string name="app_entity_qr_matrix_description">Matrice QR – %1$s</string>
   <!-- %1$s = map feature type in lowercase. EUDR = EU Deforestation Regulation. -->
-  <string name="app_entity_qr_code_hint">Scannez avec Collect One ou tout lecteur de conformité RDUE pour vérifier la géométrie et le GeoID (%1$s).</string>
+  <string name="app_entity_qr_code_hint">Scannez avec Open Foris Ground ou tout lecteur de conformité RDUE pour vérifier la géométrie et le GeoID (%1$s).</string>
   <!-- Generic button label / accessibility label to close a dialog or sheet. -->
   <string name="app_close">Fermer</string>
   <!-- Number of pages in a generated PDF. -->

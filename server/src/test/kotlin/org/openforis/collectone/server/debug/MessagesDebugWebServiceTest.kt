@@ -88,7 +88,7 @@ class MessagesDebugWebServiceTest {
         HttpResponse.BodyHandlers.ofString(),
       )
     assertEquals(200, pageResp.statusCode())
-    assertTrue(pageResp.body().contains("Collect One Message Inspector"))
+    assertTrue(pageResp.body().contains("Open Foris Ground Message Inspector"))
 
     val caller =
       Caller(

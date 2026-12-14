@@ -116,7 +116,8 @@ internal class RecordSubmissionMutation(
         submissionId = submission.id,
         actorName = actorName,
         state = MutationSyncState.UPLOADING,
-        stateDetail = "Uploading standalone submission ($fieldCount fields) to Collect One Cloud",
+        stateDetail =
+          "Uploading standalone submission ($fieldCount fields) to Open Foris Ground Cloud",
         operationTimestamp = opTime,
         startedTimestamp = opTime,
         completedTimestamp = null,

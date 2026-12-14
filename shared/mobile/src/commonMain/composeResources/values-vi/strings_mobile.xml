@@ -47,9 +47,9 @@
   <string name="mobile_tos_signed_in_as">Đã đăng nhập với tư cách %1$s</string>
   <string name="mobile_tos_decline">Từ chối</string>
   <string name="mobile_tos_continue">Tiếp tục</string>
-  <string name="mobile_tos_intro">Vui lòng xem xét và chấp nhận Điều khoản dịch vụ của Collect One trước khi tải xuống khảo sát.</string>
+  <string name="mobile_tos_intro">Vui lòng xem xét và chấp nhận Điều khoản dịch vụ của Open Foris Ground trước khi tải xuống khảo sát.</string>
   <!-- Label of the checkbox that must be checked before accepting the Terms of Service. -->
-  <string name="mobile_tos_agree_checkbox">Tôi đã đọc và đồng ý với Điều khoản dịch vụ của Collect One.</string>
+  <string name="mobile_tos_agree_checkbox">Tôi đã đọc và đồng ý với Điều khoản dịch vụ của Open Foris Ground.</string>
 
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
@@ -207,7 +207,7 @@
   <string name="mobile_drawer_settings_subtitle">Đơn vị (%1$s), ngôn ngữ và bộ nhớ đệm phương tiện</string>
   <string name="mobile_drawer_tos_subtitle">Điều khoản quản trị dữ liệu và quyền riêng tư của nền tảng</string>
   <string name="mobile_brand_organization">Open Foris</string>
-  <string name="mobile_brand_product">Collect One</string>
+  <string name="mobile_brand_product">Ground</string>
 
   <!-- Uploads screen -->
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
@@ -352,9 +352,9 @@
 
   <!-- Mobile client version update prompts -->
   <string name="mobile_update_available_title">Có bản cập nhật mới</string>
-  <string name="mobile_update_available_body">Đã có phiên bản mới hơn (%1$s) của Collect One.</string>
+  <string name="mobile_update_available_body">Đã có phiên bản mới hơn (%1$s) của Open Foris Ground.</string>
   <string name="mobile_update_required_title">Yêu cầu cập nhật</string>
-  <string name="mobile_update_required_body">Phiên bản Collect One này (%1$s) không còn được hỗ trợ. Hãy cập nhật lên %2$s trở lên để tiếp tục.</string>
+  <string name="mobile_update_required_body">Phiên bản Open Foris Ground này (%1$s) không còn được hỗ trợ. Hãy cập nhật lên %2$s trở lên để tiếp tục.</string>
   <string name="mobile_update_now">Cập nhật ngay</string>
   <string name="mobile_update_later">Để sau</string>
   <string name="mobile_update_check_again">Kiểm tra lại</string>

@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">อนุญาตให้เข้าถึงตำแหน่ง</string>
-  <string name="mobile_location_rationale_message">คำถามตำแหน่งจะบันทึกตำแหน่งที่คุณอยู่ อนุญาตให้ Collect One ใช้ตำแหน่งของอุปกรณ์นี้เพื่อบันทึกจุด เส้น และพื้นที่</string>
+  <string name="mobile_location_rationale_message">คำถามตำแหน่งจะบันทึกตำแหน่งที่คุณอยู่ อนุญาตให้ Open Foris Ground ใช้ตำแหน่งของอุปกรณ์นี้เพื่อบันทึกจุด เส้น และพื้นที่</string>
   <string name="mobile_location_rationale_continue">ดำเนินการต่อ</string>
   <string name="mobile_location_rationale_not_now">ไว้ภายหลัง</string>
 </resources>

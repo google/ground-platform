@@ -47,9 +47,9 @@
   <string name="mobile_tos_signed_in_as">Umeingia kama %1$s</string>
   <string name="mobile_tos_decline">Kataa</string>
   <string name="mobile_tos_continue">Endelea</string>
-  <string name="mobile_tos_intro">Tafadhali kagua na ukubali Masharti ya Huduma ya Collect One kabla ya kupakua tafiti.</string>
+  <string name="mobile_tos_intro">Tafadhali kagua na ukubali Masharti ya Huduma ya Open Foris Ground kabla ya kupakua tafiti.</string>
   <!-- Label of the checkbox that must be checked before accepting the Terms of Service. -->
-  <string name="mobile_tos_agree_checkbox">Nimesoma na ninakubali Masharti ya Huduma ya Collect One.</string>
+  <string name="mobile_tos_agree_checkbox">Nimesoma na ninakubali Masharti ya Huduma ya Open Foris Ground.</string>
 
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
@@ -216,7 +216,7 @@
   <string name="mobile_drawer_settings_subtitle">Vipimo (%1$s), lugha na akiba ya picha</string>
   <string name="mobile_drawer_tos_subtitle">Usimamizi wa data wa jukwaa na masharti ya faragha</string>
   <string name="mobile_brand_organization">Open Foris</string>
-  <string name="mobile_brand_product">Collect One</string>
+  <string name="mobile_brand_product">Ground</string>
 
   <!-- Uploads screen -->
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
@@ -363,9 +363,9 @@
 
   <!-- Mobile client version update prompts -->
   <string name="mobile_update_available_title">Sasisho linapatikana</string>
-  <string name="mobile_update_available_body">Toleo jipya zaidi (%1$s) la Collect One linapatikana.</string>
+  <string name="mobile_update_available_body">Toleo jipya zaidi (%1$s) la Open Foris Ground linapatikana.</string>
   <string name="mobile_update_required_title">Sasisho linahitajika</string>
-  <string name="mobile_update_required_body">Toleo hili la Collect One (%1$s) halitumiki tena. Sasisha hadi %2$s au zaidi ili kuendelea.</string>
+  <string name="mobile_update_required_body">Toleo hili la Open Foris Ground (%1$s) halitumiki tena. Sasisha hadi %2$s au zaidi ili kuendelea.</string>
   <string name="mobile_update_now">Sasisha sasa</string>
   <string name="mobile_update_later">Baadaye</string>
   <string name="mobile_update_check_again">Angalia tena</string>

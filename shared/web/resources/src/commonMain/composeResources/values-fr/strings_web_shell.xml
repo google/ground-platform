@@ -117,8 +117,8 @@
   <string name="web_tos_signed_in_as">Connecté en tant que %1$s</string>
   <string name="web_tos_decline">Refuser</string>
   <string name="web_tos_continue">Continuer</string>
-  <string name="web_tos_intro">Veuillez lire et accepter les conditions d’utilisation de Collect One pour continuer.</string>
-  <string name="web_tos_agree_checkbox">J’ai lu et j’accepte les conditions d’utilisation de Collect One.</string>
+  <string name="web_tos_intro">Veuillez lire et accepter les conditions d’utilisation d’Open Foris Ground pour continuer.</string>
+  <string name="web_tos_agree_checkbox">J’ai lu et j’accepte les conditions d’utilisation d’Open Foris Ground.</string>
   <!-- Shown when a link names a console page that doesn't exist or that the user can't open. -->
   <string name="web_link_unavailable">Cette page n’est pas disponible. Elle a peut-être été supprimée, ou vous n’y avez pas accès.</string>
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->

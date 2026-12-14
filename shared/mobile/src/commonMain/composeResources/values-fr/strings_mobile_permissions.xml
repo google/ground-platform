@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">Autoriser l’accès à la position</string>
-  <string name="mobile_location_rationale_message">Les questions de localisation enregistrent l’endroit où vous vous trouvez. Autorisez Collect One à utiliser la position de cet appareil pour relever des points, des lignes et des zones.</string>
+  <string name="mobile_location_rationale_message">Les questions de localisation enregistrent l’endroit où vous vous trouvez. Autorisez Open Foris Ground à utiliser la position de cet appareil pour relever des points, des lignes et des zones.</string>
   <string name="mobile_location_rationale_continue">Continuer</string>
   <string name="mobile_location_rationale_not_now">Plus tard</string>
 </resources>

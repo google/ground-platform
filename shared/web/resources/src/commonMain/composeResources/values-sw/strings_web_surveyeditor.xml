@@ -194,7 +194,7 @@
   <string name="surveyeditor_sharing_joined">Alijiunga %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">Jukumu</string>
-  <string name="surveyeditor_sharing_profile_note">Majina na picha hutoka kwenye akaunti ya kila mtu. Collect One huvihifadhi wanapokubali kiungo chao cha mwaliko, na huvisasisha wanapoingia.</string>
+  <string name="surveyeditor_sharing_profile_note">Majina na picha hutoka kwenye akaunti ya kila mtu. Open Foris Ground huvihifadhi wanapokubali kiungo chao cha mwaliko, na huvisasisha wanapoingia.</string>
   <string name="surveyeditor_sharing_data_access">Ufikiaji na mwonekano wa data</string>
   <string name="surveyeditor_sharing_add_by_email">Ongeza watu kwa barua pepe</string>
   <string name="surveyeditor_sharing_invite">Alika</string>
@@ -216,7 +216,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">Shiriki “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">Kiungo cha kushiriki utafiti na msimbo wa QR</string>
-  <string name="surveyeditor_sharing_qr_hint">Wakusanyaji data wanaweza kuchanganua msimbo huu wa QR kwa kamera ya simu yao au programu ya Collect One ili kufungua utafiti moja kwa moja.</string>
+  <string name="surveyeditor_sharing_qr_hint">Wakusanyaji data wanaweza kuchanganua msimbo huu wa QR kwa kamera ya simu yao au programu ya Open Foris Ground ili kufungua utafiti moja kwa moja.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Wachangiaji na waratibu</string>
@@ -553,8 +553,8 @@
   <string name="geo_issue_feature_collection_without_features">FeatureCollection haina vipengele.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="one">Tundu %1$d liliondolewa kwenye poligoni. Collect One hutumia mipaka ya nje pekee.</item>
-    <item quantity="other">Matundu %1$d yaliondolewa kwenye poligoni. Collect One hutumia mipaka ya nje pekee.</item>
+    <item quantity="one">Tundu %1$d liliondolewa kwenye poligoni. Open Foris Ground hutumia mipaka ya nje pekee.</item>
+    <item quantity="other">Matundu %1$d yaliondolewa kwenye poligoni. Open Foris Ground hutumia mipaka ya nje pekee.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">Kipengele %1$d si Feature halali ya GeoJSON.</string>
   <string name="geo_issue_feature_without_geometry">Kipengele %1$d hakina jiometri na kiliachwa.</string>

@@ -191,7 +191,7 @@
   <string name="surveyeditor_sharing_joined">ເຂົ້າຮ່ວມເມື່ອ %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">ບົດບາດ</string>
-  <string name="surveyeditor_sharing_profile_note">ຊື່ ແລະ ຮູບພາບມາຈາກບັນຊີຂອງແຕ່ລະຄົນ. Collect One ຈະບັນທຶກໄວ້ເມື່ອເຂົາເຈົ້າຍອມຮັບລິ້ງຄຳເຊີນ ແລະ ອັບເດດເມື່ອເຂົາເຈົ້າເຂົ້າລະບົບ.</string>
+  <string name="surveyeditor_sharing_profile_note">ຊື່ ແລະ ຮູບພາບມາຈາກບັນຊີຂອງແຕ່ລະຄົນ. Open Foris Ground ຈະບັນທຶກໄວ້ເມື່ອເຂົາເຈົ້າຍອມຮັບລິ້ງຄຳເຊີນ ແລະ ອັບເດດເມື່ອເຂົາເຈົ້າເຂົ້າລະບົບ.</string>
   <string name="surveyeditor_sharing_data_access">ການເຂົ້າເຖິງ ແລະ ການເບິ່ງເຫັນຂໍ້ມູນ</string>
   <string name="surveyeditor_sharing_add_by_email">ເພີ່ມບຸກຄົນດ້ວຍອີເມວ</string>
   <string name="surveyeditor_sharing_invite">ເຊີນ</string>
@@ -213,7 +213,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">ແບ່ງປັນ “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">ລິ້ງແບ່ງປັນ ແລະ QR code ຂອງແບບສຳຫຼວດ</string>
-  <string name="surveyeditor_sharing_qr_hint">ຜູ້ເກັບຂໍ້ມູນສາມາດສະແກນ QR code ນີ້ດ້ວຍກ້ອງໂທລະສັບ ຫຼື ແອັບ Collect One ເພື່ອເປີດແບບສຳຫຼວດໂດຍກົງ.</string>
+  <string name="surveyeditor_sharing_qr_hint">ຜູ້ເກັບຂໍ້ມູນສາມາດສະແກນ QR code ນີ້ດ້ວຍກ້ອງໂທລະສັບ ຫຼື ແອັບ Open Foris Ground ເພື່ອເປີດແບບສຳຫຼວດໂດຍກົງ.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">ຜູ້ປະກອບສ່ວນ ແລະ ຜູ້ຈັດການ</string>
@@ -535,7 +535,7 @@
   <string name="geo_issue_feature_collection_without_features">FeatureCollection ບໍ່ມີອົງປະກອບ.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="other">ໄດ້ລຶບຮູ %1$d ອອກຈາກຮູບຫຼາຍແຈ. Collect One ໃຊ້ສະເພາະຂອບເຂດດ້ານນອກເທົ່ານັ້ນ.</item>
+    <item quantity="other">ໄດ້ລຶບຮູ %1$d ອອກຈາກຮູບຫຼາຍແຈ. Open Foris Ground ໃຊ້ສະເພາະຂອບເຂດດ້ານນອກເທົ່ານັ້ນ.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">ອົງປະກອບທີ %1$d ບໍ່ແມ່ນ Feature GeoJSON ທີ່ຖືກຕ້ອງ.</string>
   <string name="geo_issue_feature_without_geometry">ອົງປະກອບທີ %1$d ບໍ່ມີເລຂາຄະນິດ ແລະ ຖືກຂ້າມໄປ.</string>

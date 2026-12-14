@@ -117,8 +117,8 @@
   <string name="web_tos_signed_in_as">ເຂົ້າລະບົບເປັນ %1$s</string>
   <string name="web_tos_decline">ປະຕິເສດ</string>
   <string name="web_tos_continue">ສືບຕໍ່</string>
-  <string name="web_tos_intro">ກະລຸນາອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Collect One ເພື່ອສືບຕໍ່.</string>
-  <string name="web_tos_agree_checkbox">ຂ້ອຍໄດ້ອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Collect One.</string>
+  <string name="web_tos_intro">ກະລຸນາອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Open Foris Ground ເພື່ອສືບຕໍ່.</string>
+  <string name="web_tos_agree_checkbox">ຂ້ອຍໄດ້ອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Open Foris Ground.</string>
   <!-- Shown when a link names a console page that doesn't exist or that the user can't open. -->
   <string name="web_link_unavailable">ໜ້ານັ້ນບໍ່ສາມາດໃຊ້ໄດ້. ມັນອາດຈະຖືກລຶບແລ້ວ ຫຼື ທ່ານອາດຈະບໍ່ມີສິດເຂົ້າເຖິງມັນ.</string>
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->

@@ -73,7 +73,7 @@ class RpcDebugServiceTest {
         response.headers().firstValue("content-type").orElse("").contains("text/html"),
         "Expected HTML content-type for $path",
       )
-      assertTrue("Collect One RPC Inspector" in response.body())
+      assertTrue("Open Foris Ground RPC Inspector" in response.body())
     }
     for (path in
       listOf("/debug/messages", "/debug/messages/", "/debug/spanner", "/debug/spanner/")) {

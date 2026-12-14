@@ -47,9 +47,9 @@
   <string name="mobile_tos_signed_in_as">ลงชื่อเข้าใช้ในชื่อ %1$s</string>
   <string name="mobile_tos_decline">ปฏิเสธ</string>
   <string name="mobile_tos_continue">ดำเนินการต่อ</string>
-  <string name="mobile_tos_intro">กรุณาอ่านและยอมรับข้อกำหนดในการให้บริการของ Collect One ก่อนดาวน์โหลดแบบสำรวจ</string>
+  <string name="mobile_tos_intro">กรุณาอ่านและยอมรับข้อกำหนดในการให้บริการของ Open Foris Ground ก่อนดาวน์โหลดแบบสำรวจ</string>
   <!-- Label of the checkbox that must be checked before accepting the Terms of Service. -->
-  <string name="mobile_tos_agree_checkbox">ฉันได้อ่านและยอมรับข้อกำหนดในการให้บริการของ Collect One แล้ว</string>
+  <string name="mobile_tos_agree_checkbox">ฉันได้อ่านและยอมรับข้อกำหนดในการให้บริการของ Open Foris Ground แล้ว</string>
 
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
@@ -207,7 +207,7 @@
   <string name="mobile_drawer_settings_subtitle">หน่วย (%1$s) ภาษา และแคชสื่อ</string>
   <string name="mobile_drawer_tos_subtitle">ข้อกำหนดด้านการกำกับดูแลข้อมูลและความเป็นส่วนตัวของแพลตฟอร์ม</string>
   <string name="mobile_brand_organization">Open Foris</string>
-  <string name="mobile_brand_product">Collect One</string>
+  <string name="mobile_brand_product">Ground</string>
 
   <!-- Uploads screen -->
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
@@ -352,9 +352,9 @@
 
   <!-- Mobile client version update prompts -->
   <string name="mobile_update_available_title">มีอัปเดตพร้อมใช้งาน</string>
-  <string name="mobile_update_available_body">มี Collect One เวอร์ชันใหม่กว่า (%1$s) พร้อมใช้งานแล้ว</string>
+  <string name="mobile_update_available_body">มี Open Foris Ground เวอร์ชันใหม่กว่า (%1$s) พร้อมใช้งานแล้ว</string>
   <string name="mobile_update_required_title">จำเป็นต้องอัปเดต</string>
-  <string name="mobile_update_required_body">Collect One เวอร์ชันนี้ (%1$s) ไม่รองรับอีกต่อไป โปรดอัปเดตเป็น %2$s หรือสูงกว่าเพื่อใช้งานต่อ</string>
+  <string name="mobile_update_required_body">Open Foris Ground เวอร์ชันนี้ (%1$s) ไม่รองรับอีกต่อไป โปรดอัปเดตเป็น %2$s หรือสูงกว่าเพื่อใช้งานต่อ</string>
   <string name="mobile_update_now">อัปเดตตอนนี้</string>
   <string name="mobile_update_later">ภายหลัง</string>
   <string name="mobile_update_check_again">ตรวจสอบอีกครั้ง</string>

@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">Permitir acesso à localização</string>
-  <string name="mobile_location_rationale_message">As perguntas de localização registram onde você está. Permita que o Collect One use a localização deste dispositivo para capturar pontos, linhas e áreas.</string>
+  <string name="mobile_location_rationale_message">As perguntas de localização registram onde você está. Permita que o Open Foris Ground use a localização deste dispositivo para capturar pontos, linhas e áreas.</string>
   <string name="mobile_location_rationale_continue">Continuar</string>
   <string name="mobile_location_rationale_not_now">Agora não</string>
 </resources>

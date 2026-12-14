@@ -130,7 +130,7 @@ private fun SignInBrandHeader() {
           ),
       )
       Text(
-        text = "Collect One",
+        text = "Ground",
         style =
           MaterialTheme.typography.headlineMedium.copy(
             fontFamily = brandFont,

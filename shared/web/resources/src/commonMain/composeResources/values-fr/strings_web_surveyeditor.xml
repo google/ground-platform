@@ -194,7 +194,7 @@
   <string name="surveyeditor_sharing_joined">A rejoint le %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">Rôle</string>
-  <string name="surveyeditor_sharing_profile_note">Les noms et les photos proviennent du compte de chaque personne. Collect One les enregistre lorsqu’elle accepte son lien d’invitation et les actualise à chaque connexion.</string>
+  <string name="surveyeditor_sharing_profile_note">Les noms et les photos proviennent du compte de chaque personne. Open Foris Ground les enregistre lorsqu’elle accepte son lien d’invitation et les actualise à chaque connexion.</string>
   <string name="surveyeditor_sharing_data_access">Accès aux données et visibilité</string>
   <string name="surveyeditor_sharing_add_by_email">Ajouter des personnes par e-mail</string>
   <string name="surveyeditor_sharing_invite">Inviter</string>
@@ -216,7 +216,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">Partager « %1$s »</string>
   <string name="surveyeditor_sharing_qr_title_untitled">Lien de partage et QR code de l’enquête</string>
-  <string name="surveyeditor_sharing_qr_hint">Les collecteurs de données peuvent scanner ce QR code avec l’appareil photo de leur téléphone ou l’application Collect One pour ouvrir directement l’enquête.</string>
+  <string name="surveyeditor_sharing_qr_hint">Les collecteurs de données peuvent scanner ce QR code avec l’appareil photo de leur téléphone ou l’application Open Foris Ground pour ouvrir directement l’enquête.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Contributeurs et organisateurs</string>
@@ -553,8 +553,8 @@
   <string name="geo_issue_feature_collection_without_features">La FeatureCollection ne contient aucune entité.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="one">%1$d trou a été retiré des polygones. Collect One n'utilise que les limites extérieures.</item>
-    <item quantity="other">%1$d trous ont été retirés des polygones. Collect One n'utilise que les limites extérieures.</item>
+    <item quantity="one">%1$d trou a été retiré des polygones. Open Foris Ground n'utilise que les limites extérieures.</item>
+    <item quantity="other">%1$d trous ont été retirés des polygones. Open Foris Ground n'utilise que les limites extérieures.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">L'entité %1$d n'est pas une Feature GeoJSON valide.</string>
   <string name="geo_issue_feature_without_geometry">L'entité %1$d n'a pas de géométrie et a été ignorée.</string>

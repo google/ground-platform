@@ -231,7 +231,7 @@ To install directly onto a connected Android device or running emulator:
 
 The `internal` build type is the release build signed with the debug key, for
 sideloading onto test devices. It is not for an app store: its version name
-ends in `-internal` and the launcher shows it as "Collect One (internal)".
+ends in `-internal` and the launcher shows it as "Open Foris Ground (internal)".
 
 ```sh
 ./gradlew :androidApp:assembleInternal

@@ -35,10 +35,10 @@
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Ghairi</string>
   <string name="app_media_camera_rationale_title">Ruhusu ufikiaji wa kamera</string>
-  <string name="app_media_camera_rationale_message">Collect One inahitaji kamera ili kupiga picha kwa swali hili.</string>
+  <string name="app_media_camera_rationale_message">Open Foris Ground inahitaji kamera ili kupiga picha kwa swali hili.</string>
   <string name="app_media_rationale_not_now">Si sasa</string>
-  <string name="app_media_camera_denied">Collect One inahitaji ufikiaji wa kamera ili kupiga picha. Ruhusu kisha ujaribu tena.</string>
-  <string name="app_media_camera_blocked">Ufikiaji wa kamera umezimwa kwa Collect One. Uwashe katika mipangilio ya kifaa, kisha ujaribu tena.</string>
+  <string name="app_media_camera_denied">Open Foris Ground inahitaji ufikiaji wa kamera ili kupiga picha. Ruhusu kisha ujaribu tena.</string>
+  <string name="app_media_camera_blocked">Ufikiaji wa kamera umezimwa kwa Open Foris Ground. Uwashe katika mipangilio ya kifaa, kisha ujaribu tena.</string>
   <string name="app_media_capture_unavailable">Kifaa hiki hakiwezi kunasa wala kuchagua aina hii ya midia.</string>
   <string name="app_media_capture_failed">Imeshindwa kusoma midia iliyonaswa. Jaribu tena.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
@@ -88,11 +88,11 @@
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">Kuhusu</string>
   <!-- Product name on the About screen. Product name: do not translate. -->
-  <string name="app_about_product_name">Open Foris Collect One</string>
+  <string name="app_about_product_name">Open Foris Ground</string>
   <!-- App version on the About screen. %1$s = version number (e.g. 2.0.0). -->
   <string name="app_about_version">Toleo %1$s</string>
-  <!-- What Collect One is for and its mission, on the About screen. “Collect One” is a product name: do not translate. -->
-  <string name="app_about_blurb">Collect One ni zana ya chanzo huria ya kukusanya data inayotegemea ramani uwandani. Waandaaji hubuni tafiti na fomu kwenye konsoli ya wavuti, na wakusanyaji data huzijaza kwenye simu zao, wakiwa na mtandao au bila mtandao. Dhamira yetu ni kufanya ukusanyaji huu wa data upatikane kwa kila mtu, ili jamii za wenyeji, vyama vya ushirika, watafiti na taasisi za umma waweze kusimamia ardhi kwa njia endelevu na kurejesha mifumo ikolojia.</string>
+  <!-- What Open Foris Ground is for and its mission, on the About screen. “Open Foris Ground” is a product name: do not translate. -->
+  <string name="app_about_blurb">Open Foris Ground ni zana ya chanzo huria ya kukusanya data inayotegemea ramani uwandani. Waandaaji hubuni tafiti na fomu kwenye konsoli ya wavuti, na wakusanyaji data huzijaza kwenye simu zao, wakiwa na mtandao au bila mtandao. Dhamira yetu ni kufanya ukusanyaji huu wa data upatikane kwa kila mtu, ili jamii za wenyeji, vyama vya ushirika, watafiti na taasisi za umma waweze kusimamia ardhi kwa njia endelevu na kurejesha mifumo ikolojia.</string>
   <!-- Account menu item. -->
   <string name="app_sign_out">Ondoka</string>
   <!-- Label before a map feature's GeoID (a registry identifier). %1$s = the GeoID. -->
@@ -199,7 +199,7 @@
   <!-- Accessibility label of the QR code image. %1$s = map feature name. -->
   <string name="app_entity_qr_matrix_description">Matriki ya QR ya %1$s</string>
   <!-- %1$s = map feature type in lowercase. EUDR = EU Deforestation Regulation. -->
-  <string name="app_entity_qr_code_hint">Changanua kwa Collect One au kisomaji chochote cha utiifu wa EUDR ili kuthibitisha jiometri na GeoID ya %1$s.</string>
+  <string name="app_entity_qr_code_hint">Changanua kwa Open Foris Ground au kisomaji chochote cha utiifu wa EUDR ili kuthibitisha jiometri na GeoID ya %1$s.</string>
   <!-- Generic button label / accessibility label to close a dialog or sheet. -->
   <string name="app_close">Funga</string>
   <!-- Number of pages in a generated PDF. -->

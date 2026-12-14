@@ -117,8 +117,8 @@
   <string name="web_tos_signed_in_as">Đã đăng nhập với tư cách %1$s</string>
   <string name="web_tos_decline">Từ chối</string>
   <string name="web_tos_continue">Tiếp tục</string>
-  <string name="web_tos_intro">Vui lòng xem xét và chấp nhận Điều khoản dịch vụ của Collect One để tiếp tục.</string>
-  <string name="web_tos_agree_checkbox">Tôi đã đọc và đồng ý với Điều khoản dịch vụ của Collect One.</string>
+  <string name="web_tos_intro">Vui lòng xem xét và chấp nhận Điều khoản dịch vụ của Open Foris Ground để tiếp tục.</string>
+  <string name="web_tos_agree_checkbox">Tôi đã đọc và đồng ý với Điều khoản dịch vụ của Open Foris Ground.</string>
   <!-- Shown when a link names a console page that doesn't exist or that the user can't open. -->
   <string name="web_link_unavailable">Trang đó không khả dụng. Có thể trang đã bị xóa hoặc bạn không có quyền truy cập.</string>
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->

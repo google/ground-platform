@@ -47,9 +47,9 @@
   <string name="mobile_tos_signed_in_as">ເຂົ້າລະບົບເປັນ %1$s</string>
   <string name="mobile_tos_decline">ປະຕິເສດ</string>
   <string name="mobile_tos_continue">ສືບຕໍ່</string>
-  <string name="mobile_tos_intro">ກະລຸນາອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Collect One ກ່ອນດາວໂຫຼດແບບສຳຫຼວດ.</string>
+  <string name="mobile_tos_intro">ກະລຸນາອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Open Foris Ground ກ່ອນດາວໂຫຼດແບບສຳຫຼວດ.</string>
   <!-- Label of the checkbox that must be checked before accepting the Terms of Service. -->
-  <string name="mobile_tos_agree_checkbox">ຂ້ອຍໄດ້ອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Collect One.</string>
+  <string name="mobile_tos_agree_checkbox">ຂ້ອຍໄດ້ອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການຂອງ Open Foris Ground.</string>
 
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
@@ -207,7 +207,7 @@
   <string name="mobile_drawer_settings_subtitle">ຫົວໜ່ວຍ (%1$s), ພາສາ ແລະ ແຄດສື່</string>
   <string name="mobile_drawer_tos_subtitle">ເງື່ອນໄຂການຄຸ້ມຄອງຂໍ້ມູນ ແລະ ຄວາມເປັນສ່ວນຕົວຂອງແພລັດຟອມ</string>
   <string name="mobile_brand_organization">Open Foris</string>
-  <string name="mobile_brand_product">Collect One</string>
+  <string name="mobile_brand_product">Ground</string>
 
   <!-- Uploads screen -->
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
@@ -352,9 +352,9 @@
 
   <!-- Mobile client version update prompts -->
   <string name="mobile_update_available_title">ມີການອັບເດດໃໝ່</string>
-  <string name="mobile_update_available_body">ມີ Collect One ເວີຊັນໃໝ່ກວ່າ (%1$s) ໃຫ້ໃຊ້ແລ້ວ.</string>
+  <string name="mobile_update_available_body">ມີ Open Foris Ground ເວີຊັນໃໝ່ກວ່າ (%1$s) ໃຫ້ໃຊ້ແລ້ວ.</string>
   <string name="mobile_update_required_title">ຈຳເປັນຕ້ອງອັບເດດ</string>
-  <string name="mobile_update_required_body">Collect One ເວີຊັນນີ້ (%1$s) ບໍ່ໄດ້ຮັບການຮອງຮັບແລ້ວ. ກະລຸນາອັບເດດເປັນ %2$s ຫຼືສູງກວ່າເພື່ອສືບຕໍ່.</string>
+  <string name="mobile_update_required_body">Open Foris Ground ເວີຊັນນີ້ (%1$s) ບໍ່ໄດ້ຮັບການຮອງຮັບແລ້ວ. ກະລຸນາອັບເດດເປັນ %2$s ຫຼືສູງກວ່າເພື່ອສືບຕໍ່.</string>
   <string name="mobile_update_now">ອັບເດດດຽວນີ້</string>
   <string name="mobile_update_later">ພາຍຫຼັງ</string>
   <string name="mobile_update_check_again">ກວດສອບອີກຄັ້ງ</string>

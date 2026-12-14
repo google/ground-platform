@@ -127,8 +127,8 @@
   <string name="web_tos_signed_in_as">Signed in as %1$s</string>
   <string name="web_tos_decline">Decline</string>
   <string name="web_tos_continue">Continue</string>
-  <string name="web_tos_intro">Please review and accept the Collect One Terms of Service to continue.</string>
-  <string name="web_tos_agree_checkbox">I have read and agree to the Collect One Terms of Service.</string>
+  <string name="web_tos_intro">Please review and accept the Open Foris Ground Terms of Service to continue.</string>
+  <string name="web_tos_agree_checkbox">I have read and agree to the Open Foris Ground Terms of Service.</string>
   <!-- Shown when a link names a console page that doesn't exist or that the user can't open. -->
   <string name="web_link_unavailable">That page isn't available. It may have been deleted, or you may not have access to it.</string>
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->

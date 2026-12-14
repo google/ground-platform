@@ -49,7 +49,7 @@ import org.openforis.collectone.ui.AppTheme
 class MobileTermsOfServiceTest {
   private val continueButton = "Continue"
   private val declineButton = "Decline"
-  private val checkbox = "I have read and agree to the Collect One Terms of Service."
+  private val checkbox = "I have read and agree to the Open Foris Ground Terms of Service."
 
   private class RecordingActions(private val onTermsChecked: (Boolean) -> Unit) :
     OnboardingActions {

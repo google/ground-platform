@@ -33,13 +33,13 @@ object InviteEmailTemplates {
     val surveyTitle = invite.surveyTitle.trim().ifBlank { "Untitled survey" }
     val roleLabel = surveyRoleLabel(invite.role)
     val inviterDisplay = formatInviter(invite.inviterDisplayName, invite.inviterEmail)
-    val subject = "You're invited to collaborate on \"$surveyTitle\" in Collect One"
+    val subject = "You're invited to collaborate on \"$surveyTitle\" in Open Foris Ground"
 
     val textBody = buildString {
       appendLine("Hello,")
       appendLine()
       appendLine(
-        "$inviterDisplay invited you to join the survey \"$surveyTitle\" as a $roleLabel in Collect One."
+        "$inviterDisplay invited you to join the survey \"$surveyTitle\" as a $roleLabel in Open Foris Ground."
       )
       appendLine()
       appendLine("Accept your invitation and open the survey:")
@@ -50,7 +50,7 @@ object InviteEmailTemplates {
       appendLine()
       appendLine("Sign in with ${invite.recipientEmail} when prompted to activate your access.")
       appendLine()
-      appendLine("— The Collect One Team")
+      appendLine("— The Open Foris Ground Team")
     }
       .trimEnd()
 
@@ -64,7 +64,7 @@ object InviteEmailTemplates {
               append(escapeHtml(inviterDisplay))
               append(" invited you to collaborate on ")
               append("<strong>${escapeHtml(surveyTitle)}</strong>")
-              append(" in Collect One.")
+              append(" in Open Foris Ground.")
             },
           roleLabel = roleLabel,
           roleDescription = surveyRoleDescription(invite.role),
@@ -120,7 +120,7 @@ object InviteEmailTemplates {
         "$name ($mail)"
       name.isNotEmpty() -> name
       mail.isNotEmpty() -> mail
-      else -> "A Collect One organizer"
+      else -> "An Open Foris Ground organizer"
     }
   }
 
@@ -148,7 +148,7 @@ object InviteEmailTemplates {
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background-color:#FFFFFF;border-radius:14px;border:1px solid #C1C9BE;overflow:hidden;">
         <tr>
           <td style="padding:24px 28px 16px 28px;background-color:#36693E;color:#FFFFFF;">
-            <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;">Collect One · ${escapeHtml(card.badge)}</div>
+            <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;">Open Foris Ground · ${escapeHtml(card.badge)}</div>
             <h1 style="margin:8px 0 0 0;font-size:22px;line-height:1.3;font-weight:700;color:#FFFFFF;">${card.headline}</h1>
           </td>
         </tr>
@@ -170,7 +170,7 @@ object InviteEmailTemplates {
             </p>
             <hr style="border:none;border-top:1px solid #C1C9BE;margin:20px 0;">
             <p style="margin:0;font-size:12px;line-height:1.5;color:#424940;">
-              This invitation was sent to <strong>${escapeHtml(card.recipientEmail.trim())}</strong>. Sign in with this email address when prompted in Collect One.
+              This invitation was sent to <strong>${escapeHtml(card.recipientEmail.trim())}</strong>. Sign in with this email address when prompted in Open Foris Ground.
             </p>
           </td>
         </tr>

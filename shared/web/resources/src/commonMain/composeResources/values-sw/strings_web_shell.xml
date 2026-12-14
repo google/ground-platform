@@ -117,8 +117,8 @@
   <string name="web_tos_signed_in_as">Umeingia kama %1$s</string>
   <string name="web_tos_decline">Kataa</string>
   <string name="web_tos_continue">Endelea</string>
-  <string name="web_tos_intro">Tafadhali kagua na ukubali Masharti ya Huduma ya Collect One ili kuendelea.</string>
-  <string name="web_tos_agree_checkbox">Nimesoma na ninakubali Masharti ya Huduma ya Collect One.</string>
+  <string name="web_tos_intro">Tafadhali kagua na ukubali Masharti ya Huduma ya Open Foris Ground ili kuendelea.</string>
+  <string name="web_tos_agree_checkbox">Nimesoma na ninakubali Masharti ya Huduma ya Open Foris Ground.</string>
   <!-- Shown when a link names a console page that doesn't exist or that the user can't open. -->
   <string name="web_link_unavailable">Ukurasa huo haupatikani. Huenda umefutwa, au huna ruhusa ya kuufikia.</string>
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->

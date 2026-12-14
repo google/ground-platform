@@ -58,7 +58,7 @@ class WebConsoleTermsOfServiceTest {
   private val title = "Terms of Service"
   private val continueButton = "Continue"
   private val decline = "Decline"
-  private val checkbox = "I have read and agree to the Collect One Terms of Service."
+  private val checkbox = "I have read and agree to the Open Foris Ground Terms of Service."
   private val signIn = "Sign in with Google"
 
   private fun ComposeUiTest.showConsole(state: WebAppState, history: MemoryBrowserHistory) {

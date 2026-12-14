@@ -100,7 +100,7 @@ export async function tap(page: Page, locator: Locator): Promise<void> {
  */
 export async function acceptTermsOfService(page: Page): Promise<void> {
   const checkbox = page.getByRole('checkbox', {
-    name: 'I have read and agree to the Collect One Terms of Service.',
+    name: 'I have read and agree to the Open Foris Ground Terms of Service.',
   });
   const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
   await expect(checkbox).toBeVisible();

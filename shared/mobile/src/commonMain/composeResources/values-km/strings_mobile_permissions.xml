@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">អនុញ្ញាតឱ្យចូលប្រើទីតាំង</string>
-  <string name="mobile_location_rationale_message">សំណួរទីតាំងកត់ត្រាកន្លែងដែលអ្នកនៅ។ សូមអនុញ្ញាតឱ្យ Collect One ប្រើទីតាំងរបស់ឧបករណ៍នេះ ដើម្បីកត់ត្រាចំណុច បន្ទាត់ និងតំបន់។</string>
+  <string name="mobile_location_rationale_message">សំណួរទីតាំងកត់ត្រាកន្លែងដែលអ្នកនៅ។ សូមអនុញ្ញាតឱ្យ Open Foris Ground ប្រើទីតាំងរបស់ឧបករណ៍នេះ ដើម្បីកត់ត្រាចំណុច បន្ទាត់ និងតំបន់។</string>
   <string name="mobile_location_rationale_continue">បន្ត</string>
   <string name="mobile_location_rationale_not_now">មិនមែនឥឡូវនេះ</string>
 </resources>

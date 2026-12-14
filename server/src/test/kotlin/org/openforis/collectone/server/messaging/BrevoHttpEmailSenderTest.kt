@@ -46,7 +46,7 @@ class BrevoHttpEmailSenderTest {
         BrevoHttpEmailSender(
           apiKey = "test-brevo-key",
           defaultFromEmail = "noreply@example.org",
-          defaultFromName = "Collect One",
+          defaultFromName = "Open Foris Ground",
           endpoint = endpoint,
         )
       val email =

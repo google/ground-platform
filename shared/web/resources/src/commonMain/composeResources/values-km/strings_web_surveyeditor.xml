@@ -191,7 +191,7 @@
   <string name="surveyeditor_sharing_joined">បានចូលរួម %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">តួនាទី</string>
-  <string name="surveyeditor_sharing_profile_note">ឈ្មោះ និងរូបថតមកពីគណនីរបស់មនុស្សម្នាក់ៗ។ Collect One រក្សាទុកពួកវានៅពេលពួកគេទទួលយកតំណអញ្ជើញ ហើយធ្វើឱ្យទាន់សម័យនៅពេលពួកគេចូលគណនី។</string>
+  <string name="surveyeditor_sharing_profile_note">ឈ្មោះ និងរូបថតមកពីគណនីរបស់មនុស្សម្នាក់ៗ។ Open Foris Ground រក្សាទុកពួកវានៅពេលពួកគេទទួលយកតំណអញ្ជើញ ហើយធ្វើឱ្យទាន់សម័យនៅពេលពួកគេចូលគណនី។</string>
   <string name="surveyeditor_sharing_data_access">ការចូលប្រើទិន្នន័យ និងភាពមើលឃើញ</string>
   <string name="surveyeditor_sharing_add_by_email">បន្ថែមមនុស្សតាមអ៊ីមែល</string>
   <string name="surveyeditor_sharing_invite">អញ្ជើញ</string>
@@ -213,7 +213,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">ចែករំលែក “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">តំណចែករំលែកការស្ទង់មតិ និងកូដ QR</string>
-  <string name="surveyeditor_sharing_qr_hint">អ្នកប្រមូលទិន្នន័យអាចស្កេនកូដ QR នេះដោយប្រើកាមេរ៉ាទូរសព្ទ ឬកម្មវិធី Collect One ដើម្បីបើកការស្ទង់មតិដោយផ្ទាល់។</string>
+  <string name="surveyeditor_sharing_qr_hint">អ្នកប្រមូលទិន្នន័យអាចស្កេនកូដ QR នេះដោយប្រើកាមេរ៉ាទូរសព្ទ ឬកម្មវិធី Open Foris Ground ដើម្បីបើកការស្ទង់មតិដោយផ្ទាល់។</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">អ្នករួមចំណែក និងអ្នករៀបចំ</string>
@@ -535,7 +535,7 @@
   <string name="geo_issue_feature_collection_without_features">FeatureCollection មិនមានធាតុទេ។</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="other">រន្ធ %1$d ត្រូវបានដកចេញពីពហុកោណ។ Collect One ប្រើតែព្រំដែនខាងក្រៅប៉ុណ្ណោះ។</item>
+    <item quantity="other">រន្ធ %1$d ត្រូវបានដកចេញពីពហុកោណ។ Open Foris Ground ប្រើតែព្រំដែនខាងក្រៅប៉ុណ្ណោះ។</item>
   </plurals>
   <string name="geo_issue_invalid_feature">ធាតុទី %1$d មិនមែនជា Feature GeoJSON ត្រឹមត្រូវទេ។</string>
   <string name="geo_issue_feature_without_geometry">ធាតុទី %1$d គ្មានធរណីមាត្រ ហើយត្រូវបានរំលង។</string>

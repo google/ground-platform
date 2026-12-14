@@ -315,7 +315,7 @@
   </plurals>
   <!-- PDF page footer. %1$d: page number; %2$d: number of pages. -->
   <string name="domain_pdf_page_of">ទំព័រ %1$d នៃ %2$d</string>
-  <string name="domain_pdf_running_header">Open Foris Collect One • %1$s</string>
+  <string name="domain_pdf_running_header">Open Foris Ground • %1$s</string>
   <!-- Caption under a point's location figure. %1$s: latitude; %2$s: longitude. -->
   <string name="domain_pdf_location_point">ទីតាំង %1$s, %2$s</string>
   <!-- Caption under a location figure. %1$s/%2$s: min/max latitude; %3$s/%4$s: min/max longitude. "WGS 84" is a coordinate system name. -->

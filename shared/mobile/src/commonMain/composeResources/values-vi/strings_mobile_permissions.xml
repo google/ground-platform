@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">Cho phép truy cập vị trí</string>
-  <string name="mobile_location_rationale_message">Câu hỏi vị trí ghi lại nơi bạn đang ở. Hãy cho phép Collect One sử dụng vị trí của thiết bị này để ghi lại điểm, đường và khu vực.</string>
+  <string name="mobile_location_rationale_message">Câu hỏi vị trí ghi lại nơi bạn đang ở. Hãy cho phép Open Foris Ground sử dụng vị trí của thiết bị này để ghi lại điểm, đường và khu vực.</string>
   <string name="mobile_location_rationale_continue">Tiếp tục</string>
   <string name="mobile_location_rationale_not_now">Để sau</string>
 </resources>

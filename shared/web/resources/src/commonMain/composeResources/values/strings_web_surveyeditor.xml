@@ -196,7 +196,7 @@
   <string name="surveyeditor_sharing_joined">Joined %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">Role</string>
-  <string name="surveyeditor_sharing_profile_note">Names and photos come from each person's account. Collect One saves them when they accept their invite link, and refreshes them when they sign in.</string>
+  <string name="surveyeditor_sharing_profile_note">Names and photos come from each person's account. Open Foris Ground saves them when they accept their invite link, and refreshes them when they sign in.</string>
   <string name="surveyeditor_sharing_data_access">Data access &amp; visibility</string>
   <string name="surveyeditor_sharing_add_by_email">Add people by email</string>
   <string name="surveyeditor_sharing_invite">Invite</string>
@@ -218,7 +218,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">Share “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">Survey share link &amp; QR code</string>
-  <string name="surveyeditor_sharing_qr_hint">Data collectors can scan this QR code with their phone camera or the Collect One app to open the survey directly.</string>
+  <string name="surveyeditor_sharing_qr_hint">Data collectors can scan this QR code with their phone camera or the Open Foris Ground app to open the survey directly.</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">Contributors &amp; organizers</string>
@@ -561,8 +561,8 @@
   <string name="geo_issue_feature_collection_without_features">The FeatureCollection has no features.</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="one">%1$d hole was removed from polygons. Collect One uses outer boundaries only.</item>
-    <item quantity="other">%1$d holes were removed from polygons. Collect One uses outer boundaries only.</item>
+    <item quantity="one">%1$d hole was removed from polygons. Open Foris Ground uses outer boundaries only.</item>
+    <item quantity="other">%1$d holes were removed from polygons. Open Foris Ground uses outer boundaries only.</item>
   </plurals>
   <string name="geo_issue_invalid_feature">Feature %1$d isn't a valid GeoJSON Feature.</string>
   <string name="geo_issue_feature_without_geometry">Feature %1$d has no geometry and was skipped.</string>

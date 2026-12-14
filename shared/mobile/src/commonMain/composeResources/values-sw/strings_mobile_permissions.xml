@@ -16,7 +16,7 @@
 -->
 <resources>
   <string name="mobile_location_rationale_title">Ruhusu ufikiaji wa mahali</string>
-  <string name="mobile_location_rationale_message">Maswali ya mahali hurekodi ulipo. Ruhusu Collect One itumie mahali pa kifaa hiki ili kunasa nukta, mistari na maeneo.</string>
+  <string name="mobile_location_rationale_message">Maswali ya mahali hurekodi ulipo. Ruhusu Open Foris Ground itumie mahali pa kifaa hiki ili kunasa nukta, mistari na maeneo.</string>
   <string name="mobile_location_rationale_continue">Endelea</string>
   <string name="mobile_location_rationale_not_now">Si sasa</string>
 </resources>

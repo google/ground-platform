@@ -116,9 +116,11 @@ class MobileDrawerAboutTest {
 
     val expectedVersion =
       formatAppVersionWithBuild(AppBuildConfig.APP_VERSION, AppBuildConfig.APP_BUILD_NUMBER)
-    it.onNodeWithText("Open Foris Collect One").assertIsDisplayed()
+    it.onNodeWithText("Open Foris Ground").assertIsDisplayed()
     it.onNodeWithText("Version $expectedVersion").assertIsDisplayed()
-    it.onNodeWithText("Collect One is an open-source tool", substring = true).assertIsDisplayed()
+    it
+      .onNodeWithText("Open Foris Ground is an open-source tool", substring = true)
+      .assertIsDisplayed()
     it.onNodeWithText("Our mission is", substring = true).assertIsDisplayed()
     it.onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertIsDisplayed()
   }

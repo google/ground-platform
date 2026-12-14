@@ -25,7 +25,7 @@ test('signs in, accepts the terms, lists surveys, and opens a survey', async ({ 
   await tap(page, signIn);
   const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
   const checkbox = page.getByRole('checkbox', {
-    name: 'I have read and agree to the Collect One Terms of Service.',
+    name: 'I have read and agree to the Open Foris Ground Terms of Service.',
   });
   await expect(continueButton).toBeVisible();
   await expect(checkbox).toBeDisabled();

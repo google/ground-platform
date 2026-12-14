@@ -57,12 +57,12 @@ class DemoBrandingTest {
     assertEquals("DEMO", DEMO_BADGE_TEXT)
     assertEquals("Admin only", ADMIN_ONLY_BADGE_TEXT)
     assertEquals(2026, DEMO_ATTRIBUTION_COPYRIGHT_YEAR)
-    assertEquals("The Collect One Contributors", DEMO_ATTRIBUTION_CONTRIBUTORS_LABEL)
+    assertEquals("The Open Foris Ground Contributors", DEMO_ATTRIBUTION_CONTRIBUTORS_LABEL)
     assertEquals(
       "https://github.com/google/ground-platform/graphs/contributors?all=1",
       DEMO_ATTRIBUTION_CONTRIBUTORS_URL,
     )
-    assertEquals("© 2026 The Collect One Contributors", DEMO_ATTRIBUTION_FOOTER_TEXT)
+    assertEquals("© 2026 The Open Foris Ground Contributors", DEMO_ATTRIBUTION_FOOTER_TEXT)
     assertEquals("Debugging tools", DEV_TOOLS_FOOTER_LABEL)
     assertTrue(AppBuildConfig.APP_VERSION.isNotBlank())
 
@@ -127,6 +127,6 @@ class DemoBrandingTest {
   fun contributorsAttributionTextShowsTheAttributionLine() = runDesktopComposeUiTest {
     setContent { MaterialTheme { ContributorsAttributionText() } }
 
-    onNodeWithText("© 2026 The Collect One Contributors").assertExists()
+    onNodeWithText("© 2026 The Open Foris Ground Contributors").assertExists()
   }
 }

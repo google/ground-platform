@@ -61,11 +61,11 @@ class GeoIssueTextTest {
   @Test
   fun holesRemoved_isWordedForTheCount() {
     assertEquals(
-      "1 hole was removed from polygons. Collect One uses outer boundaries only.",
+      "1 hole was removed from polygons. Open Foris Ground uses outer boundaries only.",
       english(GeoIssue.HolesRemoved(count = 1)),
     )
     assertEquals(
-      "3 holes were removed from polygons. Collect One uses outer boundaries only.",
+      "3 holes were removed from polygons. Open Foris Ground uses outer boundaries only.",
       english(GeoIssue.HolesRemoved(count = 3)),
     )
   }

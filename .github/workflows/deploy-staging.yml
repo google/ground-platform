@@ -191,7 +191,7 @@ jobs:
               "SPANNER_DATABASE_ID": os.environ["SPANNER_DATABASE_ID"],
               "AUTH_MODE": "firebase",
               "FIREBASE_PROJECT_ID": project_id,
-              "EMAIL_FROM_NAME": "Collect One",
+              "EMAIL_FROM_NAME": "Open Foris Ground",
               "EMAIL_MODE": "brevo" if brevo_key else "log",
               "PUBLIC_WEB_URL": f"https://{os.environ['WEB_SITE']}.web.app",
               "DEBUG_UI_ENABLED": "true",

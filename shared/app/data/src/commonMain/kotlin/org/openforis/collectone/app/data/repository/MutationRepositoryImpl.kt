@@ -113,7 +113,7 @@ class MutationRepositoryImpl(
         MutationSyncState.FAILED,
         MutationSyncState.RETRYING ->
           pending.firstNotNullOfOrNull { it.lastErrorDetail } ?: item.stateDetail
-        MutationSyncState.UPLOADED -> "Synced to Collect One Cloud"
+        MutationSyncState.UPLOADED -> "Synced to Open Foris Ground Cloud"
         else -> item.stateDetail
       }
     val completed =

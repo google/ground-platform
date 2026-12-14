@@ -71,7 +71,7 @@ class WebConsoleHeaderTest {
       val history = showConsole(state, "/surveys/$surveyId/dashboard")
       assertEquals("/surveys/$surveyId/dashboard", history.path)
 
-      onNodeWithText("Collect One").performClick()
+      onNodeWithText("Ground").performClick()
       waitForIdle()
 
       assertEquals("/surveys", history.path)

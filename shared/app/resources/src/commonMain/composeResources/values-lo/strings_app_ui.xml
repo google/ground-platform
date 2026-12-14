@@ -35,10 +35,10 @@
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">ຍົກເລີກ</string>
   <string name="app_media_camera_rationale_title">ອະນຸຍາດໃຫ້ເຂົ້າເຖິງກ້ອງຖ່າຍຮູບ</string>
-  <string name="app_media_camera_rationale_message">Collect One ຕ້ອງໃຊ້ກ້ອງຖ່າຍຮູບເພື່ອຖ່າຍຮູບສຳລັບຄຳຖາມນີ້.</string>
+  <string name="app_media_camera_rationale_message">Open Foris Ground ຕ້ອງໃຊ້ກ້ອງຖ່າຍຮູບເພື່ອຖ່າຍຮູບສຳລັບຄຳຖາມນີ້.</string>
   <string name="app_media_rationale_not_now">ບໍ່ແມ່ນຕອນນີ້</string>
-  <string name="app_media_camera_denied">Collect One ຕ້ອງການສິດເຂົ້າເຖິງກ້ອງຖ່າຍຮູບເພື່ອຖ່າຍຮູບ. ກະລຸນາອະນຸຍາດ ແລ້ວລອງໃໝ່.</string>
-  <string name="app_media_camera_blocked">ສິດເຂົ້າເຖິງກ້ອງຖ່າຍຮູບຖືກປິດຢູ່ສຳລັບ Collect One. ກະລຸນາເປີດໃນການຕັ້ງຄ່າຂອງອຸປະກອນ ແລ້ວລອງໃໝ່.</string>
+  <string name="app_media_camera_denied">Open Foris Ground ຕ້ອງການສິດເຂົ້າເຖິງກ້ອງຖ່າຍຮູບເພື່ອຖ່າຍຮູບ. ກະລຸນາອະນຸຍາດ ແລ້ວລອງໃໝ່.</string>
+  <string name="app_media_camera_blocked">ສິດເຂົ້າເຖິງກ້ອງຖ່າຍຮູບຖືກປິດຢູ່ສຳລັບ Open Foris Ground. ກະລຸນາເປີດໃນການຕັ້ງຄ່າຂອງອຸປະກອນ ແລ້ວລອງໃໝ່.</string>
   <string name="app_media_capture_unavailable">ອຸປະກອນນີ້ບໍ່ສາມາດບັນທຶກ ຫຼື ເລືອກສື່ປະເພດນີ້ໄດ້.</string>
   <string name="app_media_capture_failed">ບໍ່ສາມາດອ່ານສື່ທີ່ບັນທຶກໄດ້. ກະລຸນາລອງໃໝ່.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
@@ -88,11 +88,11 @@
   <!-- Account menu item and navigation drawer item that opens the About screen; also its title. -->
   <string name="app_about">ກ່ຽວກັບ</string>
   <!-- Product name on the About screen. Product name: do not translate. -->
-  <string name="app_about_product_name">Open Foris Collect One</string>
+  <string name="app_about_product_name">Open Foris Ground</string>
   <!-- App version on the About screen. %1$s = version number (e.g. 2.0.0). -->
   <string name="app_about_version">ເວີຊັນ %1$s</string>
-  <!-- What Collect One is for and its mission, on the About screen. “Collect One” is a product name: do not translate. -->
-  <string name="app_about_blurb">Collect One ແມ່ນເຄື່ອງມືໂອເພນຊອດສຳລັບເກັບຂໍ້ມູນທີ່ອີງໃສ່ແຜນທີ່ໃນພາກສະໜາມ. ຜູ້ຈັດການສຳຫຼວດອອກແບບແບບສຳຫຼວດ ແລະ ແບບຟອມໃນເວັບຄອນໂຊນ, ສ່ວນຜູ້ເກັບຂໍ້ມູນຕື່ມແບບຟອມໃນໂທລະສັບຂອງຕົນ ບໍ່ວ່າຈະມີການເຊື່ອມຕໍ່ ຫຼື ບໍ່ມີ. ພາລະກິດຂອງພວກເຮົາແມ່ນເຮັດໃຫ້ທຸກຄົນເຂົ້າເຖິງການເກັບຂໍ້ມູນແບບນີ້ໄດ້ ເພື່ອໃຫ້ຊຸມຊົນທ້ອງຖິ່ນ, ສະຫະກອນ, ນັກຄົ້ນຄວ້າ ແລະ ສະຖາບັນຂອງລັດສາມາດຄຸ້ມຄອງທີ່ດິນແບບຍືນຍົງ ແລະ ຟື້ນຟູລະບົບນິເວດ.</string>
+  <!-- What Open Foris Ground is for and its mission, on the About screen. “Open Foris Ground” is a product name: do not translate. -->
+  <string name="app_about_blurb">Open Foris Ground ແມ່ນເຄື່ອງມືໂອເພນຊອດສຳລັບເກັບຂໍ້ມູນທີ່ອີງໃສ່ແຜນທີ່ໃນພາກສະໜາມ. ຜູ້ຈັດການສຳຫຼວດອອກແບບແບບສຳຫຼວດ ແລະ ແບບຟອມໃນເວັບຄອນໂຊນ, ສ່ວນຜູ້ເກັບຂໍ້ມູນຕື່ມແບບຟອມໃນໂທລະສັບຂອງຕົນ ບໍ່ວ່າຈະມີການເຊື່ອມຕໍ່ ຫຼື ບໍ່ມີ. ພາລະກິດຂອງພວກເຮົາແມ່ນເຮັດໃຫ້ທຸກຄົນເຂົ້າເຖິງການເກັບຂໍ້ມູນແບບນີ້ໄດ້ ເພື່ອໃຫ້ຊຸມຊົນທ້ອງຖິ່ນ, ສະຫະກອນ, ນັກຄົ້ນຄວ້າ ແລະ ສະຖາບັນຂອງລັດສາມາດຄຸ້ມຄອງທີ່ດິນແບບຍືນຍົງ ແລະ ຟື້ນຟູລະບົບນິເວດ.</string>
   <!-- Account menu item. -->
   <string name="app_sign_out">ອອກຈາກລະບົບ</string>
   <!-- Label before a map feature's GeoID (a registry identifier). %1$s = the GeoID. -->
@@ -199,7 +199,7 @@
   <!-- Accessibility label of the QR code image. %1$s = map feature name. -->
   <string name="app_entity_qr_matrix_description">ຮູບ QR ຂອງ %1$s</string>
   <!-- %1$s = map feature type in lowercase. EUDR = EU Deforestation Regulation. -->
-  <string name="app_entity_qr_code_hint">ສະແກນດ້ວຍ Collect One ຫຼື ເຄື່ອງອ່ານການປະຕິບັດຕາມ EUDR ໃດກໍໄດ້ ເພື່ອຢັ້ງຢືນຮູບເລຂາຄະນິດ ແລະ GeoID ຂອງ %1$s.</string>
+  <string name="app_entity_qr_code_hint">ສະແກນດ້ວຍ Open Foris Ground ຫຼື ເຄື່ອງອ່ານການປະຕິບັດຕາມ EUDR ໃດກໍໄດ້ ເພື່ອຢັ້ງຢືນຮູບເລຂາຄະນິດ ແລະ GeoID ຂອງ %1$s.</string>
   <!-- Generic button label / accessibility label to close a dialog or sheet. -->
   <string name="app_close">ປິດ</string>
   <!-- Number of pages in a generated PDF. -->

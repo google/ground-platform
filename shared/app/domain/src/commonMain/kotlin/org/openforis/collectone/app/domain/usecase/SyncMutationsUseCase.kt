@@ -48,9 +48,9 @@ class SyncMutationsUseCase(
     val remaining =
       mutationRepository.getMutations().count { it.surveyId == activeSurveyId && it.isOutbox }
     return if (remaining == 0) {
-      "Uploaded all pending changes to Collect One Cloud"
+      "Uploaded all pending changes to Open Foris Ground Cloud"
     } else {
-      "Uploading $remaining pending change(s) to Collect One Cloud"
+      "Uploading $remaining pending change(s) to Open Foris Ground Cloud"
     }
   }
 

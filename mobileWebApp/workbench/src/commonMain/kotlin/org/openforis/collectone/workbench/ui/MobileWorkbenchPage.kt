@@ -186,7 +186,7 @@ fun MobileWorkbenchPage(workbench: WorkbenchState, isMapShowing: Boolean) {
   ) {
     DevicePreviewFrame(
       deviceTitle =
-        "Collect One ${uiState.deviceFormFactor.label} UI • ${mobile.currentRoute.appScreen.deviceFrameTitle}",
+        "Open Foris Ground ${uiState.deviceFormFactor.label} UI • ${mobile.currentRoute.appScreen.deviceFrameTitle}",
       isDarkTheme = settingsUiState.isDarkTheme,
       isScreenTransparent = isMapShowing,
       isTopInsetTransparent = mobile.isMainMapScreenShowing(dataCollectionUiState),

@@ -47,9 +47,9 @@
   <string name="mobile_tos_signed_in_as">Signed in as %1$s</string>
   <string name="mobile_tos_decline">Decline</string>
   <string name="mobile_tos_continue">Continue</string>
-  <string name="mobile_tos_intro">Please review and accept the Collect One Terms of Service before downloading surveys.</string>
+  <string name="mobile_tos_intro">Please review and accept the Open Foris Ground Terms of Service before downloading surveys.</string>
   <!-- Label of the checkbox that must be checked before accepting the Terms of Service. -->
-  <string name="mobile_tos_agree_checkbox">I have read and agree to the Collect One Terms of Service.</string>
+  <string name="mobile_tos_agree_checkbox">I have read and agree to the Open Foris Ground Terms of Service.</string>
 
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
@@ -230,7 +230,7 @@
   <string name="mobile_drawer_tos_subtitle">Platform data governance &amp; privacy terms</string>
   <!-- Brand names in the drawer header. Product names: do not translate. -->
   <string name="mobile_brand_organization">Open Foris</string>
-  <string name="mobile_brand_product">Collect One</string>
+  <string name="mobile_brand_product">Ground</string>
 
   <!-- Uploads screen -->
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
@@ -377,9 +377,9 @@
 
   <!-- Mobile client version update prompts -->
   <string name="mobile_update_available_title">Update available</string>
-  <string name="mobile_update_available_body">A newer version (%1$s) of Collect One is available.</string>
+  <string name="mobile_update_available_body">A newer version (%1$s) of Open Foris Ground is available.</string>
   <string name="mobile_update_required_title">Update required</string>
-  <string name="mobile_update_required_body">This version of Collect One (%1$s) is no longer supported. Update to %2$s or higher to continue.</string>
+  <string name="mobile_update_required_body">This version of Open Foris Ground (%1$s) is no longer supported. Update to %2$s or higher to continue.</string>
   <string name="mobile_update_now">Update now</string>
   <string name="mobile_update_later">Later</string>
   <string name="mobile_update_check_again">Check again</string>

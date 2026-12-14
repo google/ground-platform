@@ -137,7 +137,7 @@ class DomainStringsParityTest {
   fun pdfReportStrings_keepTheirEnglishText() {
     assertEquals(
       PdfReportStrings(
-        runningHeader = "Open Foris Collect One • %1\$s",
+        runningHeader = "Open Foris Ground • %1\$s",
         pageOf = "Page %1\$d of %2\$d",
         locationPoint = "Location %1\$s, %2\$s",
         bounds = "Bounds: lat %1\$s to %2\$s, lng %3\$s to %4\$s (WGS 84)",

@@ -47,9 +47,9 @@
   <string name="mobile_tos_signed_in_as">Sesión iniciada como %1$s</string>
   <string name="mobile_tos_decline">Rechazar</string>
   <string name="mobile_tos_continue">Continuar</string>
-  <string name="mobile_tos_intro">Revise y acepte los Términos de servicio de Collect One antes de descargar encuestas.</string>
+  <string name="mobile_tos_intro">Revise y acepte los Términos de servicio de Open Foris Ground antes de descargar encuestas.</string>
   <!-- Label of the checkbox that must be checked before accepting the Terms of Service. -->
-  <string name="mobile_tos_agree_checkbox">He leído y acepto los Términos de servicio de Collect One.</string>
+  <string name="mobile_tos_agree_checkbox">He leído y acepto los Términos de servicio de Open Foris Ground.</string>
 
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
@@ -216,7 +216,7 @@
   <string name="mobile_drawer_settings_subtitle">Unidades (%1$s), idioma y caché multimedia</string>
   <string name="mobile_drawer_tos_subtitle">Gobernanza de datos y términos de privacidad de la plataforma</string>
   <string name="mobile_brand_organization">Open Foris</string>
-  <string name="mobile_brand_product">Collect One</string>
+  <string name="mobile_brand_product">Ground</string>
 
   <!-- Uploads screen -->
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
@@ -363,9 +363,9 @@
 
   <!-- Mobile client version update prompts -->
   <string name="mobile_update_available_title">Actualización disponible</string>
-  <string name="mobile_update_available_body">Hay una versión más reciente (%1$s) de Collect One disponible.</string>
+  <string name="mobile_update_available_body">Hay una versión más reciente (%1$s) de Open Foris Ground disponible.</string>
   <string name="mobile_update_required_title">Actualización obligatoria</string>
-  <string name="mobile_update_required_body">Esta versión de Collect One (%1$s) ya no es compatible. Actualiza a %2$s o superior para continuar.</string>
+  <string name="mobile_update_required_body">Esta versión de Open Foris Ground (%1$s) ya no es compatible. Actualiza a %2$s o superior para continuar.</string>
   <string name="mobile_update_now">Actualizar ahora</string>
   <string name="mobile_update_later">Más tarde</string>
   <string name="mobile_update_check_again">Comprobar de nuevo</string>

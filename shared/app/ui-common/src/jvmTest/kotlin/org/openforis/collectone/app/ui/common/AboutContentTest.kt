@@ -29,9 +29,9 @@ class AboutContentTest {
       setContent { MaterialTheme { AboutContent(appVersion = " 2.1.0 ", appBuildNumber = " 42 ") } }
 
       onNodeWithTag(ABOUT_CONTENT_TAG).assertExists()
-      onNodeWithText("Open Foris Collect One").assertExists()
+      onNodeWithText("Open Foris Ground").assertExists()
       onNodeWithText("Version 2.1.0 (42)").assertExists()
-      onNodeWithText("Collect One is an open-source tool", substring = true).assertExists()
+      onNodeWithText("Open Foris Ground is an open-source tool", substring = true).assertExists()
       onNodeWithText("Our mission is", substring = true).assertExists()
       onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertExists()
     }
@@ -47,7 +47,7 @@ class AboutContentTest {
   fun hidesTheVersionWhenItIsBlank() = runDesktopComposeUiTest {
     setContent { MaterialTheme { AboutContent(appVersion = "  ", appBuildNumber = "42") } }
 
-    onNodeWithText("Open Foris Collect One").assertExists()
+    onNodeWithText("Open Foris Ground").assertExists()
     onNodeWithText("Version", substring = true).assertDoesNotExist()
   }
 }

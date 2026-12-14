@@ -18,6 +18,8 @@
 
 These guidelines govern all user-facing copy, terminology, voice, tone, and content standards across the **Open Foris Collect One** (referred to as **Collect One** for short) Organizer Web Console, Mobile App (Android & iOS), notifications, and user documentation.
 
+The current build is shipped under the name **Open Foris Ground** (short form: **Ground**). Use that name, untranslated, wherever user-facing copy names the product.
+
 This guide is for UX writers, product designers, technical writers, and engineers writing strings, labels, instructions, dialogs, and messages.
 
 

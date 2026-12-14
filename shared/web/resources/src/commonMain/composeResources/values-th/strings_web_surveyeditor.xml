@@ -191,7 +191,7 @@
   <string name="surveyeditor_sharing_joined">เข้าร่วมเมื่อ %1$s</string>
   <!-- Dropdown label for a collaborator's role. -->
   <string name="surveyeditor_sharing_role">บทบาท</string>
-  <string name="surveyeditor_sharing_profile_note">ชื่อและรูปภาพมาจากบัญชีของแต่ละคน Collect One จะบันทึกไว้เมื่อผู้ใช้ยอมรับลิงก์คำเชิญ และรีเฟรชเมื่อผู้ใช้ลงชื่อเข้าใช้</string>
+  <string name="surveyeditor_sharing_profile_note">ชื่อและรูปภาพมาจากบัญชีของแต่ละคน Open Foris Ground จะบันทึกไว้เมื่อผู้ใช้ยอมรับลิงก์คำเชิญ และรีเฟรชเมื่อผู้ใช้ลงชื่อเข้าใช้</string>
   <string name="surveyeditor_sharing_data_access">การเข้าถึงและการมองเห็นข้อมูล</string>
   <string name="surveyeditor_sharing_add_by_email">เพิ่มบุคคลด้วยอีเมล</string>
   <string name="surveyeditor_sharing_invite">เชิญ</string>
@@ -213,7 +213,7 @@
   <!-- QR code dialog title. %1$s is the survey title. -->
   <string name="surveyeditor_sharing_qr_title">แชร์ “%1$s”</string>
   <string name="surveyeditor_sharing_qr_title_untitled">ลิงก์แชร์แบบสำรวจและรหัส QR</string>
-  <string name="surveyeditor_sharing_qr_hint">ผู้เก็บข้อมูลสแกนรหัส QR นี้ด้วยกล้องโทรศัพท์หรือแอป Collect One เพื่อเปิดแบบสำรวจได้โดยตรง</string>
+  <string name="surveyeditor_sharing_qr_hint">ผู้เก็บข้อมูลสแกนรหัส QR นี้ด้วยกล้องโทรศัพท์หรือแอป Open Foris Ground เพื่อเปิดแบบสำรวจได้โดยตรง</string>
 
   <!-- General access sliders: audience stops. -->
   <string name="surveyeditor_access_contributors_and_organizers">ผู้มีส่วนร่วมและผู้จัดทำ</string>
@@ -535,7 +535,7 @@
   <string name="geo_issue_feature_collection_without_features">FeatureCollection ไม่มีฟีเจอร์</string>
   <!-- %1$d is the number of holes removed. -->
   <plurals name="geo_issue_holes_removed">
-    <item quantity="other">นำรู %1$d รูออกจากรูปหลายเหลี่ยมแล้ว Collect One ใช้เฉพาะขอบเขตด้านนอก</item>
+    <item quantity="other">นำรู %1$d รูออกจากรูปหลายเหลี่ยมแล้ว Open Foris Ground ใช้เฉพาะขอบเขตด้านนอก</item>
   </plurals>
   <string name="geo_issue_invalid_feature">ฟีเจอร์ที่ %1$d ไม่ใช่ Feature ของ GeoJSON ที่ถูกต้อง</string>
   <string name="geo_issue_feature_without_geometry">ฟีเจอร์ที่ %1$d ไม่มีรูปทรงเรขาคณิตและถูกข้ามไป</string>
