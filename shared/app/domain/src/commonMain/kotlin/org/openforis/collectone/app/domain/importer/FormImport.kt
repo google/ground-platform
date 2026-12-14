@@ -24,9 +24,10 @@ import org.openforis.collectone.proto.forms.FormDef
  * Forms the generator wrote round-trip with the same questions, in the same order, with the same
  * names, labels, types, and choices.
  *
- * Groups and repeats of Forms saved before they were removed are flattened into plain questions;
- * range, rank, trigger, boolean, time, and date-time controls map to the closest editor type.
- * Nothing is dropped silently: every mismatch is reported in [ImportedForm.notes].
+ * Groups and repeats of Forms saved before they were removed are flattened into plain questions.
+ * Range, rank and file upload questions saved before those types were removed, and trigger,
+ * boolean, time, and date-time controls, map to the closest editor type. Nothing is dropped
+ * silently: every mismatch is reported in [ImportedForm.notes].
  */
 object FormImport {
   /** Imports [formDefinition] as a Form with ID [formId] (defaults to the form's ID). */

@@ -19,66 +19,24 @@ import androidx.compose.runtime.setValue
 import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.core.forms.media.MediaAttachment
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.ui.FormUiText
 import org.openforis.collectone.ui.resources.Res
-import org.openforis.collectone.ui.resources.forms_media_choose_file
 import org.openforis.collectone.ui.resources.forms_media_front_camera
-import org.openforis.collectone.ui.resources.forms_media_kind_file
-import org.openforis.collectone.ui.resources.forms_media_kind_photo
-import org.openforis.collectone.ui.resources.forms_media_live_unavailable_file
 import org.openforis.collectone.ui.resources.forms_media_live_unavailable_photo
 import org.openforis.collectone.ui.resources.forms_media_max_pixels
-import org.openforis.collectone.ui.resources.forms_media_replace_file
-import org.openforis.collectone.ui.resources.forms_media_retake_photo
-import org.openforis.collectone.ui.resources.forms_media_take_photo
-import org.openforis.collectone.ui.resources.forms_media_unavailable_file
 import org.openforis.collectone.ui.resources.forms_media_unavailable_photo
 
-internal fun mediaKindTitle(kind: MediaCaptureKind): StringResource =
-  when (kind) {
-    MediaCaptureKind.PHOTO -> Res.string.forms_media_kind_photo
-    MediaCaptureKind.FILE -> Res.string.forms_media_kind_file
-  }
-
-internal fun captureActionLabel(kind: MediaCaptureKind): StringResource =
-  when (kind) {
-    MediaCaptureKind.PHOTO -> Res.string.forms_media_take_photo
-    MediaCaptureKind.FILE -> Res.string.forms_media_choose_file
-  }
-
-internal fun retakeActionLabel(kind: MediaCaptureKind): StringResource =
-  when (kind) {
-    MediaCaptureKind.PHOTO -> Res.string.forms_media_retake_photo
-    MediaCaptureKind.FILE -> Res.string.forms_media_replace_file
-  }
-
 /**
- * Whether the question at [spec] is restricted to live capture (the ODK `new` appearance), so
- * collectors can't upload an existing file. Generic file questions only ever pick a file.
+ * Error shown on a photo question when the host can't provide a photo, so collectors learn why
+ * there is no action rather than seeing an empty card. [captureOnly] is whether the question is
+ * restricted to live capture (the ODK `new` appearance).
  */
-internal fun isCaptureOnly(spec: MediaCaptureSpec): Boolean =
-  spec.requireNewCapture && spec.kind != MediaCaptureKind.FILE
-
-/**
- * Error shown on a capture-only question when the host can't capture live media, so collectors
- * learn why there is no action rather than seeing an empty card.
- */
-internal fun captureUnavailableMessage(
-  kind: MediaCaptureKind,
-  captureOnly: Boolean,
-): StringResource =
+internal fun captureUnavailableMessage(captureOnly: Boolean): StringResource =
   if (captureOnly) {
-    when (kind) {
-      MediaCaptureKind.PHOTO -> Res.string.forms_media_live_unavailable_photo
-      MediaCaptureKind.FILE -> Res.string.forms_media_live_unavailable_file
-    }
+    Res.string.forms_media_live_unavailable_photo
   } else {
-    when (kind) {
-      MediaCaptureKind.PHOTO -> Res.string.forms_media_unavailable_photo
-      MediaCaptureKind.FILE -> Res.string.forms_media_unavailable_file
-    }
+    Res.string.forms_media_unavailable_photo
   }
 
 /**

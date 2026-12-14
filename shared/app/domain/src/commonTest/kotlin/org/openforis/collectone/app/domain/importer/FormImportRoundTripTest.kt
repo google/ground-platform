@@ -160,8 +160,8 @@ class FormImportRoundTripTest {
     assertTrue(imported.form.questions.all { it.type == EditorQuestionType.PHOTO })
     assertEquals(
       listOf(
-        "\"Clip\" uploads \"video/*\"; imported as Photo.",
-        "\"Voice note\" uploads \"audio/*\"; imported as Photo.",
+        "\"Clip\" uploads \"video/*\", which isn't supported; imported as Photo.",
+        "\"Voice note\" uploads \"audio/*\", which isn't supported; imported as Photo.",
       ),
       imported.notes,
     )

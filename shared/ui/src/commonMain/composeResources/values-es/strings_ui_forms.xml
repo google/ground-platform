@@ -95,16 +95,13 @@
   <string name="forms_expand_question">Expandir pregunta</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Esta pregunta</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Archivo adjunto rechazado</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="one">%1$d pregunta requiere atención antes de enviar.</item>
     <item quantity="other">%1$d preguntas requieren atención antes de enviar.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Revisar respuestas</string>
@@ -245,16 +242,6 @@
   <string name="forms_add_new">Añadir nueva</string>
   <string name="forms_new_item_placeholder">Etiqueta del nuevo elemento</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">Mín.: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">Seleccionado: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">Máx.: %1$s</string>
-  <string name="forms_rank_instructions">Ordene los elementos de mayor (#1) a menor prioridad:</string>
-  <string name="forms_rank_move_up">Subir</string>
-  <string name="forms_rank_move_down">Bajar</string>
-  <string name="forms_rank_drag_to_reorder">Arrastre para reordenar</string>
   <string name="forms_trigger_acknowledged">Confirmado (Aceptar)</string>
   <string name="forms_trigger_acknowledge">Acusar recibo / Confirmar</string>
 
@@ -271,18 +258,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Foto capturada %1$s</string>
   <string name="forms_media_photo_attached">Foto adjunta</string>
-  <string name="forms_media_file_attached">Archivo adjunto</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Foto</string>
-  <string name="forms_media_kind_file">Archivo</string>
   <string name="forms_media_take_photo">Tomar foto</string>
   <string name="forms_media_retake_photo">Volver a tomar la foto</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Solo captura</string>
   <string name="forms_media_live_unavailable_photo">Esta pregunta requiere una foto en vivo, que este dispositivo/navegador no puede capturar.</string>
-  <string name="forms_media_live_unavailable_file">Esta pregunta requiere un archivo en vivo, que este dispositivo/navegador no puede capturar.</string>
   <string name="forms_media_unavailable_photo">Este dispositivo no puede capturar ni elegir una foto.</string>
-  <string name="forms_media_unavailable_file">Este dispositivo no puede capturar ni elegir un archivo.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Máx. %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -295,9 +278,10 @@
   <string name="forms_incompatible_type_line">Línea</string>
   <string name="forms_incompatible_type_polygon">Polígono</string>
   <string name="forms_incompatible_type_photo">Foto</string>
-  <string name="forms_incompatible_type_file">Archivo</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Las preguntas de tipo %1$s no están disponibles en %2$s. Esta pregunta se omitirá. Comuníquese con la persona organizadora de la encuesta para resolverlo.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">Este tipo de pregunta ya no es compatible. Esta pregunta se omitirá. Comuníquese con la persona organizadora de la encuesta para resolverlo.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">Tu ubicación actual se guardará como metadatos al enviar.</string>
 </resources>

@@ -38,7 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.ui.FormRunnerViewModel
@@ -59,10 +58,12 @@ import org.openforis.collectone.ui.resources.forms_media_file_unavailable_captur
 import org.openforis.collectone.ui.resources.forms_media_file_unavailable_choose
 import org.openforis.collectone.ui.resources.forms_media_remove
 import org.openforis.collectone.ui.resources.forms_media_replace_file
+import org.openforis.collectone.ui.resources.forms_media_retake_photo
+import org.openforis.collectone.ui.resources.forms_media_take_photo
 import org.openforis.collectone.ui.resources.forms_media_upload
 
 /**
- * Photo and file capture question (`<upload>` bound to a `binary` field).
+ * Photo capture question (`<upload>` of an image type, bound to a `binary` field).
  *
  * Capture itself is delegated to the host's [LocalMediaCaptureHandler]; this widget renders the
  * question's constraints, the capture / choose-file actions, and a preview of the current answer.
@@ -108,14 +109,10 @@ internal fun MediaCaptureWidget(
   }
 
   // "Capture only" (ODK `new` appearance) locks the question to live camera capture;
-  // otherwise collectors may capture or upload an existing file. Generic file questions only pick.
-  val captureOnly = isCaptureOnly(spec)
-  val canCapture =
-    spec.kind != MediaCaptureKind.FILE && handler.supports(spec.kind, MediaCaptureSource.CAPTURE)
-  val canPick =
-    !captureOnly &&
-      spec.allowsExistingFile &&
-      handler.supports(spec.kind, MediaCaptureSource.EXISTING_FILE)
+  // otherwise collectors may capture or upload an existing photo.
+  val captureOnly = spec.requireNewCapture
+  val canCapture = handler.supports(MediaCaptureSource.CAPTURE)
+  val canPick = spec.allowsExistingFile && handler.supports(MediaCaptureSource.EXISTING_FILE)
 
   OutlinedCard(
     modifier = Modifier.fillMaxWidth(),
@@ -168,7 +165,6 @@ private fun MediaCaptureCardContent(
   }
   if (fileName == null) {
     MediaEmptyCaptureActions(
-      spec = spec,
       captureOnly = captureOnly,
       canCapture = canCapture,
       canPick = canPick,
@@ -178,7 +174,6 @@ private fun MediaCaptureCardContent(
     )
   } else {
     MediaAttachedActions(
-      spec = spec,
       canCapture = canCapture,
       canPick = canPick,
       isCapturing = isCapturing,
@@ -214,7 +209,6 @@ private fun MediaUnavailableNotice(fileName: String, canCapture: Boolean) {
 
 @Composable
 private fun MediaEmptyCaptureActions(
-  spec: MediaCaptureSpec,
   captureOnly: Boolean,
   canCapture: Boolean,
   canPick: Boolean,
@@ -229,10 +223,10 @@ private fun MediaEmptyCaptureActions(
       enabled = !isCapturing,
       modifier = Modifier.fillMaxWidth(),
     ) {
-      Icon(mediaKindIcon(spec.kind), contentDescription = null, Modifier.size(18.dp))
+      Icon(CameraIcon, contentDescription = null, Modifier.size(18.dp))
       Spacer(Modifier.width(8.dp))
       Text(
-        stringResource(captureActionLabel(spec.kind)),
+        stringResource(Res.string.forms_media_take_photo),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
@@ -258,7 +252,7 @@ private fun MediaEmptyCaptureActions(
         enabled = !isCapturing,
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Icon(mediaKindIcon(spec.kind), contentDescription = null, Modifier.size(18.dp))
+        Icon(CameraIcon, contentDescription = null, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(pickLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
@@ -266,7 +260,7 @@ private fun MediaEmptyCaptureActions(
   }
   if (!canCapture && !canPick) {
     Text(
-      text = stringResource(captureUnavailableMessage(spec.kind, captureOnly)),
+      text = stringResource(captureUnavailableMessage(captureOnly)),
       style = MaterialTheme.typography.bodySmall.copy(color = colors.error),
     )
   }
@@ -278,7 +272,6 @@ private fun MediaEmptyCaptureActions(
 
 @Composable
 private fun MediaAttachedActions(
-  spec: MediaCaptureSpec,
   canCapture: Boolean,
   canPick: Boolean,
   isCapturing: Boolean,
@@ -305,7 +298,7 @@ private fun MediaAttachedActions(
       ) {
         Text(
           stringResource(
-            if (retakeSource == MediaCaptureSource.CAPTURE) retakeActionLabel(spec.kind)
+            if (retakeSource == MediaCaptureSource.CAPTURE) Res.string.forms_media_retake_photo
             else Res.string.forms_media_replace_file
           ),
           maxLines = 1,
@@ -343,7 +336,7 @@ private fun launchMediaCapture(
       suggestedFileName =
         MediaCapture.generateFileName(
           fieldPath = path,
-          mimeType = defaultMimeTypeFor(spec.kind),
+          mimeType = "image/jpeg",
           epochMillis = controller.session.environment.clockEpochMillis(),
         ),
     )
@@ -358,9 +351,3 @@ private fun launchMediaCapture(
     onComplete(error)
   }
 }
-
-private fun defaultMimeTypeFor(kind: MediaCaptureKind): String =
-  when (kind) {
-    MediaCaptureKind.PHOTO -> "image/jpeg"
-    MediaCaptureKind.FILE -> "application/octet-stream"
-  }

@@ -18,11 +18,8 @@ import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.ValidationError
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
 import org.openforis.collectone.core.forms.model.ValidationStatus
-import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
-import org.openforis.collectone.core.forms.xpath.model.XPathValue
 import org.openforis.collectone.proto.forms.FieldValue
-import org.openforis.collectone.proto.forms.RangeConfig
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 
@@ -34,8 +31,8 @@ internal data class FieldEvaluation(
 
 /**
  * Builds the [FieldState] of every concrete field: its value, inherited relevance and read-only
- * state, `required`, and the validation checks (required, `constraint`, range bounds) with their
- * localized `jr:requiredMsg` / `jr:constraintMsg` messages.
+ * state, `required`, and the validation checks (required, `constraint`) with their localized
+ * `jr:requiredMsg` / `jr:constraintMsg` messages.
  */
 internal class FieldStateEvaluator(
   private val pass: EvaluationPass,
@@ -46,9 +43,6 @@ internal class FieldStateEvaluator(
 ) {
 
   private val compiled = pass.compiled
-
-  /** Any RangeConfig from ViewDef controls, by relative path. */
-  private val rangeConfigsByRelPath = collectRangeConfigs()
 
   /**
    * Evaluates every field in [rawNode]. Values come from [effectiveRecord] (the pruned record), so
@@ -115,16 +109,10 @@ internal class FieldStateEvaluator(
           compiledBinding.readOnlyExpr.evaluateBoolean(nodeCtx)
         else -> false
       }
-    val isVariantSkipped =
-      pass.environment.skippedFieldPaths.isNotEmpty() &&
-        (relPath in pass.environment.skippedFieldPaths ||
-          canonicalPath in pass.environment.skippedFieldPaths ||
-          "/$relPath" in pass.environment.skippedFieldPaths)
     val fieldErrors =
-      if (isRelevant && !isVariantSkipped) {
+      if (isRelevant && !isSkipped(canonicalPath, relPath)) {
         validate(
           canonicalPath = canonicalPath,
-          relPath = relPath,
           compiledBinding = compiledBinding,
           value = effectiveVal,
           isRequired = isRequired,
@@ -152,10 +140,23 @@ internal class FieldStateEvaluator(
     )
   }
 
-  /** The required, constraint and range checks of a relevant field, in that order. */
+  /**
+   * Whether the field is left out of validation: it is skipped on the active form variant, or its
+   * question is of a type that can no longer be answered (even when it is required).
+   */
+  private fun isSkipped(canonicalPath: String, relPath: String): Boolean {
+    val skippedFieldPaths = pass.environment.skippedFieldPaths
+    val isVariantSkipped =
+      skippedFieldPaths.isNotEmpty() &&
+        (relPath in skippedFieldPaths ||
+          canonicalPath in skippedFieldPaths ||
+          "/$relPath" in skippedFieldPaths)
+    return isVariantSkipped || relPath in compiled.unsupportedRelativePaths
+  }
+
+  /** The required and constraint checks of a relevant field, in that order. */
   private fun validate(
     canonicalPath: String,
-    relPath: String,
     compiledBinding: CompiledFieldBinding?,
     value: FieldValue?,
     isRequired: Boolean,
@@ -176,29 +177,6 @@ internal class FieldStateEvaluator(
           "Value violates constraint: ${binding?.constraint_expression}"
         }
       add(ValidationError(canonicalPath, ValidationErrorKind.CONSTRAINT_VIOLATED, msg))
-    }
-
-    val rangeConfig = rangeConfigsByRelPath[relPath]
-    if (!isEmpty && rangeConfig != null && rangeConfig.start < rangeConfig.end) {
-      val numVal = XPathValue.fromFieldValue(value).toNumber()
-      if (!numVal.isNaN() && (numVal < rangeConfig.start || numVal > rangeConfig.end)) {
-        add(
-          ValidationError(
-            fieldPath = canonicalPath,
-            kind = ValidationErrorKind.RANGE_OUT_OF_BOUNDS,
-            message = "Value $numVal must be between ${rangeConfig.start} and ${rangeConfig.end}.",
-          )
-        )
-      }
-    }
-  }
-
-  private fun collectRangeConfigs(): Map<String, RangeConfig> = buildMap {
-    for (c in compiled.formDef.allControls()) {
-      val rel = compiled.relativePathOf(c.field_ref)
-      if (c.range_config != null && rel.isNotEmpty()) {
-        put(rel, c.range_config)
-      }
     }
   }
 }

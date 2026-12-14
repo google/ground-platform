@@ -40,7 +40,6 @@ import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
-import org.openforis.collectone.proto.forms.RangeConfig
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
@@ -471,7 +470,6 @@ class FormDefViewMutationsTest {
                   choice("fir", "Fir"),
                 ),
               itemset = ItemsetDef(instance_id = "trees"),
-              range_config = RangeConfig(start = 0.0, end = 10.0),
               geo_config = GeoConfig(accuracy_threshold_meters = 5.0),
               media_type = "image/*",
             )
@@ -487,7 +485,6 @@ class FormDefViewMutationsTest {
             appearance = "_",
             choices = listOf(ChoiceItem(id = "c1"), ChoiceItem(value_ = "pine")),
             itemset = ItemsetDef(),
-            range_config = RangeConfig(),
             geo_config = GeoConfig(),
           )
       )
@@ -499,7 +496,6 @@ class FormDefViewMutationsTest {
     assertEquals("", updated.appearance)
     assertEquals(listOf("fir"), updated.choices.map { it.value_ })
     assertNull(updated.itemset)
-    assertNull(updated.range_config)
     assertNull(updated.geo_config)
     assertEquals("image/*", updated.media_type)
   }
@@ -544,7 +540,6 @@ class FormDefViewMutationsTest {
             appearance = "quick",
             choices = listOf(choice("b", "B2", sortOrder = 5), choice("c", "C", sortOrder = 15)),
             itemset = ItemsetDef(instance_id = "items", value_ref = "id"),
-            range_config = RangeConfig(start = 1.0, end = 5.0, step = 1.0),
             media_type = "audio/*",
             intent = intent,
             actions = listOf(action),
@@ -565,7 +560,6 @@ class FormDefViewMutationsTest {
     assertEquals(listOf("b", "a", "c"), c.choices.map { it.value_ })
     assertEquals("B2", c.choices.first().label?.text)
     assertEquals("items", c.itemset?.instance_id)
-    assertEquals(5.0, c.range_config?.end)
     assertEquals("audio/*", c.media_type)
     assertEquals(intent, c.intent)
     assertEquals(listOf(action), c.actions)

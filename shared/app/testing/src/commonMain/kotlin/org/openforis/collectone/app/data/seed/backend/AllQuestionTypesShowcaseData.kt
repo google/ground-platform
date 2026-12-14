@@ -51,11 +51,11 @@ object AllQuestionTypesShowcaseData {
         id = FORM_ALL_QUESTIONS_ID,
         title = "All Question Types (Skippable)",
         description =
-          "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+          "Every supported question type (text, multiline, note, int, decimal, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, geopoint, geotrace, geoshape, photo, trigger, calculate, cascading select) with no required fields and no GPS accuracy or distance blocks.",
         version = "2026120901",
         targetDatasetId = "",
         targetDatasetName = "",
-        questionCount = 22,
+        questionCount = 20,
         ctaLabel = "Test All Question Types",
         requiresEntity = false,
         hasEntitySelectQuestion = false,
@@ -64,11 +64,11 @@ object AllQuestionTypesShowcaseData {
         id = FORM_VALIDATION_CHECKS_ID,
         title = "Validation Checks Showcase",
         description =
-          "Demonstrates diverse validation constraints (text length, regex pattern, email format, numeric bounds, slider range, cross-field comparisons, sum cap, date bounds, multi-select counts, mutual exclusion, polygon area/self-intersection, line length, and conditional validation) with no required fields and no GPS accuracy rules.",
+          "Demonstrates diverse validation constraints (text length, regex pattern, email format, numeric bounds, cross-field comparisons, sum cap, date bounds, multi-select counts, mutual exclusion, polygon area/self-intersection, line length, and conditional validation) with no required fields and no GPS accuracy rules.",
         version = "2026120901",
         targetDatasetId = "",
         targetDatasetName = "",
-        questionCount = 17,
+        questionCount = 16,
         ctaLabel = "Test Validation Checks",
         requiresEntity = false,
         hasEntitySelectQuestion = false,
@@ -105,7 +105,6 @@ object AllQuestionTypesShowcaseData {
           fields { name: "long_text" type: TYPE_STRING }
           fields { name: "integer_count" type: TYPE_INT32 }
           fields { name: "decimal_measurement" type: TYPE_DOUBLE }
-          fields { name: "range_slider" type: TYPE_INT32 }
           fields { name: "boolean_toggle" type: TYPE_BOOLEAN }
           fields { name: "calendar_date" type: TYPE_DATE }
           fields { name: "local_time" type: TYPE_TIME }
@@ -114,7 +113,6 @@ object AllQuestionTypesShowcaseData {
           fields { name: "single_select_dropdown" type: TYPE_SELECT_ONE }
           fields { name: "likert_rating" type: TYPE_SELECT_ONE }
           fields { name: "multi_select_checkboxes" type: TYPE_SELECT_MULTIPLE }
-          fields { name: "ordered_rank" type: TYPE_SELECT_MULTIPLE }
           fields { name: "location_point" type: TYPE_GEOPOINT }
           fields { name: "trace_line" type: TYPE_GEOTRACE }
           fields { name: "area_polygon" type: TYPE_GEOSHAPE }
@@ -250,7 +248,6 @@ object AllQuestionTypesShowcaseData {
       bindings { field_path: "long_text" type: TYPE_STRING }
       bindings { field_path: "integer_count" type: TYPE_INT32 }
       bindings { field_path: "decimal_measurement" type: TYPE_DOUBLE }
-      bindings { field_path: "range_slider" type: TYPE_INT32 }
       bindings { field_path: "boolean_toggle" type: TYPE_BOOLEAN }
       bindings { field_path: "calendar_date" type: TYPE_DATE }
       bindings { field_path: "local_time" type: TYPE_TIME }
@@ -259,7 +256,6 @@ object AllQuestionTypesShowcaseData {
       bindings { field_path: "single_select_dropdown" type: TYPE_SELECT_ONE }
       bindings { field_path: "likert_rating" type: TYPE_SELECT_ONE }
       bindings { field_path: "multi_select_checkboxes" type: TYPE_SELECT_MULTIPLE }
-      bindings { field_path: "ordered_rank" type: TYPE_SELECT_MULTIPLE }
       bindings { field_path: "location_point" type: TYPE_GEOPOINT }
       bindings { field_path: "trace_line" type: TYPE_GEOTRACE }
       bindings { field_path: "area_polygon" type: TYPE_GEOSHAPE }
@@ -269,7 +265,7 @@ object AllQuestionTypesShowcaseData {
         field_path: "calculated_summary"
         type: TYPE_STRING
         read_only: true
-        calculate_expression: "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
+        calculate_expression: "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count)"
       }
       bindings { field_path: "taxon_genus" type: TYPE_SELECT_MULTIPLE }
       bindings {
@@ -325,15 +321,6 @@ object AllQuestionTypesShowcaseData {
           type: CONTROL_INPUT
           label { text: "Decimal Number (Decimal Input)" }
           hint { text: "Floating-point numeric input (`decimal`)." }
-        }
-      }
-      components {
-        control {
-          field_ref: "range_slider"
-          type: CONTROL_RANGE
-          label { text: "Percentage Slider (Range Control)" }
-          hint { text: "Interactive slider from 0 to 100 in steps of 5 (`range`)." }
-          range_config { end: 100.0 step: 5.0 }
         }
       }
       components {
@@ -411,17 +398,6 @@ object AllQuestionTypesShowcaseData {
       }
       components {
         control {
-          field_ref: "ordered_rank"
-          type: CONTROL_RANK
-          label { text: "Priority Ranking (Ordered Rank Control)" }
-          hint { text: "Reorder items from highest to lowest priority (`rank`)." }
-          choices { value: "biodiversity" label { text: "Biodiversity Protection" } }
-          choices { value: "watershed" label { text: "Watershed Restoration" } }
-          choices { value: "soil_carbon" label { text: "Soil Carbon Retention" } }
-        }
-      }
-      components {
-        control {
           field_ref: "location_point"
           type: CONTROL_INPUT
           label { text: "Point Location (GeoPoint — Map Pan Allowed, No GPS Block)" }
@@ -470,7 +446,7 @@ object AllQuestionTypesShowcaseData {
           type: CONTROL_INPUT
           label { text: "Calculated Summary (Read-Only Calculate)" }
           hint {
-            text: "Automatically updates from Short Text, Whole Number, and Slider (`calculate`)."
+            text: "Automatically updates from Short Text and Whole Number (`calculate`)."
           }
         }
       }
@@ -520,7 +496,6 @@ object AllQuestionTypesShowcaseData {
           fields { name: "contact_email" type: TYPE_STRING }
           fields { name: "tree_count" type: TYPE_INT32 }
           fields { name: "soil_ph" type: TYPE_DOUBLE }
-          fields { name: "canopy_cover_pct" type: TYPE_INT32 }
           fields { name: "min_height_m" type: TYPE_DOUBLE }
           fields { name: "max_height_m" type: TYPE_DOUBLE }
           fields { name: "forest_share_pct" type: TYPE_INT32 }
@@ -565,12 +540,6 @@ object AllQuestionTypesShowcaseData {
         type: TYPE_DOUBLE
         constraint_expression: ". >= 3.5 and . <= 9.5"
         constraint_message: "Soil pH must be between 3.5 and 9.5."
-      }
-      bindings {
-        field_path: "canopy_cover_pct"
-        type: TYPE_INT32
-        constraint_expression: ". >= 10 and . <= 90"
-        constraint_message: "Canopy cover must be between 10% and 90%."
       }
       bindings {
         field_path: "min_height_m"
@@ -692,15 +661,6 @@ object AllQuestionTypesShowcaseData {
           type: CONTROL_INPUT
           label { text: "Soil pH (Decimal Range: 3.5–9.5)" }
           hint { text: "Try `2.0` or `11.5` to trigger the constraint." }
-        }
-      }
-      components {
-        control {
-          field_ref: "canopy_cover_pct"
-          type: CONTROL_RANGE
-          label { text: "Canopy Cover % (Slider Range + 10–90% Constraint)" }
-          hint { text: "Slider spans 0–100%, but values below 10% or above 90% fail validation." }
-          range_config { end: 100.0 step: 5.0 }
         }
       }
       components {

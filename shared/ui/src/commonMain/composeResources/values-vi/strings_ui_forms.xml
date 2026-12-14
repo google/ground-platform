@@ -94,15 +94,12 @@
   <string name="forms_expand_question">Mở rộng câu hỏi</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Câu hỏi này</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Tệp đính kèm bị từ chối</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="other">%1$d câu hỏi cần được chú ý trước khi gửi.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Xem lại câu trả lời</string>
@@ -233,16 +230,6 @@
   <string name="forms_add_new">Thêm mới</string>
   <string name="forms_new_item_placeholder">Nhãn mục mới</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">Tối thiểu: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">Đã chọn: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">Tối đa: %1$s</string>
-  <string name="forms_rank_instructions">Sắp xếp các mục từ mức ưu tiên cao nhất (#1) đến thấp nhất:</string>
-  <string name="forms_rank_move_up">Di chuyển lên</string>
-  <string name="forms_rank_move_down">Di chuyển xuống</string>
-  <string name="forms_rank_drag_to_reorder">Kéo để sắp xếp lại</string>
   <string name="forms_trigger_acknowledged">Đã xác nhận (OK)</string>
   <string name="forms_trigger_acknowledge">Ghi nhận / Xác nhận</string>
 
@@ -259,18 +246,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Ảnh đã chụp %1$s</string>
   <string name="forms_media_photo_attached">Đã đính kèm ảnh</string>
-  <string name="forms_media_file_attached">Đã đính kèm tệp</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Ảnh</string>
-  <string name="forms_media_kind_file">Tệp</string>
   <string name="forms_media_take_photo">Chụp ảnh</string>
   <string name="forms_media_retake_photo">Chụp lại ảnh</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Chỉ ghi trực tiếp</string>
   <string name="forms_media_live_unavailable_photo">Câu hỏi này cần ảnh chụp trực tiếp, nhưng thiết bị/trình duyệt này không thể chụp.</string>
-  <string name="forms_media_live_unavailable_file">Câu hỏi này cần tệp ghi trực tiếp, nhưng thiết bị/trình duyệt này không thể ghi.</string>
   <string name="forms_media_unavailable_photo">Thiết bị này không thể chụp hoặc chọn ảnh.</string>
-  <string name="forms_media_unavailable_file">Thiết bị này không thể ghi hoặc chọn tệp.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Tối đa %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -283,9 +266,10 @@
   <string name="forms_incompatible_type_line">Đường</string>
   <string name="forms_incompatible_type_polygon">Đa giác</string>
   <string name="forms_incompatible_type_photo">Ảnh</string>
-  <string name="forms_incompatible_type_file">Tệp</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Câu hỏi loại %1$s không khả dụng trên %2$s. Câu hỏi này sẽ được bỏ qua. Vui lòng liên hệ người tổ chức khảo sát để khắc phục.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">Loại câu hỏi này không còn được hỗ trợ. Câu hỏi này sẽ được bỏ qua. Vui lòng liên hệ người tổ chức khảo sát để khắc phục.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">Vị trí hiện tại của bạn sẽ được lưu làm siêu dữ liệu khi bạn gửi.</string>
 </resources>

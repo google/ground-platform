@@ -38,8 +38,8 @@ import org.openforis.collectone.proto.forms.TypedValue
 class MediaCaptureUnitTest {
 
   // XLSForm `image`, `video`, and `audio` question types compile to `<upload>` controls bound to
-  // `binary` fields (ODK XForms spec, "Upload" body element). Only photos have a capture flow of
-  // their own; video and audio uploads are answered like any other file.
+  // `binary` fields (ODK XForms spec, "Upload" body element). Only photos can be answered; an
+  // upload of any other type (here, the audio question) has no capture configuration.
   private val mediaForm =
     """
     form_id: "media_capture"
@@ -52,7 +52,7 @@ class MediaCaptureUnitTest {
           fields { name: "include_extras" type: TYPE_STRING }
           fields { name: "leaf_photo" type: TYPE_BINARY }
           fields { name: "selfie" type: TYPE_BINARY }
-          fields { name: "walkthrough_video" type: TYPE_BINARY }
+          fields { name: "site_photo" type: TYPE_BINARY }
           fields { name: "interview_audio" type: TYPE_BINARY }
           fields { name: "extra_photo" type: TYPE_BINARY }
         }
@@ -65,7 +65,7 @@ class MediaCaptureUnitTest {
         max_pixels: 1024
       }
       bindings { field_path: "selfie" type: TYPE_BINARY }
-      bindings { field_path: "walkthrough_video" type: TYPE_BINARY }
+      bindings { field_path: "site_photo" type: TYPE_BINARY }
       bindings { field_path: "interview_audio" type: TYPE_BINARY }
       bindings {
         field_path: "extra_photo"
@@ -100,11 +100,11 @@ class MediaCaptureUnitTest {
       }
       components {
         control {
-          field_ref: "walkthrough_video"
+          field_ref: "site_photo"
           type: CONTROL_UPLOAD
-          label { text: "Video" }
+          label { text: "Site photo" }
           appearance: "new"
-          media_type: "video/*"
+          media_type: "image/jpeg"
         }
       }
       components {
@@ -142,19 +142,16 @@ class MediaCaptureUnitTest {
     assertNotNull(mediaControls(newSession()).getValue(fieldName).mediaCapture)
 
   @Test
-  fun resolveSpec_uploadControls_haveMediaCapture() {
+  fun resolveSpec_photoUploads_haveMediaCapture() {
     assertEquals(
-      setOf("leaf_photo", "selfie", "walkthrough_video", "interview_audio", "extra_photo"),
+      setOf("leaf_photo", "selfie", "site_photo", "extra_photo"),
       mediaControls(newSession()).keys,
     )
   }
 
   @Test
-  fun resolveSpec_imageUpload_isPhotoAcceptingImages() {
-    val photo = mediaCaptureOf("leaf_photo")
-
-    assertEquals(MediaCaptureKind.PHOTO, photo.kind)
-    assertEquals("image/*", photo.acceptedMediaType)
+  fun resolveSpec_imageUpload_acceptsImages() {
+    assertEquals("image/*", mediaCaptureOf("leaf_photo").acceptedMediaType)
   }
 
   @Test
@@ -184,27 +181,30 @@ class MediaCaptureUnitTest {
   }
 
   @Test
-  fun resolveSpec_videoUpload_isAGenericFile() {
-    val video = mediaCaptureOf("walkthrough_video")
-
-    assertEquals(MediaCaptureKind.FILE, video.kind)
-    assertEquals("video/*", video.acceptedMediaType)
+  fun resolveSpec_concreteImageType_acceptsJustThatType() {
+    assertEquals("image/jpeg", mediaCaptureOf("site_photo").acceptedMediaType)
   }
 
   @Test
   fun resolveSpec_newAppearance_requiresNewCaptureWithoutFrontCamera() {
-    val video = mediaCaptureOf("walkthrough_video")
+    val photo = mediaCaptureOf("site_photo")
 
-    assertTrue(video.requireNewCapture)
-    assertFalse(video.preferFrontCamera)
+    assertTrue(photo.requireNewCapture)
+    assertFalse(photo.preferFrontCamera)
   }
 
   @Test
-  fun resolveSpec_audioUpload_isAGenericFile() {
-    val audio = mediaCaptureOf("interview_audio")
+  fun resolveSpec_audioUpload_isNull() {
+    val audio = newSession().state.controls.single { it.canonicalPath == "/data/interview_audio" }
 
-    assertEquals(MediaCaptureKind.FILE, audio.kind)
-    assertEquals("audio/*", audio.acceptedMediaType)
+    assertNull(audio.mediaCapture)
+  }
+
+  @Test
+  fun resolveSpec_videoUpload_isNull() {
+    val video = ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "video/*")
+
+    assertNull(MediaCapture.resolveSpec(video, null))
   }
 
   @Test
@@ -222,36 +222,45 @@ class MediaCaptureUnitTest {
         )
       )
 
-    assertEquals(MediaCaptureKind.PHOTO, spec.kind)
     assertEquals("image/*", spec.acceptedMediaType)
     assertEquals(640, spec.maxPixels)
   }
 
   @Test
-  fun resolveSpec_maxPixelsOnNonPhoto_isIgnored() {
-    // max-pixels only applies to photos.
-    val audio =
-      assertNotNull(
-        MediaCapture.resolveSpec(
-          ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "audio/*"),
-          FieldBinding(max_pixels = 640),
-        )
-      )
+  fun resolveSpec_documentUpload_isNull() {
+    val document = ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "application/pdf")
 
-    assertNull(audio.maxPixels)
+    assertNull(MediaCapture.resolveSpec(document, null))
   }
 
   @Test
-  fun resolveSpec_nonMediaMediatype_isFile() {
-    val spec =
-      assertNotNull(
-        MediaCapture.resolveSpec(
-          ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "application/pdf"),
-          null,
-        )
-      )
+  fun resolveSpec_anyFileUpload_isNull() {
+    val anyFile = ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "*/*")
 
-    assertEquals(MediaCaptureKind.FILE, spec.kind)
+    assertNull(MediaCapture.resolveSpec(anyFile, null))
+  }
+
+  @Test
+  fun resolveSpec_uploadOfImagesAndOtherFiles_isNull() {
+    val mixed =
+      ControlDef(type = ControlType.CONTROL_UPLOAD, media_type = "image/*,application/pdf")
+
+    assertNull(MediaCapture.resolveSpec(mixed, null))
+  }
+
+  @Test
+  fun isImageMediaType_imageTypesAndPatterns_areImages() {
+    assertTrue(MediaCapture.isImageMediaType("image/png"))
+    assertTrue(MediaCapture.isImageMediaType("IMAGE/*"))
+    assertTrue(MediaCapture.isImageMediaType("image/png, image/jpeg"))
+  }
+
+  @Test
+  fun isImageMediaType_otherOrNoTypes_areNotImages() {
+    assertFalse(MediaCapture.isImageMediaType("video/mp4"))
+    assertFalse(MediaCapture.isImageMediaType("*/*"))
+    assertFalse(MediaCapture.isImageMediaType("image/png, application/pdf"))
+    assertFalse(MediaCapture.isImageMediaType(""))
   }
 
   @Test
@@ -415,7 +424,7 @@ class MediaCaptureUnitTest {
 
     assertFailsWith<MediaAttachmentRejectedException> {
       session.attachMedia(
-        "/data/walkthrough_video",
+        "/data/leaf_photo",
         MediaAttachment("clip.m4a", "audio/mp4", "x".encodeUtf8()),
       )
     }
@@ -443,15 +452,14 @@ class MediaCaptureUnitTest {
   }
 
   @Test
-  fun attachMedia_matchingAudioAndVideoFiles_areAccepted() {
+  fun attachMedia_audioQuestion_isRejected() {
     val session = newSession()
     val audio = MediaAttachment("talk.weba", "audio/webm;codecs=opus", "opus".encodeUtf8())
-    val video = MediaAttachment("walk.mp4", "video/mp4", "mp4".encodeUtf8())
 
-    session.attachMedia("/data/interview_audio", audio)
-    session.attachMedia("/data/walkthrough_video", video)
-
-    assertEquals(setOf("talk.weba", "walk.mp4"), session.attachments.keys)
+    assertFailsWith<MediaAttachmentRejectedException> {
+      session.attachMedia("/data/interview_audio", audio)
+    }
+    assertTrue(session.attachments.isEmpty())
   }
 
   @Test
@@ -636,10 +644,10 @@ class MediaCaptureUnitTest {
 
     val session = resumedDraftSession(existingAttachments = listOf(saved))
 
-    assertEquals(setOf("walk.mp4"), session.missingAttachmentFileNames())
+    assertEquals(setOf("site.jpg"), session.missingAttachmentFileNames())
   }
 
-  /** Resumes a draft answering `leaf_photo` (leaf.jpg) and `walkthrough_video` (walk.mp4). */
+  /** Resumes a draft answering `leaf_photo` (leaf.jpg) and `site_photo` (site.jpg). */
   private fun resumedDraftSession(existingAttachments: List<MediaAttachment>): FormSession {
     val formDef = TextProtoSerializer.deserializeFormDef(mediaForm)
     val draft =
@@ -649,7 +657,7 @@ class MediaCaptureUnitTest {
         fields { key: "include_extras" value { scalar_value { string_value: "" } } }
         fields { key: "leaf_photo" value { scalar_value { binary_value: "leaf.jpg" } } }
         fields { key: "selfie" value { scalar_value {} } }
-        fields { key: "walkthrough_video" value { scalar_value { binary_value: "walk.mp4" } } }
+        fields { key: "site_photo" value { scalar_value { binary_value: "site.jpg" } } }
         fields { key: "interview_audio" value { scalar_value {} } }
         fields { key: "extra_photo" value { scalar_value {} } }
       }
@@ -666,14 +674,6 @@ class MediaCaptureUnitTest {
 
     assertEquals("hello", attachment.bytes.utf8())
     assertEquals(5L, attachment.sizeBytes)
-  }
-
-  @Test
-  fun fromBase64_imageMimeType_isPhoto() {
-    val attachment =
-      assertNotNull(MediaAttachment.fromBase64("a.png", "image/png", "aGVsbG8=", widthPx = 4))
-
-    assertEquals(MediaCaptureKind.PHOTO, attachment.kind)
   }
 
   @Test

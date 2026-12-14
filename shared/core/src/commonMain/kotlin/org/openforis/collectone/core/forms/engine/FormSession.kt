@@ -34,8 +34,8 @@ import org.openforis.collectone.proto.forms.TypedValueList
  * Holds the latest [FormState] snapshot, notifies registered state listeners on every mutation, and
  * provides typed convenience methods for updating field values, and finalizing the record.
  *
- * Also holds the bytes of photo and file answers ([attachments]); the record itself stores only
- * each attachment's file name. Pass [existingAttachments] when resuming a saved draft.
+ * Also holds the bytes of photo answers ([attachments]); the record itself stores only each
+ * attachment's file name. Pass [existingAttachments] when resuming a saved draft.
  *
  * The form is compiled once, when the session is created, and the same [CompiledForm] is reused for
  * every edit, so XPath expressions are not re-parsed on each keystroke.
@@ -118,7 +118,7 @@ internal constructor(
   public fun updateBoolean(path: String, value: Boolean): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(bool_value = value)))
 
-  /** Updates a multi-select (`CONTROL_SELECT_MULTIPLE` or `CONTROL_RANK`) field at [path]. */
+  /** Updates a multi-select (`CONTROL_SELECT_MULTIPLE`) field at [path]. */
   public fun updateMultiSelect(path: String, choices: List<String>): FormState =
     updateField(
       path,
@@ -158,7 +158,7 @@ internal constructor(
   public fun clearField(path: String): FormState = updateField(path, null)
 
   // ---------------------------------------------------------------------------
-  // Photo and file attachments
+  // Photo attachments
   // ---------------------------------------------------------------------------
 
   private val attachmentStore: MutableMap<String, MediaAttachment> =
@@ -180,19 +180,19 @@ internal constructor(
   }
 
   /**
-   * Answers the photo or file question at [path] with [attachment].
+   * Answers the photo question at [path] with [attachment].
    *
    * The record stores only [MediaAttachment.fileName] (per the OpenRosa submission convention); the
    * content is retained by the session. Any attachment previously answering this question is
    * discarded, along with the storage its content owns, if no other question references it.
    *
-   * @throws MediaAttachmentRejectedException if [path] is not a media question, or the attachment's
+   * @throws MediaAttachmentRejectedException if [path] is not a photo question, or the attachment's
    *   MIME type is not accepted by the question's `mediatype`.
    */
   public fun attachMedia(path: String, attachment: MediaAttachment): FormState {
     val control =
       MediaCapture.findMediaControl(state, path)
-        ?: throw MediaAttachmentRejectedException("No photo or file question at $path")
+        ?: throw MediaAttachmentRejectedException("No photo question at $path")
     val spec =
       checkNotNull(control.mediaCapture) {
         "findMediaControl returned a question without a media capture spec at $path"

@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.forms.AuditEvent
 import org.openforis.collectone.proto.forms.AuditLog
 import org.openforis.collectone.proto.forms.ChoiceItem
 import org.openforis.collectone.proto.forms.ControlDef
-import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.EventType
 import org.openforis.collectone.proto.forms.FieldBinding
@@ -38,7 +37,6 @@ import org.openforis.collectone.proto.forms.IntentConfig
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
-import org.openforis.collectone.proto.forms.RangeConfig
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
@@ -140,9 +138,6 @@ internal object SerializationGoldenFixtures {
                   ViewComponent(
                     control =
                       ControlDef(
-                        type = ControlType.CONTROL_RANGE,
-                        range_config =
-                          RangeConfig(start = -0.0, end = 1e21, step = 0.1, tick_interval = -2.5),
                         geo_config = GeoConfig(accuracy_threshold_meters = 5.0),
                         choices =
                           listOf(
@@ -327,8 +322,7 @@ internal object SerializationGoldenFixtures {
              "endTime": {"seconds": "10", "nanos": 5}}},
          "view": {"components": [{"control": {
            "choices": [{"value": "a", "properties": [{"key": "p", "value": "q"}]}],
-           "intent": {"parameters": {"a": 1, "b": null}},
-           "rangeConfig": {"start": "1.5", "end": 2, "step": true}}}]},
+           "intent": {"parameters": {"a": 1, "b": null}}}}]},
          "unknown": {"x": 1}}
         """,
       "json_wrong_types" to """{"model": "str", "view": [1, 2], "formId": 5, "sortOrder": 1.5}""",
@@ -390,7 +384,6 @@ internal object SerializationGoldenFixtures {
         view {
           components [{ control {
             choices { value: "c" properties { key: "a" } }
-            range_config { start: inf end: -1.5e3 step: nan }
           } }, { id: "two" }]
         }
         """,

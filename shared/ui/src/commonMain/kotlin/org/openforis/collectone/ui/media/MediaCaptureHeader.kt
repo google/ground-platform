@@ -38,6 +38,7 @@ import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resolve
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_media_capture_only
+import org.openforis.collectone.ui.resources.forms_media_kind_photo
 
 @Composable
 internal fun MediaCaptureHeader(spec: MediaCaptureSpec) {
@@ -54,7 +55,7 @@ internal fun MediaCaptureHeader(spec: MediaCaptureSpec) {
     ) {
       Box(contentAlignment = Alignment.Center) {
         Icon(
-          imageVector = mediaKindIcon(spec.kind),
+          imageVector = CameraIcon,
           contentDescription = null,
           tint = colors.onPrimaryContainer,
           modifier = Modifier.size(22.dp),
@@ -63,7 +64,7 @@ internal fun MediaCaptureHeader(spec: MediaCaptureSpec) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
       Text(
-        text = stringResource(mediaKindTitle(spec.kind)),
+        text = stringResource(Res.string.forms_media_kind_photo),
         style =
           MaterialTheme.typography.titleSmall.copy(
             fontWeight = FontWeight.SemiBold,
@@ -80,7 +81,7 @@ internal fun MediaCaptureHeader(spec: MediaCaptureSpec) {
     }
     // Capture or upload is what collectors expect, so only the capture-only restriction is called
     // out; the actions below already show both sources otherwise.
-    if (isCaptureOnly(spec)) CaptureOnlyBadge()
+    if (spec.requireNewCapture) CaptureOnlyBadge()
   }
 }
 

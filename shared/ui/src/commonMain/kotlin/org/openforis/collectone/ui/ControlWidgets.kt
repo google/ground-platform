@@ -45,7 +45,6 @@ import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.ui.choice.BooleanInputWidget
-import org.openforis.collectone.ui.choice.RankControlWidget
 import org.openforis.collectone.ui.choice.SelectMultipleWidget
 import org.openforis.collectone.ui.choice.SelectOneWidget
 import org.openforis.collectone.ui.controls.Card
@@ -242,8 +241,6 @@ fun ControlWidget(control: ControlState, controller: FormRunnerViewModel) {
     ControlType.CONTROL_SELECT_ONE -> SelectOneWidget(control = control, controller = controller)
     ControlType.CONTROL_SELECT_MULTIPLE ->
       SelectMultipleWidget(control = control, controller = controller)
-    ControlType.CONTROL_RANGE -> RangeControlWidget(control = control, controller = controller)
-    ControlType.CONTROL_RANK -> RankControlWidget(control = control, controller = controller)
     ControlType.CONTROL_UPLOAD -> MediaCaptureWidget(control = control, controller = controller)
     ControlType.CONTROL_TRIGGER -> TriggerControlWidget(control = control, controller = controller)
     ControlType.CONTROL_INPUT,

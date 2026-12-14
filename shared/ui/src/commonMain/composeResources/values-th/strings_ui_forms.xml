@@ -94,15 +94,12 @@
   <string name="forms_expand_question">ขยายคำถาม</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">คำถามนี้</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">ไฟล์แนบถูกปฏิเสธ</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="other">มี %1$d คำถามที่ต้องตรวจสอบก่อนส่ง</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">ตรวจทานคำตอบ</string>
@@ -233,16 +230,6 @@
   <string name="forms_add_new">เพิ่มใหม่</string>
   <string name="forms_new_item_placeholder">ป้ายกำกับรายการใหม่</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">ต่ำสุด: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">ที่เลือก: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">สูงสุด: %1$s</string>
-  <string name="forms_rank_instructions">เรียงลำดับรายการจากความสำคัญสูงสุด (#1) ไปต่ำสุด:</string>
-  <string name="forms_rank_move_up">เลื่อนขึ้น</string>
-  <string name="forms_rank_move_down">เลื่อนลง</string>
-  <string name="forms_rank_drag_to_reorder">ลากเพื่อจัดลำดับใหม่</string>
   <string name="forms_trigger_acknowledged">รับทราบแล้ว (ตกลง)</string>
   <string name="forms_trigger_acknowledge">รับทราบ / ยืนยัน</string>
 
@@ -259,18 +246,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">รูปภาพที่ถ่าย %1$s</string>
   <string name="forms_media_photo_attached">แนบรูปภาพแล้ว</string>
-  <string name="forms_media_file_attached">แนบไฟล์แล้ว</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">รูปภาพ</string>
-  <string name="forms_media_kind_file">ไฟล์</string>
   <string name="forms_media_take_photo">ถ่ายภาพ</string>
   <string name="forms_media_retake_photo">ถ่ายภาพใหม่</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">บันทึกสดเท่านั้น</string>
   <string name="forms_media_live_unavailable_photo">คำถามนี้ต้องใช้รูปภาพที่ถ่ายสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถถ่ายได้</string>
-  <string name="forms_media_live_unavailable_file">คำถามนี้ต้องใช้ไฟล์ที่บันทึกสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถบันทึกได้</string>
   <string name="forms_media_unavailable_photo">อุปกรณ์นี้ไม่สามารถถ่ายหรือเลือกรูปภาพได้</string>
-  <string name="forms_media_unavailable_file">อุปกรณ์นี้ไม่สามารถบันทึกหรือเลือกไฟล์ได้</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">สูงสุด %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -283,9 +266,10 @@
   <string name="forms_incompatible_type_line">เส้น</string>
   <string name="forms_incompatible_type_polygon">รูปหลายเหลี่ยม</string>
   <string name="forms_incompatible_type_photo">รูปภาพ</string>
-  <string name="forms_incompatible_type_file">ไฟล์</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">คำถามประเภท %1$s ไม่รองรับบน %2$s คำถามนี้จะถูกข้ามไป โปรดติดต่อผู้จัดทำแบบสำรวจเพื่อแก้ไขปัญหานี้</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">ไม่รองรับคำถามประเภทนี้อีกต่อไป คำถามนี้จะถูกข้ามไป โปรดติดต่อผู้จัดทำแบบสำรวจเพื่อแก้ไขปัญหานี้</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">ตำแหน่งปัจจุบันของคุณจะถูกบันทึกเป็นเมตาดาตาเมื่อคุณส่ง</string>
 </resources>

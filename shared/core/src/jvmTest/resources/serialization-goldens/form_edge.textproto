@@ -73,7 +73,6 @@ model {
 view {
   components {
     control {
-      type: CONTROL_RANGE
       choices {
         value: "v"
         properties {
@@ -84,11 +83,6 @@ view {
           key: "a"
           value: "1"
         }
-      }
-      range_config {
-        end: 1.0E21
-        step: 0.1
-        tick_interval: -2.5
       }
       intent {
         parameters {

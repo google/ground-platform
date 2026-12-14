@@ -108,7 +108,7 @@ Every evaluation produces an immutable `FormState` containing:
     path relative to the root.
 
 -   **`validationErrors: List<ValidationError>` & `isValid: Boolean`**:
-    Aggregated `REQUIRED_MISSING`, `CONSTRAINT_VIOLATED`, `RANGE_OUT_OF_BOUNDS`
+    Aggregated `REQUIRED_MISSING`, `CONSTRAINT_VIOLATED`
     and `TYPE_MISMATCH` errors across all *relevant* fields. Per XForms
     semantics, non-relevant fields (`isRelevant == false`) and children of
     non-relevant nodes are automatically excluded.

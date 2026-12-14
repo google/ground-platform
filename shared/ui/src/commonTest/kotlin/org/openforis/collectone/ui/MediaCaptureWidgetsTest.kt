@@ -16,30 +16,24 @@ package org.openforis.collectone.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
-import org.openforis.collectone.ui.media.captureActionLabel
 import org.openforis.collectone.ui.media.captureUnavailableMessage
 import org.openforis.collectone.ui.media.describeAttachment
 import org.openforis.collectone.ui.media.describeMediaConstraints
 import org.openforis.collectone.ui.media.formatByteSize
-import org.openforis.collectone.ui.media.isCaptureOnly
 import org.openforis.collectone.ui.resources.Res
-import org.openforis.collectone.ui.resources.forms_media_choose_file
 import org.openforis.collectone.ui.resources.forms_media_front_camera
 import org.openforis.collectone.ui.resources.forms_media_live_unavailable_photo
 import org.openforis.collectone.ui.resources.forms_media_max_pixels
-import org.openforis.collectone.ui.resources.forms_media_take_photo
 import org.openforis.collectone.ui.resources.forms_media_unavailable_photo
 
 class MediaCaptureWidgetsTest {
@@ -58,10 +52,6 @@ class MediaCaptureWidgetsTest {
   fun exampleForm_exposesPhotoQuestion() {
     val media = mediaSteps(controllerForExampleForm())
     assertEquals(setOf("/data/leaf_voucher_photo"), media.keys)
-    assertEquals(
-      MediaCaptureKind.PHOTO,
-      media.getValue("/data/leaf_voucher_photo").mediaCapture!!.kind,
-    )
     assertEquals(1600, media.getValue("/data/leaf_voucher_photo").mediaCapture!!.maxPixels)
   }
 
@@ -135,7 +125,6 @@ class MediaCaptureWidgetsTest {
       ),
       describeMediaConstraints(
         MediaCaptureSpec(
-          kind = MediaCaptureKind.PHOTO,
           acceptedMediaType = "image/*",
           maxPixels = 1024,
           requireNewCapture = true,
@@ -143,25 +132,14 @@ class MediaCaptureWidgetsTest {
         )
       ),
     )
-    assertEquals(
-      emptyList(),
-      describeMediaConstraints(MediaCaptureSpec(MediaCaptureKind.FILE, "video/*")),
-    )
-    // Only a question restricted to live capture is called out as such; file questions never are.
-    assertTrue(
-      isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.PHOTO, "image/*", requireNewCapture = true))
-    )
-    assertFalse(isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.PHOTO, "image/*")))
-    assertFalse(
-      isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.FILE, "*/*", requireNewCapture = true))
-    )
+    assertEquals(emptyList(), describeMediaConstraints(MediaCaptureSpec("image/*")))
     assertEquals(
       Res.string.forms_media_live_unavailable_photo,
-      captureUnavailableMessage(MediaCaptureKind.PHOTO, captureOnly = true),
+      captureUnavailableMessage(captureOnly = true),
     )
     assertEquals(
       Res.string.forms_media_unavailable_photo,
-      captureUnavailableMessage(MediaCaptureKind.PHOTO, captureOnly = false),
+      captureUnavailableMessage(captureOnly = false),
     )
     assertEquals(
       "a.jpg · 3 B · 4×3",
@@ -169,7 +147,5 @@ class MediaCaptureWidgetsTest {
         MediaAttachment("a.jpg", "image/jpeg", "abc".encodeUtf8(), widthPx = 4, heightPx = 3)
       ),
     )
-    assertEquals(Res.string.forms_media_take_photo, captureActionLabel(MediaCaptureKind.PHOTO))
-    assertEquals(Res.string.forms_media_choose_file, captureActionLabel(MediaCaptureKind.FILE))
   }
 }

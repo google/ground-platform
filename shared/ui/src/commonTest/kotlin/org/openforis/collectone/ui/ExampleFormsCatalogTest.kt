@@ -133,7 +133,7 @@ class ExampleFormsCatalogTest {
         )
         if (control.canonicalPath == "/data/calculated_shade_index") {
           assertEquals(
-            "Species:  | Saplings:  | Canopy: %",
+            "Species:  | Saplings: ",
             control.fieldState.value?.scalar_value?.string_value,
           )
         } else {

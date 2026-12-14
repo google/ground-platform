@@ -27,7 +27,6 @@ import org.openforis.collectone.app.domain.repository.SubmissionMediaLoader
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.core.forms.media.FileMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 
 /**
@@ -80,7 +79,7 @@ class SubmissionMediaLoaderImpl(
     val content = local.content
     return if (content is FileMediaContent) {
       val bytes =
-        if (MediaCapture.kindForMediaType(mime) == MediaCaptureKind.PHOTO) {
+        if (MediaCapture.isImageMediaType(mime)) {
           runCatching { local.toByteArray() }.getOrNull()
         } else {
           null

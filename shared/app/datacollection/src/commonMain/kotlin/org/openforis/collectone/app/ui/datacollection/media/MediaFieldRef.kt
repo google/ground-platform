@@ -16,7 +16,6 @@ package org.openforis.collectone.app.ui.datacollection.media
 import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 /** Reference to a photo answer shown in history or a feature sheet. */
 internal data class MediaFieldRef(
@@ -69,7 +68,7 @@ internal fun resolveEntityMediaProperty(
 
 private fun SubmissionMediaEntry.toFieldRef(submissionId: String): MediaFieldRef? {
   val effectiveMime = mimeType.ifBlank { MediaCapture.mimeTypeForFileName(fileName).orEmpty() }
-  if (MediaCapture.kindForMediaType(effectiveMime) != MediaCaptureKind.PHOTO) return null
+  if (!MediaCapture.isImageMediaType(effectiveMime)) return null
   return MediaFieldRef(
     submissionId = submissionId,
     fileName = fileName,
@@ -83,7 +82,7 @@ private fun inferMediaFieldRef(submissionId: String, rawValue: String): MediaFie
   if (rawValue.any { it.isWhitespace() }) return null
   val pathPart = rawValue.substringBefore('?').substringBefore('#')
   val mime = MediaCapture.mimeTypeForFileName(pathPart) ?: return null
-  if (MediaCapture.kindForMediaType(mime) != MediaCaptureKind.PHOTO) return null
+  if (!MediaCapture.isImageMediaType(mime)) return null
   return MediaFieldRef(
     submissionId = submissionId,
     fileName = rawValue,

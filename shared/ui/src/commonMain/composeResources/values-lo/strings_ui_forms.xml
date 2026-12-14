@@ -94,15 +94,12 @@
   <string name="forms_expand_question">ຂະຫຍາຍຄຳຖາມ</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">ຄຳຖາມນີ້</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">ໄຟລ໌ແນບຖືກປະຕິເສດ</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="other">ມີ %1$d ຄຳຖາມທີ່ຕ້ອງກວດເບິ່ງກ່ອນສົ່ງ.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">ກວດສອບຄຳຕອບ</string>
@@ -233,16 +230,6 @@
   <string name="forms_add_new">ເພີ່ມໃໝ່</string>
   <string name="forms_new_item_placeholder">ປ້າຍຊື່ລາຍການໃໝ່</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">ຕ່ຳສຸດ: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">ເລືອກແລ້ວ: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">ສູງສຸດ: %1$s</string>
-  <string name="forms_rank_instructions">ຈັດລຳດັບລາຍການຈາກຄວາມສຳຄັນສູງສຸດ (#1) ຫາຕ່ຳສຸດ:</string>
-  <string name="forms_rank_move_up">ຍ້າຍຂຶ້ນ</string>
-  <string name="forms_rank_move_down">ຍ້າຍລົງ</string>
-  <string name="forms_rank_drag_to_reorder">ລາກເພື່ອຈັດລຳດັບໃໝ່</string>
   <string name="forms_trigger_acknowledged">ຮັບຊາບແລ້ວ (ຕົກລົງ)</string>
   <string name="forms_trigger_acknowledge">ຮັບຊາບ / ຢືນຢັນ</string>
 
@@ -259,18 +246,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">ຮູບພາບທີ່ຖ່າຍ %1$s</string>
   <string name="forms_media_photo_attached">ແນບຮູບພາບແລ້ວ</string>
-  <string name="forms_media_file_attached">ແນບໄຟລ໌ແລ້ວ</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">ຮູບພາບ</string>
-  <string name="forms_media_kind_file">ໄຟລ໌</string>
   <string name="forms_media_take_photo">ຖ່າຍຮູບ</string>
   <string name="forms_media_retake_photo">ຖ່າຍຮູບໃໝ່</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">ບັນທຶກສົດເທົ່ານັ້ນ</string>
   <string name="forms_media_live_unavailable_photo">ຄຳຖາມນີ້ຕ້ອງການຮູບພາບທີ່ຖ່າຍສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດຖ່າຍໄດ້.</string>
-  <string name="forms_media_live_unavailable_file">ຄຳຖາມນີ້ຕ້ອງການໄຟລ໌ທີ່ບັນທຶກສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດບັນທຶກໄດ້.</string>
   <string name="forms_media_unavailable_photo">ອຸປະກອນນີ້ບໍ່ສາມາດຖ່າຍ ຫຼື ເລືອກຮູບພາບໄດ້.</string>
-  <string name="forms_media_unavailable_file">ອຸປະກອນນີ້ບໍ່ສາມາດບັນທຶກ ຫຼື ເລືອກໄຟລ໌ໄດ້.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">ສູງສຸດ %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -283,9 +266,10 @@
   <string name="forms_incompatible_type_line">ເສັ້ນ</string>
   <string name="forms_incompatible_type_polygon">ຮູບຫຼາຍແຈ</string>
   <string name="forms_incompatible_type_photo">ຮູບພາບ</string>
-  <string name="forms_incompatible_type_file">ໄຟລ໌</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">ຄຳຖາມປະເພດ %1$s ບໍ່ສາມາດໃຊ້ໄດ້ໃນ %2$s. ຄຳຖາມນີ້ຈະຖືກຂ້າມໄປ. ກະລຸນາຕິດຕໍ່ຜູ້ຈັດການສຳຫຼວດເພື່ອແກ້ໄຂບັນຫານີ້.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">ຄຳຖາມປະເພດນີ້ບໍ່ຮອງຮັບອີກຕໍ່ໄປ. ຄຳຖາມນີ້ຈະຖືກຂ້າມໄປ. ກະລຸນາຕິດຕໍ່ຜູ້ຈັດການສຳຫຼວດເພື່ອແກ້ໄຂບັນຫານີ້.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">ຕຳແໜ່ງປັດຈຸບັນຂອງທ່ານຈະຖືກບັນທຶກເປັນເມຕາເດຕາເມື່ອທ່ານສົ່ງ.</string>
 </resources>

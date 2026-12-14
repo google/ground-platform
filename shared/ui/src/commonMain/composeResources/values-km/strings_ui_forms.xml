@@ -94,15 +94,12 @@
   <string name="forms_expand_question">ពង្រីកសំណួរ</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">សំណួរនេះ</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">ឯកសារភ្ជាប់ត្រូវបានបដិសេធ</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="other">មាន %1$d សំណួរ ត្រូវការការយកចិត្តទុកដាក់ មុនពេលដាក់ស្នើ។</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">ពិនិត្យចម្លើយ</string>
@@ -233,16 +230,6 @@
   <string name="forms_add_new">បន្ថែមថ្មី</string>
   <string name="forms_new_item_placeholder">ស្លាកធាតុថ្មី</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">អប្បបរមា៖ %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">បានជ្រើសរើស៖ %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">អតិបរមា៖ %1$s</string>
-  <string name="forms_rank_instructions">តម្រៀបធាតុពីអាទិភាពខ្ពស់បំផុត (#1) ទៅទាបបំផុត៖</string>
-  <string name="forms_rank_move_up">ផ្លាស់ទីឡើងលើ</string>
-  <string name="forms_rank_move_down">ផ្លាស់ទីចុះក្រោម</string>
-  <string name="forms_rank_drag_to_reorder">អូសដើម្បីតម្រៀបឡើងវិញ</string>
   <string name="forms_trigger_acknowledged">បានទទួលស្គាល់ (យល់ព្រម)</string>
   <string name="forms_trigger_acknowledge">ទទួលស្គាល់ / បញ្ជាក់</string>
 
@@ -259,18 +246,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">រូបថតដែលបានថត %1$s</string>
   <string name="forms_media_photo_attached">បានភ្ជាប់រូបថត</string>
-  <string name="forms_media_file_attached">បានភ្ជាប់ឯកសារ</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">រូបថត</string>
-  <string name="forms_media_kind_file">ឯកសារ</string>
   <string name="forms_media_take_photo">ថតរូប</string>
   <string name="forms_media_retake_photo">ថតរូបម្តងទៀត</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">ថតផ្ទាល់តែប៉ុណ្ណោះ</string>
   <string name="forms_media_live_unavailable_photo">សំណួរនេះត្រូវការរូបថតផ្ទាល់ ដែលឧបករណ៍/កម្មវិធីរុករកនេះមិនអាចថតបាន។</string>
-  <string name="forms_media_live_unavailable_file">សំណួរនេះត្រូវការឯកសារផ្ទាល់ ដែលឧបករណ៍/កម្មវិធីរុករកនេះមិនអាចថតបាន។</string>
   <string name="forms_media_unavailable_photo">ឧបករណ៍នេះមិនអាចថត ឬជ្រើសរើសរូបថតបានទេ។</string>
-  <string name="forms_media_unavailable_file">ឧបករណ៍នេះមិនអាចថត ឬជ្រើសរើសឯកសារបានទេ។</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">អតិបរមា %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -283,9 +266,10 @@
   <string name="forms_incompatible_type_line">បន្ទាត់</string>
   <string name="forms_incompatible_type_polygon">ពហុកោណ</string>
   <string name="forms_incompatible_type_photo">រូបថត</string>
-  <string name="forms_incompatible_type_file">ឯកសារ</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">សំណួរប្រភេទ %1$s មិនអាចប្រើបាននៅលើ %2$s ទេ។ សំណួរនេះនឹងត្រូវរំលង។ សូមទាក់ទងអ្នករៀបចំការស្ទង់មតិដើម្បីដោះស្រាយបញ្ហានេះ។</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">ប្រភេទសំណួរនេះលែងត្រូវបានគាំទ្រទៀតហើយ។ សំណួរនេះនឹងត្រូវរំលង។ សូមទាក់ទងអ្នករៀបចំការស្ទង់មតិដើម្បីដោះស្រាយបញ្ហានេះ។</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">ទីតាំងបច្ចុប្បន្នរបស់អ្នកនឹងត្រូវបានរក្សាទុកជាទិន្នន័យមេតានៅពេលអ្នកដាក់ស្នើ។</string>
 </resources>

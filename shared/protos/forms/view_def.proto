@@ -26,6 +26,10 @@ option java_package = "org.openforis.collectone.proto.forms";
 
 // Interactive UI widgets and question display types available in the form view.
 enum ControlType {
+  // Numeric slider and choice ranking widgets (held out of the MVP).
+  reserved 4, 7;
+  reserved "CONTROL_RANGE", "CONTROL_RANK";
+
   // Unspecified control type.
   CONTROL_TYPE_UNSPECIFIED = 0;
 
@@ -39,18 +43,11 @@ enum ControlType {
   // Multiple-choice selection widget (checkboxes or multi-select list).
   CONTROL_SELECT_MULTIPLE = 3;
 
-  // Numeric slider or step-picker within a bounded min/max range.
-  CONTROL_RANGE = 4;
-
-  // Binary file attachment uploader (camera capture, audio recorder, signature
-  // pad, document picker).
+  // Photo attachment uploader (camera capture or an existing picture).
   CONTROL_UPLOAD = 5;
 
   // Simple acknowledgement button or read-only informational note.
   CONTROL_TRIGGER = 6;
-
-  // Interactive drag-and-drop ordering widget for ranking a list of choices.
-  CONTROL_RANK = 7;
 }
 
 // Dynamic output interpolation fragment embedded within a question label or
@@ -83,8 +80,7 @@ message LabelDef {
   repeated OutputFragment outputs = 3;
 }
 
-// Static choice item option within a select_one, select_multiple, or rank
-// control.
+// Static choice item option within a select_one or select_multiple control.
 //
 // Inherited from ODK XForms: see Body Elements (select1 / select)
 // (https://getodk.github.io/xforms-spec/#body-elements).
@@ -145,24 +141,6 @@ message ItemsetDef {
   string nodeset_path = 7;
 }
 
-// Configuration parameters for CONTROL_RANGE slider and picker widgets.
-//
-// Inherited from ODK XForms: see Body Elements (range)
-// (https://getodk.github.io/xforms-spec/#body-elements).
-message RangeConfig {
-  // Minimum bound of the range (inclusive).
-  double start = 1;
-
-  // Maximum bound of the range (inclusive).
-  double end = 2;
-
-  // Increment step size between selectable values.
-  double step = 3;
-
-  // Visual tick mark interval along the slider track.
-  double tick_interval = 4;
-}
-
 // Configuration parameters for geospatial capture controls (geopoint, geotrace,
 // geoshape).
 //
@@ -211,6 +189,10 @@ message IntentConfig {
 // Inherited from ODK XForms: see Body Elements
 // (https://getodk.github.io/xforms-spec/#body-elements).
 message ControlDef {
+  // Slider bounds of range controls (held out of the MVP).
+  reserved 8;
+  reserved "range_config";
+
   // Target field path in the primary instance bound to this UI control.
   string field_ref = 1;
 
@@ -228,18 +210,14 @@ message ControlDef {
   // "image-map").
   string appearance = 5;
 
-  // Static list of selectable choice options (for SELECT_ONE, SELECT_MULTIPLE,
-  // RANK).
+  // Static list of selectable choice options (for SELECT_ONE, SELECT_MULTIPLE).
   repeated ChoiceItem choices = 6;
 
   // Dynamic itemset query populating choices from a secondary instance.
   ItemsetDef itemset = 7;
 
-  // Range configuration parameters (when type is CONTROL_RANGE).
-  RangeConfig range_config = 8;
-
-  // Accepted MIME media types for upload controls (e.g., "image/*", "audio/*",
-  // "application/pdf").
+  // Accepted MIME media types for upload controls (e.g., "image/*",
+  // "image/png"). Only image types are supported.
   string media_type = 9;
 
   // External app intent launch configuration.

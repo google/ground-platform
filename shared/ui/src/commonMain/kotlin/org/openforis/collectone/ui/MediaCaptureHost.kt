@@ -19,7 +19,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 
 /** Where a media question's answer should come from. */
@@ -35,7 +34,7 @@ enum class MediaCaptureSource {
 data class MediaCaptureRequest(
   /** Canonical path of the media question being answered. */
   val fieldPath: String,
-  /** Resolved capture configuration (kind, accepted types, max pixels, camera facing). */
+  /** Resolved capture configuration (accepted types, max pixels, camera facing). */
   val spec: MediaCaptureSpec,
   /** Whether to capture live media or pick an existing file. */
   val source: MediaCaptureSource,
@@ -63,7 +62,7 @@ sealed interface MediaCaptureResult {
 }
 
 /**
- * Host-platform bridge that obtains photos and files for media questions.
+ * Host-platform bridge that obtains photos for photo questions.
  *
  * Shared UI stays free of platform APIs; each host app (Android, iOS, web, desktop) supplies an
  * implementation via [LocalMediaCaptureHandler].
@@ -72,8 +71,8 @@ interface MediaCaptureHandler {
   /** Short description shown under capture buttons (e.g. `"Browser camera"`). */
   val displayName: String
 
-  /** Whether [source] is available for [kind] on this platform. */
-  fun supports(kind: MediaCaptureKind, source: MediaCaptureSource): Boolean = true
+  /** Whether [source] is available on this platform. */
+  fun supports(source: MediaCaptureSource): Boolean = true
 
   /**
    * Launches capture for [request]. [onResult] must be invoked exactly once, on the main thread,
@@ -91,10 +90,6 @@ interface MediaCaptureHandler {
 class SimulatedMediaCaptureHandler : MediaCaptureHandler {
   override val displayName: String = "Simulated capture (no camera available)"
 
-  /** Simulates both live capture and existing files; generic files can only be "chosen". */
-  override fun supports(kind: MediaCaptureKind, source: MediaCaptureSource): Boolean =
-    source == MediaCaptureSource.EXISTING_FILE || kind != MediaCaptureKind.FILE
-
   override fun launch(request: MediaCaptureRequest, onResult: (MediaCaptureResult) -> Unit) {
     val spec = request.spec
     val mimeType = simulatedMimeType(spec)
@@ -107,29 +102,22 @@ class SimulatedMediaCaptureHandler : MediaCaptureHandler {
       MediaAttachment(
         fileName = fileName,
         mimeType = mimeType,
-        bytes = "Simulated ${spec.kind.noun} for ${request.fieldPath}".encodeUtf8(),
-        widthPx = if (spec.kind == MediaCaptureKind.PHOTO) longEdge else null,
-        heightPx = if (spec.kind == MediaCaptureKind.PHOTO) longEdge * 3 / 4 else null,
+        bytes = "Simulated photo for ${request.fieldPath}".encodeUtf8(),
+        widthPx = longEdge,
+        heightPx = longEdge * 3 / 4,
       )
     onResult(MediaCaptureResult.Captured(attachment))
   }
 
-  private fun simulatedMimeType(spec: MediaCaptureSpec): String {
-    val concrete =
-      spec.acceptedMediaType
-        .split(',')
-        .map { it.trim() }
-        .firstOrNull { it.isNotEmpty() && !it.contains('*') }
-    if (concrete != null) return concrete
-    return when (spec.kind) {
-      MediaCaptureKind.PHOTO -> "image/jpeg"
-      MediaCaptureKind.FILE -> "application/octet-stream"
-    }
-  }
+  private fun simulatedMimeType(spec: MediaCaptureSpec): String =
+    spec.acceptedMediaType
+      .split(',')
+      .map { it.trim() }
+      .firstOrNull { it.isNotEmpty() && !it.contains('*') } ?: "image/jpeg"
 }
 
 /**
- * Host-provided [MediaCaptureHandler] used by photo and file questions. Defaults to
+ * Host-provided [MediaCaptureHandler] used by photo questions. Defaults to
  * [SimulatedMediaCaptureHandler] so forms remain fully answerable without a platform bridge.
  */
 val LocalMediaCaptureHandler: ProvidableCompositionLocal<MediaCaptureHandler> =

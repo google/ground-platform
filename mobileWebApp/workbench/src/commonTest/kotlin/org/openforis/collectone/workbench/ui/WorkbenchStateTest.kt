@@ -22,7 +22,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.ui.FormWizardStep
@@ -296,12 +295,15 @@ class WorkbenchStateTest {
       WorkbenchExampleForm.ALL_FIELD_TYPES,
       launchImmediately = true,
     )
-    val kinds =
+    val photoQuestions =
       state.viewModels.dataCollection.activeFormRunner.value!!
         .steps
         .filterIsInstance<FormWizardStep.QuestionStep>()
-        .mapNotNull { it.control.mediaCapture?.kind }
-    assertEquals(listOf(MediaCaptureKind.PHOTO), kinds)
+        .filter { it.control.mediaCapture != null }
+    assertEquals(
+      listOf("/data/leaf_voucher_photo"),
+      photoQuestions.map { it.control.canonicalPath },
+    )
   }
 
   @Test

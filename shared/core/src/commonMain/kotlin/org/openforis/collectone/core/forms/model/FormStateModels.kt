@@ -125,7 +125,7 @@ public data class FieldState(
 
 /** Validation status of a single field instance. */
 public sealed interface ValidationStatus {
-  /** Field satisfies all required, constraint, and range rules (or is currently non-relevant). */
+  /** Field satisfies all required and constraint rules (or is currently non-relevant). */
   public data object Valid : ValidationStatus
 
   /** Field violates one or more validation rules. */
@@ -139,9 +139,6 @@ public enum class ValidationErrorKind {
 
   /** A relevant, non-empty field evaluated `constraint_expression` to `false`. */
   CONSTRAINT_VIOLATED,
-
-  /** Numeric value falls outside `RangeConfig` start/end/step bounds. */
-  RANGE_OUT_OF_BOUNDS,
 
   /** Value does not conform to the declared [DataType]. */
   TYPE_MISMATCH,
@@ -182,15 +179,15 @@ public data class ControlState(
   /** Space-separated appearance tokens (e.g., `"minimal"`, `"quick"`). */
   val appearance: String,
   /**
-   * Selectable choice options for `SELECT_ONE`, `SELECT_MULTIPLE`, or `RANK` controls, populated
-   * from either static `ControlDef.choices` or a dynamically filtered/randomized `ItemsetDef`.
+   * Selectable choice options for `SELECT_ONE` or `SELECT_MULTIPLE` controls, populated from either
+   * static `ControlDef.choices` or a dynamically filtered/randomized `ItemsetDef`.
    */
   val options: List<ResolvedChoiceOption>,
   /** Evaluated external application launch intent configuration, if declared. */
   val resolvedIntent: ResolvedIntent?,
   /**
-   * Resolved photo / file capture configuration for `CONTROL_UPLOAD` media questions, or `null` for
-   * every other control type.
+   * Resolved photo capture configuration for `CONTROL_UPLOAD` photo questions, or `null` for every
+   * other control.
    */
   val mediaCapture: MediaCaptureSpec? = null,
   /**
@@ -210,7 +207,7 @@ public data class ResolvedLabel(
   val text: String
 )
 
-/** A resolved selectable option for `SELECT_ONE`, `SELECT_MULTIPLE`, or `RANK` controls. */
+/** A resolved selectable option for `SELECT_ONE` or `SELECT_MULTIPLE` controls. */
 public data class ResolvedChoiceOption(
   /** Underlying machine-readable choice code stored in the record when selected. */
   val value: String,

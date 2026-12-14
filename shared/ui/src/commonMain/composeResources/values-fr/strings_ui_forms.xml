@@ -95,16 +95,13 @@
   <string name="forms_expand_question">Développer la question</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Cette question</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Pièce jointe refusée</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="one">%1$d question doit être vérifiée avant la soumission.</item>
     <item quantity="other">%1$d questions doivent être vérifiées avant la soumission.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Vérifier les réponses</string>
@@ -245,16 +242,6 @@
   <string name="forms_add_new">Ajouter</string>
   <string name="forms_new_item_placeholder">Libellé du nouvel élément</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">Min : %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">Sélection : %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">Max : %1$s</string>
-  <string name="forms_rank_instructions">Classez les éléments de la priorité la plus haute (nº 1) à la plus basse :</string>
-  <string name="forms_rank_move_up">Monter</string>
-  <string name="forms_rank_move_down">Descendre</string>
-  <string name="forms_rank_drag_to_reorder">Faire glisser pour réorganiser</string>
   <string name="forms_trigger_acknowledged">Pris en compte (OK)</string>
   <string name="forms_trigger_acknowledge">Prendre en compte / Confirmer</string>
 
@@ -271,18 +258,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Photo capturée %1$s</string>
   <string name="forms_media_photo_attached">Photo jointe</string>
-  <string name="forms_media_file_attached">Fichier joint</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Photo</string>
-  <string name="forms_media_kind_file">Fichier</string>
   <string name="forms_media_take_photo">Prendre une photo</string>
   <string name="forms_media_retake_photo">Reprendre la photo</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Capture uniquement</string>
   <string name="forms_media_live_unavailable_photo">Cette question nécessite une photo prise en direct, que cet appareil ou ce navigateur ne peut pas capturer.</string>
-  <string name="forms_media_live_unavailable_file">Cette question nécessite un fichier capturé en direct, que cet appareil ou ce navigateur ne peut pas capturer.</string>
   <string name="forms_media_unavailable_photo">Cet appareil ne peut ni capturer ni sélectionner de photo.</string>
-  <string name="forms_media_unavailable_file">Cet appareil ne peut ni capturer ni sélectionner de fichier.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Max. %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -295,9 +278,10 @@
   <string name="forms_incompatible_type_line">Ligne</string>
   <string name="forms_incompatible_type_polygon">Polygone</string>
   <string name="forms_incompatible_type_photo">Photo</string>
-  <string name="forms_incompatible_type_file">Fichier</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Les questions de type %1$s ne sont pas disponibles sur %2$s. Cette question sera ignorée. Contactez l’organisateur de l’enquête pour résoudre ce problème.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">Ce type de question n’est plus pris en charge. Cette question sera ignorée. Contactez l’organisateur de l’enquête pour résoudre ce problème.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">Votre position actuelle sera enregistrée comme métadonnée lors de l'envoi.</string>
 </resources>

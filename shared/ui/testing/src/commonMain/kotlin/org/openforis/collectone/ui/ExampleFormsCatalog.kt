@@ -34,10 +34,10 @@ import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
  *    list of past individuals (`past_individuals`) for respondent lookup and roster reconciliation.
  * 5. [ALL_FIELD_TYPES]: Comprehensive showcase of all XForms / ProtoForms field types (`string`,
  *    `multiline`, `int`, `decimal`, `boolean`, `date`, `time`, `dateTime`, `select1`, `likert`,
- *    `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, and
- *    `calculate`), ending with species questions built from cascading multi-selects over a made-up
- *    taxonomy (genus, then species, then subspecies), each with an "Other" choice that reveals a
- *    text question.
+ *    `select`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, and `calculate`),
+ *    ending with species questions built from cascading multi-selects over a made-up taxonomy
+ *    (genus, then species, then subspecies), each with an "Other" choice that reveals a text
+ *    question.
  */
 enum class WorkbenchExampleForm(
   val id: String,
@@ -561,12 +561,11 @@ enum class WorkbenchExampleForm(
         components {
           control {
             field_ref: "canopy_cover_pct"
-            type: CONTROL_RANGE
+            type: CONTROL_INPUT
             label { text: "Measured Canopy Closure (%)" }
             hint {
               text: "Estimate crown closure using spherical densiometer reading (0% to 100%)."
             }
-            range_config { end: 100.0 step: 5.0 }
           }
         }
         components {
@@ -1521,7 +1520,7 @@ enum class WorkbenchExampleForm(
     shortLabel = "5. All Form Field Types (Current)",
     title = "EUDR & Shade-Tree Field Survey",
     subtitle =
-      "Comprehensive showcase of all XForms / ProtoForms field types (`string`, `int`, `decimal`, `boolean`, `date`, `time`, `select1`, `likert`, `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, `calculate`).",
+      "Comprehensive showcase of all XForms / ProtoForms field types (`string`, `int`, `decimal`, `boolean`, `date`, `time`, `select1`, `likert`, `select`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, `calculate`).",
     badgeText = "All 20+ Field Types",
     requiresEntity = false,
     formTextProto =
@@ -1538,13 +1537,11 @@ enum class WorkbenchExampleForm(
             fields { name: "shade_species_choice" type: TYPE_SELECT_ONE }
             fields { name: "surviving_saplings_count" type: TYPE_INT32 }
             fields { name: "mean_dbh_cm" type: TYPE_DOUBLE }
-            fields { name: "canopy_cover_pct" type: TYPE_INT32 }
             fields { name: "eudr_compliant_buffer" type: TYPE_BOOLEAN }
             fields { name: "survey_date" type: TYPE_DATE }
             fields { name: "arrival_time" type: TYPE_TIME }
             fields { name: "canopy_health_rating" type: TYPE_SELECT_ONE }
             fields { name: "certification_schemes" type: TYPE_SELECT_MULTIPLE }
-            fields { name: "conservation_priority_rank" type: TYPE_SELECT_MULTIPLE }
             fields { name: "plot_center_gps" type: TYPE_GEOPOINT }
             fields { name: "riparian_transect" type: TYPE_GEOTRACE }
             fields { name: "plot_boundary" type: TYPE_GEOSHAPE }
@@ -1827,12 +1824,6 @@ enum class WorkbenchExampleForm(
           required_expression: "true()"
         }
         bindings {
-          field_path: "canopy_cover_pct"
-          type: TYPE_INT32
-          constraint_expression: ". >= 0 and . <= 100"
-          required_expression: "true()"
-        }
-        bindings {
           field_path: "eudr_compliant_buffer"
           type: TYPE_BOOLEAN
           required_expression: "true()"
@@ -1845,7 +1836,6 @@ enum class WorkbenchExampleForm(
           required_expression: "true()"
         }
         bindings { field_path: "certification_schemes" type: TYPE_SELECT_MULTIPLE }
-        bindings { field_path: "conservation_priority_rank" type: TYPE_SELECT_MULTIPLE }
         bindings {
           field_path: "plot_center_gps"
           type: TYPE_GEOPOINT
@@ -1865,7 +1855,7 @@ enum class WorkbenchExampleForm(
           field_path: "calculated_shade_index"
           type: TYPE_STRING
           read_only: true
-          calculate_expression: "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
+          calculate_expression: "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count)"
         }
         bindings { field_path: "soil_moisture_class" type: TYPE_SELECT_ONE }
         bindings { field_path: "field_notes" type: TYPE_STRING }
@@ -1944,15 +1934,6 @@ enum class WorkbenchExampleForm(
         }
         components {
           control {
-            field_ref: "canopy_cover_pct"
-            type: CONTROL_RANGE
-            label { text: "Overstory Crown Closure % (Range Slider)" }
-            hint { text: "Interactive slider control (`range`) from 0% to 100% in 5% increments." }
-            range_config { end: 100.0 step: 5.0 }
-          }
-        }
-        components {
-          control {
             field_ref: "eudr_compliant_buffer"
             type: CONTROL_INPUT
             label { text: "Riparian Buffer Intact? (Boolean Toggle)" }
@@ -1992,17 +1973,6 @@ enum class WorkbenchExampleForm(
             label { text: "Active Sustainability Certifications (Multi-Select Checkboxes)" }
             hint { text: "Select all sustainability standards verified for this parcel." }
             itemset { instance_id: "certification_schemes" value_ref: "name" label_ref: "label" }
-          }
-        }
-        components {
-          control {
-            field_ref: "conservation_priority_rank"
-            type: CONTROL_RANK
-            label { text: "Rank Conservation Interventions (Ordered Rank Control)" }
-            hint { text: "Order conservation priorities from highest (1) to lowest priority." }
-            choices { value: "riparian_buffer" label { text: "Riparian Stream Buffer Protection" } }
-            choices { value: "native_canopy" label { text: "Indigenous Shade Tree Enrichment" } }
-            choices { value: "soil_carbon" label { text: "Organic Mulch & Soil Carbon Retention" } }
           }
         }
         components {
@@ -2064,7 +2034,7 @@ enum class WorkbenchExampleForm(
             type: CONTROL_INPUT
             label { text: "Live Calculated Stand Summary (Read-Only Calculate Expression)" }
             hint {
-              text: "Reactive XPath `calculate` field combining species, saplings, and canopy %."
+              text: "Reactive XPath `calculate` field combining species and saplings."
             }
           }
         }
@@ -2170,7 +2140,6 @@ enum class WorkbenchExampleForm(
         }
         fields { key: "surviving_saplings_count" value { scalar_value { int32_value: 188 } } }
         fields { key: "mean_dbh_cm" value { scalar_value { double_value: 28.4 } } }
-        fields { key: "canopy_cover_pct" value { scalar_value { int32_value: 70 } } }
         fields { key: "eudr_compliant_buffer" value { scalar_value { bool_value: true } } }
         fields {
           key: "survey_date"
@@ -2187,16 +2156,6 @@ enum class WorkbenchExampleForm(
             list_value {
               values { string_value: "rainforest_alliance" }
               values { string_value: "organic_eu" }
-            }
-          }
-        }
-        fields {
-          key: "conservation_priority_rank"
-          value {
-            list_value {
-              values { string_value: "riparian_buffer" }
-              values { string_value: "native_canopy" }
-              values { string_value: "soil_carbon" }
             }
           }
         }

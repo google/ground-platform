@@ -71,7 +71,6 @@
     "components": [
       {
         "control": {
-          "type": "CONTROL_RANGE",
           "choices": [
             {
               "value": "v",
@@ -81,11 +80,6 @@
               }
             }
           ],
-          "rangeConfig": {
-            "end": 1.0E21,
-            "step": 0.1,
-            "tickInterval": -2.5
-          },
           "intent": {
             "parameters": {
               "k": "v"

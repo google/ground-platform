@@ -233,12 +233,6 @@
             "randomSeedExpression": "random_seed_expression-value",
             "nodesetPath": "nodeset_path-value"
           },
-          "rangeConfig": {
-            "start": 2.25,
-            "end": 2.25,
-            "step": 2.25,
-            "tickInterval": 2.25
-          },
           "mediaType": "media_type-value",
           "intent": {
             "intentUri": "intent_uri-value",

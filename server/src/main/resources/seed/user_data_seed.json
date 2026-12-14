@@ -1605,16 +1605,12 @@
                 {
                   "control": {
                     "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
+                    "type": "CONTROL_INPUT",
                     "label": {
                       "text": "Measured Canopy Closure (%)"
                     },
                     "hint": {
                       "text": "Estimate crown closure using spherical densiometer reading (0% to 100%)."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
                     }
                   }
                 },
@@ -2212,16 +2208,12 @@
                 {
                   "control": {
                     "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
+                    "type": "CONTROL_INPUT",
                     "label": {
                       "text": "Measured Canopy Closure (%)"
                     },
                     "hint": {
                       "text": "Estimate crown closure using spherical densiometer reading (0% to 100%)."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
                     }
                   }
                 },
@@ -6790,10 +6782,6 @@
                       "type": "TYPE_DOUBLE"
                     },
                     {
-                      "name": "canopy_cover_pct",
-                      "type": "TYPE_INT32"
-                    },
-                    {
                       "name": "eudr_compliant_buffer",
                       "type": "TYPE_BOOLEAN"
                     },
@@ -6811,10 +6799,6 @@
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
-                    },
-                    {
-                      "name": "conservation_priority_rank",
                       "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
@@ -7486,12 +7470,6 @@
                   "requiredExpression": "true()"
                 },
                 {
-                  "fieldPath": "canopy_cover_pct",
-                  "type": "TYPE_INT32",
-                  "constraintExpression": ". >= 0 and . <= 100",
-                  "requiredExpression": "true()"
-                },
-                {
                   "fieldPath": "eudr_compliant_buffer",
                   "type": "TYPE_BOOLEAN",
                   "requiredExpression": "true()"
@@ -7512,10 +7490,6 @@
                 },
                 {
                   "fieldPath": "certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE"
-                },
-                {
-                  "fieldPath": "conservation_priority_rank",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
@@ -7552,7 +7526,7 @@
                   "fieldPath": "calculated_shade_index",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
+                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count)"
                 },
                 {
                   "fieldPath": "soil_moisture_class",
@@ -7657,22 +7631,6 @@
                 },
                 {
                   "control": {
-                    "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Overstory Crown Closure % (Range Slider)"
-                    },
-                    "hint": {
-                      "text": "Interactive slider control (`range`) from 0% to 100% in 5% increments."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
-                    }
-                  }
-                },
-                {
-                  "control": {
                     "fieldRef": "eudr_compliant_buffer",
                     "type": "CONTROL_INPUT",
                     "label": {
@@ -7740,38 +7698,6 @@
                       "valueRef": "name",
                       "labelRef": "label"
                     }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "conservation_priority_rank",
-                    "type": "CONTROL_RANK",
-                    "label": {
-                      "text": "Rank Conservation Interventions (Ordered Rank Control)"
-                    },
-                    "hint": {
-                      "text": "Order conservation priorities from highest (1) to lowest priority."
-                    },
-                    "choices": [
-                      {
-                        "value": "riparian_buffer",
-                        "label": {
-                          "text": "Riparian Stream Buffer Protection"
-                        }
-                      },
-                      {
-                        "value": "native_canopy",
-                        "label": {
-                          "text": "Indigenous Shade Tree Enrichment"
-                        }
-                      },
-                      {
-                        "value": "soil_carbon",
-                        "label": {
-                          "text": "Organic Mulch & Soil Carbon Retention"
-                        }
-                      }
-                    ]
                   }
                 },
                 {
@@ -7851,7 +7777,7 @@
                       "text": "Live Calculated Stand Summary (Read-Only Calculate Expression)"
                     },
                     "hint": {
-                      "text": "Reactive XPath `calculate` field combining species, saplings, and canopy %."
+                      "text": "Reactive XPath `calculate` field combining species and saplings."
                     }
                   }
                 },
@@ -10072,10 +9998,6 @@
                       "type": "TYPE_DOUBLE"
                     },
                     {
-                      "name": "canopy_cover_pct",
-                      "type": "TYPE_INT32"
-                    },
-                    {
                       "name": "eudr_compliant_buffer",
                       "type": "TYPE_BOOLEAN"
                     },
@@ -10093,10 +10015,6 @@
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
-                    },
-                    {
-                      "name": "conservation_priority_rank",
                       "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
@@ -10768,12 +10686,6 @@
                   "requiredExpression": "true()"
                 },
                 {
-                  "fieldPath": "canopy_cover_pct",
-                  "type": "TYPE_INT32",
-                  "constraintExpression": ". >= 0 and . <= 100",
-                  "requiredExpression": "true()"
-                },
-                {
                   "fieldPath": "eudr_compliant_buffer",
                   "type": "TYPE_BOOLEAN",
                   "requiredExpression": "true()"
@@ -10794,10 +10706,6 @@
                 },
                 {
                   "fieldPath": "certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE"
-                },
-                {
-                  "fieldPath": "conservation_priority_rank",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
@@ -10834,7 +10742,7 @@
                   "fieldPath": "calculated_shade_index",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
+                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count)"
                 },
                 {
                   "fieldPath": "soil_moisture_class",
@@ -10939,22 +10847,6 @@
                 },
                 {
                   "control": {
-                    "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Overstory Crown Closure % (Range Slider)"
-                    },
-                    "hint": {
-                      "text": "Interactive slider control (`range`) from 0% to 100% in 5% increments."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
-                    }
-                  }
-                },
-                {
-                  "control": {
                     "fieldRef": "eudr_compliant_buffer",
                     "type": "CONTROL_INPUT",
                     "label": {
@@ -11022,38 +10914,6 @@
                       "valueRef": "name",
                       "labelRef": "label"
                     }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "conservation_priority_rank",
-                    "type": "CONTROL_RANK",
-                    "label": {
-                      "text": "Rank Conservation Interventions (Ordered Rank Control)"
-                    },
-                    "hint": {
-                      "text": "Order conservation priorities from highest (1) to lowest priority."
-                    },
-                    "choices": [
-                      {
-                        "value": "riparian_buffer",
-                        "label": {
-                          "text": "Riparian Stream Buffer Protection"
-                        }
-                      },
-                      {
-                        "value": "native_canopy",
-                        "label": {
-                          "text": "Indigenous Shade Tree Enrichment"
-                        }
-                      },
-                      {
-                        "value": "soil_carbon",
-                        "label": {
-                          "text": "Organic Mulch & Soil Carbon Retention"
-                        }
-                      }
-                    ]
                   }
                 },
                 {
@@ -11133,7 +10993,7 @@
                       "text": "Live Calculated Stand Summary (Read-Only Calculate Expression)"
                     },
                     "hint": {
-                      "text": "Reactive XPath `calculate` field combining species, saplings, and canopy %."
+                      "text": "Reactive XPath `calculate` field combining species and saplings."
                     }
                   }
                 },
@@ -14244,10 +14104,6 @@
                       "type": "TYPE_DOUBLE"
                     },
                     {
-                      "name": "range_slider",
-                      "type": "TYPE_INT32"
-                    },
-                    {
                       "name": "boolean_toggle",
                       "type": "TYPE_BOOLEAN"
                     },
@@ -14277,10 +14133,6 @@
                     },
                     {
                       "name": "multi_select_checkboxes",
-                      "type": "TYPE_SELECT_MULTIPLE"
-                    },
-                    {
-                      "name": "ordered_rank",
                       "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
@@ -14697,10 +14549,6 @@
                   "type": "TYPE_DOUBLE"
                 },
                 {
-                  "fieldPath": "range_slider",
-                  "type": "TYPE_INT32"
-                },
-                {
                   "fieldPath": "boolean_toggle",
                   "type": "TYPE_BOOLEAN"
                 },
@@ -14733,10 +14581,6 @@
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "ordered_rank",
-                  "type": "TYPE_SELECT_MULTIPLE"
-                },
-                {
                   "fieldPath": "location_point",
                   "type": "TYPE_GEOPOINT"
                 },
@@ -14761,7 +14605,7 @@
                   "fieldPath": "calculated_summary",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
+                  "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count)"
                 },
                 {
                   "fieldPath": "taxon_genus",
@@ -14839,22 +14683,6 @@
                     },
                     "hint": {
                       "text": "Floating-point numeric input (`decimal`)."
-                    }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "range_slider",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Percentage Slider (Range Control)"
-                    },
-                    "hint": {
-                      "text": "Interactive slider from 0 to 100 in steps of 5 (`range`)."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
                     }
                   }
                 },
@@ -14999,38 +14827,6 @@
                 },
                 {
                   "control": {
-                    "fieldRef": "ordered_rank",
-                    "type": "CONTROL_RANK",
-                    "label": {
-                      "text": "Priority Ranking (Ordered Rank Control)"
-                    },
-                    "hint": {
-                      "text": "Reorder items from highest to lowest priority (`rank`)."
-                    },
-                    "choices": [
-                      {
-                        "value": "biodiversity",
-                        "label": {
-                          "text": "Biodiversity Protection"
-                        }
-                      },
-                      {
-                        "value": "watershed",
-                        "label": {
-                          "text": "Watershed Restoration"
-                        }
-                      },
-                      {
-                        "value": "soil_carbon",
-                        "label": {
-                          "text": "Soil Carbon Retention"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "control": {
                     "fieldRef": "location_point",
                     "type": "CONTROL_INPUT",
                     "label": {
@@ -15101,7 +14897,7 @@
                       "text": "Calculated Summary (Read-Only Calculate)"
                     },
                     "hint": {
-                      "text": "Automatically updates from Short Text, Whole Number, and Slider (`calculate`)."
+                      "text": "Automatically updates from Short Text and Whole Number (`calculate`)."
                     }
                   }
                 },
@@ -15183,10 +14979,6 @@
                       "type": "TYPE_DOUBLE"
                     },
                     {
-                      "name": "range_slider",
-                      "type": "TYPE_INT32"
-                    },
-                    {
                       "name": "boolean_toggle",
                       "type": "TYPE_BOOLEAN"
                     },
@@ -15216,10 +15008,6 @@
                     },
                     {
                       "name": "multi_select_checkboxes",
-                      "type": "TYPE_SELECT_MULTIPLE"
-                    },
-                    {
-                      "name": "ordered_rank",
                       "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
@@ -15636,10 +15424,6 @@
                   "type": "TYPE_DOUBLE"
                 },
                 {
-                  "fieldPath": "range_slider",
-                  "type": "TYPE_INT32"
-                },
-                {
                   "fieldPath": "boolean_toggle",
                   "type": "TYPE_BOOLEAN"
                 },
@@ -15672,10 +15456,6 @@
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "ordered_rank",
-                  "type": "TYPE_SELECT_MULTIPLE"
-                },
-                {
                   "fieldPath": "location_point",
                   "type": "TYPE_GEOPOINT"
                 },
@@ -15700,7 +15480,7 @@
                   "fieldPath": "calculated_summary",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
+                  "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count)"
                 },
                 {
                   "fieldPath": "taxon_genus",
@@ -15778,22 +15558,6 @@
                     },
                     "hint": {
                       "text": "Floating-point numeric input (`decimal`)."
-                    }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "range_slider",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Percentage Slider (Range Control)"
-                    },
-                    "hint": {
-                      "text": "Interactive slider from 0 to 100 in steps of 5 (`range`)."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
                     }
                   }
                 },
@@ -15938,38 +15702,6 @@
                 },
                 {
                   "control": {
-                    "fieldRef": "ordered_rank",
-                    "type": "CONTROL_RANK",
-                    "label": {
-                      "text": "Priority Ranking (Ordered Rank Control)"
-                    },
-                    "hint": {
-                      "text": "Reorder items from highest to lowest priority (`rank`)."
-                    },
-                    "choices": [
-                      {
-                        "value": "biodiversity",
-                        "label": {
-                          "text": "Biodiversity Protection"
-                        }
-                      },
-                      {
-                        "value": "watershed",
-                        "label": {
-                          "text": "Watershed Restoration"
-                        }
-                      },
-                      {
-                        "value": "soil_carbon",
-                        "label": {
-                          "text": "Soil Carbon Retention"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "control": {
                     "fieldRef": "location_point",
                     "type": "CONTROL_INPUT",
                     "label": {
@@ -16040,7 +15772,7 @@
                       "text": "Calculated Summary (Read-Only Calculate)"
                     },
                     "hint": {
-                      "text": "Automatically updates from Short Text, Whole Number, and Slider (`calculate`)."
+                      "text": "Automatically updates from Short Text and Whole Number (`calculate`)."
                     }
                   }
                 },
@@ -16124,10 +15856,6 @@
                     {
                       "name": "soil_ph",
                       "type": "TYPE_DOUBLE"
-                    },
-                    {
-                      "name": "canopy_cover_pct",
-                      "type": "TYPE_INT32"
                     },
                     {
                       "name": "min_height_m",
@@ -16215,12 +15943,6 @@
                   "type": "TYPE_DOUBLE",
                   "constraintExpression": ". >= 3.5 and . <= 9.5",
                   "constraintMessage": "Soil pH must be between 3.5 and 9.5."
-                },
-                {
-                  "fieldPath": "canopy_cover_pct",
-                  "type": "TYPE_INT32",
-                  "constraintExpression": ". >= 10 and . <= 90",
-                  "constraintMessage": "Canopy cover must be between 10% and 90%."
                 },
                 {
                   "fieldPath": "min_height_m",
@@ -16366,22 +16088,6 @@
                     },
                     "hint": {
                       "text": "Try `2.0` or `11.5` to trigger the constraint."
-                    }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Canopy Cover % (Slider Range + 10–90% Constraint)"
-                    },
-                    "hint": {
-                      "text": "Slider spans 0–100%, but values below 10% or above 90% fail validation."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
                     }
                   }
                 },
@@ -16614,9 +16320,9 @@
               "text": "Test All Question Types"
             },
             "title": "All Question Types (Skippable)",
-            "description": "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+            "description": "Every supported question type (text, multiline, note, int, decimal, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, geopoint, geotrace, geoshape, photo, trigger, calculate, cascading select) with no required fields and no GPS accuracy or distance blocks.",
             "version": "2026120901",
-            "questionCount": 22
+            "questionCount": 20
           },
           {
             "formId": "form-validation-checks",
@@ -16624,9 +16330,9 @@
               "text": "Test Validation Checks"
             },
             "title": "Validation Checks Showcase",
-            "description": "Demonstrates diverse validation constraints (text length, regex pattern, email format, numeric bounds, slider range, cross-field comparisons, sum cap, date bounds, multi-select counts, mutual exclusion, polygon area/self-intersection, line length, and conditional validation) with no required fields and no GPS accuracy rules.",
+            "description": "Demonstrates diverse validation constraints (text length, regex pattern, email format, numeric bounds, cross-field comparisons, sum cap, date bounds, multi-select counts, mutual exclusion, polygon area/self-intersection, line length, and conditional validation) with no required fields and no GPS accuracy rules.",
             "version": "2026120901",
-            "questionCount": 17
+            "questionCount": 16
           }
         ]
       },
@@ -18836,10 +18542,6 @@
                       "type": "TYPE_DOUBLE"
                     },
                     {
-                      "name": "canopy_cover_pct",
-                      "type": "TYPE_INT32"
-                    },
-                    {
                       "name": "eudr_compliant_buffer",
                       "type": "TYPE_BOOLEAN"
                     },
@@ -18857,10 +18559,6 @@
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
-                    },
-                    {
-                      "name": "conservation_priority_rank",
                       "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
@@ -19532,12 +19230,6 @@
                   "requiredExpression": "true()"
                 },
                 {
-                  "fieldPath": "canopy_cover_pct",
-                  "type": "TYPE_INT32",
-                  "constraintExpression": ". >= 0 and . <= 100",
-                  "requiredExpression": "true()"
-                },
-                {
                   "fieldPath": "eudr_compliant_buffer",
                   "type": "TYPE_BOOLEAN",
                   "requiredExpression": "true()"
@@ -19558,10 +19250,6 @@
                 },
                 {
                   "fieldPath": "certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE"
-                },
-                {
-                  "fieldPath": "conservation_priority_rank",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
@@ -19598,7 +19286,7 @@
                   "fieldPath": "calculated_shade_index",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
+                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count)"
                 },
                 {
                   "fieldPath": "soil_moisture_class",
@@ -19703,22 +19391,6 @@
                 },
                 {
                   "control": {
-                    "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Overstory Crown Closure % (Range Slider)"
-                    },
-                    "hint": {
-                      "text": "Interactive slider control (`range`) from 0% to 100% in 5% increments."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
-                    }
-                  }
-                },
-                {
-                  "control": {
                     "fieldRef": "eudr_compliant_buffer",
                     "type": "CONTROL_INPUT",
                     "label": {
@@ -19786,38 +19458,6 @@
                       "valueRef": "name",
                       "labelRef": "label"
                     }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "conservation_priority_rank",
-                    "type": "CONTROL_RANK",
-                    "label": {
-                      "text": "Rank Conservation Interventions (Ordered Rank Control)"
-                    },
-                    "hint": {
-                      "text": "Order conservation priorities from highest (1) to lowest priority."
-                    },
-                    "choices": [
-                      {
-                        "value": "riparian_buffer",
-                        "label": {
-                          "text": "Riparian Stream Buffer Protection"
-                        }
-                      },
-                      {
-                        "value": "native_canopy",
-                        "label": {
-                          "text": "Indigenous Shade Tree Enrichment"
-                        }
-                      },
-                      {
-                        "value": "soil_carbon",
-                        "label": {
-                          "text": "Organic Mulch & Soil Carbon Retention"
-                        }
-                      }
-                    ]
                   }
                 },
                 {
@@ -19897,7 +19537,7 @@
                       "text": "Live Calculated Stand Summary (Read-Only Calculate Expression)"
                     },
                     "hint": {
-                      "text": "Reactive XPath `calculate` field combining species, saplings, and canopy %."
+                      "text": "Reactive XPath `calculate` field combining species and saplings."
                     }
                   }
                 },
@@ -21914,10 +21554,6 @@
                       "type": "TYPE_DOUBLE"
                     },
                     {
-                      "name": "canopy_cover_pct",
-                      "type": "TYPE_INT32"
-                    },
-                    {
                       "name": "eudr_compliant_buffer",
                       "type": "TYPE_BOOLEAN"
                     },
@@ -21935,10 +21571,6 @@
                     },
                     {
                       "name": "certification_schemes",
-                      "type": "TYPE_SELECT_MULTIPLE"
-                    },
-                    {
-                      "name": "conservation_priority_rank",
                       "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
@@ -22610,12 +22242,6 @@
                   "requiredExpression": "true()"
                 },
                 {
-                  "fieldPath": "canopy_cover_pct",
-                  "type": "TYPE_INT32",
-                  "constraintExpression": ". >= 0 and . <= 100",
-                  "requiredExpression": "true()"
-                },
-                {
                   "fieldPath": "eudr_compliant_buffer",
                   "type": "TYPE_BOOLEAN",
                   "requiredExpression": "true()"
@@ -22636,10 +22262,6 @@
                 },
                 {
                   "fieldPath": "certification_schemes",
-                  "type": "TYPE_SELECT_MULTIPLE"
-                },
-                {
-                  "fieldPath": "conservation_priority_rank",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
@@ -22676,7 +22298,7 @@
                   "fieldPath": "calculated_shade_index",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
+                  "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count)"
                 },
                 {
                   "fieldPath": "soil_moisture_class",
@@ -22781,22 +22403,6 @@
                 },
                 {
                   "control": {
-                    "fieldRef": "canopy_cover_pct",
-                    "type": "CONTROL_RANGE",
-                    "label": {
-                      "text": "Overstory Crown Closure % (Range Slider)"
-                    },
-                    "hint": {
-                      "text": "Interactive slider control (`range`) from 0% to 100% in 5% increments."
-                    },
-                    "rangeConfig": {
-                      "end": 100.0,
-                      "step": 5.0
-                    }
-                  }
-                },
-                {
-                  "control": {
                     "fieldRef": "eudr_compliant_buffer",
                     "type": "CONTROL_INPUT",
                     "label": {
@@ -22864,38 +22470,6 @@
                       "valueRef": "name",
                       "labelRef": "label"
                     }
-                  }
-                },
-                {
-                  "control": {
-                    "fieldRef": "conservation_priority_rank",
-                    "type": "CONTROL_RANK",
-                    "label": {
-                      "text": "Rank Conservation Interventions (Ordered Rank Control)"
-                    },
-                    "hint": {
-                      "text": "Order conservation priorities from highest (1) to lowest priority."
-                    },
-                    "choices": [
-                      {
-                        "value": "riparian_buffer",
-                        "label": {
-                          "text": "Riparian Stream Buffer Protection"
-                        }
-                      },
-                      {
-                        "value": "native_canopy",
-                        "label": {
-                          "text": "Indigenous Shade Tree Enrichment"
-                        }
-                      },
-                      {
-                        "value": "soil_carbon",
-                        "label": {
-                          "text": "Organic Mulch & Soil Carbon Retention"
-                        }
-                      }
-                    ]
                   }
                 },
                 {
@@ -22975,7 +22549,7 @@
                       "text": "Live Calculated Stand Summary (Read-Only Calculate Expression)"
                     },
                     "hint": {
-                      "text": "Reactive XPath `calculate` field combining species, saplings, and canopy %."
+                      "text": "Reactive XPath `calculate` field combining species and saplings."
                     }
                   }
                 },

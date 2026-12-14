@@ -95,16 +95,13 @@
   <string name="forms_expand_question">Panua swali</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Swali hili</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Kiambatisho kimekataliwa</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="one">Swali %1$d linahitaji kushughulikiwa kabla ya kuwasilisha.</item>
     <item quantity="other">Maswali %1$d yanahitaji kushughulikiwa kabla ya kuwasilisha.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Kagua majibu</string>
@@ -245,16 +242,6 @@
   <string name="forms_add_new">Ongeza mpya</string>
   <string name="forms_new_item_placeholder">Lebo ya kipengee kipya</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">Chini: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">Iliyochaguliwa: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">Juu: %1$s</string>
-  <string name="forms_rank_instructions">Panga vipengee kutoka kipaumbele cha juu (#1) hadi cha chini:</string>
-  <string name="forms_rank_move_up">Sogeza juu</string>
-  <string name="forms_rank_move_down">Sogeza chini</string>
-  <string name="forms_rank_drag_to_reorder">Buruta ili kupanga upya</string>
   <string name="forms_trigger_acknowledged">Imethibitishwa (Sawa)</string>
   <string name="forms_trigger_acknowledge">Kubali / Thibitisha</string>
 
@@ -271,18 +258,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Picha iliyopigwa %1$s</string>
   <string name="forms_media_photo_attached">Picha imeambatishwa</string>
-  <string name="forms_media_file_attached">Faili imeambatishwa</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Picha</string>
-  <string name="forms_media_kind_file">Faili</string>
   <string name="forms_media_take_photo">Piga picha</string>
   <string name="forms_media_retake_photo">Piga picha tena</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Kurekodi pekee</string>
   <string name="forms_media_live_unavailable_photo">Swali hili linahitaji picha ya moja kwa moja, ambayo kifaa/kivinjari hiki hakiwezi kupiga.</string>
-  <string name="forms_media_live_unavailable_file">Swali hili linahitaji faili ya moja kwa moja, ambayo kifaa/kivinjari hiki hakiwezi kurekodi.</string>
   <string name="forms_media_unavailable_photo">Kifaa hiki hakiwezi kupiga wala kuchagua picha.</string>
-  <string name="forms_media_unavailable_file">Kifaa hiki hakiwezi kurekodi wala kuchagua faili.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Upeo %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -295,9 +278,10 @@
   <string name="forms_incompatible_type_line">Mstari</string>
   <string name="forms_incompatible_type_polygon">Pembenyingi</string>
   <string name="forms_incompatible_type_photo">Picha</string>
-  <string name="forms_incompatible_type_file">Faili</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Maswali ya aina ya %1$s hayapatikani kwenye %2$s. Swali hili litarukwa. Wasiliana na mratibu wa utafiti ili kutatua hili.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">Aina hii ya swali haitumiki tena. Swali hili litarukwa. Wasiliana na mratibu wa utafiti ili kutatua hili.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">Mahali ulipo sasa patahifadhiwa kama metadata unapowasilisha.</string>
 </resources>

@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -39,15 +38,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import org.openforis.collectone.ui.choice.RANK_ITEM_TAG_PREFIX
 import org.openforis.collectone.ui.choice.SELECTED_CHOICE_CHECK_TAG
-import org.openforis.collectone.ui.controls.SLIDER_THUMB_TAG
 import org.openforis.collectone.ui.datetime.TIME_FIELD_TAG
 import org.openforis.collectone.ui.datetime.TIME_PICKER_CONFIRM_TAG
 import org.openforis.collectone.ui.datetime.TIME_PICKER_DIALOG_TAG
 import org.openforis.collectone.ui.media.MEDIA_CAPTURE_ONLY_BADGE_TAG
 
-/** How the individual question widgets render and behave: time, text, choice, rank and media. */
+/** How the individual question widgets render and behave: time, text, choice and media. */
 @OptIn(ExperimentalTestApi::class)
 class FormInputWidgetsUiTest {
 
@@ -229,42 +226,6 @@ class FormInputWidgetsUiTest {
   }
 
   @Test
-  fun rangeQuestion_hasAWideHandle() = runComposeUiTest {
-    val controller =
-      formController(
-        """
-        form_id: "canopy"
-        title: "Canopy"
-        version: "1"
-        model {
-          primary_instance {
-            record_schema {
-              name: "data"
-              title: "Canopy"
-              fields { name: "cover" type: TYPE_INT32 }
-            }
-          }
-          bindings { field_path: "cover" type: TYPE_INT32 }
-        }
-        view {
-          components {
-            control {
-              field_ref: "cover"
-              type: CONTROL_RANGE
-              label { text: "Cover" }
-              range_config { end: 100.0 step: 5.0 }
-            }
-          }
-        }
-        """
-          .trimIndent()
-      )
-    setContent { Questions(controller) }
-
-    onNodeWithTag(SLIDER_THUMB_TAG, useUnmergedTree = true).assertWidthIsEqualTo(12.dp)
-  }
-
-  @Test
   fun selectedOptions_showOneStandaloneCheckWithOrWithoutAChoiceColor() = runComposeUiTest {
     val controller = formController(selectedOptionsForm)
     setContent { Questions(controller) }
@@ -284,64 +245,7 @@ class FormInputWidgetsUiTest {
     onAllNodesWithTag(SELECTED_CHOICE_CHECK_TAG, useUnmergedTree = true).assertCountEquals(2)
   }
 
-  @Test
-  fun rankRows_haveOneHeightWhateverTheLabelLength() = runComposeUiTest {
-    val longLabel =
-      "Restore the riparian buffer along every seasonal stream, replant native canopy species " +
-        "on the upper slopes, and keep organic mulch on the soil through the dry season"
-    val controller =
-      formController(
-        """
-        form_id: "priorities"
-        title: "Priorities"
-        version: "1"
-        model {
-          primary_instance {
-            record_schema {
-              name: "data"
-              title: "Priorities"
-              fields { name: "priority_rank" type: TYPE_SELECT_MULTIPLE }
-            }
-          }
-          bindings { field_path: "priority_rank" type: TYPE_SELECT_MULTIPLE }
-        }
-        view {
-          components {
-            control {
-              field_ref: "priority_rank"
-              type: CONTROL_RANK
-              label { text: "Rank the interventions" }
-              choices { value: "short" label { text: "Mulch" } }
-              choices {
-                value: "medium"
-                label { text: "Indigenous shade tree enrichment planting" }
-              }
-              choices {
-                value: "long"
-                label {
-                  text: "Restore the riparian buffer along every seasonal stream, replant native canopy species on the upper slopes, and keep organic mulch on the soil through the dry season"
-                }
-              }
-            }
-          }
-        }
-        """
-          .trimIndent()
-      )
-    setContent { Questions(controller) }
-
-    val heights =
-      listOf("short", "medium", "long").map { value ->
-        onNodeWithTag(RANK_ITEM_TAG_PREFIX + value).fetchSemanticsNode().size.height
-      }
-
-    assertEquals(heights[0], heights[1], "one-line and two-line rows")
-    assertEquals(heights[0], heights[2], "one-line and truncated rows")
-    // The long label is still there in full for assistive technology; only its display is cut.
-    onNodeWithText(longLabel).assertExists()
-  }
-
-  private fun mediaForm(appearance: String?) =
+  private fun mediaForm(appearance: String?, mediaType: String = "image/*") =
     formController(
       """
       form_id: "voucher"
@@ -364,7 +268,7 @@ class FormInputWidgetsUiTest {
             type: CONTROL_UPLOAD
             label { text: "Leaf photo" }
             appearance: "${appearance.orEmpty()}"
-            media_type: "image/*"
+            media_type: "$mediaType"
           }
         }
       }
@@ -396,6 +300,20 @@ class FormInputWidgetsUiTest {
       .assertCountEquals(1)
     onNodeWithText("Take photo").assertExists()
     onNodeWithText("Choose from device").assertDoesNotExist()
+  }
+
+  @Test
+  fun fileQuestion_savedBeforeFileUploadsWereRemovedIsShownAsUnsupported() = runComposeUiTest {
+    val controller = mediaForm(appearance = null, mediaType = "application/pdf")
+    setContent { Questions(controller) }
+
+    onNodeWithText("Leaf photo").assertExists()
+    onNodeWithTag(VARIANT_INCOMPATIBLE_WARNING_TAG_PREFIX + "/data/leaf_photo").assertExists()
+    onNodeWithText("This question type is no longer supported", substring = true).assertExists()
+    // Nothing to answer it with.
+    onNodeWithText("Take photo").assertDoesNotExist()
+    onNodeWithText("Choose from device").assertDoesNotExist()
+    onNodeWithText("Choose file").assertDoesNotExist()
   }
 }
 

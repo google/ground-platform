@@ -28,7 +28,6 @@ import org.openforis.collectone.app.resources.app_media_camera_blocked
 import org.openforis.collectone.app.resources.app_media_capture_unavailable
 import org.openforis.collectone.core.forms.media.InMemoryMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.ui.FormUiText
 import org.openforis.collectone.ui.MediaCaptureRequest
@@ -79,7 +78,7 @@ class MediaCaptureTest {
         pickerAvailable = false,
         liveAvailable = false,
       )
-    assertTrue(handler.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
+    assertTrue(handler.supports(MediaCaptureSource.CAPTURE))
     var result: MediaCaptureResult? = null
     handler.launch(photoRequest()) { result = it }
     val captured = assertIs<MediaCaptureResult.Captured>(result)
@@ -91,10 +90,8 @@ class MediaCaptureTest {
     // The Android and iOS apps: synthetic bytes must never be attached to a real record.
     val handler =
       PlatformMediaCaptureHandler(fallback = null, pickerAvailable = false, liveAvailable = false)
-    for (kind in MediaCaptureKind.entries) {
-      assertFalse(handler.supports(kind, MediaCaptureSource.CAPTURE))
-      assertFalse(handler.supports(kind, MediaCaptureSource.EXISTING_FILE))
-    }
+    assertFalse(handler.supports(MediaCaptureSource.CAPTURE))
+    assertFalse(handler.supports(MediaCaptureSource.EXISTING_FILE))
     var result: MediaCaptureResult? = null
     handler.launch(photoRequest()) { result = it }
     val failed = assertIs<MediaCaptureResult.Failed>(result)
@@ -108,10 +105,8 @@ class MediaCaptureTest {
   fun handler_onAndroidAndIos_capturesAndPicksThroughTheNativeBridge() {
     // What the Android and iOS actuals report: a picker bridge that also captures, no overlay.
     val native = FakePickers(PlatformPickResult.Cancelled, prefersFileInput = true, live = false)
-    assertTrue(native.handler.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
-    assertTrue(native.handler.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.EXISTING_FILE))
-    assertFalse(native.handler.supports(MediaCaptureKind.FILE, MediaCaptureSource.CAPTURE))
-    assertTrue(native.handler.supports(MediaCaptureKind.FILE, MediaCaptureSource.EXISTING_FILE))
+    assertTrue(native.handler.supports(MediaCaptureSource.CAPTURE))
+    assertTrue(native.handler.supports(MediaCaptureSource.EXISTING_FILE))
 
     native.launch(photoRequest(maxPixels = 1024))
     native.launch(photoRequest(preferFrontCamera = true))
@@ -185,44 +180,36 @@ class MediaCaptureTest {
   fun chooseCapturePath_neverDegradesCaptureToFilePicker() {
     val capture = MediaCaptureSource.CAPTURE
     val existing = MediaCaptureSource.EXISTING_FILE
-    val photo = MediaCaptureKind.PHOTO
 
     // Mobile browser: HTML Media Capture opens the native camera.
     assertEquals(
       CapturePath.FILE_INPUT_CAPTURE,
-      chooseCapturePath(capture, photo, prefersFileInput = true, liveAvailable = true, true),
+      chooseCapturePath(capture, prefersFileInput = true, liveAvailable = true, true),
     )
     // Desktop browser with getUserMedia: in-page live overlay.
     assertEquals(
       CapturePath.LIVE_CAPTURE,
-      chooseCapturePath(capture, photo, prefersFileInput = false, liveAvailable = true, true),
+      chooseCapturePath(capture, prefersFileInput = false, liveAvailable = true, true),
     )
     // Desktop browser without getUserMedia: fail rather than open a file picker.
     assertEquals(
       CapturePath.UNAVAILABLE,
-      chooseCapturePath(capture, photo, prefersFileInput = false, liveAvailable = false, true),
+      chooseCapturePath(capture, prefersFileInput = false, liveAvailable = false, true),
     )
     // Mobile UA but no picker bridge at all: live capture if possible.
     assertEquals(
       CapturePath.LIVE_CAPTURE,
-      chooseCapturePath(capture, photo, prefersFileInput = true, liveAvailable = true, false),
-    )
-    // Generic files are never captured live.
-    assertEquals(
-      CapturePath.UNAVAILABLE,
-      chooseCapturePath(capture, MediaCaptureKind.FILE, false, liveAvailable = true, true),
+      chooseCapturePath(capture, prefersFileInput = true, liveAvailable = true, false),
     )
     // Existing files always go through the picker when one exists.
-    for (kind in MediaCaptureKind.entries) {
-      assertEquals(
-        CapturePath.FILE_PICKER,
-        chooseCapturePath(existing, kind, prefersFileInput = false, liveAvailable = false, true),
-      )
-      assertEquals(
-        CapturePath.UNAVAILABLE,
-        chooseCapturePath(existing, kind, prefersFileInput = true, liveAvailable = true, false),
-      )
-    }
+    assertEquals(
+      CapturePath.FILE_PICKER,
+      chooseCapturePath(existing, prefersFileInput = false, liveAvailable = false, true),
+    )
+    assertEquals(
+      CapturePath.UNAVAILABLE,
+      chooseCapturePath(existing, prefersFileInput = true, liveAvailable = true, false),
+    )
   }
 
   @Test
@@ -233,8 +220,8 @@ class MediaCaptureTest {
         liveAvailable = false,
         prefersFileInput = false,
       )
-    assertFalse(desktopNoCamera.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
-    assertTrue(desktopNoCamera.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.EXISTING_FILE))
+    assertFalse(desktopNoCamera.supports(MediaCaptureSource.CAPTURE))
+    assertTrue(desktopNoCamera.supports(MediaCaptureSource.EXISTING_FILE))
 
     val desktopWithCamera =
       PlatformMediaCaptureHandler(
@@ -242,9 +229,8 @@ class MediaCaptureTest {
         liveAvailable = true,
         prefersFileInput = false,
       )
-    assertTrue(desktopWithCamera.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
-    assertFalse(desktopWithCamera.supports(MediaCaptureKind.FILE, MediaCaptureSource.CAPTURE))
-    assertTrue(desktopWithCamera.supports(MediaCaptureKind.FILE, MediaCaptureSource.EXISTING_FILE))
+    assertTrue(desktopWithCamera.supports(MediaCaptureSource.CAPTURE))
+    assertTrue(desktopWithCamera.supports(MediaCaptureSource.EXISTING_FILE))
 
     val mobile =
       PlatformMediaCaptureHandler(
@@ -252,7 +238,7 @@ class MediaCaptureTest {
         liveAvailable = false,
         prefersFileInput = true,
       )
-    assertTrue(mobile.supports(MediaCaptureKind.PHOTO, MediaCaptureSource.CAPTURE))
+    assertTrue(mobile.supports(MediaCaptureSource.CAPTURE))
   }
 
   @Test
@@ -269,7 +255,6 @@ class MediaCaptureTest {
         fieldPath = "/data/leaf_voucher_photo",
         spec =
           MediaCaptureSpec(
-            kind = MediaCaptureKind.PHOTO,
             acceptedMediaType = "image/*",
             requireNewCapture = true,
           ),
@@ -393,7 +378,6 @@ class MediaCaptureTest {
       fieldPath = "/data/leaf_photo",
       spec =
         MediaCaptureSpec(
-          kind = MediaCaptureKind.PHOTO,
           acceptedMediaType = "image/*",
           maxPixels = maxPixels,
           preferFrontCamera = preferFrontCamera,

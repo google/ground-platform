@@ -144,19 +144,10 @@ embedded inside web previews and the mobile workbench.
 | `CONTROL_SELECT_MULTIPLE` | `SelectMultipleWidget` | Multi-choice checkbox   |
 :                           :                        : cards backed by         :
 :                           :                        : `TypedValueList`        :
-| `CONTROL_RANGE`           | `RangeControlWidget`   | Slider + `- step` / `+  |
-:                           :                        : step` buttons           :
-:                           :                        : respecting              :
-:                           :                        : `RangeConfig` (`start`, :
-:                           :                        : `end`, `step`)          :
-| `CONTROL_RANK`            | `RankControlWidget`    | Priority-ordered list   |
-:                           :                        : with `↑` / `↓`          :
-:                           :                        : reordering buttons      :
-| `CONTROL_UPLOAD`          | `UploadControlWidget`  | Media attachment        |
-:                           :                        : filename input &        :
-:                           :                        : simulated capture       :
-:                           :                        : (`image/*`, `audio/*`,  :
-:                           :                        : `video/*`)              :
+| `CONTROL_UPLOAD`          | `MediaCaptureWidget`   | Photo capture or upload |
+:                           :                        : (`image/*`); an upload  :
+:                           :                        : of any other type is    :
+:                           :                        : shown as unsupported    :
 | `CONTROL_TRIGGER`         | `TriggerControlWidget` | Confirmation button     |
 :                           :                        : toggling `"OK"` value   :
 

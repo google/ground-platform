@@ -54,7 +54,7 @@ example form presets.
     ([`QuestionControlCard` & `ControlWidget`](src/commonMain/kotlin/org/openforis/collectone/ui/ControlWidgets.kt))**:
     Provides mobile-optimized Material 3 widgets for all ProtoForms control
     types (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, `CONTROL_SELECT_MULTIPLE`,
-    `CONTROL_RANGE`, `CONTROL_RANK`, `CONTROL_UPLOAD`, `CONTROL_TRIGGER`) and
+    `CONTROL_UPLOAD`, `CONTROL_TRIGGER`) and
     data types (`TYPE_STRING`, `TYPE_INT32`, `TYPE_INT64`, `TYPE_DOUBLE`,
     `TYPE_BOOLEAN`, `TYPE_DATE`, `TYPE_TIME`, `TYPE_DATETIME`, `TYPE_GEOPOINT`,
     `TYPE_GEOTRACE`, `TYPE_GEOSHAPE`).
@@ -98,8 +98,7 @@ example form presets.
     provides `COMPACT` around its whole stack (interactive and read-only alike,
     so the Form designer's web preview matches the live web form). The compact
     density changes exactly two things: numeric questions drop their `-1` /
-    `+1` and `-0.5` / `+0.5` stepper buttons (range sliders their `- step` /
-    `+ step` buttons) and keep just the text field or slider
+    `+1` and `-0.5` / `+0.5` stepper buttons and keep just the text field
     (`showNumericSteppers`), and free-text fields (string, integer,
     decimal, date, time) use the slightly shorter `FormOutlinedTextField`
     ([`FormOutlinedTextField.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/FormOutlinedTextField.kt):
@@ -108,7 +107,7 @@ example form presets.
     dimension is identical in both densities.
 -   **Media Capture Questions
     ([`MediaCaptureWidget`](src/commonMain/kotlin/org/openforis/collectone/ui/media/MediaCaptureWidgets.kt))**:
-    Photo, video, and audio questions (`<upload mediatype="image/*|video/*|audio/*">`)
+    Photo questions (`<upload mediatype="image/*">`)
     render one card on mobile and in the compact web layout. Capture is
     delegated to the host's `LocalMediaCaptureHandler`
     ([`MediaCaptureHost.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/MediaCaptureHost.kt));
@@ -120,11 +119,15 @@ example form presets.
     retakes, and shows "This question needs a live photo, which this
     device/browser can't capture." when the handler reports no capture
     support; otherwise the card is badged **Capture or upload** with the
-    primary **Take photo** / **Record video** / **Record audio** action and a
+    primary **Take photo** action and a
     secondary **Choose from device** upload (plus **Upload** next to the retake
-    action once answered). Hosts decide availability per kind and source
-    through `MediaCaptureHandler.supports(kind, source)`; a capture request is
-    never silently served by a file picker.
+    action once answered). Hosts decide availability per source
+    through `MediaCaptureHandler.supports(source)`; a capture request is
+    never silently served by a file picker. A question saved with a type that
+    was removed since (a range slider, a ranking, or an upload of anything
+    other than a photo) is shown with a notice instead of an input and is
+    skipped, even when it is required
+    ([`FormVariantCompatibility.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/FormVariantCompatibility.kt)).
 
 See the detailed package design and API reference in
 [`src/commonMain/kotlin/org/openforis/collectone/ui/README.md`](src/commonMain/kotlin/org/openforis/collectone/ui/README.md).

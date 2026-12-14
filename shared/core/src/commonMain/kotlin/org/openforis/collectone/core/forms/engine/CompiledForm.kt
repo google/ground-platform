@@ -17,6 +17,7 @@ package org.openforis.collectone.core.forms.engine
 
 import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.allControls
+import org.openforis.collectone.core.forms.model.legacyControlType
 import org.openforis.collectone.core.forms.xpath.CompiledXPathExpression
 import org.openforis.collectone.core.forms.xpath.InMemorySecondaryInstanceProvider
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceProvider
@@ -85,6 +86,18 @@ public class CompiledForm internal constructor(public val formDef: FormDef) {
    * and view definitions.
    */
   public val startupActions: List<ActionDef> = buildStartupActionIndex()
+
+  /**
+   * Relative paths of the questions saved with a type that was removed since (see
+   * [legacyControlType]). They can't be answered, so they are never validated: such a question
+   * doesn't hold a submission back, even when it is required.
+   */
+  public val unsupportedRelativePaths: Set<String> =
+    formDef
+      .allControls()
+      .filter { it.legacyControlType() != null }
+      .map { relativePathOf(it.field_ref) }
+      .filterTo(linkedSetOf()) { it.isNotEmpty() }
 
   /** Resolves the [DataType] for a relative path from its binding or schema definition. */
   public fun resolveDataType(relativePath: String): DataType {

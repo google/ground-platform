@@ -31,7 +31,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
-import org.openforis.collectone.proto.forms.RangeConfig
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -61,20 +60,6 @@ class FormEngineValidationTest {
     assertEquals(
       listOf(ValidationErrorKind.CONSTRAINT_VIOLATED to "Age must be at least 18"),
       session.state.validationErrors.map { it.kind to it.message },
-    )
-  }
-
-  @Test
-  fun validation_rangeValueOutOfBounds_reportsRangeError() {
-    val session = FormSession(respondentValidationForm)
-
-    session.updateString("name", "Amina")
-    session.updateDouble("score", 15.0)
-
-    assertFalse(session.state.isValid)
-    assertEquals(
-      listOf(ValidationErrorKind.RANGE_OUT_OF_BOUNDS),
-      session.state.validationErrors.map { it.kind },
     )
   }
 
@@ -141,12 +126,7 @@ class FormEngineValidationTest {
           components =
             listOf(
               ViewComponent(
-                control =
-                  ControlDef(
-                    field_ref = "score",
-                    type = ControlType.CONTROL_RANGE,
-                    range_config = RangeConfig(start = 0.0, end = 10.0, step = 1.0),
-                  )
+                control = ControlDef(field_ref = "score", type = ControlType.CONTROL_INPUT)
               )
             )
         ),

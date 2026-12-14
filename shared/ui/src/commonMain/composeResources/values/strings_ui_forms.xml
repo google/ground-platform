@@ -95,16 +95,13 @@
   <string name="forms_expand_question">Expand question</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">This question</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Attachment rejected</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
     <item quantity="one">%1$d question needs attention before submitting.</item>
     <item quantity="other">%1$d questions need attention before submitting.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Review answers</string>
@@ -247,16 +244,6 @@
   <string name="forms_add_new">Add new</string>
   <string name="forms_new_item_placeholder">New item label</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">Min: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">Selected: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">Max: %1$s</string>
-  <string name="forms_rank_instructions">Drag items to order from highest (#1) to lowest priority:</string>
-  <string name="forms_rank_move_up">Move up</string>
-  <string name="forms_rank_move_down">Move down</string>
-  <string name="forms_rank_drag_to_reorder">Drag to reorder</string>
   <string name="forms_trigger_acknowledged">Acknowledged (OK)</string>
   <string name="forms_trigger_acknowledge">Acknowledge / Confirm</string>
 
@@ -273,18 +260,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Captured photo %1$s</string>
   <string name="forms_media_photo_attached">Photo attached</string>
-  <string name="forms_media_file_attached">File attached</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Photo</string>
-  <string name="forms_media_kind_file">File</string>
   <string name="forms_media_take_photo">Take photo</string>
   <string name="forms_media_retake_photo">Retake photo</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Capture only</string>
   <string name="forms_media_live_unavailable_photo">This question needs a live photo, which this device/browser can't capture.</string>
-  <string name="forms_media_live_unavailable_file">This question needs a live file, which this device/browser can't capture.</string>
   <string name="forms_media_unavailable_photo">This device can't capture or choose a photo.</string>
-  <string name="forms_media_unavailable_file">This device can't capture or choose a file.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Max %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -297,8 +280,9 @@
   <string name="forms_incompatible_type_line">Line</string>
   <string name="forms_incompatible_type_polygon">Polygon</string>
   <string name="forms_incompatible_type_photo">Photo</string>
-  <string name="forms_incompatible_type_file">File</string>
   <!-- %1$s = question type (e.g. Photo, GPS-only location); %2$s = variant name (web or Google Earth). -->
   <string name="forms_variant_incompatible_warning">%1$s questions aren't available on %2$s. This question will be skipped. Contact the survey organizer to resolve this.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">This question type is no longer supported. This question will be skipped. Contact the survey organizer to resolve this.</string>
   <string name="forms_location_metadata_notice">Your current location will be saved as metadata when you submit.</string>
 </resources>

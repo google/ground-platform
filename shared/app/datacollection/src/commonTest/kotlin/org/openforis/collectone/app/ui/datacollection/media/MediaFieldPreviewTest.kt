@@ -76,6 +76,34 @@ class MediaFieldPreviewTest {
   }
 
   @Test
+  fun resolveSubmissionMediaField_answersOfRemovedQuestionTypes_showAsText() {
+    // Submissions made while file, rank and range questions existed keep those answers.
+    val sub =
+      sampleSubmission(
+        fields =
+          listOf(
+            SubmissionFieldEntry("report", "Report", "report_100.pdf"),
+            SubmissionFieldEntry("priorities", "Priorities", "soil water"),
+            SubmissionFieldEntry("cover", "Canopy cover", "75"),
+          ),
+        media =
+          listOf(
+            SubmissionMediaEntry(
+              fileName = "report_100.pdf",
+              mimeType = "application/pdf",
+              sha256 = "e".repeat(64),
+            )
+          ),
+      )
+
+    for (field in sub.fields) {
+      assertNull(resolveSubmissionMediaField(sub, field.answerValue), field.questionName)
+    }
+    // A file whose attachment metadata is gone is still only its name.
+    assertNull(resolveSubmissionMediaField(sampleSubmission(), "report_100.pdf"))
+  }
+
+  @Test
   fun resolveEntityMediaProperty_findsAttachmentFromSubmissionsAndIgnoresPlainText() {
     val sub =
       sampleSubmission(

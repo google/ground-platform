@@ -96,7 +96,7 @@
   <string name="forms_expand_question">Expandir pergunta</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Esta pergunta</string>
-  <!-- Shown when a photo or file can't answer the question and no reason is given. -->
+  <!-- Shown when a photo can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Anexo recusado</string>
   <!-- %1$d = number of questions with validation errors. -->
   <plurals name="forms_questions_need_attention">
@@ -104,9 +104,6 @@
     <item quantity="many">%1$d perguntas requerem atenção antes do envio.</item>
     <item quantity="other">%1$d perguntas requerem atenção antes do envio.</item>
   </plurals>
-
-  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
-  <string name="forms_number_badge">#%1$d</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Revisar respostas</string>
@@ -257,16 +254,6 @@
   <string name="forms_add_new">Adicionar novo</string>
   <string name="forms_new_item_placeholder">Rótulo do novo item</string>
 
-  <!-- %1$s = minimum value of the range. -->
-  <string name="forms_range_min">Mín.: %1$s</string>
-  <!-- %1$s = currently selected value. -->
-  <string name="forms_range_selected">Selecionado: %1$s</string>
-  <!-- %1$s = maximum value of the range. -->
-  <string name="forms_range_max">Máx.: %1$s</string>
-  <string name="forms_rank_instructions">Ordene os itens da maior (nº 1) para a menor prioridade:</string>
-  <string name="forms_rank_move_up">Mover para cima</string>
-  <string name="forms_rank_move_down">Mover para baixo</string>
-  <string name="forms_rank_drag_to_reorder">Arraste para reordenar</string>
   <string name="forms_trigger_acknowledged">Confirmado (OK)</string>
   <string name="forms_trigger_acknowledge">Reconhecer / Confirmar</string>
 
@@ -283,18 +270,14 @@
   <!-- Screen reader description of a captured photo. %1$s = file name. -->
   <string name="forms_media_captured_photo_description">Foto capturada %1$s</string>
   <string name="forms_media_photo_attached">Foto anexada</string>
-  <string name="forms_media_file_attached">Arquivo anexado</string>
   <!-- Titles of media questions. -->
   <string name="forms_media_kind_photo">Foto</string>
-  <string name="forms_media_kind_file">Arquivo</string>
   <string name="forms_media_take_photo">Tirar foto</string>
   <string name="forms_media_retake_photo">Tirar outra foto</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Somente captura</string>
   <string name="forms_media_live_unavailable_photo">Esta pergunta exige uma foto ao vivo, que este dispositivo/navegador não consegue capturar.</string>
-  <string name="forms_media_live_unavailable_file">Esta pergunta exige um arquivo ao vivo, que este dispositivo/navegador não consegue capturar.</string>
   <string name="forms_media_unavailable_photo">Este dispositivo não consegue capturar nem escolher uma foto.</string>
-  <string name="forms_media_unavailable_file">Este dispositivo não consegue capturar nem escolher um arquivo.</string>
   <!-- Photo size limit. %1$d = maximum long edge in pixels. -->
   <string name="forms_media_max_pixels">Máx. %1$d px</string>
   <!-- The question prefers the front (selfie) camera. -->
@@ -307,9 +290,10 @@
   <string name="forms_incompatible_type_line">Linha</string>
   <string name="forms_incompatible_type_polygon">Polígono</string>
   <string name="forms_incompatible_type_photo">Foto</string>
-  <string name="forms_incompatible_type_file">Arquivo</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Perguntas do tipo %1$s não estão disponíveis em %2$s. Esta pergunta será ignorada. Entre em contato com a organização da pesquisa para resolver isso.</string>
+  <!-- Shown in place of a question whose type was removed from the app. -->
+  <string name="forms_unsupported_question_warning">Este tipo de pergunta não é mais compatível. Esta pergunta será ignorada. Entre em contato com a organização da pesquisa para resolver isso.</string>
   <string name="forms_gps_status">GPS • %1$s</string>
   <string name="forms_location_metadata_notice">Sua localização atual será salva como metadado ao enviar.</string>
 </resources>

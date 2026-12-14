@@ -366,7 +366,6 @@ internal object FormDefMutations {
         )
     }
     if (del.itemset != null) c = c.copy(itemset = null)
-    if (del.range_config != null) c = c.copy(range_config = null)
     if (del.geo_config != null) c = c.copy(geo_config = null)
     if (del.foreign_attributes.isNotEmpty()) {
       c =
@@ -427,7 +426,6 @@ internal object FormDefMutations {
         )
     }
     if (up.itemset != null) c = c.copy(itemset = up.itemset)
-    if (up.range_config != null) c = c.copy(range_config = up.range_config)
     if (up.media_type.isNotEmpty()) c = c.copy(media_type = up.media_type)
     if (up.intent != null) c = c.copy(intent = up.intent)
     if (up.actions.isNotEmpty()) c = c.copy(actions = up.actions)

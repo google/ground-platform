@@ -30,7 +30,6 @@ import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import org.openforis.collectone.core.forms.media.FileMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 /**
  * The files of media capture on Android: the capture files that cameras write to and that picked
@@ -96,8 +95,7 @@ internal object AndroidMediaFiles {
     val resolver = context.contentResolver
     val fileName = displayName(resolver, uri)
     val mimeType = knownMimeType ?: mimeType(resolver, uri, fileName)
-    val kind = MediaCapture.kindForMediaType(mimeType)
-    val picture = if (kind == MediaCaptureKind.PHOTO) pictureAt(resolver, uri) else null
+    val picture = pictureAt(resolver, uri)
     val downscaled = picture?.let { downscaledCopy(context, uri, fileName, it, maxPixels) }
     if (downscaled != null) {
       capturedInto?.delete()

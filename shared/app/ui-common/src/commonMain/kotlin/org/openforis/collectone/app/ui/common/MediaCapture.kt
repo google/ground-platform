@@ -21,7 +21,6 @@ import org.openforis.collectone.app.resources.app_media_capture_unavailable
 import org.openforis.collectone.core.forms.media.InMemoryMediaContent
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaContent
 import org.openforis.collectone.ui.FormUiText
 import org.openforis.collectone.ui.MediaCaptureHandler
@@ -139,18 +138,16 @@ enum class CapturePath {
  * Decides how to satisfy a media request without ever degrading a capture request into a file
  * picker (which would let collectors upload existing files on "capture only" questions).
  *
- * | source        | kind  | condition                           | path               |
- * |---------------|-------|-------------------------------------|--------------------|
- * | EXISTING_FILE | any   | pickerAvailable                     | FILE_PICKER        |
- * | EXISTING_FILE | any   | !pickerAvailable                    | UNAVAILABLE        |
- * | CAPTURE       | FILE  | always                              | UNAVAILABLE        |
- * | CAPTURE       | PHOTO | prefersFileInput && pickerAvailable | FILE_INPUT_CAPTURE |
- * | CAPTURE       | PHOTO | otherwise, liveAvailable            | LIVE_CAPTURE       |
- * | CAPTURE       | PHOTO | otherwise                           | UNAVAILABLE        |
+ * | source        | condition                           | path               |
+ * |---------------|-------------------------------------|--------------------|
+ * | EXISTING_FILE | pickerAvailable                     | FILE_PICKER        |
+ * | EXISTING_FILE | !pickerAvailable                    | UNAVAILABLE        |
+ * | CAPTURE       | prefersFileInput && pickerAvailable | FILE_INPUT_CAPTURE |
+ * | CAPTURE       | otherwise, liveAvailable            | LIVE_CAPTURE       |
+ * | CAPTURE       | otherwise                           | UNAVAILABLE        |
  */
 fun chooseCapturePath(
   source: MediaCaptureSource,
-  kind: MediaCaptureKind,
   prefersFileInput: Boolean,
   liveAvailable: Boolean,
   pickerAvailable: Boolean,
@@ -158,7 +155,6 @@ fun chooseCapturePath(
   when {
     source == MediaCaptureSource.EXISTING_FILE ->
       if (pickerAvailable) CapturePath.FILE_PICKER else CapturePath.UNAVAILABLE
-    kind == MediaCaptureKind.FILE -> CapturePath.UNAVAILABLE
     prefersFileInput && pickerAvailable -> CapturePath.FILE_INPUT_CAPTURE
     liveAvailable -> CapturePath.LIVE_CAPTURE
     else -> CapturePath.UNAVAILABLE
@@ -169,7 +165,7 @@ fun chooseCapturePath(
  * live camera overlay on desktop browsers and the native camera (HTML Media Capture) on mobile
  * browsers; existing-file requests open a file picker. Capture requests are never degraded to a
  * file picker, so "capture only" questions hold on the web. On Android and iOS, capture requests
- * open the system camera, and existing-file requests the system photo or document picker.
+ * open the system camera, and existing-file requests the system photo picker.
  *
  * Without any platform bridge it answers with [fallback] if there is one (mock media, in tests and
  * workbenches only; see [defaultMediaCaptureFallback]) and otherwise fails every request.
@@ -212,9 +208,9 @@ class PlatformMediaCaptureHandler(
       else -> "This browser can't capture media directly; only file uploads are available."
     }
 
-  override fun supports(kind: MediaCaptureKind, source: MediaCaptureSource): Boolean {
-    if (!usesPlatform) return fallback?.supports(kind, source) ?: false
-    return chooseCapturePath(source, kind, prefersFileInput, liveAvailable, pickerAvailable) !=
+  override fun supports(source: MediaCaptureSource): Boolean {
+    if (!usesPlatform) return fallback?.supports(source) ?: false
+    return chooseCapturePath(source, prefersFileInput, liveAvailable, pickerAvailable) !=
       CapturePath.UNAVAILABLE
   }
 
@@ -242,9 +238,7 @@ class PlatformMediaCaptureHandler(
         }
       )
     }
-    when (
-      chooseCapturePath(request.source, spec.kind, prefersFileInput, liveAvailable, pickerAvailable)
-    ) {
+    when (chooseCapturePath(request.source, prefersFileInput, liveAvailable, pickerAvailable)) {
       CapturePath.FILE_PICKER -> openPicker(spec.acceptedMediaType, "", maxPixels, deliver)
       CapturePath.FILE_INPUT_CAPTURE ->
         openPicker(spec.acceptedMediaType, facing, maxPixels, deliver)
@@ -253,9 +247,9 @@ class PlatformMediaCaptureHandler(
         onResult(
           MediaCaptureResult.Failed(
             if (request.source == MediaCaptureSource.CAPTURE) {
-              "This browser can't capture a ${spec.kind.noun} directly."
+              "This browser can't capture a photo directly."
             } else {
-              "This browser can't choose a ${spec.kind.noun} from the device."
+              "This browser can't choose a photo from the device."
             }
           )
         )
@@ -270,7 +264,7 @@ class PlatformMediaCaptureHandler(
     if (!request.spec.accepts(mimeType)) {
       file.content.discard()
       return MediaCaptureResult.Failed(
-        "${file.fileName} isn't a ${request.spec.kind.noun} (${mimeType.ifBlank { "unknown type" }})."
+        "${file.fileName} isn't a photo (${mimeType.ifBlank { "unknown type" }})."
       )
     }
     val now = clock.now().toEpochMilliseconds()

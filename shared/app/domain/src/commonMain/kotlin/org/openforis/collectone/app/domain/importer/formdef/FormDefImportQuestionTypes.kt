@@ -14,6 +14,8 @@
 package org.openforis.collectone.app.domain.importer.formdef
 
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.core.forms.model.LegacyControlType
+import org.openforis.collectone.core.forms.model.legacyControlType
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.DataType
@@ -46,27 +48,13 @@ internal fun FormDefImporter.typeOf(
   label: String,
 ): EditorQuestionType {
   val dataType = binding?.type ?: DataType.DATA_TYPE_UNSPECIFIED
+  legacyTypeOf(control, label)?.let {
+    return it
+  }
   return when (control.type) {
     ControlType.CONTROL_SELECT_ONE -> EditorQuestionType.SELECT_ONE
     ControlType.CONTROL_SELECT_MULTIPLE -> EditorQuestionType.SELECT_MULTIPLE
-    ControlType.CONTROL_RANK -> {
-      notes += "\"$label\" ranks its choices; imported as Select multiple."
-      EditorQuestionType.SELECT_MULTIPLE
-    }
-    ControlType.CONTROL_UPLOAD -> {
-      val media = control.media_type.lowercase()
-      when {
-        media.startsWith("image") -> EditorQuestionType.PHOTO
-        else -> {
-          notes += "\"$label\" uploads \"${control.media_type}\"; imported as Photo."
-          EditorQuestionType.PHOTO
-        }
-      }
-    }
-    ControlType.CONTROL_RANGE -> {
-      notes += "\"$label\" is a range slider; imported as a number."
-      EditorQuestionType.NUMBER
-    }
+    ControlType.CONTROL_UPLOAD -> EditorQuestionType.PHOTO
     ControlType.CONTROL_TRIGGER -> {
       notes += "\"$label\" is an acknowledgement; imported as Select one."
       EditorQuestionType.SELECT_ONE
@@ -101,3 +89,25 @@ internal fun FormDefImporter.typeOf(
       }
   }
 }
+
+/**
+ * The closest editor type of a question saved with a type that was removed since (see
+ * [legacyControlType]), reported in [FormDefImporter.notes]; `null` for any other question.
+ */
+private fun FormDefImporter.legacyTypeOf(control: ControlDef, label: String): EditorQuestionType? =
+  when (control.legacyControlType()) {
+    LegacyControlType.RANGE -> {
+      notes += "\"$label\" is a range slider, which isn't supported; imported as a number."
+      EditorQuestionType.NUMBER
+    }
+    LegacyControlType.RANK -> {
+      notes += "\"$label\" ranks its choices, which isn't supported; imported as Select multiple."
+      EditorQuestionType.SELECT_MULTIPLE
+    }
+    LegacyControlType.FILE -> {
+      notes +=
+        "\"$label\" uploads \"${control.media_type}\", which isn't supported; imported as Photo."
+      EditorQuestionType.PHOTO
+    }
+    null -> null
+  }

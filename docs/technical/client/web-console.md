@@ -216,10 +216,10 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     picker (`open()` without `capture`) is used only for **Choose from device**
     on questions that allow uploads. `chooseCapturePath` is the pure decision
     function. The Android app uses the same handler over its native
-    bridge (system camera, system pickers; see
-    `androidApp/README.md`). Uploads of any other type, including audio and
-    video in forms that declare them, are answered as generic files with
-    **Choose from device**. Only the JVM (tests,
+    bridge (system camera, system photo picker; see
+    `androidApp/README.md`). Uploads of any other type (a document, or audio
+    and video in forms that declare them) can't be answered: the question is
+    shown as unsupported and skipped. Only the JVM (tests,
     previews) and a page without the bridge script fall back to the shared
     `SimulatedMediaCaptureHandler`; the apps never attach simulated media.
 -   **Data tables**: A collapsible panel docks to the bottom of the map with

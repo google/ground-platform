@@ -39,24 +39,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.media.MediaAttachment
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_media_captured_photo_description
-import org.openforis.collectone.ui.resources.forms_media_file_attached
 import org.openforis.collectone.ui.resources.forms_media_photo_attached
 
 @Composable
 internal fun MediaAttachmentPreview(attachment: MediaAttachment) {
   val colors = MaterialTheme.colorScheme
+  // Null for a photo of a type this platform can't decode.
   val painter: Painter? =
-    remember(attachment) {
-      if (attachment.kind != MediaCaptureKind.PHOTO) {
-        null
-      } else {
-        decodeOrientedBitmapPainter(attachment.toByteArray())
-      }
-    }
+    remember(attachment) { decodeOrientedBitmapPainter(attachment.toByteArray()) }
 
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     if (painter != null) {
@@ -80,20 +73,13 @@ internal fun MediaAttachmentPreview(attachment: MediaAttachment) {
           horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           Icon(
-            imageVector = mediaKindIcon(attachment.kind),
+            imageVector = CameraIcon,
             contentDescription = null,
             tint = colors.onSecondaryContainer,
             modifier = Modifier.size(28.dp),
           )
-          val attachedLabel =
-            stringResource(
-              when (attachment.kind) {
-                MediaCaptureKind.PHOTO -> Res.string.forms_media_photo_attached
-                MediaCaptureKind.FILE -> Res.string.forms_media_file_attached
-              }
-            )
           Text(
-            text = attachedLabel,
+            text = stringResource(Res.string.forms_media_photo_attached),
             style =
               MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.SemiBold,

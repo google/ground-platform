@@ -240,12 +240,6 @@ view {
         random_seed_expression: "random_seed_expression-value"
         nodeset_path: "nodeset_path-value"
       }
-      range_config {
-        start: 2.25
-        end: 2.25
-        step: 2.25
-        tick_interval: 2.25
-      }
       media_type: "media_type-value"
       intent {
         intent_uri: "intent_uri-value"

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// Browser bridge used by the Collect One web clients to answer photo and file questions.
+// Browser bridge used by the Collect One web clients to answer photo questions.
 //
 // Two entry points share one callback contract so Kotlin (JS or Wasm) can treat them alike:
 //

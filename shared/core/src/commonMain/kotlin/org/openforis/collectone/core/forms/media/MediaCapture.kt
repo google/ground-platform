@@ -25,34 +25,14 @@ import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldValue
 
 /**
- * Kind of media a capture question (`<upload>` control bound to a `binary` field) collects.
- *
- * Derived from the control's `mediatype` attribute, following the ODK XForms spec's upload widget
- * table: any `image` type is a photo. Anything else (for example `application/pdf`, an audio or
- * video type, or the all-types wildcard) is treated as a generic file. (Wildcard MIME patterns are
- * spelled out in prose here because Kotlin nests block comments.)
- */
-public enum class MediaCaptureKind(
-  /** Default MIME wildcard used when a control omits `mediatype`. */
-  public val defaultMediaType: String,
-  /** Short human-readable noun for UI copy (e.g. `"photo"`). */
-  public val noun: String,
-) {
-  PHOTO(defaultMediaType = "image/*", noun = "photo"),
-  FILE(defaultMediaType = "*/*", noun = "file"),
-}
-
-/**
- * Resolved capture configuration for a single media question.
+ * Resolved capture configuration for a single photo question (`<upload>` control bound to a
+ * `binary` field whose `mediatype` is an image type).
  *
  * Everything here is derived from standard XForms / ODK constructs so that forms authored in
- * XLSForm (`image` and `file` question types) behave the same way they do in ODK Collect and
- * Enketo.
+ * XLSForm (`image` question type) behave the same way they do in ODK Collect and Enketo.
  */
 public data class MediaCaptureSpec(
-  /** The kind of media collected by this question. */
-  val kind: MediaCaptureKind,
-  /** Accepted MIME type pattern(s) from `mediatype` (e.g. any image type), never blank. */
+  /** Accepted image MIME type pattern(s) from `mediatype` (e.g. any image type), never blank. */
   val acceptedMediaType: String,
   /**
    * Maximum long-edge pixel size for photos (`orx:max-pixels` on the bind, XLSForm `parameters:
@@ -135,10 +115,6 @@ public data class MediaAttachment(
   val bytes: ByteString
     get() = content.readByteString()
 
-  /** Media kind inferred from [mimeType]. */
-  val kind: MediaCaptureKind
-    get() = MediaCapture.kindForMediaType(mimeType)
-
   /** The whole payload as a [ByteArray], read into memory, for platform image decoders. */
   public fun toByteArray(): ByteArray = bytes.toByteArray()
 
@@ -193,42 +169,41 @@ public data class MediaAttachment(
 /** Thrown when an attachment is rejected for a media question. */
 public class MediaAttachmentRejectedException(message: String) : IllegalArgumentException(message)
 
-/** Pure helpers for resolving and validating photo and file capture questions. */
+/** Pure helpers for resolving and validating photo capture questions. */
 public object MediaCapture {
 
+  /** MIME wildcard of a photo question whose control omits `mediatype`. */
+  private const val DEFAULT_PHOTO_MEDIA_TYPE = "image/*"
+
   /**
-   * Resolves the [MediaCaptureSpec] for [control], or `null` if it is not a media question.
+   * Resolves the [MediaCaptureSpec] for [control], or `null` if it is not a photo question.
    *
-   * Only `CONTROL_UPLOAD` controls are media questions. [binding] supplies `orx:max-pixels`.
+   * Only `CONTROL_UPLOAD` controls that accept just images are photo questions; an upload of any
+   * other type (a document, audio, video, or any file) can't be answered. [binding] supplies
+   * `orx:max-pixels`.
    */
   public fun resolveSpec(control: ControlDef, binding: FieldBinding?): MediaCaptureSpec? {
     if (control.type != ControlType.CONTROL_UPLOAD) return null
     val tokens = control.appearance.split(' ', '\t', '\n').filter { it.isNotBlank() }.toSet()
-    val declaredType = control.media_type.trim()
-    val kind =
-      if (declaredType.isEmpty()) {
-        // ODK Collect falls back to an image widget for an upload without mediatype.
-        MediaCaptureKind.PHOTO
-      } else {
-        kindForMediaType(declaredType)
-      }
+    // ODK Collect falls back to an image widget for an upload without mediatype.
+    val declaredType = control.media_type.trim().ifEmpty { DEFAULT_PHOTO_MEDIA_TYPE }
+    if (!isImageMediaType(declaredType)) return null
     return MediaCaptureSpec(
-      kind = kind,
-      acceptedMediaType = declaredType.ifEmpty { kind.defaultMediaType },
-      maxPixels = binding?.max_pixels?.takeIf { it > 0 && kind == MediaCaptureKind.PHOTO },
+      acceptedMediaType = declaredType,
+      maxPixels = binding?.max_pixels?.takeIf { it > 0 },
       requireNewCapture = "new" in tokens || "new-front" in tokens,
       preferFrontCamera = "new-front" in tokens || "selfie" in tokens,
       appearanceTokens = tokens,
     )
   }
 
-  /** Resolves the [MediaCaptureKind] implied by a MIME type or MIME pattern. */
-  public fun kindForMediaType(mediaType: String): MediaCaptureKind {
-    val first = mediaType.split(',').firstOrNull()?.trim()?.lowercase().orEmpty()
-    return when {
-      first.startsWith("image/") -> MediaCaptureKind.PHOTO
-      else -> MediaCaptureKind.FILE
-    }
+  /**
+   * Whether [mediaType] (a MIME type, a MIME pattern, or a comma-separated list of them) names
+   * images only. A blank [mediaType] names none.
+   */
+  public fun isImageMediaType(mediaType: String): Boolean {
+    val patterns = mediaType.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    return patterns.isNotEmpty() && patterns.all { it.startsWith("image/") }
   }
 
   /**
@@ -294,10 +269,7 @@ public object MediaCapture {
     EXTENSIONS_BY_MIME[normalized]?.let {
       return it
     }
-    return when (kindForMediaType(normalized)) {
-      MediaCaptureKind.PHOTO -> "jpg"
-      MediaCaptureKind.FILE -> "bin"
-    }
+    return if (isImageMediaType(normalized)) "jpg" else "bin"
   }
 
   /** Best-effort MIME type for [fileName] based on its extension, or `null` if unknown. */

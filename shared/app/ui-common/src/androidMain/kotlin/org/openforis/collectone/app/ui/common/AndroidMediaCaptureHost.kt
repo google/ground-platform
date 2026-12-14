@@ -35,12 +35,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 /**
- * Captures and picks media on Android for [openPlatformMediaPicker]: photos with the system camera
- * app, and existing files with the system photo picker or document picker.
+ * Captures and picks photos on Android for [openPlatformMediaPicker]: new ones with the system
+ * camera app, and existing ones with the system photo picker.
  *
  * The app's activity [attach]es itself in `onCreate` (activity result launchers can only be
  * registered then) and [detach]es in `onDestroy`. The capture in progress is kept here rather than
@@ -55,13 +53,11 @@ object AndroidMediaCaptureHost {
     val activity: ComponentActivity,
     val camera: ActivityResultLauncher<CameraRequest>,
     val visualMedia: ActivityResultLauncher<PickVisualMediaRequest>,
-    val document: ActivityResultLauncher<Array<String>>,
     val permission: ActivityResultLauncher<String>,
   )
 
   /** The one capture or pick in progress. */
   private class Pending(
-    val kind: MediaCaptureKind,
     val useFrontCamera: Boolean,
     val maxPixels: Int,
     val onResult: (PlatformPickResult) -> Unit,
@@ -92,10 +88,6 @@ object AndroidMediaCaptureHost {
         activity = activity,
         camera = activity.registerForActivityResult(CameraCapture()) { onCameraResult(it) },
         visualMedia = activity.registerForActivityResult(PickVisualMedia()) { onPicked(it) },
-        document =
-          activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) {
-            onPicked(it)
-          },
         permission =
           activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {
             onPermissionResult(it)
@@ -125,9 +117,8 @@ object AndroidMediaCaptureHost {
     onResult: (PlatformPickResult) -> Unit,
   ) {
     val host = attached
-    val kind = MediaCapture.kindForMediaType(accept)
-    val request = Pending(kind, useFrontCamera = capture == "user", maxPixels, onResult)
-    val refusal = if (host == null) noActivity() else refusalOf(host, kind, capture)
+    val request = Pending(useFrontCamera = capture == "user", maxPixels, onResult)
+    val refusal = if (host == null) noActivity() else refusalOf(host, capture)
     when {
       host == null || refusal != null -> onResult(refusal ?: noActivity())
       capture.isEmpty() -> {
@@ -142,17 +133,11 @@ object AndroidMediaCaptureHost {
   }
 
   /** Why a request can't even start, or `null` if it can. */
-  private fun refusalOf(
-    host: Attached,
-    kind: MediaCaptureKind,
-    capture: String,
-  ): PlatformPickResult.Failed? {
-    val isCameraCapture = capture.isNotEmpty() && kind == MediaCaptureKind.PHOTO
+  private fun refusalOf(host: Attached, capture: String): PlatformPickResult.Failed? {
+    val isCameraCapture = capture.isNotEmpty()
     val hasCamera = host.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
     return when {
       pending != null -> PlatformPickResult.Failed("Another capture is already in progress.")
-      capture.isNotEmpty() && kind == MediaCaptureKind.FILE ->
-        PlatformPickResult.Failed("Generic files can't be captured live.")
       isCameraCapture && !hasCamera ->
         MediaCaptureFailures.unavailable("This device has no camera.")
       else -> null
@@ -229,19 +214,15 @@ object AndroidMediaCaptureHost {
       finish(noActivity())
       return
     }
-    when (request.kind) {
-      MediaCaptureKind.PHOTO ->
-        try {
-          val file = AndroidMediaFiles.newCaptureFile(context, "jpg")
-          request.outputFile = file
-          val output = AndroidMediaFiles.shareableUri(context, file)
-          host.camera.launch(CameraRequest(output, request.useFrontCamera))
-        } catch (e: IOException) {
-          finish(MediaCaptureFailures.unreadable("Couldn't create the capture file: ${e.message}"))
-        } catch (_: ActivityNotFoundException) {
-          finish(MediaCaptureFailures.unavailable("This device has no camera app."))
-        }
-      MediaCaptureKind.FILE -> finish(PlatformPickResult.Failed("Generic files can't be captured."))
+    try {
+      val file = AndroidMediaFiles.newCaptureFile(context, "jpg")
+      request.outputFile = file
+      val output = AndroidMediaFiles.shareableUri(context, file)
+      host.camera.launch(CameraRequest(output, request.useFrontCamera))
+    } catch (e: IOException) {
+      finish(MediaCaptureFailures.unreadable("Couldn't create the capture file: ${e.message}"))
+    } catch (_: ActivityNotFoundException) {
+      finish(MediaCaptureFailures.unavailable("This device has no camera app."))
     }
   }
 
@@ -257,28 +238,22 @@ object AndroidMediaCaptureHost {
     }
   }
 
-  /** Opens the photo picker when only images are accepted, else the document picker. */
+  /** Opens the photo picker for the image types of [accept]. */
   private fun pickExistingFile(host: Attached, accept: String) {
     val types = acceptedMediaTypes(accept)
     try {
-      val visualMedia = visualMediaTypeFor(types)
-      if (visualMedia != null) {
-        host.visualMedia.launch(PickVisualMediaRequest(visualMedia))
-      } else {
-        host.document.launch(types.toTypedArray())
-      }
+      host.visualMedia.launch(PickVisualMediaRequest(visualMediaTypeFor(types)))
     } catch (_: ActivityNotFoundException) {
-      finish(MediaCaptureFailures.unavailable("This device has no file picker."))
+      finish(MediaCaptureFailures.unavailable("This device has no photo picker."))
     }
   }
 
-  private fun visualMediaTypeFor(types: List<String>): PickVisualMedia.VisualMediaType? {
-    return when {
-      !types.all { it.startsWith("image/") } -> null
-      types.size == 1 && '*' !in types.single() -> PickVisualMedia.SingleMimeType(types.single())
-      else -> PickVisualMedia.ImageOnly
+  private fun visualMediaTypeFor(types: List<String>): PickVisualMedia.VisualMediaType =
+    if (types.size == 1 && '*' !in types.single()) {
+      PickVisualMedia.SingleMimeType(types.single())
+    } else {
+      PickVisualMedia.ImageOnly
     }
-  }
 
   private fun onPicked(uri: Uri?) {
     val request = pending ?: return
