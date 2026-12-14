@@ -25,8 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,10 +42,8 @@ import org.openforis.collectone.web.resources.wizard_step_sharing
 import org.openforis.collectone.web.ui.common.ValidationErrorBanner
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
-import org.openforis.collectone.web.ui.surveyeditor.care.CareCardPosition
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingContent
 import org.openforis.collectone.web.ui.text.resolve
-import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 
 // ---------------------------------------------------------------------------------------------
@@ -57,10 +53,8 @@ import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 @Composable
 internal fun SharingStepContent(
   uiState: CreateSurveyWizardUiState,
-  actions: CreateSurveyWizardActions,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  careCardPosition: CareCardPosition,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(
@@ -80,14 +74,6 @@ internal fun SharingStepContent(
   }
 
   DraftModeNoticeBanner()
-
-  // CARE Principles & FAO Indigenous / Community Data Sovereignty Card
-  WizardCareCard(
-    uiState = uiState,
-    actions = actions,
-    editorUiState = editorUiState,
-    position = careCardPosition,
-  )
 
   // Standard Collect One SharingContent (without PaneScaffold's nested verticalScroll)
   SharingContent(

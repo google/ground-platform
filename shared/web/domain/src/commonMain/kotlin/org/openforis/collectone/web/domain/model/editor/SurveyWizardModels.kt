@@ -15,7 +15,6 @@ package org.openforis.collectone.web.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
@@ -229,53 +228,12 @@ object SurveyWizardRules {
   const val EUDR_PURPOSE_ID = "eudr_due_diligence"
 
   /**
-   * Returns true when CARE / Indigenous data sovereignty defaults should be pre-selected: either
-   * the organization is an [OrganizationType.IPLC_ORGANIZATION] or the survey's active purpose/form
-   * concepts include `iplc.*` concepts.
-   */
-  fun usesIplcCareDefaults(
-    organizationType: OrganizationType?,
-    conceptIds: Set<String>,
-  ): Boolean = careDefaultsReason(organizationType, conceptIds) != null
-
-  /**
-   * Why CARE / Indigenous data sovereignty defaults should be pre-selected, or `null` when they
-   * shouldn't: the organization's type takes precedence over the survey's `iplc.*` concepts.
-   */
-  fun careDefaultsReason(
-    organizationType: OrganizationType?,
-    conceptIds: Set<String>,
-  ): CareDefaultsReason? {
-    if (organizationType == OrganizationType.IPLC_ORGANIZATION) {
-      return CareDefaultsReason.IplcOrganization
-    }
-    val iplcConceptIds = conceptIds.filter { it.startsWith(IPLC_CONCEPT_PREFIX) }.sorted()
-    return if (iplcConceptIds.isEmpty()) null else CareDefaultsReason.IplcConcepts(iplcConceptIds)
-  }
-
-  /**
-   * ID prefix of the dictionary concepts that describe Indigenous Peoples and local communities.
-   */
-  private const val IPLC_CONCEPT_PREFIX = "iplc."
-
-  /**
    * Default collector consent statement populated when enabling general collector consent in the
-   * wizard without CARE sovereignty defaults.
+   * wizard.
    */
   const val DEFAULT_COLLECTOR_CONSENT_TEXT: String =
     "I consent to share the field observations and geospatial data collected in this survey with " +
       "the organizing institution under its data governance policy."
-
-  /**
-   * Default Free, Prior and Informed Consent (FPIC) & CARE data sovereignty notice populated when
-   * applying CARE defaults in the wizard.
-   */
-  const val DEFAULT_FPIC_CONSENT_TEXT: String =
-    "Free, Prior and Informed Consent (FPIC): In accordance with the CARE Principles for " +
-      "Indigenous Data Governance and FAO guidelines on Indigenous Peoples and local " +
-      "communities' data sovereignty, data collected in this survey remains under community " +
-      "authority and control. Participation is voluntary, and contributors may review, " +
-      "restrict, or withdraw consent at any time."
 
   /** The chosen [starterTemplateId] keyed by the selected purpose in [purposeIds], if any. */
   fun starterTemplateIds(
@@ -368,21 +326,3 @@ object SurveyWizardRules {
   fun collectorConsentNotice(required: Boolean, current: String): String =
     if (required && current.isBlank()) DEFAULT_COLLECTOR_CONSENT_TEXT else current
 }
-
-/** Why the wizard applied CARE data sovereignty defaults on its own. */
-sealed interface CareDefaultsReason {
-  /** The survey's organization is an Indigenous Peoples or local community (IPLC) organization. */
-  data object IplcOrganization : CareDefaultsReason
-
-  /** The survey links Indigenous and community concepts ([conceptIds], sorted). */
-  data class IplcConcepts(val conceptIds: List<String>) : CareDefaultsReason
-}
-
-/** Live CARE readiness of the survey being created, displayed in Step 6 of the wizard. */
-data class WizardCareReadiness(
-  /** Whether the survey selects a purpose (a Purpose Pack or "Other"). */
-  val hasSelectedPurposes: Boolean = false,
-  /** Number of questions linked to a dictionary concept. */
-  val linkedConceptCount: Int = 0,
-  val careSovereigntyApplied: Boolean = false,
-)

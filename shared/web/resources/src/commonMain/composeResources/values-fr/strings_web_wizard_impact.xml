@@ -199,65 +199,11 @@
   <string name="wizard_draft_mode_body">Cliquer sur Créer l’enquête ouvre l’enquête sur la carte principale en mode Brouillon : vous pouvez ainsi examiner votre zone d’étude et vos couches, ou ouvrir l’éditeur d’enquête, avant que les collecteurs de données ne la voient. Lorsque vous êtes prêt à la mettre en ligne, ouvrez l’éditeur d’enquête, cliquez sur le badge d’état Brouillon à côté du nom de l’enquête, puis sélectionnez Publier l’enquête.</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">L’accès restreint, la visibilité entre pairs « Uniquement leurs propres soumissions » et les conditions de consentement préalable, libre et éclairé (CPLE) de la FAO pour les collecteurs sont actifs afin de protéger les données communautaires et foncières.</string>
-  <string name="wizard_care_not_applied_body">Vous travaillez avec des peuples autochtones, des communautés locales ou des données foncières sensibles ? Appliquez les paramètres par défaut de souveraineté CARE et CPLE de la FAO (accès restreint + les collecteurs ne voient que leurs propres soumissions + conditions de consentement CPLE).</string>
-  <string name="wizard_care_defaults_applied">✓ Paramètres CARE par défaut appliqués</string>
-  <string name="wizard_care_apply_defaults">Appliquer les paramètres CARE par défaut</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">Bénéfice collectif</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">Autorité de contrôle</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">Responsabilité</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">Éthique et protection des agrégats</string>
-  <string name="wizard_care_fpic">Consentement préalable, libre et éclairé</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE et politique de la FAO sur les données autochtones</string>
-  <string name="wizard_care_standard_care_fao_vggt">CARE et gouvernance foncière VGGT de la FAO</string>
-  <string name="wizard_care_standard_care_principles">Principes CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">Lignes directrices opérationnelles CPLE de la FAO</string>
-  <string name="wizard_care_criterion_met">Respecté</string>
-  <string name="wizard_care_criterion_not_met">Non respecté</string>
-  <string name="wizard_care_effect_collective_benefit_on">Les questions liées à des champs standard permettent aux données de cette enquête d’alimenter des indicateurs communautaires et d’impact partagés, ainsi que des exportations en un clic.</string>
-  <string name="wizard_care_effect_collective_benefit_off">Aucune question n’est liée à des champs standard : les données de cette enquête n’alimenteront donc pas les indicateurs communautaires ou d’impact partagés. Choisissez un objectif, ou liez des questions à des champs standard à l’étape Formulaires.</string>
-  <string name="wizard_care_effect_authority_on">Seules les personnes que vous invitez peuvent ouvrir cette enquête et collecter des données : les gardiens communautaires contrôlent ainsi qui voit ses enregistrements.</string>
-  <string name="wizard_care_effect_authority_off">Des personnes que vous n’avez pas invitées peuvent ouvrir cette enquête et ses enregistrements. Pour la restreindre, réglez Qui peut collecter des données sur Personnes invitées ci-dessous.</string>
-  <string name="wizard_care_effect_responsibility_on">Les collecteurs de données ne voient sur la carte que leurs propres soumissions. Les organisateurs de l’enquête les voient toutes.</string>
-  <string name="wizard_care_effect_responsibility_off">Les collecteurs de données peuvent voir les soumissions de tout le monde sur la carte, y compris les enregistrements fonciers et de ressources d’autres ménages. Pour limiter cela, réglez Qui peut voir les données sur Contributeurs et organisateurs ci-dessous.</string>
-  <string name="wizard_care_effect_ethics_on">Les synthèses publiques d’impact n’affichent que des totaux soumis à des seuils, jamais d’enregistrements fonciers ou de ménages individuels.</string>
-  <string name="wizard_care_effect_fpic_on">Les collecteurs de données doivent lire et accepter vos conditions de consentement avant de pouvoir collecter des données.</string>
-  <string name="wizard_care_effect_fpic_off">Les collecteurs de données peuvent commencer la collecte sans accepter de conditions de consentement. Pour exiger le consentement, activez Consentement des collecteurs de données et conditions de gouvernance ci-dessous.</string>
-  <string name="wizard_care_summary_title">CARE et CPLE</string>
-  <string name="wizard_care_summary_count">%1$d sur %2$d respectés</string>
-  <string name="wizard_care_show_details">Afficher les détails</string>
-  <string name="wizard_care_hide_details">Masquer les détails</string>
-  <string name="wizard_care_state_expanded">Détails affichés</string>
-  <string name="wizard_care_state_collapsed">Détails masqués</string>
-  <string name="wizard_care_sticky_chip">CARE et CPLE · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE et CPLE : %1$d critères respectés sur %2$d. Accéder aux détails CARE.</string>
-  <string name="wizard_care_learn_more">Que sont CARE et le CPLE ?</string>
-  <string name="wizard_care_auto_reason_organization">Appliqués automatiquement, car %1$s est enregistrée comme organisation de peuples autochtones ou de communautés locales. Vous pouvez modifier ces paramètres ci-dessous.</string>
-  <string name="wizard_care_auto_reason_concepts">Appliqués automatiquement, car cette enquête collecte des données autochtones et communautaires : %1$s. Vous pouvez modifier ces paramètres ci-dessous.</string>
-  <string name="wizard_care_auto_reason_more">%1$s et %2$d autres</string>
-  <string name="wizard_care_explainer_title">CARE et CPLE dans Collect One</string>
-  <string name="wizard_care_explainer_intro">Les données sur les peuples autochtones et les communautés locales, leurs terres et leurs ressources peuvent avoir des conséquences sur les droits fonciers, les moyens de subsistance et la sécurité. Collect One prend en charge deux cadres largement utilisés qui aident les communautés à garder le contrôle de ces données.</string>
-  <string name="wizard_care_explainer_care_heading">Principes CARE pour la gouvernance des données autochtones</string>
-  <string name="wizard_care_explainer_care_body">Élaborés par la Global Indigenous Data Alliance pour compléter les principes de données FAIR, les principes CARE placent les personnes et la finalité au cœur de l’utilisation des données :</string>
-  <string name="wizard_care_explainer_care_c">Bénéfice collectif : les données doivent profiter aux communautés qu’elles décrivent.</string>
-  <string name="wizard_care_explainer_care_a">Autorité de contrôle : les communautés décident comment les données qui les concernent, ainsi que leurs terres et leurs ressources, sont collectées, consultées et utilisées.</string>
-  <string name="wizard_care_explainer_care_r">Responsabilité : les personnes qui travaillent avec les données rendent des comptes aux communautés et sont transparentes sur leur utilisation.</string>
-  <string name="wizard_care_explainer_care_e">Éthique : les droits et le bien-être des communautés passent en premier à chaque étape du cycle de vie des données.</string>
-  <string name="wizard_care_explainer_fpic_heading">Consentement préalable, libre et éclairé (CPLE)</string>
-  <string name="wizard_care_explainer_fpic_body">Le CPLE est le droit des peuples autochtones, reconnu par la Déclaration des Nations Unies sur les droits des peuples autochtones et appliqué dans les programmes de la FAO, de donner ou de refuser leur consentement aux activités qui les concernent. Le consentement doit être donné librement, sollicité avant le début des activités, fondé sur une information complète, et il peut être retiré à tout moment.</string>
-  <string name="wizard_care_explainer_defaults_heading">Ce que changent les paramètres CARE par défaut dans cette enquête</string>
-  <string name="wizard_care_explainer_defaults_restricted">Accès restreint : seules les personnes que vous invitez peuvent ouvrir l’enquête et ses données.</string>
-  <string name="wizard_care_explainer_defaults_own_only">Soumissions privées : les collecteurs de données ne voient sur la carte que leurs propres soumissions, pas celles de leurs pairs.</string>
-  <string name="wizard_care_explainer_defaults_consent">Conditions de consentement : les collecteurs de données doivent lire et accepter les conditions du CPLE avant de commencer la collecte.</string>
-  <string name="wizard_care_explainer_defaults_editable">Les synthèses publiques d’impact n’affichent jamais d’enregistrements individuels. Vous pouvez modifier chaque paramètre, ou les conditions de consentement, ci-dessous.</string>
-  <string name="wizard_care_explainer_auto_heading">Quand Collect One les applique pour vous</string>
-  <string name="wizard_care_explainer_auto_body">Les paramètres CARE par défaut sont appliqués automatiquement lorsque l’enquête appartient à une organisation de peuples autochtones ou de communautés locales, ou lorsque ses questions sont liées à des champs standard autochtones et communautaires (comme le nom de la communauté ou le type de régime foncier), par exemple via l’objectif Cartographie des terres et ressources communautaires.</string>
-  <string name="wizard_care_explainer_close">J’ai compris</string>
   <string name="wizard_consent_title">Consentement des collecteurs de données et conditions de gouvernance</string>
   <string name="wizard_consent_supporting">Exigez que les collecteurs de données lisent et acceptent des conditions personnalisées de consentement préalable, libre et éclairé (CPLE) ou propres au projet avant d’ouvrir l’enquête.</string>
   <string name="wizard_consent_terms_label">Conditions de consentement présentées aux collecteurs de données</string>

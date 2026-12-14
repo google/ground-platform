@@ -34,7 +34,6 @@ import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
@@ -78,8 +77,6 @@ class CreateSurveyWizardViewModel(
       draftEditing: SurveyDraftEditingRepository,
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
       resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
-      evaluateCareReadiness: EvaluateWizardCareReadinessUseCase =
-        EvaluateWizardCareReadinessUseCase(),
       configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase =
         ConfigureWizardSurveyDraftUseCase(),
       findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
@@ -98,7 +95,6 @@ class CreateSurveyWizardViewModel(
           libraryRepository = libraryRepository,
           draftEditing = draftEditing,
           resolveLibraryUseCase = resolveLibraryUseCase,
-          evaluateCareReadiness = evaluateCareReadiness,
         )
       val seeder =
         WizardDraftSeeder(
@@ -125,7 +121,7 @@ class CreateSurveyWizardViewModel(
         overview = WizardOverviewViewModel(wizardSession, dispatcher),
         purpose = WizardPurposeViewModel(wizardSession, seeder, dispatcher),
         mapFeatures = WizardMapFeaturesViewModel(wizardSession, seeder, dispatcher),
-        sharing = WizardSharingViewModel(wizardSession, evaluateCareReadiness, dispatcher),
+        sharing = WizardSharingViewModel(wizardSession, dispatcher),
         dispatcher = dispatcher,
       )
     }

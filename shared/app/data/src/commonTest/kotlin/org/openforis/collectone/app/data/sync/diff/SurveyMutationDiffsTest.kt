@@ -521,13 +521,13 @@ class SurveyMutationDiffsTest {
       SurveyAcl(
         survey_id = "s1",
         peer_data_visibility = PeerDataVisibility.ALL,
-        care_sovereignty_applied = true,
+        collector_consent_required = true,
       )
     val aclAfter =
       SurveyAcl(
         survey_id = "s1",
         peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED,
-        care_sovereignty_applied = false,
+        collector_consent_required = false,
       )
     val aclMutations = SurveyMutationDiffs.acl(aclBefore, aclAfter)
     assertEquals(

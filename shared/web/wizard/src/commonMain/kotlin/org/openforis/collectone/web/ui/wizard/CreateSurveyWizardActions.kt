@@ -155,19 +155,10 @@ interface WizardMapFeaturesActions {
   fun createDatasetForChoiceQuestion(questionIndex: Int, kind: DatasetKind)
 }
 
-/** Step 6: collector consent and CARE data sovereignty. */
+/** Step 6: collector consent. */
 interface WizardSharingActions {
   /** Requires collectors to accept a consent statement, starting from a default text. */
   fun updateCollectorConsentRequired(required: Boolean)
 
   fun updateCollectorConsentText(text: String)
-
-  /**
-   * Applies the CARE principles' defaults: restricted access, collectors see only their own
-   * submissions, and Free, Prior and Informed Consent (FPIC) is required.
-   */
-  fun applyCareSovereigntyDefaults()
-
-  /** Expands or collapses the CARE card's full analysis on Step 6. */
-  fun setCareCardExpanded(expanded: Boolean)
 }

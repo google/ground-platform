@@ -331,9 +331,8 @@ internal constructor(
   /**
    * Advances or jumps to [target], applying deferred side effects for any steps crossed: copying or
    * importing the Overview start source when leaving Step 1, seeding the primary map layer and
-   * Forms when reaching Step 4 (`MAP_FEATURES`) or beyond, selecting the primary Form's preview
-   * target on Step 5 (`FORM_QUESTIONS`), and applying IPLC/CARE sharing defaults on Step 6
-   * (`SHARING`).
+   * Forms when reaching Step 4 (`MAP_FEATURES`) or beyond, and selecting the primary Form's preview
+   * target on Step 5 (`FORM_QUESTIONS`).
    */
   private fun transitionToStep(target: CreateSurveyWizardStep) {
     val current = session.value.progress.step

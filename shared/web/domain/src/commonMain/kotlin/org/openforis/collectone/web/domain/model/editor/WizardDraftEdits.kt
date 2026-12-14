@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -46,20 +45,11 @@ object WizardDraftEdits {
   const val NO_SURVEY_AREA_LOCATION = "No survey area yet"
 
   /**
-   * The sharing an organization's surveys start with: IPLC organizations default to CARE data
-   * sovereignty (restricted access, collectors see only their own submissions), others share with
-   * the whole organization.
+   * The sharing an organization's surveys start with: shared with the whole organization and
+   * collectors seeing all peer submissions.
    */
-  fun organizationSharing(
-    sharing: SharingSettings,
-    organizationType: OrganizationType?,
-  ): SharingSettings {
-    val usesCare = SurveyWizardRules.usesIplcCareDefaults(organizationType, emptySet())
-    return sharing.copy(
-      policy = if (usesCare) SharingPolicy.RESTRICTED else SharingPolicy.ORGANIZATION,
-      peerDataVisibility = if (usesCare) PeerDataVisibility.OWN_ONLY else PeerDataVisibility.ALL,
-    )
-  }
+  fun organizationSharing(sharing: SharingSettings): SharingSettings =
+    sharing.copy(policy = SharingPolicy.ORGANIZATION, peerDataVisibility = PeerDataVisibility.ALL)
 
   /**
    * The draft a fresh wizard session stores for [created]: a blank title and description (so Step 1
@@ -80,7 +70,7 @@ object WizardDraftEdits {
         ),
       sharing =
         if (organization != null) {
-          organizationSharing(created.sharing, organization.organizationType)
+          organizationSharing(created.sharing)
         } else {
           created.sharing
         },
@@ -199,18 +189,6 @@ object WizardDraftEdits {
    */
   fun followsOrganizationArea(area: SurveyArea?, organization: Organization?): Boolean =
     area == null || area == organization?.defaultSurveyArea()
-
-  /**
-   * [sharing] with the CARE data sovereignty defaults: restricted access, collectors seeing only
-   * their own data, and required consent with notice [consentNotice].
-   */
-  fun careSovereigntySharing(sharing: SharingSettings, consentNotice: String): SharingSettings =
-    sharing.copy(
-      policy = SharingPolicy.RESTRICTED,
-      peerDataVisibility = PeerDataVisibility.OWN_ONLY,
-      collectorConsentRequired = true,
-      collectorConsentText = consentNotice,
-    )
 
   /** [sharing] with collector consent [required] or not, and [notice] as the consent notice. */
   fun withCollectorConsent(

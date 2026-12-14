@@ -195,65 +195,11 @@
   <string name="wizard_draft_mode_body">ການກົດ ສ້າງແບບສຳຫຼວດ ຈະເປີດແບບສຳຫຼວດໃນແຜນທີ່ຫຼັກໃນໂໝດສະບັບຮ່າງ ເພື່ອໃຫ້ທ່ານກວດເບິ່ງພື້ນທີ່ສຶກສາ ແລະ ຊັ້ນຕ່າງໆ ຫຼື ເປີດຕົວແກ້ໄຂແບບສຳຫຼວດ ກ່ອນທີ່ຜູ້ເກັບຂໍ້ມູນຈະເຫັນ. ເມື່ອພ້ອມເປີດໃຊ້ງານ ໃຫ້ເປີດຕົວແກ້ໄຂແບບສຳຫຼວດ, ກົດປ້າຍສະຖານະ ສະບັບຮ່າງ ຂ້າງຊື່ແບບສຳຫຼວດ ແລ້ວເລືອກ ເຜີຍແຜ່ແບບສຳຫຼວດ.</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">ການເຂົ້າເຖິງແບບຈຳກັດ, ການເບິ່ງເຫັນລະຫວ່າງຜູ້ເກັບຂໍ້ມູນແບບ 'ສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງ' ແລະ ເງື່ອນໄຂການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ (FPIC) ຂອງ FAO ສຳລັບຜູ້ເກັບຂໍ້ມູນ ກຳລັງມີຜົນ ເພື່ອປົກປ້ອງຂໍ້ມູນຊຸມຊົນ ແລະ ການຖືຄອງທີ່ດິນ.</string>
-  <string name="wizard_care_not_applied_body">ເຮັດວຽກກັບຊົນເຜົ່າພື້ນເມືອງ, ຊຸມຊົນທ້ອງຖິ່ນ ຫຼື ຂໍ້ມູນການຖືຄອງທີ່ດິນທີ່ລະອຽດອ່ອນບໍ? ນຳໃຊ້ຄ່າເລີ່ມຕົ້ນດ້ານອະທິປະໄຕ CARE ແລະ FAO FPIC (ການເຂົ້າເຖິງແບບຈຳກັດ + ຜູ້ເກັບຂໍ້ມູນເຫັນສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງ + ເງື່ອນໄຂການຍິນຍອມ FPIC).</string>
-  <string name="wizard_care_defaults_applied">✓ ນຳໃຊ້ຄ່າເລີ່ມຕົ້ນ CARE ແລ້ວ</string>
-  <string name="wizard_care_apply_defaults">ນຳໃຊ້ຄ່າເລີ່ມຕົ້ນ CARE</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">ຜົນປະໂຫຍດລວມໝູ່</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">ອຳນາດໃນການຄວບຄຸມ</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">ຄວາມຮັບຜິດຊອບ</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">ຈັນຍາບັນ ແລະ ການປົກປ້ອງຍອດລວມ</string>
-  <string name="wizard_care_fpic">ການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">ນະໂຍບາຍຂໍ້ມູນຊົນເຜົ່າພື້ນເມືອງຂອງ CARE ແລະ FAO</string>
-  <string name="wizard_care_standard_care_fao_vggt">ການກຳກັບດູແລການຖືຄອງທີ່ດິນ CARE ແລະ FAO VGGT</string>
-  <string name="wizard_care_standard_care_principles">ຫຼັກການ CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">ແນວທາງການປະຕິບັດ FPIC ຂອງ FAO</string>
-  <string name="wizard_care_criterion_met">ຜ່ານ</string>
-  <string name="wizard_care_criterion_not_met">ບໍ່ຜ່ານ</string>
-  <string name="wizard_care_effect_collective_benefit_on">ຄຳຖາມທີ່ເຊື່ອມໂຍງກັບຊ່ອງຂໍ້ມູນມາດຕະຖານ ເຮັດໃຫ້ຂໍ້ມູນຂອງແບບສຳຫຼວດນີ້ປະກອບສ່ວນໃນຕົວຊີ້ວັດດ້ານຊຸມຊົນ ແລະ ຜົນກະທົບຮ່ວມກັນ ພ້ອມທັງການສົ່ງອອກດ້ວຍການຄລິກດຽວ.</string>
-  <string name="wizard_care_effect_collective_benefit_off">ບໍ່ມີຄຳຖາມໃດເຊື່ອມໂຍງກັບຊ່ອງຂໍ້ມູນມາດຕະຖານ, ສະນັ້ນຂໍ້ມູນຂອງແບບສຳຫຼວດນີ້ຈະບໍ່ປະກອບສ່ວນໃນຕົວຊີ້ວັດດ້ານຊຸມຊົນ ຫຼື ຜົນກະທົບຮ່ວມກັນ. ເລືອກຈຸດປະສົງ ຫຼື ເຊື່ອມໂຍງຄຳຖາມກັບຊ່ອງຂໍ້ມູນມາດຕະຖານໃນຂັ້ນຕອນແບບຟອມ.</string>
-  <string name="wizard_care_effect_authority_on">ສະເພາະຄົນທີ່ທ່ານເຊີນເທົ່ານັ້ນທີ່ສາມາດເປີດແບບສຳຫຼວດນີ້ ແລະ ເກັບຂໍ້ມູນໄດ້, ສະນັ້ນຜູ້ດູແລຊຸມຊົນຈຶ່ງຄວບຄຸມໄດ້ວ່າໃຜເຫັນລາຍການຂໍ້ມູນ.</string>
-  <string name="wizard_care_effect_authority_off">ຄົນທີ່ທ່ານບໍ່ໄດ້ເຊີນສາມາດເປີດແບບສຳຫຼວດນີ້ ແລະ ລາຍການຂໍ້ມູນຂອງມັນໄດ້. ເພື່ອຈຳກັດ, ໃຫ້ຕັ້ງ ໃຜສາມາດເກັບຂໍ້ມູນ ເປັນ ຜູ້ທີ່ໄດ້ຮັບເຊີນ ຢູ່ລຸ່ມນີ້.</string>
-  <string name="wizard_care_effect_responsibility_on">ຜູ້ເກັບຂໍ້ມູນເຫັນສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງເທິງແຜນທີ່. ຜູ້ຈັດແບບສຳຫຼວດເຫັນທັງໝົດ.</string>
-  <string name="wizard_care_effect_responsibility_off">ຜູ້ເກັບຂໍ້ມູນສາມາດເຫັນການສົ່ງຂໍ້ມູນຂອງທຸກຄົນເທິງແຜນທີ່, ລວມທັງລາຍການການຖືຄອງທີ່ດິນ ແລະ ຊັບພະຍາກອນຂອງຄົວເຮືອນອື່ນ. ເພື່ອຈຳກັດ, ໃຫ້ຕັ້ງ ໃຜສາມາດເບິ່ງຂໍ້ມູນ ເປັນ ຜູ້ປະກອບສ່ວນ ແລະ ຜູ້ຈັດການ ຢູ່ລຸ່ມນີ້.</string>
-  <string name="wizard_care_effect_ethics_on">ບົດສະຫຼຸບຜົນກະທົບສາທາລະນະສະແດງສະເພາະຍອດລວມທີ່ຜ່ານເກນຂັ້ນຕ່ຳ, ບໍ່ເຄີຍສະແດງລາຍການການຖືຄອງທີ່ດິນ ຫຼື ຄົວເຮືອນສ່ວນບຸກຄົນ.</string>
-  <string name="wizard_care_effect_fpic_on">ຜູ້ເກັບຂໍ້ມູນຕ້ອງອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການຍິນຍອມຂອງທ່ານກ່ອນຈຶ່ງຈະເກັບຂໍ້ມູນໄດ້.</string>
-  <string name="wizard_care_effect_fpic_off">ຜູ້ເກັບຂໍ້ມູນສາມາດເລີ່ມເກັບຂໍ້ມູນໄດ້ໂດຍບໍ່ຕ້ອງຍອມຮັບເງື່ອນໄຂການຍິນຍອມໃດໆ. ເພື່ອກຳນົດໃຫ້ຕ້ອງຍິນຍອມ, ໃຫ້ເປີດ ເງື່ອນໄຂການຍິນຍອມ ແລະ ການກຳກັບດູແລສຳລັບຜູ້ເກັບຂໍ້ມູນ ຢູ່ລຸ່ມນີ້.</string>
-  <string name="wizard_care_summary_title">CARE ແລະ FPIC</string>
-  <string name="wizard_care_summary_count">ຜ່ານ %1$d ຈາກ %2$d</string>
-  <string name="wizard_care_show_details">ສະແດງລາຍລະອຽດ</string>
-  <string name="wizard_care_hide_details">ເຊື່ອງລາຍລະອຽດ</string>
-  <string name="wizard_care_state_expanded">ກຳລັງສະແດງລາຍລະອຽດ</string>
-  <string name="wizard_care_state_collapsed">ເຊື່ອງລາຍລະອຽດແລ້ວ</string>
-  <string name="wizard_care_sticky_chip">CARE ແລະ FPIC · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE ແລະ FPIC: ຜ່ານ %1$d ຈາກ %2$d ເງື່ອນໄຂ. ໄປທີ່ລາຍລະອຽດ CARE.</string>
-  <string name="wizard_care_learn_more">CARE ແລະ FPIC ແມ່ນຫຍັງ?</string>
-  <string name="wizard_care_auto_reason_organization">ນຳໃຊ້ໂດຍອັດຕະໂນມັດ ເພາະ %1$s ລົງທະບຽນເປັນອົງການຂອງຊົນເຜົ່າພື້ນເມືອງ ຫຼື ຊຸມຊົນທ້ອງຖິ່ນ. ທ່ານສາມາດປ່ຽນການຕັ້ງຄ່າເຫຼົ່ານີ້ໄດ້ຢູ່ລຸ່ມນີ້.</string>
-  <string name="wizard_care_auto_reason_concepts">ນຳໃຊ້ໂດຍອັດຕະໂນມັດ ເພາະແບບສຳຫຼວດນີ້ເກັບຂໍ້ມູນຊົນເຜົ່າພື້ນເມືອງ ແລະ ຊຸມຊົນ: %1$s. ທ່ານສາມາດປ່ຽນການຕັ້ງຄ່າເຫຼົ່ານີ້ໄດ້ຢູ່ລຸ່ມນີ້.</string>
-  <string name="wizard_care_auto_reason_more">%1$s ແລະ ອີກ %2$d ລາຍການ</string>
-  <string name="wizard_care_explainer_title">CARE ແລະ FPIC ໃນ Collect One</string>
-  <string name="wizard_care_explainer_intro">ຂໍ້ມູນກ່ຽວກັບຊົນເຜົ່າພື້ນເມືອງ ແລະ ຊຸມຊົນທ້ອງຖິ່ນ, ທີ່ດິນ ແລະ ຊັບພະຍາກອນຂອງເຂົາເຈົ້າ ອາດສົ່ງຜົນຕໍ່ສິດທິໃນທີ່ດິນ, ການດຳລົງຊີວິດ ແລະ ຄວາມປອດໄພ. Collect One ຮອງຮັບສອງກອບວຽກທີ່ນິຍົມໃຊ້ກັນຢ່າງກວ້າງຂວາງ ເຊິ່ງຊ່ວຍໃຫ້ຊຸມຊົນຮັກສາການຄວບຄຸມຂໍ້ມູນນັ້ນ.</string>
-  <string name="wizard_care_explainer_care_heading">ຫຼັກການ CARE ສຳລັບການກຳກັບດູແລຂໍ້ມູນຊົນເຜົ່າພື້ນເມືອງ</string>
-  <string name="wizard_care_explainer_care_body">ພັດທະນາໂດຍ Global Indigenous Data Alliance ເພື່ອເສີມຫຼັກການຂໍ້ມູນ FAIR, CARE ເອົາຄົນ ແລະ ຈຸດປະສົງເປັນໃຈກາງຂອງການນຳໃຊ້ຂໍ້ມູນ:</string>
-  <string name="wizard_care_explainer_care_c">ຜົນປະໂຫຍດລວມໝູ່: ຂໍ້ມູນຄວນເປັນປະໂຫຍດຕໍ່ຊຸມຊົນທີ່ມັນອະທິບາຍ.</string>
-  <string name="wizard_care_explainer_care_a">ອຳນາດໃນການຄວບຄຸມ: ຊຸມຊົນເປັນຜູ້ຕັດສິນວ່າຂໍ້ມູນກ່ຽວກັບເຂົາເຈົ້າ, ທີ່ດິນ ແລະ ຊັບພະຍາກອນຂອງເຂົາເຈົ້າ ຈະຖືກເກັບ, ເຂົ້າເຖິງ ແລະ ນຳໃຊ້ແນວໃດ.</string>
-  <string name="wizard_care_explainer_care_r">ຄວາມຮັບຜິດຊອບ: ຜູ້ທີ່ເຮັດວຽກກັບຂໍ້ມູນຕ້ອງຮັບຜິດຊອບຕໍ່ຊຸມຊົນ ແລະ ເປີດເຜີຍວ່າຂໍ້ມູນຖືກນຳໃຊ້ແນວໃດ.</string>
-  <string name="wizard_care_explainer_care_e">ຈັນຍາບັນ: ສິດທິ ແລະ ຄວາມເປັນຢູ່ທີ່ດີຂອງຊຸມຊົນມາກ່ອນໃນທຸກຂັ້ນຕອນຂອງວົງຈອນຊີວິດຂໍ້ມູນ.</string>
-  <string name="wizard_care_explainer_fpic_heading">ການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ (FPIC)</string>
-  <string name="wizard_care_explainer_fpic_body">FPIC ແມ່ນສິດທິຂອງຊົນເຜົ່າພື້ນເມືອງ ທີ່ໄດ້ຮັບການຮັບຮອງໃນຖະແຫຼງການຂອງສະຫະປະຊາຊາດວ່າດ້ວຍສິດທິຂອງຊົນເຜົ່າພື້ນເມືອງ ແລະ ນຳໃຊ້ໃນໂຄງການຂອງ FAO ໃນການໃຫ້ ຫຼື ບໍ່ໃຫ້ການຍິນຍອມຕໍ່ກິດຈະກຳທີ່ສົ່ງຜົນຕໍ່ເຂົາເຈົ້າ. ການຍິນຍອມຕ້ອງໃຫ້ໂດຍເສລີ, ຂໍກ່ອນກິດຈະກຳເລີ່ມ, ອີງໃສ່ຂໍ້ມູນທີ່ຄົບຖ້ວນ ແລະ ສາມາດຖອນຄືນໄດ້ທຸກເວລາ.</string>
-  <string name="wizard_care_explainer_defaults_heading">ຄ່າເລີ່ມຕົ້ນ CARE ປ່ຽນຫຍັງໃນແບບສຳຫຼວດນີ້</string>
-  <string name="wizard_care_explainer_defaults_restricted">ການເຂົ້າເຖິງແບບຈຳກັດ: ສະເພາະຄົນທີ່ທ່ານເຊີນເທົ່ານັ້ນທີ່ສາມາດເປີດແບບສຳຫຼວດ ແລະ ຂໍ້ມູນຂອງມັນ.</string>
-  <string name="wizard_care_explainer_defaults_own_only">ການສົ່ງຂໍ້ມູນແບບສ່ວນຕົວ: ຜູ້ເກັບຂໍ້ມູນເຫັນສະເພາະການສົ່ງຂໍ້ມູນຂອງຕົນເອງເທິງແຜນທີ່, ບໍ່ເຫັນຂອງຄົນອື່ນ.</string>
-  <string name="wizard_care_explainer_defaults_consent">ເງື່ອນໄຂການຍິນຍອມ: ຜູ້ເກັບຂໍ້ມູນຕ້ອງອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂ FPIC ກ່ອນເລີ່ມເກັບຂໍ້ມູນ.</string>
-  <string name="wizard_care_explainer_defaults_editable">ບົດສະຫຼຸບຜົນກະທົບສາທາລະນະບໍ່ເຄີຍສະແດງລາຍການຂໍ້ມູນສ່ວນບຸກຄົນ. ທ່ານສາມາດປ່ຽນແຕ່ລະການຕັ້ງຄ່າ ຫຼື ແກ້ໄຂເງື່ອນໄຂການຍິນຍອມໄດ້ຢູ່ລຸ່ມນີ້.</string>
-  <string name="wizard_care_explainer_auto_heading">ເມື່ອໃດທີ່ Collect One ນຳໃຊ້ໃຫ້ທ່ານ</string>
-  <string name="wizard_care_explainer_auto_body">ຄ່າເລີ່ມຕົ້ນ CARE ຈະຖືກນຳໃຊ້ໂດຍອັດຕະໂນມັດ ເມື່ອແບບສຳຫຼວດເປັນຂອງອົງການຊົນເຜົ່າພື້ນເມືອງ ຫຼື ຊຸມຊົນທ້ອງຖິ່ນ, ຫຼື ເມື່ອຄຳຖາມເຊື່ອມໂຍງກັບຊ່ອງຂໍ້ມູນມາດຕະຖານດ້ານຊົນເຜົ່າພື້ນເມືອງ ແລະ ຊຸມຊົນ (ເຊັ່ນ ຊື່ຊຸມຊົນ ຫຼື ປະເພດການຖືຄອງທີ່ດິນ), ຕົວຢ່າງຜ່ານຈຸດປະສົງການເຮັດແຜນທີ່ທີ່ດິນ ແລະ ຊັບພະຍາກອນຊຸມຊົນ.</string>
-  <string name="wizard_care_explainer_close">ເຂົ້າໃຈແລ້ວ</string>
   <string name="wizard_consent_title">ເງື່ອນໄຂການຍິນຍອມ ແລະ ການກຳກັບດູແລສຳລັບຜູ້ເກັບຂໍ້ມູນ</string>
   <string name="wizard_consent_supporting">ກຳນົດໃຫ້ຜູ້ເກັບຂໍ້ມູນອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການຍິນຍອມໂດຍເສລີ, ລ່ວງໜ້າ ແລະ ໄດ້ຮັບແຈ້ງຂໍ້ມູນ (FPIC) ແບບກຳນົດເອງ ຫຼື ເງື່ອນໄຂໂຄງການ ກ່ອນເປີດແບບສຳຫຼວດ.</string>
   <string name="wizard_consent_terms_label">ເງື່ອນໄຂການຍິນຍອມທີ່ສະແດງໃຫ້ຜູ້ເກັບຂໍ້ມູນ</string>

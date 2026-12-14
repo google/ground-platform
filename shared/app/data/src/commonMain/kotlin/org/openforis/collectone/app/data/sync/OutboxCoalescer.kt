@@ -251,10 +251,7 @@ object OutboxCoalescer {
         peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED ||
         default_role != Role.ROLE_UNSPECIFIED
     val hasConsentOrOwner =
-      collector_consent_required ||
-        collector_consent_text.isNotEmpty() ||
-        care_sovereignty_applied ||
-        owner_id.isNotEmpty()
+      collector_consent_required || collector_consent_text.isNotEmpty() || owner_id.isNotEmpty()
     return hasPolicy || hasConsentOrOwner
   }
 

@@ -22,7 +22,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.web.domain.model.editor.CareDefaultsReason
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
@@ -35,9 +34,6 @@ import org.openforis.collectone.web.resources.wizard_validation_other_purpose_re
 import org.openforis.collectone.web.resources.wizard_validation_purpose_required
 import org.openforis.collectone.web.resources.wizard_validation_survey_area_required
 import org.openforis.collectone.web.resources.wizard_validation_title_required
-
-/** Live CARE readiness of the survey being created, displayed in Step 6 of the wizard. */
-typealias WizardCareReadiness = org.openforis.collectone.web.domain.model.editor.WizardCareReadiness
 
 /**
  * Immutable UI state for the full-page 6-step Collect One Survey Creation Wizard
@@ -247,18 +243,10 @@ data class WizardFormQuestionsState(
     get() = showFormQuestionsValidationErrors && hasFormVariantIncompatibility
 }
 
-/** Step 6 (`Sharing`): collector consent and CARE readiness. */
+/** Step 6 (`Sharing`): collector consent. */
 data class WizardSharingState(
   val collectorConsentRequired: Boolean = false,
   val collectorConsentText: String = "",
-  val careReadiness: WizardCareReadiness = WizardCareReadiness(),
-  /**
-   * Why the wizard applied CARE defaults by itself, shown inline on Step 6 while they're still in
-   * effect; `null` when the organizer applied them, or they're no longer in effect.
-   */
-  val careDefaultsAutoReason: CareDefaultsReason? = null,
-  /** Whether Step 6's CARE card is expanded to show its full analysis. */
-  val isCareCardExpanded: Boolean = false,
 )
 
 /** One-off navigation outcomes emitted by `CreateSurveyWizardViewModel`. */

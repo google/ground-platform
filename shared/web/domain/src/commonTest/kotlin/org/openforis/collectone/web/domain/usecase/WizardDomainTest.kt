@@ -31,7 +31,6 @@ import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.FormAvailability
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -51,7 +50,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.app.domain.model.library.FormTemplate
 import org.openforis.collectone.app.domain.model.library.LocalizedText
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
@@ -95,23 +93,17 @@ class WizardDomainTest {
     val store = seededStore()
     val organizations = OrganizationRepositoryImpl(store).getOrganizations()
     val kenyaOrg = organizations.first { it.id == kfs }
-    val iplcOrg = kenyaOrg.copy(organizationType = OrganizationType.IPLC_ORGANIZATION)
-
     val defaultSharing = SharingSettings(ownerEmail = "maya@example.org")
-    val orgSharing = WizardDraftEdits.organizationSharing(defaultSharing, kenyaOrg.organizationType)
+    val orgSharing = WizardDraftEdits.organizationSharing(defaultSharing)
     assertEquals(SharingPolicy.ORGANIZATION, orgSharing.policy)
     assertEquals(PeerDataVisibility.ALL, orgSharing.peerDataVisibility)
 
-    val iplcSharing = WizardDraftEdits.organizationSharing(defaultSharing, iplcOrg.organizationType)
-    assertEquals(SharingPolicy.RESTRICTED, iplcSharing.policy)
-    assertEquals(PeerDataVisibility.OWN_ONLY, iplcSharing.peerDataVisibility)
-
     val baseDraft = SurveyEditorDraft.blank(surveyId = "s-1", title = "Placeholder")
-    val initializedWithOrg = WizardDraftEdits.initialDraft(baseDraft, iplcOrg)
+    val initializedWithOrg = WizardDraftEdits.initialDraft(baseDraft, kenyaOrg)
     assertEquals("", initializedWithOrg.details.title)
     assertEquals("", initializedWithOrg.details.description)
-    assertEquals(iplcOrg.id, initializedWithOrg.details.organizationId)
-    assertEquals(SharingPolicy.RESTRICTED, initializedWithOrg.sharing.policy)
+    assertEquals(kenyaOrg.id, initializedWithOrg.details.organizationId)
+    assertEquals(SharingPolicy.ORGANIZATION, initializedWithOrg.sharing.policy)
 
     val initializedNoOrg = WizardDraftEdits.initialDraft(baseDraft, null)
     assertNull(initializedNoOrg.details.organizationId)
@@ -558,67 +550,6 @@ class WizardDomainTest {
         mapOf("eudr_due_diligence" to "uk_frc"),
       )
     )
-    assertTrue(SurveyWizardRules.usesIplcCareDefaults(null, setOf("iplc.territory_name")))
-  }
-
-  @Test
-  fun evaluateWizardCareReadiness_summarizesPacksConceptsAndCareStatus() = runNow {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
-    val kenyaOrg = OrganizationRepositoryImpl(store).getOrganizations().first { it.id == kfs }
-    val evaluate = EvaluateWizardCareReadinessUseCase()
-
-    val blank = SurveyEditorDraft.blank(surveyId = "s-eval")
-    val questions =
-      listOf(
-        EditorQuestion(
-          key = "q1",
-          name = "commodity",
-          type = EditorQuestionType.SELECT_ONE,
-          label = "Commodity",
-          conceptLink = ConceptLink("eudr.commodity", 1),
-        ),
-        EditorQuestion("q2", "intro", EditorQuestionType.NOTE, "Note"),
-      )
-    val draft =
-      blank.copy(
-        details =
-          blank.details.copy(
-            purposeIds = listOf("eudr_due_diligence", SurveyWizardRules.OTHER_PURPOSE_ID),
-            otherPurpose = "Community watershed",
-            programIds = listOf("eudr"),
-          ),
-        sharing =
-          blank.sharing.copy(
-            policy = SharingPolicy.RESTRICTED,
-            peerDataVisibility = PeerDataVisibility.OWN_ONLY,
-            collectorConsentRequired = true,
-          ),
-        forms = listOf(SurveyEditorForm("f1", EditorForm("fid", "Form", questions))),
-        datasets =
-          listOf(
-            simpleLayer()
-              .copy(
-                properties =
-                  listOf(
-                    EntityProperty("area_ha", "Area", conceptLink = ConceptLink("core.area_ha", 1))
-                  )
-              )
-          ),
-      )
-
-    val readiness =
-      evaluate(
-        draft = draft,
-        library = library,
-        selectedOrganization = kenyaOrg,
-        isCareSovereigntyApplied = true,
-        isCollectorConsentRequired = true,
-      )
-    assertEquals(1, readiness.linkedConceptCount)
-    assertTrue(readiness.careSovereigntyApplied)
-    assertTrue(readiness.hasSelectedPurposes)
   }
 
   @Test

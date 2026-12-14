@@ -55,7 +55,6 @@ class WebDomainTextGuardrailTest {
   private val sentenceLiteralAllowlist: Set<String> =
     setOf(
       "SurveyWizardModels.kt: the organizing institution under its data governance policy.",
-      "SurveyWizardModels.kt: restrict, or withdraw consent at any time.",
       "WizardStarterContent.kt: What is the primary land cover?",
     )
 

@@ -36,16 +36,13 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.app.domain.error.DomainError
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.CareDefaultsReason
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
@@ -167,15 +164,6 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
     assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.progress.currentStep)
 
-    wizard.applyCareSovereigntyDefaults()
-    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
-    assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.survey.draft.sharing.policy)
-    assertEquals(
-      PeerDataVisibility.OWN_ONLY,
-      f.surveyEditor.uiState.value.survey.draft.sharing.peerDataVisibility,
-    )
-    assertTrue(wizard.uiState.value.sharing.collectorConsentRequired)
-
     wizard.updateCollectorConsentText("Custom consent notice")
     assertEquals("Custom consent notice", wizard.uiState.value.sharing.collectorConsentText)
     wizard.updateCollectorConsentRequired(false)
@@ -217,15 +205,13 @@ class CreateSurveyWizardViewModelUnitTest {
   @Test
   fun unfinishedDraftAndQuotaAndCancel_areHandledCleanly() {
     val store = seededStore()
-    runDirect {
-      OrganizationRepositoryImpl(store).updateOrganization(kfs) {
-        it.copy(organizationType = OrganizationType.IPLC_ORGANIZATION)
-      }
-    }
     val f = Fixture(store)
     val wizard = f.wizard
     wizard.startWizard(kfs)
-    assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.survey.draft.sharing.policy)
+    assertEquals(
+      SharingPolicy.ORGANIZATION,
+      f.surveyEditor.uiState.value.survey.draft.sharing.policy,
+    )
 
     wizard.updateTitle("Coop Survey")
     wizard.togglePurposePack("eudr_due_diligence")
@@ -328,94 +314,6 @@ class CreateSurveyWizardViewModelUnitTest {
     val opened = assertIs<CreateSurveyWizardEvent.OpenSurveyDashboard>(f.events.last())
     assertEquals(workingId, opened.surveyId)
     assertNull(wizard.uiState.value.progress.importErrorMessage)
-  }
-
-  @Test
-  fun careDefaults_forIplcOrganization_explainWhyTheyWereApplied() {
-    val store = seededStore()
-    runDirect {
-      OrganizationRepositoryImpl(store).updateOrganization(kfs) {
-        it.copy(organizationType = OrganizationType.IPLC_ORGANIZATION)
-      }
-    }
-    val f = Fixture(store)
-    val wizard = f.wizard
-    wizard.startWizard(kfs)
-    wizard.updateTitle("Community Survey")
-    wizard.togglePurposePack("eudr_due_diligence")
-    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
-
-    wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
-    assertEquals(
-      CareDefaultsReason.IplcOrganization,
-      wizard.uiState.value.sharing.careDefaultsAutoReason,
-    )
-    // Applied on the organizer's behalf, so the CARE card opens to show what changed.
-    assertTrue(wizard.uiState.value.sharing.isCareCardExpanded)
-
-    // Relaxing a default means CARE is no longer in effect, so there's nothing left to explain.
-    f.surveyEditor.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    assertFalse(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
-    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
-
-    // Applied by the organizer: no automatic reason.
-    wizard.applyCareSovereigntyDefaults()
-    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
-    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
-  }
-
-  @Test
-  fun careDefaults_forIplcConcepts_nameTheLinkedConcepts() {
-    val f = Fixture()
-    val wizard = f.wizard
-    wizard.startWizard(kfs)
-    wizard.updateTitle("Community Land Survey")
-    wizard.togglePurposePack("iplc_land_mapping")
-
-    wizard.selectStep(CreateSurveyWizardStep.SHARING)
-
-    val reason =
-      assertIs<CareDefaultsReason.IplcConcepts>(wizard.uiState.value.sharing.careDefaultsAutoReason)
-    assertTrue(reason.conceptIds.isNotEmpty())
-    assertTrue(reason.conceptIds.all { it.startsWith("iplc.") })
-    assertEquals(reason.conceptIds.sorted(), reason.conceptIds)
-  }
-
-  @Test
-  fun careDefaults_withoutIplcContext_areNotAppliedAutomatically() {
-    val f = Fixture()
-    val wizard = f.wizard
-    wizard.startWizard(kfs)
-    wizard.updateTitle("Coffee Plots")
-    wizard.togglePurposePack("eudr_due_diligence")
-
-    wizard.selectStep(CreateSurveyWizardStep.SHARING)
-
-    assertFalse(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
-    assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
-    assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
-  }
-
-  @Test
-  fun careCard_expandedOrCollapsedByTheOrganizer_staysThatWayAcrossSteps() {
-    val f = Fixture()
-    val wizard = f.wizard
-    wizard.startWizard(kfs)
-    wizard.updateTitle("Coffee Plots")
-    wizard.togglePurposePack("eudr_due_diligence")
-    wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
-
-    wizard.setCareCardExpanded(true)
-    wizard.selectStep(CreateSurveyWizardStep.OVERVIEW)
-    wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertTrue(wizard.uiState.value.sharing.isCareCardExpanded)
-
-    // Applying CARE by hand doesn't change how the card is shown.
-    wizard.setCareCardExpanded(false)
-    wizard.applyCareSovereigntyDefaults()
-    assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
   }
 
   @Test

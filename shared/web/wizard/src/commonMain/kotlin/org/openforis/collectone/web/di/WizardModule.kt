@@ -23,7 +23,6 @@ import org.openforis.collectone.web.data.repository.WizardDraftSeeder
 import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
@@ -49,7 +48,6 @@ val wizardModule: Module
         libraryRepository = get(),
         draftEditing = get(),
         resolveLibraryUseCase = get(),
-        evaluateCareReadiness = EvaluateWizardCareReadinessUseCase(),
       )
     }
     single {
@@ -83,12 +81,7 @@ val wizardModule: Module
     viewModel { WizardOverviewViewModel(wizardSession = get()) }
     viewModel { WizardPurposeViewModel(wizardSession = get(), seeder = get()) }
     viewModel { WizardMapFeaturesViewModel(wizardSession = get(), seeder = get()) }
-    viewModel {
-      WizardSharingViewModel(
-        wizardSession = get(),
-        evaluateCareReadiness = EvaluateWizardCareReadinessUseCase(),
-      )
-    }
+    viewModel { WizardSharingViewModel(wizardSession = get()) }
     viewModel {
       CreateSurveyWizardViewModel(
         session = get(),

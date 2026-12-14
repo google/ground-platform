@@ -195,65 +195,11 @@
   <string name="wizard_draft_mode_body">ការចុច បង្កើតការស្ទង់មតិ នឹងបើកការស្ទង់មតិនៅលើផែនទីមេក្នុងរបៀបសេចក្តីព្រាង ដើម្បីឱ្យអ្នកអាចពិនិត្យតំបន់សិក្សា និងស្រទាប់ ឬបើកកម្មវិធីកែការស្ទង់មតិ មុនពេលអ្នកប្រមូលទិន្នន័យមើលឃើញវា។ នៅពេលអ្នករួចរាល់ដើម្បីដាក់ឱ្យដំណើរការ សូមបើកកម្មវិធីកែការស្ទង់មតិ ចុចស្លាកស្ថានភាព សេចក្តីព្រាង នៅជាប់ឈ្មោះការស្ទង់មតិ ហើយជ្រើសរើស បោះពុម្ពផ្សាយការស្ទង់មតិ។</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">សិទ្ធិចូលប្រើដែលមានការកំណត់ ភាពមើលឃើញរវាងអ្នកប្រមូល “តែការដាក់ស្នើរបស់ខ្លួនប៉ុណ្ណោះ” និងលក្ខខណ្ឌអ្នកប្រមូលស្តីពីការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់ (FPIC) របស់ FAO កំពុងសកម្ម ដើម្បីការពារទិន្នន័យសហគមន៍ និងកម្មសិទ្ធិដីធ្លី។</string>
-  <string name="wizard_care_not_applied_body">កំពុងធ្វើការជាមួយជនជាតិដើមភាគតិច សហគមន៍មូលដ្ឋាន ឬទិន្នន័យកម្មសិទ្ធិដីធ្លីដែលរសើបមែនទេ? សូមអនុវត្តលំនាំដើមអធិបតេយ្យភាព CARE និង FAO FPIC (សិទ្ធិចូលប្រើដែលមានការកំណត់ + អ្នកប្រមូលមើលឃើញតែការដាក់ស្នើរបស់ខ្លួន + លក្ខខណ្ឌយល់ព្រម FPIC)។</string>
-  <string name="wizard_care_defaults_applied">✓ បានអនុវត្តលំនាំដើម CARE</string>
-  <string name="wizard_care_apply_defaults">អនុវត្តលំនាំដើម CARE</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">អត្ថប្រយោជន៍រួម</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">សិទ្ធិអំណាចក្នុងការគ្រប់គ្រង</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">ការទទួលខុសត្រូវ</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">ក្រមសីលធម៌ និងការការពារការបូកសរុប</string>
-  <string name="wizard_care_fpic">ការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">គោលនយោបាយទិន្នន័យជនជាតិដើមភាគតិច CARE និង FAO</string>
-  <string name="wizard_care_standard_care_fao_vggt">អភិបាលកិច្ចកម្មសិទ្ធិដីធ្លី CARE និង FAO VGGT</string>
-  <string name="wizard_care_standard_care_principles">គោលការណ៍ CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">គោលការណ៍ណែនាំប្រតិបត្តិការ FAO FPIC</string>
-  <string name="wizard_care_criterion_met">បំពេញ</string>
-  <string name="wizard_care_criterion_not_met">មិនទាន់បំពេញ</string>
-  <string name="wizard_care_effect_collective_benefit_on">សំណួរដែលភ្ជាប់ទៅនឹងវាលស្តង់ដារ អនុញ្ញាតឱ្យទិន្នន័យនៃការស្ទង់មតិនេះចូលរួមក្នុងសូចនាករសហគមន៍ និងផលប៉ះពាល់រួម ព្រមទាំងការនាំចេញដោយចុចតែម្តង។</string>
-  <string name="wizard_care_effect_collective_benefit_off">គ្មានសំណួរណាភ្ជាប់ទៅនឹងវាលស្តង់ដារទេ ដូច្នេះទិន្នន័យនៃការស្ទង់មតិនេះនឹងមិនចូលរួមក្នុងសូចនាករសហគមន៍ ឬផលប៉ះពាល់រួមទេ។ សូមជ្រើសរើសគោលបំណង ឬភ្ជាប់សំណួរទៅនឹងវាលស្តង់ដារនៅជំហានសំណុំបែបបទ។</string>
-  <string name="wizard_care_effect_authority_on">មានតែមនុស្សដែលអ្នកអញ្ជើញប៉ុណ្ណោះដែលអាចបើកការស្ទង់មតិនេះ និងប្រមូលទិន្នន័យ ដូច្នេះអ្នកថែរក្សាសហគមន៍គ្រប់គ្រងថាអ្នកណាមើលឃើញកំណត់ត្រា។</string>
-  <string name="wizard_care_effect_authority_off">មនុស្សដែលអ្នកមិនបានអញ្ជើញ អាចបើកការស្ទង់មតិនេះ និងកំណត់ត្រារបស់វាបាន។ ដើម្បីកំណត់ សូមកំណត់ អ្នកដែលអាចប្រមូលទិន្នន័យ ជា អ្នកដែលបានអញ្ជើញ ខាងក្រោម។</string>
-  <string name="wizard_care_effect_responsibility_on">អ្នកប្រមូលទិន្នន័យមើលឃើញតែការដាក់ស្នើរបស់ខ្លួននៅលើផែនទី។ អ្នករៀបចំការស្ទង់មតិមើលឃើញទាំងអស់។</string>
-  <string name="wizard_care_effect_responsibility_off">អ្នកប្រមូលទិន្នន័យអាចមើលឃើញការដាក់ស្នើរបស់អ្នកគ្រប់គ្នានៅលើផែនទី រួមទាំងកំណត់ត្រាកម្មសិទ្ធិដីធ្លី និងធនធានរបស់គ្រួសារផ្សេងទៀត។ ដើម្បីកំណត់ សូមកំណត់ អ្នកដែលអាចមើលទិន្នន័យ ជា អ្នករួមចំណែក និងអ្នករៀបចំ ខាងក្រោម។</string>
-  <string name="wizard_care_effect_ethics_on">សេចក្តីសង្ខេបផលប៉ះពាល់សាធារណៈបង្ហាញតែចំនួនសរុបដែលលើសកម្រិតអប្បបរមា មិនដែលបង្ហាញកំណត់ត្រាកម្មសិទ្ធិដីធ្លី ឬគ្រួសារនីមួយៗទេ។</string>
-  <string name="wizard_care_effect_fpic_on">អ្នកប្រមូលទិន្នន័យត្រូវអាន និងទទួលយកលក្ខខណ្ឌយល់ព្រមរបស់អ្នក មុនពេលអាចប្រមូលទិន្នន័យបាន។</string>
-  <string name="wizard_care_effect_fpic_off">អ្នកប្រមូលទិន្នន័យអាចចាប់ផ្តើមប្រមូលដោយមិនចាំបាច់ទទួលយកលក្ខខណ្ឌយល់ព្រមណាមួយ។ ដើម្បីតម្រូវឱ្យមានការយល់ព្រម សូមបើក លក្ខខណ្ឌយល់ព្រម និងអភិបាលកិច្ចសម្រាប់អ្នកប្រមូលទិន្នន័យ ខាងក្រោម។</string>
-  <string name="wizard_care_summary_title">CARE និង FPIC</string>
-  <string name="wizard_care_summary_count">បំពេញ %1$d ក្នុងចំណោម %2$d</string>
-  <string name="wizard_care_show_details">បង្ហាញព័ត៌មានលម្អិត</string>
-  <string name="wizard_care_hide_details">លាក់ព័ត៌មានលម្អិត</string>
-  <string name="wizard_care_state_expanded">កំពុងបង្ហាញព័ត៌មានលម្អិត</string>
-  <string name="wizard_care_state_collapsed">បានលាក់ព័ត៌មានលម្អិត</string>
-  <string name="wizard_care_sticky_chip">CARE និង FPIC · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE និង FPIC៖ បំពេញលក្ខខណ្ឌ %1$d ក្នុងចំណោម %2$d។ ទៅកាន់ព័ត៌មានលម្អិត CARE។</string>
-  <string name="wizard_care_learn_more">តើ CARE និង FPIC ជាអ្វី?</string>
-  <string name="wizard_care_auto_reason_organization">បានអនុវត្តដោយស្វ័យប្រវត្តិ ព្រោះ %1$s ត្រូវបានចុះឈ្មោះជាអង្គការជនជាតិដើមភាគតិច ឬសហគមន៍មូលដ្ឋាន។ អ្នកអាចផ្លាស់ប្តូរការកំណត់ទាំងនេះខាងក្រោម។</string>
-  <string name="wizard_care_auto_reason_concepts">បានអនុវត្តដោយស្វ័យប្រវត្តិ ព្រោះការស្ទង់មតិនេះប្រមូលទិន្នន័យជនជាតិដើមភាគតិច និងសហគមន៍៖ %1$s។ អ្នកអាចផ្លាស់ប្តូរការកំណត់ទាំងនេះខាងក្រោម។</string>
-  <string name="wizard_care_auto_reason_more">%1$s និង %2$d ទៀត</string>
-  <string name="wizard_care_explainer_title">CARE និង FPIC ក្នុង Collect One</string>
-  <string name="wizard_care_explainer_intro">ទិន្នន័យអំពីជនជាតិដើមភាគតិច និងសហគមន៍មូលដ្ឋាន ដីធ្លី និងធនធានរបស់ពួកគេ អាចប៉ះពាល់ដល់សិទ្ធិដីធ្លី ជីវភាព និងសុវត្ថិភាព។ Collect One គាំទ្រក្របខណ្ឌពីរដែលប្រើយ៉ាងទូលំទូលាយ ដែលជួយសហគមន៍រក្សាការគ្រប់គ្រងលើទិន្នន័យនោះ។</string>
-  <string name="wizard_care_explainer_care_heading">គោលការណ៍ CARE សម្រាប់អភិបាលកិច្ចទិន្នន័យជនជាតិដើមភាគតិច</string>
-  <string name="wizard_care_explainer_care_body">បង្កើតឡើងដោយ Global Indigenous Data Alliance ដើម្បីបំពេញបន្ថែមលើគោលការណ៍ទិន្នន័យ FAIR គោលការណ៍ CARE ដាក់មនុស្ស និងគោលបំណងជាចំណុចកណ្តាលនៃការប្រើប្រាស់ទិន្នន័យ៖</string>
-  <string name="wizard_care_explainer_care_c">អត្ថប្រយោជន៍រួម៖ ទិន្នន័យគួរផ្តល់អត្ថប្រយោជន៍ដល់សហគមន៍ដែលវាពិពណ៌នា។</string>
-  <string name="wizard_care_explainer_care_a">សិទ្ធិអំណាចក្នុងការគ្រប់គ្រង៖ សហគមន៍សម្រេចថាតើទិន្នន័យអំពីពួកគេ ដីធ្លី និងធនធានរបស់ពួកគេ ត្រូវបានប្រមូល ចូលប្រើ និងប្រើប្រាស់យ៉ាងដូចម្តេច។</string>
-  <string name="wizard_care_explainer_care_r">ការទទួលខុសត្រូវ៖ អ្នកដែលធ្វើការជាមួយទិន្នន័យ ត្រូវទទួលខុសត្រូវចំពោះសហគមន៍ និងបើកចំហអំពីរបៀបប្រើប្រាស់ទិន្នន័យ។</string>
-  <string name="wizard_care_explainer_care_e">ក្រមសីលធម៌៖ សិទ្ធិ និងសុខុមាលភាពរបស់សហគមន៍ត្រូវមកមុនគេ នៅគ្រប់ដំណាក់កាលនៃវដ្តជីវិតទិន្នន័យ។</string>
-  <string name="wizard_care_explainer_fpic_heading">ការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់ (FPIC)</string>
-  <string name="wizard_care_explainer_fpic_body">FPIC គឺជាសិទ្ធិរបស់ជនជាតិដើមភាគតិច ដែលត្រូវបានទទួលស្គាល់ក្នុងសេចក្តីប្រកាសរបស់អង្គការសហប្រជាជាតិស្តីពីសិទ្ធិជនជាតិដើមភាគតិច និងអនុវត្តក្នុងកម្មវិធីរបស់ FAO ក្នុងការផ្តល់ ឬបដិសេធការយល់ព្រមចំពោះសកម្មភាពដែលប៉ះពាល់ដល់ពួកគេ។ ការយល់ព្រមត្រូវផ្តល់ដោយសេរី ស្នើសុំមុនពេលសកម្មភាពចាប់ផ្តើម ផ្អែកលើព័ត៌មានពេញលេញ ហើយអាចដកវិញបានគ្រប់ពេល។</string>
-  <string name="wizard_care_explainer_defaults_heading">អ្វីដែលលំនាំដើម CARE ផ្លាស់ប្តូរក្នុងការស្ទង់មតិនេះ</string>
-  <string name="wizard_care_explainer_defaults_restricted">សិទ្ធិចូលប្រើដែលមានការកំណត់៖ មានតែមនុស្សដែលអ្នកអញ្ជើញប៉ុណ្ណោះដែលអាចបើកការស្ទង់មតិ និងទិន្នន័យរបស់វា។</string>
-  <string name="wizard_care_explainer_defaults_own_only">ការដាក់ស្នើឯកជន៖ អ្នកប្រមូលទិន្នន័យមើលឃើញតែការដាក់ស្នើរបស់ខ្លួននៅលើផែនទី មិនមែនរបស់អ្នកដទៃទេ។</string>
-  <string name="wizard_care_explainer_defaults_consent">លក្ខខណ្ឌយល់ព្រម៖ អ្នកប្រមូលទិន្នន័យត្រូវអាន និងទទួលយកលក្ខខណ្ឌ FPIC មុនពេលចាប់ផ្តើមប្រមូល។</string>
-  <string name="wizard_care_explainer_defaults_editable">សេចក្តីសង្ខេបផលប៉ះពាល់សាធារណៈមិនដែលបង្ហាញកំណត់ត្រានីមួយៗទេ។ អ្នកអាចផ្លាស់ប្តូរការកំណត់នីមួយៗ ឬកែលក្ខខណ្ឌយល់ព្រម ខាងក្រោម។</string>
-  <string name="wizard_care_explainer_auto_heading">ពេលណា Collect One អនុវត្តវាជំនួសអ្នក</string>
-  <string name="wizard_care_explainer_auto_body">លំនាំដើម CARE ត្រូវបានអនុវត្តដោយស្វ័យប្រវត្តិ នៅពេលការស្ទង់មតិជារបស់អង្គការជនជាតិដើមភាគតិច ឬសហគមន៍មូលដ្ឋាន ឬនៅពេលសំណួររបស់វាភ្ជាប់ទៅនឹងវាលស្តង់ដារជនជាតិដើមភាគតិច និងសហគមន៍ (ដូចជាឈ្មោះសហគមន៍ ឬប្រភេទកម្មសិទ្ធិដីធ្លី) ឧទាហរណ៍តាមរយៈគោលបំណងគូសផែនទីដីធ្លី និងធនធានសហគមន៍។</string>
-  <string name="wizard_care_explainer_close">យល់ហើយ</string>
   <string name="wizard_consent_title">លក្ខខណ្ឌយល់ព្រម និងអភិបាលកិច្ចសម្រាប់អ្នកប្រមូលទិន្នន័យ</string>
   <string name="wizard_consent_supporting">តម្រូវឱ្យអ្នកប្រមូលទិន្នន័យពិនិត្យ និងទទួលយកលក្ខខណ្ឌការយល់ព្រមដោយសេរី ជាមុន និងមានព័ត៌មានគ្រប់គ្រាន់ (FPIC) ឬលក្ខខណ្ឌគម្រោងផ្ទាល់ខ្លួន មុនពេលបើកការស្ទង់មតិ។</string>
   <string name="wizard_consent_terms_label">លក្ខខណ្ឌយល់ព្រមដែលបង្ហាញដល់អ្នកប្រមូលទិន្នន័យ</string>

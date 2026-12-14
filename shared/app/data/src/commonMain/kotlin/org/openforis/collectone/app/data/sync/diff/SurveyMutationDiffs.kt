@@ -270,9 +270,6 @@ internal object SurveyMutationDiffs {
     diffField(old.collector_consent_text, new.collector_consent_text, String::isEmpty) {
       copy(collector_consent_text = it)
     }
-    diffFlag(old.care_sovereignty_applied, new.care_sovereignty_applied) {
-      copy(care_sovereignty_applied = it)
-    }
     diffField(old.owner_id, new.owner_id, String::isEmpty) { copy(owner_id = it) }
     diffField(
       old.default_role,

@@ -150,9 +150,8 @@ discard it (`isPromptingUnsavedDraft`).
     polygon guardrail and optional plot field-validation review setup.
 5.  **Form questions** (`/form-questions`): Embedded Form editor with variant
     compatibility checks (mobile and web).
-6.  **Sharing** (`/sharing`): General access permissions, collector consent,
-    and CARE conformity analysis and automatic defaults. Finishing opens either the Web Dashboard or the full
-    **Survey editor**.
+6.  **Sharing** (`/sharing`): General access permissions and collector consent.
+    Finishing opens either the Web Dashboard or the full **Survey editor**.
 
 ## Organizations Pages (`/organizations`, `/organizations/<id>`)
 
@@ -440,10 +439,6 @@ lists:
     the Form editor's label suggestions (`FormLibraryContext.purposeConceptIds`).
 -   **Sharing** (`/sharing`, `sharing/SurveySharingPane.kt`,
     `sharing/SurveyAccessPermissions.kt`, `sharing/SurveyShareLinkCard.kt`):
-    -   **CARE conformity**: `CareConformityCard` (with a sticky
-        `CareStickyChip` that stays visible while scrolling) scores the survey's
-        sharing settings against CARE principles and offers one-click **Apply
-        CARE defaults**.
     -   **General access sliders**: `GeneralAccessPermissionSliders` provides
         Google Groups-style stepped sliders for **Who can view data** and **Who
         can collect data** across *Contributors & organizers*, *Invited people*,

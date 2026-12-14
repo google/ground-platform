@@ -23,9 +23,7 @@ import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
-import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
@@ -113,7 +111,6 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(SaveToMode.UPDATE, primaryForm.form.saveTo.mode)
     val formEditorState = state.surveyEditor.formEditor(primaryForm.key).editor.uiState.value
     assertEquals(FormPreviewTarget.WEB, formEditorState.previewTarget)
-    assertTrue(formUi.sharing.careReadiness.linkedConceptCount > 0)
   }
 
   @Test
@@ -424,36 +421,6 @@ class CreateSurveyWizardViewModelTest {
 
     wizard.nextStep() // FORM_QUESTIONS
     assertTrue("eudr_geojson" in enabledExportProfileIds(state))
-  }
-
-  @Test
-  fun careSovereigntyDefaults_applyForIplcOrganizationsOrTenureConcepts() {
-    assertTrue(
-      SurveyWizardRules.usesIplcCareDefaults(OrganizationType.IPLC_ORGANIZATION, emptySet())
-    )
-    assertTrue(
-      SurveyWizardRules.usesIplcCareDefaults(
-        OrganizationType.NGO,
-        setOf("iplc.customary_rights"),
-      )
-    )
-    assertFalse(SurveyWizardRules.usesIplcCareDefaults(OrganizationType.NGO, emptySet()))
-
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val wizard = state.createSurveyWizard
-    wizard.updateTitle("Community Forest Tenure Survey")
-    wizard.applyCareSovereigntyDefaults()
-
-    val sharing = state.surveyEditor.uiState.value.sharing
-    assertEquals(SharingPolicy.RESTRICTED, sharing.policy)
-    assertEquals(PeerDataVisibility.OWN_ONLY, sharing.peerDataVisibility)
-    assertTrue(wizard.uiState.value.sharing.collectorConsentRequired)
-    assertEquals(
-      SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT,
-      wizard.uiState.value.sharing.collectorConsentText,
-    )
-    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
   }
 
   @Test

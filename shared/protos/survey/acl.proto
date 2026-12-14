@@ -166,9 +166,9 @@ message SurveyAcl {
   // Custom informed consent notice displayed before collecting data.
   string collector_consent_text = 8;
 
-  // Whether CARE Principles for Indigenous Data Governance are applied to this
-  // survey.
-  bool care_sovereignty_applied = 9;
+  // CARE Principles for Indigenous Data Governance (held out of the MVP).
+  reserved 9;
+  reserved "care_sovereignty_applied";
 
   // Contributor user IDs whose submissions are automatically quarantined
   // from consensus and export dataset aggregations for QA/QC inspection.

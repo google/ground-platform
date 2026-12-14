@@ -68,7 +68,6 @@ class CreateSurveyWizardImportAndAreaTest {
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
     assertFalse(wizard.uiState.value.purpose.isPurposeInvalid)
     assertEquals(null, wizard.uiState.value.currentStepValidationMessage)
-    assertTrue(wizard.uiState.value.sharing.careReadiness.hasSelectedPurposes)
 
     wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)

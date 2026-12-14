@@ -17,13 +17,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Warning
@@ -37,13 +35,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -88,57 +82,18 @@ import org.openforis.collectone.web.ui.common.platformWebOrigin
 import org.openforis.collectone.web.ui.surveyeditor.SharingActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveySharingUiState
-import org.openforis.collectone.web.ui.surveyeditor.care.CareCardPosition
-import org.openforis.collectone.web.ui.surveyeditor.care.CareConformityCard
-import org.openforis.collectone.web.ui.surveyeditor.care.CareStickyChip
-import org.openforis.collectone.web.ui.surveyeditor.care.careConformity
-import org.openforis.collectone.web.ui.surveyeditor.care.withCareDefaults
 import org.openforis.collectone.web.ui.text.resolve
 
 @Composable
 internal fun SharingPane(uiState: SurveySharingUiState, actions: SharingActions) {
-  val scrollState = rememberScrollState()
-  val careCardPosition = remember { CareCardPosition() }
-  var isCareCardExpanded by rememberSaveable { mutableStateOf(false) }
-  val organization = uiState.organization(uiState.details.organizationId)
-  val careConformity =
-    remember(uiState.draft, organization) { careConformity(uiState.draft, organization) }
-  Box(
-    modifier =
-      Modifier.fillMaxSize().onGloballyPositioned {
-        careCardPosition.viewportTop = it.positionInRoot().y
-      }
+  PaneScaffold(
+    title = stringResource(Res.string.surveyeditor_nav_sharing),
+    subtitle = stringResource(Res.string.surveyeditor_sharing_subtitle),
   ) {
-    PaneScaffold(
-      title = stringResource(Res.string.surveyeditor_nav_sharing),
-      subtitle = stringResource(Res.string.surveyeditor_sharing_subtitle),
-      scrollState = scrollState,
-    ) {
-      CareConformityCard(
-        conformity = careConformity,
-        expanded = isCareCardExpanded,
-        onExpandedChange = { isCareCardExpanded = it },
-        onApplyDefaults =
-          if (uiState.isReadOnly) null
-          else {
-            { actions.updateSharing { it.withCareDefaults() } }
-          },
-        modifier = Modifier.widthIn(max = 760.dp),
-        position = careCardPosition,
-      )
-      SharingContent(
-        uiState = uiState,
-        actions = actions,
-        modifier = Modifier.widthIn(max = 760.dp),
-      )
-    }
-    // Keeps CARE conformity in view while the organizer edits the sharing settings below.
-    CareStickyChip(
-      conformity = careConformity,
-      position = careCardPosition,
-      scrollState = scrollState,
-      onShowCard = { isCareCardExpanded = true },
-      modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+    SharingContent(
+      uiState = uiState,
+      actions = actions,
+      modifier = Modifier.widthIn(max = 760.dp),
     )
   }
 }

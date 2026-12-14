@@ -195,65 +195,11 @@
   <string name="wizard_draft_mode_body">Khi nhấp vào Tạo khảo sát, khảo sát sẽ mở trên bản đồ chính ở chế độ Bản nháp để bạn có thể kiểm tra khu vực nghiên cứu và các lớp hoặc mở Trình chỉnh sửa khảo sát trước khi người thu thập dữ liệu nhìn thấy. Khi sẵn sàng đưa vào hoạt động, hãy mở Trình chỉnh sửa khảo sát, nhấp vào huy hiệu trạng thái Bản nháp bên cạnh tên khảo sát và chọn Xuất bản khảo sát.</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">Quyền truy cập Hạn chế, chế độ hiển thị 'Chỉ bài gửi của chính họ' giữa những người thu thập và điều khoản về Đồng thuận tự nguyện, trước và được thông tin đầy đủ (FPIC) của FAO dành cho người thu thập dữ liệu đang được áp dụng để bảo vệ dữ liệu cộng đồng và quyền sử dụng đất.</string>
-  <string name="wizard_care_not_applied_body">Bạn đang làm việc với người bản địa, cộng đồng địa phương hoặc dữ liệu nhạy cảm về quyền sử dụng đất? Hãy áp dụng mặc định về chủ quyền CARE &amp; FPIC của FAO (Quyền truy cập Hạn chế + Người thu thập dữ liệu chỉ xem bài gửi của chính họ + Điều khoản đồng thuận FPIC).</string>
-  <string name="wizard_care_defaults_applied">✓ Đã áp dụng mặc định CARE</string>
-  <string name="wizard_care_apply_defaults">Áp dụng mặc định CARE</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">Lợi ích tập thể</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">Quyền kiểm soát</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">Trách nhiệm</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">Đạo đức &amp; Bảo vệ dữ liệu tổng hợp</string>
-  <string name="wizard_care_fpic">Đồng thuận tự nguyện, trước và được thông tin đầy đủ</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">Chính sách dữ liệu người bản địa của CARE &amp; FAO</string>
-  <string name="wizard_care_standard_care_fao_vggt">Quản trị quyền sử dụng đất theo VGGT của CARE &amp; FAO</string>
-  <string name="wizard_care_standard_care_principles">Nguyên tắc CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">Hướng dẫn vận hành FPIC của FAO</string>
-  <string name="wizard_care_criterion_met">Đạt</string>
-  <string name="wizard_care_criterion_not_met">Chưa đạt</string>
-  <string name="wizard_care_effect_collective_benefit_on">Các câu hỏi được liên kết với trường tiêu chuẩn giúp dữ liệu của khảo sát này đóng góp vào các chỉ số cộng đồng và tác động dùng chung, cũng như xuất dữ liệu bằng một cú nhấp.</string>
-  <string name="wizard_care_effect_collective_benefit_off">Chưa có câu hỏi nào được liên kết với trường tiêu chuẩn, nên dữ liệu của khảo sát này sẽ không đóng góp vào các chỉ số cộng đồng hoặc tác động dùng chung. Hãy chọn một mục đích hoặc liên kết câu hỏi với trường tiêu chuẩn ở bước Biểu mẫu.</string>
-  <string name="wizard_care_effect_authority_on">Chỉ những người bạn mời mới có thể mở khảo sát này và thu thập dữ liệu, nhờ đó người quản lý cộng đồng kiểm soát ai được xem các bản ghi.</string>
-  <string name="wizard_care_effect_authority_off">Những người bạn chưa mời vẫn có thể mở khảo sát này và các bản ghi của nó. Để hạn chế, hãy đặt Ai có thể thu thập dữ liệu thành Người được mời bên dưới.</string>
-  <string name="wizard_care_effect_responsibility_on">Người thu thập dữ liệu chỉ thấy bài gửi của chính họ trên bản đồ. Người tổ chức khảo sát thấy tất cả.</string>
-  <string name="wizard_care_effect_responsibility_off">Người thu thập dữ liệu có thể thấy bài gửi của mọi người trên bản đồ, bao gồm cả bản ghi về quyền sử dụng đất và tài nguyên của các hộ khác. Để giới hạn, hãy đặt Ai có thể xem dữ liệu thành Người đóng góp và người tổ chức bên dưới.</string>
-  <string name="wizard_care_effect_ethics_on">Các bản tóm tắt tác động công khai chỉ hiển thị tổng số đã qua ngưỡng, không bao giờ hiển thị bản ghi riêng lẻ về quyền sử dụng đất hay hộ gia đình.</string>
-  <string name="wizard_care_effect_fpic_on">Người thu thập dữ liệu phải đọc và chấp nhận điều khoản đồng thuận của bạn trước khi có thể thu thập dữ liệu.</string>
-  <string name="wizard_care_effect_fpic_off">Người thu thập dữ liệu có thể bắt đầu thu thập mà không cần chấp nhận bất kỳ điều khoản đồng thuận nào. Để yêu cầu đồng thuận, hãy bật Điều khoản đồng thuận &amp; quản trị của người thu thập dữ liệu bên dưới.</string>
-  <string name="wizard_care_summary_title">CARE và FPIC</string>
-  <string name="wizard_care_summary_count">Đạt %1$d/%2$d</string>
-  <string name="wizard_care_show_details">Hiện chi tiết</string>
-  <string name="wizard_care_hide_details">Ẩn chi tiết</string>
-  <string name="wizard_care_state_expanded">Đang hiện chi tiết</string>
-  <string name="wizard_care_state_collapsed">Đang ẩn chi tiết</string>
-  <string name="wizard_care_sticky_chip">CARE và FPIC · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE và FPIC: đạt %1$d trên %2$d tiêu chí. Đi tới chi tiết CARE.</string>
-  <string name="wizard_care_learn_more">CARE và FPIC là gì?</string>
-  <string name="wizard_care_auto_reason_organization">Được áp dụng tự động vì %1$s được đăng ký là tổ chức của người bản địa hoặc cộng đồng địa phương. Bạn có thể thay đổi các cài đặt này bên dưới.</string>
-  <string name="wizard_care_auto_reason_concepts">Được áp dụng tự động vì khảo sát này thu thập dữ liệu về người bản địa và cộng đồng: %1$s. Bạn có thể thay đổi các cài đặt này bên dưới.</string>
-  <string name="wizard_care_auto_reason_more">%1$s và %2$d trường khác</string>
-  <string name="wizard_care_explainer_title">CARE và FPIC trong Collect One</string>
-  <string name="wizard_care_explainer_intro">Dữ liệu về người bản địa và cộng đồng địa phương, đất đai và tài nguyên của họ có thể ảnh hưởng đến quyền đất đai, sinh kế và an toàn. Collect One hỗ trợ hai khung được sử dụng rộng rãi giúp cộng đồng giữ quyền kiểm soát dữ liệu đó.</string>
-  <string name="wizard_care_explainer_care_heading">Nguyên tắc CARE về quản trị dữ liệu của người bản địa</string>
-  <string name="wizard_care_explainer_care_body">Được Global Indigenous Data Alliance xây dựng để bổ sung cho các nguyên tắc dữ liệu FAIR, CARE đặt con người và mục đích vào trung tâm của việc sử dụng dữ liệu:</string>
-  <string name="wizard_care_explainer_care_c">Lợi ích tập thể: dữ liệu phải mang lại lợi ích cho các cộng đồng mà dữ liệu mô tả.</string>
-  <string name="wizard_care_explainer_care_a">Quyền kiểm soát: cộng đồng quyết định cách dữ liệu về họ, đất đai và tài nguyên của họ được thu thập, truy cập và sử dụng.</string>
-  <string name="wizard_care_explainer_care_r">Trách nhiệm: những người làm việc với dữ liệu phải chịu trách nhiệm trước cộng đồng và minh bạch về cách sử dụng dữ liệu.</string>
-  <string name="wizard_care_explainer_care_e">Đạo đức: quyền và phúc lợi của cộng đồng được đặt lên hàng đầu ở mọi giai đoạn của vòng đời dữ liệu.</string>
-  <string name="wizard_care_explainer_fpic_heading">Đồng thuận tự nguyện, trước và được thông tin đầy đủ (FPIC)</string>
-  <string name="wizard_care_explainer_fpic_body">FPIC là quyền của người bản địa, được công nhận trong Tuyên bố của Liên Hợp Quốc về Quyền của các Dân tộc Bản địa và được áp dụng trong các chương trình của FAO, được đồng ý hoặc từ chối các hoạt động ảnh hưởng đến họ. Sự đồng thuận phải được đưa ra một cách tự nguyện, được xin trước khi hoạt động bắt đầu, dựa trên thông tin đầy đủ và có thể rút lại bất cứ lúc nào.</string>
-  <string name="wizard_care_explainer_defaults_heading">Mặc định CARE thay đổi những gì trong khảo sát này</string>
-  <string name="wizard_care_explainer_defaults_restricted">Quyền truy cập Hạn chế: chỉ những người bạn mời mới có thể mở khảo sát và dữ liệu của khảo sát.</string>
-  <string name="wizard_care_explainer_defaults_own_only">Bài gửi riêng tư: người thu thập dữ liệu chỉ thấy bài gửi của chính họ trên bản đồ, không thấy bài gửi của người khác.</string>
-  <string name="wizard_care_explainer_defaults_consent">Điều khoản đồng thuận: người thu thập dữ liệu phải đọc và chấp nhận điều khoản FPIC trước khi bắt đầu thu thập.</string>
-  <string name="wizard_care_explainer_defaults_editable">Các bản tóm tắt tác động công khai không bao giờ hiển thị bản ghi riêng lẻ. Bạn có thể thay đổi từng cài đặt hoặc chỉnh sửa điều khoản đồng thuận bên dưới.</string>
-  <string name="wizard_care_explainer_auto_heading">Khi nào Collect One tự động áp dụng</string>
-  <string name="wizard_care_explainer_auto_body">Mặc định CARE được áp dụng tự động khi khảo sát thuộc về một tổ chức của người bản địa hoặc cộng đồng địa phương, hoặc khi các câu hỏi được liên kết với các trường tiêu chuẩn về người bản địa và cộng đồng (như tên cộng đồng hoặc hình thức quyền sử dụng đất), ví dụ thông qua mục đích Lập bản đồ đất đai và tài nguyên cộng đồng.</string>
-  <string name="wizard_care_explainer_close">Đã hiểu</string>
   <string name="wizard_consent_title">Điều khoản đồng thuận &amp; quản trị của người thu thập dữ liệu</string>
   <string name="wizard_consent_supporting">Yêu cầu người thu thập dữ liệu xem xét và chấp nhận điều khoản Đồng thuận tự nguyện, trước và được thông tin đầy đủ (FPIC) tùy chỉnh hoặc điều khoản dự án trước khi mở khảo sát.</string>
   <string name="wizard_consent_terms_label">Điều khoản đồng thuận hiển thị cho người thu thập dữ liệu</string>

@@ -27,13 +27,11 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.web.domain.model.editor.CareDefaultsReason
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 
 /**
  * What the Survey Creation Wizard keeps beside the working draft: the current step, which
@@ -132,22 +130,10 @@ internal data class WizardMapFeatureChoice(
   val isEudrPlotsUnderFourHaConfirmed: Boolean = false,
 )
 
-/** Step 6's choices: collector consent and the CARE defaults. */
+/** Step 6's choices: collector consent. */
 internal data class WizardSharingChoice(
   val isCollectorConsentRequired: Boolean = false,
   val collectorConsentText: String = "",
-  /** Whether CARE data sovereignty defaults were applied, so they're applied at most once. */
-  val isCareSovereigntyApplied: Boolean = false,
-  /**
-   * Why the wizard applied CARE defaults by itself on reaching Step 6, or `null` when it didn't (or
-   * the organizer applied them with the button).
-   */
-  val careDefaultsAutoReason: CareDefaultsReason? = null,
-  /**
-   * Whether Step 6's CARE card shows its full analysis. Collapsed unless CARE was applied
-   * automatically (so the organizer sees what changed on their behalf); then it's their choice.
-   */
-  val isCareCardExpanded: Boolean = false,
 )
 
 /**
@@ -265,7 +251,6 @@ internal fun buildCreateSurveyWizardUiState(
   organizations: List<Organization>,
   libraries: Map<String, OrganizationLibrary>,
   resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
-  evaluateCareReadiness: EvaluateWizardCareReadinessUseCase = EvaluateWizardCareReadinessUseCase(),
 ): CreateSurveyWizardUiState {
   val details = draft.details
   val resolved =
@@ -277,7 +262,6 @@ internal fun buildCreateSurveyWizardUiState(
       organizations = organizations,
       libraries = libraries,
       resolveLibraryUseCase = resolveLibraryUseCase,
-      evaluateCareReadiness = evaluateCareReadiness,
     )
   val primaryLayer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
   val primaryForm = draft.forms.firstOrNull()
@@ -296,7 +280,7 @@ internal fun buildCreateSurveyWizardUiState(
         primaryForm = primaryForm,
       ),
     mapFeatures = mapFeaturesState(s, draft, primaryLayer),
-    sharing = sharingState(s, draft, resolved.readiness),
+    sharing = sharingState(s, draft),
   )
 }
 
@@ -362,20 +346,12 @@ private fun mapFeaturesState(
   )
 }
 
-private fun sharingState(
-  s: CreateSurveyWizardSession,
-  draft: SurveyEditorDraft,
-  readiness: WizardCareReadiness,
-) =
+private fun sharingState(s: CreateSurveyWizardSession, draft: SurveyEditorDraft) =
   WizardSharingState(
     collectorConsentRequired =
       draft.sharing.collectorConsentRequired || s.sharing.isCollectorConsentRequired,
     collectorConsentText =
       draft.sharing.collectorConsentText.ifBlank { s.sharing.collectorConsentText },
-    careReadiness = readiness,
-    careDefaultsAutoReason =
-      s.sharing.careDefaultsAutoReason.takeIf { readiness.careSovereigntyApplied },
-    isCareCardExpanded = s.sharing.isCareCardExpanded,
   )
 
 private class ResolvedWizardCatalogState(
@@ -386,7 +362,6 @@ private class ResolvedWizardCatalogState(
   val selectedPacks: List<PurposePack>,
   val offeredPrograms: List<String>,
   val existingSurveys: List<SurveyPreviewItem>,
-  val readiness: WizardCareReadiness,
 )
 
 private fun resolveWizardCatalogState(
@@ -397,7 +372,6 @@ private fun resolveWizardCatalogState(
   organizations: List<Organization>,
   libraries: Map<String, OrganizationLibrary>,
   resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
-  evaluateCareReadiness: EvaluateWizardCareReadinessUseCase = EvaluateWizardCareReadinessUseCase(),
 ): ResolvedWizardCatalogState {
   val details = draft.details
   val email = signedInUserEmail
@@ -415,13 +389,5 @@ private fun resolveWizardCatalogState(
     offeredPrograms = LibraryPrograms.offeredFor(selectedPacks, details.programIds),
     existingSurveys =
       surveys.filter { it.id != s.progress.workingSurveyId }.sortedBy { it.title.lowercase() },
-    readiness =
-      evaluateCareReadiness(
-        draft = draft,
-        library = library,
-        selectedOrganization = selectedOrg,
-        isCareSovereigntyApplied = s.sharing.isCareSovereigntyApplied,
-        isCollectorConsentRequired = s.sharing.isCollectorConsentRequired,
-      ),
   )
 }

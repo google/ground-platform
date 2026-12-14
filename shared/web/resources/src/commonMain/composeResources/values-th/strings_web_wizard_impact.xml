@@ -195,65 +195,11 @@
   <string name="wizard_draft_mode_body">การคลิก "สร้างแบบสำรวจ" จะเปิดแบบสำรวจบนแผนที่หลักในโหมดฉบับร่าง เพื่อให้คุณตรวจสอบพื้นที่ศึกษาและชั้นข้อมูล หรือเปิดเครื่องมือแก้ไขแบบสำรวจก่อนที่ผู้เก็บข้อมูลจะเห็น เมื่อพร้อมเปิดใช้งานจริง ให้เปิดเครื่องมือแก้ไขแบบสำรวจ คลิกป้ายสถานะ "ฉบับร่าง" ถัดจากชื่อแบบสำรวจ แล้วเลือก "เผยแพร่แบบสำรวจ"</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">การเข้าถึงแบบจำกัด การมองเห็นระหว่างผู้เก็บข้อมูลแบบ "เฉพาะการส่งข้อมูลของตนเอง" และเงื่อนไขผู้เก็บข้อมูลตามหลักความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว (FPIC) ของ FAO เปิดใช้อยู่ เพื่อคุ้มครองข้อมูลชุมชนและการถือครองที่ดิน</string>
-  <string name="wizard_care_not_applied_body">ทำงานกับชนพื้นเมือง ชุมชนท้องถิ่น หรือข้อมูลการถือครองที่ดินที่ละเอียดอ่อนใช่ไหม ใช้ค่าเริ่มต้นด้านอธิปไตยตาม CARE และ FAO FPIC (การเข้าถึงแบบจำกัด + ผู้เก็บข้อมูลเห็นเฉพาะการส่งข้อมูลของตนเอง + เงื่อนไขความยินยอมตาม FPIC)</string>
-  <string name="wizard_care_defaults_applied">✓ ใช้ค่าเริ่มต้นตาม CARE แล้ว</string>
-  <string name="wizard_care_apply_defaults">ใช้ค่าเริ่มต้นตาม CARE</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">ประโยชน์ร่วมกัน</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">อำนาจในการควบคุม</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">ความรับผิดชอบ</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">จริยธรรมและการคุ้มครองข้อมูลรวม</string>
-  <string name="wizard_care_fpic">ความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE และนโยบายข้อมูลชนพื้นเมืองของ FAO</string>
-  <string name="wizard_care_standard_care_fao_vggt">CARE และธรรมาภิบาลการถือครองที่ดินตาม VGGT ของ FAO</string>
-  <string name="wizard_care_standard_care_principles">หลักการ CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">แนวทางปฏิบัติ FPIC ของ FAO</string>
-  <string name="wizard_care_criterion_met">ผ่าน</string>
-  <string name="wizard_care_criterion_not_met">ไม่ผ่าน</string>
-  <string name="wizard_care_effect_collective_benefit_on">คำถามที่เชื่อมโยงกับฟิลด์มาตรฐานทำให้ข้อมูลของแบบสำรวจนี้นำไปใช้กับตัวชี้วัดด้านชุมชนและผลกระทบร่วมกัน รวมถึงการส่งออกได้ในคลิกเดียว</string>
-  <string name="wizard_care_effect_collective_benefit_off">ยังไม่มีคำถามที่เชื่อมโยงกับฟิลด์มาตรฐาน ข้อมูลของแบบสำรวจนี้จึงจะไม่ถูกนำไปใช้กับตัวชี้วัดด้านชุมชนหรือผลกระทบร่วมกัน เลือกวัตถุประสงค์ หรือเชื่อมโยงคำถามกับฟิลด์มาตรฐานในขั้นตอนแบบฟอร์ม</string>
-  <string name="wizard_care_effect_authority_on">เฉพาะผู้ที่คุณเชิญเท่านั้นที่เปิดแบบสำรวจนี้และเก็บข้อมูลได้ ผู้ดูแลชุมชนจึงควบคุมได้ว่าใครเห็นบันทึกบ้าง</string>
-  <string name="wizard_care_effect_authority_off">ผู้ที่คุณไม่ได้เชิญสามารถเปิดแบบสำรวจนี้และบันทึกได้ หากต้องการจำกัด ให้ตั้งค่า ผู้ที่เก็บข้อมูลได้ เป็น ผู้ที่ได้รับเชิญ ด้านล่าง</string>
-  <string name="wizard_care_effect_responsibility_on">ผู้เก็บข้อมูลเห็นเฉพาะการส่งข้อมูลของตนเองบนแผนที่ ผู้จัดแบบสำรวจเห็นทั้งหมด</string>
-  <string name="wizard_care_effect_responsibility_off">ผู้เก็บข้อมูลเห็นการส่งข้อมูลของทุกคนบนแผนที่ รวมถึงบันทึกการถือครองที่ดินและทรัพยากรของครัวเรือนอื่น หากต้องการจำกัด ให้ตั้งค่า ผู้ที่ดูข้อมูลได้ เป็น ผู้มีส่วนร่วมและผู้จัดทำ ด้านล่าง</string>
-  <string name="wizard_care_effect_ethics_on">สรุปผลกระทบสาธารณะแสดงเฉพาะยอดรวมที่ผ่านเกณฑ์ขั้นต่ำ ไม่แสดงบันทึกการถือครองที่ดินหรือครัวเรือนรายบุคคล</string>
-  <string name="wizard_care_effect_fpic_on">ผู้เก็บข้อมูลต้องอ่านและยอมรับเงื่อนไขความยินยอมของคุณก่อนจึงจะเก็บข้อมูลได้</string>
-  <string name="wizard_care_effect_fpic_off">ผู้เก็บข้อมูลเริ่มเก็บข้อมูลได้โดยไม่ต้องยอมรับเงื่อนไขความยินยอมใด ๆ หากต้องการให้ยินยอมก่อน ให้เปิด เงื่อนไขความยินยอมและธรรมาภิบาลสำหรับผู้เก็บข้อมูล ด้านล่าง</string>
-  <string name="wizard_care_summary_title">CARE และ FPIC</string>
-  <string name="wizard_care_summary_count">ผ่าน %1$d จาก %2$d ข้อ</string>
-  <string name="wizard_care_show_details">แสดงรายละเอียด</string>
-  <string name="wizard_care_hide_details">ซ่อนรายละเอียด</string>
-  <string name="wizard_care_state_expanded">แสดงรายละเอียดอยู่</string>
-  <string name="wizard_care_state_collapsed">ซ่อนรายละเอียดอยู่</string>
-  <string name="wizard_care_sticky_chip">CARE และ FPIC · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE และ FPIC: ผ่าน %1$d จาก %2$d เกณฑ์ ไปที่รายละเอียด CARE</string>
-  <string name="wizard_care_learn_more">CARE และ FPIC คืออะไร</string>
-  <string name="wizard_care_auto_reason_organization">ใช้โดยอัตโนมัติเนื่องจาก %1$s ลงทะเบียนเป็นองค์กรของชนพื้นเมืองหรือชุมชนท้องถิ่น คุณเปลี่ยนการตั้งค่าเหล่านี้ได้ด้านล่าง</string>
-  <string name="wizard_care_auto_reason_concepts">ใช้โดยอัตโนมัติเนื่องจากแบบสำรวจนี้เก็บข้อมูลของชนพื้นเมืองและชุมชน: %1$s คุณเปลี่ยนการตั้งค่าเหล่านี้ได้ด้านล่าง</string>
-  <string name="wizard_care_auto_reason_more">%1$s และอีก %2$d รายการ</string>
-  <string name="wizard_care_explainer_title">CARE และ FPIC ใน Collect One</string>
-  <string name="wizard_care_explainer_intro">ข้อมูลเกี่ยวกับชนพื้นเมืองและชุมชนท้องถิ่น ที่ดิน และทรัพยากรของพวกเขา อาจส่งผลต่อสิทธิในที่ดิน การดำรงชีพ และความปลอดภัย Collect One รองรับกรอบการทำงานที่ใช้กันอย่างแพร่หลายสองกรอบ ซึ่งช่วยให้ชุมชนยังคงควบคุมข้อมูลนั้นได้</string>
-  <string name="wizard_care_explainer_care_heading">หลักการ CARE สำหรับธรรมาภิบาลข้อมูลของชนพื้นเมือง</string>
-  <string name="wizard_care_explainer_care_body">พัฒนาโดย Global Indigenous Data Alliance เพื่อเสริมหลักการข้อมูล FAIR โดย CARE ให้ผู้คนและวัตถุประสงค์เป็นศูนย์กลางของการใช้ข้อมูล:</string>
-  <string name="wizard_care_explainer_care_c">ประโยชน์ร่วม: ข้อมูลควรเป็นประโยชน์ต่อชุมชนที่ข้อมูลนั้นอธิบายถึง</string>
-  <string name="wizard_care_explainer_care_a">อำนาจในการควบคุม: ชุมชนเป็นผู้ตัดสินใจว่าข้อมูลเกี่ยวกับพวกเขา ที่ดิน และทรัพยากรของพวกเขาจะถูกเก็บ เข้าถึง และใช้อย่างไร</string>
-  <string name="wizard_care_explainer_care_r">ความรับผิดชอบ: ผู้ที่ทำงานกับข้อมูลต้องรับผิดชอบต่อชุมชนและเปิดเผยว่าข้อมูลถูกใช้อย่างไร</string>
-  <string name="wizard_care_explainer_care_e">จริยธรรม: สิทธิและความเป็นอยู่ที่ดีของชุมชนมาก่อนในทุกขั้นตอนของวงจรชีวิตข้อมูล</string>
-  <string name="wizard_care_explainer_fpic_heading">ความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว (FPIC)</string>
-  <string name="wizard_care_explainer_fpic_body">FPIC คือสิทธิของชนพื้นเมืองที่ได้รับการรับรองในปฏิญญาสหประชาชาติว่าด้วยสิทธิของชนพื้นเมือง และนำไปใช้ในโครงการของ FAO ในการให้หรือไม่ให้ความยินยอมต่อกิจกรรมที่ส่งผลกระทบต่อพวกเขา ความยินยอมต้องให้โดยอิสระ ขอก่อนเริ่มกิจกรรม อยู่บนพื้นฐานของข้อมูลที่ครบถ้วน และเพิกถอนได้ทุกเมื่อ</string>
-  <string name="wizard_care_explainer_defaults_heading">ค่าเริ่มต้น CARE เปลี่ยนอะไรในแบบสำรวจนี้</string>
-  <string name="wizard_care_explainer_defaults_restricted">การเข้าถึงแบบจำกัด: เฉพาะผู้ที่คุณเชิญเท่านั้นที่เปิดแบบสำรวจและข้อมูลได้</string>
-  <string name="wizard_care_explainer_defaults_own_only">การส่งข้อมูลแบบส่วนตัว: ผู้เก็บข้อมูลเห็นเฉพาะการส่งข้อมูลของตนเองบนแผนที่ ไม่เห็นของผู้อื่น</string>
-  <string name="wizard_care_explainer_defaults_consent">เงื่อนไขความยินยอม: ผู้เก็บข้อมูลต้องอ่านและยอมรับเงื่อนไข FPIC ก่อนเริ่มเก็บข้อมูล</string>
-  <string name="wizard_care_explainer_defaults_editable">สรุปผลกระทบสาธารณะจะไม่แสดงบันทึกรายบุคคล คุณเปลี่ยนการตั้งค่าแต่ละรายการ หรือแก้ไขเงื่อนไขความยินยอมได้ด้านล่าง</string>
-  <string name="wizard_care_explainer_auto_heading">เมื่อใดที่ Collect One ใช้ค่าเหล่านี้ให้คุณ</string>
-  <string name="wizard_care_explainer_auto_body">ค่าเริ่มต้น CARE จะถูกใช้โดยอัตโนมัติเมื่อแบบสำรวจเป็นขององค์กรของชนพื้นเมืองหรือชุมชนท้องถิ่น หรือเมื่อคำถามเชื่อมโยงกับฟิลด์มาตรฐานด้านชนพื้นเมืองและชุมชน (เช่น ชื่อชุมชนหรือประเภทการถือครองที่ดิน) เช่น ผ่านวัตถุประสงค์การทำแผนที่ที่ดินและทรัพยากรของชุมชน</string>
-  <string name="wizard_care_explainer_close">เข้าใจแล้ว</string>
   <string name="wizard_consent_title">เงื่อนไขความยินยอมและธรรมาภิบาลสำหรับผู้เก็บข้อมูล</string>
   <string name="wizard_consent_supporting">กำหนดให้ผู้เก็บข้อมูลอ่านและยอมรับเงื่อนไขความยินยอมโดยอิสระ ล่วงหน้า และได้รับการบอกกล่าว (FPIC) หรือเงื่อนไขโครงการที่กำหนดเองก่อนเปิดแบบสำรวจ</string>
   <string name="wizard_consent_terms_label">เงื่อนไขความยินยอมที่แสดงต่อผู้เก็บข้อมูล</string>

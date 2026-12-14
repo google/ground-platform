@@ -203,78 +203,24 @@
   <string name="wizard_draft_mode_body">Clicking Create survey opens the survey on the main map in Draft mode so you can inspect your study area and layers or open the Survey editor before data collectors see it. When you're ready to go live, open the Survey editor, click the Draft status badge next to the survey name, and select Publish survey.</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">Restricted access, 'Only their own submissions' peer visibility, and FAO Free, Prior and Informed Consent (FPIC) collector terms are active to protect community and tenure data.</string>
-  <string name="wizard_care_not_applied_body">Working with Indigenous Peoples, local communities, or sensitive land-tenure data? Apply CARE &amp; FAO FPIC sovereignty defaults (Restricted access + Collectors see only their own submissions + FPIC consent terms).</string>
-  <string name="wizard_care_defaults_applied">✓ CARE defaults applied</string>
-  <string name="wizard_care_apply_defaults">Apply CARE defaults</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">Collective Benefit</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">Authority to Control</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">Responsibility</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">Ethics &amp; Aggregate Protection</string>
-  <string name="wizard_care_fpic">Free, Prior and Informed Consent</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE &amp; FAO Indigenous Data Policy</string>
-  <string name="wizard_care_standard_care_fao_vggt">CARE &amp; FAO VGGT Tenure Governance</string>
-  <string name="wizard_care_standard_care_principles">CARE Principles</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">FAO FPIC Operational Guidelines</string>
   <!-- Screen reader description of the icon of a CARE / FPIC criterion this survey meets. -->
-  <string name="wizard_care_criterion_met">Met</string>
   <!-- Screen reader description of the warning icon of a CARE / FPIC criterion this survey doesn't meet. -->
-  <string name="wizard_care_criterion_not_met">Not met</string>
   <!-- What each CARE / FPIC criterion means for the survey, when met (_on) or not (_off). -->
-  <string name="wizard_care_effect_collective_benefit_on">Questions linked to standard fields let this survey's data feed shared community and impact indicators, and one-click exports.</string>
-  <string name="wizard_care_effect_collective_benefit_off">No questions are linked to standard fields, so this survey's data won't feed shared community or impact indicators. Choose a purpose, or link questions to standard fields in the Forms step.</string>
-  <string name="wizard_care_effect_authority_on">Only people you invite can open this survey and collect data, so community stewards control who sees its records.</string>
-  <string name="wizard_care_effect_authority_off">People you haven't invited can open this survey and its records. To restrict it, set Who can collect data to Invited people below.</string>
-  <string name="wizard_care_effect_responsibility_on">Data collectors see only their own submissions on the map. Survey organizers see all of them.</string>
-  <string name="wizard_care_effect_responsibility_off">Data collectors can see everyone's submissions on the map, including other households' tenure and resource records. To limit this, set Who can view data to Contributors &amp; organizers below.</string>
-  <string name="wizard_care_effect_ethics_on">Public impact summaries show only thresholded totals, never individual tenure or household records.</string>
-  <string name="wizard_care_effect_fpic_on">Data collectors must read and accept your consent terms before they can collect data.</string>
-  <string name="wizard_care_effect_fpic_off">Data collectors can start collecting without accepting any consent terms. To require consent, turn on Data collector consent &amp; governance terms below.</string>
   <!-- Short title of the collapsible CARE card's summary row. -->
-  <string name="wizard_care_summary_title">CARE &amp; FPIC</string>
   <!-- How many of the CARE / FPIC criteria the survey meets, e.g. 3 of 5 met. -->
-  <string name="wizard_care_summary_count">%1$d of %2$d met</string>
   <!-- Expands or collapses the CARE card's full analysis. -->
-  <string name="wizard_care_show_details">Show details</string>
-  <string name="wizard_care_hide_details">Hide details</string>
   <!-- Screen reader state of the CARE card's expand/collapse control. -->
-  <string name="wizard_care_state_expanded">Details shown</string>
-  <string name="wizard_care_state_collapsed">Details hidden</string>
   <!-- Compact chip shown while the CARE card is scrolled away, e.g. CARE & FPIC · 3/5. -->
-  <string name="wizard_care_sticky_chip">CARE &amp; FPIC · %1$d/%2$d</string>
   <!-- Screen reader description of the sticky CARE chip. -->
-  <string name="wizard_care_sticky_chip_a11y">CARE &amp; FPIC: %1$d of %2$d criteria met. Go to CARE details.</string>
-  <string name="wizard_care_learn_more">What are CARE &amp; FPIC?</string>
   <!-- %1$s: the organization name. -->
-  <string name="wizard_care_auto_reason_organization">Applied automatically because %1$s is registered as an Indigenous Peoples or local community organization. You can change these settings below.</string>
   <!-- %1$s: comma-separated names of standard fields (e.g. "Community name, Land tenure type"). -->
-  <string name="wizard_care_auto_reason_concepts">Applied automatically because this survey collects Indigenous and community data: %1$s. You can change these settings below.</string>
   <!-- %1$s: comma-separated field names; %2$d: how many more fields are not named. -->
-  <string name="wizard_care_auto_reason_more">%1$s, and %2$d more</string>
   <!-- Dialog explaining the CARE Principles and Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_explainer_title">CARE &amp; FPIC in Collect One</string>
-  <string name="wizard_care_explainer_intro">Data about Indigenous Peoples and local communities, their lands, and their resources can affect land rights, livelihoods, and safety. Collect One supports two widely used frameworks that help communities stay in control of that data.</string>
-  <string name="wizard_care_explainer_care_heading">CARE Principles for Indigenous Data Governance</string>
-  <string name="wizard_care_explainer_care_body">Developed by the Global Indigenous Data Alliance to complement the FAIR data principles, CARE puts people and purpose at the center of how data is used:</string>
-  <string name="wizard_care_explainer_care_c">Collective Benefit: data should benefit the communities it describes.</string>
-  <string name="wizard_care_explainer_care_a">Authority to Control: communities decide how data about them, their lands, and their resources is collected, accessed, and used.</string>
-  <string name="wizard_care_explainer_care_r">Responsibility: people who work with the data are accountable to the communities and are open about how it is used.</string>
-  <string name="wizard_care_explainer_care_e">Ethics: the rights and wellbeing of communities come first at every stage of the data life cycle.</string>
-  <string name="wizard_care_explainer_fpic_heading">Free, Prior and Informed Consent (FPIC)</string>
-  <string name="wizard_care_explainer_fpic_body">FPIC is the right of Indigenous Peoples, recognized in the UN Declaration on the Rights of Indigenous Peoples and applied in FAO programs, to give or withhold consent to activities that affect them. Consent must be given freely, sought before activities start, based on full information, and can be withdrawn at any time.</string>
-  <string name="wizard_care_explainer_defaults_heading">What CARE defaults change in this survey</string>
-  <string name="wizard_care_explainer_defaults_restricted">Restricted access: only people you invite can open the survey and its data.</string>
-  <string name="wizard_care_explainer_defaults_own_only">Private submissions: data collectors see only their own submissions on the map, not their peers'.</string>
-  <string name="wizard_care_explainer_defaults_consent">Consent terms: data collectors must read and accept FPIC terms before they start collecting.</string>
-  <string name="wizard_care_explainer_defaults_editable">Public impact summaries never show individual records. You can change each setting, or edit the consent terms, below.</string>
-  <string name="wizard_care_explainer_auto_heading">When Collect One applies them for you</string>
-  <string name="wizard_care_explainer_auto_body">CARE defaults are applied automatically when the survey belongs to an Indigenous Peoples or local community organization, or when its questions are linked to Indigenous and community standard fields (such as community name or land tenure type), for example through the Community land &amp; resource mapping purpose.</string>
-  <string name="wizard_care_explainer_close">Got it</string>
   <string name="wizard_consent_title">Data collector consent &amp; governance terms</string>
   <string name="wizard_consent_supporting">Require data collectors to review and accept custom Free, Prior and Informed Consent (FPIC) or project terms before opening the survey.</string>
   <string name="wizard_consent_terms_label">Consent terms shown to data collectors</string>

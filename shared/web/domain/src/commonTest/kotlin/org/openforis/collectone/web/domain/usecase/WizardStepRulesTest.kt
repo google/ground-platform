@@ -35,8 +35,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
@@ -161,12 +159,6 @@ class WizardStepRulesTest {
     assertTrue(consent.collectorConsentRequired)
     assertEquals("Mine", consent.collectorConsentText)
     assertEquals(draft.sharing.policy, consent.policy)
-    val care = WizardDraftEdits.careSovereigntySharing(draft.sharing, "FPIC")
-    assertEquals(SharingPolicy.RESTRICTED, care.policy)
-    assertEquals(PeerDataVisibility.OWN_ONLY, care.peerDataVisibility)
-    assertTrue(care.collectorConsentRequired)
-    assertEquals("FPIC", care.collectorConsentText)
-    assertEquals(draft.sharing.collaborators, care.collaborators)
   }
 
   @Test

@@ -42,7 +42,6 @@ import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardSession
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 import org.openforis.collectone.web.ui.wizard.buildCreateSurveyWizardUiState
@@ -60,7 +59,6 @@ internal class WizardSessionRepository(
   libraryRepository: LibraryRepository,
   val draftEditing: SurveyDraftEditingRepository,
   private val resolveLibraryUseCase: ResolveLibraryUseCase,
-  private val evaluateCareReadiness: EvaluateWizardCareReadinessUseCase,
 ) {
   private val mutableSession = MutableStateFlow(CreateSurveyWizardSession())
 
@@ -150,9 +148,7 @@ internal class WizardSessionRepository(
       editDraft { it.copy(details = it.details.copy(surveyArea = org?.defaultSurveyArea())) }
     }
     if (org != null) {
-      editDraft {
-        it.copy(sharing = WizardDraftEdits.organizationSharing(it.sharing, org.organizationType))
-      }
+      editDraft { it.copy(sharing = WizardDraftEdits.organizationSharing(it.sharing)) }
     }
   }
 
@@ -186,7 +182,6 @@ internal class WizardSessionRepository(
           organizations = catalog.organizations,
           libraries = catalog.libraries,
           resolveLibraryUseCase = resolveLibraryUseCase,
-          evaluateCareReadiness = evaluateCareReadiness,
         )
       }
       .stateIn(scope, SharingStarted.Eagerly, CreateSurveyWizardUiState())

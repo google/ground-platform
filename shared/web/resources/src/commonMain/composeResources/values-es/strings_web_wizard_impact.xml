@@ -199,65 +199,11 @@
   <string name="wizard_draft_mode_body">Al hacer clic en Crear encuesta, la encuesta se abre en el mapa principal en modo borrador para que pueda revisar el área de estudio y las capas, o abrir el editor de encuestas, antes de que los recolectores de datos la vean. Cuando esté listo para publicarla, abra el editor de encuestas, haga clic en la insignia de estado Borrador junto al nombre de la encuesta y seleccione Publicar encuesta.</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">El acceso restringido, la visibilidad entre pares "Solo sus propios envíos" y los términos de Consentimiento Libre, Previo e Informado (CLPI) de la FAO para los recolectores están activos para proteger los datos comunitarios y de tenencia.</string>
-  <string name="wizard_care_not_applied_body">¿Trabaja con pueblos indígenas, comunidades locales o datos sensibles de tenencia de la tierra? Aplique los valores predeterminados de soberanía CARE y CLPI de la FAO (acceso restringido + los recolectores solo ven sus propios envíos + términos de consentimiento CLPI).</string>
-  <string name="wizard_care_defaults_applied">✓ Valores predeterminados CARE aplicados</string>
-  <string name="wizard_care_apply_defaults">Aplicar valores predeterminados CARE</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">Beneficio colectivo</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">Autoridad para controlar</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">Responsabilidad</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">Ética y protección de agregados</string>
-  <string name="wizard_care_fpic">Consentimiento libre, previo e informado</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">CARE y política de datos indígenas de la FAO</string>
-  <string name="wizard_care_standard_care_fao_vggt">CARE y gobernanza de la tenencia según las DVGT de la FAO</string>
-  <string name="wizard_care_standard_care_principles">Principios CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">Directrices operativas de CLPI de la FAO</string>
-  <string name="wizard_care_criterion_met">Se cumple</string>
-  <string name="wizard_care_criterion_not_met">No se cumple</string>
-  <string name="wizard_care_effect_collective_benefit_on">Las preguntas vinculadas a campos estándar permiten que los datos de esta encuesta alimenten indicadores comunitarios y de impacto compartidos, y exportaciones con un clic.</string>
-  <string name="wizard_care_effect_collective_benefit_off">Ninguna pregunta está vinculada a campos estándar, por lo que los datos de esta encuesta no alimentarán indicadores comunitarios ni de impacto compartidos. Elija un propósito o vincule preguntas a campos estándar en el paso Formularios.</string>
-  <string name="wizard_care_effect_authority_on">Solo las personas que invite pueden abrir esta encuesta y recolectar datos, de modo que los custodios comunitarios controlan quién ve sus registros.</string>
-  <string name="wizard_care_effect_authority_off">Personas que no ha invitado pueden abrir esta encuesta y sus registros. Para restringirla, establezca Quién puede recopilar datos en Personas invitadas a continuación.</string>
-  <string name="wizard_care_effect_responsibility_on">Los recolectores de datos solo ven sus propios envíos en el mapa. Los organizadores de la encuesta los ven todos.</string>
-  <string name="wizard_care_effect_responsibility_off">Los recolectores de datos pueden ver los envíos de todos en el mapa, incluidos los registros de tenencia y recursos de otros hogares. Para limitarlo, establezca Quién puede ver los datos en Colaboradores y organizadores a continuación.</string>
-  <string name="wizard_care_effect_ethics_on">Los resúmenes públicos de impacto solo muestran totales con umbrales, nunca registros individuales de tenencia ni de hogares.</string>
-  <string name="wizard_care_effect_fpic_on">Los recolectores de datos deben leer y aceptar sus términos de consentimiento antes de poder recolectar datos.</string>
-  <string name="wizard_care_effect_fpic_off">Los recolectores de datos pueden empezar a recolectar sin aceptar ningún término de consentimiento. Para exigir el consentimiento, active Términos de consentimiento y gobernanza para recolectores de datos a continuación.</string>
-  <string name="wizard_care_summary_title">CARE y CLPI</string>
-  <string name="wizard_care_summary_count">%1$d de %2$d se cumplen</string>
-  <string name="wizard_care_show_details">Mostrar detalles</string>
-  <string name="wizard_care_hide_details">Ocultar detalles</string>
-  <string name="wizard_care_state_expanded">Detalles visibles</string>
-  <string name="wizard_care_state_collapsed">Detalles ocultos</string>
-  <string name="wizard_care_sticky_chip">CARE y CLPI · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE y CLPI: se cumplen %1$d de %2$d criterios. Ir a los detalles de CARE.</string>
-  <string name="wizard_care_learn_more">¿Qué son CARE y CLPI?</string>
-  <string name="wizard_care_auto_reason_organization">Se aplicaron automáticamente porque %1$s está registrada como organización de pueblos indígenas o comunidades locales. Puede cambiar esta configuración a continuación.</string>
-  <string name="wizard_care_auto_reason_concepts">Se aplicaron automáticamente porque esta encuesta recopila datos indígenas y comunitarios: %1$s. Puede cambiar esta configuración a continuación.</string>
-  <string name="wizard_care_auto_reason_more">%1$s y %2$d más</string>
-  <string name="wizard_care_explainer_title">CARE y CLPI en Collect One</string>
-  <string name="wizard_care_explainer_intro">Los datos sobre pueblos indígenas y comunidades locales, sus tierras y sus recursos pueden afectar los derechos sobre la tierra, los medios de vida y la seguridad. Collect One admite dos marcos ampliamente utilizados que ayudan a las comunidades a mantener el control de esos datos.</string>
-  <string name="wizard_care_explainer_care_heading">Principios CARE para la gobernanza de datos indígenas</string>
-  <string name="wizard_care_explainer_care_body">Desarrollados por la Global Indigenous Data Alliance para complementar los principios de datos FAIR, los principios CARE ponen a las personas y al propósito en el centro del uso de los datos:</string>
-  <string name="wizard_care_explainer_care_c">Beneficio colectivo: los datos deben beneficiar a las comunidades que describen.</string>
-  <string name="wizard_care_explainer_care_a">Autoridad para controlar: las comunidades deciden cómo se recopilan, consultan y usan los datos sobre ellas, sus tierras y sus recursos.</string>
-  <string name="wizard_care_explainer_care_r">Responsabilidad: quienes trabajan con los datos rinden cuentas a las comunidades y son transparentes sobre su uso.</string>
-  <string name="wizard_care_explainer_care_e">Ética: los derechos y el bienestar de las comunidades son lo primero en cada etapa del ciclo de vida de los datos.</string>
-  <string name="wizard_care_explainer_fpic_heading">Consentimiento libre, previo e informado (CLPI)</string>
-  <string name="wizard_care_explainer_fpic_body">El CLPI es el derecho de los pueblos indígenas, reconocido en la Declaración de las Naciones Unidas sobre los Derechos de los Pueblos Indígenas y aplicado en los programas de la FAO, a dar o negar su consentimiento a las actividades que les afectan. El consentimiento debe darse libremente, solicitarse antes de iniciar las actividades, basarse en información completa y puede retirarse en cualquier momento.</string>
-  <string name="wizard_care_explainer_defaults_heading">Qué cambian los valores predeterminados CARE en esta encuesta</string>
-  <string name="wizard_care_explainer_defaults_restricted">Acceso restringido: solo las personas que invite pueden abrir la encuesta y sus datos.</string>
-  <string name="wizard_care_explainer_defaults_own_only">Envíos privados: los recolectores de datos solo ven sus propios envíos en el mapa, no los de sus compañeros.</string>
-  <string name="wizard_care_explainer_defaults_consent">Términos de consentimiento: los recolectores de datos deben leer y aceptar los términos de CLPI antes de empezar a recolectar.</string>
-  <string name="wizard_care_explainer_defaults_editable">Los resúmenes públicos de impacto nunca muestran registros individuales. Puede cambiar cada opción, o editar los términos de consentimiento, a continuación.</string>
-  <string name="wizard_care_explainer_auto_heading">Cuándo Collect One los aplica por usted</string>
-  <string name="wizard_care_explainer_auto_body">Los valores predeterminados CARE se aplican automáticamente cuando la encuesta pertenece a una organización de pueblos indígenas o comunidades locales, o cuando sus preguntas están vinculadas a campos estándar indígenas y comunitarios (como el nombre de la comunidad o el tipo de tenencia de la tierra), por ejemplo mediante el propósito Mapeo de tierras y recursos comunitarios.</string>
-  <string name="wizard_care_explainer_close">Entendido</string>
   <string name="wizard_consent_title">Términos de consentimiento y gobernanza para recolectores de datos</string>
   <string name="wizard_consent_supporting">Exija que los recolectores de datos revisen y acepten términos personalizados de Consentimiento Libre, Previo e Informado (CLPI) o del proyecto antes de abrir la encuesta.</string>
   <string name="wizard_consent_terms_label">Términos de consentimiento que se muestran a los recolectores de datos</string>

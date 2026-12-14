@@ -39,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -69,13 +67,11 @@ import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
-import org.openforis.collectone.web.ui.surveyeditor.care.CareCardPosition
 import org.openforis.collectone.web.ui.wizard.steps.FormQuestionsStepContent
 import org.openforis.collectone.web.ui.wizard.steps.ModeAndPurposeStepContent
 import org.openforis.collectone.web.ui.wizard.steps.OverviewStepContent
 import org.openforis.collectone.web.ui.wizard.steps.SharingStepContent
 import org.openforis.collectone.web.ui.wizard.steps.SurveyAreaStepContent
-import org.openforis.collectone.web.ui.wizard.steps.WizardCareStickyChip
 import org.openforis.collectone.web.ui.wizard.steps.mapfeatures.MapFeaturesStepContent
 
 private val WizardContentMaxWidth = 860.dp
@@ -248,48 +244,13 @@ private fun WizardStepBody(
         isDarkTheme = isDarkTheme,
       )
     CreateSurveyWizardStep.SHARING ->
-      SharingStepWithStickyCare(
-        uiState = uiState,
-        actions = actions,
-        editorUiState = editorUiState,
-        editorActions = editorActions,
-      )
-  }
-}
-
-@Composable
-private fun SharingStepWithStickyCare(
-  uiState: CreateSurveyWizardUiState,
-  actions: CreateSurveyWizardActions,
-  editorUiState: SurveyEditorUiState,
-  editorActions: SurveyEditorActions,
-) {
-  val scrollState = rememberScrollState()
-  val careCardPosition = remember { CareCardPosition() }
-  Box(
-    modifier =
-      Modifier.fillMaxSize().onGloballyPositioned {
-        careCardPosition.viewportTop = it.positionInRoot().y
+      WizardStepContainer {
+        SharingStepContent(
+          uiState = uiState,
+          editorUiState = editorUiState,
+          editorActions = editorActions,
+        )
       }
-  ) {
-    WizardStepContainer(scrollState = scrollState) {
-      SharingStepContent(
-        uiState = uiState,
-        actions = actions,
-        editorUiState = editorUiState,
-        editorActions = editorActions,
-        careCardPosition = careCardPosition,
-      )
-    }
-    // Keeps CARE conformity in view while the organizer edits the Sharing settings below.
-    WizardCareStickyChip(
-      uiState = uiState,
-      actions = actions,
-      editorUiState = editorUiState,
-      position = careCardPosition,
-      scrollState = scrollState,
-      modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
-    )
   }
 }
 

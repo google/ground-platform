@@ -199,65 +199,11 @@
   <string name="wizard_draft_mode_body">Kubofya Unda utafiti hufungua utafiti kwenye ramani kuu katika hali ya Rasimu ili uweze kukagua eneo lako la utafiti na matabaka au kufungua Kihariri cha utafiti kabla wakusanyaji data hawajauona. Ukiwa tayari kuuzindua, fungua Kihariri cha utafiti, bofya beji ya hali ya Rasimu karibu na jina la utafiti, na uchague Chapisha utafiti.</string>
 
   <!-- CARE Principles for Indigenous Data Governance and FAO Free, Prior and Informed Consent (FPIC). -->
-  <string name="wizard_care_applied_body">Ufikiaji uliodhibitiwa, uonekanaji kwa wenzao wa 'Mawasilisho yao wenyewe pekee', na masharti ya wakusanyaji ya Ridhaa Huru, ya Awali na yenye Taarifa (FPIC) ya FAO yanatumika kulinda data ya jamii na ya umiliki wa ardhi.</string>
-  <string name="wizard_care_not_applied_body">Unafanya kazi na Watu wa Asili, jamii za wenyeji, au data nyeti ya umiliki wa ardhi? Tumia chaguomsingi za mamlaka za CARE na FPIC ya FAO (Ufikiaji uliodhibitiwa + Wakusanyaji wanaona mawasilisho yao wenyewe pekee + masharti ya ridhaa ya FPIC).</string>
-  <string name="wizard_care_defaults_applied">✓ Chaguomsingi za CARE zimetumika</string>
-  <string name="wizard_care_apply_defaults">Tumia chaguomsingi za CARE</string>
   <!-- CARE principle "C". -->
-  <string name="wizard_care_collective_benefit">Manufaa ya Pamoja</string>
   <!-- CARE principle "A". -->
-  <string name="wizard_care_authority_to_control">Mamlaka ya Kudhibiti</string>
   <!-- CARE principle "R". -->
-  <string name="wizard_care_responsibility">Uwajibikaji</string>
   <!-- CARE principle "E", as checked in the wizard. -->
-  <string name="wizard_care_ethics_aggregate_protection">Maadili na Ulinzi wa Jumla</string>
-  <string name="wizard_care_fpic">Ridhaa Huru, ya Awali na yenye Taarifa</string>
   <!-- Standards and guidelines a CARE / FPIC criterion comes from. -->
-  <string name="wizard_care_standard_care_fao_indigenous_data_policy">Sera ya Data ya Watu wa Asili ya CARE na FAO</string>
-  <string name="wizard_care_standard_care_fao_vggt">Utawala wa Umiliki wa Ardhi wa CARE na FAO VGGT</string>
-  <string name="wizard_care_standard_care_principles">Kanuni za CARE</string>
-  <string name="wizard_care_standard_fao_fpic_guidelines">Miongozo ya Utekelezaji ya FPIC ya FAO</string>
-  <string name="wizard_care_criterion_met">Imetimizwa</string>
-  <string name="wizard_care_criterion_not_met">Haijatimizwa</string>
-  <string name="wizard_care_effect_collective_benefit_on">Maswali yaliyounganishwa na sehemu sanifu yanaruhusu data ya utafiti huu kuchangia viashiria vya pamoja vya jamii na matokeo, na uhamishaji kwa mbofyo mmoja.</string>
-  <string name="wizard_care_effect_collective_benefit_off">Hakuna swali lililounganishwa na sehemu sanifu, kwa hivyo data ya utafiti huu haitachangia viashiria vya pamoja vya jamii au matokeo. Chagua madhumuni, au unganisha maswali na sehemu sanifu katika hatua ya Fomu.</string>
-  <string name="wizard_care_effect_authority_on">Ni watu unaowaalika pekee wanaoweza kufungua utafiti huu na kukusanya data, ili walinzi wa jamii wadhibiti nani anaona rekodi zake.</string>
-  <string name="wizard_care_effect_authority_off">Watu ambao hujawaalika wanaweza kufungua utafiti huu na rekodi zake. Ili kuudhibiti, weka Nani anaweza kukusanya data kuwa Watu walioalikwa hapa chini.</string>
-  <string name="wizard_care_effect_responsibility_on">Wakusanyaji wa data wanaona mawasilisho yao wenyewe pekee kwenye ramani. Waandaaji wa utafiti wanaona yote.</string>
-  <string name="wizard_care_effect_responsibility_off">Wakusanyaji wa data wanaweza kuona mawasilisho ya kila mtu kwenye ramani, ikiwemo rekodi za umiliki wa ardhi na rasilimali za kaya nyingine. Ili kupunguza hili, weka Nani anaweza kuona data kuwa Wachangiaji na waratibu hapa chini.</string>
-  <string name="wizard_care_effect_ethics_on">Muhtasari wa umma wa matokeo unaonyesha jumla zilizovuka kiwango cha chini pekee, kamwe si rekodi za umiliki wa ardhi au za kaya moja moja.</string>
-  <string name="wizard_care_effect_fpic_on">Wakusanyaji wa data lazima wasome na kukubali masharti yako ya ridhaa kabla ya kukusanya data.</string>
-  <string name="wizard_care_effect_fpic_off">Wakusanyaji wa data wanaweza kuanza kukusanya bila kukubali masharti yoyote ya ridhaa. Ili kuhitaji ridhaa, washa Ridhaa ya mkusanyaji data na masharti ya utawala hapa chini.</string>
-  <string name="wizard_care_summary_title">CARE na FPIC</string>
-  <string name="wizard_care_summary_count">%1$d kati ya %2$d yametimizwa</string>
-  <string name="wizard_care_show_details">Onyesha maelezo</string>
-  <string name="wizard_care_hide_details">Ficha maelezo</string>
-  <string name="wizard_care_state_expanded">Maelezo yanaonyeshwa</string>
-  <string name="wizard_care_state_collapsed">Maelezo yamefichwa</string>
-  <string name="wizard_care_sticky_chip">CARE na FPIC · %1$d/%2$d</string>
-  <string name="wizard_care_sticky_chip_a11y">CARE na FPIC: vigezo %1$d kati ya %2$d vimetimizwa. Nenda kwenye maelezo ya CARE.</string>
-  <string name="wizard_care_learn_more">CARE na FPIC ni nini?</string>
-  <string name="wizard_care_auto_reason_organization">Zimetumika kiotomatiki kwa sababu %1$s imesajiliwa kama shirika la Watu wa Asili au jamii za wenyeji. Unaweza kubadilisha mipangilio hii hapa chini.</string>
-  <string name="wizard_care_auto_reason_concepts">Zimetumika kiotomatiki kwa sababu utafiti huu unakusanya data ya Watu wa Asili na ya jamii: %1$s. Unaweza kubadilisha mipangilio hii hapa chini.</string>
-  <string name="wizard_care_auto_reason_more">%1$s, na %2$d zaidi</string>
-  <string name="wizard_care_explainer_title">CARE na FPIC katika Collect One</string>
-  <string name="wizard_care_explainer_intro">Data kuhusu Watu wa Asili na jamii za wenyeji, ardhi zao, na rasilimali zao inaweza kuathiri haki za ardhi, riziki, na usalama. Collect One inaauni mifumo miwili inayotumika sana inayosaidia jamii kudhibiti data hiyo.</string>
-  <string name="wizard_care_explainer_care_heading">Kanuni za CARE za Usimamizi wa Data ya Watu wa Asili</string>
-  <string name="wizard_care_explainer_care_body">Zimeandaliwa na Global Indigenous Data Alliance ili kukamilisha kanuni za data za FAIR, kanuni za CARE zinaweka watu na madhumuni katikati ya jinsi data inavyotumika:</string>
-  <string name="wizard_care_explainer_care_c">Manufaa ya pamoja: data inapaswa kunufaisha jamii inazozieleza.</string>
-  <string name="wizard_care_explainer_care_a">Mamlaka ya kudhibiti: jamii zinaamua jinsi data kuzihusu, ardhi zao, na rasilimali zao inavyokusanywa, kufikiwa, na kutumiwa.</string>
-  <string name="wizard_care_explainer_care_r">Uwajibikaji: wanaofanya kazi na data wanawajibika kwa jamii na ni wawazi kuhusu jinsi inavyotumika.</string>
-  <string name="wizard_care_explainer_care_e">Maadili: haki na ustawi wa jamii vinatangulizwa katika kila hatua ya mzunguko wa maisha ya data.</string>
-  <string name="wizard_care_explainer_fpic_heading">Ridhaa Huru, ya Awali na yenye Taarifa (FPIC)</string>
-  <string name="wizard_care_explainer_fpic_body">FPIC ni haki ya Watu wa Asili, inayotambuliwa katika Azimio la Umoja wa Mataifa kuhusu Haki za Watu wa Asili na kutumika katika programu za FAO, ya kutoa au kunyima ridhaa kwa shughuli zinazowaathiri. Ridhaa lazima itolewe kwa hiari, iombwe kabla shughuli kuanza, itegemee taarifa kamili, na inaweza kuondolewa wakati wowote.</string>
-  <string name="wizard_care_explainer_defaults_heading">Chaguomsingi za CARE zinabadilisha nini katika utafiti huu</string>
-  <string name="wizard_care_explainer_defaults_restricted">Ufikiaji uliodhibitiwa: ni watu unaowaalika pekee wanaoweza kufungua utafiti na data yake.</string>
-  <string name="wizard_care_explainer_defaults_own_only">Mawasilisho ya faragha: wakusanyaji wa data wanaona mawasilisho yao wenyewe pekee kwenye ramani, si ya wenzao.</string>
-  <string name="wizard_care_explainer_defaults_consent">Masharti ya ridhaa: wakusanyaji wa data lazima wasome na kukubali masharti ya FPIC kabla ya kuanza kukusanya.</string>
-  <string name="wizard_care_explainer_defaults_editable">Muhtasari wa umma wa matokeo hauonyeshi kamwe rekodi za mtu mmoja mmoja. Unaweza kubadilisha kila mpangilio, au kuhariri masharti ya ridhaa, hapa chini.</string>
-  <string name="wizard_care_explainer_auto_heading">Collect One inapozitumia kwa niaba yako</string>
-  <string name="wizard_care_explainer_auto_body">Chaguomsingi za CARE hutumika kiotomatiki utafiti unapokuwa wa shirika la Watu wa Asili au jamii za wenyeji, au maswali yake yanapounganishwa na sehemu sanifu za Watu wa Asili na jamii (kama jina la jamii au aina ya umiliki wa ardhi), kwa mfano kupitia madhumuni ya Uchoraji ramani wa ardhi na rasilimali za jamii.</string>
-  <string name="wizard_care_explainer_close">Nimeelewa</string>
   <string name="wizard_consent_title">Ridhaa ya mkusanyaji data na masharti ya utawala</string>
   <string name="wizard_consent_supporting">Wahitaji wakusanyaji data kukagua na kukubali masharti maalum ya Ridhaa Huru, ya Awali na yenye Taarifa (FPIC) au ya mradi kabla ya kufungua utafiti.</string>
   <string name="wizard_consent_terms_label">Masharti ya ridhaa yanayoonyeshwa kwa wakusanyaji data</string>
