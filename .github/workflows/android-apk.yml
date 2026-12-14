@@ -79,10 +79,10 @@ jobs:
 
       - name: Validate backend URL configuration
         env:
-          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.COLLECT_ONE_USER_DATA_SERVICE_URL || '' }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.GROUND2_USER_DATA_SERVICE_URL || '' }}
         run: |
           if [[ -z "${USER_DATA_SERVICE_URL}" ]]; then
-            echo "::error::USER_DATA_SERVICE_URL is required (otherwise the Android app refuses to start). Set repository variable COLLECT_ONE_USER_DATA_SERVICE_URL or pass the user_data_service_url input."
+            echo "::error::USER_DATA_SERVICE_URL is required (otherwise the Android app refuses to start). Set repository variable GROUND2_USER_DATA_SERVICE_URL or pass the user_data_service_url input."
             exit 1
           fi
 
@@ -125,7 +125,7 @@ jobs:
       - name: Build Android APK and package build metadata
         env:
           ANDROID_VARIANT: ${{ inputs.variant || 'internal' }}
-          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.COLLECT_ONE_USER_DATA_SERVICE_URL || '' }}
+          USER_DATA_SERVICE_URL: ${{ inputs.user_data_service_url || vars.GROUND2_USER_DATA_SERVICE_URL || '' }}
           MAPBOX_ACCESS_TOKEN: ${{ inputs.mapbox_access_token || secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN || vars.COLLECT_ONE_MAPBOX_ACCESS_TOKEN || '' }}
           FIREBASE_WEB_CONFIG: ${{ secrets.COLLECT_ONE_ANDROID_FIREBASE_WEB_CONFIG || vars.COLLECT_ONE_ANDROID_FIREBASE_WEB_CONFIG || '' }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.COLLECT_ONE_ANDROID_GOOGLE_WEB_CLIENT_ID || vars.COLLECT_ONE_ANDROID_GOOGLE_WEB_CLIENT_ID || '' }}

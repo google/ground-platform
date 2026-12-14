@@ -144,12 +144,12 @@ jobs:
         env:
           PROJECT_ID: ${{ vars.COLLECT_ONE_STAGING_GCP_PROJECT_ID }}
           REGION: ${{ vars.COLLECT_ONE_STAGING_GCP_REGION }}
-          SERVICE_NAME: ${{ vars.COLLECT_ONE_STAGING_CLOUD_RUN_SERVICE }}
-          SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
-          IMAGE: ${{ vars.COLLECT_ONE_STAGING_ARTIFACT_IMAGE }}
+          SERVICE_NAME: ${{ vars.GROUND2_STAGING_CLOUD_RUN_SERVICE }}
+          SERVICE_URL: ${{ vars.GROUND2_USER_DATA_SERVICE_URL }}
+          IMAGE: ${{ vars.GROUND2_STAGING_ARTIFACT_IMAGE }}
           SPANNER_INSTANCE_ID: ${{ vars.COLLECT_ONE_STAGING_SPANNER_INSTANCE }}
-          SPANNER_DATABASE_ID: ${{ vars.COLLECT_ONE_STAGING_SPANNER_DATABASE }}
-          WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
+          SPANNER_DATABASE_ID: ${{ vars.GROUND2_STAGING_SPANNER_DATABASE }}
+          WEB_SITE: ${{ vars.GROUND2_STAGING_WEB_SITE }}
           PASSLIST: ${{ secrets.COLLECT_ONE_STAGING_PASSLIST }}
           ADMIN_EMAILS: ${{ secrets.COLLECT_ONE_STAGING_ADMIN_EMAILS || '' }}
           FIREBASE_WEB_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG || '' }}
@@ -267,9 +267,9 @@ jobs:
 
       - name: Build webApp Wasm distribution
         env:
-          SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
-          WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
-          MOBILE_SITE: ${{ vars.COLLECT_ONE_STAGING_MOBILE_SITE }}
+          SERVICE_URL: ${{ vars.GROUND2_USER_DATA_SERVICE_URL }}
+          WEB_SITE: ${{ vars.GROUND2_STAGING_WEB_SITE }}
+          MOBILE_SITE: ${{ vars.GROUND2_STAGING_MOBILE_SITE }}
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           WEB_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_WEB_FIREBASE_CONFIG }}
         run: |
@@ -293,8 +293,8 @@ jobs:
         env:
           PROJECT_ID: ${{ vars.COLLECT_ONE_STAGING_GCP_PROJECT_ID }}
           REGION: ${{ vars.COLLECT_ONE_STAGING_GCP_REGION }}
-          SERVICE_NAME: ${{ vars.COLLECT_ONE_STAGING_CLOUD_RUN_SERVICE }}
-          WEB_SITE: ${{ vars.COLLECT_ONE_STAGING_WEB_SITE }}
+          SERVICE_NAME: ${{ vars.GROUND2_STAGING_CLOUD_RUN_SERVICE }}
+          WEB_SITE: ${{ vars.GROUND2_STAGING_WEB_SITE }}
         run: |
           CFG_FILE="${GITHUB_WORKSPACE}/webApp/.firebase-deploy-tmp.json"
           trap 'rm -f "${CFG_FILE}"' EXIT
@@ -345,7 +345,7 @@ jobs:
 
       - name: Build mobileWebApp Wasm distribution
         env:
-          SERVICE_URL: ${{ vars.COLLECT_ONE_USER_DATA_SERVICE_URL }}
+          SERVICE_URL: ${{ vars.GROUND2_USER_DATA_SERVICE_URL }}
           MAPBOX_ACCESS_TOKEN: ${{ secrets.COLLECT_ONE_MAPBOX_ACCESS_TOKEN }}
           MOBILE_FIREBASE_CONFIG: ${{ secrets.COLLECT_ONE_STAGING_MOBILE_FIREBASE_CONFIG }}
         run: |
@@ -366,7 +366,7 @@ jobs:
       - name: Deploy mobile web workbench to Firebase Hosting
         env:
           PROJECT_ID: ${{ vars.COLLECT_ONE_STAGING_GCP_PROJECT_ID }}
-          MOBILE_SITE: ${{ vars.COLLECT_ONE_STAGING_MOBILE_SITE }}
+          MOBILE_SITE: ${{ vars.GROUND2_STAGING_MOBILE_SITE }}
         run: |
           CFG_FILE="${GITHUB_WORKSPACE}/mobileWebApp/.firebase-deploy-tmp.json"
           trap 'rm -f "${CFG_FILE}"' EXIT
