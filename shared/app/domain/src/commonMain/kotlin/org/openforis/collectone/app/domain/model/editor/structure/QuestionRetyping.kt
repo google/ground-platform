@@ -28,8 +28,8 @@ import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 
-// The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
-// and sections) as functions of the Form, so FormEditorViewModel only decides what to select and
+// The Form editor's structural edits (inserting, copying, moving, retyping, and removing
+// questions) as functions of the Form, so FormEditorViewModel only decides what to select and
 // records the result for undo. They're pure apart from the key counter they're given.
 
 /**
@@ -51,8 +51,8 @@ private fun EditorRelevance?.afterSourceRetyped(
  * choice datasets, decimal places, geometry capture, media source, `required` on read-only types)
  * and adapting its validation. Questions whose display logic, and status rules whose condition,
  * test [key] with an operator the new type doesn't offer fall back to the type's first operator
- * with an empty value, as do sections whose display logic does; a Note leaves the save-to mapping,
- * and a non-geometry type stops feeding the feature geometry.
+ * with an empty value; a Note leaves the save-to mapping, and a non-geometry type stops feeding the
+ * feature geometry.
  */
 fun EditorForm.retypingQuestion(
   key: String,
@@ -69,7 +69,6 @@ fun EditorForm.retypingQuestion(
           q.copy(relevance = q.relevance.afterSourceRetyped(key, allowed))
         }
       },
-    sections = sections.map { it.copy(relevance = it.relevance.afterSourceRetyped(key, allowed)) },
     saveTo = saveTo.afterTypeChange(key, type),
   )
 }

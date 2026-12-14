@@ -33,8 +33,10 @@ data {
   fields {
     key: "fields-value"
     value {
-      scalar_value {
-        bool_value: true
+      list_value {
+        values {
+          bool_value: true
+        }
       }
     }
   }

@@ -80,30 +80,6 @@ class ImmersiveQuestionLayoutTest {
   }
 
   @Test
-  fun pageGroupHoldingAGeometryQuestion_scrolls_soItIsNot() {
-    val step =
-      controller(
-          binds =
-            """
-            <bind nodeset="/data/a" type="geopoint"/>
-            <bind nodeset="/data/b" type="string"/>
-            """,
-          body =
-            """
-            <group appearance="field-list">
-              <label>Plot</label>
-              <input ref="/data/a"><label>A</label></input>
-              <input ref="/data/b"><label>B</label></input>
-            </group>
-            """,
-        )
-        .currentStep
-
-    assertTrue(step is FormWizardStep.FieldListGroupStep)
-    assertFalse(isImmersiveQuestionStep(step))
-  }
-
-  @Test
   fun summaryStep_isNot() {
     val controller = singleQuestion("geopoint")
 

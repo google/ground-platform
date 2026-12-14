@@ -18,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.WebHintAttribute
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
@@ -98,10 +98,9 @@ class WebHintTest {
     assertTrue(!WebHintAttribute.matches(namespace, "collectone:concept"))
   }
 
-  private fun FormState.control(path: String): ComponentState.ControlState =
-    rootComponents.filterIsInstance<ComponentState.ControlState>().single {
-      it.canonicalPath == path
-    }
+  private fun FormState.control(path: String): ControlState = controls.single {
+    it.canonicalPath == path
+  }
 
   private val form =
     xform(

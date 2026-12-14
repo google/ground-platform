@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.forms.GeoTrace
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
 
@@ -120,31 +119,13 @@ public class RecordNodeBuilder {
     fields[name] = FieldValue()
   }
 
-  public fun group(name: String, block: RecordNodeBuilder.() -> Unit) {
+  public fun node(name: String, block: RecordNodeBuilder.() -> Unit) {
     val builder = RecordNodeBuilder()
     builder.block()
     fields[name] = FieldValue(node_value = builder.build())
   }
 
-  public fun repeat(name: String, block: RepeatListBuilder.() -> Unit) {
-    val builder = RepeatListBuilder()
-    builder.block()
-    fields[name] = FieldValue(repeat_value = RecordNodeList(nodes = builder.build()))
-  }
-
   public fun build(): RecordNode = RecordNode(fields = fields)
-}
-
-public class RepeatListBuilder {
-  private val items = mutableListOf<RecordNode>()
-
-  public fun item(block: RecordNodeBuilder.() -> Unit) {
-    val builder = RecordNodeBuilder()
-    builder.block()
-    items.add(builder.build())
-  }
-
-  public fun build(): List<RecordNode> = items
 }
 
 public fun buildRecordNode(block: RecordNodeBuilder.() -> Unit): RecordNode {

@@ -12,12 +12,10 @@
           {
             "name": "name-value",
             "type": "TYPE_STRING",
-            "isRepeated": true,
             "fields": [
               {
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "isRepeated": true,
                 "typeName": "type_name-value",
                 "id": "id-value",
                 "sortOrder": 7
@@ -32,9 +30,9 @@
         "smsDelimiter": "sms_delimiter-value"
       },
       "defaultValues": {
-        "fields-value": [
-          "0007-07-07"
-        ]
+        "fields-value": {
+          "fields-value": "0007-07-07"
+        }
       },
       "messageTypeName": "message_type_name-value"
     },
@@ -46,9 +44,9 @@
         "itemName": "item_name-value",
         "rows": [
           {
-            "fields-value": [
-              "0007-07-07"
-            ]
+            "fields-value": {
+              "fields-value": "0007-07-07"
+            }
           }
         ],
         "sortOrder": 7
@@ -179,75 +177,12 @@
   "view": {
     "components": [
       {
-        "group": {
-          "fieldRef": "field_ref-value",
-          "label": {
-            "text": "text-value",
-            "textId": "text_id-value",
-            "outputs": [
-              {
-                "placeholderId": "placeholder_id-value",
-                "valueExpression": "value_expression-value",
-                "id": "id-value"
-              }
-            ]
-          },
-          "appearance": "appearance-value",
-          "intent": {
-            "intentUri": "intent_uri-value",
-            "parameters": {
-              "parameters-value": "parameters-value"
-            },
-            "responseMappings": {
-              "response_mappings-value": "response_mappings-value"
-            }
-          },
-          "components": [
-            {
-              "group": {
-                "fieldRef": "field_ref-value",
-                "label": {
-                  "text": "text-value",
-                  "textId": "text_id-value",
-                  "outputs": [
-                    {
-                      "placeholderId": "placeholder_id-value",
-                      "valueExpression": "value_expression-value",
-                      "id": "id-value"
-                    }
-                  ]
-                },
-                "appearance": "appearance-value",
-                "intent": {
-                  "intentUri": "intent_uri-value",
-                  "parameters": {
-                    "parameters-value": "parameters-value"
-                  },
-                  "responseMappings": {
-                    "response_mappings-value": "response_mappings-value"
-                  }
-                },
-                "foreignAttributes": [
-                  {
-                    "namespaceUri": "namespace_uri-value",
-                    "qualifiedName": "qualified_name-value",
-                    "value": "value-value",
-                    "id": "id-value"
-                  }
-                ]
-              },
-              "id": "id-value",
-              "sortOrder": 7
-            }
-          ],
-          "foreignAttributes": [
-            {
-              "namespaceUri": "namespace_uri-value",
-              "qualifiedName": "qualified_name-value",
-              "value": "value-value",
-              "id": "id-value"
-            }
-          ]
+        "rawElement": {
+          "tagName": "tag_name-value",
+          "rawXml": "raw_xml-value",
+          "namespaces": {
+            "namespaces-value": "namespaces-value"
+          }
         },
         "id": "id-value",
         "sortOrder": 7

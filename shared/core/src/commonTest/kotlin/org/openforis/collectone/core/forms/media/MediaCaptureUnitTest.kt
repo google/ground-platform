@@ -27,7 +27,7 @@ import okio.ByteString.Companion.encodeUtf8
 import okio.Source
 import okio.buffer
 import org.openforis.collectone.core.forms.engine.FormSession
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
@@ -84,9 +84,8 @@ class MediaCaptureUnitTest {
   private fun newSession(): FormSession =
     FormSession(XFormsXmlSerializer.deserializeFormDef(mediaFormXml))
 
-  private fun mediaControls(session: FormSession): Map<String, ComponentState.ControlState> =
-    session.state.rootComponents
-      .filterIsInstance<ComponentState.ControlState>()
+  private fun mediaControls(session: FormSession): Map<String, ControlState> =
+    session.state.controls
       .filter { it.mediaCapture != null }
       .associateBy { it.canonicalPath.substringAfterLast('/') }
 

@@ -60,7 +60,7 @@ internal object NumericFunctions {
         throw XPathEvaluationException("Function 'sum' requires a node-set argument")
       }
       // XPath 1.0 §4.4 converts empty nodes to NaN; JavaRosa skips empty nodes in the node-set so
-      // unanswered repeat items do not poison the sum.
+      // unanswered items do not poison the sum.
       var sum = 0.0
       for (node in arg.nodes) {
         val v = node.extractValue()

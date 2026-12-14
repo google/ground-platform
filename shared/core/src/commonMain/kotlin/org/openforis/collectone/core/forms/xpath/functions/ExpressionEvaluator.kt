@@ -21,8 +21,8 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
 /**
  * Evaluates an XPath expression in a context. The functions that decide which of their arguments to
- * evaluate (`if()`, `coalesce()`, `once()`, `indexed-repeat()`) receive their arguments unevaluated
- * and evaluate them through this, so the function registry needs no evaluator of its own.
+ * evaluate (`if()`, `coalesce()`, `once()`) receive their arguments unevaluated and evaluate them
+ * through this, so the function registry needs no evaluator of its own.
  */
 internal fun interface ExpressionEvaluator {
   fun evaluate(expr: XPathExpr, context: EvaluationContext): XPathValue

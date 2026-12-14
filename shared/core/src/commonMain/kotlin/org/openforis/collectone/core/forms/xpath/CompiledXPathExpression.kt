@@ -31,8 +31,8 @@ internal constructor(public val source: String, public val ast: XPathExpr) {
   private val evaluator = XPathEvaluator()
 
   /**
-   * Static set of field, secondary instance, and repeat context dependencies referenced by this
-   * expression. Used by reactive form DAGs to schedule recalculations on field edits.
+   * Static set of field and secondary instance dependencies referenced by this expression. Used by
+   * reactive form DAGs to schedule recalculations on field edits.
    */
   public val dependencies: Set<XPathDependency> by lazy {
     DependencyAnalyzer.extractDependencies(ast)
@@ -53,9 +53,7 @@ internal constructor(public val source: String, public val ast: XPathExpr) {
    */
   public fun evaluateBoolean(context: EvaluationContext): Boolean = evaluate(context).toBoolean()
 
-  /**
-   * Evaluates this expression and coerces the result to a double-precision number (`repeat_count`).
-   */
+  /** Evaluates this expression and coerces the result to a double-precision number. */
   public fun evaluateNumber(context: EvaluationContext): Double = evaluate(context).toNumber()
 
   /** Evaluates this expression and formats the result as a canonical XPath string (`output`). */

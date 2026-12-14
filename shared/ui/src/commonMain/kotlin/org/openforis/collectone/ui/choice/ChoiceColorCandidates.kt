@@ -14,9 +14,9 @@
 package org.openforis.collectone.ui.choice
 
 import androidx.compose.ui.graphics.Color
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.ui.AppAccentColors
 import org.openforis.collectone.ui.AppStaticColors
 
@@ -61,7 +61,7 @@ internal object ChoiceColorCandidates {
         ?: model?.translations?.languages?.firstOrNull()?.strings
         ?: emptyMap()
     val effectiveLeaf = resolveEffectiveLeaf(model, targetLeafName)
-    val controls = collectControls(formDef.view?.components.orEmpty())
+    val controls = formDef.allControls()
     val matchingInstanceIds =
       collectControlChoiceCandidates(controls, effectiveLeaf, defaultTranslations, result)
     collectSecondaryInstanceCandidates(
@@ -89,19 +89,6 @@ internal object ChoiceColorCandidates {
             it.field_path.trim().substringAfterLast('/').lowercase()
         }
     return saveToFieldByProperty[targetLeafName] ?: targetLeafName
-  }
-
-  private fun collectControls(components: List<ViewComponent>): List<ControlDef> {
-    val controls = mutableListOf<ControlDef>()
-    fun walk(list: List<ViewComponent>) {
-      for (comp in list) {
-        comp.control?.let { controls.add(it) }
-        comp.group?.let { walk(it.components) }
-        comp.repeat?.let { walk(it.components) }
-      }
-    }
-    walk(components)
-    return controls
   }
 
   private fun collectControlChoiceCandidates(

@@ -7078,63 +7078,36 @@
                       "type": "TYPE_STRING"
                     },
                     {
-                      "name": "site_conditions_group",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "soil_moisture_class",
-                          "type": "TYPE_SELECT_ONE"
-                        },
-                        {
-                          "name": "field_notes",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "soil_moisture_class",
+                      "type": "TYPE_SELECT_ONE"
                     },
                     {
-                      "name": "sampled_trees",
-                      "type": "TYPE_MESSAGE",
-                      "isRepeated": true,
-                      "fields": [
-                        {
-                          "name": "tree_tag",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "stem_dbh_cm",
-                          "type": "TYPE_DOUBLE"
-                        }
-                      ]
+                      "name": "field_notes",
+                      "type": "TYPE_STRING"
                     },
                     {
-                      "name": "species_taxonomy",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "taxon_genus",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_genus_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_species",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_species_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_subspecies",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_subspecies_other",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "taxon_genus",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_genus_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_species",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_species_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_subspecies",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_subspecies_other",
+                      "type": "TYPE_STRING"
                     }
                   ]
                 }
@@ -7850,55 +7823,45 @@
                   "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
                 },
                 {
-                  "fieldPath": "site_conditions_group/soil_moisture_class",
+                  "fieldPath": "soil_moisture_class",
                   "type": "TYPE_SELECT_ONE"
                 },
                 {
-                  "fieldPath": "site_conditions_group/field_notes",
+                  "fieldPath": "field_notes",
                   "type": "TYPE_STRING"
                 },
                 {
-                  "fieldPath": "sampled_trees/tree_tag",
-                  "type": "TYPE_STRING",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "sampled_trees/stem_dbh_cm",
-                  "type": "TYPE_DOUBLE",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "fieldPath": "taxon_genus",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "fieldPath": "taxon_genus_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "relevantExpression": "selected(/data/taxon_genus, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species",
+                  "fieldPath": "taxon_species",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                  "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "fieldPath": "taxon_species_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "relevantExpression": "selected(/data/taxon_species, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "fieldPath": "taxon_subspecies",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                  "relevantExpression": "string-length(/data/taxon_species) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "fieldPath": "taxon_subspecies_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "relevantExpression": "selected(/data/taxon_subspecies, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 }
@@ -8161,169 +8124,119 @@
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "site_conditions_group",
+                  "control": {
+                    "fieldRef": "soil_moisture_class",
+                    "type": "CONTROL_SELECT_ONE",
                     "label": {
-                      "text": "Site Microclimate & Notes Group (field-list Page Group)"
+                      "text": "Topsoil Moisture Regime"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "soil_moisture_class",
-                          "type": "CONTROL_SELECT_ONE",
-                          "label": {
-                            "text": "Topsoil Moisture Regime"
-                          },
-                          "itemset": {
-                            "instanceId": "soil_moisture_class",
-                            "valueRef": "name",
-                            "labelRef": "jr:itext(itextId)"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "field_notes",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Detailed Agronomist Observations (Multiline Textarea)"
-                          },
-                          "hint": {
-                            "text": "Multi-line text input (`appearance=\"multiline\"`)."
-                          },
-                          "appearance": "multiline"
-                        }
-                      }
-                    ]
+                    "itemset": {
+                      "instanceId": "soil_moisture_class",
+                      "valueRef": "name",
+                      "labelRef": "jr:itext(itextId)"
+                    }
                   }
                 },
                 {
-                  "repeat": {
-                    "fieldRef": "sampled_trees",
+                  "control": {
+                    "fieldRef": "field_notes",
+                    "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Individual Tree Measurements (Repeat Group)"
+                      "text": "Detailed Agronomist Observations (Multiline Textarea)"
                     },
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "tree_tag",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Tree Aluminum Tag ID"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "stem_dbh_cm",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Measured Stem DBH (cm)"
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Multi-line text input (`appearance=\"multiline\"`)."
+                    },
+                    "appearance": "multiline"
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "species_taxonomy",
+                  "control": {
+                    "fieldRef": "taxon_genus",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                      "text": "Genus"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Genus"
-                          },
-                          "hint": {
-                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_genus",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other genus"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Species"
-                          },
-                          "hint": {
-                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_species",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other species"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Subspecies"
-                          },
-                          "hint": {
-                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_subspecies",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other subspecies"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_genus",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_genus_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other genus"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Species"
+                    },
+                    "hint": {
+                      "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_species",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other species"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Subspecies"
+                    },
+                    "hint": {
+                      "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_subspecies",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_species, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other subspecies"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
                   }
                 }
               ]
@@ -10614,63 +10527,36 @@
                       "type": "TYPE_STRING"
                     },
                     {
-                      "name": "site_conditions_group",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "soil_moisture_class",
-                          "type": "TYPE_SELECT_ONE"
-                        },
-                        {
-                          "name": "field_notes",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "soil_moisture_class",
+                      "type": "TYPE_SELECT_ONE"
                     },
                     {
-                      "name": "sampled_trees",
-                      "type": "TYPE_MESSAGE",
-                      "isRepeated": true,
-                      "fields": [
-                        {
-                          "name": "tree_tag",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "stem_dbh_cm",
-                          "type": "TYPE_DOUBLE"
-                        }
-                      ]
+                      "name": "field_notes",
+                      "type": "TYPE_STRING"
                     },
                     {
-                      "name": "species_taxonomy",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "taxon_genus",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_genus_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_species",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_species_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_subspecies",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_subspecies_other",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "taxon_genus",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_genus_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_species",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_species_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_subspecies",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_subspecies_other",
+                      "type": "TYPE_STRING"
                     }
                   ]
                 }
@@ -11386,55 +11272,45 @@
                   "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
                 },
                 {
-                  "fieldPath": "site_conditions_group/soil_moisture_class",
+                  "fieldPath": "soil_moisture_class",
                   "type": "TYPE_SELECT_ONE"
                 },
                 {
-                  "fieldPath": "site_conditions_group/field_notes",
+                  "fieldPath": "field_notes",
                   "type": "TYPE_STRING"
                 },
                 {
-                  "fieldPath": "sampled_trees/tree_tag",
-                  "type": "TYPE_STRING",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "sampled_trees/stem_dbh_cm",
-                  "type": "TYPE_DOUBLE",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "fieldPath": "taxon_genus",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "fieldPath": "taxon_genus_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "relevantExpression": "selected(/data/taxon_genus, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species",
+                  "fieldPath": "taxon_species",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                  "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "fieldPath": "taxon_species_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "relevantExpression": "selected(/data/taxon_species, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "fieldPath": "taxon_subspecies",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                  "relevantExpression": "string-length(/data/taxon_species) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "fieldPath": "taxon_subspecies_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "relevantExpression": "selected(/data/taxon_subspecies, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 }
@@ -11697,169 +11573,119 @@
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "site_conditions_group",
+                  "control": {
+                    "fieldRef": "soil_moisture_class",
+                    "type": "CONTROL_SELECT_ONE",
                     "label": {
-                      "text": "Site Microclimate & Notes Group (field-list Page Group)"
+                      "text": "Topsoil Moisture Regime"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "soil_moisture_class",
-                          "type": "CONTROL_SELECT_ONE",
-                          "label": {
-                            "text": "Topsoil Moisture Regime"
-                          },
-                          "itemset": {
-                            "instanceId": "soil_moisture_class",
-                            "valueRef": "name",
-                            "labelRef": "jr:itext(itextId)"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "field_notes",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Detailed Agronomist Observations (Multiline Textarea)"
-                          },
-                          "hint": {
-                            "text": "Multi-line text input (`appearance=\"multiline\"`)."
-                          },
-                          "appearance": "multiline"
-                        }
-                      }
-                    ]
+                    "itemset": {
+                      "instanceId": "soil_moisture_class",
+                      "valueRef": "name",
+                      "labelRef": "jr:itext(itextId)"
+                    }
                   }
                 },
                 {
-                  "repeat": {
-                    "fieldRef": "sampled_trees",
+                  "control": {
+                    "fieldRef": "field_notes",
+                    "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Individual Tree Measurements (Repeat Group)"
+                      "text": "Detailed Agronomist Observations (Multiline Textarea)"
                     },
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "tree_tag",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Tree Aluminum Tag ID"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "stem_dbh_cm",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Measured Stem DBH (cm)"
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Multi-line text input (`appearance=\"multiline\"`)."
+                    },
+                    "appearance": "multiline"
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "species_taxonomy",
+                  "control": {
+                    "fieldRef": "taxon_genus",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                      "text": "Genus"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Genus"
-                          },
-                          "hint": {
-                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_genus",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other genus"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Species"
-                          },
-                          "hint": {
-                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_species",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other species"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Subspecies"
-                          },
-                          "hint": {
-                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_subspecies",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other subspecies"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_genus",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_genus_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other genus"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Species"
+                    },
+                    "hint": {
+                      "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_species",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other species"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Subspecies"
+                    },
+                    "hint": {
+                      "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_subspecies",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_species, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other subspecies"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
                   }
                 }
               ]
@@ -15051,51 +14877,16 @@
                       "type": "TYPE_STRING"
                     },
                     {
-                      "name": "field_list_group",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "group_choice",
-                          "type": "TYPE_SELECT_ONE"
-                        },
-                        {
-                          "name": "group_notes",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "taxon_genus",
+                      "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
-                      "name": "repeat_items",
-                      "type": "TYPE_MESSAGE",
-                      "isRepeated": true,
-                      "fields": [
-                        {
-                          "name": "item_label",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "item_value",
-                          "type": "TYPE_DOUBLE"
-                        }
-                      ]
+                      "name": "taxon_genus_other",
+                      "type": "TYPE_STRING"
                     },
                     {
-                      "name": "cascading_taxonomy",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "taxon_genus",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_genus_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_species",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        }
-                      ]
+                      "name": "taxon_species",
+                      "type": "TYPE_SELECT_MULTIPLE"
                     }
                   ]
                 }
@@ -15542,34 +15333,18 @@
                   "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
                 },
                 {
-                  "fieldPath": "field_list_group/group_choice",
-                  "type": "TYPE_SELECT_ONE"
-                },
-                {
-                  "fieldPath": "field_list_group/group_notes",
-                  "type": "TYPE_STRING"
-                },
-                {
-                  "fieldPath": "repeat_items/item_label",
-                  "type": "TYPE_STRING"
-                },
-                {
-                  "fieldPath": "repeat_items/item_value",
-                  "type": "TYPE_DOUBLE"
-                },
-                {
-                  "fieldPath": "cascading_taxonomy/taxon_genus",
+                  "fieldPath": "taxon_genus",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "cascading_taxonomy/taxon_genus_other",
+                  "fieldPath": "taxon_genus_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/cascading_taxonomy/taxon_genus, 'other')"
+                  "relevantExpression": "selected(/data/taxon_genus, 'other')"
                 },
                 {
-                  "fieldPath": "cascading_taxonomy/taxon_species",
+                  "fieldPath": "taxon_species",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/cascading_taxonomy/taxon_genus) > 0"
+                  "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 }
               ]
             },
@@ -15900,136 +15675,47 @@
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "field_list_group",
+                  "control": {
+                    "fieldRef": "taxon_genus",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Grouped Fields (Field-List Group)"
+                      "text": "Genus"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "group_choice",
-                          "type": "CONTROL_SELECT_ONE",
-                          "label": {
-                            "text": "Moisture Regime"
-                          },
-                          "choices": [
-                            {
-                              "value": "dry",
-                              "label": {
-                                "text": "Dry"
-                              }
-                            },
-                            {
-                              "value": "moist",
-                              "label": {
-                                "text": "Moist"
-                              }
-                            },
-                            {
-                              "value": "saturated",
-                              "label": {
-                                "text": "Saturated"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "group_notes",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Group Notes"
-                          },
-                          "appearance": "multiline"
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Select one or more genera, or Other to type a custom name."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_genus",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
                   }
                 },
                 {
-                  "repeat": {
-                    "fieldRef": "repeat_items",
+                  "control": {
+                    "fieldRef": "taxon_genus_other",
+                    "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Repeating Measurements (Repeat Group)"
-                    },
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "item_label",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Item Tag"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "item_value",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Measured Value"
-                          }
-                        }
-                      }
-                    ]
+                      "text": "Other Genus"
+                    }
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "cascading_taxonomy",
+                  "control": {
+                    "fieldRef": "taxon_species",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Cascading Multi-Select with Other"
+                      "text": "Species"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Genus"
-                          },
-                          "hint": {
-                            "text": "Select one or more genera, or Other to type a custom name."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_genus",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other Genus"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Species"
-                          },
-                          "hint": {
-                            "text": "Filtered by the selected genus."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_species",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/cascading_taxonomy/taxon_genus, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Filtered by the selected genus."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_species",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
                   }
                 }
               ]
@@ -16130,51 +15816,16 @@
                       "type": "TYPE_STRING"
                     },
                     {
-                      "name": "field_list_group",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "group_choice",
-                          "type": "TYPE_SELECT_ONE"
-                        },
-                        {
-                          "name": "group_notes",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "taxon_genus",
+                      "type": "TYPE_SELECT_MULTIPLE"
                     },
                     {
-                      "name": "repeat_items",
-                      "type": "TYPE_MESSAGE",
-                      "isRepeated": true,
-                      "fields": [
-                        {
-                          "name": "item_label",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "item_value",
-                          "type": "TYPE_DOUBLE"
-                        }
-                      ]
+                      "name": "taxon_genus_other",
+                      "type": "TYPE_STRING"
                     },
                     {
-                      "name": "cascading_taxonomy",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "taxon_genus",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_genus_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_species",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        }
-                      ]
+                      "name": "taxon_species",
+                      "type": "TYPE_SELECT_MULTIPLE"
                     }
                   ]
                 }
@@ -16621,34 +16272,18 @@
                   "calculateExpression": "concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"
                 },
                 {
-                  "fieldPath": "field_list_group/group_choice",
-                  "type": "TYPE_SELECT_ONE"
-                },
-                {
-                  "fieldPath": "field_list_group/group_notes",
-                  "type": "TYPE_STRING"
-                },
-                {
-                  "fieldPath": "repeat_items/item_label",
-                  "type": "TYPE_STRING"
-                },
-                {
-                  "fieldPath": "repeat_items/item_value",
-                  "type": "TYPE_DOUBLE"
-                },
-                {
-                  "fieldPath": "cascading_taxonomy/taxon_genus",
+                  "fieldPath": "taxon_genus",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "cascading_taxonomy/taxon_genus_other",
+                  "fieldPath": "taxon_genus_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/cascading_taxonomy/taxon_genus, 'other')"
+                  "relevantExpression": "selected(/data/taxon_genus, 'other')"
                 },
                 {
-                  "fieldPath": "cascading_taxonomy/taxon_species",
+                  "fieldPath": "taxon_species",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/cascading_taxonomy/taxon_genus) > 0"
+                  "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 }
               ]
             },
@@ -16979,136 +16614,47 @@
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "field_list_group",
+                  "control": {
+                    "fieldRef": "taxon_genus",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Grouped Fields (Field-List Group)"
+                      "text": "Genus"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "group_choice",
-                          "type": "CONTROL_SELECT_ONE",
-                          "label": {
-                            "text": "Moisture Regime"
-                          },
-                          "choices": [
-                            {
-                              "value": "dry",
-                              "label": {
-                                "text": "Dry"
-                              }
-                            },
-                            {
-                              "value": "moist",
-                              "label": {
-                                "text": "Moist"
-                              }
-                            },
-                            {
-                              "value": "saturated",
-                              "label": {
-                                "text": "Saturated"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "group_notes",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Group Notes"
-                          },
-                          "appearance": "multiline"
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Select one or more genera, or Other to type a custom name."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_genus",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
                   }
                 },
                 {
-                  "repeat": {
-                    "fieldRef": "repeat_items",
+                  "control": {
+                    "fieldRef": "taxon_genus_other",
+                    "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Repeating Measurements (Repeat Group)"
-                    },
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "item_label",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Item Tag"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "item_value",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Measured Value"
-                          }
-                        }
-                      }
-                    ]
+                      "text": "Other Genus"
+                    }
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "cascading_taxonomy",
+                  "control": {
+                    "fieldRef": "taxon_species",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Cascading Multi-Select with Other"
+                      "text": "Species"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Genus"
-                          },
-                          "hint": {
-                            "text": "Select one or more genera, or Other to type a custom name."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_genus",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other Genus"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Species"
-                          },
-                          "hint": {
-                            "text": "Filtered by the selected genus."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_species",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/cascading_taxonomy/taxon_genus, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Filtered by the selected genus."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_species",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
                   }
                 }
               ]
@@ -17640,9 +17186,9 @@
               "text": "Test All Question Types"
             },
             "title": "All Question Types (Skippable)",
-            "description": "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+            "description": "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, cascading select) with no required fields and no GPS accuracy or distance blocks.",
             "version": "2026120901",
-            "questionCount": 26
+            "questionCount": 22
           },
           {
             "formId": "form-validation-checks",
@@ -19950,63 +19496,36 @@
                       "type": "TYPE_STRING"
                     },
                     {
-                      "name": "site_conditions_group",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "soil_moisture_class",
-                          "type": "TYPE_SELECT_ONE"
-                        },
-                        {
-                          "name": "field_notes",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "soil_moisture_class",
+                      "type": "TYPE_SELECT_ONE"
                     },
                     {
-                      "name": "sampled_trees",
-                      "type": "TYPE_MESSAGE",
-                      "isRepeated": true,
-                      "fields": [
-                        {
-                          "name": "tree_tag",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "stem_dbh_cm",
-                          "type": "TYPE_DOUBLE"
-                        }
-                      ]
+                      "name": "field_notes",
+                      "type": "TYPE_STRING"
                     },
                     {
-                      "name": "species_taxonomy",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "taxon_genus",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_genus_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_species",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_species_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_subspecies",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_subspecies_other",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "taxon_genus",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_genus_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_species",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_species_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_subspecies",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_subspecies_other",
+                      "type": "TYPE_STRING"
                     }
                   ]
                 }
@@ -20722,55 +20241,45 @@
                   "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
                 },
                 {
-                  "fieldPath": "site_conditions_group/soil_moisture_class",
+                  "fieldPath": "soil_moisture_class",
                   "type": "TYPE_SELECT_ONE"
                 },
                 {
-                  "fieldPath": "site_conditions_group/field_notes",
+                  "fieldPath": "field_notes",
                   "type": "TYPE_STRING"
                 },
                 {
-                  "fieldPath": "sampled_trees/tree_tag",
-                  "type": "TYPE_STRING",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "sampled_trees/stem_dbh_cm",
-                  "type": "TYPE_DOUBLE",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "fieldPath": "taxon_genus",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "fieldPath": "taxon_genus_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "relevantExpression": "selected(/data/taxon_genus, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species",
+                  "fieldPath": "taxon_species",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                  "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "fieldPath": "taxon_species_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "relevantExpression": "selected(/data/taxon_species, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "fieldPath": "taxon_subspecies",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                  "relevantExpression": "string-length(/data/taxon_species) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "fieldPath": "taxon_subspecies_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "relevantExpression": "selected(/data/taxon_subspecies, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 }
@@ -21033,169 +20542,119 @@
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "site_conditions_group",
+                  "control": {
+                    "fieldRef": "soil_moisture_class",
+                    "type": "CONTROL_SELECT_ONE",
                     "label": {
-                      "text": "Site Microclimate & Notes Group (field-list Page Group)"
+                      "text": "Topsoil Moisture Regime"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "soil_moisture_class",
-                          "type": "CONTROL_SELECT_ONE",
-                          "label": {
-                            "text": "Topsoil Moisture Regime"
-                          },
-                          "itemset": {
-                            "instanceId": "soil_moisture_class",
-                            "valueRef": "name",
-                            "labelRef": "jr:itext(itextId)"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "field_notes",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Detailed Agronomist Observations (Multiline Textarea)"
-                          },
-                          "hint": {
-                            "text": "Multi-line text input (`appearance=\"multiline\"`)."
-                          },
-                          "appearance": "multiline"
-                        }
-                      }
-                    ]
+                    "itemset": {
+                      "instanceId": "soil_moisture_class",
+                      "valueRef": "name",
+                      "labelRef": "jr:itext(itextId)"
+                    }
                   }
                 },
                 {
-                  "repeat": {
-                    "fieldRef": "sampled_trees",
+                  "control": {
+                    "fieldRef": "field_notes",
+                    "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Individual Tree Measurements (Repeat Group)"
+                      "text": "Detailed Agronomist Observations (Multiline Textarea)"
                     },
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "tree_tag",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Tree Aluminum Tag ID"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "stem_dbh_cm",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Measured Stem DBH (cm)"
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Multi-line text input (`appearance=\"multiline\"`)."
+                    },
+                    "appearance": "multiline"
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "species_taxonomy",
+                  "control": {
+                    "fieldRef": "taxon_genus",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                      "text": "Genus"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Genus"
-                          },
-                          "hint": {
-                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_genus",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other genus"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Species"
-                          },
-                          "hint": {
-                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_species",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other species"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Subspecies"
-                          },
-                          "hint": {
-                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_subspecies",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other subspecies"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_genus",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_genus_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other genus"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Species"
+                    },
+                    "hint": {
+                      "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_species",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other species"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Subspecies"
+                    },
+                    "hint": {
+                      "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_subspecies",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_species, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other subspecies"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
                   }
                 }
               ]
@@ -23281,63 +22740,36 @@
                       "type": "TYPE_STRING"
                     },
                     {
-                      "name": "site_conditions_group",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "soil_moisture_class",
-                          "type": "TYPE_SELECT_ONE"
-                        },
-                        {
-                          "name": "field_notes",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "soil_moisture_class",
+                      "type": "TYPE_SELECT_ONE"
                     },
                     {
-                      "name": "sampled_trees",
-                      "type": "TYPE_MESSAGE",
-                      "isRepeated": true,
-                      "fields": [
-                        {
-                          "name": "tree_tag",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "stem_dbh_cm",
-                          "type": "TYPE_DOUBLE"
-                        }
-                      ]
+                      "name": "field_notes",
+                      "type": "TYPE_STRING"
                     },
                     {
-                      "name": "species_taxonomy",
-                      "type": "TYPE_MESSAGE",
-                      "fields": [
-                        {
-                          "name": "taxon_genus",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_genus_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_species",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_species_other",
-                          "type": "TYPE_STRING"
-                        },
-                        {
-                          "name": "taxon_subspecies",
-                          "type": "TYPE_SELECT_MULTIPLE"
-                        },
-                        {
-                          "name": "taxon_subspecies_other",
-                          "type": "TYPE_STRING"
-                        }
-                      ]
+                      "name": "taxon_genus",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_genus_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_species",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_species_other",
+                      "type": "TYPE_STRING"
+                    },
+                    {
+                      "name": "taxon_subspecies",
+                      "type": "TYPE_SELECT_MULTIPLE"
+                    },
+                    {
+                      "name": "taxon_subspecies_other",
+                      "type": "TYPE_STRING"
                     }
                   ]
                 }
@@ -24053,55 +23485,45 @@
                   "calculateExpression": "concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"
                 },
                 {
-                  "fieldPath": "site_conditions_group/soil_moisture_class",
+                  "fieldPath": "soil_moisture_class",
                   "type": "TYPE_SELECT_ONE"
                 },
                 {
-                  "fieldPath": "site_conditions_group/field_notes",
+                  "fieldPath": "field_notes",
                   "type": "TYPE_STRING"
                 },
                 {
-                  "fieldPath": "sampled_trees/tree_tag",
-                  "type": "TYPE_STRING",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "sampled_trees/stem_dbh_cm",
-                  "type": "TYPE_DOUBLE",
-                  "requiredExpression": "true()"
-                },
-                {
-                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "fieldPath": "taxon_genus",
                   "type": "TYPE_SELECT_MULTIPLE"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "fieldPath": "taxon_genus_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "relevantExpression": "selected(/data/taxon_genus, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species",
+                  "fieldPath": "taxon_species",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                  "relevantExpression": "string-length(/data/taxon_genus) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "fieldPath": "taxon_species_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "relevantExpression": "selected(/data/taxon_species, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "fieldPath": "taxon_subspecies",
                   "type": "TYPE_SELECT_MULTIPLE",
-                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                  "relevantExpression": "string-length(/data/taxon_species) > 0"
                 },
                 {
-                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "fieldPath": "taxon_subspecies_other",
                   "type": "TYPE_STRING",
-                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "relevantExpression": "selected(/data/taxon_subspecies, 'other')",
                   "constraintExpression": "string-length(.) <= 60",
                   "constraintMessage": "Enter a name of up to 60 characters."
                 }
@@ -24364,169 +23786,119 @@
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "site_conditions_group",
+                  "control": {
+                    "fieldRef": "soil_moisture_class",
+                    "type": "CONTROL_SELECT_ONE",
                     "label": {
-                      "text": "Site Microclimate & Notes Group (field-list Page Group)"
+                      "text": "Topsoil Moisture Regime"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "soil_moisture_class",
-                          "type": "CONTROL_SELECT_ONE",
-                          "label": {
-                            "text": "Topsoil Moisture Regime"
-                          },
-                          "itemset": {
-                            "instanceId": "soil_moisture_class",
-                            "valueRef": "name",
-                            "labelRef": "jr:itext(itextId)"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "field_notes",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Detailed Agronomist Observations (Multiline Textarea)"
-                          },
-                          "hint": {
-                            "text": "Multi-line text input (`appearance=\"multiline\"`)."
-                          },
-                          "appearance": "multiline"
-                        }
-                      }
-                    ]
+                    "itemset": {
+                      "instanceId": "soil_moisture_class",
+                      "valueRef": "name",
+                      "labelRef": "jr:itext(itextId)"
+                    }
                   }
                 },
                 {
-                  "repeat": {
-                    "fieldRef": "sampled_trees",
+                  "control": {
+                    "fieldRef": "field_notes",
+                    "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Individual Tree Measurements (Repeat Group)"
+                      "text": "Detailed Agronomist Observations (Multiline Textarea)"
                     },
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "tree_tag",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Tree Aluminum Tag ID"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "stem_dbh_cm",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Measured Stem DBH (cm)"
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Multi-line text input (`appearance=\"multiline\"`)."
+                    },
+                    "appearance": "multiline"
                   }
                 },
                 {
-                  "group": {
-                    "fieldRef": "species_taxonomy",
+                  "control": {
+                    "fieldRef": "taxon_genus",
+                    "type": "CONTROL_SELECT_MULTIPLE",
                     "label": {
-                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                      "text": "Genus"
                     },
-                    "appearance": "field-list",
-                    "components": [
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Genus"
-                          },
-                          "hint": {
-                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_genus",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_genus_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other genus"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Species"
-                          },
-                          "hint": {
-                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_species",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_species_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other species"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies",
-                          "type": "CONTROL_SELECT_MULTIPLE",
-                          "label": {
-                            "text": "Subspecies"
-                          },
-                          "hint": {
-                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
-                          },
-                          "itemset": {
-                            "instanceId": "taxon_subspecies",
-                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
-                            "valueRef": "name",
-                            "labelRef": "label"
-                          }
-                        }
-                      },
-                      {
-                        "control": {
-                          "fieldRef": "taxon_subspecies_other",
-                          "type": "CONTROL_INPUT",
-                          "label": {
-                            "text": "Other subspecies"
-                          },
-                          "hint": {
-                            "text": "Type the name as you would record it in your field notes."
-                          }
-                        }
-                      }
-                    ]
+                    "hint": {
+                      "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_genus",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_genus_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other genus"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Species"
+                    },
+                    "hint": {
+                      "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_species",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_species_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other species"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies",
+                    "type": "CONTROL_SELECT_MULTIPLE",
+                    "label": {
+                      "text": "Subspecies"
+                    },
+                    "hint": {
+                      "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                    },
+                    "itemset": {
+                      "instanceId": "taxon_subspecies",
+                      "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/taxon_species, parent_value)",
+                      "valueRef": "name",
+                      "labelRef": "label"
+                    }
+                  }
+                },
+                {
+                  "control": {
+                    "fieldRef": "taxon_subspecies_other",
+                    "type": "CONTROL_INPUT",
+                    "label": {
+                      "text": "Other subspecies"
+                    },
+                    "hint": {
+                      "text": "Type the name as you would record it in your field notes."
+                    }
                   }
                 }
               ]

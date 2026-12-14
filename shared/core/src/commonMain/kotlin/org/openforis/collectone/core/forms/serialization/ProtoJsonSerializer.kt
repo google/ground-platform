@@ -52,8 +52,7 @@ import org.openforis.collectone.proto.forms.TypedValue
  * - [RecordNode] maps directly to a flat JSON object (`{"species": "Adansonia digitata",
  *   "height_m": 24.8}`) without intermediate `"fields"`, `"scalarValue"`, or `"stringValue"`
  *   wrapper objects.
- * - Nested groups ([FieldValue.node_value]) serialize as nested JSON objects, repeat groups
- *   ([FieldValue.repeat_value]) as JSON arrays of objects, and multi-select lists
+ * - Nested nodes ([FieldValue.node_value]) serialize as nested JSON objects, and multi-select lists
  *   ([FieldValue.list_value]) as JSON arrays of scalar values.
  * - [GeoPoint] values serialize as compact `[lat, lon]` or `[lat, lon, alt, acc]` coordinate
  *   arrays, and [GeoTrace] / [GeoShape] values serialize as 2D coordinate arrays `[[lat, lon],

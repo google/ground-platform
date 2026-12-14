@@ -69,7 +69,7 @@ message OutputFragment {
   string id = 3;
 }
 
-// Question or group label/hint text supporting static strings, multi-lingual
+// Question label/hint text supporting static strings, multi-lingual
 // translation IDs, and dynamic output expressions.
 message LabelDef {
   // Direct static text content. Used when multi-lingual translation tables are
@@ -193,7 +193,7 @@ message GeoConfig {
 }
 
 // Configuration for launching an external Android/iOS application or custom URI
-// intent to capture data for a question or group.
+// intent to capture data for a question.
 message IntentConfig {
   // Platform intent URI or action string (e.g.,
   // "org.opendatakit.sensors.PULSE_OXIMETER").
@@ -270,75 +270,9 @@ message ControlDef {
   repeated ForeignAttribute foreign_attributes = 15;
 }
 
-// Logical and visual grouping of related form components.
-//
-// Inherited from ODK XForms: see Body Elements (group)
-// (https://getodk.github.io/xforms-spec/#body-elements).
-message GroupDef {
-  // Optional target field path if this group corresponds to a nested message
-  // node in the primary instance.
-  string field_ref = 1;
-
-  // Group section header label.
-  LabelDef label = 2;
-
-  // Visual layout appearance (e.g., "field-list" to display all children on a
-  // single screen, "collapsible", "compact").
-  string appearance = 3;
-
-  // External application intent capable of populating multiple fields within
-  // this group simultaneously.
-  IntentConfig intent = 4;
-
-  // Ordered sequence of child components (controls, subgroups, repeats) inside
-  // this group.
-  repeated ViewComponent components = 5;
-
-  // Unmodeled attributes on `<group>`, preserved for XForms round-trip
-  // fidelity.
-  repeated ForeignAttribute foreign_attributes = 6;
-}
-
-// Repeatable section allowing enumerators to collect zero, one, or multiple
-// instances of a structured sub-record (e.g. household members, plot corners).
-//
-// Inherited from ODK XForms: see Body Elements (repeat) and The odk-new-repeat event
-// (https://getodk.github.io/xforms-spec/#body-elements,
-// https://getodk.github.io/xforms-spec/#the-odk-new-repeat-event).
-message RepeatDef {
-  // Target repeated field path in the primary instance (e.g.
-  // "/household/person").
-  string field_ref = 1;
-
-  // Header label displayed for each repeat instance card or screen.
-  LabelDef label = 2;
-
-  // Visual layout appearance (e.g. "field-list", "table-list").
-  string appearance = 3;
-
-  // Expression evaluating to the fixed or dynamic number of repeat instances to
-  // generate automatically (replaces `jr:count`).
-  string count_expression = 4;
-
-  // When true, prevents enumerators from manually adding or deleting repeat
-  // instances in the UI (replaces `jr:noAddRemove`).
-  bool no_add_remove = 5;
-
-  // Ordered sequence of child components rendered inside each repeat instance.
-  repeated ViewComponent components = 6;
-
-  // Lifecycle actions nested directly inside the repeat block (e.g.,
-  // `<setvalue event="odk-new-repeat"/>` or `<odk:setgeopoint event="odk-new-repeat"/>`).
-  repeated ActionDef actions = 7;
-
-  // Unmodeled attributes on `<repeat>`, preserved for XForms round-trip
-  // fidelity.
-  repeated ForeignAttribute foreign_attributes = 8;
-}
-
-// Unmodeled XML element inside `<h:body>` (or a nested group/repeat), preserved
-// verbatim for XForms round-trip fidelity (e.g., W3C XForms `<secret>` or
-// third-party extension widgets).
+// Unmodeled XML element inside `<h:body>`, preserved verbatim for XForms
+// round-trip fidelity (e.g., W3C XForms `<secret>` or third-party extension
+// widgets).
 message RawXmlElement {
   // Element qualified tag name as written (e.g., "secret" or "acme:widget").
   string tag_name = 1;
@@ -353,16 +287,14 @@ message RawXmlElement {
 
 // Polymorphic UI element within the form view hierarchy.
 message ViewComponent {
+  // Group and repeat containers (held out of the MVP).
+  reserved 2, 3;
+  reserved "group", "repeat";
+
   // The specific UI component variant.
   oneof component {
     // Interactive question control widget.
     ControlDef control = 1;
-
-    // Visual or logical group container.
-    GroupDef group = 2;
-
-    // Repeatable section container.
-    RepeatDef repeat = 3;
 
     // Unmodeled body element preserved verbatim for XForms round-trip fidelity.
     RawXmlElement raw_element = 6;
@@ -372,12 +304,12 @@ message ViewComponent {
   // component's `field_ref` when unset).
   string id = 4;
 
-  // Display order of this component within its parent container (0-based).
+  // Display order of this component within the view (0-based).
   int32 sort_order = 5;
 }
 
 // Complete user interface presentation definition for a form.
 message ViewDef {
-  // Top-level ordered sequence of controls, groups, and repeat sections.
+  // Ordered sequence of controls.
   repeated ViewComponent components = 1;
 }

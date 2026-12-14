@@ -30,7 +30,6 @@ import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
 
 /**
@@ -130,16 +129,8 @@ class OutboxCoalescerFieldKeysTest {
     assertEquals(listOf(first, second), enqueue(first, second))
   }
 
-  private fun treeRepeatRecord(vararg nodes: RecordNode) =
-    SubmissionRecord(
-      record =
-        RecordInstance(
-          data_ =
-            RecordNode(
-              fields = mapOf("trees" to FieldValue(repeat_value = RecordNodeList(nodes.toList())))
-            )
-        )
-    )
+  private fun treeRecord(tree: FieldValue) =
+    SubmissionRecord(record = RecordInstance(data_ = RecordNode(fields = mapOf("tree" to tree))))
 
   private fun submissionMutation(
     delete: SubmissionRecord? = null,
@@ -160,23 +151,26 @@ class OutboxCoalescerFieldKeysTest {
   fun submissionRecordPatches_toSameField_coalesceWithoutDegradingBranchDelete() {
     val deleteDbh =
       submissionMutation(
-        delete = treeRepeatRecord(RecordNode(id = "t1", fields = mapOf("dbh" to FieldValue())))
+        delete =
+          treeRecord(FieldValue(node_value = RecordNode(fields = mapOf("dbh" to FieldValue()))))
       )
     val setDbh =
       submissionMutation(
         upsert =
-          treeRepeatRecord(
-            RecordNode(
-              id = "t1",
-              fields = mapOf("dbh" to FieldValue(scalar_value = TypedValue(string_value = "8"))),
+          treeRecord(
+            FieldValue(
+              node_value =
+                RecordNode(
+                  fields = mapOf("dbh" to FieldValue(scalar_value = TypedValue(string_value = "8")))
+                )
             )
           )
       )
-    val deleteTree = submissionMutation(delete = treeRepeatRecord(RecordNode(id = "t1")))
+    val deleteTree = submissionMutation(delete = treeRecord(FieldValue()))
 
-    // Superseding `t1.dbh` must drop the branch delete completely, never leaving bare `id = "t1"`.
+    // Superseding `tree.dbh` must drop the branch delete completely, never leaving an empty node.
     assertEquals(listOf(setDbh), enqueue(deleteDbh, setDbh))
-    // Deleting the whole repeat entry drops queued edits beneath it.
+    // Deleting the whole node drops queued edits beneath it.
     assertEquals(listOf(deleteTree), enqueue(setDbh, deleteTree))
   }
 

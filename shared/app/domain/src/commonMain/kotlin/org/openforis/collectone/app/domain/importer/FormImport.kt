@@ -25,9 +25,10 @@ import org.openforis.collectone.proto.forms.FormDef
  * [EditorForm]s, the inverse of [EditorXFormsGenerator]. Forms the generator wrote round-trip with
  * the same questions, in the same order, with the same names, labels, types, and choices.
  *
- * Groups and repeats are flattened into plain questions; range, rank, trigger, boolean, time, and
- * date-time controls map to the closest editor type. Nothing is dropped silently: every mismatch is
- * reported in [ImportedForm.notes].
+ * Groups and repeats of Forms saved before they were removed are flattened into plain questions (in
+ * XForms XML they are unmodeled elements, which are skipped with a note); range, rank, trigger,
+ * boolean, time, and date-time controls map to the closest editor type. Nothing is dropped
+ * silently: every mismatch is reported in [ImportedForm.notes].
  */
 object FormImport {
   /**

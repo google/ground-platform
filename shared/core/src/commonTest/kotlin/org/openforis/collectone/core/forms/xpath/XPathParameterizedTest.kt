@@ -72,49 +72,9 @@ private val FIXTURE_RECORD =
       GeoPoint(latitude = 0.0, longitude = 0.0),
     )
 
-    group("location_group") {
+    node("location_group") {
       string("selected_country", "CH")
       string("city_choice", "ZRH")
-    }
-
-    // 1-level repeat: household members
-    repeat("member") {
-      item {
-        string("name", "Alice")
-        int32("age", 12)
-        bool("active", true)
-        string("nickname", "Ali")
-      }
-      item {
-        string("name", "Bob")
-        int32("age", 25)
-        bool("active", false)
-        string("nickname", "")
-      }
-      item {
-        string("name", "Charlie")
-        int32("age", 40)
-        bool("active", true)
-        string("nickname", "Chuck")
-      }
-    }
-
-    // 2-level nested repeat: parcels -> trees
-    repeat("parcel") {
-      item {
-        string("parcel_id", "P1")
-        repeat("tree") {
-          item { string("species", "Acacia") }
-          item { string("species", "Mahogany") }
-        }
-      }
-      item {
-        string("parcel_id", "P2")
-        repeat("tree") {
-          item { string("species", "Oak") }
-          item { string("species", "Teak") }
-        }
-      }
     }
   }
 
@@ -144,7 +104,32 @@ private val FIXTURE_FORM_DEF =
                 "country" to "DE",
               ),
             ),
-        )
+        ),
+        // Rows with several same-named siblings, for node-set, axis and position cases.
+        SecondaryInstance(
+          id = "members",
+          rows =
+            listOf(
+              org.openforis.collectone.core.forms.model.secondaryInstanceRow(
+                "name" to "Alice",
+                "age" to "12",
+                "active" to "true",
+                "nickname" to "Ali",
+              ),
+              org.openforis.collectone.core.forms.model.secondaryInstanceRow(
+                "name" to "Bob",
+                "age" to "25",
+                "active" to "false",
+                "nickname" to "",
+              ),
+              org.openforis.collectone.core.forms.model.secondaryInstanceRow(
+                "name" to "Charlie",
+                "age" to "40",
+                "active" to "true",
+                "nickname" to "Chuck",
+              ),
+            ),
+        ),
       ),
     translations =
       mapOf(
@@ -218,23 +203,23 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     // 2. Existential NodeSet & Type-Aware Comparisons
     // =========================================================================
     ParameterizedCase(
-      name = "Existential equality on repeat field NodeSet (true when any matches)",
-      expression = "/household/member/age = 25",
+      name = "Existential equality on a multi-node NodeSet (true when any matches)",
+      expression = "instance('members')/root/item/age = 25",
       expectedBoolean = true,
     ),
     ParameterizedCase(
-      name = "Existential inequality on repeat field NodeSet",
-      expression = "/household/member/age > 35",
+      name = "Existential inequality on a multi-node NodeSet",
+      expression = "instance('members')/root/item/age > 35",
       expectedBoolean = true,
     ),
     ParameterizedCase(
       name = "Existential comparison false when no node matches",
-      expression = "/household/member/age < 10",
+      expression = "instance('members')/root/item/age < 10",
       expectedBoolean = false,
     ),
     ParameterizedCase(
       name = "XPath 1.0 Section 3.4: non-empty NodeSet compared to true() is true",
-      expression = "/household/member/age = true()",
+      expression = "instance('members')/root/item/age = true()",
       expectedBoolean = true,
     ),
     ParameterizedCase(
@@ -282,15 +267,15 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
       expectedString = "android-pixel-9",
     ),
     ParameterizedCase(
-      name = "Relative parent navigation (../name from member[2]/age)",
-      expression = "../name",
-      contextPath = "/household/member[2]/age",
-      expectedString = "Bob",
+      name = "Relative parent navigation (../selected_country from location_group/city_choice)",
+      expression = "../selected_country",
+      contextPath = "/household/location_group/city_choice",
+      expectedString = "CH",
     ),
     ParameterizedCase(
       name = "Relative multi-step upward navigation (../../head_name)",
       expression = "../../head_name",
-      contextPath = "/household/member[2]/age",
+      contextPath = "/household/location_group/city_choice",
       expectedString = "Ada Lovelace",
     ),
     ParameterizedCase(
@@ -300,62 +285,63 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     ),
     ParameterizedCase(
       name = "Descendant axis sum (descendant::age)",
-      expression = "sum(/household/descendant::age)",
+      expression = "sum(instance('members')/root/descendant::age)",
       expectedNumber = 77.0,
     ),
     ParameterizedCase(
-      name = "Complex boolean predicate filtering repeat items (ODK nodeset-vs-boolean)",
-      // `active = true()` is TRUE for every member that HAS an `active` node, because XPath
+      name = "Complex boolean predicate filtering sibling items (ODK nodeset-vs-boolean)",
+      // `active = true()` is TRUE for every item that HAS an `active` node, because XPath
       // 1.0 §3.4 converts the node-set to a boolean by existence. So this filters on
       // `age > 15` alone and the first match is Bob, not Charlie. ODK Collect, Enketo and
       // Kobo all behave this way; see the `= 'true'` case below for the intended idiom.
-      expression = "/household/member[age > 15 and active = true()]/name",
+      expression = "instance('members')/root/item[age > 15 and active = true()]/name",
       expectedString = "Bob",
     ),
     ParameterizedCase(
       name = "ODK idiom: boolean field compared against the string 'true'",
-      expression = "/household/member[age > 15 and active = 'true']/name",
+      expression = "instance('members')/root/item[age > 15 and active = 'true']/name",
       expectedString = "Charlie",
     ),
     ParameterizedCase(
       name = "ODK idiom: boolean field compared against the string 'false'",
-      // Bob is the only member with active=false. Coercing 'false' to a boolean would make
+      // Bob is the only item with active=false. Coercing 'false' to a boolean would make
       // this match nobody, since every non-empty string converts to true.
-      expression = "/household/member[active = 'false']/name",
+      expression = "instance('members')/root/item[active = 'false']/name",
       expectedString = "Bob",
     ),
     ParameterizedCase(
       name = "Non-empty nodeset equals true() regardless of node value",
-      expression = "/household/member[2]/active = true()",
+      expression = "instance('members')/root/item[2]/active = true()",
       expectedBoolean = true,
     ),
     ParameterizedCase(
       name = "Non-empty nodeset does not equal false()",
-      expression = "/household/member[2]/active = false()",
+      expression = "instance('members')/root/item[2]/active = false()",
       expectedBoolean = false,
     ),
     ParameterizedCase(
       name = "Missing node equals false() (empty nodeset converts to false)",
-      expression = "/household/member[2]/no_such_field = false()",
+      expression = "instance('members')/root/item[2]/no_such_field = false()",
       expectedBoolean = true,
     ),
 
     // =========================================================================
-    // 4. Repeats, Aggregations & indexed-repeat()
+    // 4. Node-set Aggregations
     // =========================================================================
     ParameterizedCase(
-      name = "count() on repeat nodeset",
-      expression = "count(/household/member)",
+      name = "count() on a multi-node nodeset",
+      expression = "count(instance('members')/root/item)",
       expectedNumber = 3.0,
     ),
     ParameterizedCase(
-      name = "count-non-empty() ignores empty string repeat fields",
-      expression = "count-non-empty(/household/member/nickname)",
+      name = "count-non-empty() ignores empty string fields",
+      expression = "count-non-empty(instance('members')/root/item/nickname)",
       expectedNumber = 2.0,
     ),
     ParameterizedCase(
-      name = "min() and max() across repeat items",
-      expression = "max(/household/member/age) - min(/household/member/age)",
+      name = "min() and max() across sibling items",
+      expression =
+        "max(instance('members')/root/item/age) - min(instance('members')/root/item/age)",
       expectedNumber = 28.0, // 40 - 12
     ),
 
@@ -368,82 +354,52 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     // fresh wrapper per visit, defeating every dedup attempt in the evaluator.
     // =========================================================================
     ParameterizedCase(
-      name = "Parent step from repeat items collapses to a single node",
-      // All 3 members share one parent. Returned 3 before the fix.
-      expression = "count(/household/member/..)",
+      name = "Parent step from sibling items collapses to a single node",
+      // All 3 items share one parent. Returned 3 before the fix.
+      expression = "count(instance('members')/root/item/..)",
       expectedNumber = 1.0,
     ),
     ParameterizedCase(
-      name = "Ancestor axis from repeat items collapses to a single node",
-      // Likewise reached once per member. Returned 3 before the fix.
-      expression = "count(/household/member/ancestor::household)",
+      name = "Ancestor axis from sibling items collapses to a single node",
+      // Likewise reached once per item. Returned 3 before the fix.
+      expression = "count(instance('members')/root/item/ancestor::root)",
       expectedNumber = 1.0,
     ),
     ParameterizedCase(
-      name = "Two-level parent step from nested repeat collapses to a single node",
-      // 4 trees across 2 parcels all climb to the same root. Returned 4 before.
-      expression = "count(/household/parcel/tree/../..)",
-      expectedNumber = 1.0,
-    ),
-    ParameterizedCase(
-      name = "preceding-sibling across repeat items yields the union, not a concatenation",
-      // member[1] has none, member[2] has {1}, member[3] has {1,2}; the union is
-      // {member[1], member[2]} = 2. Concatenation gave 3.
-      expression = "count(/household/member/preceding-sibling::member)",
+      name = "preceding-sibling across sibling items yields the union, not a concatenation",
+      // item[1] has none, item[2] has {1}, item[3] has {1,2}; the union is
+      // {item[1], item[2]} = 2. Concatenation gave 3.
+      expression = "count(instance('members')/root/item/preceding-sibling::item)",
       expectedNumber = 2.0,
     ),
     ParameterizedCase(
       name = "Union of a node-set with itself is idempotent",
-      // linkedSetOf could not dedup identity-equal nodes, so this returned 6.
-      expression = "count(/household/member | /household/member)",
-      expectedNumber = 3.0,
+      // linkedSetOf could not dedup identity-equal nodes, so this returned 2.
+      expression = "count(/household/head_name | /household/head_name)",
+      expectedNumber = 1.0,
     ),
     ParameterizedCase(
       name = "Union returns nodes in document order regardless of operand order",
-      // string() takes the first node in *document order*, so listing member[3]
-      // first must not change the answer. Returned "Charlie" before the fix.
-      expression = "string(/household/member[3]/name | /household/member[1]/name)",
-      expectedString = "Alice",
+      // string() takes the first node in *document order*, so listing the later
+      // field first must not change the answer. Returned "3" before the fix.
+      expression = "string(/household/household_size | /household/head_name)",
+      expectedString = "Ada Lovelace",
     ),
     // Controls: dedup must not merge genuinely distinct nodes, nor disturb order.
     ParameterizedCase(
       name = "Dedup preserves distinct children that share a parent",
-      expression = "count(/household/member/name)",
+      expression = "count(instance('members')/root/item/name)",
       expectedNumber = 3.0,
     ),
     ParameterizedCase(
-      name = "Dedup distinguishes same-positioned nodes under different parents",
-      // tree[1]/tree[2] exist under both parcel[1] and parcel[2]; keying on the
-      // full root-to-node index path must keep all 4 distinct.
-      expression = "count(/household/parcel/tree)",
-      expectedNumber = 4.0,
-    ),
-    ParameterizedCase(
-      name = "Dedup preserves document order of repeat items",
-      expression = "join(',', /household/member/name)",
+      name = "Dedup preserves document order of sibling items",
+      expression = "join(',', instance('members')/root/item/name)",
       expectedString = "Alice,Bob,Charlie",
     ),
     ParameterizedCase(
-      name = "position(..) inside repeat context",
-      expression = "position(..)",
-      contextPath = "/household/member[2]/name",
-      expectedNumber = 2.0,
-    ),
-    ParameterizedCase(
-      name = "last() inside repeat predicate",
-      expression = "/household/member[position() = last()]/name",
+      name = "last() inside a predicate",
+      expression = "instance('members')/root/item[position() = last()]/name",
       expectedString = "Charlie",
-    ),
-    ParameterizedCase(
-      name = "indexed-repeat() 1-level repeat lookup",
-      expression = "indexed-repeat(/household/member/name, /household/member, 2)",
-      expectedString = "Bob",
-    ),
-    ParameterizedCase(
-      name = "indexed-repeat() 2-level nested repeat lookup",
-      expression =
-        "indexed-repeat(/household/parcel/tree/species, /household/parcel, 2, /household/parcel/tree, 1)",
-      expectedString = "Oak",
     ),
 
     // =========================================================================
@@ -480,8 +436,8 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
       expectedString = "Survey: Ada Lovelace (3)",
     ),
     ParameterizedCase(
-      name = "join() across repeat nodeset",
-      expression = "join(' | ', /household/member/name)",
+      name = "join() across a multi-node nodeset",
+      expression = "join(' | ', instance('members')/root/item/name)",
       expectedString = "Alice | Bob | Charlie",
     ),
     ParameterizedCase(
@@ -712,13 +668,13 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     ParameterizedCase(
       name = "randomize() with numeric seed produces deterministic order",
       expression =
-        "join(',', randomize(/household/member/name, 42)) = join(',', randomize(/household/member/name, 42))",
+        "join(',', randomize(instance('members')/root/item/name, 42)) = join(',', randomize(instance('members')/root/item/name, 42))",
       expectedBoolean = true,
     ),
     ParameterizedCase(
       name = "randomize() with string seed hashes via SHA-256 deterministically",
       expression =
-        "join(',', randomize(/household/member/name, 'seed-alpha')) = join(',', randomize(/household/member/name, 'seed-alpha'))",
+        "join(',', randomize(instance('members')/root/item/name, 'seed-alpha')) = join(',', randomize(instance('members')/root/item/name, 'seed-alpha'))",
       expectedBoolean = true,
     ),
 
@@ -788,21 +744,21 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     ),
 
     // XPath 1.0 §2.4: predicates on a reverse axis are numbered by proximity
-    // position, counting back from the context node. member[3] is Charlie, so
+    // position, counting back from the context node. item[3] is Charlie, so
     // the nearest preceding sibling is Bob -- not Alice.
     ParameterizedCase(
       name = "preceding-sibling::[1] selects the nearest preceding sibling",
-      expression = "/household/member[3]/preceding-sibling::member[1]/name",
+      expression = "instance('members')/root/item[3]/preceding-sibling::item[1]/name",
       expectedString = "Bob",
     ),
     ParameterizedCase(
       name = "preceding-sibling::[2] selects the second-nearest preceding sibling",
-      expression = "/household/member[3]/preceding-sibling::member[2]/name",
+      expression = "instance('members')/root/item[3]/preceding-sibling::item[2]/name",
       expectedString = "Alice",
     ),
     ParameterizedCase(
       name = "following-sibling::[1] still selects the nearest following sibling",
-      expression = "/household/member[1]/following-sibling::member[1]/name",
+      expression = "instance('members')/root/item[1]/following-sibling::item[1]/name",
       expectedString = "Bob",
     ),
 
@@ -811,12 +767,12 @@ private val XPATH_PARAMETERIZED_CASES: List<XPathParameterizedTest.Parameterized
     // parse at all if the lexer treats the operator as an element name.
     ParameterizedCase(
       name = "'and' is an operator directly after a wildcard name test",
-      expression = "/household/member[1]/* and true()",
+      expression = "instance('members')/root/item[1]/* and true()",
       expectedBoolean = true,
     ),
     ParameterizedCase(
       name = "'or' is an operator directly after a wildcard name test",
-      expression = "/household/member[1]/* or false()",
+      expression = "instance('members')/root/item[1]/* or false()",
       expectedBoolean = true,
     ),
     ParameterizedCase(
@@ -924,11 +880,6 @@ class XPathParameterizedTest {
       deps,
       XPathDependency.FieldDependency("/household/parcel/area", isAbsolute = true),
       "Should extract absolute field dependency",
-    )
-    assertContains(
-      deps,
-      XPathDependency.RepeatContextDependency,
-      "Should detect upward parent '../' repeat context dependency",
     )
   }
 

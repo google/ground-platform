@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.ui.controls.Slider
 import org.openforis.collectone.ui.resources.Res
@@ -38,7 +38,7 @@ import org.openforis.collectone.ui.resources.forms_range_selected
 
 private data class RangeSpec(val min: Double, val max: Double, val step: Double)
 
-private fun resolveRangeSpec(control: ComponentState.ControlState): RangeSpec {
+private fun resolveRangeSpec(control: ControlState): RangeSpec {
   val rangeCfg = control.controlDef.range_config
   val min = rangeCfg?.start ?: 0.0
   val max = (rangeCfg?.end ?: 100.0).let { if (it <= min) min + 10.0 else it }
@@ -46,7 +46,7 @@ private fun resolveRangeSpec(control: ComponentState.ControlState): RangeSpec {
   return RangeSpec(min = min, max = max, step = step)
 }
 
-private fun currentRangeValue(control: ComponentState.ControlState, fallback: Double): Double {
+private fun currentRangeValue(control: ControlState, fallback: Double): Double {
   val scalar = control.fieldState.value?.scalar_value
   return scalar?.double_value
     ?: scalar?.int64_value?.toDouble()
@@ -55,7 +55,7 @@ private fun currentRangeValue(control: ComponentState.ControlState, fallback: Do
 }
 
 private fun applyRangeValue(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
   spec: RangeSpec,
   nextVal: Double,
@@ -78,7 +78,7 @@ private fun applyRangeValue(
 
 @Composable
 internal fun RangeControlWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme

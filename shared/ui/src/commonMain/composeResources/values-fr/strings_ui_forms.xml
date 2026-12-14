@@ -22,9 +22,8 @@
   <string name="forms_submit">Soumettre</string>
   <!-- Button that skips an optional question without answering it. -->
   <string name="forms_skip">Ignorer</string>
-  <!-- Button / badge that opens an answer or repeat entry for editing. -->
+  <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">Modifier</string>
-  <string name="forms_delete">Supprimer</string>
   <!-- Button that clears the current answer. -->
   <string name="forms_clear">Effacer</string>
   <string name="forms_undo">Annuler</string>
@@ -80,7 +79,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">Veuillez capturer une position ou placer une épingle avant de continuer.</string>
-  <string name="forms_blocker_required">Veuillez corriger les erreurs de validation ci-dessus pour continuer.</string>
 
   <!-- Question label with a required marker. %1$s = question label. -->
   <string name="forms_required_label">%1$s *</string>
@@ -102,8 +100,6 @@
   <string name="forms_expand_question">Développer la question</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Cette question</string>
-  <!-- Title of a group of questions shown on one screen when the group has no label. -->
-  <string name="forms_untitled_question_group">Groupe de questions</string>
   <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Pièce jointe refusée</string>
   <!-- %1$d = number of questions with validation errors. -->
@@ -112,44 +108,8 @@
     <item quantity="other">%1$d questions doivent être vérifiées avant la soumission.</item>
   </plurals>
 
-  <!-- Number of entries of a repeated section. %1$d = number of entries. -->
-  <plurals name="forms_repeat_section_entries">
-    <item quantity="one">%1$d entrée</item>
-    <item quantity="other">%1$d entrées</item>
-  </plurals>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_entries_hint">Ajoutez une ou plusieurs entrées « %1$s » ci-dessous.</string>
-  <string name="forms_repeat_no_entries">Aucune entrée ajoutée pour l’instant.</string>
-  <!-- Preview of a repeat entry that has no answers yet. -->
-  <string name="forms_repeat_tap_to_fill">Appuyez pour remplir les détails</string>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_entry">Ajouter une entrée « %1$s »</string>
-  <!-- Delete action of one repeat entry. %1$s = entry title. -->
-  <string name="forms_repeat_delete_entry">Supprimer %1$s</string>
-  <!-- Ordinal number badge of a repeat entry or ranked item. %1$d = number. -->
+  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
   <string name="forms_number_badge">#%1$d</string>
-  <!-- %1$d = current entry number, %2$d = number of entries. -->
-  <string name="forms_repeat_entry_position">Entrée nº %1$d sur %2$d</string>
-  <!-- Button that opens the list of all entries of a repeated section. -->
-  <string name="forms_all_entries">Toutes les entrées</string>
-  <!-- Buttons that jump to the previous or next entry of a repeated section. -->
-  <string name="forms_repeat_previous_entry">Entrée précédente</string>
-  <string name="forms_repeat_next_entry">Entrée suivante</string>
-  <!-- Badge with the number of entries a repeated section requires. %1$d = number of entries. -->
-  <string name="forms_repeat_required_count">%1$d obligatoire(s)</string>
-  <!-- %1$s = repeated section label. Shown once a section has entries. -->
-  <string name="forms_repeat_add_another">Ajouter une autre entrée « %1$s »</string>
-  <!-- Title of the dialog confirming an entry deletion. %1$s = entry title. -->
-  <string name="forms_repeat_delete_title">Supprimer %1$s ?</string>
-  <!-- Body of the dialog confirming an entry deletion. %1$d = answers in the entry. -->
-  <plurals name="forms_repeat_delete_message">
-    <item quantity="one">Sa %1$d réponse sera aussi supprimée. Cette action est irréversible.</item>
-    <item quantity="other">Ses %1$d réponses seront aussi supprimées. Cette action est irréversible.</item>
-  </plurals>
-  <!-- Status of a repeat entry. -->
-  <string name="forms_repeat_status_not_started">Pas commencée</string>
-  <string name="forms_repeat_status_in_progress">En cours</string>
-  <string name="forms_repeat_status_complete">Terminée</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Vérifier les réponses</string>
@@ -183,10 +143,6 @@
     <item quantity="one">%1$d sommet de polygone</item>
     <item quantity="other">%1$d sommets de polygone</item>
   </plurals>
-  <!-- Repeat entry previews of location, line, and polygon answers. -->
-  <string name="forms_preview_location_recorded">Emplacement enregistré</string>
-  <string name="forms_preview_trace_recorded">Tracé enregistré</string>
-  <string name="forms_preview_shape_recorded">Forme enregistrée</string>
 
   <!-- Text, number, date, and time inputs -->
   <string name="forms_text_placeholder">Saisissez votre réponse…</string>

@@ -104,12 +104,6 @@ private val CONTROL_FLOW_ROWS =
       divergence = "Accepts 1+ args lazily; spec defines 2-arg coalesce(a, b).",
     ),
     fnRow("coalesce", "ODK XForms §6.1", "coalesce('only')", ExpectedResult.Str("only")),
-    fnRow(
-      "indexed-repeat",
-      "ODK XForms §6.4",
-      "indexed-repeat(/survey/item/label, /survey/item, 2)",
-      ExpectedResult.Str("second"),
-    ),
   )
 
 private val STRING_ROWS =
@@ -125,7 +119,7 @@ private val STRING_ROWS =
     fnRow(
       "concat",
       "XPath 1.0 §4.2 / ODK XForms §6.2",
-      "concat(/survey/item/code)",
+      "concat(instance('items')/root/item/code)",
       ExpectedResult.Str("AB"),
       divergence = "JavaRosa: accepts 0+ args and flattens all nodes in a node-set.",
     ),
@@ -133,7 +127,7 @@ private val STRING_ROWS =
     fnRow(
       "join",
       "ODK XForms §6.2",
-      "join('-', /survey/item/code)",
+      "join('-', instance('items')/root/item/code)",
       ExpectedResult.Str("A-B-"),
       divergence = "Includes empty-string nodes in document order.",
     ),
@@ -346,13 +340,23 @@ private val NUMERIC_ROWS =
     fnRow(
       "sum",
       "XPath 1.0 §4.4 / JavaRosa",
-      "sum(/survey/item/score)",
+      "sum(instance('items')/root/item/score)",
       ExpectedResult.Num(30.0),
       divergence = "JavaRosa: skips empty nodes instead of yielding NaN.",
     ),
-    fnRow("max", "ODK XForms §6.3", "max(/survey/item/score)", ExpectedResult.Num(20.0)),
+    fnRow(
+      "max",
+      "ODK XForms §6.3",
+      "max(instance('items')/root/item/score)",
+      ExpectedResult.Num(20.0),
+    ),
     fnRow("max", "ODK XForms §6.3", "max()", ExpectedResult.NaN),
-    fnRow("min", "ODK XForms §6.3", "min(/survey/item/score)", ExpectedResult.Num(10.0)),
+    fnRow(
+      "min",
+      "ODK XForms §6.3",
+      "min(instance('items')/root/item/score)",
+      ExpectedResult.Num(10.0),
+    ),
     fnRow("min", "ODK XForms §6.3", "min()", ExpectedResult.NaN),
     fnRow("round", "XPath 1.0 §4.4", "round(-1.5)", ExpectedResult.Num(-1.0)),
     fnRow("round", "ODK XForms §6.3", "round(3.14159, 2)", ExpectedResult.Num(3.14)),
@@ -375,27 +379,25 @@ private val NUMERIC_ROWS =
 
 private val NODESET_DATE_SELECT_GEO_ROWS =
   listOf(
-    fnRow("count", "XPath 1.0 §4.1", "count(/survey/item)", ExpectedResult.Num(3.0)),
+    fnRow("count", "XPath 1.0 §4.1", "count(instance('items')/root/item)", ExpectedResult.Num(3.0)),
     fnRow(
       "count-non-empty",
       "ODK XForms §6.4",
-      "count-non-empty(/survey/item/score)",
+      "count-non-empty(instance('items')/root/item/score)",
       ExpectedResult.Num(2.0),
     ),
     fnRow(
       "position",
       "XPath 1.0 §4.1",
-      "/survey/item[position() = 2]/label",
+      "instance('items')/root/item[position() = 2]/label",
       ExpectedResult.Str("second"),
     ),
     fnRow(
-      "position",
-      "ODK XForms §6.4",
-      "position(..)",
-      ExpectedResult.Num(2.0),
-      contextPath = "/survey/item[2]/label",
+      "last",
+      "XPath 1.0 §4.1",
+      "instance('items')/root/item[last()]/label",
+      ExpectedResult.Str("third"),
     ),
-    fnRow("last", "XPath 1.0 §4.1", "/survey/item[last()]/label", ExpectedResult.Str("third")),
     fnRow(
       "instance",
       "ODK XForms §6.4",
@@ -412,7 +414,7 @@ private val NODESET_DATE_SELECT_GEO_ROWS =
     fnRow(
       "randomize",
       "ODK XForms §6.4",
-      "count(randomize(/survey/item, 7))",
+      "count(randomize(instance('items')/root/item, 7))",
       ExpectedResult.Num(3.0),
     ),
     fnRow("today", "ODK XForms §6.5", "today()", ExpectedResult.Str("2026-09-17")),
@@ -528,12 +530,15 @@ private val OPERATOR_AND_COERCION_ROWS =
       divergence =
         "Typed boolean compared to string compares lexically instead of coercing string to boolean.",
     ),
-    opRow("XPath 1.0 §3.3", "count(/survey/item[1] | /survey/item[1])", ExpectedResult.Num(1.0)),
+    opRow(
+      "XPath 1.0 §3.3",
+      "count(/survey/name | /survey/name)",
+      ExpectedResult.Num(1.0),
+    ),
     opRow(
       "XPath 1.0 §2.4",
-      "preceding-sibling::item[1]/label",
+      "instance('items')/root/item[3]/preceding-sibling::item[1]/label",
       ExpectedResult.Str("second"),
-      contextPath = "/survey/item[3]",
     ),
   )
 
@@ -571,23 +576,6 @@ class XPathConformanceTableTest {
           GeoPoint(latitude = 1.0, longitude = 0.0),
           GeoPoint(latitude = 0.0, longitude = 0.0),
         )
-        repeat("item") {
-          item {
-            string("label", "first")
-            string("code", "A")
-            int32("score", 10)
-          }
-          item {
-            string("label", "second")
-            string("code", "B")
-            int32("score", 20)
-          }
-          item {
-            string("label", "third")
-            string("code", "")
-            string("score", "")
-          }
-        }
       }
     val formDef =
       buildTestFormDef(
@@ -601,7 +589,17 @@ class XPathConformanceTableTest {
                   secondaryInstanceRow("code" to "ZRH", "name" to "Zurich"),
                   secondaryInstanceRow("code" to "GVA", "name" to "Geneva"),
                 ),
-            )
+            ),
+            // Rows with several same-named siblings, for node-set, axis and position rows.
+            SecondaryInstance(
+              id = "items",
+              rows =
+                listOf(
+                  secondaryInstanceRow("label" to "first", "code" to "A", "score" to "10"),
+                  secondaryInstanceRow("label" to "second", "code" to "B", "score" to "20"),
+                  secondaryInstanceRow("label" to "third", "code" to "", "score" to ""),
+                ),
+            ),
           ),
         translations = mapOf("English" to mapOf("greeting" to "Hello", "cocoa_lbl" to "Cacao")),
         choicesByFieldRef =
@@ -685,8 +683,7 @@ class XPathConformanceTableTest {
         "coalesce()" to "at least 1",
         "if(true(), 1)" to "3",
         "once()" to "1",
-        "indexed-repeat(/survey/item, /survey/item)" to "odd count >= 3",
-        "indexed-repeat(/survey/item, /survey/item, 1, /survey/item)" to "odd count >= 3",
+        "position(.)" to "0",
       )
     val ctx = buildContext()
     for ((expr, expectedArity) in badCalls) {

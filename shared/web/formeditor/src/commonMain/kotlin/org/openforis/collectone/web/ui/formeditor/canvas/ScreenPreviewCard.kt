@@ -120,7 +120,6 @@ internal fun ScreenPreviewCard(
       ScreenPreviewCardHeader(
         index = index,
         question = question,
-        form = form,
         isSelected = isSelected,
         isDragged = isDragged,
         hasIssues = hasIssues,
@@ -167,7 +166,7 @@ private fun ScreenPreviewRelevanceLabel(
   isSelected: Boolean,
 ) {
   val colors = MaterialTheme.colorScheme
-  val isConditionallyShown = form.isShownConditionally(question)
+  val isConditionallyShown = question.isConditional
   Text(
     text =
       form.describeRelevance(question, datasets)
@@ -207,7 +206,6 @@ private fun screenPreviewBorderColor(
 private fun ScreenPreviewCardHeader(
   index: Int,
   question: EditorQuestion,
-  form: EditorForm,
   isSelected: Boolean,
   isDragged: Boolean,
   hasIssues: Boolean,
@@ -236,13 +234,6 @@ private fun ScreenPreviewCardHeader(
       text = stringResource(Res.string.formeditor_question_number_badge, index + 1),
       tone = BadgeTone.NEUTRAL,
     )
-    val section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null
-    if (section != null) {
-      TonalBadge(
-        text = if (section.repeatable) "↻ ${section.title}" else "▤ ${section.title}",
-        tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
-      )
-    }
     Icon(
       questionTypeIcon(question.type),
       contentDescription = null,

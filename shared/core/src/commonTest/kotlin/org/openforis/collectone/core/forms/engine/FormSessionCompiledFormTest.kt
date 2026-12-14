@@ -36,7 +36,6 @@ import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
@@ -109,17 +108,7 @@ class FormSessionCompiledFormTest {
                 control = ControlDef(field_ref = "height_m", type = ControlType.CONTROL_INPUT)
               ),
               ViewComponent(
-                repeat =
-                  RepeatDef(
-                    field_ref = "stem",
-                    components =
-                      listOf(
-                        ViewComponent(
-                          control =
-                            ControlDef(field_ref = "stem/dbh", type = ControlType.CONTROL_INPUT)
-                        )
-                      ),
-                  )
+                control = ControlDef(field_ref = "stem/dbh", type = ControlType.CONTROL_INPUT)
               ),
             )
         ),
@@ -146,9 +135,7 @@ class FormSessionCompiledFormTest {
     val parsedAfterFirstEdit = compiled.parsedExpressionCount
     session.updateString("species", "Oak")
     session.updateDouble("height_m", 12.5)
-    session.addRepeatInstance("stem")
-    session.updateDouble("/data/stem[1]/dbh", 31.0)
-    session.removeRepeatInstance("stem", 1)
+    session.updateDouble("/data/stem/dbh", 31.0)
     session.setLanguage("default")
     session.finalize()
 
@@ -181,14 +168,6 @@ class FormSessionCompiledFormTest {
       1250.0,
       session.state.findFieldState("height_cm")?.value?.scalar_value?.double_value,
     )
-
-    session.addRepeatInstance("stem")
-    expected = FormEngine.addRepeatInstance(expected, "stem", fixedEnvironment)
-    assertEquals(expected, session.state)
-
-    session.removeRepeatInstance("stem", 1)
-    expected = FormEngine.removeRepeatInstance(expected, "stem", 1, fixedEnvironment)
-    assertEquals(expected, session.state)
 
     val sessionResult = session.finalize()
     val engineResult = FormEngine.finalize(expected, fixedEnvironment)

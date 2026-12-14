@@ -23,9 +23,9 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.core.forms.model.FormDefinition
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.survey.EntityDatasetDef
 import org.openforis.collectone.proto.survey.FormLaunchConfig
 import org.openforis.collectone.proto.survey.MapConfig
@@ -195,7 +195,7 @@ object ProtoSurveyMapper {
   /**
    * Whether [formDef] asks the collector to pick a map feature: it binds one of the known entity
    * reference field paths (`target_entity`, `sample_plot_entity`, ...), or has a control with the
-   * ODK `map-select` appearance (searched through groups and repeats).
+   * ODK `map-select` appearance.
    */
   private fun hasEntitySelectQuestionInFormDef(formDef: FormDef): Boolean {
     val entityRefPaths =
@@ -210,20 +210,10 @@ object ProtoSurveyMapper {
         "primary_respondent_id",
       )
     if (formDef.model?.bindings.orEmpty().any { it.field_path in entityRefPaths }) return true
-    fun checkComponents(components: List<ViewComponent>): Boolean = components.any { comp ->
-      val ctrl = comp.control
-      val grp = comp.group
-      val rep = comp.repeat
-      when {
-        ctrl != null ->
-          ctrl.field_ref in entityRefPaths ||
-            ctrl.appearance.split(Regex("\\s+")).contains("map-select")
-        grp != null -> checkComponents(grp.components)
-        rep != null -> checkComponents(rep.components)
-        else -> false
-      }
+    return formDef.allControls().any { ctrl ->
+      ctrl.field_ref in entityRefPaths ||
+        ctrl.appearance.split(Regex("\\s+")).contains("map-select")
     }
-    return checkComponents(formDef.view?.components.orEmpty())
   }
 
   fun mapLayersFromProto(surveyDef: SurveyDef): List<MapLayerItem> =

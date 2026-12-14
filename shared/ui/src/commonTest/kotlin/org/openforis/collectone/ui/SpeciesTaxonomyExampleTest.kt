@@ -18,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.ui.choice.CascadingSelects
 
@@ -28,25 +28,17 @@ import org.openforis.collectone.ui.choice.CascadingSelects
  * "Other" choice that reveals a text question.
  */
 class SpeciesTaxonomyExampleTest {
-  private val genus = "/data/species_taxonomy/taxon_genus"
-  private val species = "/data/species_taxonomy/taxon_species"
-  private val subspecies = "/data/species_taxonomy/taxon_subspecies"
+  private val genus = "/data/taxon_genus"
+  private val species = "/data/taxon_species"
+  private val subspecies = "/data/taxon_subspecies"
 
   private fun controller() =
     FormRunnerViewModel(formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto)
 
-  private fun FormRunnerViewModel.control(path: String): ComponentState.ControlState {
-    fun walk(components: List<ComponentState>): ComponentState.ControlState? =
-      components.firstNotNullOfOrNull { component ->
-        when (component) {
-          is ComponentState.ControlState -> component.takeIf { it.canonicalPath == path }
-          is ComponentState.GroupState -> walk(component.children)
-          is ComponentState.RepeatGroupState ->
-            component.instances.firstNotNullOfOrNull { walk(it.children) }
-        }
-      }
-    return checkNotNull(walk(formState.rootComponents)) { "No question at $path" }
-  }
+  private fun FormRunnerViewModel.control(path: String): ControlState =
+    checkNotNull(formState.controls.firstOrNull { it.canonicalPath == path }) {
+      "No question at $path"
+    }
 
   private fun FormRunnerViewModel.optionValues(path: String) =
     control(path).options.map { it.value }

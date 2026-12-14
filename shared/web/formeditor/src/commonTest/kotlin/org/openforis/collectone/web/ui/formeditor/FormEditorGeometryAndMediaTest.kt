@@ -29,8 +29,7 @@ import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.ui.compact.CompactFormItem
-import org.openforis.collectone.ui.compact.buildCompactFormItems
+import org.openforis.collectone.ui.compact.compactFormQuestions
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
@@ -190,11 +189,7 @@ class FormEditorGeometryAndMediaTest {
     state.preview.startPreview()
     val controller = assertNotNull(state.preview.previewController.value)
     val path = assertNotNull(state.ui.pathOf("ph"))
-    assertTrue(
-      buildCompactFormItems(controller.steps).filterIsInstance<CompactFormItem.Question>().any {
-        it.step.stepKey == path
-      }
-    )
+    assertTrue(compactFormQuestions(controller.steps).any { it.stepKey == path })
   }
 
   @Test

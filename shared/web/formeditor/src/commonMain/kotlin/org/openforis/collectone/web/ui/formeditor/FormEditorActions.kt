@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorChoiceImage
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.EditorStatusRule
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
@@ -44,9 +43,6 @@ interface FormSelectionActions {
 
   /** Selects the Form itself, showing Form properties. */
   fun selectForm()
-
-  /** Selects section [sectionId] for properties editing, or deselects when `null`. */
-  fun selectSection(sectionId: String?)
 
   /** Shows the Form settings (title, ID) in the properties panel instead of a question. */
   fun selectFormSettings()
@@ -90,13 +86,6 @@ interface QuestionActions {
    */
   fun addQuestion(type: EditorQuestionType, atIndex: Int? = null)
 
-  fun addQuestion(
-    type: EditorQuestionType,
-    atIndex: Int?,
-    sectionId: String?,
-    afterSectionId: String? = null,
-  )
-
   /** Inserts a copy of [key] right after it and selects the copy. */
   fun duplicateQuestion(key: String)
 
@@ -116,8 +105,8 @@ interface QuestionActions {
   /** Moves [key] by [delta] positions (negative = earlier). */
   fun moveQuestion(key: String, delta: Int)
 
-  /** Moves [key] so it lands at [targetIndex], optionally assigning to [targetSectionId]. */
-  fun moveQuestionTo(key: String, targetIndex: Int, targetSectionId: String? = null)
+  /** Moves [key] so it lands at [targetIndex] (an index in the list without it). */
+  fun moveQuestionTo(key: String, targetIndex: Int)
 
   fun updateQuestion(key: String, transform: (EditorQuestion) -> EditorQuestion)
 
@@ -248,55 +237,6 @@ interface ChoiceActions {
    * [importQuestionChoices].
    */
   fun importChoicesFromFile(key: String, text: String, fileName: String): ChoiceFileImport
-}
-
-/** The Form's sections (singleton and repeated groups). */
-interface SectionActions {
-  /** Duplicates section [sectionId] and all questions inside it. */
-  fun duplicateSection(sectionId: String)
-
-  /** Selects section [sectionId] for properties editing, or deselects when `null`. */
-  fun selectSection(sectionId: String?)
-
-  /**
-   * Adds a new section to the form at [atIndex] (or after the selected question/section, or at the
-   * end if none is selected) and returns its unique ID.
-   */
-  fun addSection(
-    title: String = "Section",
-    repeatable: Boolean = false,
-    atIndex: Int? = null,
-    afterSectionId: String? = null,
-  ): String
-
-  /** Updates section [sectionId] with [transform]. */
-  fun updateSection(sectionId: String, transform: (EditorSection) -> EditorSection)
-
-  /** Deletes section [sectionId], removing it from the form and unassigning its questions. */
-  fun deleteSection(sectionId: String)
-
-  /**
-   * Moves question at [questionIndex] (or [key]) into section [sectionId] (or out of every section
-   * if blank), next to the section's other questions so sections stay contiguous.
-   */
-  fun setQuestionSection(questionIndex: Int, sectionId: String)
-
-  fun setQuestionSection(key: String, sectionId: String)
-
-  /**
-   * Moves all of section [sectionId]'s questions past [delta] neighboring questions or sections
-   * (negative = earlier).
-   */
-  fun moveSection(sectionId: String, delta: Int)
-
-  /**
-   * Makes section [sectionId] conditional: all its questions are shown only when its display logic
-   * is true, testing the closest earlier question it can depend on.
-   */
-  fun enableSectionRelevance(sectionId: String)
-
-  /** Removes section [sectionId]'s display logic, so its questions are always shown. */
-  fun disableSectionRelevance(sectionId: String)
 }
 
 /** Where submissions are saved: the Map layer or Data table they add to or update. */

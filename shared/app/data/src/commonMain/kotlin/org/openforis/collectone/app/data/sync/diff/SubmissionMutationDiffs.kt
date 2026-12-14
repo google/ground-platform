@@ -26,13 +26,12 @@ import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 
 /**
  * Sparse `(delete, upsert)` diff for [SubmissionRecord], including keyed `field_entries` (by
  * `question_name`), keyed `geometry_polygons` (by `id`), and recursive `record` answers (nested
- * groups and repeat entries keyed by `id`). Only identity fields (`submission_id`, `survey_id`,
- * `form_id`) require a whole-record upsert.
+ * nodes). Only identity fields (`submission_id`, `survey_id`, `form_id`) require a whole-record
+ * upsert.
  */
 internal object SubmissionMutationDiffs {
   private class Builder {
@@ -285,15 +284,11 @@ internal object SubmissionMutationDiffs {
       if (oldVal == newVal) continue
       val oldNode = oldVal?.node_value
       val newNode = newVal?.node_value
-      val oldRepeat = oldVal?.repeat_value
-      val newRepeat = newVal?.repeat_value
       when {
         newVal == null -> delFields[key] = FieldValue()
         oldVal == null -> upFields[key] = newVal
         oldNode != null && newNode != null ->
-          diffNestedGroup(key, oldNode, newNode, newVal, delFields, upFields)
-        oldRepeat != null && newRepeat != null ->
-          diffRepeatList(key, oldRepeat.nodes, newRepeat.nodes, newVal, delFields, upFields)
+          diffNestedNode(key, oldNode, newNode, newVal, delFields, upFields)
         else -> upFields[key] = newVal
       }
     }
@@ -303,7 +298,7 @@ internal object SubmissionMutationDiffs {
     )
   }
 
-  private fun diffNestedGroup(
+  private fun diffNestedNode(
     key: String,
     oldNode: RecordNode,
     newNode: RecordNode,
@@ -328,74 +323,6 @@ internal object SubmissionMutationDiffs {
               id = if (idChanged) newNode.id else "",
               sort_order = if (orderChanged) newNode.sort_order else 0,
             )
-        )
-    }
-  }
-
-  private fun diffRepeatList(
-    key: String,
-    oldNodes: List<RecordNode>,
-    newNodes: List<RecordNode>,
-    newVal: FieldValue,
-    delFields: MutableMap<String, FieldValue>,
-    upFields: MutableMap<String, FieldValue>,
-  ) {
-    if (!oldNodes.hasUniqueKeys { it.id } || !newNodes.hasUniqueKeys { it.id }) {
-      upFields[key] = newVal
-      return
-    }
-    if (newNodes.isEmpty()) {
-      delFields[key] =
-        FieldValue(repeat_value = RecordNodeList(nodes = oldNodes.map { RecordNode(id = it.id) }))
-      return
-    }
-    val oldById = oldNodes.associateBy { it.id }
-    val newById = newNodes.associateBy { it.id }
-    val delNodes = mutableListOf<RecordNode>()
-    val upNodes = mutableListOf<RecordNode>()
-    for (oldNode in oldNodes) {
-      if (oldNode.id !in newById) delNodes += RecordNode(id = oldNode.id)
-    }
-    for (newNode in newNodes) {
-      val oldNode = oldById[newNode.id]
-      if (oldNode == null) {
-        upNodes += newNode
-      } else if (oldNode != newNode) {
-        diffRepeatEntry(oldNode, newNode, delNodes, upNodes)
-      }
-    }
-    if (delNodes.isEmpty() && upNodes.isEmpty()) {
-      delNodes += oldNodes.map { RecordNode(id = it.id) }
-      upNodes += newNodes
-    }
-    if (delNodes.isNotEmpty()) {
-      delFields[key] = FieldValue(repeat_value = RecordNodeList(nodes = delNodes))
-    }
-    if (upNodes.isNotEmpty()) {
-      upFields[key] = FieldValue(repeat_value = RecordNodeList(nodes = upNodes))
-    }
-  }
-
-  private fun diffRepeatEntry(
-    oldNode: RecordNode,
-    newNode: RecordNode,
-    delNodes: MutableList<RecordNode>,
-    upNodes: MutableList<RecordNode>,
-  ) {
-    // `mergeRecordNode` treats `sort_order == 0` as unset, so resetting to 0 replaces the entry.
-    if (oldNode.sort_order != 0 && newNode.sort_order == 0) {
-      delNodes += RecordNode(id = newNode.id)
-      upNodes += newNode
-      return
-    }
-    val child = diffRecordNodeFields(oldNode, newNode)
-    child.delete?.let { delNodes += it.copy(id = newNode.id) }
-    val orderChanged = oldNode.sort_order != newNode.sort_order
-    if (child.upsert != null || orderChanged) {
-      upNodes +=
-        (child.upsert ?: RecordNode()).copy(
-          id = newNode.id,
-          sort_order = if (orderChanged) newNode.sort_order else 0,
         )
     }
   }

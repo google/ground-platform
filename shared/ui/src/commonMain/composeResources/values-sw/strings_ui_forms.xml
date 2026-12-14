@@ -22,9 +22,8 @@
   <string name="forms_submit">Wasilisha</string>
   <!-- Button that skips an optional question without answering it. -->
   <string name="forms_skip">Ruka</string>
-  <!-- Button / badge that opens an answer or repeat entry for editing. -->
+  <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">Hariri</string>
-  <string name="forms_delete">Futa</string>
   <!-- Button that clears the current answer. -->
   <string name="forms_clear">Futa jibu</string>
   <string name="forms_undo">Tendua</string>
@@ -80,7 +79,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">Tafadhali rekodi mahali au weka pini kabla ya kuendelea.</string>
-  <string name="forms_blocker_required">Tafadhali rekebisha makosa ya uthibitishaji yaliyo hapo juu ili kuendelea.</string>
 
   <!-- Question label with a required marker. %1$s = question label. -->
   <string name="forms_required_label">%1$s *</string>
@@ -102,8 +100,6 @@
   <string name="forms_expand_question">Panua swali</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">Swali hili</string>
-  <!-- Title of a group of questions shown on one screen when the group has no label. -->
-  <string name="forms_untitled_question_group">Kikundi cha maswali</string>
   <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">Kiambatisho kimekataliwa</string>
   <!-- %1$d = number of questions with validation errors. -->
@@ -112,44 +108,8 @@
     <item quantity="other">Maswali %1$d yanahitaji kushughulikiwa kabla ya kuwasilisha.</item>
   </plurals>
 
-  <!-- Number of entries of a repeated section. %1$d = number of entries. -->
-  <plurals name="forms_repeat_section_entries">
-    <item quantity="one">ingizo %1$d</item>
-    <item quantity="other">maingizo %1$d</item>
-  </plurals>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_entries_hint">Ongeza ingizo moja au zaidi la '%1$s' hapa chini.</string>
-  <string name="forms_repeat_no_entries">Bado hakuna maingizo yaliyoongezwa.</string>
-  <!-- Preview of a repeat entry that has no answers yet. -->
-  <string name="forms_repeat_tap_to_fill">Gusa ili kujaza maelezo</string>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_entry">Ongeza ingizo la %1$s</string>
-  <!-- Delete action of one repeat entry. %1$s = entry title. -->
-  <string name="forms_repeat_delete_entry">Futa %1$s</string>
-  <!-- Ordinal number badge of a repeat entry or ranked item. %1$d = number. -->
+  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
   <string name="forms_number_badge">#%1$d</string>
-  <!-- %1$d = current entry number, %2$d = number of entries. -->
-  <string name="forms_repeat_entry_position">Ingizo #%1$d kati ya %2$d</string>
-  <!-- Button that opens the list of all entries of a repeated section. -->
-  <string name="forms_all_entries">Maingizo yote</string>
-  <!-- Buttons that jump to the previous or next entry of a repeated section. -->
-  <string name="forms_repeat_previous_entry">Ingizo lililotangulia</string>
-  <string name="forms_repeat_next_entry">Ingizo linalofuata</string>
-  <!-- Badge with the number of entries a repeated section requires. %1$d = number of entries. -->
-  <string name="forms_repeat_required_count">%1$d yanahitajika</string>
-  <!-- %1$s = repeated section label. Shown once a section has entries. -->
-  <string name="forms_repeat_add_another">Ongeza ingizo jingine la %1$s</string>
-  <!-- Title of the dialog confirming an entry deletion. %1$s = entry title. -->
-  <string name="forms_repeat_delete_title">Futa %1$s?</string>
-  <!-- Body of the dialog confirming an entry deletion. %1$d = answers in the entry. -->
-  <plurals name="forms_repeat_delete_message">
-    <item quantity="one">Jibu lake %1$d litafutwa pia. Hatua hii haiwezi kutenduliwa.</item>
-    <item quantity="other">Majibu yake %1$d yatafutwa pia. Hatua hii haiwezi kutenduliwa.</item>
-  </plurals>
-  <!-- Status of a repeat entry. -->
-  <string name="forms_repeat_status_not_started">Haijaanzwa</string>
-  <string name="forms_repeat_status_in_progress">Inaendelea</string>
-  <string name="forms_repeat_status_complete">Imekamilika</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">Kagua majibu</string>
@@ -183,10 +143,6 @@
     <item quantity="one">Kipeo %1$d cha poligoni</item>
     <item quantity="other">Vipeo %1$d vya poligoni</item>
   </plurals>
-  <!-- Repeat entry previews of location, line, and polygon answers. -->
-  <string name="forms_preview_location_recorded">Mahali pamerekodiwa</string>
-  <string name="forms_preview_trace_recorded">Mstari umerekodiwa</string>
-  <string name="forms_preview_shape_recorded">Umbo limerekodiwa</string>
 
   <!-- Text, number, date, and time inputs -->
   <string name="forms_text_placeholder">Weka jibu...</string>

@@ -34,12 +34,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.engine.CompiledForm
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldBinding
-import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_incompatible_type_file
@@ -86,9 +86,9 @@ enum class IncompatibleQuestionType(val labelRes: StringResource) {
 
 /**
  * The hint of [control] to show on [variant], or `null` when it has none. Outside the mobile app
- * that is the hint's web wording ([ComponentState.ControlState.webHint]) when the question has one.
+ * that is the hint's web wording ([ControlState.webHint]) when the question has one.
  */
-fun hintTextForVariant(control: ComponentState.ControlState, variant: FormVariant): String? {
+fun hintTextForVariant(control: ControlState, variant: FormVariant): String? {
   val hint = if (variant == FormVariant.MOBILE) control.hint else control.webHint ?: control.hint
   return hint?.text?.takeIf { it.isNotBlank() }
 }
@@ -98,7 +98,7 @@ fun hintTextForVariant(control: ComponentState.ControlState, variant: FormVarian
  * when [control] is compatible with [variant].
  */
 fun incompatibleQuestionTypeForVariant(
-  control: ComponentState.ControlState,
+  control: ControlState,
   variant: FormVariant,
 ): IncompatibleQuestionType? =
   incompatibleQuestionTypeForVariant(
@@ -142,7 +142,7 @@ fun incompatibleQuestionTypeForVariant(
 
 /**
  * Collects the normalized relative paths of all controls in [compiledForm] that are incompatible
- * with [variant], including controls nested inside groups or repeat definitions.
+ * with [variant].
  */
 fun collectIncompatibleFieldPaths(
   compiledForm: CompiledForm,
@@ -150,44 +150,18 @@ fun collectIncompatibleFieldPaths(
 ): Set<String> {
   if (variant == FormVariant.MOBILE) return emptySet()
   val paths = linkedSetOf<String>()
-  fun visit(components: List<ViewComponent>, parentRelPath: String) {
-    for (comp in components) {
-      val controlDef = comp.control
-      val groupDef = comp.group
-      val repeatDef = comp.repeat
-      when {
-        controlDef != null -> {
-          val relPath =
-            compiledForm.resolveComponentRelativePath(controlDef.field_ref, parentRelPath)
-          if (relPath.isNotEmpty()) {
-            val dataType = compiledForm.resolveDataType(relPath)
-            val binding = compiledForm.bindingsByRelativePath[relPath]?.binding
-            if (
-              incompatibleQuestionTypeForVariant(
-                controlDef = controlDef,
-                dataType = dataType,
-                binding = binding,
-                variant = variant,
-              ) != null
-            ) {
-              paths.add(relPath)
-            }
-          }
-        }
-        groupDef != null -> {
-          val groupRel =
-            compiledForm.resolveComponentRelativePath(groupDef.field_ref, parentRelPath)
-          visit(groupDef.components, groupRel)
-        }
-        repeatDef != null -> {
-          val repeatRel =
-            compiledForm.resolveComponentRelativePath(repeatDef.field_ref, parentRelPath)
-          visit(repeatDef.components, repeatRel)
-        }
-      }
-    }
+  for (controlDef in compiledForm.formDef.allControls()) {
+    val relative = compiledForm.relativePathOf(controlDef.field_ref)
+    if (relative.isEmpty()) continue
+    val isIncompatible =
+      incompatibleQuestionTypeForVariant(
+        controlDef = controlDef,
+        dataType = compiledForm.resolveDataType(relative),
+        binding = compiledForm.bindingsByRelativePath[relative]?.binding,
+        variant = variant,
+      ) != null
+    if (isIncompatible) paths.add(relative)
   }
-  visit(compiledForm.formDef.view?.components ?: emptyList(), "")
   return paths
 }
 

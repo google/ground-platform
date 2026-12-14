@@ -29,7 +29,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
@@ -87,15 +86,7 @@ class XFormsSyncBookkeepingNotSerializedTest {
   }
 
   private fun ViewComponent.withParentQuestionKey(key: String): ViewComponent =
-    copy(
-      control = control?.copy(parent_question_key = key),
-      group =
-        group?.let { g -> g.copy(components = g.components.map { it.withParentQuestionKey(key) }) },
-      repeat =
-        repeat?.let { r ->
-          r.copy(components = r.components.map { it.withParentQuestionKey(key) })
-        },
-    )
+    copy(control = control?.copy(parent_question_key = key))
 
   /**
    * Sets a distinct `id` and a non-zero `sort_order` on every keyed item of a form. `sort_order`
@@ -170,11 +161,7 @@ class XFormsSyncBookkeepingNotSerializedTest {
       )
 
     private fun fieldValue(value: FieldValue): FieldValue =
-      value.copy(
-        node_value = value.node_value?.let(::recordNode),
-        repeat_value =
-          value.repeat_value?.let { RecordNodeList(nodes = it.nodes.map(::recordNode)) },
-      )
+      value.copy(node_value = value.node_value?.let(::recordNode))
 
     private fun binding(binding: FieldBinding): FieldBinding =
       binding.copy(
@@ -198,21 +185,6 @@ class XFormsSyncBookkeepingNotSerializedTest {
         id = id("ViewComponent"),
         sort_order = sortOrder(),
         control = component.control?.let(::control),
-        group =
-          component.group?.let { group ->
-            group.copy(
-              label = group.label?.let(::label),
-              components = group.components.map(::component),
-            )
-          },
-        repeat =
-          component.repeat?.let { repeat ->
-            repeat.copy(
-              label = repeat.label?.let(::label),
-              components = repeat.components.map(::component),
-              actions = repeat.actions.map(::action),
-            )
-          },
       )
 
     private fun control(control: ControlDef): ControlDef =
@@ -328,14 +300,9 @@ class XFormsSyncBookkeepingNotSerializedTest {
               <value>elm</value>
             </item>
           </select1>
-          <group ref="/data/tree">
-            <label>Trees in <output value="/data/plot_name"/></label>
-            <repeat nodeset="/data/tree">
-              <input ref="/data/tree/height_m">
-                <label>Height</label>
-              </input>
-            </repeat>
-          </group>
+          <input ref="/data/tree/height_m">
+            <label>Height of trees in <output value="/data/plot_name"/></label>
+          </input>
         </h:body>
       </h:html>
       """

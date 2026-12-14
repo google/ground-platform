@@ -17,22 +17,16 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.proto.forms.ChoiceItem
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.ViewComponent
 
-/**
- * Builds the body of a generated XForms definition: the control of each question, in its section's
- * group or repeat.
- */
+/** Builds the body of a generated XForms definition: the control of each question. */
 internal object EditorXFormsBody {
-  /** The controls of the body: one per question, a section's questions in its group or repeat. */
+  /** The controls of the body: one per question. */
   internal fun bodyComponents(
     form: EditorForm,
     entity: XFormsEntityPlan?,
@@ -42,66 +36,13 @@ internal object EditorXFormsBody {
     if (entity?.selectsTarget == true) {
       add(ViewComponent(control = entity.targetPickerControl()))
     }
-    // A section becomes one group at its first question, holding all its questions, like its
-    // instance node in `schemaFields`, even if (e.g. after an import) its questions aren't
-    // contiguous: a node can't be the `ref` of two groups.
-    val emittedSectionIds = mutableSetOf<String>()
     form.questions.forEach { q ->
-      val section = form.sectionOf(q)
-      if (section == null) {
-        add(
-          ViewComponent(
-            control =
-              buildQuestionControl(
-                q,
-                hasMultiLanguageTranslations,
-                form = form,
-                section = null,
-                datasets = datasets,
-              )
-          )
+      add(
+        ViewComponent(
+          control =
+            buildQuestionControl(q, hasMultiLanguageTranslations, form = form, datasets = datasets)
         )
-      } else if (emittedSectionIds.add(section.id)) {
-        val childComponents =
-          form.questionsIn(section.id).map { childQ ->
-            ViewComponent(
-              control =
-                buildQuestionControl(
-                  childQ,
-                  hasMultiLanguageTranslations,
-                  form = form,
-                  section = section,
-                  datasets = datasets,
-                )
-            )
-          }
-        if (section.repeatable) {
-          add(
-            ViewComponent(
-              repeat =
-                RepeatDef(
-                  field_ref = section.id,
-                  label = LabelDef(text = section.title),
-                  count_expression = section.repeatCountExpression,
-                  no_add_remove = false,
-                  components = childComponents,
-                )
-            )
-          )
-        } else {
-          add(
-            ViewComponent(
-              group =
-                GroupDef(
-                  field_ref = section.id,
-                  label = LabelDef(text = section.title),
-                  appearance = "field-list",
-                  components = childComponents,
-                )
-            )
-          )
-        }
-      }
+      )
     }
   }
 
@@ -117,14 +58,12 @@ internal object EditorXFormsBody {
     question: EditorQuestion,
     hasMultiLanguageTranslations: Boolean = false,
     form: EditorForm? = null,
-    section: EditorSection? = null,
     datasets: List<EditorDataset> = emptyList(),
   ): ControlDef {
     val type = question.type
     val parentQuestion = form?.cascadeParentOf(question)
     val cascadingNodesetFilter =
-      if (form != null)
-        EditorXFormsGenerator.cascadingChoiceFilter(form, question, section, datasets)
+      if (form != null) EditorXFormsGenerator.cascadingChoiceFilter(form, question, datasets)
       else ""
     val itemset =
       buildQuestionItemset(question, cascadingNodesetFilter, hasMultiLanguageTranslations)
@@ -137,9 +76,8 @@ internal object EditorXFormsBody {
     val hasHint =
       question.hint.isNotBlank() ||
         (hasMultiLanguageTranslations && question.hintTranslations.any { it.value.isNotBlank() })
-    val fieldRef = if (section != null) "${section.id}/${question.name}" else question.name
     return ControlDef(
-      field_ref = fieldRef,
+      field_ref = question.name,
       type = controlTypeOf(type),
       label =
         if (hasMultiLanguageTranslations && form != null) {

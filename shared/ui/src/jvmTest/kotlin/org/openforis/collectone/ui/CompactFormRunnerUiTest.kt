@@ -25,7 +25,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -51,7 +50,7 @@ import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.ui.compact.CompactQuestionStatus
 import org.openforis.collectone.ui.compact.CompactStatusIcon
 
-/** Submission and repeat hubs in the stacked (web) form runner. */
+/** Submission and question cards in the stacked (web) form runner. */
 @OptIn(ExperimentalTestApi::class)
 class CompactFormRunnerUiTest {
 
@@ -100,31 +99,6 @@ class CompactFormRunnerUiTest {
   }
 
   @Test
-  fun repeatHub_withoutEntries_saysSo() = runComposeUiTest {
-    showRunner(RunnerTestForms.branchRepeat())
-
-    onNodeWithText("No repeat entries added yet.").assertExists()
-  }
-
-  @Test
-  fun repeatSection_addEntry_framesTheEntrysQuestionsInline() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    showRunner(controller)
-
-    onNodeWithText("Add Branch entry").performClick()
-
-    onNodeWithText("Branch #1").assertExists()
-    onNodeWithText("Not started").assertExists()
-    onNodeWithText("Branch length (m)").assertExists()
-    onNodeWithText("Add another Branch entry").assertExists()
-    // The entry's frame names it, so cards no longer repeat their position or a dead link.
-    onNodeWithText("Entry #1 of 1", substring = true).assertDoesNotExist()
-    onNodeWithText("All entries").assertDoesNotExist()
-    onNodeWithText("Edit").assertDoesNotExist()
-    assertEquals(1, controller.steps.count { it.repeatContext?.repeatIndex == 1 })
-  }
-
-  @Test
   fun cascadingSelect_filtersOptionsPrunesStaleChildAndReopensCardInWebRunner() = runComposeUiTest {
     val controller = RunnerTestForms.cascadingCountryRegion()
     showRunner(controller)
@@ -153,63 +127,6 @@ class CompactFormRunnerUiTest {
     onNodeWithText("Kampala").assertExists()
     onNodeWithText("Other").assertExists()
     onAllNodes(hasText("Nairobi")).let { assertEquals(0, it.fetchSemanticsNodes().size) }
-  }
-
-  @Test
-  fun repeatSection_entryStatus_followsItsAnswers() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    showRunner(controller)
-
-    onNode(hasSetTextAction()).performTextInput("3")
-
-    onNodeWithText("Complete").assertExists()
-  }
-
-  @Test
-  fun repeatSection_deletingAnEntryWithAnswers_asksFirst() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.updateDouble("/data/branch[1]/length_m", 2.5)
-    showRunner(controller)
-
-    onNodeWithText("2 entries").assertExists()
-    onNodeWithContentDescription("Delete Branch #1").performClick()
-    onNodeWithText("Delete Branch #1?").assertExists()
-    onNodeWithText("Delete").performClick()
-
-    onNodeWithText("1 entry").assertExists()
-    assertNull(onAllNodesWithText("Branch #2").fetchSemanticsNodes().firstOrNull())
-  }
-
-  @Test
-  fun repeatSection_deletingAnEmptyEntry_needsNoConfirmation() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    showRunner(controller)
-
-    onNodeWithContentDescription("Delete Branch #1").performClick()
-
-    onNodeWithText("No repeat entries added yet.").assertExists()
-  }
-
-  @Test
-  fun repeatSection_readOnly_hasNoDeleteAndADisabledAdd() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    setContent {
-      AppTheme {
-        CompactFormRunner(
-          controller,
-          modifier = Modifier.verticalScroll(rememberScrollState()),
-          readOnly = true,
-        )
-      }
-    }
-
-    onNodeWithContentDescription("Delete Branch #1").assertDoesNotExist()
-    onNodeWithText("Add another Branch entry").assertIsNotEnabled()
   }
 
   @Test

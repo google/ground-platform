@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.importer.ImportXPath.unquote
 import org.openforis.collectone.app.domain.importer.RelevanceImport
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.proto.forms.FieldBinding
 
@@ -123,12 +122,6 @@ internal fun FormDefImporter.parseRelevance(
 internal fun FormDefImporter.relevanceOf(question: EditorQuestion): EditorRelevance? {
   val index = questions.indexOfFirst { it.key == question.key }
   return parseRelevance(question.key, index, question.label)
-}
-
-internal fun FormDefImporter.relevanceOfSection(section: EditorSection): EditorRelevance? {
-  val firstQuestionIndex = questions.indexOfFirst { it.sectionId == section.id }
-  val maxIndex = if (firstQuestionIndex >= 0) firstQuestionIndex else questions.size
-  return parseRelevance(section.id, maxIndex, section.title)
 }
 
 /**

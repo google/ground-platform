@@ -15,7 +15,7 @@ package org.openforis.collectone.ui
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 
 /** A [FormRunnerViewModel] over an XForm whose `<model>` and `<h:body>` are given. */
@@ -38,7 +38,7 @@ internal fun formController(title: String, model: String, body: String): FormRun
   )
 
 /** The control of the current step, read during composition so it follows every answer. */
-internal fun FormRunnerViewModel.currentQuestion(): ComponentState.ControlState =
+internal fun FormRunnerViewModel.currentQuestion(): ControlState =
   (currentStep as FormWizardStep.QuestionStep).control
 
 /** A [GeoLocationSource] that always reports [fix]. */

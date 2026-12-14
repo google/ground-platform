@@ -35,8 +35,8 @@ import okio.ByteString.Companion.encodeUtf8
  * member `n % size` of every `oneof`. Running variants `0 until` [variantCount] covers every member
  * at least once.
  *
- * Recursive types (a group inside a group, a record node inside a record node) are expanded
- * [MAX_RECURSION] levels deep and left empty below that.
+ * Recursive types (a field definition inside a field definition, a record node inside a record
+ * node) are expanded [MAX_RECURSION] levels deep and left empty below that.
  *
  * Messages are built by encoding the chosen values with each field's own [ProtoAdapter] and
  * decoding the bytes with the message adapter, which avoids depending on constructor shapes.

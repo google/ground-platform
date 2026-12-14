@@ -45,8 +45,6 @@ internal object ProtoJsonRecordEncoder {
       msg.list_value != null ->
         JsonArray(msg.list_value.values.mapNotNull { encodeTypedValueElement(it, snake) })
       msg.node_value != null -> encodeRecordNode(msg.node_value, snake)
-      msg.repeat_value != null ->
-        JsonArray(msg.repeat_value.nodes.map { encodeRecordNode(it, snake) })
       else -> null
     }
 

@@ -18,6 +18,7 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.repository.FallbackFormProvider
 import org.openforis.collectone.core.forms.model.FormDefinition
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.ChoiceItem
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
@@ -136,7 +137,10 @@ class ResolveFormDefForLaunchUseCase(
 
   private fun hasExistingEntityStep(baseFormDef: FormDef): Boolean =
     baseFormDef.model?.bindings.orEmpty().any { it.field_path in ENTITY_REF_PATHS } ||
-      hasEntityStepInComponents(baseFormDef.view?.components.orEmpty(), ENTITY_REF_PATHS)
+      baseFormDef.allControls().any { control ->
+        control.field_ref in ENTITY_REF_PATHS ||
+          control.appearance.split(Regex("\\s+")).contains("map-select")
+      }
 
   private fun buildEntitySelectComponent(
     form: FormPreviewItem,
@@ -208,23 +212,6 @@ class ResolveFormDefForLaunchUseCase(
       fields.take(metaIdx + 1) + listOf(targetFieldSchema) + fields.drop(metaIdx + 1)
     } else {
       listOf(targetFieldSchema) + fields
-    }
-  }
-
-  private fun hasEntityStepInComponents(
-    components: List<ViewComponent>,
-    entityRefPaths: Set<String>,
-  ): Boolean = components.any { comp ->
-    val ctrl = comp.control
-    val grp = comp.group
-    val rep = comp.repeat
-    when {
-      ctrl != null ->
-        ctrl.field_ref in entityRefPaths ||
-          ctrl.appearance.split(Regex("\\s+")).contains("map-select")
-      grp != null -> hasEntityStepInComponents(grp.components, entityRefPaths)
-      rep != null -> hasEntityStepInComponents(rep.components, entityRefPaths)
-      else -> false
     }
   }
 

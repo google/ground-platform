@@ -25,16 +25,11 @@ public sealed interface XPathDependency {
 
   /** Dependency on a secondary lookup dataset (`instance('id')` or `pulldata('id', ...)`). */
   public data class SecondaryInstanceDependency(val instanceId: String) : XPathDependency
-
-  /**
-   * Dependency on repeat context position (`position()`, `last()`, `current()`, `indexed-repeat`).
-   */
-  public data object RepeatContextDependency : XPathDependency
 }
 
 /**
- * Statically analyzes an [XPathExpr] AST to extract all field, secondary instance, and repeat
- * context dependencies. Used by reactive form engines to construct recalculation DAGs.
+ * Statically analyzes an [XPathExpr] AST to extract all field and secondary instance dependencies.
+ * Used by reactive form engines to construct recalculation DAGs.
  */
 public object DependencyAnalyzer {
 
@@ -72,12 +67,6 @@ public object DependencyAnalyzer {
               out.add(XPathDependency.SecondaryInstanceDependency(firstArg.value))
             }
           }
-          "position",
-          "last",
-          "current",
-          "indexed-repeat" -> {
-            out.add(XPathDependency.RepeatContextDependency)
-          }
         }
         for (arg in expr.args) {
           visit(arg, out)
@@ -89,9 +78,6 @@ public object DependencyAnalyzer {
           out.add(XPathDependency.FieldDependency(pathString, expr.isAbsolute))
         }
         for (step in expr.steps) {
-          if (step.axis == Axis.PARENT) {
-            out.add(XPathDependency.RepeatContextDependency)
-          }
           for (pred in step.predicates) {
             visit(pred, out)
           }

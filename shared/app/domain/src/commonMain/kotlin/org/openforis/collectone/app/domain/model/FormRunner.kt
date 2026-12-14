@@ -38,7 +38,7 @@ interface FormRunner {
 interface AnswerDisplay {
   /**
    * The label of each question of [state], keyed by canonical path, in the order the form asks
-   * them. Questions inside a repeat are prefixed with their repeat instance's label.
+   * them.
    */
   fun questionLabels(state: FormState): Map<String, String>
 

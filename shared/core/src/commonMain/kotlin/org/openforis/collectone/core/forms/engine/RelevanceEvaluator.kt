@@ -25,13 +25,11 @@ import org.openforis.collectone.proto.forms.RecordNode
 internal class RelevanceEvaluator(private val pass: EvaluationPass) {
 
   /**
-   * Returns the relevance of every concrete node in [rawNode], keyed by canonical path, evaluating
-   * expressions against [currentPrunedNode] (the record without values that were non-relevant on
-   * the previous convergence pass). The first instance of a repeat is also keyed by its unindexed
-   * path.
+   * Returns the relevance of every schema node, keyed by canonical path, evaluating expressions
+   * against [currentPrunedNode] (the record without values that were non-relevant on the previous
+   * convergence pass).
    */
   fun evaluate(
-    rawNode: RecordNode,
     currentPrunedNode: RecordNode,
     metadata: RecordMetadata,
     baseRecord: RecordInstance,
@@ -52,38 +50,14 @@ internal class RelevanceEvaluator(private val pass: EvaluationPass) {
         .sortedBy { NodePath(it).depth }
 
     for (relPath in allRelativePaths) {
-      val concretePaths =
-        expandConcretePathsForRelativePath(
-          rootNode = rawNode,
-          rootName = compiled.rootName,
-          relativePath = relPath,
-        )
-      val compiledBinding = compiled.bindingsByRelativePath[relPath]
-      for (canonicalPath in concretePaths) {
-        val parentCanonical =
-          RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonicalPath).value
-        val parentRelevant = relevancyMap[parentCanonical] ?: true
-        val isRel =
-          if (!parentRelevant) {
-            false
-          } else {
-            val relExpr = compiledBinding?.relevantExpr
-            if (relExpr == null) {
-              true
-            } else {
-              val nodeCtx = positionContextAtPath(baseEvalCtx, canonicalPath)
-              relExpr.evaluateBoolean(nodeCtx)
-            }
-          }
-        relevancyMap[canonicalPath] = isRel
-        // If this is a repeat group with 1 instance, also record unindexed path alias
-        if (canonicalPath.endsWith("[1]")) {
-          val unindexed = canonicalPath.removeSuffix("[1]")
-          if (!relevancyMap.containsKey(unindexed)) {
-            relevancyMap[unindexed] = isRel
-          }
-        }
-      }
+      val canonicalPath = pass.canonicalPath(relPath)
+      val parentCanonical =
+        RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonicalPath).value
+      val relExpr = compiled.bindingsByRelativePath[relPath]?.relevantExpr
+      relevancyMap[canonicalPath] =
+        (relevancyMap[parentCanonical] ?: true) &&
+          (relExpr == null ||
+            relExpr.evaluateBoolean(positionContextAtPath(baseEvalCtx, canonicalPath)))
     }
 
     return relevancyMap

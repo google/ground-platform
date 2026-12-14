@@ -72,8 +72,6 @@ data class EditorQuestion(
   val hintTranslations: Map<String, String> = emptyMap(),
   /** Key of the parent choice question this question's choices depend on (cascading select). */
   val parentQuestionKey: String = "",
-  /** ID of the [EditorSection] this question belongs to, or empty string if not in a section. */
-  val sectionId: String = "",
   /**
    * Whether this question has been soft-deleted in the editor. Soft-deleted questions are hidden
    * from active form flows and devices once synced, while their schema bindings and already

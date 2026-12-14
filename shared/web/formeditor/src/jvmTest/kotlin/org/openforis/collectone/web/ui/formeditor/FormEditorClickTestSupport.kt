@@ -71,7 +71,6 @@ internal fun FormEditorPageWithDatasets(
     schemaActions =
       FormEditorSchemaActions(
         question = state.questions,
-        section = state.questions,
         choice = state.choices,
         saveTo = state.saveTo,
         statusRule = state.saveTo,

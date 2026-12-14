@@ -183,8 +183,6 @@
   <string name="domain_issue_display_logic_source_deleted">A lógica de exibição se refere a uma pergunta excluída.</string>
   <!-- %1$s: name of the question the display logic depends on. -->
   <string name="domain_issue_display_logic_source_later">A lógica de exibição depende de "%1$s", que vem depois.</string>
-  <string name="domain_issue_display_logic_source_in_repeat">A lógica de exibição depende de "%1$s", que está dentro de uma seção repetida.</string>
-  <string name="domain_issue_section_display_logic_source_inside">A lógica de exibição da seção não pode depender de "%1$s", que está dentro da seção.</string>
   <!-- %1$s: comparison operator (e.g. "is greater than"); %2$s: question type (e.g. "Short text"). -->
   <string name="domain_issue_display_logic_operator_not_applicable">"%1$s" não se aplica a %2$s.</string>
   <string name="domain_issue_display_logic_value_missing">A lógica de exibição precisa de um valor para comparação.</string>
@@ -393,12 +391,10 @@
     <string name="domain_comparison_operator_less_than_or_equal">é no máximo</string>
     <string name="domain_issue_comparison_target_missing">Escolha uma pergunta para comparar.</string>
     <string name="domain_issue_comparison_target_deleted">A comparação refere-se a uma pergunta excluída.</string>
-    <string name="domain_issue_comparison_target_in_repeat">A comparação não pode usar \"%1$s\" de dentro de uma seção repetida.</string>
     <string name="domain_issue_comparison_target_wrong_type">O destino da comparação \"%1$s\" deve ser um tipo compatível.</string>
     <string name="domain_issue_comparison_operator_not_applicable">\"%1$s\" não se aplica a %2$s.</string>
     <string name="domain_issue_distance_reference_missing">Escolha uma pergunta de localização de referência.</string>
     <string name="domain_issue_distance_reference_deleted">A verificação de distância refere-se a uma pergunta excluída.</string>
-    <string name="domain_issue_distance_reference_in_repeat">A verificação de distância não pode usar \"%1$s\" de dentro de uma seção repetida.</string>
     <string name="domain_issue_distance_reference_not_location">A referência de distância \"%1$s\" deve ser uma pergunta de Localização.</string>
     <string name="domain_issue_distance_min_invalid">A distância mínima deve ser um número igual ou maior que 0.</string>
     <string name="domain_issue_distance_max_invalid">A distância máxima deve ser um número igual ou maior que 0.</string>

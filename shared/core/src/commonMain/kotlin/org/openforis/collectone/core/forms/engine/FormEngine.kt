@@ -31,9 +31,9 @@ import org.openforis.collectone.proto.forms.TypedValue
 /**
  * Stateless evaluation engine for ProtoForms and XForms specifications.
  *
- * Evaluates dynamic form states (`relevant`, `calculate`, `required`, `constraint`, `jr:count`
- * repeats, cascading `itemset` queries, localized `<output>` interpolations, preloads, lifecycle
- * events/actions, and XForms Entities) in pure Kotlin Multiplatform.
+ * Evaluates dynamic form states (`relevant`, `calculate`, `required`, `constraint`, cascading
+ * `itemset` queries, localized `<output>` interpolations, preloads, lifecycle events/actions, and
+ * XForms Entities) in pure Kotlin Multiplatform.
  */
 public object FormEngine {
   /** Pre-compiles a [FormDef] into a [CompiledForm] with cached ASTs and dependency ordering. */
@@ -253,127 +253,6 @@ public object FormEngine {
 
     return FormEvaluationPipeline.evaluateInternal(
       pass = pass,
-      baseRecord = updatedRecord,
-      rawRecordNode = updatedRawNode,
-    )
-  }
-
-  /**
-   * Appends a new repeat instance to the repeat group at [repeatPath], initializes its schema
-   * defaults, fires `EVENT_REPEAT_INSERT` (`odk-new-repeat`) actions, and recalculates [FormState].
-   */
-  public fun addRepeatInstance(
-    state: FormState,
-    repeatPath: NodePath,
-    environment: FormEnvironment = FormEnvironment.DEFAULT,
-  ): FormState = addRepeatInstance(state, repeatPath.value, environment)
-
-  /**
-   * Appends a new repeat instance to the repeat group at [repeatPath], initializes its schema
-   * defaults, fires `EVENT_REPEAT_INSERT` (`odk-new-repeat`) actions, and recalculates [FormState].
-   */
-  public fun addRepeatInstance(
-    state: FormState,
-    repeatPath: String,
-    environment: FormEnvironment = FormEnvironment.DEFAULT,
-  ): FormState = addRepeatInstance(compile(state.formDef), state, repeatPath, environment)
-
-  /** [addRepeatInstance] reusing [compiled], which must have been compiled from `state.formDef`. */
-  internal fun addRepeatInstance(
-    compiled: CompiledForm,
-    state: FormState,
-    repeatPath: String,
-    environment: FormEnvironment,
-  ): FormState {
-    requireCompiledFrom(compiled, state)
-    val resolvedRepeatPath =
-      RecordPaths.resolveCanonicalPath(
-        rawPath = repeatPath,
-        rootName = compiled.rootName,
-        rootAliases = compiled.rootAliases,
-      )
-    val relRepeatPath = RecordPaths.normalizeSchemaPath(resolvedRepeatPath, compiled.rootAliases)
-    val pass = EvaluationPass(compiled, state.activeLanguage, environment)
-    val (updatedRawNode, updatedMetadata) =
-      appendRepeatInstances(
-        pass = pass,
-        rawNode = state.rawRecordNode,
-        metadata = state.recordInstance.metadata,
-        repeatCanonicalPath = resolvedRepeatPath,
-        relRepeatPath = relRepeatPath,
-      )
-
-    val updatedRecord =
-      state.recordInstance.copy(metadata = updatedMetadata, data_ = updatedRawNode)
-
-    return FormEvaluationPipeline.evaluateInternal(
-      pass = pass,
-      baseRecord = updatedRecord,
-      rawRecordNode = updatedRawNode,
-    )
-  }
-
-  /**
-   * Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath] and
-   * recalculates [FormState].
-   */
-  public fun removeRepeatInstance(
-    state: FormState,
-    repeatPath: NodePath,
-    repeatIndex: Int,
-    environment: FormEnvironment = FormEnvironment.DEFAULT,
-  ): FormState = removeRepeatInstance(state, repeatPath.value, repeatIndex, environment)
-
-  /**
-   * Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath] and
-   * recalculates [FormState].
-   */
-  public fun removeRepeatInstance(
-    state: FormState,
-    repeatPath: String,
-    repeatIndex: Int,
-    environment: FormEnvironment = FormEnvironment.DEFAULT,
-  ): FormState =
-    removeRepeatInstance(compile(state.formDef), state, repeatPath, repeatIndex, environment)
-
-  /**
-   * [removeRepeatInstance] reusing [compiled], which must have been compiled from `state.formDef`.
-   */
-  internal fun removeRepeatInstance(
-    compiled: CompiledForm,
-    state: FormState,
-    repeatPath: String,
-    repeatIndex: Int,
-    environment: FormEnvironment,
-  ): FormState {
-    requireCompiledFrom(compiled, state)
-    val resolvedRepeatPath =
-      RecordPaths.resolveCanonicalPath(
-        rawPath = repeatPath,
-        rootName = compiled.rootName,
-        rootAliases = compiled.rootAliases,
-      )
-    val existingInstances =
-      RecordMutator.getRepeatInstances(
-        rootNode = state.rawRecordNode,
-        rootAliases = compiled.rootAliases,
-        repeatCanonicalPath = resolvedRepeatPath,
-      )
-    val idx0 = repeatIndex - 1
-    if (idx0 !in existingInstances.indices) {
-      return state
-    }
-    val updatedList = existingInstances.toMutableList().apply { removeAt(idx0) }
-    val updatedRawNode =
-      RecordMutator.setRepeatInstances(
-        rootNode = state.rawRecordNode,
-        rootAliases = compiled.rootAliases,
-        repeatCanonicalPath = resolvedRepeatPath,
-        instances = updatedList,
-      )
-    val updatedRecord = state.recordInstance.copy(data_ = updatedRawNode)
-    return FormEvaluationPipeline.evaluateInternal(
-      pass = EvaluationPass(compiled, state.activeLanguage, environment),
       baseRecord = updatedRecord,
       rawRecordNode = updatedRawNode,
     )

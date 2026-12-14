@@ -12,12 +12,10 @@
           {
             "name": "name-value",
             "type": "TYPE_STRING",
-            "isRepeated": true,
             "fields": [
               {
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "isRepeated": true,
                 "typeName": "type_name-value",
                 "id": "id-value",
                 "sortOrder": 7

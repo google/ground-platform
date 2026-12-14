@@ -15,7 +15,6 @@ package org.openforis.collectone.app.domain.importer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -27,13 +26,9 @@ import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DateRule
-import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorChoiceImage
 import org.openforis.collectone.app.domain.model.editor.EditorForm
-import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.TextPattern
@@ -258,15 +253,13 @@ class FormImportRoundTripTest {
         </model>
       </h:head>
       <h:body>
-        <group>
-          <select1 ref="Habitat">
-            <label ref="jr:itext('habitat')"/>
-            <item><label ref="jr:itext('other_describe')"/><value>OTR</value></item>
-          </select1>
-          <input ref="OtherHabitatDescription">
-            <label ref="jr:itext('other_habitat_description')"/>
-          </input>
-        </group>
+        <select1 ref="Habitat">
+          <label ref="jr:itext('habitat')"/>
+          <item><label ref="jr:itext('other_describe')"/><value>OTR</value></item>
+        </select1>
+        <input ref="OtherHabitatDescription">
+          <label ref="jr:itext('other_habitat_description')"/>
+        </input>
         <select1 ref="EvidenceOfLogging">
           <label ref="jr:itext('evidence_of_logging')"/>
           <item><label ref="jr:itext('yes')"/><value>Y</value></item>
@@ -518,85 +511,5 @@ class FormImportRoundTripTest {
     val secondImported = assertNotNull(FormImport.fromXml(secondXml, secondForm.formId)).form
     assertSameQuestions(withVisualChoices, firstImportedAfterSecond)
     assertSameQuestions(secondForm, secondImported)
-  }
-
-  @Test
-  fun formSections_singletonAndRepeated_surviveTheRoundTrip() {
-    val qRoot =
-      EditorQuestion(
-        key = "q_has_trees",
-        name = "has_trees",
-        label = "Are there trees on site?",
-        type = EditorQuestionType.SELECT_ONE,
-        choices = listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No")),
-      )
-    val qPlotDetails =
-      EditorQuestion(
-        key = "q_plot_name",
-        name = "plot_name",
-        label = "Plot name",
-        type = EditorQuestionType.TEXT,
-        sectionId = "sec_plot",
-      )
-    val qTreeSpecies =
-      EditorQuestion(
-        key = "q_tree_species",
-        name = "tree_species",
-        label = "Tree species",
-        type = EditorQuestionType.TEXT,
-        sectionId = "sec_trees",
-      )
-    val qTreeHeight =
-      EditorQuestion(
-        key = "q_tree_height",
-        name = "tree_height",
-        label = "Tree height (m)",
-        type = EditorQuestionType.NUMBER,
-        sectionId = "sec_trees",
-      )
-    val secPlot =
-      EditorSection(
-        id = "sec_plot",
-        title = "Plot details",
-        repeatable = false,
-      )
-    val secTrees =
-      EditorSection(
-        id = "sec_trees",
-        title = "Trees",
-        repeatable = true,
-        repeatCountExpression = "3",
-        relevance = EditorRelevance(qRoot.key, RelevanceOperator.EQUALS, "yes"),
-      )
-    val form =
-      EditorForm(
-        formId = "section_test_form",
-        title = "Section Test Form",
-        questions = listOf(qRoot, qPlotDetails, qTreeSpecies, qTreeHeight),
-        sections = listOf(secPlot, secTrees),
-      )
-
-    val actual = roundTrip(form)
-    assertEquals(form.title, actual.title)
-    assertEquals(4, actual.questions.size)
-    assertEquals(2, actual.sections.size)
-
-    val importedSecPlot = assertNotNull(actual.sections.find { it.id == "sec_plot" })
-    assertEquals("Plot details", importedSecPlot.title)
-    assertFalse(importedSecPlot.repeatable)
-
-    val importedSecTrees = assertNotNull(actual.sections.find { it.id == "sec_trees" })
-    assertEquals("Trees", importedSecTrees.title)
-    assertTrue(importedSecTrees.repeatable)
-    assertEquals("3", importedSecTrees.repeatCountExpression)
-    val relevance = assertNotNull(importedSecTrees.relevance)
-    val expectedSourceKey = actual.questions.find { it.name == "has_trees" }?.key
-    assertEquals(expectedSourceKey, relevance.sourceQuestionKey)
-    assertEquals(RelevanceOperator.EQUALS, relevance.operator)
-    assertEquals("yes", relevance.value)
-
-    assertEquals("sec_plot", actual.questions.find { it.name == "plot_name" }?.sectionId)
-    assertEquals("sec_trees", actual.questions.find { it.name == "tree_species" }?.sectionId)
-    assertEquals("sec_trees", actual.questions.find { it.name == "tree_height" }?.sectionId)
   }
 }

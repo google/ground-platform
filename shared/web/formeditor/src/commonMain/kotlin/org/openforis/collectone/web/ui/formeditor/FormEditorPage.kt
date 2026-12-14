@@ -74,10 +74,9 @@ data class FormEditorShellActions(
   val undoRedo: FormUndoRedoActions,
 )
 
-/** Actions for editing questions, sections, choices, and save-to / status rules. */
+/** Actions for editing questions, choices, and save-to / status rules. */
 data class FormEditorSchemaActions(
   val question: QuestionActions,
-  val section: SectionActions,
   val choice: ChoiceActions,
   val saveTo: SaveToActions,
   val statusRule: StatusRuleActions,
@@ -131,7 +130,6 @@ fun FormEditorPage(
     schemaActions =
       FormEditorSchemaActions(
         question = viewModels.questions,
-        section = viewModels.questions,
         choice = viewModels.choices,
         saveTo = viewModels.saveTo,
         statusRule = viewModels.saveTo,
@@ -221,7 +219,6 @@ private fun FormEditorContent(
         uiState,
         shellActions.selection,
         schemaActions.question,
-        schemaActions.section,
         Modifier.weight(1f)
           .fillMaxHeight()
           .background(MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -236,7 +233,6 @@ private fun FormEditorContent(
         shellActions.selection,
         shellActions.settings,
         schemaActions.question,
-        schemaActions.section,
         schemaActions.choice,
         schemaActions.saveTo,
         schemaActions.statusRule,
@@ -293,7 +289,6 @@ private fun FormCanvasBox(
   uiState: FormEditorUiState,
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
-  sectionActions: SectionActions,
   modifier: Modifier = Modifier,
 ) {
   CompositionLocalProvider(LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes) {
@@ -302,7 +297,6 @@ private fun FormCanvasBox(
         uiState = uiState,
         selectionActions = selectionActions,
         questionActions = questionActions,
-        sectionActions = sectionActions,
         modifier = Modifier.fillMaxSize(),
       )
       CanvasStatusOverlay(
@@ -315,14 +309,6 @@ private fun FormCanvasBox(
       if (!uiState.isReadOnly) {
         FloatingAddQuestionButton(
           onAdd = { type, idx -> questionActions.addQuestion(type, idx) },
-          onAddSection = { idx ->
-            val secId = sectionActions.addSection("Section", repeatable = false, atIndex = idx)
-            selectionActions.selectSection(secId)
-          },
-          onAddRepeatedSection = { idx ->
-            val secId = sectionActions.addSection("Section", repeatable = true, atIndex = idx)
-            selectionActions.selectSection(secId)
-          },
           modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp),
         )
       }
@@ -333,8 +319,6 @@ private fun FormCanvasBox(
 @Composable
 private fun FloatingAddQuestionButton(
   onAdd: (EditorQuestionType, Int?) -> Unit,
-  onAddSection: ((Int?) -> Unit)? = null,
-  onAddRepeatedSection: ((Int?) -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   var addingQuestion by remember { mutableStateOf(false) }
@@ -359,8 +343,6 @@ private fun FloatingAddQuestionButton(
       expanded = addingQuestion,
       onDismiss = { addingQuestion = false },
       onAdd = onAdd,
-      onAddSection = onAddSection,
-      onAddRepeatedSection = onAddRepeatedSection,
     )
   }
 }

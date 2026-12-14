@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.TypedValueList
 
@@ -58,8 +57,8 @@ internal object RecordInstanceXmlDeserializer {
    * Deserializes an XForms submission XML string into a [RecordInstance].
    *
    * @param xml The XML string representing the submission instance.
-   * @param schema Optional [RecordSchema] to guide exact field typing (e.g. single-item repeats,
-   *   multi-selects, string vs numeric).
+   * @param schema Optional [RecordSchema] to guide exact field typing (e.g. multi-selects, string
+   *   vs numeric).
    * @param formDef Optional [FormDef] from which schema and bindings can be resolved if [schema] is
    *   not explicitly passed.
    */
@@ -213,16 +212,6 @@ internal object RecordInstanceXmlDeserializer {
         ?: bindingTypes[childPath]
         ?: bindingTypes[fieldName]
 
-    if (isRepeatGroup(elements, fieldDef)) {
-      val repeatNodes =
-        elements
-          .filterNot { isTemplateElement(it) }
-          .map { elem ->
-            parseRecordNode(elem, childPath, childFieldDefs, bindingTypes, isRoot = false)
-          }
-      return FieldValue(repeat_value = RecordNodeList(nodes = repeatNodes))
-    }
-
     val singleElem = elements.first()
     return if (isNestedGroup(singleElem, fieldDef)) {
       FieldValue(
@@ -230,21 +219,9 @@ internal object RecordInstanceXmlDeserializer {
           parseRecordNode(singleElem, childPath, childFieldDefs, bindingTypes, isRoot = false)
       )
     } else {
-      parseScalarOrListFieldValue(singleElem, fieldDef, explicitType)
+      parseScalarOrListFieldValue(singleElem, explicitType)
     }
   }
-
-  private fun isRepeatGroup(elements: List<XmlElement>, fieldDef: FieldDefinition?): Boolean {
-    val isRepeatedMessage =
-      fieldDef?.is_repeated == true &&
-        (fieldDef.type == DataType.TYPE_MESSAGE || fieldDef.fields.isNotEmpty())
-    return elements.size > 1 ||
-      isRepeatedMessage ||
-      elements.any { it.attributes.containsKey("jr:template") }
-  }
-
-  private fun isTemplateElement(elem: XmlElement): Boolean =
-    elem.attributes.containsKey("jr:template") || elem.attributes.containsKey("template")
 
   private fun isNestedGroup(elem: XmlElement, fieldDef: FieldDefinition?): Boolean =
     elem.children.any { it is XmlElement } ||
@@ -253,13 +230,10 @@ internal object RecordInstanceXmlDeserializer {
 
   private fun parseScalarOrListFieldValue(
     elem: XmlElement,
-    fieldDef: FieldDefinition?,
     explicitType: DataType?,
   ): FieldValue {
     val text = elem.textContent.trim()
-    val isRepeatedScalar =
-      fieldDef?.is_repeated == true || explicitType == DataType.TYPE_SELECT_MULTIPLE
-    return if (isRepeatedScalar) {
+    return if (explicitType == DataType.TYPE_SELECT_MULTIPLE) {
       val items =
         if (text.isEmpty()) {
           emptyList()

@@ -36,10 +36,6 @@ enum class EditorIssueMessage : MessageKey {
   CHOICE_VALUE_DUPLICATE,
   DISPLAY_LOGIC_SOURCE_DELETED,
   DISPLAY_LOGIC_SOURCE_LATER,
-  /** `%1$s`: name of a question inside a repeated section that display logic outside it uses. */
-  DISPLAY_LOGIC_SOURCE_IN_REPEAT,
-  /** `%1$s`: name of a question inside the section whose display logic depends on it. */
-  SECTION_DISPLAY_LOGIC_SOURCE_INSIDE,
   DISPLAY_LOGIC_OPERATOR_NOT_APPLICABLE,
   DISPLAY_LOGIC_VALUE_MISSING,
   DISPLAY_LOGIC_VALUE_NOT_NUMBER,
@@ -65,15 +61,11 @@ enum class EditorIssueMessage : MessageKey {
   DATE_RANGE_REVERSED,
   COMPARISON_TARGET_MISSING,
   COMPARISON_TARGET_DELETED,
-  /** `%1$s`: name of a question inside a repeated section that a comparison outside it uses. */
-  COMPARISON_TARGET_IN_REPEAT,
   /** `%1$s`: name of a comparison target whose type doesn't match the question. */
   COMPARISON_TARGET_WRONG_TYPE,
   COMPARISON_OPERATOR_NOT_APPLICABLE,
   DISTANCE_REFERENCE_MISSING,
   DISTANCE_REFERENCE_DELETED,
-  /** `%1$s`: name of a location question inside a repeated section. */
-  DISTANCE_REFERENCE_IN_REPEAT,
   /** `%1$s`: name of a distance reference that isn't a Location question. */
   DISTANCE_REFERENCE_NOT_LOCATION,
   DISTANCE_MIN_INVALID,

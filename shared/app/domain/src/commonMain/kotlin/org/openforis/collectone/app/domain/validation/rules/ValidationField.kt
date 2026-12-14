@@ -58,11 +58,9 @@ enum class ValidationField {
         EditorIssueMessage.COMPARISON_OPERATOR_NOT_APPLICABLE -> COMPARISON_OPERATOR
         EditorIssueMessage.COMPARISON_TARGET_MISSING,
         EditorIssueMessage.COMPARISON_TARGET_DELETED,
-        EditorIssueMessage.COMPARISON_TARGET_IN_REPEAT,
         EditorIssueMessage.COMPARISON_TARGET_WRONG_TYPE -> COMPARISON_TARGET
         EditorIssueMessage.DISTANCE_REFERENCE_MISSING,
         EditorIssueMessage.DISTANCE_REFERENCE_DELETED,
-        EditorIssueMessage.DISTANCE_REFERENCE_IN_REPEAT,
         EditorIssueMessage.DISTANCE_REFERENCE_NOT_LOCATION -> DISTANCE_REFERENCE
         else -> null
       }

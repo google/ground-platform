@@ -21,12 +21,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.ui.compact.CompactFormItem
 import org.openforis.collectone.ui.compact.CompactFormLayoutState
 import org.openforis.collectone.ui.compact.CompactQuestionStatus
-import org.openforis.collectone.ui.compact.buildCompactFormBlocks
-import org.openforis.collectone.ui.compact.buildCompactFormItems
 import org.openforis.collectone.ui.compact.compactFormProgress
+import org.openforis.collectone.ui.compact.compactFormQuestions
 import org.openforis.collectone.ui.compact.compactQuestionNumbers
 import org.openforis.collectone.ui.compact.compactQuestionStatus
 import org.openforis.collectone.ui.resources.Res
@@ -47,38 +45,23 @@ class CompactFormRunnerTest {
               <species/>
               <height_m/>
               <giant_notes/>
-              <site>
-                <soil/>
-                <slope/>
-              </site>
-              <branches>
-                <branch_length_m/>
-              </branches>
+              <soil/>
+              <slope/>
             </data>
           </instance>
           <bind nodeset="/data/species" type="string" required="true()"/>
           <bind nodeset="/data/height_m" type="decimal" constraint=". &gt; 0" jr:constraintMsg="Height must be positive"/>
           <bind nodeset="/data/giant_notes" type="string" relevant="/data/height_m &gt;= 20"/>
-          <bind nodeset="/data/site/soil" type="string"/>
-          <bind nodeset="/data/site/slope" type="string"/>
-          <bind nodeset="/data/branches/branch_length_m" type="decimal"/>
+          <bind nodeset="/data/soil" type="string"/>
+          <bind nodeset="/data/slope" type="string"/>
         </model>
       </h:head>
       <h:body>
         <input ref="/data/species"><label>Tree Species</label></input>
         <input ref="/data/height_m"><label>Height (meters)</label></input>
         <input ref="/data/giant_notes"><label>Giant Baobab Notes</label></input>
-        <group ref="/data/site" appearance="field-list">
-          <label>Site</label>
-          <input ref="/data/site/soil"><label>Soil</label></input>
-          <input ref="/data/site/slope"><label>Slope</label></input>
-        </group>
-        <group ref="/data/branches">
-          <label>Branch Measurements</label>
-          <repeat nodeset="/data/branches">
-            <input ref="/data/branches/branch_length_m"><label>Branch Length (m)</label></input>
-          </repeat>
-        </group>
+        <input ref="/data/soil"><label>Soil</label></input>
+        <input ref="/data/slope"><label>Slope</label></input>
       </h:body>
     </h:html>
     """
@@ -88,44 +71,28 @@ class CompactFormRunnerTest {
     FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
 
   private fun questionPaths(controller: FormRunnerViewModel) =
-    buildCompactFormItems(controller.steps).filterIsInstance<CompactFormItem.Question>().map {
-      it.step.stepKey
-    }
+    compactFormQuestions(controller.steps).map { it.stepKey }
 
   @Test
-  fun buildCompactFormItems_flattensFieldListGroupsAndDropsReviewStep() {
+  fun compactFormQuestions_listsRelevantQuestionsAndDropsReviewStep() {
     val controller = controller()
-    val items = buildCompactFormItems(controller.steps)
+    val questions = compactFormQuestions(controller.steps)
 
-    // Questions, a heading for the field-list group with its two questions, then the repeat hub.
-    // /data/giant_notes is not relevant yet.
+    // One card per relevant question; /data/giant_notes is not relevant yet.
     assertEquals(
-      listOf("/data/species", "/data/height_m", "/data/site/soil", "/data/site/slope"),
+      listOf("/data/species", "/data/height_m", "/data/soil", "/data/slope"),
       questionPaths(controller),
     )
-    val heading = assertIs<CompactFormItem.GroupHeading>(items[2])
-    assertEquals(FormUiText.Verbatim("Site"), heading.step.title)
-    assertIs<CompactFormItem.RepeatHub>(items.last())
 
     // The controller still ends with the "Review & submit" step (submission relies on it), but the
     // compact stack has no entry for it.
     val review = assertIs<FormWizardStep.SummaryStep>(controller.steps.last())
     assertEquals(FormUiText.Resource(Res.string.forms_review_and_submit), review.title)
-    assertTrue(
-      items.none {
-        val step =
-          when (it) {
-            is CompactFormItem.Question -> it.step
-            is CompactFormItem.GroupHeading -> it.step
-            is CompactFormItem.RepeatHub -> it.step
-          }
-        step.stepKey == review.stepKey || step.title == review.title
-      }
-    )
+    assertTrue(questions.none { it.stepKey == review.stepKey || it.title == review.title })
   }
 
   @Test
-  fun buildCompactFormItems_followsRelevance() {
+  fun compactFormQuestions_followsRelevance() {
     val controller = controller()
     controller.updateDouble("/data/height_m", 25.0)
     assertTrue("/data/giant_notes" in questionPaths(controller))
@@ -137,11 +104,7 @@ class CompactFormRunnerTest {
   fun compactQuestionStatus_reflectsValueSkipAndValidation() {
     val controller = controller()
     fun control(path: String) =
-      buildCompactFormItems(controller.steps)
-        .filterIsInstance<CompactFormItem.Question>()
-        .first { it.step.stepKey == path }
-        .step
-        .control
+      compactFormQuestions(controller.steps).first { it.stepKey == path }.control
 
     // Empty required question is pending (not invalid) until the collector tries to submit.
     assertEquals(
@@ -177,14 +140,14 @@ class CompactFormRunnerTest {
     val controller = controller()
     val layout = CompactFormLayoutState()
     controller.updateString("/data/species", "Adansonia digitata")
-    layout.skip("/data/site/soil")
+    layout.skip("/data/soil")
     controller.updateDouble("/data/height_m", -1.0)
 
-    val progress = compactFormProgress(buildCompactFormItems(controller.steps), layout::isSkipped)
+    val progress = compactFormProgress(compactFormQuestions(controller.steps), layout::isSkipped)
     assertEquals(1, progress.answered)
     assertEquals(1, progress.skipped)
     assertEquals(1, progress.invalid)
-    assertEquals(1, progress.pending) // /data/site/slope
+    assertEquals(1, progress.pending) // /data/slope
     // Four question cards; the "Review & Submit" step is not counted in `n of m answered`.
     assertEquals(4, progress.total)
     assertEquals(0.5f, progress.fraction)
@@ -262,47 +225,31 @@ class CompactFormRunnerTest {
   @Test
   fun compactQuestionNumbers_assignsOneBasedIndicesInDisplayOrder() {
     val controller = controller()
-    controller.addRepeatInstanceAndOpen("/data/branches")
-    controller.addRepeatInstanceAndOpen("/data/branches")
 
-    val items = buildCompactFormItems(controller.steps)
-    val numbers = compactQuestionNumbers(buildCompactFormBlocks(items))
+    val questions = compactFormQuestions(controller.steps)
+    val numbers = compactQuestionNumbers(questions)
 
     assertEquals(
-      mapOf(
-        "/data/species" to 1,
-        "/data/height_m" to 2,
-        "/data/site/soil" to 3,
-        "/data/site/slope" to 4,
-        "/data/branches[1]/branch_length_m" to 5,
-        "/data/branches[2]/branch_length_m" to 6,
-      ),
+      mapOf("/data/species" to 1, "/data/height_m" to 2, "/data/soil" to 3, "/data/slope" to 4),
       numbers,
     )
 
     // Filtering out the leading question shifts numbering so the first visible card stays 1.
-    val filtered = items.filter {
-      it !is CompactFormItem.Question || it.step.stepKey != "/data/species"
-    }
-    val filteredNumbers = compactQuestionNumbers(buildCompactFormBlocks(filtered))
+    val filtered = questions.filter { it.stepKey != "/data/species" }
+    val filteredNumbers = compactQuestionNumbers(filtered)
     assertEquals(1, filteredNumbers["/data/height_m"])
-    assertEquals(2, filteredNumbers["/data/site/soil"])
-    assertEquals(3, filteredNumbers["/data/site/slope"])
-    assertEquals(4, filteredNumbers["/data/branches[1]/branch_length_m"])
-    assertEquals(5, filteredNumbers["/data/branches[2]/branch_length_m"])
+    assertEquals(2, filteredNumbers["/data/soil"])
+    assertEquals(3, filteredNumbers["/data/slope"])
     assertNull(filteredNumbers["/data/species"])
 
     // Answering question 2 keeps its index (and inserts conditional giant_notes right after it).
     controller.updateDouble("/data/height_m", 25.0)
-    val withConditional =
-      compactQuestionNumbers(buildCompactFormBlocks(buildCompactFormItems(controller.steps)))
+    val withConditional = compactQuestionNumbers(compactFormQuestions(controller.steps))
     assertEquals(1, withConditional["/data/species"])
     assertEquals(2, withConditional["/data/height_m"])
     assertEquals(3, withConditional["/data/giant_notes"])
-    assertEquals(4, withConditional["/data/site/soil"])
-    assertEquals(5, withConditional["/data/site/slope"])
-    assertEquals(6, withConditional["/data/branches[1]/branch_length_m"])
-    assertEquals(7, withConditional["/data/branches[2]/branch_length_m"])
+    assertEquals(4, withConditional["/data/soil"])
+    assertEquals(5, withConditional["/data/slope"])
   }
 
   @Test
@@ -310,11 +257,7 @@ class CompactFormRunnerTest {
     val formDef = variantFallbackFormDef()
 
     fun control(c: FormRunnerViewModel, path: String) =
-      buildCompactFormItems(c.steps)
-        .filterIsInstance<CompactFormItem.Question>()
-        .first { it.step.stepKey == path }
-        .step
-        .control
+      compactFormQuestions(c.steps).first { it.stepKey == path }.control
 
     // 1. Mobile supports all four field types, so unanswered required GPS and photo block finalize.
     val mobileController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.MOBILE)
@@ -379,7 +322,7 @@ class CompactFormRunnerTest {
       (
         FormRunnerViewModel,
         String,
-      ) -> org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+      ) -> org.openforis.collectone.core.forms.model.ControlState,
   ) {
     val earthController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.GOOGLE_EARTH)
     earthController.updateString("/data/species", "Baobab")
@@ -406,7 +349,7 @@ class CompactFormRunnerTest {
     )
     val earthProgress =
       compactFormProgress(
-        buildCompactFormItems(earthController.steps),
+        compactFormQuestions(earthController.steps),
         isSkipped = { false },
         variant = FormVariant.GOOGLE_EARTH,
       )

@@ -69,7 +69,7 @@ internal class XPathEvaluator : ExpressionEvaluator {
         // true and the walk descended into nodes it had just matched, emitting nested same-named
         // fields twice.
         val alreadyMatched = direct.any {
-          it.name == child.name && it.repeatIndex == child.repeatIndex
+          it.name == child.name && it.siblingIndex == child.siblingIndex
         }
         if (!alreadyMatched) {
           search(child)
@@ -423,10 +423,10 @@ internal class XPathEvaluator : ExpressionEvaluator {
     val allSiblings = parent.children(null)
     // `children()` materializes fresh node objects on every call and XPathNode uses identity
     // equality, so `indexOf(node)` would never match. Locate the context node by its structural
-    // identity within the parent instead: (name, repeatIndex) is unique among siblings because
-    // non-repeated fields have distinct names and repeated ones have distinct 1-based indices.
+    // identity within the parent instead: (name, siblingIndex) is unique among siblings because
+    // fields have distinct names and same-named lookup rows have distinct 1-based indices.
     val idx = allSiblings.indexOfFirst {
-      it.name == node.name && it.repeatIndex == node.repeatIndex
+      it.name == node.name && it.siblingIndex == node.siblingIndex
     }
     if (idx < 0) return emptyList()
     return if (following) {

@@ -12,12 +12,10 @@
           {
             "name": "name-value",
             "type": "TYPE_STRING",
-            "isRepeated": true,
             "fields": [
               {
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "isRepeated": true,
                 "typeName": "type_name-value",
                 "id": "id-value",
                 "sortOrder": 7
@@ -33,9 +31,7 @@
       },
       "defaultValues": {
         "fields-value": [
-          {
-            "fields-value": "2026-01-01T00:00:00.125Z"
-          }
+          "2026-01-01T00:00:00.125Z"
         ]
       },
       "messageTypeName": "message_type_name-value"
@@ -49,9 +45,7 @@
         "rows": [
           {
             "fields-value": [
-              {
-                "fields-value": "2026-01-01T00:00:00.125Z"
-              }
+              "2026-01-01T00:00:00.125Z"
             ]
           }
         ],

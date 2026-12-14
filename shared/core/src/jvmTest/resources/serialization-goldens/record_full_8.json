@@ -21,12 +21,14 @@
     }
   },
   "data": {
-    "fields-value": [
-      2.25,
-      2.25,
-      2.25,
-      2.25
-    ]
+    "fields-value": {
+      "fields-value": [
+        2.25,
+        2.25,
+        2.25,
+        2.25
+      ]
+    }
   },
   "auditLog": {
     "events": [

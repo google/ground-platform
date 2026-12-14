@@ -26,7 +26,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.GeoShape
 import org.openforis.collectone.proto.forms.GeoTrace
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
@@ -59,9 +58,7 @@ internal object ProtoJsonRecordDecoder {
       obj.containsKey("listValue") ||
       obj.containsKey("list_value") ||
       obj.containsKey("nodeValue") ||
-      obj.containsKey("node_value") ||
-      obj.containsKey("repeatValue") ||
-      obj.containsKey("repeat_value")
+      obj.containsKey("node_value")
 
   private fun isLegacyFieldsContainer(obj: JsonObject): Boolean {
     if (obj.size != 1 || !obj.containsKey("fields")) return false
@@ -113,15 +110,14 @@ internal object ProtoJsonRecordDecoder {
     element: JsonElement,
     fieldDef: FieldDefinition? = null,
   ): FieldValue? {
-    val expectedType =
-      fieldDef?.type?.takeIf { it != DataType.DATA_TYPE_UNSPECIFIED && !fieldDef.is_repeated }
+    val expectedType = fieldDef?.type?.takeIf { it != DataType.DATA_TYPE_UNSPECIFIED }
     return when (element) {
       is JsonPrimitive ->
         ProtoJsonTypedValueDecoder.decodeTypedValueElement(element, expectedType)?.let {
           FieldValue(scalar_value = it)
         }
       is JsonObject -> decodeObjectFieldValue(element, fieldDef, expectedType)
-      is JsonArray -> decodeArrayFieldValue(element, fieldDef, expectedType)
+      is JsonArray -> decodeArrayFieldValue(element, expectedType)
     }
   }
 
@@ -142,18 +138,9 @@ internal object ProtoJsonRecordDecoder {
       }
     }
 
-  private fun decodeArrayFieldValue(
-    element: JsonArray,
-    fieldDef: FieldDefinition?,
-    expectedType: DataType?,
-  ): FieldValue =
+  private fun decodeArrayFieldValue(element: JsonArray, expectedType: DataType?): FieldValue =
     when {
-      element.isEmpty() ->
-        if (fieldDef?.is_repeated == true && fieldDef.type == DataType.TYPE_MESSAGE) {
-          FieldValue(repeat_value = RecordNodeList(nodes = emptyList()))
-        } else {
-          FieldValue(list_value = TypedValueList(values = emptyList()))
-        }
+      element.isEmpty() -> FieldValue(list_value = TypedValueList(values = emptyList()))
       isGeoPointFieldArray(element, expectedType) ->
         FieldValue(
           scalar_value =
@@ -161,18 +148,6 @@ internal object ProtoJsonRecordDecoder {
         )
       ProtoJsonTypedValueDecoder.is2DCoordinateArray(element) ->
         decode2DGeoFieldValue(element, expectedType)
-      element.all { it is JsonObject && !ProtoJsonTypedValueDecoder.isTypedScalarObject(it) } -> {
-        val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-        FieldValue(
-          repeat_value =
-            RecordNodeList(
-              nodes =
-                element.mapNotNull {
-                  (it as? JsonObject)?.let { o -> decodeRecordNode(o, childSchema) }
-                }
-            )
-        )
-      }
       else ->
         FieldValue(
           list_value =
@@ -212,12 +187,6 @@ internal object ProtoJsonRecordDecoder {
         },
       list_value = obj.getProtoObject("list_value")?.let { decodeTypedValueList(it) },
       node_value = obj.getProtoObject("node_value")?.let { decodeRecordNode(it, childSchema) },
-      repeat_value =
-        obj.getProtoObject("repeat_value")?.let {
-          RecordNodeList(
-            nodes = it.getProtoObjects("nodes").map { n -> decodeRecordNode(n, childSchema) }
-          )
-        },
     )
   }
 

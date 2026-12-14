@@ -22,13 +22,11 @@ import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.ForeignAttribute
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RawXmlElement
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -37,7 +35,7 @@ import org.openforis.collectone.proto.forms.ViewDef
 /**
  * Delete masks and upserts of one `FormDef` inside a survey (its model and view trees) and of
  * translation catalogs, with the mask semantics described in `KeyedListMasks.kt`. View components
- * are keyed by ID or field reference and merge recursively through groups and repeats.
+ * are keyed by ID or field reference.
  */
 internal object FormDefMutations {
   fun applyFormDelete(base: FormDef, del: FormDef): FormDef {
@@ -357,13 +355,9 @@ internal object FormDefMutations {
 
   private fun isComponentLeafDelete(c: ViewComponent): Boolean {
     val ctrl = c.control
-    val grp = c.group
-    val rep = c.repeat
     val raw = c.raw_element
     return when {
       ctrl != null -> ctrl == ControlDef(field_ref = ctrl.field_ref)
-      grp != null -> grp == GroupDef(field_ref = grp.field_ref)
-      rep != null -> rep == RepeatDef(field_ref = rep.field_ref)
       raw != null -> raw == RawXmlElement(tag_name = raw.tag_name)
       else -> true
     }
@@ -372,32 +366,10 @@ internal object FormDefMutations {
   private fun applyComponentBranchDelete(base: ViewComponent, del: ViewComponent): ViewComponent {
     val bCtrl = base.control
     val dCtrl = del.control
-    val bGrp = base.group
-    val dGrp = del.group
-    val bRep = base.repeat
-    val dRep = del.repeat
     val bRaw = base.raw_element
     val dRaw = del.raw_element
     return when {
       bCtrl != null && dCtrl != null -> base.copy(control = applyControlBranchDelete(bCtrl, dCtrl))
-      bGrp != null && dGrp != null ->
-        base.copy(
-          group =
-            bGrp.copy(
-              components = applyComponentsDelete(bGrp.components, dGrp.components),
-              foreign_attributes =
-                deleteForeignAttributes(bGrp.foreign_attributes, dGrp.foreign_attributes),
-            )
-        )
-      bRep != null && dRep != null ->
-        base.copy(
-          repeat =
-            bRep.copy(
-              components = applyComponentsDelete(bRep.components, dRep.components),
-              foreign_attributes =
-                deleteForeignAttributes(bRep.foreign_attributes, dRep.foreign_attributes),
-            )
-        )
       bRaw != null && dRaw != null ->
         base.copy(
           raw_element =
@@ -454,16 +426,12 @@ internal object FormDefMutations {
     )
 
   /**
-   * Merges a component of the same key: a control, group, or repeat merges into one of its own
-   * kind; an upsert of another kind replaces the stored component.
+   * Merges a component of the same key: a control or raw element merges into one of its own kind;
+   * an upsert of another kind replaces the stored component.
    */
   private fun mergeComponent(base: ViewComponent, up: ViewComponent): ViewComponent {
     val bCtrl = base.control
     val uCtrl = up.control
-    val bGrp = base.group
-    val uGrp = up.group
-    val bRep = base.repeat
-    val uRep = up.repeat
     val bRaw = base.raw_element
     val uRaw = up.raw_element
     val sortOrder = if (up.sort_order != 0) up.sort_order else base.sort_order
@@ -471,10 +439,6 @@ internal object FormDefMutations {
     return when {
       bCtrl != null && uCtrl != null ->
         base.copy(control = mergeControl(bCtrl, uCtrl), id = id, sort_order = sortOrder)
-      bGrp != null && uGrp != null ->
-        base.copy(group = mergeGroup(bGrp, uGrp), id = id, sort_order = sortOrder)
-      bRep != null && uRep != null ->
-        base.copy(repeat = mergeRepeat(bRep, uRep), id = id, sort_order = sortOrder)
       bRaw != null && uRaw != null ->
         base.copy(raw_element = mergeRawElement(bRaw, uRaw), id = id, sort_order = sortOrder)
       else -> up.copy(id = id, sort_order = sortOrder)
@@ -529,44 +493,6 @@ internal object FormDefMutations {
         )
     }
     return c
-  }
-
-  private fun mergeGroup(base: GroupDef, up: GroupDef): GroupDef {
-    var g = base
-    if (up.field_ref.isNotEmpty()) g = g.copy(field_ref = up.field_ref)
-    if (up.label != null) g = g.copy(label = up.label)
-    if (up.appearance.isNotEmpty()) g = g.copy(appearance = up.appearance)
-    if (up.intent != null) g = g.copy(intent = up.intent)
-    if (up.components.isNotEmpty()) {
-      g = g.copy(components = mergeComponents(g.components, up.components))
-    }
-    if (up.foreign_attributes.isNotEmpty()) {
-      g =
-        g.copy(
-          foreign_attributes = mergeForeignAttributes(g.foreign_attributes, up.foreign_attributes)
-        )
-    }
-    return g
-  }
-
-  private fun mergeRepeat(base: RepeatDef, up: RepeatDef): RepeatDef {
-    var r = base
-    if (up.field_ref.isNotEmpty()) r = r.copy(field_ref = up.field_ref)
-    if (up.label != null) r = r.copy(label = up.label)
-    if (up.appearance.isNotEmpty()) r = r.copy(appearance = up.appearance)
-    if (up.count_expression.isNotEmpty()) r = r.copy(count_expression = up.count_expression)
-    if (up.no_add_remove) r = r.copy(no_add_remove = true)
-    if (up.components.isNotEmpty()) {
-      r = r.copy(components = mergeComponents(r.components, up.components))
-    }
-    if (up.actions.isNotEmpty()) r = r.copy(actions = up.actions)
-    if (up.foreign_attributes.isNotEmpty()) {
-      r =
-        r.copy(
-          foreign_attributes = mergeForeignAttributes(r.foreign_attributes, up.foreign_attributes)
-        )
-    }
-    return r
   }
 
   fun applyTranslationCatalogDelete(

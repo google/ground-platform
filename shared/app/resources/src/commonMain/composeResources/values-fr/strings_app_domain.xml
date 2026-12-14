@@ -183,8 +183,6 @@
   <string name="domain_issue_display_logic_source_deleted">La logique d’affichage fait référence à une question supprimée.</string>
   <!-- %1$s: name of the question the display logic depends on. -->
   <string name="domain_issue_display_logic_source_later">La logique d’affichage dépend de « %1$s », qui vient plus loin.</string>
-  <string name="domain_issue_display_logic_source_in_repeat">La logique d’affichage dépend de « %1$s », qui se trouve dans une section répétée.</string>
-  <string name="domain_issue_section_display_logic_source_inside">La logique d’affichage de la section ne peut pas dépendre de « %1$s », qui se trouve dans la section.</string>
   <!-- %1$s: comparison operator (e.g. "is greater than"); %2$s: question type (e.g. "Short text"). -->
   <string name="domain_issue_display_logic_operator_not_applicable">« %1$s » ne s’applique pas au type %2$s.</string>
   <string name="domain_issue_display_logic_value_missing">La logique d’affichage nécessite une valeur de comparaison.</string>
@@ -390,12 +388,10 @@
     <string name="domain_comparison_operator_less_than_or_equal">est au plus</string>
     <string name="domain_issue_comparison_target_missing">Choisissez une question à comparer.</string>
     <string name="domain_issue_comparison_target_deleted">La comparaison fait référence à une question supprimée.</string>
-    <string name="domain_issue_comparison_target_in_repeat">La comparaison ne peut pas utiliser \"%1$s\" dans une section répétée.</string>
     <string name="domain_issue_comparison_target_wrong_type">La cible de comparaison \"%1$s\" doit être d\'un type compatible.</string>
     <string name="domain_issue_comparison_operator_not_applicable">\"%1$s\" ne s\'applique pas à %2$s.</string>
     <string name="domain_issue_distance_reference_missing">Choisissez une question de localisation de référence.</string>
     <string name="domain_issue_distance_reference_deleted">Le contrôle de distance fait référence à une question supprimée.</string>
-    <string name="domain_issue_distance_reference_in_repeat">Le contrôle de distance ne peut pas utiliser \"%1$s\" dans une section répétée.</string>
     <string name="domain_issue_distance_reference_not_location">La référence de distance \"%1$s\" doit être une question de localisation.</string>
     <string name="domain_issue_distance_min_invalid">La distance minimale doit être un nombre supérieur ou égal à 0.</string>
     <string name="domain_issue_distance_max_invalid">La distance maximale doit être un nombre supérieur ou égal à 0.</string>

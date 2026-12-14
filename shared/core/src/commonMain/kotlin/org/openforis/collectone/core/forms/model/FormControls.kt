@@ -11,16 +11,11 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.ui
+package org.openforis.collectone.core.forms.model
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.proto.forms.FormDef
 
-/**
- * The repeat instance paths along [path], outermost first: every prefix that ends with an `[n]`
- * index, e.g. `/data/plot[1]/tree[2]/dbh` → `/data/plot[1]`, `/data/plot[1]/tree[2]`.
- */
-internal fun repeatInstancePrefixes(path: String): List<String> =
-  path.indices
-    .filter { i -> path[i] == ']' && (i == path.lastIndex || path[i + 1] == '/') }
-    .map { path.substring(0, it + 1) }
+/** Returns the [ControlDef]s of this [FormDef]'s view in document order. */
+public fun FormDef.allControls(): List<ControlDef> =
+  view?.components.orEmpty().mapNotNull { it.control }

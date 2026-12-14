@@ -76,9 +76,9 @@ package convention with a 1:1 subpackage mapping.
         submission settings (`ActionDef`, `EntityDeclaration`,
         `SubmissionConfig`).
     -   `view_def.proto`: `ViewDef` and the UI control tree (`ControlDef`,
-        `GroupDef`, `RepeatDef`, `LabelDef`, `ItemsetDef`).
+        `LabelDef`, `ItemsetDef`).
     -   `record_instance.proto`: Reflection-free `RecordInstance` and
-        hierarchical field/repeat values (`FieldValue`, `RecordNode`) for form
+        hierarchical field values (`FieldValue`, `RecordNode`) for form
         submissions.
     -   `types.proto`: Shared primitive data types (`DataType`, `TypedValue`,
         and geospatial coordinates).

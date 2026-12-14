@@ -119,7 +119,7 @@ message SubmissionRecord {
   // Populated form submission record instance or its serialized bytes.
   oneof payload {
     // Populated form submission record instance containing all captured field
-    // answers, nested groups, repeat items, and client session data.
+    // answers and client session data.
     openforis.collectone.v1.forms.RecordInstance record = 8;
 
     // Serialized protobuf primary record payload bytes.

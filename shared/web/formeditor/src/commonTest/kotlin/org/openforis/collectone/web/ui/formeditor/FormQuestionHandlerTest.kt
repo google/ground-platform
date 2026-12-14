@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
@@ -95,42 +94,6 @@ class FormQuestionHandlerTest {
   }
 
   @Test
-  fun sectionLifecycle_addAssignDuplicateAndDeleteUpdatesQuestionsAndSelection() {
-    val vm =
-      FormEditorViewModels.standalone(
-        EditorForm(
-          formId = "f",
-          title = "Form",
-          questions =
-            listOf(
-              EditorQuestion("q1", "tree", EditorQuestionType.TEXT, "Tree"),
-              EditorQuestion("q2", "height", EditorQuestionType.NUMBER, "Height"),
-            ),
-        )
-      )
-
-    val secId = vm.questions.addSection(title = "Plot measurements", repeatable = true)
-    vm.questions.setQuestionSection("q1", secId)
-    vm.questions.setQuestionSection(questionIndex = 1, sectionId = secId)
-    assertTrue(vm.editor.uiState.value.form.questions.all { it.sectionId == secId })
-
-    vm.questions.duplicateSection(secId)
-    val stateAfterDup = vm.editor.uiState.value
-    assertEquals(2, stateAfterDup.form.sections.size)
-    val copiedSection = stateAfterDup.form.sections.last()
-    assertEquals(copiedSection.id, stateAfterDup.selectedSectionId)
-    assertEquals("Plot measurements (copy)", copiedSection.title)
-    assertEquals(2, stateAfterDup.form.questions.count { it.sectionId == copiedSection.id })
-
-    // Deleting a section keeps its questions in the Form while clearing their sectionId.
-    vm.questions.deleteSection(secId)
-    val stateAfterDelete = vm.editor.uiState.value
-    assertEquals(listOf(copiedSection.id), stateAfterDelete.form.sections.map { it.id })
-    assertEquals("", stateAfterDelete.form.find("q1")?.sectionId)
-    assertEquals("", stateAfterDelete.form.find("q2")?.sectionId)
-  }
-
-  @Test
   fun relevanceValidationAndWebCompatibilityHelpers_updateQuestionsCleanly() {
     val q1 =
       EditorQuestion(
@@ -178,7 +141,7 @@ class FormQuestionHandlerTest {
   }
 
   @Test
-  fun addQuestionAndAddSection_respectStartMiddleAndEndPositions() {
+  fun addQuestion_respectsStartMiddleAndEndPositions() {
     val vm =
       FormEditorViewModels.standalone(
         EditorForm(
@@ -210,16 +173,12 @@ class FormQuestionHandlerTest {
       vm.editor.uiState.value.form.questions.map { it.key },
     )
 
-    val secId = vm.questions.addSection(title = "Inserted Section", repeatable = false, atIndex = 1)
-    assertEquals(1, vm.editor.uiState.value.form.section(secId)?.insertAtIndex)
-
-    vm.questions.addQuestion(EditorQuestionType.PHOTO, atIndex = 1, sectionId = secId)
-    val secQKey = vm.editor.uiState.value.form.questions[1].key
+    vm.editor.selectForm()
+    vm.questions.addQuestion(EditorQuestionType.PHOTO, atIndex = 4)
+    val endKey = vm.editor.uiState.value.form.questions[4].key
     assertEquals(
-      listOf(startKey, secQKey, "q1", midKey, "q2"),
+      listOf(startKey, "q1", midKey, "q2", endKey),
       vm.editor.uiState.value.form.questions.map { it.key },
     )
-    assertEquals(secId, vm.editor.uiState.value.form.questions[1].sectionId)
-    assertNull(vm.editor.uiState.value.form.section(secId)?.insertAtIndex)
   }
 }

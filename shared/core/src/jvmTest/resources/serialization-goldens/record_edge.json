@@ -126,14 +126,7 @@
     "list_empty": [],
     "group": {
       "x": true
-    },
-    "repeat": [
-      {
-        "n": 1
-      },
-      {}
-    ],
-    "repeat_empty": []
+    }
   },
   "auditLog": {
     "events": [

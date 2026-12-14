@@ -42,8 +42,9 @@ enum EventType {
   // Dispatched whenever the value of the watched source field changes.
   EVENT_VALUE_CHANGED = 3;
 
-  // Dispatched when a new repeat group instance is inserted into the record.
-  EVENT_REPEAT_INSERT = 4;
+  // Repeat instance insertion event (held out of the MVP).
+  reserved 4;
+  reserved "EVENT_REPEAT_INSERT";
 }
 
 // Automated operations executed when a lifecycle event fires.

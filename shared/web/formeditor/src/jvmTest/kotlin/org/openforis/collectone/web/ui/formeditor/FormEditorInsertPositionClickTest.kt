@@ -22,7 +22,6 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -169,71 +168,5 @@ class FormEditorInsertPositionClickTest {
       assertEquals("q2", state.ui.form.questions[1].key)
       assertEquals("q3", state.ui.form.questions[3].key)
       assertEquals("q4", state.ui.form.questions[4].key)
-    }
-
-  @Test
-  fun clickingPlusBetweenStepsToInsertSectionPlacesSectionAndQuestionsInMiddle() =
-    withEditor(
-      EditorForm(
-        formId = "section_insert",
-        title = "Section Insert",
-        questions =
-          listOf(
-            EditorQuestion("q1", "first", EditorQuestionType.TEXT, "First step"),
-            EditorQuestion("q2", "second", EditorQuestionType.TEXT, "Second step"),
-          ),
-      )
-    ) { state ->
-      // Click "+" between q1 (index 0) and q2 (index 1) and insert a Section.
-      onAllNodesWithContentDescription("Add question here")[1].performTouchInput { click() }
-      waitForIdle()
-      onAllNodesWithText("Section").onLast().performClick()
-      waitForIdle()
-
-      val sec = state.ui.form.sections.single()
-      assertEquals(1, sec.insertAtIndex)
-
-      val q1Bounds =
-        onAllNodesWithText("First step", substring = true, useUnmergedTree = true)
-          .onFirst()
-          .fetchSemanticsNode()
-          .boundsInRoot
-      val sectionGhostBounds =
-        onNodeWithContentDescription("Add question inside Section")
-          .fetchSemanticsNode()
-          .boundsInRoot
-      val q2Bounds =
-        onAllNodesWithText("Second step", substring = true, useUnmergedTree = true)
-          .onFirst()
-          .fetchSemanticsNode()
-          .boundsInRoot
-      assertTrue(q1Bounds.right < sectionGhostBounds.left)
-      assertTrue(sectionGhostBounds.right < q2Bounds.left)
-
-      // Adding the first question inside that Section inserts at index 1 (between q1 and q2).
-      onNodeWithContentDescription("Add question inside Section").performClick()
-      waitForIdle()
-      onAllNodesWithText("Number").onLast().performClick()
-      waitForIdle()
-
-      assertEquals(3, state.ui.form.questions.size)
-      assertEquals("q1", state.ui.form.questions[0].key)
-      assertEquals(sec.id, state.ui.form.questions[1].sectionId)
-      assertEquals(EditorQuestionType.NUMBER, state.ui.form.questions[1].type)
-      assertEquals("q2", state.ui.form.questions[2].key)
-
-      // Clicking the post-section "+" (outside the section frame, before q2) inserts unsectioned at
-      // index 2.
-      onAllNodesWithContentDescription("Add question here")[0].performTouchInput { click() }
-      waitForIdle()
-      onAllNodesWithText("Date").onLast().performClick()
-      waitForIdle()
-
-      assertEquals(4, state.ui.form.questions.size)
-      assertEquals("q1", state.ui.form.questions[0].key)
-      assertEquals(sec.id, state.ui.form.questions[1].sectionId)
-      assertEquals("", state.ui.form.questions[2].sectionId)
-      assertEquals(EditorQuestionType.DATE, state.ui.form.questions[2].type)
-      assertEquals("q2", state.ui.form.questions[3].key)
     }
 }

@@ -63,7 +63,7 @@ class RecordMutatorTest {
   }
 
   @Test
-  fun normalizeSchemaPath_stripsRootAndRepeatIndexes() {
+  fun normalizeSchemaPath_stripsRootAndPredicates() {
     assertEquals(
       "person/age",
       RecordPaths.normalizeSchemaPath("/household/person[2]/age", rootAliases),
@@ -87,24 +87,21 @@ class RecordMutatorTest {
   }
 
   @Test
-  fun resolveCanonicalPath_siblingOfRepeatChild_keepsRepeatIndex() {
+  fun resolveCanonicalPath_siblingOfNestedChild_resolvesAgainstItsParent() {
     assertEquals(
-      "/household/person[2]/name",
+      "/household/person/name",
       RecordPaths.resolveCanonicalPath(
         rawPath = "../name",
         rootName = "household",
         rootAliases = rootAliases,
-        contextCanonicalPath = "/household/person[2]/age",
+        contextCanonicalPath = "/household/person/age",
       ),
     )
   }
 
   @Test
-  fun parseSingleSegment_withIndex_returnsNameAndIndex() {
-    assertEquals(
-      RecordPaths.PathSegment("person", repeatIndex = 3),
-      RecordPaths.parseSingleSegment("person[3]"),
-    )
+  fun parseSegments_stripsPredicates() {
+    assertEquals(listOf("person", "age"), RecordPaths.parseSegments("person[3]/age"))
   }
 
   @Test
@@ -179,24 +176,6 @@ class RecordMutatorTest {
   }
 
   @Test
-  fun setFieldValue_secondRepeatInstance_padsTheFirst() {
-    val update =
-      RecordMutator.setFieldValue(
-        rootNode = RecordNode(),
-        metadata = null,
-        rootAliases = rootAliases,
-        canonicalPath = "/household/person[2]/age",
-        newValue = stringValue("41"),
-      )
-
-    val people = RecordMutator.getRepeatInstances(update.node, rootAliases, "/household/person")
-    assertEquals(
-      listOf(RecordNode(), RecordNode(fields = mapOf("age" to stringValue("41")))),
-      people,
-    )
-  }
-
-  @Test
   fun setFieldValue_metaInstanceId_updatesMetadata() {
     val update =
       RecordMutator.setFieldValue(
@@ -229,19 +208,6 @@ class RecordMutatorTest {
   }
 
   @Test
-  fun setRepeatInstances_replacesTheRepeatList() {
-    val instances = listOf(buildRecordNode { string("name", "Ama") })
-
-    val node =
-      RecordMutator.setRepeatInstances(RecordNode(), rootAliases, "/household/person", instances)
-
-    assertEquals(
-      instances,
-      RecordMutator.getRepeatInstances(node, rootAliases, "/household/person"),
-    )
-  }
-
-  @Test
   fun pruneNonRelevantNodes_dropsNonRelevantField() {
     val node = buildRecordNode {
       string("has_farm", "no")
@@ -256,27 +222,5 @@ class RecordMutatorTest {
       )
 
     assertEquals(buildRecordNode { string("has_farm", "no") }, pruned)
-  }
-
-  @Test
-  fun pruneNonRelevantNodes_dropsNonRelevantRepeatInstance() {
-    val node = buildRecordNode {
-      repeat("person") {
-        item { string("name", "Ama") }
-        item { string("name", "Kofi") }
-      }
-    }
-
-    val pruned =
-      RecordMutator.pruneNonRelevantNodes(
-        node = node,
-        currentPathPrefix = "/household",
-        relevancyMap = mapOf("/household/person[1]" to false),
-      )
-
-    assertEquals(
-      listOf(buildRecordNode { string("name", "Kofi") }),
-      RecordMutator.getRepeatInstances(pruned, rootAliases, "/household/person"),
-    )
   }
 }

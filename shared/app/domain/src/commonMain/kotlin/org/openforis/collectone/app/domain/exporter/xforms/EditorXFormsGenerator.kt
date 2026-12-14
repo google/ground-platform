@@ -18,7 +18,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.editor.isDefaultEditorLanguage
 import org.openforis.collectone.app.domain.model.editor.xpathStringLiteral
@@ -36,29 +35,19 @@ object EditorXFormsGenerator {
   /**
    * Returns the XPath `relevant` expression for [relevance], or `null` if always shown.
    *
-   * The source question must come before [targetQuestionIndex]. Display logic evaluated inside
-   * section [contextSectionId] that refers to a question of the same repeated section refers to it
-   * relatively (`../name`), so each entry tests the answer given in that entry: the bind's context
-   * node is the node it binds (W3C XForms 1.0 section 7.2), and this is what pyxform writes for
-   * `${name}` inside a repeat. Every other source is referred to by its absolute instance path.
+   * The source question must come before [targetQuestionIndex], and is referred to by its absolute
+   * instance path.
    */
   fun relevantExpression(
     form: EditorForm,
     relevance: EditorRelevance?,
     targetQuestionIndex: Int = Int.MAX_VALUE,
-    contextSectionId: String = "",
   ): String? {
     if (relevance == null) return null
     val sourceIndex = form.indexOf(relevance.sourceQuestionKey)
     if (sourceIndex < 0 || sourceIndex >= targetQuestionIndex) return null
     val source = form.questions[sourceIndex]
-    val sourceSection = form.sectionOf(source)
-    val ref =
-      if (sourceSection?.repeatable == true && sourceSection.id == contextSectionId) {
-        "../${source.name}"
-      } else {
-        form.instancePath(source)
-      }
+    val ref = form.instancePath(source)
     val literal =
       if (source.type.isNumeric && relevance.value.toDoubleOrNull() != null) {
         relevance.value.trim()
@@ -77,7 +66,7 @@ object EditorXFormsGenerator {
 
   /** Returns the XPath `relevant` expression for [question], or `null` if always shown. */
   fun relevantExpression(form: EditorForm, question: EditorQuestion): String? =
-    relevantExpression(form, question.relevance, form.indexOf(question.key), question.sectionId)
+    relevantExpression(form, question.relevance, form.indexOf(question.key))
 
   /**
    * Returns the XPath `required` expression for [question]: `"true()"` when required, empty when
@@ -85,22 +74,6 @@ object EditorXFormsGenerator {
    */
   fun requiredExpression(question: EditorQuestion): String =
     if (question.required && !question.type.isReadOnly) "true()" else ""
-
-  /**
-   * Returns the XPath `relevant` expression of [section]'s group node, which shows or hides all its
-   * questions together, or `null` if always shown. Its source must come before the section's first
-   * question and can't be inside the section.
-   */
-  fun relevantExpression(form: EditorForm, section: EditorSection): String? {
-    val relevance = section.relevance ?: return null
-    if (form.find(relevance.sourceQuestionKey)?.sectionId == section.id) return null
-    val firstIndex = form.firstQuestionIndex(section.id)
-    return relevantExpression(
-      form,
-      relevance,
-      targetQuestionIndex = if (firstIndex >= 0) firstIndex else Int.MAX_VALUE,
-    )
-  }
 
   /** Media file name referenced by [choice]'s image, unique within the Form. */
   fun choiceImageFileName(question: EditorQuestion, choice: EditorChoice): String? =
@@ -269,26 +242,17 @@ object EditorXFormsGenerator {
    * "no parent value" is `string-length(parent_value) = 0`, which also holds for a missing column
    * (`parent_value = ''` doesn't: a comparison with an empty node-set is false). `selected()`
    * covers select-one and select-multiple parents alike, where a plain `=` would compare a
-   * select-multiple parent's whole space-separated answer. A parent in the child's own repeat is
-   * addressed from the child (`current()/../<name>`) so each repeat instance filters on its own
-   * answer. Empty when [question] has no parent, or its parent no longer resolves to a choice
-   * question ([FormEditorValidator] reports that), so the choices stay unfiltered rather than
-   * filtered against a missing field.
+   * select-multiple parent's whole space-separated answer. Empty when [question] has no parent, or
+   * its parent no longer resolves to a choice question ([FormEditorValidator] reports that), so the
+   * choices stay unfiltered rather than filtered against a missing field.
    */
   fun cascadingChoiceFilter(
     form: EditorForm,
     question: EditorQuestion,
-    section: EditorSection? = form.section(question.sectionId),
     datasets: List<EditorDataset> = emptyList(),
   ): String {
     val parent = form.cascadeParentOf(question) ?: return ""
-    val parentSection = form.section(parent.sectionId)
-    val parentRef =
-      when {
-        parentSection == null -> "/data/${parent.name}"
-        parentSection.repeatable && parentSection.id == section?.id -> "current()/../${parent.name}"
-        else -> "/data/${parentSection.id}/${parent.name}"
-      }
+    val parentRef = form.instancePath(parent)
     val dataset =
       question.choiceDatasetId
         ?.takeIf { question.usesDatasetChoices && it.isNotBlank() }

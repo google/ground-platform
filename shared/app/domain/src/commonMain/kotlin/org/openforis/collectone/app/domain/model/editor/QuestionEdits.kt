@@ -14,7 +14,7 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-// Edits to one question's or section's settings that follow a rule: default display logic, and the
+// Edits to one question's settings that follow a rule: default display logic, and the
 // limits on decimal places and validation.
 
 /**
@@ -27,23 +27,6 @@ fun EditorForm.withDefaultRelevance(key: String, datasets: List<EditorDataset>):
   val relevance = EditorRelevance.defaultFor(source, datasets)
   return copy(
     questions = questions.map { if (it.key == key) it.copy(relevance = relevance) else it }
-  )
-}
-
-/**
- * This Form with section [sectionId] shown only when the closest question asked before it has its
- * default answer (see [EditorRelevance.defaultFor]). Unchanged when the section already has display
- * logic or there is no such question.
- */
-fun EditorForm.withDefaultSectionRelevance(
-  sectionId: String,
-  datasets: List<EditorDataset>,
-): EditorForm {
-  if (section(sectionId)?.relevance != null) return this
-  val source = eligibleSectionRelevanceSources(sectionId).lastOrNull() ?: return this
-  val relevance = EditorRelevance.defaultFor(source, datasets)
-  return copy(
-    sections = sections.map { if (it.id == sectionId) it.copy(relevance = relevance) else it }
   )
 }
 

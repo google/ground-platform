@@ -44,12 +44,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.ui.geo.GEO_MAP_FRAME_TAG
-import org.openforis.collectone.ui.mobile.REPEAT_ENTRY_BAR_TAG
 
-/**
- * Next / Review / Submit navigation, repeat hubs and entries, and the review in the
- * one-question-per-screen runner.
- */
+/** Next / Review / Submit navigation and the review in the one-question-per-screen runner. */
 @OptIn(ExperimentalTestApi::class)
 class MobileFormRunnerUiTest {
 
@@ -186,40 +182,6 @@ class MobileFormRunnerUiTest {
   }
 
   @Test
-  fun repeatHub_withoutEntries_saysSo() = runComposeUiTest {
-    showRunner(RunnerTestForms.branchRepeat())
-
-    onNodeWithText("No repeat entries added yet.").assertExists()
-  }
-
-  @Test
-  fun repeatHub_addEntry_opensTheNewEntrysFirstQuestion() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    showRunner(controller)
-
-    onNodeWithText("Add Branch entry").performClick()
-
-    onNodeWithText("Branch length (m)").assertExists()
-    assertEquals(1, controller.currentStep.repeatContext?.repeatIndex)
-  }
-
-  @Test
-  fun repeatHub_tappingAnEntry_opensIt() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.openRepeatHub("/data/branch")
-    showRunner(controller)
-
-    onNodeWithText("1 entry").assertExists()
-    onNodeWithText("Not started", useUnmergedTree = true).assertDoesNotExist()
-    onNodeWithContentDescription("Not started", useUnmergedTree = true).assertExists()
-    onNodeWithText("Add another Branch entry").assertExists()
-    onNodeWithText("Branch #1").performClick()
-
-    assertEquals(1, controller.currentStep.repeatContext?.repeatIndex)
-  }
-
-  @Test
   fun cascadingSelect_filtersOptionsByParentAndClearsStaleSelectionWhenParentChanges() =
     runComposeUiTest {
       val controller = RunnerTestForms.cascadingCountryRegion()
@@ -257,90 +219,6 @@ class MobileFormRunnerUiTest {
       onNodeWithText("Other").assertExists()
       onAllNodes(hasText("Nairobi")).let { assertEquals(0, it.fetchSemanticsNodes().size) }
     }
-
-  @Test
-  fun repeatHub_deletingAnEmptyEntry_needsNoConfirmation() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.openRepeatHub("/data/branch")
-    showRunner(controller)
-
-    onNodeWithContentDescription("Delete Branch #1").performClick()
-
-    onNodeWithText("No repeat entries added yet.").assertExists()
-  }
-
-  @Test
-  fun repeatHub_deletingAnEntryWithAnswers_asksFirst() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.updateDouble("/data/branch[1]/length_m", 2.5)
-    controller.openRepeatHub("/data/branch")
-    showRunner(controller)
-
-    onNodeWithContentDescription("Delete Branch #1").performClick()
-    onNodeWithText("Delete Branch #1?").assertExists()
-    onNodeWithText("Its 1 answer will be deleted too. This can't be undone.").assertExists()
-    onNodeWithText("Cancel").performClick()
-    onNodeWithText("Branch #1").assertExists()
-
-    onNodeWithContentDescription("Delete Branch #1").performClick()
-    onNodeWithText("Delete").performClick()
-    onNodeWithText("No repeat entries added yet.").assertExists()
-  }
-
-  @Test
-  fun entryBar_namesTheEntryAndLeadsBackToTheList() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    showRunner(controller)
-
-    onNodeWithText("Branch #1").assertExists()
-    onNodeWithText("Entry #1 of 1").assertExists()
-    // Adding happens from the list, not mid-entry; a single entry hides prev/next arrows.
-    onNodeWithText("Add", substring = true).assertDoesNotExist()
-    onNodeWithContentDescription("Previous entry").assertDoesNotExist()
-    onNodeWithContentDescription("Next entry").assertDoesNotExist()
-    onNodeWithText("All entries").performClick()
-
-    assertIs<FormWizardStep.RepeatHubStep>(controller.currentStep)
-  }
-
-  @Test
-  fun entryBar_withMultipleEntries_stepsBetweenEntries() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.openRepeatInstance("/data/branch[1]")
-    showRunner(controller)
-
-    onNodeWithText("Branch #1").assertExists()
-    onNodeWithText("Entry #1 of 2").assertExists()
-    onNodeWithContentDescription("Previous entry").assertIsNotEnabled()
-    onNodeWithContentDescription("Next entry").assertIsEnabled().performClick()
-
-    onNodeWithText("Branch #2").assertExists()
-    onNodeWithText("Entry #2 of 2").assertExists()
-    onNodeWithContentDescription("Next entry").assertIsNotEnabled()
-    onNodeWithContentDescription("Previous entry").assertIsEnabled().performClick()
-
-    onNodeWithText("Branch #1").assertExists()
-    assertEquals(1, controller.currentStep.repeatContext?.repeatIndex)
-  }
-
-  @Test
-  fun entryBar_delete_returnsToTheList() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.updateDouble("/data/branch[1]/length_m", 2.5)
-    showRunner(controller)
-
-    onNodeWithContentDescription("Delete Branch #1").performClick()
-    onNodeWithText("Delete").performClick()
-
-    assertIs<FormWizardStep.RepeatHubStep>(controller.currentStep)
-    onNodeWithText("No repeat entries added yet.").assertExists()
-  }
 
   private fun locationThenNotes(locationRequired: Boolean): FormRunnerViewModel =
     formController(
@@ -435,43 +313,4 @@ class MobileFormRunnerUiTest {
       assertEquals(412.dp - 16.dp, input.right)
       onNode(hasSetTextAction()).assert(isInsideAScrollingArea)
     }
-
-  @Test
-  fun repeatEntryHeader_spansTheScreen_andStaysOutsideTheScrollingStep() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    showRunner(controller)
-
-    val root = onRoot().getUnclippedBoundsInRoot()
-    val header = onNodeWithTag(REPEAT_ENTRY_BAR_TAG).getUnclippedBoundsInRoot()
-    assertEquals(root.left, header.left)
-    assertEquals(root.right, header.right)
-    onNodeWithText("Entry #1 of 1").assertExists()
-    // The header is pinned: only the entry's question is inside the scrolling area.
-    onNodeWithTag(REPEAT_ENTRY_BAR_TAG).assert(isInsideAScrollingArea.not())
-    onNodeWithText("Branch length (m)").assert(isInsideAScrollingArea)
-    assertTrue(header.bottom <= onNodeWithText("Branch length (m)").getUnclippedBoundsInRoot().top)
-  }
-
-  @Test
-  fun review_showsEachRepeatEntryInItsOwnCard() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    controller.jumpToStep(controller.steps.lastIndex)
-    showRunner(controller)
-
-    // One titled card per entry, each listing the entry's question.
-    onNodeWithText("Branch #1").assertExists()
-    onNodeWithText("Branch #2").assertExists()
-    assertEquals(2, onAllNodes(hasText("Branch length (m)")).fetchSemanticsNodes().size)
-    val first = onNodeWithText("Branch #1").getUnclippedBoundsInRoot()
-    val second = onNodeWithText("Branch #2").getUnclippedBoundsInRoot()
-    assertTrue(first.bottom < second.top)
-
-    // Editing from the second card opens the second entry.
-    onAllNodesWithContentDescription("Edit")[1].performClick()
-
-    assertEquals(2, controller.currentStep.repeatContext?.repeatIndex)
-  }
 }

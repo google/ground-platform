@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.FilledTonalButton
 import org.openforis.collectone.ui.resources.Res
@@ -41,7 +41,7 @@ import org.openforis.collectone.ui.resources.forms_trigger_acknowledged
 
 @Composable
 internal fun TriggerControlWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val path = control.canonicalPath

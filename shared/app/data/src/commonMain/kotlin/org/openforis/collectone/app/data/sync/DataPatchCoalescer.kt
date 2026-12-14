@@ -22,7 +22,6 @@ import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 
 /**
  * Granular field-key extraction and stripping helpers for [OutboxCoalescer] across sparse entity
@@ -225,22 +224,9 @@ internal object DataPatchCoalescer {
   }
 
   private fun fieldValueKeys(value: FieldValue, path: String, out: MutableSet<String>) {
-    val group = value.node_value
-    if (group != null && group != RecordNode()) {
-      recordNodeKeys(group, path, out)
-      return
-    }
-    val repeat = value.repeat_value
-    if (repeat != null && repeat.nodes.isNotEmpty() && repeat.nodes.all { it.id.isNotEmpty() }) {
-      for (entry in repeat.nodes) {
-        val entryPath = "$path/${entry.id}"
-        if (entry.fields.isEmpty() && entry.sort_order == 0) {
-          out += entryPath
-        } else {
-          if (entry.sort_order != 0) out += "$entryPath/@sort_order"
-          for ((k, v) in entry.fields) fieldValueKeys(v, "$entryPath/$k", out)
-        }
-      }
+    val node = value.node_value
+    if (node != null && node != RecordNode()) {
+      recordNodeKeys(node, path, out)
       return
     }
     out += path
@@ -287,37 +273,10 @@ internal object DataPatchCoalescer {
     path: String,
     superseded: (String) -> Boolean,
   ): FieldValue? {
-    val group = value.node_value
-    if (group != null && group != RecordNode()) {
-      return stripRecordNode(group, path, superseded)?.let { value.copy(node_value = it) }
-    }
-    val repeat = value.repeat_value
-    if (repeat != null && repeat.nodes.isNotEmpty() && repeat.nodes.all { it.id.isNotEmpty() }) {
-      val remaining = repeat.nodes.mapNotNull { entry -> stripRepeatEntry(entry, path, superseded) }
-      return remaining
-        .takeIf { it.isNotEmpty() }
-        ?.let { value.copy(repeat_value = RecordNodeList(nodes = it)) }
+    val node = value.node_value
+    if (node != null && node != RecordNode()) {
+      return stripRecordNode(node, path, superseded)?.let { value.copy(node_value = it) }
     }
     return if (superseded(path)) null else value
-  }
-
-  private fun stripRepeatEntry(
-    entry: RecordNode,
-    repeatPath: String,
-    superseded: (String) -> Boolean,
-  ): RecordNode? {
-    val entryPath = "$repeatPath/${entry.id}"
-    if (entry.fields.isEmpty() && entry.sort_order == 0) {
-      return if (superseded(entryPath)) null else entry
-    }
-    val remainingOrder =
-      if (entry.sort_order != 0 && superseded("$entryPath/@sort_order")) 0 else entry.sort_order
-    val remainingFields = LinkedHashMap<String, FieldValue>(entry.fields.size)
-    for ((k, v) in entry.fields) {
-      stripFieldValue(v, "$entryPath/$k", superseded)?.let { remainingFields[k] = it }
-    }
-    // Never turn a branch repeat mask into a bare-key leaf delete.
-    if (remainingFields.isEmpty() && remainingOrder == 0) return null
-    return entry.copy(sort_order = remainingOrder, fields = remainingFields)
   }
 }

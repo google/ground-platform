@@ -19,14 +19,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.buildRecordNode
-import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
@@ -43,13 +41,11 @@ class FormEngineReadonlyTest {
   }
 
   @Test
-  fun readonly_onGroup_isInheritedByChildren() {
+  fun readonly_onParentNode_isInheritedByChildren() {
     val session = FormSession(readonlyForm)
 
     assertEquals(true, session.state.findFieldState("locked_group/child_input")?.isReadOnly)
-    val groupState = session.state.rootComponents[2] as ComponentState.GroupState
-    val childControl = groupState.children.first() as ComponentState.ControlState
-    assertTrue(childControl.fieldState.isReadOnly)
+    assertTrue(session.state.controls[2].fieldState.isReadOnly)
   }
 
   @Test
@@ -114,19 +110,10 @@ class FormEngineReadonlyTest {
                 control = ControlDef(field_ref = "dynamic_field", type = ControlType.CONTROL_INPUT)
               ),
               ViewComponent(
-                group =
-                  GroupDef(
-                    field_ref = "locked_group",
-                    components =
-                      listOf(
-                        ViewComponent(
-                          control =
-                            ControlDef(
-                              field_ref = "child_input",
-                              type = ControlType.CONTROL_INPUT,
-                            )
-                        )
-                      ),
+                control =
+                  ControlDef(
+                    field_ref = "locked_group/child_input",
+                    type = ControlType.CONTROL_INPUT,
                   )
               ),
             )

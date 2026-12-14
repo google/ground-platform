@@ -95,7 +95,6 @@ import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
-import org.openforis.collectone.web.ui.formeditor.SectionActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.choices.ChoicesEditor
@@ -116,7 +115,6 @@ internal fun QuestionPropertiesPanel(
   selectionActions: FormSelectionActions,
   settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
-  sectionActions: SectionActions,
   choiceActions: ChoiceActions,
   saveToActions: SaveToActions,
   statusRuleActions: StatusRuleActions,
@@ -132,16 +130,7 @@ internal fun QuestionPropertiesPanel(
   // The content sits directly in the side panel, on the panel's own surface: no card around it.
   Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
     val question = uiState.selectedQuestion
-    val selectedSection = uiState.selectedSection
     if (question == null) {
-      if (selectedSection != null) {
-        SectionProperties(
-          uiState = uiState,
-          actions = sectionActions,
-          section = selectedSection,
-        )
-        return@Column
-      }
       FormProperties(
         uiState = uiState,
         settingsActions = settingsActions,
@@ -159,7 +148,6 @@ internal fun QuestionPropertiesPanel(
         uiState = uiState,
         selectionActions = selectionActions,
         questionActions = questionActions,
-        sectionActions = sectionActions,
         choiceActions = choiceActions,
         question = question,
         onOpenDataset = onOpenDataset,
@@ -176,7 +164,6 @@ private fun QuestionProperties(
   uiState: FormEditorUiState,
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
-  sectionActions: SectionActions,
   choiceActions: ChoiceActions,
   question: EditorQuestion,
   onOpenDataset: ((String) -> Unit)? = null,
@@ -217,7 +204,6 @@ private fun QuestionProperties(
     QuestionTypeAndContextSelectors(
       uiState = uiState,
       questionActions = questionActions,
-      sectionActions = sectionActions,
       question = question,
     )
 
@@ -313,7 +299,6 @@ private fun MapFeatureLabelToggle(
 private fun QuestionTypeAndContextSelectors(
   uiState: FormEditorUiState,
   questionActions: QuestionActions,
-  sectionActions: SectionActions,
   question: EditorQuestion,
 ) {
   DropdownSelector(
@@ -327,9 +312,6 @@ private fun QuestionTypeAndContextSelectors(
     onSelect = { questionActions.changeType(question.key, it) },
   )
 
-  if (uiState.form.sections.isNotEmpty()) {
-    QuestionSectionSelector(uiState, sectionActions, question)
-  }
   if (question.type.isGeometry) {
     GeometryCaptureSelector(uiState, questionActions, question)
   }

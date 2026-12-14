@@ -10,11 +10,9 @@ model {
       fields {
         name: "name-value"
         type: TYPE_STRING
-        is_repeated: true
         fields {
           name: "name-value"
           type: TYPE_STRING
-          is_repeated: true
           type_name: "type_name-value"
           id: "id-value"
           sort_order: 7
@@ -30,21 +28,12 @@ model {
       fields {
         key: "fields-value"
         value {
-          repeat_value {
-            nodes {
-              fields {
-                key: "fields-value"
-                value {
-                  scalar_value {
-                    timestamp_value {
-                      seconds: 1767225600
-                      nanos: 125000000
-                    }
-                  }
-                }
+          list_value {
+            values {
+              timestamp_value {
+                seconds: 1767225600
+                nanos: 125000000
               }
-              id: "id-value"
-              sort_order: 7
             }
           }
         }
@@ -63,21 +52,12 @@ model {
       fields {
         key: "fields-value"
         value {
-          repeat_value {
-            nodes {
-              fields {
-                key: "fields-value"
-                value {
-                  scalar_value {
-                    timestamp_value {
-                      seconds: 1767225600
-                      nanos: 125000000
-                    }
-                  }
-                }
+          list_value {
+            values {
+              timestamp_value {
+                seconds: 1767225600
+                nanos: 125000000
               }
-              id: "id-value"
-              sort_order: 7
             }
           }
         }

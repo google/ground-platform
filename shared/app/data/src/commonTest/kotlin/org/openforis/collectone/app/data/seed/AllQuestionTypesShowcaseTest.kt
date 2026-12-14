@@ -23,7 +23,7 @@ import org.openforis.collectone.core.forms.engine.FormEngine
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.ValidationStatus
-import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.GeoPoint
@@ -31,17 +31,8 @@ import org.openforis.collectone.proto.forms.GeoShape
 import org.openforis.collectone.proto.forms.GeoTrace
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
-import org.openforis.collectone.proto.forms.ViewComponent
 
 class AllQuestionTypesShowcaseTest {
-  private fun allControls(components: List<ViewComponent>): List<ControlDef> = buildList {
-    for (component in components) {
-      component.control?.let(::add)
-      component.group?.let { addAll(allControls(it.components)) }
-      component.repeat?.let { addAll(allControls(it.components)) }
-    }
-  }
-
   private fun str(value: String) = FieldValue(scalar_value = TypedValue(string_value = value))
 
   private fun intVal(value: Int) = FieldValue(scalar_value = TypedValue(int32_value = value))
@@ -98,7 +89,7 @@ class AllQuestionTypesShowcaseTest {
       "No binding in All Question Types should have blocking constraints",
     )
 
-    val controls = allControls(formDef.proto.view?.components.orEmpty())
+    val controls = formDef.proto.allControls()
     assertTrue(
       controls.none { (it.geo_config?.accuracy_threshold_meters ?: 0.0) > 0.0 },
       "No control in All Question Types should enforce GPS accuracy threshold",
@@ -143,7 +134,7 @@ class AllQuestionTypesShowcaseTest {
       "No binding in Validation Checks should be required",
     )
 
-    val controls = allControls(formDef.proto.view?.components.orEmpty())
+    val controls = formDef.proto.allControls()
     assertTrue(
       controls.none { (it.geo_config?.accuracy_threshold_meters ?: 0.0) > 0.0 },
       "No control in Validation Checks should enforce GPS accuracy threshold",

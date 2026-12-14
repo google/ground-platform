@@ -183,8 +183,6 @@
   <string name="domain_issue_display_logic_source_deleted">Logic hiển thị tham chiếu đến một câu hỏi đã bị xóa.</string>
   <!-- %1$s: name of the question the display logic depends on. -->
   <string name="domain_issue_display_logic_source_later">Logic hiển thị phụ thuộc vào "%1$s", là câu hỏi xuất hiện sau.</string>
-  <string name="domain_issue_display_logic_source_in_repeat">Logic hiển thị phụ thuộc vào "%1$s", là câu hỏi nằm trong một phần lặp lại.</string>
-  <string name="domain_issue_section_display_logic_source_inside">Logic hiển thị của phần không thể phụ thuộc vào "%1$s", là câu hỏi nằm trong chính phần đó.</string>
   <!-- %1$s: comparison operator (e.g. "is greater than"); %2$s: question type (e.g. "Short text"). -->
   <string name="domain_issue_display_logic_operator_not_applicable">"%1$s" không áp dụng cho %2$s.</string>
   <string name="domain_issue_display_logic_value_missing">Logic hiển thị cần một giá trị để so sánh.</string>
@@ -387,12 +385,10 @@
     <string name="domain_comparison_operator_less_than_or_equal">is at most</string>
     <string name="domain_issue_comparison_target_missing">Choose a question to compare against.</string>
     <string name="domain_issue_comparison_target_deleted">Comparison refers to a deleted question.</string>
-    <string name="domain_issue_comparison_target_in_repeat">Comparison can\'t use \"%1$s\" from inside a repeated section.</string>
     <string name="domain_issue_comparison_target_wrong_type">Comparison target \"%1$s\" must be a compatible question type.</string>
     <string name="domain_issue_comparison_operator_not_applicable">\"%1$s\" doesn\'t apply to %2$s.</string>
     <string name="domain_issue_distance_reference_missing">Choose a reference location question.</string>
     <string name="domain_issue_distance_reference_deleted">Distance check refers to a deleted location question.</string>
-    <string name="domain_issue_distance_reference_in_repeat">Distance check can\'t use \"%1$s\" from inside a repeated section.</string>
     <string name="domain_issue_distance_reference_not_location">Distance check reference \"%1$s\" must be a Location question.</string>
     <string name="domain_issue_distance_min_invalid">Minimum distance must be a number of 0 or more.</string>
     <string name="domain_issue_distance_max_invalid">Maximum distance must be a number of 0 or more.</string>

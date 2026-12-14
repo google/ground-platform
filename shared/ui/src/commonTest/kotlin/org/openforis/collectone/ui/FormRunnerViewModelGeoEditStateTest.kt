@@ -28,20 +28,15 @@ class FormRunnerViewModelGeoEditStateTest {
         <h:title>Trees</h:title>
         <model>
           <instance>
-            <data id="trees" version="1"><plot/><tree><location/></tree></data>
+            <data id="trees" version="1"><plot/><location/></data>
           </instance>
           <bind nodeset="/data/plot" type="geoshape"/>
-          <bind nodeset="/data/tree/location" type="geopoint"/>
+          <bind nodeset="/data/location" type="geopoint"/>
         </model>
       </h:head>
       <h:body>
         <input ref="/data/plot"><label>Plot</label></input>
-        <group ref="/data/tree">
-          <label>Tree</label>
-          <repeat nodeset="/data/tree">
-            <input ref="/data/tree/location"><label>Location</label></input>
-          </repeat>
-        </group>
+        <input ref="/data/location"><label>Location</label></input>
       </h:body>
     </h:html>
     """
@@ -63,7 +58,7 @@ class FormRunnerViewModelGeoEditStateTest {
 
     assertNotSame(
       controller.geoEditState("/data/plot"),
-      controller.geoEditState("/data/tree[1]/location"),
+      controller.geoEditState("/data/location"),
     )
   }
 
@@ -75,29 +70,6 @@ class FormRunnerViewModelGeoEditStateTest {
 
     controller.nextStep(enforceValidation = false)
     controller.previousStep()
-
-    assertSame(plotState, controller.geoEditState("/data/plot"))
-  }
-
-  @Test
-  fun removeRepeatInstance_forgetsTheMapStateOfShiftedEntries() {
-    val controller = controller()
-    controller.addRepeatInstanceAndOpen("/data/tree")
-    controller.addRepeatInstanceAndOpen("/data/tree")
-    val firstTreeState = controller.geoEditState("/data/tree[1]/location")
-
-    controller.removeRepeatInstance("/data/tree", 1)
-
-    assertNotSame(firstTreeState, controller.geoEditState("/data/tree[1]/location"))
-  }
-
-  @Test
-  fun removeRepeatInstance_keepsTheMapStateOutsideTheRepeat() {
-    val controller = controller()
-    controller.addRepeatInstanceAndOpen("/data/tree")
-    val plotState = controller.geoEditState("/data/plot")
-
-    controller.removeRepeatInstance("/data/tree", 1)
 
     assertSame(plotState, controller.geoEditState("/data/plot"))
   }

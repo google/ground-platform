@@ -21,20 +21,18 @@
     }
   },
   "data": {
-    "fields-value": [
-      {
-        "fields-value": {
-          "geoshape": [
-            [
-              2.25,
-              2.25,
-              2.25,
-              2.25
-            ]
+    "fields-value": {
+      "fields-value": {
+        "geoshape": [
+          [
+            2.25,
+            2.25,
+            2.25,
+            2.25
           ]
-        }
+        ]
       }
-    ]
+    }
   },
   "audit_log": {
     "events": [

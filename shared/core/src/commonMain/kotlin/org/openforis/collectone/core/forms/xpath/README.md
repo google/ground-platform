@@ -43,7 +43,7 @@ structures defined in the `openforis.collectone.v1.forms` schema:
     compliant with XPath 1.0 coercion and comparison rules.
 
 -   **Static Dependency Analysis for Reactive Form DAGs**: Extracts field paths,
-    secondary instance IDs, and repeat-context dependencies
+    and secondary instance IDs
     (`Set<XPathDependency>`) at compile time from any expression AST to drive
     reactive form recalculations without full-form re-evaluation.
 
@@ -100,7 +100,7 @@ org.openforis.collectone.core.forms.xpath
 
 Square Wire protobuf messages (`RecordInstance`, `RecordNode`, `FieldValue`) are
 immutable and downward-only—child fields have no parent pointers or sibling
-indices. To support upward navigation (`..`), 1-based repeat position indices
+indices. To support upward navigation (`..`), 1-based sibling position indices
 (`position()`, `last()`), and root schema aliasing (`/data/...` vs
 `/household/...`), `XPathNode` wraps protobuf records lazily during evaluation:
 
@@ -112,9 +112,7 @@ indices. To support upward navigation (`..`), 1-based repeat position indices
     `RecordInstance.metadata` (`instanceID`, `deviceID`, `timeStart`,
     `timeEnd`).
 
--   **`GroupOrRepeatNode`**: Wraps nested `RecordNode` groups and unrolls
-    `FieldValue.repeat_value` (`RecordNodeList`) items into indexed nodes
-    (`repeatIndex = 1..N`, `siblingRepeatCount = N`).
+-   **`NestedNode`**: Wraps a nested `RecordNode` (`FieldValue.node_value`).
 
 -   **`LeafFieldNode`**: Wraps scalar or multi-select list `FieldValue` leaves.
 
@@ -206,7 +204,7 @@ reactive form state graph:
 import org.openforis.collectone.core.forms.xpath.ast.XPathDependency
 
 val calcExpr = engine.compile(
-  "if(pulldata('villages', 'zone', 'id', /data/village_id) = 'A', position(..), 0)"
+  "if(pulldata('villages', 'zone', 'id', /data/village_id) = 'A', 1, 0)"
 )
 
 for (dep in calcExpr.dependencies) {
@@ -215,8 +213,6 @@ for (dep in calcExpr.dependencies) {
       println("Depends on field path: ${dep.path}") // e.g., /data/village_id
     is XPathDependency.SecondaryInstanceDependency ->
       println("Depends on dataset: ${dep.instanceId}") // e.g., villages
-    is XPathDependency.RepeatContextDependency ->
-      println("Depends on repeat position/count")
   }
 }
 ```
@@ -283,8 +279,8 @@ All standard XPath 1.0 and XForms functions are implemented in `commonMain`:
     `round`, `sum`, `min`, `max`, `abs`, `pow`, `sqrt`, `exp`, `exp10`, `log`,
     `log10`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `pi`.
 
--   **Node-Set & Repeat Navigation**: `count`, `count-non-empty`, `position`,
-    `last`, `instance`, `current`, `indexed-repeat`, `randomize` (inside-out
+-   **Node-Set Navigation**: `count`, `count-non-empty`, `position`,
+    `last`, `instance`, `current`, `randomize` (inside-out
     Fisher-Yates shuffle with Park-Miller seeded PRNG).
 
 -   **Date & Time**: `today`, `now`, `date`, `date-time`, `decimal-date-time`,

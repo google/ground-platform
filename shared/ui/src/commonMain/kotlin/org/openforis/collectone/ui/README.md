@@ -32,22 +32,22 @@ embedded inside web previews and the mobile workbench.
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
 │                         :shared:core (shared/core)                         │
-│   • FormDef, RecordInstance, ComponentState, FormState, FormSession        │
-│   • FormEngine (5-stage reactive pipeline: repeats, relevance, calc, etc.) │
+│   • FormDef, RecordInstance, ControlState, FormState, FormSession          │
+│   • FormEngine (4-stage reactive pipeline: relevance, calc, choices, etc.) │
 └──────────────────────────────────────▲─────────────────────────────────────┘
                                        │
 ┌──────────────────────────────────────┴─────────────────────────────────────┐
 │                           :shared:ui (shared/ui)                           │
 │                                                                            │
 │  1. FormRunnerViewModel                                                   │
-│     • Flattens FormState.rootComponents into List<FormWizardStep>          │
+│     • Turns FormState.controls into List<FormWizardStep>                   │
 │     • Anchors current step by stepKey across dynamic relevance changes     │
 │     • Enforces per-screen required/constraint validation on Next           │
 │     • Bridges typed UI mutations (updateString, updateDate, etc.)          │
 │                                                                            │
 │  2. MobileFormRunner                                                       │
 │     • Top App Bar (Title, Progress Bar, Language Switcher, Step Drawer)    │
-│     • Step Content Viewport (QuestionStep / FieldList / RepeatHub / Review)│
+│     • Step Content Viewport (QuestionStep / Review)                        │
 │     • Bottom Navigation Bar (← Back, Step Counter, Next → / Submit ✓)      │
 │                                                                            │
 │  3. QuestionControlCard & ControlWidget                                    │
@@ -58,46 +58,24 @@ embedded inside web previews and the mobile workbench.
 
 ### Key Design Principles
 
-1.  **Tree-to-Wizard Flattening (`FormWizardStep`)**: An XForms / ProtoForms
-    `FormDef` is a hierarchical tree of nested groups, repeat groups
-    (`RepeatGroupState`), and controls (`ControlState`), whereas a mobile
+1.  **One Question per Screen (`FormWizardStep`)**: An XForms / ProtoForms
+    `FormDef` lists its controls (`ControlState`), and a mobile
     field-collection UI presents one question screen at a time.
-    `FormRunnerViewModel.flattenToWizardSteps()` walks the active
-    `FormState.rootComponents` tree and produces a linear list of relevant
-    steps:
+    `FormRunnerViewModel.buildSteps()` turns the active `FormState.controls`
+    into a linear list of relevant steps:
 
     -   **`FormWizardStep.QuestionStep`**: A single relevant question
-        (`ComponentState.ControlState`) along with its ancestor section
-        `breadcrumbs` (e.g., `["Site Details", "Canopy Measurements #2"]`) and
-        optional `RepeatStepContext`.
-    -   **`FormWizardStep.FieldListGroupStep`**: A group with
-        `appearance="field-list"`, which per the XForms specification renders
-        all of its relevant child questions together on a single screen.
-    -   **`FormWizardStep.RepeatHubStep`**: A repeat's list of entries, placed
-        after its entries' screens. Each entry shows its status (not started,
-        in progress, complete, needs attention), its title, and an answer
-        preview; tapping it opens the entry. **Add … entry** (or **Add another
-        … entry** once there are entries) appends an entry and jumps to its
-        first question. Deleting an entry that holds answers asks for
-        confirmation first. Inside an entry, the mobile runner's header names
-        the entry ("Entry #2 of 3"), lets collectors step directly to the
-        previous or next entry, and offers **All entries** and Delete; it
-        spans the screen and stays pinned under the banner while the step
-        scrolls. The
-        web runner (`CompactFormRunner`) instead frames each entry's question
-        cards inline under the entry's header (`buildCompactFormBlocks`).
+        (`ControlState`).
     -   **`FormWizardStep.SummaryStep`**: The final review screen listing all
         relevant questions and their current answers (with tap-to-edit jump
         links), evaluated XForms Entities (`EntityState`), and whole-form
-        validation status. Each repeat entry and each `field-list` group is
-        one card holding its questions; other questions are a card each
-        (`buildReviewSections`).
+        validation status. Each question is a card.
 
 2.  **Anchor-Preserving Dynamic Relevance**: Whenever the user edits an answer,
-    downstream `relevant` and `jr:count` expressions are immediately
+    downstream `relevant` expressions are immediately
     re-evaluated by `FormSession`. Steps before or after the active screen may
     be inserted or removed. `FormRunnerViewModel` tracks the active step's
-    canonical `stepKey` (e.g., `"question:/data/branches[1]/branch_length_m"`)
+    canonical `stepKey` (e.g., `"/data/branch_length_m"`)
     and re-anchors `currentStepIndex` so the user never loses their place
     mid-entry.
 
@@ -214,7 +192,7 @@ fun SurveyCollectionScreen(
       formDef = formDef,
       existingRecord = existingRecord,
       onRecordUpdated = { record, _ ->
-        // Called on every answer edit, repeat addition/removal, or calculation update
+        // Called on every answer edit or calculation update
         onDraftSaved(record)
       },
     )
@@ -237,10 +215,7 @@ Host applications can also drive or inspect `FormRunnerViewModel` directly:
 
 ```kotlin
 // Jump directly to a specific field path (e.g. from an external inspector or error list)
-controller.jumpToField("/data/branches[2]/branch_length_m")
-
-// Add a new repeat instance and navigate straight to its first question
-controller.addRepeatInstanceAndOpen("/data/branches")
+controller.jumpToField("/data/branch_length_m")
 
 // Switch active form translation language
 controller.setLanguage("fr")

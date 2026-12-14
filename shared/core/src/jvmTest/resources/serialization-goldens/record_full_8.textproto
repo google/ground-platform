@@ -33,13 +33,22 @@ data {
   fields {
     key: "fields-value"
     value {
-      scalar_value {
-        geopoint_value {
-          latitude: 2.25
-          longitude: 2.25
-          altitude_meters: 2.25
-          accuracy_meters: 2.25
+      node_value {
+        fields {
+          key: "fields-value"
+          value {
+            scalar_value {
+              geopoint_value {
+                latitude: 2.25
+                longitude: 2.25
+                altitude_meters: 2.25
+                accuracy_meters: 2.25
+              }
+            }
+          }
         }
+        id: "id-value"
+        sort_order: 7
       }
     }
   }

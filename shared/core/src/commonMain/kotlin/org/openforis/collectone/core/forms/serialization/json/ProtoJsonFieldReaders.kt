@@ -16,7 +16,6 @@ package org.openforis.collectone.core.forms.serialization.json
 import com.google.type.Date
 import com.google.type.TimeOfDay
 import com.squareup.wire.Instant
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -58,9 +57,6 @@ internal fun JsonObject.getProtoBooleanOrNull(snakeName: String): Boolean? {
 
 internal fun JsonObject.getProtoObject(snakeName: String): JsonObject? =
   getProtoElement(snakeName) as? JsonObject
-
-internal fun JsonObject.getProtoObjects(snakeName: String): List<JsonObject> =
-  (getProtoElement(snakeName) as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
 
 internal fun JsonObject.getProtoTimestamp(snakeName: String): Instant? =
   getProtoElement(snakeName)?.let(ProtoJsonTypedValueDecoder::decodeTimestampElement)

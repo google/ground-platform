@@ -47,7 +47,6 @@ class ExtendedValidationRulesTest {
     required: Boolean = false,
     validation: EditorValidation? = null,
     choices: List<EditorChoice> = emptyList(),
-    sectionId: String = "",
   ) =
     EditorQuestion(
       key = key,
@@ -57,7 +56,6 @@ class ExtendedValidationRulesTest {
       required = required,
       validation = validation,
       choices = choices,
-      sectionId = sectionId,
     )
 
   @Test

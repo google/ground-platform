@@ -153,11 +153,7 @@ private fun IssuesCountPill(issues: List<EditorIssue>, actions: FormSelectionAct
   Surface(
     onClick = {
       val first = issues.first()
-      when {
-        first.questionKey != null -> actions.select(first.questionKey)
-        first.sectionId != null -> actions.selectSection(first.sectionId)
-        else -> actions.selectForm()
-      }
+      if (first.questionKey != null) actions.select(first.questionKey) else actions.selectForm()
     },
     shape = RoundedCornerShape(50),
     color = colors.errorContainer,

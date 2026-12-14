@@ -125,7 +125,6 @@ internal object XFormsParseRules {
       "odk-instance-first-load" -> EventType.EVENT_INSTANCE_FIRST_LOAD
       "odk-instance-load" -> EventType.EVENT_INSTANCE_LOAD
       "xforms-value-changed" -> EventType.EVENT_VALUE_CHANGED
-      "odk-new-repeat" -> EventType.EVENT_REPEAT_INSERT
       else -> null
     }
 

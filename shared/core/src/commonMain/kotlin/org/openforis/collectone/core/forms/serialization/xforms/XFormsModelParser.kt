@@ -33,7 +33,6 @@ import org.openforis.collectone.proto.forms.LanguageTranslation
 import org.openforis.collectone.proto.forms.LocalizedString
 import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
 import org.openforis.collectone.proto.forms.TranslationCatalog
@@ -461,35 +460,24 @@ internal object XFormsModelParser {
     parentEl: XmlElement,
     parentPath: String,
     bindingTypeMap: Map<String, DataType>,
-    repeatPaths: Set<String>,
   ): ParsedInstanceTree {
     val fields = mutableListOf<FieldDefinition>()
     val defaultMap = linkedMapOf<String, FieldValue>()
 
-    // Group child elements by localName to handle repeated elements and template nodes
+    // Group child elements by localName so same-named siblings describe one field
     val groupedChildren =
       parentEl.childElements.filter { it.localName != "meta" }.groupBy { it.localName }
 
     for ((fieldName, elements) in groupedChildren) {
       val currentPath = if (parentPath.isEmpty()) fieldName else "$parentPath/$fieldName"
-      val hasTemplate = elements.any(::isTemplateElement)
-      val isRepeat = hasTemplate || elements.size > 1 || currentPath in repeatPaths
       val hasNestedElements = elements.any { it.childElements.isNotEmpty() }
       val boundType = bindingTypeMap[currentPath] ?: DataType.DATA_TYPE_UNSPECIFIED
 
       val (fieldDef, defaultVal) =
-        if (hasNestedElements || (isRepeat && boundType == DataType.DATA_TYPE_UNSPECIFIED)) {
-          parseCompositePrimaryField(
-            fieldName,
-            currentPath,
-            elements,
-            hasTemplate,
-            isRepeat,
-            bindingTypeMap,
-            repeatPaths,
-          )
+        if (hasNestedElements) {
+          parseCompositePrimaryField(fieldName, currentPath, elements, bindingTypeMap)
         } else {
-          parseScalarPrimaryField(fieldName, elements, boundType, isRepeat)
+          parseScalarPrimaryField(fieldName, elements, boundType)
         }
       fields.add(fieldDef)
       if (defaultVal != null) defaultMap[fieldName] = defaultVal
@@ -498,32 +486,23 @@ internal object XFormsModelParser {
     return ParsedInstanceTree(schemaFields = fields, defaultNode = RecordNode(fields = defaultMap))
   }
 
-  private fun isTemplateElement(el: XmlElement): Boolean =
-    el.attr("template") != null || el.attr("jr:template") != null
-
   private fun parseCompositePrimaryField(
     fieldName: String,
     currentPath: String,
     elements: List<XmlElement>,
-    hasTemplate: Boolean,
-    isRepeat: Boolean,
     bindingTypeMap: Map<String, DataType>,
-    repeatPaths: Set<String>,
   ): Pair<FieldDefinition, FieldValue?> {
-    // Merge schema across all occurrences of this group/repeat
+    // Merge schema across all occurrences of this node
     val nestedFieldsMap = linkedMapOf<String, FieldDefinition>()
-    val repeatNodes = mutableListOf<RecordNode>()
-    val keepEmptyNode = hasTemplate || elements.size > 1
+    var defaultNode: RecordNode? = null
 
     for (el in elements) {
-      val childParsed = parsePrimaryInstanceTree(el, currentPath, bindingTypeMap, repeatPaths)
+      val childParsed = parsePrimaryInstanceTree(el, currentPath, bindingTypeMap)
       for (cd in childParsed.schemaFields) {
         nestedFieldsMap.putIfAbsentCompat(cd.name, cd)
       }
-      if (
-        !isTemplateElement(el) && (keepEmptyNode || childParsed.defaultNode.fields.isNotEmpty())
-      ) {
-        repeatNodes.add(childParsed.defaultNode)
+      if (defaultNode == null && childParsed.defaultNode.fields.isNotEmpty()) {
+        defaultNode = childParsed.defaultNode
       }
     }
 
@@ -531,28 +510,20 @@ internal object XFormsModelParser {
       FieldDefinition(
         name = fieldName,
         type = DataType.TYPE_MESSAGE,
-        is_repeated = isRepeat,
         fields = nestedFieldsMap.values.toList(),
       )
-    val defaultVal =
-      when {
-        repeatNodes.isEmpty() -> null
-        isRepeat -> FieldValue(repeat_value = RecordNodeList(nodes = repeatNodes))
-        else -> FieldValue(node_value = repeatNodes.first())
-      }
-    return fieldDef to defaultVal
+    return fieldDef to defaultNode?.let { FieldValue(node_value = it) }
   }
 
   private fun parseScalarPrimaryField(
     fieldName: String,
     elements: List<XmlElement>,
     boundType: DataType,
-    isRepeat: Boolean,
   ): Pair<FieldDefinition, FieldValue?> {
     val effectiveType =
       if (boundType != DataType.DATA_TYPE_UNSPECIFIED) boundType else DataType.TYPE_STRING
-    val fieldDef = FieldDefinition(name = fieldName, type = effectiveType, is_repeated = isRepeat)
-    val firstText = elements.firstOrNull { !isTemplateElement(it) }?.textContent?.trim() ?: ""
+    val fieldDef = FieldDefinition(name = fieldName, type = effectiveType)
+    val firstText = elements.firstOrNull()?.textContent?.trim() ?: ""
     val defaultVal =
       when {
         firstText.isEmpty() -> null

@@ -91,8 +91,6 @@
   <!-- Menu item that opens the save-as-template dialog. -->
   <!-- Screen reader description of the language selector. %1$s: active language name. -->
   <string name="formeditor_form_language_description">Form language: %1$s</string>
-  <!-- Add-question menu item that adds a new section (group of questions). -->
-  <string name="formeditor_add_menu_section">Section</string>
   <!-- Flow summary for the mobile preview. %1$s: screen count (e.g. "5 screens"); %2$s: path count (e.g. "3 potential paths"). -->
   <string name="formeditor_flow_summary_mobile">%1$s • %2$s</string>
   <!-- Number of question screens in the mobile flow. -->
@@ -126,28 +124,6 @@
   <string name="formeditor_legend_always_next">Always next</string>
   <!-- Flow legend: dashed arrow taken only when a condition holds. -->
   <string name="formeditor_legend_if_condition_true">If condition is true</string>
-  <!-- Badge on a repeated section in the flow. %1$s: section title. -->
-  <string name="formeditor_repeated_section_badge">Repeated section: %1$s</string>
-  <!-- Badge on a repeated section that has no title yet. -->
-  <string name="formeditor_repeated_section_badge_untitled">Repeated section: Untitled</string>
-  <!-- Badge on a section in the flow. %1$s: section title. -->
-  <string name="formeditor_section_badge">Section: %1$s</string>
-  <!-- Badge on a section that has no title yet. -->
-  <string name="formeditor_section_badge_untitled">Section: Untitled</string>
-  <!-- Badge: the section has display logic. -->
-  <string name="formeditor_conditional">Conditional</string>
-  <!-- Repeat count expression of a repeated section. %1$s: expression. -->
-  <string name="formeditor_repeat_count_expression">Count: %1$s</string>
-  <!-- Ghost card title for appending a question to an untitled section. -->
-  <string name="formeditor_add_to_section">Add to section</string>
-  <!-- Ghost card title for appending a question to a section. %1$s: section title. -->
-  <string name="formeditor_add_to_named_section">Add to %1$s</string>
-  <!-- Ghost card subtitle inside a section. -->
-  <string name="formeditor_append_question_in_section">Append question in this section</string>
-  <!-- Screen reader description of the ghost card inside an untitled section. -->
-  <string name="formeditor_add_question_inside_section">Add question inside section</string>
-  <!-- Screen reader description of the ghost card inside a section. %1$s: section title. -->
-  <string name="formeditor_add_question_inside_named_section">Add question inside %1$s</string>
   <!-- Condition pill on a flow edge. %1$s: operator (e.g. "is equal to"); %2$s: compared value. -->
   <string name="formeditor_condition_pill">%1$s '%2$s'</string>
   <!-- Icon description of the "+" button between flow cards. -->
@@ -214,43 +190,6 @@
   <string name="formeditor_notes_cant_be_required">Notes can't be required.</string>
   <string name="formeditor_required_description">Collectors must answer before continuing.</string>
 
-  <!-- Section that collectors can fill in multiple times. -->
-  <string name="formeditor_repeated_section">Repeated section</string>
-  <!-- Panel title for a (non-repeated) group of questions. -->
-  <string name="formeditor_section">Section</string>
-  <string name="formeditor_section_description">Group of questions in the form flow</string>
-  <string name="formeditor_delete_section">Delete section</string>
-  <!-- Icon description: closes the properties panel. -->
-  <string name="formeditor_close_properties">Close properties</string>
-  <string name="formeditor_section_title">Section title</string>
-  <!-- Section that is filled in once (not repeated). -->
-  <string name="formeditor_single_section">Single section</string>
-  <string name="formeditor_repeated_section_description">Collectors can add multiple entries.</string>
-  <string name="formeditor_single_section_description">Questions are visually and logically grouped.</string>
-  <!-- Field label: how many times a repeated section repeats, as an optional XForms expression. -->
-  <string name="formeditor_repeat_count_optional">Repeat count (optional expression)</string>
-  <!-- Placeholder example for the repeat count field; keep the number and the path unchanged. -->
-  <string name="formeditor_repeat_count_placeholder">e.g. 3 or /data/number_of_plots</string>
-  <!-- Toggle: the section is shown only when a condition is met. -->
-  <string name="formeditor_section_condition">Section condition</string>
-  <string name="formeditor_section_condition_on">Section only shown when condition met.</string>
-  <string name="formeditor_section_condition_off">Section is always shown.</string>
-  <!-- Shown instead of the section condition settings when no earlier question can drive them. -->
-  <string name="formeditor_section_condition_no_sources">Add a question before this section to make it conditional.</string>
-  <!-- Button: moves the selected section, with all its questions, earlier in the form. -->
-  <string name="formeditor_move_section_up">Move section up</string>
-  <!-- Button: moves the selected section, with all its questions, later in the form. -->
-  <string name="formeditor_move_section_down">Move section down</string>
-  <!-- Option in the question's Section dropdown: the question is not in any section. -->
-  <string name="formeditor_no_section">No section</string>
-  <!-- Note under a question's display logic when its section has display logic. %1$s: section title. -->
-  <string name="formeditor_in_conditional_section">Also hidden when its section "%1$s" is hidden.</string>
-  <!-- Field label: the question the section condition depends on. -->
-  <string name="formeditor_depends_on_question">Depends on question</string>
-  <!-- Shown when the question a condition refers to no longer exists. -->
-  <string name="formeditor_missing">(missing)</string>
-  <!-- Dropdown placeholder when no value is selected for a condition. -->
-  <string name="formeditor_select_value">(select value)</string>
 
   <!-- Number question settings. -->
   <string name="formeditor_decimal_places">Decimal places</string>

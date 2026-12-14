@@ -35,7 +35,6 @@ import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
@@ -231,18 +230,10 @@ open class MutationIdempotencyTest {
         RecordNode(
           fields =
             mapOf(
-              "trees" to
+              "tree" to
                 FieldValue(
-                  repeat_value =
-                    RecordNodeList(
-                      nodes =
-                        listOf(
-                          RecordNode(
-                            id = "t1",
-                            fields = fields.associate { (k, v) -> k to fieldValue(v) },
-                          )
-                        )
-                    )
+                  node_value =
+                    RecordNode(fields = fields.associate { (k, v) -> k to fieldValue(v) })
                 )
             )
         ),
@@ -337,8 +328,8 @@ open class MutationIdempotencyTest {
         mapOf("species" to "pine", "height" to "18"),
         merged.field_entries.associate { it.question_name to it.answer_value },
       )
-      val t1 = merged.record!!.data_!!.fields.getValue("trees").repeat_value!!.nodes.single()
-      assertEquals(mapOf("species" to fieldValue("pine"), "dbh" to fieldValue("20")), t1.fields)
+      val tree = merged.record!!.data_!!.fields.getValue("tree").node_value!!
+      assertEquals(mapOf("species" to fieldValue("pine"), "dbh" to fieldValue("20")), tree.fields)
 
       // Client C edits `species` against stale `base`: last writer wins.
       val resC =

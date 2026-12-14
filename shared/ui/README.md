@@ -37,22 +37,18 @@ XForms presets.
 
 -   **Single-Question-Per-Screen Mobile Navigation
     ([`FormRunnerViewModel`](src/commonMain/kotlin/org/openforis/collectone/ui/FormRunnerViewModel.kt))**:
-    Automatically flattens hierarchical `FormState.rootComponents` into an
-    ordered sequence of relevant mobile screens (`QuestionStep`,
-    `FieldListGroupStep` for `appearance="field-list"`, `RepeatHubStep` for
-    adding/removing repeat instances, and `SummaryStep` for final review and
-    submission).
+    Turns `FormState.controls` into an
+    ordered sequence of relevant mobile screens (one `QuestionStep` per relevant
+    question, and `SummaryStep` for final review and submission).
     The controller holds only the screen state; the step models live in
     [`FormWizardStep.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/FormWizardStep.kt),
-    building them in
-    [`FormWizardSteps`](src/commonMain/kotlin/org/openforis/collectone/ui/FormWizardSteps.kt),
     cascading-select pruning in
     [`CascadingSelects`](src/commonMain/kotlin/org/openforis/collectone/ui/choice/CascadingSelects.kt),
     and question lookup by path in
     [`FormQuestionLookup`](src/commonMain/kotlin/org/openforis/collectone/ui/FormQuestionLookup.kt).
 -   **Reactive Step Re-Evaluation**: Preserves the user's current question
     position (`stepKey`) whenever an answer dynamically alters downstream
-    `relevant` expressions, `jr:count` repeat counts, cascading `itemset`
+    `relevant` expressions, cascading `itemset`
     options, or `<output>` label interpolations.
 -   **Reusable Multiplatform Control Widgets
     ([`QuestionControlCard` & `ControlWidget`](src/commonMain/kotlin/org/openforis/collectone/ui/ControlWidgets.kt))**:

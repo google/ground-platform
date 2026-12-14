@@ -183,8 +183,6 @@
   <string name="domain_issue_display_logic_source_deleted">La lógica de visualización hace referencia a una pregunta eliminada.</string>
   <!-- %1$s: name of the question the display logic depends on. -->
   <string name="domain_issue_display_logic_source_later">La lógica de visualización depende de «%1$s», que aparece más adelante.</string>
-  <string name="domain_issue_display_logic_source_in_repeat">La lógica de visualización depende de «%1$s», que está dentro de una sección repetida.</string>
-  <string name="domain_issue_section_display_logic_source_inside">La lógica de visualización de la sección no puede depender de «%1$s», que está dentro de la sección.</string>
   <!-- %1$s: comparison operator (e.g. "is greater than"); %2$s: question type (e.g. "Short text"). -->
   <string name="domain_issue_display_logic_operator_not_applicable">«%1$s» no se aplica a %2$s.</string>
   <string name="domain_issue_display_logic_value_missing">La lógica de visualización necesita un valor con el cual comparar.</string>
@@ -390,12 +388,10 @@
     <string name="domain_comparison_operator_less_than_or_equal">es como máximo</string>
     <string name="domain_issue_comparison_target_missing">Elija una pregunta para comparar.</string>
     <string name="domain_issue_comparison_target_deleted">La comparación hace referencia a una pregunta eliminada.</string>
-    <string name="domain_issue_comparison_target_in_repeat">La comparación no puede usar \"%1$s\" dentro de una sección repetida.</string>
     <string name="domain_issue_comparison_target_wrong_type">El destino de comparación \"%1$s\" debe ser de un tipo compatible.</string>
     <string name="domain_issue_comparison_operator_not_applicable">\"%1$s\" no se aplica a %2$s.</string>
     <string name="domain_issue_distance_reference_missing">Elija una pregunta de ubicación de referencia.</string>
     <string name="domain_issue_distance_reference_deleted">La verificación de distancia hace referencia a una pregunta eliminada.</string>
-    <string name="domain_issue_distance_reference_in_repeat">La verificación de distancia no puede usar \"%1$s\" dentro de una sección repetida.</string>
     <string name="domain_issue_distance_reference_not_location">La referencia de distancia \"%1$s\" debe ser una pregunta de Ubicación.</string>
     <string name="domain_issue_distance_min_invalid">La distancia mínima debe ser un número de 0 o más.</string>
     <string name="domain_issue_distance_max_invalid">La distancia máxima debe ser un número de 0 o más.</string>

@@ -428,7 +428,7 @@ containment and lines and points by a 12 dp tolerance. Without a Mapbox renderer
 
 Selecting a Form opens the visual Form editor in `ui/formeditor/`
 (`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, the flow canvas in
-`canvas/`, the question, section, and Form properties in `properties/`, the
+`canvas/`, the question and Form properties in `properties/`, the
 choices editor in `choices/`, `FormPreviewOverlay.kt`, and the save-to logic in
 `saveto/`); its models
 are pure Kotlin in `domain/model/editor/` (`EditorForm.kt`, `EditorQuestion.kt`, `FormIds.kt`), its validation
@@ -450,19 +450,15 @@ the live preview runner is kept separately on
 Form for tests:
 
 -   **Flow canvas**: Shows a mini preview of every question screen, from
-    `Start` to `Review & submit`, grouped inside visual section frames
-    (`FlowSectionFrames`) when sections or repeatable groups are used. Arrows
-    show each possible transition. Solid arrows mean the next screen is always
-    shown, dashed arrows lead to a conditional screen, and arcs show where
-    screens get skipped when their display logic is false. The canvas chrome
+    `Start` to `Review & submit`. Arrows show each possible transition. Solid
+    arrows mean the next screen is always shown, dashed arrows lead to a
+    conditional screen, and arcs show where screens get skipped when their
+    display logic is false. The canvas chrome
     shows the potential path count, estimated completion time
     (`estimatedCompletionMinutes`), and a respondent fatigue warning
     (`isFatigueWarning`) when the longest path exceeds 10 questions.
--   **Sections, repeats, and undo/redo**: Authors can group questions into
-    regular or repeatable sections (`selectedSectionId`,
-    `properties/SectionPropertiesPanel.kt`) with section-level display logic,
-    and rewind or replay edits with **Undo** / **Redo** (`undoStack`,
-    `redoStack`).
+-   **Undo/redo**: Authors can rewind or replay edits with **Undo** / **Redo**
+    (`undoStack`, `redoStack`).
 -   **Multilingual editing**: Switch `selectedLanguage` across
     `supportedLanguages` to translate question labels, hints, and choice labels
     per language (`activeLanguage` stays synced with `FormPreviewViewModel`).

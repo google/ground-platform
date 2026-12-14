@@ -65,7 +65,6 @@ import org.openforis.collectone.app.resources.domain_issue_choose_choice_data_ta
 import org.openforis.collectone.app.resources.domain_issue_choose_choice_map_layer
 import org.openforis.collectone.app.resources.domain_issue_comparison_operator_not_applicable
 import org.openforis.collectone.app.resources.domain_issue_comparison_target_deleted
-import org.openforis.collectone.app.resources.domain_issue_comparison_target_in_repeat
 import org.openforis.collectone.app.resources.domain_issue_comparison_target_missing
 import org.openforis.collectone.app.resources.domain_issue_comparison_target_wrong_type
 import org.openforis.collectone.app.resources.domain_issue_custom_expression_invalid
@@ -87,7 +86,6 @@ import org.openforis.collectone.app.resources.domain_issue_date_range_missing
 import org.openforis.collectone.app.resources.domain_issue_date_range_reversed
 import org.openforis.collectone.app.resources.domain_issue_display_logic_operator_not_applicable
 import org.openforis.collectone.app.resources.domain_issue_display_logic_source_deleted
-import org.openforis.collectone.app.resources.domain_issue_display_logic_source_in_repeat
 import org.openforis.collectone.app.resources.domain_issue_display_logic_source_later
 import org.openforis.collectone.app.resources.domain_issue_display_logic_value_missing
 import org.openforis.collectone.app.resources.domain_issue_display_logic_value_not_number
@@ -95,7 +93,6 @@ import org.openforis.collectone.app.resources.domain_issue_distance_max_invalid
 import org.openforis.collectone.app.resources.domain_issue_distance_min_invalid
 import org.openforis.collectone.app.resources.domain_issue_distance_min_more_than_max
 import org.openforis.collectone.app.resources.domain_issue_distance_reference_deleted
-import org.openforis.collectone.app.resources.domain_issue_distance_reference_in_repeat
 import org.openforis.collectone.app.resources.domain_issue_distance_reference_missing
 import org.openforis.collectone.app.resources.domain_issue_distance_reference_not_location
 import org.openforis.collectone.app.resources.domain_issue_form_missing_id
@@ -126,7 +123,6 @@ import org.openforis.collectone.app.resources.domain_issue_save_to_target_delete
 import org.openforis.collectone.app.resources.domain_issue_save_to_target_missing
 import org.openforis.collectone.app.resources.domain_issue_save_to_type_mismatch
 import org.openforis.collectone.app.resources.domain_issue_save_to_unknown_property
-import org.openforis.collectone.app.resources.domain_issue_section_display_logic_source_inside
 import org.openforis.collectone.app.resources.domain_issue_status_default_label_missing
 import org.openforis.collectone.app.resources.domain_issue_status_rule_label_missing
 import org.openforis.collectone.app.resources.domain_issue_status_rule_min_submissions
@@ -228,10 +224,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_display_logic_source_deleted
       EditorIssueMessage.DISPLAY_LOGIC_SOURCE_LATER ->
         Res.string.domain_issue_display_logic_source_later
-      EditorIssueMessage.DISPLAY_LOGIC_SOURCE_IN_REPEAT ->
-        Res.string.domain_issue_display_logic_source_in_repeat
-      EditorIssueMessage.SECTION_DISPLAY_LOGIC_SOURCE_INSIDE ->
-        Res.string.domain_issue_section_display_logic_source_inside
       EditorIssueMessage.DISPLAY_LOGIC_OPERATOR_NOT_APPLICABLE ->
         Res.string.domain_issue_display_logic_operator_not_applicable
       EditorIssueMessage.DISPLAY_LOGIC_VALUE_MISSING ->
@@ -268,8 +260,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_comparison_target_missing
       EditorIssueMessage.COMPARISON_TARGET_DELETED ->
         Res.string.domain_issue_comparison_target_deleted
-      EditorIssueMessage.COMPARISON_TARGET_IN_REPEAT ->
-        Res.string.domain_issue_comparison_target_in_repeat
       EditorIssueMessage.COMPARISON_TARGET_WRONG_TYPE ->
         Res.string.domain_issue_comparison_target_wrong_type
       EditorIssueMessage.COMPARISON_OPERATOR_NOT_APPLICABLE ->
@@ -278,8 +268,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_distance_reference_missing
       EditorIssueMessage.DISTANCE_REFERENCE_DELETED ->
         Res.string.domain_issue_distance_reference_deleted
-      EditorIssueMessage.DISTANCE_REFERENCE_IN_REPEAT ->
-        Res.string.domain_issue_distance_reference_in_repeat
       EditorIssueMessage.DISTANCE_REFERENCE_NOT_LOCATION ->
         Res.string.domain_issue_distance_reference_not_location
       EditorIssueMessage.DISTANCE_MIN_INVALID -> Res.string.domain_issue_distance_min_invalid

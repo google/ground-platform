@@ -31,8 +31,6 @@ import org.openforis.collectone.proto.forms.ViewDef
 
 typealias RecordNodeBuilder = org.openforis.collectone.core.forms.RecordNodeBuilder
 
-typealias RepeatListBuilder = org.openforis.collectone.core.forms.RepeatListBuilder
-
 fun buildRecordInstance(
   formId: String = "household",
   version: String = "1",

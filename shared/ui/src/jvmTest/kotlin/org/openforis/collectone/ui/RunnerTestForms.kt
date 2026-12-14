@@ -34,28 +34,6 @@ internal object RunnerTestForms {
         """,
     )
 
-  /** An open-ended repeat of branch measurements. */
-  fun branchRepeat(): FormRunnerViewModel =
-    formController(
-      title = "Branch Survey",
-      model =
-        """
-        <instance>
-          <data id="branches" version="1"><branch><length_m/></branch></data>
-        </instance>
-        <bind nodeset="/data/branch/length_m" type="decimal"/>
-        """,
-      body =
-        """
-        <group ref="/data/branch">
-          <label>Branch</label>
-          <repeat nodeset="/data/branch">
-            <input ref="/data/branch/length_m"><label>Branch length (m)</label></input>
-          </repeat>
-        </group>
-        """,
-    )
-
   /**
    * A cascading select matching the Form Designer's published shape (`parent_question_key` +
    * filtered `itemset`): Country (`Kenya` / `Uganda`) → Region (`Nairobi` / `Kampala` / `Other`).

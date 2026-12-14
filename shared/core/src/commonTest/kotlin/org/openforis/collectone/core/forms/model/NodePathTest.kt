@@ -15,7 +15,6 @@ package org.openforis.collectone.core.forms.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -33,7 +32,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
@@ -100,7 +98,7 @@ class NodePathTest {
   }
 
   @Test
-  fun childAndIndexed() {
+  fun child() {
     assertEquals(NodePath("/data/age"), NodePath("/data").child("age"))
     assertEquals(NodePath("/data/age"), NodePath("/data/").child("/age/"))
     assertEquals(NodePath("/data"), NodePath.ROOT.child("data"))
@@ -108,13 +106,6 @@ class NodePathTest {
     assertEquals(NodePath("person/age"), NodePath("person").child("age"))
     assertEquals(NodePath("/data"), NodePath("/data").child("   "))
     assertEquals(NodePath("/data"), NodePath("/data").child("/"))
-
-    assertEquals(NodePath("/data/person[1]"), NodePath("/data/person").indexed(1))
-    assertEquals(NodePath("/data/person[3]"), NodePath("/data/person/").indexed(3))
-    assertFailsWith<IllegalArgumentException> { NodePath("/data/person").indexed(0) }
-    assertFailsWith<IllegalArgumentException> { NodePath("/data/person").indexed(-2) }
-    assertFailsWith<IllegalArgumentException> { NodePath.EMPTY.indexed(1) }
-    assertFailsWith<IllegalArgumentException> { NodePath.ROOT.indexed(1) }
   }
 
   @Test
@@ -203,17 +194,7 @@ class NodePathTest {
               record_schema =
                 RecordSchema(
                   name = "data",
-                  fields =
-                    listOf(
-                      FieldDefinition(name = "title", type = DataType.TYPE_STRING),
-                      FieldDefinition(
-                        name = "item",
-                        type = DataType.TYPE_MESSAGE,
-                        is_repeated = true,
-                        fields =
-                          listOf(FieldDefinition(name = "label", type = DataType.TYPE_STRING)),
-                      ),
-                    ),
+                  fields = listOf(FieldDefinition(name = "title", type = DataType.TYPE_STRING)),
                 )
             ),
           bindings =
@@ -222,8 +203,7 @@ class NodePathTest {
                 field_path = "/data/title",
                 type = DataType.TYPE_STRING,
                 required_expression = "true()",
-              ),
-              FieldBinding(field_path = "/data/item/label", type = DataType.TYPE_STRING),
+              )
             ),
         ),
       view =
@@ -232,23 +212,7 @@ class NodePathTest {
             listOf(
               ViewComponent(
                 control = ControlDef(field_ref = "/data/title", type = ControlType.CONTROL_INPUT)
-              ),
-              ViewComponent(
-                repeat =
-                  RepeatDef(
-                    field_ref = "/data/item",
-                    components =
-                      listOf(
-                        ViewComponent(
-                          control =
-                            ControlDef(
-                              field_ref = "/data/item/label",
-                              type = ControlType.CONTROL_INPUT,
-                            )
-                        )
-                      ),
-                  )
-              ),
+              )
             )
         ),
     )
@@ -257,11 +221,10 @@ class NodePathTest {
   fun formEngineAcceptsNodePathOverloads() {
     val formDef = sampleFormDef()
     val titlePath = NodePath.of("data", "title")
-    val itemRepeatPath = NodePath.of("data", "item")
 
     val initialState = FormEngine.initialize(formDef)
     assertEquals(titlePath, initialState.validationErrors.single().path)
-    assertEquals(titlePath, initialState.rootComponents.first().path)
+    assertEquals(titlePath, initialState.controls.first().path)
     assertEquals(titlePath, assertNotNull(initialState.findFieldState(titlePath)).path)
 
     val updatedViaEngine =
@@ -274,20 +237,11 @@ class NodePathTest {
       "Forest",
       updatedViaEngine.findFieldState(titlePath)?.value?.scalar_value?.string_value,
     )
-
-    val withRepeat = FormEngine.addRepeatInstance(updatedViaEngine, itemRepeatPath)
-    val repeatGroup = withRepeat.rootComponents[1] as ComponentState.RepeatGroupState
-    assertEquals(itemRepeatPath.indexed(1), repeatGroup.instances.first().path)
-
-    val afterRemove = FormEngine.removeRepeatInstance(withRepeat, itemRepeatPath, 1)
-    val afterRemoveGroup = afterRemove.rootComponents[1] as ComponentState.RepeatGroupState
-    assertEquals(0, afterRemoveGroup.instances.size)
   }
 
   @Test
   fun formSessionAcceptsNodePathOverloads() {
     val titlePath = NodePath.of("data", "title")
-    val itemRepeatPath = NodePath.of("data", "item")
     val session = FormSession(sampleFormDef())
 
     session.updateString(titlePath, "Plot A")
@@ -302,16 +256,5 @@ class NodePathTest {
     )
     session.clearField(titlePath)
     assertTrue(assertNotNull(session.state.findFieldState(titlePath)).isEmpty)
-
-    session.addRepeatInstance(itemRepeatPath)
-    assertEquals(
-      1,
-      (session.state.rootComponents[1] as ComponentState.RepeatGroupState).instances.size,
-    )
-    session.removeRepeatInstance(itemRepeatPath, 1)
-    assertEquals(
-      0,
-      (session.state.rootComponents[1] as ComponentState.RepeatGroupState).instances.size,
-    )
   }
 }

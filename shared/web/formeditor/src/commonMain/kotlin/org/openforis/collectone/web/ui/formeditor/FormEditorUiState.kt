@@ -49,8 +49,6 @@ data class FormEditorUiState(
   // --- Session ---
   /** Selected question, or `null` when the Form itself is selected (Form properties). */
   val selectedKey: String? = null,
-  /** Selected section ID, or `null` when not editing section properties. */
-  val selectedSectionId: String? = null,
   /**
    * Language tag currently being edited and previewed in the Form editor, or `null` to follow the
    * survey's default language ([defaultLanguage]).
@@ -113,19 +111,16 @@ data class FormEditorUiState(
   val selectedQuestion: EditorQuestion?
     get() = form.find(selectedKey)
 
-  val selectedSection: org.openforis.collectone.app.domain.model.editor.EditorSection?
-    get() = selectedSectionId?.let { form.section(it) }
-
   val selectedIndex: Int
     get() = selectedKey?.let { form.indexOf(it) } ?: -1
 
-  /** Whether the Form itself (rather than a question or section) is selected. */
+  /** Whether the Form itself (rather than a question) is selected. */
   val isFormSelected: Boolean
-    get() = selectedQuestion == null && selectedSection == null
+    get() = selectedQuestion == null
 
-  /** Whether the properties panel shows Form settings rather than a question or section. */
+  /** Whether the properties panel shows Form settings rather than a question. */
   val isFormSettingsSelected: Boolean
-    get() = selectedQuestion == null && selectedSection == null
+    get() = selectedQuestion == null
 
   val flowEdges: List<FlowEdge>
     get() = FormFlowGraph.edges(form)
@@ -184,16 +179,11 @@ data class FormEditorUiState(
   val issues: List<EditorIssue>
     get() = FormEditorValidator.validate(form, datasets) + SaveToValidator.validate(form, datasets)
 
-  /** Issues that aren't about a single question or section, shown in Form properties. */
+  /** Issues that aren't about a single question, shown in Form properties. */
   val formIssues: List<EditorIssue>
-    get() = issues.filter { it.questionKey == null && it.sectionId == null }
+    get() = issues.filter { it.questionKey == null }
 
   fun issuesFor(key: String): List<EditorIssue> = issues.filter { it.questionKey == key }
-
-  /** Issues with section [sectionId]'s own settings (e.g. its display logic). */
-  fun issuesForSection(sectionId: String): List<EditorIssue> = issues.filter {
-    it.sectionId == sectionId
-  }
 
   /** Exported XForms; updates reference the target's features as a CSV attachment. */
   val xformsXml: String
@@ -217,19 +207,14 @@ data class FormEditorUiState(
       )
 
   /**
-   * Instance path (`/data/<name>`, or `/data/<section>/<name>` in a section) of question [key] in
-   * the generated XForms, used to match the compact web cards to editor questions.
+   * Instance path (`/data/<name>`) of question [key] in the generated XForms, used to match the
+   * compact web cards to editor questions.
    */
   fun pathOf(key: String): String? = form.find(key)?.let(form::instancePath)
 
-  /**
-   * Editor question whose generated instance node is [path], if any. Repeat indexes are ignored, so
-   * every entry of a repeated section maps to the same question.
-   */
-  fun keyForPath(path: String): String? {
-    val unindexed = path.replace(REPEAT_INDEX, "")
-    return form.questions.firstOrNull { form.instancePath(it) == unindexed }?.key
-  }
+  /** Editor question whose generated instance node is [path], if any. */
+  fun keyForPath(path: String): String? =
+    form.questions.firstOrNull { form.instancePath(it) == path }?.key
 
   /**
    * Question types that cannot be added to this Form. None in the MVP: only the Google Earth
@@ -239,9 +224,6 @@ data class FormEditorUiState(
     get() = emptySet()
 
   companion object {
-    /** A repeat instance index in a canonical path, e.g. the `[2]` of `/data/trees[2]/height`. */
-    private val REPEAT_INDEX = Regex("""\[\d+]""")
-
     /** Default width of the Form editor's right-hand properties panel, in dp. */
     const val DEFAULT_SIDE_PANEL_WIDTH_DP = 380f
 

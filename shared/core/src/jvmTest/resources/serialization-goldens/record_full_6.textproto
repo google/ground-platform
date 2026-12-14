@@ -33,22 +33,13 @@ data {
   fields {
     key: "fields-value"
     value {
-      node_value {
-        fields {
-          key: "fields-value"
-          value {
-            scalar_value {
-              time_value {
-                hours: 7
-                minutes: 7
-                seconds: 7
-                nanos: 7
-              }
-            }
-          }
+      scalar_value {
+        time_value {
+          hours: 7
+          minutes: 7
+          seconds: 7
+          nanos: 7
         }
-        id: "id-value"
-        sort_order: 7
       }
     }
   }

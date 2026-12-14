@@ -334,7 +334,7 @@ class XFormsDataDrivenRoundTripTest {
           },
         ),
         FormRoundTripCase(
-          name = "4. Field Plot Monitoring Form with Repeat Groups, GeoConfig, Range & Upload",
+          name = "4. Field Plot Monitoring Form with GeoConfig, Range & Upload",
           inputXml =
             """
             <?xml version="1.0" encoding="UTF-8"?>
@@ -350,24 +350,18 @@ class XFormsDataDrivenRoundTripTest {
                       <plot_center/>
                       <canopy_cover/>
                       <plot_photo/>
-                      <plot_count>2</plot_count>
-                      <subplot_group>
-                        <subplot_code/>
-                        <tree_repeat jr:template="">
-                          <species_name/>
-                          <height_m/>
-                        </tree_repeat>
-                      </subplot_group>
+                      <subplot_code/>
+                      <species_name/>
+                      <height_m/>
                     </data>
                   </instance>
                   <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
                   <bind nodeset="/data/plot_center" type="geopoint" required="true()"/>
                   <bind nodeset="/data/canopy_cover" type="decimal"/>
                   <bind nodeset="/data/plot_photo" type="binary"/>
-                  <bind nodeset="/data/plot_count" type="int"/>
-                  <bind nodeset="/data/subplot_group/subplot_code" type="string"/>
-                  <bind nodeset="/data/subplot_group/tree_repeat/species_name" type="string"/>
-                  <bind nodeset="/data/subplot_group/tree_repeat/height_m" type="decimal"/>
+                  <bind nodeset="/data/subplot_code" type="string"/>
+                  <bind nodeset="/data/species_name" type="string"/>
+                  <bind nodeset="/data/height_m" type="decimal"/>
                 </model>
               </h:head>
               <h:body>
@@ -380,23 +374,15 @@ class XFormsDataDrivenRoundTripTest {
                 <upload ref="/data/plot_photo" mediatype="image/*" odk:max-pixels="2048">
                   <label>Hemispherical Canopy Photo</label>
                 </upload>
-                <group ref="/data/subplot_group" appearance="field-list" intent="org.example.BARCODE_SCAN(code=/data/subplot_group/subplot_code)">
-                  <label>Subplot Details</label>
-                  <input ref="/data/subplot_group/subplot_code">
-                    <label>Subplot Barcode</label>
-                  </input>
-                  <group ref="/data/subplot_group/tree_repeat">
-                    <label>Tree Measurements</label>
-                    <repeat nodeset="/data/subplot_group/tree_repeat" jr:count="/data/plot_count" jr:noAddRemove="true()">
-                      <input ref="/data/subplot_group/tree_repeat/species_name">
-                        <label>Species Scientific Name</label>
-                      </input>
-                      <input ref="/data/subplot_group/tree_repeat/height_m">
-                        <label>Tree Height (m)</label>
-                      </input>
-                    </repeat>
-                  </group>
-                </group>
+                <input ref="/data/subplot_code" intent="org.example.BARCODE_SCAN(code=/data/subplot_code)">
+                  <label>Subplot Barcode</label>
+                </input>
+                <input ref="/data/species_name">
+                  <label>Species Scientific Name</label>
+                </input>
+                <input ref="/data/height_m">
+                  <label>Tree Height (m)</label>
+                </input>
               </h:body>
             </h:html>
             """
@@ -415,17 +401,9 @@ class XFormsDataDrivenRoundTripTest {
             val photoBind = form.model?.bindings?.first { it.field_path == "plot_photo" }
             assertEquals(2048, photoBind?.max_pixels)
 
-            val groupComp = form.view?.components?.get(3)?.group
-            assertNotNull(groupComp)
-            assertEquals("field-list", groupComp.appearance)
-            val intent = groupComp.intent
+            val intent = form.view?.components?.get(3)?.control?.intent
             assertNotNull(intent)
             assertEquals("org.example.BARCODE_SCAN", intent.intent_uri)
-
-            val nestedRepeat = groupComp.components.get(1).repeat
-            assertNotNull(nestedRepeat)
-            assertEquals("/data/plot_count", nestedRepeat.count_expression)
-            assertTrue(nestedRepeat.no_add_remove)
           },
         ),
         FormRoundTripCase(
@@ -611,8 +589,7 @@ class XFormsDataDrivenRoundTripTest {
           },
         ),
         RecordRoundTripCase(
-          name =
-            "Record 3: Complex Biodiversity Plot Submission with Nested Repeat Groups & Geospatial",
+          name = "Record 3: Biodiversity Plot Submission with Geospatial",
           formXml = FORM_ROUND_TRIP_CASES[3].inputXml,
           submissionXml =
             """
@@ -628,18 +605,9 @@ class XFormsDataDrivenRoundTripTest {
               <plot_center>-3.4653 -62.2159 85.5 2.4</plot_center>
               <canopy_cover>75.5</canopy_cover>
               <plot_photo>canopy_001.jpg</plot_photo>
-              <plot_count>2</plot_count>
-              <subplot_group>
-                <subplot_code>SUB-NW-01</subplot_code>
-                <tree_repeat>
-                  <species_name>Swietenia macrophylla</species_name>
-                  <height_m>34.5</height_m>
-                </tree_repeat>
-                <tree_repeat>
-                  <species_name>Ceiba pentandra</species_name>
-                  <height_m>48.0</height_m>
-                </tree_repeat>
-              </subplot_group>
+              <subplot_code>SUB-NW-01</subplot_code>
+              <species_name>Swietenia macrophylla</species_name>
+              <height_m>48.0</height_m>
             </data>
             """
               .trimIndent(),
@@ -651,23 +619,15 @@ class XFormsDataDrivenRoundTripTest {
             assertEquals(-3.4653, plotCenter.latitude)
             assertEquals(-62.2159, plotCenter.longitude)
 
-            val subplot = rootData.fields["subplot_group"]?.node_value
-            assertNotNull(subplot)
-            assertEquals("SUB-NW-01", subplot.fields["subplot_code"]?.scalar_value?.string_value)
-
-            val trees = subplot.fields["tree_repeat"]?.repeat_value?.nodes
-            assertNotNull(trees)
-            assertEquals(2, trees.size)
+            assertEquals(
+              "SUB-NW-01",
+              rootData.fields["subplot_code"]?.scalar_value?.string_value,
+            )
             assertEquals(
               "Swietenia macrophylla",
-              trees[0].fields["species_name"]?.scalar_value?.string_value,
+              rootData.fields["species_name"]?.scalar_value?.string_value,
             )
-            assertEquals(34.5, trees[0].fields["height_m"]?.scalar_value?.double_value)
-            assertEquals(
-              "Ceiba pentandra",
-              trees[1].fields["species_name"]?.scalar_value?.string_value,
-            )
-            assertEquals(48.0, trees[1].fields["height_m"]?.scalar_value?.double_value)
+            assertEquals(48.0, rootData.fields["height_m"]?.scalar_value?.double_value)
           },
         ),
         RecordRoundTripCase(

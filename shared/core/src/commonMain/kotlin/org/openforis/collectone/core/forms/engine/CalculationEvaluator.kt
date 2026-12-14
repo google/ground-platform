@@ -40,51 +40,42 @@ internal class CalculationEvaluator(private val pass: EvaluationPass) {
     var currentMeta = metadata
 
     for (compiledBinding in compiled.topologicalBindings) {
-      val calcExpr = compiledBinding.calculateExpr ?: continue
       val relPath = compiledBinding.relativePath
+      val canonicalPath = pass.canonicalPath(relPath)
+      val calcExpr =
+        compiledBinding.calculateExpr?.takeUnless { relevancyMap[canonicalPath] == false }
+          ?: continue
       val targetType = compiled.resolveDataType(relPath)
 
-      val concretePaths =
-        expandConcretePathsForRelativePath(
+      val tempRecord = baseRecord.copy(metadata = currentMeta, data_ = currentPruned)
+      val baseEvalCtx = pass.evaluationContext(tempRecord)
+      val nodeCtx = positionContextAtPath(baseEvalCtx, canonicalPath)
+      val calculatedFv = calcExpr.evaluateFieldValue(nodeCtx, targetType)
+      val existingFv =
+        RecordMutator.getFieldValue(
           rootNode = currentRaw,
-          rootName = compiled.rootName,
-          relativePath = relPath,
+          metadata = currentMeta,
+          rootAliases = compiled.rootAliases,
+          canonicalPath = canonicalPath,
         )
 
-      for (canonicalPath in concretePaths) {
-        val isRelevant = relevancyMap[canonicalPath] ?: true
-        if (!isRelevant) continue
-
-        val tempRecord = baseRecord.copy(metadata = currentMeta, data_ = currentPruned)
-        val baseEvalCtx = pass.evaluationContext(tempRecord)
-        val nodeCtx = positionContextAtPath(baseEvalCtx, canonicalPath)
-        val calculatedFv = calcExpr.evaluateFieldValue(nodeCtx, targetType)
-        val existingFv =
-          RecordMutator.getFieldValue(
+      if (calculatedFv != existingFv) {
+        val (nextRaw, nextMeta) =
+          RecordMutator.setFieldValue(
             rootNode = currentRaw,
             metadata = currentMeta,
             rootAliases = compiled.rootAliases,
             canonicalPath = canonicalPath,
+            newValue = calculatedFv,
           )
-
-        if (calculatedFv != existingFv) {
-          val (nextRaw, nextMeta) =
-            RecordMutator.setFieldValue(
-              rootNode = currentRaw,
-              metadata = currentMeta,
-              rootAliases = compiled.rootAliases,
-              canonicalPath = canonicalPath,
-              newValue = calculatedFv,
-            )
-          currentRaw = nextRaw
-          if (nextMeta != null) currentMeta = nextMeta
-          currentPruned =
-            RecordMutator.pruneNonRelevantNodes(
-              node = currentRaw,
-              currentPathPrefix = "/${compiled.rootName}",
-              relevancyMap = relevancyMap,
-            )
-        }
+        currentRaw = nextRaw
+        if (nextMeta != null) currentMeta = nextMeta
+        currentPruned =
+          RecordMutator.pruneNonRelevantNodes(
+            node = currentRaw,
+            currentPathPrefix = "/${compiled.rootName}",
+            relevancyMap = relevancyMap,
+          )
       }
     }
 

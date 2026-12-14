@@ -21,11 +21,9 @@
     }
   },
   "data": {
-    "fields-value": [
-      {
-        "base64": "YmluYXJ5X3ZhbHVlLWJ5dGVz"
-      }
-    ]
+    "fields-value": {
+      "base64": "YmluYXJ5X3ZhbHVlLWJ5dGVz"
+    }
   },
   "audit_log": {
     "events": [

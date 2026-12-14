@@ -25,7 +25,7 @@ import org.openforis.collectone.core.forms.engine.FormEnvironment
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaAttachmentRejectedException
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.ValidationError
@@ -152,7 +152,7 @@ class FormRunnerViewModel(
   val totalSteps: Int
     get() = steps.size
 
-  /** Total number of question/group steps (excluding the final Review & Submit screen). */
+  /** Total number of question steps (excluding the final Review & Submit screen). */
   val totalQuestionSteps: Int
     get() = (steps.size - 1).coerceAtLeast(0)
 
@@ -165,8 +165,6 @@ class FormRunnerViewModel(
     get() =
       when (val step = currentStep) {
         is FormWizardStep.QuestionStep -> errorsForControl(step.control)
-        is FormWizardStep.FieldListGroupStep -> step.controls.flatMap { errorsForControl(it) }
-        is FormWizardStep.RepeatHubStep -> emptyList()
         is FormWizardStep.SummaryStep -> formState.validationErrors
       }
 
@@ -239,18 +237,10 @@ class FormRunnerViewModel(
 
   /**
    * Jumps to the step containing the control with [canonicalPath]. A step holding exactly that path
-   * wins (so a question in a repeat opens in its own entry); otherwise the first step matching it
-   * loosely does (see [FormQuestionLookup.matchesPath]).
+   * wins; otherwise the first step matching it loosely does (see [FormQuestionLookup.matchesPath]).
    */
   fun jumpToField(canonicalPath: String) {
-    val exact = steps.indexOfFirst { step ->
-      when (step) {
-        is FormWizardStep.QuestionStep -> step.control.canonicalPath == canonicalPath
-        is FormWizardStep.FieldListGroupStep ->
-          step.controls.any { it.canonicalPath == canonicalPath }
-        else -> false
-      }
-    }
+    val exact = steps.indexOfFirst { it.stepKey == canonicalPath }
     val idx =
       if (exact >= 0) exact
       else steps.indexOfFirst { step -> FormQuestionLookup.stepContainsField(step, canonicalPath) }
@@ -289,7 +279,7 @@ class FormRunnerViewModel(
    * Evaluates cascading filter metadata for [control] if it declares
    * [ControlDef.parent_question_key]. Returns `null` if the control is not cascading.
    */
-  fun parentQuestionInfoFor(control: ComponentState.ControlState): ParentQuestionInfo? {
+  fun parentQuestionInfoFor(control: ControlState): ParentQuestionInfo? {
     val parentRef = control.controlDef.parent_question_key.trim()
     if (parentRef.isBlank()) return null
 
@@ -308,7 +298,7 @@ class FormRunnerViewModel(
   }
 
   // ---------------------------------------------------------------------------
-  // Field & Repeat Mutation Actions
+  // Field Mutation Actions
   // ---------------------------------------------------------------------------
 
   /**
@@ -498,115 +488,11 @@ class FormRunnerViewModel(
     get() = session.referencedAttachments()
 
   /**
-   * Appends a new repeat instance to [repeatPath] and navigates directly to the first question of
-   * the newly created repeat instance.
-   */
-  fun addRepeatInstanceAndOpen(repeatPath: String) {
-    beginEdit()
-    val updatedState = session.addRepeatInstance(repeatPath)
-    val repeatGroup = findRepeatGroup(updatedState.rootComponents, repeatPath)
-    val newInstancePath = repeatGroup?.instances?.lastOrNull()?.canonicalPath
-    if (newInstancePath != null) {
-      val targetIdx = steps.indexOfFirst { it.isWithinRepeatInstance(newInstancePath) }
-      if (targetIdx >= 0) {
-        mutableUiState.update { it.copy(currentStepIndex = targetIdx) }
-      }
-    }
-  }
-
-  /** Removes the 1-based [repeatIndex] instance from [repeatPath]. */
-  fun removeRepeatInstance(repeatPath: String, repeatIndex: Int) {
-    beginEdit()
-    session.removeRepeatInstance(repeatPath, repeatIndex)
-    // Later instances shift down to the removed index, so per-path map history would now belong to
-    // a different entry.
-    geoEditStates.keys.removeAll { it.startsWith("$repeatPath[") }
-  }
-
-  /**
    * Map editing state (pan, zoom, walking, undo / redo) of the geo question at [path]. The same
    * instance is returned for the whole session, so it survives recomposition and navigating away
    * from the question and back.
    */
   fun geoEditState(path: String): GeoEditState = geoEditStates.getOrPut(path) { GeoEditState() }
-
-  /** Jumps to the first step of the repeat entry at [instancePath], if it has any. */
-  fun openRepeatInstance(instancePath: String) {
-    val targetIdx = steps.indexOfFirst { it.isWithinRepeatInstance(instancePath) }
-    if (targetIdx >= 0) {
-      jumpToStep(targetIdx)
-    }
-  }
-
-  /**
-   * Instance path of the previous relevant entry in [repeatContext]'s repeat group, or `null` at
-   * the first entry.
-   */
-  internal fun previousRepeatInstancePath(repeatContext: RepeatStepContext): String? {
-    val siblings = siblingRepeatInstancePaths(repeatContext.repeatGroupPath)
-    val pos = siblings.indexOf(repeatContext.instancePath)
-    return if (pos > 0) siblings[pos - 1] else null
-  }
-
-  /**
-   * Instance path of the next relevant entry in [repeatContext]'s repeat group, or `null` at the
-   * last entry.
-   */
-  internal fun nextRepeatInstancePath(repeatContext: RepeatStepContext): String? {
-    val siblings = siblingRepeatInstancePaths(repeatContext.repeatGroupPath)
-    val pos = siblings.indexOf(repeatContext.instancePath)
-    return if (pos >= 0 && pos < siblings.lastIndex) siblings[pos + 1] else null
-  }
-
-  /**
-   * Jumps from [fromInstancePath] to sibling entry [toInstancePath], landing on the corresponding
-   * question step when it is relevant in [toInstancePath] and falling back to [toInstancePath]'s
-   * first step otherwise.
-   */
-  internal fun openSiblingRepeatInstance(fromInstancePath: String, toInstancePath: String) {
-    val activeKey = currentStep.stepKey
-    val matchingKey =
-      when {
-        activeKey.startsWith("$fromInstancePath/") ->
-          toInstancePath + activeKey.removePrefix(fromInstancePath)
-        activeKey.startsWith("group:$fromInstancePath/") ->
-          "group:$toInstancePath" + activeKey.removePrefix("group:$fromInstancePath")
-        activeKey.startsWith("repeat-hub:$fromInstancePath/") ->
-          "repeat-hub:$toInstancePath" + activeKey.removePrefix("repeat-hub:$fromInstancePath")
-        else -> null
-      }
-    val matchingIdx = matchingKey?.let { key -> steps.indexOfFirst { it.stepKey == key } } ?: -1
-    if (matchingIdx >= 0) {
-      jumpToStep(matchingIdx)
-    } else {
-      openRepeatInstance(toInstancePath)
-    }
-  }
-
-  private fun siblingRepeatInstancePaths(repeatGroupPath: String): List<String> =
-    steps
-      .mapNotNull { step ->
-        val instancePath = step.repeatContext?.instancePath ?: return@mapNotNull null
-        repeatInstancePrefixes(instancePath).firstOrNull {
-          it.substringBeforeLast('[') == repeatGroupPath
-        }
-      }
-      .distinct()
-
-  private fun FormWizardStep.isWithinRepeatInstance(instancePath: String): Boolean {
-    val path = repeatContext?.instancePath ?: return false
-    return path == instancePath || path.startsWith("$instancePath/")
-  }
-
-  /** Navigates directly to the [FormWizardStep.RepeatHubStep] for repeat group [repeatPath]. */
-  fun openRepeatHub(repeatPath: String) {
-    val targetIdx = steps.indexOfFirst {
-      it is FormWizardStep.RepeatHubStep && it.repeatGroup.canonicalPath == repeatPath
-    }
-    if (targetIdx >= 0) {
-      jumpToStep(targetIdx)
-    }
-  }
 
   /**
    * Switches the form's language (an XForms `itext` translation); labels, hints, and choice labels
@@ -634,30 +520,19 @@ class FormRunnerViewModel(
     return result
   }
 
-  private fun errorsForControl(control: ComponentState.ControlState): List<ValidationError> =
+  private fun errorsForControl(control: ControlState): List<ValidationError> =
     when (val status = control.fieldState.validationStatus) {
       is ValidationStatus.Valid -> emptyList()
       is ValidationStatus.Invalid -> status.errors
     }
 
-  private fun findRepeatGroup(
-    components: List<ComponentState>,
-    targetPath: String,
-  ): ComponentState.RepeatGroupState? = components.firstNotNullOfOrNull { component ->
-    when (component) {
-      is ComponentState.RepeatGroupState ->
-        component.takeIf { it.canonicalPath == targetPath }
-          ?: component.instances.firstNotNullOfOrNull { findRepeatGroup(it.children, targetPath) }
-      is ComponentState.GroupState -> findRepeatGroup(component.children, targetPath)
-      is ComponentState.ControlState -> null
-    }
-  }
-
   companion object {
     /**
-     * Flattens the hierarchical [FormState.rootComponents] tree into an ordered list of relevant
-     * mobile wizard screens; see [FormWizardSteps.buildSteps].
+     * The ordered wizard screens of [state]: one per relevant question (non-relevant ones produce
+     * no screen), always ending with the [FormWizardStep.SummaryStep].
      */
-    fun buildSteps(state: FormState): List<FormWizardStep> = FormWizardSteps.buildSteps(state)
+    fun buildSteps(state: FormState): List<FormWizardStep> =
+      state.controls.filter { it.isRelevant }.map { FormWizardStep.QuestionStep(it) } +
+        FormWizardStep.SummaryStep()
   }
 }

@@ -22,9 +22,8 @@
   <string name="forms_submit">ສົ່ງ</string>
   <!-- Button that skips an optional question without answering it. -->
   <string name="forms_skip">ຂ້າມ</string>
-  <!-- Button / badge that opens an answer or repeat entry for editing. -->
+  <!-- Button / badge that opens an answer for editing. -->
   <string name="forms_edit">ແກ້ໄຂ</string>
-  <string name="forms_delete">ລຶບ</string>
   <!-- Button that clears the current answer. -->
   <string name="forms_clear">ລ້າງ</string>
   <string name="forms_undo">ຍ້ອນກັບ</string>
@@ -79,7 +78,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">ກະລຸນາບັນທຶກຕຳແໜ່ງ ຫຼື ປັກໝຸດກ່ອນດຳເນີນການຕໍ່.</string>
-  <string name="forms_blocker_required">ກະລຸນາແກ້ໄຂຂໍ້ຜິດພາດການກວດສອບຂ້າງເທິງເພື່ອສືບຕໍ່.</string>
 
   <!-- Question label with a required marker. %1$s = question label. -->
   <string name="forms_required_label">%1$s *</string>
@@ -101,8 +99,6 @@
   <string name="forms_expand_question">ຂະຫຍາຍຄຳຖາມ</string>
   <!-- Generic stand-in for a question that has no label. -->
   <string name="forms_this_question">ຄຳຖາມນີ້</string>
-  <!-- Title of a group of questions shown on one screen when the group has no label. -->
-  <string name="forms_untitled_question_group">ກຸ່ມຄຳຖາມ</string>
   <!-- Shown when a photo or file can't answer the question and no reason is given. -->
   <string name="forms_attachment_rejected">ໄຟລ໌ແນບຖືກປະຕິເສດ</string>
   <!-- %1$d = number of questions with validation errors. -->
@@ -110,42 +106,8 @@
     <item quantity="other">ມີ %1$d ຄຳຖາມທີ່ຕ້ອງກວດເບິ່ງກ່ອນສົ່ງ.</item>
   </plurals>
 
-  <!-- Number of entries of a repeated section. %1$d = number of entries. -->
-  <plurals name="forms_repeat_section_entries">
-    <item quantity="other">%1$d ລາຍການ</item>
-  </plurals>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_entries_hint">ເພີ່ມລາຍການ '%1$s' ໜຶ່ງລາຍການ ຫຼື ຫຼາຍກວ່ານັ້ນຂ້າງລຸ່ມ.</string>
-  <string name="forms_repeat_no_entries">ຍັງບໍ່ມີລາຍການທີ່ເຮັດຊ້ຳ.</string>
-  <!-- Preview of a repeat entry that has no answers yet. -->
-  <string name="forms_repeat_tap_to_fill">ແຕະເພື່ອປ້ອນລາຍລະອຽດ</string>
-  <!-- %1$s = repeated section label. -->
-  <string name="forms_repeat_add_entry">ເພີ່ມລາຍການ %1$s</string>
-  <!-- Delete action of one repeat entry. %1$s = entry title. -->
-  <string name="forms_repeat_delete_entry">ລຶບ %1$s</string>
-  <!-- Ordinal number badge of a repeat entry or ranked item. %1$d = number. -->
+  <!-- Ordinal number badge of a ranked item. %1$d = number. -->
   <string name="forms_number_badge">#%1$d</string>
-  <!-- %1$d = current entry number, %2$d = number of entries. -->
-  <string name="forms_repeat_entry_position">ລາຍການ #%1$d ຈາກ %2$d</string>
-  <!-- Button that opens the list of all entries of a repeated section. -->
-  <string name="forms_all_entries">ລາຍການທັງໝົດ</string>
-  <!-- Buttons that jump to the previous or next entry of a repeated section. -->
-  <string name="forms_repeat_previous_entry">ລາຍການກ່ອນໜ້າ</string>
-  <string name="forms_repeat_next_entry">ລາຍການຖັດໄປ</string>
-  <!-- Badge with the number of entries a repeated section requires. %1$d = number of entries. -->
-  <string name="forms_repeat_required_count">ຈຳເປັນ %1$d</string>
-  <!-- %1$s = repeated section label. Shown once a section has entries. -->
-  <string name="forms_repeat_add_another">ເພີ່ມລາຍການ %1$s ອີກ</string>
-  <!-- Title of the dialog confirming an entry deletion. %1$s = entry title. -->
-  <string name="forms_repeat_delete_title">ລຶບ %1$s ບໍ?</string>
-  <!-- Body of the dialog confirming an entry deletion. %1$d = answers in the entry. -->
-  <plurals name="forms_repeat_delete_message">
-    <item quantity="other">ຄຳຕອບ %1$d ລາຍການຂອງມັນຈະຖືກລຶບນຳ. ບໍ່ສາມາດຍົກເລີກໄດ້.</item>
-  </plurals>
-  <!-- Status of a repeat entry. -->
-  <string name="forms_repeat_status_not_started">ຍັງບໍ່ໄດ້ເລີ່ມ</string>
-  <string name="forms_repeat_status_in_progress">ກຳລັງດຳເນີນການ</string>
-  <string name="forms_repeat_status_complete">ສຳເລັດ</string>
 
   <!-- Review step -->
   <string name="forms_review_answers">ກວດສອບຄຳຕອບ</string>
@@ -175,10 +137,6 @@
   <plurals name="forms_polygon_vertex_count">
     <item quantity="other">%1$d ຈຸດຍອດຂອງຮູບຫຼາຍແຫຼ່ຽມ</item>
   </plurals>
-  <!-- Repeat entry previews of location, line, and polygon answers. -->
-  <string name="forms_preview_location_recorded">ບັນທຶກຕຳແໜ່ງແລ້ວ</string>
-  <string name="forms_preview_trace_recorded">ບັນທຶກເສັ້ນທາງແລ້ວ</string>
-  <string name="forms_preview_shape_recorded">ບັນທຶກຮູບຮ່າງແລ້ວ</string>
 
   <!-- Text, number, date, and time inputs -->
   <string name="forms_text_placeholder">ປ້ອນຄຳຕອບ...</string>

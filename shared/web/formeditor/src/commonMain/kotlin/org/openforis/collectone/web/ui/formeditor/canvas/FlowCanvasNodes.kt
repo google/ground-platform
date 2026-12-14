@@ -81,8 +81,6 @@ internal fun AddQuestionAffordance(
   atIndex: Int,
   onAdd: (EditorQuestionType, Int?) -> Unit,
   alwaysVisible: Boolean = false,
-  onAddSection: ((Int?) -> Unit)? = null,
-  onAddRepeatedSection: ((Int?) -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
@@ -132,8 +130,6 @@ internal fun AddQuestionAffordance(
       onDismiss = { menuExpanded = false },
       onAdd = onAdd,
       atIndex = atIndex,
-      onAddSection = onAddSection,
-      onAddRepeatedSection = onAddRepeatedSection,
     )
   }
 }
@@ -231,8 +227,8 @@ internal fun TerminalNode(
 }
 
 /**
- * Dashed "ghost" screen card at the end of the flow (before Review & submit) or inside a section
- * container that lets authors append a new question screen directly on the canvas.
+ * Dashed "ghost" screen card at the end of the flow (before Review & submit) that lets authors
+ * append a new question screen directly on the canvas.
  */
 @Composable
 internal fun GhostQuestionCard(
@@ -242,8 +238,6 @@ internal fun GhostQuestionCard(
   title: String = stringResource(Res.string.formeditor_add_a_question),
   subtitle: String = stringResource(Res.string.formeditor_ghost_card_subtitle),
   contentDescription: String = stringResource(Res.string.formeditor_add_question_at_end_of_flow),
-  onAddSection: ((Int?) -> Unit)? = null,
-  onAddRepeatedSection: ((Int?) -> Unit)? = null,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   val isHovered by interactionSource.collectIsHoveredAsState()
@@ -296,8 +290,6 @@ internal fun GhostQuestionCard(
       onDismiss = { menuExpanded = false },
       onAdd = onAdd,
       atIndex = atIndex,
-      onAddSection = onAddSection,
-      onAddRepeatedSection = onAddRepeatedSection,
     )
   }
 }

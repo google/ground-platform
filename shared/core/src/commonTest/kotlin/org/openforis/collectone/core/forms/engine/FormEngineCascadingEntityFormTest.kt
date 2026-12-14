@@ -19,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.buildRecordNode
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
@@ -156,8 +156,7 @@ class FormEngineCascadingEntityFormTest {
     assertEquals("dar", properties["municipality"]?.string_value)
   }
 
-  private fun FormState.singleControl(): ComponentState.ControlState =
-    rootComponents.filterIsInstance<ComponentState.ControlState>().single()
+  private fun FormState.singleControl(): ControlState = controls.single()
 
   private val cityTreeEntityForm: FormDef =
     FormDef(

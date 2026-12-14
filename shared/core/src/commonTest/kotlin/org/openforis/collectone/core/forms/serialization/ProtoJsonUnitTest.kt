@@ -101,11 +101,7 @@ class ProtoJsonUnitTest {
           GeoPoint(latitude = 0.0, longitude = 0.0),
         )
         multiSelect("tags", "ancient", "flowering")
-        group("soil") { string("ph_category", "neutral") }
-        repeat("branches") {
-          item { double("length_m", 5.2) }
-          item { double("length_m", 6.1) }
-        }
+        node("soil") { string("ph_category", "neutral") }
       }
 
     val json = ProtoJsonSerializer.serializeRecordInstance(record)

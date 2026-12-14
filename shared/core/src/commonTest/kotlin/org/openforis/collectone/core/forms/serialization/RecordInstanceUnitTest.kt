@@ -31,7 +31,6 @@ import org.openforis.collectone.proto.forms.GeoTrace
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.RecordSchema
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
@@ -128,7 +127,7 @@ class RecordInstanceUnitTest {
       .trimIndent()
 
   @Test
-  fun testGeospatialAndRepeatGroupsRoundTripWithSchema() {
+  fun testGeospatialAndNestedNodeRoundTripWithSchema() {
     val xml =
       XFormsXmlSerializer.serialize(forestInventoryRecord, rootElementName = "forest_inventory")
 
@@ -146,15 +145,10 @@ class RecordInstanceUnitTest {
           FieldDefinition(name = "plot_location", type = DataType.TYPE_GEOPOINT),
           FieldDefinition(name = "transect_path", type = DataType.TYPE_GEOTRACE),
           FieldDefinition(name = "boundary_polygon", type = DataType.TYPE_GEOSHAPE),
-          FieldDefinition(
-            name = "equipment_used",
-            type = DataType.TYPE_SELECT_MULTIPLE,
-            is_repeated = true,
-          ),
+          FieldDefinition(name = "equipment_used", type = DataType.TYPE_SELECT_MULTIPLE),
           FieldDefinition(
             name = "tree_measurement",
             type = DataType.TYPE_MESSAGE,
-            is_repeated = true,
             fields =
               listOf(
                 FieldDefinition(name = "species", type = DataType.TYPE_STRING),
@@ -264,32 +258,15 @@ class RecordInstanceUnitTest {
                 ),
               "tree_measurement" to
                 FieldValue(
-                  repeat_value =
-                    RecordNodeList(
-                      nodes =
-                        listOf(
-                          RecordNode(
-                            fields =
-                              mapOf(
-                                "species" to
-                                  FieldValue(
-                                    scalar_value = TypedValue(string_value = "Bertholletia excelsa")
-                                  ),
-                                "dbh_cm" to
-                                  FieldValue(scalar_value = TypedValue(double_value = 112.4)),
-                              )
-                          ),
-                          RecordNode(
-                            fields =
-                              mapOf(
-                                "species" to
-                                  FieldValue(
-                                    scalar_value = TypedValue(string_value = "Hevea brasiliensis")
-                                  ),
-                                "dbh_cm" to
-                                  FieldValue(scalar_value = TypedValue(double_value = 48.2)),
-                              )
-                          ),
+                  node_value =
+                    RecordNode(
+                      fields =
+                        mapOf(
+                          "species" to
+                            FieldValue(
+                              scalar_value = TypedValue(string_value = "Bertholletia excelsa")
+                            ),
+                          "dbh_cm" to FieldValue(scalar_value = TypedValue(double_value = 112.4)),
                         )
                     )
                 ),

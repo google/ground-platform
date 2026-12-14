@@ -51,11 +51,11 @@ object AllQuestionTypesShowcaseData {
         id = FORM_ALL_QUESTIONS_ID,
         title = "All Question Types (Skippable)",
         description =
-          "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, group, repeat, cascading select) with no required fields and no GPS accuracy or distance blocks.",
+          "Every supported question type (text, multiline, note, int, decimal, range, boolean, date, time, dateTime, select1, dropdown, likert, multi-select, rank, geopoint, geotrace, geoshape, photo, trigger, calculate, cascading select) with no required fields and no GPS accuracy or distance blocks.",
         version = "2026120901",
         targetDatasetId = "",
         targetDatasetName = "",
-        questionCount = 26,
+        questionCount = 22,
         ctaLabel = "Test All Question Types",
         requiresEntity = false,
         hasEntitySelectQuestion = false,
@@ -123,19 +123,9 @@ object AllQuestionTypesShowcaseData {
               <photo_upload/>
               <ack_trigger/>
               <calculated_summary/>
-              <field_list_group>
-                <group_choice/>
-                <group_notes/>
-              </field_list_group>
-              <repeat_items jr:template="">
-                <item_label/>
-                <item_value/>
-              </repeat_items>
-              <cascading_taxonomy>
-                <taxon_genus/>
-                <taxon_genus_other/>
-                <taxon_species/>
-              </cascading_taxonomy>
+              <taxon_genus/>
+              <taxon_genus_other/>
+              <taxon_species/>
               <orx:meta>
                 <orx:instanceID/>
               </orx:meta>
@@ -274,13 +264,9 @@ object AllQuestionTypesShowcaseData {
                 type="string"
                 readonly="true()"
                 calculate="concat('Text: ', /data/short_text, ' | Count: ', /data/integer_count, ' | Slider: ', /data/range_slider, '%')"/>
-          <bind nodeset="/data/field_list_group/group_choice" type="select1"/>
-          <bind nodeset="/data/field_list_group/group_notes" type="string"/>
-          <bind nodeset="/data/repeat_items/item_label" type="string"/>
-          <bind nodeset="/data/repeat_items/item_value" type="decimal"/>
-          <bind nodeset="/data/cascading_taxonomy/taxon_genus" type="select"/>
-          <bind nodeset="/data/cascading_taxonomy/taxon_genus_other" type="string" relevant="selected(/data/cascading_taxonomy/taxon_genus, 'other')"/>
-          <bind nodeset="/data/cascading_taxonomy/taxon_species" type="select" relevant="string-length(/data/cascading_taxonomy/taxon_genus) &gt; 0"/>
+          <bind nodeset="/data/taxon_genus" type="select"/>
+          <bind nodeset="/data/taxon_genus_other" type="string" relevant="selected(/data/taxon_genus, 'other')"/>
+          <bind nodeset="/data/taxon_species" type="select" relevant="string-length(/data/taxon_genus) &gt; 0"/>
         </model>
       </h:head>
       <h:body>
@@ -408,60 +394,25 @@ object AllQuestionTypesShowcaseData {
           <label>Calculated Summary (Read-Only Calculate)</label>
           <hint>Automatically updates from Short Text, Whole Number, and Slider (`calculate`).</hint>
         </input>
-        <group ref="/data/field_list_group" appearance="field-list">
-          <label>Grouped Fields (Field-List Group)</label>
-          <select1 ref="/data/field_list_group/group_choice">
-            <label>Moisture Regime</label>
-            <item>
-              <label>Dry</label>
-              <value>dry</value>
-            </item>
-            <item>
-              <label>Moist</label>
-              <value>moist</value>
-            </item>
-            <item>
-              <label>Saturated</label>
-              <value>saturated</value>
-            </item>
-          </select1>
-          <input ref="/data/field_list_group/group_notes" appearance="multiline">
-            <label>Group Notes</label>
-          </input>
-        </group>
-        <group ref="/data/repeat_items">
-          <label>Repeating Measurements (Repeat Group)</label>
-          <repeat nodeset="/data/repeat_items">
-            <input ref="/data/repeat_items/item_label">
-              <label>Item Tag</label>
-            </input>
-            <input ref="/data/repeat_items/item_value">
-              <label>Measured Value</label>
-            </input>
-          </repeat>
-        </group>
-        <group ref="/data/cascading_taxonomy" appearance="field-list">
-          <label>Cascading Multi-Select with Other</label>
-          <select ref="/data/cascading_taxonomy/taxon_genus">
-            <label>Genus</label>
-            <hint>Select one or more genera, or Other to type a custom name.</hint>
-            <itemset nodeset="instance('taxon_genus')/root/item">
-              <value ref="name"/>
-              <label ref="label"/>
-            </itemset>
-          </select>
-          <input ref="/data/cascading_taxonomy/taxon_genus_other">
-            <label>Other Genus</label>
-          </input>
-          <select ref="/data/cascading_taxonomy/taxon_species">
-            <label>Species</label>
-            <hint>Filtered by the selected genus.</hint>
-            <itemset nodeset="instance('taxon_species')/root/item[string-length(parent_value) = 0 or selected(/data/cascading_taxonomy/taxon_genus, parent_value)]">
-              <value ref="name"/>
-              <label ref="label"/>
-            </itemset>
-          </select>
-        </group>
+        <select ref="/data/taxon_genus">
+          <label>Genus</label>
+          <hint>Select one or more genera, or Other to type a custom name.</hint>
+          <itemset nodeset="instance('taxon_genus')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select>
+        <input ref="/data/taxon_genus_other">
+          <label>Other Genus</label>
+        </input>
+        <select ref="/data/taxon_species">
+          <label>Species</label>
+          <hint>Filtered by the selected genus.</hint>
+          <itemset nodeset="instance('taxon_species')/root/item[string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)]">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select>
       </h:body>
     </h:html>
     """

@@ -21,7 +21,6 @@ import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.LanguageTranslation
 import org.openforis.collectone.proto.forms.LocalizedString
@@ -111,13 +110,7 @@ class SurveyMutationsTest {
                   components =
                     listOf(
                       control("species", "Species", choice("oak", "Oak"), choice("pine", "Pine")),
-                      ViewComponent(
-                        group =
-                          GroupDef(
-                            field_ref = "site",
-                            components = listOf(control("slope", "Slope")),
-                          )
-                      ),
+                      control("slope", "Slope"),
                     )
                 ),
             )
@@ -140,13 +133,7 @@ class SurveyMutationsTest {
                             choices = listOf(choice("pine", "Scots pine"), choice("fir", "Fir")),
                           )
                       ),
-                      ViewComponent(
-                        group =
-                          GroupDef(
-                            field_ref = "site",
-                            components = listOf(control("aspect", "Aspect")),
-                          )
-                      ),
+                      control("aspect", "Aspect"),
                     )
                 ),
             )
@@ -165,8 +152,8 @@ class SurveyMutationsTest {
       species.choices.map { it.value_ to it.label?.text },
     )
     assertEquals(
-      listOf("slope", "aspect"),
-      form.view.components[1].group!!.components.map { it.control?.field_ref },
+      listOf("species", "slope", "aspect"),
+      form.view.components.map { it.control?.field_ref },
     )
   }
 

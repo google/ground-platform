@@ -21,11 +21,7 @@
     }
   },
   "data": {
-    "fields-value": [
-      {
-        "fields-value": 2.25
-      }
-    ]
+    "fields-value": 2.25
   },
   "audit_log": {
     "events": [

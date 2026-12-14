@@ -19,15 +19,14 @@ import org.openforis.collectone.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 
-// The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
-// and sections) as functions of the Form, so FormEditorViewModel only decides what to select and
+// The Form editor's structural edits (inserting, copying, moving, retyping, and removing
+// questions) as functions of the Form, so FormEditorViewModel only decides what to select and
 // records the result for undo. They're pure apart from the key counter they're given.
 
 /**
  * This Form with choice value [oldValue] of question [key] renamed to [newValue] wherever it is
- * referred to: the display logic of questions and sections that compare against it, the parent
- * values of the choices of questions cascading from [key], and the status rules that test [key]
- * against it.
+ * referred to: the display logic of questions that compare against it, the parent values of the
+ * choices of questions cascading from [key], and the status rules that test [key] against it.
  */
 fun EditorForm.withChoiceValueRenamed(
   key: String,
@@ -57,7 +56,6 @@ fun EditorForm.withChoiceValueRenamed(
           renamed
         }
       },
-    sections = sections.map { it.copy(relevance = it.relevance.renamed()) },
     saveTo = saveTo.withStatusValueRenamed(key, oldValue, newValue),
   )
 }

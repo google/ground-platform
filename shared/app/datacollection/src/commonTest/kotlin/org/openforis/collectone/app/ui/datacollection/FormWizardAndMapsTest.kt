@@ -56,38 +56,23 @@ class FormWizardAndMapsTest {
               <target_entity/>
               <sample_plot_entity/>
               <location/>
-              <details>
-                <observer/>
-                <unlabeled/>
-              </details>
-              <trees>
-                <species/>
-              </trees>
+              <observer/>
+              <unlabeled/>
             </data>
           </instance>
           <bind nodeset="/data/target_entity" type="string"/>
           <bind nodeset="/data/sample_plot_entity" type="string"/>
           <bind nodeset="/data/location" type="geopoint"/>
-          <bind nodeset="/data/details/observer" type="string"/>
-          <bind nodeset="/data/details/unlabeled" type="int"/>
-          <bind nodeset="/data/trees/species" type="string"/>
+          <bind nodeset="/data/observer" type="string"/>
+          <bind nodeset="/data/unlabeled" type="int"/>
         </model>
       </h:head>
       <h:body>
         <input ref="/data/target_entity" appearance="map-select"><label>Target Parcel</label></input>
         <input ref="/data/sample_plot_entity"><label>Sample Plot</label></input>
         <input ref="/data/location"><label>Location</label></input>
-        <group ref="/data/details" appearance="field-list">
-          <label>Details</label>
-          <input ref="/data/details/observer"><label>Observer</label></input>
-          <input ref="/data/details/unlabeled"/>
-        </group>
-        <group ref="/data/trees">
-          <label>Trees</label>
-          <repeat nodeset="/data/trees">
-            <input ref="/data/trees/species"><label>Species</label></input>
-          </repeat>
-        </group>
+        <input ref="/data/observer"><label>Observer</label></input>
+        <input ref="/data/unlabeled"/>
       </h:body>
     </h:html>
     """
@@ -170,8 +155,8 @@ class FormWizardAndMapsTest {
     val geoStep = steps.first { isGeometryStep(it) }
     assertFalse(isEntityRefStep(geoStep))
 
-    val fieldListStep = steps.first { !isEntityRefStep(it) && !isGeometryStep(it) }
-    assertFalse(isWizardStepEntityRef(fieldListStep))
+    val plainStep = steps.first { !isEntityRefStep(it) && !isGeometryStep(it) }
+    assertFalse(isWizardStepEntityRef(plainStep))
   }
 
   @Test
@@ -211,8 +196,7 @@ class FormWizardAndMapsTest {
   @Test
   fun wizardFormRunnerAndAnswerDisplay_finalizeAndFormatQuestionLabels() {
     val controller = FormRunnerViewModel(formDef = parseFormDef())
-    controller.updateString("/data/details/observer", "Ada")
-    controller.addRepeatInstanceAndOpen("/data/trees")
+    controller.updateString("/data/observer", "Ada")
     val runner = WizardFormRunner(controller)
 
     assertEquals(controller.formState, runner.formState)
@@ -220,17 +204,14 @@ class FormWizardAndMapsTest {
 
     val labels = WizardAnswerDisplay.questionLabels(runner.formState)
     assertEquals("Target Parcel", labels[ENTITY_REF_FIELD_PATH])
-    assertEquals("Observer", labels["/data/details/observer"])
-    // Unlabeled control inside a field-list falls back to the leaf node name.
-    assertEquals("unlabeled", labels["/data/details/unlabeled"])
-    // Repeat child is prefixed with its repeat instance label.
-    val speciesLabel = labels.entries.first { it.key.endsWith("/species") }.value
-    assertTrue(speciesLabel.endsWith("Species"), "Got: $speciesLabel")
+    assertEquals("Observer", labels["/data/observer"])
+    // An unlabeled control falls back to the leaf node name.
+    assertEquals("unlabeled", labels["/data/unlabeled"])
 
     assertEquals(
       "Ada",
       WizardAnswerDisplay.displayValue(
-        runner.formState.fieldStates["/data/details/observer"]?.value,
+        runner.formState.fieldStates["/data/observer"]?.value,
         DataType.TYPE_STRING,
       ),
     )

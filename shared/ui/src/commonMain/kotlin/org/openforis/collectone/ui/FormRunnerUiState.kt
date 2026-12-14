@@ -14,7 +14,7 @@
 package org.openforis.collectone.ui
 
 import org.openforis.collectone.core.forms.engine.FormSession
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.ValidationError
@@ -52,7 +52,7 @@ data class FormRunnerUiState(
   val totalSteps: Int
     get() = steps.size
 
-  /** Total number of question/group steps (excluding the final Review & Submit screen). */
+  /** Total number of question steps (excluding the final Review & Submit screen). */
   val totalQuestionSteps: Int
     get() = (steps.size - 1).coerceAtLeast(0)
 
@@ -65,8 +65,6 @@ data class FormRunnerUiState(
     get() =
       when (val step = currentStep) {
         is FormWizardStep.QuestionStep -> errorsForControl(step.control)
-        is FormWizardStep.FieldListGroupStep -> step.controls.flatMap { errorsForControl(it) }
-        is FormWizardStep.RepeatHubStep -> emptyList()
         is FormWizardStep.SummaryStep -> formState.validationErrors
       }
 
@@ -78,7 +76,7 @@ data class FormRunnerUiState(
   val isCurrentStepWaitingForLocationCapture: Boolean
     get() = isWaitingForGeometryCapture(currentStep, variant)
 
-  private fun errorsForControl(control: ComponentState.ControlState): List<ValidationError> =
+  private fun errorsForControl(control: ControlState): List<ValidationError> =
     when (val status = control.fieldState.validationStatus) {
       is ValidationStatus.Valid -> emptyList()
       is ValidationStatus.Invalid -> status.errors

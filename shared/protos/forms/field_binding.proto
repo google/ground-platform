@@ -63,12 +63,11 @@ message FieldDefinition {
   // Data type of this field.
   DataType type = 2;
 
-  // Whether this field is a repeated list (e.g., for repeat groups or
-  // multi-select items).
-  bool is_repeated = 3;
+  // Repeated-list marker of repeat groups (held out of the MVP).
+  reserved 3;
+  reserved "is_repeated";
 
-  // Child field definitions when type is TYPE_MESSAGE or a nested composite
-  // group.
+  // Child field definitions when type is TYPE_MESSAGE.
   repeated FieldDefinition fields = 4;
 
   // Optional fully qualified protobuf message type name for custom compiled

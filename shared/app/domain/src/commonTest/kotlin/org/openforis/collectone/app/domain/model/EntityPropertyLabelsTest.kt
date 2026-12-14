@@ -25,7 +25,6 @@ import org.openforis.collectone.proto.forms.EntityDeclaration
 import org.openforis.collectone.proto.forms.EntityPropertyMapping
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.ViewComponent
@@ -88,16 +87,6 @@ class EntityPropertyLabelsTest {
 
     assertEquals("Dominant shade species", labels.label("shade_species"))
     assertEquals("Inga edulis", labels.value("shade_species", "inga_edulis"))
-  }
-
-  @Test
-  fun aQuestionInsideAGroup_isFound() {
-    val labels =
-      EntityPropertyLabels.of(
-        listOf(form(ViewComponent(group = GroupDef(components = listOf(shadeSpecies)))))
-      )
-
-    assertEquals("Dominant shade species", labels.label("shade_species_choice"))
   }
 
   @Test

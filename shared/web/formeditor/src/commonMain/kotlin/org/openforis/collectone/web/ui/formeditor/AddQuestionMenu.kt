@@ -13,13 +13,8 @@
  */
 package org.openforis.collectone.web.ui.formeditor
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,9 +27,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.controls.DropdownMenuItem
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_add_menu_section
-import org.openforis.collectone.web.resources.formeditor_repeated_section
 
 /**
  * Question types that cannot be added to the current form (for example, geometry and media types
@@ -50,8 +42,6 @@ internal fun AddQuestionMenu(
   onAdd: (EditorQuestionType, Int?) -> Unit,
   atIndex: Int? = null,
   disabledTypes: Set<EditorQuestionType> = LocalDisabledQuestionTypes.current,
-  onAddSection: ((Int?) -> Unit)? = null,
-  onAddRepeatedSection: ((Int?) -> Unit)? = null,
 ) {
   DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
     EditorQuestionType.entries.forEach { type ->
@@ -77,43 +67,6 @@ internal fun AddQuestionMenu(
           onDismiss()
         },
       )
-    }
-    if (onAddSection != null || onAddRepeatedSection != null) {
-      HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-      if (onAddSection != null) {
-        DropdownMenuItem(
-          text = { Text(stringResource(Res.string.formeditor_add_menu_section)) },
-          leadingIcon = {
-            Icon(
-              Icons.Outlined.Layers,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-              tint = MaterialTheme.colorScheme.secondary,
-            )
-          },
-          onClick = {
-            onAddSection(atIndex)
-            onDismiss()
-          },
-        )
-      }
-      if (onAddRepeatedSection != null) {
-        DropdownMenuItem(
-          text = { Text(stringResource(Res.string.formeditor_repeated_section)) },
-          leadingIcon = {
-            Icon(
-              Icons.Outlined.Repeat,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-              tint = MaterialTheme.colorScheme.primary,
-            )
-          },
-          onClick = {
-            onAddRepeatedSection(atIndex)
-            onDismiss()
-          },
-        )
-      }
     }
   }
 }

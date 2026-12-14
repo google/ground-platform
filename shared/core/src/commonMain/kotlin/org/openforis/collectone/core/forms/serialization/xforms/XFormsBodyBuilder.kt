@@ -19,17 +19,14 @@ import org.openforis.collectone.core.forms.serialization.xml.XmlText
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.IntentConfig
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.LabelDef
 import org.openforis.collectone.proto.forms.RawXmlElement
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
- * Builds the `<h:body>` of an XForms document from the view tree: groups, repeats, controls, their
- * labels, and itemsets.
+ * Builds the `<h:body>` of an XForms document from the view: controls, their labels, and itemsets.
  */
 internal object XFormsBodyBuilder {
   internal fun buildBodyElement(
@@ -53,10 +50,6 @@ internal object XFormsBodyBuilder {
     when {
       component.control != null ->
         buildControlElement(component.control, rootName, enclosingPath, foreignNamespaces)
-      component.group != null ->
-        buildGroupElement(component.group, rootName, enclosingPath, foreignNamespaces)
-      component.repeat != null ->
-        buildRepeatElement(component.repeat, rootName, enclosingPath, foreignNamespaces)
       component.raw_element != null -> buildRawElement(component.raw_element)
       else -> null
     }
@@ -67,86 +60,6 @@ internal object XFormsBodyBuilder {
     } else {
       XmlElement(name = raw.tag_name.ifEmpty { "unknown" })
     }
-
-  private fun buildGroupElement(
-    group: GroupDef,
-    rootName: String,
-    enclosingPath: String,
-    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
-  ): XmlElement {
-    val fullPath = resolveFullPath(group.field_ref, enclosingPath)
-    val attrs = buildMap {
-      if (fullPath.isNotEmpty()) put("ref", "/$rootName/$fullPath")
-      if (group.appearance.isNotEmpty()) put("appearance", group.appearance)
-      group.intent?.let { intent -> put("intent", formatIntentString(intent)) }
-      for (attr in group.foreign_attributes) {
-        put(foreignNamespaces.qualifiedName(attr), attr.value_)
-      }
-    }
-
-    val nextEnclosing = if (fullPath.isNotEmpty()) fullPath else enclosingPath
-    val children = buildList {
-      group.label?.let { add(buildLabelElement("label", it)) }
-      for (childComp in group.components) {
-        buildComponentElement(childComp, rootName, nextEnclosing, foreignNamespaces)?.let {
-          add(it)
-        }
-      }
-    }
-
-    return XmlElement(name = "group", attributes = attrs, children = children)
-  }
-
-  private fun buildRepeatElement(
-    repeat: RepeatDef,
-    rootName: String,
-    enclosingPath: String,
-    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
-  ): XmlElement {
-    val fullPath = resolveFullPath(repeat.field_ref, enclosingPath)
-    val nodesetPath = "/$rootName/$fullPath"
-
-    val repeatAttrs = buildMap {
-      put("nodeset", nodesetPath)
-      if (repeat.count_expression.isNotEmpty()) put("jr:count", repeat.count_expression)
-      if (repeat.no_add_remove) put("jr:noAddRemove", "true()")
-      if (repeat.appearance.isNotEmpty() && repeat.label == null) {
-        put("appearance", repeat.appearance)
-      }
-      for (attr in repeat.foreign_attributes) {
-        put(foreignNamespaces.qualifiedName(attr), attr.value_)
-      }
-    }
-
-    val nextEnclosing = if (fullPath.isNotEmpty()) fullPath else enclosingPath
-    val repeatChildren = buildList {
-      for (action in repeat.actions) {
-        add(XFormsModelBuilder.buildActionElement(action, rootName))
-      }
-      for (childComp in repeat.components) {
-        buildComponentElement(childComp, rootName, nextEnclosing, foreignNamespaces)?.let {
-          add(it)
-        }
-      }
-    }
-
-    val repeatEl = XmlElement(name = "repeat", attributes = repeatAttrs, children = repeatChildren)
-
-    // Wrap in <group ref="..."> if label is present (standard XForms repeat pattern)
-    return if (repeat.label != null) {
-      val wrapperAttrs = buildMap {
-        put("ref", nodesetPath)
-        if (repeat.appearance.isNotEmpty()) put("appearance", repeat.appearance)
-      }
-      XmlElement(
-        name = "group",
-        attributes = wrapperAttrs,
-        children = listOf(buildLabelElement("label", repeat.label), repeatEl),
-      )
-    } else {
-      repeatEl
-    }
-  }
 
   // Flat field-by-field XML attribute and child emitter mirroring ControlDef.
   @Suppress("CyclomaticComplexMethod")

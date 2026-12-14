@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorStatusConfig
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.app.domain.model.editor.FormIds
@@ -46,9 +45,9 @@ import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
- * One import of [formDef]. It accumulates questions, sections, and path ↔ key maps while walking
- * the body, and resolves display logic only after the walk, when every question it may refer to is
- * known; so an instance is used for a single [run].
+ * One import of [formDef]. It accumulates questions and path ↔ key maps while walking the body, and
+ * resolves display logic only after the walk, when every question it may refer to is known; so an
+ * instance is used for a single [run].
  */
 internal class FormDefImporter(private val formDef: FormDef) {
   private val model = formDef.model
@@ -80,7 +79,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
   }
   internal val notes = mutableListOf<String>()
   internal val questions = mutableListOf<EditorQuestion>()
-  private val sections = mutableListOf<EditorSection>()
   internal val keyByPath = mutableMapOf<String, String>()
   internal val pathByKey = mutableMapOf<String, String>()
   private val usedNames = mutableSetOf<String>()
@@ -112,7 +110,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
             mappings = mappings,
             status = importStatus(),
           ),
-        sections = sections.map { it.copy(relevance = relevanceOfSection(it)) },
         deletedQuestions = importDeletedQuestions(),
         titleTranslations = translationsForTextId(EditorXFormsItext.FORM_TITLE_TEXT_ID),
         ctaLabelTranslations = translationsForTextId(EditorXFormsItext.FORM_CTA_LABEL_TEXT_ID),
@@ -249,67 +246,36 @@ internal class FormDefImporter(private val formDef: FormDef) {
     components: List<ViewComponent>,
     enclosing: String,
     enclosingRelevance: RelevanceContext?,
-    currentSectionId: String = "",
   ) {
     components.forEach { component ->
-      component.control?.let {
-        importControl(it, enclosing, enclosingRelevance, currentSectionId)
-      }
-      component.group?.let { group ->
-        importSection(
-          fieldRef = group.field_ref,
-          label = group.label,
-          components = group.components,
-          enclosing = enclosing,
-          enclosingRelevance = enclosingRelevance,
-          repeatable = false,
-          repeatCountExpression = "",
-        )
-      }
-      component.repeat?.let { repeat ->
-        importSection(
-          fieldRef = repeat.field_ref,
-          label = repeat.label,
-          components = repeat.components,
-          enclosing = enclosing,
-          enclosingRelevance = enclosingRelevance,
-          repeatable = true,
-          repeatCountExpression = repeat.count_expression,
-        )
+      component.control?.let { importControl(it, enclosing, enclosingRelevance) }
+      component.legacyContainer()?.let { importLegacyContainer(it, enclosing, enclosingRelevance) }
+      component.raw_element?.let {
+        notes += "<${it.tag_name}> isn't supported by the editor and was skipped."
       }
     }
   }
 
-  private fun importSection(
-    fieldRef: String,
-    label: org.openforis.collectone.proto.forms.LabelDef?,
-    components: List<ViewComponent>,
+  /**
+   * Flattens a group or repeat of a Form saved before they were removed: its questions are imported
+   * in place, each shown when the container was unless it has display logic of its own. A repeat's
+   * questions are imported once.
+   */
+  private fun importLegacyContainer(
+    container: LegacyContainer,
     enclosing: String,
     enclosingRelevance: RelevanceContext?,
-    repeatable: Boolean,
-    repeatCountExpression: String,
   ) {
-    val sectionPath = join(enclosing, fieldRef)
-    val sectionRel = bindings[sectionPath]?.relevant_expression?.trim().orEmpty()
-    val rawSectionId = fieldRef.trim().removePrefix("/").substringAfterLast('/')
-    val fallbackPrefix = if (repeatable) "repeat" else "section"
-    val sectionId = uniqueSectionId(rawSectionId, fallbackPrefix = fallbackPrefix)
-    val sectionTitle = text(label) ?: rawSectionId.ifEmpty { sectionId }
-    sections +=
-      EditorSection(
-        id = sectionId,
-        title = sectionTitle,
-        repeatable = repeatable,
-        repeatCountExpression = repeatCountExpression,
-        relevance = null,
-      )
-    val hasRel = sectionRel.isNotEmpty() && !isTrue(sectionRel)
-    if (hasRel) {
-      relevanceByKey[sectionId] = sectionRel
-      relevanceContextByKey[sectionId] = sectionPath
+    val path = join(enclosing, container.fieldRef)
+    if (container.isRepeat) {
+      val title = text(container.label) ?: path.substringAfterLast('/')
+      notes += "Repeated group \"$title\" isn't supported; its questions were imported once."
     }
-    val nextRel = if (hasRel) RelevanceContext(sectionRel, sectionPath) else enclosingRelevance
-    walk(components, sectionPath, nextRel, currentSectionId = sectionId)
+    val relevant = bindings[path]?.relevant_expression?.trim().orEmpty()
+    val nextRelevance =
+      if (relevant.isNotEmpty() && !isTrue(relevant)) RelevanceContext(relevant, path)
+      else enclosingRelevance
+    walk(container.components, path, nextRelevance)
   }
 
   private data class ControlChoiceData(
@@ -322,7 +288,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
     control: ControlDef,
     enclosing: String,
     enclosingRelevance: RelevanceContext?,
-    currentSectionId: String = "",
   ) {
     val path = join(enclosing, control.field_ref)
     if (path.isEmpty()) {
@@ -340,7 +305,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
     val choiceData = resolveControlChoices(control, path)
     val (type, choices) =
       resolveControlTypeAndChoices(control, binding, appearance, label ?: name, choiceData)
-    recordControlRelevance(key, path, binding, enclosingRelevance, currentSectionId)
+    recordControlRelevance(key, path, binding, enclosingRelevance, label ?: name)
     if (binding != null) bindingByKey[key] = binding
 
     val foreignAttributes = EditorBindAttributes.fromBinding(binding)
@@ -366,7 +331,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
         labelTranslations = translations(control.label),
         hintTranslations = translations(control.hint),
         parentQuestionKey = control.parent_question_key.ifBlank { choiceData.inferredParentRef },
-        sectionId = currentSectionId,
       )
     keyByPath[path] = key
     pathByKey[key] = path
@@ -431,15 +395,20 @@ internal class FormDefImporter(private val formDef: FormDef) {
     path: String,
     binding: FieldBinding?,
     enclosingRelevance: RelevanceContext?,
-    currentSectionId: String,
+    labelForNote: String,
   ) {
     val ownRelevant = binding?.relevant_expression.orEmpty().trim()
     when {
       ownRelevant.isNotEmpty() && !isTrue(ownRelevant) -> {
         relevanceByKey[key] = ownRelevant
         relevanceContextByKey[key] = path
+        if (enclosingRelevance != null) {
+          notes +=
+            "\"$labelForNote\" keeps its own display logic; that of its group " +
+              "(\"${enclosingRelevance.expression}\") was dropped."
+        }
       }
-      enclosingRelevance != null && currentSectionId.isEmpty() -> {
+      enclosingRelevance != null -> {
         relevanceByKey[key] = enclosingRelevance.expression
         relevanceContextByKey[key] = enclosingRelevance.contextPath
       }
@@ -478,12 +447,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
         return@mapNotNull null
       }
       val rawName = path.substringAfterLast('/')
-      val parentSectionId =
-        path
-          .substringBeforeLast('/', "")
-          .substringAfterLast('/')
-          .takeIf { secId -> sections.any { it.id == secId } }
-          .orEmpty()
       val name =
         if (FormEditorValidator.isValidName(rawName) && rawName !in usedNames) {
           usedNames += rawName
@@ -508,22 +471,9 @@ internal class FormDefImporter(private val formDef: FormDef) {
         label = label,
         decimalPlaces = decimalPlaces,
         foreignAttributes = foreignAttributes,
-        sectionId = parentSectionId,
         isDeleted = true,
       )
     }
-  }
-
-  private fun uniqueSectionId(rawId: String, fallbackPrefix: String): String {
-    val fallback = "${fallbackPrefix}_${sections.size + 1}"
-    val base =
-      if (rawId.isNotEmpty() && FormEditorValidator.isValidName(rawId)) rawId
-      else if (rawId.isNotEmpty()) slugify(rawId, fallback) else fallback
-    var id = base
-    var n = 2
-    while (id in usedNames) id = "${base}_${n++}"
-    usedNames += id
-    return id
   }
 
   private fun uniqueName(rawName: String, path: String): String {

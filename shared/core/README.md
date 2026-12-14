@@ -34,9 +34,9 @@ dependencies** and compiles to **Android/JVM (`jvm`)**, **iOS (`iosArm64`,
     evaluator operating directly against `RecordInstance` and `FormDef` models.
 -   **[`org.openforis.collectone.core.forms.engine`](src/commonMain/kotlin/org/openforis/collectone/core/forms/engine/README.md)**
     & **`org.openforis.collectone.core.forms.model`**: Immutable runtime state
-    models (`FormState`, `ComponentState`) and the 5-stage reactive evaluation
-    pipeline (`FormEngine`, `FormSession`, `CompiledForm`) supporting dynamic
-    repeats, calculations, relevance, constraints, cascading `itemset`s,
+    models (`FormState`, `ControlState`) and the 4-stage reactive evaluation
+    pipeline (`FormEngine`, `FormSession`, `CompiledForm`) supporting
+    calculations, relevance, constraints, cascading `itemset`s,
     multilingual translations, and XForms Entities.
 -   **[`org.openforis.collectone.core.geo.geoid`](src/commonMain/kotlin/org/openforis/collectone/core/geo/geoid/README.md)**,
     **`geo.s2`**, & **`geo.io`**: Offline, bit-exact computation of AgStack

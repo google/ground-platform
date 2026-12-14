@@ -21,7 +21,6 @@ import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 
 /** Applies sparse `EntityRecord` and `SubmissionRecord` `delete` and `upsert` masks. */
 public object DataMutations {
@@ -117,7 +116,7 @@ public object DataMutations {
 
   /**
    * Clears what [delete] marks on [record]. Inside the record's answers, a field mask with no
-   * children removes the answer, and repeat entries are matched by their node ID.
+   * children removes the answer.
    */
   // Flat field-by-field delete mask mirroring SubmissionRecord; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
@@ -196,21 +195,9 @@ public object DataMutations {
       val bVal = updated[k] ?: continue
       val bNode = bVal.node_value
       val dNode = dVal.node_value
-      val bRep = bVal.repeat_value
-      val dRep = dVal.repeat_value
       when {
         bNode != null && dNode != null && dNode.fields.isNotEmpty() ->
           updated[k] = bVal.copy(node_value = applyRecordNodeDelete(bNode, dNode))
-        bRep != null && dRep != null && dRep.nodes.isNotEmpty() -> {
-          val nodes =
-            bRep.nodes.applyKeyedDelete(
-              deleteItems = dRep.nodes,
-              keyOf = { it.id },
-              isLeaf = { it.fields.isEmpty() },
-              applyBranchDelete = ::applyRecordNodeDelete,
-            )
-          updated[k] = bVal.copy(repeat_value = RecordNodeList(nodes = nodes))
-        }
         else -> updated.remove(k)
       }
     }
@@ -293,38 +280,16 @@ public object DataMutations {
     return ri
   }
 
-  /**
-   * Merges answers: groups merge recursively, and other answers are replaced. Repeat entries merge
-   * by node ID only when every stored and upserted entry has one; otherwise the upsert's entries
-   * replace the stored ones whole, since entries without IDs can't be matched.
-   */
+  /** Merges answers: nested nodes merge recursively, and other answers are replaced. */
   private fun mergeRecordNode(base: RecordNode, up: RecordNode): RecordNode {
     val updated = LinkedHashMap(base.fields)
     for ((k, uVal) in up.fields) {
       val bVal = updated[k]
       val bNode = bVal?.node_value
       val uNode = uVal.node_value
-      val bRep = bVal?.repeat_value
-      val uRep = uVal.repeat_value
       updated[k] =
         when {
           bNode != null && uNode != null -> uVal.copy(node_value = mergeRecordNode(bNode, uNode))
-          bRep != null && uRep != null -> {
-            val canKeyById =
-              bRep.nodes.all { it.id.isNotEmpty() } && uRep.nodes.all { it.id.isNotEmpty() }
-            val mergedNodes =
-              if (canKeyById) {
-                bRep.nodes.mergeKeyedUpsert(
-                  upsertItems = uRep.nodes,
-                  keyOf = { it.id },
-                  mergeItem = ::mergeRecordNode,
-                  orderOf = { it.sort_order },
-                )
-              } else {
-                uRep.nodes
-              }
-            uVal.copy(repeat_value = RecordNodeList(nodes = mergedNodes))
-          }
           else -> uVal
         }
     }

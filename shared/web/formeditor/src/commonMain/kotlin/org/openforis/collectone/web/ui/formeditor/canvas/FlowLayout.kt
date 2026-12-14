@@ -20,20 +20,6 @@ import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.web.ui.formeditor.form
 
-/** Canvas bounding box of a section's visual grouping frame in Dp. */
-data class SectionFrameBounds(
-  val minX: Dp,
-  val minY: Dp,
-  val maxX: Dp,
-  val maxY: Dp,
-) {
-  val width: Dp
-    get() = maxX - minX
-
-  val height: Dp
-    get() = maxY - minY
-}
-
 internal val CardWidth = 184.dp
 
 internal val CardHeight = 312.dp
@@ -61,18 +47,18 @@ internal fun arcRise(span: Int): Dp = 36.dp + 24.dp * (span - 2).coerceIn(0, 6)
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Precomputed 2D Dp geometry for every flow slot (Start, questions, in-section and end Ghost cards,
- * and End) on the Form editor's horizontal DAG canvas.
+ * Precomputed 2D Dp geometry for every flow slot (Start, questions, the end Ghost card, and End) on
+ * the Form editor's horizontal DAG canvas.
  *
  * Layout invariants:
  * - Slot `0` (Start) sits at `(col = 0, row = 0)`. Unconditional trunk questions advance on `row =
  *   0`.
- * - Conditional questions (`question.relevance ?: section.relevance != null`) branch onto rows `>=
- *   1` keyed by `(sourceQuestionKey, operator, value)`: sibling questions testing the exact same
- *   condition share a horizontal branch row in consecutive columns, whereas distinct conditions
- *   stack on separate rows.
- * - `trunkCol` advances past every branch column and section ghost slot so subsequent unconditional
- *   questions return to `row = 0` to the right of earlier branches without horizontal overlap.
+ * - Conditional questions (`question.relevance != null`) branch onto rows `>= 1` keyed by
+ *   `(sourceQuestionKey, operator, value)`: sibling questions testing the exact same condition
+ *   share a horizontal branch row in consecutive columns, whereas distinct conditions stack on
+ *   separate rows.
+ * - `trunkCol` advances past every branch column so subsequent unconditional questions return to
+ *   `row = 0` to the right of earlier branches without horizontal overlap.
  * - [cardTop] reserves vertical headroom above `row = 0` for the tallest forward skip-arc (`span >
  *   1`).
  */
@@ -104,8 +90,6 @@ class FlowLayout(
 
   private val slotCol = mutableMapOf<Int, Int>()
   private val slotRow = mutableMapOf<Int, Int>()
-  private val sectionGhostCol = mutableMapOf<String, Int>()
-  private val sectionGhostRow = mutableMapOf<String, Int>()
 
   val ghostCol: Int
   val endCol: Int
@@ -119,33 +103,9 @@ class FlowLayout(
     val branchRows = mutableMapOf<String, Int>()
     var nextBranchRow = 1
     val lastColInRow = mutableMapOf<Int, Int>()
-    val populatedSectionIds =
-      form?.questions?.mapNotNull { q -> q.sectionId.takeIf { it.isNotBlank() } }?.toSet().orEmpty()
-    val emptySectionsByIndex =
-      if (includeGhostSlot && form != null) {
-        form.sections
-          .filter { it.id !in populatedSectionIds }
-          .groupBy { (it.insertAtIndex ?: questionCount).coerceIn(0, questionCount) }
-      } else {
-        emptyMap()
-      }
-
-    fun placeEmptySectionsAt(index: Int) {
-      emptySectionsByIndex[index]?.forEach { sec ->
-        trunkCol++
-        sectionGhostCol[sec.id] = trunkCol
-        sectionGhostRow[sec.id] = 0
-        lastColInRow[0] = trunkCol
-      }
-    }
-
     for (qIdx in 0 until questionCount) {
-      placeEmptySectionsAt(qIdx)
       val slot = qIdx + 1
-      val question = form?.questions?.getOrNull(qIdx)
-      val sectionId = question?.sectionId.orEmpty()
-      val section = question?.let { form.section(it.sectionId) }
-      val relevance = question?.relevance ?: section?.relevance
+      val relevance = form?.questions?.getOrNull(qIdx)?.relevance
 
       if (relevance == null || form == null) {
         // Main trunk: row 0, advance column
@@ -169,53 +129,17 @@ class FlowLayout(
         lastColInRow[branchRow] = col
         trunkCol = maxOf(trunkCol, col)
       }
-
-      if (includeGhostSlot && sectionId.isNotBlank()) {
-        val nextQ = form?.questions?.getOrNull(qIdx + 1)
-        if (nextQ == null || nextQ.sectionId != sectionId) {
-          val currentRow = slotRow[slot] ?: 0
-          if (currentRow == 0) {
-            trunkCol++
-            sectionGhostCol[sectionId] = trunkCol
-            sectionGhostRow[sectionId] = 0
-            lastColInRow[0] = trunkCol
-          } else {
-            val prevCol = lastColInRow[currentRow] ?: trunkCol
-            val gCol = prevCol + 1
-            sectionGhostCol[sectionId] = gCol
-            sectionGhostRow[sectionId] = currentRow
-            lastColInRow[currentRow] = gCol
-            trunkCol = maxOf(trunkCol, gCol)
-          }
-        }
-      }
     }
 
-    placeEmptySectionsAt(questionCount)
-
-    val maxQuestionsCol =
-      maxOf(
-        slotCol.values.maxOrNull() ?: trunkCol,
-        sectionGhostCol.values.maxOrNull() ?: trunkCol,
-      )
+    val maxQuestionsCol = slotCol.values.maxOrNull() ?: trunkCol
     ghostCol = maxOf(trunkCol + 1, maxQuestionsCol + 1)
     endCol = if (includeGhostSlot) ghostCol + 1 else ghostCol
 
     slotCol[endSlot] = endCol
     slotRow[endSlot] = 0
 
-    maxRow =
-      maxOf(
-        slotRow.values.maxOrNull() ?: 0,
-        sectionGhostRow.values.maxOrNull() ?: 0,
-      )
+    maxRow = slotRow.values.maxOrNull() ?: 0
   }
-
-  fun hasSectionGhost(sectionId: String): Boolean = sectionGhostCol.containsKey(sectionId)
-
-  fun sectionGhostX(sectionId: String): Dp = colX(sectionGhostCol[sectionId] ?: 0)
-
-  fun sectionGhostY(sectionId: String): Dp = rowY(sectionGhostRow[sectionId] ?: 0)
 
   fun slotCol(slot: Int): Int = slotCol[slot] ?: 0
 
@@ -243,57 +167,4 @@ class FlowLayout(
 
   val totalWidth: Dp = colX(endCol) + TerminalWidth + CanvasPadding
   val totalHeight: Dp = rowY(maxRow) + CardHeight + CanvasPadding + 32.dp
-
-  /**
-   * Bounding box of [sectionId]'s visual grouping frame around its questions and (when editable)
-   * its in-section ghost card, or `null` when the section has neither questions nor a ghost slot.
-   */
-  fun sectionFrameBounds(sectionId: String): SectionFrameBounds? {
-    val currentForm = form ?: return null
-    val sectionQuestions = currentForm.questions.filter { it.sectionId == sectionId }
-    val slots = sectionQuestions.map { FormFlowGraph.questionSlot(currentForm.indexOf(it.key)) }
-    val hasGhost = hasSectionGhost(sectionId)
-    if (sectionQuestions.isEmpty() && !hasGhost) return null
-    val minX =
-      minOf(
-        slots.minOfOrNull { slotX(it) } ?: (if (hasGhost) sectionGhostX(sectionId) else totalWidth),
-        if (hasGhost) sectionGhostX(sectionId) else totalWidth,
-      ) - 16.dp
-    val minY =
-      minOf(
-        slots.minOfOrNull { slotY(it) }
-          ?: (if (hasGhost) sectionGhostY(sectionId) else totalHeight),
-        if (hasGhost) sectionGhostY(sectionId) else totalHeight,
-      ) - 40.dp
-    val maxX =
-      maxOf(
-        slots.maxOfOrNull { slotX(it) + width(it) } ?: 0.dp,
-        if (hasGhost) sectionGhostX(sectionId) + CardWidth else 0.dp,
-      ) + 16.dp
-    val maxY =
-      maxOf(
-        slots.maxOfOrNull { slotY(it) + height(it) } ?: 0.dp,
-        if (hasGhost) sectionGhostY(sectionId) + CardHeight else 0.dp,
-      ) + 16.dp
-    return SectionFrameBounds(minX = minX, minY = minY, maxX = maxX, maxY = maxY)
-  }
-
-  /**
-   * Section that a dragged question card would land in at [targetIndex] with horizontal center
-   * [draggedCenterX]: prefers the section frame spanning [draggedCenterX], falling back to the
-   * section of the question currently at [targetIndex].
-   */
-  fun hoveredSectionId(targetIndex: Int, draggedCenterX: Dp): String? {
-    val currentForm = form ?: return null
-    val targetQ = currentForm.questions.getOrNull(targetIndex)
-    val sectionAtTarget = targetQ?.sectionId?.takeIf { it.isNotEmpty() }
-    val sectionByFrame =
-      currentForm.sections
-        .firstOrNull { section ->
-          val bounds = sectionFrameBounds(section.id) ?: return@firstOrNull false
-          draggedCenterX in bounds.minX..bounds.maxX
-        }
-        ?.id
-    return sectionByFrame ?: sectionAtTarget
-  }
 }

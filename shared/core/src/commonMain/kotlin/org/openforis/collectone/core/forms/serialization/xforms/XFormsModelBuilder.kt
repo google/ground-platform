@@ -223,29 +223,7 @@ internal object XFormsModelBuilder {
     fieldDef: FieldDefinition,
     defaultVal: FieldValue?,
   ): List<XmlElement> {
-    if (fieldDef.is_repeated && fieldDef.type == DataType.TYPE_MESSAGE) {
-      return buildList {
-        // Emit jr:template="" node
-        val templateChildren =
-          fieldDef.fields.flatMap { childDef -> buildSchemaFieldElements(childDef, null) }
-        add(
-          XmlElement(
-            name = fieldDef.name,
-            attributes = mapOf("jr:template" to ""),
-            children = templateChildren,
-          )
-        )
-        // Emit any pre-populated default repeat nodes
-        val repeatNodes = defaultVal?.repeat_value?.nodes ?: emptyList()
-        for (node in repeatNodes) {
-          val nodeChildren =
-            fieldDef.fields.flatMap { childDef ->
-              buildSchemaFieldElements(childDef, node.fields[childDef.name])
-            }
-          add(XmlElement(name = fieldDef.name, children = nodeChildren))
-        }
-      }
-    } else if (fieldDef.type == DataType.TYPE_MESSAGE) {
+    if (fieldDef.type == DataType.TYPE_MESSAGE) {
       val nodeVal = defaultVal?.node_value
       val children =
         fieldDef.fields.flatMap { childDef ->
@@ -519,7 +497,6 @@ internal object XFormsModelBuilder {
       EventType.EVENT_INSTANCE_FIRST_LOAD -> "odk-instance-first-load"
       EventType.EVENT_INSTANCE_LOAD -> "odk-instance-load"
       EventType.EVENT_VALUE_CHANGED -> "xforms-value-changed"
-      EventType.EVENT_REPEAT_INSERT -> "odk-new-repeat"
       else -> null
     }
 }

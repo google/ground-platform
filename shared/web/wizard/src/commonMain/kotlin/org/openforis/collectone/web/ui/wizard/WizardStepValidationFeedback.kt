@@ -88,11 +88,7 @@ internal fun WizardSessionRepository.selectFirstFormVariantIssueQuestion() {
       val selectedKey = issue.questionKey?.takeIf { k -> formEntry.form.indexOf(k) >= 0 }
       draftEditing.update { s ->
         val current = s.forms[formEntry.key] ?: FormEditingState()
-        val updated =
-          current.copy(
-            selectedKey = selectedKey,
-            selectedSectionId = null,
-          )
+        val updated = current.copy(selectedKey = selectedKey)
         s.copy(forms = s.forms + (formEntry.key to updated))
       }
       return

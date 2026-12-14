@@ -12,12 +12,10 @@
           {
             "name": "name-value",
             "type": "TYPE_STRING",
-            "is_repeated": true,
             "fields": [
               {
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "is_repeated": true,
                 "type_name": "type_name-value",
                 "id": "id-value",
                 "sort_order": 7
@@ -32,12 +30,14 @@
         "sms_delimiter": "sms_delimiter-value"
       },
       "default_values": {
-        "fields-value": [
-          2.25,
-          2.25,
-          2.25,
-          2.25
-        ]
+        "fields-value": {
+          "fields-value": [
+            2.25,
+            2.25,
+            2.25,
+            2.25
+          ]
+        }
       },
       "message_type_name": "message_type_name-value"
     },
@@ -49,12 +49,14 @@
         "item_name": "item_name-value",
         "rows": [
           {
-            "fields-value": [
-              2.25,
-              2.25,
-              2.25,
-              2.25
-            ]
+            "fields-value": {
+              "fields-value": [
+                2.25,
+                2.25,
+                2.25,
+                2.25
+              ]
+            }
           }
         ],
         "sort_order": 7

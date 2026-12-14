@@ -46,10 +46,8 @@ data class ActiveSurveyDraft(
  * change: the selection and the Form's undo and redo history.
  */
 data class FormEditingState(
-  /** Key of the selected question, or `null` when a section or the Form's settings are open. */
+  /** Key of the selected question, or `null` when the Form's settings are open. */
   val selectedKey: String? = null,
-  /** ID of the section open for editing, or `null`. */
-  val selectedSectionId: String? = null,
   val selectedLanguage: String? = null,
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
 )

@@ -34,10 +34,10 @@ import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
  *    list of past individuals (`past_individuals`) for respondent lookup and roster reconciliation.
  * 5. [ALL_FIELD_TYPES]: Comprehensive showcase of all XForms / ProtoForms field types (`string`,
  *    `multiline`, `int`, `decimal`, `boolean`, `date`, `time`, `dateTime`, `select1`, `likert`,
- *    `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`,
- *    `calculate`, `field-list` group, and `repeat`), ending with a species question built from
- *    cascading multi-selects over a made-up taxonomy (genus, then species, then subspecies), each
- *    with an "Other" choice that reveals a text question.
+ *    `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, and
+ *    `calculate`), ending with species questions built from cascading multi-selects over a made-up
+ *    taxonomy (genus, then species, then subspecies), each with an "Other" choice that reveals a
+ *    text question.
  */
 enum class WorkbenchExampleForm(
   val id: String,
@@ -964,7 +964,7 @@ enum class WorkbenchExampleForm(
     shortLabel = "5. All Form Field Types (Current)",
     title = "EUDR & Shade-Tree Field Survey",
     subtitle =
-      "Comprehensive showcase of all XForms / ProtoForms field types (`string`, `int`, `decimal`, `boolean`, `date`, `time`, `select1`, `likert`, `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, `calculate`, `group`, `repeat`).",
+      "Comprehensive showcase of all XForms / ProtoForms field types (`string`, `int`, `decimal`, `boolean`, `date`, `time`, `select1`, `likert`, `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo `upload`, `trigger`, `calculate`).",
     badgeText = "All 20+ Field Types",
     requiresEntity = false,
     xformsXml =
@@ -997,22 +997,14 @@ enum class WorkbenchExampleForm(
                 <leaf_voucher_photo/>
                 <safety_protocol_ack/>
                 <calculated_shade_index/>
-                <site_conditions_group>
-                  <soil_moisture_class/>
-                  <field_notes/>
-                </site_conditions_group>
-                <sampled_trees jr:template="">
-                  <tree_tag/>
-                  <stem_dbh_cm/>
-                </sampled_trees>
-                <species_taxonomy>
-                  <taxon_genus/>
-                  <taxon_genus_other/>
-                  <taxon_species/>
-                  <taxon_species_other/>
-                  <taxon_subspecies/>
-                  <taxon_subspecies_other/>
-                </species_taxonomy>
+                <soil_moisture_class/>
+                <field_notes/>
+                <taxon_genus/>
+                <taxon_genus_other/>
+                <taxon_species/>
+                <taxon_species_other/>
+                <taxon_subspecies/>
+                <taxon_subspecies_other/>
                 <orx:meta>
                   <orx:instanceID/>
                 </orx:meta>
@@ -1247,16 +1239,14 @@ enum class WorkbenchExampleForm(
                   type="string"
                   readonly="true()"
                   calculate="concat('Species: ', /data/dominant_shade_species, ' | Saplings: ', /data/surviving_saplings_count, ' | Canopy: ', /data/canopy_cover_pct, '%')"/>
-            <bind nodeset="/data/site_conditions_group/soil_moisture_class" type="select1"/>
-            <bind nodeset="/data/site_conditions_group/field_notes" type="string"/>
-            <bind nodeset="/data/sampled_trees/tree_tag" type="string" required="true()"/>
-            <bind nodeset="/data/sampled_trees/stem_dbh_cm" type="decimal" required="true()"/>
-            <bind nodeset="/data/species_taxonomy/taxon_genus" type="select"/>
-            <bind nodeset="/data/species_taxonomy/taxon_genus_other" type="string" relevant="selected(/data/species_taxonomy/taxon_genus, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
-            <bind nodeset="/data/species_taxonomy/taxon_species" type="select" relevant="string-length(/data/species_taxonomy/taxon_genus) &gt; 0"/>
-            <bind nodeset="/data/species_taxonomy/taxon_species_other" type="string" relevant="selected(/data/species_taxonomy/taxon_species, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
-            <bind nodeset="/data/species_taxonomy/taxon_subspecies" type="select" relevant="string-length(/data/species_taxonomy/taxon_species) &gt; 0"/>
-            <bind nodeset="/data/species_taxonomy/taxon_subspecies_other" type="string" relevant="selected(/data/species_taxonomy/taxon_subspecies, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
+            <bind nodeset="/data/soil_moisture_class" type="select1"/>
+            <bind nodeset="/data/field_notes" type="string"/>
+            <bind nodeset="/data/taxon_genus" type="select"/>
+            <bind nodeset="/data/taxon_genus_other" type="string" relevant="selected(/data/taxon_genus, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
+            <bind nodeset="/data/taxon_species" type="select" relevant="string-length(/data/taxon_genus) &gt; 0"/>
+            <bind nodeset="/data/taxon_species_other" type="string" relevant="selected(/data/taxon_species, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
+            <bind nodeset="/data/taxon_subspecies" type="select" relevant="string-length(/data/taxon_species) &gt; 0"/>
+            <bind nodeset="/data/taxon_subspecies_other" type="string" relevant="selected(/data/taxon_subspecies, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
           </model>
         </h:head>
         <h:body>
@@ -1352,70 +1342,53 @@ enum class WorkbenchExampleForm(
             <label>Live Calculated Stand Summary (Read-Only Calculate Expression)</label>
             <hint>Reactive XPath `calculate` field combining species, saplings, and canopy %.</hint>
           </input>
-          <group ref="/data/site_conditions_group" appearance="field-list">
-            <label>Site Microclimate &amp; Notes Group (field-list Page Group)</label>
-            <select1 ref="/data/site_conditions_group/soil_moisture_class">
-              <label>Topsoil Moisture Regime</label>
-              <itemset nodeset="instance('soil_moisture_class')/root/item">
-                <value ref="name"/>
-                <label ref="jr:itext(itextId)"/>
-              </itemset>
-            </select1>
-            <input ref="/data/site_conditions_group/field_notes" appearance="multiline">
-              <label>Detailed Agronomist Observations (Multiline Textarea)</label>
-              <hint>Multi-line text input (`appearance="multiline"`).</hint>
-            </input>
-          </group>
-          <group ref="/data/sampled_trees">
-            <label>Individual Tree Measurements (Repeat Group)</label>
-            <repeat nodeset="/data/sampled_trees">
-              <input ref="/data/sampled_trees/tree_tag">
-                <label>Tree Aluminum Tag ID</label>
-              </input>
-              <input ref="/data/sampled_trees/stem_dbh_cm">
-                <label>Measured Stem DBH (cm)</label>
-              </input>
-            </repeat>
-          </group>
-          <group ref="/data/species_taxonomy" appearance="field-list">
-            <label>Species Observed (Cascading Multi-Select with Other)</label>
-            <select ref="/data/species_taxonomy/taxon_genus">
-              <label>Genus</label>
-              <hint>Select every genus you observed. Select Other to type one that isn't listed.</hint>
-              <itemset nodeset="instance('taxon_genus')/root/item">
-                <value ref="name"/>
-                <label ref="label"/>
-              </itemset>
-            </select>
-            <input ref="/data/species_taxonomy/taxon_genus_other">
-              <label>Other genus</label>
-              <hint>Type the name as you would record it in your field notes.</hint>
-            </input>
-            <select ref="/data/species_taxonomy/taxon_species">
-              <label>Species</label>
-              <hint>Lists the species of the genera you selected. Select Other to type one that isn't listed.</hint>
-              <itemset nodeset="instance('taxon_species')/root/item[string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)]">
-                <value ref="name"/>
-                <label ref="label"/>
-              </itemset>
-            </select>
-            <input ref="/data/species_taxonomy/taxon_species_other">
-              <label>Other species</label>
-              <hint>Type the name as you would record it in your field notes.</hint>
-            </input>
-            <select ref="/data/species_taxonomy/taxon_subspecies">
-              <label>Subspecies</label>
-              <hint>Lists the subspecies of the species you selected. Select Other to type one that isn't listed.</hint>
-              <itemset nodeset="instance('taxon_subspecies')/root/item[string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)]">
-                <value ref="name"/>
-                <label ref="label"/>
-              </itemset>
-            </select>
-            <input ref="/data/species_taxonomy/taxon_subspecies_other">
-              <label>Other subspecies</label>
-              <hint>Type the name as you would record it in your field notes.</hint>
-            </input>
-          </group>
+          <select1 ref="/data/soil_moisture_class">
+            <label>Topsoil Moisture Regime</label>
+            <itemset nodeset="instance('soil_moisture_class')/root/item">
+              <value ref="name"/>
+              <label ref="jr:itext(itextId)"/>
+            </itemset>
+          </select1>
+          <input ref="/data/field_notes" appearance="multiline">
+            <label>Detailed Agronomist Observations (Multiline Textarea)</label>
+            <hint>Multi-line text input (`appearance="multiline"`).</hint>
+          </input>
+          <select ref="/data/taxon_genus">
+            <label>Genus</label>
+            <hint>Select every genus you observed. Select Other to type one that isn't listed.</hint>
+            <itemset nodeset="instance('taxon_genus')/root/item">
+              <value ref="name"/>
+              <label ref="label"/>
+            </itemset>
+          </select>
+          <input ref="/data/taxon_genus_other">
+            <label>Other genus</label>
+            <hint>Type the name as you would record it in your field notes.</hint>
+          </input>
+          <select ref="/data/taxon_species">
+            <label>Species</label>
+            <hint>Lists the species of the genera you selected. Select Other to type one that isn't listed.</hint>
+            <itemset nodeset="instance('taxon_species')/root/item[string-length(parent_value) = 0 or selected(/data/taxon_genus, parent_value)]">
+              <value ref="name"/>
+              <label ref="label"/>
+            </itemset>
+          </select>
+          <input ref="/data/taxon_species_other">
+            <label>Other species</label>
+            <hint>Type the name as you would record it in your field notes.</hint>
+          </input>
+          <select ref="/data/taxon_subspecies">
+            <label>Subspecies</label>
+            <hint>Lists the subspecies of the species you selected. Select Other to type one that isn't listed.</hint>
+            <itemset nodeset="instance('taxon_subspecies')/root/item[string-length(parent_value) = 0 or selected(/data/taxon_species, parent_value)]">
+              <value ref="name"/>
+              <label ref="label"/>
+            </itemset>
+          </select>
+          <input ref="/data/taxon_subspecies_other">
+            <label>Other subspecies</label>
+            <hint>Type the name as you would record it in your field notes.</hint>
+          </input>
         </h:body>
       </h:html>
       """
@@ -1439,22 +1412,14 @@ enum class WorkbenchExampleForm(
         <plot_boundary>-1.2921 36.8219 1680 3.5; -1.2925 36.8224 1681 3.8; -1.2918 36.8228 1682 3.2; -1.2921 36.8219 1680 3.5</plot_boundary>
         <leaf_voucher_photo>erythrina_voucher_104.jpg</leaf_voucher_photo>
         <safety_protocol_ack>OK</safety_protocol_ack>
-        <site_conditions_group>
-          <soil_moisture_class>moist_well_drained</soil_moisture_class>
-          <field_notes>Healthy Erythrina canopy with active natural regeneration.</field_notes>
-        </site_conditions_group>
-        <sampled_trees>
-          <tree_tag>T-001</tree_tag>
-          <stem_dbh_cm>31.5</stem_dbh_cm>
-        </sampled_trees>
-        <species_taxonomy>
-          <taxon_genus>arborea other</taxon_genus>
-          <taxon_genus_other>Silvestra</taxon_genus_other>
-          <taxon_species>arborea_alta arborea_rubra</taxon_species>
-          <taxon_species_other/>
-          <taxon_subspecies>arborea_alta_borealis</taxon_subspecies>
-          <taxon_subspecies_other/>
-        </species_taxonomy>
+        <soil_moisture_class>moist_well_drained</soil_moisture_class>
+        <field_notes>Healthy Erythrina canopy with active natural regeneration.</field_notes>
+        <taxon_genus>arborea other</taxon_genus>
+        <taxon_genus_other>Silvestra</taxon_genus_other>
+        <taxon_species>arborea_alta arborea_rubra</taxon_species>
+        <taxon_species_other/>
+        <taxon_subspecies>arborea_alta_borealis</taxon_subspecies>
+        <taxon_subspecies_other/>
       </data>
       """
         .trimIndent(),

@@ -30,7 +30,6 @@ import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
 
 /** Sparse field-level diff tests for [SubmissionRecord] (`field_entries`, polygons, `record`). */
@@ -46,11 +45,8 @@ class SubmissionMutationDiffsTest {
 
   private fun fv(value: String) = FieldValue(scalar_value = TypedValue(string_value = value))
 
-  private fun group(vararg fields: Pair<String, FieldValue>) =
-    FieldValue(node_value = RecordNode(fields = fields.toMap()))
-
-  private fun repeat(vararg entries: RecordNode) =
-    FieldValue(repeat_value = RecordNodeList(nodes = entries.toList()))
+  private fun node(vararg fields: Pair<String, FieldValue>, sortOrder: Int = 0) =
+    FieldValue(node_value = RecordNode(sort_order = sortOrder, fields = fields.toMap()))
 
   private fun fieldEntry(name: String, value: String) =
     SubmissionFieldEntryDef(question_name = name, answer_value = value)
@@ -65,16 +61,8 @@ class SubmissionMutationDiffsTest {
             RecordNode(
               fields =
                 mapOf(
-                  "plot" to group("name" to fv("North"), "slope" to fv("5")),
-                  "trees" to
-                    repeat(
-                      RecordNode(
-                        id = "t1",
-                        sort_order = 1,
-                        fields = mapOf("species" to fv("oak"), "dbh" to fv("12")),
-                      ),
-                      RecordNode(id = "t2", sort_order = 2, fields = mapOf("species" to fv("elm"))),
-                    ),
+                  "plot" to node("name" to fv("North"), "slope" to fv("5")),
+                  "site" to node("species" to fv("oak"), "dbh" to fv("12"), sortOrder = 1),
                   "obsolete" to fv("drop-me"),
                 )
             ),
@@ -180,30 +168,17 @@ class SubmissionMutationDiffsTest {
   }
 
   @Test
-  fun recordAnswers_recursiveGroupAndRepeatSparseDiffMergesConcurrently() {
+  fun recordAnswers_recursiveNodeSparseDiffMergesConcurrently() {
     val base = baseWithRecord()
     val clientA =
       base.withDataFields(
-        "plot" to group("name" to fv("North-East"), "slope" to fv("5")),
-        "trees" to
-          repeat(
-            RecordNode(
-              id = "t1",
-              sort_order = 1,
-              fields = mapOf("species" to fv("pine"), "dbh" to fv("12")),
-            ),
-            RecordNode(id = "t2", sort_order = 2, fields = mapOf("species" to fv("elm"))),
-          ),
+        "plot" to node("name" to fv("North-East"), "slope" to fv("5")),
+        "site" to node("species" to fv("pine"), "dbh" to fv("12"), sortOrder = 1),
       )
     val clientB =
       base.withDataFields(
-        "plot" to group("name" to fv("North"), "slope" to fv("9")),
-        "trees" to
-          repeat(
-            RecordNode(id = "t1", sort_order = 1, fields = mapOf("species" to fv("oak"))),
-            RecordNode(id = "t2", sort_order = 2, fields = mapOf("species" to fv("elm"))),
-            RecordNode(id = "t3", sort_order = 3, fields = mapOf("species" to fv("ash"))),
-          ),
+        "plot" to node("name" to fv("North"), "slope" to fv("9")),
+        "site" to node("species" to fv("oak"), sortOrder = 1),
         "obsolete" to fv("drop-me"),
       )
 
@@ -224,14 +199,11 @@ class SubmissionMutationDiffsTest {
     assertNull(root["obsolete"])
     assertEquals(fv("North-East"), root["plot"]!!.node_value!!.fields["name"])
     assertEquals(fv("9"), root["plot"]!!.node_value!!.fields["slope"])
-    val trees = root["trees"]!!.repeat_value!!.nodes.associateBy { it.id }
-    assertEquals(setOf("t1", "t2", "t3"), trees.keys)
-    assertEquals(mapOf("species" to fv("pine")), trees.getValue("t1").fields)
-    assertEquals(fv("ash"), trees.getValue("t3").fields["species"])
+    assertEquals(mapOf("species" to fv("pine")), root["site"]!!.node_value!!.fields)
   }
 
   @Test
-  fun recordAnswers_emptyGroupAndSortOrderResetToZero_roundTrip() {
+  fun recordAnswers_emptyNodeAndSortOrderResetToZero_roundTrip() {
     val base = baseWithRecord()
     val reset =
       base.copy(
@@ -242,15 +214,8 @@ class SubmissionMutationDiffsTest {
               RecordNode(
                 fields =
                   mapOf(
-                    "plot" to group(),
-                    "trees" to
-                      repeat(
-                        RecordNode(
-                          id = "t1",
-                          sort_order = 0,
-                          fields = mapOf("species" to fv("oak")),
-                        )
-                      ),
+                    "plot" to node(),
+                    "site" to node("species" to fv("oak"), sortOrder = 0),
                   )
               ),
           )

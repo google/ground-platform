@@ -10,11 +10,9 @@ model {
       fields {
         name: "name-value"
         type: TYPE_STRING
-        is_repeated: true
         fields {
           name: "name-value"
           type: TYPE_STRING
-          is_repeated: true
           type_name: "type_name-value"
           id: "id-value"
           sort_order: 7

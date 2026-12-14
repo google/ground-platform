@@ -34,7 +34,6 @@ import org.openforis.collectone.proto.forms.GeoConfig
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.GeoShape
 import org.openforis.collectone.proto.forms.GeoTrace
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.IntentConfig
 import org.openforis.collectone.proto.forms.LanguageTranslation
 import org.openforis.collectone.proto.forms.LocalizedString
@@ -46,9 +45,7 @@ import org.openforis.collectone.proto.forms.RangeConfig
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
 import org.openforis.collectone.proto.forms.TranslationCatalog
@@ -89,7 +86,6 @@ internal object SerializationGoldenFixtures {
                           FieldDefinition(
                             name = "trees",
                             type = DataType.TYPE_MESSAGE,
-                            is_repeated = true,
                             fields =
                               listOf(FieldDefinition(name = "dbh", type = DataType.TYPE_INT64)),
                           ),
@@ -178,12 +174,6 @@ internal object SerializationGoldenFixtures {
                         intent = IntentConfig(parameters = mapOf("k" to "v")),
                       ),
                     id = "c1",
-                  ),
-                  ViewComponent(
-                    group =
-                      GroupDef(
-                        components = listOf(ViewComponent(repeat = RepeatDef(no_add_remove = true)))
-                      )
                   ),
                   ViewComponent(),
                 )
@@ -285,17 +275,6 @@ internal object SerializationGoldenFixtures {
                   "list_empty" to FieldValue(list_value = TypedValueList()),
                   "group" to
                     FieldValue(node_value = node("x" to scalar(TypedValue(bool_value = true)))),
-                  "repeat" to
-                    FieldValue(
-                      repeat_value =
-                        RecordNodeList(
-                          listOf(
-                            node("n" to scalar(TypedValue(int32_value = 1))),
-                            RecordNode(id = "second", sort_order = 1),
-                          )
-                        )
-                    ),
-                  "repeat_empty" to FieldValue(repeat_value = RecordNodeList()),
                   "unset" to FieldValue(),
                 ),
               id = "root",
@@ -335,11 +314,7 @@ internal object SerializationGoldenFixtures {
                       FieldDefinition(name = "big", type = DataType.TYPE_INT64),
                       FieldDefinition(name = "when", type = DataType.TYPE_DATE),
                       FieldDefinition(name = "tags", type = DataType.TYPE_SELECT_MULTIPLE),
-                      FieldDefinition(
-                        name = "emptyArr",
-                        type = DataType.TYPE_MESSAGE,
-                        is_repeated = true,
-                      ),
+                      FieldDefinition(name = "emptyArr", type = DataType.TYPE_MESSAGE),
                       FieldDefinition(name = "loc", type = DataType.TYPE_GEOPOINT),
                       FieldDefinition(name = "trace", type = DataType.TYPE_GEOSHAPE),
                     )
@@ -386,7 +361,7 @@ internal object SerializationGoldenFixtures {
           "recordSchema": {"fields": [{"name": "height", "type": "TYPE_DOUBLE"},
             {"name": "when", "type": "TYPE_STRING"}]}}}}
         """,
-      "json_oneof_conflict" to """{"view": {"components": [{"control": {}, "group": {}}]}}""",
+      "json_oneof_conflict" to """{"view": {"components": [{"control": {}, "rawElement": {}}]}}""",
       "json_not_object" to "[1]",
       "json_invalid" to "{",
     )
@@ -399,7 +374,7 @@ internal object SerializationGoldenFixtures {
          "data": {"height": "12.5", "count": 3, "big": "123", "when": "2026-01-02",
            "t": "10:11:12", "ts": "2026-01-02T03:04:05Z", "loc": [1, 2, 3, 4],
            "trace": [[1, 2], [3, 4]], "shape": [[0, 0], [0, 1], [1, 1], [0, 0]],
-           "tags": ["a", "b"], "emptyArr": [], "grp": {"x": 1}, "rep": [{"a": 1}, {"a": 2}],
+           "tags": ["a", "b"], "emptyArr": [], "grp": {"x": 1},
            "wrapped": {"int64": "99"}, "wrapped2": {"base64": "AAE="}, "nul": null,
            "flag": true, "dbl": 1.0, "legacy": {"scalarValue": {"stringValue": "s"}}},
          "auditLog": {"events": [{"event": "e", "location": {"latitude": 1, "longitude": 2}}]}}
@@ -409,8 +384,7 @@ internal object SerializationGoldenFixtures {
         {"data": {"fields": {
           "a": {"scalarValue": {"int32Value": 1}},
           "b": {"listValue": {"values": [{"stringValue": "x"}]}},
-          "c": {"nodeValue": {"fields": {}}},
-          "d": {"repeatValue": {"nodes": [{"fields": {"e": {"scalar_value": {"bool_value": true}}}}]}}}}}
+          "c": {"nodeValue": {"fields": {}}}}}}
         """,
       "json_legacy_fields_array" to
         """{"data": {"fields": [{"key": "a", "value": {"scalarValue": {"doubleValue": 2.5}}}]}}""",
@@ -445,7 +419,7 @@ internal object SerializationGoldenFixtures {
           } }, { id: "two" }]
         }
         """,
-      "text_oneof_conflict" to "view { components { control {} group {} } }",
+      "text_oneof_conflict" to "view { components { control {} raw_element {} } }",
     )
 
   val recordTextInputs: Map<String, String> =

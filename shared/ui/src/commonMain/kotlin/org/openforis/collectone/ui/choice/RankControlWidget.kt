@@ -72,7 +72,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.TonalBadge
@@ -114,7 +114,7 @@ internal const val RANK_ITEM_TAG_PREFIX = "rank-item-"
  */
 @Composable
 internal fun RankControlWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -189,7 +189,7 @@ internal fun RankControlWidget(
 }
 
 private fun resolveOrderedRankOptions(
-  control: ComponentState.ControlState,
+  control: ControlState,
   options: List<org.openforis.collectone.core.forms.model.ResolvedChoiceOption>,
 ): List<org.openforis.collectone.core.forms.model.ResolvedChoiceOption> {
   val listValues =

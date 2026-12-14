@@ -14,10 +14,8 @@
  */
 package org.openforis.collectone.app.domain.model.editor.structure
 
-import org.openforis.collectone.app.domain.model.editor.EditorForm
-
-// The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
-// and sections) as functions of the Form, so FormEditorViewModel only decides what to select and
+// The Form editor's structural edits (inserting, copying, moving, retyping, and removing
+// questions) as functions of the Form, so FormEditorViewModel only decides what to select and
 // records the result for undo. They're pure apart from the key counter they're given.
 
 private val NUMBERED_SUFFIX = Regex("_\\d+$")
@@ -34,12 +32,4 @@ fun uniqueName(stem: String, taken: Set<String>): String {
   var n = 2
   while ("${stem}_$n" in taken) n++
   return "${stem}_$n"
-}
-
-/** The first free `section_<n>` ID, counting from one past the number of [EditorForm.sections]. */
-fun EditorForm.newSectionId(): String {
-  val existingIds = sections.map { it.id }.toSet()
-  var counter = sections.size + 1
-  while ("section_$counter" in existingIds) counter++
-  return "section_$counter"
 }

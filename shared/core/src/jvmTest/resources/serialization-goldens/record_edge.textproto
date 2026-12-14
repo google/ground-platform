@@ -346,34 +346,6 @@ data {
     }
   }
   fields {
-    key: "repeat"
-    value {
-      repeat_value {
-        nodes {
-          fields {
-            key: "n"
-            value {
-              scalar_value {
-                int32_value: 1
-              }
-            }
-          }
-        }
-        nodes {
-          id: "second"
-          sort_order: 1
-        }
-      }
-    }
-  }
-  fields {
-    key: "repeat_empty"
-    value {
-      repeat_value {
-      }
-    }
-  }
-  fields {
     key: "unset"
     value {
     }

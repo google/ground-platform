@@ -49,7 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.GeoPoint
@@ -337,7 +337,7 @@ fun mapDrawingSummary(kind: MapDrawingKind, vertexCount: Int): FormUiText =
  */
 @Composable
 fun MapDrawingRequestWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
   host: CompactMapDrawingHost?,
   readOnly: Boolean = false,
@@ -535,7 +535,7 @@ private fun MapDrawingZoomToFitButton(onClick: () -> Unit) {
  */
 @Composable
 fun MapDrawingUnfinishedError(
-  control: ComponentState.ControlState,
+  control: ControlState,
   host: CompactMapDrawingHost?,
   modifier: Modifier = Modifier,
 ) {

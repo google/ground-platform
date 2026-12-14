@@ -18,7 +18,7 @@ import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.ValidationError
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
 import org.openforis.collectone.core.forms.model.ValidationStatus
-import org.openforis.collectone.core.forms.model.walkComponentsWithContext
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 import org.openforis.collectone.proto.forms.FieldValue
@@ -53,8 +53,7 @@ internal class FieldStateEvaluator(
 
   /**
    * Evaluates every field in [rawNode]. Values come from [effectiveRecord] (the pruned record), so
-   * non-relevant fields report no value while [FieldState.rawValue] keeps what was entered. The
-   * first instance of a repeat is also keyed by its unindexed path.
+   * non-relevant fields report no value while [FieldState.rawValue] keeps what was entered.
    */
   fun evaluate(): FieldEvaluation {
     val fieldStates = linkedMapOf<String, FieldState>()
@@ -69,14 +68,13 @@ internal class FieldStateEvaluator(
         .sortedBy { NodePath(it).depth }
 
     for (relPath in allRelativePaths) {
-      for (canonicalPath in pass.concretePaths(rawNode, relPath)) {
-        val parentCanonical =
-          RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonical).value
-        val state = evaluateField(canonicalPath, relPath, readOnlyMap[parentCanonical] ?: false)
-        readOnlyMap.putWithFirstInstanceAlias(canonicalPath, state.isReadOnly)
-        (state.validationStatus as? ValidationStatus.Invalid)?.let { allErrors.addAll(it.errors) }
-        fieldStates.putWithFirstInstanceAlias(canonicalPath, state)
-      }
+      val canonicalPath = pass.canonicalPath(relPath)
+      val parentCanonical =
+        RecordPaths.parentCanonicalPath(NodePath(canonicalPath), rootCanonical).value
+      val state = evaluateField(canonicalPath, relPath, readOnlyMap[parentCanonical] ?: false)
+      readOnlyMap[canonicalPath] = state.isReadOnly
+      (state.validationStatus as? ValidationStatus.Invalid)?.let { allErrors.addAll(it.errors) }
+      fieldStates[canonicalPath] = state
     }
     return FieldEvaluation(fieldStates, allErrors)
   }
@@ -247,26 +245,11 @@ internal class FieldStateEvaluator(
   }
 
   private fun collectRangeConfigs(): Map<String, RangeConfig> = buildMap {
-    compiled.formDef.walkComponentsWithContext(
-      initialContext = "",
-      onControl = { c, parentPath ->
-        val rel = compiled.resolveComponentRelativePath(c.field_ref, parentPath)
-        if (c.range_config != null && rel.isNotEmpty()) {
-          put(rel, c.range_config)
-        }
-      },
-      onGroup = { g, parentPath -> compiled.resolveComponentRelativePath(g.field_ref, parentPath) },
-      onRepeat = { r, parentPath ->
-        compiled.resolveComponentRelativePath(r.field_ref, parentPath)
-      },
-    )
-  }
-}
-
-/** Stores [value] at [canonicalPath] and, for a repeat's first instance, at its unindexed path. */
-private fun <V> MutableMap<String, V>.putWithFirstInstanceAlias(canonicalPath: String, value: V) {
-  this[canonicalPath] = value
-  if (canonicalPath.endsWith("[1]")) {
-    getOrPut(canonicalPath.removeSuffix("[1]")) { value }
+    for (c in compiled.formDef.allControls()) {
+      val rel = compiled.relativePathOf(c.field_ref)
+      if (c.range_config != null && rel.isNotEmpty()) {
+        put(rel, c.range_config)
+      }
+    }
   }
 }

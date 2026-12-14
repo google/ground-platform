@@ -264,27 +264,12 @@ internal object RecordPdfReports {
   private fun entityCoordinates(entity: GeospatialEntityItem, strings: PdfReportStrings): String? =
     entity.geometry?.representativePoint?.let(strings::coordinatesText)
 
-  /** Lays out answers, with a label whenever the enclosing XForms group changes. */
+  /** Lays out answers, one row per question. */
   private fun PdfReportLayout.responses(fields: List<SubmissionFieldEntry>) {
-    var currentGroup = ""
     fields.forEach { field ->
-      val group = field.questionName.substringBeforeLast('/', missingDelimiterValue = "")
-      if (group != currentGroup) {
-        currentGroup = group
-        if (group.isNotEmpty()) groupLabel(humanizeGroupPath(group))
-      }
       field(field.questionLabel.ifBlank { field.questionName }, field.answerValue)
     }
   }
-
-  /** `"site_visit/canopy"` → `"Site visit › Canopy"`, using WinAnsi-safe separators. */
-  internal fun humanizeGroupPath(path: String): String =
-    path
-      .split('/')
-      .filter { it.isNotBlank() }
-      .joinToString(" › ") { segment ->
-        segment.replace('_', ' ').replace('-', ' ').trim().replaceFirstChar { it.uppercaseChar() }
-      }
 
   /** e.g. `coffee-parcel-S2-10c4a89e2f.pdf`; the GeoID keeps its case so it stays verbatim. */
   fun entityFileName(entity: GeospatialEntityItem): String =

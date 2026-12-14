@@ -70,50 +70,44 @@ message RecordMetadata {
 }
 
 // A list of scalar/composite typed values, used for multi-select questions
-// (TYPE_SELECT_MULTIPLE) or repeated primitive fields.
+// (TYPE_SELECT_MULTIPLE).
 message TypedValueList {
   // Ordered list of typed literal values.
   repeated TypedValue values = 1;
-}
-
-// A list of nested record nodes, used for repeat groups (RepeatDef).
-message RecordNodeList {
-  // Ordered list of repeat item instances.
-  repeated RecordNode nodes = 1;
 }
 
 // A single populated field value within a form record instance.
 // Allows clients to traverse, read, and write form data using standard
 // code-generated protobuf accessors without relying on protobuf reflection.
 message FieldValue {
+  // Repeat group instances (held out of the MVP).
+  reserved 4;
+  reserved "repeat_value";
+
   // The concrete value kind for this field.
   oneof kind {
     // Single scalar, date/time, geospatial, or binary value.
     TypedValue scalar_value = 1;
 
-    // List of values (e.g., for TYPE_SELECT_MULTIPLE or repeated primitives).
+    // List of values (e.g., for TYPE_SELECT_MULTIPLE).
     TypedValueList list_value = 2;
 
-    // Nested structured group instance (for TYPE_MESSAGE / GroupDef).
+    // Nested structured node (for TYPE_MESSAGE fields such as `meta`).
     RecordNode node_value = 3;
-
-    // Ordered list of repeat group instances (for RepeatDef).
-    RecordNodeList repeat_value = 4;
   }
 }
 
-// A hierarchical container of field values representing a root form record,
-// a nested group, or a single repeat item instance.
+// A hierarchical container of field values representing a root form record or
+// a nested node.
 message RecordNode {
   // Populated field values keyed by their field name within this scope.
   map<string, FieldValue> fields = 1;
 
-  // Stable identifier for sparse mutation addressing (e.g., repeat instance
-  // UUID or lookup row ID).
+  // Stable identifier for sparse mutation addressing (e.g., lookup row ID).
   string id = 2;
 
-  // Display/collection order of this node within a repeat group or inline
-  // lookup table (0-based).
+  // Display/collection order of this node within an inline lookup table
+  // (0-based).
   int32 sort_order = 3;
 }
 
@@ -140,8 +134,7 @@ message RecordInstance {
   // device identity, audit log reference).
   RecordMetadata metadata = 3;
 
-  // Root hierarchical data tree containing all captured form answers, groups,
-  // and repeat instances.
+  // Root hierarchical data tree containing all captured form answers.
   RecordNode data = 4;
 
   // Optional client interaction audit log recorded during this session.

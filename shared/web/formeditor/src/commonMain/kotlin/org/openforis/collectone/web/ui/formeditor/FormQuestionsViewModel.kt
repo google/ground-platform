@@ -19,32 +19,24 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.QuestionKeyAllocator
-import org.openforis.collectone.app.domain.model.editor.structure.assigningSection
 import org.openforis.collectone.app.domain.model.editor.structure.branchKeys
 import org.openforis.collectone.app.domain.model.editor.structure.defaultChoices
 import org.openforis.collectone.app.domain.model.editor.structure.duplicateOf
 import org.openforis.collectone.app.domain.model.editor.structure.duplicatingBranch
-import org.openforis.collectone.app.domain.model.editor.structure.duplicatingSection
 import org.openforis.collectone.app.domain.model.editor.structure.insertIndexFor
 import org.openforis.collectone.app.domain.model.editor.structure.insertingQuestion
-import org.openforis.collectone.app.domain.model.editor.structure.insertingSection
 import org.openforis.collectone.app.domain.model.editor.structure.movingQuestion
 import org.openforis.collectone.app.domain.model.editor.structure.movingQuestionTo
-import org.openforis.collectone.app.domain.model.editor.structure.movingSection
 import org.openforis.collectone.app.domain.model.editor.structure.newQuestion
-import org.openforis.collectone.app.domain.model.editor.structure.newSectionId
 import org.openforis.collectone.app.domain.model.editor.structure.questionsWithout
 import org.openforis.collectone.app.domain.model.editor.structure.removingQuestion
-import org.openforis.collectone.app.domain.model.editor.structure.removingSection
 import org.openforis.collectone.app.domain.model.editor.structure.retypingQuestion
 import org.openforis.collectone.app.domain.model.editor.withDecimalPlaces
 import org.openforis.collectone.app.domain.model.editor.withDefaultRelevance
-import org.openforis.collectone.app.domain.model.editor.withDefaultSectionRelevance
 import org.openforis.collectone.app.domain.model.editor.withValidation
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -52,9 +44,8 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 
 /**
- * ViewModel for editing the questions and sections of one Form in [draftEditing]: inserting,
- * duplicating, reordering, retyping, and editing properties, selection transitions, and display
- * logic.
+ * ViewModel for editing the questions of one Form in [draftEditing]: inserting, duplicating,
+ * reordering, retyping, and editing properties, selection transitions, and display logic.
  */
 class FormQuestionsViewModel(
   private val formKey: String,
@@ -62,7 +53,7 @@ class FormQuestionsViewModel(
   private val libraryFlow: StateFlow<FormLanguageContext>,
   private val defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
-) : ViewModel(coroutineScope), QuestionActions, SectionActions {
+) : ViewModel(coroutineScope), QuestionActions {
 
   private val keys = QuestionKeyAllocator(nextId = draftEditing.form(formKey).questions.size + 1)
 
@@ -73,21 +64,12 @@ class FormQuestionsViewModel(
     get() = draftEditing.formEditing(formKey).selectedKey
 
   override fun addQuestion(type: EditorQuestionType, atIndex: Int?) {
-    addQuestion(type, atIndex, sectionId = null, afterSectionId = null)
-  }
-
-  override fun addQuestion(
-    type: EditorQuestionType,
-    atIndex: Int?,
-    sectionId: String?,
-    afterSectionId: String?,
-  ) {
     val form = currentForm
-    val question = form.newQuestion(type, defaultNames().question(type), keys, atIndex, sectionId)
+    val question = form.newQuestion(type, defaultNames().question(type), keys)
     val key = question.key
     val insertAt = form.insertIndexFor(atIndex, selectedKey)
     draftEditing.mutateForm(formKey, selectAfter = { key }) {
-      it.insertingQuestion(question, insertAt, afterSectionId = afterSectionId)
+      it.insertingQuestion(question, insertAt)
     }
   }
 
@@ -137,12 +119,10 @@ class FormQuestionsViewModel(
     draftEditing.mutateForm(formKey) { it.movingQuestion(index, delta) }
   }
 
-  override fun moveQuestionTo(key: String, targetIndex: Int, targetSectionId: String?) {
+  override fun moveQuestionTo(key: String, targetIndex: Int) {
     val fromIndex = currentForm.indexOf(key)
     if (fromIndex < 0) return
-    draftEditing.mutateForm(formKey) {
-      it.movingQuestionTo(fromIndex, targetIndex, targetSectionId)
-    }
+    draftEditing.mutateForm(formKey) { it.movingQuestionTo(fromIndex, targetIndex) }
   }
 
   override fun updateQuestion(key: String, transform: (EditorQuestion) -> EditorQuestion) =
@@ -186,78 +166,6 @@ class FormQuestionsViewModel(
     }
 
   override fun disableRelevance(key: String) = updateQuestion(key) { it.copy(relevance = null) }
-
-  // --- Sections ---
-
-  override fun selectSection(sectionId: String?) {
-    draftEditing.updateFormEditing(formKey) {
-      it.copy(selectedSectionId = sectionId, selectedKey = null)
-    }
-  }
-
-  override fun duplicateSection(sectionId: String) {
-    if (currentForm.section(sectionId) == null) return
-    var newSecId = ""
-    draftEditing.mutateForm(formKey) { form ->
-      val duplicated = form.duplicatingSection(sectionId, keys)
-      if (duplicated != null) {
-        newSecId = duplicated.second
-        duplicated.first
-      } else {
-        form
-      }
-    }
-    if (newSecId.isNotEmpty()) {
-      selectSection(newSecId)
-    }
-  }
-
-  override fun addSection(
-    title: String,
-    repeatable: Boolean,
-    atIndex: Int?,
-    afterSectionId: String?,
-  ): String {
-    val newId = currentForm.newSectionId()
-    val newSection = EditorSection(id = newId, title = title, repeatable = repeatable)
-    val currentSelected = selectedKey
-    draftEditing.mutateForm(formKey) { form ->
-      form.insertingSection(
-        newSection = newSection,
-        atIndex = atIndex,
-        selectedKey = currentSelected,
-        afterSectionId = afterSectionId,
-      )
-    }
-    return newId
-  }
-
-  override fun updateSection(sectionId: String, transform: (EditorSection) -> EditorSection) =
-    draftEditing.mutateForm(formKey) { form ->
-      form.copy(sections = form.sections.map { if (it.id == sectionId) transform(it) else it })
-    }
-
-  override fun deleteSection(sectionId: String) =
-    draftEditing.mutateForm(formKey) { it.removingSection(sectionId) }
-
-  override fun setQuestionSection(questionIndex: Int, sectionId: String) {
-    val targetKey = currentForm.questions.getOrNull(questionIndex)?.key ?: return
-    setQuestionSection(targetKey, sectionId)
-  }
-
-  override fun setQuestionSection(key: String, sectionId: String) =
-    draftEditing.mutateForm(formKey) { form -> form.assigningSection(key, sectionId) }
-
-  override fun moveSection(sectionId: String, delta: Int) =
-    draftEditing.mutateForm(formKey) { form -> form.movingSection(sectionId, delta) }
-
-  override fun enableSectionRelevance(sectionId: String) =
-    draftEditing.mutateForm(formKey) {
-      it.withDefaultSectionRelevance(sectionId, draftEditing.datasetsForForm(formKey))
-    }
-
-  override fun disableSectionRelevance(sectionId: String) =
-    updateSection(sectionId) { it.copy(relevance = null) }
 
   /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
   fun close() = coroutineScope.cancel()

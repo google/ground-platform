@@ -32,29 +32,28 @@ produces a ready-to-render UI state tree.
 This package and its companion state package
 (`org.openforis.collectone.core.forms.model`) provide:
 
--   **Immutable Runtime State Model (`FormState` & `ComponentState`)**: A
+-   **Immutable Runtime State Model (`FormState` & `ControlState`)**: A
     strongly-typed, immutable snapshot representing the complete evaluated state
     of a form and its `RecordInstance` at a point in time, including the
-    hierarchical UI component tree (`ControlState`, `GroupState`,
-    `RepeatGroupState`, `RepeatInstanceState`), per-field states indexed by
+    list of UI controls (`ControlState`), per-field states indexed by
     path (`fieldStates`), validation errors, resolved multi-locale labels, and
     XForms Entity operations (`entityStates`).
 
 -   **Ahead-of-Time XPath Compilation & Topological DAG (`CompiledForm`)**:
     Pre-compiles all XPath expressions (`relevant`, `calculate`, `required`,
-    `constraint`, `count_expression`, `nodeset_filter`, `<output>`
+    `constraint`, `nodeset_filter`, `<output>`
     interpolations, and
     `Action` triggers) once per `Form` and orders calculated fields
     topologically using static dependency analysis.
 
--   **Pure Functional Evaluation Pipeline (`FormEngine`)**: Evaluates dynamic
-    repeat instance synthesis (`jr:count`), `calculate` cascades, visibility and
+-   **Pure Functional Evaluation Pipeline (`FormEngine`)**: Evaluates
+    `calculate` cascades, visibility and
     validation rules, cascading `itemset` choice filtering, localized text/media
     resolution, and XForms Entities (`EntityAction`) without side effects.
 
 -   **Stateful Session Coordinator (`FormSession`)**: Manages the lifecycle of a
     form-filling session (`ODK_INSTANCE_FIRST_LOAD`, `ODK_INSTANCE_LOAD`,
-    `ODK_NEW_REPEAT`, `XFORMS_VALUE_CHANGED`, and submission finalization),
+    `XFORMS_VALUE_CHANGED`, and submission finalization),
     exposing observable state transitions for UI ViewModels.
 
 
@@ -81,13 +80,13 @@ org.openforis.collectone.core.forms
 │   └── FormStateModels.kt         # Immutable runtime UI & validation state models
 └── engine/
     ├── CompiledForm.kt            # Pre-compiled XPath ASTs & topological dependency graph
-    ├── FormEngine.kt              # Pure functional 5-stage evaluation & mutation engine
+    ├── FormEngine.kt              # Pure functional 4-stage evaluation & mutation engine
     ├── FormEvaluationPipeline.kt  # The evaluation pass behind every FormEngine operation
     ├── FormEnvironment.kt         # Pluggable device/user/time preload & XPath context SPI
     ├── FormSession.kt             # Stateful session manager for UI / ViewModel integration
     ├── RecordMutator.kt           # Copy-on-write helpers for immutable Record trees
     ├── RecordPaths.kt             # Root names, schema paths, canonical paths, path segments
-    ├── RecordTemplates.kt         # Initial record and default repeat item nodes
+    ├── RecordTemplates.kt         # Initial record built from the schema's template
     └── RecordMetadataFields.kt    # Record metadata fields addressed as paths
 ```
 
@@ -97,24 +96,22 @@ Every evaluation produces an immutable `FormState` containing:
 
 -   **`recordInstance: RecordInstance`**: The effective record with all user
     answers, preload metadata, event action side-effects, and freshly evaluated
-    `calculate` outputs, with non-relevant fields, groups, and repeats pruned.
+    `calculate` outputs, with non-relevant fields pruned.
     `rawRecordNode` keeps the unpruned answers so they survive temporary
     relevance toggles during editing.
 
--   **`rootComponents: List<ComponentState>`**: The root-level UI component tree
-    preserving the hierarchy of the form body, with repeat groups expanded into
-    concrete `RepeatInstanceState` entries.
+-   **`controls: List<ControlState>`**: The form's UI controls, in the order of
+    the form body.
 
 -   **`fieldStates: Map<String, FieldState>`**: Field states indexed by
-    canonical instance path (e.g., `"/data/household/head_age"` or
-    `"/data/plot[1]/tree[2]/height"`). `findFieldState(path)` also accepts a
+    canonical instance path (e.g., `"/data/head_age"`). `findFieldState(path)` also accepts a
     path relative to the root.
 
 -   **`validationErrors: List<ValidationError>` & `isValid: Boolean`**:
     Aggregated `REQUIRED_MISSING`, `CONSTRAINT_VIOLATED`, `RANGE_OUT_OF_BOUNDS`
     and `TYPE_MISMATCH` errors across all *relevant* fields. Per XForms
     semantics, non-relevant fields (`isRelevant == false`) and children of
-    non-relevant groups/repeats are automatically excluded.
+    non-relevant nodes are automatically excluded.
 
 -   **`entityStates: List<EntityState>`**: Resolved XForms Entity declarations
     (`shouldCreate` / `shouldUpdate`, entity ID, label, and `save_to` property
@@ -125,55 +122,43 @@ Every evaluation produces an immutable `FormState` containing:
     platform side-effects requested by actions (such as `odk:setgeopoint`), and
     whether the evaluation loop stopped before reaching a fixed point.
 
-#### `ComponentState` Hierarchy
+#### `ControlState`
 
-Every component exposes `canonicalPath`, `isRelevant`, `label: ResolvedLabel?`
-and `appearance`.
+Every control exposes `canonicalPath`, `isRelevant`, `label: ResolvedLabel?`,
+`appearance`, its `fieldState` (value, required, read-only, validation), `hint`
+and `options`.
 
-| Type                  | Schema Source       | Key Dynamic Properties                                                     |
-| :-------------------- | :------------------ | :------------------------------------------------------------------------- |
-| `ControlState`        | `ControlDef`        | `fieldState` (value, required, read-only, validation), `hint`, `options`   |
-| `GroupState`          | `GroupDef`          | `children: List<ComponentState>`                                           |
-| `RepeatGroupState`    | `RepeatDef`         | `instances`, `targetCount`, `canAddInstance`, `canRemoveInstance`          |
-| `RepeatInstanceState` | One repeat instance | `repeatIndex` (1-based), `canonicalPath` (e.g. `"/data/plot[1]"`), `children` |
+### Four-Stage Evaluation Pipeline (`FormEngine`)
 
-### Five-Stage Evaluation Pipeline (`FormEngine`)
-
-`FormEngine.evaluate()` executes a deterministic 5-stage pipeline on every
+`FormEngine.evaluate()` executes a deterministic 4-stage pipeline on every
 initial load or mutation:
 
-1.  **Stage 1 — Repeat Instance Count Synchronization (`jr:count`)**: Evaluates
-    dynamic `RepeatDef.count_expression` in structural
-    outer-to-inner order. When the target count exceeds existing instances in
-    `Record`, new `RecordNode` instances are synthesized with schema defaults
-    and `ODK_NEW_REPEAT` actions are fired.
+1.  **Stage 1 — Relevance, Required, ReadOnly & Constraint Pass**: Traverses the
+    schema top-down. If an enclosing node evaluates `relevant_expression` to
+    `false`, all its descendants inherit `isRelevant = false` and bypass
+    required/constraint checks.
 
-2.  **Stage 2 — Relevance, Required, ReadOnly & Constraint Pass**: Traverses the
-    UI element tree top-down. If an ancestor `GroupState` or `RepeatGroupState`
-    evaluates `relevant_expression` to `false`, all descendant elements inherit
-    `isRelevant = false` and bypass required/constraint checks.
-
-3.  **Stage 3 — Topological `calculate` Pass**: Evaluates all `FieldBinding`
+2.  **Stage 2 — Topological `calculate` Pass**: Evaluates all `FieldBinding`
     `calculate_expression`s in topological dependency order. Fields with
     `once(...)` or preload rules preserve non-empty values when configured.
 
     > Note that relevance is evaluated *before* calculations within a single
-    > pass. Stages 1–3 therefore run inside a convergence loop (bounded by
-    > `MAX_CONVERGENCE_PASSES`) that repeats until the pruned record, the
-    > relevance map, and the dynamic repeat counts all stop changing. This is
+    > pass. Stages 1–2 therefore run inside a convergence loop (bounded by
+    > `MAX_CONVERGENCE_PASSES`) that repeats until the pruned record and the
+    > relevance map both stop changing. This is
     > what allows a `relevant_expression` to depend on a `calculate_expression`
     > (and vice versa): the first pass sees a stale value, and a subsequent pass
     > settles it. A form whose calculations and relevance cannot reach a fixed
     > point within `MAX_CONVERGENCE_PASSES` is left at the last computed state.
 
-4.  **Stage 4 — Dynamic Choice (`itemset`) & Text Resolution Pass**: Evaluates
+3.  **Stage 3 — Dynamic Choice (`itemset`) & Text Resolution Pass**: Evaluates
     `ItemsetDef.nodeset_filter` against the in-memory
     `ModelDef.secondary_instances`
     or a custom `SecondaryInstanceProvider`, resolves active locale translations
     (`TranslationEntry`), and interpolates inline `<output value="..."/>`
     expressions in labels, hints, help text, and error messages.
 
-5.  **Stage 5 — XForms Entities Pass**: Evaluates `Form.entities` (`EntitySpec`),
+4.  **Stage 4 — XForms Entities Pass**: Evaluates `Form.entities` (`EntitySpec`),
     Checking `enabled_expression`, resolving `id_expression` and
     `label_expression`, and collecting `save_to` property values from relevant
     fields.
@@ -184,7 +169,7 @@ initial load or mutation:
 ### Managing an Interactive Form Session (`FormSession`)
 
 For UI clients and ViewModels, `FormSession` coordinates initialization, user
-input, repeat manipulation, language switching, and submission validation. It
+input, language switching, and submission validation. It
 initializes the form on construction and holds the latest `FormState` in
 `state`:
 
@@ -203,7 +188,7 @@ val session =
   )
 
 // 2. Observe every new state snapshot (returns a function that unregisters)
-val unsubscribe = session.addStateListener { state -> render(state.rootComponents) }
+val unsubscribe = session.addStateListener { state -> render(state.controls) }
 
 // 3. Update a field value (triggers `xforms-value-changed` actions,
 //    recalculates dependent fields, and re-evaluates relevance/constraints)
@@ -215,14 +200,10 @@ if (diameter != null && diameter.isRelevant) {
   println("Required: ${diameter.isRequired}, status: ${diameter.validationStatus}")
 }
 
-// 5. Add or remove repeat instances (indexes are 1-based)
-session.addRepeatInstance(repeatPath = "/data/trees")
-session.removeRepeatInstance(repeatPath = "/data/trees", repeatIndex = 1)
-
-// 6. Switch the active translation
+// 5. Switch the active translation
 session.setLanguage("Español")
 
-// 7. Finalize for submission (sets `end` preloads and validates relevant fields)
+// 6. Finalize for submission (sets `end` preloads and validates relevant fields)
 when (val result = session.finalize()) {
   is FinalizationResult.Success -> submit(result.recordInstance, result.entityStates)
   is FinalizationResult.ValidationFailure -> showErrors(result.errors)

@@ -77,7 +77,7 @@ public fun EvaluationContext.Companion.fromRecordInstance(
   return baseContext.copy(
     contextNode = targetNode,
     currentQuestionNode = targetNode,
-    contextPosition = targetNode.repeatIndex,
-    contextSize = targetNode.siblingRepeatCount,
+    contextPosition = targetNode.siblingIndex,
+    contextSize = targetNode.siblingCount,
   )
 }

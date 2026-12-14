@@ -13,47 +13,35 @@
  */
 package org.openforis.collectone.web.ui.formeditor
 
-import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.web.ui.formeditor.canvas.CardWidth
 import org.openforis.collectone.web.ui.formeditor.canvas.FlowLayout
 
 class FlowLayoutTest {
 
-  private fun choiceQuestion(key: String, sectionId: String = "") =
+  private fun choiceQuestion(key: String) =
     EditorQuestion(
       key = key,
       name = key,
       type = EditorQuestionType.SELECT_ONE,
       label = key,
-      sectionId = sectionId,
       choices = listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No")),
     )
 
-  private fun textQuestion(
-    key: String,
-    sectionId: String = "",
-    relevance: EditorRelevance? = null,
-  ) =
+  private fun textQuestion(key: String, relevance: EditorRelevance? = null) =
     EditorQuestion(
       key = key,
       name = key,
       type = EditorQuestionType.TEXT,
       label = key,
-      sectionId = sectionId,
       relevance = relevance,
     )
 
@@ -98,82 +86,14 @@ class FlowLayoutTest {
   }
 
   @Test
-  fun sectionGhostAndReadOnlyMode_controlSectionFramesAndEndColumn() {
-    val s1 = EditorSection("s1", "Site")
-    val sEmpty = EditorSection("s2", "Empty")
-    val form =
-      EditorForm(
-        formId = "f",
-        title = "Form",
-        questions = listOf(textQuestion("q1", sectionId = "s1")),
-        sections = listOf(s1, sEmpty),
-      )
+  fun readOnlyMode_hasNoGhostColumnBeforeTheEnd() {
+    val form = EditorForm("f", "Form", listOf(textQuestion("q1")))
     val edges = FormFlowGraph.edges(form)
 
     val editable = FlowLayout(form.questions.size, edges, form, includeGhostSlot = true)
-    assertTrue(editable.hasSectionGhost("s1"))
-    assertTrue(editable.hasSectionGhost("s2"))
     assertEquals(editable.ghostCol + 1, editable.endCol)
-    val editableS1Bounds = assertNotNull(editable.sectionFrameBounds("s1"))
-    assertTrue(editableS1Bounds.width > CardWidth)
-    assertNotNull(editable.sectionFrameBounds("s2"))
 
     val readOnly = FlowLayout(form.questions.size, edges, form, includeGhostSlot = false)
-    assertFalse(readOnly.hasSectionGhost("s1"))
-    assertFalse(readOnly.hasSectionGhost("s2"))
     assertEquals(readOnly.ghostCol, readOnly.endCol)
-    val readOnlyS1Bounds = assertNotNull(readOnly.sectionFrameBounds("s1"))
-    assertEquals(CardWidth + 32.dp, readOnlyS1Bounds.width)
-    // Empty section in read-only mode has neither questions nor ghost card → no frame.
-    assertNull(readOnly.sectionFrameBounds("s2"))
-  }
-
-  @Test
-  fun hoveredSectionId_prefersFrameBoundsAndFallsBackToTargetQuestionSection() {
-    val s1 = EditorSection("s1", "First")
-    val s2 = EditorSection("s2", "Second")
-    val form =
-      EditorForm(
-        formId = "f",
-        title = "Form",
-        questions =
-          listOf(textQuestion("q1", sectionId = "s1"), textQuestion("q2", sectionId = "s2")),
-        sections = listOf(s1, s2),
-      )
-    val layout = FlowLayout(form.questions.size, FormFlowGraph.edges(form), form)
-    val s2Bounds = assertNotNull(layout.sectionFrameBounds("s2"))
-    val centerInsideS2 = (s2Bounds.minX + s2Bounds.maxX) / 2
-
-    // Even if targetIndex points at q1 (in s1), a card hovered inside s2's frame resolves to s2.
-    assertEquals("s2", layout.hoveredSectionId(targetIndex = 0, draggedCenterX = centerInsideS2))
-    // Outside every section frame, hoveredSectionId falls back to the question at targetIndex.
-    assertEquals("s1", layout.hoveredSectionId(targetIndex = 0, draggedCenterX = 0.dp))
-    assertNull(
-      FlowLayout(0, emptyList(), form = null)
-        .hoveredSectionId(targetIndex = 0, draggedCenterX = 0.dp)
-    )
-  }
-
-  @Test
-  fun emptySectionsWithInsertAtIndex_renderAtStartMiddleAndEndColumns() {
-    val sStart = EditorSection("s_start", "Start Section", insertAtIndex = 0)
-    val sMid = EditorSection("s_mid", "Middle Section", insertAtIndex = 1)
-    val sEnd = EditorSection("s_end", "End Section", insertAtIndex = 2)
-    val form =
-      EditorForm(
-        formId = "f",
-        title = "Form",
-        questions = listOf(textQuestion("q1"), textQuestion("q2")),
-        sections = listOf(sStart, sMid, sEnd),
-      )
-    val layout =
-      FlowLayout(form.questions.size, FormFlowGraph.edges(form), form, includeGhostSlot = true)
-
-    assertTrue(layout.slotX(0) < layout.sectionGhostX("s_start"))
-    assertTrue(layout.sectionGhostX("s_start") < layout.slotX(1))
-    assertTrue(layout.slotX(1) < layout.sectionGhostX("s_mid"))
-    assertTrue(layout.sectionGhostX("s_mid") < layout.slotX(2))
-    assertTrue(layout.slotX(2) < layout.sectionGhostX("s_end"))
-    assertTrue(layout.sectionGhostX("s_end") < layout.ghostX)
   }
 }

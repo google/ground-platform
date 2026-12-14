@@ -32,8 +32,6 @@ data class EditorForm(
    * fall back to [title] via [effectiveCtaLabel].
    */
   val ctaLabel: String = "",
-  /** Sections (groups of questions) configured in this form. */
-  val sections: List<EditorSection> = emptyList(),
   /**
    * Questions that have been flagged as deleted. They are omitted from the form's active view
    * controls so collectors no longer see them once synced, while their model schema/bindings and
@@ -51,51 +49,11 @@ data class EditorForm(
   val allQuestions: List<EditorQuestion>
     get() = questions + deletedQuestions
 
-  fun section(sectionId: String): EditorSection? = sections.firstOrNull { it.id == sectionId }
+  /** Absolute XPath of [question]'s instance node, e.g. `/data/species`. */
+  fun instancePath(question: EditorQuestion): String = "/$INSTANCE_ROOT/${question.name}"
 
-  /** The section [question] belongs to, or `null` when it isn't in one. */
-  fun sectionOf(question: EditorQuestion): EditorSection? =
-    question.sectionId.takeIf { it.isNotEmpty() }?.let(::section)
-
-  /** Questions in section [sectionId], in Form order. */
-  fun questionsIn(sectionId: String): List<EditorQuestion> = questions.filter {
-    it.sectionId == sectionId
-  }
-
-  /** Index of the first question in section [sectionId], or `-1` when the section is empty. */
-  fun firstQuestionIndex(sectionId: String): Int = questions.indexOfFirst {
-    it.sectionId == sectionId
-  }
-
-  /**
-   * Path of [question]'s instance node relative to the primary instance root, e.g. `trees/species`
-   * for a question in section `trees` or `species` for one outside every section. Bindings and body
-   * controls use this form; the XForms serializer adds the `/data/` root.
-   */
-  fun relativePath(question: EditorQuestion): String =
-    sectionOf(question)?.let { "${it.id}/${question.name}" } ?: question.name
-
-  /** Absolute XPath of [question]'s instance node, e.g. `/data/trees/species`. */
-  fun instancePath(question: EditorQuestion): String = "/$INSTANCE_ROOT/${relativePath(question)}"
-
-  /**
-   * Whether [question] may be hidden: it has display logic of its own or belongs to a section that
-   * has display logic.
-   */
-  fun isShownConditionally(question: EditorQuestion): Boolean =
-    question.isConditional || sectionOf(question)?.isConditional == true
-
-  /**
-   * Whether display logic of something in section [contextSectionId] (`""` for outside every
-   * section) can refer to [source]. A question inside a repeated section has one answer per entry,
-   * so only questions in the same repeated section can refer to it (to the answer in their own
-   * entry); anything else would compare against every entry at once.
-   */
-  fun canReferTo(source: EditorQuestion, contextSectionId: String): Boolean {
-    if (source.type == EditorQuestionType.NOTE) return false
-    val sourceSection = sectionOf(source) ?: return true
-    return !sourceSection.repeatable || sourceSection.id == contextSectionId
-  }
+  /** Whether display logic or a validation rule can refer to [source]: a Note has no answer. */
+  fun canReferTo(source: EditorQuestion): Boolean = source.type != EditorQuestionType.NOTE
 
   /** Label shown on buttons that start data collection for this Form. */
   val effectiveCtaLabel: String
@@ -167,8 +125,7 @@ data class EditorForm(
   fun eligibleRelevanceSources(key: String): List<EditorQuestion> {
     val index = indexOf(key)
     if (index <= 0) return emptyList()
-    val sectionId = questions[index].sectionId
-    return questions.subList(0, index).filter { canReferTo(it, sectionId) }
+    return questions.subList(0, index).filter(::canReferTo)
   }
 
   /**
@@ -181,7 +138,7 @@ data class EditorForm(
     return questions.filter { other ->
       other.key != key &&
         ComparisonOperator.areCompatible(question.type, other.type) &&
-        canReferTo(other, question.sectionId)
+        canReferTo(other)
     }
   }
 
@@ -193,21 +150,8 @@ data class EditorForm(
     val question = find(key) ?: return emptyList()
     if (question.type != EditorQuestionType.LOCATION) return emptyList()
     return questions.filter { other ->
-      other.key != key &&
-        other.type == EditorQuestionType.LOCATION &&
-        canReferTo(other, question.sectionId)
+      other.key != key && other.type == EditorQuestionType.LOCATION
     }
-  }
-
-  /**
-   * Questions whose answers can drive section [sectionId]'s display logic: those asked before the
-   * section's first question (every question outside it when the section is still empty), except
-   * questions inside repeated sections (see [canReferTo]).
-   */
-  fun eligibleSectionRelevanceSources(sectionId: String): List<EditorQuestion> {
-    val firstIndex = firstQuestionIndex(sectionId)
-    val before = if (firstIndex >= 0) questions.subList(0, firstIndex) else questions
-    return before.filter { it.sectionId != sectionId && canReferTo(it, contextSectionId = "") }
   }
 
   /**
@@ -253,15 +197,6 @@ data class EditorForm(
     datasets: List<EditorDataset> = emptyList(),
   ): DomainMessage? = relevanceSummary(question.relevance, datasets)
 
-  /**
-   * Plain-language sentence for [section]'s display logic, which shows or hides all its questions
-   * together, e.g. `Shown only if "Are shade trees present?" equals Yes.`
-   */
-  fun relevanceSummary(
-    section: EditorSection,
-    datasets: List<EditorDataset> = emptyList(),
-  ): DomainMessage? = relevanceSummary(section.relevance, datasets)
-
   private fun relevanceSummary(
     relevance: EditorRelevance?,
     datasets: List<EditorDataset>,
@@ -286,26 +221,13 @@ data class EditorForm(
   }
 
   /**
-   * Short human description of when [question] is shown, e.g. `if has_shade = yes`: its section's
-   * display logic, its own display logic, or both when both apply.
+   * Short human description of when [question] is shown, e.g. `if has_shade = yes`, or `null` when
+   * it has no display logic.
    */
   fun describeRelevance(
     question: EditorQuestion,
     datasets: List<EditorDataset> = emptyList(),
-  ): String? {
-    val clauses =
-      listOfNotNull(
-        sectionOf(question)?.relevance?.let { describeRelevanceClause(it, datasets) },
-        question.relevance?.let { describeRelevanceClause(it, datasets) },
-      )
-    return if (clauses.isEmpty()) null else "if ${clauses.joinToString(", ")}"
-  }
-
-  /** Short human description of [section]'s display logic, e.g. `if has_shade = yes`. */
-  fun describeRelevance(
-    section: EditorSection,
-    datasets: List<EditorDataset> = emptyList(),
-  ): String? = section.relevance?.let { "if ${describeRelevanceClause(it, datasets)}" }
+  ): String? = question.relevance?.let { "if ${describeRelevanceClause(it, datasets)}" }
 
   private fun describeRelevanceClause(
     relevance: EditorRelevance,

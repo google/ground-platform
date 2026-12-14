@@ -194,7 +194,7 @@ class ProtoFieldCoverageTest {
     /**
      * ProtoJSON writes [org.openforis.collectone.proto.forms.RecordNode] as a flat object keyed by
      * field name (`{"species": "Baobab"}`), so its own `id` and `sort_order` would collide with
-     * record fields of the same name. Intentional: repeat instance keys don't survive ProtoJSON.
+     * record fields of the same name. Intentional: node keys don't survive ProtoJSON.
      */
     val JSON_RECORD_NODE_KEYS = setOf("RecordNode.id", "RecordNode.sort_order")
 

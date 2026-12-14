@@ -86,16 +86,11 @@ fun isEntityRefStep(step: FormWizardStep?): Boolean = isEntityReferenceStep(step
  * control.
  */
 fun isGeometryStep(step: FormWizardStep?): Boolean =
-  controlsOf(step).any {
-    val dt = it.fieldState.dataType
-    dt == DataType.TYPE_GEOPOINT || dt == DataType.TYPE_GEOTRACE || dt == DataType.TYPE_GEOSHAPE
-  }
-
-private fun controlsOf(step: FormWizardStep?) =
-  when (step) {
-    is FormWizardStep.QuestionStep -> listOf(step.control)
-    is FormWizardStep.FieldListGroupStep -> step.controls
-    else -> emptyList()
+  when ((step as? FormWizardStep.QuestionStep)?.control?.fieldState?.dataType) {
+    DataType.TYPE_GEOPOINT,
+    DataType.TYPE_GEOTRACE,
+    DataType.TYPE_GEOSHAPE -> true
+    else -> false
   }
 
 /** Returns `true` if [step] is an `entityref` question step; see [isEntityRefStep]. */

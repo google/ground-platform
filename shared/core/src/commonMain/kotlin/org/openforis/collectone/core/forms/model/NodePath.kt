@@ -17,7 +17,7 @@ import kotlin.jvm.JvmInline
 
 /**
  * Strongly typed path to a node in a form schema or record instance tree (for example
- * `"/household/person[2]/age"` for a canonical instance path, or `"person/age"` for a
+ * `"/household/meta/instanceID"` for a canonical instance path, or `"meta/instanceID"` for a
  * schema-relative path).
  *
  * The primary constructor accepts any string (including [EMPTY] for root-relative contexts) so
@@ -42,7 +42,7 @@ public value class NodePath(public val value: String) : Comparable<NodePath> {
   public val isRelative: Boolean
     get() = !isAbsolute
 
-  /** Non-empty `'/'`-separated path segments (preserving any repeat predicates such as `[2]`). */
+  /** Non-empty `'/'`-separated path segments (preserving any predicates such as `[2]`). */
   public val segments: List<String>
     get() = value.split('/').filter { it.isNotEmpty() }
 
@@ -51,8 +51,8 @@ public value class NodePath(public val value: String) : Comparable<NodePath> {
     get() = segments.size
 
   /**
-   * The last non-empty segment of this path (for example `"age"` for `"/data/person[1]/age"` or
-   * `"person[1]"` for `"/data/person[1]"`), or `""` when [segments] is empty.
+   * The last non-empty segment of this path (for example `"age"` for `"/data/age"`), or `""` when
+   * [segments] is empty.
    */
   public val leafName: String
     get() = segments.lastOrNull().orEmpty()
@@ -91,17 +91,6 @@ public value class NodePath(public val value: String) : Comparable<NodePath> {
   }
 
   /**
-   * Appends a 1-based repeat index predicate (for example `NodePath("/data/person").indexed(2)` →
-   * `NodePath("/data/person[2]")`) to the final segment of this path.
-   */
-  public fun indexed(index: Int): NodePath {
-    require(index >= 1) { "Repeat index must be >= 1, was $index" }
-    val trimmed = value.trimEnd('/')
-    require(trimmed.isNotEmpty()) { "Cannot index an empty or root path: '$value'" }
-    return NodePath("$trimmed[$index]")
-  }
-
-  /**
    * Returns a normalized copy of this path: trims surrounding whitespace, collapses repeated `'/'`,
    * removes trailing `'/'` (except for [ROOT]), drops `'.'` segments, and resolves `'..'` segments
    * (clamping above root for absolute paths and preserving leading `'..'` for relative paths).
@@ -132,8 +121,8 @@ public value class NodePath(public val value: String) : Comparable<NodePath> {
   }
 
   /**
-   * Returns a copy of this path with `[...]` repeat predicates stripped from every segment,
-   * preserving whether the path is absolute or relative.
+   * Returns a copy of this path with `[...]` predicates stripped from every segment, preserving
+   * whether the path is absolute or relative.
    */
   public fun withoutPredicates(): NodePath {
     val segs = segments

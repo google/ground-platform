@@ -34,15 +34,14 @@ import org.openforis.collectone.proto.forms.SecondaryInstance
 internal object EditorXFormsModel {
   /** The binds that keep the instance nodes of [form]'s deleted questions. */
   private fun deletedQuestionBindings(form: EditorForm): List<FieldBinding> = buildList {
-    val activePaths = form.questions.map { form.relativePath(it) }.toSet()
+    val activeNames = form.questions.map { it.name }.toSet()
     form.deletedQuestions
-      .distinctBy { form.relativePath(it) }
+      .distinctBy { it.name }
       .forEach { question ->
-        val fieldPath = form.relativePath(question)
-        if (fieldPath !in activePaths) {
+        if (question.name !in activeNames) {
           add(
             FieldBinding(
-              field_path = fieldPath,
+              field_path = question.name,
               type = dataTypeOf(question),
               read_only = question.type.isReadOnly,
               foreign_attributes =
@@ -53,7 +52,7 @@ internal object EditorXFormsModel {
       }
   }
 
-  /** The fields of the primary instance: one per question, sections as nested nodes. */
+  /** The fields of the primary instance: one per question, active or deleted. */
   internal fun instanceSchemaFields(
     form: EditorForm,
     entity: XFormsEntityPlan?,
@@ -61,48 +60,9 @@ internal object EditorXFormsModel {
     if (entity?.selectsTarget == true) {
       add(FieldDefinition(name = SaveToRules.TARGET_ENTITY_FIELD, type = DataType.TYPE_SELECT_ONE))
     }
-    val processedSectionIds = mutableSetOf<String>()
-    val emittedRootNames = mutableSetOf<String>()
-    var i = 0
-    while (i < form.questions.size) {
-      val q = form.questions[i]
-      val section = form.section(q.sectionId)
-      if (section == null) {
-        add(FieldDefinition(name = q.name, type = dataTypeOf(q)))
-        emittedRootNames += q.name
-        i++
-      } else if (processedSectionIds.add(section.id)) {
-        val sectionQuestions = form.questions.filter { it.sectionId == section.id }
-        val activeSectionNames = sectionQuestions.map { it.name }.toSet()
-        val deletedSectionQuestions =
-          form.deletedQuestions
-            .filter { it.sectionId == section.id && it.name !in activeSectionNames }
-            .distinctBy { it.name }
-        val childFields =
-          (sectionQuestions + deletedSectionQuestions).map {
-            FieldDefinition(name = it.name, type = dataTypeOf(it))
-          }
-        add(
-          FieldDefinition(
-            name = section.id,
-            type = DataType.TYPE_MESSAGE,
-            is_repeated = section.repeatable,
-            fields = childFields,
-          )
-        )
-        emittedRootNames += section.id
-        i++
-      } else {
-        i++
-      }
-    }
-    form.deletedQuestions
-      .filter { form.section(it.sectionId) == null && it.name !in emittedRootNames }
+    form.allQuestions
       .distinctBy { it.name }
-      .forEach { dq ->
-        add(FieldDefinition(name = dq.name, type = dataTypeOf(dq)))
-        emittedRootNames += dq.name
-      }
+      .forEach { add(FieldDefinition(name = it.name, type = dataTypeOf(it))) }
     if (entity?.hasStatus == true) {
       add(FieldDefinition(name = SaveToRules.STATUS_FIELD, type = DataType.TYPE_STRING))
       add(FieldDefinition(name = SaveToRules.MARKER_SYMBOL_FIELD, type = DataType.TYPE_STRING))
@@ -150,7 +110,7 @@ internal object EditorXFormsModel {
     }
   }
 
-  /** The binds of [form]'s sections and questions, and of [entity]. */
+  /** The binds of [form]'s questions, and of [entity]. */
   internal fun modelBindings(form: EditorForm, entity: XFormsEntityPlan?): List<FieldBinding> =
     buildList {
       if (entity?.selectsTarget == true) {
@@ -162,22 +122,7 @@ internal object EditorXFormsModel {
           )
         )
       }
-      form.sections.forEach { section ->
-        if (form.questionsIn(section.id).isNotEmpty()) {
-          val relExpr = EditorXFormsGenerator.relevantExpression(form, section)
-          if (relExpr != null) {
-            add(
-              FieldBinding(
-                field_path = section.id,
-                type = DataType.TYPE_MESSAGE,
-                relevant_expression = relExpr,
-              )
-            )
-          }
-        }
-      }
       form.questions.forEach { question ->
-        val fieldPath = form.relativePath(question)
         val constraintExpr =
           if (!question.type.isReadOnly) {
             ValidationRules.constraintExpression(
@@ -199,7 +144,7 @@ internal object EditorXFormsModel {
           }
         add(
           FieldBinding(
-            field_path = fieldPath,
+            field_path = question.name,
             type = dataTypeOf(question),
             required_expression = EditorXFormsGenerator.requiredExpression(question),
             read_only = question.type.isReadOnly,

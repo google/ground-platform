@@ -143,9 +143,6 @@ internal object ValidationRuleIssues {
         when {
           target == null || target.key == question.key ->
             add(EditorIssueMessage.COMPARISON_TARGET_DELETED.message())
-          !form.canReferTo(target, question.sectionId) &&
-            form.sectionOf(target)?.repeatable == true ->
-            add(EditorIssueMessage.COMPARISON_TARGET_IN_REPEAT.message(target.name))
           !ComparisonOperator.areCompatible(question.type, target.type) ->
             add(EditorIssueMessage.COMPARISON_TARGET_WRONG_TYPE.message(target.name))
         }
@@ -166,8 +163,6 @@ internal object ValidationRuleIssues {
         when {
           ref == null || ref.key == question.key ->
             EditorIssueMessage.DISTANCE_REFERENCE_DELETED.message()
-          !form.canReferTo(ref, question.sectionId) && form.sectionOf(ref)?.repeatable == true ->
-            EditorIssueMessage.DISTANCE_REFERENCE_IN_REPEAT.message(ref.name)
           ref.type != EditorQuestionType.LOCATION ->
             EditorIssueMessage.DISTANCE_REFERENCE_NOT_LOCATION.message(ref.name)
           else -> null

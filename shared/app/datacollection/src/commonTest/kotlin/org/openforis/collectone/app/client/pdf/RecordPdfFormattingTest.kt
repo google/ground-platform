@@ -30,7 +30,6 @@ class RecordPdfFormattingTest {
     )
     assertEquals("record", RecordPdfReports.slug("中文"))
     assertEquals("S2-10c4a89e2f", RecordPdfReports.slug("S2:10c4a89e2f", lowercase = false))
-    assertEquals("Site visit › Canopy", RecordPdfReports.humanizeGroupPath("site_visit/canopy"))
   }
 
   @Test

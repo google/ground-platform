@@ -92,7 +92,6 @@ class FormEditorViewModel(
           form = form,
           datasets = datasets,
           selectedKey = editing.selectedKey,
-          selectedSectionId = editing.selectedSectionId,
           selectedLanguage = editing.selectedLanguage,
           isAdvancedExpanded = panelState.isAdvancedExpanded,
           sidePanelWidthDp = panelState.sidePanelWidthDp,
@@ -121,23 +120,12 @@ class FormEditorViewModel(
 
   override fun select(key: String?) {
     draftEditing.updateFormEditing(formKey) {
-      it.copy(
-        selectedKey = key?.takeIf { k -> draftEditing.form(formKey).indexOf(k) >= 0 },
-        selectedSectionId = null,
-      )
+      it.copy(selectedKey = key?.takeIf { k -> draftEditing.form(formKey).indexOf(k) >= 0 })
     }
   }
 
   override fun selectForm() {
-    draftEditing.updateFormEditing(formKey) {
-      it.copy(selectedKey = null, selectedSectionId = null)
-    }
-  }
-
-  override fun selectSection(sectionId: String?) {
-    draftEditing.updateFormEditing(formKey) {
-      it.copy(selectedSectionId = sectionId, selectedKey = null)
-    }
+    draftEditing.updateFormEditing(formKey) { it.copy(selectedKey = null) }
   }
 
   override fun selectFormSettings() = selectForm()

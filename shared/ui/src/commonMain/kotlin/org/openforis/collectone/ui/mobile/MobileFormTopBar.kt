@@ -16,11 +16,8 @@ package org.openforis.collectone.ui.mobile
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -28,7 +25,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -39,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.AppFixedColorScheme
@@ -47,7 +42,6 @@ import org.openforis.collectone.ui.FormHeaderTitle
 import org.openforis.collectone.ui.LocalAppFixedColors
 import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.choice.ChoiceImageRegistry
-import org.openforis.collectone.ui.controls.Card
 import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.ui.resources.Res
@@ -153,31 +147,6 @@ internal fun appBarProgressTrackColor(indicator: Color, fixed: AppFixedColorSche
   listOf(fixed.onPrimaryFixedVariant, fixed.primaryFixed).maxBy {
     ChoiceImageRegistry.contrastRatio(it, indicator)
   }
-
-/** The groups enclosing a step outside any repeat entry. */
-@Composable
-internal fun BreadcrumbBar(breadcrumbs: List<String>) {
-  val colors = MaterialTheme.colorScheme
-  Card(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    colors =
-      CardDefaults.cardColors(
-        containerColor = colors.secondaryContainer,
-        contentColor = colors.onSecondaryContainer,
-      ),
-  ) {
-    Text(
-      text = breadcrumbs.joinToString("  ›  "),
-      style =
-        MaterialTheme.typography.labelMedium.copy(
-          fontWeight = FontWeight.SemiBold,
-          color = colors.onSecondaryContainer,
-        ),
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-    )
-  }
-}
 
 internal val LanguageIcon: ImageVector by lazy {
   ImageVector.Builder(

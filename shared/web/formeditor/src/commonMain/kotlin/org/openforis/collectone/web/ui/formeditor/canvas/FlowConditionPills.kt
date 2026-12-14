@@ -51,8 +51,7 @@ internal fun FlowConditionPills(
     .filter { it.kind == FlowEdgeKind.CONDITIONAL }
     .forEach { edge ->
       val targetQ = form.questions.getOrNull(edge.to - 1)
-      val section = targetQ?.let { form.section(it.sectionId) }
-      val relevance = targetQ?.relevance ?: section?.relevance
+      val relevance = targetQ?.relevance
       if (relevance != null) {
         val pillText =
           if (relevance.value.isNotBlank()) {

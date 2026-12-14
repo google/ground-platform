@@ -27,7 +27,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.FormEditorSamples
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
@@ -35,9 +34,9 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
-/** Toolbar, preview, and section click interactions in the Form editor. */
+/** Toolbar and preview click interactions in the Form editor. */
 @OptIn(ExperimentalTestApi::class)
-class FormEditorToolbarAndSectionsClickTest {
+class FormEditorToolbarClickTest {
   @Test
   fun previewOverlayTogglesDarkThemeAndScrollsLongFlowList() = withEditor { state ->
     runOnIdle {
@@ -260,111 +259,4 @@ class FormEditorToolbarAndSectionsClickTest {
       assertEquals(initialCount + 1, state.ui.form.questions.size)
       assertEquals(EditorQuestionType.NUMBER, state.ui.form.questions.last().type)
     }
-
-  @Test
-  fun addQuestionMenuOffersSectionAndCreatesSectionContainer() =
-    withEditor(
-      form =
-        EditorForm(
-          formId = "f_section_test",
-          title = "Section Test Form",
-          questions =
-            listOf(
-              EditorQuestion(
-                key = "q1",
-                name = "q1",
-                type = EditorQuestionType.TEXT,
-                label = "First question",
-              )
-            ),
-        )
-    ) { state ->
-      val initialCount = state.ui.form.questions.size
-      val initialSections = state.ui.form.sections.size
-      onNodeWithText("Add question").performClick()
-      waitForIdle()
-      onAllNodesWithText("Section").onLast().performClick()
-      waitForIdle()
-      // Section starts empty without auto-added dummy questions
-      assertEquals(initialCount, state.ui.form.questions.size)
-      assertEquals(initialSections + 1, state.ui.form.sections.size)
-      val newSection = state.ui.form.sections.last()
-      assertEquals(newSection.id, state.ui.selectedSectionId)
-      onNodeWithText("Group of questions in the form flow").assertExists()
-      onNodeWithText("Section title").assertExists()
-
-      // Inner ghost card is rendered inside the empty section container, and clicking it adds
-      // question with sectionId set
-      onNodeWithContentDescription("Add question inside ${newSection.title.ifBlank { "section" }}")
-        .assertExists()
-        .performClick()
-      waitForIdle()
-      onAllNodesWithText("Number").onLast().performClick()
-      waitForIdle()
-      assertEquals(initialCount + 1, state.ui.form.questions.size)
-      val addedQuestion = state.ui.form.questions.last()
-      assertEquals(newSection.id, addedQuestion.sectionId)
-    }
-
-  @Test
-  fun singleClickOnSectionContainerSelectsSectionProperties() = withEditor { state ->
-    var secId = ""
-    runOnIdle {
-      secId = state.questions.addSection("Farm Details", repeatable = true)
-      state.questions.setQuestionSection("q1", secId)
-      state.editor.select("q2")
-    }
-    waitForIdle()
-    assertEquals(null, state.ui.selectedSectionId)
-    onAllNodesWithText("Repeated section: Farm Details", substring = true).onFirst().performClick()
-    waitForIdle()
-    assertEquals(secId, state.ui.selectedSectionId)
-    onAllNodesWithText("Repeated section").onFirst().assertExists()
-    onNodeWithText("Collectors can add multiple entries.").assertExists()
-  }
-
-  @Test
-  fun addRepeatedSectionConfigureConditionAndAssignQuestionsInDesigner() = withEditor { state ->
-    // Add a Repeated section directly from the Add question menu.
-    onNodeWithText("Add question").performClick()
-    waitForIdle()
-    onAllNodesWithText("Repeated section").onLast().performClick()
-    waitForIdle()
-
-    assertEquals(1, state.ui.form.sections.size)
-    val secId = state.ui.form.sections.single().id
-    assertTrue(state.ui.form.section(secId)!!.repeatable)
-    assertEquals(secId, state.ui.selectedSectionId)
-
-    // Assign q4 into the repeated section via the question's Section dropdown.
-    runOnIdle { state.editor.select("q4") }
-    waitForIdle()
-    onNodeWithText("No section").performScrollTo().performClick()
-    waitForIdle()
-    onAllNodesWithText("Repeated section: Section").onLast().performClick()
-    waitForIdle()
-    assertEquals(secId, state.ui.form.find("q4")!!.sectionId)
-
-    // Select the section, enable its group condition, and verify the summary renders.
-    runOnIdle { state.editor.selectSection(secId) }
-    waitForIdle()
-    assertEquals(null, state.ui.form.section(secId)!!.relevance)
-    runOnIdle { state.questions.enableSectionRelevance(secId) }
-    waitForIdle()
-    assertTrue(state.ui.form.section(secId)!!.isConditional)
-    onNodeWithText("Section only shown when condition met.").assertExists()
-    onNodeWithText("Conditional", useUnmergedTree = true).assertExists()
-
-    // Select q4 inside the conditional section and click the link to jump back to its section.
-    runOnIdle {
-      state.questions.disableRelevance("q4")
-      state.editor.select("q4")
-    }
-    waitForIdle()
-    onNodeWithText("Also hidden when its section \"Section\" is hidden.")
-      .performScrollTo()
-      .performClick()
-    waitForIdle()
-    assertEquals(secId, state.ui.selectedSectionId)
-  }
 }

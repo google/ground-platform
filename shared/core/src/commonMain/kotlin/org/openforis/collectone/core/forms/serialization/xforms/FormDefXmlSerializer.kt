@@ -78,14 +78,6 @@ internal object FormDefXmlSerializer {
   ) {
     for (component in components) {
       component.control?.foreign_attributes?.forEach { foreignNamespaces.qualifiedName(it) }
-      component.group?.let { group ->
-        group.foreign_attributes.forEach { foreignNamespaces.qualifiedName(it) }
-        collectViewForeignNamespaces(group.components, foreignNamespaces)
-      }
-      component.repeat?.let { repeat ->
-        repeat.foreign_attributes.forEach { foreignNamespaces.qualifiedName(it) }
-        collectViewForeignNamespaces(repeat.components, foreignNamespaces)
-      }
       component.raw_element?.namespaces?.forEach { (prefix, uri) ->
         foreignNamespaces.declareNamespace(prefix, uri)
       }

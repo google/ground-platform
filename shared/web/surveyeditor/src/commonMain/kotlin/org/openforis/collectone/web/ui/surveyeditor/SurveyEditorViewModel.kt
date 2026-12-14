@@ -365,10 +365,10 @@ class SurveyEditorViewModel(
       select(SurveyEditorSection.Form(formKey))
       val firstIssue = current.formIssues(firstFormWithIssues).first()
       val formEditor = formEditors[formKey].editor
-      when {
-        firstIssue.questionKey != null -> formEditor.select(firstIssue.questionKey)
-        firstIssue.sectionId != null -> formEditor.selectSection(firstIssue.sectionId)
-        else -> formEditor.selectFormSettings()
+      if (firstIssue.questionKey != null) {
+        formEditor.select(firstIssue.questionKey)
+      } else {
+        formEditor.selectFormSettings()
       }
       return
     }

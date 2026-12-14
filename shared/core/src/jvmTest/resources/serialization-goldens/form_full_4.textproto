@@ -10,11 +10,9 @@ model {
       fields {
         name: "name-value"
         type: TYPE_STRING
-        is_repeated: true
         fields {
           name: "name-value"
           type: TYPE_STRING
-          is_repeated: true
           type_name: "type_name-value"
           id: "id-value"
           sort_order: 7
@@ -30,8 +28,10 @@ model {
       fields {
         key: "fields-value"
         value {
-          scalar_value {
-            bool_value: true
+          list_value {
+            values {
+              bool_value: true
+            }
           }
         }
       }
@@ -49,8 +49,10 @@ model {
       fields {
         key: "fields-value"
         value {
-          scalar_value {
-            bool_value: true
+          list_value {
+            values {
+              bool_value: true
+            }
           }
         }
       }

@@ -188,9 +188,8 @@ internal object ValidationConstraintParts {
     val target = form.find(cmp.targetQuestionKey) ?: return emptyList()
     if (target.key == questionKey) return emptyList()
     if (!ComparisonOperator.areCompatible(type, target.type)) return emptyList()
-    val contextSectionId = questionKey?.let { form.find(it)?.sectionId }.orEmpty()
-    if (!form.canReferTo(target, contextSectionId)) return emptyList()
-    val ref = xpathQuestionRef(form, target, contextSectionId)
+    if (!form.canReferTo(target)) return emptyList()
+    val ref = form.instancePath(target)
     val targetName = target.label.ifBlank { target.name }
     return listOf(
       Part(
@@ -204,13 +203,9 @@ internal object ValidationConstraintParts {
     form: EditorForm?,
     refKey: String,
     questionKey: String?,
-    contextSectionId: String,
   ): EditorQuestion? =
     form?.find(refKey)?.takeIf {
-      refKey.isNotEmpty() &&
-        it.key != questionKey &&
-        it.type == EditorQuestionType.LOCATION &&
-        form.canReferTo(it, contextSectionId)
+      refKey.isNotEmpty() && it.key != questionKey && it.type == EditorQuestionType.LOCATION
     }
 
   private fun distanceParts(
@@ -221,8 +216,7 @@ internal object ValidationConstraintParts {
     questionKey: String?,
   ): List<Part> {
     val refKey = validation.distanceReferenceQuestionKey.trim()
-    val contextSectionId = questionKey?.let { form?.find(it)?.sectionId }.orEmpty()
-    val refQuestion = validDistanceRef(form, refKey, questionKey, contextSectionId)
+    val refQuestion = validDistanceRef(form, refKey, questionKey)
     val lo =
       min.takeIf(ValidationRules::isValidNumber)?.takeIf { (it.toDoubleOrNull() ?: -1.0) >= 0.0 }
     val hi =
@@ -230,7 +224,7 @@ internal object ValidationConstraintParts {
     val hasRef = form != null && refQuestion != null
     val hasBounds = lo != null || hi != null
     if (!hasRef || !hasBounds) return emptyList()
-    val refPath = xpathQuestionRef(form, refQuestion, contextSectionId)
+    val refPath = form.instancePath(refQuestion)
     val refName = refQuestion.label.ifBlank { refQuestion.name }
     val distCall = "distance(., $refPath)"
     return when {
@@ -254,18 +248,5 @@ internal object ValidationConstraintParts {
     if (expr.isEmpty()) return emptyList()
     if (runCatching { XPathEngine.compile(expr) }.isFailure) return emptyList()
     return listOf(Part(expr, ValidationCondition.CustomExpression, needsParensInConjunction = true))
-  }
-
-  private fun xpathQuestionRef(
-    form: EditorForm,
-    target: EditorQuestion,
-    contextSectionId: String,
-  ): String {
-    val targetSection = form.sectionOf(target)
-    return if (targetSection?.repeatable == true && targetSection.id == contextSectionId) {
-      "../${target.name}"
-    } else {
-      form.instancePath(target)
-    }
   }
 }

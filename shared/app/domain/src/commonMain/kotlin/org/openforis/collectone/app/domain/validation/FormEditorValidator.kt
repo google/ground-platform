@@ -20,7 +20,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
@@ -32,8 +31,6 @@ data class EditorIssue(
   val message: DomainMessage,
   /** Whether this is advice that never blocks publishing (e.g. concept link warnings). */
   val isWarning: Boolean = false,
-  /** ID of the [EditorSection] the issue is about, when it's about a section's settings. */
-  val sectionId: String? = null,
 )
 
 /** Structural validation of an [EditorForm]. */
@@ -49,16 +46,9 @@ object FormEditorValidator {
     if (form.formId.isBlank()) {
       issues += EditorIssue(null, message = EditorIssueMessage.FORM_MISSING_ID.message())
     }
-    // Section IDs name instance nodes too, so a question can't share one.
-    val nameCounts =
-      (form.questions.map { it.name } + form.sections.map { it.id }).groupingBy { it }.eachCount()
+    val nameCounts = form.questions.map { it.name }.groupingBy { it }.eachCount()
     form.questions.forEachIndexed { index, question ->
       issues += validateQuestion(form, index, question, nameCounts, datasets)
-    }
-    form.sections.forEach { section ->
-      sectionRelevanceIssue(form, section)?.let {
-        issues += EditorIssue(null, message = it, sectionId = section.id)
-      }
     }
     return issues
   }
@@ -78,11 +68,11 @@ object FormEditorValidator {
     if (question.type.hasChoices) {
       addAll(validateQuestionChoices(question, datasets))
     }
-    relevanceIssue(form, question.relevance, index, question.sectionId)?.let {
+    relevanceIssue(form, question.relevance, index)?.let {
       add(EditorIssue(key, message = it))
     }
     if (!question.type.isReadOnly) {
-      relevanceIssue(form, question.validation?.condition, index, question.sectionId)?.let {
+      relevanceIssue(form, question.validation?.condition, index)?.let {
         add(EditorIssue(key, message = it))
       }
     }
@@ -172,15 +162,11 @@ object FormEditorValidator {
     }
   }
 
-  /**
-   * What's wrong with display logic [relevance] of a question at [targetIndex] in section
-   * [contextSectionId] (or of a section whose first question is at [targetIndex]), if anything.
-   */
+  /** What's wrong with display logic [relevance] of a question at [targetIndex], if anything. */
   private fun relevanceIssue(
     form: EditorForm,
     relevance: EditorRelevance?,
     targetIndex: Int,
-    contextSectionId: String,
   ): DomainMessage? {
     relevance ?: return null
     val sourceIndex = form.indexOf(relevance.sourceQuestionKey)
@@ -190,8 +176,6 @@ object FormEditorValidator {
     return when {
       sourceIndex >= targetIndex ->
         EditorIssueMessage.DISPLAY_LOGIC_SOURCE_LATER.message(source.name)
-      !form.canReferTo(source, contextSectionId) && form.sectionOf(source)?.repeatable == true ->
-        EditorIssueMessage.DISPLAY_LOGIC_SOURCE_IN_REPEAT.message(source.name)
       relevance.operator !in RelevanceOperator.availableFor(source.type) ->
         EditorIssueMessage.DISPLAY_LOGIC_OPERATOR_NOT_APPLICABLE.message(
           DomainMessage.Label(relevance.operator),
@@ -205,25 +189,6 @@ object FormEditorValidator {
         EditorIssueMessage.DISPLAY_LOGIC_VALUE_NOT_NUMBER.message()
       else -> null
     }
-  }
-
-  /**
-   * What's wrong with [section]'s display logic, if anything: like a question's, it must depend on
-   * a question asked before the section, and it can't depend on one of its own questions.
-   */
-  private fun sectionRelevanceIssue(form: EditorForm, section: EditorSection): DomainMessage? {
-    val relevance = section.relevance ?: return null
-    val source = form.find(relevance.sourceQuestionKey)
-    if (source != null && source.sectionId == section.id) {
-      return EditorIssueMessage.SECTION_DISPLAY_LOGIC_SOURCE_INSIDE.message(source.name)
-    }
-    val firstIndex = form.firstQuestionIndex(section.id)
-    return relevanceIssue(
-      form,
-      relevance,
-      targetIndex = if (firstIndex >= 0) firstIndex else Int.MAX_VALUE,
-      contextSectionId = "",
-    )
   }
 
   /**

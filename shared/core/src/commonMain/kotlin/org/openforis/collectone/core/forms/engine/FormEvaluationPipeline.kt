@@ -53,13 +53,11 @@ internal object FormEvaluationPipeline {
           rootEvalContext = rootEvalContext,
         )
         .evaluate()
-    val rootComponents =
+    val controls =
       ViewMaterializer(
           pass = pass,
           fieldStates = fieldStates,
           relevancyMap = record.relevancyMap,
-          dynamicRepeatCounts = record.repeatCounts,
-          effectiveRecord = effectiveRecord,
           rootEvalContext = rootEvalContext,
         )
         .materialize()
@@ -75,7 +73,7 @@ internal object FormEvaluationPipeline {
       availableLanguages =
         (compiled.formDef.model?.translations?.languages ?: emptyList()).map { it.language },
       fieldStates = fieldStates,
-      rootComponents = rootComponents,
+      controls = controls,
       entityStates = entityStates,
       validationErrors = validationErrors,
       pendingRequests = pass.pendingRequests.toList(),
@@ -94,7 +92,7 @@ internal object FormEvaluationPipeline {
 
   internal fun coerceFieldValueToType(fv: FieldValue?, targetType: DataType): FieldValue? {
     if (fv == null) return null
-    if (fv.list_value != null || fv.node_value != null || fv.repeat_value != null) return fv
+    if (fv.list_value != null || fv.node_value != null) return fv
     val scalar = fv.scalar_value ?: return fv
     if (targetType == DataType.DATA_TYPE_UNSPECIFIED) return fv
     val xpVal = XPathValue.fromTypedValue(scalar)

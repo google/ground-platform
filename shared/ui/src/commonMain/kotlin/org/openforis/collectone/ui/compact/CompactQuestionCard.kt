@@ -59,7 +59,6 @@ import org.openforis.collectone.ui.LocalFormVariant
 import org.openforis.collectone.ui.MapDrawingRequestWidget
 import org.openforis.collectone.ui.MapDrawingUnfinishedError
 import org.openforis.collectone.ui.VariantIncompatibleQuestionWarning
-import org.openforis.collectone.ui.breadcrumbsWithinEntry
 import org.openforis.collectone.ui.choice.ChoiceColorPillsRow
 import org.openforis.collectone.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.ui.controls.IconButton
@@ -252,18 +251,6 @@ private fun CompactQuestionHeader(
       questionNumber = questionNumber,
     )
     Column(modifier = Modifier.weight(1f)) {
-      // Inside a repeat entry the entry's frame names it, so only a group within the entry (if any)
-      // is worth repeating on the card.
-      val contextLabel = breadcrumbsWithinEntry(step.breadcrumbs, step.repeatContext).lastOrNull()
-      if (contextLabel != null) {
-        Text(
-          text = contextLabel,
-          style = MaterialTheme.typography.labelSmall,
-          color = colors.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
       Text(
         text =
           if (fieldState.isRequired && !isIncompatible) {
@@ -305,7 +292,7 @@ private fun CompactQuestionHeader(
 
 @Composable
 private fun CompactCollapsedSummary(
-  control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  control: org.openforis.collectone.core.forms.model.ControlState,
   status: CompactQuestionStatus,
   flatStyle: Boolean,
 ) {
@@ -365,7 +352,7 @@ private val DefaultQuestionBodyPadding = PaddingValues(start = 12.dp, end = 12.d
 
 @Composable
 private fun CompactQuestionBody(
-  control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  control: org.openforis.collectone.core.forms.model.ControlState,
   controller: FormRunnerViewModel,
   hintText: String?,
   incompatibleType: org.openforis.collectone.ui.IncompatibleQuestionType?,

@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.model.ResolvedLabel
@@ -106,7 +106,7 @@ internal fun BooleanInputWidget(
 
 @Composable
 internal fun SelectOneWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -185,7 +185,7 @@ internal fun SelectOneWidget(
 
 @Composable
 internal fun SelectMultipleWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme

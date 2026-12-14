@@ -55,7 +55,7 @@ message EntityMutation {
 // Carries sparse instances of `SubmissionRecord` (`delete` and `upsert`),
 // evaluated in order as `merge(applyDelete(base, delete), upsert)`:
 //   - `delete` acts as a structural deletion mask clearing any populated
-//     scalar, `record.data.fields` entry, or repeat instance.
+//     scalar or `record.data.fields` entry.
 //   - `upsert` recursively merges its non-default scalars and `record` fields.
 //   - Root submissions are soft-deleted by setting `upsert.is_deleted = true`
 //     and restored by setting `delete.is_deleted = true`.

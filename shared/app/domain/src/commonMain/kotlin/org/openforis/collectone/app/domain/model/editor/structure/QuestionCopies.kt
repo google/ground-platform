@@ -20,8 +20,8 @@ import org.openforis.collectone.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.QuestionKeyAllocator
 
-// The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
-// and sections) as functions of the Form, so FormEditorViewModel only decides what to select and
+// The Form editor's structural edits (inserting, copying, moving, retyping, and removing
+// questions) as functions of the Form, so FormEditorViewModel only decides what to select and
 // records the result for undo. They're pure apart from the key counter they're given.
 
 /**
@@ -44,12 +44,10 @@ fun EditorForm.branchKeys(rootKey: String): Set<String> {
  * Copies of [originals] with fresh keys and names, with display logic and cascading-choice parents
  * that point inside the copied set rewired to the copies (references outside it are kept). All keys
  * are allocated before any name, and names are made unique against this Form and each other.
- * [sectionId], when given, moves every copy into that section.
  */
 fun EditorForm.copiesOf(
   originals: List<EditorQuestion>,
   keys: QuestionKeyAllocator,
-  sectionId: String? = null,
 ): List<EditorQuestion> {
   val takenKeys = allQuestions.map { it.key }.toMutableSet()
   val takenNames = allQuestions.map { it.name }.toMutableSet()
@@ -62,7 +60,6 @@ fun EditorForm.copiesOf(
     q.copy(
       key = keyMap.getValue(q.key),
       name = name,
-      sectionId = sectionId ?: q.sectionId,
       relevance = q.relevance?.let { rewireSource(it, keyMap) },
       validation = q.validation?.let { rewireValidation(it, keyMap) },
       parentQuestionKey = keyMap[q.parentQuestionKey] ?: q.parentQuestionKey,
@@ -84,44 +81,6 @@ private fun rewireValidation(v: EditorValidation, keyMap: Map<String, String>): 
       keyMap[v.distanceReferenceQuestionKey] ?: v.distanceReferenceQuestionKey,
     condition = v.condition?.let { rewireSource(it, keyMap) },
   )
-
-/**
- * Duplicates [sectionId] and its questions right after [sectionId], returning the updated Form and
- * new section ID (or `null` when [sectionId] is unknown).
- */
-fun EditorForm.duplicatingSection(
-  sectionId: String,
-  keys: QuestionKeyAllocator,
-): Pair<EditorForm, String>? {
-  val section = section(sectionId) ?: return null
-  val newSecId = newSectionId()
-  val copies = copiesOf(questions.filter { it.sectionId == sectionId }, keys, sectionId = newSecId)
-  val lastIdx = questions.indexOfLast { it.sectionId == sectionId }
-  val insertAt = if (lastIdx >= 0) lastIdx + 1 else sectionAnchorIndex(section)
-  val newSection =
-    section.copy(
-      id = newSecId,
-      title = if (section.title.isBlank()) "" else "${section.title} (copy)",
-      insertAtIndex = if (copies.isEmpty()) insertAt else null,
-    )
-  val sourcePos = sections.indexOfFirst { it.id == sectionId }
-  val insertPos = if (sourcePos >= 0) sourcePos + 1 else sections.size
-  val updatedSections =
-    sections
-      .toMutableList()
-      .apply { add(insertPos, newSection) }
-      .mapIndexed { pos, sec ->
-        val anchor = sec.insertAtIndex
-        when {
-          copies.isEmpty() || anchor == null -> sec
-          anchor > insertAt -> sec.copy(insertAtIndex = anchor + copies.size)
-          anchor == insertAt && pos > insertPos -> sec.copy(insertAtIndex = anchor + copies.size)
-          else -> sec
-        }
-      }
-  val updatedQuestions = questions.toMutableList().apply { addAll(insertAt, copies) }
-  return copy(sections = updatedSections, questions = updatedQuestions) to newSecId
-}
 
 /**
  * A copy of [original] with the next key from [keys] and a name unique in this Form; everything

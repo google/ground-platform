@@ -22,69 +22,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.media.ChoiceImages
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.proto.forms.ControlType
 import org.openforis.collectone.ui.choice.ChoiceImageRegistry
 
 class ExampleFormsCatalogTest {
 
-  private fun collectAllControls(
-    components: List<ComponentState>
-  ): List<ComponentState.ControlState> {
-    val result = mutableListOf<ComponentState.ControlState>()
-    for (component in components) {
-      when (component) {
-        is ComponentState.ControlState -> result += component
-        is ComponentState.GroupState -> result += collectAllControls(component.children)
-        is ComponentState.RepeatGroupState ->
-          for (instance in component.instances) {
-            result += collectAllControls(instance.children)
-          }
-      }
-    }
-    return result
-  }
-
-  private fun collectRepeatGroups(
-    components: List<ComponentState>
-  ): List<ComponentState.RepeatGroupState> {
-    val result = mutableListOf<ComponentState.RepeatGroupState>()
-    for (component in components) {
-      when (component) {
-        is ComponentState.ControlState -> Unit
-        is ComponentState.GroupState -> result += collectRepeatGroups(component.children)
-        is ComponentState.RepeatGroupState -> {
-          result += component
-          for (instance in component.instances) {
-            result += collectRepeatGroups(instance.children)
-          }
-        }
-      }
-    }
-    return result
-  }
-
-  private fun collectSelectControls(
-    components: List<ComponentState>
-  ): List<ComponentState.ControlState> {
-    val result = mutableListOf<ComponentState.ControlState>()
-    for (component in components) {
-      when (component) {
-        is ComponentState.ControlState ->
-          if (
-            component.controlDef.type == ControlType.CONTROL_SELECT_ONE ||
-              component.controlDef.type == ControlType.CONTROL_SELECT_MULTIPLE
-          ) {
-            result += component
-          }
-        is ComponentState.GroupState -> result += collectSelectControls(component.children)
-        is ComponentState.RepeatGroupState ->
-          for (instance in component.instances) {
-            result += collectSelectControls(instance.children)
-          }
-      }
-    }
-    return result
+  private fun selectControls(controls: List<ControlState>): List<ControlState> = controls.filter {
+    it.controlDef.type == ControlType.CONTROL_SELECT_ONE ||
+      it.controlDef.type == ControlType.CONTROL_SELECT_MULTIPLE
   }
 
   @OptIn(ExperimentalEncodingApi::class)
@@ -96,7 +42,7 @@ class ExampleFormsCatalogTest {
           formDef = example.formDefinition.proto,
           existingRecord = example.sampleRecordInstance.proto,
         )
-      val selectControls = collectSelectControls(session.state.rootComponents)
+      val selectControls = selectControls(session.state.controls)
       assertTrue(
         selectControls.isNotEmpty(),
         "Expected ${example.name} to have at least one select control",
@@ -179,7 +125,7 @@ class ExampleFormsCatalogTest {
     calculatedPaths: Set<String>,
   ) {
     val session = FormSession(formDef = example.formDefinition.proto)
-    for (control in collectAllControls(session.state.rootComponents)) {
+    for (control in session.state.controls) {
       if (control.canonicalPath in calculatedPaths) {
         assertTrue(
           control.fieldState.isReadOnly,
@@ -204,12 +150,6 @@ class ExampleFormsCatalogTest {
         )
       }
     }
-    for (repeatGroup in collectRepeatGroups(session.state.rootComponents)) {
-      assertTrue(
-        repeatGroup.instances.isEmpty(),
-        "Expected repeat group ${repeatGroup.canonicalPath} in ${example.name} to start with 0 instances",
-      )
-    }
   }
 
   private fun assertPreloadedEntityLookupsPopulate() {
@@ -218,8 +158,7 @@ class ExampleFormsCatalogTest {
         formDef = WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT.formDefinition.proto
       )
     plotSession.updateString("/data/sample_plot_entity", "00000016-cc1f-5125-8841-166ab5b5f68f")
-    val plotControls =
-      collectAllControls(plotSession.state.rootComponents).associateBy { it.canonicalPath }
+    val plotControls = plotSession.state.controls.associateBy { it.canonicalPath }
     assertEquals(
       "Montane Moist Indigenous Forest",
       plotControls["/data/selected_plot_stratum"]?.fieldState?.value?.scalar_value?.string_value,
@@ -237,8 +176,7 @@ class ExampleFormsCatalogTest {
       "/data/primary_respondent_id",
       "0000000c-a9ae-59f6-ac51-7f5a8777598f",
     )
-    val householdControls =
-      collectAllControls(householdSession.state.rootComponents).associateBy { it.canonicalPath }
+    val householdControls = householdSession.state.controls.associateBy { it.canonicalPath }
     assertEquals(
       "HH-KAK-014 (Kakamega East)",
       householdControls["/data/preloaded_household_code"]

@@ -12,12 +12,10 @@
           {
             "name": "name-value",
             "type": "TYPE_STRING",
-            "is_repeated": true,
             "fields": [
               {
                 "name": "name-value",
                 "type": "TYPE_STRING",
-                "is_repeated": true,
                 "type_name": "type_name-value",
                 "id": "id-value",
                 "sort_order": 7
@@ -179,75 +177,12 @@
   "view": {
     "components": [
       {
-        "group": {
-          "field_ref": "field_ref-value",
-          "label": {
-            "text": "text-value",
-            "text_id": "text_id-value",
-            "outputs": [
-              {
-                "placeholder_id": "placeholder_id-value",
-                "value_expression": "value_expression-value",
-                "id": "id-value"
-              }
-            ]
-          },
-          "appearance": "appearance-value",
-          "intent": {
-            "intent_uri": "intent_uri-value",
-            "parameters": {
-              "parameters-value": "parameters-value"
-            },
-            "response_mappings": {
-              "response_mappings-value": "response_mappings-value"
-            }
-          },
-          "components": [
-            {
-              "group": {
-                "field_ref": "field_ref-value",
-                "label": {
-                  "text": "text-value",
-                  "text_id": "text_id-value",
-                  "outputs": [
-                    {
-                      "placeholder_id": "placeholder_id-value",
-                      "value_expression": "value_expression-value",
-                      "id": "id-value"
-                    }
-                  ]
-                },
-                "appearance": "appearance-value",
-                "intent": {
-                  "intent_uri": "intent_uri-value",
-                  "parameters": {
-                    "parameters-value": "parameters-value"
-                  },
-                  "response_mappings": {
-                    "response_mappings-value": "response_mappings-value"
-                  }
-                },
-                "foreign_attributes": [
-                  {
-                    "namespace_uri": "namespace_uri-value",
-                    "qualified_name": "qualified_name-value",
-                    "value": "value-value",
-                    "id": "id-value"
-                  }
-                ]
-              },
-              "id": "id-value",
-              "sort_order": 7
-            }
-          ],
-          "foreign_attributes": [
-            {
-              "namespace_uri": "namespace_uri-value",
-              "qualified_name": "qualified_name-value",
-              "value": "value-value",
-              "id": "id-value"
-            }
-          ]
+        "raw_element": {
+          "tag_name": "tag_name-value",
+          "raw_xml": "raw_xml-value",
+          "namespaces": {
+            "namespaces-value": "namespaces-value"
+          }
         },
         "id": "id-value",
         "sort_order": 7

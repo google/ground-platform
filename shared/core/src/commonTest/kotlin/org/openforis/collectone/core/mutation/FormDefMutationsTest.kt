@@ -36,7 +36,6 @@ import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.ForeignAttribute
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.GeoConfig
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.IntentConfig
 import org.openforis.collectone.proto.forms.ItemsetDef
 import org.openforis.collectone.proto.forms.LabelDef
@@ -46,10 +45,10 @@ import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PreloadType
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RangeConfig
+import org.openforis.collectone.proto.forms.RawXmlElement
 import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.SecondaryInstance
 import org.openforis.collectone.proto.forms.SubmissionConfig
 import org.openforis.collectone.proto.forms.TranslationCatalog
@@ -78,6 +77,9 @@ private fun ctrl(
   )
 
 private fun leafCtrl(ref: String) = ViewComponent(control = ControlDef(field_ref = ref))
+
+private fun raw(tag: String = "", xml: String = "", namespaces: Map<String, String> = emptyMap()) =
+  RawXmlElement(tag_name = tag, raw_xml = xml, namespaces = namespaces)
 
 private fun viewForm(vararg components: ViewComponent) =
   FormDef(view = ViewDef(components = components.toList()))
@@ -465,12 +467,12 @@ class FormDefMutationsTest {
 class FormDefViewMutationsTest {
 
   @Test
-  fun applyViewDelete_leafRemovesControlGroupRepeatAndEmptyComponent() {
+  fun applyViewDelete_leafRemovesControlRawElementAndEmptyComponent() {
     val base =
       viewForm(
         ctrl("q1"),
-        ViewComponent(id = "g1", group = GroupDef(field_ref = "grp")),
-        ViewComponent(repeat = RepeatDef(field_ref = "rep")),
+        ViewComponent(id = "r1", raw_element = raw("secret", "<secret ref=\"/data/pin\"/>")),
+        ViewComponent(raw_element = raw("acme:callout", "<acme:callout/>")),
         ViewComponent(id = "empty1"),
         ctrl("keep"),
       )
@@ -479,8 +481,8 @@ class FormDefViewMutationsTest {
       deleteView(
         base,
         leafCtrl("q1"),
-        ViewComponent(id = "g1", group = GroupDef(field_ref = "grp")),
-        ViewComponent(repeat = RepeatDef(field_ref = "rep")),
+        ViewComponent(id = "r1", raw_element = raw("secret")),
+        ViewComponent(raw_element = raw("acme:callout")),
         ViewComponent(id = "empty1"),
         leafCtrl("missing"),
       )
@@ -540,34 +542,25 @@ class FormDefViewMutationsTest {
   }
 
   @Test
-  fun applyViewDelete_recursesNestedGroupAndRepeat_ignoresKindMismatch() {
-    val rep =
-      ViewComponent(
-        repeat = RepeatDef(field_ref = "trees", components = listOf(ctrl("sp"), ctrl("dbh")))
-      )
-    val grp =
-      ViewComponent(group = GroupDef(field_ref = "plot", components = listOf(ctrl("name"), rep)))
+  fun applyViewDelete_rawElementBranchClearsXmlAndNamespaces_ignoresKindMismatch() {
+    val namespaces = mapOf("acme" to "http://example.org/acme", "x" to "http://example.org/x")
+    val callout = ViewComponent(raw_element = raw("acme:callout", "<acme:callout/>", namespaces))
+    val secret = ViewComponent(raw_element = raw("secret", "<secret/>", namespaces))
     val mismatched = ctrl("solo", id = "same-id", label = "Keep")
-    val delGrp =
-      ViewComponent(
-        group =
-          GroupDef(
-            field_ref = "plot",
-            components =
-              listOf(
-                ViewComponent(
-                  repeat = RepeatDef(field_ref = "trees", components = listOf(leafCtrl("dbh")))
-                )
-              ),
-          )
-      )
-    val delMismatch =
-      ViewComponent(id = "same-id", group = GroupDef(field_ref = "solo", appearance = "field-list"))
+    val delNamespace =
+      ViewComponent(raw_element = raw("acme:callout", namespaces = mapOf("x" to "")))
+    val delXml = ViewComponent(raw_element = raw("secret", "<secret/>"))
+    val delMismatch = ViewComponent(id = "same-id", raw_element = raw("solo", "<solo/>"))
 
-    val result = deleteView(viewForm(grp, mismatched), delGrp, delMismatch)
-    val updatedRepeat = result[0].group?.components?.get(1)?.repeat
-    assertEquals(listOf("sp"), updatedRepeat?.components?.map { it.control?.field_ref })
-    assertEquals(mismatched, result[1])
+    val result =
+      deleteView(viewForm(callout, secret, mismatched), delNamespace, delXml, delMismatch)
+
+    assertEquals(
+      raw("acme:callout", "<acme:callout/>", mapOf("acme" to "http://example.org/acme")),
+      result[0].raw_element,
+    )
+    assertEquals(raw("secret", namespaces = namespaces), result[1].raw_element)
+    assertEquals(mismatched, result[2])
   }
 
   @Test
@@ -630,69 +623,36 @@ class FormDefViewMutationsTest {
   }
 
   @Test
-  fun mergeView_mergesGroupsAndRepeatsWithStickyNoAddRemove() {
-    val gBase =
-      ViewComponent(
-        id = "g1",
-        group =
-          GroupDef(
-            field_ref = "grp",
-            label = LabelDef(text = "G"),
-            components = listOf(ctrl("c1")),
-          ),
-      )
-    val rBase =
+  fun mergeView_mergesRawElementsKeepingUnsetFields() {
+    val base =
       ViewComponent(
         id = "r1",
-        repeat =
-          RepeatDef(
-            field_ref = "rep",
-            label = LabelDef(text = "R"),
-            components = listOf(ctrl("rc1")),
-          ),
+        raw_element = raw("secret", "<secret/>", mapOf("acme" to "http://example.org/acme")),
       )
-    val rAction = ActionDef(events = listOf(EventType.EVENT_REPEAT_INSERT), target_field = "/i")
-    val gUp =
-      ViewComponent(
-        id = "g1",
-        group =
-          GroupDef(
-            appearance = "field-list",
-            intent = IntentConfig("example.G"),
-            components = listOf(ctrl("c2")),
-          ),
-      )
-    val rUp =
+    val up =
       ViewComponent(
         id = "r1",
-        repeat =
-          RepeatDef(
-            appearance = "table-list",
-            count_expression = "3",
-            no_add_remove = true,
-            components = listOf(ctrl("rc2")),
-            actions = listOf(rAction),
+        raw_element =
+          raw(
+            xml = "<secret ref=\"/data/pin\"/>",
+            namespaces = mapOf("x" to "http://example.org/x"),
           ),
       )
 
-    val merged = mergeView(viewForm(gBase, rBase), gUp, rUp)
-    val grp = requireNotNull(merged[0].group)
-    assertEquals("grp", grp.field_ref)
-    assertEquals("G", grp.label?.text)
-    assertEquals("field-list", grp.appearance)
-    assertEquals("example.G", grp.intent?.intent_uri)
-    assertEquals(listOf("c1", "c2"), grp.components.map { it.control?.field_ref })
+    val merged = mergeView(viewForm(base), up)
 
-    val rep = requireNotNull(merged[1].repeat)
-    assertEquals("table-list", rep.appearance)
-    assertEquals("3", rep.count_expression)
-    assertTrue(rep.no_add_remove)
-    assertEquals(listOf("rc1", "rc2"), rep.components.map { it.control?.field_ref })
-    assertEquals(listOf(rAction), rep.actions)
+    assertEquals(
+      raw(
+        "secret",
+        "<secret ref=\"/data/pin\"/>",
+        mapOf("acme" to "http://example.org/acme", "x" to "http://example.org/x"),
+      ),
+      merged.single().raw_element,
+    )
 
     val afterEmpty =
-      mergeView(viewForm(*merged.toTypedArray()), ViewComponent(id = "r1", repeat = RepeatDef()))
-    assertTrue(requireNotNull(afterEmpty[1].repeat).no_add_remove)
+      mergeView(viewForm(*merged.toTypedArray()), ViewComponent(id = "r1", raw_element = raw()))
+    assertEquals(merged, afterEmpty)
   }
 
   @Test
@@ -700,13 +660,13 @@ class FormDefViewMutationsTest {
     val swapped =
       mergeView(
           viewForm(ctrl("swap", id = "s1", sortOrder = 3)),
-          ViewComponent(id = "s1", group = GroupDef(field_ref = "swap")),
+          ViewComponent(id = "s1", raw_element = raw("swap")),
         )
         .single()
     assertEquals("s1", swapped.id)
     assertEquals(3, swapped.sort_order)
     assertNull(swapped.control)
-    assertEquals("swap", swapped.group?.field_ref)
+    assertEquals("swap", swapped.raw_element?.tag_name)
 
     val unsorted = mergeView(viewForm(ctrl("z"), ctrl("a")), ctrl("m"))
     assertEquals(listOf("z", "a", "m"), unsorted.map { it.control?.field_ref })

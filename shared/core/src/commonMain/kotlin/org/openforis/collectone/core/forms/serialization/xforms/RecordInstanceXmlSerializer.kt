@@ -107,14 +107,8 @@ internal object RecordInstanceXmlSerializer {
           add(textElement(fieldName, joined))
         }
         fieldValue.node_value != null -> {
-          val groupChildren = serializeRecordNodeChildren(fieldValue.node_value)
-          add(XmlElement(name = fieldName, children = groupChildren))
-        }
-        fieldValue.repeat_value != null -> {
-          for (repeatItem in fieldValue.repeat_value.nodes) {
-            val itemChildren = serializeRecordNodeChildren(repeatItem)
-            add(XmlElement(name = fieldName, children = itemChildren))
-          }
+          val nodeChildren = serializeRecordNodeChildren(fieldValue.node_value)
+          add(XmlElement(name = fieldName, children = nodeChildren))
         }
       }
     }

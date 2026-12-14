@@ -20,26 +20,24 @@ import org.openforis.collectone.proto.forms.EntityDeclaration
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.MediaRef
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Complete, immutable runtime state snapshot of a form and its associated record data.
  *
  * Produced by [org.openforis.collectone.core.forms.engine.FormEngine] after executing lifecycle
- * actions, reconciling dynamic repeat counts, evaluating topological calculations, masking
- * non-relevant branches, validating constraints, and materializing localized UI components.
+ * actions, evaluating topological calculations, masking non-relevant branches, validating
+ * constraints, and materializing localized UI controls.
  */
 public data class FormState(
   /** The underlying form definition schema, bindings, translations, and view specification. */
   val formDef: FormDef,
   /**
-   * The effective record instance with non-relevant fields, groups, and repeats pruned per the
-   * XForms specification. Used for XPath evaluation and final submission output.
+   * The effective record instance with non-relevant fields pruned per the XForms specification.
+   * Used for XPath evaluation and final submission output.
    */
   val recordInstance: RecordInstance,
   /**
@@ -51,13 +49,10 @@ public data class FormState(
   val activeLanguage: String,
   /** List of all language identifiers declared in `FormDef.model.translations`. */
   val availableLanguages: List<String>,
-  /**
-   * Resolved field states indexed by canonical primary instance path (e.g., `"/data/age"` or
-   * `"/household/person[2]/name"`).
-   */
+  /** Resolved field states indexed by canonical primary instance path (e.g., `"/data/age"`). */
   val fieldStates: Map<String, FieldState>,
-  /** Materialized, repeat-expanded UI view component hierarchy ready for rendering. */
-  val rootComponents: List<ComponentState>,
+  /** Materialized UI controls ready for rendering, in view order. */
+  val controls: List<ControlState>,
   /** Evaluated XForms Entity dataset operations (creation/update) for the current record state. */
   val entityStates: List<EntityState>,
   /** All active validation errors across currently relevant fields. */
@@ -65,8 +60,8 @@ public data class FormState(
   /** Pending hardware or platform side-effect requests emitted by triggered actions. */
   val pendingRequests: List<PlatformEffectRequest> = emptyList(),
   /**
-   * True when the evaluation pipeline exhausted its pass budget without the pruned record,
-   * relevance map and dynamic repeat counts all stabilising.
+   * True when the evaluation pipeline exhausted its pass budget without the pruned record and
+   * relevance map both stabilising.
    *
    * The values in this state are then whatever the last pass computed, and are **not** guaranteed
    * to be self-consistent. This normally indicates a form whose `relevant` and `calculate`
@@ -91,23 +86,18 @@ public data class FormState(
         ?: "data"
     val rootCandidate = NodePath.of(rootName, trimmed).value
     val dataCandidate = NodePath.of("data", trimmed).value
-    val candidates = setOf(path, rootCandidate, dataCandidate)
     return fieldStates[path]
       ?: fieldStates[rootCandidate]
       ?: fieldStates[dataCandidate]
-      ?: fieldStates.entries
-        .firstOrNull { (key, state) ->
-          key.replace("[1]", "") in candidates || state.relativePath == trimmed
-        }
-        ?.value
+      ?: fieldStates.values.firstOrNull { it.relativePath == trimmed }
   }
 }
 
 /** Evaluated runtime state of a single concrete field instance in the primary record. */
 public data class FieldState(
-  /** Canonical path to this field instance (e.g., `"/household/person[1]/age"`). */
+  /** Canonical path to this field instance (e.g., `"/household/age"`). */
   val canonicalPath: String,
-  /** Relative schema path without repeat indices (e.g., `"person/age"`). */
+  /** Relative schema path (e.g., `"age"`). */
   val relativePath: String,
   /** Associated [FieldBinding] from `FormDef.model.bindings`, if declared. */
   val binding: FieldBinding?,
@@ -120,8 +110,8 @@ public data class FieldState(
   /** True when the field has no populated answer. */
   val isEmpty: Boolean,
   /**
-   * True when both this field's `relevant_expression` and all enclosing group/repeat ancestors
-   * evaluate to `true`.
+   * True when both this field's `relevant_expression` and those of all enclosing nodes evaluate to
+   * `true`.
    */
   val isRelevant: Boolean,
   /** True when `required_expression` evaluates to `true` for this field instance. */
@@ -164,7 +154,7 @@ public enum class ValidationErrorKind {
 
 /** A single validation error attached to a concrete field instance. */
 public data class ValidationError(
-  /** Canonical path of the invalid field (e.g., `"/household/person[1]/age"`). */
+  /** Canonical path of the invalid field (e.g., `"/household/age"`). */
   val fieldPath: String,
   /** Kind of validation rule violated. */
   val kind: ValidationErrorKind,
@@ -177,102 +167,42 @@ public data class ValidationError(
 }
 
 /**
- * Materialized UI component node within the dynamic form view tree.
+ * Materialized interactive control widget (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, etc.) of the form
+ * view.
  *
- * Unlike the static [org.openforis.collectone.proto.forms.ViewComponent] protobuf definition,
- * [ComponentState] expands repeat groups into concrete [RepeatInstanceState] items and holds
- * evaluated relevancy, localized/interpolated labels, dynamic itemset choices, and bound
- * [FieldState]s.
+ * Unlike the static [org.openforis.collectone.proto.forms.ViewComponent] protobuf definition, it
+ * holds evaluated relevancy, localized/interpolated labels, dynamic itemset choices, and the bound
+ * [FieldState].
  */
-public sealed interface ComponentState {
-  /** Canonical instance path associated with this component (or synthetic path if unbound). */
-  public val canonicalPath: String
-
-  /** Strongly typed view of [canonicalPath]. */
-  public val path: NodePath
-    get() = NodePath(canonicalPath)
-
-  /** True if this component and all of its enclosing ancestors are relevant (visible). */
-  public val isRelevant: Boolean
-
-  /** Resolved, localized, and output-interpolated primary label. */
-  public val label: ResolvedLabel?
-
-  /** Space-separated appearance tokens (e.g., `"minimal"`, `"field-list"`, `"quick"`). */
-  public val appearance: String
-
-  /** Materialized interactive control widget (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, etc.). */
-  public data class ControlState(
-    override val canonicalPath: String,
-    val controlDef: ControlDef,
-    val fieldState: FieldState,
-    override val isRelevant: Boolean,
-    override val label: ResolvedLabel?,
-    val hint: ResolvedLabel?,
-    override val appearance: String,
-    /**
-     * Selectable choice options for `SELECT_ONE`, `SELECT_MULTIPLE`, or `RANK` controls, populated
-     * from either static `ControlDef.choices` or a dynamically filtered/randomized `ItemsetDef`.
-     */
-    val options: List<ResolvedChoiceOption>,
-    /** Evaluated external application launch intent configuration, if declared. */
-    val resolvedIntent: ResolvedIntent?,
-    /**
-     * Resolved photo / file capture configuration for `CONTROL_UPLOAD` media questions, or `null`
-     * for every other control type.
-     */
-    val mediaCapture: MediaCaptureSpec? = null,
-    /**
-     * [hint] in its wording for web presentations (the question's `collectone:webHint`, see
-     * [WebHintAttribute]), or `null` when the question has none and [hint] applies everywhere.
-     */
-    val webHint: ResolvedLabel? = null,
-  ) : ComponentState
-
-  /** Materialized visual or logical group container (`GroupDef`). */
-  public data class GroupState(
-    override val canonicalPath: String,
-    val groupDef: GroupDef,
-    override val isRelevant: Boolean,
-    override val label: ResolvedLabel?,
-    override val appearance: String,
-    val resolvedIntent: ResolvedIntent?,
-    val children: List<ComponentState>,
-  ) : ComponentState
-
-  /** Materialized repeat group container (`RepeatDef`) holding $0..N$ repeat instances. */
-  public data class RepeatGroupState(
-    override val canonicalPath: String,
-    val repeatDef: RepeatDef,
-    override val isRelevant: Boolean,
-    override val label: ResolvedLabel?,
-    override val appearance: String,
-    /**
-     * Dynamically evaluated repeat instance count when `RepeatDef.count_expression` is non-empty,
-     * or `null` when repeat count is user-controlled.
-     */
-    val targetCount: Int?,
-    /** True if the user is allowed to manually add repeat instances in the UI. */
-    val canAddInstance: Boolean,
-    /** True if the user is allowed to manually delete repeat instances in the UI. */
-    val canRemoveInstance: Boolean,
-    /** Ordered list of materialized repeat item instances (`[1]..[N]`). */
-    val instances: List<RepeatInstanceState>,
-  ) : ComponentState
-}
-
-/** A single materialized iteration (`1`-based index) of a [ComponentState.RepeatGroupState]. */
-public data class RepeatInstanceState(
-  /** Canonical path to this repeat item instance (e.g., `"/household/person[2]"`). */
+public data class ControlState(
+  /** Canonical instance path associated with this control (or synthetic path if unbound). */
   val canonicalPath: String,
-  /** 1-based repeat position index (`1..N`). */
-  val repeatIndex: Int,
-  /** Resolved per-instance header label (supporting positional `<output>` interpolation). */
-  val label: ResolvedLabel?,
-  /** True if this repeat instance is relevant. */
+  val controlDef: ControlDef,
+  val fieldState: FieldState,
+  /** True if this control is relevant (visible). */
   val isRelevant: Boolean,
-  /** Child components rendered inside this repeat instance. */
-  val children: List<ComponentState>,
+  /** Resolved, localized, and output-interpolated primary label. */
+  val label: ResolvedLabel?,
+  val hint: ResolvedLabel?,
+  /** Space-separated appearance tokens (e.g., `"minimal"`, `"quick"`). */
+  val appearance: String,
+  /**
+   * Selectable choice options for `SELECT_ONE`, `SELECT_MULTIPLE`, or `RANK` controls, populated
+   * from either static `ControlDef.choices` or a dynamically filtered/randomized `ItemsetDef`.
+   */
+  val options: List<ResolvedChoiceOption>,
+  /** Evaluated external application launch intent configuration, if declared. */
+  val resolvedIntent: ResolvedIntent?,
+  /**
+   * Resolved photo / file capture configuration for `CONTROL_UPLOAD` media questions, or `null` for
+   * every other control type.
+   */
+  val mediaCapture: MediaCaptureSpec? = null,
+  /**
+   * [hint] in its wording for web presentations (the question's `collectone:webHint`, see
+   * [WebHintAttribute]), or `null` when the question has none and [hint] applies everywhere.
+   */
+  val webHint: ResolvedLabel? = null,
 ) {
   /** Strongly typed view of [canonicalPath]. */
   public val path: NodePath

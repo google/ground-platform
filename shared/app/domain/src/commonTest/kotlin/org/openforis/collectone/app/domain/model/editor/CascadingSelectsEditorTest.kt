@@ -24,10 +24,9 @@ import org.openforis.collectone.app.domain.importer.FormImport
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.engine.FormSession
-import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.ControlDef
-import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * Cascading selects in the Form editor: authoring helpers, validation, the XForms the editor
@@ -59,47 +58,23 @@ class CascadingSelectsEditorTest {
         ),
     )
 
-  private fun form(vararg questions: EditorQuestion, sections: List<EditorSection> = emptyList()) =
-    EditorForm(
-      formId = "cascade",
-      title = "Cascade",
-      questions = questions.toList(),
-      sections = sections,
-    )
+  private fun form(vararg questions: EditorQuestion) =
+    EditorForm(formId = "cascade", title = "Cascade", questions = questions.toList())
 
   private fun issues(form: EditorForm) =
     FormEditorValidator.validate(form).filter { it.questionKey == region.key }
 
   private fun session(form: EditorForm) = FormSession(EditorXFormsGenerator.compile(form).proto)
 
-  private fun FormState.controls(): List<ComponentState.ControlState> {
-    fun walk(list: List<ComponentState>): List<ComponentState.ControlState> = list.flatMap { item ->
-      when (item) {
-        is ComponentState.ControlState -> listOf(item)
-        is ComponentState.GroupState -> walk(item.children)
-        is ComponentState.RepeatGroupState -> item.instances.flatMap { walk(it.children) }
-      }
-    }
-    return walk(rootComponents)
-  }
-
   private fun FormState.optionValues(path: String): List<String> =
-    assertNotNull(controls().firstOrNull { it.canonicalPath == path }, path).options.map {
+    assertNotNull(controls.firstOrNull { it.canonicalPath == path }, path).options.map {
       it.value
     }
 
-  private fun ViewComponent.allControls(): List<ControlDef> =
-    listOfNotNull(control) +
-      group?.components.orEmpty().flatMap { it.allControls() } +
-      repeat?.components.orEmpty().flatMap { it.allControls() }
-
   private fun compiledControl(form: EditorForm, name: String): ControlDef =
-    EditorXFormsGenerator.compile(form)
-      .proto
-      .view!!
-      .components
-      .flatMap { it.allControls() }
-      .first { it.field_ref.substringAfterLast('/') == name }
+    EditorXFormsGenerator.compile(form).proto.allControls().first {
+      it.field_ref.substringAfterLast('/') == name
+    }
 
   // Authoring helpers
 
@@ -224,37 +199,6 @@ class CascadingSelectsEditorTest {
     assertEquals("", control.itemset?.nodeset_filter.orEmpty())
   }
 
-  @Test
-  fun publishedChildInARepeat_filtersOnItsOwnInstancesParent() {
-    val plots = EditorSection(id = "plots", title = "Plots", repeatable = true)
-    val form =
-      form(
-        country.copy(sectionId = "plots"),
-        region.copy(sectionId = "plots"),
-        sections = listOf(plots),
-      )
-    assertEquals(
-      "(string-length(parent_value) = 0 or selected(current()/../country, parent_value))",
-      compiledControl(form, "region").itemset?.nodeset_filter,
-    )
-    val session = session(form)
-    val repeat = session.state.rootComponents.filterIsInstance<ComponentState.RepeatGroupState>()
-    val repeatPath = repeat.single().canonicalPath
-    if (session.state.controls().none { it.canonicalPath.endsWith("[1]/region") }) {
-      session.addRepeatInstance(repeatPath)
-    }
-    session.addRepeatInstance(repeatPath)
-
-    session.updateString("$repeatPath[1]/country", "kenya")
-    session.updateString("$repeatPath[2]/country", "uganda")
-
-    assertEquals(
-      listOf("nairobi", "coast", "other"),
-      session.state.optionValues("$repeatPath[1]/region"),
-    )
-    assertEquals(listOf("central", "other"), session.state.optionValues("$repeatPath[2]/region"))
-  }
-
   // Round trip
 
   private fun roundTrip(form: EditorForm): EditorForm {
@@ -285,23 +229,6 @@ class CascadingSelectsEditorTest {
 
     val byName = actual.questions.associateBy { it.name }
     assertEquals(EditorQuestionType.SELECT_MULTIPLE, byName.getValue("country").type)
-    assertEquals(byName.getValue("country").key, byName.getValue("region").parentQuestionKey)
-  }
-
-  @Test
-  fun cascadeInARepeat_survivesPublishAndImport() {
-    val plots = EditorSection(id = "plots", title = "Plots", repeatable = true)
-
-    val actual =
-      roundTrip(
-        form(
-          country.copy(sectionId = "plots"),
-          region.copy(sectionId = "plots"),
-          sections = listOf(plots),
-        )
-      )
-
-    val byName = actual.questions.associateBy { it.name }
     assertEquals(byName.getValue("country").key, byName.getValue("region").parentQuestionKey)
   }
 
@@ -432,8 +359,7 @@ class CascadingSelectsEditorTest {
     val compiled =
       EditorXFormsGenerator.compile(cascadeForm, inlineRows = true, datasets = listOf(villages))
         .proto
-    val villageControl =
-      compiled.view!!.components.flatMap { it.allControls() }.first { it.field_ref == "village" }
+    val villageControl = compiled.allControls().first { it.field_ref == "village" }
     assertEquals("country", villageControl.parent_question_key)
     assertEquals(
       "(string-length(country) = 0 or selected(/data/country, country))",

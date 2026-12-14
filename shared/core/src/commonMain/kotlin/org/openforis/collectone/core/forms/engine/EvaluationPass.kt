@@ -13,13 +13,13 @@
  */
 package org.openforis.collectone.core.forms.engine
 
+import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.model.PlatformEffectRequest
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceProvider
 import org.openforis.collectone.core.forms.xpath.fromRecordInstance
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.proto.forms.RecordInstance
-import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.TypedValue
 
 /**
@@ -70,13 +70,9 @@ internal class EvaluationPass(
     }
   }
 
-  /** Canonical paths of every node in [rootNode] matching the schema [relativePath]. */
-  fun concretePaths(rootNode: RecordNode, relativePath: String): List<String> =
-    expandConcretePathsForRelativePath(
-      rootNode = rootNode,
-      rootName = compiled.rootName,
-      relativePath = relativePath,
-    )
+  /** Canonical path of the node at the schema [relativePath], e.g. `/data/age`. */
+  fun canonicalPath(relativePath: String): String =
+    NodePath(rootCanonicalPath).child(relativePath).value
 }
 
 private fun resolveSecondaryProvider(

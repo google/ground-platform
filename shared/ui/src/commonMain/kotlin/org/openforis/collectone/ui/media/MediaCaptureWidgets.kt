@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.ui.FormUiText
 import org.openforis.collectone.ui.LocalMediaCaptureHandler
@@ -75,7 +75,7 @@ import org.openforis.collectone.ui.resources.forms_media_upload
  */
 @Composable
 internal fun MediaCaptureWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val spec =

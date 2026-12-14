@@ -17,7 +17,6 @@ package org.openforis.collectone.workbench.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
@@ -396,66 +395,6 @@ class WorkbenchMobileStateTest {
         .first { it.id == undownloadedSurvey.id }
         .isDownloaded
     )
-  }
-
-  @Test
-  fun repeatGroupQuestions_savedInCompletedSubmissionAcrossInstances() {
-    // The workbench loads its XForms preset into the mobile app.
-    val state =
-      WorkbenchState(
-          MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-        )
-        .mobile
-    state.viewModels.dataCollection.launchFormForEntity(
-      entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-      formId = "form-shade-canopy-audit",
-    )
-    val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
-
-    // Edit Repeat #1 answers and add Repeat #2
-    controller.updateString("/data/sampled_trees[1]/tree_tag", "TREE-101")
-    controller.updateDouble("/data/sampled_trees[1]/stem_dbh_cm", 44.5)
-
-    controller.addRepeatInstanceAndOpen("/data/sampled_trees")
-    controller.updateString("/data/sampled_trees[2]/tree_tag", "TREE-102")
-    controller.updateDouble("/data/sampled_trees[2]/stem_dbh_cm", 51.0)
-
-    state.viewModels.dataCollection.completeActiveFormSubmission()
-
-    val updatedPlot =
-      state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == "0000000a-56d7-5c1d-9457-7457267120a3"
-      }
-    val latestSubmission = updatedPlot.submissions.first()
-
-    // Ensure no group/repeat container nodes were emitted as "(Unanswered)"
-    assertFalse(latestSubmission.fields.any { it.answerValue == "(Unanswered)" })
-
-    val tree1Tag =
-      assertNotNull(
-        latestSubmission.fields.firstOrNull { it.questionName == "sampled_trees[1]/tree_tag" }
-      )
-    assertEquals("TREE-101", tree1Tag.answerValue)
-    assertTrue(tree1Tag.questionLabel.contains("#1"))
-
-    val tree1Dbh =
-      assertNotNull(
-        latestSubmission.fields.firstOrNull { it.questionName == "sampled_trees[1]/stem_dbh_cm" }
-      )
-    assertEquals("44.5", tree1Dbh.answerValue)
-
-    val tree2Tag =
-      assertNotNull(
-        latestSubmission.fields.firstOrNull { it.questionName == "sampled_trees[2]/tree_tag" }
-      )
-    assertEquals("TREE-102", tree2Tag.answerValue)
-    assertTrue(tree2Tag.questionLabel.contains("#2"))
-
-    val tree2Dbh =
-      assertNotNull(
-        latestSubmission.fields.firstOrNull { it.questionName == "sampled_trees[2]/stem_dbh_cm" }
-      )
-    assertEquals("51.0", tree2Dbh.answerValue)
   }
 
   @Test

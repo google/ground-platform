@@ -13,24 +13,20 @@
  */
 package org.openforis.collectone.core.forms.engine
 
-import org.openforis.collectone.core.forms.model.NodePath
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.RecordNode
 
-/** Repositions [baseContext] on the node at [canonicalPath], following repeat indexes. */
+/** Repositions [baseContext] on the node at [canonicalPath]. */
 internal fun positionContextAtPath(
   baseContext: EvaluationContext,
   canonicalPath: String,
-  explicitPosition: Int? = null,
-  explicitSize: Int? = null,
 ): EvaluationContext {
   val segments = RecordPaths.parseSegments(canonicalPath)
   val steps =
     if (
       segments.isNotEmpty() &&
-        segments.first().name in RecordPaths.resolveRootAliases(baseContext.formDef ?: FormDef())
+        segments.first() in RecordPaths.resolveRootAliases(baseContext.formDef ?: FormDef())
     ) {
       segments.drop(1)
     } else {
@@ -45,56 +41,13 @@ internal fun positionContextAtPath(
     }
 
   for (seg in steps) {
-    val candidates = currentNode.children(seg.name)
-    if (candidates.isEmpty()) break
-    val targetIdx = (seg.repeatIndex ?: 1) - 1
-    currentNode = candidates.getOrElse(targetIdx) { candidates.first() }
+    currentNode = currentNode.children(seg).firstOrNull() ?: break
   }
 
   return baseContext.copy(
     contextNode = currentNode,
     currentQuestionNode = currentNode,
-    contextPosition = explicitPosition ?: currentNode.repeatIndex,
-    contextSize = explicitSize ?: currentNode.siblingRepeatCount,
+    contextPosition = currentNode.siblingIndex,
+    contextSize = currentNode.siblingCount,
   )
-}
-
-/** Expands a schema [relativePath] into the canonical path of every matching record node. */
-internal fun expandConcretePathsForRelativePath(
-  rootNode: RecordNode,
-  rootName: String,
-  relativePath: String,
-): List<String> {
-  val rootPath = NodePath.of(rootName)
-  if (relativePath.isEmpty()) return listOf(rootPath.value)
-  val segments = NodePath(relativePath).segments
-  val results = mutableListOf<String>()
-
-  fun expand(currentNode: RecordNode?, currentPrefix: NodePath, segIndex: Int) {
-    if (segIndex >= segments.size) {
-      results.add(currentPrefix.value)
-      return
-    }
-    val segName = segments[segIndex]
-    val childPath = currentPrefix.child(segName)
-    val fv = currentNode?.fields?.get(segName)
-    when {
-      fv?.repeat_value != null -> {
-        val nodes = fv.repeat_value.nodes
-        for ((idx, itemNode) in nodes.withIndex()) {
-          val idx1 = idx + 1
-          expand(itemNode, childPath.indexed(idx1), segIndex + 1)
-        }
-      }
-      fv?.node_value != null -> {
-        expand(fv.node_value, childPath, segIndex + 1)
-      }
-      else -> {
-        expand(null, childPath, segIndex + 1)
-      }
-    }
-  }
-
-  expand(rootNode, rootPath, 0)
-  return results
 }

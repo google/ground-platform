@@ -57,7 +57,6 @@ import org.openforis.collectone.web.resources.formeditor_condition
 import org.openforis.collectone.web.resources.formeditor_display_logic
 import org.openforis.collectone.web.resources.formeditor_first_screen_display_logic_notice
 import org.openforis.collectone.web.resources.formeditor_first_screen_in_form
-import org.openforis.collectone.web.resources.formeditor_in_conditional_section
 import org.openforis.collectone.web.resources.formeditor_missing_question
 import org.openforis.collectone.web.resources.formeditor_move_question_down
 import org.openforis.collectone.web.resources.formeditor_pick_a_choice
@@ -133,25 +132,6 @@ internal fun DisplayLogicEditor(
         )
       }
     }
-    // Section display logic applies on top of the question's own (relevance is inherited).
-    form
-      .sectionOf(question)
-      ?.takeIf { it.isConditional }
-      ?.let { section ->
-        TextButton(
-          onClick = { selectionActions.selectSection(section.id) },
-          contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-        ) {
-          Text(
-            text =
-              stringResource(
-                Res.string.formeditor_in_conditional_section,
-                section.title.ifBlank { section.id },
-              ),
-            style = MaterialTheme.typography.bodySmall,
-          )
-        }
-      }
   }
 }
 

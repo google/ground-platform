@@ -74,7 +74,7 @@ enum DataType {
   // Binary media attachment reference (e.g. image, audio, video, document).
   TYPE_BINARY = 12;
 
-  // Nested structured message or composite group.
+  // Nested structured message.
   TYPE_MESSAGE = 13;
 
   // Single choice selection from a discrete list of options.

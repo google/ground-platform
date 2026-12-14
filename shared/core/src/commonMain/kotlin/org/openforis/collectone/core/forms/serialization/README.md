@@ -33,10 +33,10 @@ representations defined in the `openforis.collectone.v1.forms` schema:
     documents—including `<model>` (`<instance>`, `<bind>`, `<itext>`
     translations, secondary `<instance>` choice datasets) and `<body>` UI
     controls (`<input>`, `<select1>`, `<select>`, `<range>`, `<rank>`,
-    `<upload>`, `<trigger>`, `<group>`, `<repeat>`)—to and from
+    `<upload>`, `<trigger>`)—to and from
     `openforis.collectone.v1.forms.FormDef` messages.
 -   **Submission Instances (`RecordInstance`)**: Converts `<data id="...">` XML
-    submission payloads—supporting nested groups, repeats, strongly-typed scalar
+    submission payloads—supporting nested nodes, strongly-typed scalar
     values, coordinates/geometries, select lists, and metadata—to and from
     `openforis.collectone.v1.forms.RecordInstance` messages.
 

@@ -17,13 +17,9 @@ import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.RecordSchema
 
-/**
- * Builds the initial record of a form and the default node of a new repeat item from the schema's
- * template.
- */
+/** Builds the initial record of a form from the schema's template. */
 internal object RecordTemplates {
   /**
    * Builds the initial [RecordNode] for a new form session by merging schema structure and default
@@ -43,12 +39,6 @@ internal object RecordTemplates {
     return buildTemplateNode(schema?.fields ?: emptyList(), defaultValues)
   }
 
-  /** Builds a default [RecordNode] for a newly inserted repeat instance. */
-  fun buildDefaultRepeatItemNode(
-    repeatFieldDef: FieldDefinition?,
-    defaultTemplateNode: RecordNode? = null,
-  ): RecordNode = buildTemplateNode(repeatFieldDef?.fields ?: emptyList(), defaultTemplateNode)
-
   private fun buildTemplateNode(
     schemaFields: List<FieldDefinition>,
     defaults: RecordNode?,
@@ -58,13 +48,7 @@ internal object RecordTemplates {
 
     for (fieldDef in schemaFields) {
       val defaultVal = defaults?.fields?.get(fieldDef.name)
-      if (fieldDef.is_repeated && fieldDef.type == DataType.TYPE_MESSAGE) {
-        val defaultRepeatItems = defaultVal?.repeat_value?.nodes ?: emptyList()
-        val mergedItems = defaultRepeatItems.map { itemNode ->
-          buildTemplateNode(fieldDef.fields, itemNode)
-        }
-        map[fieldDef.name] = FieldValue(repeat_value = RecordNodeList(nodes = mergedItems))
-      } else if (fieldDef.type == DataType.TYPE_MESSAGE) {
+      if (fieldDef.type == DataType.TYPE_MESSAGE) {
         val childNode = buildTemplateNode(fieldDef.fields, defaultVal?.node_value)
         map[fieldDef.name] = FieldValue(node_value = childNode)
       } else if (defaultVal != null) {

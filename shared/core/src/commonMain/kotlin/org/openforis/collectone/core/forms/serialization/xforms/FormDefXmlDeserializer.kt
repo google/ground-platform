@@ -59,7 +59,7 @@ internal object FormDefXmlDeserializer {
     }
     val modelActions = parseModelActions(modelEl, header.rootName, bindIdToNodeset)
 
-    // Parse view hierarchy (<h:body>) first so we can infer Repeat/Select types and control
+    // Parse view hierarchy (<h:body>) first so we can infer Select types and control
     // bindings (including `<upload max-pixels>` fallback when absent on `<bind>`).
     val rootNamespaces = XFormsModelParser.inScopeNamespaces(listOf(root))
     val parsedBody = parseBody(body, header.rootName, bindIdToNodeset, rootNamespaces)
@@ -67,8 +67,7 @@ internal object FormDefXmlDeserializer {
     val bindingTypeMap = bindings.associate { it.field_path to it.type }
     val entities =
       XFormsModelParser.parseEntityDeclarations(header.rootEl?.firstChildNamed("meta"), bindings)
-    val primaryInstance =
-      buildPrimaryInstance(header, title, bindingTypeMap, parsedBody.repeatPaths)
+    val primaryInstance = buildPrimaryInstance(header, title, bindingTypeMap)
 
     val rawXFormsVersion =
       modelEl?.let { XFormsModelParser.parseModelXFormsVersion(it, modelNamespaces) }.orEmpty()
@@ -170,7 +169,6 @@ internal object FormDefXmlDeserializer {
     bindIdToNodeset: Map<String, String>,
     rootNamespaces: Map<String, String>,
   ): ParsedBody {
-    val repeatPaths = mutableSetOf<String>()
     val selectOnePaths = mutableSetOf<String>()
     val selectMultiplePaths = mutableSetOf<String>()
     val uploadMaxPixels = mutableMapOf<String, Int>()
@@ -180,14 +178,13 @@ internal object FormDefXmlDeserializer {
           bodyEl = it,
           rootName = rootName,
           bindIdToNodeset = bindIdToNodeset,
-          repeatPaths = repeatPaths,
           selectOnePaths = selectOnePaths,
           selectMultiplePaths = selectMultiplePaths,
           uploadMaxPixels = uploadMaxPixels,
           inheritedNamespaces = rootNamespaces,
         )
       } ?: ViewDef()
-    return ParsedBody(viewDef, repeatPaths, selectOnePaths, selectMultiplePaths, uploadMaxPixels)
+    return ParsedBody(viewDef, selectOnePaths, selectMultiplePaths, uploadMaxPixels)
   }
 
   // Upgrade binding types (e.g. select1 -> TYPE_SELECT_ONE, select -> TYPE_SELECT_MULTIPLE) and
@@ -219,7 +216,6 @@ internal object FormDefXmlDeserializer {
     header: PrimaryInstanceHeader,
     title: String,
     bindingTypeMap: Map<String, DataType>,
-    repeatPaths: Set<String>,
   ): PrimaryInstance {
     val parsedTree =
       if (header.rootEl != null) {
@@ -227,7 +223,6 @@ internal object FormDefXmlDeserializer {
           parentEl = header.rootEl,
           parentPath = "",
           bindingTypeMap = bindingTypeMap,
-          repeatPaths = repeatPaths,
         )
       } else {
         XFormsModelParser.ParsedInstanceTree(schemaFields = emptyList(), defaultNode = RecordNode())
@@ -257,7 +252,6 @@ internal object FormDefXmlDeserializer {
 
   private data class ParsedBody(
     val viewDef: ViewDef,
-    val repeatPaths: Set<String>,
     val selectOnePaths: Set<String>,
     val selectMultiplePaths: Set<String>,
     val uploadMaxPixels: Map<String, Int>,

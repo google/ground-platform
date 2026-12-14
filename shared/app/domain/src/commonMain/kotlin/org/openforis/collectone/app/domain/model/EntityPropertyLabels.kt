@@ -14,10 +14,9 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import org.openforis.collectone.proto.forms.ControlDef
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
-import org.openforis.collectone.proto.forms.ViewComponent
 
 /**
  * The labels to show for the properties of a map feature and their values, taken from the questions
@@ -116,7 +115,7 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
         }
 
       val questions = mutableMapOf<String, Question>()
-      controls(formDef.view?.components.orEmpty()).forEach { control ->
+      formDef.allControls().forEach { control ->
         val choices =
           control.choices.associate { it.value_ to text(it.label).ifEmpty { it.value_ } } +
             control.itemset?.instance_id?.let { instanceChoices[it] }.orEmpty()
@@ -142,13 +141,6 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
         .filter { it.entity_saveto.isNotBlank() }
         .forEach { put(it.entity_saveto.trim().lowercase(), leafName(it.field_path)) }
     }
-
-    private fun controls(components: List<ViewComponent>): List<ControlDef> =
-      components.flatMap { component ->
-        listOfNotNull(component.control) +
-          controls(component.group?.components.orEmpty()) +
-          controls(component.repeat?.components.orEmpty())
-      }
 
     private fun leafName(path: String): String = path.trim().substringAfterLast('/').lowercase()
   }

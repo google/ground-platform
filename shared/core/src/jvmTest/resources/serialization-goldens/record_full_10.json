@@ -21,8 +21,8 @@
     }
   },
   "data": {
-    "fields-value": {
-      "fields-value": [
+    "fields-value": [
+      [
         [
           2.25,
           2.25,
@@ -30,7 +30,7 @@
           2.25
         ]
       ]
-    }
+    ]
   },
   "auditLog": {
     "events": [

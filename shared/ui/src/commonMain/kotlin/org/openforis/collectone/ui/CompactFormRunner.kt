@@ -18,13 +18,9 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -36,26 +32,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.ui.compact.CompactFocusRequest
-import org.openforis.collectone.ui.compact.CompactFormBlock
 import org.openforis.collectone.ui.compact.CompactFormFooter
 import org.openforis.collectone.ui.compact.CompactFormHeader
-import org.openforis.collectone.ui.compact.CompactFormItem
 import org.openforis.collectone.ui.compact.CompactFormLayoutState
 import org.openforis.collectone.ui.compact.CompactQuestionCard
-import org.openforis.collectone.ui.compact.CompactRepeatSection
-import org.openforis.collectone.ui.compact.buildCompactFormBlocks
-import org.openforis.collectone.ui.compact.buildCompactFormItems
 import org.openforis.collectone.ui.compact.compactFormProgress
+import org.openforis.collectone.ui.compact.compactFormQuestions
 import org.openforis.collectone.ui.compact.compactQuestionNumbers
 import org.openforis.collectone.ui.compact.compactQuestionStatus
 import org.openforis.collectone.ui.compact.rememberCompactFormLayoutState
@@ -207,22 +195,16 @@ private fun CompactFormBody(
   drawingHost: CompactMapDrawingHost?,
   presentation: CompactItemPresentation,
 ) {
-  CompactBlocks(
-    blocks = derived.blocks,
-    controller = controller,
-    layoutState = layoutState,
-    readOnly = presentation.readOnly,
-    renderItem = { item ->
-      CompactFormItemRenderer(
-        item = item,
-        controller = controller,
-        layoutState = layoutState,
-        drawingHost = drawingHost,
-        questionNumbers = derived.questionNumbers,
-        presentation = presentation,
-      )
-    },
-  )
+  derived.questions.forEach { step ->
+    CompactQuestionItem(
+      step = step,
+      controller = controller,
+      layoutState = layoutState,
+      drawingHost = drawingHost,
+      questionNumber = derived.questionNumbers[step.stepKey],
+      presentation = presentation,
+    )
+  }
 }
 
 @Composable
@@ -245,7 +227,7 @@ private fun rememberCardGeometryInput(
 }
 
 private data class CompactFormDerivedData(
-  val blocks: List<CompactFormBlock>,
+  val questions: List<FormWizardStep.QuestionStep>,
   val questionNumbers: Map<String, Int>,
   val questionPaths: List<String>,
   val progress: org.openforis.collectone.ui.compact.CompactFormProgress,
@@ -257,16 +239,12 @@ private fun rememberCompactFormData(
   layoutState: CompactFormLayoutState,
   variant: FormVariant,
 ): CompactFormDerivedData {
-  val items =
-    buildCompactFormItems(steps).filter {
-      it !is CompactFormItem.Question || questionFilter(it.step)
-    }
-  val blocks = buildCompactFormBlocks(items)
+  val questions = compactFormQuestions(steps).filter(questionFilter)
   return CompactFormDerivedData(
-    blocks = blocks,
-    questionNumbers = compactQuestionNumbers(blocks),
-    questionPaths = items.filterIsInstance<CompactFormItem.Question>().map { it.step.stepKey },
-    progress = compactFormProgress(items, layoutState::isSkipped, variant),
+    questions = questions,
+    questionNumbers = compactQuestionNumbers(questions),
+    questionPaths = questions.map { it.stepKey },
+    progress = compactFormProgress(questions, layoutState::isSkipped, variant),
   )
 }
 
@@ -280,35 +258,6 @@ private data class CompactItemPresentation(
   val heldBackByDrawing: CompactFocusRequest?,
   val variant: FormVariant,
 )
-
-@Composable
-private fun CompactFormItemRenderer(
-  item: CompactFormItem,
-  controller: FormRunnerViewModel,
-  layoutState: CompactFormLayoutState,
-  drawingHost: CompactMapDrawingHost?,
-  questionNumbers: Map<String, Int>,
-  presentation: CompactItemPresentation,
-) {
-  when (item) {
-    is CompactFormItem.GroupHeading ->
-      CompactSectionHeading(
-        text = item.step.title.resolve(),
-        breadcrumbs = breadcrumbsWithinEntry(item.step.breadcrumbs, item.step.repeatContext),
-      )
-    // Hubs are folded into their CompactFormBlock.RepeatSection.
-    is CompactFormItem.RepeatHub -> Unit
-    is CompactFormItem.Question ->
-      CompactQuestionItem(
-        step = item.step,
-        controller = controller,
-        layoutState = layoutState,
-        drawingHost = drawingHost,
-        questionNumber = questionNumbers[item.step.stepKey],
-        presentation = presentation,
-      )
-  }
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -429,86 +378,5 @@ private fun handleCompactFormSubmit(
   } else if (result is FinalizationResult.ValidationFailure) {
     // Open the offending cards so the errors are visible.
     result.errors.forEach { layoutState.setExpanded(it.fieldPath, true) }
-  }
-}
-
-/**
- * Renders [blocks] in order: lone items through [renderItem], repeat groups as a
- * [CompactRepeatSection] whose entries recurse into their own blocks (nested repeats included).
- * Deleting an entry also forgets the expand / collapse state of its cards, since later entries
- * shift into its paths.
- */
-@Composable
-private fun CompactBlocks(
-  blocks: List<CompactFormBlock>,
-  controller: FormRunnerViewModel,
-  layoutState: CompactFormLayoutState,
-  readOnly: Boolean,
-  renderItem: @Composable (CompactFormItem) -> Unit,
-) {
-  blocks.forEach { block ->
-    when (block) {
-      is CompactFormBlock.Single -> renderItem(block.item)
-      is CompactFormBlock.RepeatSection ->
-        key(block.repeatPath) {
-          CompactRepeatSection(
-            section = block,
-            onAddEntry = { controller.addRepeatInstanceAndOpen(block.repeatPath) },
-            onRemoveEntry = { index ->
-              controller.removeRepeatInstance(block.repeatPath, index)
-              layoutState.forgetRepeatEntries(block.repeatPath)
-            },
-            readOnly = readOnly,
-          ) { entry ->
-            val entrySpacing = if (isDenseDensity()) 6.dp else 8.dp
-            Column(verticalArrangement = Arrangement.spacedBy(entrySpacing)) {
-              CompactBlocks(entry.blocks, controller, layoutState, readOnly, renderItem)
-            }
-          }
-        }
-    }
-  }
-}
-
-/**
- * [breadcrumbs] below the repeat entry [repeatContext] points at: the entry's frame already shows
- * its title (and everything above it), so cards inside only need the groups within the entry.
- */
-internal fun breadcrumbsWithinEntry(
-  breadcrumbs: List<String>,
-  repeatContext: RepeatStepContext?,
-): List<String> {
-  if (repeatContext == null) return breadcrumbs
-  val entryCrumb = breadcrumbs.lastIndexOf(repeatContext.instanceLabel)
-  return if (entryCrumb >= 0) breadcrumbs.drop(entryCrumb + 1) else breadcrumbs
-}
-
-@Composable
-private fun CompactSectionHeading(text: String, breadcrumbs: List<String>) {
-  val colors = MaterialTheme.colorScheme
-  val dense = isDenseDensity()
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .focusProperties { canFocus = false }
-        .padding(top = if (dense) 2.dp else 6.dp)
-  ) {
-    if (breadcrumbs.isNotEmpty()) {
-      Text(
-        text = breadcrumbs.joinToString(" › "),
-        style = MaterialTheme.typography.labelSmall,
-        color = colors.onSurfaceVariant,
-      )
-    }
-    Text(
-      text = text,
-      style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-      color = colors.primary,
-      modifier = Modifier.semantics { heading() },
-    )
-    HorizontalDivider(
-      color = colors.outlineVariant,
-      modifier = Modifier.padding(top = if (dense) 2.dp else 4.dp),
-    )
   }
 }

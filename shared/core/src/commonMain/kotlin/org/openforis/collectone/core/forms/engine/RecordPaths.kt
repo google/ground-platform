@@ -21,20 +21,6 @@ import org.openforis.collectone.proto.forms.FormDef
  * references, and path segments.
  */
 internal object RecordPaths {
-  /** A single step in a canonical or relative instance path (e.g., `person[2]` or `age`). */
-  data class PathSegment(
-    val name: String,
-    /** 1-based repeat index if explicitly specified (`[1]`), or `null` otherwise. */
-    val repeatIndex: Int? = null,
-  ) {
-    fun format(includeDefaultRepeatIndex: Boolean = true): String =
-      when {
-        repeatIndex != null && (repeatIndex > 1 || includeDefaultRepeatIndex) ->
-          "$name[$repeatIndex]"
-        else -> name
-      }
-  }
-
   /**
    * Determines the canonical root element name for a [FormDef] (e.g., `"household"` or `"data"`).
    */
@@ -56,10 +42,9 @@ internal object RecordPaths {
 
   /**
    * Normalizes a raw binding or control path into a schema-relative path without leading `/` or
-   * root element prefix, and with repeat index predicates (`[1]`) stripped.
+   * root element prefix, and with predicates (`[1]`) stripped.
    *
-   * Example: `"/household/person[2]/age"` -> `"person/age"`; `"orx:meta/instanceID"` ->
-   * `"meta/instanceID"`.
+   * Example: `"/household/age"` -> `"age"`; `"orx:meta/instanceID"` -> `"meta/instanceID"`.
    */
   fun normalizeSchemaPath(rawPath: String, rootAliases: Set<String>): String {
     val trimmed = rawPath.trim()
@@ -85,9 +70,6 @@ internal object RecordPaths {
   /**
    * Resolves [rawPath] against [contextCanonicalPath] to produce a canonical path rooted at
    * `/$rootName/...`.
-   *
-   * Preserves repeat indices inherited from [contextCanonicalPath] when [rawPath] references a
-   * descendant or sibling within the same repeat instance.
    */
   fun resolveCanonicalPath(
     rawPath: String,
@@ -105,10 +87,10 @@ internal object RecordPaths {
       initialResolutionState(trimmed, rawParts, rootName, rootAliases, contextSegments)
 
     for (part in tailParts) {
-      applyRelativePart(resolvedSegments, part, contextSegments)
+      applyRelativePart(resolvedSegments, part)
     }
 
-    return "/" + resolvedSegments.joinToString("/") { it.format() }
+    return "/" + resolvedSegments.joinToString("/")
   }
 
   private fun initialResolutionState(
@@ -116,21 +98,20 @@ internal object RecordPaths {
     rawParts: List<String>,
     rootName: String,
     rootAliases: Set<String>,
-    contextSegments: List<PathSegment>,
-  ): Pair<MutableList<PathSegment>, List<String>> {
-    val firstName = stripPredicate(rawParts.firstOrNull() ?: rootName)
+    contextSegments: List<String>,
+  ): Pair<MutableList<String>, List<String>> {
+    val firstName = segmentName(rawParts.firstOrNull() ?: rootName)
     return when {
       trimmed.startsWith('/') -> {
         val tail = if (firstName in rootAliases) rawParts.drop(1) else rawParts
-        mutableListOf(PathSegment(rootName)) to tail
+        mutableListOf(rootName) to tail
       }
-      firstName in rootAliases && rawParts.size > 1 ->
-        mutableListOf(PathSegment(rootName)) to rawParts.drop(1)
+      firstName in rootAliases && rawParts.size > 1 -> mutableListOf(rootName) to rawParts.drop(1)
       isTopLevelSchemaPath(rawParts, firstName, contextSegments) ->
-        mutableListOf(PathSegment(rootName)) to rawParts
+        mutableListOf(rootName) to rawParts
       else -> {
         val base = contextSegments.toMutableList()
-        if (base.isEmpty()) base.add(PathSegment(rootName))
+        if (base.isEmpty()) base.add(rootName)
         base to rawParts
       }
     }
@@ -139,17 +120,13 @@ internal object RecordPaths {
   private fun isTopLevelSchemaPath(
     rawParts: List<String>,
     firstName: String,
-    contextSegments: List<PathSegment>,
+    contextSegments: List<String>,
   ): Boolean =
     !rawParts.first().startsWith(".") &&
       contextSegments.size > 1 &&
-      firstName == contextSegments.getOrNull(1)?.name
+      firstName == contextSegments.getOrNull(1)
 
-  private fun applyRelativePart(
-    stack: MutableList<PathSegment>,
-    part: String,
-    contextSegments: List<PathSegment>,
-  ) {
+  private fun applyRelativePart(stack: MutableList<String>, part: String) {
     when (part) {
       "." -> {}
       ".." -> {
@@ -157,60 +134,16 @@ internal object RecordPaths {
           stack.removeAt(stack.lastIndex)
         }
       }
-      else -> {
-        val parsed = parseSingleSegment(if (part == "orx:meta") "meta" else part)
-        val inheritedIndex =
-          if (canInheritRepeatIndex(parsed, stack, contextSegments)) {
-            contextSegments[stack.size].repeatIndex
-          } else {
-            parsed.repeatIndex
-          }
-        stack.add(PathSegment(parsed.name, inheritedIndex))
-      }
+      else -> stack.add(segmentName(part))
     }
   }
 
-  private fun canInheritRepeatIndex(
-    parsed: PathSegment,
-    stack: List<PathSegment>,
-    contextSegments: List<PathSegment>,
-  ): Boolean {
-    val depthIndex = stack.size
-    val matchesStep =
-      depthIndex < contextSegments.size && contextSegments[depthIndex].name == parsed.name
-    return parsed.repeatIndex == null &&
-      matchesStep &&
-      prefixMatches(stack, contextSegments, depthIndex)
-  }
+  /** The node names of [path]'s segments, without predicates and with `orx:meta` as `meta`. */
+  fun parseSegments(path: String): List<String> = NodePath(path).segments.map(::segmentName)
 
-  private fun prefixMatches(a: List<PathSegment>, b: List<PathSegment>, length: Int): Boolean {
-    for (i in 1 until length) {
-      if (a[i].name != b[i].name) return false
-      val idxA = a[i].repeatIndex ?: 1
-      val idxB = b[i].repeatIndex ?: 1
-      if (idxA != idxB) return false
-    }
-    return true
-  }
-
-  fun parseSegments(path: String): List<PathSegment> =
-    NodePath(path).segments.map { parseSingleSegment(it) }
-
-  fun parseSingleSegment(segment: String): PathSegment {
+  private fun segmentName(segment: String): String {
     val bracketStart = segment.indexOf('[')
-    val bracketEnd = segment.indexOf(']')
-    if (bracketStart > 0 && bracketEnd > bracketStart) {
-      val rawName = segment.substring(0, bracketStart)
-      val name = if (rawName == "orx:meta") "meta" else rawName
-      val idx = segment.substring(bracketStart + 1, bracketEnd).trim().toIntOrNull()
-      return PathSegment(name, idx)
-    }
-    val name = if (segment == "orx:meta") "meta" else segment
-    return PathSegment(name, null)
-  }
-
-  private fun stripPredicate(segment: String): String {
-    val idx = segment.indexOf('[')
-    return if (idx > 0) segment.substring(0, idx) else segment
+    val name = if (bracketStart > 0) segment.substring(0, bracketStart) else segment
+    return if (name == "orx:meta") "meta" else name
   }
 }

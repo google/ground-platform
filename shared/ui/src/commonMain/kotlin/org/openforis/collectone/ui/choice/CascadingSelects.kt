@@ -14,7 +14,7 @@
 package org.openforis.collectone.ui.choice
 
 import org.openforis.collectone.core.forms.engine.FormSession
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
@@ -50,16 +50,12 @@ internal object CascadingSelects {
 
   /**
    * The field of [child]'s cascading-select parent, or `null` when [child] has none or it can't be
-   * found. The parent key is usually a bare data name, so a field next to [child] (in the same
-   * group or repeat instance) wins: in a repeat, each instance must filter on its own parent answer
-   * rather than on the first instance's.
+   * found. The parent key is usually a bare data name.
    */
-  fun parentFieldFor(state: FormState, child: ComponentState.ControlState): FieldState? {
+  fun parentFieldFor(state: FormState, child: ControlState): FieldState? {
     val parentRef = child.controlDef.parent_question_key.trim()
     if (parentRef.isEmpty()) return null
-    val container = child.canonicalPath.substringBeforeLast('/', "")
-    val sibling = state.fieldStates["$container/${parentRef.substringAfterLast('/')}"]
-    return sibling ?: state.findFieldState(parentRef)
+    return state.findFieldState(parentRef)
   }
 
   /**
@@ -101,7 +97,7 @@ internal object CascadingSelects {
     val canonicalChanged = changedField?.canonicalPath ?: changedPath
     val parentValues = selectedValues(changedField).toSet()
 
-    for (child in allControls(state.rootComponents)) {
+    for (child in state.controls) {
       if (child.canonicalPath == canonicalChanged) continue
       val kept =
         when {
@@ -128,7 +124,7 @@ internal object CascadingSelects {
    */
   private fun isEditorChild(
     state: FormState,
-    child: ComponentState.ControlState,
+    child: ControlState,
     changedPath: String,
     canonicalChanged: String,
   ): Boolean {
@@ -149,7 +145,7 @@ internal object CascadingSelects {
    * choices are skipped, since those answers are legitimately missing from the resolved options.
    */
   private fun isItemsetChild(
-    child: ComponentState.ControlState,
+    child: ControlState,
     canonicalChanged: String,
   ): Boolean {
     val control = child.controlDef
@@ -167,20 +163,18 @@ internal object CascadingSelects {
    * keeps its whole answer.
    *
    * When [child] uses a filtered `itemset` (as Form Designer cascading selects do), the engine has
-   * already re-evaluated [ComponentState.ControlState.options] for the new parent answer, so any
-   * value absent from the refreshed options was filtered out and is pruned (unless `add-entity`
-   * allows custom collector-added options). For static inline `<item>` controls without an
-   * `itemset`, values absent from the static choice list (e.g. legacy codes from an earlier form
-   * version) are left alone.
+   * already re-evaluated [ControlState.options] for the new parent answer, so any value absent from
+   * the refreshed options was filtered out and is pruned (unless `add-entity` allows custom
+   * collector-added options). For static inline `<item>` controls without an `itemset`, values
+   * absent from the static choice list (e.g. legacy codes from an earlier form version) are left
+   * alone.
    */
   private fun keptEditorChildValues(
     state: FormState,
-    child: ComponentState.ControlState,
+    child: ControlState,
     parentValues: Set<String>,
   ): List<String>? {
-    val fresh =
-      allControls(state.rootComponents).firstOrNull { it.canonicalPath == child.canonicalPath }
-        ?: child
+    val fresh = state.controls.firstOrNull { it.canonicalPath == child.canonicalPath } ?: child
     val current = selectedValues(state.fieldStates[fresh.canonicalPath])
     if (current.isEmpty()) return null
     if (parentValues.isEmpty()) return emptyList()
@@ -204,31 +198,14 @@ internal object CascadingSelects {
    */
   private fun keptItemsetChildValues(
     state: FormState,
-    child: ComponentState.ControlState,
+    child: ControlState,
   ): List<String>? {
     val fresh =
-      allControls(state.rootComponents).firstOrNull { it.canonicalPath == child.canonicalPath }
-        ?: return null
+      state.controls.firstOrNull { it.canonicalPath == child.canonicalPath } ?: return null
     val current = selectedValues(fresh.fieldState)
     if (current.isEmpty()) return null
     val optionValues = fresh.options.map { it.value }.toSet()
     val kept = current.filter { it in optionValues }
     return kept.takeIf { it.size != current.size }
-  }
-
-  /** Every question in [components], including those in each repeat instance, in form order. */
-  private fun allControls(components: List<ComponentState>): List<ComponentState.ControlState> {
-    val result = mutableListOf<ComponentState.ControlState>()
-    fun walk(list: List<ComponentState>) {
-      for (item in list) {
-        when (item) {
-          is ComponentState.ControlState -> result.add(item)
-          is ComponentState.GroupState -> walk(item.children)
-          is ComponentState.RepeatGroupState -> item.instances.forEach { walk(it.children) }
-        }
-      }
-    }
-    walk(components)
-    return result
   }
 }

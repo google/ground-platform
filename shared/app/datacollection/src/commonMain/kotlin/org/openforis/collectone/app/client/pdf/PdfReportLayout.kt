@@ -183,7 +183,7 @@ class PdfReportLayout(
     y += 2f
   }
 
-  /** Small muted group label used for XForms groups within a list of fields. */
+  /** Small muted label above a group of rows or a chart. */
   fun groupLabel(text: String) {
     ensureSpace(36f)
     y += 4f

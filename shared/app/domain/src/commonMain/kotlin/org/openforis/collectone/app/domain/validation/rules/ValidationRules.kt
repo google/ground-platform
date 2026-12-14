@@ -76,7 +76,6 @@ object ValidationRules {
             form = form,
             relevance = validation.condition,
             targetQuestionIndex = form.indexOf(questionKey),
-            contextSectionId = question.sectionId,
           )
         } else {
           null

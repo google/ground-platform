@@ -61,16 +61,15 @@ message AuditConfig {
 // (https://getodk.github.io/xforms-spec/#audit-attributes) and Events
 // (https://getodk.github.io/xforms-spec/#events).
 message AuditEvent {
-  // Event identifier (e.g. "form start", "form exit", "question", "group",
-  // "form save", "form finalize").
+  // Event identifier (e.g. "form start", "form exit", "question", "form save",
+  // "form finalize").
   string event = 1;
 
-  // Dot- or slash-separated field path of the active question or group (e.g.
-  // "household.person[0].age").
+  // Dot- or slash-separated field path of the active question (e.g.
+  // "household.age").
   string field_path = 2;
 
-  // Timestamp when interaction with this question/group began or focus was
-  // gained.
+  // Timestamp when interaction with this question began or focus was gained.
   google.protobuf.Timestamp start_time = 3;
 
   // Timestamp when interaction concluded or focus moved to another question.

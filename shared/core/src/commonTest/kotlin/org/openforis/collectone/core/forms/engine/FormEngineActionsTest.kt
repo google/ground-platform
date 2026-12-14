@@ -19,9 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.model.ComponentState
-import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.PlatformEffectRequest
 import org.openforis.collectone.proto.forms.ActionDef
 import org.openforis.collectone.proto.forms.ActionType
@@ -36,15 +33,11 @@ import org.openforis.collectone.proto.forms.IntentConfig
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.forms.RepeatDef
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
 
 class FormEngineActionsTest {
-
-  private fun FormState.singleRepeatGroup(): ComponentState.RepeatGroupState =
-    rootComponents.filterIsInstance<ComponentState.RepeatGroupState>().single()
 
   @Test
   fun valueChangedAction_beforeAnyEdit_hasNotRun() {
@@ -83,16 +76,14 @@ class FormEngineActionsTest {
 
     session.updateString("note", "Patient resting")
 
-    val noteControl =
-      session.state.rootComponents.filterIsInstance<ComponentState.ControlState>().first()
+    val noteControl = session.state.controls.first()
     assertEquals("Patient resting", noteControl.resolvedIntent?.parameters?.get("subject_note"))
   }
 
   @Test
   fun applyIntentResponse_mapsResultsIntoFields() {
     val session = FormSession(notesActionsForm)
-    val noteControl =
-      session.state.rootComponents.filterIsInstance<ComponentState.ControlState>().first()
+    val noteControl = session.state.controls.first()
     val intent = assertNotNull(noteControl.resolvedIntent)
 
     val afterIntent =
@@ -104,67 +95,6 @@ class FormEngineActionsTest {
       )
 
     assertEquals(72, afterIntent.findFieldState("pulse_rate")?.value?.scalar_value?.int32_value)
-  }
-
-  @Test
-  fun addRepeatInstance_manualRepeat_addsInstances() {
-    val session = FormSession(notesActionsForm)
-
-    session.addRepeatInstance("sample")
-    session.addRepeatInstance("sample")
-
-    assertEquals(2, session.state.singleRepeatGroup().instances.size)
-  }
-
-  @Test
-  fun addRepeatInstance_manualRepeat_allowsAddingMore() {
-    val session = FormSession(notesActionsForm)
-
-    session.addRepeatInstance("sample")
-    session.addRepeatInstance("sample")
-
-    assertTrue(session.state.singleRepeatGroup().canAddInstance)
-  }
-
-  @Test
-  fun addRepeatInstance_manualRepeat_allowsRemoving() {
-    val session = FormSession(notesActionsForm)
-
-    session.addRepeatInstance("sample")
-    session.addRepeatInstance("sample")
-
-    assertTrue(session.state.singleRepeatGroup().canRemoveInstance)
-  }
-
-  @Test
-  fun removeRepeatInstance_manualRepeat_dropsOneInstance() {
-    val session = notesSessionWithSampleCodes("S-100", "S-200")
-
-    session.removeRepeatInstance("sample", 1)
-
-    assertEquals(1, session.state.singleRepeatGroup().instances.size)
-  }
-
-  @Test
-  fun removeRepeatInstance_first_shiftsLaterInstancesDown() {
-    val session = notesSessionWithSampleCodes("S-100", "S-200")
-
-    session.removeRepeatInstance("sample", 1)
-
-    assertEquals(
-      "S-200",
-      session.state.findFieldState("/data/sample[1]/code")?.value?.scalar_value?.string_value,
-    )
-  }
-
-  /** Adds one manual `sample` repeat instance per code, answering its `code` question. */
-  private fun notesSessionWithSampleCodes(vararg codes: String): FormSession {
-    val session = FormSession(notesActionsForm)
-    codes.forEachIndexed { index, code ->
-      session.addRepeatInstance("sample")
-      session.updateString("/data/sample[${index + 1}]/code", code)
-    }
-    return session
   }
 
   private val notesActionsForm: FormDef =
@@ -183,13 +113,6 @@ class FormEngineActionsTest {
                       FieldDefinition(name = "note_status", type = DataType.TYPE_STRING),
                       FieldDefinition(name = "edit_gps", type = DataType.TYPE_GEOPOINT),
                       FieldDefinition(name = "pulse_rate", type = DataType.TYPE_INT32),
-                      FieldDefinition(
-                        name = "sample",
-                        type = DataType.TYPE_MESSAGE,
-                        is_repeated = true,
-                        fields =
-                          listOf(FieldDefinition(name = "code", type = DataType.TYPE_STRING)),
-                      ),
                     ),
                 )
             ),
@@ -230,23 +153,7 @@ class FormEngineActionsTest {
                         ),
                       ),
                   )
-              ),
-              ViewComponent(
-                repeat =
-                  RepeatDef(
-                    field_ref = "sample",
-                    components =
-                      listOf(
-                        ViewComponent(
-                          control =
-                            ControlDef(
-                              field_ref = "sample/code",
-                              type = ControlType.CONTROL_INPUT,
-                            )
-                        )
-                      ),
-                  )
-              ),
+              )
             )
         ),
     )

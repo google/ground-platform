@@ -20,7 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
 import org.openforis.collectone.proto.forms.ControlDef
@@ -177,7 +176,7 @@ class FormEngineValidationTest {
   fun choiceLabel_fromItext_resolvesEveryItextForm() {
     val session = FormSession(itextMessagesForm)
 
-    val speciesControl = session.state.rootComponents[1] as ComponentState.ControlState
+    val speciesControl = session.state.controls[1]
     val oakLabel = speciesControl.options.first { it.value == "oak" }.label
     assertEquals("White Oak", oakLabel.text)
     assertEquals("Oak", oakLabel.shortText)

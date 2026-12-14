@@ -21,7 +21,9 @@
     }
   },
   "data": {
-    "fields-value": true
+    "fields-value": [
+      true
+    ]
   },
   "audit_log": {
     "events": [

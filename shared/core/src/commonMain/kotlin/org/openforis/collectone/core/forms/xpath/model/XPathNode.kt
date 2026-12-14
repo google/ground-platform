@@ -26,24 +26,22 @@ import org.openforis.collectone.proto.forms.TypedValue
  * Virtual cursor / zipper node wrapping immutable Protocol Buffer messages ([RecordInstance],
  * [RecordNode], [FieldValue], [RecordMetadata]) and secondary lookup rows.
  *
- * Provides upward parent links (`..`), 1-based repeat position indices (`position()`), sibling
+ * Provides upward parent links (`..`), 1-based sibling position indices (`position()`), sibling
  * traversal, and schema-aware empty node resolution without requiring reflection or modifying
  * Wire-generated classes.
  */
 public sealed interface XPathNode {
-  /** Field or element name (e.g., `"household"`, `"member"`, `"age"`). */
+  /** Field or element name (e.g., `"household"`, `"age"`). */
   public val name: String
 
   /** Enclosing parent node, or `null` if this is the virtual document root. */
   public val parent: XPathNode?
 
-  /** 1-based repeat index among identically named siblings (`1` for non-repeat fields). */
-  public val repeatIndex: Int
+  /** 1-based index among identically named siblings (`1` for primary instance fields). */
+  public val siblingIndex: Int
 
-  /**
-   * Total number of identically named siblings in the enclosing repeat/group (`1` for non-repeats).
-   */
-  public val siblingRepeatCount: Int
+  /** Total number of identically named siblings (`1` for primary instance fields). */
+  public val siblingCount: Int
 
   /** Declared schema data type for this field, if known. */
   public val schemaType: DataType?
@@ -54,14 +52,12 @@ public sealed interface XPathNode {
   /** Extracts the typed value stored at this node. */
   public fun extractValue(): XPathValue
 
-  /**
-   * Returns the canonical absolute path from root to this node (e.g. `/household/member[2]/age`).
-   */
+  /** Returns the canonical absolute path from root to this node (e.g. `/household/age`). */
   public fun canonicalPath(): String {
     val segments = mutableListOf<String>()
     var curr: XPathNode? = this
     while (curr != null && curr !is DocumentRootNode) {
-      val suffix = if (curr.siblingRepeatCount > 1) "[${curr.repeatIndex}]" else ""
+      val suffix = if (curr.siblingCount > 1) "[${curr.siblingIndex}]" else ""
       segments.add("${curr.name}$suffix")
       curr = curr.parent
     }
@@ -79,8 +75,8 @@ public sealed interface XPathNode {
    * suitable for both de-duplication and document-order sorting.
    *
    * [canonicalPath] is deliberately *not* used for this: it is a fine dedup key but sorts
-   * lexically, so `member[10]` would order before `member[2]`. Comparing integer indices
-   * positionally gives true document order.
+   * lexically, so `item[10]` would order before `item[2]`. Comparing integer indices positionally
+   * gives true document order.
    */
   public fun documentOrderKey(): DocumentOrderKey {
     val reversedIndices = mutableListOf<Int>()
@@ -92,7 +88,7 @@ public sealed interface XPathNode {
       // never match the freshly materialized wrappers returned by children().
       val index =
         parentNode.children(null).indexOfFirst {
-          it.name == self.name && it.repeatIndex == self.repeatIndex
+          it.name == self.name && it.siblingIndex == self.siblingIndex
         }
       // A negative index means the node is not reachable from its own parent (virtual nodes such
       // as synthesized metadata children). Treat those as position 0 rather than failing.
@@ -136,8 +132,8 @@ public sealed interface XPathNode {
   ) : XPathNode {
     override val name: String = ""
     override val parent: XPathNode? = null
-    override val repeatIndex: Int = 1
-    override val siblingRepeatCount: Int = 1
+    override val siblingIndex: Int = 1
+    override val siblingCount: Int = 1
     override val schemaType: DataType? = null
 
     public val instanceElementNode: InstanceRootElementNode by lazy {
@@ -178,8 +174,8 @@ public sealed interface XPathNode {
     public val schemaFields: List<FieldDefinition>,
     public val aliases: Set<String>,
   ) : XPathNode {
-    override val repeatIndex: Int = 1
-    override val siblingRepeatCount: Int = 1
+    override val siblingIndex: Int = 1
+    override val siblingCount: Int = 1
     override val schemaType: DataType = DataType.TYPE_MESSAGE
 
     public fun matchesName(candidate: String): Boolean =
@@ -219,15 +215,15 @@ public sealed interface XPathNode {
     }
   }
 
-  /** Structured group or repeat item container node wrapping a [RecordNode]. */
-  public class GroupOrRepeatNode(
+  /** Nested container node wrapping a [RecordNode] (a `TYPE_MESSAGE` field). */
+  public class NestedNode(
     override val name: String,
     override val parent: XPathNode,
     public val recordNode: RecordNode,
     public val schemaFields: List<FieldDefinition> = emptyList(),
-    override val repeatIndex: Int = 1,
-    override val siblingRepeatCount: Int = 1,
   ) : XPathNode {
+    override val siblingIndex: Int = 1
+    override val siblingCount: Int = 1
     override val schemaType: DataType = DataType.TYPE_MESSAGE
 
     private val schemaMap: Map<String, FieldDefinition> by lazy {
@@ -262,9 +258,10 @@ public sealed interface XPathNode {
     override val parent: XPathNode,
     public val fieldValue: FieldValue?,
     override val schemaType: DataType? = null,
-    override val repeatIndex: Int = 1,
-    override val siblingRepeatCount: Int = 1,
   ) : XPathNode {
+    override val siblingIndex: Int = 1
+    override val siblingCount: Int = 1
+
     override fun children(nameFilter: String?): List<XPathNode> = emptyList()
 
     override fun extractValue(): XPathValue = XPathValue.fromFieldValue(fieldValue)
@@ -278,8 +275,8 @@ public sealed interface XPathNode {
     public val metadata: RecordMetadata,
   ) : XPathNode {
     override val name: String = "meta"
-    override val repeatIndex: Int = 1
-    override val siblingRepeatCount: Int = 1
+    override val siblingIndex: Int = 1
+    override val siblingCount: Int = 1
     override val schemaType: DataType = DataType.TYPE_MESSAGE
 
     override fun children(nameFilter: String?): List<XPathNode> {
@@ -321,8 +318,8 @@ public sealed interface XPathNode {
     override val parent: XPathNode?,
     public val childrenProvider: (XPathNode, String?) -> List<XPathNode>,
     public val value: XPathValue = XPathValue.Str(""),
-    override val repeatIndex: Int = 1,
-    override val siblingRepeatCount: Int = 1,
+    override val siblingIndex: Int = 1,
+    override val siblingCount: Int = 1,
     public val rowAttributes: Map<String, TypedValue> = emptyMap(),
   ) : XPathNode {
     override val schemaType: DataType? = null
@@ -347,23 +344,9 @@ public sealed interface XPathNode {
     ): List<XPathNode> =
       when {
         fieldValue == null -> createUnpopulatedChildNodes(parent, name, fieldDef)
-        fieldValue.repeat_value != null -> {
-          val nodes = fieldValue.repeat_value.nodes
-          val total = nodes.size
-          nodes.mapIndexed { idx, recordNode ->
-            GroupOrRepeatNode(
-              name = name,
-              parent = parent,
-              recordNode = recordNode,
-              schemaFields = fieldDef?.fields ?: emptyList(),
-              repeatIndex = idx + 1,
-              siblingRepeatCount = total,
-            )
-          }
-        }
         fieldValue.node_value != null ->
           listOf(
-            GroupOrRepeatNode(
+            NestedNode(
               name = name,
               parent = parent,
               recordNode = fieldValue.node_value,
@@ -387,11 +370,9 @@ public sealed interface XPathNode {
       fieldDef: FieldDefinition?,
     ): List<XPathNode> =
       when {
-        // Unpopulated field in schema: if it's a repeat, it has 0 items; otherwise 1 empty node
-        fieldDef?.is_repeated == true -> emptyList()
         fieldDef?.type == DataType.TYPE_MESSAGE ->
           listOf(
-            GroupOrRepeatNode(
+            NestedNode(
               name = name,
               parent = parent,
               recordNode = RecordNode(),

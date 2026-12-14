@@ -17,16 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -58,7 +53,7 @@ class CompactFormRunnerTabTraversalUiTest {
   }
 
   @Test
-  fun tabTraversal_skipsQuestionAndSectionHeadingsAndReadOnlyCards() = runComposeUiTest {
+  fun tabTraversal_skipsQuestionHeadingsAndReadOnlyCards() = runComposeUiTest {
     val controller =
       formController(
         title = "Plot Survey",
@@ -67,33 +62,28 @@ class CompactFormRunnerTabTraversalUiTest {
           <instance>
             <data id="tab_test" version="1">
               <species/>
-              <site><soil/><slope/></site>
+              <soil/>
+              <slope/>
               <note_item>Measure from the center stake.</note_item>
               <count/>
             </data>
           </instance>
           <bind nodeset="/data/species" type="string" required="true()"/>
-          <bind nodeset="/data/site/soil" type="string" required="true()"/>
-          <bind nodeset="/data/site/slope" type="string" required="true()"/>
+          <bind nodeset="/data/soil" type="string" required="true()"/>
+          <bind nodeset="/data/slope" type="string" required="true()"/>
           <bind nodeset="/data/note_item" type="string" readonly="true()"/>
           <bind nodeset="/data/count" type="int" required="true()"/>
           """,
         body =
           """
           <input ref="/data/species"><label>Tree species</label></input>
-          <group ref="/data/site" appearance="field-list">
-            <label>Site details</label>
-            <input ref="/data/site/soil"><label>Soil type</label></input>
-            <input ref="/data/site/slope"><label>Slope grade</label></input>
-          </group>
+          <input ref="/data/soil"><label>Soil type</label></input>
+          <input ref="/data/slope"><label>Slope grade</label></input>
           <input ref="/data/note_item"><label>Field note</label></input>
           <input ref="/data/count"><label>Tree count</label></input>
           """,
       )
     showRunner(controller)
-
-    // Section heading keeps accessibility heading semantics (separate from question card eyebrows).
-    onNode(hasText("Site details") and isHeading()).assertExists()
 
     val inputs = onAllNodes(hasSetTextAction())
     assertEquals(4, inputs.fetchSemanticsNodes().size)
@@ -106,8 +96,6 @@ class CompactFormRunnerTabTraversalUiTest {
     inputs[0].performKeyInput { pressKey(Key.Tab) }
     waitForIdle()
     inputs[1].assertIsFocused()
-    onNode(hasText("Site details") and isHeading())
-      .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Focused))
     onNodeWithText("Soil type *").assertIsNotFocused()
 
     inputs[1].performKeyInput { pressKey(Key.Tab) }
@@ -127,7 +115,7 @@ class CompactFormRunnerTabTraversalUiTest {
     waitForIdle()
     onNodeWithText("Review & submit").assertIsFocused()
 
-    // Reverse traversal (Shift+Tab) also skips every card heading, chevron, and section heading.
+    // Reverse traversal (Shift+Tab) also skips every card heading and chevron.
     onNodeWithText("Review & submit").performKeyInput {
       withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) }
     }
@@ -292,29 +280,6 @@ class CompactFormRunnerTabTraversalUiTest {
       onAllNodes(hasSetTextAction())[0].assertIsFocused()
       onNodeWithText("42").assertExists()
     }
-
-  @Test
-  fun tabTraversal_repeatSection_preservesHeadingSemanticsAndSkipsCardHeaders() = runComposeUiTest {
-    val controller = RunnerTestForms.branchRepeat()
-    controller.addRepeatInstanceAndOpen("/data/branch")
-    showRunner(controller)
-
-    onNode(hasText("Branch") and isHeading()).assertExists()
-    onNode(hasText("Branch #1") and isHeading()).assertExists()
-
-    val input = onNode(hasSetTextAction())
-    input.performClick()
-    waitForIdle()
-    input.assertIsFocused()
-
-    // Shift+Tab skips the "Branch length (m)" card heading and chevron and moves straight to the
-    // entry's delete action button.
-    input.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
-    waitForIdle()
-    onNodeWithText("Branch length (m)").assertIsNotFocused()
-    onNodeWithContentDescription("Collapse question").assertIsNotFocused()
-    onNodeWithContentDescription("Delete Branch #1").assertIsFocused()
-  }
 
   @Test
   fun tabTraversal_acrossTextSelectOneAndBoolean_skipsEveryQuestionHeading() = runComposeUiTest {

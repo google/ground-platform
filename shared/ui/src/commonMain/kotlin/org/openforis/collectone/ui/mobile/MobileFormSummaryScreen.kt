@@ -26,27 +26,25 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.ValidationStatus
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormWizardStep
 import org.openforis.collectone.ui.SurfaceAlphas
 import org.openforis.collectone.ui.TonalBadge
 import org.openforis.collectone.ui.choice.ChoiceColorPillsRow
@@ -56,6 +54,7 @@ import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.ui.fieldValueDisplayText
+import org.openforis.collectone.ui.questionLabel
 import org.openforis.collectone.ui.resolve
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_cannot_submit_errors
@@ -71,15 +70,13 @@ import org.openforis.collectone.ui.resources.forms_validation_error_item
 
 /**
  * The pre-submission review: whether the form can be submitted, the result of a submission attempt,
- * and every relevant question with its answer (see [ReviewSection] for how they are grouped into
- * cards).
+ * and every relevant question with its answer, one card per question.
  */
 @Composable
 internal fun FormSummaryScreenContent(controller: FormRunnerViewModel) {
   val colors = MaterialTheme.colorScheme
   val uiState by controller.uiState.collectAsState()
   val state = uiState.formState
-  val reviewSections = remember(uiState.steps) { buildReviewSections(uiState.steps) }
   val subResult = uiState.submissionResult
 
   // The review sits directly on the page background, without a container of its own.
@@ -124,8 +121,9 @@ internal fun FormSummaryScreenContent(controller: FormRunnerViewModel) {
 
     LocationMetadataNoticeBanner()
 
-    // Every relevant question, one card per standalone question, repeat entry, and page group.
-    reviewSections.forEach { section -> ReviewSectionCard(section, controller) }
+    uiState.steps.filterIsInstance<FormWizardStep.QuestionStep>().forEach { step ->
+      ReviewQuestionCard(step.control, controller)
+    }
   }
 }
 
@@ -238,15 +236,13 @@ private fun SubmissionResultBanner(
 }
 
 /**
- * One card of the review: a standalone question, or the questions of one repeat entry or page group
- * under the entry's or group's title. The outline turns to the error color when an answer in the
- * card is invalid.
+ * One card of the review, holding one question. The outline turns to the error color when its
+ * answer is invalid.
  */
 @Composable
-private fun ReviewSectionCard(section: ReviewSection, controller: FormRunnerViewModel) {
+private fun ReviewQuestionCard(control: ControlState, controller: FormRunnerViewModel) {
   val colors = MaterialTheme.colorScheme
-  val hasInvalidAnswer =
-    section.questions.any { it.control.fieldState.validationStatus is ValidationStatus.Invalid }
+  val hasInvalidAnswer = control.fieldState.validationStatus is ValidationStatus.Invalid
   OutlinedCard(
     modifier = Modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.medium,
@@ -261,31 +257,7 @@ private fun ReviewSectionCard(section: ReviewSection, controller: FormRunnerView
         color = if (hasInvalidAnswer) colors.error else colors.outlineVariant,
       ),
   ) {
-    val title = section.title
-    if (title != null) {
-      Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-        if (section.context.isNotEmpty()) {
-          Text(
-            text = section.context.joinToString(" › "),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onSurfaceVariant,
-          )
-        }
-        Text(
-          text = title.resolve(),
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.Bold,
-          color = colors.onSurface,
-          modifier = Modifier.semantics { heading() },
-        )
-      }
-    }
-    section.questions.forEachIndexed { index, question ->
-      if (title != null || index > 0) {
-        HorizontalDivider(color = colors.outlineVariant)
-      }
-      ReviewQuestionRow(question, controller)
-    }
+    ReviewQuestionRow(control, controller)
   }
 }
 
@@ -293,9 +265,8 @@ private fun ReviewSectionCard(section: ReviewSection, controller: FormRunnerView
  * A question's label and answer on the review; tapping it (or its Edit icon) opens the question.
  */
 @Composable
-private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerViewModel) {
+private fun ReviewQuestionRow(control: ControlState, controller: FormRunnerViewModel) {
   val colors = MaterialTheme.colorScheme
-  val control = question.control
   val isInvalid = control.fieldState.validationStatus is ValidationStatus.Invalid
   Row(
     modifier =
@@ -307,19 +278,8 @@ private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerVi
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
-      if (question.context.isNotEmpty()) {
-        Text(
-          text = question.context.joinToString(" › "),
-          style =
-            MaterialTheme.typography.labelSmall.copy(
-              color =
-                if (isInvalid) colors.onErrorContainer.copy(alpha = SurfaceAlphas.STRONG)
-                else colors.onSurfaceVariant
-            ),
-        )
-      }
       Text(
-        text = question.label,
+        text = control.questionLabel(),
         style =
           MaterialTheme.typography.bodyMedium.copy(
             fontWeight = FontWeight.SemiBold,
@@ -346,7 +306,7 @@ private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerVi
 
 @Composable
 private fun ReviewQuestionAnswerValue(
-  control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  control: org.openforis.collectone.core.forms.model.ControlState,
   isInvalid: Boolean,
 ) {
   val colors = MaterialTheme.colorScheme

@@ -38,20 +38,8 @@ class WizardFormRunner(private val controller: FormRunnerViewModel) : FormRunner
 object WizardAnswerDisplay : AnswerDisplay {
   override fun questionLabels(state: FormState): Map<String, String> {
     val labels = LinkedHashMap<String, String>()
-    FormRunnerViewModel.buildSteps(state).forEach { step ->
-      val repeatPrefix = step.repeatContext?.instanceLabel?.takeIf { it.isNotBlank() }
-      fun label(base: String) = if (repeatPrefix != null) "$repeatPrefix • $base" else base
-      when (step) {
-        is FormWizardStep.QuestionStep ->
-          labels[step.control.canonicalPath] = label(step.questionLabel)
-        is FormWizardStep.FieldListGroupStep ->
-          step.controls.forEach { ctrl ->
-            val path = ctrl.canonicalPath
-            labels[path] =
-              label(ctrl.label?.text?.takeIf { it.isNotBlank() } ?: path.substringAfterLast('/'))
-          }
-        else -> {}
-      }
+    FormRunnerViewModel.buildSteps(state).filterIsInstance<FormWizardStep.QuestionStep>().forEach {
+      labels[it.stepKey] = it.questionLabel
     }
     return labels
   }

@@ -93,14 +93,7 @@ internal class SubmissionFieldExtractor(
       fs.canonicalPath == CompleteFormSubmissionUseCase.ENTITY_REF_FIELD_PATH ||
         fs.relativePath == "target_entity"
     if (!fs.isAnsweredQuestion || isEntityRefField) return null
-    val canonicalWithoutRoot =
-      fs.canonicalPath.trimStart('/').substringAfter('/', missingDelimiterValue = "")
-    val questionName =
-      if (canonicalWithoutRoot.contains('[')) {
-        canonicalWithoutRoot
-      } else {
-        fs.relativePath.ifBlank { fs.canonicalPath.trimStart('/') }
-      }
+    val questionName = fs.relativePath.ifBlank { fs.canonicalPath.trimStart('/') }
     val questionLabel = controlLabelsByPath[fs.canonicalPath] ?: fs.fallbackQuestionLabel
     val formattedValue = answerDisplay.displayValue(fs.value, fs.dataType)
     return SubmissionFieldEntry(

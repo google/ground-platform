@@ -242,8 +242,8 @@ public class InMemorySecondaryInstanceProvider(
                 XPathValue.Str(
                   rowMap.values.joinToString(" ") { XPathValue.fromTypedValue(it).toXPathString() }
                 ),
-              repeatIndex = idx + 1,
-              siblingRepeatCount = total,
+              siblingIndex = idx + 1,
+              siblingCount = total,
               rowAttributes = rowMap,
             )
           itemNode

@@ -17,8 +17,8 @@ package org.openforis.collectone.app.domain.model.editor.structure
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 
-// The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
-// and sections) as functions of the Form, so FormEditorViewModel only decides what to select and
+// The Form editor's structural edits (inserting, copying, moving, retyping, and removing
+// questions) as functions of the Form, so FormEditorViewModel only decides what to select and
 // records the result for undo. They're pure apart from the key counter they're given.
 
 /**
@@ -62,58 +62,18 @@ private fun EditorForm.deletedQuestionsWith(removed: List<EditorQuestion>): List
 /**
  * This Form without questions [keys]: removed questions are retained in [deletedQuestions] with
  * [EditorQuestion.isDeleted] set so existing data and schema fields are preserved, while display
- * logic of questions and sections that tested them is removed (so a section that depended on one is
- * always shown again), as are save-to references.
+ * logic of questions that tested them is removed, as are save-to references.
  */
 fun EditorForm.withoutQuestions(keys: Set<String>): EditorForm =
   copy(
     questions = questionsWithout(keys),
     deletedQuestions = deletedQuestionsWith(questions.filter { it.key in keys }),
-    sections =
-      sections.map {
-        if (it.relevance?.sourceQuestionKey in keys) it.copy(relevance = null) else it
-      },
     saveTo = keys.fold(saveTo) { saveTo, key -> saveTo.withoutQuestion(key) },
   )
 
 /**
  * Soft-deletes question [key], recording it in [deletedQuestions] with [EditorQuestion.isDeleted]
- * set, clearing dependent question and section display logic and save-to bindings, and keeping
- * empty section anchors aligned with the remaining questions.
+ * set and clearing dependent display logic and save-to bindings.
  */
-fun EditorForm.removingQuestion(key: String): EditorForm {
-  val removedIndex = indexOf(key)
-  if (removedIndex < 0) return this
-  val removedQuestion = questions[removedIndex]
-  val oldSectionId = removedQuestion.sectionId
-  val remaining = questionsWithout(setOf(key))
-  val updatedSections = sections.map { rawSec ->
-    val sec =
-      if (rawSec.relevance?.sourceQuestionKey == key) rawSec.copy(relevance = null) else rawSec
-    val anchor = sec.insertAtIndex
-    when {
-      sec.id == oldSectionId && remaining.none { it.sectionId == oldSectionId } ->
-        sec.copy(insertAtIndex = removedIndex)
-      anchor != null && anchor > removedIndex -> sec.copy(insertAtIndex = anchor - 1)
-      else -> sec
-    }
-  }
-  return copy(
-    questions = remaining,
-    deletedQuestions = deletedQuestionsWith(listOf(removedQuestion)),
-    sections = updatedSections,
-    saveTo = saveTo.withoutQuestion(key),
-  )
-}
-
-/**
- * This Form without section [sectionId]. Its questions, including deleted ones, stay in the Form
- * outside any section.
- */
-fun EditorForm.removingSection(sectionId: String): EditorForm =
-  copy(
-    sections = sections.filterNot { it.id == sectionId },
-    questions = questions.map { q -> if (q.sectionId == sectionId) q.copy(sectionId = "") else q },
-    deletedQuestions =
-      deletedQuestions.map { q -> if (q.sectionId == sectionId) q.copy(sectionId = "") else q },
-  )
+fun EditorForm.removingQuestion(key: String): EditorForm =
+  if (indexOf(key) < 0) this else withoutQuestions(setOf(key))

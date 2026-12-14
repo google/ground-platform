@@ -126,15 +126,6 @@ private fun StepListRowCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(modifier = Modifier.weight(1f)) {
-        if (step.breadcrumbs.isNotEmpty()) {
-          Text(
-            text = step.breadcrumbs.joinToString(" › "),
-            style =
-              MaterialTheme.typography.labelSmall.copy(
-                color = if (isCurrent) colors.onPrimaryContainer else colors.onSurfaceVariant
-              ),
-          )
-        }
         Text(
           text = stringResource(Res.string.forms_step_list_item, index + 1, step.title.resolve()),
           style =

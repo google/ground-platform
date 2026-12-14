@@ -402,23 +402,6 @@ class XFormsUnitTest {
   }
 
   @Test
-  fun testDeserializeReadsRepeatWithCountAndBoundControls() {
-    val repeat = sampleParityRepeat()
-
-    assertEquals("rep", repeat.field_ref)
-    assertEquals("current()/../count", repeat.count_expression)
-    assertEquals("item_name", repeat.components.first().control?.field_ref)
-  }
-
-  @Test
-  fun testDeserializeReadsRepeatInsertAction() {
-    val repeat = sampleParityRepeat()
-
-    assertEquals(1, repeat.actions.size)
-    assertEquals("rep/seq", repeat.actions.first().target_field)
-  }
-
-  @Test
   fun testSampleParityFormRoundTripsThroughXml() {
     assertXmlRoundTrips(sampleParityForm)
   }
@@ -446,9 +429,6 @@ class XFormsUnitTest {
   private val sampleParityForm
     get() = XFormsXmlSerializer.deserializeFormDef(sampleParityFormXml)
 
-  private fun sampleParityRepeat() =
-    assertNotNull(sampleParityForm.view?.components?.mapNotNull { it.repeat }?.first())
-
   private val sampleParityFormXml =
     """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -461,11 +441,6 @@ class XFormsUnitTest {
               <locked/>
               <state/>
               <county/>
-              <count>2</count>
-              <rep jr:template="">
-                <seq/>
-                <item_name/>
-              </rep>
             </data>
           </instance>
           <instance id="counties">
@@ -480,9 +455,6 @@ class XFormsUnitTest {
           <bind id="b_locked" nodeset="/data/locked" type="string" odk:tag="lck"/>
           <bind id="b_state" nodeset="/data/state" type="string" readonly="/data/locked = 'yes'"/>
           <bind id="b_county" nodeset="/data/county" type="string"/>
-          <bind id="b_count" nodeset="/data/count" type="int"/>
-          <bind id="b_seq" nodeset="/data/rep/seq" type="int"/>
-          <bind id="b_item_name" nodeset="/data/rep/item_name" type="string"/>
         </model>
       </h:head>
       <h:body>
@@ -499,12 +471,6 @@ class XFormsUnitTest {
             <label ref="label"/>
           </itemset>
         </select1>
-        <repeat nodeset="/data/rep" jr:count="current()/../count">
-          <setvalue event="odk-new-repeat" bind="b_seq" value="position(..)"/>
-          <input ref="current()/item_name">
-            <label>Item Name</label>
-          </input>
-        </repeat>
       </h:body>
     </h:html>
     """

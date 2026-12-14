@@ -102,7 +102,7 @@ class RecordPdfReportsTest {
         fields =
           (1..120).map { i ->
             SubmissionFieldEntry(
-              questionName = "section_${i / 40}/q$i",
+              questionName = "q$i",
               questionLabel = "Question $i",
               answerValue = "Answer $i with enough words to wrap onto a second line in the PDF.",
             )
@@ -115,7 +115,6 @@ class RecordPdfReportsTest {
     assertTrue(pdf.pageCount > 2, "Expected several pages, got ${pdf.pageCount}")
     assertTrue(text.contains(pdfLiteral("Page 1 of ${pdf.pageCount}")))
     assertTrue(text.contains(pdfLiteral("Page ${pdf.pageCount} of ${pdf.pageCount}")))
-    assertTrue(text.contains(pdfLiteral("Section 1")), "XForms group label should be drawn")
   }
 
   @Test

@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.core.forms.xpath.XPathEngine
 import org.openforis.collectone.core.forms.xpath.ast.XPathDependency.FieldDependency
-import org.openforis.collectone.core.forms.xpath.ast.XPathDependency.RepeatContextDependency
 import org.openforis.collectone.core.forms.xpath.ast.XPathDependency.SecondaryInstanceDependency
 
 class DependencyAnalyzerTest {
@@ -56,9 +55,9 @@ class DependencyAnalyzerTest {
   }
 
   @Test
-  fun parentStep_addsRepeatContextDependency() {
+  fun parentStep_isRelativeFieldDependency() {
     assertEquals(
-      setOf(FieldDependency("../species", isAbsolute = false), RepeatContextDependency),
+      setOf(FieldDependency("../species", isAbsolute = false)),
       dependenciesOf("../species"),
     )
   }
@@ -80,8 +79,8 @@ class DependencyAnalyzerTest {
   }
 
   @Test
-  fun positionCall_addsRepeatContextDependency() {
-    assertEquals(setOf(RepeatContextDependency), dependenciesOf("position()"))
+  fun positionCall_hasNoDependencies() {
+    assertEquals(emptySet(), dependenciesOf("position()"))
   }
 
   @Test

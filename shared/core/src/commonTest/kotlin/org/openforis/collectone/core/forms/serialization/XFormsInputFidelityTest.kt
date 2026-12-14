@@ -179,14 +179,14 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
             """~ /h:html/h:head/model/bind[nodeset=/data/crop_priority]/@type: "rank" -> "string"""",
           )
       ),
-    "4. Field Plot Monitoring Form with Repeat Groups, GeoConfig, Range & Upload" to
+    "4. Field Plot Monitoring Form with GeoConfig, Range & Upload" to
       AcceptedDifferences(
         equivalent =
           listOf(
             // The serializer declares the spec version when the input has none.
             """+ /h:html/h:head/model/@odk:xforms-version="1.0.0"""",
             // <meta> is written last in the primary instance; no node is added or removed.
-            """~ /h:html/h:head/model/instance/data[id=bio_monitoring] child order: [meta, plot_center, canopy_cover, plot_photo, plot_count, subplot_group] -> [plot_center, canopy_cover, plot_photo, plot_count, subplot_group, meta]""",
+            """~ /h:html/h:head/model/instance/data[id=bio_monitoring] child order: [meta, plot_center, canopy_cover, plot_photo, subplot_code, species_name, height_m] -> [plot_center, canopy_cover, plot_photo, subplot_code, species_name, height_m, meta]""",
             // The ODK XForms spec ("Bind Attributes") puts `orx:max-pixels` on <bind>; an
             // author-provided `max-pixels` on <upload> is read into `FieldBinding.max_pixels`
             // (when <bind> omits it) and written at the canonical spec location.
@@ -278,12 +278,12 @@ private val RECORD_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
       AcceptedDifferences(equivalent = emptyList()),
     "Record 2: Multi-Select & Nested Group Submission" to
       AcceptedDifferences(equivalent = emptyList()),
-    "Record 3: Complex Biodiversity Plot Submission with Nested Repeat Groups & Geospatial" to
+    "Record 3: Biodiversity Plot Submission with Geospatial" to
       AcceptedDifferences(
         equivalent =
           listOf(
             // Whole decimals are written without a fraction; the value is the same.
-            """~ /data/subplot_group/tree_repeat[2]/height_m/text(): "48.0" -> "48""""
+            """~ /data/height_m/text(): "48.0" -> "48""""
           )
       ),
     "Record 4: Schema-less Geospatial Trace & Shape Submission" to

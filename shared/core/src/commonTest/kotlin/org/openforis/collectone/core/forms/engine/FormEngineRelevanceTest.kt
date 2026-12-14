@@ -26,7 +26,6 @@ import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.FieldDefinition
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.GroupDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
@@ -36,7 +35,7 @@ import org.openforis.collectone.proto.forms.ViewDef
 class FormEngineRelevanceTest {
 
   @Test
-  fun relevance_true_keepsGroupValues() {
+  fun relevance_true_keepsNestedValues() {
     val session = FormSession(farmRelevanceForm)
 
     assertEquals(true, session.state.findFieldState("farm_details/acres")?.isRelevant)
@@ -47,7 +46,7 @@ class FormEngineRelevanceTest {
   }
 
   @Test
-  fun relevance_turnsFalse_marksGroupSubtreeNonRelevant() {
+  fun relevance_turnsFalse_marksNestedSubtreeNonRelevant() {
     val session = FormSession(farmRelevanceForm)
 
     session.updateString("has_farm", "no")
@@ -107,7 +106,7 @@ class FormEngineRelevanceTest {
               default_values =
                 buildRecordNode {
                   string("has_farm", "yes")
-                  group("farm_details") {
+                  node("farm_details") {
                     double("acres", 12.5)
                     string("crop", "coffee")
                   }
@@ -132,20 +131,8 @@ class FormEngineRelevanceTest {
                 control = ControlDef(field_ref = "has_farm", type = ControlType.CONTROL_INPUT)
               ),
               ViewComponent(
-                group =
-                  GroupDef(
-                    field_ref = "farm_details",
-                    components =
-                      listOf(
-                        ViewComponent(
-                          control =
-                            ControlDef(
-                              field_ref = "farm_details/acres",
-                              type = ControlType.CONTROL_INPUT,
-                            )
-                        )
-                      ),
-                  )
+                control =
+                  ControlDef(field_ref = "farm_details/acres", type = ControlType.CONTROL_INPUT)
               ),
             )
         ),

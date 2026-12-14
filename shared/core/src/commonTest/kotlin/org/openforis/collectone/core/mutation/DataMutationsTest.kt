@@ -26,24 +26,20 @@ import org.openforis.collectone.proto.forms.FieldValue
 import org.openforis.collectone.proto.forms.GeoPoint
 import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
-import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
 
 class DataMutationsTest {
 
   private fun text(value: String) = FieldValue(scalar_value = TypedValue(string_value = value))
 
-  private fun entry(id: String, vararg fields: Pair<String, FieldValue>) =
-    RecordNode(id = id, fields = fields.toMap())
-
-  private fun repeat(vararg entries: RecordNode) =
-    FieldValue(repeat_value = RecordNodeList(nodes = entries.toList()))
+  private fun node(vararg fields: Pair<String, FieldValue>) =
+    FieldValue(node_value = RecordNode(fields = fields.toMap()))
 
   private fun submission(vararg fields: Pair<String, FieldValue>) =
     SubmissionRecord(record = RecordInstance(data_ = RecordNode(fields = fields.toMap())))
 
-  private fun SubmissionRecord.trees(): List<RecordNode> =
-    record!!.data_!!.fields.getValue("trees").repeat_value!!.nodes
+  private fun SubmissionRecord.site(): RecordNode =
+    record!!.data_!!.fields.getValue("site").node_value!!
 
   @Test
   fun entityGeometryUpsert_replacesEveryOtherGeometryForm() {
@@ -70,46 +66,30 @@ class DataMutationsTest {
   }
 
   @Test
-  fun repeatEntries_withIds_mergeByIdKeepingUntouchedEntries() {
-    val base = submission("trees" to repeat(entry("t1", "species" to text("oak")), entry("t2")))
-    val upsert = submission("trees" to repeat(entry("t2", "species" to text("pine"))))
+  fun nestedAnswers_mergeKeepingUntouchedAnswers() {
+    val base = submission("site" to node("species" to text("oak"), "dbh" to text("9")))
+    val upsert = submission("site" to node("species" to text("pine")))
 
     val merged = DataMutations.applySubmission(base, upsert = upsert)
 
-    assertEquals(listOf("t1", "t2"), merged.trees().map { it.id })
-    assertEquals(text("pine"), merged.trees()[1].fields["species"])
-    assertEquals(text("oak"), merged.trees()[0].fields["species"])
+    assertEquals(text("pine"), merged.site().fields["species"])
+    assertEquals(text("9"), merged.site().fields["dbh"])
   }
 
   @Test
-  fun repeatEntries_withoutIds_areReplacedWhole() {
-    val base = submission("trees" to repeat(entry("", "species" to text("oak")), entry("")))
-    val upsert = submission("trees" to repeat(entry("", "species" to text("pine"))))
-
-    val merged = DataMutations.applySubmission(base, upsert = upsert)
-
-    assertEquals(listOf(text("pine")), merged.trees().map { it.fields["species"] })
-  }
-
-  @Test
-  fun answerDelete_removesLeavesAndRepeatEntriesById() {
+  fun answerDelete_removesLeavesAndNestedAnswers() {
     val base =
       submission(
         "name" to text("Ana"),
-        "trees" to repeat(entry("t1"), entry("t2", "species" to text("oak"), "dbh" to text("9"))),
+        "site" to node("species" to text("oak"), "dbh" to text("9")),
       )
-    val delete =
-      submission(
-        "name" to FieldValue(),
-        "trees" to repeat(entry("t1"), entry("t2", "dbh" to FieldValue())),
-      )
+    val delete = submission("name" to FieldValue(), "site" to node("dbh" to FieldValue()))
 
     val result = DataMutations.applySubmission(base, delete = delete)
 
     assertNull(result.record!!.data_!!.fields["name"])
-    // t1 had only its key in the mask, so it is removed; t2 only loses the answer named in it.
-    assertEquals(listOf("t2"), result.trees().map { it.id })
-    assertEquals(setOf("species"), result.trees().single().fields.keys)
+    // The nested node only loses the answer named in the mask.
+    assertEquals(setOf("species"), result.site().fields.keys)
   }
 
   @Test

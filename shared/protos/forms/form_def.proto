@@ -46,8 +46,7 @@ message FormDef {
   // actions, and submission settings.
   ModelDef model = 5;
 
-  // View presentation hierarchy defining controls, groups, repeats, and display
-  // order.
+  // View presentation hierarchy defining controls and display order.
   ViewDef view = 6;
 
   // Typed extension payloads for custom, vendor, or experimental form-level

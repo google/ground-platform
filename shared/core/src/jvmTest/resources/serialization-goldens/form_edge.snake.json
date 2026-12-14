@@ -14,7 +14,6 @@
           {
             "name": "trees",
             "type": "TYPE_MESSAGE",
-            "is_repeated": true,
             "fields": [
               {
                 "name": "dbh",
@@ -116,17 +115,6 @@
           }
         },
         "id": "c1"
-      },
-      {
-        "group": {
-          "components": [
-            {
-              "repeat": {
-                "no_add_remove": true
-              }
-            }
-          ]
-        }
       },
       {}
     ]

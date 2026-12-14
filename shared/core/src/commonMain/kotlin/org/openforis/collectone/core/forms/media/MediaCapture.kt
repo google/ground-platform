@@ -17,7 +17,7 @@ package org.openforis.collectone.core.forms.media
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.toByteString
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.proto.forms.ControlDef
 import org.openforis.collectone.proto.forms.ControlType
@@ -340,44 +340,15 @@ public object MediaCapture {
   public fun findMediaControl(
     state: FormState,
     canonicalPath: String,
-  ): ComponentState.ControlState? = findMediaControlIn(state.rootComponents, canonicalPath)
-
-  private fun findMediaControlIn(
-    components: List<ComponentState>,
-    canonicalPath: String,
-  ): ComponentState.ControlState? = components.firstNotNullOfOrNull { component ->
-    when (component) {
-      is ComponentState.ControlState ->
-        component.takeIf { it.canonicalPath == canonicalPath && it.mediaCapture != null }
-      is ComponentState.GroupState -> findMediaControlIn(component.children, canonicalPath)
-      is ComponentState.RepeatGroupState ->
-        component.instances.firstNotNullOfOrNull { inst ->
-          findMediaControlIn(inst.children, canonicalPath)
-        }
-    }
-  }
+  ): ControlState? =
+    state.controls.firstOrNull { it.canonicalPath == canonicalPath && it.mediaCapture != null }
 
   /**
    * Returns the file names referenced by relevant, non-empty media questions in [state]: the set of
    * attachments that must accompany a submission of the current record.
    */
-  public fun referencedFileNames(state: FormState): Set<String> {
-    val names = linkedSetOf<String>()
-    fun visit(components: List<ComponentState>) {
-      for (component in components) {
-        if (!component.isRelevant) continue
-        when (component) {
-          is ComponentState.ControlState ->
-            if (component.mediaCapture != null) {
-              attachmentFileName(component.fieldState.value)?.let { names.add(it) }
-            }
-          is ComponentState.GroupState -> visit(component.children)
-          is ComponentState.RepeatGroupState ->
-            component.instances.filter { it.isRelevant }.forEach { visit(it.children) }
-        }
-      }
-    }
-    visit(state.rootComponents)
-    return names
-  }
+  public fun referencedFileNames(state: FormState): Set<String> =
+    state.controls
+      .filter { it.isRelevant && it.mediaCapture != null }
+      .mapNotNullTo(linkedSetOf()) { attachmentFileName(it.fieldState.value) }
 }

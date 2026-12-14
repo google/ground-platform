@@ -119,7 +119,7 @@ and look the same on web and mobile.
     scale bar, and vertex coordinates, properties (references show the related
     record's label), and every submission with its responses.
 -   **Submission report**: Map feature or coordinates, data collector, time,
-    form version, and every response, grouped by XForms group. Reports leave
+    form version, and every response. Reports leave
     out upload (sync) status and submission counts.
 -   **Implementation**: `PdfDocumentWriter` is a small PDF 1.4 writer with no
     dependencies. It uses the standard Helvetica and Courier fonts, which don't

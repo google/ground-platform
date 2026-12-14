@@ -22,7 +22,7 @@ import org.openforis.collectone.proto.forms.TranslationCatalog
  * Immutable evaluation context passed during XPath expression evaluation.
  *
  * Encapsulates the primary instance virtual tree, active context node (`.`), active question node
- * (`current()`), repeat position/size, secondary lookup dataset provider, translations, and
+ * (`current()`), context position/size, secondary lookup dataset provider, translations, and
  * deterministic clock/PRNG hooks for testing.
  */
 public data class EvaluationContext(
@@ -40,9 +40,9 @@ public data class EvaluationContext(
   /**
    * 1-based position index of [contextNode] within the active evaluation node-set (`position()`).
    */
-  val contextPosition: Int = contextNode.repeatIndex,
+  val contextPosition: Int = contextNode.siblingIndex,
   /** Total size of the active evaluation node-set (`last()`). */
-  val contextSize: Int = contextNode.siblingRepeatCount,
+  val contextSize: Int = contextNode.siblingCount,
   /** Provider for secondary instances (`instance('id')` and `pulldata()`). */
   val secondaryInstanceProvider: SecondaryInstanceProvider = SecondaryInstanceProvider.EMPTY,
   /** Optional form definition providing choice labels (`jr:choice-name`) and translations. */
@@ -73,8 +73,8 @@ public data class EvaluationContext(
   /** Creates a child context for evaluating a step or predicate on [newNode]. */
   public fun withContextNode(
     newNode: XPathNode,
-    position: Int = newNode.repeatIndex,
-    size: Int = newNode.siblingRepeatCount,
+    position: Int = newNode.siblingIndex,
+    size: Int = newNode.siblingCount,
   ): EvaluationContext = copy(contextNode = newNode, contextPosition = position, contextSize = size)
 
   public companion object {

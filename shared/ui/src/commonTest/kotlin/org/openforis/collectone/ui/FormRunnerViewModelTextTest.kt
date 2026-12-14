@@ -32,23 +32,20 @@ class FormRunnerViewModelTextTest {
         <model>
           <instance>
             <data id="site" version="1">
-              <species/><unlabeled_note/><site><soil/><slope/></site>
+              <species/><unlabeled_note/><soil/><slope/>
             </data>
           </instance>
           <bind nodeset="/data/species" type="string"/>
           <bind nodeset="/data/unlabeled_note" type="string"/>
-          <bind nodeset="/data/site/soil" type="string"/>
-          <bind nodeset="/data/site/slope" type="string"/>
+          <bind nodeset="/data/soil" type="string"/>
+          <bind nodeset="/data/slope" type="string"/>
         </model>
       </h:head>
       <h:body>
         <input ref="/data/species"><label>Tree species</label></input>
         <input ref="/data/unlabeled_note"/>
-        <group ref="/data/site" appearance="field-list">
-          <label>Site</label>
-          <input ref="/data/site/soil"><label>Soil</label></input>
-          <input ref="/data/site/slope"/>
-        </group>
+        <input ref="/data/soil"><label>Soil</label></input>
+        <input ref="/data/slope"/>
       </h:body>
     </h:html>
     """
@@ -72,13 +69,6 @@ class FormRunnerViewModelTextTest {
   }
 
   @Test
-  fun fieldListGroupStep_titleIsTheGroupLabel() {
-    val step = assertIs<FormWizardStep.FieldListGroupStep>(controller().steps[2])
-
-    assertEquals(FormUiText.Verbatim("Site"), step.title)
-  }
-
-  @Test
   fun summaryStep_titleIsLocalized() {
     val step = assertIs<FormWizardStep.SummaryStep>(controller().steps.last())
 
@@ -91,11 +81,6 @@ class FormRunnerViewModelTextTest {
       FormUiText.Verbatim("Tree species"),
       controller().questionTitleFor("/data/species"),
     )
-  }
-
-  @Test
-  fun questionTitleFor_anUnlabeledQuestionInAFieldList_isTheGroupLabel() {
-    assertEquals(FormUiText.Verbatim("Site"), controller().questionTitleFor("/data/site/slope"))
   }
 
   @Test

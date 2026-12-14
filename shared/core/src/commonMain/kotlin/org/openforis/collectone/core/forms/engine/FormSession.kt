@@ -32,8 +32,8 @@ import org.openforis.collectone.proto.forms.TypedValueList
  * Stateful controller managing an active form entry session over [FormEngine].
  *
  * Holds the latest [FormState] snapshot, notifies registered state listeners on every mutation, and
- * provides typed convenience methods for updating field values, adding/removing repeat instances,
- * switching languages, and finalizing the record.
+ * provides typed convenience methods for updating field values, switching languages, and finalizing
+ * the record.
  *
  * Also holds the bytes of photo and file answers ([attachments]); the record itself stores only
  * each attachment's file name. Pass [existingAttachments] when resuming a saved draft.
@@ -258,29 +258,6 @@ internal constructor(
     val stillReferenced =
       state.fieldStates.values.any { MediaCapture.attachmentFileName(it.rawValue) == fileName }
     if (!stillReferenced) attachmentStore.remove(fileName)?.content?.discard()
-  }
-
-  /** Appends a new repeat instance to the repeat group at [repeatPath]. */
-  public fun addRepeatInstance(repeatPath: NodePath): FormState =
-    addRepeatInstance(repeatPath.value)
-
-  /** Appends a new repeat instance to the repeat group at [repeatPath]. */
-  public fun addRepeatInstance(repeatPath: String): FormState {
-    val next = FormEngine.addRepeatInstance(compiledForm, state, repeatPath, environment)
-    publish(next)
-    return next
-  }
-
-  /** Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath]. */
-  public fun removeRepeatInstance(repeatPath: NodePath, repeatIndex: Int): FormState =
-    removeRepeatInstance(repeatPath.value, repeatIndex)
-
-  /** Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath]. */
-  public fun removeRepeatInstance(repeatPath: String, repeatIndex: Int): FormState {
-    val next =
-      FormEngine.removeRepeatInstance(compiledForm, state, repeatPath, repeatIndex, environment)
-    publish(next)
-    return next
   }
 
   /** Switches the active translation language and re-evaluates all labels and choice options. */

@@ -12,7 +12,6 @@ model {
       fields {
         name: "trees"
         type: TYPE_MESSAGE
-        is_repeated: true
         fields {
           name: "dbh"
           type: TYPE_INT64
@@ -127,15 +126,6 @@ view {
       }
     }
     id: "c1"
-  }
-  components {
-    group {
-      components {
-        repeat {
-          no_add_remove: true
-        }
-      }
-    }
   }
   components {
   }

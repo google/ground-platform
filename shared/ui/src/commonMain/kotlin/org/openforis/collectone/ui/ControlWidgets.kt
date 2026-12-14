@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.ControlState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.ValidationStatus
 import org.openforis.collectone.proto.forms.ControlType
@@ -69,15 +69,15 @@ import org.openforis.collectone.ui.resources.forms_required_label
 import org.openforis.collectone.ui.resources.forms_show_guidance
 
 /**
- * Renders a single [ComponentState.ControlState] as a mobile question: its label, hint, guidance,
- * input, and errors, directly on the page (no container of its own) and as wide as the page allows.
+ * Renders a single [ControlState] as a mobile question: its label, hint, guidance, input, and
+ * errors, directly on the page (no container of its own) and as wide as the page allows.
  *
  * Under a [LocalImmersiveQuestionLayout], the caller bounds the question's height through
  * [modifier] and the input takes all the height the rest of the question leaves.
  */
 @Composable
 fun QuestionControlCard(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
   showValidationErrors: Boolean,
   modifier: Modifier = Modifier,
@@ -130,7 +130,7 @@ fun QuestionControlCard(
 
 @Composable
 private fun QuestionPromptHeader(
-  control: ComponentState.ControlState,
+  control: ControlState,
   variant: FormVariant,
   isIncompatible: Boolean,
 ) {
@@ -311,7 +311,7 @@ private fun QuestionValidationErrorBanner(status: ValidationStatus.Invalid) {
 
 /** Dispatches to the appropriate multiplatform widget for [control]. */
 @Composable
-fun ControlWidget(control: ComponentState.ControlState, controller: FormRunnerViewModel) {
+fun ControlWidget(control: ControlState, controller: FormRunnerViewModel) {
   val fieldState = control.fieldState
   if (fieldState.isReadOnly) {
     ReadOnlyValueBox(fieldState)
@@ -355,7 +355,7 @@ private fun ReadOnlyValueBox(fieldState: FieldState) {
 
 @Composable
 private fun InputByDataTypeWidget(
-  control: ComponentState.ControlState,
+  control: ControlState,
   controller: FormRunnerViewModel,
 ) {
   val path = control.canonicalPath

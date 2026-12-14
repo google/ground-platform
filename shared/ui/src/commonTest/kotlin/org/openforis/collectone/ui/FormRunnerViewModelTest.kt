@@ -31,8 +31,6 @@ import org.openforis.collectone.ui.geo.formatGeoPointCoordinates
 import org.openforis.collectone.ui.geo.geoPointPrimaryTriggerLabel
 import org.openforis.collectone.ui.resources.Res
 import org.openforis.collectone.ui.resources.forms_add_point
-import org.openforis.collectone.ui.resources.forms_blocker_location
-import org.openforis.collectone.ui.resources.forms_blocker_required
 import org.openforis.collectone.ui.resources.forms_capture_location
 import org.openforis.collectone.ui.resources.forms_no
 import org.openforis.collectone.ui.resources.forms_yes
@@ -52,15 +50,13 @@ class FormRunnerViewModelTest {
               <species/>
               <height_m/>
               <giant_notes/>
-              <branches>
-                <branch_length_m/>
-              </branches>
+              <branch_length_m/>
             </data>
           </instance>
           <bind nodeset="/data/species" type="string" required="true()"/>
           <bind nodeset="/data/height_m" type="decimal" constraint=". > 0" jr:constraintMsg="Height must be positive"/>
           <bind nodeset="/data/giant_notes" type="string" relevant="/data/height_m >= 20"/>
-          <bind nodeset="/data/branches/branch_length_m" type="decimal"/>
+          <bind nodeset="/data/branch_length_m" type="decimal"/>
         </model>
       </h:head>
       <h:body>
@@ -73,14 +69,9 @@ class FormRunnerViewModelTest {
         <input ref="/data/giant_notes">
           <label>Giant Baobab Notes</label>
         </input>
-        <group ref="/data/branches">
-          <label>Branch Measurements</label>
-          <repeat nodeset="/data/branches">
-            <input ref="/data/branches/branch_length_m">
-              <label>Branch Length (m)</label>
-            </input>
-          </repeat>
-        </group>
+        <input ref="/data/branch_length_m">
+          <label>Branch Length (m)</label>
+        </input>
       </h:body>
     </h:html>
     """
@@ -118,7 +109,7 @@ class FormRunnerViewModelTest {
     // 0: /data/species
     // 1: /data/height_m
     // (/data/giant_notes is not relevant because height_m is empty)
-    // 2: RepeatHubStep for /data/branches (0 instances initially)
+    // 2: /data/branch_length_m
     // 3: SummaryStep
     assertEquals(4, controller.totalSteps)
     assertEquals(0, controller.currentStepIndex)
@@ -149,7 +140,7 @@ class FormRunnerViewModelTest {
   }
 
   @Test
-  fun addRepeatInstanceNavigatesToNewRepeatQuestionAndFinalizes() {
+  fun answersAreReportedToOnRecordUpdated_andTheFormFinalizes() {
     val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
     var latestRecordXml = ""
     val controller =
@@ -162,16 +153,7 @@ class FormRunnerViewModelTest {
 
     controller.updateString("/data/species", "Adansonia grandidieri")
     controller.updateDouble("/data/height_m", 12.5)
-    controller.updateDouble("/data/branches[1]/branch_length_m", 4.2)
-
-    // Add a second repeat instance and verify navigation jumps to /data/branches[2]/branch_length_m
-    controller.addRepeatInstanceAndOpen("/data/branches")
-    val current = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
-    assertEquals("/data/branches[2]/branch_length_m", current.control.canonicalPath)
-    assertEquals(2, current.repeatContext?.repeatIndex)
-    assertEquals(2, current.repeatContext?.totalInstances)
-
-    controller.updateDouble("/data/branches[2]/branch_length_m", 5.8)
+    controller.updateDouble("/data/branch_length_m", 4.2)
     assertTrue(latestRecordXml.contains("Adansonia grandidieri"))
 
     val finalization = controller.finalizeForm()
@@ -423,20 +405,15 @@ class FormRunnerViewModelTest {
   }
 
   @Test
-  fun stepValidationBlockerMessage_asksToResolveErrors_orToCaptureTheLocation() {
+  fun nextStep_staysOnAnInvalidAnswer_andMovesOnOnceItIsResolved() {
     val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
     val controller = FormRunnerViewModel(formDef = formDef)
 
-    // Step 0 (/data/species) is required and empty: Next stays and asks to resolve the error
+    // Step 0 (/data/species) is required and empty: Next stays and shows the validation warning
     assertFalse(controller.isCurrentStepOptional)
     assertFalse(controller.nextStep(enforceValidation = true))
     assertTrue(controller.showCurrentStepValidationWarning)
-    assertEquals(
-      Res.string.forms_blocker_required,
-      stepValidationBlockerMessage(
-        isWaitingForLocationCapture = controller.isCurrentStepWaitingForLocationCapture
-      ),
-    )
+    assertFalse(controller.isCurrentStepWaitingForLocationCapture)
 
     // Answer step 0 and advance to step 1 (/data/height_m), which is optional with a constraint
     controller.updateString("/data/species", "Adansonia digitata")
@@ -447,133 +424,10 @@ class FormRunnerViewModelTest {
     controller.updateDouble("/data/height_m", -5.0)
     assertFalse(controller.nextStep(enforceValidation = true))
     assertTrue(controller.showCurrentStepValidationWarning)
-    assertEquals(
-      Res.string.forms_blocker_required,
-      stepValidationBlockerMessage(
-        isWaitingForLocationCapture = controller.isCurrentStepWaitingForLocationCapture
-      ),
-    )
 
     // Clearing the answer leaves the optional question empty, so Next moves on
     controller.clearField("/data/height_m")
     assertTrue(controller.nextStep(enforceValidation = true))
-
-    // Waiting for location capture takes precedence
-    assertEquals(
-      Res.string.forms_blocker_location,
-      stepValidationBlockerMessage(isWaitingForLocationCapture = true),
-    )
-  }
-
-  @Test
-  fun repeatGroupQuestionSteps_bindAndRetainAnswersAcrossInstances() {
-    val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
-    val controller = FormRunnerViewModel(formDef = formDef)
-
-    // Repeat group starts with 0 instances until the user adds one
-    assertTrue(
-      controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().none {
-        it.repeatContext != null
-      }
-    )
-
-    // Add Repeat #1 and verify steps carry [1] in their canonicalPath and "#1" in instanceLabel
-    controller.addRepeatInstanceAndOpen("/data/sampled_trees")
-    val repeat1Steps =
-      controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().filter {
-        it.repeatContext?.repeatIndex == 1
-      }
-    assertTrue(repeat1Steps.isNotEmpty())
-    assertTrue(repeat1Steps.all { it.control.canonicalPath.contains("/sampled_trees[1]/") })
-    assertEquals(
-      "Individual Tree Measurements (Repeat Group) #1",
-      repeat1Steps.first().repeatContext?.instanceLabel,
-    )
-
-    // Update Repeat #1 answers via controller and verify the recomputed QuestionSteps retain them
-    controller.updateString("/data/sampled_trees[1]/tree_tag", "T-101")
-    controller.updateDouble("/data/sampled_trees[1]/stem_dbh_cm", 36.4)
-
-    // Add Repeat #2 and populate its answers
-    controller.addRepeatInstanceAndOpen("/data/sampled_trees")
-    controller.updateString("/data/sampled_trees[2]/tree_tag", "T-102")
-    controller.updateDouble("/data/sampled_trees[2]/stem_dbh_cm", 22.0)
-
-    val stepsByPath =
-      controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().associateBy {
-        it.control.canonicalPath
-      }
-
-    assertEquals(
-      "T-101",
-      stepsByPath["/data/sampled_trees[1]/tree_tag"]
-        ?.control
-        ?.fieldState
-        ?.value
-        ?.scalar_value
-        ?.string_value,
-    )
-    assertEquals(
-      36.4,
-      stepsByPath["/data/sampled_trees[1]/stem_dbh_cm"]
-        ?.control
-        ?.fieldState
-        ?.value
-        ?.scalar_value
-        ?.double_value,
-    )
-    assertEquals(
-      "T-102",
-      stepsByPath["/data/sampled_trees[2]/tree_tag"]
-        ?.control
-        ?.fieldState
-        ?.value
-        ?.scalar_value
-        ?.string_value,
-    )
-    assertEquals(
-      22.0,
-      stepsByPath["/data/sampled_trees[2]/stem_dbh_cm"]
-        ?.control
-        ?.fieldState
-        ?.value
-        ?.scalar_value
-        ?.double_value,
-    )
-  }
-
-  @Test
-  fun repeatHub_buildsPreviewSummaries_andSupportsOpenRepeatHubNavigation() {
-    val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
-    val controller = FormRunnerViewModel(formDef = formDef)
-
-    // Add instance 1 and populate
-    controller.addRepeatInstanceAndOpen("/data/sampled_trees")
-    controller.updateString("/data/sampled_trees[1]/tree_tag", "Oak-42")
-    controller.updateDouble("/data/sampled_trees[1]/stem_dbh_cm", 45.0)
-
-    // Add instance 2 and populate
-    controller.addRepeatInstanceAndOpen("/data/sampled_trees")
-    controller.updateString("/data/sampled_trees[2]/tree_tag", "Pine-17")
-
-    // Open repeat hub via controller
-    controller.openRepeatHub("/data/sampled_trees")
-    val current = controller.currentStep
-    assertTrue(current is FormWizardStep.RepeatHubStep)
-    assertEquals("/data/sampled_trees", current.repeatGroup.canonicalPath)
-    assertEquals(2, current.summaries.size)
-
-    val summary1 = current.summaries[0]
-    assertEquals(1, summary1.repeatIndex)
-    val preview1 = summary1.previewParts
-    assertTrue(
-      FormUiText.Verbatim("Oak-42") in preview1 || FormUiText.Verbatim("45") in preview1,
-      preview1.toString(),
-    )
-
-    val summary2 = current.summaries[1]
-    assertEquals(2, summary2.repeatIndex)
-    assertTrue(FormUiText.Verbatim("Pine-17") in summary2.previewParts, summary2.toString())
   }
 
   @Test

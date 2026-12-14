@@ -15,15 +15,12 @@ package org.openforis.collectone.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.ui.choice.CascadingSelects
 
 class CascadingSelectsTest {
@@ -329,115 +326,6 @@ class CascadingSelectsTest {
     controller.updateString("/data/country", "uganda")
 
     assertEquals(listOf("nairobi"), controller.values("/data/city"))
-  }
-
-  /** Form editor cascade inside a repeat: each plot's region is filtered by that plot's country. */
-  private fun repeatCascadeForm(): FormDef {
-    val base =
-      XFormsXmlSerializer.deserializeFormDef(
-        """
-        <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-          <h:head>
-            <h:title>Plots</h:title>
-            <model>
-              <instance>
-                <data id="plots"><plots><country/><region/></plots></data>
-              </instance>
-              <bind nodeset="/data/plots/country" type="string"/>
-              <bind nodeset="/data/plots/region" type="string"/>
-            </model>
-          </h:head>
-          <h:body>
-            <group ref="/data/plots">
-              <label>Plots</label>
-              <repeat nodeset="/data/plots">
-                <select1 ref="/data/plots/country">
-                  <label>Country</label>
-                  <item><label>Kenya</label><value>kenya</value></item>
-                  <item><label>Uganda</label><value>uganda</value></item>
-                </select1>
-                <select1 ref="/data/plots/region">
-                  <label>Region</label>
-                  <item><label>Nairobi</label><value>nairobi</value></item>
-                  <item><label>Kampala</label><value>kampala</value></item>
-                </select1>
-              </repeat>
-            </group>
-          </h:body>
-        </h:html>
-        """
-          .trimIndent()
-      )
-    val parentValues = mapOf("nairobi" to "kenya", "kampala" to "uganda")
-    fun patch(component: ViewComponent): ViewComponent {
-      val control = component.control
-      return when {
-        control != null && control.field_ref.endsWith("region") ->
-          component.copy(
-            control =
-              control.copy(
-                parent_question_key = "country",
-                choices =
-                  control.choices.map { it.copy(parent_value = parentValues[it.value_].orEmpty()) },
-              )
-          )
-        component.group != null ->
-          component.copy(
-            group = component.group!!.copy(components = component.group!!.components.map(::patch))
-          )
-        component.repeat != null ->
-          component.copy(
-            repeat =
-              component.repeat!!.copy(components = component.repeat!!.components.map(::patch))
-          )
-        else -> component
-      }
-    }
-    return base.copy(view = base.view!!.copy(components = base.view!!.components.map(::patch)))
-  }
-
-  private fun FormRunnerViewModel.controlAt(path: String): ComponentState.ControlState {
-    fun walk(list: List<ComponentState>): ComponentState.ControlState? =
-      list.firstNotNullOfOrNull { item ->
-        when (item) {
-          is ComponentState.ControlState -> item.takeIf { it.canonicalPath == path }
-          is ComponentState.GroupState -> walk(item.children)
-          is ComponentState.RepeatGroupState ->
-            item.instances.firstNotNullOfOrNull { walk(it.children) }
-        }
-      }
-    return assertNotNull(walk(formState.rootComponents), path)
-  }
-
-  @Test
-  fun repeatChild_filtersOnTheParentAnswerOfItsOwnInstance() {
-    val controller = FormRunnerViewModel(formDef = repeatCascadeForm())
-    controller.updateString("/data/plots[1]/country", "kenya")
-    controller.addRepeatInstanceAndOpen("/data/plots")
-    controller.updateString("/data/plots[2]/country", "uganda")
-
-    val first = controller.parentQuestionInfoFor(controller.controlAt("/data/plots[1]/region"))
-    val second = controller.parentQuestionInfoFor(controller.controlAt("/data/plots[2]/region"))
-
-    assertEquals("/data/plots[1]/country", first?.path)
-    assertEquals(listOf("kenya"), first?.selectedValues)
-    assertEquals("/data/plots[2]/country", second?.path)
-    assertEquals(listOf("uganda"), second?.selectedValues)
-  }
-
-  @Test
-  fun repeatChild_isPrunedOnlyInTheInstanceWhoseParentChanged() {
-    val controller = FormRunnerViewModel(formDef = repeatCascadeForm())
-    controller.updateString("/data/plots[1]/country", "kenya")
-    controller.updateString("/data/plots[1]/region", "nairobi")
-    controller.addRepeatInstanceAndOpen("/data/plots")
-    controller.updateString("/data/plots[2]/country", "kenya")
-    controller.updateString("/data/plots[2]/region", "nairobi")
-
-    controller.updateString("/data/plots[2]/country", "uganda")
-
-    assertEquals(listOf("nairobi"), controller.values("/data/plots[1]/region"))
-    assertEquals(emptyList(), controller.values("/data/plots[2]/region"))
   }
 
   /**

@@ -28,7 +28,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
-import org.openforis.collectone.app.domain.model.editor.EditorSection
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.EditorStatusConfig
 import org.openforis.collectone.app.domain.model.editor.EditorStatusRule
@@ -41,7 +40,7 @@ import org.openforis.collectone.web.ui.surveyeditor.ui
 
 /**
  * The rules the Form editor applies when a select question's choices, the status markers, the
- * feature lookup, and questions and sections are edited.
+ * feature lookup, and questions are edited.
  */
 class FormEditorEditRulesTest {
 
@@ -86,19 +85,15 @@ class FormEditorEditRulesTest {
       parentQuestionKey = parentQuestionKey,
     )
 
-  private fun text(key: String, name: String = "text_$key", sectionId: String = "") =
-    EditorQuestion(key, name, EditorQuestionType.TEXT, "Text $key", sectionId = sectionId)
+  private fun text(key: String, name: String = "text_$key") =
+    EditorQuestion(key, name, EditorQuestionType.TEXT, "Text $key")
 
   private fun editor(
     vararg questions: EditorQuestion,
     datasets: List<EditorDataset> = emptyList(),
     saveTo: EditorSaveTo = EditorSaveTo(),
-    sections: List<EditorSection> = emptyList(),
   ): FormEditorViewModels =
-    formEditorViewModel(
-      EditorForm("visit", "Visit", questions.toList(), saveTo = saveTo, sections = sections),
-      datasets,
-    )
+    formEditorViewModel(EditorForm("visit", "Visit", questions.toList(), saveTo = saveTo), datasets)
 
   private fun FormEditorViewModels.question(key: String): EditorQuestion =
     ui.form.questions.first { it.key == key }
@@ -567,7 +562,7 @@ class FormEditorEditRulesTest {
     )
   }
 
-  // --- Questions and sections ---
+  // --- Questions ---
 
   @Test
   fun duplicateQuestion_insertsARenamedCopyAfterTheOriginal_andSelectsIt() {
@@ -643,41 +638,5 @@ class FormEditorEditRulesTest {
 
     vm.questions.enableRelevance("q4")
     assertEquals(EditorRelevance("q3", RelevanceOperator.EQUALS, ""), vm.question("q4").relevance)
-  }
-
-  @Test
-  fun enableSectionRelevance_defaultsLikeAQuestion_andKeepsExistingLogic() {
-    val vm =
-      editor(
-        select(key = "q1"),
-        text("q2", sectionId = "a"),
-        sections = listOf(EditorSection("a", "A")),
-      )
-
-    vm.questions.enableSectionRelevance("a")
-    val expected = EditorRelevance("q1", RelevanceOperator.EQUALS, "yes")
-    assertEquals(expected, vm.ui.form.section("a")?.relevance)
-
-    vm.questions.updateSection("a") { it.copy(relevance = expected.copy(value = "no")) }
-    vm.questions.enableSectionRelevance("a")
-    assertEquals("no", vm.ui.form.section("a")?.relevance?.value)
-  }
-
-  @Test
-  fun deleteSection_keepsItsQuestions_includingDeletedOnes_outsideAnySection() {
-    val vm =
-      editor(
-        text("q1", sectionId = "a"),
-        text("q2", sectionId = "a"),
-        text("q3", sectionId = "b"),
-        sections = listOf(EditorSection("a", "A"), EditorSection("b", "B")),
-      )
-    vm.questions.deleteQuestion("q2")
-
-    vm.questions.deleteSection("a")
-
-    assertEquals(listOf("b"), vm.ui.form.sections.map { it.id })
-    assertEquals(listOf("", "b"), vm.ui.form.questions.map { it.sectionId })
-    assertEquals(listOf(""), vm.ui.form.deletedQuestions.map { it.sectionId })
   }
 }

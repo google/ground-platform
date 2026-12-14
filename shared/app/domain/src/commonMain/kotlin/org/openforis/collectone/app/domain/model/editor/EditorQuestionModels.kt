@@ -247,10 +247,9 @@ data class EditorRelevance(
 ) {
   companion object {
     /**
-     * The display logic a designer starts from when a question or section is made to depend on
-     * [source]: the first operator for its type, compared against its first choice (from [datasets]
-     * for dataset choices), or against nothing when it has no choices or the operator takes no
-     * value.
+     * The display logic a designer starts from when a question is made to depend on [source]: the
+     * first operator for its type, compared against its first choice (from [datasets] for dataset
+     * choices), or against nothing when it has no choices or the operator takes no value.
      */
     fun defaultFor(source: EditorQuestion, datasets: List<EditorDataset>): EditorRelevance {
       val operator = RelevanceOperator.availableFor(source.type).first()
@@ -263,31 +262,6 @@ data class EditorRelevance(
       return EditorRelevance(source.key, operator, value)
     }
   }
-}
-
-/**
- * A section (group) of questions in the editor, either a singleton group or repeated group.
- *
- * A section is exported as an XForms `<group>` (or `<repeat>` when [repeatable]) whose instance
- * node is named [id]. Group-level [relevance] is exported as the group node's `relevant` bind, so
- * it applies to every question in the section at once: relevance is inherited by descendants (W3C
- * XForms 1.0 section 6.1.4), so the questions inside don't need display logic of their own.
- *
- * @property insertAtIndex question index where an empty section is anchored on the canvas before
- *   its first question is added, or `null` once the section contains questions (or when appended at
- *   the end). Editor-only metadata; never emitted to XForms.
- */
-data class EditorSection(
-  val id: String,
-  val title: String,
-  val repeatable: Boolean = false,
-  val repeatCountExpression: String = "",
-  val relevance: EditorRelevance? = null,
-  val insertAtIndex: Int? = null,
-) {
-  /** Whether the whole section is shown only when its display logic is true. */
-  val isConditional: Boolean
-    get() = relevance != null
 }
 
 /**

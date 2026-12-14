@@ -33,19 +33,8 @@ data {
   fields {
     key: "fields-value"
     value {
-      repeat_value {
-        nodes {
-          fields {
-            key: "fields-value"
-            value {
-              scalar_value {
-                double_value: 2.25
-              }
-            }
-          }
-          id: "id-value"
-          sort_order: 7
-        }
+      scalar_value {
+        double_value: 2.25
       }
     }
   }

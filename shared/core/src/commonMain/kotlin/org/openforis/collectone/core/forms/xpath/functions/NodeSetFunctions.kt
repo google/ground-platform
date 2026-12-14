@@ -13,9 +13,7 @@
  */
 package org.openforis.collectone.core.forms.xpath.functions
 
-import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.XPathEvaluationException
-import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
 /** XPath 1.0 node-set functions (§4.1) and ODK XForms node-set extensions (§6.4). */
@@ -37,22 +35,7 @@ internal object NodeSetFunctions {
       val count = arg.nodes.count { !it.extractValue().isEmptyValue() }
       XPathValue.Number(count.toDouble())
     }
-    define("position", arity = 0..1) {
-      // XPath 1.0 §4.1 is 0-arg; ODK XForms §6.4 extends position(node) to return the 1-based
-      // repeat index of the first node in the supplied node-set.
-      if (args.isEmpty()) {
-        XPathValue.Number(context.contextPosition.toDouble())
-      } else {
-        val arg = args[0]
-        if (arg is XPathValue.NodeSet && arg.nodes.isNotEmpty()) {
-          val target = arg.nodes.first()
-          val pos = resolveNodePosition(target, context)
-          XPathValue.Number(pos.toDouble())
-        } else {
-          XPathValue.Number(context.contextPosition.toDouble())
-        }
-      }
-    }
+    define("position", arity = 0..0) { XPathValue.Number(context.contextPosition.toDouble()) }
     define("last", arity = 0..0) { XPathValue.Number(context.contextSize.toDouble()) }
     define("instance", arity = 1..1) {
       val instanceId = args[0].toXPathString()
@@ -72,17 +55,6 @@ internal object NodeSetFunctions {
       val seedStr = args.getOrNull(1)?.toXPathString()
       val shuffled = DigestAndPrng.randomizeList(arg.nodes, seedStr, context.randomSeed)
       XPathValue.NodeSet(shuffled)
-    }
-  }
-
-  private fun resolveNodePosition(target: XPathNode, context: EvaluationContext): Int {
-    val isParentRootOfContext =
-      target is XPathNode.InstanceRootElementNode && context.contextNode.parent === target
-    val hasRepeatContext = context.contextNode.siblingRepeatCount > 1 || context.contextPosition > 1
-    return if (isParentRootOfContext && hasRepeatContext) {
-      context.contextPosition
-    } else {
-      target.repeatIndex
     }
   }
 }

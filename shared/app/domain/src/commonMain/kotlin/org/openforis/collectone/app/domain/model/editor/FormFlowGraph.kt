@@ -23,9 +23,9 @@ object FormFlowGraph {
   fun questionSlot(index: Int): Int = index + 1
 
   /**
-   * For every slot, walks forward: each conditional question (one with display logic of its own or
-   * in a section with display logic) may be shown (a [FlowEdgeKind.CONDITIONAL] edge) or skipped,
-   * so the walk continues until the first unconditional question or the end.
+   * For every slot, walks forward: each conditional question (one with display logic) may be shown
+   * (a [FlowEdgeKind.CONDITIONAL] edge) or skipped, so the walk continues until the first
+   * unconditional question or the end.
    */
   fun edges(form: EditorForm): List<FlowEdge> {
     val questions = form.questions
@@ -34,7 +34,7 @@ object FormFlowGraph {
     for (from in 0 until end) {
       var to = from + 1
       while (to <= end) {
-        if (to == end || !form.isShownConditionally(questions[to - 1])) {
+        if (to == end || !questions[to - 1].isConditional) {
           result += FlowEdge(from, to, if (to == from + 1) FlowEdgeKind.NEXT else FlowEdgeKind.SKIP)
           break
         }

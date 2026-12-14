@@ -24,15 +24,13 @@ import org.openforis.collectone.app.domain.model.editor.structure.duplicateOf
 import org.openforis.collectone.app.domain.model.editor.structure.duplicatingBranch
 import org.openforis.collectone.app.domain.model.editor.structure.insertIndexFor
 import org.openforis.collectone.app.domain.model.editor.structure.newQuestion
-import org.openforis.collectone.app.domain.model.editor.structure.removingSection
 
-/** Creating, copying, and removing questions and sections, and the defaults they start with. */
+/** Creating and copying questions, and the defaults they start with. */
 class QuestionEditsTest {
   private fun q(
     key: String,
     name: String = key,
     type: EditorQuestionType = EditorQuestionType.TEXT,
-    section: String = "",
     dependsOn: String? = null,
   ) =
     EditorQuestion(
@@ -40,7 +38,6 @@ class QuestionEditsTest {
       name = name,
       type = type,
       label = key,
-      sectionId = section,
       relevance = dependsOn?.let { EditorRelevance(it, RelevanceOperator.IS_ANSWERED) },
     )
 
@@ -48,8 +45,7 @@ class QuestionEditsTest {
     q("gate", type = EditorQuestionType.SELECT_ONE)
       .copy(choices = listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No")))
 
-  private fun form(vararg questions: EditorQuestion, sections: List<EditorSection> = emptyList()) =
-    EditorForm("f", "F", questions.toList(), sections = sections)
+  private fun form(vararg questions: EditorQuestion) = EditorForm("f", "F", questions.toList())
 
   @Test
   fun withHintIn_changingTheDefaultLanguageHint_removesTheWebHint() {
@@ -76,7 +72,7 @@ class QuestionEditsTest {
 
   @Test
   fun newQuestion_startsWithTheDefaultsOfItsType() {
-    val form = form(q("q1", name = "number"), q("q2", section = "a"))
+    val form = form(q("q1", name = "number"), q("q2"))
     val keys = QuestionKeyAllocator(nextId = 2)
 
     assertEquals(
@@ -87,13 +83,7 @@ class QuestionEditsTest {
         label = "New number",
         decimalPlaces = EditorQuestion.DEFAULT_DECIMAL_PLACES,
       ),
-      form.newQuestion(
-        EditorQuestionType.NUMBER,
-        "New number",
-        keys,
-        atIndex = null,
-        sectionId = null,
-      ),
+      form.newQuestion(EditorQuestionType.NUMBER, "New number", keys),
     )
     assertEquals(
       EditorQuestion(
@@ -102,13 +92,8 @@ class QuestionEditsTest {
         type = EditorQuestionType.SELECT_ONE,
         label = "",
         choices = defaultChoices(),
-        sectionId = "a",
       ),
-      form.newQuestion(EditorQuestionType.SELECT_ONE, "", keys, atIndex = 1, sectionId = null),
-    )
-    assertEquals(
-      "b",
-      form.newQuestion(EditorQuestionType.TEXT, "", keys, atIndex = 1, sectionId = "b").sectionId,
+      form.newQuestion(EditorQuestionType.SELECT_ONE, "", keys),
     )
   }
 
@@ -116,7 +101,7 @@ class QuestionEditsTest {
   fun newQuestion_skipsKeysAndNamesOfDeletedQuestions() {
     val form = form(q("q1")).copy(deletedQuestions = listOf(q("q2", name = "text")))
 
-    val added = form.newQuestion(EditorQuestionType.TEXT, "", QuestionKeyAllocator(2), null, null)
+    val added = form.newQuestion(EditorQuestionType.TEXT, "", QuestionKeyAllocator(2))
 
     assertEquals("q3", added.key)
     assertEquals("text_2", added.name)
@@ -136,7 +121,7 @@ class QuestionEditsTest {
 
   @Test
   fun duplicateOf_changesOnlyTheKeyAndName() {
-    val original = q("q2", name = "plot_2", section = "a", dependsOn = "q1")
+    val original = q("q2", name = "plot_2", dependsOn = "q1")
     val form = form(q("q1", name = "plot"), original)
 
     val copy = form.duplicateOf(original, QuestionKeyAllocator(nextId = 1))
@@ -157,24 +142,6 @@ class QuestionEditsTest {
     val (unchanged, none) = form.duplicatingBranch(emptySet(), QuestionKeyAllocator(nextId = 3))
     assertEquals(form, unchanged)
     assertNull(none)
-  }
-
-  @Test
-  fun removingSection_keepsItsQuestionsOutsideAnySection() {
-    val form =
-      form(
-          q("q1", section = "a"),
-          q("q3", section = "b"),
-          sections = listOf(EditorSection("a", "A"), EditorSection("b", "B")),
-        )
-        .copy(deletedQuestions = listOf(q("q2", section = "a")))
-
-    val edited = form.removingSection("a")
-
-    assertEquals(listOf("b"), edited.sections.map { it.id })
-    assertEquals(listOf("", "b"), edited.questions.map { it.sectionId })
-    assertEquals(listOf(""), edited.deletedQuestions.map { it.sectionId })
-    assertEquals(form, form.removingSection("missing"))
   }
 
   @Test
@@ -221,19 +188,6 @@ class QuestionEditsTest {
     )
     assertSame(form, form.withDefaultRelevance("gate", emptyList()))
     assertSame(form, form.withDefaultRelevance("missing", emptyList()))
-  }
-
-  @Test
-  fun withDefaultSectionRelevance_testsTheQuestionBeforeTheSection_andKeepsExistingLogic() {
-    val form = form(yesNo, q("q2", section = "a"), sections = listOf(EditorSection("a", "A")))
-    val expected = EditorRelevance("gate", RelevanceOperator.EQUALS, "yes")
-
-    val edited = form.withDefaultSectionRelevance("a", emptyList())
-
-    assertEquals(expected, edited.section("a")?.relevance)
-    assertSame(edited, edited.withDefaultSectionRelevance("a", emptyList()))
-    val first = form(q("q2", section = "a"), sections = listOf(EditorSection("a", "A")))
-    assertSame(first, first.withDefaultSectionRelevance("a", emptyList()))
   }
 
   @Test
