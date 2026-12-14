@@ -202,7 +202,6 @@ object BackendStaticOrganizationsData {
    */
   fun organizationIdForSurvey(surveyId: String): String? =
     when {
-      BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId) -> TEMPLATE_TESTERS
       surveyId == "00000033-6b50-51cd-ac94-baea2ea06d65" ||
         surveyId == "00000036-1a1c-5c51-997f-28b67d813aa3" ||
         surveyId == "00000032-8d62-5717-8074-f4917e0cd76d" -> KENYA_FOREST_SERVICE

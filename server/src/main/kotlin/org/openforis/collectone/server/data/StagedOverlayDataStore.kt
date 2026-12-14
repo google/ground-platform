@@ -20,8 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -145,13 +143,6 @@ private constructor(
     override fun organizations(): List<Organization> =
       p.organizations() + o.organizations().filter { it.organization_id in overlayOrganizationIds }
 
-    override fun library(organizationId: String): OrganizationLibraryRecord? =
-      if (organizationId in overlayOrganizationIds) o.library(organizationId)
-      else p.library(organizationId) ?: o.library(organizationId)
-
-    override fun libraries(): List<OrganizationLibraryRecord> =
-      p.libraries() + o.libraries().filter { it.organization_id in overlayOrganizationIds }
-
     override fun searchOrganizations(query: String): List<Organization> =
       p.searchOrganizations(query) +
         o.searchOrganizations(query).filter { it.organization_id in overlayOrganizationIds }
@@ -159,9 +150,6 @@ private constructor(
     override fun searchPublicSurveys(query: String): List<SurveyDef> =
       p.searchPublicSurveys(query).mapNotNull(::patchUneditedSeedSurvey) +
         o.searchPublicSurveys(query)
-
-    override fun searchConcepts(organizationIds: List<String>, query: String): List<ConceptDef> =
-      p.searchConcepts(organizationIds, query)
 
     override fun auditRecords(): List<AuditRecord> = p.auditRecords() + o.auditRecords()
 
@@ -309,9 +297,6 @@ private constructor(
         putOrganization(organization)
       }
 
-    override fun putLibrary(library: OrganizationLibraryRecord) =
-      route(library.organization_id in overlayOrganizationIds) { putLibrary(library) }
-
     override fun putSurvey(survey: SurveyDef) =
       route(survey.survey_id in overlaySurveyIds) { putSurvey(survey) }
 
@@ -365,7 +350,6 @@ private constructor(
         InMemoryDataStore(
             UserDataSeed(
               organizations = seed.organizations,
-              libraries = seed.libraries,
               surveys = missingSeeds,
             )
           )

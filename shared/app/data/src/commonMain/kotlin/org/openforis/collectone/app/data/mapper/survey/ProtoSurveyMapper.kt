@@ -22,9 +22,7 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.LabelDef
@@ -72,15 +70,6 @@ object ProtoSurveyMapper {
     val surveyArea = if (editorDraft != null) editorDraft.details.surveyArea else survey.surveyArea
     val surveyAreaProto = surveyArea?.let(SurveyDatasetMapper::surveyAreaToProto)
 
-    val purposeIds = editorDraft?.details?.purposeIds ?: config?.purposeIds.orEmpty()
-    val programIds = editorDraft?.details?.programIds ?: config?.programIds.orEmpty()
-    val templateOrigins =
-      editorDraft?.forms?.map { it.form }?.let(TemplateOrigin::toProto)
-        ?: config?.formTemplateOrigins.orEmpty()
-    val conceptLinks =
-      editorDraft?.forms?.map { it.form }?.let(FormConceptLinkSync::toFormConceptLinks)
-        ?: config?.formConceptLinks.orEmpty()
-
     val surveyDef =
       SurveyDef(
         survey_id = survey.id,
@@ -102,10 +91,6 @@ object ProtoSurveyMapper {
         default_language = editorDraft?.details?.defaultLanguage ?: "en",
         supported_languages = editorDraft?.details?.supportedLanguages ?: listOf("en"),
         form_launch_configs = forms.map(::formLaunchConfigToProto),
-        purpose_ids = purposeIds,
-        program_ids = programIds,
-        form_template_origins = templateOrigins,
-        form_concept_links = conceptLinks,
         commit_timestamp = commitTimestamp,
         closed_at = survey.closedAt?.let(::parseIsoToInstant),
         saved_revision_number = 1L,
@@ -113,7 +98,6 @@ object ProtoSurveyMapper {
         is_downloaded = survey.isDownloaded,
         thumbnail_theme = survey.thumbnailTheme.name,
         entity_count = survey.entityCount,
-        other_purpose = editorDraft?.details?.otherPurpose.orEmpty(),
         primary_form_id = config?.primaryForm?.proto?.form_id.orEmpty(),
         quota_limits =
           ProtoOrganizationMapper.quotaLimitsToProto(
@@ -150,9 +134,7 @@ object ProtoSurveyMapper {
   private fun extraDatasetsToProto(editorDraft: SurveyEditorDraft?): List<EntityDatasetDef> =
     editorDraft
       ?.datasets
-      ?.filter {
-        it.kind == DatasetKind.DATA_TABLE || it.properties.any { p -> p.conceptLink != null }
-      }
+      ?.filter { it.kind == DatasetKind.DATA_TABLE }
       ?.map(SurveyDatasetMapper::entityDatasetToProto)
       .orEmpty()
 
@@ -278,10 +260,6 @@ object ProtoSurveyMapper {
     return SurveyConfig(
       primaryForm = primaryForm,
       formsById = formsById,
-      formConceptLinks = surveyDef.form_concept_links,
-      purposeIds = surveyDef.purpose_ids,
-      programIds = surveyDef.program_ids,
-      formTemplateOrigins = surveyDef.form_template_origins,
       collaborators = acl?.entries?.map(SurveyAclMapper::collaboratorFromProto).orEmpty(),
       ownerProfile = acl?.owner_profile?.let(ProtoOrganizationMapper::cachedProfileFromProto),
     )

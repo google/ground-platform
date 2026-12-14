@@ -53,7 +53,6 @@ internal fun FormEditorPageWithDatasets(
 ) {
   val uiState by state.editor.uiState.collectAsState()
   val previewUiState by state.preview.uiState.collectAsState()
-  val conceptLinkUiState by state.conceptLinks.uiState.collectAsState()
   val previewController by state.preview.previewController.collectAsState()
   val datasets by datasetsFlow.collectAsState()
   FormEditorPage(
@@ -61,7 +60,6 @@ internal fun FormEditorPageWithDatasets(
       FormEditorPageState(
         editor = uiState.copy(datasets = datasets),
         preview = previewUiState,
-        conceptLinks = conceptLinkUiState,
       ),
     previewController = previewController,
     shellActions =
@@ -69,7 +67,6 @@ internal fun FormEditorPageWithDatasets(
         selection = state.editor,
         settings = state.editor,
         undoRedo = state.editor,
-        template = state.editor,
       ),
     schemaActions =
       FormEditorSchemaActions(
@@ -79,7 +76,7 @@ internal fun FormEditorPageWithDatasets(
         saveTo = state.saveTo,
         statusRule = state.saveTo,
       ),
-    toolActions = FormEditorToolActions(preview = state.preview, conceptLink = state.conceptLinks),
+    toolActions = FormEditorToolActions(preview = state.preview),
     isDarkTheme = false,
     hostCallbacks = hostCallbacks,
   )

@@ -37,11 +37,6 @@ import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
 import org.openforis.collectone.app.domain.model.editor.TextPattern
-import org.openforis.collectone.app.domain.model.library.ConceptAggregation
-import org.openforis.collectone.app.domain.model.library.ConceptDataType
-import org.openforis.collectone.app.domain.model.library.ImpactPillar
-import org.openforis.collectone.app.domain.model.library.LibraryStatus
-import org.openforis.collectone.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.domain_entity_geometry_kind_none
 import org.openforis.collectone.map.GeometryType
@@ -174,104 +169,6 @@ class DomainEnumLabelsEnglishTest {
         null to "No geometry",
       ),
       { it?.labelRes ?: Res.string.domain_entity_geometry_kind_none },
-    )
-  }
-
-  @Test
-  fun libraryStatus_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        LibraryStatus.DRAFT to "Draft",
-        LibraryStatus.STABLE to "Stable",
-        LibraryStatus.DEPRECATED to "Deprecated",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun conceptAggregation_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        ConceptAggregation.COUNT_DISTINCT_FEATURES to "Count map features",
-        ConceptAggregation.COUNT_BY_CODE to "Count by value",
-        ConceptAggregation.SUM to "Sum",
-        ConceptAggregation.MEAN to "Average",
-        ConceptAggregation.SHARE_BY_CODE to "Share by value",
-        ConceptAggregation.NONE to "Not aggregated",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun conceptAggregation_descriptions_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        ConceptAggregation.COUNT_DISTINCT_FEATURES to "Counts map features with an answer.",
-        ConceptAggregation.COUNT_BY_CODE to "Counts map features for each value in the list.",
-        ConceptAggregation.SUM to "Adds up the answers.",
-        ConceptAggregation.MEAN to "Averages the answers.",
-        ConceptAggregation.SHARE_BY_CODE to "Shows the share of map features with each value.",
-        ConceptAggregation.NONE to "Names, identifiers, and other answers that aren't rolled up.",
-      ),
-      { it.descriptionRes },
-    )
-  }
-
-  @Test
-  fun privacyClass_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        PrivacyClass.AGGREGATE_PUBLIC to "Public totals",
-        PrivacyClass.ORG_ONLY to "Organization only",
-        PrivacyClass.SENSITIVE to "Sensitive",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun privacyClass_descriptions_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        PrivacyClass.AGGREGATE_PUBLIC to
-          "Totals can appear in platform-wide and public dashboards.",
-        PrivacyClass.ORG_ONLY to "Totals are visible only within the owning organization.",
-        PrivacyClass.SENSITIVE to "Never included in cross-organization or public totals.",
-      ),
-      { it.descriptionRes },
-    )
-  }
-
-  @Test
-  fun impactPillar_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        ImpactPillar.MITIGATION to "Mitigation",
-        ImpactPillar.ADAPTATION to "Adaptation",
-        ImpactPillar.PROTECTION to "Protection",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun conceptDataType_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        ConceptDataType.TEXT to "Text",
-        ConceptDataType.INTEGER to "Integer",
-        ConceptDataType.DECIMAL to "Decimal",
-        ConceptDataType.DATE to "Date",
-        ConceptDataType.SELECT_ONE to "Select one",
-        ConceptDataType.SELECT_MULTIPLE to "Select multiple",
-        ConceptDataType.POINT to "Point",
-        ConceptDataType.LINE to "Line",
-        ConceptDataType.POLYGON to "Polygon",
-        ConceptDataType.MEDIA to "Photo",
-      ),
-      { it.labelRes },
     )
   }
 

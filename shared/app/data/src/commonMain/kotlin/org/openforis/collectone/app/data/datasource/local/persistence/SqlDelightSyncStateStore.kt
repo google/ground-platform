@@ -20,7 +20,6 @@ import org.openforis.collectone.app.client.storage.SqlDriverFactory
 import org.openforis.collectone.app.data.datasource.local.db.LocalDatabase
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.userdata.ClientSyncState
 import org.openforis.collectone.proto.userdata.PendingMutationRecord
@@ -59,11 +58,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
           .selectOrganizationBases()
           .awaitAsList()
           .map(OrganizationProto.ADAPTER::decode),
-      library_bases =
-        db.serverBaseQueries
-          .selectLibraryBases()
-          .awaitAsList()
-          .map(OrganizationLibraryRecord.ADAPTER::decode),
       client_id = state?.client_id.orEmpty(),
       next_client_seq = state?.next_client_seq ?: 0L,
       sync_tokens = state?.sync_tokens?.let(SyncTokensRecord.ADAPTER::decode),
@@ -90,7 +84,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
         putSubmissionBase(db, SurveyRecordKey(it.survey_id, it.submission_id), it)
       }
       state.organization_bases.forEach { putOrganizationBase(db, it.organization_id, it) }
-      state.library_bases.forEach { putLibraryBase(db, it.organization_id, it) }
       putSyncState(
         db,
         clientId = state.client_id,
@@ -122,7 +115,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
         change.entityBases.forEach { (key, record) -> putEntityBase(db, key, record) }
         change.submissionBases.forEach { (key, record) -> putSubmissionBase(db, key, record) }
         change.organizationBases.forEach { (id, record) -> putOrganizationBase(db, id, record) }
-        change.libraryBases.forEach { (id, record) -> putLibraryBase(db, id, record) }
         change.syncState?.let { state ->
           putSyncState(
             db,
@@ -200,21 +192,6 @@ class SqlDelightSyncStateStore(private val connection: LocalDatabaseConnection) 
       db.serverBaseQueries.upsertOrganizationBase(
         organizationId,
         OrganizationProto.ADAPTER.encode(record),
-      )
-    }
-  }
-
-  private suspend fun putLibraryBase(
-    db: LocalDatabase,
-    organizationId: String,
-    record: OrganizationLibraryRecord?,
-  ) {
-    if (record == null) {
-      db.serverBaseQueries.deleteLibraryBase(organizationId)
-    } else {
-      db.serverBaseQueries.upsertLibraryBase(
-        organizationId,
-        OrganizationLibraryRecord.ADAPTER.encode(record),
       )
     }
   }

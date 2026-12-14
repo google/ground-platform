@@ -18,25 +18,18 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_tab_cost_controls
 import org.openforis.collectone.web.resources.org_tab_cost_tracking
 import org.openforis.collectone.web.resources.org_tab_details
-import org.openforis.collectone.web.resources.org_tab_dictionary
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.resources.org_tab_mobile_app
-import org.openforis.collectone.web.resources.org_tab_purposes
 import org.openforis.collectone.web.resources.org_tab_surveys
-import org.openforis.collectone.web.resources.org_tab_templates
 
 /**
- * Sections of the web organization page, in the order they appear in its left panel. Details,
- * Imagery, and the library tabs (Purposes, Dictionary, and Templates) are read-only for anyone who
- * isn't a Manager.
+ * Sections of the web organization page, in the order they appear in its left panel. Details is
+ * read-only for anyone who isn't a Manager.
  */
 enum class OrganizationTab(val label: StringResource) {
   DETAILS(Res.string.org_tab_details),
   SURVEYS(Res.string.org_tab_surveys),
   MEMBERS(Res.string.org_tab_members),
-  PURPOSES(Res.string.org_tab_purposes),
-  DICTIONARY(Res.string.org_tab_dictionary),
-  TEMPLATES(Res.string.org_tab_templates),
   COST_CONTROLS(Res.string.org_tab_cost_controls),
   COST_TRACKING(Res.string.org_tab_cost_tracking),
   MOBILE_APP(Res.string.org_tab_mobile_app),

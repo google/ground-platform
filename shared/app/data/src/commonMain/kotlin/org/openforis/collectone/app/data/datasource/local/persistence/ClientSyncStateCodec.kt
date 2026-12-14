@@ -50,11 +50,9 @@ object ClientSyncStateCodec {
         .distinct()
     val organizationIds =
       (tx.organizations().map { it.id } +
-          tx.libraries().keys +
           tx.outbox().mapNotNull {
             when (val t = it.target) {
               is MutationTarget.Organization -> t.organizationId
-              is MutationTarget.Library -> t.organizationId
               else -> null
             }
           })
@@ -68,7 +66,6 @@ object ClientSyncStateCodec {
       entity_bases = surveyIds.flatMap { tx.entityBases(it).values },
       submission_bases = surveyIds.flatMap { tx.submissionBases(it).values },
       organization_bases = organizationIds.mapNotNull { tx.organizationBase(it) },
-      library_bases = organizationIds.mapNotNull { tx.libraryBase(it) },
       client_id = state.clientId,
       next_client_seq = state.nextClientSeq,
       sync_tokens = toRecord(state.syncTokens),
@@ -97,7 +94,6 @@ object ClientSyncStateCodec {
       )
     }
     saved.organization_bases.forEach { tx.putOrganizationBase(it.organization_id, it) }
-    saved.library_bases.forEach { tx.putLibraryBase(it.organization_id, it) }
     tx.putSyncState(
       SyncState(
         clientId = saved.client_id,
@@ -111,7 +107,6 @@ object ClientSyncStateCodec {
   internal fun toRecord(tokens: SyncTokens): SyncTokensRecord =
     SyncTokensRecord(
       organizations = tokens.organizations,
-      libraries = tokens.libraries,
       surveys = tokens.surveys,
       entities_by_survey = tokens.entitiesBySurvey,
       submissions_by_survey = tokens.submissionsBySurvey,
@@ -123,7 +118,6 @@ object ClientSyncStateCodec {
   internal fun fromRecord(t: SyncTokensRecord?): SyncTokens =
     SyncTokens(
       organizations = t?.organizations.orEmpty(),
-      libraries = t?.libraries.orEmpty(),
       surveys = t?.surveys.orEmpty(),
       entitiesBySurvey = t?.entities_by_survey.orEmpty(),
       submissionsBySurvey = t?.submissions_by_survey.orEmpty(),
@@ -166,8 +160,6 @@ object ClientSyncStateCodec {
         base.copy(scope_id = target.surveyId, data_mutation = payload.mutation)
       target is MutationTarget.Organization && payload is MutationPayload.Organization ->
         base.copy(scope_id = target.organizationId, organization_mutation = payload.mutation)
-      target is MutationTarget.Library && payload is MutationPayload.Library ->
-        base.copy(scope_id = target.organizationId, library_mutation = payload.mutation)
       else -> error("Mismatched target $target and payload $payload")
     }
   }
@@ -181,9 +173,6 @@ object ClientSyncStateCodec {
         ?: r.data_mutation?.let { MutationTarget.Data(r.scope_id) to MutationPayload.Data(it) }
         ?: r.organization_mutation?.let {
           MutationTarget.Organization(r.scope_id) to MutationPayload.Organization(it)
-        }
-        ?: r.library_mutation?.let {
-          MutationTarget.Library(r.scope_id) to MutationPayload.Library(it)
         }
         ?: return null
     return PendingMutation(

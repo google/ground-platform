@@ -56,7 +56,7 @@ class FindUnfinishedWizardSurveyUseCase(
       val workingCopy = surveyEditorRepository.getWorkingCopyDraft(survey.id)
       if (workingCopy != null) {
         val saved = surveyEditorRepository.getDraft(survey.id)
-        if (saved.details.purposeIds.isEmpty() && saved.details.otherPurpose.isBlank()) {
+        if (saved.forms.isEmpty()) {
           return UnfinishedWizardSurvey(survey, saved, workingCopy)
         }
       }

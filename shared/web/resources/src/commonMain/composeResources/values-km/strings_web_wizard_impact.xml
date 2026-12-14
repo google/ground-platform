@@ -27,29 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">កំហុស</string>
-  <string name="wizard_validation_purpose_required">ជ្រើសរើសគោលបំណងមួយ (ឬជ្រើសរើស “ផ្សេងទៀត” ហើយពិពណ៌នាគោលដៅរបស់អ្នក) ដើម្បីបន្ត។</string>
-  <string name="wizard_validation_other_purpose_required">សូមពិពណ៌នាគោលបំណងនៃការស្ទង់មតិនេះ ដើម្បីបន្ត។</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">ស្ថាប័ន</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">ពិពណ៌នាគោលបំណងនៃការស្ទង់មតិនេះ *</string>
-  <string name="wizard_purpose_other_placeholder">ឧ. ការតាមដានការស្ដារតំបន់ទីជម្រាលទឹកសហគមន៍</string>
-  <string name="wizard_purpose_other_supporting">ជួយតម្រឹមសំណុំបែបបទ គោលគំនិតបណ្ណាល័យ និងការរាយការណ៍ផលប៉ះពាល់ ឱ្យស្របនឹងគោលដៅរបស់អ្នក។</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">បានជ្រើសរើស</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">ផ្សេងទៀត</string>
-  <string name="wizard_purpose_other_description">គោលដៅស្រាវជ្រាវ ការតាមដាន ឬសហគមន៍ផ្ទាល់ខ្លួន ដែលមិនមាននៅក្នុងកញ្ចប់ស្តង់ដារ។</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">ផ្ទាល់ខ្លួន</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="other">%1$d សំណុំបែបបទ</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="other">%1$d វាលស្តង់ដារ</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">បោះបង់ការបង្កើតការស្ទង់មតិ</string>
@@ -73,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ទិដ្ឋភាពទូទៅ</string>
-  <string name="wizard_step_purpose">គោលបំណង</string>
   <string name="wizard_step_survey_area">តំបន់ស្ទង់មតិ</string>
   <string name="wizard_step_map_features">ធាតុផែនទី</string>
   <string name="wizard_step_forms">សំណុំបែបបទ</string>
@@ -108,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">ជ្រើសរើសលទ្ធផល ឬស្តង់ដាររាយការណ៍ដែលការស្ទង់មតិនេះគាំទ្រ ដើម្បីកំណត់ជាមុននូវស្រទាប់ផែនទី និងសំណុំបែបបទចាប់ផ្តើមរបស់វា។</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">តើទិន្នន័យនេះនឹងត្រូវប្រើសម្រាប់អ្វី? *</string>
-  <string name="wizard_purpose_question_supporting">ជ្រើសរើសគោលបំណងចម្បង ដើម្បីឱ្យ Collect One អាចសម្រួលលំនាំដើមស្រទាប់ផែនទី សំណុំបែបបទចាប់ផ្តើម គោលគំនិតបណ្ណាល័យស្តង់ដារ របាំងការពារអភិបាលកិច្ចទិន្នន័យ (ដូចជា EUDR ឬអធិបតេយ្យភាព CARE) និងប្រវត្តិរូបនាំចេញដោយចុចតែម្តង សម្រាប់ការស្ទង់មតិរបស់អ្នក។ ជ្រើសរើស “ផ្សេងទៀត” ប្រសិនបើគោលដៅរបស់អ្នកមិនមានក្នុងបញ្ជី។</string>
-  <string name="wizard_purpose_programs_title">កម្មវិធីរាយការណ៍ និងក្របខ័ណ្ឌ</string>
-  <string name="wizard_purpose_programs_supporting">កម្មវិធីដែលទិន្នន័យនៃការស្ទង់មតិនេះរួមចំណែក។ ការជ្រើសរើសគំរូនឹងជ្រើសរើសវាជាមុន។ ពួកវាប្រើសម្រាប់តាមដាន និងរាយការណ៍ពីផលប៉ះពាល់ ហើយមិនផ្លាស់ប្តូរទម្រង់ទេ។</string>
-  <string name="wizard_purpose_loading">កំពុងផ្ទុកគោលបំណង…</string>
-  <string name="wizard_starter_template_title">គំរូចាប់ផ្តើម</string>
-  <string name="wizard_starter_template_supporting">ជ្រើសរើសរបៀបដែលការស្ទង់មតិនេះបំពេញគោលបំណងរបស់វា។ គំរូនេះរៀបចំទម្រង់ចាប់ផ្តើម ការត្រួតពិនិត្យ និងប្រវត្តិរូបនាំចេញ ហើយជ្រើសរើសជាមុននូវកម្មវិធីដែលវារាយការណ៍ទៅ។</string>
-  <string name="wizard_starter_template_programs">រាយការណ៍ទៅ៖ %1$s</string>
-  <string name="wizard_starter_template_replace_title">ជំនួសទម្រង់របស់អ្នកឬ?</string>
-  <string name="wizard_starter_template_replace_body">អ្នកបានកែសម្រួលទម្រង់ដែលបានបង្កើតពីគំរូនៃការស្ទង់មតិនេះ។ ការប្តូរទៅ %1$s អាចជំនួសវាដោយទម្រង់ចាប់ផ្តើមរបស់វា ឬរក្សាទម្រង់របស់អ្នកដដែល។</string>
-  <string name="wizard_starter_template_replace_forms">ជំនួសទម្រង់</string>
-  <string name="wizard_starter_template_keep_forms">រក្សាទម្រង់របស់ខ្ញុំ</string>
-  <string name="wizard_starter_template_cancel">បោះបង់</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">កំណត់ព្រំដែនភូមិសាស្ត្រ ដើម្បីកំណត់ក្របផែនទីការស្ទង់មតិ និងរៀបចំជាមុននូវរូបភាពផែនទីមូលដ្ឋានក្រៅបណ្ដាញសម្រាប់អ្នកប្រមូលទិន្នន័យនៅទីវាល។</string>
@@ -140,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s បានជ្រើសរើសជាមុនសម្រាប់គោលបំណង និងរបៀបប្រមូលដែលអ្នកបានជ្រើសរើស។</string>
   <string name="wizard_change">ផ្លាស់ប្តូរ</string>
-  <string name="wizard_eudr_guardrail_title">របាំងការពារទីតាំងភូមិសាស្ត្រ EUDR មាត្រា 9</string>
-  <string name="wizard_eudr_guardrail_body">បទប្បញ្ញត្តិស្តីពីការកាប់បំផ្លាញព្រៃឈើរបស់ EU (EUDR) តម្រូវឱ្យមានព្រំដែនពហុកោណសម្រាប់ក្បាលដីផលិតកម្មទាំងអស់ដែលធំជាង 4 ហិកតា។ ធរណីមាត្រពហុកោណត្រូវបានជ្រើសរើសតាមលំនាំដើម។</string>
-  <string name="wizard_eudr_plots_under_four_ha">ក្បាលដីផលិតកម្មទាំងអស់ក្នុងការស្ទង់មតិនេះ ≤ 4 ha (អនុញ្ញាតទីតាំងចំណុចតែមួយ)</string>
   <string name="wizard_primary_layer_settings">ការកំណត់ស្រទាប់ផែនទីចម្បង</string>
   <string name="wizard_map_layer_name">ឈ្មោះស្រទាប់ផែនទី</string>
   <string name="wizard_geometry_type">ប្រភេទធរណីមាត្រ</string>

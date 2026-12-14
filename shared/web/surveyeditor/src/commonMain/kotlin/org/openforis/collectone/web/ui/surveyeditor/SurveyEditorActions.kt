@@ -158,51 +158,15 @@ interface SharingActions {
   fun removeCollaborator(email: String)
 }
 
-/** The survey's list of Forms: adding (blank, imported, or from templates), ordering, deleting. */
+/** The survey's list of Forms: adding, ordering, deleting. */
 interface FormCatalogActions {
   /** Adds a blank Form with a linked Map layer or Data table and opens it. */
   fun addForm()
-
-  /**
-   * Adds a copy of template [templateId] from the survey's resolved library (with a linked Map
-   * layer or Data table, like [addForm]) and opens it, or the new dataset when [openDataset] (for
-   * **Add map layer / data table › From template**). Later edits to the template don't change the
-   * copy. Returns the new Form's key, or `null` if the template isn't available.
-   */
-  fun addFormFromTemplate(templateId: String, openDataset: Boolean = false): String?
-
-  /**
-   * Adds the Forms of Purpose Pack [packId]'s starter template [starterTemplateId] (like
-   * [addFormFromTemplate]), adds the purpose to the survey if it isn't there yet, and adds
-   * [programIds] to the survey's programs. A purpose can contribute Forms from several of its
-   * templates. This is how a survey gets more than one purpose. Opens the first new Form and
-   * returns its key, or `null` if the purpose or its templates aren't available.
-   */
-  fun addFormsForPurpose(
-    packId: String,
-    starterTemplateId: String,
-    programIds: List<String>,
-  ): String?
 
   fun deleteForm(key: String)
 
   /** Moves Form [key] to [toIndex] in the Forms list. */
   fun moveForm(key: String, toIndex: Int)
-}
-
-/** The survey's purposes and programs (`SurveyDef.purpose_ids` and `program_ids`). */
-interface PurposeActions {
-  /**
-   * Adds or removes Purpose Pack [packId] for the survey (`SurveyDef.purpose_ids`); a survey can
-   * have several. Removing a purpose keeps its Forms.
-   */
-  fun togglePurpose(packId: String)
-
-  /** Updates the free-text description for the "Other" purpose option. */
-  fun updateOtherPurpose(text: String)
-
-  /** Selects or clears program [programId] for the survey (`SurveyDef.program_ids`). */
-  fun toggleProgram(programId: String)
 }
 
 /** Links between Forms and the Map layers and Data tables their submissions add to or update. */
@@ -319,6 +283,5 @@ interface SurveyEditorActions :
   SurveyDetailsActions,
   SharingActions,
   FormCatalogActions,
-  PurposeActions,
   FormDatasetLinkActions,
   DatasetActions

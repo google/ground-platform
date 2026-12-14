@@ -20,7 +20,6 @@ package openforis.collectone.v1.sync;
 
 import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/submission_record.proto";
-import "shared/protos/library/library_service.proto";
 import "shared/protos/survey/organization.proto";
 import "shared/protos/survey/survey_def.proto";
 import "shared/protos/survey/survey_service.proto";
@@ -50,9 +49,6 @@ message SyncScope {
     // `ListOrganizations`.
     All organizations = 1;
 
-    // `ListLibraries`.
-    All libraries = 2;
-
     // `ListSurveyOverviews` (every survey the caller can list).
     All survey_overviews = 3;
 
@@ -63,9 +59,9 @@ message SyncScope {
     string survey_submissions = 5;
   }
 
-  // Impact events scope (held out of the MVP).
-  reserved 6;
-  reserved "impact_events";
+  // Libraries and impact events scopes (held out of the MVP).
+  reserved 2, 6;
+  reserved "libraries", "impact_events";
 }
 
 // Where to continue one scope.
@@ -102,13 +98,12 @@ message SyncChangesRequest {
 // The records of one scope page. Only the list matching the scope is set.
 message ScopeRecords {
   repeated openforis.collectone.v1.survey.Organization organizations = 1;
-  repeated openforis.collectone.v1.library.OrganizationLibraryRecord libraries = 2;
   repeated openforis.collectone.v1.survey.SurveyOverview survey_overviews = 3;
   repeated openforis.collectone.v1.data.EntityRecord entities = 4;
   repeated openforis.collectone.v1.data.SubmissionRecord submissions = 5;
-  // Impact events (held out of the MVP).
-  reserved 6;
-  reserved "impact_events";
+  // Libraries and impact events (held out of the MVP).
+  reserved 2, 6;
+  reserved "libraries", "impact_events";
 
   // With `include_survey_definitions`: the saved revisions of the surveys in
   // `survey_overviews`, keyed by survey ID. Surveys whose definition couldn't

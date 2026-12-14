@@ -1,1 +1,0 @@
-THROWS java.lang.IllegalArgumentException

@@ -319,10 +319,8 @@ class WorkingCopyRecorderTest {
 
     val savedForms = runNow { raw.transaction { forms(surveyId) } }
     val savedLayers = runNow { raw.transaction { mapLayers(surveyId) } }
-    val savedConfig = runNow { raw.transaction { surveyConfig(surveyId) } }
     assertEquals(listOf("form-plots"), savedForms.map { it.id })
     assertEquals(listOf("plots"), savedLayers.map { it.datasetId })
-    assertEquals(listOf("eudr_due_diligence"), savedConfig?.purposeIds)
 
     val savedMutations =
       outbox()
@@ -330,7 +328,6 @@ class WorkingCopyRecorderTest {
         .map { (it.payload as MutationPayload.Survey).mutation }
     assertTrue(savedMutations.any { it.upsert?.forms?.isNotEmpty() == true })
     assertTrue(savedMutations.any { it.upsert?.map_config?.layers?.isNotEmpty() == true })
-    assertTrue(savedMutations.any { it.upsert?.purpose_ids == listOf("eudr_due_diligence") })
     val workingCopyMutations =
       outbox()
         .filter { it.target == MutationTarget.Survey(surveyId, workingCopy = true) }
@@ -349,7 +346,6 @@ class WorkingCopyRecorderTest {
     val workingCopyDef =
       blankDef.copy(
         title = "EUDR Plot Survey",
-        purpose_ids = listOf("eudr_due_diligence"),
         record_version = 2L,
       )
     runNow {
@@ -416,11 +412,7 @@ class WorkingCopyRecorderTest {
           ),
       )
     return current.copy(
-      details =
-        current.details.copy(
-          title = "EUDR Plot Survey",
-          purposeIds = listOf("eudr_due_diligence"),
-        ),
+      details = current.details.copy(title = "EUDR Plot Survey"),
       datasets = listOf(newLayer.copy(linkedFormKey = "f1")),
       forms = listOf(newForm),
     )

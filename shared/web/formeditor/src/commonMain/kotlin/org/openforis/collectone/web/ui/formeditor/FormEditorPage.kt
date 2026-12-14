@@ -59,24 +59,19 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_question
 import org.openforis.collectone.web.ui.formeditor.canvas.CanvasStatusOverlay
 import org.openforis.collectone.web.ui.formeditor.canvas.FlowCanvasPanel
-import org.openforis.collectone.web.ui.formeditor.concepts.ConceptSearchDialog
-import org.openforis.collectone.web.ui.formeditor.concepts.ImportMatchesCard
-import org.openforis.collectone.web.ui.formeditor.concepts.TemplateUpdateReviewCard
 import org.openforis.collectone.web.ui.formeditor.properties.QuestionPropertiesPanel
 
 /** Aggregated UI state collected from the split Form editor ViewModels. */
 data class FormEditorPageState(
   val editor: FormEditorUiState,
   val preview: FormPreviewUiState = FormPreviewUiState(),
-  val conceptLinks: FormConceptLinkUiState = FormConceptLinkUiState(),
 )
 
-/** Core Form editor shell actions (selection, settings, undo/redo, templates). */
+/** Core Form editor shell actions (selection, settings, undo/redo). */
 data class FormEditorShellActions(
   val selection: FormSelectionActions,
   val settings: FormSettingsActions,
   val undoRedo: FormUndoRedoActions,
-  val template: TemplateActions,
 )
 
 /** Actions for editing questions, sections, choices, and save-to / status rules. */
@@ -88,13 +83,10 @@ data class FormEditorSchemaActions(
   val statusRule: StatusRuleActions,
 )
 
-/** Actions for previewing the form and linking vocabulary concepts. */
-data class FormEditorToolActions(
-  val preview: PreviewActions,
-  val conceptLink: ConceptLinkActions,
-)
+/** Actions for previewing the form. */
+data class FormEditorToolActions(val preview: PreviewActions)
 
-/** Host-provided callbacks bridging the Form editor to the enclosing survey or library. */
+/** Host-provided callbacks bridging the Form editor to the enclosing survey. */
 data class FormEditorHostCallbacks(
   val onCreateDataset: (() -> Unit)? = null,
   val onDelete: (() -> Unit)? = null,
@@ -110,10 +102,6 @@ data class FormEditorHostCallbacks(
  * Visual Form editor page: a flow canvas previewing every screen of the Form, connected by arrows
  * for each potential transition implied by display logic, plus a properties panel for the selected
  * screen and an in-browser preview that runs the generated XForms through [MobileFormRunner].
- *
- * The same page edits a survey's Forms and an organization's library templates
- * ([FormEditorUiState.isTemplate]); for a template, the host passes its metadata fields as
- * [templateDetails] and no dataset callbacks.
  */
 @Composable
 fun FormEditorPage(
@@ -128,25 +116,17 @@ fun FormEditorPage(
   onCreateFormForDataset: ((String) -> Unit)? = null,
   onOpenForm: ((String) -> Unit)? = null,
   onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
-  templateDetails: (@Composable () -> Unit)? = null,
 ) {
   val uiState by viewModels.editor.uiState.collectAsState()
   val previewUiState by viewModels.preview.uiState.collectAsState()
-  val conceptLinkUiState by viewModels.conceptLinks.uiState.collectAsState()
   val previewController by viewModels.preview.previewController.collectAsState()
   FormEditorPage(
-    state =
-      FormEditorPageState(
-        editor = uiState,
-        preview = previewUiState,
-        conceptLinks = conceptLinkUiState,
-      ),
+    state = FormEditorPageState(editor = uiState, preview = previewUiState),
     shellActions =
       FormEditorShellActions(
         selection = viewModels.editor,
         settings = viewModels.editor,
         undoRedo = viewModels.editor,
-        template = viewModels.editor,
       ),
     schemaActions =
       FormEditorSchemaActions(
@@ -156,11 +136,7 @@ fun FormEditorPage(
         saveTo = viewModels.saveTo,
         statusRule = viewModels.saveTo,
       ),
-    toolActions =
-      FormEditorToolActions(
-        preview = viewModels.preview,
-        conceptLink = viewModels.conceptLinks,
-      ),
+    toolActions = FormEditorToolActions(preview = viewModels.preview),
     isDarkTheme = isDarkTheme,
     modifier = modifier,
     previewController = previewController,
@@ -175,7 +151,6 @@ fun FormEditorPage(
         onOpenForm = onOpenForm,
         onCreateChoiceDataset = onCreateChoiceDataset,
       ),
-    templateDetails = templateDetails,
   )
 }
 
@@ -190,12 +165,6 @@ fun FormEditorPage(
   /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
   previewController: FormRunnerViewModel? = null,
   hostCallbacks: FormEditorHostCallbacks = FormEditorHostCallbacks(),
-  /**
-   * Template metadata fields (description, purposes) that the host of a template's Form editor
-   * ([FormEditorUiState.isTemplate]) shows in Form properties, in place of the survey's submission
-   * settings.
-   */
-  templateDetails: (@Composable () -> Unit)? = null,
 ) {
   val uiState = state.editor
   val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
@@ -219,7 +188,6 @@ fun FormEditorPage(
       previewController = previewController,
       createDatasetAction = createDatasetAction,
       hostCallbacks = hostCallbacks,
-      templateDetails = templateDetails,
     )
   }
 }
@@ -234,7 +202,6 @@ private fun FormEditorContent(
   previewController: FormRunnerViewModel?,
   createDatasetAction: (() -> Unit)?,
   hostCallbacks: FormEditorHostCallbacks,
-  templateDetails: (@Composable () -> Unit)?,
 ) {
   val uiState = state.editor
   Column(modifier = Modifier.fillMaxSize()) {
@@ -243,20 +210,8 @@ private fun FormEditorContent(
       shellActions.selection,
       shellActions.undoRedo,
       toolActions.preview,
-      shellActions.template,
       createDatasetAction,
       hostCallbacks.onDelete.takeIf { !uiState.isReadOnly },
-    )
-    ImportMatchesCard(
-      uiState,
-      state.conceptLinks,
-      toolActions.conceptLink,
-      Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-    )
-    TemplateUpdateReviewCard(
-      uiState,
-      shellActions.template,
-      Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     // The canvas and the properties panel fill the page edge to edge: a white canvas, the
@@ -278,7 +233,6 @@ private fun FormEditorContent(
       )
       QuestionPropertiesPanel(
         uiState,
-        state.conceptLinks,
         shellActions.selection,
         shellActions.settings,
         schemaActions.question,
@@ -286,7 +240,6 @@ private fun FormEditorContent(
         schemaActions.choice,
         schemaActions.saveTo,
         schemaActions.statusRule,
-        toolActions.conceptLink,
         hostCallbacks.onSaveToModeChange ?: schemaActions.saveTo::setSaveToMode,
         hostCallbacks.onOpenDataset,
         createDatasetAction,
@@ -294,7 +247,6 @@ private fun FormEditorContent(
         hostCallbacks.onCreateFormForDataset.takeIf { !uiState.isReadOnly },
         hostCallbacks.onOpenForm,
         hostCallbacks.onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
-        templateDetails,
         Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
       )
     }
@@ -310,7 +262,6 @@ private fun FormEditorContent(
       isDarkTheme,
     )
   }
-  ConceptSearchDialog(uiState, state.conceptLinks, toolActions.conceptLink)
 }
 
 private fun Modifier.undoRedoShortcuts(

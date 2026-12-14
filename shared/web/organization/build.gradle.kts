@@ -27,8 +27,6 @@ kotlin {
     val commonMain by getting {
       dependencies {
         api(projects.shared.web.surveys)
-        // Library templates are edited in the shared Form editor.
-        implementation(projects.shared.web.formeditor)
         // The feature's Koin module (its ViewModel definitions).
         implementation(libs.koin.core.viewmodel)
         implementation(libs.kotlinx.datetime)

@@ -56,20 +56,6 @@ import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.TypedValueList
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
-import org.openforis.collectone.proto.library.Aggregation
-import org.openforis.collectone.proto.library.CodeList
-import org.openforis.collectone.proto.library.CodeListItem
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.ExportProfileDef
-import org.openforis.collectone.proto.library.FormTemplateDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LibraryStatus
-import org.openforis.collectone.proto.library.LocalizedText
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
-import org.openforis.collectone.proto.library.Pillar
-import org.openforis.collectone.proto.library.PrivacyClass
-import org.openforis.collectone.proto.library.PurposePackDef
-import org.openforis.collectone.proto.library.StarterTemplateDef
 
 /** Edge-case messages and inputs for [SerializationGoldenTest]. */
 internal object SerializationGoldenFixtures {
@@ -333,87 +319,6 @@ internal object SerializationGoldenFixtures {
   private fun closedRing() =
     listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 1.0), GeoPoint(1.0, 1.0), GeoPoint(0.0, 0.0))
 
-  val bundles: Map<String, LibraryBundle> =
-    linkedMapOf(
-      "library_empty" to LibraryBundle(),
-      "library_edge" to
-        LibraryBundle(
-          concepts =
-            listOf(
-              ConceptDef(
-                id = "c.one",
-                version = 2,
-                label = LocalizedText(linkedMapOf("en" to TRICKY_TEXT, "fr" to "")),
-                keywords = listOf(LocalizedText(), LocalizedText(mapOf("es" to "x"))),
-                data_type = DataType.TYPE_SELECT_ONE,
-                code_list =
-                  CodeList(
-                    items =
-                      listOf(
-                        CodeListItem(
-                          code = "a",
-                          external_ids = linkedMapOf("hs" to "1", "b" to ""),
-                        ),
-                        CodeListItem(),
-                      )
-                  ),
-                aggregation = Aggregation.COUNT_BY_CODE,
-                privacy_class = PrivacyClass.SENSITIVE,
-                goals = listOf("", "g"),
-                pillar = Pillar.ADAPTATION,
-                status = LibraryStatus.DEPRECATED,
-                sort_order = -1,
-              ),
-              ConceptDef(code_list = CodeList()),
-            ),
-          form_templates =
-            listOf(
-              FormTemplateDef(
-                id = "t",
-                title = LocalizedText(mapOf("en" to "T")),
-                form = formDefs.getValue("form_edge"),
-                status = LibraryStatus.STABLE,
-                version = 3,
-                sort_order = 1,
-              ),
-              FormTemplateDef(form = FormDef()),
-            ),
-          purpose_packs =
-            listOf(
-              PurposePackDef(
-                id = "p",
-                icon = "leaf",
-                form_template_ids = listOf("t", ""),
-                starter_templates =
-                  listOf(
-                    StarterTemplateDef(id = "s", program_ids = listOf("x")),
-                    StarterTemplateDef(),
-                  ),
-                sort_order = 9,
-              )
-            ),
-          export_profiles =
-            listOf(
-              ExportProfileDef(
-                id = "e",
-                format = "csv",
-                field_concepts = linkedMapOf("z" to "c.one", "a" to ""),
-                status = LibraryStatus.DRAFT,
-              )
-            ),
-        ),
-    )
-
-  val settings: Map<String, OrganizationLibrarySettings> =
-    linkedMapOf(
-      "settings_empty" to OrganizationLibrarySettings(),
-      "settings_edge" to
-        OrganizationLibrarySettings(
-          organization_id = TRICKY_TEXT,
-          hidden_global_entry_ids = listOf("", "b"),
-        ),
-    )
-
   /** A form whose schema and bindings guide how flattened record JSON is typed. */
   val schemaFormDef =
     FormDef(
@@ -561,37 +466,5 @@ internal object SerializationGoldenFixtures {
         """,
       "text_typed_value_conflict" to
         """data { fields { key: "a" value { scalar_value { int32_value: 1 string_value: "x" } } } }""",
-    )
-
-  val bundleTextInputs: Map<String, String> =
-    linkedMapOf(
-      "text_bundle" to
-        """
-        concepts {
-          id: "c" data_type: TYPE_STRING status: STABLE goals: ["a", "b"]
-          label { values { key: "en" value: "L" } }
-          code_list { items { code: "x" external_ids { key: "k" } } }
-        }
-        form_templates {
-          id: "t" version: 3 sort_order: 1
-          form { form_id: "f" model { bindings { type: type_string } } }
-        }
-        export_profiles {
-          field_concepts { key: "a" value: "b" }
-          field_concepts { key: "a" value: "c" }
-        }
-        """,
-      "text_bundle_unknown_enum" to "concepts { status: BOGUS }",
-      "text_bundle_lowercase_enum" to "concepts { status: stable }",
-    )
-
-  val settingsTextInputs: Map<String, String> =
-    linkedMapOf(
-      "text_settings" to
-        """
-        organization_id: "o"
-        hidden_global_entry_ids: "a"
-        hidden_global_entry_ids: ["b", ""]
-        """
     )
 }

@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.withForm
-import org.openforis.collectone.app.domain.model.editor.withModificationFrom
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 
@@ -41,15 +40,15 @@ internal fun SurveyDraftEditingRepository.formEditing(formKey: String): FormEdit
 
 internal fun SurveyDraftEditingRepository.activeLanguage(
   formKey: String,
-  library: FormLibraryContext,
+  languages: FormLanguageContext,
 ): String {
-  val defaultLang = library.language.ifBlank { "en" }
-  return formEditing(formKey).selectedLanguage?.takeIf { it in library.supportedLanguages }
+  val defaultLang = languages.language.ifBlank { "en" }
+  return formEditing(formKey).selectedLanguage?.takeIf { it in languages.supportedLanguages }
     ?: defaultLang
 }
 
-internal fun SurveyDraftEditingRepository.defaultLanguage(library: FormLibraryContext): String =
-  library.language.ifBlank { "en" }
+internal fun SurveyDraftEditingRepository.defaultLanguage(languages: FormLanguageContext): String =
+  languages.language.ifBlank { "en" }
 
 /**
  * Applies [transform] to Form [formKey] and atomically records the resulting mutation on that
@@ -64,7 +63,7 @@ internal fun SurveyDraftEditingRepository.mutateForm(
   editForForm(formKey, selectAfter = selectAfter) { edit ->
     val beforeForm =
       edit.draft.forms.firstOrNull { it.key == formKey }?.form ?: return@editForForm edit
-    val updatedForm = transform(beforeForm).withModificationFrom(beforeForm)
+    val updatedForm = transform(beforeForm)
     if (updatedForm == beforeForm) edit
     else edit.copy(draft = edit.draft.withForm(formKey) { updatedForm })
   }

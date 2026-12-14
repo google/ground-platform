@@ -76,7 +76,6 @@ wire {
     include("shared/protos/data/*.proto")
     include("shared/protos/feedback/*.proto")
     include("shared/protos/survey/*.proto")
-    include("shared/protos/library/*.proto")
     include("shared/protos/userdata/*.proto")
     include("shared/protos/sync/*.proto")
   }
@@ -101,8 +100,6 @@ wire {
           listOf(
               "openforis.collectone.v1.forms.FormDef",
               "openforis.collectone.v1.forms.RecordInstance",
-              "openforis.collectone.v1.library.LibraryBundle",
-              "openforis.collectone.v1.library.OrganizationLibrarySettings",
             )
             .joinToString(","),
         "package" to "org.openforis.collectone.core.proto.schema",
@@ -121,7 +118,6 @@ wire {
           listOf(
               "openforis.collectone.v1.data.EntityRecord",
               "openforis.collectone.v1.data.SubmissionRecord",
-              "openforis.collectone.v1.library.OrganizationLibraryRecord",
               "openforis.collectone.v1.survey.Organization",
               "openforis.collectone.v1.userdata.PendingMutationRecord",
               "openforis.collectone.v1.userdata.SurveyBaseRecord",

@@ -227,17 +227,6 @@ internal class Access(private val reader: CollectOneStoreReader, private val cal
           it.role == Role.SURVEY_ORGANIZER
       }
 
-  /** Whether the caller can read the library of organization [organizationId]. */
-  fun readsLibrary(organizationId: String): Boolean =
-    // Checked here because the shared library is readable by every caller.
-    caller != null &&
-      AccessControl.readsLibrary(
-        organization = reader.organization(organizationId),
-        organizationId = organizationId,
-        caller = accessCaller,
-        allUsersOrgId = ALL_USERS_ORGANIZATION_ID,
-      )
-
   /**
    * Whether the caller is allowed to create a new organization under the platform policy stored on
    * [ALL_USERS_ORGANIZATION_ID].

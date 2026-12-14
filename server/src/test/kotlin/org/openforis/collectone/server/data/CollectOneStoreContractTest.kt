@@ -23,10 +23,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LocalizedText
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.Organization
@@ -280,39 +276,6 @@ abstract class CollectOneStoreContractTest {
 
     store.read { r ->
       assertEquals(listOf(SURVEY), r.searchPublicSurveys("offee").map { it.survey_id })
-    }
-  }
-
-  @Test
-  fun searchConcepts_resolvesOverridesByConceptId() = runTest {
-    fun concept(id: String, label: String) =
-      ConceptDef(id = id, label = LocalizedText(values = mapOf("en" to label)))
-    store.write { tx ->
-      tx.putOrganization(Organization(organization_id = GLOBAL_ORG))
-      tx.putOrganization(Organization(organization_id = ORG))
-      tx.putLibrary(
-        OrganizationLibraryRecord(
-          organization_id = GLOBAL_ORG,
-          bundle =
-            LibraryBundle(concepts = listOf(concept("a", "Tree height"), concept("b", "Age"))),
-        )
-      )
-      tx.putLibrary(
-        OrganizationLibraryRecord(
-          organization_id = ORG,
-          bundle = LibraryBundle(concepts = listOf(concept("c", "Canopy"), concept("a", "Height"))),
-        )
-      )
-    }
-
-    store.read { r ->
-      val all = r.searchConcepts(listOf(GLOBAL_ORG, ORG), "")
-      assertEquals(listOf("a", "b", "c"), all.map { it.id })
-      assertEquals("Height", all.first().label?.values?.get("en"))
-      // The global label matches, but the organization's override replaces it.
-      val tree = r.searchConcepts(listOf(GLOBAL_ORG, ORG), "tree")
-      assertEquals("Height", tree.single { it.id == "a" }.label?.values?.get("en"))
-      assertEquals(listOf("a", "b"), r.searchConcepts(listOf(GLOBAL_ORG), "").map { it.id })
     }
   }
 

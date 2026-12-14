@@ -30,7 +30,6 @@ import org.openforis.collectone.web.ui.header.WebAppHeaderUiState
 import org.openforis.collectone.web.ui.header.WebSurveyToolbarUiState
 import org.openforis.collectone.web.ui.header.WebTopToolbar
 import org.openforis.collectone.web.ui.header.headerSaveStatus
-import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.sessionViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
@@ -71,14 +70,13 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
 }
 
 /**
- * Whether a write to an organization, its memberships, or its library is in flight, from the
- * session's organization ViewModels.
+ * Whether a write to an organization or its memberships is in flight, from the session's
+ * organization ViewModel.
  */
 @Composable
 internal fun isSavingOrganizations(): Boolean {
   val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
-  val libraryUiState by sessionViewModel<OrganizationLibraryViewModel>().uiState.collectAsState()
-  return organizationUiState.isSaving || libraryUiState.isSaving
+  return organizationUiState.isSaving
 }
 
 /**

@@ -11,14 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.domain.model.library
+package org.openforis.collectone.app.domain.usecase
 
-/**
- * Lifecycle of a library entry. Deprecated entries are hidden from pickers and search, while
- * existing references keep working.
- */
-enum class LibraryStatus {
-  DRAFT,
-  STABLE,
-  DEPRECATED,
-}
+/** A downloadable export. */
+data class ExportFile(val fileName: String, val mimeType: String, val content: String)

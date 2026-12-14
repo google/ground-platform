@@ -20,8 +20,6 @@ import kotlin.test.assertEquals
 import org.openforis.collectone.core.proto.FullyPopulatedProtos
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 
 /**
  * Checks the generated [CoreProtoSchema] against the `@WireField` metadata of Wire's generated
@@ -106,12 +104,6 @@ class CoreProtoSchemaTest {
         "UINT64",
       )
 
-    val ROOTS =
-      listOf(
-        FormDef::class.java,
-        RecordInstance::class.java,
-        LibraryBundle::class.java,
-        OrganizationLibrarySettings::class.java,
-      )
+    val ROOTS = listOf(FormDef::class.java, RecordInstance::class.java)
   }
 }

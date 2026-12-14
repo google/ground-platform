@@ -37,26 +37,15 @@
   <!-- %1$s is the organization name. -->
   <string name="web_organization_survey_access_hint">คุณยังคงเป็นเจ้าของ ผู้จัดการของ %1$s สามารถแก้ไขแบบสำรวจนี้ จัดการการแชร์ และส่งออกข้อมูลได้ด้วย</string>
   <string name="web_create">สร้าง</string>
-  <string name="web_next">ถัดไป</string>
   <string name="web_cancel">ยกเลิก</string>
-  <string name="web_create_survey_purposes_title">ข้อมูลนี้จะนำไปใช้เพื่ออะไร</string>
-  <string name="web_create_survey_purposes_description">เลือกวัตถุประสงค์หลักของแบบสำรวจนี้ เราจะเพิ่มแบบฟอร์มที่เกี่ยวข้องพร้อมฟิลด์มาตรฐาน เพื่อให้เปรียบเทียบและรายงานข้อมูลของคุณได้ คุณเปลี่ยนการตั้งค่านี้ภายหลังได้ใน “รายละเอียดแบบสำรวจ”</string>
-  <string name="web_programs_optional">โครงการ (ไม่บังคับ)</string>
-  <string name="web_programs_description">โครงการที่คุณรายงานผลด้วยแบบสำรวจนี้</string>
   <string name="web_back">ย้อนกลับ</string>
-  <string name="web_skip">ข้าม</string>
   <string name="web_download">ดาวน์โหลด</string>
   <string name="web_download_section_selected_layer">เฉพาะชั้นข้อมูลที่เลือก</string>
   <string name="web_download_csv">ดาวน์โหลด CSV</string>
   <string name="web_download_geojson">ดาวน์โหลด GeoJSON</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
-  <string name="web_export_profile_for_survey_purposes">สำหรับวัตถุประสงค์ของแบบสำรวจของคุณ</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->
-  <string name="web_export_profile_title">ส่งออก %1$s ใช่ไหม</string>
   <!-- %1$s is a comma-separated list of included standard fields. -->
-  <string name="web_export_profile_included">รวมอยู่: %1$s</string>
-  <string name="web_export_profile_link_missing_hint">ลิงก์คำถามที่ขาดหายไปกับฟิลด์มาตรฐานในเครื่องมือแก้ไขแบบฟอร์ม เพื่อรวมไว้ในครั้งถัดไป</string>
-  <string name="web_export_anyway">ส่งออกต่อไป</string>
   <!-- Data table column header: the record's workflow status. -->
   <string name="web_column_status">สถานะ</string>
   <!-- Data table column header: the record's label. -->
@@ -144,9 +133,6 @@
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->
   <string name="web_file_read_failed">อ่าน %1$s ไม่ได้ กรุณาลองอีกครั้ง</string>
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
-  <plurals name="web_export_profile_warnings_to_review">
-    <item quantity="other">ต้องตรวจทาน %1$d รายการก่อนส่งออก</item>
-  </plurals>
   <plurals name="web_survey_count">
     <item quantity="other">แบบสำรวจ %1$d รายการ</item>
   </plurals>

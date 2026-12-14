@@ -23,9 +23,7 @@ import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.hasPlatformAdmin
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.repository.SettingsRepository
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
@@ -35,7 +33,7 @@ import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_changed_no_organization
-import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
+import org.openforis.collectone.web.ui.formeditor.FormLanguageContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.EditorText
 
@@ -75,35 +73,14 @@ internal fun observeDefaultNames(
     ?.distinctUntilChanged()
     ?.map(loadDefaultNames) ?: flowOf(EditorDefaultNames.ENGLISH)
 
-internal fun resolveLibraryContextFor(
-  details: SurveyDetails,
-  organizations: List<Organization>,
-  email: String,
-  libraries: Map<String, OrganizationLibrary>,
-  resolveLibraryUseCase: ResolveLibraryUseCase,
-  canManageLibrary: Boolean,
-): FormLibraryContext {
-  val library = resolveLibraryUseCase.forOrganization(libraries, details.organizationId)
-  val organization = organizations.firstOrNull { it.id == details.organizationId }
-  val isPlatformAdmin = organizations.hasPlatformAdmin(email)
+internal fun resolveLanguageContextFor(details: SurveyDetails): FormLanguageContext {
   val defaultLanguage = details.defaultLanguage.ifEmpty { "en" }
   val supportedLanguages =
     (listOf(defaultLanguage) + details.supportedLanguages)
       .map { it.trim() }
       .filter { it.isNotEmpty() }
       .distinctBy { it.lowercase() }
-  return FormLibraryContext(
-    library = library,
-    organizationName = organization?.name,
-    canAddToDictionary =
-      canManageLibrary &&
-        organization != null &&
-        (isPlatformAdmin || organization.isManager(email)),
-    canSaveToGlobalLibrary = canManageLibrary && isPlatformAdmin,
-    language = defaultLanguage,
-    supportedLanguages = supportedLanguages,
-    purposeConceptIds = library.conceptIdsForPurposes(details.purposeIds),
-  )
+  return FormLanguageContext(language = defaultLanguage, supportedLanguages = supportedLanguages)
 }
 
 internal fun canManageSurveyFor(

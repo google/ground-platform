@@ -50,7 +50,6 @@ import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
 import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_freeform_example_label
@@ -84,15 +83,6 @@ internal fun MapFeaturesStepContent(
   mapPreviewHeight: Dp,
 ) {
   val primaryLayer = uiState.mapFeatures.primaryMapLayer
-  val requiresEudrGuardrail =
-    SurveyWizardRules.requiresEudrPolygonGuardrail(
-      editorUiState.details.purposeIds,
-      editorUiState.details.purposeIds
-        .firstOrNull()
-        ?.takeIf { uiState.purpose.starterTemplateId.isNotBlank() }
-        ?.let { mapOf(it to uiState.purpose.starterTemplateId) }
-        .orEmpty(),
-    )
   var importPreview by remember { mutableStateOf<MapLayerImportPreview?>(null) }
   var importError by remember { mutableStateOf<UiText?>(null) }
   var selectedPreviewRow by remember { mutableStateOf<String?>(null) }
@@ -118,10 +108,6 @@ internal fun MapFeaturesStepContent(
     sourcePreselected = sourcePreselected,
   )
 
-  if (requiresEudrGuardrail) {
-    EudrPolygonGuardrailNotice(uiState = uiState.mapFeatures, actions = actions)
-  }
-
   if (primaryLayer != null) {
     PrimaryMapLayerEditorRow(
       uiState = uiState,
@@ -129,7 +115,6 @@ internal fun MapFeaturesStepContent(
       editorUiState = editorUiState,
       editorActions = editorActions,
       primaryLayer = primaryLayer,
-      requiresEudrGuardrail = requiresEudrGuardrail,
       pickTextFile = pickTextFile,
       mapPreviewHeight = mapPreviewHeight,
       selectedPreviewRow = selectedPreviewRow,
@@ -164,7 +149,6 @@ private fun PrimaryMapLayerEditorRow(
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
   primaryLayer: org.openforis.collectone.app.domain.model.editor.EntityDataset,
-  requiresEudrGuardrail: Boolean,
   pickTextFile: TextFilePicker,
   mapPreviewHeight: Dp,
   selectedPreviewRow: String?,
@@ -221,7 +205,6 @@ private fun PrimaryMapLayerEditorRow(
       actions = actions,
       editorActions = editorActions,
       primaryLayer = primaryLayer,
-      requiresEudrGuardrail = requiresEudrGuardrail,
       showingExampleFeatures = showingExampleFeatures,
       pickTextFile = pickTextFile,
       importPreview = importState.importPreview,
@@ -238,7 +221,6 @@ private fun PrimaryLayerSettingsCard(
   actions: CreateSurveyWizardActions,
   editorActions: SurveyEditorActions,
   primaryLayer: org.openforis.collectone.app.domain.model.editor.EntityDataset,
-  requiresEudrGuardrail: Boolean,
   showingExampleFeatures: Boolean,
   pickTextFile: TextFilePicker,
   importPreview: MapLayerImportPreview?,
@@ -267,10 +249,8 @@ private fun PrimaryLayerSettingsCard(
       when (uiState.mapFeatures.mapFeatureSource) {
         WizardMapFeatureSource.FIELD_FREEFORM ->
           FreeformLayerSettings(
-            uiState = uiState.mapFeatures,
             actions = actions,
             primaryLayer = primaryLayer,
-            requiresEudrGuardrail = requiresEudrGuardrail,
             showingExampleFeatures = showingExampleFeatures,
           )
 

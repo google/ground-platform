@@ -27,11 +27,9 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorProjection
-import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
@@ -180,15 +178,9 @@ class SurveyEditorRepositoryImpl(
     val removedIds =
       (previous.forms.map { it.form.formId } + forms(surveyId).map { it.id }).toSet() -
         editorForms.keys
-    // Survey-level concept links are authoritative; the published forms also carry them as
-    // `collectone:concept` bind attributes.
     val publishedConfig =
       config.copy(
         formsById = config.formsById - removedIds + editorForms,
-        formConceptLinks = FormConceptLinkSync.toFormConceptLinks(draft.forms.map { it.form }),
-        purposeIds = draft.details.purposeIds,
-        programIds = draft.details.programIds,
-        formTemplateOrigins = TemplateOrigin.toProto(draft.forms.map { it.form }),
         collaborators = draft.sharing.collaborators,
         ownerProfile = draft.sharing.ownerProfile,
       )
@@ -292,10 +284,6 @@ class SurveyEditorRepositoryImpl(
         formDefinition = { form -> resolveFormDef.formDefinitionFor(form, config) },
         mapLayers = layers,
         entities = entities,
-        conceptLinks = config?.formConceptLinks.orEmpty(),
-        purposeIds = config?.purposeIds.orEmpty(),
-        programIds = config?.programIds.orEmpty(),
-        templateOrigins = config?.formTemplateOrigins.orEmpty(),
         collaborators = config?.collaborators.orEmpty(),
         ownerProfile = config?.ownerProfile,
       )

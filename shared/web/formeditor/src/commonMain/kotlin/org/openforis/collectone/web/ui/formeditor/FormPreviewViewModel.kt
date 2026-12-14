@@ -51,7 +51,7 @@ data class FormPreviewUiState(
 class FormPreviewViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val libraryFlow: StateFlow<FormLibraryContext>,
+  private val libraryFlow: StateFlow<FormLanguageContext>,
   private val clock: Clock = Clock.System,
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), PreviewActions {

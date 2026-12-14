@@ -17,16 +17,10 @@ import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.LibraryConcept
 
-/**
- * The part of a survey the Survey editor shows: its details, purposes, sharing, a Form, or a
- * dataset.
- */
+/** The part of a survey the Survey editor shows: its details, sharing, a Form, or a dataset. */
 sealed interface SurveyEditorSection {
   data object Details : SurveyEditorSection
-
-  data object Purposes : SurveyEditorSection
 
   data object Sharing : SurveyEditorSection
 
@@ -48,19 +42,9 @@ data class ActiveSurveyDraft(
   val survey: SurveyPreviewItem? = null,
 )
 
-/** A question of a just-imported Form that matches a dictionary concept. */
-data class ImportMatchState(
-  val questionKey: String,
-  val concept: LibraryConcept,
-  /** Whether the match is exact or near-exact (pre-checked). */
-  val isStrong: Boolean,
-  val isChecked: Boolean = isStrong,
-)
-
 /**
  * What the editor of one Form shows and remembers that other parts of the console also read and
- * change: the selection, the preview target, the Form's undo and redo history, and the concepts on
- * offer for a just-imported Form.
+ * change: the selection and the Form's undo and redo history.
  */
 data class FormEditingState(
   /** Key of the selected question, or `null` when a section or the Form's settings are open. */
@@ -69,8 +53,6 @@ data class FormEditingState(
   val selectedSectionId: String? = null,
   val selectedLanguage: String? = null,
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
-  /** Concepts suggested for the unlinked questions of the Form, after it was imported. */
-  val importMatches: List<ImportMatchState> = emptyList(),
 )
 
 /** Why the editor changed something of the draft by itself, for the organizer to read. */

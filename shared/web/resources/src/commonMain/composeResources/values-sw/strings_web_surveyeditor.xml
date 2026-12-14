@@ -133,7 +133,6 @@
 
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Maelezo ya utafiti</string>
-  <string name="surveyeditor_nav_purposes">Madhumuni</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Kushiriki</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
@@ -205,9 +204,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">Idadi ya juu ya vipengele vilivyobainishwa awali</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Idadi ya juu ya vipeo vya eneo</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Idadi ya juu ya washirika wa ACL</string>
-  <string name="surveyeditor_details_purpose_hint">Data ya utafiti huu itatumika kwa nini; utafiti unaweza kuwa na madhumuni kadhaa. Sehemu za kawaida za madhumuni yake hupendekezwa kwanza unapoandika maswali. Kubadilisha madhumuni hapa hakuongezi wala kuondoa fomu; ili kuongeza fomu za kuanzia za madhumuni, tumia Ongeza fomu &gt; Kwa madhumuni.</string>
-  <string name="surveyeditor_details_purpose_none">Hakuna malengo yanayopatikana kwa utafiti huu.</string>
-  <string name="surveyeditor_details_purpose_unavailable">Hayapatikani tena katika maktaba ya utafiti huu:</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Ondoa %1$s</string>
 
@@ -452,38 +448,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">Ongeza fomu</string>
-  <string name="surveyeditor_add_form_empty">Fomu tupu</string>
-  <string name="surveyeditor_add_form_empty_body">Anza na fomu tupu na uongeze maswali kuanzia mwanzo.</string>
-  <string name="surveyeditor_add_form_from_template">Kutoka kiolezo…</string>
-  <string name="surveyeditor_add_form_for_purpose">Kwa madhumuni…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">Ongeza fomu za kuanzia za kiolezo cha madhumuni. Madhumuni na programu zake huongezwa kwenye utafiti, hivyo utafiti mmoja unaweza kutumikia madhumuni kadhaa.</string>
-  <string name="surveyeditor_add_form_no_purposes">Hakuna madhumuni yanayopatikana kwa utafiti huu.</string>
-  <string name="surveyeditor_add_form_purpose_title">Ongeza fomu za madhumuni</string>
-  <string name="surveyeditor_add_form_purpose_note">Chagua madhumuni na kiolezo chake cha kuanzia. Fomu za kiolezo huongezwa kwenye utafiti, na madhumuni pamoja na programu zilizochaguliwa hurekodiwa nao.</string>
-  <string name="surveyeditor_add_form_purpose_add">Ongeza fomu</string>
-  <string name="surveyeditor_add_form_no_templates">Bado hakuna violezo vinavyopatikana kwa utafiti huu.</string>
-  <string name="surveyeditor_add_form_templates_body">Anza na fomu inayoweza kutumika tena, yenye sehemu sanifu, kutoka shirika lako au maktaba ya jumla.</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="one">swali %1$d</item>
-    <item quantity="other">maswali %1$d</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">Huongeza kwenye tabaka jipya la ramani</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">Huongeza kwenye jedwali jipya la data</string>
-  <string name="surveyeditor_add_form_template_title">Ongeza fomu kutoka kiolezo</string>
-  <string name="surveyeditor_add_form_template_note">Fomu inanakiliwa kwenye utafiti huu. Mabadiliko ya baadaye kwenye kiolezo hayataiathiri.</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">Shirika</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">Jumla</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="one">%1$s · %2$d limeunganishwa na sehemu sanifu</item>
-    <item quantity="other">%1$s · %2$d yameunganishwa na sehemu sanifu</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Aikoni ya pini: %1$s</string>
@@ -663,8 +633,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">Ungependa kufuta “%1$s”?</string>
   <string name="surveyeditor_delete_survey_message">Kila mtu atapoteza ufikiaji wa utafiti huu na data iliyokusanywa ndani yake. Mabadiliko ambayo hayajachapishwa yatatupwa, na utafiti hautahesabiwa tena katika kikomo cha tafiti cha mmiliki wake.</string>
-  <string name="surveyeditor_add_dataset_from_template">Kutoka kiolezo</string>
-  <string name="surveyeditor_add_layer_from_template_body">Ongeza fomu ya kiolezo. Mawasilisho yake huongeza vipengele kwenye tabaka jipya la ramani.</string>
-  <string name="surveyeditor_add_table_from_template_body">Ongeza fomu ya kiolezo. Mawasilisho yake huongeza safu kwenye jedwali jipya la data.</string>
-  <string name="surveyeditor_add_dataset_no_templates">Maktaba yako haina violezo vya aina hii.</string>
 </resources>

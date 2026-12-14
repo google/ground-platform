@@ -35,11 +35,6 @@ data class EditorForm(
   /** Sections (groups of questions) configured in this form. */
   val sections: List<EditorSection> = emptyList(),
   /**
-   * Library template this Form was first populated from, if any
-   * (`SurveyDef.form_template_origins`). Internal provenance, not shown to organizers.
-   */
-  val templateOrigin: TemplateOrigin? = null,
-  /**
    * Questions that have been flagged as deleted. They are omitted from the form's active view
    * controls so collectors no longer see them once synced, while their model schema/bindings and
    * collected dataset values remain intact.

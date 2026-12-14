@@ -21,10 +21,8 @@ import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.domain.model.editor.dataset
 import org.openforis.collectone.app.domain.model.editor.datasetCatalog
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
@@ -32,7 +30,6 @@ import org.openforis.collectone.app.domain.model.editor.form
 import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.app.domain.model.editor.withNewKey
-import org.openforis.collectone.app.domain.model.library.FormTemplate
 
 /**
  * Adding, deleting, and reordering the Forms of a survey draft, and switching what their
@@ -91,25 +88,6 @@ object SurveyDraftForms {
       )
     val linked = keyed.withDataset(datasetKey) { it.copy(linkedFormKey = formKey) }
     return linked.copy(forms = linked.forms + SurveyEditorForm(formKey, form)) to formKey
-  }
-
-  /**
-   * [draft] with a copy of each of [templates] added in order (see
-   * [SurveyFormTemplates.addTemplate]), and the key of the first Form added (`null` when
-   * [templates] is empty).
-   */
-  fun addFromTemplates(
-    draft: SurveyEditorDraft,
-    templates: List<FormTemplate>,
-  ): Pair<SurveyEditorDraft, String?> {
-    var updated = draft
-    var firstKey: String? = null
-    templates.forEach { template ->
-      val (next, key) = SurveyFormTemplates.addTemplate(updated, template)
-      updated = next
-      if (firstKey == null) firstKey = key
-    }
-    return updated to firstKey
   }
 
   /**
@@ -188,8 +166,6 @@ object SurveyDraftForms {
       switched.datasets.map { d ->
         if (d.key == target.key) SurveyEditorDerivation.withMappedProperties(d, updatedForm) else d
       }
-    return switched.copy(
-      datasets = SaveToRules.inheritConcepts(updatedForm, formKey, withProperties)
-    )
+    return switched.copy(datasets = withProperties)
   }
 }

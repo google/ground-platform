@@ -29,46 +29,13 @@ import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
-import org.openforis.collectone.app.domain.model.library.ConceptAggregation
-import org.openforis.collectone.app.domain.model.library.ConceptDataType
-import org.openforis.collectone.app.domain.model.library.ImpactPillar
-import org.openforis.collectone.app.domain.model.library.LibraryStatus
-import org.openforis.collectone.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.domain_basemap_type_normal
 import org.openforis.collectone.app.resources.domain_basemap_type_normal_description
 import org.openforis.collectone.app.resources.domain_basemap_type_satellite
 import org.openforis.collectone.app.resources.domain_basemap_type_satellite_description
-import org.openforis.collectone.app.resources.domain_concept_aggregation_count_by_code
-import org.openforis.collectone.app.resources.domain_concept_aggregation_count_by_code_description
-import org.openforis.collectone.app.resources.domain_concept_aggregation_count_distinct_features
-import org.openforis.collectone.app.resources.domain_concept_aggregation_count_distinct_features_description
-import org.openforis.collectone.app.resources.domain_concept_aggregation_mean
-import org.openforis.collectone.app.resources.domain_concept_aggregation_mean_description
-import org.openforis.collectone.app.resources.domain_concept_aggregation_none
-import org.openforis.collectone.app.resources.domain_concept_aggregation_none_description
-import org.openforis.collectone.app.resources.domain_concept_aggregation_share_by_code
-import org.openforis.collectone.app.resources.domain_concept_aggregation_share_by_code_description
-import org.openforis.collectone.app.resources.domain_concept_aggregation_sum
-import org.openforis.collectone.app.resources.domain_concept_aggregation_sum_description
-import org.openforis.collectone.app.resources.domain_concept_data_type_media
-import org.openforis.collectone.app.resources.domain_data_type_date
-import org.openforis.collectone.app.resources.domain_data_type_decimal
-import org.openforis.collectone.app.resources.domain_data_type_integer
-import org.openforis.collectone.app.resources.domain_data_type_select_multiple
-import org.openforis.collectone.app.resources.domain_data_type_select_one
-import org.openforis.collectone.app.resources.domain_data_type_text
-import org.openforis.collectone.app.resources.domain_geometry_line
-import org.openforis.collectone.app.resources.domain_geometry_point
-import org.openforis.collectone.app.resources.domain_geometry_polygon
-import org.openforis.collectone.app.resources.domain_impact_pillar_adaptation
-import org.openforis.collectone.app.resources.domain_impact_pillar_mitigation
-import org.openforis.collectone.app.resources.domain_impact_pillar_protection
 import org.openforis.collectone.app.resources.domain_invitation_status_accepted
 import org.openforis.collectone.app.resources.domain_invitation_status_pending
-import org.openforis.collectone.app.resources.domain_library_status_deprecated
-import org.openforis.collectone.app.resources.domain_library_status_draft
-import org.openforis.collectone.app.resources.domain_library_status_stable
 import org.openforis.collectone.app.resources.domain_location_lock_state_locked
 import org.openforis.collectone.app.resources.domain_location_lock_state_locked_3d
 import org.openforis.collectone.app.resources.domain_location_lock_state_panned
@@ -97,12 +64,6 @@ import org.openforis.collectone.app.resources.domain_organization_type_iplc_orga
 import org.openforis.collectone.app.resources.domain_organization_type_ngo
 import org.openforis.collectone.app.resources.domain_organization_type_other
 import org.openforis.collectone.app.resources.domain_organization_type_research
-import org.openforis.collectone.app.resources.domain_privacy_class_aggregate_public
-import org.openforis.collectone.app.resources.domain_privacy_class_aggregate_public_description
-import org.openforis.collectone.app.resources.domain_privacy_class_org_only
-import org.openforis.collectone.app.resources.domain_privacy_class_org_only_description
-import org.openforis.collectone.app.resources.domain_privacy_class_sensitive
-import org.openforis.collectone.app.resources.domain_privacy_class_sensitive_description
 import org.openforis.collectone.app.resources.domain_quota_tier_basic
 import org.openforis.collectone.app.resources.domain_quota_tier_sponsored
 import org.openforis.collectone.app.resources.domain_quota_tier_unspecified
@@ -283,84 +244,4 @@ val InvitationStatus.labelRes: StringResource
     when (this) {
       InvitationStatus.PENDING -> Res.string.domain_invitation_status_pending
       InvitationStatus.ACCEPTED -> Res.string.domain_invitation_status_accepted
-    }
-
-/** Display label of [LibraryStatus]; resolve with `stringResource`. */
-val LibraryStatus.labelRes: StringResource
-  get() =
-    when (this) {
-      LibraryStatus.DRAFT -> Res.string.domain_library_status_draft
-      LibraryStatus.STABLE -> Res.string.domain_library_status_stable
-      LibraryStatus.DEPRECATED -> Res.string.domain_library_status_deprecated
-    }
-
-/** Display label of [ConceptAggregation]; resolve with `stringResource`. */
-val ConceptAggregation.labelRes: StringResource
-  get() =
-    when (this) {
-      ConceptAggregation.COUNT_DISTINCT_FEATURES ->
-        Res.string.domain_concept_aggregation_count_distinct_features
-      ConceptAggregation.COUNT_BY_CODE -> Res.string.domain_concept_aggregation_count_by_code
-      ConceptAggregation.SUM -> Res.string.domain_concept_aggregation_sum
-      ConceptAggregation.MEAN -> Res.string.domain_concept_aggregation_mean
-      ConceptAggregation.SHARE_BY_CODE -> Res.string.domain_concept_aggregation_share_by_code
-      ConceptAggregation.NONE -> Res.string.domain_concept_aggregation_none
-    }
-
-/** Explanation of [ConceptAggregation]; resolve with `stringResource`. */
-val ConceptAggregation.descriptionRes: StringResource
-  get() =
-    when (this) {
-      ConceptAggregation.COUNT_DISTINCT_FEATURES ->
-        Res.string.domain_concept_aggregation_count_distinct_features_description
-      ConceptAggregation.COUNT_BY_CODE ->
-        Res.string.domain_concept_aggregation_count_by_code_description
-      ConceptAggregation.SUM -> Res.string.domain_concept_aggregation_sum_description
-      ConceptAggregation.MEAN -> Res.string.domain_concept_aggregation_mean_description
-      ConceptAggregation.SHARE_BY_CODE ->
-        Res.string.domain_concept_aggregation_share_by_code_description
-      ConceptAggregation.NONE -> Res.string.domain_concept_aggregation_none_description
-    }
-
-/** Display label of [PrivacyClass]; resolve with `stringResource`. */
-val PrivacyClass.labelRes: StringResource
-  get() =
-    when (this) {
-      PrivacyClass.AGGREGATE_PUBLIC -> Res.string.domain_privacy_class_aggregate_public
-      PrivacyClass.ORG_ONLY -> Res.string.domain_privacy_class_org_only
-      PrivacyClass.SENSITIVE -> Res.string.domain_privacy_class_sensitive
-    }
-
-/** Explanation of [PrivacyClass]; resolve with `stringResource`. */
-val PrivacyClass.descriptionRes: StringResource
-  get() =
-    when (this) {
-      PrivacyClass.AGGREGATE_PUBLIC -> Res.string.domain_privacy_class_aggregate_public_description
-      PrivacyClass.ORG_ONLY -> Res.string.domain_privacy_class_org_only_description
-      PrivacyClass.SENSITIVE -> Res.string.domain_privacy_class_sensitive_description
-    }
-
-/** Display label of [ImpactPillar]; resolve with `stringResource`. */
-val ImpactPillar.labelRes: StringResource
-  get() =
-    when (this) {
-      ImpactPillar.MITIGATION -> Res.string.domain_impact_pillar_mitigation
-      ImpactPillar.ADAPTATION -> Res.string.domain_impact_pillar_adaptation
-      ImpactPillar.PROTECTION -> Res.string.domain_impact_pillar_protection
-    }
-
-/** Display label of [ConceptDataType]; resolve with `stringResource`. */
-val ConceptDataType.labelRes: StringResource
-  get() =
-    when (this) {
-      ConceptDataType.TEXT -> Res.string.domain_data_type_text
-      ConceptDataType.INTEGER -> Res.string.domain_data_type_integer
-      ConceptDataType.DECIMAL -> Res.string.domain_data_type_decimal
-      ConceptDataType.DATE -> Res.string.domain_data_type_date
-      ConceptDataType.SELECT_ONE -> Res.string.domain_data_type_select_one
-      ConceptDataType.SELECT_MULTIPLE -> Res.string.domain_data_type_select_multiple
-      ConceptDataType.POINT -> Res.string.domain_geometry_point
-      ConceptDataType.LINE -> Res.string.domain_geometry_line
-      ConceptDataType.POLYGON -> Res.string.domain_geometry_polygon
-      ConceptDataType.MEDIA -> Res.string.domain_concept_data_type_media
     }

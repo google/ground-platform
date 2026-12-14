@@ -20,7 +20,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.common.Geometry
@@ -36,10 +35,6 @@ import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
@@ -378,43 +373,6 @@ class MutationDiffsTest {
   private fun OrganizationMutationDiffs.OrganizationDiff.shape() =
     OrganizationDiffShape(mutations.size, requiresUpsert)
 
-  // Libraries
-
-  @Test
-  fun library_settingsAndConcepts_roundTrip() {
-    val old =
-      OrganizationLibraryRecord(
-        organization_id = "org",
-        settings = OrganizationLibrarySettings(hidden_global_entry_ids = listOf("g1")),
-        bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c1"), ConceptDef(id = "c2"))),
-      )
-    val new =
-      old.copy(
-        settings = OrganizationLibrarySettings(),
-        bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c2"), ConceptDef(id = "c3"))),
-      )
-
-    val mutations = OrganizationMutationDiffs.library(old, new)
-
-    assertEquals(3, mutations.size)
-    assertEquals(
-      OrganizationLibraryRecord(settings = OrganizationLibrarySettings()),
-      mutations.first().delete,
-    )
-    val applied =
-      mutations.fold(old) { record, m -> LibraryMutations.apply(record, m.delete, m.upsert) }
-    assertEquals(new.bundle, applied.bundle)
-    // Clearing the settings keeps the library's organization ID on them.
-    assertEquals(emptyList(), applied.settings?.hidden_global_entry_ids)
-  }
-
-  @Test
-  fun library_unchanged_hasNoMutations() {
-    val record = OrganizationLibraryRecord(organization_id = "org")
-
-    assertEquals(emptyList(), OrganizationMutationDiffs.library(record, record.copy()))
-  }
-
   // Surveys
 
   private val survey =
@@ -423,7 +381,6 @@ class MutationDiffsTest {
       title = "Baseline",
       state = SurveyState.PUBLISHED,
       closed_at = ofEpochSecond(100L, 0L),
-      purpose_ids = listOf("p1"),
       forms = listOf(FormDef(form_id = "f1"), FormDef(form_id = "f2")),
       map_config =
         MapConfig(
@@ -443,7 +400,6 @@ class MutationDiffsTest {
         title = "Baseline 2026",
         state = SurveyState.SURVEY_STATE_UNSPECIFIED,
         closed_at = null,
-        purpose_ids = emptyList(),
         forms = listOf(FormDef(form_id = "f2"), FormDef(form_id = "f3")),
       )
 

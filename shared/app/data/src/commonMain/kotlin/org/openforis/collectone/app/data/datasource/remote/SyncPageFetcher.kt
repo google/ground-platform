@@ -22,8 +22,6 @@ import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ListLibrariesRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.ListOrganizationsRequest
@@ -87,13 +85,6 @@ internal class SyncPageFetcher(private val grpcClient: CollectOneGrpcClient) {
     grpcClient
       .listOrganizations(ListOrganizationsRequest(sync_token = syncToken, page_token = pageToken))
       .let { ListPage<Organization>(it.organizations, it.next_page_token, it.next_sync_token) }
-
-  suspend fun librariesPage(syncToken: String, pageToken: String) =
-    grpcClient
-      .listLibraries(ListLibrariesRequest(sync_token = syncToken, page_token = pageToken))
-      .let {
-        ListPage<OrganizationLibraryRecord>(it.libraries, it.next_page_token, it.next_sync_token)
-      }
 
   suspend fun overviewsPage(syncToken: String, pageToken: String) =
     grpcClient

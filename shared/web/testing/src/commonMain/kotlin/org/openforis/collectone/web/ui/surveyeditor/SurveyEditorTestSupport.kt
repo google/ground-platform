@@ -32,7 +32,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
@@ -132,10 +131,7 @@ fun surveyEditorViewModel(
 }
 
 /** A Survey editor over the seeded store's active survey, through the real repositories. */
-fun seededSurveyEditorViewModel(
-  store: LocalStore,
-  libraryRepository: LibraryRepository? = null,
-): SurveyEditorViewModels {
+fun seededSurveyEditorViewModel(store: LocalStore): SurveyEditorViewModels {
   val surveyRepository = SurveyRepositoryImpl(store)
   val editorRepository = SurveyEditorRepositoryImpl(store)
   val draftEditing =
@@ -148,7 +144,6 @@ fun seededSurveyEditorViewModel(
     surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
-    libraryRepository = libraryRepository,
     draftEditing = draftEditing,
   )
 }
@@ -160,13 +155,13 @@ fun formEditorViewModel(
   form: EditorForm =
     EditorFormTemplates.blank(formId = FormIds.newFormId(), title = "Untitled form"),
   datasets: List<EditorDataset> = emptyList(),
-  library: org.openforis.collectone.web.ui.formeditor.FormLibraryContext =
-    org.openforis.collectone.web.ui.formeditor.FormLibraryContext(),
+  languages: org.openforis.collectone.web.ui.formeditor.FormLanguageContext =
+    org.openforis.collectone.web.ui.formeditor.FormLanguageContext(),
 ): FormEditorViewModels =
   FormEditorViewModels.standalone(
     initialForm = form,
     datasets = datasets,
-    library = library,
+    languages = languages,
   )
 
 /** The current UI state, for assertions. */

@@ -18,15 +18,13 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
 
 /**
  * Seeds and synchronizes the working survey draft in [wizardSession.draftEditing] from the wizard's
- * current choices (copying an existing survey, importing XForms/CEP, applying Purpose Pack
- * templates, and adopting the primary Form for plot review).
+ * current choices (copying an existing survey and configuring the primary map layer and form).
  */
 internal class WizardDraftSeeder(
   private val wizardSession: WizardSessionRepository,
@@ -66,8 +64,7 @@ internal class WizardDraftSeeder(
                 it.start.copy(
                   appliedStartMethod = WizardStartMethod.COPY_EXISTING,
                   appliedCopySourceId = sourceId,
-                ),
-              purpose = it.purpose.copy(seededPurposeIds = sourceDraft.details.purposeIds.toSet()),
+                )
             )
           }
         }
@@ -77,48 +74,15 @@ internal class WizardDraftSeeder(
 
   fun ensurePrimaryLayerAndForm() {
     val s = session.value
-    val library = uiState.value.purpose.library
-    val currentPurposeIds = wizardSession.draft.details.purposeIds
-    val hasPurposeSelectionChanged =
-      currentPurposeIds.toSet() != s.purpose.seededPurposeIds ||
-        s.purpose.starterTemplateId != s.purpose.seededStarterTemplateId
-    var seededFormKeys = s.purpose.seededFormKeys
-
     wizardSession.replaceWorkingDraft({ current ->
-      val syncResult =
-        configureWizardSurveyDraft.synchronizePrimaryLayerAndForms(
-          current = current,
-          library = library,
-          startMethod = s.start.startMethod,
-          mapFeatureSource = s.mapFeatures.mapFeatureSource,
-          isGeometryTypeOverridden = s.mapFeatures.isGeometryTypeOverridden,
-          isEudrPlotsUnderFourHaConfirmed = s.mapFeatures.isEudrPlotsUnderFourHaConfirmed,
-          hasPurposeSelectionChanged = hasPurposeSelectionChanged,
-          previousSeededFormKeys = s.purpose.seededFormKeys,
-          starterTemplateIds = starterTemplateIds(currentPurposeIds, s.purpose.starterTemplateId),
-        )
-      seededFormKeys = syncResult.seededFormKeys
-      syncResult.draft
+      configureWizardSurveyDraft.synchronizePrimaryLayerAndForms(
+        current = current,
+        startMethod = s.start.startMethod,
+        mapFeatureSource = s.mapFeatures.mapFeatureSource,
+        isGeometryTypeOverridden = s.mapFeatures.isGeometryTypeOverridden,
+      )
     })
-
-    if (hasPurposeSelectionChanged) {
-      wizardSession.update {
-        it.copy(
-          purpose =
-            it.purpose.copy(
-              seededPurposeIds = currentPurposeIds.toSet(),
-              seededStarterTemplateId = s.purpose.starterTemplateId,
-              seededFormKeys = seededFormKeys,
-            )
-        )
-      }
-    }
   }
-
-  fun starterTemplateIds(
-    purposeIds: List<String>,
-    starterTemplateId: String,
-  ): Map<String, String> = SurveyWizardRules.starterTemplateIds(purposeIds, starterTemplateId)
 
   fun updatePrimaryLayerGeometryType(kind: GeometryType) {
     wizardSession.update {

@@ -20,18 +20,15 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
-import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
@@ -53,7 +50,6 @@ data class SurveyEditorViewModels(
   SurveyDetailsActions by details,
   SharingActions by sharing,
   FormCatalogActions by forms,
-  PurposeActions by details,
   FormDatasetLinkActions by forms,
   DatasetActions by datasets {
   val uiState: StateFlow<SurveyEditorUiState>
@@ -95,9 +91,6 @@ data class SurveyEditorViewModels(
       authRepository: AuthRepository,
       inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-      libraryRepository: LibraryRepository? = null,
-      manageLibraryUseCase: ManageLibraryUseCase? = libraryRepository?.let(::ManageLibraryUseCase),
-      resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
       surveyLifecycle: SurveyLifecycleUseCase? = null,
       entityTableRepository: EntityTableRepository? = null,
       settingsRepository: SettingsRepository? = null,
@@ -115,9 +108,6 @@ data class SurveyEditorViewModels(
             authRepository = authRepository,
             draftEditing = draftEditing,
             dispatcher = dispatcher,
-            libraryRepository = libraryRepository,
-            manageLibraryUseCase = manageLibraryUseCase,
-            resolveLibraryUseCase = resolveLibraryUseCase,
             surveyLifecycle = surveyLifecycle,
             entityTableRepository = entityTableRepository,
             settingsRepository = settingsRepository,
@@ -129,7 +119,6 @@ data class SurveyEditorViewModels(
             draftEditing = draftEditing,
             organizationRepository = organizationRepository,
             authRepository = authRepository,
-            libraryRepository = libraryRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
             coroutineScope = coroutineScope,
@@ -154,9 +143,6 @@ data class SurveyEditorViewModels(
         forms =
           SurveyFormsViewModel(
             draftEditing = draftEditing,
-            organizationRepository = organizationRepository,
-            authRepository = authRepository,
-            libraryRepository = libraryRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
             coroutineScope = coroutineScope,

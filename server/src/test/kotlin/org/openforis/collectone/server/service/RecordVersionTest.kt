@@ -25,11 +25,6 @@ import org.openforis.collectone.proto.data.GetSubmissionRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.GetLibraryRequest
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
@@ -199,34 +194,6 @@ open class RecordVersionTest {
         )
         .organization!!
     assertEquals(1L, created.version)
-  }
-
-  @Test
-  fun libraryWrites_bumpTheVersionByOnePerRequest() = devTest {
-    suspend fun library() = backend.GetLibrary(GetLibraryRequest(organization_id = ORG)).library!!
-    val start = library().version
-    backend.MutateLibrary(
-      MutateLibraryRequest(
-        organization_id = ORG,
-        mutations =
-          listOf(
-            LibraryMutation(
-              upsert =
-                OrganizationLibraryRecord(
-                  settings = OrganizationLibrarySettings(organization_id = ORG)
-                )
-            )
-          ),
-      )
-    )
-    assertEquals(start + 1, library().version, "patch")
-    backend.MutateLibrary(
-      MutateLibraryRequest(
-        organization_id = ORG,
-        mutations = listOf(LibraryMutation(upsert = library().copy(version = 50L))),
-      )
-    )
-    assertEquals(start + 2, library().version, "upsert")
   }
 
   @Test

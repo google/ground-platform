@@ -33,10 +33,8 @@ import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -65,7 +63,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
   private val sharingUpdated = mutableMapOf<String, SharingSettings>()
   private val dataBefore = LinkedHashMap<String, DataSnapshot>()
   private val organizationsBefore = LinkedHashMap<String, OrganizationProto?>()
-  private val librariesBefore = LinkedHashMap<String, OrganizationLibraryRecord?>()
 
   // Surveys ---------------------------------------------------------------------------------------
 
@@ -138,17 +135,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
     raw.deleteOrganization(organizationId)
   }
 
-  override fun putLibrary(library: OrganizationLibrary) {
-    touchLibrary(library.organizationId)
-    raw.putLibrary(library)
-  }
-
-  // `MutateLibrary` can't delete a library, so deleting one locally records no mutation.
-  override fun deleteLibrary(organizationId: String) {
-    touchLibrary(organizationId)
-    raw.deleteLibrary(organizationId)
-  }
-
   // Map features and submissions ------------------------------------------------------------------
 
   override fun upsertEntities(surveyId: String, entities: List<GeospatialEntityItem>) {
@@ -199,13 +185,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
     if (organizationId !in organizationsBefore) {
       organizationsBefore[organizationId] =
         raw.organization(organizationId)?.let { ProtoOrganizationMapper.organizationToProto(it) }
-    }
-  }
-
-  private fun touchLibrary(organizationId: String) {
-    if (organizationId !in librariesBefore) {
-      librariesBefore[organizationId] =
-        raw.library(organizationId)?.let { ProtoOrganizationMapper.libraryToProto(it) }
     }
   }
 
@@ -280,7 +259,6 @@ internal class RecordingTransaction(internal val raw: LocalStoreTransaction) :
 
   fun recordChanges(recorder: OutboxRecorder) {
     for ((id, before) in organizationsBefore) recordOrganization(recorder, id, before)
-    for ((id, before) in librariesBefore) recordLibrary(recorder, id, before)
     for ((id, before) in surveysBefore) recordSurvey(recorder, id, before)
     for ((id, before) in dataBefore) recordData(recorder, id, before)
   }

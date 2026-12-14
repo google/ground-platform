@@ -130,7 +130,6 @@
 
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Chi tiết khảo sát</string>
-  <string name="surveyeditor_nav_purposes">Mục đích</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Chia sẻ</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
@@ -199,9 +198,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">Số đối tượng định sẵn tối đa</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Số đỉnh khu vực tối đa</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Số cộng tác viên ACL tối đa</string>
-  <string name="surveyeditor_details_purpose_hint">Dữ liệu của khảo sát này sẽ được dùng để làm gì; một khảo sát có thể có nhiều mục đích. Các trường chuẩn của những mục đích này được gợi ý trước khi bạn viết câu hỏi. Thay đổi mục đích ở đây không thêm hay xóa biểu mẫu; để thêm biểu mẫu khởi đầu của một mục đích, hãy dùng Thêm biểu mẫu &gt; Cho một mục đích.</string>
-  <string name="surveyeditor_details_purpose_none">Không có mục đích nào cho khảo sát này.</string>
-  <string name="surveyeditor_details_purpose_unavailable">Không còn có trong thư viện của khảo sát này:</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Gỡ bỏ %1$s</string>
 
@@ -436,36 +432,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">Thêm biểu mẫu</string>
-  <string name="surveyeditor_add_form_empty">Biểu mẫu trống</string>
-  <string name="surveyeditor_add_form_empty_body">Bắt đầu với một biểu mẫu trống và thêm câu hỏi từ đầu.</string>
-  <string name="surveyeditor_add_form_from_template">Từ mẫu…</string>
-  <string name="surveyeditor_add_form_for_purpose">Cho một mục đích…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">Thêm các biểu mẫu khởi đầu từ mẫu của một mục đích. Mục đích và các chương trình của nó được thêm vào khảo sát, nhờ đó một khảo sát có thể phục vụ nhiều mục đích.</string>
-  <string name="surveyeditor_add_form_no_purposes">Không có mục đích nào cho khảo sát này.</string>
-  <string name="surveyeditor_add_form_purpose_title">Thêm biểu mẫu cho một mục đích</string>
-  <string name="surveyeditor_add_form_purpose_note">Chọn một mục đích và mẫu khởi đầu của nó. Các biểu mẫu của mẫu được thêm vào khảo sát, và mục đích cùng các chương trình đã chọn được ghi lại.</string>
-  <string name="surveyeditor_add_form_purpose_add">Thêm biểu mẫu</string>
-  <string name="surveyeditor_add_form_no_templates">Chưa có mẫu nào cho khảo sát này.</string>
-  <string name="surveyeditor_add_form_templates_body">Bắt đầu từ một biểu mẫu có thể tái sử dụng, có các trường chuẩn, từ tổ chức của bạn hoặc thư viện chung.</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="other">%1$d câu hỏi</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">Thêm vào một lớp bản đồ mới</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">Thêm vào một bảng dữ liệu mới</string>
-  <string name="surveyeditor_add_form_template_title">Thêm biểu mẫu từ mẫu</string>
-  <string name="surveyeditor_add_form_template_note">Biểu mẫu được sao chép vào khảo sát này. Những thay đổi sau này đối với mẫu sẽ không ảnh hưởng đến biểu mẫu.</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">Tổ chức</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">Chung</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="other">%1$s · %2$d câu được liên kết với trường chuẩn</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Biểu tượng ghim: %1$s</string>
@@ -638,8 +610,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">Xóa “%1$s”?</string>
   <string name="surveyeditor_delete_survey_message">Mọi người sẽ mất quyền truy cập vào khảo sát này và dữ liệu đã thu thập. Các thay đổi chưa xuất bản sẽ bị hủy, và khảo sát không còn được tính vào giới hạn khảo sát của chủ sở hữu.</string>
-  <string name="surveyeditor_add_dataset_from_template">Từ mẫu</string>
-  <string name="surveyeditor_add_layer_from_template_body">Thêm biểu mẫu của một mẫu. Các bài gửi sẽ thêm đối tượng vào một lớp bản đồ mới.</string>
-  <string name="surveyeditor_add_table_from_template_body">Thêm biểu mẫu của một mẫu. Các bài gửi sẽ thêm hàng vào một bảng dữ liệu mới.</string>
-  <string name="surveyeditor_add_dataset_no_templates">Thư viện của bạn không có mẫu nào thuộc loại này.</string>
 </resources>

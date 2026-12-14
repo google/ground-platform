@@ -15,27 +15,21 @@ package org.openforis.collectone.web.ui.formeditor
 
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
-import org.openforis.collectone.app.domain.model.editor.ConceptLinkValidator
-import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.FlowEdge
-import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.app.domain.model.editor.FormIds
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.domain.model.editor.estimatedMinutes
 import org.openforis.collectone.app.domain.model.editor.longestPathQuestionCount
-import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.SaveToValidator
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 
 /**
@@ -77,22 +71,14 @@ data class FormEditorUiState(
   /** Rewound survey mutations in this Form editor that can be replayed, oldest first. */
   val redoStack: List<SurveyEditorMutation> = emptyList(),
 
-  // --- Dictionary (concept links) ---
-  /** The survey's resolved library and who may add to it. */
-  val library: FormLibraryContext = FormLibraryContext(),
+  /** Language settings of the enclosing survey. */
+  val languages: FormLanguageContext = FormLanguageContext(),
   /** True when the enclosing survey is closed or archived and cannot be edited. */
   val isReadOnly: Boolean = false,
-  /**
-   * Whether the Form is a library template's (edited from an organization's **Templates** tab)
-   * rather than a survey's. A template is portable: it has no Map layers or Data tables to save to
-   * or load choices from (a survey adding it gets its own dataset), so the survey-specific
-   * submission settings, dataset choice lists, and template actions are hidden.
-   */
-  val isTemplate: Boolean = false,
 ) {
   /** Primary (default) language of the survey, e.g. `"en"`. */
   val defaultLanguage: String
-    get() = library.language.ifBlank { "en" }
+    get() = languages.language.ifBlank { "en" }
 
   /**
    * Languages selected for the survey, starting with [defaultLanguage], plus any additional
@@ -100,7 +86,7 @@ data class FormEditorUiState(
    */
   val supportedLanguages: List<String>
     get() =
-      (listOf(defaultLanguage) + library.supportedLanguages + form.translationLanguages)
+      (listOf(defaultLanguage) + languages.supportedLanguages + form.translationLanguages)
         .map { it.trim() }
         .filter { it.isNotEmpty() && !it.equals("default", ignoreCase = true) }
         .distinctBy { it.lowercase() }
@@ -194,32 +180,9 @@ data class FormEditorUiState(
       ?.takeIf { it.isNotBlank() }
       ?.let { id -> datasets.firstOrNull { it.id == id } }
 
-  /** Validation issues; a template has no save-to settings, so only the Form's own are checked. */
+  /** Validation issues. */
   val issues: List<EditorIssue>
-    get() =
-      FormEditorValidator.validate(form, datasets) +
-        if (isTemplate) emptyList() else SaveToValidator.validate(form, datasets)
-
-  /** Concept link warnings, which never block publishing. */
-  val warnings: List<EditorIssue>
-    get() = ConceptLinkValidator.validate(form) { library.concept(it) }
-
-  fun warningsFor(key: String): List<EditorIssue> = warnings.filter { it.questionKey == key }
-
-  /** The concept [question] is linked to, if it's in the survey's library. */
-  fun conceptOf(question: EditorQuestion): LibraryConcept? =
-    library.concept(question.conceptLink?.conceptId)
-
-  /**
-   * Why deleting linked [question] matters, for the soft confirmation, or `null` when it isn't
-   * linked.
-   */
-  fun deleteWarningFor(question: EditorQuestion): LinkedQuestionDeleteWarning? {
-    val link = question.conceptLink ?: return null
-    val concept = library.concept(link.conceptId)
-    val name = concept?.label?.get(library.language) ?: link.conceptId
-    return LinkedQuestionDeleteWarning.LinkedToStandardField(name)
-  }
+    get() = FormEditorValidator.validate(form, datasets) + SaveToValidator.validate(form, datasets)
 
   /** Issues that aren't about a single question or section, shown in Form properties. */
   val formIssues: List<EditorIssue>
@@ -275,27 +238,6 @@ data class FormEditorUiState(
   val disabledQuestionTypes: Set<EditorQuestionType>
     get() = emptySet()
 
-  /**
-   * Pending regulatory or library template update diff for [form], or `null` if [form] is in sync
-   * with all templates in [library] (or is itself a template being edited).
-   */
-  val templateUpdateDiff: SurveyFormTemplates.TemplateUpdateDiff?
-    get() =
-      if (isTemplate) {
-        null
-      } else {
-        library.library.formTemplates.firstNotNullOfOrNull { template ->
-          SurveyFormTemplates.computeUpdateDiff(form, template, defaultLanguage)
-        }
-      }
-
-  /**
-   * The kind of dataset (and, for a Map layer, its geometry) that a survey adding this template
-   * gets for its submissions: a Map layer when the Form captures a geometry, else a Data table.
-   */
-  val templateDataset: Pair<DatasetKind, GeometryType>
-    get() = FormDatasetLinks.datasetKindFor(form) to FormDatasetLinks.geometryTypeFor(form)
-
   companion object {
     /** A repeat instance index in a canonical path, e.g. the `[2]` of `/data/trees[2]/height`. */
     private val REPEAT_INDEX = Regex("""\[\d+]""")
@@ -312,12 +254,4 @@ data class FormEditorUiState(
     /** Longest-path question count above which the fatigue warning triggers (> 10 questions). */
     const val FATIGUE_WARNING_QUESTION_THRESHOLD = 10
   }
-}
-
-/**
- * Why deleting a linked question matters ([FormEditorUiState.deleteWarningFor]); the UI words it.
- */
-sealed interface LinkedQuestionDeleteWarning {
-  /** The question is linked to the standard field named [name]. */
-  data class LinkedToStandardField(val name: String) : LinkedQuestionDeleteWarning
 }

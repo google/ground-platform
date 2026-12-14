@@ -27,29 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Lỗi</string>
-  <string name="wizard_validation_purpose_required">Chọn một mục đích (hoặc chọn "Khác" và mô tả mục tiêu của bạn) để tiếp tục.</string>
-  <string name="wizard_validation_other_purpose_required">Vui lòng mô tả mục đích của khảo sát này để tiếp tục.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">Tổ chức</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">Mô tả mục đích của khảo sát này *</string>
-  <string name="wizard_purpose_other_placeholder">VD: Giám sát phục hồi lưu vực do cộng đồng thực hiện</string>
-  <string name="wizard_purpose_other_supporting">Giúp điều chỉnh biểu mẫu, khái niệm thư viện và báo cáo tác động phù hợp với mục tiêu của bạn.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">Đã chọn</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">Khác</string>
-  <string name="wizard_purpose_other_description">Mục tiêu nghiên cứu, giám sát hoặc cộng đồng tùy chỉnh không thuộc các gói tiêu chuẩn.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">Tùy chỉnh</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="other">%1$d biểu mẫu</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="other">%1$d trường chuẩn</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">Hủy tạo khảo sát</string>
@@ -73,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Tổng quan</string>
-  <string name="wizard_step_purpose">Mục đích</string>
   <string name="wizard_step_survey_area">Khu vực khảo sát</string>
   <string name="wizard_step_map_features">Đối tượng bản đồ</string>
   <string name="wizard_step_forms">Biểu mẫu</string>
@@ -108,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">Chọn các kết quả hoặc tiêu chuẩn báo cáo mà khảo sát này hỗ trợ để cấu hình sẵn lớp bản đồ và biểu mẫu ban đầu.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">Dữ liệu này sẽ được dùng để làm gì? *</string>
-  <string name="wizard_purpose_question_supporting">Chọn mục đích chính để Collect One có thể điều chỉnh các mặc định lớp bản đồ, biểu mẫu ban đầu, khái niệm thư viện tiêu chuẩn, biện pháp bảo vệ quản trị dữ liệu (như EUDR hoặc chủ quyền CARE) và hồ sơ xuất dữ liệu bằng một cú nhấp cho khảo sát của bạn. Chọn "Khác" nếu mục tiêu của bạn không có trong danh sách.</string>
-  <string name="wizard_purpose_programs_title">Chương trình &amp; khung báo cáo</string>
-  <string name="wizard_purpose_programs_supporting">Các chương trình mà dữ liệu của khảo sát này đóng góp. Chọn một mẫu sẽ chọn sẵn các chương trình; chúng dùng để theo dõi và báo cáo tác động, không thay đổi biểu mẫu.</string>
-  <string name="wizard_purpose_loading">Đang tải mục đích…</string>
-  <string name="wizard_starter_template_title">Mẫu khởi đầu</string>
-  <string name="wizard_starter_template_supporting">Chọn cách khảo sát này đáp ứng mục đích. Mẫu sẽ thiết lập biểu mẫu khởi đầu, quy tắc kiểm tra và hồ sơ xuất dữ liệu, đồng thời chọn sẵn các chương trình mà khảo sát báo cáo.</string>
-  <string name="wizard_starter_template_programs">Báo cáo cho: %1$s</string>
-  <string name="wizard_starter_template_replace_title">Thay thế biểu mẫu của bạn?</string>
-  <string name="wizard_starter_template_replace_body">Bạn đã chỉnh sửa các biểu mẫu được tạo từ mẫu của khảo sát này. Khi chuyển sang %1$s, bạn có thể thay chúng bằng biểu mẫu khởi đầu của mẫu đó, hoặc giữ nguyên biểu mẫu của mình.</string>
-  <string name="wizard_starter_template_replace_forms">Thay thế biểu mẫu</string>
-  <string name="wizard_starter_template_keep_forms">Giữ biểu mẫu của tôi</string>
-  <string name="wizard_starter_template_cancel">Hủy</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Xác định ranh giới địa lý để định khung bản đồ khảo sát và chuẩn bị trước hình ảnh bản đồ nền ngoại tuyến cho người thu thập dữ liệu tại thực địa.</string>
@@ -140,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s Được chọn sẵn theo mục đích và chế độ thu thập bạn đã chọn.</string>
   <string name="wizard_change">Thay đổi</string>
-  <string name="wizard_eudr_guardrail_title">Biện pháp bảo vệ định vị địa lý theo Điều 9 EUDR</string>
-  <string name="wizard_eudr_guardrail_body">Quy định của EU về chống mất rừng (EUDR) yêu cầu ranh giới đa giác cho tất cả các lô sản xuất lớn hơn 4 hecta. Hình học đa giác được chọn theo mặc định.</string>
-  <string name="wizard_eudr_plots_under_four_ha">Tất cả các lô sản xuất trong khảo sát này đều ≤ 4 ha (cho phép vị trí một điểm)</string>
   <string name="wizard_primary_layer_settings">Cài đặt lớp bản đồ chính</string>
   <string name="wizard_map_layer_name">Tên lớp bản đồ</string>
   <string name="wizard_geometry_type">Loại hình học</string>

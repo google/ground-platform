@@ -120,15 +120,9 @@ class SurveyEditorClickTest {
   }
 
   @Test
-  fun addFormButtonOpensDialogAndEmptyFormCreatesForm() = withNavigation { state ->
+  fun addFormButtonCreatesBlankForm() = withNavigation { state ->
     val initialCount = state.ui.forms.size
     onNodeWithContentDescription("Add form").performClick()
-    waitForIdle()
-
-    onNodeWithText("Empty form").assertIsDisplayed()
-    onNodeWithText("From template…").assertIsDisplayed()
-
-    onNodeWithText("Empty form").performClick()
     waitForIdle()
 
     assertEquals(initialCount + 1, state.ui.forms.size)
@@ -293,29 +287,5 @@ class SurveyEditorClickTest {
       onNodeWithText("Close").performClick()
       waitForIdle()
       assertTrue(dismissed)
-    }
-
-  @Test
-  fun purposes_haveADedicatedTabOutsideSurveyDetails() =
-    runDesktopComposeUiTest(width = 1600, height = 1000) {
-      val state = seededSurveyEditorViewModel(seededStore())
-      setContent {
-        MaterialTheme {
-          SurveyEditorPage(
-            viewModels = state,
-            isDarkTheme = false,
-            header = { _, _, _ -> },
-          )
-        }
-      }
-      waitForIdle()
-
-      // Survey details is selected by default and no longer embeds Purposes.
-      assertEquals(SurveyEditorSection.Details, state.ui.session.section)
-      onAllNodesWithText("Reporting programs & frameworks").assertCountEquals(0)
-
-      onNodeWithText("Purposes").performClick()
-      waitForIdle()
-      assertEquals(SurveyEditorSection.Purposes, state.ui.session.section)
     }
 }

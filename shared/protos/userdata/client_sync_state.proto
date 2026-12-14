@@ -22,7 +22,6 @@ import "google/protobuf/timestamp.proto";
 import "shared/protos/data/data_mutation.proto";
 import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/submission_record.proto";
-import "shared/protos/library/library_service.proto";
 import "shared/protos/survey/acl.proto";
 import "shared/protos/survey/organization.proto";
 import "shared/protos/survey/organization_service.proto";
@@ -43,7 +42,10 @@ message ClientSyncState {
   repeated openforis.collectone.v1.data.EntityRecord entity_bases = 3;
   repeated openforis.collectone.v1.data.SubmissionRecord submission_bases = 4;
   repeated openforis.collectone.v1.survey.Organization organization_bases = 5;
-  repeated openforis.collectone.v1.library.OrganizationLibraryRecord library_bases = 6;
+
+  // Library bases (held out of the MVP).
+  reserved 6;
+  reserved "library_bases";
 
   // Stable identifier of this install (`*Mutation.client_id`).
   string client_id = 7;
@@ -79,9 +81,6 @@ message SyncTokensRecord {
   // `ListOrganizations`.
   string organizations = 1;
 
-  // `ListLibraries` (all organizations).
-  string libraries = 2;
-
   // `ListSurveyOverviews` (all organizations).
   string surveys = 3;
 
@@ -91,9 +90,9 @@ message SyncTokensRecord {
   // `ListSubmissions`, keyed by `survey_id`.
   map<string, string> submissions_by_survey = 5;
 
-  // Impact events sync token (held out of the MVP).
-  reserved 6;
-  reserved "impact_events";
+  // Libraries and impact events sync tokens (held out of the MVP).
+  reserved 2, 6;
+  reserved "libraries", "impact_events";
 }
 
 // One outbox entry: a mutation waiting to be sent or confirmed.
@@ -136,13 +135,11 @@ message PendingMutationRecord {
     openforis.collectone.v1.data.DataMutation data_mutation = 5;
     // `MutateOrganization` for `scope_id` (an organization ID).
     openforis.collectone.v1.survey.OrganizationMutation organization_mutation = 6;
-    // `MutateLibrary` for `scope_id` (an organization ID).
-    openforis.collectone.v1.library.LibraryMutation library_mutation = 7;
   }
 
-  // In-app feedback (`feedback_mutation`), held out of the MVP.
-  reserved 17;
-  reserved "feedback_mutation";
+  // Library mutations and in-app feedback (held out of the MVP).
+  reserved 7, 17;
+  reserved "library_mutation", "feedback_mutation";
 
   // Survey or organization ID the target RPC is scoped to.
   string scope_id = 8;

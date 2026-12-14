@@ -59,7 +59,6 @@ import org.openforis.collectone.app.data.repository.InMemoryNoticeRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.InitialSyncRepositoryImpl
 import org.openforis.collectone.app.data.repository.InviteRepositoryImpl
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
@@ -91,7 +90,6 @@ import org.openforis.collectone.app.domain.repository.DeviceStorageRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.NoticeRepository
@@ -291,7 +289,6 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
   single<MutationRepository> { MutationRepositoryImpl(get(), trackOutbox = config.runsSyncEngine) }
   single<SettingsRepository> { SettingsRepositoryImpl(get()) }
   single<OrganizationRepository> { OrganizationRepositoryImpl(get(EditStore)) }
-  single<LibraryRepository> { LibraryRepositoryImpl(get(EditStore)) }
   single<AuthRepository> {
     val grpcClient = getOrNull<CollectOneGrpcClient>()
     AuthRepositoryImpl(

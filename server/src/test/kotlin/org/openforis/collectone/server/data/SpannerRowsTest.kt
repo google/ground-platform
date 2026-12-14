@@ -25,10 +25,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LocalizedText
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationMember
@@ -172,31 +168,6 @@ class SpannerRowsTest {
     assertTrue(row.column("AclCommitTs").isNull)
     assertTrue(row.column("PurgedAt").isCommitTimestamp)
     assertNull(row.record("SavedDef", SurveyDef.ADAPTER).commit_timestamp)
-  }
-
-  @Test
-  fun conceptRows_keepTheBundleOrder_andIndexIdsAndLabels() {
-    val library =
-      OrganizationLibraryRecord(
-        organization_id = ORGANIZATION,
-        bundle =
-          LibraryBundle(
-            concepts =
-              listOf(
-                ConceptDef(id = "tree_height"),
-                ConceptDef(
-                  id = "species",
-                  label = LocalizedText(values = mapOf("en" to "Species", "fr" to "Espèce")),
-                ),
-              )
-          ),
-      )
-
-    val rows = conceptRows(library)
-
-    assertEquals(listOf(0L, 1L), rows.map { it.column("Position").int64 })
-    assertEquals("tree_height", rows[0].column("SearchText").string)
-    assertEquals("species Species Espèce", rows[1].column("SearchText").string)
   }
 
   @Test

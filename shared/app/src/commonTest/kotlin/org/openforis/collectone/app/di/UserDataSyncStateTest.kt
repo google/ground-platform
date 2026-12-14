@@ -75,7 +75,6 @@ class UserDataSyncStateTest {
         CollectOneGrpcClient(
           surveyService = service,
           organizationService = organizations,
-          libraryService = service,
           dataService = service,
         ),
     )
@@ -92,7 +91,7 @@ class UserDataSyncStateTest {
     holder.retryUserDataSync()
 
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
-    assertEquals(18, runDirect { store.transaction { surveys().size } })
+    assertEquals(8, runDirect { store.transaction { surveys().size } })
   }
 
   @Test
@@ -149,7 +148,6 @@ class UserDataSyncStateTest {
           CollectOneGrpcClient(
             surveyService = service,
             organizationService = gatedOrgs,
-            libraryService = service,
             dataService = service,
           ),
       )
@@ -176,7 +174,7 @@ class UserDataSyncStateTest {
 
     assertTrue(holder.hasCompletedInitialSync.value)
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
-    assertEquals(18, runDirect { store.transaction { surveys().size } })
+    assertEquals(8, runDirect { store.transaction { surveys().size } })
   }
 
   @Test
@@ -200,7 +198,6 @@ class UserDataSyncStateTest {
           CollectOneGrpcClient(
             surveyService = rejectingSurveys,
             organizationService = service,
-            libraryService = service,
             dataService = service,
           ),
       )

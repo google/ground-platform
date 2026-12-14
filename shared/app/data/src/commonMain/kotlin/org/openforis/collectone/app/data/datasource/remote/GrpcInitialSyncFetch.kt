@@ -41,20 +41,6 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
     // as soon as they arrive: the survey wizard's purposes don't wait for every survey's
     // entities and submissions. The final transaction below stores them again with the rest.
     val organizationsDeferred = async { fetchOrganizations(store) }
-    val librariesDeferred = async {
-      if (downloadedSurveysOnly) FullList(emptyList(), syncToken = "")
-      else
-        pages
-          .fullList { pages.librariesPage(syncToken = "", pageToken = it) }
-          .also { libs ->
-            store.transaction {
-              libs.records.forEach {
-                putLibraryBase(it.organization_id, it)
-                putLibrary(ProtoOrganizationMapper.libraryFromProto(it))
-              }
-            }
-          }
-    }
     val overviewsDeferred = async {
       pages.fullList { pages.overviewsPage(syncToken = "", pageToken = it) }
     }
@@ -87,7 +73,6 @@ internal suspend fun GrpcSyncDataSource.fetchInitialSync(store: LocalStore): Ini
 
     InitialSyncSnapshot(
       organizations = organizationsDeferred.await(),
-      libraries = librariesDeferred.await(),
       overviews = overviewsResult,
       fullSurveys = fullSurveys ?: fullSurveysDeferred.awaitAll(),
       entities = entitiesDeferred.associate { (sid, deferred) -> sid to deferred.await() },

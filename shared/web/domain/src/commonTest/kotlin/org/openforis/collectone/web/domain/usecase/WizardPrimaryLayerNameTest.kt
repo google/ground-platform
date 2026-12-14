@@ -15,81 +15,57 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.flow.first
-import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
 class WizardPrimaryLayerNameTest {
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
   private val useCase = ConfigureWizardSurveyDraftUseCase()
 
-  private suspend fun loadLibrary(): ResolvedLibrary {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    return ResolveLibraryUseCase().forOrganization(libraries, kfs)
-  }
-
   private fun sync(
-    library: ResolvedLibrary,
     draft: SurveyEditorDraft,
     source: WizardMapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
     geometryOverridden: Boolean = false,
-    seededKeys: Set<String> = emptySet(),
   ) =
     useCase.synchronizePrimaryLayerAndForms(
       current = draft,
-      library = library,
       startMethod = WizardStartMethod.FROM_SCRATCH,
       mapFeatureSource = source,
       isGeometryTypeOverridden = geometryOverridden,
-      isEudrPlotsUnderFourHaConfirmed = false,
-      hasPurposeSelectionChanged = false,
-      previousSeededFormKeys = seededKeys,
     )
 
   @Test
-  fun blankSurveyTitle_leavesPrimaryMapLayerDisplayNameBlankWithFallbackId() = runNow {
-    val library = loadLibrary()
-    val seeded = sync(library, SurveyEditorDraft.blank(surveyId = "s-blank", title = "   "))
-    val primaryLayer = seeded.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
+  fun blankSurveyTitle_leavesPrimaryMapLayerDisplayNameBlankWithFallbackId() {
+    val seeded = sync(SurveyEditorDraft.blank(surveyId = "s-blank", title = "   "))
+    val primaryLayer = seeded.datasets.first { it.kind == DatasetKind.MAP_LAYER }
 
     assertEquals("", primaryLayer.displayName)
     assertEquals("dataset_1", primaryLayer.id)
   }
 
   @Test
-  fun givingSurveyATitle_populatesBlankPrimaryLayerNameWithoutOverwritingCustomName() = runNow {
-    val library = loadLibrary()
-    val seeded = sync(library, SurveyEditorDraft.blank(surveyId = "s-title", title = ""))
-    assertEquals("", seeded.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }.displayName)
+  fun givingSurveyATitle_populatesBlankPrimaryLayerNameWithoutOverwritingCustomName() {
+    val seeded = sync(SurveyEditorDraft.blank(surveyId = "s-title", title = ""))
+    assertEquals("", seeded.datasets.first { it.kind == DatasetKind.MAP_LAYER }.displayName)
 
-    val titledDraft =
-      seeded.draft.copy(details = seeded.draft.details.copy(title = "Mau Forest Inventory"))
-    val populated =
-      sync(library, titledDraft, geometryOverridden = true, seededKeys = seeded.seededFormKeys)
-    val populatedLayer = populated.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
+    val titledDraft = seeded.copy(details = seeded.details.copy(title = "Mau Forest Inventory"))
+    val populated = sync(titledDraft, geometryOverridden = true)
+    val populatedLayer = populated.datasets.first { it.kind == DatasetKind.MAP_LAYER }
     assertEquals("Mau Forest Inventory", populatedLayer.displayName)
 
     val customNamedDraft =
-      populated.draft.copy(
-        details = populated.draft.details.copy(title = "Updated Survey Title"),
+      populated.copy(
+        details = populated.details.copy(title = "Updated Survey Title"),
         datasets =
-          populated.draft.datasets.map {
+          populated.datasets.map {
             if (it.key == populatedLayer.key) it.copy(displayName = "Coffee stands") else it
           },
       )
-    val keptCustom = sync(library, customNamedDraft, seededKeys = populated.seededFormKeys)
+    val keptCustom = sync(customNamedDraft)
     assertEquals(
       "Coffee stands",
-      keptCustom.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }.displayName,
+      keptCustom.datasets.first { it.kind == DatasetKind.MAP_LAYER }.displayName,
     )
   }
 }

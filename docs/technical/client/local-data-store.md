@@ -326,7 +326,6 @@ the keys used to find, replace, or delete them are columns.
 | `entity_base`       | `survey_id`, `entity_id`      | `record` (`EntityRecord`)                                 |
 | `submission_base`   | `survey_id`, `submission_id`  | `record` (`SubmissionRecord`)                             |
 | `organization_base` | `organization_id`             | `record` (`Organization`)                                 |
-| `library_base`      | `organization_id`             | `record` (`OrganizationLibraryRecord`)                    |
 | `sync_state`        | single row (`id = 0`)         | `client_id`, `next_client_seq`, `sync_tokens` (`SyncTokensRecord`) |
 | `downloaded_survey` | `survey_id`                   |                                                           |
 | `stored_account`    | single row (`id = 0`)         | `account` (whose state is stored; blank for sample accounts) |
@@ -411,7 +410,7 @@ the network directly.
     outbox and removes mutations once the server confirms them.
 -   **Bases and rebase**: The store keeps the last server copy (base) of every
     synced record as a proto (`SurveyDef`, `EntityRecord`, `SubmissionRecord`,
-    `Organization`, `OrganizationLibraryRecord`). When a newer copy arrives,
+    `Organization`). When a newer copy arrives,
     the engine replaces the base and re-applies pending mutations on top of it
     with the shared patch functions in `shared/core`, then projects the result
     into the domain collections the UI observes. See
@@ -496,8 +495,7 @@ sync state behind it is kept on the device
     `DashboardEvent`s the shell applies. `DashboardExportsViewModel` (which
     exports each dataset of the active survey offers, and the export files)
     observes the surveys and the active survey's content through
-    `SurveyRepository`, its draft through `SurveyEditorRepository`, and
-    organization libraries through `LibraryRepository`, and builds and records
+    `SurveyRepository` and its draft through `SurveyEditorRepository`, and builds and records
     exports with `SurveyExportsUseCase`. `UploadsViewModel` (the `Uploads`
     drawer sub-screen: its filters, the changes waiting to be sent or already
     sent, and sending them) observes the mutation log through
@@ -513,12 +511,7 @@ sync state behind it is kept on the device
     role changes, and invitations (`InviteOrganizationMemberUseCase`,
     `ManageOrganizationMembersUseCase`). Both coordinate the active organization
     through `OpenOrganizationRepository` (in memory) and emit typed
-    `OrganizationNotice`s. `OrganizationLibraryViewModel` (the page's
-    Dictionary, Templates, and Purposes tabs) observes libraries through
-    `LibraryRepository` and the open organization through
-    `OpenOrganizationRepository`, lists them with
-    `ListOrganizationLibraryUseCase`, and edits them with
-    `ManageLibraryUseCase`. Page switches are `OrganizationEvent`s the shell applies; the
+    `OrganizationNotice`s. Page switches are `OrganizationEvent`s the shell applies; the
     resizable left panel's width stays with `DashboardViewModel`, shared with
     the dashboard. `SurveyEditorViewModels` (`SurveyEditorViewModel`,
     `SurveyDetailsViewModel`, `SurveySharingViewModel`,
@@ -533,7 +526,7 @@ sync state behind it is kept on the device
     and `SurveyEditorViewModel.formEditor(key)` hands each Form a
     `FormEditorViewModels` bundle (`FormEditorViewModel`,
     `FormQuestionsViewModel`, `FormChoicesViewModel`,
-    `FormConceptLinkViewModel`, `FormSaveToViewModel`, and
+    `FormSaveToViewModel`, and
     `FormPreviewViewModel`; `FormEditorUiState` / `FormEditorActions.kt`).
     Leaving the editor after publishing, discarding, or deleting is a
     `SurveyEditorEvent` the shell applies. `DataCollectionViewModel` (data
@@ -564,7 +557,7 @@ sync state behind it is kept on the device
     `MobileLaunchViewModel`, and `DebugViewModel` (backed by `DebugRepository`),
     and web's `CreateSurveyWizardViewModel` (with its step ViewModels
     `WizardSessionViewModel`, `WizardOverviewViewModel`,
-    `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, and
+    `WizardMapFeaturesViewModel`, and
     `WizardSharingViewModel`).
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey

@@ -35,7 +35,6 @@ import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DragIndicator
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Person
@@ -82,7 +81,6 @@ import org.openforis.collectone.web.resources.surveyeditor_nav_move_up
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_data_tables
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_forms
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_map_layers
-import org.openforis.collectone.web.resources.surveyeditor_nav_purposes
 import org.openforis.collectone.web.resources.surveyeditor_nav_sharing
 import org.openforis.collectone.web.resources.surveyeditor_nav_survey_details
 import org.openforis.collectone.web.resources.surveyeditor_untitled
@@ -90,7 +88,6 @@ import org.openforis.collectone.web.resources.surveyeditor_untitled_form
 import org.openforis.collectone.web.ui.common.NavItem
 import org.openforis.collectone.web.ui.formeditor.canvas.DragReorderState
 import org.openforis.collectone.web.ui.formeditor.canvas.dragToReorder
-import org.openforis.collectone.web.ui.surveyeditor.addform.AddFormDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog
 
@@ -102,14 +99,6 @@ internal fun SurveyNavigation(
   datasetActions: DatasetActions,
   modifier: Modifier = Modifier,
 ) {
-  var showAddForm by remember { mutableStateOf(false) }
-  if (showAddForm) {
-    AddFormDialog(
-      formCatalogActions,
-      onDismiss = { showAddForm = false },
-      library = uiState.context.library,
-    )
-  }
   Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
     Column(
       modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -120,11 +109,7 @@ internal fun SurveyNavigation(
       NavHeading(
         stringResource(Res.string.surveyeditor_nav_forms),
         addDescription = stringResource(Res.string.surveyeditor_nav_add_form),
-        onAdd =
-          if (uiState.isReadOnly) null
-          else {
-            { showAddForm = true }
-          },
+        onAdd = if (uiState.isReadOnly) null else formCatalogActions::addForm,
       )
       if (uiState.forms.isEmpty()) NavEmpty(stringResource(Res.string.surveyeditor_nav_no_forms))
       ReorderableNavList(
@@ -148,7 +133,6 @@ internal fun SurveyNavigation(
       DatasetNavGroup(
         uiState = uiState,
         navigationActions = navigationActions,
-        formCatalogActions = formCatalogActions,
         datasetActions = datasetActions,
         kind = DatasetKind.MAP_LAYER,
         datasets = uiState.mapLayers,
@@ -157,7 +141,6 @@ internal fun SurveyNavigation(
       DatasetNavGroup(
         uiState = uiState,
         navigationActions = navigationActions,
-        formCatalogActions = formCatalogActions,
         datasetActions = datasetActions,
         kind = DatasetKind.DATA_TABLE,
         datasets = uiState.dataTables,
@@ -180,12 +163,6 @@ private fun SurveySettingsNavItems(
     hasIssues = uiState.detailsIssues.isNotEmpty(),
   )
   NavItem(
-    label = stringResource(Res.string.surveyeditor_nav_purposes),
-    icon = Icons.Outlined.Flag,
-    selected = uiState.session.section == SurveyEditorSection.Purposes,
-    onClick = { navigationActions.select(SurveyEditorSection.Purposes) },
-  )
-  NavItem(
     label = stringResource(Res.string.surveyeditor_nav_sharing),
     icon = Icons.Outlined.Person,
     selected = uiState.session.section == SurveyEditorSection.Sharing,
@@ -199,7 +176,6 @@ private fun SurveySettingsNavItems(
 private fun DatasetNavGroup(
   uiState: SurveyEditorUiState,
   navigationActions: SurveyNavigationActions,
-  formCatalogActions: FormCatalogActions,
   datasetActions: DatasetActions,
   kind: DatasetKind,
   datasets: List<EntityDataset>,
@@ -209,20 +185,12 @@ private fun DatasetNavGroup(
   var showAddDataTable by remember { mutableStateOf(false) }
   if (showAddMapLayer) {
     AddMapLayerDialog(
-      library = uiState.context.library,
       datasetActions = datasetActions,
-      formCatalogActions = formCatalogActions,
       onDismiss = { showAddMapLayer = false },
-      offerTemplates = true,
     )
   }
   if (showAddDataTable) {
-    AddDataTableDialog(
-      datasetActions,
-      onDismiss = { showAddDataTable = false },
-      library = uiState.context.library,
-      onAddFromTemplate = { formCatalogActions.addFormFromTemplate(it, openDataset = true) },
-    )
+    AddDataTableDialog(datasetActions, onDismiss = { showAddDataTable = false })
   }
   NavHeading(
     stringResource(kind.pluralRes),

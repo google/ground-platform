@@ -21,13 +21,6 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.LibraryServiceServer
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.MutateLibraryResponse
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateOrganizationResponse
 import org.openforis.collectone.proto.survey.Organization
@@ -35,14 +28,13 @@ import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.OrganizationServiceServer
 
 /**
- * Organization and library edits drain through `MutateOrganization` and `MutateLibrary` with the
- * client's identity, and the records the server returns become the new bases.
+ * Organization edits drain through `MutateOrganization` with the client's identity, and the record
+ * the server returns becomes the new base.
  */
 class OutboxDrainerOrganizationTest {
   private val store = InMemoryLocalStore()
   private val seed = SeedUserDataService()
   private val organizationRequests = mutableListOf<MutateOrganizationRequest>()
-  private val libraryRequests = mutableListOf<MutateLibraryRequest>()
 
   private val organizationService =
     object : OrganizationServiceServer by seed {
@@ -54,22 +46,7 @@ class OutboxDrainerOrganizationTest {
           .also { organizationRequests += request }
     }
 
-  private val libraryService =
-    object : LibraryServiceServer by seed {
-      override suspend fun MutateLibrary(request: MutateLibraryRequest) =
-        MutateLibraryResponse(
-            library =
-              OrganizationLibraryRecord(
-                organization_id = request.organization_id,
-                bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "server"))),
-                version = 3L,
-              )
-          )
-          .also { libraryRequests += request }
-    }
-
-  private val drainer =
-    OutboxDrainer(store, CollectOneGrpcClient(seed, organizationService, libraryService, seed))
+  private val drainer = OutboxDrainer(store, CollectOneGrpcClient(seed, organizationService, seed))
 
   private fun record(target: MutationTarget, key: String, payload: MutationPayload) = runNow {
     store.transaction {
@@ -96,33 +73,6 @@ class OutboxDrainerOrganizationTest {
       store.transaction {
         assertEquals(emptyList(), outbox())
         assertEquals(7L, organizationBase("org")?.version)
-      }
-    }
-  }
-
-  @Test
-  fun libraryEdit_isSentAndTheResponseBecomesTheBase() {
-    record(
-      MutationTarget.Library("org"),
-      Rebaser.libraryKey("org"),
-      MutationPayload.Library(
-        LibraryMutation(
-          upsert =
-            OrganizationLibraryRecord(
-              bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c1")))
-            )
-        )
-      ),
-    )
-
-    val result = runNow { drainer.drain() }
-
-    assertEquals(1, result.sent)
-    assertEquals("org", libraryRequests.single().organization_id)
-    runNow {
-      store.transaction {
-        assertEquals(emptyList(), outbox())
-        assertEquals(listOf("server"), libraryBase("org")?.bundle?.concepts?.map { it.id })
       }
     }
   }

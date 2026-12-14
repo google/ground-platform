@@ -122,7 +122,7 @@ class UserDataSaveStatusTest {
       }
     }
 
-  private val client = CollectOneGrpcClient(seed, organizationService, seed, dataService)
+  private val client = CollectOneGrpcClient(seed, organizationService, dataService)
   private val connectivity = ConnectivityRepository(initialIsOnline = true)
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
   private val coordinator =

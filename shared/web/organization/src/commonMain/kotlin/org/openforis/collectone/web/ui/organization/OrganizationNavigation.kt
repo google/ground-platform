@@ -24,9 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Book
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
@@ -44,7 +41,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_nav_cost_quotas
-import org.openforis.collectone.web.resources.org_nav_global_library
 import org.openforis.collectone.web.resources.org_nav_governance
 import org.openforis.collectone.web.resources.org_platform_admins
 import org.openforis.collectone.web.ui.common.NavItem
@@ -55,7 +51,6 @@ import org.openforis.collectone.web.ui.common.SectionLabel
 internal fun OrganizationNavigation(
   organization: Organization,
   surveyCount: Int,
-  library: OrganizationLibraryUiState,
   isManager: Boolean,
   selected: OrganizationTab,
   onSelect: (OrganizationTab) -> Unit,
@@ -92,31 +87,6 @@ internal fun OrganizationNavigation(
         selected = selected == OrganizationTab.MEMBERS,
         onClick = { onSelect(OrganizationTab.MEMBERS) },
         trailing = "$memberCount",
-      )
-      if (organization.isSynthetic) {
-        Spacer(Modifier.height(8.dp))
-        SectionLabel(stringResource(Res.string.org_nav_global_library))
-      }
-      NavItem(
-        label = stringResource(OrganizationTab.PURPOSES.label),
-        icon = Icons.Outlined.Flag,
-        selected = selected == OrganizationTab.PURPOSES,
-        onClick = { onSelect(OrganizationTab.PURPOSES) },
-        trailing = "${library.purposePacks.size}",
-      )
-      NavItem(
-        label = stringResource(OrganizationTab.TEMPLATES.label),
-        icon = Icons.Outlined.Description,
-        selected = selected == OrganizationTab.TEMPLATES,
-        onClick = { onSelect(OrganizationTab.TEMPLATES) },
-        trailing = "${library.formTemplates.size}",
-      )
-      NavItem(
-        label = stringResource(OrganizationTab.DICTIONARY.label),
-        icon = Icons.Outlined.Book,
-        selected = selected == OrganizationTab.DICTIONARY,
-        onClick = { onSelect(OrganizationTab.DICTIONARY) },
-        trailing = "${library.totalConceptCount}",
       )
       OrganizationGovernanceNavSection(
         isSynthetic = organization.isSynthetic,
@@ -176,8 +146,5 @@ internal fun OrganizationTab.isShownFor(organization: Organization, isManager: B
     OrganizationTab.COST_CONTROLS -> organization.isSynthetic || isManager
     OrganizationTab.COST_TRACKING,
     OrganizationTab.MOBILE_APP -> organization.isSynthetic
-    OrganizationTab.MEMBERS,
-    OrganizationTab.PURPOSES,
-    OrganizationTab.DICTIONARY,
-    OrganizationTab.TEMPLATES -> true
+    OrganizationTab.MEMBERS -> true
   }

@@ -27,7 +27,6 @@ import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftDatasets
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 
@@ -38,9 +37,6 @@ internal constructor(
   private val seeder: WizardDraftSeeder,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
 ) : ViewModel(viewModelScopeOn(dispatcher)), WizardMapFeaturesActions {
-  private val session
-    get() = wizardSession.session
-
   private fun updateDataset(key: String, transform: (EntityDataset) -> EntityDataset) {
     wizardSession.editDraft { it.withDataset(key, transform) }
   }
@@ -76,24 +72,6 @@ internal constructor(
     val primary =
       wizardSession.draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
     updateDataset(primary.key) { it.copy(fieldCreationEnabled = enabled) }
-  }
-
-  override fun confirmEudrPlotsUnderFourHa(confirmed: Boolean) {
-    wizardSession.update {
-      it.copy(mapFeatures = it.mapFeatures.copy(isEudrPlotsUnderFourHaConfirmed = confirmed))
-    }
-    if (
-      !confirmed &&
-        SurveyWizardRules.requiresEudrPolygonGuardrail(
-          wizardSession.draft.details.purposeIds,
-          seeder.starterTemplateIds(
-            wizardSession.draft.details.purposeIds,
-            session.value.purpose.starterTemplateId,
-          ),
-        )
-    ) {
-      updatePrimaryLayerGeometryType(GeometryType.POLYGON)
-    }
   }
 
   override fun importPrimaryMapLayer(plan: MapLayerImportPlan) {

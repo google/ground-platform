@@ -17,7 +17,6 @@ import com.squareup.wire.Instant
 import org.openforis.collectone.core.sync.ListBackedSyncService
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.DataServiceServer
-import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -79,19 +78,16 @@ private constructor(
   private val collaborators: Collaborators,
   surveys: SurveyServiceImpl,
   organizations: OrganizationServiceImpl,
-  libraries: LibraryServiceImpl,
   data: DataServiceImpl,
   private val clientVersions: ClientVersionServiceImpl,
 ) :
   SurveyServiceServer by surveys,
   OrganizationServiceServer by organizations,
-  LibraryServiceServer by libraries,
   DataServiceServer by data,
   ClientVersionServiceServer by clientVersions,
   SyncServiceServer by ListBackedSyncService(
     surveyService = surveys,
     organizationService = organizations,
-    libraryService = libraries,
     dataService = data,
     scopeErrorCode = StatusMapper::scopeErrorCode,
   ) {
@@ -130,7 +126,6 @@ private constructor(
     collaborators,
     SurveyServiceImpl(store, syncLists, collaborators.topicNotifier, collaborators.inviteNotifier),
     OrganizationServiceImpl(store, syncLists, collaborators.inviteNotifier),
-    LibraryServiceImpl(store, syncLists),
     DataServiceImpl(
       store,
       syncLists,

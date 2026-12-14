@@ -27,8 +27,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.ConceptLink
-import org.openforis.collectone.app.domain.model.library.LibraryIds
 import org.openforis.collectone.map.LatLng
 
 /**
@@ -50,42 +48,10 @@ object BackendStaticSurveyEditorData {
         derived.details.copy(
           supportedLanguages = listOf("en", "sw"),
           surveyArea = kenyaSurveyArea(),
-          purposeIds = listOf("eudr_due_diligence"),
-          programIds = listOf("eudr"),
         ),
       sharing = kenyaSharing(),
-      datasets = derived.datasets.map(::withKenyaConceptLinks) + listOf(farmers(), treeSpecies()),
+      datasets = derived.datasets + listOf(farmers(), treeSpecies()),
     )
-
-  /**
-   * Coffee parcels' columns linked to standard fields, so the EUDR GeoJSON export finds them (the
-   * country isn't collected, which the export warns about): the owner (global producer name),
-   * commodity and deforestation-free status (global EUDR concepts), and shade trees and cherry
-   * delivered (Kenya Forest Service concepts; shade trees suggests the ecosystem restoration goal).
-   */
-  private fun withKenyaConceptLinks(dataset: EntityDataset): EntityDataset =
-    if (dataset.id != "coffee_parcels") {
-      dataset
-    } else {
-      dataset.copy(
-        properties =
-          dataset.properties.map {
-            val conceptId =
-              when (it.name) {
-                "farmer_owner" -> "core.producer_name"
-                "commodity" -> "eudr.commodity"
-                "deforestation_free" -> "eudr.deforestation_free"
-                "shade_trees" -> kfsConceptId("shade_tree_count")
-                "cherry_delivered_kg" -> kfsConceptId("cherry_delivery_kg")
-                else -> null
-              }
-            if (conceptId != null) it.copy(conceptLink = ConceptLink(conceptId)) else it
-          }
-      )
-    }
-
-  private fun kfsConceptId(name: String) =
-    LibraryIds.organizationEntryId(BackendStaticOrganizationsData.KENYA_FOREST_SERVICE, name)
 
   /**
    * The seeded draft for [ORGANIZATION_SHARED_SURVEY_ID]: [derived], owned by a Mekong Mangrove

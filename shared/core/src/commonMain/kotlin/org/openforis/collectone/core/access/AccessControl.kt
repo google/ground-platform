@@ -121,18 +121,6 @@ public object AccessControl {
   public fun belongsToOrganization(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin || membership(organization, caller) != null
 
-  /** Whether the caller can read the library of organization [organizationId]. */
-  public fun readsLibrary(
-    organization: Organization?,
-    organizationId: String,
-    caller: AccessCaller,
-    allUsersOrgId: String = ALL_USERS_ORGANIZATION_ID,
-  ): Boolean =
-    organizationId.isBlank() ||
-      organizationId == allUsersOrgId ||
-      caller.isAdmin ||
-      isActiveMember(organization, caller)
-
   /**
    * Whether [caller] is allowed to create a new organization under [policy].
    *

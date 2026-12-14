@@ -130,7 +130,6 @@
 
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">ព័ត៌មានលម្អិតការស្ទង់មតិ</string>
-  <string name="surveyeditor_nav_purposes">គោលបំណង</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">ការចែករំលែក</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
@@ -199,9 +198,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">ធាតុកំណត់ជាមុនអតិបរមា</string>
   <string name="surveyeditor_details_cost_max_area_vertices">ចំណុចកំពូលតំបន់អតិបរមា</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">អ្នកសហការ ACL អតិបរមា</string>
-  <string name="surveyeditor_details_purpose_hint">ទិន្នន័យនៃការស្ទង់មតិនេះនឹងប្រើសម្រាប់អ្វី។ ការស្ទង់មតិមួយអាចមានគោលបំណងច្រើន។ វាលស្តង់ដារនៃគោលបំណងរបស់វាត្រូវបានស្នើមុនពេលអ្នកសរសេរសំណួរ។ ការផ្លាស់ប្តូរគោលបំណងនៅទីនេះមិនបន្ថែម ឬលុបទម្រង់ទេ។ ដើម្បីបន្ថែមទម្រង់ចាប់ផ្តើមនៃគោលបំណង សូមប្រើ បន្ថែមទម្រង់ &gt; សម្រាប់គោលបំណង។</string>
-  <string name="surveyeditor_details_purpose_none">គ្មានគោលបំណងសម្រាប់ការស្ទង់មតិនេះទេ។</string>
-  <string name="surveyeditor_details_purpose_unavailable">លែងមាននៅក្នុងបណ្ណាល័យរបស់ការស្ទង់មតិនេះទៀតហើយ៖</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">លុប %1$s ចេញ</string>
 
@@ -436,36 +432,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">បន្ថែមសំណុំបែបបទ</string>
-  <string name="surveyeditor_add_form_empty">សំណុំបែបបទទទេ</string>
-  <string name="surveyeditor_add_form_empty_body">ចាប់ផ្តើមជាមួយសំណុំបែបបទទទេ ហើយបន្ថែមសំណួរពីដំបូង។</string>
-  <string name="surveyeditor_add_form_from_template">ពីគំរូ…</string>
-  <string name="surveyeditor_add_form_for_purpose">សម្រាប់គោលបំណង…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">បន្ថែមទម្រង់ចាប់ផ្តើមនៃគំរូរបស់គោលបំណងមួយ។ គោលបំណង និងកម្មវិធីរបស់វាត្រូវបានបន្ថែមទៅការស្ទង់មតិ ដូច្នេះការស្ទង់មតិមួយអាចបម្រើគោលបំណងច្រើន។</string>
-  <string name="surveyeditor_add_form_no_purposes">មិនមានគោលបំណងសម្រាប់ការស្ទង់មតិនេះទេ។</string>
-  <string name="surveyeditor_add_form_purpose_title">បន្ថែមទម្រង់សម្រាប់គោលបំណង</string>
-  <string name="surveyeditor_add_form_purpose_note">ជ្រើសរើសគោលបំណង និងគំរូចាប់ផ្តើមរបស់វា។ ទម្រង់នៃគំរូត្រូវបានបន្ថែមទៅការស្ទង់មតិ ហើយគោលបំណង និងកម្មវិធីដែលបានជ្រើសរើសត្រូវបានកត់ត្រាជាមួយវា។</string>
-  <string name="surveyeditor_add_form_purpose_add">បន្ថែមទម្រង់</string>
-  <string name="surveyeditor_add_form_no_templates">មិនទាន់មានគំរូសម្រាប់ការស្ទង់មតិនេះនៅឡើយទេ។</string>
-  <string name="surveyeditor_add_form_templates_body">ចាប់ផ្តើមពីសំណុំបែបបទដែលអាចប្រើឡើងវិញ ដែលមានវាលស្តង់ដារ ពីស្ថាប័នរបស់អ្នក ឬបណ្ណាល័យសកល។</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="other">%1$d សំណួរ</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">បន្ថែមទៅស្រទាប់ផែនទីថ្មី</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">បន្ថែមទៅតារាងទិន្នន័យថ្មី</string>
-  <string name="surveyeditor_add_form_template_title">បន្ថែមសំណុំបែបបទពីគំរូ</string>
-  <string name="surveyeditor_add_form_template_note">សំណុំបែបបទត្រូវបានចម្លងចូលក្នុងការស្ទង់មតិនេះ។ ការផ្លាស់ប្តូរគំរូនៅពេលក្រោយមិនប៉ះពាល់ដល់វាទេ។</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">ស្ថាប័ន</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">សកល</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="other">%1$s · %2$d បានភ្ជាប់ទៅវាលស្តង់ដារ</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">រូបតំណាងម្ជុល៖ %1$s</string>
@@ -638,8 +610,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">លុប “%1$s” ឬ?</string>
   <string name="surveyeditor_delete_survey_message">អ្នកទាំងអស់នឹងបាត់បង់សិទ្ធិចូលប្រើការស្ទង់មតិនេះ និងទិន្នន័យដែលបានប្រមូល។ ការផ្លាស់ប្ដូរដែលមិនទាន់បោះពុម្ពផ្សាយនឹងត្រូវបោះបង់ ហើយការស្ទង់មតិនឹងលែងរាប់បញ្ចូលក្នុងដែនកំណត់ការស្ទង់មតិរបស់ម្ចាស់ទៀតហើយ។</string>
-  <string name="surveyeditor_add_dataset_from_template">ពីគំរូ</string>
-  <string name="surveyeditor_add_layer_from_template_body">បន្ថែមសំណុំបែបបទរបស់គំរូ។ ការដាក់ស្នើរបស់វាបន្ថែមធាតុទៅស្រទាប់ផែនទីថ្មី។</string>
-  <string name="surveyeditor_add_table_from_template_body">បន្ថែមសំណុំបែបបទរបស់គំរូ។ ការដាក់ស្នើរបស់វាបន្ថែមជួរដេកទៅតារាងទិន្នន័យថ្មី។</string>
-  <string name="surveyeditor_add_dataset_no_templates">បណ្ណាល័យរបស់អ្នកមិនមានគំរូប្រភេទនេះទេ។</string>
 </resources>

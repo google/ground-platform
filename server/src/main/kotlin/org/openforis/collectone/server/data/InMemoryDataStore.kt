@@ -20,8 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -44,7 +42,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     private set
 
   private val organizations = linkedMapOf<String, Organization>()
-  private val libraries = linkedMapOf<String, OrganizationLibraryRecord>()
   private val surveys = linkedMapOf<String, SurveyDef>()
   private val surveyRevisions = linkedMapOf<Pair<String, String>, SurveyDef>()
   private val workingCopies = linkedMapOf<String, SurveyDef>()
@@ -104,7 +101,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private fun loadInitialData() {
     dataEpoch = newDataEpoch()
     organizations.clear()
-    libraries.clear()
     surveys.clear()
     surveyRevisions.clear()
     workingCopies.clear()
@@ -120,10 +116,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     val timestamps = mutableListOf<Instant?>()
     seed.organizations.forEach {
       organizations[it.organization_id] = it
-      timestamps += it.commit_timestamp
-    }
-    seed.libraries.forEach {
-      libraries[it.organization_id] = it
       timestamps += it.commit_timestamp
     }
     for (surveySeed in seed.surveys) {
@@ -155,24 +147,12 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
 
     override fun organizations() = organizations.values.toList()
 
-    override fun library(organizationId: String) = libraries[organizationId]
-
-    override fun libraries() = libraries.values.toList()
-
     // Search candidates are every record passing the non-text filters; callers match the text.
     override fun searchOrganizations(query: String) =
       organizations.values.filter { it.listed && !it.is_deleted }
 
     override fun searchPublicSurveys(query: String) =
       surveys.values.filter { acls[it.survey_id]?.sharing_policy == SharingPolicy.PUBLIC }
-
-    override fun searchConcepts(organizationIds: List<String>, query: String): List<ConceptDef> {
-      val resolved = LinkedHashMap<String, ConceptDef>()
-      for (id in organizationIds.distinct()) {
-        libraries[id]?.bundle?.concepts?.forEach { resolved[it.id] = it }
-      }
-      return resolved.values.toList()
-    }
 
     override fun auditRecords() = auditRecords.values.toList()
 
@@ -277,10 +257,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
       writes += { ts ->
         organizations[organization.organization_id] = organization.copy(commit_timestamp = ts)
       }
-    }
-
-    override fun putLibrary(library: OrganizationLibraryRecord) {
-      writes += { ts -> libraries[library.organization_id] = library.copy(commit_timestamp = ts) }
     }
 
     override fun putSurvey(survey: SurveyDef) {

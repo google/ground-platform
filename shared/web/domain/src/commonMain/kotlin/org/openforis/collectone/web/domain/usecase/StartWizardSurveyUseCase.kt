@@ -72,12 +72,7 @@ class StartWizardSurveyUseCase(
         ownerEmail = ownerEmail,
       )
     val draft =
-      createSurveyUseCase(
-        survey = survey,
-        ownerName = ownerName,
-        purposeIds = emptyList(),
-        programIds = emptyList(),
-      ) { createdDraft ->
+      createSurveyUseCase(survey = survey, ownerName = ownerName) { createdDraft ->
         WizardDraftEdits.initialDraft(createdDraft, organization)
       }
     return BlankSurvey(survey, draft, organization, existingSurveys)

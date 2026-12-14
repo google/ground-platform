@@ -86,33 +86,9 @@
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">Hakuna jiometri</string>
   <!-- Lifecycle status of a library entry. -->
-  <string name="domain_library_status_draft">Rasimu</string>
-  <string name="domain_library_status_stable">Thabiti</string>
-  <string name="domain_library_status_deprecated">Imepitwa na wakati</string>
   <!-- How dashboards roll up answers to a standard field. -->
-  <string name="domain_concept_aggregation_count_distinct_features">Hesabu vipengele vya ramani</string>
-  <string name="domain_concept_aggregation_count_distinct_features_description">Huhesabu vipengele vya ramani vyenye jibu.</string>
-  <string name="domain_concept_aggregation_count_by_code">Hesabu kwa thamani</string>
-  <string name="domain_concept_aggregation_count_by_code_description">Huhesabu vipengele vya ramani kwa kila thamani katika orodha.</string>
-  <string name="domain_concept_aggregation_sum">Jumla</string>
-  <string name="domain_concept_aggregation_sum_description">Hujumlisha majibu.</string>
-  <string name="domain_concept_aggregation_mean">Wastani</string>
-  <string name="domain_concept_aggregation_mean_description">Hukokotoa wastani wa majibu.</string>
-  <string name="domain_concept_aggregation_share_by_code">Sehemu kwa thamani</string>
-  <string name="domain_concept_aggregation_share_by_code_description">Huonyesha sehemu ya vipengele vya ramani vyenye kila thamani.</string>
-  <string name="domain_concept_aggregation_none">Haijajumlishwa</string>
-  <string name="domain_concept_aggregation_none_description">Majina, vitambulisho na majibu mengine yasiyojumlishwa.</string>
   <!-- Privacy class of a standard field: what may leave the organization. -->
-  <string name="domain_privacy_class_aggregate_public">Jumla za umma</string>
-  <string name="domain_privacy_class_aggregate_public_description">Jumla zinaweza kuonekana katika dashibodi za jukwaa zima na za umma.</string>
-  <string name="domain_privacy_class_org_only">Shirika pekee</string>
-  <string name="domain_privacy_class_org_only_description">Jumla zinaonekana tu ndani ya shirika linalomiliki.</string>
-  <string name="domain_privacy_class_sensitive">Nyeti</string>
-  <string name="domain_privacy_class_sensitive_description">Haijumuishwi kamwe katika jumla za mashirika mbalimbali au za umma.</string>
   <!-- Impact pillar used to group goals. -->
-  <string name="domain_impact_pillar_mitigation">Upunguzaji</string>
-  <string name="domain_impact_pillar_adaptation">Ukabilianaji</string>
-  <string name="domain_impact_pillar_protection">Ulinzi</string>
   <!-- Data type of an answer or property. -->
   <string name="domain_data_type_text">Maandishi</string>
   <string name="domain_data_type_integer">Nambari kamili</string>
@@ -302,18 +278,10 @@
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">Thamani ya kanuni ya hali ya sifa "%1$s" lazima iwe nambari.</string>
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
-  <string name="domain_warning_concept_not_in_dictionary">Imeunganishwa na "%1$s", ambayo haimo katika kamusi ya utafiti huu.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
-  <string name="domain_warning_concept_type_mismatch">"%1$s" inatarajia majibu ya %2$s, lakini hili ni swali la %3$s.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_deprecated">"%1$s" imepitwa na wakati. Unganisha sehemu sanifu ya sasa.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_linked_twice">"%1$s" imeunganishwa na zaidi ya swali moja katika fomu hii.</string>
   <!-- %1$d: number of choices; %2$s: standard field name; %3$s: comma-separated choice labels. -->
-  <plurals name="domain_warning_concept_unmapped_choices">
-    <item quantity="one">Linganisha chaguo %1$d na thamani za "%2$s" ili majibu yaweze kujumlishwa: %3$s.</item>
-    <item quantity="other">Linganisha chaguo %1$d na thamani za "%2$s" ili majibu yaweze kujumlishwa: %3$s.</item>
-  </plurals>
   <!-- Survey editor: issues in a map layer or data table. -->
   <string name="domain_issue_dataset_id_invalid">Kitambulisho lazima kianze na herufi na kitumie herufi, tarakimu, _ . - pekee</string>
   <!-- %1$s: the map layer or data table ID. -->

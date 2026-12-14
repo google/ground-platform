@@ -26,8 +26,6 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
-import org.openforis.collectone.core.library.TemplateVersioning
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.survey.FormLaunchConfig
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -185,10 +183,6 @@ class SpannerDataStore(
       mutations += organizationRow(org, org.commit_timestamp)
       org.members.forEach { mutations += memberRow(org.organization_id, it, org.commit_timestamp) }
     }
-    for (library in seed.libraries) {
-      mutations += libraryRow(library, library.commit_timestamp)
-      mutations += conceptRows(library)
-    }
     for (surveySeed in seed.surveys) {
       val survey = surveySeed.survey ?: continue
       mutations += surveyRow(survey, survey.commit_timestamp, surveySeed.acl)
@@ -205,31 +199,6 @@ class SpannerDataStore(
       surveySeed.submissions.forEach { mutations += submissionRow(it, it.commit_timestamp) }
     }
     mutations.chunked(SEED_BATCH_SIZE).forEach { client.write(it) }
-  }
-
-  /**
-   * Ensures the global `"All users"` library in Spanner reflects the bundled [seed]'s global
-   * library without resetting user organizations or surveys.
-   */
-  suspend fun syncGlobalLibraryFromSeed() {
-    val seedGlobal =
-      seed.libraries.firstOrNull {
-        it.organization_id == ALL_USERS_ORGANIZATION_ID
-      } ?: return
-    val existing = read { it.library(ALL_USERS_ORGANIZATION_ID) }
-    // Templates whose content changed in the seed get the next version.
-    val bundle = seedGlobal.bundle?.let { TemplateVersioning.withVersions(existing?.bundle, it) }
-    if (existing?.bundle != bundle) {
-      write { writer ->
-        writer.putLibrary(
-          seedGlobal.copy(
-            bundle = bundle,
-            settings = existing?.settings ?: seedGlobal.settings,
-            version = (existing?.version ?: 0L) + 1L,
-          )
-        )
-      }
-    }
   }
 
   /**

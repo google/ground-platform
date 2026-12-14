@@ -25,7 +25,6 @@ import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyState
@@ -160,48 +159,6 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     drop(folded.noOpMutationIds)
   }
 
-  /**
-   * Accepts a server copy of an organization library and rebases it ([replace]: see [acceptData]).
-   */
-  fun acceptLibrary(record: OrganizationLibraryRecord, replace: Boolean = false) {
-    val id = record.organization_id
-    val target = MutationTarget.Library(id)
-    val key = libraryKey(id)
-    if (replace || isNewer(record.version, tx.libraryBase(id)?.version)) {
-      tx.putLibraryBase(id, record)
-    }
-    if (record.is_deleted) {
-      reject(target, key, DELETED_ELSEWHERE)
-    } else {
-      tx
-        .libraryBase(id)
-        ?.takeUnless { it.is_deleted }
-        ?.let { refreshBaseRevisions(target, mapOf(key to it.version)) }
-    }
-    rebaseLibrary(id)
-  }
-
-  /**
-   * Recomputes the local copy of the library of [organizationId]. A library deleted on the server
-   * (a tombstone base) is removed unless pending mutations recreate it; a library without any base
-   * (never synced) is left as is when nothing pending produces it.
-   */
-  fun rebaseLibrary(organizationId: String) {
-    val base = tx.libraryBase(organizationId)
-    val folded =
-      RecordFolds.library(
-        base,
-        organizationId,
-        pending(MutationTarget.Library(organizationId), libraryKey(organizationId)),
-      )
-    val value = folded.value?.takeUnless { it.is_deleted }
-    when {
-      value != null -> tx.putLibrary(ProtoOrganizationMapper.libraryFromProto(value))
-      base?.is_deleted == true -> tx.deleteLibrary(organizationId)
-    }
-    drop(folded.noOpMutationIds)
-  }
-
   // Surveys ---------------------------------------------------------------------------------------
 
   /**
@@ -280,20 +237,6 @@ class Rebaser(private val tx: LocalStoreTransaction) {
   fun forgetOrganization(organizationId: String) {
     tx.putOrganizationBase(organizationId, null)
     rebaseOrganization(organizationId)
-  }
-
-  /**
-   * Forgets the server copy of an organization library and rebases it, which removes the local
-   * library unless pending mutations still create it.
-   */
-  fun forgetLibrary(organizationId: String) {
-    tx.putLibraryBase(organizationId, null)
-    val pending = pending(MutationTarget.Library(organizationId), libraryKey(organizationId))
-    if (RecordFolds.library(null, organizationId, pending).value == null) {
-      tx.deleteLibrary(organizationId)
-    } else {
-      rebaseLibrary(organizationId)
-    }
   }
 
   /**
@@ -391,8 +334,6 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     fun submissionKey(submissionId: String) = "submission/$submissionId"
 
     fun organizationKey(organizationId: String) = "organization/$organizationId"
-
-    fun libraryKey(organizationId: String) = "library/$organizationId"
 
     /**
      * True when a server copy with version [incoming] should replace the stored base with version

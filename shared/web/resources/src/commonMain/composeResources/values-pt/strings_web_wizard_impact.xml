@@ -27,31 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Erro</string>
-  <string name="wizard_validation_purpose_required">Selecione uma finalidade (ou escolha "Outra" e descreva sua meta) para continuar.</string>
-  <string name="wizard_validation_other_purpose_required">Descreva a finalidade desta pesquisa para continuar.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">Organização</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">Descreva a finalidade desta pesquisa *</string>
-  <string name="wizard_purpose_other_placeholder">ex.: Monitoramento comunitário da restauração de bacias hidrográficas</string>
-  <string name="wizard_purpose_other_supporting">Ajuda a alinhar formulários, conceitos da biblioteca e relatórios de impacto à sua meta.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">Selecionado</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">Outra</string>
-  <string name="wizard_purpose_other_description">Uma meta personalizada de pesquisa científica, monitoramento ou comunitária que não é coberta pelos pacotes padrão.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">Personalizada</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="one">%1$d formulário</item>
-    <item quantity="other">%1$d formulários</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="one">%1$d campo padrão</item>
-    <item quantity="other">%1$d campos padrão</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">Cancelar criação da pesquisa</string>
@@ -75,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Visão geral</string>
-  <string name="wizard_step_purpose">Finalidade</string>
   <string name="wizard_step_survey_area">Área da pesquisa</string>
   <string name="wizard_step_map_features">Elementos do mapa</string>
   <string name="wizard_step_forms">Formulários</string>
@@ -110,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">Escolha quais resultados ou padrões de relatório esta pesquisa apoia para pré-configurar a camada do mapa e o formulário inicial.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">Para que esses dados serão usados? *</string>
-  <string name="wizard_purpose_question_supporting">Selecione a finalidade principal para que o Collect One possa adaptar os padrões da camada do mapa, o formulário inicial, os conceitos padrão da biblioteca, as proteções de governança de dados (como EUDR ou soberania CARE) e os perfis de exportação com um clique da sua pesquisa. Escolha "Outra" se a sua meta não estiver na lista.</string>
-  <string name="wizard_purpose_programs_title">Programas e estruturas de relatórios</string>
-  <string name="wizard_purpose_programs_supporting">Programas para os quais os dados desta pesquisa contribuem. Escolher um modelo os pré-seleciona; eles servem para acompanhamento e relatórios de impacto e não alteram os formulários.</string>
-  <string name="wizard_purpose_loading">Carregando finalidades…</string>
-  <string name="wizard_starter_template_title">Modelo inicial</string>
-  <string name="wizard_starter_template_supporting">Escolha como esta pesquisa atende à sua finalidade. O modelo configura os formulários iniciais, as verificações e os perfis de exportação, e pré-seleciona os programas aos quais ela reporta.</string>
-  <string name="wizard_starter_template_programs">Reporta a: %1$s</string>
-  <string name="wizard_starter_template_replace_title">Substituir seus formulários?</string>
-  <string name="wizard_starter_template_replace_body">Você editou os formulários criados a partir do modelo desta pesquisa. Ao mudar para %1$s, é possível substituí-los pelos formulários iniciais dele ou manter seus formulários como estão.</string>
-  <string name="wizard_starter_template_replace_forms">Substituir formulários</string>
-  <string name="wizard_starter_template_keep_forms">Manter meus formulários</string>
-  <string name="wizard_starter_template_cancel">Cancelar</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Defina o limite geográfico para enquadrar o mapa da pesquisa e preparar as imagens do mapa base off-line para os coletores em campo.</string>
@@ -142,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s Pré-selecionado para a finalidade e o modo de coleta escolhidos.</string>
   <string name="wizard_change">Alterar</string>
-  <string name="wizard_eudr_guardrail_title">Proteção de geolocalização do Artigo 9 do EUDR</string>
-  <string name="wizard_eudr_guardrail_body">O Regulamento da UE sobre Desmatamento (EUDR) exige limites em polígono para todas as parcelas de produção com mais de 4 hectares. A geometria de polígono é selecionada por padrão.</string>
-  <string name="wizard_eudr_plots_under_four_ha">Todas as parcelas de produção desta pesquisa têm ≤ 4 ha (permitir localizações de ponto único)</string>
   <string name="wizard_primary_layer_settings">Configurações da camada do mapa principal</string>
   <string name="wizard_map_layer_name">Nome da camada do mapa</string>
   <string name="wizard_geometry_type">Tipo de geometria</string>

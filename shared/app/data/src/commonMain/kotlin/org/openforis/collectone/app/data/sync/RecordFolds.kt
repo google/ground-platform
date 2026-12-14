@@ -21,12 +21,10 @@ import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -185,44 +183,6 @@ object RecordFolds {
       }
       else -> current
     }
-  }
-
-  /** The organization library after [pending]. */
-  fun library(
-    base: OrganizationLibraryRecord?,
-    organizationId: String,
-    pending: List<PendingMutation>,
-  ): Folded<OrganizationLibraryRecord> {
-    var current = base?.takeUnless { it.is_deleted }
-    val noOps = mutableSetOf<String>()
-    for (m in pending.filter { it.applies() }) {
-      val lm = (m.payload as? MutationPayload.Library)?.mutation ?: continue
-      current = applyLibraryMutation(base, current, organizationId, m, lm, noOps)
-    }
-    return Folded(current, noOps)
-  }
-
-  private fun applyLibraryMutation(
-    base: OrganizationLibraryRecord?,
-    current: OrganizationLibraryRecord?,
-    organizationId: String,
-    mutation: PendingMutation,
-    lm: org.openforis.collectone.proto.library.LibraryMutation,
-    noOps: MutableSet<String>,
-  ): OrganizationLibraryRecord? {
-    val delete = lm.delete
-    val upsert = lm.upsert
-    if (delete == null && upsert == null) return current
-    val from = current ?: OrganizationLibraryRecord(organization_id = organizationId)
-    val next =
-      LibraryMutations.apply(from, delete, upsert)
-        .copy(
-          organization_id = organizationId,
-          version = current?.version ?: base?.version ?: 0L,
-          commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
-        )
-    if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId
-    return next
   }
 
   /**

@@ -53,11 +53,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
 import org.openforis.collectone.app.domain.model.editor.TextPattern
-import org.openforis.collectone.app.domain.model.library.ConceptAggregation
-import org.openforis.collectone.app.domain.model.library.ConceptDataType
-import org.openforis.collectone.app.domain.model.library.ImpactPillar
-import org.openforis.collectone.app.domain.model.library.LibraryStatus
-import org.openforis.collectone.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.domain_display_logic_shown_if
 import org.openforis.collectone.app.resources.domain_display_logic_shown_if_answered
@@ -169,11 +164,6 @@ import org.openforis.collectone.app.resources.domain_quota_max_questions
 import org.openforis.collectone.app.resources.domain_quota_max_submissions_per_entity
 import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_owner
 import org.openforis.collectone.app.resources.domain_quota_max_surveys_per_user
-import org.openforis.collectone.app.resources.domain_warning_concept_deprecated
-import org.openforis.collectone.app.resources.domain_warning_concept_linked_twice
-import org.openforis.collectone.app.resources.domain_warning_concept_not_in_dictionary
-import org.openforis.collectone.app.resources.domain_warning_concept_type_mismatch
-import org.openforis.collectone.app.resources.domain_warning_concept_unmapped_choices
 import org.openforis.collectone.map.GeometryType
 
 /** This domain message as [UiText] in the user's language. */
@@ -221,11 +211,6 @@ private fun labelResource(value: Enum<*>): StringResource =
     is MutationOperationKind -> value.labelRes
     is InvitationStatus -> value.labelRes
     is GeometryType -> value.labelRes
-    is LibraryStatus -> value.labelRes
-    is ConceptAggregation -> value.labelRes
-    is PrivacyClass -> value.labelRes
-    is ImpactPillar -> value.labelRes
-    is ConceptDataType -> value.labelRes
     is CollaboratorRole -> value.labelRes
     is SharingPolicy -> value.labelRes
     is PeerDataVisibility -> value.labelRes
@@ -377,11 +362,6 @@ private val EditorIssueMessage.resource: StringResource
         Res.string.domain_issue_status_rule_property_value_missing
       EditorIssueMessage.STATUS_RULE_PROPERTY_VALUE_NOT_NUMBER ->
         Res.string.domain_issue_status_rule_property_value_not_number
-      EditorIssueMessage.CONCEPT_NOT_IN_DICTIONARY ->
-        Res.string.domain_warning_concept_not_in_dictionary
-      EditorIssueMessage.CONCEPT_TYPE_MISMATCH -> Res.string.domain_warning_concept_type_mismatch
-      EditorIssueMessage.CONCEPT_DEPRECATED -> Res.string.domain_warning_concept_deprecated
-      EditorIssueMessage.CONCEPT_LINKED_TWICE -> Res.string.domain_warning_concept_linked_twice
       EditorIssueMessage.DATASET_ID_INVALID -> Res.string.domain_issue_dataset_id_invalid
       EditorIssueMessage.DATASET_ID_DUPLICATE -> Res.string.domain_issue_dataset_id_duplicate
       EditorIssueMessage.DATASET_PROPERTY_NAME_INVALID ->
@@ -406,8 +386,6 @@ private val EditorIssueMessage.resource: StringResource
 private val EditorIssueCountedMessage.resource: PluralStringResource
   get() =
     when (this) {
-      EditorIssueCountedMessage.CONCEPT_UNMAPPED_CHOICES ->
-        Res.plurals.domain_warning_concept_unmapped_choices
       EditorIssueCountedMessage.DATASET_ROW_GEOMETRY_TOO_SHORT ->
         Res.plurals.domain_issue_dataset_row_geometry_too_short
     }

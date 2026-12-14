@@ -29,7 +29,6 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
@@ -50,72 +49,6 @@ import org.openforis.collectone.web.ui.surveyEditor
 
 @OptIn(ExperimentalTestApi::class)
 class CreateSurveyWizardPageTest {
-
-  @Test
-  fun purposeStep_showsASpinnerInsteadOfOnlyOther_whileTheLibraryLoads() =
-    runDesktopComposeUiTest(width = 1280, height = 1400) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      state.createSurveyWizard.updateTitle("Loading test")
-      state.createSurveyWizard.nextStep() // MODE_AND_PURPOSE
-
-      setContent {
-        MaterialTheme {
-          CreateSurveyWizardPage(
-            uiState = state.createSurveyWizard.uiState.value,
-            actions = state.createSurveyWizard,
-            editorUiState = state.surveyEditor.uiState.value,
-            editorActions = state.surveyEditor,
-            isLibraryLoading = true,
-            header = { _, _ -> },
-          )
-        }
-      }
-      waitForIdle()
-
-      onNodeWithContentDescription("Loading purposes…").assertIsDisplayed()
-      onAllNodesWithText("Loading purposes…").assertCountEquals(0)
-      onAllNodesWithText("Other").assertCountEquals(0)
-    }
-
-  @Test
-  fun purposeStep_listsOrganizationPacksWithGlobalOnes_andOffersStarterTemplates() =
-    runDesktopComposeUiTest(width = 1280, height = 2400) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val wizard = state.createSurveyWizard
-      wizard.updateTitle("Sections test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      wizard.togglePurposePack("eudr_due_diligence")
-
-      setContent {
-        MaterialTheme {
-          ProvideWebSession(state) {
-            CreateSurveyWizardDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      // No separate "<organization> purposes" section; the organization pack carries its badge.
-      val orgName = assertNotNull(wizard.uiState.value.overview.selectedOrganization).name
-      onAllNodesWithText("$orgName purposes").assertCountEquals(0)
-      onNodeWithText("Coop annual certification audit").assertIsDisplayed()
-      assertTrue(onAllNodesWithText(orgName).fetchSemanticsNodes().isNotEmpty())
-      onNodeWithContentDescription("Loading purposes…").assertDoesNotExist()
-
-      // The purpose's starter templates are offered, and the program chips follow.
-      onNodeWithText("Starting template").assertIsDisplayed()
-      // "UK Forest Risk Commodities" is both a starter template and a program chip.
-      onAllNodesWithText("UK Forest Risk Commodities").assertCountEquals(2)
-      onNodeWithText("Reports to: EU Deforestation Regulation (EUDR)").assertIsDisplayed()
-      onNodeWithText("Reporting programs & frameworks").assertIsDisplayed()
-      onNodeWithText("Fairtrade").assertIsDisplayed()
-    }
 
   @Test
   fun clickingCloseButtonPromptsConfirmationBeforeDiscardingSurvey() =
@@ -208,9 +141,6 @@ class CreateSurveyWizardPageTest {
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Map features test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      // A purpose that doesn't call for a particular way of creating map features.
-      wizard.togglePurposePack("eudr_due_diligence")
       wizard.nextStep() // SURVEY_AREA
       state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES
@@ -244,48 +174,6 @@ class CreateSurveyWizardPageTest {
       )
       // Collapsed to the chosen option; the other is gone.
       onNodeWithText(importing).assertIsDisplayed()
-      onAllNodesWithText(fieldFreeform).assertCountEquals(0)
-
-      onNodeWithText("Change").performClick()
-      waitForIdle()
-      onNodeWithText(fieldFreeform).assertIsDisplayed()
-    }
-
-  @Test
-  fun mapFeatureSourcePreselectedByThePurposeStartsCollapsed() =
-    runDesktopComposeUiTest(width = 1280, height = 1400) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-      val wizard = state.createSurveyWizard
-      wizard.updateTitle("Map features test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      // LULC training data calls for imported map features.
-      wizard.togglePurposePack("lulc_training_data")
-      wizard.nextStep() // SURVEY_AREA
-      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-      wizard.nextStep() // MAP_FEATURES
-      assertEquals(
-        WizardMapFeatureSource.IMPORT_FILE,
-        wizard.uiState.value.mapFeatures.mapFeatureSource,
-      )
-      assertTrue(wizard.uiState.value.mapFeatures.mapFeatureSourcePreselected)
-
-      setContent {
-        MaterialTheme {
-          ProvideWebSession(state) {
-            CreateSurveyWizardDestination(
-              web = state,
-              navigation = RecordingPageNavigation(),
-              onSignOut = {},
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      val fieldFreeform = "Data collectors add map features in the field"
-      onNodeWithText("Import map features (GeoJSON / KML)").assertIsDisplayed()
-      onNodeWithText("Preselected for the purpose", substring = true).assertIsDisplayed()
       onAllNodesWithText(fieldFreeform).assertCountEquals(0)
 
       onNodeWithText("Change").performClick()
@@ -398,8 +286,6 @@ class CreateSurveyWizardPageTest {
       val wizard = state.createSurveyWizard
       wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
       wizard.updateTitle("Freeform example preview test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      wizard.togglePurposePack("eudr_due_diligence")
       wizard.nextStep() // SURVEY_AREA
       wizard.nextStep() // MAP_FEATURES
       assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
@@ -434,8 +320,6 @@ class CreateSurveyWizardPageTest {
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
       val wizard = state.createSurveyWizard
       wizard.updateTitle("Forms rail test")
-      wizard.nextStep() // MODE_AND_PURPOSE
-      wizard.togglePurposePack("eudr_due_diligence")
       wizard.nextStep() // SURVEY_AREA
       state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
       wizard.nextStep() // MAP_FEATURES

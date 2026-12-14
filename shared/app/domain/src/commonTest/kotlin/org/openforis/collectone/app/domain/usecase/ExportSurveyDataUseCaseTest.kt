@@ -15,36 +15,18 @@ package org.openforis.collectone.app.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.EditorChoice
-import org.openforis.collectone.app.domain.model.editor.EditorForm
-import org.openforis.collectone.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
-/** Export profiles (EUDR GeoJSON), plain GeoJSON, and export impact events. */
+/** Plain GeoJSON export and locale-independent formatting. */
 class ExportSurveyDataUseCaseTest {
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-  private val store = seededStore()
-  private val library =
-    ResolveLibraryUseCase()
-      .forOrganization(runNow { LibraryRepositoryImpl(store).observeLibraries().first() }, kfs)
   private val useCase = ExportSurveyDataUseCase()
-  private val eudr = assertNotNull(library.exportProfiles.firstOrNull { it.id == "eudr_geojson" })
 
   private val plots =
     EntityDataset(
@@ -60,31 +42,9 @@ class ExportSurveyDataUseCaseTest {
         listOf(
           EntityProperty("id", "ID"),
           EntityProperty("commodity", "Commodity"),
-          EntityProperty("owner", "Owner", conceptLink = ConceptLink("core.producer_name")),
+          EntityProperty("owner", "Owner"),
         ),
     )
-
-  private val form =
-    SurveyEditorForm(
-      "f1",
-      EditorForm(
-        formId = "plots",
-        title = "Plots",
-        questions =
-          listOf(
-            EditorQuestion(
-              "q1",
-              "commodity",
-              EditorQuestionType.SELECT_ONE,
-              "Main crop",
-              choices = listOf(EditorChoice("cafe", "Café", code = "coffee")),
-              conceptLink = ConceptLink("eudr.commodity"),
-            )
-          ),
-      ),
-    )
-
-  private val point = Geometry.Point(LatLng(-0.4198, 36.9512))
 
   private fun entity(
     id: String,
@@ -110,74 +70,6 @@ class ExportSurveyDataUseCaseTest {
       properties = properties,
       submissions = emptyList(),
     )
-
-  @Test
-  fun enabledProfiles_comeFromTheSurveysPurposePacks() {
-    assertEquals(
-      listOf("eudr_geojson"),
-      useCase.enabledProfiles(library, listOf("eudr_due_diligence")).map { it.id },
-    )
-    assertEquals(emptyList(), useCase.enabledProfiles(library, emptyList()))
-    assertEquals(emptyList(), useCase.enabledProfiles(library, listOf("producer_registration")))
-  }
-
-  @Test
-  fun plan_mapsFieldsThroughConceptLinks_andWarnsAboutUnlinkedOnes() {
-    val plan = useCase.plan(eudr, plots, listOf(form), library, listOf(entity("p1")))
-    val byField = plan.fields.associateBy { it.outputField }
-    assertTrue(byField.getValue("production_place").isGeometry)
-    // Through the linked question's save_to property, with its choice codes.
-    assertEquals("commodity", byField.getValue("commodity").propertyName)
-    assertEquals(mapOf("cafe" to "coffee"), byField.getValue("commodity").choiceCodes)
-    // Through the property that inherited the concept.
-    assertEquals("owner", byField.getValue("producer_name").propertyName)
-    assertEquals(setOf("area_ha", "country"), plan.unmappedFields.map { it.outputField }.toSet())
-    assertEquals(2, plan.warnings.size)
-    assertTrue(plan.warnings[0].startsWith("Not linked to a standard field in this survey"))
-    assertTrue("Country" in plan.warnings[0])
-    assertTrue("mapped area" in plan.warnings[1])
-  }
-
-  @Test
-  fun plan_warnsAboutEmptyDatasetsAndLargePointPlots() {
-    val empty = useCase.plan(eudr, plots, listOf(form), library, emptyList())
-    assertTrue(empty.warnings.any { "no map features" in it })
-    val points =
-      useCase.plan(
-        eudr,
-        plots,
-        listOf(form),
-        library,
-        listOf(
-          entity("p1", geometry = point, area = 6.0),
-          entity("p2", geometry = point, area = 2.0),
-        ),
-      )
-    assertTrue(points.warnings.any { it.startsWith("1 plot is over 4 ha but mapped as a point") })
-  }
-
-  @Test
-  fun profileGeoJson_writesClosedPolygonsWith6Decimals_codesAndFallbackArea() {
-    val plan = useCase.plan(eudr, plots, listOf(form), library, listOf(entity("p1")))
-    val file = useCase.profileGeoJson(plan, plots, listOf(entity("p1")))
-    assertEquals("Plots EUDR GeoJSON.geojson", file.fileName)
-    assertEquals("application/geo+json", file.mimeType)
-    val json = file.content
-    assertTrue(json.startsWith("{\"type\":\"FeatureCollection\""), json)
-    assertTrue("\"type\":\"Polygon\"" in json)
-    assertTrue("\"commodity\":\"coffee\"" in json, json)
-    assertTrue("\"producer_name\":\"Josephat Kamau\"" in json, json)
-    assertTrue("\"area_ha\":\"1.5000\"" in json, json)
-    assertTrue("\"country\":\"\"" in json)
-    assertTrue("production_place" !in json)
-    val coordinates =
-      Regex("""-?\d+\.(\d+)""")
-        .findAll(json.substringAfter("\"coordinates\":").substringBefore("}"))
-        .toList()
-    assertTrue(coordinates.isNotEmpty() && coordinates.all { it.groupValues[1].length == 6 }, json)
-    val ring = Regex("""\[\[\[(.*)]]]""").find(json)!!.groupValues[1].split("],[")
-    assertEquals(ring.first().trim('['), ring.last().trim(']'))
-  }
 
   @Test
   fun geoJson_includesEveryPropertyButPresentationKeys() {

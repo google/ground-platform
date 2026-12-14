@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -52,11 +51,6 @@ import org.openforis.collectone.web.resources.wizard_discard
 import org.openforis.collectone.web.resources.wizard_discard_body
 import org.openforis.collectone.web.resources.wizard_discard_title
 import org.openforis.collectone.web.resources.wizard_keep_editing
-import org.openforis.collectone.web.resources.wizard_starter_template_cancel
-import org.openforis.collectone.web.resources.wizard_starter_template_keep_forms
-import org.openforis.collectone.web.resources.wizard_starter_template_replace_body
-import org.openforis.collectone.web.resources.wizard_starter_template_replace_forms
-import org.openforis.collectone.web.resources.wizard_starter_template_replace_title
 import org.openforis.collectone.web.resources.wizard_working_copy_continue
 import org.openforis.collectone.web.resources.wizard_working_copy_discard
 import org.openforis.collectone.web.resources.wizard_working_copy_prompt_body
@@ -68,7 +62,6 @@ import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.wizard.steps.FormQuestionsStepContent
-import org.openforis.collectone.web.ui.wizard.steps.ModeAndPurposeStepContent
 import org.openforis.collectone.web.ui.wizard.steps.OverviewStepContent
 import org.openforis.collectone.web.ui.wizard.steps.SharingStepContent
 import org.openforis.collectone.web.ui.wizard.steps.SurveyAreaStepContent
@@ -87,9 +80,8 @@ private val WizardMapPreviewMinHeight = 420.dp
 private val WizardMapPreviewMaxHeight = 900.dp
 
 /**
- * Full-page 6-step Survey Creation Wizard (`#create-survey`) combining Ground 1.0's field survey
- * wizard and Collect Earth Online's visual classification & sample design wizard, aligned with
- * Collect One's `SurveyEditorPage`.
+ * Full-page 5-step Survey Creation Wizard (`#create-survey`), aligned with Collect One's
+ * `SurveyEditorPage`.
  */
 @Composable
 fun CreateSurveyWizardPage(
@@ -99,8 +91,6 @@ fun CreateSurveyWizardPage(
   editorActions: SurveyEditorActions,
   isDarkTheme: Boolean = false,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
-  /** Whether the purpose library is still loading (Step 2 shows a spinner instead of cards). */
-  isLibraryLoading: Boolean = false,
   modifier: Modifier = Modifier,
   header:
     @Composable
@@ -143,7 +133,6 @@ fun CreateSurveyWizardPage(
         editorActions = editorActions,
         isDarkTheme = isDarkTheme,
         pickTextFile = pickTextFile,
-        isLibraryLoading = isLibraryLoading,
         mapFeatureSourceExpanded = mapFeatureSourceExpanded,
         onMapFeatureSourceExpandedChange = { mapFeatureSourceExpanded = it },
       )
@@ -160,7 +149,6 @@ fun CreateSurveyWizardPage(
   WizardDialogs(
     uiState = uiState,
     actions = actions,
-    editorUiState = editorUiState,
     isConfirmingDiscard = isConfirmingDiscard,
     onDismissDiscard = { isConfirmingDiscard = false },
   )
@@ -174,7 +162,6 @@ private fun WizardStepBody(
   editorActions: SurveyEditorActions,
   isDarkTheme: Boolean,
   pickTextFile: TextFilePicker,
-  isLibraryLoading: Boolean,
   mapFeatureSourceExpanded: Boolean?,
   onMapFeatureSourceExpandedChange: (Boolean) -> Unit,
 ) {
@@ -188,18 +175,6 @@ private fun WizardStepBody(
           editorUiState = editorUiState,
           editorActions = editorActions,
           scrollState = scrollState,
-        )
-      }
-    }
-    CreateSurveyWizardStep.MODE_AND_PURPOSE -> {
-      val scrollState = rememberScrollState()
-      WizardStepContainer(scrollState = scrollState) {
-        ModeAndPurposeStepContent(
-          uiState = uiState,
-          actions = actions,
-          editorUiState = editorUiState,
-          scrollState = scrollState,
-          isLibraryLoading = isLibraryLoading,
         )
       }
     }
@@ -258,7 +233,6 @@ private fun WizardStepBody(
 private fun WizardDialogs(
   uiState: CreateSurveyWizardUiState,
   actions: CreateSurveyWizardActions,
-  editorUiState: SurveyEditorUiState,
   isConfirmingDiscard: Boolean,
   onDismissDiscard: () -> Unit,
 ) {
@@ -298,37 +272,6 @@ private fun WizardDialogs(
       dismissButton = {
         TextButton(onClick = actions::discardUnsavedDraft) {
           Text(stringResource(Res.string.wizard_working_copy_discard))
-        }
-      },
-    )
-  }
-
-  uiState.purpose.pendingStarterTemplateId?.let { pending ->
-    val pendingTitle =
-      uiState.purpose.selectedPurposePack
-        ?.starterTemplate(pending)
-        ?.title
-        ?.get(editorUiState.details.defaultLanguage.ifBlank { "en" })
-        .orEmpty()
-    AlertDialog(
-      onDismissRequest = { actions.resolveStarterTemplateChange(null) },
-      title = { Text(stringResource(Res.string.wizard_starter_template_replace_title)) },
-      text = {
-        Text(stringResource(Res.string.wizard_starter_template_replace_body, pendingTitle))
-      },
-      confirmButton = {
-        TextButton(onClick = { actions.resolveStarterTemplateChange(true) }) {
-          Text(stringResource(Res.string.wizard_starter_template_replace_forms))
-        }
-      },
-      dismissButton = {
-        Row {
-          TextButton(onClick = { actions.resolveStarterTemplateChange(null) }) {
-            Text(stringResource(Res.string.wizard_starter_template_cancel))
-          }
-          TextButton(onClick = { actions.resolveStarterTemplateChange(false) }) {
-            Text(stringResource(Res.string.wizard_starter_template_keep_forms))
-          }
         }
       },
     )

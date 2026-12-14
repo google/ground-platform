@@ -311,17 +311,6 @@ class DashboardViewModelTest {
   }
 
   @Test
-  fun surveyLibraries_coverPersonalSurveysAndMemberOrganizations_andFallBackForOthers() {
-    val f = DashboardFixture()
-    val memberIds = f.surveysState.signedInUserOrganizations.map { it.id }
-    assertEquals(setOf("") + memberIds, f.surveysState.surveyLibraries.keys)
-    assertEquals(null, f.surveysState.surveyLibrary(null).organizationId)
-
-    val unknown = f.surveysState.surveyLibrary("org-not-a-member")
-    assertEquals("org-not-a-member", unknown.organizationId)
-  }
-
-  @Test
   fun detailsPanel_followsExplicitChanges() {
     val f = DashboardFixture()
     f.viewModel.collapseDetailsPanel()

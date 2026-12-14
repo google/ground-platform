@@ -267,20 +267,17 @@ class WebConsoleNavigationTest {
       waitForIdle()
 
       assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/mode-and-purpose"),
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
         history.paths,
       )
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
-      state.createSurveyWizard.togglePurposePack("lulc_training_data")
-      waitForIdle()
-
       onNodeWithText("Next").performClick()
       waitForIdle()
 
       assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/map-features"),
         history.paths,
       )
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
@@ -290,7 +287,7 @@ class WebConsoleNavigationTest {
       onNodeWithText("Back").performClick()
       waitForIdle()
       assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/mode-and-purpose"),
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
         history.paths,
       )
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)
@@ -310,7 +307,7 @@ class WebConsoleNavigationTest {
       onNodeWithText("Next").performClick()
       waitForIdle()
       assertEquals(
-        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/map-features"),
         history.paths,
       )
       assertFalse(state.createSurveyWizard.uiState.value.progress.isPromptingUnsavedDraft)

@@ -17,8 +17,6 @@ import kotlin.coroutines.cancellation.CancellationException
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
-import org.openforis.collectone.proto.library.LibraryServiceServer
-import org.openforis.collectone.proto.library.ListLibrariesRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.ListOrganizationsRequest
@@ -50,7 +48,6 @@ import org.openforis.collectone.proto.sync.SyncServiceServer
 public class ListBackedSyncService(
   private val surveyService: SurveyServiceServer,
   private val organizationService: OrganizationServiceServer,
-  private val libraryService: LibraryServiceServer,
   private val dataService: DataServiceServer,
   private val scopeErrorCode: (Throwable) -> Int?,
 ) : SyncServiceServer {
@@ -81,7 +78,6 @@ public class ListBackedSyncService(
     val surveySubmissions = scope.survey_submissions
     return when {
       scope.organizations != null -> pageOrganizations(scope, params)
-      scope.libraries != null -> pageLibraries(scope, params)
       scope.survey_overviews != null ->
         pageSurveyOverviews(scope, params, request.include_survey_definitions)
       surveyEntities != null -> pageEntities(scope, surveyEntities, cursor, params)
@@ -108,24 +104,6 @@ public class ListBackedSyncService(
         scopeChanges(
           scope,
           ScopeRecords(organizations = it.organizations),
-          it.next_page_token,
-          it.next_sync_token,
-        )
-      }
-
-  private suspend fun pageLibraries(scope: SyncScope, params: PageParams): ScopeChanges =
-    libraryService
-      .ListLibraries(
-        ListLibrariesRequest(
-          page_size = params.pageSize,
-          page_token = params.pageToken,
-          sync_token = params.syncToken,
-        )
-      )
-      .let {
-        scopeChanges(
-          scope,
-          ScopeRecords(libraries = it.libraries),
           it.next_page_token,
           it.next_sync_token,
         )

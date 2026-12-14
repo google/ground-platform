@@ -27,26 +27,17 @@ import org.openforis.collectone.web.resources.org_cost_tracking_subtitle
 import org.openforis.collectone.web.resources.org_cost_tracking_title
 import org.openforis.collectone.web.resources.org_details_subtitle_manager
 import org.openforis.collectone.web.resources.org_details_subtitle_member
-import org.openforis.collectone.web.resources.org_dictionary_subtitle
-import org.openforis.collectone.web.resources.org_dictionary_subtitle_admins
 import org.openforis.collectone.web.resources.org_members_subtitle
 import org.openforis.collectone.web.resources.org_members_subtitle_admins
 import org.openforis.collectone.web.resources.org_mobile_version_subtitle
 import org.openforis.collectone.web.resources.org_mobile_version_title
 import org.openforis.collectone.web.resources.org_platform_admins
-import org.openforis.collectone.web.resources.org_purposes_subtitle
-import org.openforis.collectone.web.resources.org_purposes_subtitle_admins
 import org.openforis.collectone.web.resources.org_surveys_subtitle_manager
 import org.openforis.collectone.web.resources.org_surveys_subtitle_member
 import org.openforis.collectone.web.resources.org_tab_cost_controls
 import org.openforis.collectone.web.resources.org_tab_details
-import org.openforis.collectone.web.resources.org_tab_dictionary
 import org.openforis.collectone.web.resources.org_tab_members
-import org.openforis.collectone.web.resources.org_tab_purposes
 import org.openforis.collectone.web.resources.org_tab_surveys
-import org.openforis.collectone.web.resources.org_tab_templates
-import org.openforis.collectone.web.resources.org_templates_subtitle
-import org.openforis.collectone.web.resources.org_templates_subtitle_admins
 
 internal fun organizationTabShowsAdminBadge(
   tab: OrganizationTab,
@@ -68,9 +59,6 @@ internal fun organizationTabTitle(tab: OrganizationTab, organization: Organizati
     OrganizationTab.MEMBERS ->
       if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
       else stringResource(Res.string.org_tab_members)
-    OrganizationTab.PURPOSES -> stringResource(Res.string.org_tab_purposes)
-    OrganizationTab.DICTIONARY -> stringResource(Res.string.org_tab_dictionary)
-    OrganizationTab.TEMPLATES -> stringResource(Res.string.org_tab_templates)
     OrganizationTab.COST_CONTROLS ->
       if (organization.isSynthetic) stringResource(Res.string.org_cost_controls_title_global)
       else stringResource(Res.string.org_tab_cost_controls)
@@ -94,9 +82,6 @@ internal fun organizationTabSubtitle(
 private fun syntheticOrganizationTabSubtitle(tab: OrganizationTab): String =
   when (tab) {
     OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle_admins)
-    OrganizationTab.PURPOSES -> stringResource(Res.string.org_purposes_subtitle_admins)
-    OrganizationTab.DICTIONARY -> stringResource(Res.string.org_dictionary_subtitle_admins)
-    OrganizationTab.TEMPLATES -> stringResource(Res.string.org_templates_subtitle_admins)
     OrganizationTab.COST_CONTROLS -> stringResource(Res.string.org_cost_controls_subtitle_global)
     OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
     OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
@@ -124,10 +109,6 @@ private fun regularOrganizationTabSubtitle(
         organizationName,
       )
     OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle, organizationName)
-    OrganizationTab.PURPOSES -> stringResource(Res.string.org_purposes_subtitle, organizationName)
-    OrganizationTab.DICTIONARY ->
-      stringResource(Res.string.org_dictionary_subtitle, organizationName)
-    OrganizationTab.TEMPLATES -> stringResource(Res.string.org_templates_subtitle, organizationName)
     OrganizationTab.COST_CONTROLS ->
       stringResource(
         if (isManager) Res.string.org_cost_controls_subtitle_manager

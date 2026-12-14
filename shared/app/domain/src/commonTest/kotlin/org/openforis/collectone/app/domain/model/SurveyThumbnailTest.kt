@@ -22,7 +22,6 @@ import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleSurveysData
-import org.openforis.collectone.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityRow
@@ -41,10 +40,7 @@ import org.openforis.collectone.map.LatLng
 class SurveyThumbnailTest {
   @Test
   fun seededSurveys_frameDistinctSelectedAoisAndExcludeCrossContinentEntities() {
-    val surveys =
-      SampleSurveysData.defaultSampleSurveys().filterNot {
-        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
-      }
+    val surveys = SampleSurveysData.defaultSampleSurveys()
     assertEquals(8, surveys.size)
 
     val expectedCentersById =
@@ -131,32 +127,6 @@ class SurveyThumbnailTest {
       "Expected smart neighborhood framing for Mekong Delta features ($mekongLngSpan × $mekongLatSpan)",
     )
     assertTrue(mekong.thumbnail.zoom >= 13.0)
-  }
-
-  @Test
-  fun templateSurveys_eachHaveDistinctSelectedAoiAndPopulatedThumbnail() {
-    val templateSurveys =
-      SampleSurveysData.defaultSampleSurveys().filter {
-        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
-      }
-    assertTrue(templateSurveys.isNotEmpty(), "Expected seeded template surveys")
-
-    val distinctCenters = mutableSetOf<LatLng>()
-    for (survey in templateSurveys) {
-      val area = checkNotNull(survey.surveyArea) { "Expected surveyArea for ${survey.title}" }
-      val thumbnail = survey.thumbnail
-      assertTrue(thumbnail.hasContent, "Expected thumbnail content for ${survey.title}")
-      assertTrue(thumbnail.areaName.isNotBlank(), "Expected areaName for ${survey.title}")
-      assertEquals(1, thumbnail.areaParts.size, "Expected explicit AOI ring for ${survey.title}")
-      assertEquals(4, thumbnail.areaParts.first().size)
-      assertTrue(thumbnail.placeLabels.isNotEmpty(), "Expected place labels for ${survey.title}")
-      assertTrue(thumbnail.bounds.east - thumbnail.bounds.west in 0.01..0.25)
-      assertTrue(thumbnail.bounds.north - thumbnail.bounds.south in 0.01..0.25)
-      assertTrue(
-        distinctCenters.add(area.center),
-        "Expected distinct AOI center for ${survey.title}, duplicate ${area.center}",
-      )
-    }
   }
 
   @Test

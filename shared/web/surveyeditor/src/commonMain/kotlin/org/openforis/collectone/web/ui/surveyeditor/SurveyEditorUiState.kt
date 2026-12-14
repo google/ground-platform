@@ -40,7 +40,7 @@ import org.openforis.collectone.web.resources.surveyeditor_read_only_closed
 import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
-import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
+import org.openforis.collectone.web.ui.formeditor.FormLanguageContext
 import org.openforis.collectone.web.ui.text.EditorText
 
 /**
@@ -248,16 +248,13 @@ data class SurveyEditorSurveyState(
   val submissionCountByDatasetId: Map<String, Int> = emptyMap(),
 )
 
-/** What the editor offers around the survey: organizations and the library. */
+/** What the editor offers around the survey: organizations and languages. */
 data class SurveyEditorContextState(
   /** All organizations, for the survey's organization picker and header. */
   val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
-  /**
-   * The survey's resolved library (Purpose Packs, templates, and concepts), who may add to it, and
-   * its purposes' concepts.
-   */
-  val library: FormLibraryContext = FormLibraryContext(),
+  /** The survey's default and supported languages for Form editors. */
+  val languages: FormLanguageContext = FormLanguageContext(),
   /** Whether remote map-layer entity properties are lazy-loaded on scroll rather than all local. */
   val lazyLoadedProperties: Boolean = false,
 )

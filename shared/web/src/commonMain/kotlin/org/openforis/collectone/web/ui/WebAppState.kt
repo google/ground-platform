@@ -117,14 +117,12 @@ class WebAppState(
     return id
   }
 
-  /** Creates a survey from the Create survey dialog, seeded with its Purpose Packs' forms. */
+  /** Creates a survey from the Create survey dialog. */
   fun createSurvey(request: CreateSurveyRequest): String {
     val id =
       viewModels.dashboardSurveys.createSurvey(
         title = request.title,
         organizationId = request.organizationId,
-        purposeIds = request.purposeIds,
-        programIds = request.programIds,
       )
     shellViewModel.recordSurveyOpened(id)
     return id

@@ -126,7 +126,7 @@ class OutboxDrainerRejectedRetryTest {
     )
   }
 
-  private val client = CollectOneGrpcClient(seed, seed, seed, dataService)
+  private val client = CollectOneGrpcClient(seed, seed, dataService)
 
   /** The outbox drainer of one launch of app build [build]. */
   private fun launch(build: String) = OutboxDrainer(store, client, appBuild = build)

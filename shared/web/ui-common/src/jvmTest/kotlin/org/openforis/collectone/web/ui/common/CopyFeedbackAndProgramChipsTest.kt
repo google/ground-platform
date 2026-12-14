@@ -13,24 +13,14 @@
  */
 package org.openforis.collectone.web.ui.common
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
-import androidx.compose.ui.unit.dp
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import org.openforis.collectone.app.domain.model.library.LibraryPrograms
-import org.openforis.collectone.web.ui.common.purpose.ProgramPicker
 
 /** Copy buttons' "Copied" confirmation and the spacing of the program chips. */
 @OptIn(ExperimentalTestApi::class)
@@ -69,37 +59,4 @@ class CopyFeedbackAndProgramChipsTest {
       onNodeWithText("Copy link").assertIsDisplayed()
       onNodeWithText("Copied").assertDoesNotExist()
     }
-
-  @Test
-  fun programChips_wrapWithTheSameGapBetweenRowsAsBetweenChips() =
-    runDesktopComposeUiTest(width = 600, height = 600) {
-      val programs = listOf("eudr", "uk_frc", "rainforest_alliance", "fairtrade", "organic")
-      setContent {
-        MaterialTheme {
-          Row {
-            ProgramPicker(
-              programIds = programs,
-              selectedIds = listOf("eudr"),
-              onToggle = {},
-              modifier = Modifier.width(520.dp),
-            )
-          }
-        }
-      }
-      waitForIdle()
-
-      val rows = programs.map { chipBounds(LibraryPrograms.label(it)) }.groupBy { it.top }.values
-      assertTrue(rows.size > 1, "the chips should wrap onto several rows")
-      val sharedRow = rows.first { it.size > 1 }.sortedBy { it.left }
-      val columnGap = sharedRow[1].left - sharedRow[0].right
-
-      rows
-        .map { it.first() }
-        .sortedBy { it.top }
-        .zipWithNext { above, below -> below.top - above.bottom }
-        .forEach { rowGap -> assertEquals(columnGap, rowGap, "row gap should match chip gap") }
-    }
-
-  private fun ComposeUiTest.chipBounds(label: String) =
-    onNodeWithText(label).getUnclippedBoundsInRoot()
 }

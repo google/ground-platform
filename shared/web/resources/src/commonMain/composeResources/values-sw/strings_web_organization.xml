@@ -19,19 +19,12 @@
   <!-- Common actions -->
   <string name="org_cancel">Ghairi</string>
   <string name="org_save">Hifadhi</string>
-  <string name="org_close">Funga</string>
-  <string name="org_ok">Sawa</string>
   <string name="org_discard">Tupa</string>
   <string name="org_dismiss">Ondoa</string>
-  <string name="org_show">Onyesha</string>
-  <string name="org_hide">Ficha</string>
   <!-- Empty choice in a dropdown, e.g. no impact pillar. -->
-  <string name="org_none">Hakuna</string>
   <string name="org_clear_search">Futa utafutaji</string>
   <!-- Screen reader label of an edit button. %1$s: name of the item, e.g. an imagery source or template. -->
-  <string name="org_edit_item">Hariri %1$s</string>
   <!-- Screen reader label of a delete button. %1$s: name of the library item. -->
-  <string name="org_delete_item">Futa %1$s</string>
   <!-- Confirmation dialog title. %1$s: name of the organization, template, or purpose. -->
   <string name="org_delete_item_title">Ungependa kufuta %1$s?</string>
 
@@ -101,14 +94,10 @@
   <string name="org_tab_surveys">Tafiti</string>
   <string name="org_tab_members">Wanachama</string>
   <string name="org_tab_imagery">Taswira</string>
-  <string name="org_tab_purposes">Madhumuni</string>
-  <string name="org_tab_dictionary">Kamusi</string>
-  <string name="org_tab_templates">Violezo</string>
   <string name="org_tab_cost_controls">Udhibiti wa gharama</string>
   <string name="org_tab_cost_tracking">Ufuatiliaji wa gharama</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Wasimamizi wakuu wa jukwaa</string>
-  <string name="org_nav_global_library">Maktaba ya kimataifa</string>
   <string name="org_nav_cost_quotas">Gharama na vikomo</string>
   <string name="org_nav_governance">Utawala</string>
 
@@ -125,12 +114,6 @@
   <string name="org_surveys_subtitle_member">Tafiti zinazoendeshwa kwa niaba ya %1$s. Fungua mojawapo kuona unachoweza kufanya ndani yake.</string>
   <string name="org_members_subtitle_admins">Wasimamizi wakuu wa jukwaa wanaosimamia taswira, madhumuni, violezo, na dhana za kamusi za kimataifa.</string>
   <string name="org_members_subtitle">Watu wanaohusishwa na %1$s. Wasimamizi huendesha shirika na tafiti zake zote; Wanachama wanaweza kuunda tafiti ndani yake.</string>
-  <string name="org_purposes_subtitle_admins">Chaguo ambazo kila shirika huona kwa swali "Data hii itatumika kwa nini?" wakati wa kuunda utafiti. Kila madhumuni huongeza violezo vyake kwenye utafiti mpya.</string>
-  <string name="org_purposes_subtitle">Chaguo zinazotolewa kwa swali "Data hii itatumika kwa nini?" wakati wa kuunda utafiti katika %1$s: madhumuni yake yenyewe kwanza, kisha ya kimataifa.</string>
-  <string name="org_dictionary_subtitle_admins">Dhana za kimataifa: sehemu sanifu zinazounganisha maswali ya fomu na maana moja ya pamoja, ili majibu yaweze kulinganishwa na kujumlishwa katika tafiti na lugha mbalimbali.</string>
-  <string name="org_dictionary_subtitle">Dhana zinazopatikana kwa tafiti za %1$s: sehemu sanifu zinazoyapa maswali ya fomu maana moja ya pamoja, ili majibu yaweze kulinganishwa na kujumlishwa.</string>
-  <string name="org_templates_subtitle_admins">Violezo vya fomu vya kimataifa ambavyo kila shirika linaweza kuongeza kwenye tafiti zake.</string>
-  <string name="org_templates_subtitle">Violezo vya fomu vinavyopatikana kwa tafiti za %1$s: violezo vyake yenyewe kwanza, kisha vya kimataifa.</string>
   <string name="org_cost_controls_title_global">Udhibiti wa gharama na vikomo vya kimataifa</string>
   <string name="org_cost_controls_subtitle_global">Vikomo chaguomsingi vya jukwaa zima na uzito wa gharama kwa kila kipimo vinavyotumika kwa mashirika na tafiti.</string>
   <string name="org_cost_controls_subtitle_manager">Vikomo vya bajeti na vikomo vya matumizi kwa %1$s. Weka viwango vilivyowekwa awali au vikomo mahususi vya rasilimali.</string>
@@ -303,152 +286,47 @@
   <string name="org_error_already_requested">%1$s ameomba kujiunga. Badala yake, idhinisha ombi lake.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Wasimamizi wa %1$s pekee ndio wanaweza kubadilisha maktaba yake.</string>
-  <string name="org_error_question_labels">Weka lebo kwa kila swali.</string>
-  <string name="org_error_concept_missing">Dhana hii haipo tena.</string>
-  <string name="org_error_concept_not_draft">Dhana za rasimu pekee ndizo zinaweza kufutwa. Badala yake, iache kutumika, ili viungo vilivyopo viendelee kufanya kazi.</string>
-  <string name="org_error_enter_title">Weka kichwa.</string>
   <string name="org_error_imagery_name_required">Weka jina la chanzo cha taswira.</string>
   <string name="org_error_imagery_invalid_xyz_url">Weka URL ya vigae vya XYZ ya http(s):// iliyo na {z}, {x}, na {y}.</string>
-  <string name="org_error_concept_invalid_global_id">Vitambulisho vya dhana za kimataifa hufanana na vocabulary.name, kwa mfano eudr.commodity.</string>
   <!-- %1$s: organization ID. -->
-  <string name="org_error_concept_invalid_org_id">Vitambulisho vya dhana katika shirika hili huanza na org.%1$s.</string>
-  <string name="org_error_concept_label_required">Weka lebo.</string>
   <!-- %1$s: concept ID. -->
-  <string name="org_error_concept_duplicate_id">Dhana yenye kitambulisho %1$s tayari ipo.</string>
-  <string name="org_error_concept_empty_code_list">Ongeza angalau thamani moja kwenye orodha.</string>
-  <string name="org_error_concept_invalid_code_value">Thamani za orodha hutumia herufi ndogo, nambari, na mistari ya chini, kwa mfano oil_palm.</string>
-  <string name="org_error_concept_duplicate_code_value">Thamani za orodha lazima ziwe za kipekee.</string>
-  <string name="org_error_concept_blank_code_label">Weka lebo kwa kila thamani ya orodha.</string>
   <!-- %1$s: comma-separated list of removed value codes. -->
-  <string name="org_error_concept_removed_code_values">Thamani za orodha haziwezi kuondolewa (%1$s). Acha kutumia dhana hii na uunde mpya badala yake.</string>
-  <string name="org_error_concept_stable_meaning_changed">Kubadilisha aina ya data, kipimo, au ujumlishaji hubadilisha maana ya dhana. Unda dhana mpya badala yake.</string>
 
   <!-- Dictionary (concepts) -->
-  <string name="org_concept_delete_error_title">Haiwezekani kufuta dhana hii</string>
-  <string name="org_concept_search_label">Tafuta dhana</string>
   <!-- "cultivo" is an example search term in Spanish; keep it as is. -->
-  <string name="org_concept_search_placeholder">Lebo au neno kuu katika lugha yoyote, kwa mfano cultivo</string>
   <!-- %1$d: concepts shown; %2$d: all concepts (selects the plural form). -->
-  <plurals name="org_concept_search_count">
-    <item quantity="one">%1$d kati ya dhana %2$d</item>
-    <item quantity="other">%1$d kati ya dhana %2$d</item>
-  </plurals>
-  <string name="org_concepts_global_title">Dhana za kimataifa</string>
   <!-- %1$s: organization name. -->
-  <string name="org_concepts_org_title">Dhana za %1$s</string>
-  <string name="org_concepts_global_body">Sehemu sanifu zinazopatikana kwa kila utafiti. Mabadiliko yanatumika kwa mashirika yote.</string>
   <!-- %1$s: organization ID, part of the concept ID prefix. -->
-  <string name="org_concepts_org_body">Sehemu sanifu zinazotumiwa na shirika hili pekee. Vitambulisho vyake huanza na org.%1$s.</string>
-  <string name="org_concepts_no_matches">Hakuna dhana zinazolingana.</string>
-  <string name="org_concepts_global_empty">Bado hakuna dhana za kimataifa.</string>
-  <string name="org_concepts_empty">Bado hakuna dhana.</string>
-  <string name="org_concepts_global_shared_body">Zimeshirikiwa na kila shirika na Watumiaji wote. Wasimamizi wakuu wa jukwaa pekee ndio wanaweza kuzibadilisha.</string>
-  <string name="org_concept_add">Ongeza dhana</string>
-  <string name="org_concept_edit_title">Hariri dhana</string>
   <!-- %1$s: unit code, e.g. kg. -->
-  <string name="org_concept_unit">Kipimo %1$s</string>
   <!-- %1$d: number of list values; %2$s: the first few value labels. -->
-  <plurals name="org_concept_values">
-    <item quantity="one">Thamani %1$d: %2$s</item>
-    <item quantity="other">Thamani %1$d: %2$s</item>
-  </plurals>
   <!-- Like org_concept_values, when only some of the values are listed. -->
-  <plurals name="org_concept_values_truncated">
-    <item quantity="one">Thamani %1$d: %2$s…</item>
-    <item quantity="other">Thamani %1$d: %2$s…</item>
-  </plurals>
   <!-- Short concept version. %1$d: version number. -->
-  <string name="org_concept_version_short">t%1$d</string>
-  <string name="org_field_label_english">Lebo (Kiingereza)</string>
-  <string name="org_concept_label_help">Pia ni lebo chaguomsingi ya swali inapounganishwa</string>
-  <string name="org_concept_vocabulary">Msamiati</string>
   <!-- Concept name, the last part of its ID. -->
-  <string name="org_concept_name">Jina</string>
   <!-- %1$s: the concept ID. -->
-  <string name="org_concept_id">Kitambulisho: %1$s</string>
   <!-- %1$s: the concept ID; %2$d: version number. -->
-  <string name="org_concept_id_version">%1$s · toleo %2$d</string>
   <!-- %1$s: list of language codes and labels. -->
-  <string name="org_concept_translations">Tafsiri: %1$s</string>
-  <string name="org_field_description_english">Maelezo (Kiingereza)</string>
-  <string name="org_concept_data_type">Aina ya data</string>
-  <string name="org_concept_unit_label">Kipimo (si lazima)</string>
-  <string name="org_concept_unit_help">Msimbo wa UCUM</string>
-  <string name="org_concept_list_values">Thamani za orodha</string>
   <!-- Code of a list value. -->
-  <string name="org_concept_value">Thamani</string>
-  <string name="org_concept_remove_value">Ondoa thamani</string>
-  <string name="org_concept_add_value">Ongeza thamani</string>
-  <string name="org_concept_aggregation">Ujumlishaji</string>
-  <string name="org_concept_privacy">Faragha</string>
-  <string name="org_concept_goals">Malengo (si lazima)</string>
-  <string name="org_concept_suggested_goals">Malengo yanayopendekezwa (si lazima)</string>
-  <string name="org_concept_goals_help">Tenganisha vitambulisho vya malengo kwa koma</string>
   <!-- Impact pillar of a concept. -->
-  <string name="org_concept_pillar">Nguzo</string>
   <!-- Lifecycle status of a concept. -->
-  <string name="org_concept_status">Hali</string>
   <!-- %1$s: list of references. -->
-  <string name="org_concept_references">Marejeo: %1$s</string>
 
   <!-- Library entries -->
-  <string name="org_badge_hidden">Imefichwa</string>
-  <string name="org_badge_hidden_with_templates">Imefichwa pamoja na violezo vyake</string>
-  <string name="org_field_title_english">Kichwa (Kiingereza)</string>
   <!-- %1$s: organization name. -->
-  <string name="org_library_global_body_member">Imeshirikiwa na Watumiaji wote. Muombe Msimamizi afiche zile ambazo %1$s halitumii.</string>
 
   <!-- Templates -->
-  <string name="org_template_new_title">Kiolezo kipya</string>
-  <string name="org_template_edit_title">Hariri kiolezo</string>
-  <string name="org_template_delete_body">Kitaondolewa kwenye maktaba na kwenye Vifurushi vya Madhumuni vinavyokitumia. Tafiti zilizokwisha kuundwa kutokana nacho zitabaki na fomu zake.</string>
-  <string name="org_template_delete">Futa kiolezo</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_org_title">Violezo vya %1$s</string>
-  <string name="org_templates_empty">Bado hakuna violezo. Violezo vilivyohifadhiwa kutoka kwa fomu za shirika hili vitaonekana hapa.</string>
-  <string name="org_template_new_button">Kiolezo kipya</string>
-  <string name="org_templates_global_title">Violezo vya kimataifa</string>
-  <string name="org_templates_global_body_admins">Fomu ambazo kila shirika linaweza kuongeza kwenye tafiti zake.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_global_body_manager">Vimeshirikiwa na Watumiaji wote. Ficha vile ambavyo %1$s halitumii; tafiti zilizokwisha kuundwa kutokana navyo haziathiriwi.</string>
-  <string name="org_templates_global_empty">Bado hakuna violezo vya kimataifa.</string>
   <!-- %1$d: number of questions; %2$d: questions linked to dictionary concepts. -->
-  <plurals name="org_template_summary">
-    <item quantity="one">Swali %1$d · %2$d yameunganishwa na dhana</item>
-    <item quantity="other">Maswali %1$d · %2$d yameunganishwa na dhana</item>
-  </plurals>
   <!-- Label before the purposes a template belongs to. -->
-  <string name="org_template_purposes_label">Madhumuni:</string>
-  <string name="org_template_associated_purposes">Madhumuni yanayohusiana</string>
 
   <!-- Purposes -->
-  <string name="org_purpose_new_title">Madhumuni mapya</string>
-  <string name="org_purpose_edit_title">Hariri madhumuni</string>
-  <string name="org_purpose_delete_body">Hayatatolewa tena wakati wa kuunda tafiti. Tafiti zilizopo zitabaki na fomu zake.</string>
-  <string name="org_purpose_delete">Futa madhumuni</string>
   <!-- %1$s: organization name. -->
-  <string name="org_purposes_org_title">Madhumuni ya %1$s</string>
-  <string name="org_purposes_empty">Bado hakuna madhumuni.</string>
-  <string name="org_purpose_new_button">Madhumuni mapya</string>
-  <string name="org_purposes_global_title">Madhumuni ya kimataifa</string>
-  <string name="org_purposes_global_body_admins">Madhumuni ambayo kila shirika linaweza kuchagua wakati wa kuunda utafiti.</string>
-  <string name="org_purposes_global_body_manager">Yameshirikiwa na Watumiaji wote. Kuficha kiolezo pia huficha madhumuni yanayotumia violezo vilivyofichwa pekee.</string>
-  <string name="org_purposes_global_empty">Bado hakuna madhumuni ya kimataifa.</string>
   <!-- %1$s: list of reporting programs and frameworks. -->
-  <string name="org_purpose_programs">Mipango ya kuripoti na mifumo: %1$s</string>
   <!-- %1$s: list of export profile IDs. -->
-  <string name="org_purpose_exports">Uhamishaji: %1$s</string>
   <!-- Label before the templates of a purpose. -->
-  <string name="org_purpose_templates_label">Violezo:</string>
   <!-- Impact pillar of the MAP framework. -->
-  <string name="org_purpose_pillar">Nguzo ya MAP</string>
-  <string name="org_purpose_associated_templates">Violezo vinavyohusiana</string>
   <!-- A country in pickers and on the organization page: %1$s is its name, %2$s its ISO code, e.g. Kenya (KE). -->
   <string name="org_country_with_code">%1$s (%2$s)</string>
-  <string name="org_template_discard_title">Ungependa kutupa mabadiliko ya kiolezo hiki?</string>
-  <string name="org_template_discard_body">Mabadiliko yako kwenye fomu, maelezo na madhumuni yake hayajahifadhiwa.</string>
-  <string name="org_template_discard">Tupa</string>
-  <string name="org_template_keep_editing">Endelea kuhariri</string>
 
   <!-- Admin panel: mobile client version policy -->
   <string name="org_tab_mobile_app">Programu ya simu</string>

@@ -81,7 +81,6 @@ import org.openforis.collectone.web.resources.formeditor_visual_style
 import org.openforis.collectone.web.resources.formeditor_visual_text_only
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
-import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
@@ -112,7 +111,6 @@ internal fun ManualChoices(
   uiState: FormEditorUiState,
   choiceActions: ChoiceActions,
   questionActions: QuestionActions,
-  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
   imageError: String?,
   onImageErrorChange: (String?) -> Unit,
@@ -178,7 +176,6 @@ internal fun ManualChoices(
     uiState = uiState,
     choiceActions = choiceActions,
     questionActions = questionActions,
-    conceptLinkActions = conceptLinkActions,
     question = question,
     currentVisual = currentVisual,
     selectedParent = selectedParent,
@@ -193,7 +190,6 @@ private fun ManualChoicesItemsList(
   uiState: FormEditorUiState,
   choiceActions: ChoiceActions,
   questionActions: QuestionActions,
-  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
   currentVisual: ChoiceVisualOption,
   selectedParent: EditorQuestion?,
@@ -203,8 +199,6 @@ private fun ManualChoicesItemsList(
 ) {
   val key = question.key
   val colors = MaterialTheme.colorScheme
-  // A linked question maps each choice to a value of the concept's code list.
-  val concept = uiState.conceptOf(question)?.takeIf { it.codeList.isNotEmpty() }
   val imageTooLargeMessage =
     stringResource(
       Res.string.formeditor_choice_image_too_large,
@@ -223,13 +217,11 @@ private fun ManualChoicesItemsList(
     ManualChoiceItemRow(
       uiState = uiState,
       choiceActions = choiceActions,
-      conceptLinkActions = conceptLinkActions,
       questionKey = key,
       choiceIndex = i,
       choice = choice,
       currentVisual = currentVisual,
       selectedParent = selectedParent,
-      concept = concept,
       imageTooLargeMessage = imageTooLargeMessage,
       onImageErrorChange = onImageErrorChange,
     )
@@ -358,13 +350,11 @@ private fun ParentChoiceFilterBar(
 private fun ManualChoiceItemRow(
   uiState: FormEditorUiState,
   choiceActions: ChoiceActions,
-  conceptLinkActions: ConceptLinkActions,
   questionKey: String,
   choiceIndex: Int,
   choice: org.openforis.collectone.app.domain.model.editor.EditorChoice,
   currentVisual: ChoiceVisualOption,
   selectedParent: EditorQuestion?,
-  concept: org.openforis.collectone.app.domain.model.library.LibraryConcept?,
   imageTooLargeMessage: String,
   onImageErrorChange: (String?) -> Unit,
 ) {
@@ -386,13 +376,11 @@ private fun ManualChoiceItemRow(
     ManualChoiceItemBody(
       uiState = uiState,
       choiceActions = choiceActions,
-      conceptLinkActions = conceptLinkActions,
       questionKey = questionKey,
       choiceIndex = choiceIndex,
       choice = choice,
       currentVisual = currentVisual,
       selectedParent = selectedParent,
-      concept = concept,
       imageTooLargeMessage = imageTooLargeMessage,
       hasColorStyle = choiceColorStyle != null,
       onImageErrorChange = onImageErrorChange,
@@ -425,13 +413,11 @@ private fun ManualChoiceItemRow(
 private fun ManualChoiceItemBody(
   uiState: FormEditorUiState,
   choiceActions: ChoiceActions,
-  conceptLinkActions: ConceptLinkActions,
   questionKey: String,
   choiceIndex: Int,
   choice: org.openforis.collectone.app.domain.model.editor.EditorChoice,
   currentVisual: ChoiceVisualOption,
   selectedParent: EditorQuestion?,
-  concept: org.openforis.collectone.app.domain.model.library.LibraryConcept?,
   imageTooLargeMessage: String,
   hasColorStyle: Boolean,
   onImageErrorChange: (String?) -> Unit,
@@ -486,15 +472,6 @@ private fun ManualChoiceItemBody(
           onUpdateParentValue = {
             choiceActions.updateChoiceParentValue(questionKey, choiceIndex, it)
           },
-        )
-      }
-      if (concept != null) {
-        ChoiceConceptLinkChip(
-          concept = concept,
-          choice = choice,
-          language = uiState.activeLanguage,
-          onSelect = { conceptLinkActions.setChoiceCode(questionKey, choiceIndex, it) },
-          enabled = !uiState.isReadOnly,
         )
       }
     }

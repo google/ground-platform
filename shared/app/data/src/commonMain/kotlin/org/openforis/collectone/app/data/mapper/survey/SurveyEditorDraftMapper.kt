@@ -58,10 +58,6 @@ object SurveyEditorDraftMapper {
         },
         mapLayers = mapLayers,
         entities = entities,
-        conceptLinks = surveyDef.form_concept_links,
-        purposeIds = surveyDef.purpose_ids,
-        programIds = surveyDef.program_ids,
-        templateOrigins = surveyDef.form_template_origins,
       )
     val surveyArea =
       surveyDef.map_config?.survey_area?.let(SurveyDatasetMapper::surveyAreaFromProto)
@@ -108,9 +104,6 @@ object SurveyEditorDraftMapper {
           supportedLanguages = surveyDef.supported_languages.ifEmpty { listOf("en") },
           surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft },
           organizationId = surveyDef.organization_id.takeIf { it.isNotBlank() },
-          purposeIds = surveyDef.purpose_ids,
-          otherPurpose = surveyDef.other_purpose,
-          programIds = surveyDef.program_ids,
           quotaLimits = ProtoOrganizationMapper.quotaLimitsFromProto(surveyDef.quota_limits),
         ),
       datasets = mergedMapDatasets + tabularDatasets,
@@ -125,24 +118,8 @@ object SurveyEditorDraftMapper {
     mapLayers: List<MapLayerItem>,
     entities: List<GeospatialEntityItem>,
   ): EntityDataset {
-    val propLinks =
-      stored.properties
-        .mapNotNull { p ->
-          p.conceptLink?.let { p.name to it.copy(version = it.version.coerceAtLeast(1)) }
-        }
-        .toMap()
     if (stored.keyProperty.isBlank() || stored.keyProperty == SurveyEditorDerivation.ID_PROPERTY) {
-      return if (propLinks.isEmpty()) {
-        derived
-      } else {
-        derived.copy(
-          properties =
-            derived.properties.map { prop ->
-              val link = propLinks[prop.name]
-              if (link != null) prop.copy(conceptLink = link) else prop
-            }
-        )
-      }
+      return derived
     }
     val storedNames = stored.properties.map { it.name }.toSet()
     val extraDerivedProps =
@@ -151,17 +128,12 @@ object SurveyEditorDraftMapper {
           it.name == SurveyEditorDerivation.ID_PROPERTY ||
           it.name == SurveyEditorDerivation.LABEL_PROPERTY
       }
-    val mergedProps =
-      (stored.properties + extraDerivedProps).map { prop ->
-        val link = propLinks[prop.name]
-        if (link != null) prop.copy(conceptLink = link) else prop
-      }
     val baseMerged =
       stored.copy(
         key = stored.key.ifBlank { derived.key },
         displayName = derived.displayName.ifBlank { stored.displayName },
         linkedFormKey = derived.linkedFormKey ?: stored.linkedFormKey,
-        properties = mergedProps,
+        properties = stored.properties + extraDerivedProps,
       )
     val layer = RuntimeEntityRows.runtimeLayerFor(baseMerged, mapLayers)
     val layerEntities =

@@ -24,7 +24,6 @@ import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
@@ -175,7 +174,6 @@ class SqlDelightSyncStateStoreTest {
         listOf(entity("s1", "e1", label = "Server"), entity("s1", "e2", label = "Other")),
       submission_bases = listOf(SubmissionRecord(survey_id = "s1", submission_id = "sub1")),
       organization_bases = listOf(OrganizationProto(organization_id = "o1", name = "Org")),
-      library_bases = listOf(OrganizationLibraryRecord(organization_id = "o1")),
       client_id = "client-1",
       next_client_seq = 3,
       sync_tokens =

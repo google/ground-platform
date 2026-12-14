@@ -42,7 +42,7 @@ class WebUrlsTest {
         OrganizationRoute("org-kfs"),
         OrganizationRoute("org-kfs", tab = "cost-controls"),
         AdminRoute(),
-        AdminRoute(tab = "purposes"),
+        AdminRoute(tab = "cost-controls"),
       )
 
     for (route in routes) {
@@ -60,8 +60,8 @@ class WebUrlsTest {
     )
     assertEquals("/surveys/new", WebUrls.pathOf(CreateSurveyRoute()))
     assertEquals(
-      "/organizations/org-kfs/surveys/new/mode-and-purpose",
-      WebUrls.pathOf(CreateSurveyRoute("org-kfs", "mode-and-purpose")),
+      "/organizations/org-kfs/surveys/new/survey-area",
+      WebUrls.pathOf(CreateSurveyRoute("org-kfs", "survey-area")),
     )
     assertEquals(
       "/organizations/org-kfs/members",

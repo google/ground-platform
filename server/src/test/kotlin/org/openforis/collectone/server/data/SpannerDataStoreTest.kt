@@ -31,7 +31,6 @@ import org.openforis.collectone.server.service.CollectOneBackendTest
 import org.openforis.collectone.server.service.ConcurrentMutationTest
 import org.openforis.collectone.server.service.DataAuthorizationTest
 import org.openforis.collectone.server.service.DataServiceImplTest
-import org.openforis.collectone.server.service.LibraryServiceImplTest
 import org.openforis.collectone.server.service.MutationIdempotencyTest
 import org.openforis.collectone.server.service.OrganizationServiceImplTest
 import org.openforis.collectone.server.service.RecordVersionTest
@@ -150,11 +149,6 @@ class SpannerSurveyLifecycleTest : SurveyLifecycleTest() {
 
 @Tag(SPANNER_TAG)
 class SpannerOrganizationServiceImplTest : OrganizationServiceImplTest() {
-  override fun newBackend(seed: UserDataSeed) = SpannerTestDatabase.backend(seed)
-}
-
-@Tag(SPANNER_TAG)
-class SpannerLibraryServiceImplTest : LibraryServiceImplTest() {
   override fun newBackend(seed: UserDataSeed) = SpannerTestDatabase.backend(seed)
 }
 

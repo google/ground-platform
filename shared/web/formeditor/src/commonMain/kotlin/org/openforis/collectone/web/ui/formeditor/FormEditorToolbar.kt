@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
@@ -81,8 +80,6 @@ import org.openforis.collectone.web.resources.formeditor_language_default
 import org.openforis.collectone.web.resources.formeditor_more_options
 import org.openforis.collectone.web.resources.formeditor_preview
 import org.openforis.collectone.web.resources.formeditor_redo
-import org.openforis.collectone.web.resources.formeditor_save_as_template_menu
-import org.openforis.collectone.web.resources.formeditor_template_subtitle
 import org.openforis.collectone.web.resources.formeditor_undo
 import org.openforis.collectone.web.resources.formeditor_untitled_form
 import org.openforis.collectone.web.ui.common.IsoLanguages
@@ -94,16 +91,11 @@ internal fun FormEditorToolbar(
   selectionActions: FormSelectionActions,
   undoRedoActions: FormUndoRedoActions,
   previewActions: PreviewActions,
-  templateActions: TemplateActions,
   onCreateDataset: (() -> Unit)?,
   onDelete: (() -> Unit)?,
 ) {
   var overflowExpanded by remember { mutableStateOf(false) }
-  var savingTemplate by remember { mutableStateOf(false) }
   var confirmingDeleteForm by remember { mutableStateOf(false) }
-  if (savingTemplate) {
-    SaveAsTemplateDialog(uiState, templateActions, onDismiss = { savingTemplate = false })
-  }
   if (confirmingDeleteForm && onDelete != null) {
     DeleteFormConfirmationDialog(
       formTitle =
@@ -150,7 +142,6 @@ internal fun FormEditorToolbar(
           onExpandedChange = { overflowExpanded = it },
           selectionActions = selectionActions,
           onCreateDataset = onCreateDataset,
-          onSaveAsTemplate = { savingTemplate = true },
           onRequestDelete = onDelete?.let { { confirmingDeleteForm = true } },
         )
       }
@@ -234,11 +225,7 @@ private fun FormEditorToolbarTitle(uiState: FormEditorUiState, isCompact: Boolea
       overflow = TextOverflow.Ellipsis,
     )
     Text(
-      text =
-        stringResource(
-          if (uiState.isTemplate) Res.string.formeditor_template_subtitle
-          else Res.string.formeditor_editor_subtitle
-        ),
+      text = stringResource(Res.string.formeditor_editor_subtitle),
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       maxLines = 1,
@@ -276,7 +263,6 @@ private fun FormEditorOverflowMenu(
   onExpandedChange: (Boolean) -> Unit,
   selectionActions: FormSelectionActions,
   onCreateDataset: (() -> Unit)?,
-  onSaveAsTemplate: () -> Unit,
   onRequestDelete: (() -> Unit)?,
 ) {
   Box {
@@ -323,13 +309,6 @@ private fun FormEditorOverflowMenu(
           )
         },
       )
-      // A template is already in the library.
-      if (!uiState.isTemplate) {
-        SaveAsTemplateMenuItem(uiState) {
-          onExpandedChange(false)
-          onSaveAsTemplate()
-        }
-      }
       if (onRequestDelete != null) {
         DropdownMenuItem(
           text = {
@@ -385,31 +364,6 @@ private fun CompactOverflowItems(
       onClick = onCreateDataset,
     )
   }
-}
-
-/** The overflow menu's **Save as template…** item, disabled with the reason when unavailable. */
-@Composable
-private fun SaveAsTemplateMenuItem(uiState: FormEditorUiState, onClick: () -> Unit) {
-  val unavailable = uiState.saveAsTemplateUnavailableReason?.text()
-  DropdownMenuItem(
-    text = {
-      Column {
-        Text(stringResource(Res.string.formeditor_save_as_template_menu))
-        if (unavailable != null) {
-          Text(
-            unavailable,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.widthIn(max = 260.dp),
-          )
-        }
-      }
-    },
-    leadingIcon = {
-      Icon(Icons.Outlined.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-    },
-    enabled = unavailable == null,
-    onClick = onClick,
-  )
 }
 
 internal fun languageDisplayName(code: String): String = IsoLanguages.findByCode(code)?.name ?: code

@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -37,12 +36,10 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
@@ -50,12 +47,11 @@ import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.DeleteSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.GetRestorableWorkingCopyUseCase
-import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
-import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
+import org.openforis.collectone.web.ui.formeditor.FormLanguageContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
@@ -70,9 +66,6 @@ class SurveyEditorViewModel(
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  libraryRepository: LibraryRepository? = null,
-  manageLibraryUseCase: ManageLibraryUseCase? = libraryRepository?.let(::ManageLibraryUseCase),
-  resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
   private val surveyLifecycle: SurveyLifecycleUseCase? = null,
   entityTableRepository: EntityTableRepository? = null,
   settingsRepository: SettingsRepository? = null,
@@ -111,55 +104,29 @@ class SurveyEditorViewModel(
       BaseShellInputs(active, editing, orgs, auth.profile.email)
     }
 
-  private val librariesState =
-    (libraryRepository?.observeLibraries() ?: flowOf(emptyMap())).stateIn(
-      scope,
-      SharingStarted.Eagerly,
-      emptyMap(),
-    )
-
   /** The editor's screen state (navigation, validation summary, lifecycle). */
   val uiState: StateFlow<SurveyEditorUiState> =
-    combine(
-        baseInputs,
-        librariesState,
-        sidePanelWidthDp,
-      ) { base, libraries, panelWidth ->
-        val capabilities =
-          SurveyEditorCapabilities(
-            canManageLibrary = manageLibraryUseCase != null,
-            hasLazyLoadedProperties = entityTableRepository != null,
-          )
-        buildShellUiState(base, libraries, panelWidth, capabilities, resolveLibraryUseCase)
+    combine(baseInputs, sidePanelWidthDp) { base, panelWidth ->
+        buildShellUiState(
+          base = base,
+          panelWidth = panelWidth,
+          hasLazyLoadedProperties = entityTableRepository != null,
+        )
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())
 
-  private val libraryContext =
+  private val languageContext =
     uiState
-      .map { it.context.library }
+      .map { it.context.languages }
       .distinctUntilChanged()
-      .stateIn(scope, SharingStarted.Eagerly, FormLibraryContext())
-
-  private val libraryContributions = FormLibraryContributions(librariesState, libraryContext, scope)
+      .stateIn(scope, SharingStarted.Eagerly, FormLanguageContext())
 
   private val formEditors =
     SurveyFormEditors(scope) { formKey, formScope ->
       FormEditorViewModels.create(
         formKey = formKey,
         draftEditing = draftEditing,
-        libraryFlow = libraryContext,
-        addOrganizationConcept = { concept ->
-          libraryContributions.addOrganizationConcept(manageLibraryUseCase, concept)
-        },
-        saveTemplate = { form, title, description, toGlobal ->
-          libraryContributions.saveFormAsTemplate(
-            manageLibraryUseCase,
-            form,
-            title,
-            description,
-            toGlobal,
-          )
-        },
+        languageFlow = languageContext,
         createDatasetForChoiceQuestion = { qIdx, kind ->
           draftEditing.editForFormWith(formKey, defaultNames.value) {
             createDatasetForChoiceQuestion(formKey, qIdx, kind)

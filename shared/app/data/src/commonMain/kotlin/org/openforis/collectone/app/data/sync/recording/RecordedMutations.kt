@@ -30,8 +30,6 @@ import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -63,30 +61,6 @@ internal fun RecordingTransaction.recordOrganization(
         diff.mutations.forEach(::record)
       }
     }
-  }
-}
-
-internal fun RecordingTransaction.recordLibrary(
-  recorder: OutboxRecorder,
-  id: String,
-  before: OrganizationLibraryRecord?,
-) {
-  val after = raw.library(id)?.let { ProtoOrganizationMapper.libraryToProto(it) } ?: return
-  val target = MutationTarget.Library(id)
-  val key = Rebaser.libraryKey(id)
-  val base = raw.libraryBase(id)?.version ?: 0L
-  if (before == null) {
-    recorder.record(
-      raw,
-      target,
-      key,
-      MutationPayload.Library(LibraryMutation(upsert = after)),
-      baseRevision = base,
-    )
-    return
-  }
-  OrganizationMutationDiffs.library(before, after).forEach {
-    recorder.record(raw, target, key, MutationPayload.Library(it), baseRevision = base)
   }
 }
 

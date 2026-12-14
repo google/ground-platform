@@ -24,7 +24,6 @@ import org.openforis.collectone.app.domain.usecase.EstimateOfflineAreaUseCase
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.SaveOfflineAreaUseCase
 import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
@@ -62,10 +61,8 @@ val domainModule: Module = module {
       surveyRepository = get(),
       surveyEditorRepository = get(),
       transactionRunner = get(),
-      libraryRepository = get(),
     )
   }
-  factory { ResolveLibraryUseCase() }
   factory { ComputeWayfindingNavigationUseCase() }
   factory { ClusterMapFeaturesUseCase() }
   factory { EstimateDeviceStorageUseCase(deviceStorageRepository = get()) }

@@ -67,7 +67,6 @@ class DomainTextGuardrailTest {
       "MapLayerItem.singularNoun",
       "MutationLogItem.targetLabel",
       "Organization.description",
-      "ProfileFieldMapping.label",
       "Single.groupLabel",
       "SubmissionFieldEntry.questionLabel",
       "SubmissionGeometryPolygon.questionLabel",
@@ -97,12 +96,7 @@ class DomainTextGuardrailTest {
     )
 
   /** Text written with a unit symbol after a number, keyed `File.kt: matched text`. */
-  private val unitTextAllowlist: Set<String> =
-    setOf(
-      // Export-plan warnings are English diagnostics no screen shows yet; type them before one
-      // does.
-      "ExportSurveyDataUseCase.kt: over 4 ha"
-    )
+  private val unitTextAllowlist: Set<String> = emptySet()
 
   /** A number or a string template value followed by a length or area unit symbol. */
   private val unitAfterNumber =

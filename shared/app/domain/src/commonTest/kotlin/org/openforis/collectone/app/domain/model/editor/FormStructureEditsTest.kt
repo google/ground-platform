@@ -34,7 +34,6 @@ import org.openforis.collectone.app.domain.model.editor.structure.retypingQuesti
 import org.openforis.collectone.app.domain.model.editor.structure.sectionAnchorIndex
 import org.openforis.collectone.app.domain.model.editor.structure.sectionIdForInsertAt
 import org.openforis.collectone.app.domain.model.editor.structure.uniqueName
-import org.openforis.collectone.app.domain.model.editor.structure.withTemplateUpdate
 
 class FormStructureEditsTest {
   private fun q(
@@ -204,29 +203,6 @@ class FormStructureEditsTest {
     val remaining = form(q("a"), q("b", dependsOn = "a"), q("c")).questionsWithout(setOf("a"))
     assertEquals(listOf("b", "c"), remaining.map { it.key })
     assertNull(remaining[0].relevance)
-  }
-
-  @Test
-  fun withTemplateUpdate_renamesClashingAdditionsAndAppendsThemUnsectioned() {
-    val f =
-      form(q("q1", "s1", name = "site"), q("q2", name = "old", dependsOn = "q1"))
-        .copy(
-          templateOrigin =
-            org.openforis.collectone.app.domain.model.editor.TemplateOrigin("plot_check", 1)
-        )
-    val added = listOf(q("q1", "s9", name = "site_3"), q("", name = ""), q("fresh", name = "fresh"))
-    val updated =
-      f.withTemplateUpdate(
-        addedQuestions = added,
-        removedQuestionKeys = setOf("q2"),
-        keys = QuestionKeyAllocator(3),
-        templateId = "plot_check",
-        templateVersion = 2,
-      )
-    assertEquals(listOf("q1", "q3", "q4", "fresh"), updated.keys())
-    assertEquals(listOf("site", "site_2", "field", "fresh"), updated.questions.map { it.name })
-    assertEquals(listOf("s1", "", "", ""), updated.questions.map { it.sectionId })
-    assertEquals(2, updated.templateOrigin?.templateVersion)
   }
 
   @Test

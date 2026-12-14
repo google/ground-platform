@@ -86,33 +86,9 @@
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">ບໍ່ມີຮູບເລຂາຄະນິດ</string>
   <!-- Lifecycle status of a library entry. -->
-  <string name="domain_library_status_draft">ສະບັບຮ່າງ</string>
-  <string name="domain_library_status_stable">ໝັ້ນຄົງ</string>
-  <string name="domain_library_status_deprecated">ເຊົາໃຊ້ແລ້ວ</string>
   <!-- How dashboards roll up answers to a standard field. -->
-  <string name="domain_concept_aggregation_count_distinct_features">ນັບອົງປະກອບແຜນທີ່</string>
-  <string name="domain_concept_aggregation_count_distinct_features_description">ນັບອົງປະກອບແຜນທີ່ທີ່ມີຄຳຕອບ.</string>
-  <string name="domain_concept_aggregation_count_by_code">ນັບຕາມຄ່າ</string>
-  <string name="domain_concept_aggregation_count_by_code_description">ນັບອົງປະກອບແຜນທີ່ສຳລັບແຕ່ລະຄ່າໃນລາຍການ.</string>
-  <string name="domain_concept_aggregation_sum">ຜົນລວມ</string>
-  <string name="domain_concept_aggregation_sum_description">ລວມຄຳຕອບເຂົ້າກັນ.</string>
-  <string name="domain_concept_aggregation_mean">ຄ່າສະເລ່ຍ</string>
-  <string name="domain_concept_aggregation_mean_description">ຄິດໄລ່ຄ່າສະເລ່ຍຂອງຄຳຕອບ.</string>
-  <string name="domain_concept_aggregation_share_by_code">ສັດສ່ວນຕາມຄ່າ</string>
-  <string name="domain_concept_aggregation_share_by_code_description">ສະແດງສັດສ່ວນຂອງອົງປະກອບແຜນທີ່ທີ່ມີແຕ່ລະຄ່າ.</string>
-  <string name="domain_concept_aggregation_none">ບໍ່ລວມຍອດ</string>
-  <string name="domain_concept_aggregation_none_description">ຊື່, ຕົວລະບຸ ແລະ ຄຳຕອບອື່ນໆທີ່ບໍ່ໄດ້ລວມຍອດ.</string>
   <!-- Privacy class of a standard field: what may leave the organization. -->
-  <string name="domain_privacy_class_aggregate_public">ຍອດລວມສາທາລະນະ</string>
-  <string name="domain_privacy_class_aggregate_public_description">ຍອດລວມສາມາດປາກົດໃນແດຊບອດທົ່ວແພລັດຟອມ ແລະ ແດຊບອດສາທາລະນະ.</string>
-  <string name="domain_privacy_class_org_only">ສະເພາະອົງກອນ</string>
-  <string name="domain_privacy_class_org_only_description">ຍອດລວມເບິ່ງເຫັນໄດ້ສະເພາະພາຍໃນອົງກອນທີ່ເປັນເຈົ້າຂອງເທົ່ານັ້ນ.</string>
-  <string name="domain_privacy_class_sensitive">ລະອຽດອ່ອນ</string>
-  <string name="domain_privacy_class_sensitive_description">ບໍ່ຖືກລວມໃນຍອດລວມຂ້າມອົງກອນ ຫຼື ຍອດລວມສາທາລະນະ.</string>
   <!-- Impact pillar used to group goals. -->
-  <string name="domain_impact_pillar_mitigation">ການຫຼຸດຜ່ອນ</string>
-  <string name="domain_impact_pillar_adaptation">ການປັບຕົວ</string>
-  <string name="domain_impact_pillar_protection">ການປົກປ້ອງ</string>
   <!-- Data type of an answer or property. -->
   <string name="domain_data_type_text">ຂໍ້ຄວາມ</string>
   <string name="domain_data_type_integer">ຈຳນວນເຕັມ</string>
@@ -302,17 +278,10 @@
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">ຄ່າຂອງກົດສະຖານະສຳລັບຄຸນສົມບັດ "%1$s" ຕ້ອງເປັນຕົວເລກ.</string>
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
-  <string name="domain_warning_concept_not_in_dictionary">ເຊື່ອມໂຍງກັບ "%1$s" ເຊິ່ງບໍ່ຢູ່ໃນວັດຈະນານຸກົມຂອງແບບສຳຫຼວດນີ້.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
-  <string name="domain_warning_concept_type_mismatch">"%1$s" ຕ້ອງການຄຳຕອບແບບ %2$s ແຕ່ນີ້ແມ່ນຄຳຖາມແບບ %3$s.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_deprecated">"%1$s" ເຊົາໃຊ້ແລ້ວ. ກະລຸນາເຊື່ອມໂຍງກັບຊ່ອງຂໍ້ມູນມາດຕະຖານປັດຈຸບັນ.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_linked_twice">"%1$s" ຖືກເຊື່ອມໂຍງກັບຫຼາຍກວ່າໜຶ່ງຄຳຖາມໃນແບບຟອມນີ້.</string>
   <!-- %1$d: number of choices; %2$s: standard field name; %3$s: comma-separated choice labels. -->
-  <plurals name="domain_warning_concept_unmapped_choices">
-    <item quantity="other">ຈັບຄູ່ %1$d ຕົວເລືອກກັບຄ່າຂອງ "%2$s" ເພື່ອໃຫ້ລວມຄຳຕອບໄດ້: %3$s.</item>
-  </plurals>
   <!-- Survey editor: issues in a map layer or data table. -->
   <string name="domain_issue_dataset_id_invalid">ID ຕ້ອງເລີ່ມຕົ້ນດ້ວຍຕົວອັກສອນ ແລະ ໃຊ້ໄດ້ສະເພາະຕົວອັກສອນ, ຕົວເລກ, _ . -</string>
   <!-- %1$s: the map layer or data table ID. -->

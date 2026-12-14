@@ -19,7 +19,7 @@ import org.openforis.collectone.app.domain.importer.ImportXPath.REF
 import org.openforis.collectone.app.domain.importer.ImportXPath.isTrue
 import org.openforis.collectone.app.domain.importer.ImportedForm
 import org.openforis.collectone.app.domain.importer.StatusRulesImport
-import org.openforis.collectone.app.domain.model.editor.ConceptLinkAttributes
+import org.openforis.collectone.app.domain.model.editor.EditorBindAttributes
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -343,7 +343,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
     recordControlRelevance(key, path, binding, enclosingRelevance, currentSectionId)
     if (binding != null) bindingByKey[key] = binding
 
-    val (conceptLink, foreignAttributes) = ConceptLinkAttributes.fromBinding(binding)
+    val foreignAttributes = EditorBindAttributes.fromBinding(binding)
     questions +=
       EditorQuestion(
         key = key,
@@ -352,7 +352,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
         label = label ?: name,
         hint = text(control.hint).orEmpty(),
         required = isTrue(binding?.required_expression),
-        useAsLabel = type.canLabelMapFeature && ConceptLinkAttributes.isEntityLabel(binding),
+        useAsLabel = type.canLabelMapFeature && EditorBindAttributes.isEntityLabel(binding),
         choices = if (type.hasChoices) choices else emptyList(),
         choiceDatasetId = if (type.hasChoices) choiceData.choiceDatasetId else null,
         allowAddEntity =
@@ -362,7 +362,6 @@ internal class FormDefImporter(private val formDef: FormDef) {
         decimalPlaces = decimalPlacesFor(type, binding),
         capture = geometryCaptureFor(type, appearance),
         mediaSource = mediaSourceFor(type, appearance),
-        conceptLink = conceptLink,
         foreignAttributes = foreignAttributes,
         labelTranslations = translations(control.label),
         hintTranslations = translations(control.hint),
@@ -475,7 +474,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
     var nextIndex = questions.size + 1
     return model?.bindings.orEmpty().mapNotNull { binding ->
       val path = rootRelative(binding.field_path)
-      if (path.isEmpty() || path in keyByPath || !ConceptLinkAttributes.isDeleted(binding)) {
+      if (path.isEmpty() || path in keyByPath || !EditorBindAttributes.isDeleted(binding)) {
         return@mapNotNull null
       }
       val rawName = path.substringAfterLast('/')
@@ -500,15 +499,14 @@ internal class FormDefImporter(private val formDef: FormDef) {
         } else {
           0
         }
-      val (conceptLink, foreignAttributes) = ConceptLinkAttributes.fromBinding(binding)
-      val label = ConceptLinkAttributes.deletedLabel(binding) ?: name
+      val foreignAttributes = EditorBindAttributes.fromBinding(binding)
+      val label = EditorBindAttributes.deletedLabel(binding) ?: name
       EditorQuestion(
         key = key,
         name = name,
         type = type,
         label = label,
         decimalPlaces = decimalPlaces,
-        conceptLink = conceptLink,
         foreignAttributes = foreignAttributes,
         sectionId = parentSectionId,
         isDeleted = true,

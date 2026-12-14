@@ -45,26 +45,6 @@ internal fun GrpcSyncDataSource.organizationsScope() =
     },
   )
 
-internal fun GrpcSyncDataSource.librariesScope() =
-  ScopeSync(
-    scope = SyncScope(libraries = SyncScope.All()),
-    token = { it.libraries },
-    withToken = { tokens, token -> tokens.copy(libraries = token) },
-    records = ScopeRecords::libraries,
-    applyDelta = { records -> { records.forEach(Rebaser(this)::acceptLibrary) } },
-    applyFull = { records ->
-      {
-        val rebaser = Rebaser(this)
-        records.forEach { rebaser.acceptLibrary(it, replace = true) }
-        val listed = records.map { it.organization_id }.toSet()
-        libraries()
-          .keys
-          .filter { it !in listed && libraryBase(it) != null }
-          .forEach(rebaser::forgetLibrary)
-      }
-    },
-  )
-
 /** Every survey the caller can list, with its stored `ListSurveyOverviews` token. */
 internal fun GrpcSyncDataSource.surveyOverviewsScope() =
   ScopeSync(

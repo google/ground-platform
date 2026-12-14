@@ -159,7 +159,6 @@ class GrpcSyncDataSource(
     val syncedTokens =
       SyncTokens(
         organizations = snapshot.organizations.syncToken,
-        libraries = snapshot.libraries.syncToken,
         surveys = if (downloadedSurveysOnly) "" else snapshot.overviews.syncToken,
         entitiesBySurvey = snapshot.entities.mapValues { it.value.syncToken },
         submissionsBySurvey = snapshot.submissions.mapValues { it.value.syncToken },
@@ -194,8 +193,6 @@ class GrpcSyncDataSource(
   suspend fun pullIncrementalCatchUp(store: LocalStore, surveyId: String? = null): SyncTokens {
     syncTokens = store.transaction { syncState().syncTokens }
     val scopes = mutableListOf<ScopeSync<*>>(organizationsScope())
-    // Mobile doesn't keep libraries: only the web console's survey editor uses them.
-    if (!downloadedSurveysOnly) scopes += librariesScope()
     val dataSurveyIds =
       if (downloadedSurveysOnly) {
         if (catalog.isListOpen) catalog.syncCatalog(store)

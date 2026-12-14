@@ -27,12 +27,10 @@ import kotlinx.coroutines.flow.stateIn
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.ExportFile
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.SurveyExportSource
 import org.openforis.collectone.app.domain.usecase.SurveyExportsUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -42,12 +40,6 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 interface DashboardExportActions {
   /** Dataset [datasetId] as GeoJSON, or `null` if it has no map. */
   fun exportGeoJson(datasetId: String): ExportFile? = null
-
-  /**
-   * Dataset [datasetId] exported through export profile [profileId] (recorded as an export event
-   * with the profile), or `null` if the profile isn't available for it.
-   */
-  fun exportWithProfile(datasetId: String, profileId: String): ExportFile? = null
 
   /**
    * Repository for lazy-loading server-backed table tiles and entity details on demand, or `null`
@@ -60,10 +52,6 @@ interface DashboardExportActions {
 
   /** Async GeoJSON export that hydrates full entity properties when lazy loading is active. */
   suspend fun exportGeoJsonAsync(datasetId: String): ExportFile? = exportGeoJson(datasetId)
-
-  /** Async profile export that hydrates full entity properties when lazy loading is active. */
-  suspend fun exportWithProfileAsync(datasetId: String, profileId: String): ExportFile? =
-    exportWithProfile(datasetId, profileId)
 }
 
 /**
@@ -78,17 +66,13 @@ interface DashboardExportActions {
 class DashboardExportsViewModel(
   surveyRepository: SurveyRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  /** Organization libraries, whose export profiles the datasets offer. */
-  libraryRepository: LibraryRepository? = null,
-  resolveLibraryUseCase: ResolveLibraryUseCase,
-  /** The active survey's editor draft: dataset schemas and concept links for export profiles. */
+  /** The active survey's editor draft: dataset schemas. */
   surveyEditorRepository: SurveyEditorRepository? = null,
   exportSurveyData: ExportSurveyDataUseCase,
   /** Lazy-loads remote entity table tiles, details, and full export rows on the web console. */
   entityTableRepository: EntityTableRepository? = null,
 ) : ViewModel(viewModelScopeOn(dispatcher)), DashboardExportActions {
-  private val exports =
-    SurveyExportsUseCase(exportSurveyData, resolveLibraryUseCase, entityTableRepository)
+  private val exports = SurveyExportsUseCase(exportSurveyData, entityTableRepository)
 
   /** What the exports of the active survey are built from, as one snapshot. */
   private val source: StateFlow<SurveyExportSource> =
@@ -97,14 +81,13 @@ class DashboardExportsViewModel(
         surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
           surveyRepository.observeSurveyContent(id).map { id to it }
         },
-        libraryRepository?.observeLibraries() ?: flowOf(emptyMap()),
         surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
           surveyEditorRepository?.observeDraft(id)?.map<SurveyEditorDraft, SurveyEditorDraft?> {
             it
           } ?: flowOf(null)
         },
-      ) { surveys, (activeId, content), libraries, draft ->
-        SurveyExportSource(surveys, activeId, content, libraries, draft)
+      ) { surveys, (activeId, content), draft ->
+        SurveyExportSource(surveys, activeId, content, draft)
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyExportSource())
 
@@ -117,14 +100,7 @@ class DashboardExportsViewModel(
 
   override fun exportGeoJson(datasetId: String): ExportFile? {
     val current = source.value
-    val file = exports.geoJson(current, datasetId) ?: return null
-    return file
-  }
-
-  override fun exportWithProfile(datasetId: String, profileId: String): ExportFile? {
-    val current = source.value
-    val file = exports.withProfile(current, datasetId, profileId) ?: return null
-    return file
+    return exports.geoJson(current, datasetId)
   }
 
   override fun tableRepository(): EntityTableRepository? = exports.lazyTableRepository()
@@ -134,13 +110,6 @@ class DashboardExportsViewModel(
 
   override suspend fun exportGeoJsonAsync(datasetId: String): ExportFile? {
     val hydrated = exports.hydrated(source.value, datasetId)
-    val file = exports.geoJson(hydrated, datasetId) ?: return null
-    return file
-  }
-
-  override suspend fun exportWithProfileAsync(datasetId: String, profileId: String): ExportFile? {
-    val hydrated = exports.hydrated(source.value, datasetId)
-    val file = exports.withProfile(hydrated, datasetId, profileId) ?: return null
-    return file
+    return exports.geoJson(hydrated, datasetId)
   }
 }

@@ -86,9 +86,6 @@ object WizardDraftEdits {
     val details = draft.details
     return (details.title.isNotBlank() && details.title != CreateSurveyUseCase.DEFAULT_TITLE) ||
       details.description.isNotBlank() ||
-      details.purposeIds.isNotEmpty() ||
-      details.otherPurpose.isNotBlank() ||
-      details.programIds.isNotEmpty() ||
       draft.forms.isNotEmpty() ||
       draft.datasets.isNotEmpty()
   }
@@ -170,17 +167,6 @@ object WizardDraftEdits {
         savedDraft.datasets.filter { it.kind == DatasetKind.MAP_LAYER }.sumOf { it.rows.size },
       thumbnail = SurveyThumbnailGenerator.fromDraft(savedDraft),
     )
-
-  /**
-   * Whether any Form of [draft] seeded from the purpose's templates ([seededFormKeys]) was edited
-   * (its template origin is marked modified) or removed since seeding.
-   */
-  fun haveSeededFormsBeenEdited(draft: SurveyEditorDraft, seededFormKeys: Set<String>): Boolean {
-    if (seededFormKeys.isEmpty()) return false
-    val seeded = draft.forms.filter { it.key in seededFormKeys }
-    return seeded.size < seededFormKeys.size ||
-      seeded.any { it.form.templateOrigin?.modified == true }
-  }
 
   /**
    * Whether survey area [area] follows the survey's organization: there is none yet, or it is still

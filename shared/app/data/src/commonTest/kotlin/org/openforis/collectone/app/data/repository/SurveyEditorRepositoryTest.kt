@@ -31,10 +31,7 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.proto.common.ConceptRef
-import org.openforis.collectone.proto.survey.FormConceptLinks
 
 class SurveyEditorRepositoryTest {
   private val store = seededStore()
@@ -244,106 +241,6 @@ class SurveyEditorRepositoryTest {
     assertTrue(forms.none { it.id == dropped.form.formId })
     val config = runNow { store.transaction { surveyConfig(surveyId) } }
     assertNull(config?.formsById?.get(dropped.form.formId))
-  }
-
-  @Test
-  fun saveDraft_writesSurveyLevelConceptLinks_andPublishesCollectOneConcept() {
-    val surveyId = "00000033-6b50-51cd-ac94-baea2ea06d65"
-    val opened = draft(surveyId)
-    val entry = opened.forms.first()
-    val question = entry.form.questions.first()
-    val linked =
-      opened.copy(
-        forms =
-          opened.forms.map { f ->
-            if (f.key != entry.key) {
-              f
-            } else {
-              f.copy(
-                form =
-                  f.form.copy(
-                    questions =
-                      f.form.questions.map {
-                        if (it.key == question.key)
-                          it.copy(conceptLink = ConceptLink("eudr.commodity", 2))
-                        else it
-                      }
-                  )
-              )
-            }
-          }
-      )
-    runNow { repository.saveDraft(surveyId, linked) }
-
-    val config = assertNotNull(runNow { store.transaction { surveyConfig(surveyId) } })
-    val links = config.formConceptLinks.single()
-    assertEquals(entry.form.formId, links.form_id)
-    assertEquals(
-      mapOf("/data/${question.name}" to ConceptRef("eudr.commodity", 2)),
-      links.field_concepts,
-    )
-    val binding =
-      assertNotNull(config.formsById[entry.form.formId]).proto.model?.bindings.orEmpty().first {
-        it.field_path.substringAfterLast('/') == question.name
-      }
-    assertEquals(
-      listOf("collectone:concept" to "eudr.commodity@2"),
-      binding.foreign_attributes.map { it.qualified_name to it.value_ },
-    )
-  }
-
-  @Test
-  fun getDraft_appliesSurveyLevelConceptLinksToDerivedForms() {
-    val surveyId = "00000032-8d62-5717-8074-f4917e0cd76d"
-    val derived = draft(surveyId)
-    val form = derived.forms.first().form
-    val question = form.questions.first()
-    val fresh = seededStore()
-    runNow {
-      fresh.transaction {
-        val config = surveyConfig(surveyId) ?: SurveyConfig()
-        putSurveyConfig(
-          surveyId,
-          config.copy(
-            formConceptLinks =
-              listOf(
-                FormConceptLinks(
-                  form_id = form.formId,
-                  field_concepts = mapOf("/data/${question.name}" to ConceptRef("core.notes", 1)),
-                )
-              )
-          ),
-        )
-      }
-    }
-    val reopened = runNow { SurveyEditorRepositoryImpl(fresh).getDraft(surveyId) }
-    val questions = reopened.forms.first { it.form.formId == form.formId }.form.questions
-    assertEquals(
-      ConceptLink("core.notes", 1),
-      questions.first { it.name == question.name }.conceptLink,
-    )
-    assertTrue(questions.filter { it.name != question.name }.all { it.conceptLink == null })
-  }
-
-  @Test
-  fun purposes_arePublishedToTheConfig_andDerivedBack() {
-    val surveyId = "00000032-8d62-5717-8074-f4917e0cd76d"
-    val opened = draft(surveyId)
-    val withPurposes =
-      opened.copy(
-        details =
-          opened.details.copy(purposeIds = listOf("ferm_restoration"), programIds = listOf("ferm"))
-      )
-    runNow { repository.saveDraft(surveyId, withPurposes) }
-    val config = assertNotNull(runNow { store.transaction { surveyConfig(surveyId) } })
-    assertEquals(listOf("ferm_restoration"), config.purposeIds)
-    assertEquals(listOf("ferm"), config.programIds)
-
-    val fresh = seededStore()
-    runNow { fresh.transaction { putSurveyConfig(surveyId, config) } }
-    val derived = runNow { SurveyEditorRepositoryImpl(fresh).getDraft(surveyId) }
-    assertEquals(listOf("ferm_restoration"), derived.details.purposeIds)
-    assertEquals(listOf("ferm"), derived.details.programIds)
   }
 
   @Test

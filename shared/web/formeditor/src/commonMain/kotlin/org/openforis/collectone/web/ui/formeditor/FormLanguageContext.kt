@@ -11,16 +11,12 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.data.seed
+package org.openforis.collectone.web.ui.formeditor
 
-import org.openforis.collectone.app.data.seed.backend.BackendStaticLibraryData
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
-
-/**
- * Facade delegating to [BackendStaticLibraryData] (static sample data moved out of the client and
- * into the Kotlin gRPC backend service).
- */
-object SampleLibraryData {
-  fun defaultOrganizationLibraries(): List<OrganizationLibrary> =
-    BackendStaticLibraryData.defaultOrganizationLibraries()
-}
+/** Language settings of the survey the Form editor is editing. */
+data class FormLanguageContext(
+  /** Default language of the survey (e.g. `"en"`). */
+  val language: String = "en",
+  /** Languages selected for the survey (always includes [language]). */
+  val supportedLanguages: List<String> = listOf(language),
+)

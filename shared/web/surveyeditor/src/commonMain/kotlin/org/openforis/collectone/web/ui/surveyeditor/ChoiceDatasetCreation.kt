@@ -92,9 +92,7 @@ fun ChoiceDatasetCreationDialogs(
   ChoiceDatasetCreationDialogs(
     state = state,
     uiState = uiState.toDatasetsUiState(),
-    library = uiState.context.library,
     datasetActions = actions,
-    formCatalogActions = actions,
     formDatasetLinkActions = actions,
     navigationActions = actions,
   )
@@ -103,9 +101,7 @@ fun ChoiceDatasetCreationDialogs(
 fun ChoiceDatasetCreationDialogs(
   state: ChoiceDatasetCreationState,
   uiState: SurveyDatasetsUiState,
-  library: org.openforis.collectone.web.ui.formeditor.FormLibraryContext,
   datasetActions: DatasetActions,
-  formCatalogActions: FormCatalogActions,
   formDatasetLinkActions: FormDatasetLinkActions,
   navigationActions: SurveyNavigationActions,
 ) {
@@ -119,12 +115,7 @@ fun ChoiceDatasetCreationDialogs(
     }
     when (pending.kind) {
       DatasetKind.MAP_LAYER ->
-        AddMapLayerDialog(
-          library = library,
-          datasetActions = datasetActions,
-          formCatalogActions = formCatalogActions,
-          onDismiss = onDismiss,
-        )
+        AddMapLayerDialog(datasetActions = datasetActions, onDismiss = onDismiss)
       DatasetKind.DATA_TABLE -> AddDataTableDialog(datasetActions, onDismiss = onDismiss)
     }
   }

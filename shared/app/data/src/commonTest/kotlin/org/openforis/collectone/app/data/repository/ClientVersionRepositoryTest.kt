@@ -108,7 +108,6 @@ class ClientVersionRepositoryTest {
       CollectOneGrpcClient(
         surveyService = seed,
         organizationService = seed,
-        libraryService = seed,
         dataService = seed,
         syncService = seed,
         clientVersionService = fakeVersionService,

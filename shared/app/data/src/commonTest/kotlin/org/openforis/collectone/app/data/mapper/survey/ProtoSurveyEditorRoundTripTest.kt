@@ -74,8 +74,6 @@ class ProtoSurveyEditorRoundTripTest {
     SurveyConfig(
       primaryForm = plotVisit,
       formsById = mapOf("plot-visit" to plotVisit),
-      purposeIds = listOf("eudr"),
-      programIds = listOf("program-1"),
       collaborators =
         listOf(
           Collaborator(

@@ -116,11 +116,9 @@ internal fun CreateSurveyWizardDestination(
   val wizardState by wizard.uiState.collectAsState()
   val editorState by surveyEditor.uiState.collectAsState()
   val settingsUiState by web.viewModels.settings.uiState.collectAsState()
-  val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
 
   CreateSurveyWizardPage(
     uiState = wizardState,
-    isLibraryLoading = !hasCompletedInitialSync && wizardState.purpose.sortedPurposePacks.isEmpty(),
     actions = wizard,
     editorUiState = editorState,
     editorActions = surveyEditorViewModels,

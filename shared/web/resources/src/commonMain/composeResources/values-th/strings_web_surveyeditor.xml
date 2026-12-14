@@ -130,7 +130,6 @@
 
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">รายละเอียดแบบสำรวจ</string>
-  <string name="surveyeditor_nav_purposes">วัตถุประสงค์</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">การแชร์</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
@@ -199,9 +198,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
   <string name="surveyeditor_details_cost_max_area_vertices">จุดยอดของพื้นที่สูงสุด</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
-  <string name="surveyeditor_details_purpose_hint">ข้อมูลของแบบสำรวจนี้จะนำไปใช้ทำอะไร แบบสำรวจหนึ่งมีได้หลายวัตถุประสงค์ ฟิลด์มาตรฐานของวัตถุประสงค์เหล่านั้นจะแนะนำก่อนเมื่อคุณเขียนคำถาม การเปลี่ยนวัตถุประสงค์ที่นี่ไม่ได้เพิ่มหรือลบแบบฟอร์ม หากต้องการเพิ่มแบบฟอร์มเริ่มต้นของวัตถุประสงค์ ให้ใช้ เพิ่มแบบฟอร์ม &gt; สำหรับวัตถุประสงค์</string>
-  <string name="surveyeditor_details_purpose_none">ไม่มีวัตถุประสงค์ที่ใช้ได้สำหรับแบบสำรวจนี้</string>
-  <string name="surveyeditor_details_purpose_unavailable">ไม่มีในคลังของแบบสำรวจนี้แล้ว:</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">นำ %1$s ออก</string>
 
@@ -436,36 +432,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">เพิ่มแบบฟอร์ม</string>
-  <string name="surveyeditor_add_form_empty">แบบฟอร์มเปล่า</string>
-  <string name="surveyeditor_add_form_empty_body">เริ่มจากแบบฟอร์มเปล่าและเพิ่มคำถามตั้งแต่ต้น</string>
-  <string name="surveyeditor_add_form_from_template">จากเทมเพลต…</string>
-  <string name="surveyeditor_add_form_for_purpose">สำหรับวัตถุประสงค์…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">เพิ่มแบบฟอร์มเริ่มต้นจากเทมเพลตของวัตถุประสงค์ วัตถุประสงค์และโปรแกรมจะถูกเพิ่มลงในแบบสำรวจ แบบสำรวจหนึ่งจึงรองรับได้หลายวัตถุประสงค์</string>
-  <string name="surveyeditor_add_form_no_purposes">ไม่มีวัตถุประสงค์สำหรับแบบสำรวจนี้</string>
-  <string name="surveyeditor_add_form_purpose_title">เพิ่มแบบฟอร์มสำหรับวัตถุประสงค์</string>
-  <string name="surveyeditor_add_form_purpose_note">เลือกวัตถุประสงค์และเทมเพลตเริ่มต้น แบบฟอร์มของเทมเพลตจะถูกเพิ่มลงในแบบสำรวจ และบันทึกวัตถุประสงค์พร้อมโปรแกรมที่เลือกไว้</string>
-  <string name="surveyeditor_add_form_purpose_add">เพิ่มแบบฟอร์ม</string>
-  <string name="surveyeditor_add_form_no_templates">ยังไม่มีเทมเพลตสำหรับแบบสำรวจนี้</string>
-  <string name="surveyeditor_add_form_templates_body">เริ่มจากแบบฟอร์มที่ใช้ซ้ำได้พร้อมฟิลด์มาตรฐาน จากองค์กรของคุณหรือคลังส่วนกลาง</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="other">%1$d คำถาม</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">เพิ่มลงในชั้นข้อมูลแผนที่ใหม่</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">เพิ่มลงในตารางข้อมูลใหม่</string>
-  <string name="surveyeditor_add_form_template_title">เพิ่มแบบฟอร์มจากเทมเพลต</string>
-  <string name="surveyeditor_add_form_template_note">แบบฟอร์มจะถูกคัดลอกลงในแบบสำรวจนี้ การเปลี่ยนแปลงเทมเพลตในภายหลังจะไม่มีผลกับแบบฟอร์มนี้</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">องค์กร</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">ส่วนกลาง</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="other">%1$s · ลิงก์กับฟิลด์มาตรฐาน %2$d ข้อ</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">ไอคอนหมุด: %1$s</string>
@@ -638,8 +610,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">ลบ “%1$s” ใช่ไหม</string>
   <string name="surveyeditor_delete_survey_message">ทุกคนจะไม่สามารถเข้าถึงแบบสำรวจนี้และข้อมูลที่เก็บรวบรวมไว้ได้อีก การเปลี่ยนแปลงที่ยังไม่ได้เผยแพร่จะถูกยกเลิก และแบบสำรวจจะไม่นับรวมในขีดจำกัดจำนวนแบบสำรวจของเจ้าของอีกต่อไป</string>
-  <string name="surveyeditor_add_dataset_from_template">จากเทมเพลต</string>
-  <string name="surveyeditor_add_layer_from_template_body">เพิ่มแบบฟอร์มของเทมเพลต การส่งข้อมูลจะเพิ่มฟีเจอร์ลงในชั้นข้อมูลแผนที่ใหม่</string>
-  <string name="surveyeditor_add_table_from_template_body">เพิ่มแบบฟอร์มของเทมเพลต การส่งข้อมูลจะเพิ่มแถวลงในตารางข้อมูลใหม่</string>
-  <string name="surveyeditor_add_dataset_no_templates">คลังของคุณไม่มีเทมเพลตประเภทนี้</string>
 </resources>

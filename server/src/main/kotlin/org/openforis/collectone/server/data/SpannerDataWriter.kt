@@ -20,7 +20,6 @@ import com.google.cloud.spanner.TransactionContext
 import com.squareup.wire.Instant
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -47,13 +46,6 @@ internal class SpannerDataWriter(
     tx.buffer(organizationRow(organization, null))
     tx.buffer(Mutation.delete("OrganizationMembers", KeySet.prefixRange(Key.of(id))))
     organization.members.forEach { tx.buffer(memberRow(organization.organization_id, it, null)) }
-  }
-
-  override fun putLibrary(library: OrganizationLibraryRecord) {
-    val id = uuid(library.organization_id)
-    tx.buffer(libraryRow(library, null))
-    tx.buffer(Mutation.delete("LibraryConcepts", KeySet.prefixRange(Key.of(id))))
-    conceptRows(library).forEach(tx::buffer)
   }
 
   // A survey and its ACL share a row; a new row must be written with its definition, so writes

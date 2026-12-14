@@ -29,14 +29,10 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 
@@ -52,39 +48,22 @@ interface DashboardSurveyActions {
    * Creates a new, empty survey owned by the signed-in user, optionally in [organizationId], makes
    * it active, and returns its ID. The caller normally opens the Survey editor next.
    */
-  fun createSurvey(
-    title: String,
-    organizationId: String? = null,
-    purposeIds: List<String> = emptyList(),
-    programIds: List<String> = emptyList(),
-  ): String
+  fun createSurvey(title: String, organizationId: String? = null): String
 }
 
 /**
- * Snapshot of the surveys, organizations, signed-in user, and resolved organization libraries used
- * by the Surveys landing page and the Create survey dialog.
+ * Snapshot of the surveys, organizations, and signed-in user used by the Surveys landing page and
+ * the Create survey dialog.
  */
 data class DashboardSurveysUiState(
   val surveys: List<SurveyPreviewItem> = emptyList(),
   val activeSurveyId: String = "",
   val organizations: List<Organization> = emptyList(),
   val signedInUserEmail: String = "",
-  /**
-   * Resolved library of a new survey in each organization the signed-in user belongs to, keyed by
-   * organization ID (`""` for a personal survey), for the Create survey dialog's Purpose Packs.
-   */
-  val surveyLibraries: Map<String, ResolvedLibrary> = emptyMap(),
 ) {
   /** Whether the active survey exists in the store, so survey pages can open it. */
   val hasOpenableActiveSurvey: Boolean
     get() = surveys.any { it.id == activeSurveyId }
-
-  /**
-   * Resolved library of a new survey in [organizationId] (or a personal survey when `null`): its
-   * pickable Purpose Packs are the organization's, then the global ones not hidden.
-   */
-  fun surveyLibrary(organizationId: String?): ResolvedLibrary =
-    surveyLibraries[organizationId.orEmpty()] ?: ResolvedLibrary(organizationId = organizationId)
 
   /** Organizations the signed-in user is an active member of. */
   val signedInUserOrganizations: List<Organization>
@@ -109,16 +88,12 @@ class DashboardSurveysViewModel(
   authRepository: AuthRepository,
   private val createSurveyUseCase: CreateSurveyUseCase,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  /** Organization libraries, whose Purpose Packs the Create survey dialog offers. */
-  libraryRepository: LibraryRepository? = null,
-  private val resolveLibraryUseCase: ResolveLibraryUseCase,
 ) : ViewModel(viewModelScopeOn(dispatcher)), DashboardSurveyActions {
   private data class Snapshot(
     val surveys: List<SurveyPreviewItem> = emptyList(),
     val activeSurveyId: String = "",
     val organizations: List<Organization> = emptyList(),
     val profile: AuthProfile = AuthProfile("", "", ""),
-    val libraries: Map<String, OrganizationLibrary> = emptyMap(),
   )
 
   private val snapshot: StateFlow<Snapshot> =
@@ -127,14 +102,12 @@ class DashboardSurveysViewModel(
         surveyRepository.observeActiveSurveyId(),
         organizationRepository.observeOrganizations(),
         authRepository.observeSession(),
-        libraryRepository?.observeLibraries() ?: flowOf(emptyMap()),
-      ) { surveys, activeId, organizations, auth, libraries ->
+      ) { surveys, activeId, organizations, auth ->
         Snapshot(
           surveys = surveys,
           activeSurveyId = activeId,
           organizations = organizations,
           profile = auth.profile,
-          libraries = libraries,
         )
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, Snapshot())
@@ -152,21 +125,13 @@ class DashboardSurveysViewModel(
     combine(snapshot, flowOf(Unit)) { data, _ -> buildUiState(data) }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardSurveysUiState())
 
-  private fun buildUiState(data: Snapshot): DashboardSurveysUiState {
-    val memberOrganizationIds =
-      data.organizations.filter { it.isMember(data.profile.email) }.map { it.id }
-    return DashboardSurveysUiState(
+  private fun buildUiState(data: Snapshot): DashboardSurveysUiState =
+    DashboardSurveysUiState(
       surveys = data.surveys,
       activeSurveyId = data.activeSurveyId,
       organizations = data.organizations,
       signedInUserEmail = data.profile.email,
-      // A personal survey (key "") and one in each organization the user may create surveys in.
-      surveyLibraries =
-        (listOf<String?>(null) + memberOrganizationIds).associate { id ->
-          id.orEmpty() to resolveLibraryUseCase.forOrganization(data.libraries, id)
-        },
     )
-  }
 
   /** Ignores surveys that aren't in the store (a stale link or a survey removed meanwhile). */
   override fun openSurveyOnWeb(surveyId: String) {
@@ -175,12 +140,7 @@ class DashboardSurveysViewModel(
     mutableEvents.tryEmit(DashboardEvent.SurveyActivated(surveyId))
   }
 
-  override fun createSurvey(
-    title: String,
-    organizationId: String?,
-    purposeIds: List<String>,
-    programIds: List<String>,
-  ): String {
+  override fun createSurvey(title: String, organizationId: String?): String {
     val current = snapshot.value
     // The survey (and its ID) is built now so the caller can open it; storing it runs after.
     val survey =
@@ -191,14 +151,7 @@ class DashboardSurveysViewModel(
           organizationId?.let { id -> current.organizations.firstOrNull { it.id == id } },
         ownerEmail = current.profile.email,
       )
-    viewModelScope.launch {
-      createSurveyUseCase(
-        survey,
-        ownerName = current.profile.displayName,
-        purposeIds = purposeIds,
-        programIds = programIds,
-      )
-    }
+    viewModelScope.launch { createSurveyUseCase(survey, ownerName = current.profile.displayName) }
     mutableEvents.tryEmit(DashboardEvent.SurveyActivated(survey.id))
     mutableEvents.tryEmit(DashboardEvent.Notice("Created survey \"${survey.title}\"."))
     return survey.id

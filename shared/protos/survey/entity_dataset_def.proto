@@ -19,7 +19,6 @@ syntax = "proto3";
 package openforis.collectone.v1.survey;
 
 import "google/protobuf/timestamp.proto";
-import "shared/protos/common/concept_ref.proto";
 import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
 
@@ -173,10 +172,9 @@ message EntityPropertyDefinition {
   // Whether this property is mandatory during field entity registration.
   bool required = 4;
 
-  // Dictionary concept of this property, copied from the linked question that
-  // saves to it (`FieldBinding.entity_saveto`), so aggregation can read the
-  // current state of map features.
-  openforis.collectone.v1.common.ConceptRef concept_ref = 5;
+  // Dictionary concept reference (held out of the MVP).
+  reserved 5;
+  reserved "concept_ref";
 
   // Stable identifier for sparse mutation addressing (defaults to `name` when
   // unset).

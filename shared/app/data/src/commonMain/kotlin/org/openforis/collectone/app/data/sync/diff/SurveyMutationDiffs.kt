@@ -25,9 +25,7 @@ import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.forms.ViewDef
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.EntityDatasetDef
-import org.openforis.collectone.proto.survey.FormConceptLinks
 import org.openforis.collectone.proto.survey.FormLaunchConfig
-import org.openforis.collectone.proto.survey.FormTemplateOrigin
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.PeerDataVisibility
@@ -78,15 +76,12 @@ internal object SurveyMutationDiffs {
     string(old.default_language, new.default_language) { SurveyDef(default_language = it) }
     string(old.version, new.version) { SurveyDef(version = it) }
     string(old.location_label, new.location_label) { SurveyDef(location_label = it) }
-    string(old.other_purpose, new.other_purpose) { SurveyDef(other_purpose = it) }
     string(old.primary_form_id, new.primary_form_id) { SurveyDef(primary_form_id = it) }
     string(old.thumbnail_theme, new.thumbnail_theme) { SurveyDef(thumbnail_theme = it) }
     diffSurveyLifecycleFields(old, new, emit)
     strings(old.supported_languages, new.supported_languages) {
       SurveyDef(supported_languages = it)
     }
-    strings(old.purpose_ids, new.purpose_ids) { SurveyDef(purpose_ids = it) }
-    strings(old.program_ids, new.program_ids) { SurveyDef(program_ids = it) }
   }
 
   private fun diffSurveyLifecycleFields(
@@ -117,12 +112,6 @@ internal object SurveyMutationDiffs {
     new: SurveyDef,
     emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
   ) {
-    MutationDiffs.keyed(old.form_template_origins, new.form_template_origins, { it.form_id }) {
-      id,
-      v ->
-      if (v != null) emit(null, SurveyDef(form_template_origins = listOf(v)))
-      else emit(SurveyDef(form_template_origins = listOf(FormTemplateOrigin(form_id = id))), null)
-    }
     val oldFormsById = old.forms.associateBy { it.form_id }
     MutationDiffs.keyed(old.forms, new.forms, { it.form_id }) { id, v ->
       if (v != null) {
@@ -141,10 +130,6 @@ internal object SurveyMutationDiffs {
     MutationDiffs.keyed(old.form_launch_configs, new.form_launch_configs, { it.form_id }) { id, v ->
       if (v != null) emit(null, SurveyDef(form_launch_configs = listOf(v)))
       else emit(SurveyDef(form_launch_configs = listOf(FormLaunchConfig(form_id = id))), null)
-    }
-    MutationDiffs.keyed(old.form_concept_links, new.form_concept_links, { it.form_id }) { id, v ->
-      if (v != null) emit(null, SurveyDef(form_concept_links = listOf(v)))
-      else emit(SurveyDef(form_concept_links = listOf(FormConceptLinks(form_id = id))), null)
     }
   }
 

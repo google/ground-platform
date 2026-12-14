@@ -125,12 +125,12 @@ accepts them; the page's URL stays, so it opens once they sign in and accept.
 Opened from **Create survey** on the Web Surveys page (or deep-linked at
 `/surveys/new[/<step>]` or `/organizations/<id>/surveys/new[/<step>]`). Built in
 `:shared:web:wizard` (`CreateSurveyWizardPage.kt`), driven by
-`CreateSurveyWizardViewModel` and its five step ViewModels
-(`WizardSessionViewModel`, `WizardOverviewViewModel`, `WizardPurposeViewModel`,
+`CreateSurveyWizardViewModel` and its four step ViewModels
+(`WizardSessionViewModel`, `WizardOverviewViewModel`,
 `WizardMapFeaturesViewModel`, and `WizardSharingViewModel`) over the session's
 shared `SurveyDraftEditingRepository`. `CreateSurveyWizardUiState` groups screen
 state into `progress` plus one immutable sub-state per step (`overview`,
-`purpose`, `area`, `mapFeatures`, `formQuestions`, and `sharing`). If an
+`area`, `mapFeatures`, `formQuestions`, and `sharing`). If an
 unfinished wizard draft exists, the wizard prompts to continue editing or
 discard it (`isPromptingUnsavedDraft`).
 
@@ -215,29 +215,15 @@ surveys in it and find them in their list.
 
 Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 the `directory` subpackage for the directory's cards and its create dialog, `details` for the
-Details tab, `library` for the library tabs, `cost` for the cost tabs,
+Details tab, `cost` for the cost tabs,
 `MobileClientVersionPane.kt` for mobile version
 policy,
 `OrganizationProfileFields.kt` for the Type and Country pickers, and
 `OrganizationTab.kt` for the page's tabs). Both pages are stateless `(uiState, actions)` screens
 driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the
-organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations); its library tabs are driven by
-`OrganizationLibraryViewModel`, which follows the open organization through
+organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations), coordinated through
 `OpenOrganizationRepository`. The directory, relation,
 and member-grouping rules live in `domain/model/OrganizationDirectory.kt`.
-
-The library model (`domain/model/library/`: concepts, Form templates,
-Purpose Packs, export profiles, library settings, and ID rules) is stored per
-organization through `LibraryRepository` (`data/repository/LibraryRepositoryImpl.kt`
-on the `LocalStore`). `ResolveLibraryUseCase` combines a survey's organization
-library with the global one, `SearchConceptsUseCase` searches it, and
-`ManageLibraryUseCase` validates and applies edits. The global library is
-seeded from
-`shared/app/testing/src/commonMain/kotlin/org/openforis/collectone/app/data/seed/GlobalLibrarySeedData.kt`,
-a Kotlin copy of the canonical `shared/assets/library/<vocabulary>.textproto`
-files; `GlobalLibrarySeedTest` (`shared/app/data` `jvmTest`) fails when they
-differ, and running `./gradlew :shared:app:data:jvmTest -PregenerateLibrarySeed`
-from the repository root rewrites the files from the Kotlin copy.
 
 ## Admin Panel (`/admin`)
 
@@ -384,10 +370,6 @@ lists:
         owner; Managers of the organization inherit Survey organizer access.
         Clearing the organization while general access is "Anyone in the
         organization" falls back to Restricted and says so.
--   **Purposes** (`/purposes`): Edits the survey's Purpose Packs and programs
-    with the same cards and chips as the Survey Creation Wizard. Changing them
-    doesn't add or remove Forms; their templates' standard fields rank first in
-    the Form editor's label suggestions (`FormLibraryContext.purposeConceptIds`).
 -   **Sharing** (`/sharing`, `sharing/SurveySharingPane.kt`,
     `sharing/SurveyAccessPermissions.kt`, `sharing/SurveyShareLinkCard.kt`):
     -   **General access sliders**: `GeneralAccessPermissionSliders` provides
@@ -422,18 +404,7 @@ lists:
 -   **Forms**, **Map layers**, **Data tables**: Headings list the survey's
     items. Use **+** to add a new one, and drag items to reorder them within
     their heading (screen readers get **Move up** / **Move down** actions).
-    -   **+** next to **Forms** offers **Empty form**, **From template…**, and
-        **Import from XML**. **From template…** lists the templates of the
-        survey's resolved library (organization first, then global ones not
-        hidden) with their source and linked-field counts; choosing one copies
-        it into the survey (`SurveyFormTemplates.addTemplate`: new Form ID,
-        unique title, its own linked dataset), so later template edits don't
-        change it. Each template lists where its submissions go ("Adds to a
-        new map layer · Polygons" or "Adds to a new data table").
-    -   **+** next to **Map layers** / **Data tables** also offers **From
-        template**, listing only the templates whose Form adds map features
-        (it captures a geometry) or table rows (it doesn't). Choosing one adds
-        the template's Form and opens its new linked dataset.
+    -   **+** next to **Forms** adds a new blank Form and opens it.
     -   A dataset linked to a Form (`FormDatasetLinks.newLinkedDataset`) has
         an `id` key, one property per answer, and the Form's kind of
         geometry. A Map layer's primary geometry question becomes each
@@ -553,14 +524,14 @@ containment and lines and points by a 12 dp tolerance. Without a Mapbox renderer
 Selecting a Form opens the visual Form editor in `ui/formeditor/`
 (`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, the flow canvas in
 `canvas/`, the question, section, and Form properties in `properties/`, the
-choices editor in `choices/`, `FormPreviewOverlay.kt`, the save-to logic in
-`saveto/`, and concept linking in `concepts/`); its models
+choices editor in `choices/`, `FormPreviewOverlay.kt`, and the save-to logic in
+`saveto/`); its models
 are pure Kotlin in `domain/model/editor/` (`EditorForm.kt`, `EditorQuestion.kt`, `FormIds.kt`), its validation
 rules in `domain/validation/rules/` (`ValidationRules.kt`), and its XForms generator in
 `domain/exporter/xforms/` (`EditorXFormsGenerator.kt`). The screens take `(uiState: FormEditorUiState, actions: FormEditorActions)` (plus
 `FormPreviewUiState`), provided by a decomposed `FormEditorViewModels` bundle
 per Form (`FormEditorViewModel`, `FormQuestionsViewModel`,
-`FormChoicesViewModel`, `FormConceptLinkViewModel`, `FormSaveToViewModel`, and
+`FormChoicesViewModel`, `FormSaveToViewModel`, and
 `FormPreviewViewModel`) that `SurveyEditorViewModel.formEditor(key)` creates
 over the survey draft (and caches until the survey changes). Edits to a Form's
 questions are written back into the draft, and the ViewModels keep the Form's
@@ -571,8 +542,7 @@ toggles (enforced by `StateOwnershipArchitectureTest.uiStatesHoldNoViewModels`);
 the live preview runner is kept separately on
 `FormPreviewViewModel.previewController` (`StateFlow<FormRunnerViewModel?>`).
 `FormEditorViewModels.standalone(initialForm, datasets)` builds one over a plain
-Form for tests, and `FormEditorViewModels.forTemplate(initialForm, library)`
-opens a portable library template for an organization's **Templates** tab:
+Form for tests:
 
 -   **Flow canvas**: Shows a mini preview of every question screen, from
     `Start` to `Review & submit`, grouped inside visual section frames
@@ -627,12 +597,7 @@ opens a portable library template for an organization's **Templates** tab:
     `MobileFormRunner`. The side panel lists the current path, which updates as
     display logic changes.
 -   **Form properties**: Click `Start`, `Review & submit`, or empty canvas
-    (or **Form settings** in the toolbar) to edit the Form itself.
-    When a Form originated from a library template that has newer updates,
-    `TemplateUpdateReviewCard` (`templateUpdateDiff`) lets the author review and
-    apply the diff; library templates opened from an organization's
-    **Templates** tab run in portable mode (`isTemplate`), hiding
-    survey-specific submission datasets and template actions. The **Advanced**
+    (or **Form settings** in the toolbar) to edit the Form itself. The **Advanced**
     section at the bottom holds the Form's save-to logic
     (`domain/model/editor/FormSaveToModels.kt`, `saveto/FormSaveToEditor.kt`). Advanced sections start
     collapsed (or open when customized or invalid). Expanding or collapsing one
@@ -649,46 +614,3 @@ opens a portable library template for an organization's **Templates** tab:
     `update="1"`, plus `entities:saveto` binds). Previews and published Forms
     embed the target's features in its secondary instance; the exported XML
     references `jr://file-csv/<dataset>.csv` instead.
--   **Standard fields (concept links)**: Questions can be linked to concepts of
-    the survey's dictionary, the resolved library of its organization
-    (`FormLibraryContext`, built by `SurveyEditorViewModel` from
-    `ResolveLibraryUseCase`; see
-    `docs/technical/model/library/01-concepts.md`, "Linking Form Fields").
-    When typing in a **Label** pauses (after at least 3 characters), up to 5
-    suggestions appear under the field (type-compatible ones first, each with its
-    type icon, an organization or vocabulary badge, and description). The list
-    never takes focus or links by itself; Esc or clicking elsewhere closes it.
-    Choosing one links the question (`ConceptLinking.link`): a question still
-    in its default state (`ConceptLinking.isDefaultState`: default name, no
-    hint, not required, default choices, no validation or display logic) also
-    gets the concept's type, a name from its ID, its code list as choices
-    (labels in the survey's default language), a unit hint, and a `≥ 0`
-    minimum for numbers. The label is always kept; **Use standard label**
-    replaces it. A linked question shows a `<Source> · <Label>` chip (its
-    tooltip has the definition, unit, and references) with **Unlink**, and a
-    link icon on its canvas card. **Link to standard field…** in the Advanced
-    section searches the dictionary explicitly. Managers of the survey's
-    organization also get **Add "<label>" to <Org> dictionary**, which saves a
-    draft organization concept (`ManageLibraryUseCase`) and links it. Manual
-    choices of a linked select question each get a **Standard value**
-    dropdown mapping them to code-list values
-    (`ChoiceItem.properties["collectone_code"]`, a `collectone_code` column in the
-    choice instance). The
-    validator's concept warnings (`ConceptLinkValidator`: type mismatch,
-    unmatched choices, one concept on several questions, deprecated or
-    unknown concepts) show in amber and never block publishing. Deleting a
-    linked question asks for confirmation.
-    After **Import Form**, `collectone:concept` links to concepts in the
-    dictionary stay linked (others are kept as foreign attributes and
-    reported), and a "We found N fields that match standard definitions" card
-    offers links for unlinked questions, with exact and prefix matches
-    pre-checked. On publish, links are stored per survey in
-    `SurveyConfig.formConceptLinks` (the client's mirror of
-    `SurveyDef.form_concept_links`, keyed by field path `/data/<name>`;
-    authoritative) and written into the published XForms as
-    `collectone:concept="<id>@<version>"` bind attributes
-    (`FieldBinding.foreign_attributes`). Properties that linked questions save
-    to inherit their concepts (`SaveToRules.inheritConcepts`,
-    `EntityProperty.conceptLink`). Code is in
-    `domain/model/editor/FormConceptLinks.kt` and
-    `ui/formeditor/concepts/`.

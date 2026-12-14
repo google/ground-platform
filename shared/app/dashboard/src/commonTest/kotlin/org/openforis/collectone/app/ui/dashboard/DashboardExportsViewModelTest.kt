@@ -14,36 +14,23 @@
 package org.openforis.collectone.app.ui.dashboard
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 
 /** Which exports the datasets of the active survey offer, on [DashboardFixture]. */
 class DashboardExportsViewModelTest {
   @Test
-  fun exportOptions_scopesProfilePlansOnlyToDatasetsWithMappedFields() {
+  fun exportOptions_marksMapLayersWithGeometry() {
     val f = DashboardFixture()
     val exportOptions = f.exportsState.exportOptions
 
-    // Coffee parcels link properties to EUDR concepts, so they receive the EUDR GeoJSON profile.
-    val parcels = assertNotNull(exportOptions["coffee_parcels"])
-    assertTrue(parcels.hasGeometry)
-    assertEquals(listOf("eudr_geojson"), parcels.profilePlans.map { it.profile.id })
-
-    // Other map layers in the same survey have no fields mapped to EUDR concepts, so they only
-    // offer plain GeoJSON and no extraneous EUDR GeoJSON profile.
-    val shadePlots = assertNotNull(exportOptions["shade_monitoring_plots"])
-    assertTrue(shadePlots.hasGeometry)
-    assertTrue(shadePlots.profilePlans.isEmpty())
-    assertNull(f.exports.exportWithProfile("shade_monitoring_plots", "eudr_geojson"))
-
-    val washingStations = assertNotNull(exportOptions["washing_stations"])
-    assertTrue(washingStations.hasGeometry)
-    assertTrue(washingStations.profilePlans.isEmpty())
-    assertNull(f.exports.exportWithProfile("washing_stations", "eudr_geojson"))
+    assertTrue(assertNotNull(exportOptions["coffee_parcels"]).hasGeometry)
+    assertTrue(assertNotNull(exportOptions["shade_monitoring_plots"]).hasGeometry)
+    assertTrue(assertNotNull(exportOptions["washing_stations"]).hasGeometry)
+    assertFalse(assertNotNull(exportOptions["farmers"]).hasGeometry)
   }
 
   @Test
@@ -52,12 +39,10 @@ class DashboardExportsViewModelTest {
     val exports =
       DashboardExportsViewModel(
         surveyRepository = f.surveyRepository,
-        resolveLibraryUseCase = ResolveLibraryUseCase(),
         exportSurveyData = ExportSurveyDataUseCase(),
       )
     val datasetId = f.uiState.survey.entities.first().datasetId
     assertTrue(exports.uiState.value.exportOptions.isEmpty())
     assertNull(exports.exportGeoJson(datasetId))
-    assertNull(exports.exportWithProfile(datasetId, "eudr_geojson"))
   }
 }

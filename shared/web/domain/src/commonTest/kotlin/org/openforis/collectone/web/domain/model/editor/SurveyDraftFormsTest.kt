@@ -23,11 +23,8 @@ import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.domain.model.editor.dataset
 import org.openforis.collectone.app.domain.model.editor.form
-import org.openforis.collectone.app.domain.model.library.FormTemplate
-import org.openforis.collectone.app.domain.model.library.LocalizedText
 
 class SurveyDraftFormsTest {
   private val draft = SurveyEditorSamples.draft()
@@ -66,30 +63,6 @@ class SurveyDraftFormsTest {
     assertEquals(FormDatasetLinks.questionsFor(dataset), form.questions)
     assertEquals(key, updated.dataset(dataset.key)?.linkedFormKey)
     assertNull(SurveyDraftForms.addForDataset(draft, "missing"))
-  }
-
-  @Test
-  fun addFromTemplates_addsEachTemplateInOrder_andReturnsTheFirstFormsKey() {
-    val form = draft.forms.first().form
-    fun template(id: String, title: String) =
-      FormTemplate(
-        id = id,
-        organizationId = "organization",
-        title = LocalizedText.en(title),
-        form = form.copy(title = title),
-      )
-    val templates = listOf(template("t1", "Tree count"), template("t2", "Soil sample"))
-
-    val (updated, firstKey) = SurveyDraftForms.addFromTemplates(draft, templates)
-
-    val (one, oneKey) = SurveyFormTemplates.addTemplate(draft, templates[0]) { "id" }
-    assertEquals(oneKey, firstKey)
-    assertEquals(
-      listOf("Tree count", "Soil sample"),
-      updated.forms.drop(draft.forms.size).map { it.form.title },
-    )
-    assertEquals(one.nextKeyId + 2, updated.nextKeyId)
-    assertEquals(draft to null, SurveyDraftForms.addFromTemplates(draft, emptyList()))
   }
 
   @Test

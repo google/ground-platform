@@ -21,7 +21,6 @@ import org.openforis.collectone.app.domain.model.editor.structure.assigningSecti
 import org.openforis.collectone.app.domain.model.editor.structure.movingSection
 import org.openforis.collectone.app.domain.model.editor.structure.retypingQuestion
 import org.openforis.collectone.app.domain.model.editor.structure.withChoiceValueRenamed
-import org.openforis.collectone.app.domain.model.editor.structure.withTemplateUpdate
 import org.openforis.collectone.app.domain.model.editor.structure.withoutQuestions
 
 /** Structural edits that keep sections, and their display logic, consistent. */
@@ -143,12 +142,5 @@ class SectionStructureEditsTest {
     val form = form()
     assertSame(form, form.assigningSection("x", "missing"))
     assertSame(form, form.assigningSection("a1", "a"))
-  }
-
-  @Test
-  fun withTemplateUpdate_removedQuestionClearsSectionDisplayLogic() {
-    val edited =
-      form().withTemplateUpdate(emptyList(), setOf("gate"), QuestionKeyAllocator(nextId = 10))
-    assertNull(edited.section("a")!!.relevance)
   }
 }

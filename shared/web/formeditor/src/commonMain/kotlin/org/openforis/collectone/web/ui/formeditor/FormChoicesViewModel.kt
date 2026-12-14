@@ -44,7 +44,7 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 class FormChoicesViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val libraryFlow: StateFlow<FormLibraryContext>,
+  private val libraryFlow: StateFlow<FormLanguageContext>,
   private val createDatasetForChoiceQuestionCallback:
     ((questionIndex: Int, kind: DatasetKind) -> Unit)? =
     null,

@@ -133,7 +133,6 @@
 
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Détails de l’enquête</string>
-  <string name="surveyeditor_nav_purposes">Finalités</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Partage</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
@@ -205,9 +204,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">Entités prédéfinies max.</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Sommets de zone max.</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Collaborateurs ACL max.</string>
-  <string name="surveyeditor_details_purpose_hint">L'usage prévu des données de cette enquête ; une enquête peut avoir plusieurs finalités. Les champs standard de ses finalités sont proposés en premier lorsque vous rédigez des questions. Modifier les finalités ici n'ajoute ni ne supprime de formulaires ; pour ajouter les formulaires de départ d'une finalité, utilisez Ajouter un formulaire &gt; Pour une finalité.</string>
-  <string name="surveyeditor_details_purpose_none">Aucune finalité n’est disponible pour cette enquête.</string>
-  <string name="surveyeditor_details_purpose_unavailable">N’est plus disponible dans la bibliothèque de cette enquête :</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Retirer %1$s</string>
 
@@ -452,38 +448,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">Ajouter un formulaire</string>
-  <string name="surveyeditor_add_form_empty">Formulaire vide</string>
-  <string name="surveyeditor_add_form_empty_body">Partez d’un formulaire vierge et ajoutez des questions de zéro.</string>
-  <string name="surveyeditor_add_form_from_template">À partir d’un modèle…</string>
-  <string name="surveyeditor_add_form_for_purpose">Pour une finalité…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">Ajoutez les formulaires de départ du modèle d'une finalité. La finalité et ses programmes sont ajoutés à l'enquête, qui peut ainsi servir plusieurs finalités.</string>
-  <string name="surveyeditor_add_form_no_purposes">Aucune finalité n'est disponible pour cette enquête.</string>
-  <string name="surveyeditor_add_form_purpose_title">Ajouter des formulaires pour une finalité</string>
-  <string name="surveyeditor_add_form_purpose_note">Choisissez une finalité et son modèle de départ. Les formulaires du modèle sont ajoutés à l'enquête, et la finalité ainsi que les programmes sélectionnés y sont enregistrés.</string>
-  <string name="surveyeditor_add_form_purpose_add">Ajouter les formulaires</string>
-  <string name="surveyeditor_add_form_no_templates">Aucun modèle n’est encore disponible pour cette enquête.</string>
-  <string name="surveyeditor_add_form_templates_body">Partez d’un formulaire réutilisable, avec des champs standard, issu de votre organisation ou de la bibliothèque globale.</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="one">%1$d question</item>
-    <item quantity="other">%1$d questions</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">Ajoute à une nouvelle couche cartographique</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">Ajoute à une nouvelle table de données</string>
-  <string name="surveyeditor_add_form_template_title">Ajouter un formulaire à partir d’un modèle</string>
-  <string name="surveyeditor_add_form_template_note">Le formulaire est copié dans cette enquête. Les modifications ultérieures du modèle ne l’affectent pas.</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">Organisation</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">Global</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="one">%1$s · champs standard liés : %2$d</item>
-    <item quantity="other">%1$s · champs standard liés : %2$d</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Icône d’épingle : %1$s</string>
@@ -663,8 +633,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">Supprimer « %1$s » ?</string>
   <string name="surveyeditor_delete_survey_message">Tout le monde perd l’accès à cette enquête et aux données qui y ont été collectées. Les modifications non publiées sont supprimées, et l’enquête n’est plus comptée dans la limite d’enquêtes de son propriétaire.</string>
-  <string name="surveyeditor_add_dataset_from_template">À partir d’un modèle</string>
-  <string name="surveyeditor_add_layer_from_template_body">Ajoutez le formulaire d’un modèle. Ses soumissions ajoutent des entités à une nouvelle couche cartographique.</string>
-  <string name="surveyeditor_add_table_from_template_body">Ajoutez le formulaire d’un modèle. Ses soumissions ajoutent des lignes à une nouvelle table de données.</string>
-  <string name="surveyeditor_add_dataset_no_templates">Votre bibliothèque ne contient aucun modèle de ce type.</string>
 </resources>

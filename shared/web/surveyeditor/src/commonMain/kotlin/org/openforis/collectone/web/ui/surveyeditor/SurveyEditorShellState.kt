@@ -15,8 +15,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 
@@ -25,10 +23,8 @@ import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSessio
  */
 internal fun buildShellUiState(
   base: BaseShellInputs,
-  libraries: Map<String, OrganizationLibrary>,
   panelWidth: Float,
-  capabilities: SurveyEditorCapabilities,
-  resolveLibraryUseCase: ResolveLibraryUseCase,
+  hasLazyLoadedProperties: Boolean,
 ): SurveyEditorUiState {
   val active = base.active
   val editing = base.editing
@@ -42,15 +38,6 @@ internal fun buildShellUiState(
     else SurveyLifecycleState.DRAFT
   val isReadOnly =
     lifecycleState == SurveyLifecycleState.CLOSED || lifecycleState == SurveyLifecycleState.ARCHIVED
-  val libraryContext =
-    resolveLibraryContextFor(
-      details = draft.details,
-      organizations = base.organizations,
-      email = base.signedInUserEmail,
-      libraries = libraries,
-      resolveLibraryUseCase = resolveLibraryUseCase,
-      canManageLibrary = capabilities.canManageLibrary,
-    )
   return SurveyEditorUiState(
     survey =
       SurveyEditorSurveyState(
@@ -68,8 +55,8 @@ internal fun buildShellUiState(
       SurveyEditorContextState(
         organizations = base.organizations,
         signedInUserEmail = base.signedInUserEmail,
-        library = libraryContext,
-        lazyLoadedProperties = capabilities.hasLazyLoadedProperties,
+        languages = resolveLanguageContextFor(draft.details),
+        lazyLoadedProperties = hasLazyLoadedProperties,
       ),
     session =
       SurveyEditorSessionState(
@@ -84,18 +71,7 @@ internal fun buildShellUiState(
   )
 }
 
-/**
- * What the editor's session can do, as the ViewModel reads it from its repositories and use cases.
- */
-internal data class SurveyEditorCapabilities(
-  val canManageLibrary: Boolean,
-  val hasLazyLoadedProperties: Boolean,
-)
-
-/**
- * What the shell's UI state is derived from, besides libraries, the outcome card, and the panel
- * width.
- */
+/** What the shell's UI state is derived from, besides the panel width. */
 internal data class BaseShellInputs(
   val active: ActiveSurveyDraft,
   val editing: SurveyDraftEditingSession,

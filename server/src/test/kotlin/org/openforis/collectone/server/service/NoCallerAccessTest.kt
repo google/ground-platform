@@ -25,14 +25,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.library.GetLibraryRequest
-import org.openforis.collectone.proto.library.ListLibrariesRequest
-import org.openforis.collectone.proto.library.MutateLibraryRequest
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.JoinOrganizationRequest
@@ -86,9 +82,6 @@ class NoCallerAccessTest {
       // neither applies without a caller.
       assertEquals(SurveyRole.NONE, access.surveyRole(PUBLIC))
       assertEquals(SurveyRole.NONE, access.surveyRole(KENYA))
-      assertFalse(access.readsLibrary(ALL_USERS_ORGANIZATION_ID))
-      assertFalse(access.readsLibrary(""))
-      assertFalse(access.readsLibrary(KENYA_FOREST_SERVICE))
       val organization = assertNotNull(r.organization(KENYA_FOREST_SERVICE))
       assertFalse(access.belongsTo(organization))
       assertFalse(access.manages(organization))
@@ -109,7 +102,6 @@ class NoCallerAccessTest {
 
       assertTrue(access.isAdmin)
       assertEquals(SurveyRole.OWNER, access.surveyRole(KENYA))
-      assertTrue(access.readsLibrary(KENYA_FOREST_SERVICE))
     }
   }
 
@@ -147,17 +139,6 @@ class NoCallerAccessTest {
           email = "nobody@example.org",
         )
       )
-    }
-  }
-
-  @Test
-  fun libraryRpcs_refuseACallWithoutACaller() = runTest {
-    assertRefusedWithoutACaller {
-      backend.GetLibrary(GetLibraryRequest(organization_id = ALL_USERS_ORGANIZATION_ID))
-    }
-    assertRefusedWithoutACaller { backend.ListLibraries(ListLibrariesRequest()) }
-    assertRefusedWithoutACaller {
-      backend.MutateLibrary(MutateLibraryRequest(organization_id = KENYA_FOREST_SERVICE))
     }
   }
 

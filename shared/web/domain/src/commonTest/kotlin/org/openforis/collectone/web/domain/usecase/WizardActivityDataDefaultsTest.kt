@@ -16,61 +16,17 @@ package org.openforis.collectone.web.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
 class WizardActivityDataDefaultsTest {
-  private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-
-  @Test
-  fun activityDataPurpose_seedsLandUseColorsAndStratumIcons() = runNow {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
-    val useCase = ConfigureWizardSurveyDraftUseCase()
-
-    val baseDraft = SurveyEditorDraft.blank(surveyId = "s-ad")
-    val activityDraft =
-      baseDraft.copy(
-        details = baseDraft.details.copy(purposeIds = listOf("deforestation_activity_data"))
-      )
-
-    val synced =
-      useCase.synchronizePrimaryLayerAndForms(
-        current = activityDraft,
-        library = library,
-        startMethod = WizardStartMethod.FROM_SCRATCH,
-        mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
-        isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = true,
-        previousSeededFormKeys = emptySet(),
-      )
-
-    val form = synced.draft.forms.first().form
-    val baselineLandUse = form.questions.first { it.name == "baseline_land_use_ipcc" }
-    val currentLandUse = form.questions.first { it.name == "current_land_use_ipcc" }
-    val forestStratum = form.questions.first { it.name == "forest_stratum" }
-    assertTrue(baselineLandUse.choices.all { !it.colorHex.isNullOrBlank() })
-    assertTrue(currentLandUse.choices.all { !it.colorHex.isNullOrBlank() })
-    assertTrue(forestStratum.choices.all { it.image != null })
-  }
-
   @Test
   fun synchronizePrimaryLayerAndForms_preservesExistingDataTablesWhenCreatingPrimaryLayer() =
     runNow {
-      val store = seededStore()
-      val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-      val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
       val useCase = ConfigureWizardSurveyDraftUseCase()
       val dataTable =
         EntityDataset(
@@ -90,77 +46,54 @@ class WizardActivityDataDefaultsTest {
         val synced =
           useCase.synchronizePrimaryLayerAndForms(
             current = draftWithTable,
-            library = library,
             startMethod = WizardStartMethod.FROM_SCRATCH,
             mapFeatureSource = source,
             isGeometryTypeOverridden = false,
-            isEudrPlotsUnderFourHaConfirmed = false,
-            hasPurposeSelectionChanged = false,
-            previousSeededFormKeys = emptySet(),
           )
 
         assertEquals(
           listOf(DatasetKind.MAP_LAYER, DatasetKind.DATA_TABLE),
-          synced.draft.datasets.map { it.kind },
+          synced.datasets.map { it.kind },
           "Expected existing DATA_TABLE to survive creating primary MAP_LAYER for $source",
         )
-        assertEquals(dataTable, synced.draft.datasets.last())
+        assertEquals(dataTable, synced.datasets.last())
       }
     }
 
   @Test
-  fun synchronizePrimaryLayerAndForms_preservesExistingDataTablesAcrossSourceAndPurposeChanges() =
-    runNow {
-      val store = seededStore()
-      val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-      val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
-      val useCase = ConfigureWizardSurveyDraftUseCase()
-      val dataTable =
-        EntityDataset(
-          key = "d-table-1",
-          id = "species_list",
-          displayName = "Species list",
-          kind = DatasetKind.DATA_TABLE,
-          keyProperty = "id",
-          labelProperty = "id",
-          properties = emptyList(),
-        )
-      val initial =
-        SurveyEditorDraft.blank(surveyId = "s-tables-update")
-          .copy(
-            details =
-              SurveyEditorDraft.blank(surveyId = "s-tables-update")
-                .details
-                .copy(purposeIds = listOf("deforestation_activity_data")),
-            datasets = listOf(dataTable),
-          )
-
-      val firstSync =
-        useCase.synchronizePrimaryLayerAndForms(
-          current = initial,
-          library = library,
-          startMethod = WizardStartMethod.FROM_SCRATCH,
-          mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
-          hasPurposeSelectionChanged = true,
-        )
-      assertTrue(firstSync.draft.datasets.any { it.key == dataTable.key })
-
-      val switchedSync =
-        useCase.synchronizePrimaryLayerAndForms(
-          current =
-            firstSync.draft.copy(
-              details = firstSync.draft.details.copy(purposeIds = listOf("lulc_training_data"))
-            ),
-          library = library,
-          startMethod = WizardStartMethod.FROM_SCRATCH,
-          mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-          hasPurposeSelectionChanged = true,
-          previousSeededFormKeys = firstSync.seededFormKeys,
-        )
-      assertEquals(
-        dataTable,
-        switchedSync.draft.datasets.firstOrNull { it.key == dataTable.key },
-        "Expected existing DATA_TABLE to survive switching source and purpose packs",
+  fun synchronizePrimaryLayerAndForms_preservesExistingDataTablesAcrossSourceChanges() = runNow {
+    val useCase = ConfigureWizardSurveyDraftUseCase()
+    val dataTable =
+      EntityDataset(
+        key = "d-table-1",
+        id = "species_list",
+        displayName = "Species list",
+        kind = DatasetKind.DATA_TABLE,
+        keyProperty = "id",
+        labelProperty = "id",
+        properties = emptyList(),
       )
-    }
+    val initial =
+      SurveyEditorDraft.blank(surveyId = "s-tables-update").copy(datasets = listOf(dataTable))
+
+    val firstSync =
+      useCase.synchronizePrimaryLayerAndForms(
+        current = initial,
+        startMethod = WizardStartMethod.FROM_SCRATCH,
+        mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
+      )
+    assertTrue(firstSync.datasets.any { it.key == dataTable.key })
+
+    val switchedSync =
+      useCase.synchronizePrimaryLayerAndForms(
+        current = firstSync,
+        startMethod = WizardStartMethod.FROM_SCRATCH,
+        mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
+      )
+    assertEquals(
+      dataTable,
+      switchedSync.datasets.firstOrNull { it.key == dataTable.key },
+      "Expected existing DATA_TABLE to survive switching source",
+    )
+  }
 }

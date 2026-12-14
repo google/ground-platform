@@ -31,12 +31,7 @@ import org.openforis.collectone.proto.forms.RecordMetadata
 import org.openforis.collectone.proto.forms.TypedValue
 import org.openforis.collectone.proto.forms.ViewComponent
 import org.openforis.collectone.proto.forms.ViewDef
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LocalizedText
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.FormTemplateOrigin
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.Organization
@@ -233,40 +228,6 @@ class RecordMutationsTest {
     Organization(
       organization_id = "o1",
       members = listOf(OrganizationMember(email = "A@Example.org")),
-    )
-
-  @Test
-  fun libraryPatch_upsertConcept_addsIt() {
-    val added = LibraryMutations.apply(emptyLibrary, upsert = treeConceptUpsert)
-
-    assertEquals(listOf("c1"), added.bundle?.concepts?.map { it.id })
-  }
-
-  @Test
-  fun libraryPatch_upsertConceptTwice_isIdempotent() {
-    val added = LibraryMutations.apply(emptyLibrary, upsert = treeConceptUpsert)
-
-    assertEquals(added, LibraryMutations.apply(added, upsert = treeConceptUpsert))
-  }
-
-  @Test
-  fun libraryPatch_deleteConcept_removesItById() {
-    val added = LibraryMutations.apply(emptyLibrary, upsert = treeConceptUpsert)
-    val remove =
-      OrganizationLibraryRecord(bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c1"))))
-
-    assertEquals(emptyList(), LibraryMutations.apply(added, delete = remove).bundle?.concepts)
-  }
-
-  private val emptyLibrary = OrganizationLibraryRecord(organization_id = "o1")
-
-  private val treeConceptUpsert =
-    OrganizationLibraryRecord(
-      bundle =
-        LibraryBundle(
-          concepts =
-            listOf(ConceptDef(id = "c1", label = LocalizedText(values = mapOf("en" to "Tree"))))
-        )
     )
 
   @Test
@@ -480,50 +441,4 @@ class RecordMutationsTest {
     assertEquals(false, restored.is_deleted)
     assertEquals("Org", restored.name)
   }
-
-  @Test
-  fun surveyPatch_upsertFormTemplateOrigins_addsThem() {
-    val result =
-      SurveyMutations.apply(
-        SurveyDef(survey_id = "s"),
-        upsert = SurveyDef(form_template_origins = listOf(eudrOrigin, ukOrigin)),
-      )
-
-    assertEquals(listOf(eudrOrigin, ukOrigin), result.form_template_origins)
-  }
-
-  @Test
-  fun surveyPatch_upsertExistingFormTemplateOrigin_replacesItByFormId() {
-    val edited =
-      SurveyMutations.apply(
-        surveyWithBothOrigins,
-        upsert = SurveyDef(form_template_origins = listOf(eudrOrigin.copy(modified = true))),
-      )
-
-    assertEquals(listOf(ukOrigin, eudrOrigin.copy(modified = true)), edited.form_template_origins)
-  }
-
-  @Test
-  fun surveyPatch_deleteFormTemplateOrigin_removesItByFormId() {
-    val removed =
-      SurveyMutations.apply(
-        surveyWithBothOrigins,
-        delete = SurveyDef(form_template_origins = listOf(FormTemplateOrigin(form_id = "f2"))),
-      )
-
-    assertEquals(listOf(eudrOrigin), removed.form_template_origins)
-  }
-
-  private val eudrOrigin =
-    FormTemplateOrigin(form_id = "f1", template_id = "eudr_plot_registration", template_version = 1)
-
-  private val ukOrigin =
-    FormTemplateOrigin(
-      form_id = "f2",
-      template_id = "uk_frc_plot_registration",
-      template_version = 2,
-    )
-
-  private val surveyWithBothOrigins =
-    SurveyDef(survey_id = "s", form_template_origins = listOf(eudrOrigin, ukOrigin))
 }

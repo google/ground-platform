@@ -41,7 +41,6 @@
   <!-- Shown in place of a question label the designer hasn't entered yet. -->
   <string name="formeditor_no_label">(sin etiqueta)</string>
   <!-- Icon description: the question is linked to a standard (dictionary) field. -->
-  <string name="formeditor_linked_to_standard_field">Vinculada a un campo estándar</string>
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">Tiene problemas</string>
   <!-- Preview map button that zooms in to the selected feature. -->
@@ -62,13 +61,8 @@
   <string name="formeditor_preview_title">Vista previa • %1$s</string>
 
   <!-- Errors when adding a question's label to the organization's dictionary. -->
-  <string name="formeditor_error_question_not_found">No se encontró la pregunta.</string>
-  <string name="formeditor_error_dictionary_managers_only">Solo los administradores de la organización de esta encuesta pueden añadir términos a su diccionario.</string>
-  <string name="formeditor_error_enter_label">Primero introduzca una etiqueta.</string>
-  <string name="formeditor_error_notes_cant_be_linked">Las notas no se pueden vincular.</string>
 
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
-  <string name="formeditor_delete_warning_linked_standard_field">Este campo está vinculado al campo estándar "%1$s", por lo que sus respuestas cuentan para los informes de impacto.</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Añadir pregunta</string>
@@ -95,7 +89,6 @@
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">Descargar XML de XForms</string>
   <!-- Menu item that opens the save-as-template dialog. -->
-  <string name="formeditor_save_as_template_menu">Guardar como plantilla…</string>
   <!-- Screen reader description of the language selector. %1$s: active language name. -->
   <string name="formeditor_form_language_description">Idioma del formulario: %1$s</string>
   <!-- Add-question menu item that adds a new section (group of questions). -->
@@ -395,10 +388,7 @@
   <!-- Accessibility description of the marker beside a text-only choice. -->
   <string name="formeditor_text_choice">Opción de texto</string>
   <!-- Chip text for a choice linked to a standard code that isn't in the code list. %1$s: code. -->
-  <string name="formeditor_code_value">Código: %1$s</string>
-  <string name="formeditor_link_to_standard_choice">Vincular a opción estándar…</string>
   <!-- Menu option: the choice isn't linked to a standard choice. -->
-  <string name="formeditor_not_linked">Sin vincular</string>
   <!-- Icon description. %1$s: color name or hex code. -->
   <string name="formeditor_choice_color_named">Color de la opción: %1$s</string>
   <!-- Icon description for a choice with no color. -->
@@ -598,119 +588,50 @@
   <!-- Web preview button that zooms the map back out. -->
 
   <!-- Save as template. -->
-  <string name="formeditor_save_template_needs_organization">Mueva esta encuesta a una organización para guardar sus formularios como plantillas.</string>
   <!-- %1$s: organization name. -->
-  <string name="formeditor_save_template_managers_only">Solo los administradores de %1$s pueden guardar plantillas.</string>
-  <string name="formeditor_save_template_managers_only_this_organization">Solo los administradores de esta organización pueden guardar plantillas.</string>
-  <string name="formeditor_template_saved_title">Plantilla guardada</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_global">"%1$s" está en la biblioteca global. Está disponible en "Desde plantilla…" al añadir un formulario y aparece en la pestaña Plantillas de la organización.</string>
   <!-- %1$s: template name. %2$s: organization name. -->
-  <string name="formeditor_template_saved_organization">"%1$s" está en las plantillas de %2$s. Está disponible en "Desde plantilla…" al añadir un formulario y aparece en la pestaña Plantillas de la organización.</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_your_organization">"%1$s" está en las plantillas de su organización. Está disponible en "Desde plantilla…" al añadir un formulario y aparece en la pestaña Plantillas de la organización.</string>
   <!-- Button that closes a confirmation dialog. -->
-  <string name="formeditor_done">Listo</string>
-  <string name="formeditor_save_as_template_title">Guardar como plantilla</string>
-  <string name="formeditor_save_as_template_intro">Guarde una copia de este formulario para poder añadirlo a otras encuestas. Se conservan los vínculos a campos estándar y los códigos de las opciones; no así el lugar donde guarda los datos.</string>
-  <string name="formeditor_template_name">Nombre de la plantilla</string>
-  <string name="formeditor_template_description_optional">Descripción (opcional)</string>
   <!-- Template destination option. %1$s: organization name. -->
-  <string name="formeditor_template_destination_organization">Plantillas de %1$s</string>
   <!-- Template destination option when the organization name is unknown. -->
-  <string name="formeditor_template_destination_your_organization">plantillas de su organización</string>
-  <string name="formeditor_template_destination_global">Biblioteca global (todas las organizaciones)</string>
   <!-- Template summary. %1$d: number of questions. -->
-  <plurals name="formeditor_template_question_summary">
-    <item quantity="one">%1$d pregunta.</item>
-    <item quantity="other">%1$d preguntas.</item>
-  </plurals>
   <!-- Template summary. %1$d: number of questions. %2$d: number of them linked to standard fields. -->
-  <plurals name="formeditor_template_question_summary_linked">
-    <item quantity="one">%1$d pregunta; vinculadas a campos estándar: %2$d.</item>
-    <item quantity="other">%1$d preguntas; vinculadas a campos estándar: %2$d.</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. %2$s: organization name. -->
-  <plurals name="formeditor_template_dropped_links">
-    <item quantity="one">Las plantillas globales solo pueden usar campos estándar globales, por lo que se quitará de la plantilla %1$d vínculo a campos de %2$s.</item>
-    <item quantity="other">Las plantillas globales solo pueden usar campos estándar globales, por lo que se quitarán de la plantilla %1$d vínculos a campos de %2$s.</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. -->
-  <plurals name="formeditor_template_dropped_links_your_organization">
-    <item quantity="one">Las plantillas globales solo pueden usar campos estándar globales, por lo que se quitará de la plantilla %1$d vínculo a campos de su organización.</item>
-    <item quantity="other">Las plantillas globales solo pueden usar campos estándar globales, por lo que se quitarán de la plantilla %1$d vínculos a campos de su organización.</item>
-  </plurals>
-  <string name="formeditor_save_template">Guardar plantilla</string>
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">Texto de la nota</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
   <string name="formeditor_note_text_in_language">Texto de la nota (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
-  <string name="formeditor_standard_fields">Campos estándar</string>
   <!-- %1$s: question label. %2$s: organization name. -->
-  <string name="formeditor_add_label_to_dictionary">Añadir "%1$s" al diccionario de %2$s</string>
   <!-- %1$s: question label. Used when the organization name is unknown. -->
-  <string name="formeditor_add_label_to_organization_dictionary">Añadir "%1$s" al diccionario de la organización</string>
   <!-- Suggestion detail for a standard field of an incompatible type. %1$s: data type (e.g. "Number"). -->
-  <string name="formeditor_concept_type_answers">Respuestas de tipo %1$s</string>
-  <string name="formeditor_unlink_standard_field">Desvincular campo estándar</string>
   <!-- %1$s: the standard field's label. -->
-  <string name="formeditor_use_standard_label">Usar la etiqueta estándar "%1$s"</string>
   <!-- %1$s: standard field ID. -->
-  <string name="formeditor_concept_not_in_dictionary">%1$s no está en el diccionario de esta encuesta.</string>
   <!-- %1$s: unit of measure. -->
-  <string name="formeditor_concept_unit">Unidad: %1$s</string>
   <!-- %1$s: comma-separated list of references. -->
-  <string name="formeditor_concept_reference">Referencia: %1$s</string>
   <!-- %1$s: standard field ID. %2$s: version. -->
-  <string name="formeditor_concept_id_version">%1$s · versión %2$s</string>
   <!-- Button that opens the standard field search dialog. -->
-  <string name="formeditor_link_to_standard_field_button">Vincular a campo estándar…</string>
-  <string name="formeditor_link_to_standard_field_title">Vincular a campo estándar</string>
-  <string name="formeditor_search_the_dictionary">Buscar en el diccionario</string>
-  <string name="formeditor_no_dictionary_yet">Esta encuesta todavía no tiene diccionario.</string>
-  <string name="formeditor_no_standard_fields_available">Todavía no hay campos estándar disponibles en este diccionario.</string>
   <!-- %1$s: search text. -->
-  <string name="formeditor_no_standard_fields_match">Ningún campo estándar coincide con "%1$s".</string>
   <!-- A choice not mapped to any standard code-list value. -->
   <string name="formeditor_delete_question">Eliminar pregunta</string>
   <string name="formeditor_delete_question_title">¿Eliminar pregunta?</string>
   <string name="formeditor_delete_question_message">Esta pregunta se marcará como eliminada. Los usuarios dejarán de verla una vez que sus dispositivos se sincronicen y se conservarán todos los datos ya recopilados.</string>
-  <string name="formeditor_delete_linked_question_title">¿Eliminar pregunta vinculada?</string>
   <!-- %1$s: sentence saying what the question's answers feed. -->
-  <string name="formeditor_delete_linked_question_message">%1$s Si la elimina, estas respuestas se quitarán de los informes.</string>
   <!-- %1$d: number of imported fields matching standard definitions. -->
-  <plurals name="formeditor_import_matches_title">
-    <item quantity="one">Encontramos %1$d campo que coincide con definiciones estándar</item>
-    <item quantity="other">Encontramos %1$d campos que coinciden con definiciones estándar</item>
-  </plurals>
   <!-- Icon description: closes a card. -->
-  <string name="formeditor_dismiss">Descartar</string>
-  <string name="formeditor_linked_fields_explainer">Los campos vinculados se pueden comparar y sumar entre encuestas.</string>
-  <string name="formeditor_link_all">Vincular todos</string>
   <!-- %1$d: number of selected matches. -->
-  <string name="formeditor_link_selected">Vincular %1$d seleccionados</string>
-  <string name="formeditor_not_now">Ahora no</string>
-  <string name="formeditor_saving_to_global_library">Guardando en la biblioteca global (todas las organizaciones)</string>
   <!-- Banner title when the template a form was built from has changed. %1$s: template title. -->
-  <string name="formeditor_template_update_available">Actualización de plantilla disponible: %1$s</string>
   <!-- Banner body. %1$d: number of suggested additions; %2$d: number of suggested removals. -->
-  <string name="formeditor_template_update_summary">Revise %1$d adición(es) sugerida(s) y %2$d eliminación(es) antes de aplicarlas a este formulario.</string>
   <!-- Button that opens the template update review dialog. -->
-  <string name="formeditor_template_review_changes">Revisar cambios</string>
   <!-- Template update review dialog title. %1$s: template title. -->
-  <string name="formeditor_template_review_title">Revisar actualizaciones de la plantilla: %1$s</string>
   <!-- Template update review dialog explanation. -->
-  <string name="formeditor_template_review_description">Seleccione qué actualizaciones normativas o de la plantilla aplicar a su formulario. Los elementos no marcados no cambiarán.</string>
   <!-- Template update review dialog: heading above questions the template added. -->
-  <string name="formeditor_template_suggested_additions">Adiciones sugeridas</string>
   <!-- Template update review dialog: heading above questions the template no longer has. -->
-  <string name="formeditor_template_removed_questions">Preguntas que ya no están en la plantilla</string>
   <!-- Template update review dialog: checkbox label to remove a question. %1$s: question label. -->
-  <string name="formeditor_template_remove_question">Eliminar: %1$s</string>
   <!-- Template update review dialog: applies the checked additions and removals. -->
-  <string name="formeditor_template_apply_selected">Aplicar selección</string>
   <!-- Menu action that duplicates the selected question together with the questions that depend on it. -->
   <string name="formeditor_duplicate_branch">Duplicar rama</string>
   <!-- Summary of a question's validation rules. %1$s = one or more conditions, e.g. “be between 0 and 120”. -->
@@ -768,13 +689,7 @@
   <string name="formeditor_feature_noun_map_features">elementos del mapa</string>
   <string name="formeditor_feature_noun_table_row">fila de tabla</string>
   <string name="formeditor_feature_noun_table_rows">filas de tabla</string>
-  <string name="formeditor_template_subtitle">Plantilla de biblioteca: preguntas, lógica de visualización y flujos.</string>
-  <string name="formeditor_template_section">Plantilla</string>
-  <string name="formeditor_template_title">Título de la plantilla</string>
   <!-- %1$s: language name. -->
-  <string name="formeditor_template_title_in_language">Título de la plantilla (%1$s)</string>
-  <string name="formeditor_template_adds_map_layer">Las encuestas que añadan esta plantilla obtienen una nueva capa de mapa de %1$s para sus envíos. La primera pregunta de geometría ubica cada elemento.</string>
-  <string name="formeditor_template_adds_data_table">Las encuestas que añadan esta plantilla obtienen una nueva tabla de datos para sus envíos. Añada una pregunta de ubicación, línea o polígono para recopilar elementos del mapa.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
     <string name="formeditor_optional">Opcional</string>
     <string name="formeditor_strict_min">Estrictamente mayor que (&gt;)</string>

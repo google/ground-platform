@@ -20,14 +20,12 @@ import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.seed.backend.AllQuestionTypesShowcaseData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticEntitiesData
-import org.openforis.collectone.app.data.seed.backend.BackendStaticLibraryData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMapLayersData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticMutationsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticOrganizationsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSubmissionsData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveyEditorData
 import org.openforis.collectone.app.data.seed.backend.BackendStaticSurveysData
-import org.openforis.collectone.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.proto.common.AuditInfo
@@ -59,12 +57,6 @@ object UserDataSeedGenerator {
       BackendStaticOrganizationsData.defaultOrganizations().map { org ->
         ProtoOrganizationMapper.organizationToProto(org, commitTimestamp = nextCommitTimestamp())
       }
-    val libraries =
-      (listOf(GlobalLibrarySeedData.library()) +
-          BackendStaticLibraryData.defaultOrganizationLibraries())
-        .map { lib ->
-          ProtoOrganizationMapper.libraryToProto(lib, commitTimestamp = nextCommitTimestamp())
-        }
 
     val surveys =
       BackendStaticSurveysData.defaultSampleSurveys().map { survey ->
@@ -83,9 +75,7 @@ object UserDataSeedGenerator {
               when (surveyId) {
                 AllQuestionTypesShowcaseData.SURVEY_ID ->
                   AllQuestionTypesShowcaseData.allQuestionTypesFormDefinition
-                else ->
-                  BackendStaticTemplateSurveysData.primaryFormForSurvey(surveyId)
-                    ?: BackendStaticSurveysData.exampleFormForSurveyId(surveyId).formDefinition
+                else -> BackendStaticSurveysData.exampleFormForSurveyId(surveyId).formDefinition
               },
             formsById = formsById,
           )
@@ -197,7 +187,6 @@ object UserDataSeedGenerator {
 
     return UserDataSeed(
       organizations = organizations,
-      libraries = libraries,
       surveys = surveys,
       mutation_logs = mutationLogs,
     )

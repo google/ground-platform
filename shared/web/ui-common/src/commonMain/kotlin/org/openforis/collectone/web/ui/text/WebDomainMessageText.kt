@@ -22,24 +22,10 @@ import org.openforis.collectone.app.domain.model.MessageKey
 import org.openforis.collectone.web.domain.model.OrganizationError
 import org.openforis.collectone.web.domain.model.editor.DataTableImportCountedNote
 import org.openforis.collectone.web.domain.model.editor.DataTableImportNote
-import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_already_invited
 import org.openforis.collectone.web.resources.org_error_already_member
 import org.openforis.collectone.web.resources.org_error_already_requested
-import org.openforis.collectone.web.resources.org_error_concept_blank_code_label
-import org.openforis.collectone.web.resources.org_error_concept_duplicate_code_value
-import org.openforis.collectone.web.resources.org_error_concept_duplicate_id
-import org.openforis.collectone.web.resources.org_error_concept_empty_code_list
-import org.openforis.collectone.web.resources.org_error_concept_invalid_code_value
-import org.openforis.collectone.web.resources.org_error_concept_invalid_global_id
-import org.openforis.collectone.web.resources.org_error_concept_invalid_org_id
-import org.openforis.collectone.web.resources.org_error_concept_label_required
-import org.openforis.collectone.web.resources.org_error_concept_missing
-import org.openforis.collectone.web.resources.org_error_concept_not_draft
-import org.openforis.collectone.web.resources.org_error_concept_removed_code_values
-import org.openforis.collectone.web.resources.org_error_concept_stable_meaning_changed
-import org.openforis.collectone.web.resources.org_error_enter_title
 import org.openforis.collectone.web.resources.org_error_invalid_email
 import org.openforis.collectone.web.resources.org_error_invite_all_users
 import org.openforis.collectone.web.resources.org_error_not_found
@@ -57,84 +43,6 @@ fun DomainMessage.toOrganizationMessage(): OrganizationMessage =
   when (this) {
     is DomainMessage.Text -> OrganizationMessage.Resource(key.resource(), args)
     else -> throw IllegalArgumentException("Organization messages are plain text: $this")
-  }
-
-/** Resolves a library concept validation error to an [OrganizationMessage]. */
-fun ManageLibraryUseCase.ConceptError.toOrganizationMessage(): OrganizationMessage =
-  when (this) {
-    ManageLibraryUseCase.ConceptError.InvalidGlobalId ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_invalid_global_id)
-    is ManageLibraryUseCase.ConceptError.InvalidOrganizationId ->
-      organizationMessage(Res.string.org_error_concept_invalid_org_id, organizationId)
-    ManageLibraryUseCase.ConceptError.LabelRequired ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_label_required)
-    is ManageLibraryUseCase.ConceptError.DuplicateId ->
-      organizationMessage(Res.string.org_error_concept_duplicate_id, conceptId)
-    ManageLibraryUseCase.ConceptError.NotFound ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_missing)
-    ManageLibraryUseCase.ConceptError.EmptyCodeList ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_empty_code_list)
-    ManageLibraryUseCase.ConceptError.InvalidCodeListValue ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_invalid_code_value)
-    ManageLibraryUseCase.ConceptError.DuplicateCodeListValue ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_duplicate_code_value)
-    ManageLibraryUseCase.ConceptError.BlankCodeListLabel ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_blank_code_label)
-    is ManageLibraryUseCase.ConceptError.RemovedCodeListValues ->
-      organizationMessage(
-        Res.string.org_error_concept_removed_code_values,
-        removedCodes.joinToString(),
-      )
-    ManageLibraryUseCase.ConceptError.StableMeaningChanged ->
-      OrganizationMessage.Resource(Res.string.org_error_concept_stable_meaning_changed)
-  }
-
-/**
- * Plain English text for [ManageLibraryUseCase.ConceptError] where a non-composable callback still
- * expects `String?`.
- *
- * TODO(#2722): Replace callers with localized Compose resources once FormEditor accepts typed
- *   messages.
- */
-fun ManageLibraryUseCase.ConceptError.toFallbackEnglish(): String =
-  when (this) {
-    ManageLibraryUseCase.ConceptError.InvalidGlobalId ->
-      "Global concept IDs look like vocabulary.name, for example eudr.commodity."
-    is ManageLibraryUseCase.ConceptError.InvalidOrganizationId ->
-      "Concept IDs in this organization start with org.$organizationId."
-    ManageLibraryUseCase.ConceptError.LabelRequired -> "Enter a label."
-    is ManageLibraryUseCase.ConceptError.DuplicateId ->
-      "A concept with the ID $conceptId already exists."
-    ManageLibraryUseCase.ConceptError.NotFound -> "This concept no longer exists."
-    ManageLibraryUseCase.ConceptError.EmptyCodeList -> "Add at least one value to the list."
-    ManageLibraryUseCase.ConceptError.InvalidCodeListValue ->
-      "List values use lowercase letters, numbers, and underscores, for example oil_palm."
-    ManageLibraryUseCase.ConceptError.DuplicateCodeListValue -> "List values must be unique."
-    ManageLibraryUseCase.ConceptError.BlankCodeListLabel -> "Enter a label for every list value."
-    is ManageLibraryUseCase.ConceptError.RemovedCodeListValues ->
-      "List values can't be removed (${removedCodes.joinToString()}). Deprecate the concept " +
-        "and create a new one instead."
-    ManageLibraryUseCase.ConceptError.StableMeaningChanged ->
-      "Changing the data type, unit, or aggregation changes what the concept means. " +
-        "Create a new concept instead."
-  }
-
-/** Resolves a library title validation error to an [OrganizationMessage]. */
-fun ManageLibraryUseCase.TitleError.toOrganizationMessage(): OrganizationMessage =
-  when (this) {
-    ManageLibraryUseCase.TitleError.TITLE_REQUIRED ->
-      OrganizationMessage.Resource(Res.string.org_error_enter_title)
-  }
-
-/**
- * Plain English text for [ManageLibraryUseCase.TitleError] where a non-composable callback still
- * expects `String?`.
- *
- * TODO(#2722): Replace callers with localized Compose resources (`org_error_enter_title`).
- */
-fun ManageLibraryUseCase.TitleError.toFallbackEnglish(): String =
-  when (this) {
-    ManageLibraryUseCase.TitleError.TITLE_REQUIRED -> "Enter a title."
   }
 
 /** This Survey editor message as [EditorText]. */
@@ -167,8 +75,6 @@ private val OrganizationError.resource: StringResource
       OrganizationError.ALREADY_MEMBER -> Res.string.org_error_already_member
       OrganizationError.ALREADY_INVITED -> Res.string.org_error_already_invited
       OrganizationError.ALREADY_REQUESTED -> Res.string.org_error_already_requested
-      OrganizationError.CONCEPT_MISSING -> Res.string.org_error_concept_missing
-      OrganizationError.CONCEPT_NOT_DRAFT -> Res.string.org_error_concept_not_draft
     }
 
 private val DataTableImportNote.resource: StringResource

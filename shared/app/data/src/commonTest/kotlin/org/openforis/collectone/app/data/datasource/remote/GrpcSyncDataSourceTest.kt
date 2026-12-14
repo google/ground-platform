@@ -185,40 +185,6 @@ class GrpcSyncDataSourceTest {
   }
 
   @Test
-  fun deltaLibraryTombstone_removesTheLocalLibrary(): Unit = runDirect {
-    seed()
-    val orgId = store.transaction {
-      libraries().keys.first { it != "00000000-0000-4000-8000-000000000001" }
-    }
-
-    service.deleteLibrary(orgId)
-    sync.pullIncrementalCatchUp(store = store)
-
-    store.transaction {
-      assertNull(library(orgId))
-      assertTrue(libraryBase(orgId)!!.is_deleted)
-    }
-  }
-
-  @Test
-  fun libraryMissingFromAFullResync_isRemovedLocally(): Unit = runDirect {
-    seed()
-    val orgId = store.transaction {
-      libraries().keys.first { it != "00000000-0000-4000-8000-000000000001" }
-    }
-
-    service.removeLibrary(orgId)
-    service.invalidateSyncTokens()
-    sync.pullIncrementalCatchUp(store = store)
-
-    store.transaction {
-      assertNull(library(orgId))
-      assertNull(libraryBase(orgId))
-      assertNotNull(library("00000000-0000-4000-8000-000000000001"))
-    }
-  }
-
-  @Test
   fun catchUp_sendsEveryScopeInOneSyncChangesCall() = runDirect {
     seed()
     service.syncChangesRequests.clear()
@@ -229,7 +195,6 @@ class GrpcSyncDataSourceTest {
     val scopes = request.cursors.map { it.scope!! }
     val surveyIds = store.transaction { surveys().map { it.id } }
     assertEquals(1, scopes.count { it.organizations != null })
-    assertEquals(1, scopes.count { it.libraries != null })
     assertEquals(1, scopes.count { it.survey_overviews != null })
     assertEquals(surveyIds.toSet(), scopes.mapNotNull { it.survey_entities }.toSet())
     assertEquals(surveyIds.toSet(), scopes.mapNotNull { it.survey_submissions }.toSet())
@@ -252,7 +217,6 @@ class GrpcSyncDataSourceTest {
       CollectOneGrpcClient(
         surveyService = countingSurveyService,
         organizationService = service,
-        libraryService = service,
         dataService = service,
         syncService = service,
       )
@@ -286,7 +250,6 @@ class GrpcSyncDataSourceTest {
       CollectOneGrpcClient(
         surveyService = service,
         organizationService = service,
-        libraryService = service,
         dataService = service,
         syncService = unimplemented,
       )
@@ -302,7 +265,7 @@ class GrpcSyncDataSourceTest {
   }
 
   @Test
-  fun seed_storesOrganizationsAndLibraries_beforeSurveyDataArrives() {
+  fun seed_storesOrganizations_beforeSurveyDataArrives() {
     val pendingEntityCalls = mutableListOf<Continuation<Unit>>()
     val slowDataService =
       object : DataServiceServer by service {
@@ -315,7 +278,6 @@ class GrpcSyncDataSourceTest {
       CollectOneGrpcClient(
         surveyService = service,
         organizationService = service,
-        libraryService = service,
         dataService = slowDataService,
         syncService = service,
       )
@@ -330,12 +292,11 @@ class GrpcSyncDataSourceTest {
       }
       .startCoroutine(Continuation(EmptyCoroutineContext) { seeded = it })
 
-    // Entities are still loading, but the wizard can already list purposes.
+    // Entities are still loading, but organizations are already stored.
     assertTrue(pendingEntityCalls.isNotEmpty())
     assertNull(seeded)
     runDirect {
       store.transaction {
-        assertTrue(libraries().isNotEmpty())
         assertTrue(organizations().isNotEmpty())
         assertTrue(surveys().isEmpty())
       }

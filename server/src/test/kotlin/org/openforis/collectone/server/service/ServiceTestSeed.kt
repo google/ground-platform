@@ -18,8 +18,6 @@ import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FormDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyState
@@ -110,21 +108,6 @@ object ServiceTestSeed {
           organization(OTHER_ORGANIZATION, "Agroforestry Cooperative", order = 2),
           organization(UNLISTED_ORGANIZATION, "Private Lab", order = 3).copy(listed = false),
           organization(DELETED_ORGANIZATION, "Closed Trust", order = 4).copy(is_deleted = true),
-        ),
-      libraries =
-        listOf(
-          OrganizationLibraryRecord(
-            organization_id = ORGANIZATION,
-            bundle = LibraryBundle(),
-            version = 1L,
-            commit_timestamp = committedAt(5),
-          ),
-          OrganizationLibraryRecord(
-            organization_id = OTHER_ORGANIZATION,
-            bundle = LibraryBundle(),
-            version = 1L,
-            commit_timestamp = committedAt(6),
-          ),
         ),
       surveys =
         listOf(

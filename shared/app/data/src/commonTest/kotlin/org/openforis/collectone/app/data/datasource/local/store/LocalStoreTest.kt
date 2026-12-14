@@ -38,10 +38,8 @@ import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
@@ -112,20 +110,6 @@ abstract class LocalStoreContractTest {
         )
       }
     }
-  }
-
-  @Test
-  fun deleteLibrary_removesOnlyThatLibrary() {
-    val store = createStore()
-    runNow {
-      store.transaction {
-        putLibrary(OrganizationLibrary("o1"))
-        putLibrary(OrganizationLibrary("o2"))
-        deleteLibrary("o1")
-        deleteLibrary("missing")
-      }
-    }
-    assertEquals(setOf("o2"), runNow { store.transaction { libraries().keys } })
   }
 
   @Test
@@ -311,7 +295,6 @@ abstract class LocalStoreContractTest {
     val entity = EntityRecord(entity_id = "e1", survey_id = survey, revision = 3)
     val submission = SubmissionRecord(submission_id = "sub1", survey_id = survey, revision = 2)
     val org = OrganizationProto(organization_id = "o1", version = 4)
-    val library = OrganizationLibraryRecord(organization_id = "o1", version = 5)
     val surveyBase = SurveyBase(saved = SurveyDef(survey_id = survey, title = "Saved"))
     runNow {
       store.transaction {
@@ -319,7 +302,6 @@ abstract class LocalStoreContractTest {
         putEntityBase(survey, "e1", entity)
         putSubmissionBase(survey, "sub1", submission)
         putOrganizationBase("o1", org)
-        putLibraryBase("o1", library)
       }
     }
     runNow {
@@ -328,7 +310,6 @@ abstract class LocalStoreContractTest {
         assertEquals(entity, entityBase(survey, "e1"))
         assertEquals(mapOf("sub1" to submission), submissionBases(survey))
         assertEquals(org, organizationBase("o1"))
-        assertEquals(library, libraryBase("o1"))
         putEntityBase(survey, "e1", null)
         putOrganizationBase("o1", null)
       }
@@ -337,7 +318,6 @@ abstract class LocalStoreContractTest {
       store.transaction {
         assertNull(entityBase(survey, "e1"))
         assertNull(organizationBase("o1"))
-        assertEquals(library, libraryBase("o1"))
       }
     }
   }

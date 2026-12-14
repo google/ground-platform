@@ -27,31 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Error</string>
-  <string name="wizard_validation_purpose_required">Seleccione un propósito (o elija "Otro" y describa su objetivo) para continuar.</string>
-  <string name="wizard_validation_other_purpose_required">Describa el propósito de esta encuesta para continuar.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">Organización</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">Describa el propósito de esta encuesta *</string>
-  <string name="wizard_purpose_other_placeholder">p. ej., Monitoreo comunitario de la restauración de cuencas</string>
-  <string name="wizard_purpose_other_supporting">Ayuda a alinear los formularios, los conceptos de la biblioteca y los informes de impacto con su objetivo.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">Seleccionado</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">Otro</string>
-  <string name="wizard_purpose_other_description">Un objetivo de investigación, monitoreo o comunitario personalizado que no cubren los paquetes estándar.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">Personalizado</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="one">%1$d formulario</item>
-    <item quantity="other">%1$d formularios</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="one">%1$d campo estándar</item>
-    <item quantity="other">%1$d campos estándar</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">Cancelar la creación de la encuesta</string>
@@ -75,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Información general</string>
-  <string name="wizard_step_purpose">Propósito</string>
   <string name="wizard_step_survey_area">Área de la encuesta</string>
   <string name="wizard_step_map_features">Elementos del mapa</string>
   <string name="wizard_step_forms">Formularios</string>
@@ -110,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">Elija qué resultados o estándares de reporte respalda esta encuesta para preconfigurar su capa de mapa y su formulario inicial.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">¿Para qué se usarán estos datos? *</string>
-  <string name="wizard_purpose_question_supporting">Seleccione el propósito principal para que Collect One pueda adaptar los valores predeterminados de la capa de mapa de su encuesta, el formulario inicial, los conceptos estándar de la biblioteca, las salvaguardas de gobernanza de datos (como el EUDR o la soberanía CARE) y los perfiles de exportación con un clic. Elija "Otro" si su objetivo no aparece en la lista.</string>
-  <string name="wizard_purpose_programs_title">Programas y marcos de reporte</string>
-  <string name="wizard_purpose_programs_supporting">Programas a los que contribuyen los datos de esta encuesta. Elegir una plantilla los preselecciona; se usan para seguimiento e informes de impacto y no cambian los formularios.</string>
-  <string name="wizard_purpose_loading">Cargando finalidades…</string>
-  <string name="wizard_starter_template_title">Plantilla inicial</string>
-  <string name="wizard_starter_template_supporting">Elija cómo cumple esta encuesta su finalidad. La plantilla configura los formularios iniciales, las comprobaciones y los perfiles de exportación, y preselecciona los programas a los que informa.</string>
-  <string name="wizard_starter_template_programs">Informa a: %1$s</string>
-  <string name="wizard_starter_template_replace_title">¿Reemplazar sus formularios?</string>
-  <string name="wizard_starter_template_replace_body">Ha editado los formularios creados a partir de la plantilla de esta encuesta. Al cambiar a %1$s puede reemplazarlos por sus formularios iniciales o conservar sus formularios tal como están.</string>
-  <string name="wizard_starter_template_replace_forms">Reemplazar formularios</string>
-  <string name="wizard_starter_template_keep_forms">Conservar mis formularios</string>
-  <string name="wizard_starter_template_cancel">Cancelar</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Defina el límite geográfico para encuadrar el mapa de la encuesta y preparar las imágenes del mapa base sin conexión para los recolectores en campo.</string>
@@ -142,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s Preseleccionado según el propósito y el modo de recolección que eligió.</string>
   <string name="wizard_change">Cambiar</string>
-  <string name="wizard_eudr_guardrail_title">Salvaguarda de geolocalización del artículo 9 del EUDR</string>
-  <string name="wizard_eudr_guardrail_body">El Reglamento de la UE sobre Deforestación (EUDR) exige límites de polígono para todas las parcelas de producción de más de 4 hectáreas. La geometría de polígono está seleccionada de forma predeterminada.</string>
-  <string name="wizard_eudr_plots_under_four_ha">Todas las parcelas de producción de esta encuesta tienen ≤ 4 ha (permitir ubicaciones de un solo punto)</string>
   <string name="wizard_primary_layer_settings">Configuración de la capa de mapa principal</string>
   <string name="wizard_map_layer_name">Nombre de la capa de mapa</string>
   <string name="wizard_geometry_type">Tipo de geometría</string>

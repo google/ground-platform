@@ -25,7 +25,6 @@ fun remoteUserDataGrpcClient(transport: GrpcWebTransport): CollectOneGrpcClient 
   CollectOneGrpcClient(
     surveyService = RemoteSurveyService(transport),
     organizationService = RemoteOrganizationService(transport),
-    libraryService = RemoteLibraryService(transport),
     dataService = RemoteDataService(transport),
     syncService = RemoteSyncService(transport),
     clientVersionService = RemoteClientVersionService(transport),

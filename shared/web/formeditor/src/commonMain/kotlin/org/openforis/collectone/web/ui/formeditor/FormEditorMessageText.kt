@@ -13,13 +13,8 @@
  */
 package org.openforis.collectone.web.ui.formeditor
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_delete_warning_linked_standard_field
 
 /** Display text of a Form editor message. */
 @Suppress("SpreadOperator") // stringResource takes its format arguments only as varargs.
@@ -28,12 +23,4 @@ internal fun FormEditorMessage.text(): String =
   when (this) {
     is FormEditorMessage.Resource -> stringResource(resource, *args.toTypedArray())
     is FormEditorMessage.Text -> text
-  }
-
-/** Display text of why deleting a linked question matters. */
-@Composable
-internal fun LinkedQuestionDeleteWarning.text(): String =
-  when (this) {
-    is LinkedQuestionDeleteWarning.LinkedToStandardField ->
-      stringResource(Res.string.formeditor_delete_warning_linked_standard_field, name)
   }

@@ -37,26 +37,15 @@
   <!-- %1$s is the organization name. -->
   <string name="web_organization_survey_access_hint">អ្នកនៅតែជាម្ចាស់។ អ្នកគ្រប់គ្រងនៃ %1$s ក៏អាចកែសម្រួលការស្ទង់មតិនេះ គ្រប់គ្រងការចែករំលែក និងនាំចេញទិន្នន័យបានផងដែរ។</string>
   <string name="web_create">បង្កើត</string>
-  <string name="web_next">បន្ទាប់</string>
   <string name="web_cancel">បោះបង់</string>
-  <string name="web_create_survey_purposes_title">តើទិន្នន័យនេះនឹងត្រូវប្រើសម្រាប់អ្វី?</string>
-  <string name="web_create_survey_purposes_description">ជ្រើសរើសគោលបំណងចម្បងសម្រាប់ការស្ទង់មតិនេះ។ យើងនឹងបន្ថែមសំណុំបែបបទរបស់វា ជាមួយវាលស្តង់ដារ ដើម្បីឱ្យទិន្នន័យរបស់អ្នកអាចប្រៀបធៀប និងរាយការណ៍បាន។ អ្នកអាចផ្លាស់ប្តូរវានៅពេលក្រោយក្នុងព័ត៌មានលម្អិតនៃការស្ទង់មតិ។</string>
-  <string name="web_programs_optional">កម្មវិធី (ស្រេចចិត្ត)</string>
-  <string name="web_programs_description">កម្មវិធីដែលអ្នករាយការណ៍ទៅ ដោយប្រើការស្ទង់មតិនេះ។</string>
   <string name="web_back">ថយក្រោយ</string>
-  <string name="web_skip">រំលង</string>
   <string name="web_download">ទាញយក</string>
   <string name="web_download_section_selected_layer">តែស្រទាប់ដែលបានជ្រើស</string>
   <string name="web_download_csv">ទាញយក CSV</string>
   <string name="web_download_geojson">ទាញយក GeoJSON</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
-  <string name="web_export_profile_for_survey_purposes">សម្រាប់គោលបំណងនៃការស្ទង់មតិរបស់អ្នក</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->
-  <string name="web_export_profile_title">នាំចេញ %1$s?</string>
   <!-- %1$s is a comma-separated list of included standard fields. -->
-  <string name="web_export_profile_included">បានរួមបញ្ចូល៖ %1$s។</string>
-  <string name="web_export_profile_link_missing_hint">ភ្ជាប់សំណួរដែលខ្វះទៅវាលស្តង់ដារក្នុងកម្មវិធីកែសំណុំបែបបទ ដើម្បីរួមបញ្ចូលពួកវានៅពេលក្រោយ។</string>
-  <string name="web_export_anyway">នាំចេញទោះយ៉ាងណាក៏ដោយ</string>
   <!-- Data table column header: the record's workflow status. -->
   <string name="web_column_status">ស្ថានភាព</string>
   <!-- Data table column header: the record's label. -->
@@ -144,9 +133,6 @@
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->
   <string name="web_file_read_failed">មិនអាចអាន %1$s បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
-  <plurals name="web_export_profile_warnings_to_review">
-    <item quantity="other">%1$d ត្រូវពិនិត្យមុនពេលនាំចេញ</item>
-  </plurals>
   <plurals name="web_survey_count">
     <item quantity="other">%1$d ការស្ទង់មតិ</item>
   </plurals>

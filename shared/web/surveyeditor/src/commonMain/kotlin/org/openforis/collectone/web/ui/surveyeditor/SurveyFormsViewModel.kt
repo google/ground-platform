@@ -20,26 +20,18 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
-import org.openforis.collectone.app.domain.model.editor.withPurpose
-import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
-import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftForms
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
@@ -47,26 +39,20 @@ import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 data class SurveyFormsUiState(
   val forms: List<SurveyEditorForm> = emptyList(),
   val datasets: List<EntityDataset> = emptyList(),
-  val library: FormLibraryContext = FormLibraryContext(),
   val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
 )
 
 /**
- * ViewModel for Survey-level Form catalog management (adding, importing, deleting, reordering) and
+ * ViewModel for Survey-level Form catalog management (adding, deleting, reordering) and
  * Form-to-dataset linking over [draftEditing].
  */
 class SurveyFormsViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
-  organizationRepository: OrganizationRepository,
-  authRepository: AuthRepository,
-  libraryRepository: LibraryRepository? = null,
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (String) -> EditorDefaultNames = ::loadEditorDefaultNames,
-  canManageLibrary: Boolean = false,
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), FormCatalogActions, FormDatasetLinkActions {
 
-  private val resolveLibraryUseCase = ResolveLibraryUseCase()
   private val defaultNames =
     observeDefaultNames(settingsRepository, loadDefaultNames)
       .stateIn(coroutineScope, SharingStarted.Eagerly, EditorDefaultNames.ENGLISH)
@@ -77,24 +63,11 @@ class SurveyFormsViewModel(
         draftEditing.session.distinctUntilChanged { old, new ->
           old.copy(forms = new.forms) == new
         },
-        organizationRepository.observeOrganizations(),
-        authRepository.observeSession(),
-        libraryRepository?.observeLibraries() ?: flowOf(emptyMap()),
-      ) { active, editing, orgs, auth, libraries ->
+      ) { active, editing ->
         val draft = editing.draft(active)
-        val libraryContext =
-          resolveLibraryContextFor(
-            details = draft.details,
-            organizations = orgs,
-            email = auth.profile.email,
-            libraries = libraries,
-            resolveLibraryUseCase = resolveLibraryUseCase,
-            canManageLibrary = canManageLibrary,
-          )
         SurveyFormsUiState(
           forms = draft.forms,
           datasets = draft.datasets,
-          library = libraryContext,
           lifecycleState = active.survey?.state ?: SurveyLifecycleState.PUBLISHED,
         )
       }
@@ -107,44 +80,6 @@ class SurveyFormsViewModel(
       setDraft(updated)
       section = SurveyEditorSection.Form(formKey)
     }
-  }
-
-  override fun addFormFromTemplate(templateId: String, openDataset: Boolean): String? {
-    val template = uiState.value.library.library.formTemplate(templateId) ?: return null
-    var formKey: String? = null
-    draftEditing.editWith(defaultNames.value) {
-      val (updated, key) = SurveyFormTemplates.addTemplate(toDraft(), template)
-      forms = updated.forms
-      datasets = updated.datasets
-      nextId = updated.nextKeyId
-      val linkedDataset = datasets.firstOrNull { it.linkedFormKey == key }
-      section =
-        if (openDataset && linkedDataset != null) SurveyEditorSection.Dataset(linkedDataset.key)
-        else SurveyEditorSection.Form(key)
-      formKey = key
-    }
-    return formKey
-  }
-
-  override fun addFormsForPurpose(
-    packId: String,
-    starterTemplateId: String,
-    programIds: List<String>,
-  ): String? {
-    val library = uiState.value.library.library
-    val pack = library.purposePack(packId) ?: return null
-    val starter = pack.starterTemplate(starterTemplateId)
-    val templates = starter.formTemplateIds.mapNotNull(library::formTemplate)
-    if (templates.isEmpty()) return null
-    var firstKey: String? = null
-    draftEditing.editWith(defaultNames.value) {
-      val (updated, key) = SurveyDraftForms.addFromTemplates(toDraft(), templates)
-      setDraft(updated)
-      firstKey = key
-      key?.let { section = SurveyEditorSection.Form(it) }
-      details = details.withPurpose(packId, programIds)
-    }
-    return firstKey
   }
 
   override fun deleteForm(key: String) =

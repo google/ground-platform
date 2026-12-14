@@ -15,7 +15,6 @@ package org.openforis.collectone.app.data.seed
 
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.StoredPreferences
-import org.openforis.collectone.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.app.data.sync.InitialSyncLoader
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.SurveyConfig
@@ -29,9 +28,6 @@ import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorD
  */
 fun LocalStoreTransaction.writeSampleData() {
   SampleOrganizationsData.defaultOrganizations().forEach { upsertOrganization(it) }
-  // The global library bootstraps the "All users" organization's library.
-  putLibrary(GlobalLibrarySeedData.library())
-  SampleLibraryData.defaultOrganizationLibraries().forEach { putLibrary(it) }
   val surveys = SampleSurveysData.defaultSampleSurveys()
   surveys.forEach { upsertSurvey(it) }
   for (survey in surveys) {
@@ -48,9 +44,7 @@ fun LocalStoreTransaction.writeSampleData() {
     putSurveyConfig(
       surveyId,
       SurveyConfig(
-        primaryForm =
-          BackendStaticTemplateSurveysData.primaryFormForSurvey(surveyId)
-            ?: SampleSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
+        primaryForm = SampleSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
         formsById = forms.associate { it.id to SampleSurveysData.builtInFallbackFormForForm(it) },
       ),
     )

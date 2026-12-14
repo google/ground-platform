@@ -28,12 +28,6 @@ internal fun GrpcSyncDataSource.entityFieldMaskFor(surveyDef: SurveyDef): List<S
     surveyDef.entity_datasets.forEach { ds ->
       if (ds.key_property.isNotBlank()) add(ds.key_property)
       if (ds.label_property.isNotBlank()) add(ds.label_property)
-      ds.properties.forEach { prop ->
-        if (prop.concept_ref != null && prop.name.isNotBlank()) {
-          add(prop.name)
-          if (prop.label.isNotBlank()) add(prop.label)
-        }
-      }
     }
   }
   return EntityFieldMask.forLightweightSync(extras)

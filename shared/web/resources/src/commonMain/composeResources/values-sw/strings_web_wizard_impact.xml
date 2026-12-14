@@ -27,31 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Hitilafu</string>
-  <string name="wizard_validation_purpose_required">Chagua madhumuni (au chagua "Nyingine" na ueleze lengo lako) ili kuendelea.</string>
-  <string name="wizard_validation_other_purpose_required">Tafadhali eleza madhumuni ya utafiti huu ili kuendelea.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">Shirika</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">Eleza madhumuni ya utafiti huu *</string>
-  <string name="wizard_purpose_other_placeholder">k.m., Ufuatiliaji wa urejeshaji wa vyanzo vya maji vya jamii</string>
-  <string name="wizard_purpose_other_supporting">Husaidia kuoanisha fomu, dhana za maktaba, na kuripoti athari na lengo lako.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">Imechaguliwa</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">Nyingine</string>
-  <string name="wizard_purpose_other_description">Lengo maalum la utafiti, ufuatiliaji, au jamii ambalo halijashughulikiwa na vifurushi sanifu.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">Maalum</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="one">Fomu %1$d</item>
-    <item quantity="other">Fomu %1$d</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="one">Sehemu sanifu %1$d</item>
-    <item quantity="other">Sehemu sanifu %1$d</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">Ghairi kuunda utafiti</string>
@@ -75,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Muhtasari</string>
-  <string name="wizard_step_purpose">Madhumuni</string>
   <string name="wizard_step_survey_area">Eneo la utafiti</string>
   <string name="wizard_step_map_features">Vipengele vya ramani</string>
   <string name="wizard_step_forms">Fomu</string>
@@ -110,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">Chagua matokeo au viwango vya kuripoti ambavyo utafiti huu unaunga mkono ili kuweka mapema tabaka lake la ramani na fomu ya kuanzia.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">Data hii itatumika kwa nini? *</string>
-  <string name="wizard_purpose_question_supporting">Chagua madhumuni makuu ili Collect One iweze kurekebisha chaguomsingi za tabaka la ramani la utafiti wako, fomu ya kuanzia, dhana sanifu za maktaba, kinga za utawala wa data (kama EUDR au mamlaka ya CARE), na wasifu wa uhamishaji kwa mbofyo mmoja. Chagua "Nyingine" ikiwa lengo lako halijaorodheshwa.</string>
-  <string name="wizard_purpose_programs_title">Mipango ya kuripoti na mifumo</string>
-  <string name="wizard_purpose_programs_supporting">Programu ambazo data ya utafiti huu inachangia. Kuchagua kiolezo huzichagua mapema; zinatumika kwa ufuatiliaji na kuripoti matokeo na hazibadilishi fomu za utafiti.</string>
-  <string name="wizard_purpose_loading">Inapakia madhumuni…</string>
-  <string name="wizard_starter_template_title">Kiolezo cha kuanzia</string>
-  <string name="wizard_starter_template_supporting">Chagua jinsi utafiti huu unavyotimiza madhumuni yake. Kiolezo huandaa fomu za kuanzia, ukaguzi na wasifu wa kuhamisha data, na huchagua mapema programu unazoripotia.</string>
-  <string name="wizard_starter_template_programs">Huripotia: %1$s</string>
-  <string name="wizard_starter_template_replace_title">Ubadilishe fomu zako?</string>
-  <string name="wizard_starter_template_replace_body">Umehariri fomu zilizoundwa kutoka kiolezo cha utafiti huu. Ukibadilisha hadi %1$s unaweza kuzibadilisha kwa fomu zake za kuanzia, au kubaki na fomu zako kama zilivyo.</string>
-  <string name="wizard_starter_template_replace_forms">Badilisha fomu</string>
-  <string name="wizard_starter_template_keep_forms">Baki na fomu zangu</string>
-  <string name="wizard_starter_template_cancel">Ghairi</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Bainisha mpaka wa kijiografia ili kuweka mipaka ya ramani ya utafiti na kuandaa mapema taswira ya ramani ya msingi ya nje ya mtandao kwa wakusanyaji wa uwandani.</string>
@@ -142,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s Imechaguliwa mapema kwa madhumuni na hali ya ukusanyaji uliyochagua.</string>
   <string name="wizard_change">Badilisha</string>
-  <string name="wizard_eudr_guardrail_title">Kinga ya mahali kijiografia ya Kifungu cha 9 cha EUDR</string>
-  <string name="wizard_eudr_guardrail_body">Kanuni ya EU kuhusu Ukataji Misitu (EUDR) inahitaji mipaka ya poligoni kwa viwanja vyote vya uzalishaji vilivyo kubwa kuliko hekta 4. Jiometri ya poligoni imechaguliwa kwa chaguomsingi.</string>
-  <string name="wizard_eudr_plots_under_four_ha">Viwanja vyote vya uzalishaji katika utafiti huu ni ≤ 4 ha (ruhusu maeneo ya nukta moja)</string>
   <string name="wizard_primary_layer_settings">Mipangilio ya tabaka kuu la ramani</string>
   <string name="wizard_map_layer_name">Jina la tabaka la ramani</string>
   <string name="wizard_geometry_type">Aina ya jiometri</string>

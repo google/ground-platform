@@ -27,10 +27,8 @@ import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
@@ -56,9 +54,6 @@ interface LocalStore {
    * All organizations known to the user (ones they belong to or can discover), in display order.
    */
   fun observeOrganizations(): Flow<List<Organization>>
-
-  /** Organization libraries (concepts, templates, Purpose Packs), keyed by organization ID. */
-  fun observeLibraries(): Flow<Map<String, OrganizationLibrary>>
 
   fun observeForms(surveyId: String): Flow<List<FormPreviewItem>>
 
@@ -183,22 +178,6 @@ interface LocalStoreTransaction {
    */
   fun deleteOrganization(organizationId: String)
 
-  // Organization libraries ----------------------------------------------------------------------
-
-  /** Stored libraries, keyed by organization ID. */
-  fun libraries(): Map<String, OrganizationLibrary>
-
-  fun library(organizationId: String): OrganizationLibrary? = libraries()[organizationId]
-
-  /** Inserts or replaces the library of [OrganizationLibrary.organizationId]. */
-  fun putLibrary(library: OrganizationLibrary)
-
-  /**
-   * Deletes the library of [organizationId] (no-op when there is none). The organization and the
-   * library's server base are kept; use [putLibraryBase] to forget the base.
-   */
-  fun deleteLibrary(organizationId: String)
-
   // Forms ---------------------------------------------------------------------------------------
 
   fun forms(surveyId: String): List<FormPreviewItem>
@@ -297,12 +276,6 @@ interface LocalStoreTransaction {
 
   /** Stores (or with `null`, forgets) the server copy of an organization. */
   fun putOrganizationBase(organizationId: String, record: OrganizationProto?)
-
-  /** Last server copy of an organization's library, or `null` if never received. */
-  fun libraryBase(organizationId: String): OrganizationLibraryRecord?
-
-  /** Stores (or with `null`, forgets) the server copy of an organization's library. */
-  fun putLibraryBase(organizationId: String, record: OrganizationLibraryRecord?)
 
   // Sync state ----------------------------------------------------------------------------------
 

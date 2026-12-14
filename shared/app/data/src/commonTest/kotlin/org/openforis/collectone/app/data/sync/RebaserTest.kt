@@ -34,10 +34,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -165,27 +161,6 @@ class RebaserTest {
       }
     }
     assertEquals("V3", runNow { store.transaction { organization("o1") } }!!.name)
-
-    val library =
-      OrganizationLibraryRecord(
-        organization_id = "o1",
-        version = 4L,
-        commit_timestamp = ofEpochSecond(1_000L, 0L),
-      )
-    runNow {
-      store.transaction {
-        val rebaser = Rebaser(this)
-        rebaser.acceptLibrary(library)
-        rebaser.acceptLibrary(
-          library.copy(
-            is_deleted = true,
-            version = 4L,
-            commit_timestamp = ofEpochSecond(9_000L, 0L),
-          )
-        )
-      }
-    }
-    assertEquals(false, runNow { store.transaction { libraryBase("o1") } }!!.is_deleted)
   }
 
   @Test
@@ -212,33 +187,6 @@ class RebaserTest {
         .copy(workingCopy = SurveyDef(survey_id = SURVEY, title = "Draft", record_version = 4))
     runNow { store.transaction { Rebaser(this).acceptSurvey(SURVEY, withWorkingCopy) } }
     assertEquals("Draft", runNow { store.transaction { surveyBase(SURVEY) } }!!.workingCopy!!.title)
-  }
-
-  @Test
-  fun libraryTombstone_removesTheLocalLibrary() {
-    val library = OrganizationLibraryRecord(organization_id = "o1", version = 1L)
-    runNow { store.transaction { Rebaser(this).acceptLibrary(library) } }
-    assertEquals(true, runNow { store.transaction { library("o1") } } != null)
-
-    runNow {
-      store.transaction {
-        Rebaser(this).acceptLibrary(library.copy(is_deleted = true, version = 2L))
-      }
-    }
-
-    assertNull(runNow { store.transaction { library("o1") } })
-  }
-
-  @Test
-  fun forgetLibrary_removesTheLocalLibrary() {
-    runNow {
-      store.transaction {
-        Rebaser(this).acceptLibrary(OrganizationLibraryRecord(organization_id = "o1", version = 1L))
-        Rebaser(this).forgetLibrary("o1")
-      }
-    }
-    assertNull(runNow { store.transaction { library("o1") } })
-    assertNull(runNow { store.transaction { libraryBase("o1") } })
   }
 
   @Test
@@ -424,7 +372,7 @@ class RebaserTest {
   }
 
   @Test
-  fun acceptOrganizationAndLibrary_refreshBaseRevisionOnWholeRecordUpserts() {
+  fun acceptOrganization_refreshesBaseRevisionOnWholeRecordUpserts() {
     runNow {
       store.transaction {
         recorder.record(
@@ -436,29 +384,12 @@ class RebaserTest {
           ),
           baseRevision = 1L,
         )
-        recorder.record(
-          this,
-          MutationTarget.Library("o1"),
-          Rebaser.libraryKey("o1"),
-          MutationPayload.Library(
-            LibraryMutation(
-              upsert =
-                OrganizationLibraryRecord(
-                  organization_id = "o1",
-                  bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c-local"))),
-                )
-            )
-          ),
-          baseRevision = 2L,
-        )
         Rebaser(this).acceptOrganization(OrganizationProto(organization_id = "o1", version = 4L))
-        Rebaser(this).acceptLibrary(OrganizationLibraryRecord(organization_id = "o1", version = 6L))
       }
     }
 
     val byKey = runNow { store.transaction { outbox() } }.associateBy { it.recordKey }
     assertEquals(4L, byKey.getValue(Rebaser.organizationKey("o1")).baseRevision)
-    assertEquals(6L, byKey.getValue(Rebaser.libraryKey("o1")).baseRevision)
   }
 
   private companion object {

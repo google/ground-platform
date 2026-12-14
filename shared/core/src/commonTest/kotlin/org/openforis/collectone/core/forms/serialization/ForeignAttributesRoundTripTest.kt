@@ -21,7 +21,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlParser
-import org.openforis.collectone.core.library.LibraryTextProtoSerializer
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.forms.FieldBinding
 import org.openforis.collectone.proto.forms.ForeignAttribute
@@ -29,8 +28,6 @@ import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.ModelDef
 import org.openforis.collectone.proto.forms.PrimaryInstance
 import org.openforis.collectone.proto.forms.RecordSchema
-import org.openforis.collectone.proto.library.FormTemplateDef
-import org.openforis.collectone.proto.library.LibraryBundle
 
 /**
  * Round trips of `FieldBinding.foreign_attributes`: `<bind>` attributes in namespaces ProtoForms
@@ -359,15 +356,6 @@ class ForeignAttributesRoundTripTest {
     assertContains(textproto, "qualified_name: \"collectone:concept\"")
     assertContains(textproto, "value: \"eudr.commodity@1\"")
     assertEquals(conceptForm, TextProtoSerializer.deserializeFormDef(textproto))
-  }
-
-  @Test
-  fun testForeignAttributesInLibraryTemplateTextProtoRoundTrip() {
-    val bundle =
-      LibraryBundle(form_templates = listOf(FormTemplateDef(id = "template", form = conceptForm)))
-    val textproto = LibraryTextProtoSerializer.serializeBundle(bundle)
-    assertContains(textproto, "qualified_name: \"collectone:concept\"")
-    assertEquals(bundle, LibraryTextProtoSerializer.deserializeBundle(textproto))
   }
 
   @Test

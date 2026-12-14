@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
@@ -33,12 +32,9 @@ import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
-import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 
 /** The rules and use cases behind the steps of the Survey Creation Wizard. */
 class WizardStepRulesTest {
@@ -46,66 +42,9 @@ class WizardStepRulesTest {
   private val surveys = SurveyRepositoryImpl(store)
   private val editor = SurveyEditorRepositoryImpl(store)
   private val organizations = OrganizationRepositoryImpl(store)
-  private val libraries = LibraryRepositoryImpl(store)
   private val draft = SurveyEditorSamples.draft()
   private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
   private val email = SampleOrganizationsData.SIGNED_IN_EMAIL
-
-  @Test
-  fun starterTemplateIds_keyTheChosenTemplateByTheFirstPurpose() {
-    assertEquals(mapOf("a" to "t"), SurveyWizardRules.starterTemplateIds(listOf("a", "b"), "t"))
-    assertEquals(emptyMap(), SurveyWizardRules.starterTemplateIds(listOf("a"), " "))
-    assertEquals(emptyMap(), SurveyWizardRules.starterTemplateIds(emptyList(), "t"))
-  }
-
-  @Test
-  fun purposeSelection_picksOnePurposeWithItsDefaultStarterTemplate_andClearsItWhenPickedAgain() {
-    val library =
-      ResolveLibraryUseCase().forOrganization(runNow { libraries.observeLibraries().first() }, null)
-    val packId = SurveyWizardRules.EUDR_PURPOSE_ID
-    val starter = assertNotNull(library.purposePack(packId)).defaultStarterTemplate
-
-    val picked = SurveyWizardRules.purposeSelection(packId, listOf("another"), library)
-    val cleared = SurveyWizardRules.purposeSelection(packId, listOf(packId), library)
-    val other =
-      SurveyWizardRules.purposeSelection(SurveyWizardRules.OTHER_PURPOSE_ID, emptyList(), library)
-
-    assertEquals(listOf(packId), picked.purposeIds)
-    assertEquals(starter.programIds, picked.programIds)
-    assertEquals(starter.id, picked.starterTemplateId)
-    assertEquals(SurveyWizardRules.PurposeSelection(emptyList(), emptyList(), ""), cleared)
-    assertEquals(
-      SurveyWizardRules.PurposeSelection(
-        listOf(SurveyWizardRules.OTHER_PURPOSE_ID),
-        emptyList(),
-        "",
-      ),
-      other,
-    )
-  }
-
-  @Test
-  fun sourceFor_followsThePurposes_unlessTheOrganizerChoseIt() {
-    val purposes = listOf(SurveyWizardRules.EUDR_PURPOSE_ID)
-    val source = SurveyWizardRules.defaultMapFeatureSource(purposes)
-
-    assertEquals(
-      source,
-      SurveyWizardRules.sourceFor(
-        purposes,
-        isOverridden = false,
-        source = WizardMapFeatureSource.IMPORT_FILE,
-      ),
-    )
-    assertEquals(
-      WizardMapFeatureSource.IMPORT_FILE,
-      SurveyWizardRules.sourceFor(
-        purposes,
-        isOverridden = true,
-        source = WizardMapFeatureSource.IMPORT_FILE,
-      ),
-    )
-  }
 
   @Test
   fun defaultOrganization_isTheOneBrowsed_elseTheFirstTheUserIsAMemberOf() {
@@ -136,29 +75,6 @@ class WizardStepRulesTest {
     assertTrue(consent.collectorConsentRequired)
     assertEquals("Mine", consent.collectorConsentText)
     assertEquals(draft.sharing.policy, consent.policy)
-  }
-
-  @Test
-  fun haveSeededFormsBeenEdited_whenASeededFormWasModifiedOrRemoved() {
-    val keys = draft.forms.map { it.key }.toSet()
-    val modified =
-      draft.copy(
-        forms =
-          draft.forms.mapIndexed { index, entry ->
-            if (index > 0) entry
-            else
-              entry.copy(
-                form = entry.form.copy(templateOrigin = TemplateOrigin("t", 1, modified = true))
-              )
-          }
-      )
-
-    assertFalse(WizardDraftEdits.haveSeededFormsBeenEdited(draft, keys))
-    assertFalse(WizardDraftEdits.haveSeededFormsBeenEdited(modified, emptySet()))
-    assertTrue(WizardDraftEdits.haveSeededFormsBeenEdited(modified, keys))
-    assertTrue(
-      WizardDraftEdits.haveSeededFormsBeenEdited(draft.copy(forms = draft.forms.drop(1)), keys)
-    )
   }
 
   @Test
@@ -195,7 +111,6 @@ class WizardStepRulesTest {
         surveys,
         editor,
         LocalStoreTransactionRunner(store),
-        libraryRepository = libraries,
       )
     val start = StartWizardSurveyUseCase(surveys, organizations, auth, create)
     val before = runNow { surveys.getSurveys() }

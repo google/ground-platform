@@ -78,7 +78,7 @@ class OutboxDrainerStatusTest {
           request: GetAppliedMutationsRequest
         ): GetAppliedMutationsResponse = GetAppliedMutationsResponse()
       }
-    val drainer = OutboxDrainer(store, CollectOneGrpcClient(seed, seed, seed, dataService))
+    val drainer = OutboxDrainer(store, CollectOneGrpcClient(seed, seed, dataService))
     runNow {
       store.transaction {
         OutboxRecorder()

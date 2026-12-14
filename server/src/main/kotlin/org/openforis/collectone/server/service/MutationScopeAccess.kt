@@ -19,7 +19,6 @@ import org.openforis.collectone.server.data.CollectOneStoreReader
 private const val SURVEYS = "surveys"
 private const val DATA = "data"
 private const val ORGANIZATIONS = "organizations"
-private const val LIBRARIES = "libraries"
 
 /**
  * Whether the caller may read the applied-mutation watermarks of mutation scope [scope]: only when
@@ -40,8 +39,7 @@ internal fun Access.sendsMutationsIn(reader: CollectOneStoreReader, scope: Strin
     parts[0] == SURVEYS && parts.size == 2 -> surveyRole(id).atLeast(SurveyRole.SURVEY_ORGANIZER)
     parts[0] == SURVEYS && parts.size == 3 && parts[2] == DATA ->
       surveyRole(id).atLeast(SurveyRole.DATA_COLLECTOR)
-    parts.size == 2 && (parts[0] == ORGANIZATIONS || parts[0] == LIBRARIES) ->
-      manages(reader.organization(id))
+    parts.size == 2 && parts[0] == ORGANIZATIONS -> manages(reader.organization(id))
     else -> false
   }
 }

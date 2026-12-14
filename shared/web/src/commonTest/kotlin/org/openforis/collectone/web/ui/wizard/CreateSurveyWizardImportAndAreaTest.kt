@@ -16,14 +16,12 @@ package org.openforis.collectone.web.ui.wizard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.web.navigation.NavigationRecorder
@@ -34,43 +32,6 @@ import org.openforis.collectone.web.ui.createSurveyWizard
 import org.openforis.collectone.web.ui.surveyEditor
 
 class CreateSurveyWizardImportAndAreaTest {
-
-  @Test
-  fun modeAndPurpose_requiresAtLeastOnePurpose_orNonBlankOtherPurpose() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val wizard = state.createSurveyWizard
-
-    wizard.updateTitle("Custom Biodiversity Baseline")
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
-    assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    assertFalse(wizard.uiState.value.purpose.isPurposeInvalid)
-    val attemptsBefore = wizard.uiState.value.progress.validationAttemptCount
-
-    // Attempting to advance without selecting a purpose stays on Step 2 and flags validation error.
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
-    assertTrue(wizard.uiState.value.purpose.isPurposeInvalid)
-    assertEquals(attemptsBefore + 1, wizard.uiState.value.progress.validationAttemptCount)
-    assertNotNull(wizard.uiState.value.currentStepValidationMessage)
-
-    // Selecting "Other" requires non-blank free text, and clicking Next again increments
-    // validationAttemptCount so the UI re-scrolls to the error.
-    wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
-    assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-    assertTrue(wizard.uiState.value.purpose.isPurposeInvalid)
-    wizard.nextStep()
-    assertEquals(attemptsBefore + 2, wizard.uiState.value.progress.validationAttemptCount)
-
-    wizard.updateOtherPurpose(" Amphibian habitat monitoring ")
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-    assertFalse(wizard.uiState.value.purpose.isPurposeInvalid)
-    assertEquals(null, wizard.uiState.value.currentStepValidationMessage)
-
-    wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
-  }
 
   @Test
   fun defaultSurveyArea_usesOrganizationCountry_orNullWhenNoCountrySet() {
@@ -112,8 +73,6 @@ class CreateSurveyWizardImportAndAreaTest {
     val wizard = state.createSurveyWizard
 
     wizard.updateTitle("Field Survey Requiring Area")
-    wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.togglePurposePack("eudr_due_diligence")
     wizard.nextStep() // SURVEY_AREA
 
     assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)

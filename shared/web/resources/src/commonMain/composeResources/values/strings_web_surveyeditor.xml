@@ -134,7 +134,6 @@
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">Survey details</string>
   <!-- Navigation item and pane title for the survey's purposes and reporting frameworks. -->
-  <string name="surveyeditor_nav_purposes">Purposes</string>
   <!-- Navigation item and pane title for the survey's imagery sources. -->
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">Sharing</string>
@@ -207,9 +206,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">Max predefined features</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Max area vertices</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Max ACL collaborators</string>
-  <string name="surveyeditor_details_purpose_hint">What this survey's data will be used for; a survey can have several purposes. Standard fields of its purposes are suggested first when you write questions. Changing purposes here doesn't add or remove forms; to add a purpose's starting forms, use Add form &gt; For a purpose.</string>
-  <string name="surveyeditor_details_purpose_none">No purposes are available for this survey.</string>
-  <string name="surveyeditor_details_purpose_unavailable">No longer available in this survey's library:</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">Remove %1$s</string>
 
@@ -454,38 +450,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">Add form</string>
-  <string name="surveyeditor_add_form_empty">Empty form</string>
-  <string name="surveyeditor_add_form_empty_body">Start with a blank form and add questions from scratch.</string>
-  <string name="surveyeditor_add_form_from_template">From template…</string>
-  <string name="surveyeditor_add_form_for_purpose">For a purpose…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">Add the starting forms of a purpose's template. The purpose and its programs are added to the survey, so a survey can serve several purposes.</string>
-  <string name="surveyeditor_add_form_no_purposes">No purposes are available for this survey.</string>
-  <string name="surveyeditor_add_form_purpose_title">Add forms for a purpose</string>
-  <string name="surveyeditor_add_form_purpose_note">Choose a purpose and its starting template. The template's forms are added to the survey, and the purpose and selected programs are recorded with it.</string>
-  <string name="surveyeditor_add_form_purpose_add">Add forms</string>
-  <string name="surveyeditor_add_form_no_templates">No templates are available for this survey yet.</string>
-  <string name="surveyeditor_add_form_templates_body">Start from a reusable form, with standard fields, from your organization or the global library.</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="one">%1$d question</item>
-    <item quantity="other">%1$d questions</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">Adds to a new map layer</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">Adds to a new data table</string>
-  <string name="surveyeditor_add_form_template_title">Add form from template</string>
-  <string name="surveyeditor_add_form_template_note">The form is copied into this survey. Later changes to the template don't affect it.</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">Organization</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">Global</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="one">%1$s · %2$d linked to standard fields</item>
-    <item quantity="other">%1$s · %2$d linked to standard fields</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">Pin icon: %1$s</string>
@@ -671,8 +641,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">Delete “%1$s”?</string>
   <string name="surveyeditor_delete_survey_message">Everyone loses access to this survey and the data collected in it. Unpublished changes are discarded, and the survey no longer counts toward its owner's survey limit.</string>
-  <string name="surveyeditor_add_dataset_from_template">From template</string>
-  <string name="surveyeditor_add_layer_from_template_body">Add a template's form. Its submissions add features to a new map layer.</string>
-  <string name="surveyeditor_add_table_from_template_body">Add a template's form. Its submissions add rows to a new data table.</string>
-  <string name="surveyeditor_add_dataset_no_templates">Your library has no templates of this kind.</string>
 </resources>

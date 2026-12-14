@@ -86,33 +86,9 @@
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">Aucune géométrie</string>
   <!-- Lifecycle status of a library entry. -->
-  <string name="domain_library_status_draft">Brouillon</string>
-  <string name="domain_library_status_stable">Stable</string>
-  <string name="domain_library_status_deprecated">Obsolète</string>
   <!-- How dashboards roll up answers to a standard field. -->
-  <string name="domain_concept_aggregation_count_distinct_features">Nombre d’entités cartographiques</string>
-  <string name="domain_concept_aggregation_count_distinct_features_description">Compte les entités cartographiques ayant une réponse.</string>
-  <string name="domain_concept_aggregation_count_by_code">Nombre par valeur</string>
-  <string name="domain_concept_aggregation_count_by_code_description">Compte les entités cartographiques pour chaque valeur de la liste.</string>
-  <string name="domain_concept_aggregation_sum">Somme</string>
-  <string name="domain_concept_aggregation_sum_description">Additionne les réponses.</string>
-  <string name="domain_concept_aggregation_mean">Moyenne</string>
-  <string name="domain_concept_aggregation_mean_description">Calcule la moyenne des réponses.</string>
-  <string name="domain_concept_aggregation_share_by_code">Proportion par valeur</string>
-  <string name="domain_concept_aggregation_share_by_code_description">Affiche la proportion d’entités cartographiques pour chaque valeur.</string>
-  <string name="domain_concept_aggregation_none">Non agrégé</string>
-  <string name="domain_concept_aggregation_none_description">Noms, identifiants et autres réponses qui ne sont pas agrégées.</string>
   <!-- Privacy class of a standard field: what may leave the organization. -->
-  <string name="domain_privacy_class_aggregate_public">Totaux publics</string>
-  <string name="domain_privacy_class_aggregate_public_description">Les totaux peuvent figurer dans les tableaux de bord publics et à l’échelle de la plateforme.</string>
-  <string name="domain_privacy_class_org_only">Organisation uniquement</string>
-  <string name="domain_privacy_class_org_only_description">Les totaux ne sont visibles qu’au sein de l’organisation propriétaire.</string>
-  <string name="domain_privacy_class_sensitive">Sensible</string>
-  <string name="domain_privacy_class_sensitive_description">Jamais inclus dans les totaux publics ou inter-organisations.</string>
   <!-- Impact pillar used to group goals. -->
-  <string name="domain_impact_pillar_mitigation">Atténuation</string>
-  <string name="domain_impact_pillar_adaptation">Adaptation</string>
-  <string name="domain_impact_pillar_protection">Protection</string>
   <!-- Data type of an answer or property. -->
   <string name="domain_data_type_text">Texte</string>
   <string name="domain_data_type_integer">Entier</string>
@@ -302,18 +278,10 @@
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">La valeur de la règle de statut pour la propriété « %1$s » doit être un nombre.</string>
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
-  <string name="domain_warning_concept_not_in_dictionary">Associée à « %1$s », qui ne figure pas dans le dictionnaire de cette enquête.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
-  <string name="domain_warning_concept_type_mismatch">« %1$s » attend des réponses de type %2$s, mais cette question est de type %3$s.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_deprecated">« %1$s » est obsolète. Associez un champ standard actuel.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_linked_twice">« %1$s » est associé à plusieurs questions de ce formulaire.</string>
   <!-- %1$d: number of choices; %2$s: standard field name; %3$s: comma-separated choice labels. -->
-  <plurals name="domain_warning_concept_unmapped_choices">
-    <item quantity="one">Faites correspondre %1$d choix aux valeurs de « %2$s » pour que les réponses puissent être additionnées : %3$s.</item>
-    <item quantity="other">Faites correspondre %1$d choix aux valeurs de « %2$s » pour que les réponses puissent être additionnées : %3$s.</item>
-  </plurals>
   <!-- Survey editor: issues in a map layer or data table. -->
   <string name="domain_issue_dataset_id_invalid">L’ID doit commencer par une lettre et ne contenir que des lettres, des chiffres et _ . -</string>
   <!-- %1$s: the map layer or data table ID. -->

@@ -16,14 +16,6 @@
 package org.openforis.collectone.app.data.sync.diff
 
 import org.openforis.collectone.core.mutation.MutationKeys
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.ExportProfileDef
-import org.openforis.collectone.proto.library.FormTemplateDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
-import org.openforis.collectone.proto.library.PurposePackDef
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
@@ -156,81 +148,5 @@ internal object OrganizationMutationDiffs {
       QuotaLimits(max_submissions_per_entity_per_user = it)
     }
     intLimit(old.max_area_vertices, new.max_area_vertices) { QuotaLimits(max_area_vertices = it) }
-  }
-
-  /** Sparse mutations for an organization library. */
-  fun library(
-    old: OrganizationLibraryRecord,
-    new: OrganizationLibraryRecord,
-  ): List<LibraryMutation> {
-    val mutations = mutableListOf<LibraryMutation>()
-    fun emit(delete: OrganizationLibraryRecord? = null, upsert: OrganizationLibraryRecord? = null) {
-      mutations += LibraryMutation(delete = delete, upsert = upsert)
-    }
-    if (old.settings != new.settings) {
-      val s = new.settings
-      if (s == null || s == OrganizationLibrarySettings()) {
-        emit(delete = OrganizationLibraryRecord(settings = OrganizationLibrarySettings()))
-      } else {
-        emit(upsert = OrganizationLibraryRecord(settings = s))
-      }
-    }
-    val a = old.bundle
-    val b = new.bundle
-    MutationDiffs.keyed(a?.concepts.orEmpty(), b?.concepts.orEmpty(), { it.id }) { id, v ->
-      if (v != null) {
-        emit(upsert = OrganizationLibraryRecord(bundle = LibraryBundle(concepts = listOf(v))))
-      } else {
-        emit(
-          delete =
-            OrganizationLibraryRecord(
-              bundle = LibraryBundle(concepts = listOf(ConceptDef(id = id)))
-            )
-        )
-      }
-    }
-    MutationDiffs.keyed(a?.form_templates.orEmpty(), b?.form_templates.orEmpty(), { it.id }) { id, v
-      ->
-      if (v != null) {
-        emit(upsert = OrganizationLibraryRecord(bundle = LibraryBundle(form_templates = listOf(v))))
-      } else {
-        emit(
-          delete =
-            OrganizationLibraryRecord(
-              bundle = LibraryBundle(form_templates = listOf(FormTemplateDef(id = id)))
-            )
-        )
-      }
-    }
-    MutationDiffs.keyed(a?.purpose_packs.orEmpty(), b?.purpose_packs.orEmpty(), { it.id }) { id, v
-      ->
-      if (v != null) {
-        emit(upsert = OrganizationLibraryRecord(bundle = LibraryBundle(purpose_packs = listOf(v))))
-      } else {
-        emit(
-          delete =
-            OrganizationLibraryRecord(
-              bundle = LibraryBundle(purpose_packs = listOf(PurposePackDef(id = id)))
-            )
-        )
-      }
-    }
-    MutationDiffs.keyed(a?.export_profiles.orEmpty(), b?.export_profiles.orEmpty(), { it.id }) {
-      id,
-      v ->
-      if (v != null) {
-        emit(
-          upsert = OrganizationLibraryRecord(bundle = LibraryBundle(export_profiles = listOf(v)))
-        )
-      } else {
-        emit(
-          delete =
-            OrganizationLibraryRecord(
-              bundle = LibraryBundle(export_profiles = listOf(ExportProfileDef(id = id)))
-            )
-        )
-      }
-    }
-    return mutations
   }
 }

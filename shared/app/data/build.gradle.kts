@@ -95,13 +95,11 @@ sqldelight {
   }
 }
 
-// `./gradlew :shared:app:data:jvmTest -PregenerateLibrarySeed` rewrites the global library seed
-// files (shared/assets/library/*.textproto) from the app's Kotlin copy; see GlobalLibrarySeedTest.
 // `./gradlew :shared:app:data:jvmTest -PregenerateUserDataSeed` rewrites the server's sample seed
 // (server/src/main/resources/seed/user_data_seed.json) from the fixtures in app-testing; see
 // UserDataSeedSnapshotTest.
 tasks.withType<Test>().configureEach {
-  for (flag in listOf("regenerateLibrarySeed", "regenerateUserDataSeed")) {
+  for (flag in listOf("regenerateUserDataSeed")) {
     if (project.hasProperty(flag)) {
       systemProperty(flag, "true")
       outputs.upToDateWhen { false }

@@ -19,30 +19,24 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.library.PurposePack
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_validation_copy_source_required
 import org.openforis.collectone.web.resources.wizard_validation_form_variant_incompatible
-import org.openforis.collectone.web.resources.wizard_validation_other_purpose_required
-import org.openforis.collectone.web.resources.wizard_validation_purpose_required
 import org.openforis.collectone.web.resources.wizard_validation_survey_area_required
 import org.openforis.collectone.web.resources.wizard_validation_title_required
 
 /**
- * Immutable UI state for the full-page 6-step Collect One Survey Creation Wizard
+ * Immutable UI state for the full-page 5-step Collect One Survey Creation Wizard
  * (`CreateSurveyWizardPage`): the wizard's [progress], and one sub-state per step, which is what
  * that step's views take.
  */
 data class CreateSurveyWizardUiState(
   val progress: WizardProgressState = WizardProgressState(),
   val overview: WizardOverviewState = WizardOverviewState(),
-  val purpose: WizardPurposeState = WizardPurposeState(),
   val area: WizardSurveyAreaState = WizardSurveyAreaState(),
   val mapFeatures: WizardMapFeaturesState = WizardMapFeaturesState(),
   val formQuestions: WizardFormQuestionsState = WizardFormQuestionsState(),
@@ -69,14 +63,6 @@ data class CreateSurveyWizardUiState(
           } else {
             null
           }
-        CreateSurveyWizardStep.MODE_AND_PURPOSE ->
-          if (!purpose.isPurposeInvalid) {
-            null
-          } else if (purpose.purposeIds.isEmpty()) {
-            Res.string.wizard_validation_purpose_required
-          } else {
-            Res.string.wizard_validation_other_purpose_required
-          }
         CreateSurveyWizardStep.SURVEY_AREA ->
           if (area.isSurveyAreaInvalid) {
             Res.string.wizard_validation_survey_area_required
@@ -98,14 +84,13 @@ data class CreateSurveyWizardUiState(
       when (progress.currentStep) {
         CreateSurveyWizardStep.OVERVIEW ->
           overview.title.isNotBlank() && overview.isStartMethodReady
-        CreateSurveyWizardStep.MODE_AND_PURPOSE -> purpose.isPurposeValid
         CreateSurveyWizardStep.SURVEY_AREA -> area.isSurveyAreaValid
         CreateSurveyWizardStep.MAP_FEATURES -> true
         CreateSurveyWizardStep.FORM_QUESTIONS -> !formQuestions.hasFormVariantIncompatibility
         CreateSurveyWizardStep.SHARING -> true
       }
 
-  /** Whether Step 3 (`Survey area`) shows the secondary skip action. */
+  /** Whether Step 2 (`Survey area`) shows the secondary skip action. */
   val canSkipCurrentStep: Boolean
     get() = false
 }
@@ -160,43 +145,7 @@ data class WizardOverviewState(
       }
 }
 
-/**
- * Step 2 (`Mode & purpose`): the collection mode, the purposes, and what the library offers for
- * them.
- */
-data class WizardPurposeState(
-  val purposeIds: List<String> = emptyList(),
-  val otherPurpose: String = "",
-  val showPurposeValidationErrors: Boolean = false,
-  val library: ResolvedLibrary = ResolvedLibrary(organizationId = null),
-  val sortedPurposePacks: List<PurposePack> = emptyList(),
-  /** Programs the selected purpose offers, shown as chips (tracking). */
-  val offeredProgramIds: List<String> = emptyList(),
-  /** The selected purpose's pack, whose starter templates are offered; null for none or "Other". */
-  val selectedPurposePack: PurposePack? = null,
-  /** Chosen starter template of [selectedPurposePack] (blank for its default). */
-  val starterTemplateId: String = "",
-  /**
-   * Starter template the user picked while the seeded Forms had been edited; non-null while asking
-   * whether to replace them.
-   */
-  val pendingStarterTemplateId: String? = null,
-) {
-  /**
-   * Whether at least one purpose is selected, with a non-blank description when "Other"
-   * (`SurveyWizardRules.OTHER_PURPOSE_ID`) is selected.
-   */
-  val isPurposeValid: Boolean
-    get() =
-      purposeIds.isNotEmpty() &&
-        (SurveyWizardRules.OTHER_PURPOSE_ID !in purposeIds || otherPurpose.isNotBlank())
-
-  /** Whether the step should display a purpose validation error. */
-  val isPurposeInvalid: Boolean
-    get() = showPurposeValidationErrors && !isPurposeValid
-}
-
-/** Step 3 (`Survey area`): the survey area boundary. */
+/** Step 2 (`Survey area`): the survey area boundary. */
 data class WizardSurveyAreaState(
   val surveyArea: SurveyArea? = null,
   val showSurveyAreaValidationErrors: Boolean = false,
@@ -210,16 +159,11 @@ data class WizardSurveyAreaState(
     get() = showSurveyAreaValidationErrors && !isSurveyAreaValid
 }
 
-/** Step 4 (`Map features`): where map features come from, and the primary Map layer. */
+/** Step 3 (`Map features`): where map features come from, and the primary Map layer. */
 data class WizardMapFeaturesState(
   val mapFeatureSource: WizardMapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-  /**
-   * Whether [mapFeatureSource] was already decided before Step 4, by the selected Purpose Packs
-   * (e.g. LULC training data calls for sample plots) or by the collection mode the organizer
-   * picked, rather than being the fallback default. Step 4 then shows it collapsed.
-   */
+  /** Whether [mapFeatureSource] was already decided before Step 3. */
   val mapFeatureSourcePreselected: Boolean = false,
-  val eudrPlotsUnderFourHaConfirmed: Boolean = false,
   val primaryMapLayer: EntityDataset? = null,
 )
 

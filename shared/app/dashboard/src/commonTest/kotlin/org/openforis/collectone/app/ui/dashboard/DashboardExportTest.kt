@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
@@ -35,9 +34,8 @@ import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.EntityTableSchema
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 
-/** Exports from the web dashboard's data tables, and their export events. */
+/** Exports from the web dashboard's data tables. */
 class DashboardExportTest {
   private val store = seededStore()
   private val surveys = SurveyRepositoryImpl(store)
@@ -48,8 +46,6 @@ class DashboardExportTest {
   private fun viewModel(entityTable: EntityTableRepository?) =
     DashboardExportsViewModel(
       surveyRepository = surveys,
-      libraryRepository = LibraryRepositoryImpl(store),
-      resolveLibraryUseCase = ResolveLibraryUseCase(),
       surveyEditorRepository = editor,
       exportSurveyData = ExportSurveyDataUseCase(),
       entityTableRepository = entityTable,
@@ -64,39 +60,17 @@ class DashboardExportTest {
       organizationRepository = OrganizationRepositoryImpl(store),
       authRepository = AuthRepositoryImpl(),
       createSurveyUseCase = CreateSurveyUseCase(surveys, editor, runner),
-      libraryRepository = LibraryRepositoryImpl(store),
-      resolveLibraryUseCase = ResolveLibraryUseCase(),
     )
 
   private val ui
     get() = viewModel.uiState.value
 
   @Test
-  fun eudrPurpose_offersTheEudrProfile_forMapLayersOnly() {
+  fun exportOptions_reportGeometryOnlyForMapLayers() {
     val parcels = assertNotNull(ui.exportOptions["coffee_parcels"])
     assertTrue(parcels.hasGeometry)
-    val plan = parcels.profilePlans.single()
-    assertEquals("eudr_geojson", plan.profile.id)
-    // The seeded coffee parcels link the owner and commodity to standard fields, not the country.
-    assertEquals(
-      "farmer_owner",
-      plan.fields.first { it.outputField == "producer_name" }.propertyName,
-    )
-    assertTrue(plan.fields.first { it.conceptId == "eudr.commodity" }.isMapped)
-    assertTrue(
-      plan.warnings.any { "Country" in it && "Commodity" !in it },
-      plan.warnings.toString(),
-    )
     val farmers = assertNotNull(ui.exportOptions["farmers"])
     assertFalse(farmers.hasGeometry)
-    assertTrue(farmers.profilePlans.isEmpty())
-  }
-
-  @Test
-  fun exportWithProfile_returnsGeoJson() {
-    val file = assertNotNull(viewModel.exportWithProfile("coffee_parcels", "eudr_geojson"))
-    assertTrue("\"producer_name\":\"Josephat Kamau\"" in file.content, file.content)
-    assertNull(viewModel.exportWithProfile("coffee_parcels", "missing_profile"))
   }
 
   @Test

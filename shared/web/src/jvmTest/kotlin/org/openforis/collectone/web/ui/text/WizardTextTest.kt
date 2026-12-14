@@ -33,7 +33,7 @@ class WizardTextTest {
   @Test
   fun stepLabels() {
     assertEquals(
-      listOf("Overview", "Purpose", "Survey area", "Map features", "Forms", "Sharing"),
+      listOf("Overview", "Survey area", "Map features", "Forms", "Sharing"),
       english(CreateSurveyWizardStep.entries.map { it.labelRes }),
     )
   }

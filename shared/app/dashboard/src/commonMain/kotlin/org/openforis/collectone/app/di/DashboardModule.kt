@@ -34,15 +34,11 @@ val dashboardModule: Module = module {
       organizationRepository = get(),
       authRepository = get(),
       createSurveyUseCase = get(),
-      libraryRepository = get(),
-      resolveLibraryUseCase = get(),
     )
   }
   viewModel {
     DashboardExportsViewModel(
       surveyRepository = get(),
-      libraryRepository = get(),
-      resolveLibraryUseCase = get(),
       surveyEditorRepository = get(),
       exportSurveyData = get(),
       entityTableRepository = getOrNull(),

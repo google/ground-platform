@@ -56,11 +56,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
 import org.openforis.collectone.app.domain.model.editor.TextPattern
-import org.openforis.collectone.app.domain.model.library.ConceptAggregation
-import org.openforis.collectone.app.domain.model.library.ConceptDataType
-import org.openforis.collectone.app.domain.model.library.ImpactPillar
-import org.openforis.collectone.app.domain.model.library.LibraryStatus
-import org.openforis.collectone.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.map.GeometryType
 
@@ -91,11 +86,6 @@ class DomainMessageTextTest {
         MutationOperationKind.entries,
         InvitationStatus.entries,
         GeometryType.entries,
-        LibraryStatus.entries,
-        ConceptAggregation.entries,
-        PrivacyClass.entries,
-        ImpactPillar.entries,
-        ConceptDataType.entries,
         CollaboratorRole.entries,
         SharingPolicy.entries,
         PeerDataVisibility.entries,

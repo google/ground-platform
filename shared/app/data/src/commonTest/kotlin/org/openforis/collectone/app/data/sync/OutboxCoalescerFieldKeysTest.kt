@@ -32,11 +32,6 @@ import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
@@ -65,13 +60,6 @@ class OutboxCoalescerFieldKeysTest {
       MutationTarget.Organization("org"),
       Rebaser.organizationKey("org"),
       MutationPayload.Organization(OrganizationMutation(delete = delete, upsert = upsert)),
-    )
-
-  private fun library(upsert: OrganizationLibraryRecord) =
-    pending(
-      MutationTarget.Library("org"),
-      Rebaser.libraryKey("org"),
-      MutationPayload.Library(LibraryMutation(upsert = upsert)),
     )
 
   private fun submission(upsert: SubmissionRecord) =
@@ -151,22 +139,6 @@ class OutboxCoalescerFieldKeysTest {
     val latest = org(upsert = Organization(name = "B"))
 
     assertEquals(listOf(other, latest), enqueue(first, other, latest))
-  }
-
-  @Test
-  fun libraryPatches_keepTheLatestValuePerConceptAndSettings() {
-    fun concept(id: String, version: Int) =
-      library(
-        OrganizationLibraryRecord(
-          bundle = LibraryBundle(concepts = listOf(ConceptDef(id = id, version = version)))
-        )
-      )
-    val settings = library(OrganizationLibraryRecord(settings = OrganizationLibrarySettings()))
-    val c1 = concept("c1", 1)
-    val c2 = concept("c2", 1)
-    val c1Again = concept("c1", 2)
-
-    assertEquals(listOf(settings, c2, c1Again), enqueue(settings, c1, c2, c1Again))
   }
 
   @Test

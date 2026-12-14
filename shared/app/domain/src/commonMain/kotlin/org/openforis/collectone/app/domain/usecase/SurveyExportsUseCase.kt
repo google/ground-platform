@@ -18,19 +18,17 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
 
 /**
- * What a survey's exports are built from, as one snapshot: the surveys and libraries on the device,
- * the active survey's content, and its editor draft.
+ * What a survey's exports are built from, as one snapshot: the surveys on the device, the active
+ * survey's content, and its editor draft.
  */
 data class SurveyExportSource(
   val surveys: List<SurveyPreviewItem> = emptyList(),
   val activeSurveyId: String = "",
   val content: SurveyContent = SurveyContent(),
-  val libraries: Map<String, OrganizationLibrary> = emptyMap(),
   /** The active survey's editor draft; exports need it, so without one none are offered. */
   val draft: SurveyEditorDraft? = null,
 ) {
@@ -39,29 +37,21 @@ data class SurveyExportSource(
     content.entities.filter { it.datasetId == datasetId }
 }
 
-/**
- * How a dataset of the active survey can be exported: CSV always, GeoJSON for Map layers, and the
- * export profiles its survey's purposes enable (with how their fields map and what's missing).
- */
-data class DatasetExportOptions(
-  val datasetId: String,
-  val hasGeometry: Boolean,
-  val profilePlans: List<ProfileExportPlan> = emptyList(),
-)
+/** How a dataset of the active survey can be exported: CSV always, GeoJSON for Map layers. */
+data class DatasetExportOptions(val datasetId: String, val hasGeometry: Boolean)
 
 /**
- * A survey's dataset exports, as functions of a [SurveyExportSource] snapshot: which export
- * profiles each dataset of the active survey offers, and the files they produce. Stateless.
+ * A survey's dataset exports, as functions of a [SurveyExportSource] snapshot: which export options
+ * each dataset of the active survey offers, and the files they produce. Stateless.
  *
  * Where records are loaded page by page ([lazyTableRepository]), a snapshot holds only the pages
  * seen so far; [hydrated] completes it before an export.
  *
- * Exports need the active survey's editor draft (its dataset schemas, forms, and purposes), so
- * without one nothing is offered and nothing is exported.
+ * Exports need the active survey's editor draft (its dataset schemas), so without one nothing is
+ * offered and nothing is exported.
  */
 class SurveyExportsUseCase(
   private val exportSurveyData: ExportSurveyDataUseCase,
-  private val resolveLibraryUseCase: ResolveLibraryUseCase,
   /** Loads the records of remote entity tables page by page, and in full for exports. */
   private val entityTableRepository: EntityTableRepository? = null,
 ) {
@@ -100,36 +90,12 @@ class SurveyExportsUseCase(
     return data.copy(content = data.content.copy(entities = merged))
   }
 
-  /**
-   * Export choices for each dataset of the active survey, by dataset ID. Profiles come from the
-   * active survey's organization library, filtered to the survey's purposes and the templates its
-   * forms came from; each dataset lists only the profiles whose fields it can fill.
-   */
+  /** Export choices for each dataset of the active survey, by dataset ID. */
   fun options(data: SurveyExportSource): Map<String, DatasetExportOptions> {
     val draft = data.draft ?: return emptyMap()
-    val library = activeLibrary(data)
-    val profiles =
-      exportSurveyData.enabledProfiles(
-        library,
-        draft.details.purposeIds,
-        draft.forms.mapNotNull { it.form.templateOrigin?.templateId }.toSet(),
-      )
     return draft.datasets.associate { dataset ->
       val hasGeometry = dataset.kind == DatasetKind.MAP_LAYER
-      dataset.id to
-        DatasetExportOptions(
-          datasetId = dataset.id,
-          hasGeometry = hasGeometry,
-          profilePlans =
-            exportSurveyData.applicablePlans(
-              profiles = profiles,
-              dataset = dataset,
-              forms = draft.forms,
-              library = library,
-              entities = data.content.entities,
-              language = draft.details.defaultLanguage,
-            ),
-        )
+      dataset.id to DatasetExportOptions(datasetId = dataset.id, hasGeometry = hasGeometry)
     }
   }
 
@@ -138,20 +104,6 @@ class SurveyExportsUseCase(
     val dataset = data.dataset(datasetId) ?: return null
     if (dataset.kind != DatasetKind.MAP_LAYER) return null
     return exportSurveyData.geoJson(dataset, data.datasetEntities(datasetId))
-  }
-
-  /** Dataset [datasetId] through export profile [profileId], or `null` if it doesn't offer it. */
-  fun withProfile(data: SurveyExportSource, datasetId: String, profileId: String): ExportFile? {
-    val dataset = data.dataset(datasetId) ?: return null
-    val plan =
-      options(data)[datasetId]?.profilePlans?.firstOrNull { it.profile.id == profileId }
-        ?: return null
-    return exportSurveyData.profileGeoJson(plan, dataset, data.datasetEntities(datasetId))
-  }
-
-  private fun activeLibrary(data: SurveyExportSource): ResolvedLibrary {
-    val organizationId = data.surveys.firstOrNull { it.id == data.activeSurveyId }?.organizationId
-    return resolveLibraryUseCase.forOrganization(data.libraries, organizationId)
   }
 
   private fun SurveyExportSource.dataset(datasetId: String): EntityDataset? =

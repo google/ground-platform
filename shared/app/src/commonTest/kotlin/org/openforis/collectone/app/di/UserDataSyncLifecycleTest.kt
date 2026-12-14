@@ -65,7 +65,6 @@ class UserDataSyncLifecycleTest {
         CollectOneGrpcClient(
           surveyService = service,
           organizationService = service,
-          libraryService = service,
           dataService = service,
         ),
     )
@@ -99,7 +98,7 @@ class UserDataSyncLifecycleTest {
 
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
     assertTrue(holder.hasCompletedInitialSync.value)
-    assertEquals(18, surveyCount())
+    assertEquals(8, surveyCount())
   }
 
   @Test

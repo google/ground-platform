@@ -53,7 +53,6 @@ class InviteRepositoryImplTest {
         CollectOneGrpcClient(
           surveyService = surveyService,
           organizationService = organizationService,
-          libraryService = seed,
           dataService = seed,
         ),
       syncCoordinator = null,

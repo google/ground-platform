@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.core.forms.model.WebHintAttribute
 
 /** One screen (question) in the editor. */
@@ -65,12 +64,6 @@ data class EditorQuestion(
    * for other types. Exported as the body `appearance` (`new` for capture only).
    */
   val mediaSource: MediaSource = MediaSource.CAPTURE_OR_UPLOAD,
-  /**
-   * Dictionary concept this question is linked to, or `null`. Stored in the survey's
-   * `form_concept_links` and exported as a `collectone:concept` bind attribute (see
-   * `docs/technical/model/library/01-concepts.md`).
-   */
-  val conceptLink: ConceptLink? = null,
   /** Unmodeled `<bind>` attributes kept for round-trip fidelity. */
   val foreignAttributes: List<EditorForeignAttribute> = emptyList(),
   /** Translations of [label] keyed by language code (excluding the survey's default language). */

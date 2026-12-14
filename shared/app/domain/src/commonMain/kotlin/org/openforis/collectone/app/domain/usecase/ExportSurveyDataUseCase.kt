@@ -17,196 +17,12 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 import org.openforis.collectone.app.domain.model.EntityPresentationPropertyKeys
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.geometryType
-import org.openforis.collectone.app.domain.model.library.ConceptDataType
-import org.openforis.collectone.app.domain.model.library.ExportProfile
 import org.openforis.collectone.map.Geometry
-import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
-/**
- * Exports a survey's map layers and data tables as GeoJSON or through an export profile.
- *
- * Profile fields are located through concept links: a profile field's concept is linked to a
- * question (survey-level links), and the question saves to a dataset property, which inherits the
- * concept. Geometry concepts map to the feature geometry.
- */
+/** Exports a survey's map layers as GeoJSON. */
 class ExportSurveyDataUseCase {
-  /**
-   * Export profiles enabled by the survey's purposes [purposeIds], given the templates its Forms
-   * were copied from, [usedTemplateIds] (see `PurposePack.exportProfileIdsFor`), from its resolved
-   * [library].
-   */
-  fun enabledProfiles(
-    library: ResolvedLibrary,
-    purposeIds: List<String>,
-    usedTemplateIds: Set<String> = emptySet(),
-  ): List<ExportProfile> =
-    purposeIds
-      .mapNotNull(library::purposePack)
-      .flatMap { it.exportProfileIdsFor(usedTemplateIds) }
-      .distinct()
-      .mapNotNull { id -> library.exportProfiles.firstOrNull { it.id == id } }
-
-  /** How [profile]'s fields map onto [dataset] (with its [forms]), and what to warn about. */
-  fun plan(
-    profile: ExportProfile,
-    dataset: EntityDataset,
-    forms: List<SurveyEditorForm>,
-    library: ResolvedLibrary,
-    entities: List<GeospatialEntityItem>,
-    language: String = "en",
-  ): ProfileExportPlan {
-    val fields =
-      profile.fieldConcepts.map { (outputField, conceptId) ->
-        val concept = library.concept(conceptId)
-        val label = concept?.label?.get(language)?.ifBlank { null } ?: outputField
-        if (concept?.dataType?.isGeometry == true) {
-          ProfileFieldMapping(outputField, conceptId, label, isGeometry = dataset.hasGeometry)
-        } else {
-          val (property, question) = linkedProperty(conceptId, dataset, forms)
-          ProfileFieldMapping(
-            outputField = outputField,
-            conceptId = conceptId,
-            label = label,
-            propertyName = property,
-            choiceCodes =
-              question
-                ?.choices
-                ?.mapNotNull { c -> c.code?.let { c.value to it } }
-                ?.toMap()
-                .orEmpty(),
-          )
-        }
-      }
-    val warnings = buildList {
-      val datasetEntities = entities.filter { it.datasetId == dataset.id }
-      if (datasetEntities.isEmpty())
-        add("${dataset.displayName} has no map features to export yet.")
-      val unmapped = fields.filterNot { it.isMapped }
-      val areaFallback = unmapped.filter { it.conceptId == AREA_CONCEPT_ID }
-      val geoIdFallback = unmapped.filter { it.conceptId == GEOID_CONCEPT_ID }
-      val empty = unmapped - areaFallback.toSet() - geoIdFallback.toSet()
-      if (empty.isNotEmpty()) {
-        add(
-          "Not linked to a standard field in this survey, so left empty: " +
-            empty.joinToString { it.label } +
-            "."
-        )
-      }
-      if (areaFallback.isNotEmpty()) {
-        add("${areaFallback.first().label} isn't linked, so each plot's mapped area is used.")
-      }
-      if (geoIdFallback.isNotEmpty()) {
-        add("${geoIdFallback.first().label} isn't linked, so each plot's AgStack GeoID is used.")
-      }
-      val largePoints = datasetEntities.count {
-        it.geometryType == GeometryType.POINT && it.areaHectares > EUDR_POINT_MAX_HA
-      }
-      if (largePoints > 0) {
-        add(
-          "$largePoints ${if (largePoints == 1) "plot is" else "plots are"} over 4 ha but mapped " +
-            "as a point. EUDR expects a boundary for plots over 4 ha."
-        )
-      }
-    }
-    return ProfileExportPlan(profile, dataset.id, fields, warnings)
-  }
-
-  /**
-   * Builds and filters [ProfileExportPlan]s for [dataset] to only those [profiles] where at least
-   * one non-geometry field is linked on [dataset] or on a form targeting [dataset].
-   */
-  fun applicablePlans(
-    profiles: List<ExportProfile>,
-    dataset: EntityDataset,
-    forms: List<SurveyEditorForm>,
-    library: ResolvedLibrary,
-    entities: List<GeospatialEntityItem>,
-    language: String = "en",
-  ): List<ProfileExportPlan> =
-    if (dataset.kind != DatasetKind.MAP_LAYER) {
-      emptyList()
-    } else {
-      profiles
-        .map { profile ->
-          plan(
-            profile = profile,
-            dataset = dataset,
-            forms = forms,
-            library = library,
-            entities = entities,
-            language = language,
-          )
-        }
-        .filter { plan -> hasMappedFields(plan, dataset, forms) }
-    }
-
-  /**
-   * Whether [dataset] (or a form targeting it) links at least one field to a concept in [plan]'s
-   * export profile.
-   */
-  fun hasMappedFields(
-    plan: ProfileExportPlan,
-    dataset: EntityDataset,
-    forms: List<SurveyEditorForm>,
-  ): Boolean {
-    if (plan.fields.any { !it.isGeometry && it.isMapped }) return true
-    val profileConceptIds = plan.profile.fieldConcepts.values.toSet()
-    if (dataset.properties.any { it.conceptLink?.conceptId in profileConceptIds }) return true
-    val datasetForms = forms.filter { entry ->
-      dataset.linkedFormKey == entry.key || entry.form.saveTo.targetDatasetId == dataset.id
-    }
-    return datasetForms.any { entry ->
-      entry.form.questions.any { it.conceptLink?.conceptId in profileConceptIds }
-    }
-  }
-
-  /**
-   * [plan]'s GeoJSON `FeatureCollection` of [entities] in [dataset]: WGS84 coordinates rounded to 6
-   * decimal places, boundaries as polygons and point plots as points, with one property per mapped
-   * profile field (select answers written as their standard codes).
-   */
-  fun profileGeoJson(
-    plan: ProfileExportPlan,
-    dataset: EntityDataset,
-    entities: List<GeospatialEntityItem>,
-  ): ExportFile {
-    val features =
-      entities
-        .filter { it.datasetId == dataset.id }
-        .map { entity ->
-          val properties =
-            plan.fields
-              .filterNot { it.isGeometry }
-              .map { field ->
-                val value =
-                  when {
-                    field.propertyName != null -> {
-                      val raw = propertyValue(entity, dataset, field.propertyName)
-                      field.choiceCodes[raw] ?: raw
-                    }
-                    field.conceptId == AREA_CONCEPT_ID && entity.areaHectares > 0 ->
-                      formatDecimal(entity.areaHectares, 4)
-                    field.conceptId == GEOID_CONCEPT_ID && entity.geoId.isNotBlank() -> entity.geoId
-                    else -> ""
-                  }
-                field.outputField to value
-              }
-          feature(entity, properties)
-        }
-    return ExportFile(
-      fileName = fileName("${dataset.displayName} ${plan.profile.title.text}", "geojson"),
-      mimeType = GEOJSON_MIME,
-      content = featureCollection(features),
-    )
-  }
-
   /** A plain GeoJSON `FeatureCollection` of [entities] in [dataset] with all their properties. */
   fun geoJson(
     dataset: EntityDataset,
@@ -231,53 +47,6 @@ class ExportSurveyDataUseCase {
       content = featureCollection(features),
     )
   }
-
-  // --- Mapping ---
-
-  /**
-   * The property of [dataset] that holds [conceptId], and the question linked to it: a property
-   * that inherited the concept, else the property a linked question of [forms] saves to.
-   */
-  private fun linkedProperty(
-    conceptId: String,
-    dataset: EntityDataset,
-    forms: List<SurveyEditorForm>,
-  ): Pair<String?, EditorQuestion?> {
-    val linkedQuestions = forms.flatMap { entry ->
-      entry.form.questions.filter { it.conceptLink?.conceptId == conceptId }.map { entry to it }
-    }
-    dataset.properties
-      .firstOrNull { it.conceptLink?.conceptId == conceptId }
-      ?.let { property ->
-        val question = linkedQuestions.firstOrNull { it.second.name == property.name }?.second
-        return property.name to (question ?: linkedQuestions.firstOrNull()?.second)
-      }
-    for ((entry, question) in linkedQuestions) {
-      val form = entry.form
-      val property =
-        when {
-          dataset.linkedFormKey == entry.key && form.saveTo.mode == SaveToMode.CREATE ->
-            question.name.takeIf { name -> dataset.properties.any { it.name == name } }
-          form.saveTo.mode == SaveToMode.UPDATE && form.saveTo.targetDatasetId == dataset.id ->
-            form.saveTo.mappings.firstOrNull { it.questionKey == question.key }?.property
-          else -> null
-        }
-      if (property != null) return property to question
-    }
-    return null to null
-  }
-
-  /** [entity]'s value of [propertyName] (map features may key properties by their labels). */
-  private fun propertyValue(
-    entity: GeospatialEntityItem,
-    dataset: EntityDataset,
-    propertyName: String,
-  ): String =
-    entity.properties[propertyName]
-      ?: dataset.properties
-        .firstOrNull { it.name == propertyName }
-        ?.let { entity.properties[it.label] }
-      ?: ""
 
   // --- GeoJSON ---
 
@@ -322,21 +91,7 @@ class ExportSurveyDataUseCase {
     "{\"type\":\"FeatureCollection\",\"features\":[${features.joinToString(",")}]}"
 
   companion object {
-    /** Plots up to this size may be given as a point under EUDR; larger ones need a boundary. */
-    const val EUDR_POINT_MAX_HA = 4.0
-
-    private const val AREA_CONCEPT_ID = "core.area_ha"
-    private const val GEOID_CONCEPT_ID = "core.geoid"
     private const val GEOJSON_MIME = "application/geo+json"
-
-    private val ConceptDataType.isGeometry: Boolean
-      get() =
-        this == ConceptDataType.POINT ||
-          this == ConceptDataType.LINE ||
-          this == ConceptDataType.POLYGON
-
-    private val EntityDataset.hasGeometry: Boolean
-      get() = kind == DatasetKind.MAP_LAYER
 
     /** [value] with exactly [decimals] decimal places, without locale-dependent formatting. */
     fun formatDecimal(value: Double, decimals: Int): String {

@@ -65,7 +65,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
-import org.openforis.collectone.web.ui.wizard.WizardMapFeaturesState
 import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 
 // ---------------------------------------------------------------------------------------------
@@ -75,22 +74,14 @@ import org.openforis.collectone.web.ui.wizard.steps.WizardSectionTitle
 /** Settings of a layer whose features are drawn in the field. */
 @Composable
 internal fun FreeformLayerSettings(
-  uiState: WizardMapFeaturesState,
   actions: CreateSurveyWizardActions,
   primaryLayer: EntityDataset,
-  requiresEudrGuardrail: Boolean,
   showingExampleFeatures: Boolean = false,
 ) {
-  val allowedGeometries =
-    if (requiresEudrGuardrail && !uiState.eudrPlotsUnderFourHaConfirmed) {
-      listOf(GeometryType.POLYGON)
-    } else {
-      GeometryType.entries
-    }
   DropdownSelector(
     label = stringResource(Res.string.wizard_geometry_type),
     selectedText = stringResource(primaryLayer.geometryType.pluralRes),
-    options = allowedGeometries,
+    options = GeometryType.entries,
     optionText = { stringResource(it.pluralRes) },
     onSelect = actions::updatePrimaryLayerGeometryType,
   )

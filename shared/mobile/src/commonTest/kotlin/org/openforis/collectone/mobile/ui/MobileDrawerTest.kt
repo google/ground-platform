@@ -89,7 +89,7 @@ class MobileDrawerTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
     assertEquals(
-      17,
+      7,
       state.viewModels.dashboardSurveys.uiState.value.surveys.filter { it.isDownloaded }.size,
     )
     assertTrue(

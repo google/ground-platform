@@ -37,26 +37,15 @@
   <!-- %1$s is the organization name. -->
   <string name="web_organization_survey_access_hint">ທ່ານຍັງເປັນເຈົ້າຂອງ. ຜູ້ຈັດການຂອງ %1$s ກໍສາມາດແກ້ໄຂແບບສຳຫຼວດນີ້, ຈັດການການແບ່ງປັນ ແລະ ສົ່ງອອກຂໍ້ມູນໄດ້ເຊັ່ນກັນ.</string>
   <string name="web_create">ສ້າງ</string>
-  <string name="web_next">ຕໍ່ໄປ</string>
   <string name="web_cancel">ຍົກເລີກ</string>
-  <string name="web_create_survey_purposes_title">ຂໍ້ມູນນີ້ຈະຖືກນຳໃຊ້ເພື່ອຫຍັງ?</string>
-  <string name="web_create_survey_purposes_description">ເລືອກຈຸດປະສົງຫຼັກຂອງແບບສຳຫຼວດນີ້. ພວກເຮົາຈະເພີ່ມແບບຟອມທີ່ກ່ຽວຂ້ອງພ້ອມຊ່ອງຂໍ້ມູນມາດຕະຖານ ເພື່ອໃຫ້ຂໍ້ມູນຂອງທ່ານສາມາດປຽບທຽບ ແລະ ລາຍງານໄດ້. ທ່ານສາມາດປ່ຽນແປງໄດ້ພາຍຫຼັງໃນ ລາຍລະອຽດແບບສຳຫຼວດ.</string>
-  <string name="web_programs_optional">ໂຄງການ (ບໍ່ບັງຄັບ)</string>
-  <string name="web_programs_description">ໂຄງການທີ່ທ່ານລາຍງານດ້ວຍແບບສຳຫຼວດນີ້.</string>
   <string name="web_back">ກັບຄືນ</string>
-  <string name="web_skip">ຂ້າມ</string>
   <string name="web_download">ດາວໂຫຼດ</string>
   <string name="web_download_section_selected_layer">ສະເພາະຊັ້ນຂໍ້ມູນທີ່ເລືອກ</string>
   <string name="web_download_csv">ດາວໂຫຼດ CSV</string>
   <string name="web_download_geojson">ດາວໂຫຼດ GeoJSON</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
-  <string name="web_export_profile_for_survey_purposes">ສຳລັບຈຸດປະສົງຂອງແບບສຳຫຼວດທ່ານ</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->
-  <string name="web_export_profile_title">ສົ່ງອອກ %1$s ບໍ?</string>
   <!-- %1$s is a comma-separated list of included standard fields. -->
-  <string name="web_export_profile_included">ລວມມີ: %1$s.</string>
-  <string name="web_export_profile_link_missing_hint">ເຊື່ອມໂຍງຄຳຖາມທີ່ຂາດຫາຍກັບຊ່ອງຂໍ້ມູນມາດຕະຖານໃນຕົວແກ້ໄຂແບບຟອມ ເພື່ອລວມເອົາໃນຄັ້ງຕໍ່ໄປ.</string>
-  <string name="web_export_anyway">ສົ່ງອອກຕໍ່ໄປ</string>
   <!-- Data table column header: the record's workflow status. -->
   <string name="web_column_status">ສະຖານະ</string>
   <!-- Data table column header: the record's label. -->
@@ -144,9 +133,6 @@
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->
   <string name="web_file_read_failed">ບໍ່ສາມາດອ່ານ %1$s ໄດ້. ກະລຸນາລອງໃໝ່.</string>
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
-  <plurals name="web_export_profile_warnings_to_review">
-    <item quantity="other">ມີ %1$d ລາຍການທີ່ຕ້ອງກວດສອບກ່ອນສົ່ງອອກ</item>
-  </plurals>
   <plurals name="web_survey_count">
     <item quantity="other">%1$d ແບບສຳຫຼວດ</item>
   </plurals>

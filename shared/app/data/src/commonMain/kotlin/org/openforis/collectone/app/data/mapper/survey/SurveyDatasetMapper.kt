@@ -25,11 +25,9 @@ import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.formatHexColorCss
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.app.domain.model.parseHexColorOrDefault
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.proto.common.ConceptRef
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.survey.DataTableRow
 import org.openforis.collectone.proto.survey.EntityDatasetDef
@@ -149,10 +147,6 @@ internal object SurveyDatasetMapper {
                 PropertyType.DATE -> DataType.TYPE_DATE
                 PropertyType.MEDIA -> DataType.TYPE_BINARY
               },
-            concept_ref =
-              p.conceptLink?.let { link ->
-                ConceptRef(concept_id = link.conceptId, version = link.version)
-              },
           )
         },
       geometry_type =
@@ -218,10 +212,6 @@ internal object SurveyDatasetMapper {
                 else -> PropertyType.TEXT
               },
             required = p.required,
-            conceptLink =
-              p.concept_ref
-                ?.takeIf { it.concept_id.isNotBlank() }
-                ?.let { ConceptLink(it.concept_id, it.version) },
           )
         },
       rows =

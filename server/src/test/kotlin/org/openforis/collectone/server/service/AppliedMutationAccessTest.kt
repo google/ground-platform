@@ -23,10 +23,6 @@ import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Tag
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.Organization
@@ -111,23 +107,6 @@ open class AppliedMutationAccessTest {
             ),
         )
       )
-      backend.MutateLibrary(
-        MutateLibraryRequest(
-          organization_id = KENYA_FOREST_SERVICE,
-          mutations =
-            listOf(
-              LibraryMutation(
-                mutation_id = "l-4",
-                client_id = CLIENT,
-                client_seq = 4L,
-                upsert =
-                  OrganizationLibraryRecord(
-                    settings = OrganizationLibrarySettings(organization_id = KENYA_FOREST_SERVICE)
-                  ),
-              )
-            ),
-        )
-      )
     }
   }
 
@@ -137,8 +116,7 @@ open class AppliedMutationAccessTest {
     val data = "surveys/$KENYA/data"
     val survey = "surveys/$KENYA"
     val organization = "organizations/$KENYA_FOREST_SERVICE"
-    val library = "libraries/$KENYA_FOREST_SERVICE"
-    val all = mapOf(data to 1L, survey to 2L, organization to 3L, library to 4L)
+    val all = mapOf(data to 1L, survey to 2L, organization to 3L)
 
     assertEquals(all, appliedScopes(ADMIN))
     assertEquals(all, appliedScopes(ORGANIZATION_MANAGER))
@@ -157,7 +135,7 @@ open class AppliedMutationAccessTest {
     )
     assertEquals(
       emptyMap(),
-      appliedScopes(COLLECTOR, listOf("surveys/$KENYA", "libraries/$KENYA_FOREST_SERVICE")),
+      appliedScopes(COLLECTOR, listOf("surveys/$KENYA", "organizations/$KENYA_FOREST_SERVICE")),
     )
   }
 

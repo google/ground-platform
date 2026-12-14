@@ -35,11 +35,9 @@ import org.openforis.collectone.ui.appMonospaceFontFamily
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_name
 import org.openforis.collectone.web.resources.formeditor_name_supporting_text
-import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
-import org.openforis.collectone.web.ui.formeditor.concepts.LinkToStandardFieldButton
 import org.openforis.collectone.web.ui.formeditor.form
 
 // ---------------------------------------------------------------------------------------------
@@ -55,7 +53,6 @@ internal fun AdvancedSection(
   uiState: FormEditorUiState,
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
-  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
 ) {
   val key = question.key
@@ -71,7 +68,6 @@ internal fun AdvancedSection(
     onToggle = { selectionActions.setAdvancedExpanded(!expanded) },
     hasError = hasError,
   ) {
-    LinkToStandardFieldButton(conceptLinkActions, question, enabled = !uiState.isReadOnly)
     OutlinedTextField(
       value = question.name,
       onValueChange = { v -> questionActions.updateQuestion(key) { it.copy(name = v.trim()) } },

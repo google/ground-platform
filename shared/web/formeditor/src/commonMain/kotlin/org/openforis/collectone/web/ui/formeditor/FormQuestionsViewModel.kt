@@ -59,7 +59,7 @@ import org.openforis.collectone.web.ui.text.EditorDefaultNames
 class FormQuestionsViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  private val libraryFlow: StateFlow<FormLibraryContext>,
+  private val libraryFlow: StateFlow<FormLanguageContext>,
   private val defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), QuestionActions, SectionActions {

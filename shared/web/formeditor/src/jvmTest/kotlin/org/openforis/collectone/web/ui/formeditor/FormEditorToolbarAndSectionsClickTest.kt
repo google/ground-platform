@@ -179,8 +179,8 @@ class FormEditorToolbarAndSectionsClickTest {
       val state =
         formEditorViewModel(
           form = FormEditorSamples.shadeTreeVisit(),
-          library =
-            org.openforis.collectone.web.ui.formeditor.FormLibraryContext(
+          languages =
+            org.openforis.collectone.web.ui.formeditor.FormLanguageContext(
               language = "en",
               supportedLanguages = listOf("en", "es"),
             ),

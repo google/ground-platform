@@ -89,7 +89,6 @@ internal object EntityDatasetMutations {
     var prop = base
     if (del.label.isNotEmpty()) prop = prop.copy(label = "")
     if (del.required) prop = prop.copy(required = false)
-    if (del.concept_ref != null) prop = prop.copy(concept_ref = null)
     return prop
   }
 

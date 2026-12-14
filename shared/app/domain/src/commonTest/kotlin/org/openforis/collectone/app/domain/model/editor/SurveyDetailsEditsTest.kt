@@ -69,18 +69,6 @@ class SurveyDetailsEditsTest {
   }
 
   @Test
-  fun purposesAndPrograms_toggleAndAreListedOnce() {
-    val toggled = details.withPurposeToggled("pack").withProgramToggled("program")
-
-    assertEquals(listOf("pack"), toggled.purposeIds)
-    assertEquals(listOf("program"), toggled.programIds)
-    assertEquals(details, toggled.withPurposeToggled("pack").withProgramToggled("program"))
-    val added = toggled.withPurpose("pack", listOf("program", "other"))
-    assertEquals(listOf("pack"), added.purposeIds)
-    assertEquals(listOf("program", "other"), added.programIds)
-  }
-
-  @Test
   fun collaborators_changeRoleAndAreRemovedByEmail() {
     val sharing =
       SharingSettings(

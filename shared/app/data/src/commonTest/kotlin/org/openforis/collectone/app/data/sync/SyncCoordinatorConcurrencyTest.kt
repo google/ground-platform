@@ -62,7 +62,7 @@ class SyncCoordinatorConcurrencyTest {
           return seed.ListOrganizations(request)
         }
       }
-    val client = CollectOneGrpcClient(seed, orgService, seed, seed)
+    val client = CollectOneGrpcClient(seed, orgService, seed)
     return SyncCoordinator(
       store = store,
       syncDataSource = GrpcSyncDataSource(client),

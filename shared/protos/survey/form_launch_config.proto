@@ -18,30 +18,9 @@ syntax = "proto3";
 
 package openforis.collectone.v1.survey;
 
-import "shared/protos/common/concept_ref.proto";
 import "shared/protos/forms/view_def.proto";
 
 option java_package = "org.openforis.collectone.proto.survey";
-
-// The library form template a survey form was first populated from.
-message FormTemplateOrigin {
-  string form_id = 1;
-
-  // `FormTemplateDef.id` and `FormTemplateDef.version` at the time of copying.
-  string template_id = 2;
-  int32 template_version = 3;
-
-  // Whether the form was edited after it was copied from the template.
-  bool modified = 4;
-}
-
-// Dictionary concepts linked to the questions of one form.
-message FormConceptLinks {
-  string form_id = 1;
-
-  // Field path (e.g., "/data/commodity") to concept.
-  map<string, openforis.collectone.v1.common.ConceptRef> field_concepts = 2;
-}
 
 // Configures how a form is surfaced and launched by data collectors in the
 // survey UI.

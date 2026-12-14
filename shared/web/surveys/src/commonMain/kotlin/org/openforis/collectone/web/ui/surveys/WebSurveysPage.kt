@@ -169,7 +169,6 @@ fun WebSurveysPage(
   if (isCreating) {
     CreateSurveyDialog(
       organizations = uiState.signedInUserOrganizations,
-      surveyLibrary = uiState::surveyLibrary,
       onCreate = { request ->
         isCreating = false
         creatingOrganization = null

@@ -489,7 +489,6 @@ private fun FlowCanvasQuestionCardItem(
     datasets = uiState.datasets,
     isSelected = question.key == uiState.selectedKey,
     hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
-    isLinked = question.conceptLink != null,
     isDragged = isDragged,
     showDragHandle = !uiState.isReadOnly,
     activeLanguage = uiState.activeLanguage,

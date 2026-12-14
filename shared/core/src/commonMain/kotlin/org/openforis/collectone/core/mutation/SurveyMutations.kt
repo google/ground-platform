@@ -76,18 +76,11 @@ public object SurveyMutations {
     if (delete.version.isNotEmpty()) s = s.copy(version = "")
     if (delete.default_language.isNotEmpty()) s = s.copy(default_language = "")
     if (delete.supported_languages.isNotEmpty()) s = s.copy(supported_languages = emptyList())
-    if (delete.purpose_ids.isNotEmpty()) s = s.copy(purpose_ids = emptyList())
-    if (delete.program_ids.isNotEmpty()) s = s.copy(program_ids = emptyList())
     if (delete.closed_at != null) s = s.copy(closed_at = null)
     if (delete.location_label.isNotEmpty()) s = s.copy(location_label = "")
     if (delete.is_downloaded) s = s.copy(is_downloaded = false)
     if (delete.thumbnail_theme.isNotEmpty()) s = s.copy(thumbnail_theme = "")
     if (delete.entity_count != 0) s = s.copy(entity_count = 0)
-    if (delete.other_purpose.isNotEmpty()) s = s.copy(other_purpose = "")
-    if (delete.form_template_origins.isNotEmpty()) {
-      val ids = delete.form_template_origins.map { it.form_id }.toSet()
-      s = s.copy(form_template_origins = s.form_template_origins.filterNot { it.form_id in ids })
-    }
     if (delete.primary_form_id.isNotEmpty()) s = s.copy(primary_form_id = "")
     if (delete.trash_time != null) s = s.copy(trash_time = null)
     if (delete.quota_limits != null) {
@@ -158,27 +151,12 @@ public object SurveyMutations {
             )
         )
     }
-    if (delete.form_concept_links.isNotEmpty()) {
-      s =
-        s.copy(
-          form_concept_links =
-            s.form_concept_links.applyKeyedDelete(
-              deleteItems = delete.form_concept_links,
-              keyOf = { it.form_id },
-              isLeaf = { it.field_concepts.isEmpty() },
-              applyBranchDelete = { base, del ->
-                base.copy(field_concepts = base.field_concepts - del.field_concepts.keys)
-              },
-            )
-        )
-    }
     return s
   }
 
   /**
-   * Merges the fields [upsert] sets onto [base]. Two fields are not plain overwrites:
-   * `form_template_origins` replaces entries per Form, and `trash_time` keeps the first time a
-   * survey was trashed (only a delete mask clears it).
+   * Merges the fields [upsert] sets onto [base]. `trash_time` keeps the first time a survey was
+   * trashed (only a delete mask clears it).
    */
   // Flat field-by-field upsert merge mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
@@ -201,8 +179,6 @@ public object SurveyMutations {
     if (upsert.custom_extensions.isNotEmpty()) {
       s = s.copy(custom_extensions = upsert.custom_extensions)
     }
-    if (upsert.purpose_ids.isNotEmpty()) s = s.copy(purpose_ids = upsert.purpose_ids)
-    if (upsert.program_ids.isNotEmpty()) s = s.copy(program_ids = upsert.program_ids)
     if (upsert.closed_at != null) s = s.copy(closed_at = upsert.closed_at)
     if (upsert.saved_revision_number != 0L) {
       s = s.copy(saved_revision_number = upsert.saved_revision_number)
@@ -211,15 +187,6 @@ public object SurveyMutations {
     if (upsert.is_downloaded) s = s.copy(is_downloaded = true)
     if (upsert.thumbnail_theme.isNotEmpty()) s = s.copy(thumbnail_theme = upsert.thumbnail_theme)
     if (upsert.entity_count != 0) s = s.copy(entity_count = upsert.entity_count)
-    if (upsert.other_purpose.isNotEmpty()) s = s.copy(other_purpose = upsert.other_purpose)
-    if (upsert.form_template_origins.isNotEmpty()) {
-      val ids = upsert.form_template_origins.map { it.form_id }.toSet()
-      s =
-        s.copy(
-          form_template_origins =
-            s.form_template_origins.filterNot { it.form_id in ids } + upsert.form_template_origins
-        )
-    }
     if (upsert.primary_form_id.isNotEmpty()) s = s.copy(primary_form_id = upsert.primary_form_id)
     if (upsert.trash_time != null && s.trash_time == null) {
       s = s.copy(trash_time = upsert.trash_time)
@@ -285,19 +252,6 @@ public object SurveyMutations {
               keyOf = { it.form_id },
               mergeItem = { _, up -> up },
               orderOf = { it.sort_order },
-            )
-        )
-    }
-    if (upsert.form_concept_links.isNotEmpty()) {
-      s =
-        s.copy(
-          form_concept_links =
-            s.form_concept_links.mergeKeyedUpsert(
-              upsertItems = upsert.form_concept_links,
-              keyOf = { it.form_id },
-              mergeItem = { old, up ->
-                old.copy(field_concepts = old.field_concepts + up.field_concepts)
-              },
             )
         )
     }

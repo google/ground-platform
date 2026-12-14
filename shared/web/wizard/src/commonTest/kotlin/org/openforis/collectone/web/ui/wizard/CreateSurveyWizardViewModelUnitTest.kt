@@ -28,7 +28,6 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
@@ -45,7 +44,6 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModels
@@ -61,13 +59,11 @@ class CreateSurveyWizardViewModelUnitTest {
     val editorRepo = SurveyEditorRepositoryImpl(store)
     val organizations = OrganizationRepositoryImpl(store)
     val auth = AuthRepositoryImpl()
-    val libraries = LibraryRepositoryImpl(store)
     val createSurvey =
       CreateSurveyUseCase(
         surveys,
         editorRepo,
         LocalStoreTransactionRunner(store),
-        libraryRepository = libraries,
       )
     val draftEditing =
       org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository(
@@ -80,7 +76,6 @@ class CreateSurveyWizardViewModelUnitTest {
         surveyEditorRepository = editorRepo,
         organizationRepository = organizations,
         authRepository = auth,
-        libraryRepository = libraries,
         draftEditing = draftEditing,
       )
     val wizard =
@@ -89,7 +84,6 @@ class CreateSurveyWizardViewModelUnitTest {
         surveyEditorRepository = editorRepo,
         organizationRepository = organizations,
         authRepository = auth,
-        libraryRepository = libraries,
         createSurveyUseCase = createSurvey,
         draftEditing = draftEditing,
         outboxSyncRepository = outbox,
@@ -123,33 +117,12 @@ class CreateSurveyWizardViewModelUnitTest {
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
-
-    wizard.nextStep()
-    assertTrue(wizard.uiState.value.purpose.isPurposeInvalid)
-    assertNotNull(wizard.uiState.value.currentStepValidationMessage)
-
-    wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
-    wizard.nextStep()
-    assertNotNull(wizard.uiState.value.currentStepValidationMessage)
-
-    wizard.updateOtherPurpose("Community firebreaks")
-    assertTrue(wizard.uiState.value.purpose.isPurposeValid)
-    wizard.togglePurposePack("eudr_due_diligence")
-    wizard.toggleProgram("eudr")
-
-    wizard.selectStarterTemplate("uk_frc")
-    assertEquals("uk_frc", wizard.uiState.value.purpose.starterTemplateId)
-    wizard.selectStarterTemplate("eudr")
-
-    wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
     f.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
 
     wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.progress.currentStep)
-    wizard.confirmEudrPlotsUnderFourHa(true)
-    assertTrue(wizard.uiState.value.mapFeatures.eudrPlotsUnderFourHaConfirmed)
+
     wizard.updatePrimaryLayerGeometryType(GeometryType.POINT)
     assertEquals(GeometryType.POINT, wizard.uiState.value.mapFeatures.primaryMapLayer?.geometryType)
     wizard.updatePrimaryLayerDisplayName("Coffee plots")
@@ -186,7 +159,6 @@ class CreateSurveyWizardViewModelUnitTest {
     assertEquals(sourceId, wizard.uiState.value.overview.copySourceSurveyId)
 
     wizard.selectStartMethod(WizardStartMethod.FROM_SCRATCH)
-    wizard.togglePurposePack("lulc_training_data")
 
     val geoJson =
       """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"id":"P1"},"geometry":{"type":"Point","coordinates":[36.8,-1.2]}}]}"""
@@ -212,7 +184,6 @@ class CreateSurveyWizardViewModelUnitTest {
     )
 
     wizard.updateTitle("Coop Survey")
-    wizard.togglePurposePack("eudr_due_diligence")
     wizard.selectStep(CreateSurveyWizardStep.MAP_FEATURES)
     f.surveyEditor.updateDetails {
       it.copy(quotaLimits = QuotaLimitsConfig(maxQuestionsPerForm = 1))
@@ -236,12 +207,11 @@ class CreateSurveyWizardViewModelUnitTest {
         f.surveys.getSurveys().first { it.ownerEmail == SampleOrganizationsData.SIGNED_IN_EMAIL }
       f.surveys.setSurveyState(orphan.id, SurveyLifecycleState.DRAFT, null)
       val saved = f.editorRepo.getDraft(orphan.id)
-      val blankPurpose =
-        saved.copy(details = saved.details.copy(purposeIds = emptyList(), otherPurpose = ""))
-      f.editorRepo.saveDraft(orphan.id, blankPurpose)
+      val withoutForms = saved.copy(forms = emptyList())
+      f.editorRepo.saveDraft(orphan.id, withoutForms)
       f.editorRepo.autosaveDraft(
         orphan.id,
-        blankPurpose.copy(details = blankPurpose.details.copy(otherPurpose = "Unsaved progress")),
+        withoutForms.copy(details = withoutForms.details.copy(description = "Unsaved progress")),
       )
       // A titled draft with unsaved edits wasn't left behind by the wizard: no prompt.
       wizard.startWizard(kfs)
@@ -284,8 +254,6 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.startWizard(kfs)
     val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Sampled Survey")
-    wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
-    wizard.updateOtherPurpose("Plot sampling")
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
     val stepBeforeFinishing = wizard.uiState.value.progress.currentStep
 
@@ -329,10 +297,9 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.nextStep()
 
     val copied = f.surveyEditor.uiState.value.survey.draft
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
     assertEquals(source.forms.map { it.form.title }, copied.forms.map { it.form.title })
     assertEquals(source.datasets.map { it.id }, copied.datasets.map { it.id })
-    assertEquals(source.details.purposeIds, copied.details.purposeIds)
     assertEquals("Copied survey", copied.details.title)
 
     // Going back and forward again doesn't copy the same source a second time.

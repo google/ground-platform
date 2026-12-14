@@ -47,12 +47,7 @@ fun SurveyEditorDraft.withForm(
   if (updated == entry.form) return this
   val questionsChanged = updated.questions != entry.form.questions
   val replaced = copy(forms = forms.map { if (it.key == formKey) it.copy(form = updated) else it })
-  val synced = if (questionsChanged) replaced.withDatasetsSyncedToForm(formKey) else replaced
-  return if (questionsChanged || updated.saveTo != entry.form.saveTo) {
-    synced.copy(datasets = SaveToRules.inheritConcepts(updated, formKey, synced.datasets))
-  } else {
-    synced
-  }
+  return if (questionsChanged) replaced.withDatasetsSyncedToForm(formKey) else replaced
 }
 
 /**

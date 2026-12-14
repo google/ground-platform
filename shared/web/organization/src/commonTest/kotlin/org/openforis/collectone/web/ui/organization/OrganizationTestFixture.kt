@@ -21,25 +21,19 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.web.di.organizationModule
 import org.openforis.collectone.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.web.domain.usecase.ListOrganizationLibraryUseCase
-import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.ManageOrganizationMembersUseCase
-import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.web.domain.usecase.UpdateOrganizationUseCase
 
 /**
@@ -53,23 +47,17 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
   val store = seededStore()
   val scope = CoroutineScope(Dispatchers.Unconfined + Job())
   val organizationRepository = OrganizationRepositoryImpl(store)
-  val libraryRepository = LibraryRepositoryImpl(store)
   val authRepository = AuthRepositoryImpl()
   private val koin = koinApplication {
     modules(
       module {
         single<OrganizationRepository> { organizationRepository }
         single<SurveyRepository> { SurveyRepositoryImpl(store) }
-        single<LibraryRepository> { libraryRepository }
         single<AuthRepository> { authRepository }
         factory { CreateOrganizationUseCase(get(), newOrganizationId) }
         factory { UpdateOrganizationUseCase(get()) }
         factory { ManageOrganizationMembersUseCase(get()) }
         factory { InviteOrganizationMemberUseCase(get()) }
-        factory { ManageLibraryUseCase(get()) }
-        factory {
-          ListOrganizationLibraryUseCase(ResolveLibraryUseCase(), SearchConceptsUseCase())
-        }
       },
       organizationModule,
     )
@@ -78,7 +66,6 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
   val openOrganizationRepository: OpenOrganizationRepository = koin.get()
   val viewModel: OrganizationViewModel = koin.get()
   val membersViewModel: OrganizationMembersViewModel = koin.get()
-  val libraryViewModel: OrganizationLibraryViewModel = koin.get()
 
   init {
     // The organization pages are only reachable once signed in.
@@ -87,10 +74,6 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
 
   val uiState
     get() = viewModel.uiState.value
-
-  /** The library tabs' state. */
-  val library
-    get() = libraryViewModel.uiState.value
 
   val me
     get() = uiState.signedInUserEmail

@@ -29,10 +29,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.GetLibraryRequest
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
@@ -167,38 +163,6 @@ class MutationTargetAuthorizationTest {
       )
     }
     assertEquals(kfs.name, organization(KENYA_FOREST_SERVICE).name)
-  }
-
-  @Test
-  fun libraryPatch_namingAnotherOrganizationInItsUpsert_changesOnlyTheRequestedOne() = runTest {
-    val own = createOutsiderOrganization()
-    val before =
-      asCaller(ADMIN) {
-        backend.GetLibrary(GetLibraryRequest(organization_id = ALL_USERS_ORGANIZATION_ID))
-      }
-
-    asCaller(OUTSIDER) {
-      backend.MutateLibrary(
-        MutateLibraryRequest(
-          organization_id = own,
-          mutations =
-            listOf(
-              LibraryMutation(
-                client_id = "c-move-library",
-                client_seq = 1L,
-                delete = OrganizationLibraryRecord(),
-                upsert = OrganizationLibraryRecord(organization_id = ALL_USERS_ORGANIZATION_ID),
-              )
-            ),
-        )
-      )
-    }
-
-    val after =
-      asCaller(ADMIN) {
-        backend.GetLibrary(GetLibraryRequest(organization_id = ALL_USERS_ORGANIZATION_ID))
-      }
-    assertEquals(before, after)
   }
 
   @Test

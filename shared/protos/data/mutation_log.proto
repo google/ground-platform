@@ -80,9 +80,8 @@ message GetAppliedMutationsRequest {
 
   // Optional scopes to return. Empty returns every scope with applied
   // mutations for `client_id`. Scopes are `"surveys/<survey_id>"`
-  // (`MutateSurvey`), `"surveys/<survey_id>/data"` (`MutateData`),
-  // `"organizations/<organization_id>"` (`MutateOrganization`), and
-  // `"libraries/<organization_id>"` (`MutateLibrary`).
+  // (`MutateSurvey`), `"surveys/<survey_id>/data"` (`MutateData`), and
+  // `"organizations/<organization_id>"` (`MutateOrganization`).
   repeated string scopes = 2;
 }
 

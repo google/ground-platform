@@ -43,7 +43,7 @@ class RouteSegmentsTest {
     for (step in CreateSurveyWizardStep.entries.drop(1)) {
       assertEquals(step, RouteSegments.wizardStep(checkNotNull(RouteSegments.of(step))))
     }
-    assertEquals("mode-and-purpose", RouteSegments.of(CreateSurveyWizardStep.MODE_AND_PURPOSE))
+    assertEquals("survey-area", RouteSegments.of(CreateSurveyWizardStep.SURVEY_AREA))
     assertNull(RouteSegments.wizardStep("step-7"))
   }
 
@@ -52,7 +52,6 @@ class RouteSegmentsTest {
     assertNull(RouteSegments.of(SurveyEditorSection.Details))
     for (section in
       listOf(
-        SurveyEditorSection.Purposes,
         SurveyEditorSection.Sharing,
         SurveyEditorSection.Form("q1"),
         SurveyEditorSection.Dataset("d1"),

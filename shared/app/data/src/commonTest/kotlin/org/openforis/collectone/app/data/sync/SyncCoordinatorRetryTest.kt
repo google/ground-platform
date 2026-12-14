@@ -108,7 +108,7 @@ class SyncCoordinatorRetryTest {
       }
     }
 
-  private val client = CollectOneGrpcClient(seed, organizationService, seed, dataService)
+  private val client = CollectOneGrpcClient(seed, organizationService, dataService)
 
   /** Backoff without jitter, so retry times are exact: 2, 4, 8, 16, 32, then 60 seconds. */
   private val backoff = RetryBackoff(jitterRatio = 0.0)

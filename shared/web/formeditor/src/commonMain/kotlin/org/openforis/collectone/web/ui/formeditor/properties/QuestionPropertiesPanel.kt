@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
@@ -67,13 +68,20 @@ import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.ui.controls.toggleable
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.formeditor_cancel
 import org.openforis.collectone.web.resources.formeditor_delete
 import org.openforis.collectone.web.resources.formeditor_delete_question
+import org.openforis.collectone.web.resources.formeditor_delete_question_message
+import org.openforis.collectone.web.resources.formeditor_delete_question_title
 import org.openforis.collectone.web.resources.formeditor_duplicate
 import org.openforis.collectone.web.resources.formeditor_duplicate_branch
 import org.openforis.collectone.web.resources.formeditor_hint_in_language_optional
 import org.openforis.collectone.web.resources.formeditor_hint_optional
+import org.openforis.collectone.web.resources.formeditor_label
+import org.openforis.collectone.web.resources.formeditor_label_in_language
 import org.openforis.collectone.web.resources.formeditor_next
+import org.openforis.collectone.web.resources.formeditor_note_text
+import org.openforis.collectone.web.resources.formeditor_note_text_in_language
 import org.openforis.collectone.web.resources.formeditor_previous
 import org.openforis.collectone.web.resources.formeditor_question_options
 import org.openforis.collectone.web.resources.formeditor_question_position
@@ -82,8 +90,6 @@ import org.openforis.collectone.web.resources.formeditor_use_as_map_feature_labe
 import org.openforis.collectone.web.resources.formeditor_use_as_map_feature_label_description
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
-import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
-import org.openforis.collectone.web.ui.formeditor.FormConceptLinkUiState
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
@@ -93,10 +99,6 @@ import org.openforis.collectone.web.ui.formeditor.SectionActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
 import org.openforis.collectone.web.ui.formeditor.activeLanguage
 import org.openforis.collectone.web.ui.formeditor.choices.ChoicesEditor
-import org.openforis.collectone.web.ui.formeditor.concepts.ConceptLabelField
-import org.openforis.collectone.web.ui.formeditor.concepts.ConceptLinkChip
-import org.openforis.collectone.web.ui.formeditor.concepts.ConceptWarnings
-import org.openforis.collectone.web.ui.formeditor.concepts.DeleteQuestionDialog
 import org.openforis.collectone.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.languageDisplayName
@@ -111,7 +113,6 @@ import org.openforis.collectone.web.ui.formeditor.text
 @Composable
 internal fun QuestionPropertiesPanel(
   uiState: FormEditorUiState,
-  conceptLinkUiState: FormConceptLinkUiState,
   selectionActions: FormSelectionActions,
   settingsActions: FormSettingsActions,
   questionActions: QuestionActions,
@@ -119,7 +120,6 @@ internal fun QuestionPropertiesPanel(
   choiceActions: ChoiceActions,
   saveToActions: SaveToActions,
   statusRuleActions: StatusRuleActions,
-  conceptLinkActions: ConceptLinkActions,
   onSaveToModeChange: (SaveToMode) -> Unit,
   onOpenDataset: ((String) -> Unit)?,
   onCreateDataset: (() -> Unit)? = null,
@@ -127,7 +127,6 @@ internal fun QuestionPropertiesPanel(
   onCreateFormForDataset: ((String) -> Unit)? = null,
   onOpenForm: ((String) -> Unit)? = null,
   onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
-  templateDetails: (@Composable () -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   // The content sits directly in the side panel, on the panel's own surface: no card around it.
@@ -152,19 +151,16 @@ internal fun QuestionPropertiesPanel(
         onOpenDataset = onOpenDataset,
         onCreateDataset = onCreateDataset,
         onUnlinkDataset = onUnlinkDataset,
-        templateDetails = templateDetails,
       )
       return@Column
     }
     key(question.key) {
       QuestionProperties(
         uiState = uiState,
-        conceptLinkUiState = conceptLinkUiState,
         selectionActions = selectionActions,
         questionActions = questionActions,
         sectionActions = sectionActions,
         choiceActions = choiceActions,
-        conceptLinkActions = conceptLinkActions,
         question = question,
         onOpenDataset = onOpenDataset,
         onCreateFormForDataset = onCreateFormForDataset,
@@ -178,12 +174,10 @@ internal fun QuestionPropertiesPanel(
 @Composable
 private fun QuestionProperties(
   uiState: FormEditorUiState,
-  conceptLinkUiState: FormConceptLinkUiState,
   selectionActions: FormSelectionActions,
   questionActions: QuestionActions,
   sectionActions: SectionActions,
   choiceActions: ChoiceActions,
-  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
   onOpenDataset: ((String) -> Unit)? = null,
   onCreateFormForDataset: ((String) -> Unit)? = null,
@@ -200,7 +194,6 @@ private fun QuestionProperties(
     var confirmingDelete by remember { mutableStateOf(false) }
     if (confirmingDelete) {
       DeleteQuestionDialog(
-        warning = uiState.deleteWarningFor(question),
         onConfirm = {
           confirmingDelete = false
           questionActions.deleteQuestion(key)
@@ -220,7 +213,6 @@ private fun QuestionProperties(
     if (issues.isNotEmpty()) {
       QuestionIssuesCard(issues)
     }
-    ConceptWarnings(uiState.warningsFor(key))
 
     QuestionTypeAndContextSelectors(
       uiState = uiState,
@@ -229,8 +221,7 @@ private fun QuestionProperties(
       question = question,
     )
 
-    ConceptLabelField(uiState, conceptLinkUiState, questionActions, conceptLinkActions, question)
-    ConceptLinkChip(uiState, conceptLinkActions, question)
+    QuestionLabelField(uiState = uiState, question = question, questionActions = questionActions)
     QuestionHintField(uiState = uiState, question = question, questionActions = questionActions)
 
     RequiredEditor(uiState, questionActions, question)
@@ -249,7 +240,6 @@ private fun QuestionProperties(
         uiState = uiState,
         choiceActions = choiceActions,
         questionActions = questionActions,
-        conceptLinkActions = conceptLinkActions,
         question = question,
         onOpenDataset = onOpenDataset,
         onCreateFormForDataset = onCreateFormForDataset,
@@ -262,7 +252,7 @@ private fun QuestionProperties(
     DisplayLogicEditor(uiState, questionActions, selectionActions, question)
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    AdvancedSection(uiState, selectionActions, questionActions, conceptLinkActions, question)
+    AdvancedSection(uiState, selectionActions, questionActions, question)
 
     if (!uiState.isReadOnly) {
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -523,5 +513,51 @@ private fun QuestionHintField(
     placeholder =
       if (!isDefaultLang && question.hint.isNotBlank()) ({ Text(question.hint) }) else null,
     modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun QuestionLabelField(
+  uiState: FormEditorUiState,
+  question: EditorQuestion,
+  questionActions: QuestionActions,
+) {
+  val isNote = question.type == EditorQuestionType.NOTE
+  val activeLang = uiState.activeLanguage
+  val defaultLang = uiState.defaultLanguage
+  val isDefaultLang = uiState.isDefaultLanguageSelected
+  val activeLangName = languageDisplayName(activeLang)
+  val fieldLabel =
+    when {
+      isDefaultLang && isNote -> stringResource(Res.string.formeditor_note_text)
+      isDefaultLang -> stringResource(Res.string.formeditor_label)
+      isNote -> stringResource(Res.string.formeditor_note_text_in_language, activeLangName)
+      else -> stringResource(Res.string.formeditor_label_in_language, activeLangName)
+    }
+  OutlinedTextField(
+    value = question.labelIn(activeLang, defaultLang),
+    onValueChange = { v -> questionActions.updateQuestionLabel(question.key, v) },
+    enabled = !uiState.isReadOnly,
+    label = { Text(fieldLabel) },
+    placeholder = question.label.takeIf { !isDefaultLang && it.isNotBlank() }?.let { { Text(it) } },
+    minLines = 2,
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun DeleteQuestionDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.formeditor_delete_question_title)) },
+    text = { Text(stringResource(Res.string.formeditor_delete_question_message)) },
+    confirmButton = {
+      TextButton(onClick = onConfirm) {
+        Text(stringResource(Res.string.formeditor_delete), color = MaterialTheme.colorScheme.error)
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.formeditor_cancel)) }
+    },
   )
 }

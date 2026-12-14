@@ -107,10 +107,6 @@ enum class EditorIssueMessage : MessageKey {
   STATUS_RULE_PROPERTY_OPERATOR_NOT_APPLICABLE,
   STATUS_RULE_PROPERTY_VALUE_MISSING,
   STATUS_RULE_PROPERTY_VALUE_NOT_NUMBER,
-  CONCEPT_NOT_IN_DICTIONARY,
-  CONCEPT_TYPE_MISMATCH,
-  CONCEPT_DEPRECATED,
-  CONCEPT_LINKED_TWICE,
   DATASET_ID_INVALID,
   DATASET_ID_DUPLICATE,
   DATASET_PROPERTY_NAME_INVALID,
@@ -126,8 +122,7 @@ enum class EditorIssueMessage : MessageKey {
 
 /** An [EditorIssueMessage] whose wording depends on a count. */
 enum class EditorIssueCountedMessage : CountedMessageKey {
-  CONCEPT_UNMAPPED_CHOICES,
-  DATASET_ROW_GEOMETRY_TOO_SHORT,
+  DATASET_ROW_GEOMETRY_TOO_SHORT
 }
 
 /** The plain-language summary of a question's display logic ([EditorForm.relevanceSummary]). */

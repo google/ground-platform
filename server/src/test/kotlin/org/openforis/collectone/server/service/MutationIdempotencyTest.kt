@@ -37,10 +37,6 @@ import org.openforis.collectone.proto.forms.RecordInstance
 import org.openforis.collectone.proto.forms.RecordNode
 import org.openforis.collectone.proto.forms.RecordNodeList
 import org.openforis.collectone.proto.forms.TypedValue
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.MutateOrganizationRequest
@@ -433,23 +429,6 @@ open class MutationIdempotencyTest {
           ),
       )
     )
-    backend.MutateLibrary(
-      MutateLibraryRequest(
-        organization_id = ORG,
-        mutations =
-          listOf(
-            LibraryMutation(
-              mutation_id = "l-5",
-              client_id = CLIENT,
-              client_seq = 5,
-              upsert =
-                OrganizationLibraryRecord(
-                  settings = OrganizationLibrarySettings(organization_id = ORG)
-                ),
-            )
-          ),
-      )
-    )
 
     val all = backend.GetAppliedMutations(GetAppliedMutationsRequest(client_id = CLIENT))
     assertEquals(
@@ -457,7 +436,6 @@ open class MutationIdempotencyTest {
         "surveys/$KENYA/data" to 3L,
         "surveys/$KENYA" to 2L,
         "organizations/$ORG" to 4L,
-        "libraries/$ORG" to 5L,
       ),
       all.watermarks.associate { it.scope to it.client_seq },
     )

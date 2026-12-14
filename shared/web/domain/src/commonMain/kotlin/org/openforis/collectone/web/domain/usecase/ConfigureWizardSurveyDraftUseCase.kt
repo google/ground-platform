@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -28,31 +27,20 @@ import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
-import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.app.domain.model.library.FormTemplate
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
-/** Result of synchronizing the wizard's working draft with selected purpose packs and mode. */
-data class WizardDraftSyncResult(
-  val draft: SurveyEditorDraft,
-  val seededFormKeys: Set<String>,
-)
-
 /**
  * Pure domain transformations that configure and synchronize a [SurveyEditorDraft] as the user
- * progresses through the 6-step Survey Creation Wizard.
+ * progresses through the 5-step Survey Creation Wizard.
  */
 class ConfigureWizardSurveyDraftUseCase {
   /**
-   * Clones forms, map layer schemas, survey area, languages, and purpose/program selections from
-   * [sourceDraft] into [targetDraft] without copying collected feature rows.
+   * Clones forms, map layer schemas, survey area, and languages from [sourceDraft] into
+   * [targetDraft] without copying collected feature rows.
    */
   fun copyStructureFromSource(
     targetDraft: SurveyEditorDraft,
@@ -69,10 +57,6 @@ class ConfigureWizardSurveyDraftUseCase {
           defaultLanguage = sourceDraft.details.defaultLanguage,
           supportedLanguages = sourceDraft.details.supportedLanguages,
           surveyArea = sourceDraft.details.surveyArea ?: targetDraft.details.surveyArea,
-          purposeIds = (targetDraft.details.purposeIds + sourceDraft.details.purposeIds).distinct(),
-          otherPurpose =
-            sourceDraft.details.otherPurpose.ifBlank { targetDraft.details.otherPurpose },
-          programIds = (targetDraft.details.programIds + sourceDraft.details.programIds).distinct(),
         ),
       forms = copiedForms,
       datasets = copiedDatasets,
@@ -82,115 +66,34 @@ class ConfigureWizardSurveyDraftUseCase {
 
   /**
    * Ensures [current] has a primary `MAP_LAYER` and a primary `EditorForm` configured according to
-   * the selected Purpose Packs, [effectiveMode], and [mapFeatureSource], plus one Form (with its
-   * own linked dataset) for each additional template of the selected Purpose Packs.
+   * [mapFeatureSource].
    */
   fun synchronizePrimaryLayerAndForms(
     current: SurveyEditorDraft,
-    library: ResolvedLibrary,
     startMethod: WizardStartMethod,
     mapFeatureSource: WizardMapFeatureSource,
     isGeometryTypeOverridden: Boolean = false,
-    isEudrPlotsUnderFourHaConfirmed: Boolean = false,
-    hasPurposeSelectionChanged: Boolean = false,
-    previousSeededFormKeys: Set<String> = emptySet(),
-    /** Starter template chosen per selected purpose (others use their default). */
-    starterTemplateIds: Map<String, String> = emptyMap(),
-  ): WizardDraftSyncResult {
+  ): SurveyEditorDraft {
     val state =
       DraftSyncState(
         current = current,
         datasets = current.datasets,
         forms = current.forms,
         nextId = current.nextKeyId,
-        seededFormKeys = previousSeededFormKeys,
         mapFeatureSource = mapFeatureSource,
         startMethod = startMethod,
       )
-    val defaultGeomKind =
-      SurveyWizardRules.defaultGeometryType(
-        purposeIds = current.details.purposeIds,
-        eudrPlotsUnderFourHaConfirmed = isEudrPlotsUnderFourHaConfirmed,
-        starterTemplateIds = starterTemplateIds,
-      )
-    val extraTemplates =
-      if (hasPurposeSelectionChanged && startMethod == WizardStartMethod.FROM_SCRATCH) {
-        seedPurposeTemplates(state, library, previousSeededFormKeys, starterTemplateIds)
-      } else {
-        emptyList()
-      }
+    val defaultGeomKind = GeometryType.POINT
     ensurePrimaryMapLayer(
       state = state,
       defaultGeomKind = defaultGeomKind,
       isGeometryTypeOverridden = isGeometryTypeOverridden,
     )
-    ensureInitialFormAndExtraTemplates(state, extraTemplates)
+    ensureInitialForm(state)
     val activeLayer = state.datasets.first { it.kind == DatasetKind.MAP_LAYER }
     configureFormsForLayer(state, activeLayer)
     syncPrimaryLayerWithForm(state, activeLayer)
-    return WizardDraftSyncResult(
-      draft =
-        current.copy(forms = state.forms, datasets = state.datasets, nextKeyId = state.nextId),
-      seededFormKeys = state.seededFormKeys,
-    )
-  }
-
-  private fun seedPurposeTemplates(
-    state: DraftSyncState,
-    library: ResolvedLibrary,
-    previousSeededFormKeys: Set<String>,
-    starterTemplateIds: Map<String, String>,
-  ): List<FormTemplate> {
-    val nonOtherIds =
-      state.current.details.purposeIds.filter { it != SurveyWizardRules.OTHER_PURPOSE_ID }
-    val templates = library.templatesForPurposes(nonOtherIds, starterTemplateIds)
-    val primaryEntry = state.forms.firstOrNull()
-    val staleKeys = previousSeededFormKeys - setOfNotNull(primaryEntry?.key)
-    state.forms = state.forms.filterNot { it.key in staleKeys }
-    state.datasets =
-      state.datasets.filterNot { d -> d.linkedFormKey?.let { it in staleKeys } == true }
-    if (templates.isEmpty()) {
-      if (primaryEntry != null && primaryEntry.key in previousSeededFormKeys) {
-        state.forms = state.forms.drop(1)
-      }
-      state.seededFormKeys = emptySet()
-      return emptyList()
-    }
-    val language = state.current.details.defaultLanguage.ifBlank { "en" }
-    val primaryTemplate = templates.first()
-    val baseTitle =
-      primaryTemplate.title
-        .get(language)
-        .ifBlank { primaryTemplate.form.title }
-        .ifBlank { "Site assessment" }
-    val questions = sanitizeChoiceDatasets(primaryTemplate.form.questions, state.datasets)
-    val existingFormKey = primaryEntry?.key ?: state.newKey("f")
-    val seededForm =
-      primaryTemplate.form.copy(
-        formId = primaryEntry?.form?.formId ?: FormIds.newFormId(),
-        title = baseTitle,
-        questions = questions,
-        saveTo = EditorSaveTo(),
-        templateOrigin = TemplateOrigin.of(primaryTemplate),
-      )
-    state.forms = listOf(SurveyEditorForm(existingFormKey, seededForm)) + state.forms.drop(1)
-    state.seededFormKeys = setOf(existingFormKey)
-    return templates.drop(1)
-  }
-
-  private fun sanitizeChoiceDatasets(
-    questions: List<EditorQuestion>,
-    datasets: List<EntityDataset>,
-  ): List<EditorQuestion> = questions.map { q ->
-    if (q.choiceDatasetId != null && datasets.none { it.id == q.choiceDatasetId }) {
-      q.copy(
-        choiceDatasetId = null,
-        choiceSource = ChoiceSource.MANUAL,
-        allowAddEntity = false,
-      )
-    } else {
-      q
-    }
+    return current.copy(forms = state.forms, datasets = state.datasets, nextKeyId = state.nextId)
   }
 
   private fun ensurePrimaryMapLayer(
@@ -246,10 +149,7 @@ class ConfigureWizardSurveyDraftUseCase {
     }
   }
 
-  private fun ensureInitialFormAndExtraTemplates(
-    state: DraftSyncState,
-    extraTemplates: List<FormTemplate>,
-  ) {
+  private fun ensureInitialForm(state: DraftSyncState) {
     if (state.forms.isEmpty()) {
       val formKey = state.newKey("f")
       val formId = FormIds.newFormId()
@@ -257,17 +157,6 @@ class ConfigureWizardSurveyDraftUseCase {
       val baseForm = WizardStarterContent.form(formId, formTitle)
       state.forms = listOf(SurveyEditorForm(formKey, baseForm))
     }
-    if (extraTemplates.isEmpty()) return
-    var seeded =
-      state.current.copy(forms = state.forms, datasets = state.datasets, nextKeyId = state.nextId)
-    extraTemplates.forEach { template ->
-      val (next, formKey) = SurveyFormTemplates.addTemplate(seeded, template)
-      seeded = next
-      state.seededFormKeys = state.seededFormKeys + formKey
-    }
-    state.forms = seeded.forms
-    state.datasets = seeded.datasets
-    state.nextId = seeded.nextKeyId
   }
 
   private fun configureFormsForLayer(state: DraftSyncState, activeLayer: EntityDataset) {
@@ -385,7 +274,6 @@ class ConfigureWizardSurveyDraftUseCase {
           )
         }
       }
-    state.datasets = SaveToRules.inheritConcepts(firstForm.form, firstForm.key, state.datasets)
   }
 
   private class DraftSyncState(
@@ -393,7 +281,6 @@ class ConfigureWizardSurveyDraftUseCase {
     var datasets: List<EntityDataset>,
     var forms: List<SurveyEditorForm>,
     var nextId: Int,
-    var seededFormKeys: Set<String>,
     val mapFeatureSource: WizardMapFeatureSource,
     val startMethod: WizardStartMethod,
   ) {

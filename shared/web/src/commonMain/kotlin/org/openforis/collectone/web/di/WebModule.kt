@@ -22,28 +22,20 @@ import org.openforis.collectone.app.di.platformModule
 import org.openforis.collectone.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.web.domain.usecase.ListOrganizationLibraryUseCase
-import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.ManageOrganizationMembersUseCase
-import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
- * Domain Use Cases only the web console uses (organizations, library, and survey lifecycle). The
- * use cases both clients use are in the shared `domainModule`.
+ * Domain Use Cases only the web console uses (organizations and survey lifecycle). The use cases
+ * both clients use are in the shared `domainModule`.
  */
 val webDomainModule: Module = module {
   factory { CreateOrganizationUseCase(get()) }
   factory { UpdateOrganizationUseCase(get()) }
   factory { ManageOrganizationMembersUseCase(get()) }
   factory { InviteOrganizationMemberUseCase(get()) }
-  factory { ManageLibraryUseCase(get()) }
-  factory { SearchConceptsUseCase() }
-  factory {
-    ListOrganizationLibraryUseCase(resolveLibraryUseCase = get(), searchConceptsUseCase = get())
-  }
   factory { InviteCollaboratorUseCase() }
   factory {
     SurveyLifecycleUseCase(

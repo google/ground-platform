@@ -20,8 +20,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.proto.survey.FormConceptLinks
-import org.openforis.collectone.proto.survey.FormTemplateOrigin
 
 /** Visual color/feature theme for a survey's fallback map thumbnail. */
 enum class MapThumbnailTheme(
@@ -136,17 +134,6 @@ data class SurveyConfig(
   val primaryForm: FormDefinition? = null,
   /** [FormDefinition] for each form in the survey, keyed by form ID. */
   val formsById: Map<String, FormDefinition> = emptyMap(),
-  /**
-   * Dictionary concepts linked to each form's questions (`SurveyDef.form_concept_links`).
-   * Authoritative over the `collectone:concept` attributes in [formsById].
-   */
-  val formConceptLinks: List<FormConceptLinks> = emptyList(),
-  /** Purpose Packs selected for the survey (`SurveyDef.purpose_ids`). */
-  val purposeIds: List<String> = emptyList(),
-  /** Programs the survey reports to (`SurveyDef.program_ids`). */
-  val programIds: List<String> = emptyList(),
-  /** Template each form was first populated from (`SurveyDef.form_template_origins`). */
-  val formTemplateOrigins: List<FormTemplateOrigin> = emptyList(),
   /** People on the survey's access control list (`SurveyAcl.entries`). */
   val collaborators: List<Collaborator> = emptyList(),
   /** Cached profile of the survey owner (`SurveyAcl.owner_profile`). */

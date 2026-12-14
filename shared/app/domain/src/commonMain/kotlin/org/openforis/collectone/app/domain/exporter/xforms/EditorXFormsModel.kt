@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.app.domain.exporter.xforms
 
-import org.openforis.collectone.app.domain.model.editor.ConceptLinkAttributes
+import org.openforis.collectone.app.domain.model.editor.EditorBindAttributes
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -46,7 +46,7 @@ internal object EditorXFormsModel {
               type = dataTypeOf(question),
               read_only = question.type.isReadOnly,
               foreign_attributes =
-                ConceptLinkAttributes.bindAttributes(question.copy(isDeleted = true)),
+                EditorBindAttributes.bindAttributes(question.copy(isDeleted = true)),
             )
           )
         }
@@ -208,7 +208,7 @@ internal object EditorXFormsModel {
             constraint_expression = constraintExpr,
             constraint_message = constraintMsg,
             entity_saveto = entity?.saveTo?.get(question.key).orEmpty(),
-            foreign_attributes = ConceptLinkAttributes.bindAttributes(question),
+            foreign_attributes = EditorBindAttributes.bindAttributes(question),
           )
         )
       }

@@ -84,7 +84,6 @@ import org.openforis.collectone.web.ui.common.WebDevToolsDialog
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl
-import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.sessionCreateSurveyWizardViewModel
@@ -114,8 +113,6 @@ fun WebConsoleApp(
 private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory) {
   val organization = sessionViewModel<OrganizationViewModel>()
   val organizationMembers = sessionViewModel<OrganizationMembersViewModel>()
-  // The organization pages' other ViewModels start with the session, as the pages' data does.
-  sessionViewModel<OrganizationLibraryViewModel>()
   val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
   val createSurveyWizard = sessionCreateSurveyWizardViewModel()
   val initialLink =

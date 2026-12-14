@@ -13,15 +13,5 @@
  */
 package org.openforis.collectone.web.ui.surveys
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
 /** What the Create survey dialog asks for. */
-data class CreateSurveyRequest(
-  val title: String,
-  val organizationId: String?,
-  /** Purpose Packs chosen in "What will this data be used for?" (empty when skipped). */
-  val purposeIds: List<String> = emptyList(),
-  /** Programs chosen among those the purposes offer. */
-  val programIds: List<String> = emptyList(),
-)
+data class CreateSurveyRequest(val title: String, val organizationId: String?)

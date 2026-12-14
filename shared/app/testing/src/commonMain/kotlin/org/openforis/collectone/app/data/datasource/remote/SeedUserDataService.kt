@@ -48,18 +48,6 @@ import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.GetLibraryRequest
-import org.openforis.collectone.proto.library.GetLibraryResponse
-import org.openforis.collectone.proto.library.GetResolvedLibraryRequest
-import org.openforis.collectone.proto.library.GetResolvedLibraryResponse
-import org.openforis.collectone.proto.library.LibraryServiceServer
-import org.openforis.collectone.proto.library.ListLibrariesRequest
-import org.openforis.collectone.proto.library.ListLibrariesResponse
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.MutateLibraryResponse
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.SearchConceptsRequest
-import org.openforis.collectone.proto.library.SearchConceptsResponse
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
@@ -111,17 +99,12 @@ import org.openforis.collectone.proto.userdata.UserDataSeed
  * Its sync tokens use a format of its own: like the real service's, they are opaque to clients.
  */
 class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate()) :
-  SurveyServiceServer,
-  OrganizationServiceServer,
-  LibraryServiceServer,
-  DataServiceServer,
-  SyncServiceServer {
+  SurveyServiceServer, OrganizationServiceServer, DataServiceServer, SyncServiceServer {
 
   private val syncService =
     ListBackedSyncService(
       surveyService = this,
       organizationService = this,
-      libraryService = this,
       dataService = this,
       scopeErrorCode = { (it as? GrpcWebException)?.status },
     )
@@ -135,12 +118,10 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   }
 
   private val organizations = seed.organizations.toMutableList()
-  private val libraries = seed.libraries.toMutableList()
   private val surveys = seed.surveys.associateByTo(LinkedHashMap()) { it.requireSurvey().survey_id }
   private val mutationLogs = seed.mutation_logs
   internal var latestEpochSecond =
     (seed.organizations.map { it.commit_timestamp } +
-        seed.libraries.map { it.commit_timestamp } +
         seed.surveys.flatMap { s ->
           listOf(s.survey?.commit_timestamp, s.acl?.commit_timestamp) +
             s.entities.map { it.commit_timestamp } +
@@ -171,7 +152,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     CollectOneGrpcClient(
       surveyService = this,
       organizationService = this,
-      libraryService = this,
       dataService = this,
       syncService = if (withSyncService) this else null,
     )
@@ -223,26 +203,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     updateSurvey(surveyId) { s ->
       s.copy(entities = s.entities.filterNot { it.entity_id == entityId })
     }
-  }
-
-  /** Soft-deletes an organization's library as if deleted by another client. */
-  fun deleteLibrary(organizationId: String): Instant {
-    val ts = nextTimestamp()
-    val index = libraries.indexOfFirst { it.organization_id == organizationId }
-    check(index >= 0) { "Unknown library $organizationId" }
-    libraries[index] =
-      libraries[index].let {
-        it.copy(is_deleted = true, version = it.version + 1L, commit_timestamp = ts)
-      }
-    return ts
-  }
-
-  /**
-   * Removes an organization's library without leaving a tombstone, as a server data reset would.
-   * Clients only notice through a full sync, so call [invalidateSyncTokens] too.
-   */
-  fun removeLibrary(organizationId: String) {
-    libraries.removeAll { it.organization_id == organizationId }
   }
 
   /** Saves a new title for a survey as if saved by its organizer, and returns its timestamp. */
@@ -403,42 +363,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   override suspend fun JoinOrganization(
     request: JoinOrganizationRequest
   ): JoinOrganizationResponse = unsupported()
-
-  // LibraryService
-
-  override suspend fun GetLibrary(request: GetLibraryRequest) =
-    GetLibraryResponse(
-      library = libraries.firstOrNull { it.organization_id == request.organization_id }
-    )
-
-  override suspend fun GetResolvedLibrary(
-    request: GetResolvedLibraryRequest
-  ): GetResolvedLibraryResponse = unsupported()
-
-  override suspend fun ListLibraries(request: ListLibrariesRequest): ListLibrariesResponse {
-    listRequests += request
-    val page =
-      list(
-        scope = "libraries/${request.organization_id}",
-        records =
-          libraries.filter {
-            request.organization_id.isBlank() || it.organization_id == request.organization_id
-          },
-        timestamp = OrganizationLibraryRecord::commit_timestamp,
-        id = OrganizationLibraryRecord::organization_id,
-        pageSize = request.page_size,
-        pageToken = request.page_token,
-        syncToken = request.sync_token,
-        inQuery = { !it.is_deleted },
-      )
-    return ListLibrariesResponse(page.records, page.nextPageToken, page.nextSyncToken)
-  }
-
-  override suspend fun SearchConcepts(request: SearchConceptsRequest): SearchConceptsResponse =
-    unsupported()
-
-  override suspend fun MutateLibrary(request: MutateLibraryRequest): MutateLibraryResponse =
-    unsupported()
 
   // DataService
 

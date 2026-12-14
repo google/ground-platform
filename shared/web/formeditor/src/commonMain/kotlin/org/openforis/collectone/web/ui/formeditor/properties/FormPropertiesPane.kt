@@ -15,36 +15,25 @@ package org.openforis.collectone.web.ui.formeditor.properties
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.ui.common.displayMessage
-import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_button_label
@@ -57,13 +46,7 @@ import org.openforis.collectone.web.resources.formeditor_form_properties_path_co
 import org.openforis.collectone.web.resources.formeditor_form_properties_question_count
 import org.openforis.collectone.web.resources.formeditor_form_title
 import org.openforis.collectone.web.resources.formeditor_form_title_in_language
-import org.openforis.collectone.web.resources.formeditor_template_adds_data_table
-import org.openforis.collectone.web.resources.formeditor_template_adds_map_layer
-import org.openforis.collectone.web.resources.formeditor_template_section
-import org.openforis.collectone.web.resources.formeditor_template_title
-import org.openforis.collectone.web.resources.formeditor_template_title_in_language
 import org.openforis.collectone.web.resources.formeditor_untitled_form
-import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
@@ -83,7 +66,6 @@ internal fun FormProperties(
   onOpenDataset: ((String) -> Unit)?,
   onCreateDataset: (() -> Unit)? = null,
   onUnlinkDataset: ((String) -> Unit)? = null,
-  templateDetails: (@Composable () -> Unit)? = null,
 ) {
   val form = uiState.form
   val formIssues = uiState.formIssues
@@ -102,19 +84,15 @@ internal fun FormProperties(
     }
     if (formIssues.isNotEmpty()) IssueList(formIssues)
 
-    if (uiState.isTemplate) {
-      TemplateProperties(uiState, templateDetails)
-    } else {
-      SurveySubmissionsSection(
-        uiState = uiState,
-        saveToActions = saveToActions,
-        statusRuleActions = statusRuleActions,
-        onSaveToModeChange = onSaveToModeChange,
-        onOpenDataset = onOpenDataset,
-        onCreateDataset = onCreateDataset,
-        onUnlinkDataset = onUnlinkDataset,
-      )
-    }
+    SurveySubmissionsSection(
+      uiState = uiState,
+      saveToActions = saveToActions,
+      statusRuleActions = statusRuleActions,
+      onSaveToModeChange = onSaveToModeChange,
+      onOpenDataset = onOpenDataset,
+      onCreateDataset = onCreateDataset,
+      onUnlinkDataset = onUnlinkDataset,
+    )
   }
 }
 
@@ -138,14 +116,8 @@ private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSet
     enabled = !uiState.isReadOnly,
     label = {
       Text(
-        when {
-          uiState.isTemplate && isDefaultLang ->
-            stringResource(Res.string.formeditor_template_title)
-          uiState.isTemplate ->
-            stringResource(Res.string.formeditor_template_title_in_language, activeLangName)
-          isDefaultLang -> stringResource(Res.string.formeditor_form_title)
-          else -> stringResource(Res.string.formeditor_form_title_in_language, activeLangName)
-        }
+        if (isDefaultLang) stringResource(Res.string.formeditor_form_title)
+        else stringResource(Res.string.formeditor_form_title_in_language, activeLangName)
       )
     },
     placeholder = if (!isDefaultLang && form.title.isNotBlank()) ({ Text(form.title) }) else null,
@@ -201,53 +173,6 @@ private fun FormPropertiesHeader(questionCount: Int, pathCount: Long) {
       style = MaterialTheme.typography.labelSmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-  }
-}
-
-/**
- * Form properties of a library template ([FormEditorUiState.isTemplate]): the host's
- * [templateDetails] (description, purposes), then what a survey adding the template gets for its
- * submissions, which follows the Form's questions (a Map layer of the primary geometry question's
- * kind, else a Data table).
- */
-@Composable
-private fun TemplateProperties(
-  uiState: FormEditorUiState,
-  templateDetails: (@Composable () -> Unit)?,
-) {
-  SectionLabel(stringResource(Res.string.formeditor_template_section))
-  templateDetails?.invoke()
-  val (kind, geometryType) = uiState.templateDataset
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    shape = MaterialTheme.shapes.small,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Row(
-      modifier = Modifier.padding(12.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.Top,
-    ) {
-      Icon(
-        if (kind == DatasetKind.MAP_LAYER) Icons.Outlined.Layers else Icons.Outlined.TableChart,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(18.dp),
-      )
-      Text(
-        if (kind == DatasetKind.MAP_LAYER) {
-          stringResource(
-            Res.string.formeditor_template_adds_map_layer,
-            stringResource(geometryType.pluralRes).lowercase(),
-          )
-        } else {
-          stringResource(Res.string.formeditor_template_adds_data_table)
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
   }
 }
 

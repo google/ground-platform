@@ -19,19 +19,12 @@
   <!-- Common actions -->
   <string name="org_cancel">Cancel</string>
   <string name="org_save">Save</string>
-  <string name="org_close">Close</string>
-  <string name="org_ok">OK</string>
   <string name="org_discard">Discard</string>
   <string name="org_dismiss">Dismiss</string>
-  <string name="org_show">Show</string>
-  <string name="org_hide">Hide</string>
   <!-- Empty choice in a dropdown, e.g. no impact pillar. -->
-  <string name="org_none">None</string>
   <string name="org_clear_search">Clear search</string>
   <!-- Screen reader label of an edit button. %1$s: name of the item, e.g. an imagery source or template. -->
-  <string name="org_edit_item">Edit %1$s</string>
   <!-- Screen reader label of a delete button. %1$s: name of the library item. -->
-  <string name="org_delete_item">Delete %1$s</string>
   <!-- Confirmation dialog title. %1$s: name of the organization, template, or purpose. -->
   <string name="org_delete_item_title">Delete %1$s?</string>
 
@@ -101,14 +94,10 @@
   <string name="org_tab_surveys">Surveys</string>
   <string name="org_tab_members">Members</string>
   <string name="org_tab_imagery">Imagery</string>
-  <string name="org_tab_purposes">Purposes</string>
-  <string name="org_tab_dictionary">Dictionary</string>
-  <string name="org_tab_templates">Templates</string>
   <string name="org_tab_cost_controls">Cost controls</string>
   <string name="org_tab_cost_tracking">Cost tracking</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Platform admins</string>
-  <string name="org_nav_global_library">Global library</string>
   <string name="org_nav_cost_quotas">Cost &amp; quotas</string>
   <string name="org_nav_governance">Governance</string>
 
@@ -125,12 +114,6 @@
   <string name="org_surveys_subtitle_member">Surveys run on behalf of %1$s. Open one to see what you can do in it.</string>
   <string name="org_members_subtitle_admins">Platform administrators who manage global imagery, purposes, templates, and dictionary concepts.</string>
   <string name="org_members_subtitle">People affiliated with %1$s. Managers run the organization and all of its surveys; Members can create surveys in it.</string>
-  <string name="org_purposes_subtitle_admins">Choices every organization sees for "What will this data be used for?" when creating a survey. Each purpose adds its templates to the new survey.</string>
-  <string name="org_purposes_subtitle">Choices offered for "What will this data be used for?" when creating a survey in %1$s: its own purposes first, then global ones.</string>
-  <string name="org_dictionary_subtitle_admins">Global concepts: standard fields that link form questions to a shared meaning, so answers can be compared and added up across surveys and languages.</string>
-  <string name="org_dictionary_subtitle">Concepts available to surveys in %1$s: standard fields that give form questions a shared meaning, so answers can be compared and added up.</string>
-  <string name="org_templates_subtitle_admins">Global form templates that every organization can add to its surveys.</string>
-  <string name="org_templates_subtitle">Form templates available to surveys in %1$s: its own templates first, then global ones.</string>
   <string name="org_cost_controls_title_global">Global cost controls &amp; quotas</string>
   <string name="org_cost_controls_subtitle_global">Platform-wide default quota limits and unit cost weights applied to organizations and surveys.</string>
   <string name="org_cost_controls_subtitle_manager">Budget caps and quota limits for %1$s. Configure tier presets or fine-grained resource limits.</string>
@@ -303,152 +286,47 @@
   <string name="org_error_already_requested">%1$s has asked to join. Approve their request instead.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Only Managers of %1$s can change its library.</string>
-  <string name="org_error_question_labels">Enter a label for every question.</string>
-  <string name="org_error_concept_missing">This concept no longer exists.</string>
-  <string name="org_error_concept_not_draft">Only draft concepts can be deleted. Deprecate it instead, so existing links keep working.</string>
-  <string name="org_error_enter_title">Enter a title.</string>
   <string name="org_error_imagery_name_required">Enter a name for the imagery source.</string>
   <string name="org_error_imagery_invalid_xyz_url">Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.</string>
-  <string name="org_error_concept_invalid_global_id">Global concept IDs look like vocabulary.name, for example eudr.commodity.</string>
   <!-- %1$s: organization ID. -->
-  <string name="org_error_concept_invalid_org_id">Concept IDs in this organization start with org.%1$s.</string>
-  <string name="org_error_concept_label_required">Enter a label.</string>
   <!-- %1$s: concept ID. -->
-  <string name="org_error_concept_duplicate_id">A concept with the ID %1$s already exists.</string>
-  <string name="org_error_concept_empty_code_list">Add at least one value to the list.</string>
-  <string name="org_error_concept_invalid_code_value">List values use lowercase letters, numbers, and underscores, for example oil_palm.</string>
-  <string name="org_error_concept_duplicate_code_value">List values must be unique.</string>
-  <string name="org_error_concept_blank_code_label">Enter a label for every list value.</string>
   <!-- %1$s: comma-separated list of removed value codes. -->
-  <string name="org_error_concept_removed_code_values">List values can't be removed (%1$s). Deprecate the concept and create a new one instead.</string>
-  <string name="org_error_concept_stable_meaning_changed">Changing the data type, unit, or aggregation changes what the concept means. Create a new concept instead.</string>
 
   <!-- Dictionary (concepts) -->
-  <string name="org_concept_delete_error_title">Can't delete this concept</string>
-  <string name="org_concept_search_label">Search concepts</string>
   <!-- "cultivo" is an example search term in Spanish; keep it as is. -->
-  <string name="org_concept_search_placeholder">Label or keyword in any language, for example cultivo</string>
   <!-- %1$d: concepts shown; %2$d: all concepts (selects the plural form). -->
-  <plurals name="org_concept_search_count">
-    <item quantity="one">%1$d of %2$d concept</item>
-    <item quantity="other">%1$d of %2$d concepts</item>
-  </plurals>
-  <string name="org_concepts_global_title">Global concepts</string>
   <!-- %1$s: organization name. -->
-  <string name="org_concepts_org_title">%1$s concepts</string>
-  <string name="org_concepts_global_body">Standard fields available to every survey. Changes apply to all organizations.</string>
   <!-- %1$s: organization ID, part of the concept ID prefix. -->
-  <string name="org_concepts_org_body">Standard fields only this organization uses. Their IDs start with org.%1$s.</string>
-  <string name="org_concepts_no_matches">No matching concepts.</string>
-  <string name="org_concepts_global_empty">No global concepts yet.</string>
-  <string name="org_concepts_empty">No concepts yet.</string>
-  <string name="org_concepts_global_shared_body">Shared with every organization by All users. Only platform admins can change them.</string>
-  <string name="org_concept_add">Add concept</string>
-  <string name="org_concept_edit_title">Edit concept</string>
   <!-- %1$s: unit code, e.g. kg. -->
-  <string name="org_concept_unit">Unit %1$s</string>
   <!-- %1$d: number of list values; %2$s: the first few value labels. -->
-  <plurals name="org_concept_values">
-    <item quantity="one">%1$d value: %2$s</item>
-    <item quantity="other">%1$d values: %2$s</item>
-  </plurals>
   <!-- Like org_concept_values, when only some of the values are listed. -->
-  <plurals name="org_concept_values_truncated">
-    <item quantity="one">%1$d value: %2$s…</item>
-    <item quantity="other">%1$d values: %2$s…</item>
-  </plurals>
   <!-- Short concept version. %1$d: version number. -->
-  <string name="org_concept_version_short">v%1$d</string>
-  <string name="org_field_label_english">Label (English)</string>
-  <string name="org_concept_label_help">Also the default question label when linked</string>
-  <string name="org_concept_vocabulary">Vocabulary</string>
   <!-- Concept name, the last part of its ID. -->
-  <string name="org_concept_name">Name</string>
   <!-- %1$s: the concept ID. -->
-  <string name="org_concept_id">ID: %1$s</string>
   <!-- %1$s: the concept ID; %2$d: version number. -->
-  <string name="org_concept_id_version">%1$s · version %2$d</string>
   <!-- %1$s: list of language codes and labels. -->
-  <string name="org_concept_translations">Translations: %1$s</string>
-  <string name="org_field_description_english">Description (English)</string>
-  <string name="org_concept_data_type">Data type</string>
-  <string name="org_concept_unit_label">Unit (optional)</string>
-  <string name="org_concept_unit_help">UCUM code</string>
-  <string name="org_concept_list_values">List values</string>
   <!-- Code of a list value. -->
-  <string name="org_concept_value">Value</string>
-  <string name="org_concept_remove_value">Remove value</string>
-  <string name="org_concept_add_value">Add value</string>
-  <string name="org_concept_aggregation">Aggregation</string>
-  <string name="org_concept_privacy">Privacy</string>
-  <string name="org_concept_goals">Goals (optional)</string>
-  <string name="org_concept_suggested_goals">Suggested goals (optional)</string>
-  <string name="org_concept_goals_help">Separate goal IDs with commas</string>
   <!-- Impact pillar of a concept. -->
-  <string name="org_concept_pillar">Pillar</string>
   <!-- Lifecycle status of a concept. -->
-  <string name="org_concept_status">Status</string>
   <!-- %1$s: list of references. -->
-  <string name="org_concept_references">References: %1$s</string>
 
   <!-- Library entries -->
-  <string name="org_badge_hidden">Hidden</string>
-  <string name="org_badge_hidden_with_templates">Hidden with its templates</string>
-  <string name="org_field_title_english">Title (English)</string>
   <!-- %1$s: organization name. -->
-  <string name="org_library_global_body_member">Shared by All users. Ask a Manager to hide the ones %1$s doesn't use.</string>
 
   <!-- Templates -->
-  <string name="org_template_new_title">New template</string>
-  <string name="org_template_edit_title">Edit template</string>
-  <string name="org_template_delete_body">It's removed from the library and from Purpose Packs that use it. Surveys already created from it keep their forms.</string>
-  <string name="org_template_delete">Delete template</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_org_title">%1$s templates</string>
-  <string name="org_templates_empty">No templates yet. Templates saved from this organization's forms appear here.</string>
-  <string name="org_template_new_button">New template</string>
-  <string name="org_templates_global_title">Global templates</string>
-  <string name="org_templates_global_body_admins">Forms every organization can add to its surveys.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_global_body_manager">Shared by All users. Hide the ones %1$s doesn't use; surveys already created from them are unaffected.</string>
-  <string name="org_templates_global_empty">No global templates yet.</string>
   <!-- %1$d: number of questions; %2$d: questions linked to dictionary concepts. -->
-  <plurals name="org_template_summary">
-    <item quantity="one">%1$d question · %2$d linked to concepts</item>
-    <item quantity="other">%1$d questions · %2$d linked to concepts</item>
-  </plurals>
   <!-- Label before the purposes a template belongs to. -->
-  <string name="org_template_purposes_label">Purposes:</string>
-  <string name="org_template_associated_purposes">Associated purposes</string>
 
   <!-- Purposes -->
-  <string name="org_purpose_new_title">New purpose</string>
-  <string name="org_purpose_edit_title">Edit purpose</string>
-  <string name="org_purpose_delete_body">It's no longer offered when creating surveys. Existing surveys keep their forms.</string>
-  <string name="org_purpose_delete">Delete purpose</string>
   <!-- %1$s: organization name. -->
-  <string name="org_purposes_org_title">%1$s purposes</string>
-  <string name="org_purposes_empty">No purposes yet.</string>
-  <string name="org_purpose_new_button">New purpose</string>
-  <string name="org_purposes_global_title">Global purposes</string>
-  <string name="org_purposes_global_body_admins">Purposes every organization can pick from when creating a survey.</string>
-  <string name="org_purposes_global_body_manager">Shared by All users. Hiding a template also hides purposes that only use hidden templates.</string>
-  <string name="org_purposes_global_empty">No global purposes yet.</string>
   <!-- %1$s: list of reporting programs and frameworks. -->
-  <string name="org_purpose_programs">Reporting programs &amp; frameworks: %1$s</string>
   <!-- %1$s: list of export profile IDs. -->
-  <string name="org_purpose_exports">Exports: %1$s</string>
   <!-- Label before the templates of a purpose. -->
-  <string name="org_purpose_templates_label">Templates:</string>
   <!-- Impact pillar of the MAP framework. -->
-  <string name="org_purpose_pillar">MAP Pillar</string>
-  <string name="org_purpose_associated_templates">Associated templates</string>
   <!-- A country in pickers and on the organization page: %1$s is its name, %2$s its ISO code, e.g. Kenya (KE). -->
   <string name="org_country_with_code">%1$s (%2$s)</string>
-  <string name="org_template_discard_title">Discard changes to this template?</string>
-  <string name="org_template_discard_body">Your edits to its form, description, and purposes haven't been saved.</string>
-  <string name="org_template_discard">Discard</string>
-  <string name="org_template_keep_editing">Keep editing</string>
 
   <!-- Admin panel: mobile client version policy -->
   <string name="org_tab_mobile_app">Mobile app</string>

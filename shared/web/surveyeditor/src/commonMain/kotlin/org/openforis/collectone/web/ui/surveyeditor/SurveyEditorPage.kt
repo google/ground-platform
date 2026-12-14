@@ -39,7 +39,6 @@ import org.openforis.collectone.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.web.ui.formeditor.FormEditorPage
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyDetailsPane
-import org.openforis.collectone.web.ui.surveyeditor.details.SurveyPurposesPane
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingPane
 
 /** Aggregated UI state collected from the split Survey editor ViewModels. */
@@ -56,10 +55,9 @@ data class SurveyEditorShellActions(
   val lifecycle: SurveyLifecycleActions,
 )
 
-/** Actions for editing survey details, purpose, and sharing settings. */
+/** Actions for editing survey details and sharing settings. */
 data class SurveyEditorMetadataActions(
   val details: SurveyDetailsActions,
-  val purpose: PurposeActions,
   val sharing: SharingActions,
 )
 
@@ -105,7 +103,6 @@ fun SurveyEditorPage(
     metadataActions =
       SurveyEditorMetadataActions(
         details = viewModels.details,
-        purpose = viewModels.details,
         sharing = viewModels.sharing,
       ),
     contentActions =
@@ -155,9 +152,7 @@ fun SurveyEditorPage(
       ChoiceDatasetCreationDialogs(
         state = choiceDatasetCreation,
         uiState = state.datasets,
-        library = uiState.context.library,
         datasetActions = contentActions.dataset,
-        formCatalogActions = contentActions.formCatalog,
         formDatasetLinkActions = contentActions.formDatasetLink,
         navigationActions = shellActions.navigation,
       )
@@ -218,8 +213,6 @@ private fun SurveyEditorSectionContent(
         lifecycleActions = shellActions.lifecycle,
         navigationActions = shellActions.navigation,
       )
-    SurveyEditorSection.Purposes ->
-      SurveyPurposesPane(uiState = state.details, actions = metadataActions.purpose)
     SurveyEditorSection.Sharing -> SharingPane(state.sharing, metadataActions.sharing)
     is SurveyEditorSection.Form ->
       uiState.selectedForm?.let { entry ->

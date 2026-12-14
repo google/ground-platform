@@ -34,7 +34,6 @@ import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.core.sync.GrpcWebFraming
 import org.openforis.collectone.proto.data.DataServiceServer
-import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
@@ -69,7 +68,6 @@ class RemoteUserDataServicesTest {
       listOf(
         SurveyServiceServer::class.java to client.surveyService,
         OrganizationServiceServer::class.java to client.organizationService,
-        LibraryServiceServer::class.java to client.libraryService,
         DataServiceServer::class.java to client.dataService,
         ClientVersionServiceServer::class.java to requireNotNull(client.clientVersionService),
       )
@@ -85,7 +83,7 @@ class RemoteUserDataServicesTest {
         rpcCount++
       }
     }
-    assertEquals(30, rpcCount)
+    assertEquals(25, rpcCount)
   }
 
   @Test

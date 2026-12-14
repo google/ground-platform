@@ -86,33 +86,9 @@
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">Không có hình học</string>
   <!-- Lifecycle status of a library entry. -->
-  <string name="domain_library_status_draft">Bản nháp</string>
-  <string name="domain_library_status_stable">Ổn định</string>
-  <string name="domain_library_status_deprecated">Không còn dùng</string>
   <!-- How dashboards roll up answers to a standard field. -->
-  <string name="domain_concept_aggregation_count_distinct_features">Đếm đối tượng bản đồ</string>
-  <string name="domain_concept_aggregation_count_distinct_features_description">Đếm các đối tượng bản đồ có câu trả lời.</string>
-  <string name="domain_concept_aggregation_count_by_code">Đếm theo giá trị</string>
-  <string name="domain_concept_aggregation_count_by_code_description">Đếm đối tượng bản đồ cho từng giá trị trong danh sách.</string>
-  <string name="domain_concept_aggregation_sum">Tổng</string>
-  <string name="domain_concept_aggregation_sum_description">Cộng dồn các câu trả lời.</string>
-  <string name="domain_concept_aggregation_mean">Trung bình</string>
-  <string name="domain_concept_aggregation_mean_description">Tính trung bình các câu trả lời.</string>
-  <string name="domain_concept_aggregation_share_by_code">Tỷ lệ theo giá trị</string>
-  <string name="domain_concept_aggregation_share_by_code_description">Hiển thị tỷ lệ đối tượng bản đồ có từng giá trị.</string>
-  <string name="domain_concept_aggregation_none">Không tổng hợp</string>
-  <string name="domain_concept_aggregation_none_description">Tên, mã định danh và các câu trả lời khác không được tổng hợp.</string>
   <!-- Privacy class of a standard field: what may leave the organization. -->
-  <string name="domain_privacy_class_aggregate_public">Tổng công khai</string>
-  <string name="domain_privacy_class_aggregate_public_description">Các tổng có thể xuất hiện trong bảng điều khiển toàn nền tảng và công khai.</string>
-  <string name="domain_privacy_class_org_only">Chỉ trong tổ chức</string>
-  <string name="domain_privacy_class_org_only_description">Các tổng chỉ hiển thị trong tổ chức sở hữu.</string>
-  <string name="domain_privacy_class_sensitive">Nhạy cảm</string>
-  <string name="domain_privacy_class_sensitive_description">Không bao giờ được đưa vào tổng liên tổ chức hoặc tổng công khai.</string>
   <!-- Impact pillar used to group goals. -->
-  <string name="domain_impact_pillar_mitigation">Giảm thiểu</string>
-  <string name="domain_impact_pillar_adaptation">Thích ứng</string>
-  <string name="domain_impact_pillar_protection">Bảo vệ</string>
   <!-- Data type of an answer or property. -->
   <string name="domain_data_type_text">Văn bản</string>
   <string name="domain_data_type_integer">Số nguyên</string>
@@ -302,17 +278,10 @@
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">Giá trị quy tắc trạng thái cho thuộc tính "%1$s" phải là số.</string>
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
-  <string name="domain_warning_concept_not_in_dictionary">Được liên kết với "%1$s", nhưng trường này không có trong từ điển của khảo sát.</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
-  <string name="domain_warning_concept_type_mismatch">"%1$s" yêu cầu câu trả lời dạng %2$s, nhưng đây là câu hỏi dạng %3$s.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_deprecated">"%1$s" không còn được dùng. Hãy liên kết với một trường chuẩn hiện hành.</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_linked_twice">"%1$s" được liên kết với nhiều câu hỏi trong biểu mẫu này.</string>
   <!-- %1$d: number of choices; %2$s: standard field name; %3$s: comma-separated choice labels. -->
-  <plurals name="domain_warning_concept_unmapped_choices">
-    <item quantity="other">Hãy khớp %1$d lựa chọn với các giá trị của "%2$s" để có thể cộng dồn câu trả lời: %3$s.</item>
-  </plurals>
   <!-- Survey editor: issues in a map layer or data table. -->
   <string name="domain_issue_dataset_id_invalid">ID phải bắt đầu bằng chữ cái và chỉ dùng chữ cái, chữ số, _ . -</string>
   <!-- %1$s: the map layer or data table ID. -->

@@ -19,19 +19,12 @@
   <!-- Common actions -->
   <string name="org_cancel">Hủy</string>
   <string name="org_save">Lưu</string>
-  <string name="org_close">Đóng</string>
-  <string name="org_ok">OK</string>
   <string name="org_discard">Hủy bỏ</string>
   <string name="org_dismiss">Đóng lại</string>
-  <string name="org_show">Hiện</string>
-  <string name="org_hide">Ẩn</string>
   <!-- Empty choice in a dropdown, e.g. no impact pillar. -->
-  <string name="org_none">Không có</string>
   <string name="org_clear_search">Xóa tìm kiếm</string>
   <!-- Screen reader label of an edit button. %1$s: name of the item, e.g. an imagery source or template. -->
-  <string name="org_edit_item">Chỉnh sửa %1$s</string>
   <!-- Screen reader label of a delete button. %1$s: name of the library item. -->
-  <string name="org_delete_item">Xóa %1$s</string>
   <!-- Confirmation dialog title. %1$s: name of the organization, template, or purpose. -->
   <string name="org_delete_item_title">Xóa %1$s?</string>
 
@@ -98,14 +91,10 @@
   <string name="org_tab_surveys">Khảo sát</string>
   <string name="org_tab_members">Thành viên</string>
   <string name="org_tab_imagery">Hình ảnh</string>
-  <string name="org_tab_purposes">Mục đích</string>
-  <string name="org_tab_dictionary">Từ điển</string>
-  <string name="org_tab_templates">Mẫu</string>
   <string name="org_tab_cost_controls">Kiểm soát chi phí</string>
   <string name="org_tab_cost_tracking">Theo dõi chi phí</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Quản trị viên nền tảng</string>
-  <string name="org_nav_global_library">Thư viện chung</string>
   <string name="org_nav_cost_quotas">Chi phí &amp; hạn mức</string>
   <string name="org_nav_governance">Quản trị</string>
 
@@ -122,12 +111,6 @@
   <string name="org_surveys_subtitle_member">Các khảo sát được thực hiện thay mặt %1$s. Mở một khảo sát để xem bạn có thể làm gì trong đó.</string>
   <string name="org_members_subtitle_admins">Quản trị viên nền tảng quản lý hình ảnh, mục đích, mẫu và khái niệm từ điển dùng chung.</string>
   <string name="org_members_subtitle">Những người liên kết với %1$s. Người quản lý điều hành tổ chức và tất cả khảo sát của tổ chức; Thành viên có thể tạo khảo sát trong tổ chức.</string>
-  <string name="org_purposes_subtitle_admins">Các lựa chọn mà mọi tổ chức thấy cho câu hỏi "Dữ liệu này sẽ được dùng để làm gì?" khi tạo khảo sát. Mỗi mục đích sẽ thêm các mẫu của nó vào khảo sát mới.</string>
-  <string name="org_purposes_subtitle">Các lựa chọn cho câu hỏi "Dữ liệu này sẽ được dùng để làm gì?" khi tạo khảo sát trong %1$s: mục đích riêng của tổ chức trước, sau đó là mục đích chung.</string>
-  <string name="org_dictionary_subtitle_admins">Khái niệm chung: các trường chuẩn liên kết câu hỏi trong biểu mẫu với một ý nghĩa dùng chung, để câu trả lời có thể được so sánh và cộng dồn giữa các khảo sát và ngôn ngữ.</string>
-  <string name="org_dictionary_subtitle">Các khái niệm dành cho khảo sát trong %1$s: các trường chuẩn mang lại cho câu hỏi trong biểu mẫu một ý nghĩa dùng chung, để câu trả lời có thể được so sánh và cộng dồn.</string>
-  <string name="org_templates_subtitle_admins">Các mẫu biểu mẫu chung mà mọi tổ chức có thể thêm vào khảo sát của mình.</string>
-  <string name="org_templates_subtitle">Các mẫu biểu mẫu dành cho khảo sát trong %1$s: mẫu riêng của tổ chức trước, sau đó là mẫu chung.</string>
   <string name="org_cost_controls_title_global">Kiểm soát chi phí &amp; hạn mức chung</string>
   <string name="org_cost_controls_subtitle_global">Giới hạn hạn mức mặc định và trọng số chi phí đơn vị áp dụng cho các tổ chức và khảo sát trên toàn nền tảng.</string>
   <string name="org_cost_controls_subtitle_manager">Mức trần ngân sách và giới hạn hạn mức cho %1$s. Cấu hình cấp độ đặt sẵn hoặc giới hạn tài nguyên chi tiết.</string>
@@ -295,148 +278,47 @@
   <string name="org_error_already_requested">%1$s đã yêu cầu tham gia. Thay vào đó, hãy phê duyệt yêu cầu của họ.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Chỉ Người quản lý của %1$s mới có thể thay đổi thư viện của tổ chức.</string>
-  <string name="org_error_question_labels">Nhập nhãn cho mọi câu hỏi.</string>
-  <string name="org_error_concept_missing">Khái niệm này không còn tồn tại.</string>
-  <string name="org_error_concept_not_draft">Chỉ có thể xóa khái niệm ở trạng thái bản nháp. Thay vào đó, hãy ngừng sử dụng khái niệm để các liên kết hiện có vẫn hoạt động.</string>
-  <string name="org_error_enter_title">Nhập tiêu đề.</string>
   <string name="org_error_imagery_name_required">Nhập tên cho nguồn hình ảnh.</string>
   <string name="org_error_imagery_invalid_xyz_url">Nhập URL ô bản đồ XYZ dạng http(s):// có chứa {z}, {x} và {y}.</string>
-  <string name="org_error_concept_invalid_global_id">ID khái niệm chung có dạng vocabulary.name, ví dụ eudr.commodity.</string>
   <!-- %1$s: organization ID. -->
-  <string name="org_error_concept_invalid_org_id">ID khái niệm trong tổ chức này bắt đầu bằng org.%1$s.</string>
-  <string name="org_error_concept_label_required">Nhập nhãn.</string>
   <!-- %1$s: concept ID. -->
-  <string name="org_error_concept_duplicate_id">Đã có khái niệm với ID %1$s.</string>
-  <string name="org_error_concept_empty_code_list">Thêm ít nhất một giá trị vào danh sách.</string>
-  <string name="org_error_concept_invalid_code_value">Giá trị danh sách dùng chữ thường, chữ số và dấu gạch dưới, ví dụ oil_palm.</string>
-  <string name="org_error_concept_duplicate_code_value">Các giá trị danh sách phải là duy nhất.</string>
-  <string name="org_error_concept_blank_code_label">Nhập nhãn cho mọi giá trị danh sách.</string>
   <!-- %1$s: comma-separated list of removed value codes. -->
-  <string name="org_error_concept_removed_code_values">Không thể xóa giá trị danh sách (%1$s). Thay vào đó, hãy ngừng sử dụng khái niệm này và tạo khái niệm mới.</string>
-  <string name="org_error_concept_stable_meaning_changed">Thay đổi kiểu dữ liệu, đơn vị hoặc cách tổng hợp sẽ làm thay đổi ý nghĩa của khái niệm. Thay vào đó, hãy tạo khái niệm mới.</string>
 
   <!-- Dictionary (concepts) -->
-  <string name="org_concept_delete_error_title">Không thể xóa khái niệm này</string>
-  <string name="org_concept_search_label">Tìm kiếm khái niệm</string>
   <!-- "cultivo" is an example search term in Spanish; keep it as is. -->
-  <string name="org_concept_search_placeholder">Nhãn hoặc từ khóa bằng bất kỳ ngôn ngữ nào, ví dụ cultivo</string>
   <!-- %1$d: concepts shown; %2$d: all concepts (selects the plural form). -->
-  <plurals name="org_concept_search_count">
-    <item quantity="other">%1$d/%2$d khái niệm</item>
-  </plurals>
-  <string name="org_concepts_global_title">Khái niệm chung</string>
   <!-- %1$s: organization name. -->
-  <string name="org_concepts_org_title">Khái niệm của %1$s</string>
-  <string name="org_concepts_global_body">Các trường chuẩn dành cho mọi khảo sát. Thay đổi sẽ áp dụng cho tất cả tổ chức.</string>
   <!-- %1$s: organization ID, part of the concept ID prefix. -->
-  <string name="org_concepts_org_body">Các trường chuẩn chỉ tổ chức này sử dụng. ID của chúng bắt đầu bằng org.%1$s.</string>
-  <string name="org_concepts_no_matches">Không có khái niệm phù hợp.</string>
-  <string name="org_concepts_global_empty">Chưa có khái niệm chung nào.</string>
-  <string name="org_concepts_empty">Chưa có khái niệm nào.</string>
-  <string name="org_concepts_global_shared_body">Được Tất cả người dùng chia sẻ với mọi tổ chức. Chỉ quản trị viên nền tảng mới có thể thay đổi.</string>
-  <string name="org_concept_add">Thêm khái niệm</string>
-  <string name="org_concept_edit_title">Chỉnh sửa khái niệm</string>
   <!-- %1$s: unit code, e.g. kg. -->
-  <string name="org_concept_unit">Đơn vị %1$s</string>
   <!-- %1$d: number of list values; %2$s: the first few value labels. -->
-  <plurals name="org_concept_values">
-    <item quantity="other">%1$d giá trị: %2$s</item>
-  </plurals>
   <!-- Like org_concept_values, when only some of the values are listed. -->
-  <plurals name="org_concept_values_truncated">
-    <item quantity="other">%1$d giá trị: %2$s…</item>
-  </plurals>
   <!-- Short concept version. %1$d: version number. -->
-  <string name="org_concept_version_short">v%1$d</string>
-  <string name="org_field_label_english">Nhãn (tiếng Anh)</string>
-  <string name="org_concept_label_help">Đồng thời là nhãn câu hỏi mặc định khi được liên kết</string>
-  <string name="org_concept_vocabulary">Bộ từ vựng</string>
   <!-- Concept name, the last part of its ID. -->
-  <string name="org_concept_name">Tên</string>
   <!-- %1$s: the concept ID. -->
-  <string name="org_concept_id">ID: %1$s</string>
   <!-- %1$s: the concept ID; %2$d: version number. -->
-  <string name="org_concept_id_version">%1$s · phiên bản %2$d</string>
   <!-- %1$s: list of language codes and labels. -->
-  <string name="org_concept_translations">Bản dịch: %1$s</string>
-  <string name="org_field_description_english">Mô tả (tiếng Anh)</string>
-  <string name="org_concept_data_type">Kiểu dữ liệu</string>
-  <string name="org_concept_unit_label">Đơn vị (không bắt buộc)</string>
-  <string name="org_concept_unit_help">Mã UCUM</string>
-  <string name="org_concept_list_values">Giá trị danh sách</string>
   <!-- Code of a list value. -->
-  <string name="org_concept_value">Giá trị</string>
-  <string name="org_concept_remove_value">Gỡ bỏ giá trị</string>
-  <string name="org_concept_add_value">Thêm giá trị</string>
-  <string name="org_concept_aggregation">Tổng hợp</string>
-  <string name="org_concept_privacy">Quyền riêng tư</string>
-  <string name="org_concept_goals">Mục tiêu (không bắt buộc)</string>
-  <string name="org_concept_suggested_goals">Mục tiêu đề xuất (không bắt buộc)</string>
-  <string name="org_concept_goals_help">Phân tách các ID mục tiêu bằng dấu phẩy</string>
   <!-- Impact pillar of a concept. -->
-  <string name="org_concept_pillar">Trụ cột</string>
   <!-- Lifecycle status of a concept. -->
-  <string name="org_concept_status">Trạng thái</string>
   <!-- %1$s: list of references. -->
-  <string name="org_concept_references">Tài liệu tham khảo: %1$s</string>
 
   <!-- Library entries -->
-  <string name="org_badge_hidden">Đã ẩn</string>
-  <string name="org_badge_hidden_with_templates">Đã ẩn cùng các mẫu</string>
-  <string name="org_field_title_english">Tiêu đề (tiếng Anh)</string>
   <!-- %1$s: organization name. -->
-  <string name="org_library_global_body_member">Được chia sẻ bởi Tất cả người dùng. Hãy yêu cầu Người quản lý ẩn những mục %1$s không sử dụng.</string>
 
   <!-- Templates -->
-  <string name="org_template_new_title">Mẫu mới</string>
-  <string name="org_template_edit_title">Chỉnh sửa mẫu</string>
-  <string name="org_template_delete_body">Mẫu sẽ bị gỡ khỏi thư viện và khỏi các Gói mục đích đang sử dụng mẫu. Các khảo sát đã được tạo từ mẫu vẫn giữ nguyên biểu mẫu.</string>
-  <string name="org_template_delete">Xóa mẫu</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_org_title">Mẫu của %1$s</string>
-  <string name="org_templates_empty">Chưa có mẫu nào. Các mẫu được lưu từ biểu mẫu của tổ chức này sẽ xuất hiện ở đây.</string>
-  <string name="org_template_new_button">Mẫu mới</string>
-  <string name="org_templates_global_title">Mẫu chung</string>
-  <string name="org_templates_global_body_admins">Các biểu mẫu mà mọi tổ chức có thể thêm vào khảo sát của mình.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_global_body_manager">Được chia sẻ bởi Tất cả người dùng. Ẩn những mẫu %1$s không sử dụng; các khảo sát đã được tạo từ mẫu không bị ảnh hưởng.</string>
-  <string name="org_templates_global_empty">Chưa có mẫu chung nào.</string>
   <!-- %1$d: number of questions; %2$d: questions linked to dictionary concepts. -->
-  <plurals name="org_template_summary">
-    <item quantity="other">%1$d câu hỏi · %2$d được liên kết với khái niệm</item>
-  </plurals>
   <!-- Label before the purposes a template belongs to. -->
-  <string name="org_template_purposes_label">Mục đích:</string>
-  <string name="org_template_associated_purposes">Mục đích liên quan</string>
 
   <!-- Purposes -->
-  <string name="org_purpose_new_title">Mục đích mới</string>
-  <string name="org_purpose_edit_title">Chỉnh sửa mục đích</string>
-  <string name="org_purpose_delete_body">Mục đích này sẽ không còn được đề xuất khi tạo khảo sát. Các khảo sát hiện có vẫn giữ nguyên biểu mẫu.</string>
-  <string name="org_purpose_delete">Xóa mục đích</string>
   <!-- %1$s: organization name. -->
-  <string name="org_purposes_org_title">Mục đích của %1$s</string>
-  <string name="org_purposes_empty">Chưa có mục đích nào.</string>
-  <string name="org_purpose_new_button">Mục đích mới</string>
-  <string name="org_purposes_global_title">Mục đích chung</string>
-  <string name="org_purposes_global_body_admins">Các mục đích mà mọi tổ chức có thể chọn khi tạo khảo sát.</string>
-  <string name="org_purposes_global_body_manager">Được chia sẻ bởi Tất cả người dùng. Việc ẩn một mẫu cũng sẽ ẩn các mục đích chỉ sử dụng các mẫu đã ẩn.</string>
-  <string name="org_purposes_global_empty">Chưa có mục đích chung nào.</string>
   <!-- %1$s: list of reporting programs and frameworks. -->
-  <string name="org_purpose_programs">Chương trình &amp; khung báo cáo: %1$s</string>
   <!-- %1$s: list of export profile IDs. -->
-  <string name="org_purpose_exports">Xuất dữ liệu: %1$s</string>
   <!-- Label before the templates of a purpose. -->
-  <string name="org_purpose_templates_label">Mẫu:</string>
   <!-- Impact pillar of the MAP framework. -->
-  <string name="org_purpose_pillar">Trụ cột MAP</string>
-  <string name="org_purpose_associated_templates">Mẫu liên quan</string>
   <!-- A country in pickers and on the organization page: %1$s is its name, %2$s its ISO code, e.g. Kenya (KE). -->
   <string name="org_country_with_code">%1$s (%2$s)</string>
-  <string name="org_template_discard_title">Hủy các thay đổi đối với mẫu này?</string>
-  <string name="org_template_discard_body">Các chỉnh sửa đối với biểu mẫu, mô tả và mục đích của mẫu chưa được lưu.</string>
-  <string name="org_template_discard">Hủy thay đổi</string>
-  <string name="org_template_keep_editing">Tiếp tục chỉnh sửa</string>
 
   <!-- Admin panel: mobile client version policy -->
   <string name="org_tab_mobile_app">Ứng dụng di động</string>

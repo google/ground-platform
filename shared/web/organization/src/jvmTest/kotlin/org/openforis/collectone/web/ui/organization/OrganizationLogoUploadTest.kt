@@ -87,10 +87,8 @@ class OrganizationLogoUploadTest {
     setContent {
       OrganizationPage(
         uiState = uiState,
-        library = OrganizationLibraryUiState(),
         actions = actions,
         membershipActions = NoMembershipActions,
-        libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
         onOpenSurvey = {},
@@ -146,10 +144,8 @@ class OrganizationLogoUploadTest {
     setContent {
       OrganizationPage(
         uiState = uiState,
-        library = OrganizationLibraryUiState(),
         actions = RecordingOrganizationActions(),
         membershipActions = NoMembershipActions,
-        libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
         onOpenSurvey = {},
@@ -232,27 +228,5 @@ class OrganizationLogoUploadTest {
     ) = Unit
 
     override fun removeMember(organizationId: String, email: String) = Unit
-  }
-
-  /** Library intents of a page whose library tabs the test doesn't use. */
-  private object NoLibraryActions : OrganizationLibraryActions {
-    override fun setDictionaryQuery(query: String) = Unit
-
-    override fun saveConcept(
-      concept: org.openforis.collectone.app.domain.model.library.LibraryConcept,
-      isNew: Boolean,
-    ) = null
-
-    override fun deleteConcept(organizationId: String, conceptId: String) = null
-
-    override fun deleteTemplate(organizationId: String, templateId: String) = Unit
-
-    override fun deletePurposePack(organizationId: String, packId: String) = Unit
-
-    override fun setGlobalEntryHidden(
-      organizationId: String,
-      globalEntryId: String,
-      hidden: Boolean,
-    ) = Unit
   }
 }

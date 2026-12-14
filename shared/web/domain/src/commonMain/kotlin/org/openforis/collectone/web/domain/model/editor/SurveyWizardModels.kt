@@ -14,18 +14,14 @@
 package org.openforis.collectone.web.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.model.library.PurposePack
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
-import org.openforis.collectone.map.GeometryType
 
-/** The 6 guided steps of the Open Foris Collect One Survey Creation Wizard. */
+/** The 5 guided steps of the Open Foris Collect One Survey Creation Wizard. */
 enum class CreateSurveyWizardStep(val stepNumber: Int) {
   OVERVIEW(stepNumber = 1),
-  MODE_AND_PURPOSE(stepNumber = 2),
-  SURVEY_AREA(stepNumber = 3),
-  MAP_FEATURES(stepNumber = 4),
-  FORM_QUESTIONS(stepNumber = 5),
-  SHARING(stepNumber = 6),
+  SURVEY_AREA(stepNumber = 2),
+  MAP_FEATURES(stepNumber = 3),
+  FORM_QUESTIONS(stepNumber = 4),
+  SHARING(stepNumber = 5),
 }
 
 /** How the survey structure is initialized in Step 1 (`Overview`). */
@@ -34,102 +30,14 @@ enum class WizardStartMethod {
   COPY_EXISTING,
 }
 
-/** How the primary Map layer's features are populated in Step 4 (`Map features`). */
+/** How the primary Map layer's features are populated in Step 3 (`Map features`). */
 enum class WizardMapFeatureSource(val tags: List<String> = emptyList()) {
   FIELD_FREEFORM(tags = listOf("Ground")),
   IMPORT_FILE,
 }
 
-/** Pure domain rules for sorting Purpose Packs and resolving mode/sovereignty defaults. */
+/** Pure domain rules for Survey Creation Wizard defaults. */
 object SurveyWizardRules {
-  /** Synthetic Purpose ID used when a survey organizer selects the "Other" purpose option. */
-  const val OTHER_PURPOSE_ID = "other"
-
-  private val FIELD_AFFINITY_ORDER =
-    listOf(
-      "producer_registration",
-      "eudr_due_diligence",
-      "ferm_restoration",
-      "forest_carbon_inventory",
-      "protected_area_management",
-      "iplc_land_mapping",
-      "timber_traceability",
-      "deforestation_activity_data",
-      "lulc_training_data",
-    )
-
-  /**
-   * Orders [library] Purpose Packs with organization-defined packs first, followed by global packs
-   * sorted by field survey affinity.
-   */
-  fun sortPurposePacks(library: ResolvedLibrary): List<PurposePack> {
-    return library.purposePacks.sortedWith(
-      compareBy<PurposePack> { !library.isOrganizationEntry(it.id) }
-        .thenBy { pack ->
-          val idx = FIELD_AFFINITY_ORDER.indexOf(pack.id)
-          if (idx >= 0) idx else Int.MAX_VALUE
-        }
-        .thenBy { it.id }
-    )
-  }
-
-  /**
-   * Default [WizardMapFeatureSource] for the primary Map layer driven by the selected [purposeIds].
-   */
-  fun defaultMapFeatureSource(purposeIds: List<String>): WizardMapFeatureSource =
-    purposeMapFeatureSource(purposeIds) ?: WizardMapFeatureSource.FIELD_FREEFORM
-
-  /**
-   * The [WizardMapFeatureSource] the selected [purposeIds] call for, or `null` when none of them
-   * calls for a particular one (and [defaultMapFeatureSource] falls back to free-form collection).
-   */
-  fun purposeMapFeatureSource(purposeIds: List<String>): WizardMapFeatureSource? =
-    when {
-      "lulc_training_data" in purposeIds || "deforestation_activity_data" in purposeIds ->
-        WizardMapFeatureSource.IMPORT_FILE
-      else -> null
-    }
-
-  /** Purpose Pack of Deforestation & land-use change (Activity Data). */
-  const val ACTIVITY_DATA_PURPOSE_ID = "deforestation_activity_data"
-
-  /** Default [GeometryType] for the primary Map layer driven by [purposeIds]. */
-  fun defaultGeometryType(
-    purposeIds: List<String>,
-    eudrPlotsUnderFourHaConfirmed: Boolean = false,
-    starterTemplateIds: Map<String, String> = emptyMap(),
-  ): GeometryType =
-    when {
-      requiresEudrPolygonGuardrail(purposeIds, starterTemplateIds) &&
-        !eudrPlotsUnderFourHaConfirmed -> GeometryType.POLYGON
-      purposeIds.any {
-        it == "ferm_restoration" ||
-          it == "iplc_land_mapping" ||
-          it.endsWith(".coop_certification_audit")
-      } -> GeometryType.POLYGON
-      else -> GeometryType.POINT
-    }
-
-  /** Starter template of the EUDR purpose whose rules include the Article 9 polygon requirement. */
-  const val EUDR_STARTER_TEMPLATE_ID = "eudr"
-
-  /**
-   * Returns true when [purposeIds] includes `eudr_due_diligence` and its starter template (in
-   * [starterTemplateIds]) is EUDR or the default, activating the EUDR Article 9 polygon requirement
-   * guardrail for plots > 4 ha. Other starter templates (such as UK FRC) don't have this rule.
-   */
-  fun requiresEudrPolygonGuardrail(
-    purposeIds: List<String>,
-    starterTemplateIds: Map<String, String> = emptyMap(),
-  ): Boolean {
-    if (EUDR_PURPOSE_ID !in purposeIds) return false
-    val starterTemplateId = starterTemplateIds[EUDR_PURPOSE_ID].orEmpty()
-    return starterTemplateId.isBlank() || starterTemplateId == EUDR_STARTER_TEMPLATE_ID
-  }
-
-  /** Purpose Pack of EUDR / UK FRC deforestation compliance. */
-  const val EUDR_PURPOSE_ID = "eudr_due_diligence"
-
   /**
    * Default collector consent statement populated when enabling general collector consent in the
    * wizard.
@@ -137,62 +45,6 @@ object SurveyWizardRules {
   const val DEFAULT_COLLECTOR_CONSENT_TEXT: String =
     "I consent to share the field observations and geospatial data collected in this survey with " +
       "the organizing institution under its data governance policy."
-
-  /** The chosen [starterTemplateId] keyed by the selected purpose in [purposeIds], if any. */
-  fun starterTemplateIds(
-    purposeIds: List<String>,
-    starterTemplateId: String,
-  ): Map<String, String> =
-    purposeIds
-      .firstOrNull()
-      ?.takeIf { starterTemplateId.isNotBlank() }
-      ?.let { mapOf(it to starterTemplateId) }
-      .orEmpty()
-
-  /**
-   * What the wizard selects when the organizer picks a purpose: the survey's [purposeIds] (one
-   * purpose at most), and the [programIds] and [starterTemplateId] its starter template presets.
-   */
-  data class PurposeSelection(
-    val purposeIds: List<String>,
-    val programIds: List<String>,
-    val starterTemplateId: String,
-  )
-
-  /**
-   * The selection after picking purpose pack [packId] while [currentPurposeIds] are selected.
-   * Picking the selected purpose again clears the selection. A newly picked purpose replaces the
-   * others and starts with its default starter template in [library], which presets the programs;
-   * "Other" has no starter template.
-   */
-  fun purposeSelection(
-    packId: String,
-    currentPurposeIds: List<String>,
-    library: ResolvedLibrary,
-  ): PurposeSelection {
-    val alreadySelected = packId in currentPurposeIds
-    val starter =
-      if (packId != OTHER_PURPOSE_ID && !alreadySelected) {
-        library.purposePack(packId)?.defaultStarterTemplate
-      } else {
-        null
-      }
-    return PurposeSelection(
-      purposeIds = if (alreadySelected) emptyList() else listOf(packId),
-      programIds = starter?.programIds.orEmpty(),
-      starterTemplateId = starter?.id.orEmpty(),
-    )
-  }
-
-  /**
-   * The map feature source once the purposes are [purposeIds]: the default of those purposes, or
-   * [source] as it is when the organizer chose it ([isOverridden]).
-   */
-  fun sourceFor(
-    purposeIds: List<String>,
-    isOverridden: Boolean,
-    source: WizardMapFeatureSource,
-  ): WizardMapFeatureSource = if (isOverridden) source else defaultMapFeatureSource(purposeIds)
 
   /**
    * The organization a new survey starts in: [defaultOrganizationId] (the one being browsed) if it

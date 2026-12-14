@@ -41,7 +41,6 @@
   <!-- Shown in place of a question label the designer hasn't entered yet. -->
   <string name="formeditor_no_label">(no label)</string>
   <!-- Icon description: the question is linked to a standard (dictionary) field. -->
-  <string name="formeditor_linked_to_standard_field">Linked to a standard field</string>
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">Has issues</string>
   <!-- Preview map button that zooms in to the selected feature. -->
@@ -62,13 +61,8 @@
   <string name="formeditor_preview_title">Preview • %1$s</string>
 
   <!-- Errors when adding a question's label to the organization's dictionary. -->
-  <string name="formeditor_error_question_not_found">Question not found.</string>
-  <string name="formeditor_error_dictionary_managers_only">Only Managers of this survey's organization can add to its dictionary.</string>
-  <string name="formeditor_error_enter_label">Enter a label first.</string>
-  <string name="formeditor_error_notes_cant_be_linked">Notes can't be linked.</string>
 
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
-  <string name="formeditor_delete_warning_linked_standard_field">This field is linked to the standard field "%1$s", so its answers count toward impact reports.</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Add question</string>
@@ -95,7 +89,6 @@
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">Download XForms XML</string>
   <!-- Menu item that opens the save-as-template dialog. -->
-  <string name="formeditor_save_as_template_menu">Save as template…</string>
   <!-- Screen reader description of the language selector. %1$s: active language name. -->
   <string name="formeditor_form_language_description">Form language: %1$s</string>
   <!-- Add-question menu item that adds a new section (group of questions). -->
@@ -400,10 +393,7 @@
   <!-- Accessibility description of the marker beside a text-only choice. -->
   <string name="formeditor_text_choice">Text choice</string>
   <!-- Chip text for a choice linked to a standard code that isn't in the code list. %1$s: code. -->
-  <string name="formeditor_code_value">Code: %1$s</string>
-  <string name="formeditor_link_to_standard_choice">Link to standard choice…</string>
   <!-- Menu option: the choice isn't linked to a standard choice. -->
-  <string name="formeditor_not_linked">Not linked</string>
   <!-- Icon description. %1$s: color name or hex code. -->
   <string name="formeditor_choice_color_named">Choice color: %1$s</string>
   <!-- Icon description for a choice with no color. -->
@@ -603,119 +593,50 @@
   <!-- Web preview button that zooms the map back out. -->
 
   <!-- Save as template. -->
-  <string name="formeditor_save_template_needs_organization">Move this survey into an organization to save its forms as templates.</string>
   <!-- %1$s: organization name. -->
-  <string name="formeditor_save_template_managers_only">Only Managers of %1$s can save templates.</string>
-  <string name="formeditor_save_template_managers_only_this_organization">Only Managers of this organization can save templates.</string>
-  <string name="formeditor_template_saved_title">Template saved</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_global">"%1$s" is in the global library. It's available in "From template…" when adding a form, and listed in the organization's Templates tab.</string>
   <!-- %1$s: template name. %2$s: organization name. -->
-  <string name="formeditor_template_saved_organization">"%1$s" is in %2$s templates. It's available in "From template…" when adding a form, and listed in the organization's Templates tab.</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_your_organization">"%1$s" is in your organization templates. It's available in "From template…" when adding a form, and listed in the organization's Templates tab.</string>
   <!-- Button that closes a confirmation dialog. -->
-  <string name="formeditor_done">Done</string>
-  <string name="formeditor_save_as_template_title">Save as template</string>
-  <string name="formeditor_save_as_template_intro">Save a copy of this form so it can be added to other surveys. Its standard field links and choice codes are kept; where it saves data isn't.</string>
-  <string name="formeditor_template_name">Template name</string>
-  <string name="formeditor_template_description_optional">Description (optional)</string>
   <!-- Template destination option. %1$s: organization name. -->
-  <string name="formeditor_template_destination_organization">%1$s templates</string>
   <!-- Template destination option when the organization name is unknown. -->
-  <string name="formeditor_template_destination_your_organization">your organization templates</string>
-  <string name="formeditor_template_destination_global">Global library (all organizations)</string>
   <!-- Template summary. %1$d: number of questions. -->
-  <plurals name="formeditor_template_question_summary">
-    <item quantity="one">%1$d question.</item>
-    <item quantity="other">%1$d questions.</item>
-  </plurals>
   <!-- Template summary. %1$d: number of questions. %2$d: number of them linked to standard fields. -->
-  <plurals name="formeditor_template_question_summary_linked">
-    <item quantity="one">%1$d question, %2$d linked to standard fields.</item>
-    <item quantity="other">%1$d questions, %2$d linked to standard fields.</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. %2$s: organization name. -->
-  <plurals name="formeditor_template_dropped_links">
-    <item quantity="one">Global templates can only use global standard fields, so %1$d link to %2$s fields will be removed from the template.</item>
-    <item quantity="other">Global templates can only use global standard fields, so %1$d links to %2$s fields will be removed from the template.</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. -->
-  <plurals name="formeditor_template_dropped_links_your_organization">
-    <item quantity="one">Global templates can only use global standard fields, so %1$d link to your organization fields will be removed from the template.</item>
-    <item quantity="other">Global templates can only use global standard fields, so %1$d links to your organization fields will be removed from the template.</item>
-  </plurals>
-  <string name="formeditor_save_template">Save template</string>
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">Note text</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
   <string name="formeditor_note_text_in_language">Note text (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
-  <string name="formeditor_standard_fields">Standard fields</string>
   <!-- %1$s: question label. %2$s: organization name. -->
-  <string name="formeditor_add_label_to_dictionary">Add "%1$s" to %2$s dictionary</string>
   <!-- %1$s: question label. Used when the organization name is unknown. -->
-  <string name="formeditor_add_label_to_organization_dictionary">Add "%1$s" to organization dictionary</string>
   <!-- Suggestion detail for a standard field of an incompatible type. %1$s: data type (e.g. "Number"). -->
-  <string name="formeditor_concept_type_answers">%1$s answers</string>
-  <string name="formeditor_unlink_standard_field">Unlink standard field</string>
   <!-- %1$s: the standard field's label. -->
-  <string name="formeditor_use_standard_label">Use standard label "%1$s"</string>
   <!-- %1$s: standard field ID. -->
-  <string name="formeditor_concept_not_in_dictionary">%1$s isn't in this survey's dictionary.</string>
   <!-- %1$s: unit of measure. -->
-  <string name="formeditor_concept_unit">Unit: %1$s</string>
   <!-- %1$s: comma-separated list of references. -->
-  <string name="formeditor_concept_reference">Reference: %1$s</string>
   <!-- %1$s: standard field ID. %2$s: version. -->
-  <string name="formeditor_concept_id_version">%1$s · version %2$s</string>
   <!-- Button that opens the standard field search dialog. -->
-  <string name="formeditor_link_to_standard_field_button">Link to standard field…</string>
-  <string name="formeditor_link_to_standard_field_title">Link to standard field</string>
-  <string name="formeditor_search_the_dictionary">Search the dictionary</string>
-  <string name="formeditor_no_dictionary_yet">This survey has no dictionary yet.</string>
-  <string name="formeditor_no_standard_fields_available">No standard fields are available in this dictionary yet.</string>
   <!-- %1$s: search text. -->
-  <string name="formeditor_no_standard_fields_match">No standard fields match "%1$s".</string>
   <!-- A choice not mapped to any standard code-list value. -->
   <string name="formeditor_delete_question">Delete question</string>
   <string name="formeditor_delete_question_title">Delete question?</string>
   <string name="formeditor_delete_question_message">This question will be flagged as deleted. Users will no longer see it once their devices sync, and any data already collected will be preserved.</string>
-  <string name="formeditor_delete_linked_question_title">Delete linked question?</string>
   <!-- %1$s: sentence saying what the question's answers feed. -->
-  <string name="formeditor_delete_linked_question_message">%1$s Deleting it removes these answers from reports.</string>
   <!-- %1$d: number of imported fields matching standard definitions. -->
-  <plurals name="formeditor_import_matches_title">
-    <item quantity="one">We found %1$d field that matches standard definitions</item>
-    <item quantity="other">We found %1$d fields that match standard definitions</item>
-  </plurals>
   <!-- Icon description: closes a card. -->
-  <string name="formeditor_dismiss">Dismiss</string>
-  <string name="formeditor_linked_fields_explainer">Linked fields can be compared and added up across surveys.</string>
-  <string name="formeditor_link_all">Link all</string>
   <!-- %1$d: number of selected matches. -->
-  <string name="formeditor_link_selected">Link %1$d selected</string>
-  <string name="formeditor_not_now">Not now</string>
-  <string name="formeditor_saving_to_global_library">Saving to Global library (all organizations)</string>
   <!-- Banner title when the template a form was built from has changed. %1$s: template title. -->
-  <string name="formeditor_template_update_available">Template update available: %1$s</string>
   <!-- Banner body. %1$d: number of suggested additions; %2$d: number of suggested removals. -->
-  <string name="formeditor_template_update_summary">Review %1$d suggested addition(s) and %2$d removal(s) before applying to this form.</string>
   <!-- Button that opens the template update review dialog. -->
-  <string name="formeditor_template_review_changes">Review changes</string>
   <!-- Template update review dialog title. %1$s: template title. -->
-  <string name="formeditor_template_review_title">Review template updates: %1$s</string>
   <!-- Template update review dialog explanation. -->
-  <string name="formeditor_template_review_description">Select which regulatory or template updates to apply to your form. Unchecked items will remain unchanged.</string>
   <!-- Template update review dialog: heading above questions the template added. -->
-  <string name="formeditor_template_suggested_additions">Suggested additions</string>
   <!-- Template update review dialog: heading above questions the template no longer has. -->
-  <string name="formeditor_template_removed_questions">Questions no longer in template</string>
   <!-- Template update review dialog: checkbox label to remove a question. %1$s: question label. -->
-  <string name="formeditor_template_remove_question">Remove: %1$s</string>
   <!-- Template update review dialog: applies the checked additions and removals. -->
-  <string name="formeditor_template_apply_selected">Apply selected</string>
   <!-- Menu action that duplicates the selected question together with the questions that depend on it. -->
   <string name="formeditor_duplicate_branch">Duplicate branch</string>
   <!-- Summary of a question's validation rules. %1$s = one or more conditions, e.g. “be between 0 and 120”. -->
@@ -773,13 +694,7 @@
   <string name="formeditor_feature_noun_map_features">map features</string>
   <string name="formeditor_feature_noun_table_row">table row</string>
   <string name="formeditor_feature_noun_table_rows">table rows</string>
-  <string name="formeditor_template_subtitle">Library template: questions, display logic, and flows.</string>
-  <string name="formeditor_template_section">Template</string>
-  <string name="formeditor_template_title">Template title</string>
   <!-- %1$s: language name. -->
-  <string name="formeditor_template_title_in_language">Template title (%1$s)</string>
-  <string name="formeditor_template_adds_map_layer">Surveys that add this template get a new map layer of %1$s for its submissions. The first geometry question places each feature.</string>
-  <string name="formeditor_template_adds_data_table">Surveys that add this template get a new data table for its submissions. Add a location, line, or polygon question to collect map features instead.</string>
   <!-- Toggle shown in web mode when web data collection is enabled. -->
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
   <!-- How to make the toggle available. %1$s: label of the "Find the map feature by" setting; %2$s: label of the "Selected on map" option. -->

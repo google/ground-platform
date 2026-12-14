@@ -18,9 +18,7 @@ import kotlin.test.Test
 import kotlin.test.fail
 import org.openforis.collectone.core.forms.serialization.ProtoJsonSerializer
 import org.openforis.collectone.core.forms.serialization.TextProtoSerializer
-import org.openforis.collectone.core.library.LibraryTextProtoSerializer
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.core.mutation.SurveyAclMutations
 import org.openforis.collectone.core.mutation.SurveyMutations
@@ -28,9 +26,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -80,23 +75,6 @@ class ProtoFieldCoverageTest {
     }
 
   @Test
-  fun libraryBundle_survivesLibraryTextProto() =
-    assertRoundTrips(
-      LibraryBundle::class.java,
-      FORM_CODEC_GAPS + LIBRARY_CODEC_GAPS,
-    ) {
-      LibraryTextProtoSerializer.deserializeBundle(LibraryTextProtoSerializer.serializeBundle(it))
-    }
-
-  @Test
-  fun librarySettings_survivesLibraryTextProto() =
-    assertRoundTrips(OrganizationLibrarySettings::class.java, emptySet()) {
-      LibraryTextProtoSerializer.deserializeSettings(
-        LibraryTextProtoSerializer.serializeSettings(it)
-      )
-    }
-
-  @Test
   fun surveyUpsert_setsEveryField() =
     assertRoundTrips(SurveyDef::class.java, SERVER_STAMPED) {
       SurveyMutations.merge(SurveyDef(), it)
@@ -112,12 +90,6 @@ class ProtoFieldCoverageTest {
   fun organizationUpsert_setsEveryField() =
     assertRoundTrips(Organization::class.java, SERVER_STAMPED) {
       OrganizationMutations.merge(Organization(), it)
-    }
-
-  @Test
-  fun libraryUpsert_setsEveryField() =
-    assertRoundTrips(OrganizationLibraryRecord::class.java, SERVER_STAMPED) {
-      LibraryMutations.merge(OrganizationLibraryRecord(), it)
     }
 
   @Test
@@ -146,14 +118,6 @@ class ProtoFieldCoverageTest {
       Organization::class.java,
       NOT_CLEARED_BY_DELETE,
       OrganizationMutations::applyDelete,
-    )
-
-  @Test
-  fun libraryDelete_clearsEveryClearableField() =
-    assertClears(
-      OrganizationLibraryRecord::class.java,
-      NOT_CLEARED_BY_DELETE,
-      LibraryMutations::applyDelete,
     )
 
   @Test
@@ -250,15 +214,6 @@ class ProtoFieldCoverageTest {
      */
     val JSON_RECORD_NODE_KEYS = setOf("RecordNode.id", "RecordNode.sort_order")
 
-    /** Library fields `LibraryTextProtoSerializer` doesn't write (see its KDoc). */
-    val LIBRARY_CODEC_GAPS =
-      setOf(
-        "ConceptDef.audit_info",
-        "FormTemplateDef.audit_info",
-        "FormTemplateDef.default_dataset",
-        "PurposePackDef.audit_info",
-      )
-
     /**
      * Version and commit-time bookkeeping the server stamps on every write. Mutations never carry
      * it (or the server ignores what they carry), so merges ignore it.
@@ -269,8 +224,6 @@ class ProtoFieldCoverageTest {
         "EntityRecord.revision",
         "Organization.commit_timestamp",
         "Organization.version",
-        "OrganizationLibraryRecord.commit_timestamp",
-        "OrganizationLibraryRecord.version",
         "SubmissionRecord.commit_timestamp",
         "SubmissionRecord.revision",
         "SubmissionRecord.server_updated_at",
@@ -296,7 +249,6 @@ class ProtoFieldCoverageTest {
         "EntityRecord.entity_id",
         "EntityRecord.survey_id",
         "Organization.organization_id",
-        "OrganizationLibraryRecord.organization_id",
         "SubmissionRecord.form_id",
         "SubmissionRecord.submission_id",
         "SubmissionRecord.survey_id",
@@ -313,12 +265,9 @@ class ProtoFieldCoverageTest {
       setOf(
         "Organization.members",
         "Organization.quota_limits",
-        "OrganizationLibraryRecord.bundle",
-        "OrganizationLibraryRecord.settings",
         "SubmissionRecord.record",
         "SurveyAcl.entries",
         "SurveyDef.entity_datasets",
-        "SurveyDef.form_concept_links",
         "SurveyDef.form_launch_configs",
         "SurveyDef.forms",
         "SurveyDef.map_config",

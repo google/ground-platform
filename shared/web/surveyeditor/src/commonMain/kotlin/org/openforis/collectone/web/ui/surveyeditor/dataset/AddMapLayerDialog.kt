@@ -25,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -51,12 +50,9 @@ import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_add_dataset_from_template
-import org.openforis.collectone.web.resources.surveyeditor_add_dataset_no_templates
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_empty
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_empty_body
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_feature_count
-import org.openforis.collectone.web.resources.surveyeditor_add_layer_from_template_body
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_import_file
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_import_file_body
 import org.openforis.collectone.web.resources.surveyeditor_add_layer_no_features
@@ -70,67 +66,24 @@ import org.openforis.collectone.web.resources.surveyeditor_import_file
 import org.openforis.collectone.web.ui.common.TextFilePickResult
 import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
-import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
-import org.openforis.collectone.web.ui.surveyeditor.FormCatalogActions
 import org.openforis.collectone.web.ui.surveyeditor.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.IssueList
-import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
-import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
-import org.openforis.collectone.web.ui.surveyeditor.addform.TemplatePickerDialog
-import org.openforis.collectone.web.ui.surveyeditor.addform.templatesFeeding
 import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine
 
 /**
- * Asks how to add a Map layer: start empty, import a GeoJSON or KML file, or generate sample plots.
- * Imports are previewed (with any issues found in the file) before the layer is created.
- *
- * With [offerTemplates], it also offers **From template**: picking a template of the survey's
- * library whose Form captures a geometry adds that Form and opens its new Map layer.
+ * Asks how to add a Map layer: start empty or import a GeoJSON or KML file. Imports are previewed
+ * (with any issues found in the file) before the layer is created.
  */
 @Composable
 fun AddMapLayerDialog(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
-  onDismiss: () -> Unit,
-  pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
-  offerTemplates: Boolean = false,
-) =
-  AddMapLayerDialog(
-    library = uiState.context.library,
-    datasetActions = actions,
-    formCatalogActions = actions,
-    onDismiss = onDismiss,
-    pickTextFile = pickTextFile,
-    offerTemplates = offerTemplates,
-  )
-
-@Composable
-fun AddMapLayerDialog(
-  library: org.openforis.collectone.web.ui.formeditor.FormLibraryContext,
   datasetActions: DatasetActions,
-  formCatalogActions: FormCatalogActions,
   onDismiss: () -> Unit,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
-  offerTemplates: Boolean = false,
 ) {
   var preview by remember { mutableStateOf<MapLayerImportPreview?>(null) }
   var message by remember { mutableStateOf<UiText?>(null) }
-  var choosingTemplate by remember { mutableStateOf(false) }
-
-  if (choosingTemplate) {
-    TemplatePickerDialog(
-      library = library,
-      kind = DatasetKind.MAP_LAYER,
-      onPick = { templateId ->
-        formCatalogActions.addFormFromTemplate(templateId, openDataset = true)
-        onDismiss()
-      },
-      onBack = { choosingTemplate = false },
-    )
-    return
-  }
 
   val current = preview
   if (current != null) {
@@ -146,8 +99,6 @@ fun AddMapLayerDialog(
   }
 
   AddMapLayerOptionsDialog(
-    library = library,
-    offerTemplates = offerTemplates,
     message = message,
     onAddEmpty = {
       datasetActions.addDataset(DatasetKind.MAP_LAYER)
@@ -164,19 +115,15 @@ fun AddMapLayerDialog(
         }
       }
     },
-    onChooseTemplate = { choosingTemplate = true },
     onDismiss = onDismiss,
   )
 }
 
 @Composable
 private fun AddMapLayerOptionsDialog(
-  library: org.openforis.collectone.web.ui.formeditor.FormLibraryContext,
-  offerTemplates: Boolean,
   message: UiText?,
   onAddEmpty: () -> Unit,
   onImportFile: () -> Unit,
-  onChooseTemplate: () -> Unit,
   onDismiss: () -> Unit,
 ) {
   AlertDialog(
@@ -199,14 +146,6 @@ private fun AddMapLayerOptionsDialog(
           body = stringResource(Res.string.surveyeditor_add_layer_import_file_body),
           onClick = onImportFile,
         )
-        if (offerTemplates) {
-          FromTemplateOption(
-            library = library,
-            kind = DatasetKind.MAP_LAYER,
-            body = stringResource(Res.string.surveyeditor_add_layer_from_template_body),
-            onClick = onChooseTemplate,
-          )
-        }
         message?.let { InfoLine(it.resolve()) }
       }
     },
@@ -279,28 +218,6 @@ private fun ImportPreviewDialog(
     dismissButton = {
       TextButton(onClick = onBack) { Text(stringResource(Res.string.surveyeditor_back)) }
     },
-  )
-}
-
-/**
- * **From template** in the Add map layer / data table dialogs: adds the Form of a template whose
- * submissions feed a [kind] dataset, with that new dataset. Disabled when [library] has none.
- */
-@Composable
-internal fun FromTemplateOption(
-  library: FormLibraryContext,
-  kind: DatasetKind,
-  body: String,
-  onClick: () -> Unit,
-) {
-  val available = library.templatesFeeding(kind).isNotEmpty()
-  AddOption(
-    icon = Icons.Outlined.Description,
-    title = stringResource(Res.string.surveyeditor_add_dataset_from_template),
-    body =
-      if (available) body else stringResource(Res.string.surveyeditor_add_dataset_no_templates),
-    enabled = available,
-    onClick = onClick,
   )
 }
 

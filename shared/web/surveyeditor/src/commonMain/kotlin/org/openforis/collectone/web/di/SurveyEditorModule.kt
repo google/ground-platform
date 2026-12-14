@@ -49,9 +49,6 @@ val surveyEditorModule: Module
         organizationRepository = get(),
         authRepository = get(),
         draftEditing = get(),
-        libraryRepository = get(),
-        manageLibraryUseCase = get(),
-        resolveLibraryUseCase = get(),
         surveyLifecycle = get(),
         entityTableRepository = getOrNull(),
         settingsRepository = get(),
@@ -62,7 +59,6 @@ val surveyEditorModule: Module
         draftEditing = get(),
         organizationRepository = get(),
         authRepository = get(),
-        libraryRepository = get(),
         settingsRepository = get(),
       )
     }
@@ -85,9 +81,6 @@ val surveyEditorModule: Module
     viewModel {
       SurveyFormsViewModel(
         draftEditing = get(),
-        organizationRepository = get(),
-        authRepository = get(),
-        libraryRepository = get(),
         settingsRepository = get(),
       )
     }

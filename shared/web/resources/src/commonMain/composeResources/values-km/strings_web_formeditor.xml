@@ -41,7 +41,6 @@
   <!-- Shown in place of a question label the designer hasn't entered yet. -->
   <string name="formeditor_no_label">(គ្មានស្លាក)</string>
   <!-- Icon description: the question is linked to a standard (dictionary) field. -->
-  <string name="formeditor_linked_to_standard_field">បានភ្ជាប់ទៅវាលស្តង់ដារ</string>
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">មានបញ្ហា</string>
   <!-- Preview map button that zooms in to the selected feature. -->
@@ -62,13 +61,8 @@
   <string name="formeditor_preview_title">មើលជាមុន • %1$s</string>
 
   <!-- Errors when adding a question's label to the organization's dictionary. -->
-  <string name="formeditor_error_question_not_found">រកមិនឃើញសំណួរ។</string>
-  <string name="formeditor_error_dictionary_managers_only">មានតែអ្នកគ្រប់គ្រងនៃស្ថាប័នរបស់ការស្ទង់មតិនេះប៉ុណ្ណោះ ដែលអាចបន្ថែមទៅវចនានុក្រមរបស់វាបាន។</string>
-  <string name="formeditor_error_enter_label">សូមបញ្ចូលស្លាកជាមុនសិន។</string>
-  <string name="formeditor_error_notes_cant_be_linked">មិនអាចភ្ជាប់កំណត់ចំណាំបានទេ។</string>
 
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
-  <string name="formeditor_delete_warning_linked_standard_field">វាលនេះត្រូវបានភ្ជាប់ទៅវាលស្តង់ដារ "%1$s" ដូច្នេះចម្លើយរបស់វាត្រូវបានរាប់បញ្ចូលក្នុងរបាយការណ៍ផលប៉ះពាល់។</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">បន្ថែមសំណួរ</string>
@@ -95,7 +89,6 @@
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">ទាញយក XForms XML</string>
   <!-- Menu item that opens the save-as-template dialog. -->
-  <string name="formeditor_save_as_template_menu">រក្សាទុកជាគំរូ…</string>
   <!-- Screen reader description of the language selector. %1$s: active language name. -->
   <string name="formeditor_form_language_description">ភាសាសំណុំបែបបទ៖ %1$s</string>
   <!-- Add-question menu item that adds a new section (group of questions). -->
@@ -388,10 +381,7 @@
   <!-- Accessibility description of the marker beside a text-only choice. -->
   <string name="formeditor_text_choice">ជម្រើសអត្ថបទ</string>
   <!-- Chip text for a choice linked to a standard code that isn't in the code list. %1$s: code. -->
-  <string name="formeditor_code_value">កូដ៖ %1$s</string>
-  <string name="formeditor_link_to_standard_choice">ភ្ជាប់ទៅជម្រើសស្តង់ដារ…</string>
   <!-- Menu option: the choice isn't linked to a standard choice. -->
-  <string name="formeditor_not_linked">មិនបានភ្ជាប់</string>
   <!-- Icon description. %1$s: color name or hex code. -->
   <string name="formeditor_choice_color_named">ពណ៌ជម្រើស៖ %1$s</string>
   <!-- Icon description for a choice with no color. -->
@@ -586,114 +576,50 @@
   <!-- Web preview button that zooms the map back out. -->
 
   <!-- Save as template. -->
-  <string name="formeditor_save_template_needs_organization">សូមផ្លាស់ទីការស្ទង់មតិនេះទៅក្នុងស្ថាប័នមួយ ដើម្បីរក្សាទុកសំណុំបែបបទរបស់វាជាគំរូ។</string>
   <!-- %1$s: organization name. -->
-  <string name="formeditor_save_template_managers_only">មានតែអ្នកគ្រប់គ្រងនៃ %1$s ប៉ុណ្ណោះដែលអាចរក្សាទុកគំរូបាន។</string>
-  <string name="formeditor_save_template_managers_only_this_organization">មានតែអ្នកគ្រប់គ្រងនៃស្ថាប័ននេះប៉ុណ្ណោះដែលអាចរក្សាទុកគំរូបាន។</string>
-  <string name="formeditor_template_saved_title">បានរក្សាទុកគំរូ</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_global">"%1$s" ស្ថិតនៅក្នុងបណ្ណាល័យសកល។ វាមាននៅក្នុង "ពីគំរូ…" នៅពេលបន្ថែមសំណុំបែបបទ ហើយត្រូវបានរាយក្នុងផ្ទាំង គំរូ របស់ស្ថាប័ន។</string>
   <!-- %1$s: template name. %2$s: organization name. -->
-  <string name="formeditor_template_saved_organization">"%1$s" ស្ថិតនៅក្នុងគំរូរបស់ %2$s។ វាមាននៅក្នុង "ពីគំរូ…" នៅពេលបន្ថែមសំណុំបែបបទ ហើយត្រូវបានរាយក្នុងផ្ទាំង គំរូ របស់ស្ថាប័ន។</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_your_organization">"%1$s" ស្ថិតនៅក្នុងគំរូរបស់ស្ថាប័នអ្នក។ វាមាននៅក្នុង "ពីគំរូ…" នៅពេលបន្ថែមសំណុំបែបបទ ហើយត្រូវបានរាយក្នុងផ្ទាំង គំរូ របស់ស្ថាប័ន។</string>
   <!-- Button that closes a confirmation dialog. -->
-  <string name="formeditor_done">រួចរាល់</string>
-  <string name="formeditor_save_as_template_title">រក្សាទុកជាគំរូ</string>
-  <string name="formeditor_save_as_template_intro">រក្សាទុកច្បាប់ចម្លងនៃសំណុំបែបបទនេះ ដើម្បីអាចបន្ថែមវាទៅការស្ទង់មតិផ្សេងទៀត។ តំណភ្ជាប់វាលស្តង់ដារ និងកូដជម្រើសរបស់វាត្រូវបានរក្សាទុក ប៉ុន្តែកន្លែងដែលវារក្សាទុកទិន្នន័យមិនត្រូវបានរក្សាទុកទេ។</string>
-  <string name="formeditor_template_name">ឈ្មោះគំរូ</string>
-  <string name="formeditor_template_description_optional">ការពិពណ៌នា (ស្រេចចិត្ត)</string>
   <!-- Template destination option. %1$s: organization name. -->
-  <string name="formeditor_template_destination_organization">គំរូរបស់ %1$s</string>
   <!-- Template destination option when the organization name is unknown. -->
-  <string name="formeditor_template_destination_your_organization">គំរូរបស់ស្ថាប័នអ្នក</string>
-  <string name="formeditor_template_destination_global">បណ្ណាល័យសកល (ស្ថាប័នទាំងអស់)</string>
   <!-- Template summary. %1$d: number of questions. -->
-  <plurals name="formeditor_template_question_summary">
-    <item quantity="other">%1$d សំណួរ។</item>
-  </plurals>
   <!-- Template summary. %1$d: number of questions. %2$d: number of them linked to standard fields. -->
-  <plurals name="formeditor_template_question_summary_linked">
-    <item quantity="other">%1$d សំណួរ ក្នុងនោះ %2$d បានភ្ជាប់ទៅវាលស្តង់ដារ។</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. %2$s: organization name. -->
-  <plurals name="formeditor_template_dropped_links">
-    <item quantity="other">គំរូសកលអាចប្រើបានតែវាលស្តង់ដារសកលប៉ុណ្ណោះ ដូច្នេះតំណភ្ជាប់ %1$d ទៅវាលរបស់ %2$s នឹងត្រូវលុបចេញពីគំរូ។</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. -->
-  <plurals name="formeditor_template_dropped_links_your_organization">
-    <item quantity="other">គំរូសកលអាចប្រើបានតែវាលស្តង់ដារសកលប៉ុណ្ណោះ ដូច្នេះតំណភ្ជាប់ %1$d ទៅវាលរបស់ស្ថាប័នអ្នក នឹងត្រូវលុបចេញពីគំរូ។</item>
-  </plurals>
-  <string name="formeditor_save_template">រក្សាទុកគំរូ</string>
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">អត្ថបទកំណត់ចំណាំ</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
   <string name="formeditor_note_text_in_language">អត្ថបទកំណត់ចំណាំ (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
-  <string name="formeditor_standard_fields">វាលស្តង់ដារ</string>
   <!-- %1$s: question label. %2$s: organization name. -->
-  <string name="formeditor_add_label_to_dictionary">បន្ថែម "%1$s" ទៅវចនានុក្រមរបស់ %2$s</string>
   <!-- %1$s: question label. Used when the organization name is unknown. -->
-  <string name="formeditor_add_label_to_organization_dictionary">បន្ថែម "%1$s" ទៅវចនានុក្រមរបស់ស្ថាប័ន</string>
   <!-- Suggestion detail for a standard field of an incompatible type. %1$s: data type (e.g. "Number"). -->
-  <string name="formeditor_concept_type_answers">ចម្លើយប្រភេទ %1$s</string>
-  <string name="formeditor_unlink_standard_field">ផ្តាច់វាលស្តង់ដារ</string>
   <!-- %1$s: the standard field's label. -->
-  <string name="formeditor_use_standard_label">ប្រើស្លាកស្តង់ដារ "%1$s"</string>
   <!-- %1$s: standard field ID. -->
-  <string name="formeditor_concept_not_in_dictionary">%1$s មិនមាននៅក្នុងវចនានុក្រមរបស់ការស្ទង់មតិនេះទេ។</string>
   <!-- %1$s: unit of measure. -->
-  <string name="formeditor_concept_unit">ឯកតា៖ %1$s</string>
   <!-- %1$s: comma-separated list of references. -->
-  <string name="formeditor_concept_reference">ឯកសារយោង៖ %1$s</string>
   <!-- %1$s: standard field ID. %2$s: version. -->
-  <string name="formeditor_concept_id_version">%1$s · កំណែ %2$s</string>
   <!-- Button that opens the standard field search dialog. -->
-  <string name="formeditor_link_to_standard_field_button">ភ្ជាប់ទៅវាលស្តង់ដារ…</string>
-  <string name="formeditor_link_to_standard_field_title">ភ្ជាប់ទៅវាលស្តង់ដារ</string>
-  <string name="formeditor_search_the_dictionary">ស្វែងរកក្នុងវចនានុក្រម</string>
-  <string name="formeditor_no_dictionary_yet">ការស្ទង់មតិនេះមិនទាន់មានវចនានុក្រមនៅឡើយទេ។</string>
-  <string name="formeditor_no_standard_fields_available">មិនទាន់មានវាលស្តង់ដារណាមួយនៅក្នុងវចនានុក្រមនេះនៅឡើយទេ។</string>
   <!-- %1$s: search text. -->
-  <string name="formeditor_no_standard_fields_match">គ្មានវាលស្តង់ដារណាផ្គូផ្គងនឹង "%1$s" ទេ។</string>
   <!-- A choice not mapped to any standard code-list value. -->
   <string name="formeditor_delete_question">លុបសំណួរ</string>
   <string name="formeditor_delete_question_title">លុបសំណួរ?</string>
   <string name="formeditor_delete_question_message">សំណួរនេះនឹងត្រូវបានដាក់ស្លាកថាបានលុប។ អ្នកប្រើប្រាស់នឹងលែងឃើញវាទៀតហើយនៅពេលដែលឧបករណ៍របស់ពួកគេធ្វើសមកាលកម្ម ហើយទិន្នន័យណាមួយដែលបានប្រមូលរួចហើយនឹងត្រូវបានរក្សាទុក។</string>
-  <string name="formeditor_delete_linked_question_title">លុបសំណួរដែលបានភ្ជាប់?</string>
   <!-- %1$s: sentence saying what the question's answers feed. -->
-  <string name="formeditor_delete_linked_question_message">%1$s ការលុបវានឹងដកចម្លើយទាំងនេះចេញពីរបាយការណ៍។</string>
   <!-- %1$d: number of imported fields matching standard definitions. -->
-  <plurals name="formeditor_import_matches_title">
-    <item quantity="other">យើងបានរកឃើញ %1$d វាលដែលផ្គូផ្គងនឹងនិយមន័យស្តង់ដារ</item>
-  </plurals>
   <!-- Icon description: closes a card. -->
-  <string name="formeditor_dismiss">បោះបង់ការជូនដំណឹង</string>
-  <string name="formeditor_linked_fields_explainer">វាលដែលបានភ្ជាប់អាចប្រៀបធៀប និងបូកបញ្ចូលគ្នានៅទូទាំងការស្ទង់មតិ។</string>
-  <string name="formeditor_link_all">ភ្ជាប់ទាំងអស់</string>
   <!-- %1$d: number of selected matches. -->
-  <string name="formeditor_link_selected">ភ្ជាប់ %1$d ដែលបានជ្រើសរើស</string>
-  <string name="formeditor_not_now">មិនមែនឥឡូវនេះ</string>
-  <string name="formeditor_saving_to_global_library">កំពុងរក្សាទុកទៅបណ្ណាល័យសកល (ស្ថាប័នទាំងអស់)</string>
   <!-- Banner title when the template a form was built from has changed. %1$s: template title. -->
-  <string name="formeditor_template_update_available">មានបច្ចុប្បន្នភាពគំរូ៖ %1$s</string>
   <!-- Banner body. %1$d: number of suggested additions; %2$d: number of suggested removals. -->
-  <string name="formeditor_template_update_summary">ពិនិត្យការបន្ថែមដែលបានណែនាំ %1$d និងការដកចេញ %2$d មុនពេលអនុវត្តលើទម្រង់នេះ។</string>
   <!-- Button that opens the template update review dialog. -->
-  <string name="formeditor_template_review_changes">ពិនិត្យការផ្លាស់ប្ដូរ</string>
   <!-- Template update review dialog title. %1$s: template title. -->
-  <string name="formeditor_template_review_title">ពិនិត្យបច្ចុប្បន្នភាពគំរូ៖ %1$s</string>
   <!-- Template update review dialog explanation. -->
-  <string name="formeditor_template_review_description">ជ្រើសរើសបច្ចុប្បន្នភាពបទប្បញ្ញត្តិ ឬគំរូដែលត្រូវអនុវត្តលើទម្រង់របស់អ្នក។ ធាតុដែលមិនបានធីកនឹងនៅដដែល។</string>
   <!-- Template update review dialog: heading above questions the template added. -->
-  <string name="formeditor_template_suggested_additions">ការបន្ថែមដែលបានណែនាំ</string>
   <!-- Template update review dialog: heading above questions the template no longer has. -->
-  <string name="formeditor_template_removed_questions">សំណួរដែលលែងមាននៅក្នុងគំរូ</string>
   <!-- Template update review dialog: checkbox label to remove a question. %1$s: question label. -->
-  <string name="formeditor_template_remove_question">ដកចេញ៖ %1$s</string>
   <!-- Template update review dialog: applies the checked additions and removals. -->
-  <string name="formeditor_template_apply_selected">អនុវត្តធាតុដែលបានជ្រើស</string>
   <!-- Menu action that duplicates the selected question together with the questions that depend on it. -->
   <string name="formeditor_duplicate_branch">ចម្លងសាខា</string>
   <!-- Summary of a question's validation rules. %1$s = one or more conditions, e.g. “be between 0 and 120”. -->
@@ -747,13 +673,7 @@
   <string name="formeditor_feature_noun_map_features">ធាតុផែនទី</string>
   <string name="formeditor_feature_noun_table_row">ជួរដេកតារាង</string>
   <string name="formeditor_feature_noun_table_rows">ជួរដេកតារាង</string>
-  <string name="formeditor_template_subtitle">គំរូបណ្ណាល័យ៖ សំណួរ តក្កវិជ្ជាបង្ហាញ និងលំហូរ។</string>
-  <string name="formeditor_template_section">គំរូ</string>
-  <string name="formeditor_template_title">ចំណងជើងគំរូ</string>
   <!-- %1$s: language name. -->
-  <string name="formeditor_template_title_in_language">ចំណងជើងគំរូ (%1$s)</string>
-  <string name="formeditor_template_adds_map_layer">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានស្រទាប់ផែនទីថ្មីនៃ %1$s សម្រាប់ការដាក់ស្នើរបស់វា។ សំណួរធរណីមាត្រដំបូងកំណត់ទីតាំងធាតុនីមួយៗ។</string>
-  <string name="formeditor_template_adds_data_table">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានតារាងទិន្នន័យថ្មីសម្រាប់ការដាក់ស្នើរបស់វា។ បន្ថែមសំណួរទីតាំង បន្ទាត់ ឬពហុកោណ ដើម្បីប្រមូលធាតុផែនទីជំនួសវិញ។</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>

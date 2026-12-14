@@ -26,10 +26,6 @@ import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.ReviewStatus
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyState
@@ -146,46 +142,6 @@ class RecordFoldsTest {
     val folded = RecordFolds.submission(submissionBase, "sub", listOf(noOp, inFlight))
 
     assertEquals(setOf(noOp.mutationId), folded.noOpMutationIds)
-  }
-
-  // Libraries
-
-  private fun libraryEdit(
-    delete: OrganizationLibraryRecord? = null,
-    upsert: OrganizationLibraryRecord? = null,
-  ) =
-    pending(
-      MutationTarget.Library("org"),
-      MutationPayload.Library(LibraryMutation(delete = delete, upsert = upsert)),
-    )
-
-  @Test
-  fun library_addedConcept_isInTheFoldAndARepeatIsANoOp() {
-    val add =
-      libraryEdit(
-        upsert =
-          OrganizationLibraryRecord(
-            bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c1")))
-          )
-      )
-    val repeat =
-      libraryEdit(
-        upsert =
-          OrganizationLibraryRecord(
-            bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c1")))
-          )
-      )
-
-    val folded =
-      RecordFolds.library(
-        OrganizationLibraryRecord(organization_id = "org", version = 3L),
-        "org",
-        listOf(add, repeat),
-      )
-
-    assertEquals(listOf("c1"), folded.value?.bundle?.concepts?.map { it.id })
-    assertEquals(3L, folded.value?.version)
-    assertEquals(setOf(repeat.mutationId), folded.noOpMutationIds)
   }
 
   // Surveys

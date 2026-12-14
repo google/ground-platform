@@ -21,7 +21,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.FormImport
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
@@ -474,7 +473,6 @@ class ConditionalSectionsTest {
                   q.choices.map { c ->
                     c.copy(labelTranslations = mapOf("es" to if (c.value == "yes") "Sí" else "No"))
                   },
-                conceptLink = ConceptLink("forestry.tree_kind", 1),
               )
             } else {
               q
@@ -489,11 +487,5 @@ class ConditionalSectionsTest {
     assertEquals("Tipo de árbol", q2.labelIn("es", "en"))
     assertEquals("Elige el tipo", q2.hintIn("es", "en"))
     assertEquals("Sí", q2.choices.first().labelIn("es", "en"))
-
-    val links = assertNotNull(FormConceptLinkSync.toFormConceptLinks(translated))
-    assertTrue("/data/trees/tree_kind" in links.field_concepts)
-    val unlinked =
-      translated.copy(questions = translated.questions.map { it.copy(conceptLink = null) })
-    assertEquals(translated, FormConceptLinkSync.applyLinks(unlinked, links))
   }
 }

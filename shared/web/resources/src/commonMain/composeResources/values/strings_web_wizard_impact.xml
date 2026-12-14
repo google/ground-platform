@@ -27,31 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Error</string>
-  <string name="wizard_validation_purpose_required">Select a purpose (or choose "Other" and describe your goal) to continue.</string>
-  <string name="wizard_validation_other_purpose_required">Please describe the purpose of this survey to continue.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">Organization</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">Describe the purpose of this survey *</string>
-  <string name="wizard_purpose_other_placeholder">e.g., Community watershed restoration monitoring</string>
-  <string name="wizard_purpose_other_supporting">Helps align forms, library concepts, and impact reporting with your goal.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">Selected</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">Other</string>
-  <string name="wizard_purpose_other_description">A custom research, monitoring, or community goal not covered by the standard packs.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">Custom</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="one">%1$d form</item>
-    <item quantity="other">%1$d forms</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="one">%1$d standard field</item>
-    <item quantity="other">%1$d standard fields</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">Cancel survey creation</string>
@@ -75,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Overview</string>
-  <string name="wizard_step_purpose">Purpose</string>
   <string name="wizard_step_survey_area">Survey area</string>
   <string name="wizard_step_map_features">Map features</string>
   <string name="wizard_step_forms">Forms</string>
@@ -110,25 +92,11 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">Choose what outcomes or reporting standards this survey supports to pre-configure its map layer and starting form.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">What will this data be used for? *</string>
-  <string name="wizard_purpose_question_supporting">Select the primary purpose so Collect One can tailor your survey's map layer defaults, starting form, standard library concepts, data governance guardrails (such as EUDR or CARE sovereignty), and one-click export profiles. Choose "Other" if your goal isn't listed.</string>
-  <string name="wizard_starter_template_title">Starting template</string>
-  <string name="wizard_starter_template_supporting">Choose how this survey meets its purpose. The template sets up the starting forms, checks, and export profiles, and preselects the programs it reports to.</string>
   <!-- %1$s lists programs, for example "EU Deforestation Regulation (EUDR)". -->
-  <string name="wizard_starter_template_programs">Reports to: %1$s</string>
-  <string name="wizard_purpose_programs_title">Reporting programs &amp; frameworks</string>
-  <string name="wizard_purpose_programs_supporting">Programs this survey's data contributes to. Choosing a template preselects them; they're used for tracking and impact reporting and don't change the survey's forms.</string>
   <!-- Dialog shown when choosing another starting template after editing the forms it created. -->
-  <string name="wizard_starter_template_replace_title">Replace your forms?</string>
   <!-- %1$s is the newly chosen template, for example "UK Forest Risk Commodities". -->
-  <string name="wizard_starter_template_replace_body">You've edited the forms created from this survey's template. Switching to %1$s can replace them with its starting forms, or keep your forms as they are.</string>
-  <string name="wizard_starter_template_replace_forms">Replace forms</string>
-  <string name="wizard_starter_template_keep_forms">Keep my forms</string>
-  <string name="wizard_starter_template_cancel">Cancel</string>
   <!-- Shown with a spinner while the list of purposes is loading. -->
-  <string name="wizard_purpose_loading">Loading purposes…</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Define the geographic boundary to frame the survey map and pre-stage offline basemap imagery for field collectors.</string>
@@ -146,9 +114,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s Preselected for the purpose and collection mode you chose.</string>
   <string name="wizard_change">Change</string>
-  <string name="wizard_eudr_guardrail_title">EUDR Article 9 geolocation guardrail</string>
-  <string name="wizard_eudr_guardrail_body">EU Deforestation Regulation (EUDR) requires polygon boundaries for all production plots larger than 4 hectares. Polygon geometry is selected by default.</string>
-  <string name="wizard_eudr_plots_under_four_ha">All production plots in this survey are ≤ 4 ha (allow single-point locations)</string>
   <string name="wizard_primary_layer_settings">Primary map layer settings</string>
   <string name="wizard_map_layer_name">Map layer name</string>
   <string name="wizard_geometry_type">Geometry type</string>

@@ -44,7 +44,6 @@ class SurveyDirectoryRepositoryImplTest {
         CollectOneGrpcClient(
           surveyService = surveyService,
           organizationService = seed,
-          libraryService = seed,
           dataService = seed,
         ),
     )

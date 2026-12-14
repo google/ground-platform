@@ -35,10 +35,8 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
@@ -57,9 +55,6 @@ class InMemoryLocalStore : LocalStore {
 
   override fun observeOrganizations(): Flow<List<Organization>> =
     state.map { it.organizations }.distinctUntilChanged { a, b -> a === b }
-
-  override fun observeLibraries(): Flow<Map<String, OrganizationLibrary>> =
-    state.map { it.libraries }.distinctUntilChanged { a, b -> a === b }
 
   override fun observeForms(surveyId: String): Flow<List<FormPreviewItem>> =
     observeSurvey(surveyId) { it.forms }
@@ -153,12 +148,10 @@ class InMemoryLocalStore : LocalStore {
     val surveys: List<SurveyPreviewItem> = emptyList(),
     val surveyData: Map<String, SurveyData> = emptyMap(),
     val organizations: List<Organization> = emptyList(),
-    val libraries: Map<String, OrganizationLibrary> = emptyMap(),
     val mutations: List<MutationLogItem> = emptyList(),
     val preferences: StoredPreferences = StoredPreferences(),
     val outbox: List<PendingMutation> = emptyList(),
     val organizationBases: Map<String, OrganizationProto> = emptyMap(),
-    val libraryBases: Map<String, OrganizationLibraryRecord> = emptyMap(),
     val syncState: SyncState = SyncState(),
   )
 
@@ -238,23 +231,11 @@ class InMemoryLocalStore : LocalStore {
       working =
         working.copy(
           organizations = working.organizations.filterNot { it.id == organizationId },
-          libraries = working.libraries - organizationId,
           surveys =
             working.surveys.map {
               if (it.organizationId == organizationId) it.copy(organizationId = null) else it
             },
         )
-    }
-
-    override fun libraries(): Map<String, OrganizationLibrary> = working.libraries
-
-    override fun putLibrary(library: OrganizationLibrary) {
-      working = working.copy(libraries = working.libraries + (library.organizationId to library))
-    }
-
-    override fun deleteLibrary(organizationId: String) {
-      if (organizationId !in working.libraries) return
-      working = working.copy(libraries = working.libraries - organizationId)
     }
 
     override fun surveyConfig(surveyId: String): SurveyConfig? = data(surveyId).config
@@ -426,21 +407,6 @@ class InMemoryLocalStore : LocalStore {
               working.organizationBases - organizationId
             } else {
               working.organizationBases + (organizationId to record)
-            }
-        )
-    }
-
-    override fun libraryBase(organizationId: String): OrganizationLibraryRecord? =
-      working.libraryBases[organizationId]
-
-    override fun putLibraryBase(organizationId: String, record: OrganizationLibraryRecord?) {
-      working =
-        working.copy(
-          libraryBases =
-            if (record == null) {
-              working.libraryBases - organizationId
-            } else {
-              working.libraryBases + (organizationId to record)
             }
         )
     }

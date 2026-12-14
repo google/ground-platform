@@ -29,7 +29,6 @@ import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyOverview
@@ -38,7 +37,6 @@ import org.openforis.collectone.proto.survey.SurveyState
 /** Everything [GrpcSyncDataSource.pullInitialSync] fetched, before it's written. */
 internal class InitialSyncSnapshot(
   val organizations: FullList<Organization>,
-  val libraries: FullList<OrganizationLibraryRecord>,
   val overviews: FullList<SurveyOverview>,
   val fullSurveys: List<SurveyRevisions>,
   val entities: Map<String, FullList<EntityRecord>>,
@@ -79,10 +77,6 @@ internal fun LocalStoreTransaction.applyInitialSyncSnapshot(
   snapshot.organizations.records.forEach {
     putOrganizationBase(it.organization_id, it)
     upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
-  }
-  snapshot.libraries.records.forEach {
-    putLibraryBase(it.organization_id, it)
-    putLibrary(ProtoOrganizationMapper.libraryFromProto(it))
   }
   entityDeltas.forEach { putEntityBase(it.survey_id, it.entity_id, it) }
   submissionDeltas.forEach { putSubmissionBase(it.survey_id, it.submission_id, it) }

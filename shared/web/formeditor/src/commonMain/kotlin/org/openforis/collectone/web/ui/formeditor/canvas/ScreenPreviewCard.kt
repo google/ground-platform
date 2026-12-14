@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DragIndicator
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -58,7 +57,6 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_always_shown
 import org.openforis.collectone.web.resources.formeditor_drag_to_reorder
 import org.openforis.collectone.web.resources.formeditor_has_issues
-import org.openforis.collectone.web.resources.formeditor_linked_to_standard_field
 import org.openforis.collectone.web.resources.formeditor_question_number_badge
 import org.openforis.collectone.web.resources.formeditor_question_type_required
 import org.openforis.collectone.web.ui.common.GrabPointerIcon
@@ -79,7 +77,6 @@ internal fun ScreenPreviewCard(
   hasIssues: Boolean,
   isDragged: Boolean,
   onClick: () -> Unit,
-  isLinked: Boolean = false,
   showDragHandle: Boolean = true,
   activeLanguage: String = "en",
   defaultLanguage: String = "en",
@@ -126,7 +123,6 @@ internal fun ScreenPreviewCard(
         form = form,
         isSelected = isSelected,
         isDragged = isDragged,
-        isLinked = isLinked,
         hasIssues = hasIssues,
         showDragHandle = showDragHandle,
       )
@@ -214,7 +210,6 @@ private fun ScreenPreviewCardHeader(
   form: EditorForm,
   isSelected: Boolean,
   isDragged: Boolean,
-  isLinked: Boolean,
   hasIssues: Boolean,
   showDragHandle: Boolean,
 ) {
@@ -262,14 +257,6 @@ private fun ScreenPreviewCardHeader(
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )
-    if (isLinked) {
-      Icon(
-        Icons.Outlined.Link,
-        contentDescription = stringResource(Res.string.formeditor_linked_to_standard_field),
-        tint = if (isSelected) colors.onSecondaryContainer else colors.primary,
-        modifier = Modifier.size(14.dp),
-      )
-    }
     if (hasIssues) {
       Icon(
         Icons.Outlined.Warning,

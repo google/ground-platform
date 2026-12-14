@@ -26,8 +26,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ListLibrariesRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.Organization
@@ -92,17 +90,6 @@ class SeedUserDataServiceContractTest {
           organization("org-b", "Org B", epochSecond = 200L),
           organization("org-a", "Org A", epochSecond = 100L),
           organization("org-deleted", "Deleted Org", epochSecond = 150L, isDeleted = true),
-        ),
-      libraries =
-        listOf(
-          OrganizationLibraryRecord(
-            organization_id = "org-b",
-            commit_timestamp = ofEpochSecond(200L, 0L),
-          ),
-          OrganizationLibraryRecord(
-            organization_id = "org-a",
-            commit_timestamp = ofEpochSecond(100L, 0L),
-          ),
         ),
       surveys =
         listOf(
@@ -331,9 +318,6 @@ class SeedUserDataServiceContractTest {
     assertEquals(emptyList(), emptySurveys.overviews)
     assertEquals("", emptySurveys.next_page_token)
     assertTrue(emptySurveys.next_sync_token.isNotEmpty())
-
-    val orgBLibs = service.ListLibraries(ListLibrariesRequest(organization_id = "org-b"))
-    assertEquals(listOf("org-b"), orgBLibs.libraries.map { it.organization_id })
 
     val logs = service.ListMutationLogs(ListMutationLogsRequest(survey_id = "unknown"))
     assertEquals(emptyList(), logs.mutation_logs)

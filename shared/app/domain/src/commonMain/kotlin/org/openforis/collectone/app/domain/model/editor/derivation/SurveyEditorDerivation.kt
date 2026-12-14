@@ -33,7 +33,6 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
-import org.openforis.collectone.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.app.domain.model.editor.PropertyType
@@ -42,7 +41,6 @@ import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.app.domain.model.editor.dataset
 import org.openforis.collectone.app.domain.model.editor.form
 import org.openforis.collectone.app.domain.model.editor.structure.uniqueName
@@ -50,7 +48,6 @@ import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.formatHexColorCss
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.proto.survey.FormConceptLinks
 
 /**
  * Builds the Survey editor's draft of a survey from the survey's runtime data (its Forms, Map
@@ -103,10 +100,6 @@ object SurveyEditorDerivation {
     formDefinition: (FormPreviewItem) -> FormDefinition?,
     mapLayers: List<MapLayerItem>,
     entities: List<GeospatialEntityItem>,
-    conceptLinks: List<FormConceptLinks> = emptyList(),
-    purposeIds: List<String> = emptyList(),
-    programIds: List<String> = emptyList(),
-    templateOrigins: List<org.openforis.collectone.proto.survey.FormTemplateOrigin> = emptyList(),
     collaborators: List<Collaborator> = emptyList(),
     ownerProfile: CachedProfile? = null,
   ): SurveyEditorDraft {
@@ -122,18 +115,12 @@ object SurveyEditorDerivation {
         } ?: placeholder(form)
       val key = form.id
       // The Form list is the source of truth for the title and custom button label; the XML may
-      // carry an older title. The survey-level concept links are authoritative over
-      // `collectone:concept`
-      // attributes.
+      // carry an older title.
       var editor =
-        FormConceptLinkSync.applyLinks(
-          imported.form.copy(
-            title = form.title.ifBlank { imported.form.title },
-            ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
-          ),
-          conceptLinks.firstOrNull { it.form_id == form.id },
+        imported.form.copy(
+          title = form.title.ifBlank { imported.form.title },
+          ctaLabel = form.ctaLabel.takeIf { it != form.title }.orEmpty(),
         )
-      editor = editor.copy(templateOrigin = TemplateOrigin.fromProto(templateOrigins, form.id))
       val targetId = form.targetDatasetId.ifBlank { null }
       val target = datasets.indexOfFirst { it.id == targetId }.takeIf { it >= 0 }
       if (targetId != null && form.requiresEntity) {
@@ -169,9 +156,7 @@ object SurveyEditorDerivation {
               surveyArea =
                 survey?.surveyArea
                   ?: if (survey?.isDraft == true || survey?.location == "No survey area yet") null
-                  else defaultSurveyArea(survey, anchor),
-              purposeIds = purposeIds,
-              programIds = programIds,
+                  else defaultSurveyArea(survey, anchor)
             ),
           forms = editorForms,
           datasets = datasets.toList(),

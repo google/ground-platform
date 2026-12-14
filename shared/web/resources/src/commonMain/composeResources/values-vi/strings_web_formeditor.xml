@@ -41,7 +41,6 @@
   <!-- Shown in place of a question label the designer hasn't entered yet. -->
   <string name="formeditor_no_label">(không có nhãn)</string>
   <!-- Icon description: the question is linked to a standard (dictionary) field. -->
-  <string name="formeditor_linked_to_standard_field">Đã liên kết với trường chuẩn</string>
   <!-- Icon description: the question has validation issues. -->
   <string name="formeditor_has_issues">Có vấn đề</string>
   <!-- Preview map button that zooms in to the selected feature. -->
@@ -62,13 +61,8 @@
   <string name="formeditor_preview_title">Xem trước • %1$s</string>
 
   <!-- Errors when adding a question's label to the organization's dictionary. -->
-  <string name="formeditor_error_question_not_found">Không tìm thấy câu hỏi.</string>
-  <string name="formeditor_error_dictionary_managers_only">Chỉ Người quản lý của tổ chức sở hữu khảo sát này mới có thể thêm vào từ điển của tổ chức.</string>
-  <string name="formeditor_error_enter_label">Hãy nhập nhãn trước.</string>
-  <string name="formeditor_error_notes_cant_be_linked">Không thể liên kết ghi chú.</string>
 
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
-  <string name="formeditor_delete_warning_linked_standard_field">Trường này được liên kết với trường chuẩn "%1$s", nên các câu trả lời của nó được tính vào báo cáo tác động.</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Thêm câu hỏi</string>
@@ -95,7 +89,6 @@
   <!-- Menu item that downloads the form as an XForms XML file. -->
   <string name="formeditor_download_xforms_xml">Tải xuống XForms XML</string>
   <!-- Menu item that opens the save-as-template dialog. -->
-  <string name="formeditor_save_as_template_menu">Lưu dưới dạng mẫu…</string>
   <!-- Screen reader description of the language selector. %1$s: active language name. -->
   <string name="formeditor_form_language_description">Ngôn ngữ biểu mẫu: %1$s</string>
   <!-- Add-question menu item that adds a new section (group of questions). -->
@@ -388,10 +381,7 @@
   <!-- Accessibility description of the marker beside a text-only choice. -->
   <string name="formeditor_text_choice">Lựa chọn văn bản</string>
   <!-- Chip text for a choice linked to a standard code that isn't in the code list. %1$s: code. -->
-  <string name="formeditor_code_value">Mã: %1$s</string>
-  <string name="formeditor_link_to_standard_choice">Liên kết với lựa chọn chuẩn…</string>
   <!-- Menu option: the choice isn't linked to a standard choice. -->
-  <string name="formeditor_not_linked">Chưa liên kết</string>
   <!-- Icon description. %1$s: color name or hex code. -->
   <string name="formeditor_choice_color_named">Màu lựa chọn: %1$s</string>
   <!-- Icon description for a choice with no color. -->
@@ -586,114 +576,50 @@
   <!-- Web preview button that zooms the map back out. -->
 
   <!-- Save as template. -->
-  <string name="formeditor_save_template_needs_organization">Hãy chuyển khảo sát này vào một tổ chức để lưu các biểu mẫu của nó dưới dạng mẫu.</string>
   <!-- %1$s: organization name. -->
-  <string name="formeditor_save_template_managers_only">Chỉ Người quản lý của %1$s mới có thể lưu mẫu.</string>
-  <string name="formeditor_save_template_managers_only_this_organization">Chỉ Người quản lý của tổ chức này mới có thể lưu mẫu.</string>
-  <string name="formeditor_template_saved_title">Đã lưu mẫu</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_global">"%1$s" đã có trong thư viện chung. Mẫu này có sẵn trong "Từ mẫu…" khi thêm biểu mẫu và được liệt kê trong thẻ Mẫu của tổ chức.</string>
   <!-- %1$s: template name. %2$s: organization name. -->
-  <string name="formeditor_template_saved_organization">"%1$s" đã có trong mẫu của %2$s. Mẫu này có sẵn trong "Từ mẫu…" khi thêm biểu mẫu và được liệt kê trong thẻ Mẫu của tổ chức.</string>
   <!-- %1$s: template name. -->
-  <string name="formeditor_template_saved_your_organization">"%1$s" đã có trong mẫu của tổ chức bạn. Mẫu này có sẵn trong "Từ mẫu…" khi thêm biểu mẫu và được liệt kê trong thẻ Mẫu của tổ chức.</string>
   <!-- Button that closes a confirmation dialog. -->
-  <string name="formeditor_done">Xong</string>
-  <string name="formeditor_save_as_template_title">Lưu dưới dạng mẫu</string>
-  <string name="formeditor_save_as_template_intro">Lưu bản sao của biểu mẫu này để có thể thêm vào các khảo sát khác. Liên kết trường chuẩn và mã lựa chọn được giữ lại; nơi lưu dữ liệu thì không.</string>
-  <string name="formeditor_template_name">Tên mẫu</string>
-  <string name="formeditor_template_description_optional">Mô tả (không bắt buộc)</string>
   <!-- Template destination option. %1$s: organization name. -->
-  <string name="formeditor_template_destination_organization">Mẫu của %1$s</string>
   <!-- Template destination option when the organization name is unknown. -->
-  <string name="formeditor_template_destination_your_organization">mẫu của tổ chức bạn</string>
-  <string name="formeditor_template_destination_global">Thư viện chung (tất cả tổ chức)</string>
   <!-- Template summary. %1$d: number of questions. -->
-  <plurals name="formeditor_template_question_summary">
-    <item quantity="other">%1$d câu hỏi.</item>
-  </plurals>
   <!-- Template summary. %1$d: number of questions. %2$d: number of them linked to standard fields. -->
-  <plurals name="formeditor_template_question_summary_linked">
-    <item quantity="other">%1$d câu hỏi, %2$d câu được liên kết với trường chuẩn.</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. %2$s: organization name. -->
-  <plurals name="formeditor_template_dropped_links">
-    <item quantity="other">Mẫu chung chỉ có thể dùng trường chuẩn chung, nên %1$d liên kết tới trường của %2$s sẽ bị gỡ khỏi mẫu.</item>
-  </plurals>
   <!-- %1$d: number of links that will be removed. -->
-  <plurals name="formeditor_template_dropped_links_your_organization">
-    <item quantity="other">Mẫu chung chỉ có thể dùng trường chuẩn chung, nên %1$d liên kết tới trường của tổ chức bạn sẽ bị gỡ khỏi mẫu.</item>
-  </plurals>
-  <string name="formeditor_save_template">Lưu mẫu</string>
 
   <!-- Field label for the text of a note question. -->
   <string name="formeditor_note_text">Nội dung ghi chú</string>
   <!-- Field label for the text of a note question in a non-default language. %1$s: language name. -->
   <string name="formeditor_note_text_in_language">Nội dung ghi chú (%1$s)</string>
   <!-- Heading of the standard-field suggestions under the Label field. -->
-  <string name="formeditor_standard_fields">Trường chuẩn</string>
   <!-- %1$s: question label. %2$s: organization name. -->
-  <string name="formeditor_add_label_to_dictionary">Thêm "%1$s" vào từ điển của %2$s</string>
   <!-- %1$s: question label. Used when the organization name is unknown. -->
-  <string name="formeditor_add_label_to_organization_dictionary">Thêm "%1$s" vào từ điển của tổ chức</string>
   <!-- Suggestion detail for a standard field of an incompatible type. %1$s: data type (e.g. "Number"). -->
-  <string name="formeditor_concept_type_answers">Câu trả lời dạng %1$s</string>
-  <string name="formeditor_unlink_standard_field">Hủy liên kết trường chuẩn</string>
   <!-- %1$s: the standard field's label. -->
-  <string name="formeditor_use_standard_label">Dùng nhãn chuẩn "%1$s"</string>
   <!-- %1$s: standard field ID. -->
-  <string name="formeditor_concept_not_in_dictionary">%1$s không có trong từ điển của khảo sát này.</string>
   <!-- %1$s: unit of measure. -->
-  <string name="formeditor_concept_unit">Đơn vị: %1$s</string>
   <!-- %1$s: comma-separated list of references. -->
-  <string name="formeditor_concept_reference">Tham chiếu: %1$s</string>
   <!-- %1$s: standard field ID. %2$s: version. -->
-  <string name="formeditor_concept_id_version">%1$s · phiên bản %2$s</string>
   <!-- Button that opens the standard field search dialog. -->
-  <string name="formeditor_link_to_standard_field_button">Liên kết với trường chuẩn…</string>
-  <string name="formeditor_link_to_standard_field_title">Liên kết với trường chuẩn</string>
-  <string name="formeditor_search_the_dictionary">Tìm kiếm trong từ điển</string>
-  <string name="formeditor_no_dictionary_yet">Khảo sát này chưa có từ điển.</string>
-  <string name="formeditor_no_standard_fields_available">Chưa có trường chuẩn nào trong từ điển này.</string>
   <!-- %1$s: search text. -->
-  <string name="formeditor_no_standard_fields_match">Không có trường chuẩn nào khớp với "%1$s".</string>
   <!-- A choice not mapped to any standard code-list value. -->
   <string name="formeditor_delete_question">Xóa câu hỏi</string>
   <string name="formeditor_delete_question_title">Xóa câu hỏi?</string>
   <string name="formeditor_delete_question_message">Câu hỏi này sẽ được đánh dấu là đã xóa. Người dùng sẽ không còn thấy câu hỏi này sau khi thiết bị của họ đồng bộ hóa và mọi dữ liệu đã thu thập sẽ được giữ nguyên.</string>
-  <string name="formeditor_delete_linked_question_title">Xóa câu hỏi đã liên kết?</string>
   <!-- %1$s: sentence saying what the question's answers feed. -->
-  <string name="formeditor_delete_linked_question_message">%1$s Việc xóa sẽ loại bỏ các câu trả lời này khỏi báo cáo.</string>
   <!-- %1$d: number of imported fields matching standard definitions. -->
-  <plurals name="formeditor_import_matches_title">
-    <item quantity="other">Chúng tôi tìm thấy %1$d trường khớp với định nghĩa chuẩn</item>
-  </plurals>
   <!-- Icon description: closes a card. -->
-  <string name="formeditor_dismiss">Đóng lại</string>
-  <string name="formeditor_linked_fields_explainer">Các trường đã liên kết có thể được so sánh và cộng dồn giữa các khảo sát.</string>
-  <string name="formeditor_link_all">Liên kết tất cả</string>
   <!-- %1$d: number of selected matches. -->
-  <string name="formeditor_link_selected">Liên kết %1$d mục đã chọn</string>
-  <string name="formeditor_not_now">Để sau</string>
-  <string name="formeditor_saving_to_global_library">Đang lưu vào Thư viện chung (tất cả tổ chức)</string>
   <!-- Banner title when the template a form was built from has changed. %1$s: template title. -->
-  <string name="formeditor_template_update_available">Có bản cập nhật mẫu: %1$s</string>
   <!-- Banner body. %1$d: number of suggested additions; %2$d: number of suggested removals. -->
-  <string name="formeditor_template_update_summary">Xem lại %1$d nội dung bổ sung được đề xuất và %2$d nội dung cần xóa trước khi áp dụng cho biểu mẫu này.</string>
   <!-- Button that opens the template update review dialog. -->
-  <string name="formeditor_template_review_changes">Xem lại thay đổi</string>
   <!-- Template update review dialog title. %1$s: template title. -->
-  <string name="formeditor_template_review_title">Xem lại bản cập nhật mẫu: %1$s</string>
   <!-- Template update review dialog explanation. -->
-  <string name="formeditor_template_review_description">Chọn các bản cập nhật quy định hoặc mẫu để áp dụng cho biểu mẫu của bạn. Các mục không được chọn sẽ giữ nguyên.</string>
   <!-- Template update review dialog: heading above questions the template added. -->
-  <string name="formeditor_template_suggested_additions">Nội dung bổ sung được đề xuất</string>
   <!-- Template update review dialog: heading above questions the template no longer has. -->
-  <string name="formeditor_template_removed_questions">Câu hỏi không còn trong mẫu</string>
   <!-- Template update review dialog: checkbox label to remove a question. %1$s: question label. -->
-  <string name="formeditor_template_remove_question">Xóa: %1$s</string>
   <!-- Template update review dialog: applies the checked additions and removals. -->
-  <string name="formeditor_template_apply_selected">Áp dụng mục đã chọn</string>
   <!-- Menu action that duplicates the selected question together with the questions that depend on it. -->
   <string name="formeditor_duplicate_branch">Nhân bản nhánh</string>
   <!-- Summary of a question's validation rules. %1$s = one or more conditions, e.g. “be between 0 and 120”. -->
@@ -747,13 +673,7 @@
   <string name="formeditor_feature_noun_map_features">đối tượng bản đồ</string>
   <string name="formeditor_feature_noun_table_row">hàng bảng</string>
   <string name="formeditor_feature_noun_table_rows">hàng bảng</string>
-  <string name="formeditor_template_subtitle">Mẫu thư viện: câu hỏi, logic hiển thị và luồng.</string>
-  <string name="formeditor_template_section">Mẫu</string>
-  <string name="formeditor_template_title">Tiêu đề mẫu</string>
   <!-- %1$s: language name. -->
-  <string name="formeditor_template_title_in_language">Tiêu đề mẫu (%1$s)</string>
-  <string name="formeditor_template_adds_map_layer">Các khảo sát thêm mẫu này sẽ có một lớp bản đồ %1$s mới cho các bài gửi. Câu hỏi hình học đầu tiên xác định vị trí của từng đối tượng.</string>
-  <string name="formeditor_template_adds_data_table">Các khảo sát thêm mẫu này sẽ có một bảng dữ liệu mới cho các bài gửi. Thêm câu hỏi vị trí, đường hoặc đa giác để thu thập đối tượng bản đồ.</string>
   <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
     <string name="formeditor_optional">Optional</string>
     <string name="formeditor_strict_min">Strictly greater than (&gt;)</string>

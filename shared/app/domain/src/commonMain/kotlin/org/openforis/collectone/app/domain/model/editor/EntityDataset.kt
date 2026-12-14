@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
-import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.map.GeometryType
 
 /** Schema definition for one property (mirrors `EntityPropertyDefinition`). */
@@ -22,11 +21,6 @@ data class EntityProperty(
   val label: String,
   val type: PropertyType = PropertyType.TEXT,
   val required: Boolean = false,
-  /**
-   * Dictionary concept of this property (`EntityPropertyDefinition.concept_ref`), copied from the
-   * linked question that saves to it (see [SaveToRules.inheritConcepts]).
-   */
-  val conceptLink: ConceptLink? = null,
 )
 
 /**

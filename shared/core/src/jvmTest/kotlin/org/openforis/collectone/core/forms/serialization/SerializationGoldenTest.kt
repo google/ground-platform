@@ -16,12 +16,9 @@ package org.openforis.collectone.core.forms.serialization
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.fail
-import org.openforis.collectone.core.library.LibraryTextProtoSerializer
 import org.openforis.collectone.core.proto.FullyPopulatedProtos
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.RecordInstance
-import org.openforis.collectone.proto.library.LibraryBundle
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 
 /**
  * Pins the exact output of the ProtoJSON and textproto codecs, byte for byte.
@@ -107,35 +104,6 @@ class SerializationGoldenTest {
       )
       add("$name.textproto" to { TextProtoSerializer.serializeRecordInstance(record) })
     }
-
-    val bundles =
-      variants(LibraryBundle::class.java).mapIndexed { i, bundle -> "library_full_$i" to bundle } +
-        SerializationGoldenFixtures.bundles.toList()
-    for ((name, bundle) in bundles) {
-      add("$name.textproto" to { LibraryTextProtoSerializer.serializeBundle(bundle) })
-    }
-    variants(OrganizationLibrarySettings::class.java).forEachIndexed { i, settings ->
-      add(
-        "settings_full_$i.textproto" to { LibraryTextProtoSerializer.serializeSettings(settings) }
-      )
-    }
-    for ((name, settings) in SerializationGoldenFixtures.settings) {
-      add("$name.textproto" to { LibraryTextProtoSerializer.serializeSettings(settings) })
-    }
-
-    File(SEED_DIR)
-      .listFiles { f -> f.extension == "textproto" }!!
-      .sorted()
-      .forEach { seed ->
-        add(
-          "seed_${seed.nameWithoutExtension}.textproto" to
-            {
-              LibraryTextProtoSerializer.serializeBundle(
-                LibraryTextProtoSerializer.deserializeBundle(seed.readText())
-              )
-            }
-        )
-      }
   }
 
   private fun MutableList<Pair<String, () -> String>>.addDecodingCases() {
@@ -165,19 +133,6 @@ class SerializationGoldenTest {
         "decode_$name.record.txt" to { "${TextProtoSerializer.deserializeRecordInstance(text)}\n" }
       )
     }
-    for ((name, text) in SerializationGoldenFixtures.bundleTextInputs) {
-      add(
-        "decode_$name.bundle.txt" to { "${LibraryTextProtoSerializer.deserializeBundle(text)}\n" }
-      )
-    }
-    for ((name, text) in SerializationGoldenFixtures.settingsTextInputs) {
-      add(
-        "decode_$name.settings.txt" to
-          {
-            "${LibraryTextProtoSerializer.deserializeSettings(text)}\n"
-          }
-      )
-    }
   }
 
   private fun <M : com.squareup.wire.Message<M, *>> variants(type: Class<M>): List<M> =
@@ -187,6 +142,5 @@ class SerializationGoldenTest {
 
   private companion object {
     const val GOLDEN_DIR = "src/jvmTest/resources/serialization-goldens"
-    const val SEED_DIR = "../assets/library"
   }
 }

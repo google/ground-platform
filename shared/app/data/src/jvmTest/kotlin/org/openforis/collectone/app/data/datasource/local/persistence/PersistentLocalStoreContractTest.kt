@@ -53,7 +53,6 @@ class PersistentLocalStoreContractTest : LocalStoreContractTest() {
           for (base in expected.submission_bases) assertTrue(base in stored.submission_bases)
           for (base in expected.survey_bases) assertTrue(base in stored.survey_bases, "$base")
           for (base in expected.organization_bases) assertTrue(base in stored.organization_bases)
-          for (base in expected.library_bases) assertTrue(base in stored.library_bases)
           stored.entity_bases.forEach { assertEquals(it, entityBase(it.survey_id, it.entity_id)) }
           stored.submission_bases.forEach {
             assertEquals(it, submissionBase(it.survey_id, it.submission_id))
@@ -67,7 +66,6 @@ class PersistentLocalStoreContractTest : LocalStoreContractTest() {
           stored.organization_bases.forEach {
             assertEquals(it, organizationBase(it.organization_id))
           }
-          stored.library_bases.forEach { assertEquals(it, libraryBase(it.organization_id)) }
         }
       }
       runDirect { database.close() }

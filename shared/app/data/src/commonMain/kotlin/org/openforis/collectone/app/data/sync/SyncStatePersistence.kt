@@ -95,11 +95,6 @@ class SyncStatePersistence(
           pending.mapNotNull { (it.target as? MutationTarget.Organization)?.organizationId })
         .distinct()
     organizationIds.forEach(rebaser::rebaseOrganization)
-    val libraryIds =
-      (saved.library_bases.map { it.organization_id } +
-          pending.mapNotNull { (it.target as? MutationTarget.Library)?.organizationId })
-        .distinct()
-    libraryIds.forEach(rebaser::rebaseLibrary)
     val dataSurveyIds =
       (saved.entity_bases.map { it.survey_id } +
           saved.submission_bases.map { it.survey_id } +

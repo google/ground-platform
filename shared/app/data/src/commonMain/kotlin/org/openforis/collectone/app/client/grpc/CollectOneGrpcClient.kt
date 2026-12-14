@@ -33,11 +33,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
-import org.openforis.collectone.proto.library.LibraryServiceServer
-import org.openforis.collectone.proto.library.ListLibrariesRequest
-import org.openforis.collectone.proto.library.ListLibrariesResponse
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.MutateLibraryResponse
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
@@ -83,7 +78,6 @@ import org.openforis.collectone.proto.userdata.UpdateClientVersionPolicyResponse
 class CollectOneGrpcClient(
   val surveyService: SurveyServiceServer,
   val organizationService: OrganizationServiceServer,
-  val libraryService: LibraryServiceServer,
   val dataService: DataServiceServer,
   /** `SyncService`, or null to answer [syncChanges] with the `List*` RPCs. */
   val syncService: SyncServiceServer? = null,
@@ -99,7 +93,6 @@ class CollectOneGrpcClient(
     ListBackedSyncService(
       surveyService = surveyService,
       organizationService = organizationService,
-      libraryService = libraryService,
       dataService = dataService,
       scopeErrorCode = { (it as? GrpcWebException)?.status },
     )
@@ -139,16 +132,6 @@ class CollectOneGrpcClient(
 
   suspend fun joinOrganization(request: JoinOrganizationRequest): JoinOrganizationResponse =
     organizationService.JoinOrganization(request)
-
-  // ---------------------------------------------------------------------------
-  // LibraryService RPCs
-  // ---------------------------------------------------------------------------
-
-  suspend fun listLibraries(request: ListLibrariesRequest): ListLibrariesResponse =
-    libraryService.ListLibraries(request)
-
-  suspend fun mutateLibrary(request: MutateLibraryRequest): MutateLibraryResponse =
-    libraryService.MutateLibrary(request)
 
   // ---------------------------------------------------------------------------
   // SurveyService RPCs

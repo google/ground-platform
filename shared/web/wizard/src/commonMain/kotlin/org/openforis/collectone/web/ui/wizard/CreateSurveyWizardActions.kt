@@ -21,16 +21,12 @@ import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 
 /**
- * User intents of the 6-step Survey Creation Wizard (`CreateSurveyWizardPage`), grouped by the part
+ * User intents of the 5-step Survey Creation Wizard (`CreateSurveyWizardPage`), grouped by the part
  * of the wizard that sends them. Implemented by [CreateSurveyWizardViewModel]; page tests pass
  * fakes.
  */
 interface CreateSurveyWizardActions :
-  WizardSessionActions,
-  WizardOverviewActions,
-  WizardPurposeActions,
-  WizardMapFeaturesActions,
-  WizardSharingActions
+  WizardSessionActions, WizardOverviewActions, WizardMapFeaturesActions, WizardSharingActions
 
 /** Starting, moving through, and leaving the wizard. */
 interface WizardSessionActions {
@@ -90,43 +86,11 @@ interface WizardOverviewActions {
   fun selectCopySourceSurvey(surveyId: String?)
 }
 
-/** Step 2: the collection mode, purpose, starter template, and programs. */
-interface WizardPurposeActions {
-  /**
-   * Chooses [mode] by hand, which also picks its map feature source and stops purposes doing so.
-   */
-
-  /**
-   * Selects Purpose Pack [packId] (or "Other") in place of the current purpose, or clears it if it
-   * was selected: a survey has at most one purpose. A new purpose starts with its default starter
-   * template, whose programs it presets.
-   */
-  fun togglePurposePack(packId: String)
-
-  fun updateOtherPurpose(text: String)
-
-  /** Selects or clears program [programId] (tracking only). */
-  fun toggleProgram(programId: String)
-
-  /**
-   * Chooses the purpose's starter template [starterTemplateId], which presets the programs and
-   * replaces the starting Forms. If the Forms seeded from the previous template were edited, asks
-   * first (see [CreateSurveyWizardUiState.pendingStarterTemplateId]) whether to replace them.
-   */
-  fun selectStarterTemplate(starterTemplateId: String)
-
-  /**
-   * Answers the pending starter template question: [replaceForms] replaces the seeded Forms with
-   * the new template's, `false` keeps them, and `null` cancels the change.
-   */
-  fun resolveStarterTemplateChange(replaceForms: Boolean?)
-}
-
-/** Steps 4 and 5: the primary map layer, its plots' field validation, and the primary Form. */
+/** Steps 3 and 4: the primary map layer and the primary Form. */
 interface WizardMapFeaturesActions {
   /**
-   * Chooses where map features come from (drawn in the field, generated sample plots, or an
-   * imported file) and reshapes the primary layer to match.
+   * Chooses where map features come from (drawn in the field or an imported file) and reshapes the
+   * primary layer to match.
    */
   fun selectMapFeatureSource(source: WizardMapFeatureSource)
 
@@ -136,12 +100,6 @@ interface WizardMapFeaturesActions {
   fun updatePrimaryLayerGeometryType(kind: GeometryType)
 
   fun updatePrimaryLayerFieldCreation(enabled: Boolean)
-
-  /**
-   * Records whether the organizer confirmed every EUDR plot is under 4 ha (which allows points
-   * instead of polygons). Withdrawing it puts the primary layer back to polygons.
-   */
-  fun confirmEudrPlotsUnderFourHa(confirmed: Boolean)
 
   /** Imports [plan] as the primary layer, replacing an empty one the wizard created. */
   fun importPrimaryMapLayer(plan: MapLayerImportPlan)

@@ -24,12 +24,11 @@ import org.openforis.collectone.web.ui.organization.OrganizationTab
  * none (`null`), so its URL stays short.
  */
 object RouteSegments {
-  private const val PURPOSES = "purposes"
   private const val SHARING = "sharing"
   private const val FORMS = "forms"
   private const val DATASETS = "datasets"
 
-  /** `MODE_AND_PURPOSE` -> `mode-and-purpose`. */
+  /** `SURVEY_AREA` -> `survey-area`. */
   private val Enum<*>.slug: String
     get() = name.lowercase().replace('_', '-')
 
@@ -53,7 +52,6 @@ object RouteSegments {
   fun of(section: SurveyEditorSection): String? =
     when (section) {
       SurveyEditorSection.Details -> null
-      SurveyEditorSection.Purposes -> PURPOSES
       SurveyEditorSection.Sharing -> SHARING
       is SurveyEditorSection.Form -> "$FORMS/${section.key}"
       is SurveyEditorSection.Dataset -> "$DATASETS/${section.key}"
@@ -62,7 +60,6 @@ object RouteSegments {
   /** The Survey editor section named by [segment], or `null` if it names none. */
   fun editorSection(segment: String): SurveyEditorSection? =
     when (segment) {
-      PURPOSES -> SurveyEditorSection.Purposes
       SHARING -> SurveyEditorSection.Sharing
       else -> {
         val kind = segment.substringBefore('/')

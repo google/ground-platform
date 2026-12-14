@@ -49,11 +49,11 @@ import org.openforis.collectone.web.ui.surveyeditor.ui
 class FormEditorPropertiesPanelTest {
 
   private fun withEditor(
-    library: FormLibraryContext = FormLibraryContext(),
+    language: FormLanguageContext = FormLanguageContext(),
     block: ComposeUiTest.(FormEditorViewModels) -> Unit,
   ) =
     runDesktopComposeUiTest(width = 1600, height = 1000) {
-      val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit(), library = library)
+      val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit(), languages = language)
       setContent { MaterialTheme { FormEditorPage(viewModels = state, isDarkTheme = false) } }
       block(state)
     }
@@ -188,8 +188,8 @@ class FormEditorPropertiesPanelTest {
 
   @Test
   fun formSettingsFollowTheSelectedLanguage() =
-    withEditor(FormLibraryContext(language = "en", supportedLanguages = listOf("en", "fr"))) { state
-      ->
+    withEditor(FormLanguageContext(language = "en", supportedLanguages = listOf("en", "fr"))) {
+      state ->
       onNodeWithText("Form settings").performClick()
       waitForIdle()
       onNodeWithText("Form title").assertExists()

@@ -86,33 +86,9 @@
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">គ្មានធរណីមាត្រ</string>
   <!-- Lifecycle status of a library entry. -->
-  <string name="domain_library_status_draft">សេចក្តីព្រាង</string>
-  <string name="domain_library_status_stable">ស្ថិរភាព</string>
-  <string name="domain_library_status_deprecated">ឈប់ប្រើ</string>
   <!-- How dashboards roll up answers to a standard field. -->
-  <string name="domain_concept_aggregation_count_distinct_features">រាប់ធាតុផែនទី</string>
-  <string name="domain_concept_aggregation_count_distinct_features_description">រាប់ធាតុផែនទីដែលមានចម្លើយ។</string>
-  <string name="domain_concept_aggregation_count_by_code">រាប់តាមតម្លៃ</string>
-  <string name="domain_concept_aggregation_count_by_code_description">រាប់ធាតុផែនទីសម្រាប់តម្លៃនីមួយៗក្នុងបញ្ជី។</string>
-  <string name="domain_concept_aggregation_sum">ផលបូក</string>
-  <string name="domain_concept_aggregation_sum_description">បូកចម្លើយបញ្ចូលគ្នា។</string>
-  <string name="domain_concept_aggregation_mean">មធ្យមភាគ</string>
-  <string name="domain_concept_aggregation_mean_description">គណនាមធ្យមភាគនៃចម្លើយ។</string>
-  <string name="domain_concept_aggregation_share_by_code">ភាគរយតាមតម្លៃ</string>
-  <string name="domain_concept_aggregation_share_by_code_description">បង្ហាញភាគរយនៃធាតុផែនទីដែលមានតម្លៃនីមួយៗ។</string>
-  <string name="domain_concept_aggregation_none">មិនបានសរុប</string>
-  <string name="domain_concept_aggregation_none_description">ឈ្មោះ លេខសម្គាល់ និងចម្លើយផ្សេងទៀតដែលមិនត្រូវបានសរុប។</string>
   <!-- Privacy class of a standard field: what may leave the organization. -->
-  <string name="domain_privacy_class_aggregate_public">ចំនួនសរុបសាធារណៈ</string>
-  <string name="domain_privacy_class_aggregate_public_description">ចំនួនសរុបអាចបង្ហាញក្នុងផ្ទាំងព័ត៌មានទូទាំងវេទិកា និងសាធារណៈ។</string>
-  <string name="domain_privacy_class_org_only">ស្ថាប័នតែប៉ុណ្ណោះ</string>
-  <string name="domain_privacy_class_org_only_description">ចំនួនសរុបអាចមើលឃើញតែក្នុងស្ថាប័នដែលជាម្ចាស់ប៉ុណ្ណោះ។</string>
-  <string name="domain_privacy_class_sensitive">រសើប</string>
-  <string name="domain_privacy_class_sensitive_description">មិនដែលរាប់បញ្ចូលក្នុងចំនួនសរុបឆ្លងស្ថាប័ន ឬសាធារណៈទេ។</string>
   <!-- Impact pillar used to group goals. -->
-  <string name="domain_impact_pillar_mitigation">ការកាត់បន្ថយ</string>
-  <string name="domain_impact_pillar_adaptation">ការបន្សាំ</string>
-  <string name="domain_impact_pillar_protection">ការការពារ</string>
   <!-- Data type of an answer or property. -->
   <string name="domain_data_type_text">អត្ថបទ</string>
   <string name="domain_data_type_integer">ចំនួនគត់</string>
@@ -302,17 +278,10 @@
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">តម្លៃច្បាប់ស្ថានភាពសម្រាប់លក្ខណៈសម្បត្តិ "%1$s" ត្រូវតែជាលេខ។</string>
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
-  <string name="domain_warning_concept_not_in_dictionary">បានភ្ជាប់ទៅ "%1$s" ដែលមិនមានក្នុងវចនានុក្រមរបស់ការស្ទង់មតិនេះ។</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
-  <string name="domain_warning_concept_type_mismatch">"%1$s" រំពឹងចម្លើយប្រភេទ %2$s ប៉ុន្តែនេះជាសំណួរប្រភេទ %3$s។</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_deprecated">"%1$s" ត្រូវបានឈប់ប្រើ។ សូមភ្ជាប់វាលស្តង់ដារបច្ចុប្បន្ន។</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_linked_twice">"%1$s" ត្រូវបានភ្ជាប់ទៅសំណួរច្រើនជាងមួយក្នុងសំណុំបែបបទនេះ។</string>
   <!-- %1$d: number of choices; %2$s: standard field name; %3$s: comma-separated choice labels. -->
-  <plurals name="domain_warning_concept_unmapped_choices">
-    <item quantity="other">ផ្គូផ្គងជម្រើស %1$d ទៅតម្លៃ "%2$s" ដើម្បីឱ្យចម្លើយអាចបូកបញ្ចូលគ្នាបាន៖ %3$s។</item>
-  </plurals>
   <!-- Survey editor: issues in a map layer or data table. -->
   <string name="domain_issue_dataset_id_invalid">ID ត្រូវចាប់ផ្តើមដោយអក្សរ ហើយប្រើតែអក្សរ លេខ _ . -</string>
   <!-- %1$s: the map layer or data table ID. -->

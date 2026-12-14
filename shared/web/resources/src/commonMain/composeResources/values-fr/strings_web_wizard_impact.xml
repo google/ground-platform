@@ -27,31 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">Erreur</string>
-  <string name="wizard_validation_purpose_required">Sélectionnez une finalité (ou choisissez « Autre » et décrivez votre objectif) pour continuer.</string>
-  <string name="wizard_validation_other_purpose_required">Veuillez décrire la finalité de cette enquête pour continuer.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">Organisation</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">Décrivez la finalité de cette enquête *</string>
-  <string name="wizard_purpose_other_placeholder">ex. Suivi communautaire de la restauration d’un bassin versant</string>
-  <string name="wizard_purpose_other_supporting">Permet d’aligner les formulaires, les concepts de la bibliothèque et le reporting d’impact sur votre objectif.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">Sélectionné</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">Autre</string>
-  <string name="wizard_purpose_other_description">Un objectif de recherche, de suivi ou communautaire personnalisé, non couvert par les packs standard.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">Personnalisé</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="one">%1$d formulaire</item>
-    <item quantity="other">%1$d formulaires</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="one">%1$d champ standard</item>
-    <item quantity="other">%1$d champs standard</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">Annuler la création de l’enquête</string>
@@ -75,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">Vue d’ensemble</string>
-  <string name="wizard_step_purpose">Finalité</string>
   <string name="wizard_step_survey_area">Zone d’enquête</string>
   <string name="wizard_step_map_features">Entités cartographiques</string>
   <string name="wizard_step_forms">Formulaires</string>
@@ -110,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">Choisissez les résultats ou les normes de reporting que cette enquête prend en charge afin de préconfigurer sa couche cartographique et son formulaire de départ.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">À quoi serviront ces données ? *</string>
-  <string name="wizard_purpose_question_supporting">Sélectionnez la finalité principale afin que Collect One adapte les paramètres par défaut de la couche cartographique de votre enquête, le formulaire de départ, les concepts standard de la bibliothèque, les garde-fous de gouvernance des données (comme l’EUDR ou la souveraineté CARE) et les profils d’export en un clic. Choisissez « Autre » si votre objectif ne figure pas dans la liste.</string>
-  <string name="wizard_purpose_programs_title">Programmes et cadres de reporting</string>
-  <string name="wizard_purpose_programs_supporting">Programmes auxquels contribuent les données de cette enquête. Le choix d'un modèle les présélectionne ; ils servent au suivi et au reporting d'impact et ne modifient pas les formulaires.</string>
-  <string name="wizard_purpose_loading">Chargement des finalités…</string>
-  <string name="wizard_starter_template_title">Modèle de départ</string>
-  <string name="wizard_starter_template_supporting">Choisissez comment cette enquête répond à sa finalité. Le modèle configure les formulaires de départ, les contrôles et les profils d'export, et présélectionne les programmes auxquels elle contribue.</string>
-  <string name="wizard_starter_template_programs">Contribue à : %1$s</string>
-  <string name="wizard_starter_template_replace_title">Remplacer vos formulaires ?</string>
-  <string name="wizard_starter_template_replace_body">Vous avez modifié les formulaires créés à partir du modèle de cette enquête. En passant à %1$s, vous pouvez les remplacer par ses formulaires de départ ou conserver vos formulaires tels quels.</string>
-  <string name="wizard_starter_template_replace_forms">Remplacer les formulaires</string>
-  <string name="wizard_starter_template_keep_forms">Conserver mes formulaires</string>
-  <string name="wizard_starter_template_cancel">Annuler</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Définissez la limite géographique pour cadrer la carte de l’enquête et préparer l’imagerie de la carte de base hors ligne pour les collecteurs sur le terrain.</string>
@@ -142,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s Présélectionné pour la finalité et le mode de collecte choisis.</string>
   <string name="wizard_change">Modifier</string>
-  <string name="wizard_eudr_guardrail_title">Garde-fou de géolocalisation EUDR (article 9)</string>
-  <string name="wizard_eudr_guardrail_body">Le règlement de l’UE sur la déforestation (EUDR) exige des limites sous forme de polygones pour toutes les parcelles de production de plus de 4 hectares. La géométrie polygone est sélectionnée par défaut.</string>
-  <string name="wizard_eudr_plots_under_four_ha">Toutes les parcelles de production de cette enquête font ≤ 4 ha (autoriser les emplacements à point unique)</string>
   <string name="wizard_primary_layer_settings">Paramètres de la couche cartographique principale</string>
   <string name="wizard_map_layer_name">Nom de la couche cartographique</string>
   <string name="wizard_geometry_type">Type de géométrie</string>

@@ -19,13 +19,12 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.openforis.collectone.web.data.repository.InMemoryOpenOrganizationRepository
 import org.openforis.collectone.web.domain.repository.OpenOrganizationRepository
-import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 
 /**
  * The organization pages' ViewModels, and which organization the organization page shows: one for
- * the graph's lifetime (the web session), so the page and its library tabs see the same one.
+ * the graph's lifetime (the web session).
  *
  * A new module each time it's read: a Koin module keeps the instances of its `single` definitions,
  * so one module loaded into several graphs would make them share the open organization.
@@ -50,16 +49,6 @@ val organizationModule: Module
         openOrganizationRepository = get(),
         manageMembersUseCase = get(),
         inviteMemberUseCase = get(),
-      )
-    }
-    viewModel {
-      OrganizationLibraryViewModel(
-        organizationRepository = get(),
-        authRepository = get(),
-        libraryRepository = get(),
-        openOrganizationRepository = get(),
-        manageLibraryUseCase = get(),
-        listLibraryUseCase = get(),
       )
     }
   }

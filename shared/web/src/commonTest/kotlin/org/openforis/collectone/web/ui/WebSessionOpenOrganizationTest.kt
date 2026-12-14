@@ -41,14 +41,13 @@ class WebSessionOpenOrganizationTest {
     get() = dataHolder.koin.get()
 
   @Test
-  fun aSessionsLibrary_followsTheOrganizationItsPageOpens() {
+  fun openingAnOrganization_recordsItInTheSessionRepository() {
     val state = session()
     assertSame(state.openOrganizationRepository, state.openOrganizationRepository)
 
     state.organization.openOrganization(kfs)
 
     assertEquals(kfs, state.openOrganizationRepository.openOrganizationId.value)
-    assertEquals(kfs, state.organizationLibrary.uiState.value.organizationId)
   }
 
   @Test
@@ -56,15 +55,12 @@ class WebSessionOpenOrganizationTest {
     val first = session()
     val second = session()
     assertNotSame(first.openOrganizationRepository, second.openOrganizationRepository)
-    // Both sessions' pages and library tabs exist before either opens an organization.
     second.organization
-    second.organizationLibrary
 
     first.organization.openOrganization(kfs)
 
-    assertEquals(kfs, first.organizationLibrary.uiState.value.organizationId)
+    assertEquals(kfs, first.openOrganizationRepository.openOrganizationId.value)
     assertNull(second.openOrganizationRepository.openOrganizationId.value)
     assertNull(second.organization.uiState.value.openOrganizationId)
-    assertEquals("", second.organizationLibrary.uiState.value.organizationId)
   }
 }

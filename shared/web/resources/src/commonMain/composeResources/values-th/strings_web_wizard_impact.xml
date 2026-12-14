@@ -27,29 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">ข้อผิดพลาด</string>
-  <string name="wizard_validation_purpose_required">เลือกวัตถุประสงค์ (หรือเลือก "อื่นๆ" และอธิบายเป้าหมายของคุณ) เพื่อดำเนินการต่อ</string>
-  <string name="wizard_validation_other_purpose_required">กรุณาอธิบายวัตถุประสงค์ของแบบสำรวจนี้เพื่อดำเนินการต่อ</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">องค์กร</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">อธิบายวัตถุประสงค์ของแบบสำรวจนี้ *</string>
-  <string name="wizard_purpose_other_placeholder">เช่น การติดตามการฟื้นฟูลุ่มน้ำโดยชุมชน</string>
-  <string name="wizard_purpose_other_supporting">ช่วยให้แบบฟอร์ม แนวคิดในคลัง และการรายงานผลกระทบสอดคล้องกับเป้าหมายของคุณ</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">เลือกแล้ว</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">อื่นๆ</string>
-  <string name="wizard_purpose_other_description">เป้าหมายด้านการวิจัย การติดตาม หรือชุมชนที่กำหนดเอง ซึ่งไม่อยู่ในชุดมาตรฐาน</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">กำหนดเอง</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="other">แบบฟอร์ม %1$d รายการ</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="other">ฟิลด์มาตรฐาน %1$d รายการ</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">ยกเลิกการสร้างแบบสำรวจ</string>
@@ -73,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ภาพรวม</string>
-  <string name="wizard_step_purpose">วัตถุประสงค์</string>
   <string name="wizard_step_survey_area">พื้นที่สำรวจ</string>
   <string name="wizard_step_map_features">ฟีเจอร์แผนที่</string>
   <string name="wizard_step_forms">แบบฟอร์ม</string>
@@ -108,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">เลือกผลลัพธ์หรือมาตรฐานการรายงานที่แบบสำรวจนี้รองรับ เพื่อกำหนดค่าชั้นข้อมูลแผนที่และแบบฟอร์มเริ่มต้นล่วงหน้า</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">ข้อมูลนี้จะนำไปใช้ทำอะไร *</string>
-  <string name="wizard_purpose_question_supporting">เลือกวัตถุประสงค์หลัก เพื่อให้ Collect One ปรับค่าเริ่มต้นของชั้นข้อมูลแผนที่ แบบฟอร์มเริ่มต้น แนวคิดในคลังมาตรฐาน มาตรการคุ้มครองด้านธรรมาภิบาลข้อมูล (เช่น EUDR หรืออธิปไตยตาม CARE) และโปรไฟล์การส่งออกในคลิกเดียวให้เหมาะกับแบบสำรวจของคุณ เลือก "อื่นๆ" หากไม่มีเป้าหมายของคุณในรายการ</string>
-  <string name="wizard_purpose_programs_title">โปรแกรมและกรอบการรายงาน</string>
-  <string name="wizard_purpose_programs_supporting">โปรแกรมที่ข้อมูลของแบบสำรวจนี้มีส่วนร่วม การเลือกเทมเพลตจะเลือกโปรแกรมไว้ล่วงหน้า ใช้สำหรับการติดตามและรายงานผลกระทบ และไม่เปลี่ยนแบบฟอร์ม</string>
-  <string name="wizard_purpose_loading">กำลังโหลดวัตถุประสงค์…</string>
-  <string name="wizard_starter_template_title">เทมเพลตเริ่มต้น</string>
-  <string name="wizard_starter_template_supporting">เลือกวิธีที่แบบสำรวจนี้บรรลุวัตถุประสงค์ เทมเพลตจะตั้งค่าแบบฟอร์มเริ่มต้น การตรวจสอบ และโปรไฟล์การส่งออก และเลือกโปรแกรมที่รายงานไว้ล่วงหน้า</string>
-  <string name="wizard_starter_template_programs">รายงานต่อ: %1$s</string>
-  <string name="wizard_starter_template_replace_title">แทนที่แบบฟอร์มของคุณหรือไม่</string>
-  <string name="wizard_starter_template_replace_body">คุณได้แก้ไขแบบฟอร์มที่สร้างจากเทมเพลตของแบบสำรวจนี้ การเปลี่ยนเป็น %1$s สามารถแทนที่ด้วยแบบฟอร์มเริ่มต้นของเทมเพลตนั้น หรือเก็บแบบฟอร์มของคุณไว้ตามเดิม</string>
-  <string name="wizard_starter_template_replace_forms">แทนที่แบบฟอร์ม</string>
-  <string name="wizard_starter_template_keep_forms">เก็บแบบฟอร์มของฉัน</string>
-  <string name="wizard_starter_template_cancel">ยกเลิก</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">กำหนดขอบเขตทางภูมิศาสตร์เพื่อกำหนดกรอบแผนที่แบบสำรวจ และเตรียมภาพแผนที่ฐานแบบออฟไลน์ล่วงหน้าให้ผู้เก็บข้อมูลภาคสนาม</string>
@@ -140,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s เลือกไว้ล่วงหน้าตามวัตถุประสงค์และโหมดการเก็บข้อมูลที่คุณเลือก</string>
   <string name="wizard_change">เปลี่ยน</string>
-  <string name="wizard_eudr_guardrail_title">มาตรการคุ้มครองตำแหน่งทางภูมิศาสตร์ตาม EUDR มาตรา 9</string>
-  <string name="wizard_eudr_guardrail_body">กฎระเบียบว่าด้วยการตัดไม้ทำลายป่าของสหภาพยุโรป (EUDR) กำหนดให้แปลงผลิตทั้งหมดที่ใหญ่กว่า 4 เฮกตาร์ต้องมีขอบเขตแบบรูปหลายเหลี่ยม ระบบจึงเลือกรูปทรงเรขาคณิตแบบรูปหลายเหลี่ยมไว้เป็นค่าเริ่มต้น</string>
-  <string name="wizard_eudr_plots_under_four_ha">แปลงผลิตทั้งหมดในแบบสำรวจนี้มีขนาด ≤ 4 ha (อนุญาตตำแหน่งแบบจุดเดียว)</string>
   <string name="wizard_primary_layer_settings">การตั้งค่าชั้นข้อมูลแผนที่หลัก</string>
   <string name="wizard_map_layer_name">ชื่อชั้นข้อมูลแผนที่</string>
   <string name="wizard_geometry_type">ประเภทรูปทรงเรขาคณิต</string>

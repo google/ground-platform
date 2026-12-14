@@ -182,16 +182,6 @@ class ThemeScreenshotTest {
         },
       ),
       WebScene(
-        id = "11_web_wizard_mode_purpose",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          state.createSurveyWizard.startWizard()
-          state.createSurveyWizard.updateTitle("Shade Canopy Audit 2026")
-          state.createSurveyWizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
-          state to MemoryBrowserHistory(initialPath = "/surveys/new/mode-and-purpose")
-        },
-      ),
-      WebScene(
         id = "12_web_wizard_survey_area",
         prepare = { dark ->
           val state = makeState(dark, signedIn = true)

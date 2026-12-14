@@ -37,26 +37,15 @@
   <!-- %1$s is the organization name. -->
   <string name="web_organization_survey_access_hint">Utabaki kuwa mmiliki. Wasimamizi wa %1$s pia wanaweza kuhariri utafiti huu, kusimamia ushiriki na kuhamisha data.</string>
   <string name="web_create">Unda</string>
-  <string name="web_next">Ifuatayo</string>
   <string name="web_cancel">Ghairi</string>
-  <string name="web_create_survey_purposes_title">Data hii itatumika kwa ajili ya nini?</string>
-  <string name="web_create_survey_purposes_description">Chagua lengo kuu la utafiti huu. Tutaongeza fomu zake, zenye sehemu sanifu, ili data yako iweze kulinganishwa na kuripotiwa. Unaweza kubadilisha hili baadaye katika Maelezo ya utafiti.</string>
-  <string name="web_programs_optional">Programu (si lazima)</string>
-  <string name="web_programs_description">Programu unazoripoti kwazo kupitia utafiti huu.</string>
   <string name="web_back">Rudi</string>
-  <string name="web_skip">Ruka</string>
   <string name="web_download">Pakua</string>
   <string name="web_download_section_selected_layer">Tabaka iliyochaguliwa pekee</string>
   <string name="web_download_csv">Pakua CSV</string>
   <string name="web_download_geojson">Pakua GeoJSON</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
-  <string name="web_export_profile_for_survey_purposes">Kwa malengo ya utafiti wako</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->
-  <string name="web_export_profile_title">Hamisha %1$s?</string>
   <!-- %1$s is a comma-separated list of included standard fields. -->
-  <string name="web_export_profile_included">Zimejumuishwa: %1$s.</string>
-  <string name="web_export_profile_link_missing_hint">Unganisha maswali yanayokosekana na sehemu sanifu katika kihariri cha fomu ili yajumuishwe wakati ujao.</string>
-  <string name="web_export_anyway">Hamisha hata hivyo</string>
   <!-- Data table column header: the record's workflow status. -->
   <string name="web_column_status">Hali</string>
   <!-- Data table column header: the record's label. -->
@@ -144,10 +133,6 @@
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->
   <string name="web_file_read_failed">Imeshindwa kusoma %1$s. Jaribu tena.</string>
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
-  <plurals name="web_export_profile_warnings_to_review">
-    <item quantity="one">%1$d la kukagua kabla ya kuhamisha</item>
-    <item quantity="other">%1$d ya kukagua kabla ya kuhamisha</item>
-  </plurals>
   <plurals name="web_survey_count">
     <item quantity="one">Utafiti %1$d</item>
     <item quantity="other">Tafiti %1$d</item>

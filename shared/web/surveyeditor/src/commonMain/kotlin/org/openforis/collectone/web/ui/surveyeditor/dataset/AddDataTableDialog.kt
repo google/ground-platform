@@ -51,7 +51,6 @@ import org.openforis.collectone.web.resources.surveyeditor_add_table_columns_cou
 import org.openforis.collectone.web.resources.surveyeditor_add_table_date_order_option
 import org.openforis.collectone.web.resources.surveyeditor_add_table_empty
 import org.openforis.collectone.web.resources.surveyeditor_add_table_empty_body
-import org.openforis.collectone.web.resources.surveyeditor_add_table_from_template_body
 import org.openforis.collectone.web.resources.surveyeditor_add_table_import_csv
 import org.openforis.collectone.web.resources.surveyeditor_add_table_import_csv_body
 import org.openforis.collectone.web.resources.surveyeditor_add_table_no_rows
@@ -64,10 +63,8 @@ import org.openforis.collectone.web.resources.surveyeditor_import_file
 import org.openforis.collectone.web.ui.common.TextFilePickResult
 import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
-import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.InfoLine
-import org.openforis.collectone.web.ui.surveyeditor.addform.TemplatePickerDialog
 import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.text.resolve
 import org.openforis.collectone.web.ui.text.toEditorText
@@ -79,9 +76,6 @@ internal const val CSV_FILE_ACCEPT = ".csv,.tsv,text/csv,text/tab-separated-valu
  * Asks how to add a Data table: start empty or import a CSV file. Imports are previewed (with any
  * notes about the file) before the table is created. Numeric dates that could be day or month first
  * are read in the order usual for [region] (the user's locale), which the preview lets them change.
- *
- * With a [library], it also offers **From template**: picking one of its templates whose Form adds
- * table rows calls [onAddFromTemplate], which adds that Form and its new Data table.
  */
 @Composable
 fun AddDataTableDialog(
@@ -89,25 +83,9 @@ fun AddDataTableDialog(
   onDismiss: () -> Unit,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
   region: String = LocalLocale.current.region,
-  library: FormLibraryContext? = null,
-  onAddFromTemplate: (templateId: String) -> Unit = {},
 ) {
   var preview by remember { mutableStateOf<DataTableImportPreview?>(null) }
   var message by remember { mutableStateOf<UiText?>(null) }
-  var choosingTemplate by remember { mutableStateOf(false) }
-
-  if (choosingTemplate && library != null) {
-    TemplatePickerDialog(
-      library = library,
-      kind = DatasetKind.DATA_TABLE,
-      onPick = { templateId ->
-        onAddFromTemplate(templateId)
-        onDismiss()
-      },
-      onBack = { choosingTemplate = false },
-    )
-    return
-  }
 
   val current = preview
   if (current != null) {
@@ -126,7 +104,6 @@ fun AddDataTableDialog(
   }
 
   AddDataTableOptionsDialog(
-    library = library,
     message = message,
     onAddEmpty = {
       actions.addDataset(DatasetKind.DATA_TABLE)
@@ -148,18 +125,15 @@ fun AddDataTableDialog(
         }
       }
     },
-    onChooseTemplate = { choosingTemplate = true },
     onDismiss = onDismiss,
   )
 }
 
 @Composable
 private fun AddDataTableOptionsDialog(
-  library: FormLibraryContext?,
   message: UiText?,
   onAddEmpty: () -> Unit,
   onImportCsv: () -> Unit,
-  onChooseTemplate: () -> Unit,
   onDismiss: () -> Unit,
 ) {
   AlertDialog(
@@ -182,14 +156,6 @@ private fun AddDataTableOptionsDialog(
           body = stringResource(Res.string.surveyeditor_add_table_import_csv_body),
           onClick = onImportCsv,
         )
-        if (library != null) {
-          FromTemplateOption(
-            library = library,
-            kind = DatasetKind.DATA_TABLE,
-            body = stringResource(Res.string.surveyeditor_add_table_from_template_body),
-            onClick = onChooseTemplate,
-          )
-        }
         message?.let { InfoLine(it.resolve()) }
       }
     },

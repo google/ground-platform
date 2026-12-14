@@ -45,12 +45,6 @@ import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
-import org.openforis.collectone.proto.library.GetLibraryRequest
-import org.openforis.collectone.proto.library.GetResolvedLibraryRequest
-import org.openforis.collectone.proto.library.ListLibrariesRequest
-import org.openforis.collectone.proto.library.ListLibrariesResponse
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.SearchConceptsRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
@@ -421,10 +415,7 @@ private fun assertPermissionDenied(method: String, result: GrpcWebResult) {
 }
 
 private fun buildScopedRpcProbes(): Map<String, ScopedRpcProbe> =
-  surveyAndOrgScopedProbes() +
-    libraryScopedProbes() +
-    dataScopedProbes() +
-    syncAndVersionScopedProbes()
+  surveyAndOrgScopedProbes() + dataScopedProbes() + syncAndVersionScopedProbes()
 
 private fun surveyAndOrgScopedProbes(): Map<String, ScopedRpcProbe> =
   mapOf(
@@ -488,32 +479,6 @@ private fun surveyAndOrgScopedProbes(): Map<String, ScopedRpcProbe> =
             email = OUTSIDER.email,
             invite_token = "invalid-invite-token",
           )
-        )
-      }),
-  )
-
-private fun libraryScopedProbes(): Map<String, ScopedRpcProbe> =
-  mapOf(
-    "openforis.collectone.v1.library.LibraryService/GetLibrary" to
-      ScopedRpcProbe({
-        GetLibraryRequest.ADAPTER.encode(GetLibraryRequest(organization_id = KENYA_FOREST_SERVICE))
-      }),
-    "openforis.collectone.v1.library.LibraryService/GetResolvedLibrary" to
-      ScopedRpcProbe({
-        GetResolvedLibraryRequest.ADAPTER.encode(
-          GetResolvedLibraryRequest(organization_id = KENYA_FOREST_SERVICE)
-        )
-      }),
-    "openforis.collectone.v1.library.LibraryService/SearchConcepts" to
-      ScopedRpcProbe({
-        SearchConceptsRequest.ADAPTER.encode(
-          SearchConceptsRequest(organization_id = KENYA_FOREST_SERVICE, query = "tree")
-        )
-      }),
-    "openforis.collectone.v1.library.LibraryService/MutateLibrary" to
-      ScopedRpcProbe({
-        MutateLibraryRequest.ADAPTER.encode(
-          MutateLibraryRequest(organization_id = KENYA_FOREST_SERVICE)
         )
       }),
   )
@@ -659,17 +624,6 @@ private fun catalogAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcPr
           assertTrue(
             decoded.organizations.all { it.members.isEmpty() },
             "$method leaked organization members to outsider",
-          )
-        },
-      ),
-    "openforis.collectone.v1.library.LibraryService/ListLibraries" to
-      AuthenticatedUserRpcProbe(
-        encoder = { ListLibrariesRequest.ADAPTER.encode(ListLibrariesRequest()) },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = ListLibrariesResponse.ADAPTER.decode(result.messages.single())
-          assertTrue(
-            decoded.libraries.none { it.organization_id == KENYA_FOREST_SERVICE },
-            "$method leaked private organization library to outsider",
           )
         },
       ),

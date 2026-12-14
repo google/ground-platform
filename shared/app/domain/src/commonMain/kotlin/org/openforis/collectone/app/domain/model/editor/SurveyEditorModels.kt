@@ -77,20 +77,6 @@ data class SurveyDetails(
    * survey. Managers of the organization inherit survey organizer access.
    */
   val organizationId: String? = null,
-  /**
-   * Purpose Packs selected for the survey (`SurveyDef.purpose_ids`): global pack IDs or
-   * `org.<organizationId>.<name>` IDs of the organization's packs.
-   */
-  val purposeIds: List<String> = emptyList(),
-  /**
-   * Free-text description when [SurveyWizardRules.OTHER_PURPOSE_ID] is selected in [purposeIds].
-   */
-  val otherPurpose: String = "",
-  /**
-   * Programs the survey reports to (`SurveyDef.program_ids`), e.g. `"eudr"`: preset by the starter
-   * template and editable.
-   */
-  val programIds: List<String> = emptyList(),
   val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),
 )
 

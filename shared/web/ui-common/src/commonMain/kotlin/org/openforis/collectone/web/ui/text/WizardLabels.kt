@@ -30,7 +30,6 @@ import org.openforis.collectone.web.resources.wizard_start_from_scratch_descript
 import org.openforis.collectone.web.resources.wizard_step_forms
 import org.openforis.collectone.web.resources.wizard_step_map_features
 import org.openforis.collectone.web.resources.wizard_step_overview
-import org.openforis.collectone.web.resources.wizard_step_purpose
 import org.openforis.collectone.web.resources.wizard_step_sharing
 import org.openforis.collectone.web.resources.wizard_step_survey_area
 
@@ -39,7 +38,6 @@ val CreateSurveyWizardStep.labelRes: StringResource
   get() =
     when (this) {
       CreateSurveyWizardStep.OVERVIEW -> Res.string.wizard_step_overview
-      CreateSurveyWizardStep.MODE_AND_PURPOSE -> Res.string.wizard_step_purpose
       CreateSurveyWizardStep.SURVEY_AREA -> Res.string.wizard_step_survey_area
       CreateSurveyWizardStep.MAP_FEATURES -> Res.string.wizard_step_map_features
       CreateSurveyWizardStep.FORM_QUESTIONS -> Res.string.wizard_step_forms

@@ -26,8 +26,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
-import org.openforis.collectone.proto.library.LibraryServiceServer
-import org.openforis.collectone.proto.library.ListLibrariesResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.ListOrganizationsRequest
@@ -63,13 +61,11 @@ class ListBackedSyncServiceTest {
   private fun service(
     survey: Map<String, (Any) -> Any> = emptyMap(),
     organization: Map<String, (Any) -> Any> = emptyMap(),
-    library: Map<String, (Any) -> Any> = emptyMap(),
     data: Map<String, (Any) -> Any> = emptyMap(),
   ) =
     ListBackedSyncService(
       surveyService = fake<SurveyServiceServer>(survey.recording()),
       organizationService = fake<OrganizationServiceServer>(organization.recording()),
-      libraryService = fake<LibraryServiceServer>(library.recording()),
       dataService = fake<DataServiceServer>(data.recording()),
       scopeErrorCode = { if (it is ScopeFailure) NOT_FOUND else null },
     )
@@ -121,19 +117,17 @@ class ListBackedSyncServiceTest {
 
   @Test
   fun negativePageSize_isSentAsZero() = runBlocking {
-    val service = service(library = mapOf("ListLibraries" to { _ -> ListLibrariesResponse() }))
+    val service =
+      service(organization = mapOf("ListOrganizations" to { _ -> ListOrganizationsResponse() }))
 
     service.SyncChanges(
       SyncChangesRequest(
-        cursors = listOf(cursor(SyncScope(libraries = SyncScope.All()))),
+        cursors = listOf(cursor(SyncScope(organizations = SyncScope.All()))),
         page_size = -5,
       )
     )
 
-    assertEquals(
-      0,
-      (requests.single() as org.openforis.collectone.proto.library.ListLibrariesRequest).page_size,
-    )
+    assertEquals(0, (requests.single() as ListOrganizationsRequest).page_size)
   }
 
   @Test
@@ -259,7 +253,6 @@ class ListBackedSyncServiceTest {
       ListBackedSyncService(
         surveyService = fake(emptyMap()),
         organizationService = fake(emptyMap()),
-        libraryService = fake(emptyMap()),
         dataService =
           fake<DataServiceServer>(
             mapOf("ListEntities" to { _ -> throw CancellationException("cancelled") })

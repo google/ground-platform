@@ -19,19 +19,12 @@
   <!-- Common actions -->
   <string name="org_cancel">Cancelar</string>
   <string name="org_save">Guardar</string>
-  <string name="org_close">Cerrar</string>
-  <string name="org_ok">Aceptar</string>
   <string name="org_discard">Descartar</string>
   <string name="org_dismiss">Descartar</string>
-  <string name="org_show">Mostrar</string>
-  <string name="org_hide">Ocultar</string>
   <!-- Empty choice in a dropdown, e.g. no impact pillar. -->
-  <string name="org_none">Ninguno</string>
   <string name="org_clear_search">Borrar búsqueda</string>
   <!-- Screen reader label of an edit button. %1$s: name of the item, e.g. an imagery source or template. -->
-  <string name="org_edit_item">Editar %1$s</string>
   <!-- Screen reader label of a delete button. %1$s: name of the library item. -->
-  <string name="org_delete_item">Eliminar %1$s</string>
   <!-- Confirmation dialog title. %1$s: name of the organization, template, or purpose. -->
   <string name="org_delete_item_title">¿Eliminar %1$s?</string>
 
@@ -101,14 +94,10 @@
   <string name="org_tab_surveys">Encuestas</string>
   <string name="org_tab_members">Miembros</string>
   <string name="org_tab_imagery">Imágenes</string>
-  <string name="org_tab_purposes">Propósitos</string>
-  <string name="org_tab_dictionary">Diccionario</string>
-  <string name="org_tab_templates">Plantillas</string>
   <string name="org_tab_cost_controls">Control de costos</string>
   <string name="org_tab_cost_tracking">Seguimiento de costos</string>
   <!-- Members section of the platform-wide "All users" organization. -->
   <string name="org_platform_admins">Administradores de la plataforma</string>
-  <string name="org_nav_global_library">Biblioteca global</string>
   <string name="org_nav_cost_quotas">Costos y cuotas</string>
   <string name="org_nav_governance">Gobernanza</string>
 
@@ -125,12 +114,6 @@
   <string name="org_surveys_subtitle_member">Encuestas realizadas en nombre de %1$s. Abra una para ver lo que puede hacer en ella.</string>
   <string name="org_members_subtitle_admins">Administradores de la plataforma que gestionan las imágenes, los propósitos, las plantillas y los conceptos del diccionario globales.</string>
   <string name="org_members_subtitle">Personas afiliadas a %1$s. Los administradores dirigen la organización y todas sus encuestas; los miembros pueden crear encuestas en ella.</string>
-  <string name="org_purposes_subtitle_admins">Opciones que todas las organizaciones ven para "¿Para qué se usarán estos datos?" al crear una encuesta. Cada propósito agrega sus plantillas a la nueva encuesta.</string>
-  <string name="org_purposes_subtitle">Opciones que se ofrecen para "¿Para qué se usarán estos datos?" al crear una encuesta en %1$s: primero sus propios propósitos y luego los globales.</string>
-  <string name="org_dictionary_subtitle_admins">Conceptos globales: campos estándar que vinculan las preguntas de los formularios a un significado compartido, para que las respuestas se puedan comparar y sumar entre encuestas e idiomas.</string>
-  <string name="org_dictionary_subtitle">Conceptos disponibles para las encuestas de %1$s: campos estándar que dan a las preguntas de los formularios un significado compartido, para que las respuestas se puedan comparar y sumar.</string>
-  <string name="org_templates_subtitle_admins">Plantillas de formulario globales que cualquier organización puede agregar a sus encuestas.</string>
-  <string name="org_templates_subtitle">Plantillas de formulario disponibles para las encuestas de %1$s: primero sus propias plantillas y luego las globales.</string>
   <string name="org_cost_controls_title_global">Control de costos y cuotas globales</string>
   <string name="org_cost_controls_subtitle_global">Límites de cuota predeterminados y ponderaciones de costo unitario para toda la plataforma, aplicados a organizaciones y encuestas.</string>
   <string name="org_cost_controls_subtitle_manager">Topes de presupuesto y límites de cuota para %1$s. Configure niveles predefinidos o límites detallados por recurso.</string>
@@ -303,152 +286,47 @@
   <string name="org_error_already_requested">%1$s solicitó unirse. En su lugar, apruebe su solicitud.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Solo los administradores de %1$s pueden cambiar su biblioteca.</string>
-  <string name="org_error_question_labels">Ingrese una etiqueta para cada pregunta.</string>
-  <string name="org_error_concept_missing">Este concepto ya no existe.</string>
-  <string name="org_error_concept_not_draft">Solo se pueden eliminar los conceptos en borrador. En su lugar, márquelo como obsoleto para que los vínculos existentes sigan funcionando.</string>
-  <string name="org_error_enter_title">Ingrese un título.</string>
   <string name="org_error_imagery_name_required">Ingrese un nombre para la fuente de imágenes.</string>
   <string name="org_error_imagery_invalid_xyz_url">Ingrese una URL de teselas XYZ http(s):// que contenga {z}, {x} y {y}.</string>
-  <string name="org_error_concept_invalid_global_id">Los ID de conceptos globales tienen el formato vocabulary.name, por ejemplo, eudr.commodity.</string>
   <!-- %1$s: organization ID. -->
-  <string name="org_error_concept_invalid_org_id">Los ID de conceptos de esta organización comienzan con org.%1$s.</string>
-  <string name="org_error_concept_label_required">Ingrese una etiqueta.</string>
   <!-- %1$s: concept ID. -->
-  <string name="org_error_concept_duplicate_id">Ya existe un concepto con el ID %1$s.</string>
-  <string name="org_error_concept_empty_code_list">Agregue al menos un valor a la lista.</string>
-  <string name="org_error_concept_invalid_code_value">Los valores de la lista usan letras minúsculas, números y guiones bajos, por ejemplo, oil_palm.</string>
-  <string name="org_error_concept_duplicate_code_value">Los valores de la lista deben ser únicos.</string>
-  <string name="org_error_concept_blank_code_label">Ingrese una etiqueta para cada valor de la lista.</string>
   <!-- %1$s: comma-separated list of removed value codes. -->
-  <string name="org_error_concept_removed_code_values">No se pueden quitar valores de la lista (%1$s). En su lugar, marque el concepto como obsoleto y cree uno nuevo.</string>
-  <string name="org_error_concept_stable_meaning_changed">Cambiar el tipo de datos, la unidad o la agregación modifica el significado del concepto. En su lugar, cree un concepto nuevo.</string>
 
   <!-- Dictionary (concepts) -->
-  <string name="org_concept_delete_error_title">No se puede eliminar este concepto</string>
-  <string name="org_concept_search_label">Buscar conceptos</string>
   <!-- "cultivo" is an example search term in Spanish; keep it as is. -->
-  <string name="org_concept_search_placeholder">Etiqueta o palabra clave en cualquier idioma, por ejemplo cultivo</string>
   <!-- %1$d: concepts shown; %2$d: all concepts (selects the plural form). -->
-  <plurals name="org_concept_search_count">
-    <item quantity="one">%1$d de %2$d concepto</item>
-    <item quantity="other">%1$d de %2$d conceptos</item>
-  </plurals>
-  <string name="org_concepts_global_title">Conceptos globales</string>
   <!-- %1$s: organization name. -->
-  <string name="org_concepts_org_title">Conceptos de %1$s</string>
-  <string name="org_concepts_global_body">Campos estándar disponibles para todas las encuestas. Los cambios se aplican a todas las organizaciones.</string>
   <!-- %1$s: organization ID, part of the concept ID prefix. -->
-  <string name="org_concepts_org_body">Campos estándar que solo usa esta organización. Sus ID comienzan con org.%1$s.</string>
-  <string name="org_concepts_no_matches">No hay conceptos que coincidan.</string>
-  <string name="org_concepts_global_empty">Aún no hay conceptos globales.</string>
-  <string name="org_concepts_empty">Aún no hay conceptos.</string>
-  <string name="org_concepts_global_shared_body">Compartidos con todas las organizaciones por Todos los usuarios. Solo los administradores de la plataforma pueden cambiarlos.</string>
-  <string name="org_concept_add">Agregar concepto</string>
-  <string name="org_concept_edit_title">Editar concepto</string>
   <!-- %1$s: unit code, e.g. kg. -->
-  <string name="org_concept_unit">Unidad %1$s</string>
   <!-- %1$d: number of list values; %2$s: the first few value labels. -->
-  <plurals name="org_concept_values">
-    <item quantity="one">%1$d valor: %2$s</item>
-    <item quantity="other">%1$d valores: %2$s</item>
-  </plurals>
   <!-- Like org_concept_values, when only some of the values are listed. -->
-  <plurals name="org_concept_values_truncated">
-    <item quantity="one">%1$d valor: %2$s…</item>
-    <item quantity="other">%1$d valores: %2$s…</item>
-  </plurals>
   <!-- Short concept version. %1$d: version number. -->
-  <string name="org_concept_version_short">v%1$d</string>
-  <string name="org_field_label_english">Etiqueta (inglés)</string>
-  <string name="org_concept_label_help">También es la etiqueta predeterminada de la pregunta cuando se vincula</string>
-  <string name="org_concept_vocabulary">Vocabulario</string>
   <!-- Concept name, the last part of its ID. -->
-  <string name="org_concept_name">Nombre</string>
   <!-- %1$s: the concept ID. -->
-  <string name="org_concept_id">ID: %1$s</string>
   <!-- %1$s: the concept ID; %2$d: version number. -->
-  <string name="org_concept_id_version">%1$s · versión %2$d</string>
   <!-- %1$s: list of language codes and labels. -->
-  <string name="org_concept_translations">Traducciones: %1$s</string>
-  <string name="org_field_description_english">Descripción (inglés)</string>
-  <string name="org_concept_data_type">Tipo de datos</string>
-  <string name="org_concept_unit_label">Unidad (opcional)</string>
-  <string name="org_concept_unit_help">Código UCUM</string>
-  <string name="org_concept_list_values">Valores de la lista</string>
   <!-- Code of a list value. -->
-  <string name="org_concept_value">Valor</string>
-  <string name="org_concept_remove_value">Quitar valor</string>
-  <string name="org_concept_add_value">Agregar valor</string>
-  <string name="org_concept_aggregation">Agregación</string>
-  <string name="org_concept_privacy">Privacidad</string>
-  <string name="org_concept_goals">Metas (opcional)</string>
-  <string name="org_concept_suggested_goals">Metas sugeridas (opcional)</string>
-  <string name="org_concept_goals_help">Separe los ID de las metas con comas</string>
   <!-- Impact pillar of a concept. -->
-  <string name="org_concept_pillar">Pilar</string>
   <!-- Lifecycle status of a concept. -->
-  <string name="org_concept_status">Estado</string>
   <!-- %1$s: list of references. -->
-  <string name="org_concept_references">Referencias: %1$s</string>
 
   <!-- Library entries -->
-  <string name="org_badge_hidden">Oculto</string>
-  <string name="org_badge_hidden_with_templates">Oculto con sus plantillas</string>
-  <string name="org_field_title_english">Título (inglés)</string>
   <!-- %1$s: organization name. -->
-  <string name="org_library_global_body_member">Compartidos por Todos los usuarios. Pida a un administrador que oculte los que %1$s no usa.</string>
 
   <!-- Templates -->
-  <string name="org_template_new_title">Nueva plantilla</string>
-  <string name="org_template_edit_title">Editar plantilla</string>
-  <string name="org_template_delete_body">Se quita de la biblioteca y de los paquetes de propósitos que la usan. Las encuestas ya creadas a partir de ella conservan sus formularios.</string>
-  <string name="org_template_delete">Eliminar plantilla</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_org_title">Plantillas de %1$s</string>
-  <string name="org_templates_empty">Aún no hay plantillas. Aquí aparecen las plantillas guardadas a partir de los formularios de esta organización.</string>
-  <string name="org_template_new_button">Nueva plantilla</string>
-  <string name="org_templates_global_title">Plantillas globales</string>
-  <string name="org_templates_global_body_admins">Formularios que cualquier organización puede agregar a sus encuestas.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_templates_global_body_manager">Compartidas por Todos los usuarios. Oculte las que %1$s no usa; las encuestas ya creadas a partir de ellas no se ven afectadas.</string>
-  <string name="org_templates_global_empty">Aún no hay plantillas globales.</string>
   <!-- %1$d: number of questions; %2$d: questions linked to dictionary concepts. -->
-  <plurals name="org_template_summary">
-    <item quantity="one">%1$d pregunta · %2$d vinculadas a conceptos</item>
-    <item quantity="other">%1$d preguntas · %2$d vinculadas a conceptos</item>
-  </plurals>
   <!-- Label before the purposes a template belongs to. -->
-  <string name="org_template_purposes_label">Propósitos:</string>
-  <string name="org_template_associated_purposes">Propósitos asociados</string>
 
   <!-- Purposes -->
-  <string name="org_purpose_new_title">Nuevo propósito</string>
-  <string name="org_purpose_edit_title">Editar propósito</string>
-  <string name="org_purpose_delete_body">Ya no se ofrece al crear encuestas. Las encuestas existentes conservan sus formularios.</string>
-  <string name="org_purpose_delete">Eliminar propósito</string>
   <!-- %1$s: organization name. -->
-  <string name="org_purposes_org_title">Propósitos de %1$s</string>
-  <string name="org_purposes_empty">Aún no hay propósitos.</string>
-  <string name="org_purpose_new_button">Nuevo propósito</string>
-  <string name="org_purposes_global_title">Propósitos globales</string>
-  <string name="org_purposes_global_body_admins">Propósitos entre los que cualquier organización puede elegir al crear una encuesta.</string>
-  <string name="org_purposes_global_body_manager">Compartidos por Todos los usuarios. Al ocultar una plantilla, también se ocultan los propósitos que solo usan plantillas ocultas.</string>
-  <string name="org_purposes_global_empty">Aún no hay propósitos globales.</string>
   <!-- %1$s: list of reporting programs and frameworks. -->
-  <string name="org_purpose_programs">Programas y marcos de reporte: %1$s</string>
   <!-- %1$s: list of export profile IDs. -->
-  <string name="org_purpose_exports">Exportaciones: %1$s</string>
   <!-- Label before the templates of a purpose. -->
-  <string name="org_purpose_templates_label">Plantillas:</string>
   <!-- Impact pillar of the MAP framework. -->
-  <string name="org_purpose_pillar">Pilar MAP</string>
-  <string name="org_purpose_associated_templates">Plantillas asociadas</string>
   <!-- A country in pickers and on the organization page: %1$s is its name, %2$s its ISO code, e.g. Kenya (KE). -->
   <string name="org_country_with_code">%1$s (%2$s)</string>
-  <string name="org_template_discard_title">¿Descartar los cambios de esta plantilla?</string>
-  <string name="org_template_discard_body">Los cambios en su formulario, descripción y propósitos no se han guardado.</string>
-  <string name="org_template_discard">Descartar</string>
-  <string name="org_template_keep_editing">Seguir editando</string>
 
   <!-- Admin panel: mobile client version policy -->
   <string name="org_tab_mobile_app">App móvil</string>

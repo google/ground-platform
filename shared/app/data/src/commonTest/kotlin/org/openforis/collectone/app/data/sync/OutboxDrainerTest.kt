@@ -115,7 +115,7 @@ class OutboxDrainerTest {
     }
 
   private val drainer =
-    OutboxDrainer(store, CollectOneGrpcClient(surveyService, seed, seed, dataService), clock)
+    OutboxDrainer(store, CollectOneGrpcClient(surveyService, seed, dataService), clock)
 
   private fun recordLabel(entityId: String, label: String) = runNow {
     store.transaction {

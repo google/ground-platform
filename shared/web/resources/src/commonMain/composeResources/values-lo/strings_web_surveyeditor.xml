@@ -130,7 +130,6 @@
 
   <!-- Navigation item and pane title for the survey's basic information. -->
   <string name="surveyeditor_nav_survey_details">ລາຍລະອຽດແບບສຳຫຼວດ</string>
-  <string name="surveyeditor_nav_purposes">ຈຸດປະສົງ</string>
   <!-- Navigation item and pane title for sharing settings. -->
   <string name="surveyeditor_nav_sharing">ການແບ່ງປັນ</string>
   <!-- Navigation heading and summary card label for the survey's forms. -->
@@ -199,9 +198,6 @@
   <string name="surveyeditor_details_cost_max_predefined_entities">ອົງປະກອບທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_area_vertices">ຈຸດຍອດຂອງພື້ນທີ່ສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ຜູ້ຮ່ວມງານ ACL ສູງສຸດ</string>
-  <string name="surveyeditor_details_purpose_hint">ຂໍ້ມູນຂອງການສຳຫຼວດນີ້ຈະຖືກນຳໃຊ້ເພື່ອຫຍັງ; ການສຳຫຼວດໜຶ່ງສາມາດມີຫຼາຍຈຸດປະສົງ. ຊ່ອງມາດຕະຖານຂອງຈຸດປະສົງເຫຼົ່ານັ້ນຈະຖືກແນະນຳກ່ອນເມື່ອທ່ານຂຽນຄຳຖາມ. ການປ່ຽນຈຸດປະສົງຢູ່ທີ່ນີ້ບໍ່ໄດ້ເພີ່ມ ຫຼື ລຶບແບບຟອມ; ເພື່ອເພີ່ມແບບຟອມເລີ່ມຕົ້ນຂອງຈຸດປະສົງ, ໃຫ້ໃຊ້ ເພີ່ມແບບຟອມ &gt; ສຳລັບຈຸດປະສົງ.</string>
-  <string name="surveyeditor_details_purpose_none">ບໍ່ມີຈຸດປະສົງໃຫ້ເລືອກສຳລັບແບບສຳຫຼວດນີ້.</string>
-  <string name="surveyeditor_details_purpose_unavailable">ບໍ່ມີໃນຄັງຂອງແບບສຳຫຼວດນີ້ອີກແລ້ວ:</string>
   <!-- Screen reader label of a button that removes an item. %1$s is the item's name. -->
   <string name="surveyeditor_details_remove_item">ລຶບ %1$s ອອກ</string>
 
@@ -436,36 +432,12 @@
   </plurals>
 
   <!-- Add form dialog. -->
-  <string name="surveyeditor_add_form_title">ເພີ່ມແບບຟອມ</string>
-  <string name="surveyeditor_add_form_empty">ແບບຟອມເປົ່າ</string>
-  <string name="surveyeditor_add_form_empty_body">ເລີ່ມຈາກແບບຟອມເປົ່າ ແລະ ເພີ່ມຄຳຖາມໃໝ່ທັງໝົດ.</string>
-  <string name="surveyeditor_add_form_from_template">ຈາກແມ່ແບບ…</string>
-  <string name="surveyeditor_add_form_for_purpose">ສຳລັບຈຸດປະສົງ…</string>
-  <string name="surveyeditor_add_form_for_purpose_body">ເພີ່ມແບບຟອມເລີ່ມຕົ້ນຂອງແມ່ແບບຂອງຈຸດປະສົງ. ຈຸດປະສົງ ແລະ ໂຄງການຂອງມັນຈະຖືກເພີ່ມເຂົ້າໃນການສຳຫຼວດ, ດັ່ງນັ້ນການສຳຫຼວດໜຶ່ງສາມາດຮັບໃຊ້ຫຼາຍຈຸດປະສົງ.</string>
-  <string name="surveyeditor_add_form_no_purposes">ບໍ່ມີຈຸດປະສົງສຳລັບການສຳຫຼວດນີ້.</string>
-  <string name="surveyeditor_add_form_purpose_title">ເພີ່ມແບບຟອມສຳລັບຈຸດປະສົງ</string>
-  <string name="surveyeditor_add_form_purpose_note">ເລືອກຈຸດປະສົງ ແລະ ແມ່ແບບເລີ່ມຕົ້ນຂອງມັນ. ແບບຟອມຂອງແມ່ແບບຈະຖືກເພີ່ມເຂົ້າໃນການສຳຫຼວດ, ແລະ ຈຸດປະສົງ ພ້ອມໂຄງການທີ່ເລືອກຈະຖືກບັນທຶກໄວ້.</string>
-  <string name="surveyeditor_add_form_purpose_add">ເພີ່ມແບບຟອມ</string>
-  <string name="surveyeditor_add_form_no_templates">ຍັງບໍ່ມີແມ່ແບບໃຫ້ໃຊ້ສຳລັບແບບສຳຫຼວດນີ້.</string>
-  <string name="surveyeditor_add_form_templates_body">ເລີ່ມຈາກແບບຟອມທີ່ນຳໃຊ້ຄືນໄດ້ ພ້ອມຊ່ອງຂໍ້ມູນມາດຕະຖານ ຈາກອົງກອນຂອງທ່ານ ຫຼື ຄັງສ່ວນກາງ.</string>
   <!-- Number of questions in an imported form or template. -->
-  <plurals name="surveyeditor_add_form_questions_count">
-    <item quantity="other">%1$d ຄຳຖາມ</item>
-  </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_new_map_layer">ເພີ່ມເຂົ້າຊັ້ນແຜນທີ່ໃໝ່</string>
-  <string name="surveyeditor_add_form_adds_to_new_data_table">ເພີ່ມເຂົ້າຕາຕະລາງຂໍ້ມູນໃໝ່</string>
-  <string name="surveyeditor_add_form_template_title">ເພີ່ມແບບຟອມຈາກແມ່ແບບ</string>
-  <string name="surveyeditor_add_form_template_note">ແບບຟອມຈະຖືກສຳເນົາເຂົ້າໃນແບບສຳຫຼວດນີ້. ການປ່ຽນແປງແມ່ແບບໃນພາຍຫຼັງຈະບໍ່ມີຜົນຕໍ່ແບບຟອມນີ້.</string>
   <!-- Badge of a template from the user's organization (when its name is unknown). -->
-  <string name="surveyeditor_add_form_template_organization">ອົງກອນ</string>
   <!-- Badge of a template from the global library. -->
-  <string name="surveyeditor_add_form_template_global">ສ່ວນກາງ</string>
   <!-- %1$s is the question count (e.g. "12 questions"), %2$d how many link to standard fields. -->
-  <plurals name="surveyeditor_add_form_template_linked">
-    <item quantity="other">%1$s · %2$d ເຊື່ອມໂຍງກັບຊ່ອງຂໍ້ມູນມາດຕະຖານ</item>
-  </plurals>
 
   <!-- %1$s is the name of the chosen icon. -->
   <string name="surveyeditor_icon_pin_icon">ໄອຄອນໝຸດ: %1$s</string>
@@ -638,8 +610,4 @@
   <!-- %1$s: the survey's title. -->
   <string name="surveyeditor_delete_survey_title">ລຶບ “%1$s” ບໍ?</string>
   <string name="surveyeditor_delete_survey_message">ທຸກຄົນຈະສູນເສຍສິດເຂົ້າເຖິງແບບສຳຫຼວດນີ້ ແລະ ຂໍ້ມູນທີ່ເກັບກຳໄວ້. ການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ເຜີຍແຜ່ຈະຖືກຍົກເລີກ ແລະ ແບບສຳຫຼວດຈະບໍ່ຖືກນັບເຂົ້າໃນຂີດຈຳກັດແບບສຳຫຼວດຂອງເຈົ້າຂອງອີກຕໍ່ໄປ.</string>
-  <string name="surveyeditor_add_dataset_from_template">ຈາກແມ່ແບບ</string>
-  <string name="surveyeditor_add_layer_from_template_body">ເພີ່ມແບບຟອມຂອງແມ່ແບບ. ການສົ່ງຂໍ້ມູນຂອງມັນຈະເພີ່ມອົງປະກອບເຂົ້າຊັ້ນແຜນທີ່ໃໝ່.</string>
-  <string name="surveyeditor_add_table_from_template_body">ເພີ່ມແບບຟອມຂອງແມ່ແບບ. ການສົ່ງຂໍ້ມູນຂອງມັນຈະເພີ່ມແຖວເຂົ້າຕາຕະລາງຂໍ້ມູນໃໝ່.</string>
-  <string name="surveyeditor_add_dataset_no_templates">ຄັງຂອງທ່ານບໍ່ມີແມ່ແບບປະເພດນີ້.</string>
 </resources>

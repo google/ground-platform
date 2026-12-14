@@ -23,14 +23,11 @@ import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.sync.OutboxCoalescer
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.mutation.SurveyMutations
-import org.openforis.collectone.proto.common.ConceptRef
 import org.openforis.collectone.proto.forms.LanguageTranslation
 import org.openforis.collectone.proto.forms.LocalizedString
 import org.openforis.collectone.proto.forms.TranslationCatalog
 import org.openforis.collectone.proto.survey.EntityDatasetDef
-import org.openforis.collectone.proto.survey.FormConceptLinks
 import org.openforis.collectone.proto.survey.FormLaunchConfig
-import org.openforis.collectone.proto.survey.FormTemplateOrigin
 import org.openforis.collectone.proto.survey.PeerDataVisibility
 import org.openforis.collectone.proto.survey.QuotaLimits
 import org.openforis.collectone.proto.survey.QuotaTier
@@ -480,38 +477,18 @@ class SurveyMutationDiffsTest {
     val before =
       base.copy(
         supported_languages = listOf("en"),
-        program_ids = listOf("prog1"),
-        other_purpose = "research",
         primary_form_id = "f1",
         thumbnail_theme = "SAVANNA",
-        form_template_origins = listOf(FormTemplateOrigin(form_id = "f1", template_id = "tpl1")),
         entity_datasets = listOf(EntityDatasetDef(id = "d1", display_name = "Plots")),
         form_launch_configs = listOf(FormLaunchConfig(form_id = "f1")),
-        form_concept_links =
-          listOf(
-            FormConceptLinks(
-              form_id = "f1",
-              field_concepts = mapOf("q1" to ConceptRef(concept_id = "c1", version = 1)),
-            )
-          ),
       )
     val after =
       base.copy(
         supported_languages = listOf("en", "fr"),
-        program_ids = emptyList(),
-        other_purpose = "",
         primary_form_id = "f2",
         thumbnail_theme = "",
-        form_template_origins = listOf(FormTemplateOrigin(form_id = "f2", template_id = "tpl2")),
         entity_datasets = listOf(EntityDatasetDef(id = "d2", display_name = "Trees")),
         form_launch_configs = listOf(FormLaunchConfig(form_id = "f2")),
-        form_concept_links =
-          listOf(
-            FormConceptLinks(
-              form_id = "f2",
-              field_concepts = mapOf("q2" to ConceptRef(concept_id = "c2", version = 1)),
-            )
-          ),
       )
 
     val mutations = SurveyMutationDiffs.survey(before, after)

@@ -56,21 +56,6 @@ fun SurveyDetails.withDefaultLanguage(code: String): SurveyDetails {
   )
 }
 
-/** These details with purpose pack [packId] removed if the survey has it, added otherwise. */
-fun SurveyDetails.withPurposeToggled(packId: String): SurveyDetails =
-  copy(purposeIds = if (packId in purposeIds) purposeIds - packId else purposeIds + packId)
-
-/** These details with program [programId] removed if the survey has it, added otherwise. */
-fun SurveyDetails.withProgramToggled(programId: String): SurveyDetails =
-  copy(programIds = if (programId in programIds) programIds - programId else programIds + programId)
-
-/** These details with purpose pack [packId] and [programIds] added, each listed once. */
-fun SurveyDetails.withPurpose(packId: String, programIds: List<String>): SurveyDetails =
-  copy(
-    purposeIds = (purposeIds + packId).distinct(),
-    programIds = (this.programIds + programIds).distinct(),
-  )
-
 /** This sharing with the collaborator invited as [email] given [role]. */
 fun SharingSettings.withCollaboratorRole(email: String, role: CollaboratorRole): SharingSettings =
   copy(collaborators = collaborators.map { if (it.email == email) it.copy(role = role) else it })

@@ -15,17 +15,14 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
@@ -33,7 +30,6 @@ import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
@@ -49,13 +45,9 @@ import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.app.domain.model.library.FormTemplate
-import org.openforis.collectone.app.domain.model.library.LocalizedText
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
@@ -267,7 +259,7 @@ class WizardDomainTest {
   }
 
   @Test
-  fun findUnfinishedWizardSurvey_identifiesOrphanedDraftWithWorkingCopyAndNoPurpose() = runNow {
+  fun findUnfinishedWizardSurvey_identifiesOrphanedDraftWithWorkingCopyAndNoForms() = runNow {
     val store = seededStore()
     val surveysRepo = SurveyRepositoryImpl(store)
     val editorRepo = SurveyEditorRepositoryImpl(store)
@@ -280,12 +272,11 @@ class WizardDomainTest {
       surveysRepo.getSurveys().first { it.ownerEmail.equals(owner, ignoreCase = true) }
     surveysRepo.setSurveyState(draftSurvey.id, SurveyLifecycleState.DRAFT, null)
     val saved = editorRepo.getDraft(draftSurvey.id)
-    val withoutPurpose =
-      saved.copy(details = saved.details.copy(purposeIds = emptyList(), otherPurpose = ""))
-    editorRepo.saveDraft(draftSurvey.id, withoutPurpose)
+    val withoutForms = saved.copy(forms = emptyList())
+    editorRepo.saveDraft(draftSurvey.id, withoutForms)
     editorRepo.autosaveDraft(
       draftSurvey.id,
-      withoutPurpose.copy(details = withoutPurpose.details.copy(otherPurpose = "In progress")),
+      withoutForms.copy(details = withoutForms.details.copy(description = "In progress")),
     )
 
     // A titled draft with unsaved Survey editor edits wasn't made by the wizard.
@@ -296,20 +287,14 @@ class WizardDomainTest {
     val found = useCase(surveysRepo.getSurveys(), owner)
     assertNotNull(found)
     assertEquals(draftSurvey.id, found.survey.id)
-    assertEquals("In progress", found.workingCopy.details.otherPurpose)
+    assertEquals("In progress", found.workingCopy.details.description)
 
-    editorRepo.saveDraft(
-      draftSurvey.id,
-      saved.copy(details = saved.details.copy(purposeIds = listOf("eudr_due_diligence"))),
-    )
+    editorRepo.saveDraft(draftSurvey.id, saved)
     assertNull(useCase(surveysRepo.getSurveys(), owner))
   }
 
   @Test
-  fun configureWizardSurveyDraft_copiesStructureAndSynchronizesModes() = runNow {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
+  fun configureWizardSurveyDraft_copiesStructureAndSynchronizesModes() {
     val useCase = ConfigureWizardSurveyDraftUseCase()
 
     val baseSource = SurveyEditorDraft.blank(surveyId = "src", title = "Source")
@@ -319,9 +304,6 @@ class WizardDomainTest {
           baseSource.details.copy(
             defaultLanguage = "fr",
             supportedLanguages = listOf("fr", "en"),
-            purposeIds = listOf("eudr_due_diligence"),
-            otherPurpose = "Custom",
-            programIds = listOf("eudr"),
           ),
         forms = listOf(SurveyEditorForm("f1", EditorForm("fid-1", "Form 1", emptyList()))),
         datasets = listOf(simpleLayer(rows = listOf(EntityRow("r1", mapOf("id" to "1"))))),
@@ -330,67 +312,50 @@ class WizardDomainTest {
     val copied =
       useCase.copyStructureFromSource(SurveyEditorDraft.blank(surveyId = "target"), sourceDraft)
     assertEquals("fr", copied.details.defaultLanguage)
-    assertEquals(listOf("eudr_due_diligence"), copied.details.purposeIds)
-    assertEquals("Custom", copied.details.otherPurpose)
     assertTrue(copied.datasets.single().rows.isEmpty())
     assertEquals(130, copied.nextKeyId)
 
     val importSync =
       useCase.synchronizePrimaryLayerAndForms(
         current = SurveyEditorDraft.blank(surveyId = "s-vis"),
-        library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
         mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE,
         isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = false,
-        previousSeededFormKeys = emptySet(),
       )
-    val importLayer = importSync.draft.datasets.single()
-    assertEquals("Site assessment", importSync.draft.forms.single().form.title)
-    assertEquals(SaveToMode.UPDATE, importSync.draft.forms.single().form.saveTo.mode)
+    val importLayer = importSync.datasets.single()
+    assertEquals("Site assessment", importSync.forms.single().form.title)
+    assertEquals(SaveToMode.UPDATE, importSync.forms.single().form.saveTo.mode)
 
     val freeformSync =
       useCase.synchronizePrimaryLayerAndForms(
         current =
-          importSync.draft.copy(
+          importSync.copy(
             forms = emptyList(),
             datasets = listOf(importLayer.copy(geometryType = GeometryType.LINE_STRING)),
           ),
-        library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = true,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = false,
-        previousSeededFormKeys = emptySet(),
       )
-    val lineForm = freeformSync.draft.forms.single().form
+    val lineForm = freeformSync.forms.single().form
     assertEquals(EditorQuestionType.LINE, lineForm.questions.first().type)
     assertEquals(GeometryCapture.GPS_OR_MAP, lineForm.questions.first().capture)
     assertEquals(SaveToMode.CREATE, lineForm.saveTo.mode)
   }
 
   @Test
-  fun configureWizardSurveyDraft_preservesCustomizedGeometryCapture() = runNow {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
+  fun configureWizardSurveyDraft_preservesCustomizedGeometryCapture() {
     val useCase = ConfigureWizardSurveyDraftUseCase()
 
     val seeded =
       useCase.synchronizePrimaryLayerAndForms(
         current = SurveyEditorDraft.blank(surveyId = "s-custom"),
-        library = library,
         startMethod = WizardStartMethod.FROM_SCRATCH,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = false,
-        previousSeededFormKeys = emptySet(),
       )
     val customizedForms =
-      seeded.draft.forms.map { entry ->
+      seeded.forms.map { entry ->
         entry.copy(
           form =
             entry.form.copy(
@@ -403,129 +368,13 @@ class WizardDomainTest {
       }
     val resynced =
       useCase.synchronizePrimaryLayerAndForms(
-        current = seeded.draft.copy(forms = customizedForms),
-        library = library,
+        current = seeded.copy(forms = customizedForms),
         startMethod = WizardStartMethod.FROM_SCRATCH,
         mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
         isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = false,
-        previousSeededFormKeys = seeded.seededFormKeys,
       )
-    val preservedForm = resynced.draft.forms.single().form
+    val preservedForm = resynced.forms.single().form
     assertEquals(GeometryCapture.GPS_ONLY, preservedForm.questions.first().capture)
-  }
-
-  @Test
-  fun configureWizardSurveyDraft_seedsMultiplePackTemplatesAndClearsMissingDatasetLinks() = runNow {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    val useCase = ConfigureWizardSurveyDraftUseCase()
-    val speciesQuestion =
-      EditorQuestion(
-        key = "q_species",
-        name = "species",
-        type = EditorQuestionType.SELECT_ONE,
-        label = "Species",
-        choiceSource = ChoiceSource.DATA_TABLE,
-        choiceDatasetId = "non_existent_table",
-        allowAddEntity = true,
-      )
-    val customTemplate =
-      FormTemplate(
-        id = "org.$kfs.missing_ds_template",
-        organizationId = kfs,
-        title = LocalizedText.en("Species check"),
-        form = EditorForm("t-form", "Species check", listOf(speciesQuestion)),
-      )
-    val kfsLib = libraries.getValue(kfs)
-    val updatedKfsLib =
-      kfsLib.copy(
-        formTemplates = kfsLib.formTemplates + customTemplate,
-        purposePacks =
-          kfsLib.purposePacks.map { pack ->
-            if (pack.id == "org.$kfs.coop_certification_audit") {
-              pack.copy(formTemplateIds = listOf(customTemplate.id, "eudr_plot_registration"))
-            } else {
-              pack
-            }
-          },
-      )
-    val customLibrary =
-      ResolveLibraryUseCase().forOrganization(libraries + (kfs to updatedKfsLib), kfs)
-
-    val baseMulti = SurveyEditorDraft.blank(surveyId = "s-multi")
-    val multiPackSync =
-      useCase.synchronizePrimaryLayerAndForms(
-        current =
-          baseMulti.copy(
-            details =
-              baseMulti.details.copy(
-                purposeIds =
-                  listOf("org.$kfs.coop_certification_audit", SurveyWizardRules.OTHER_PURPOSE_ID)
-              )
-          ),
-        library = customLibrary,
-        startMethod = WizardStartMethod.FROM_SCRATCH,
-        mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-        isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = true,
-        previousSeededFormKeys = emptySet(),
-      )
-    val primarySpeciesQ =
-      multiPackSync.draft.forms.first().form.questions.first { it.name == "species" }
-    assertEquals(ChoiceSource.MANUAL, primarySpeciesQ.choiceSource)
-    assertNull(primarySpeciesQ.choiceDatasetId)
-    assertFalse(primarySpeciesQ.allowAddEntity)
-    assertEquals(2, multiPackSync.seededFormKeys.size)
-
-    val clearedSync =
-      useCase.synchronizePrimaryLayerAndForms(
-        current =
-          multiPackSync.draft.copy(
-            details = multiPackSync.draft.details.copy(purposeIds = emptyList())
-          ),
-        library = customLibrary,
-        startMethod = WizardStartMethod.FROM_SCRATCH,
-        mapFeatureSource = WizardMapFeatureSource.FIELD_FREEFORM,
-        isGeometryTypeOverridden = false,
-        isEudrPlotsUnderFourHaConfirmed = false,
-        hasPurposeSelectionChanged = true,
-        previousSeededFormKeys = multiPackSync.seededFormKeys,
-      )
-    assertTrue(clearedSync.seededFormKeys.isEmpty())
-  }
-
-  @Test
-  fun surveyWizardRules_sortsPacksAndResolvesModeAndCareDefaults() = runNow {
-    val store = seededStore()
-    val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
-    val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
-
-    val fieldSorted = SurveyWizardRules.sortPurposePacks(library)
-    assertEquals("org.$kfs.coop_certification_audit", fieldSorted.first().id)
-
-    assertEquals(
-      WizardMapFeatureSource.IMPORT_FILE,
-      SurveyWizardRules.defaultMapFeatureSource(listOf("lulc_training_data")),
-    )
-    assertEquals(
-      WizardMapFeatureSource.FIELD_FREEFORM,
-      SurveyWizardRules.defaultMapFeatureSource(listOf("producer_registration")),
-    )
-    assertTrue(
-      SurveyWizardRules.requiresEudrPolygonGuardrail(
-        listOf("eudr_due_diligence"),
-        mapOf("eudr_due_diligence" to "eudr"),
-      )
-    )
-    assertFalse(
-      SurveyWizardRules.requiresEudrPolygonGuardrail(
-        listOf("eudr_due_diligence"),
-        mapOf("eudr_due_diligence" to "uk_frc"),
-      )
-    )
   }
 
   @Test

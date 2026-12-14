@@ -29,7 +29,6 @@ import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardViewModel
 import org.openforis.collectone.web.ui.wizard.WizardMapFeaturesViewModel
 import org.openforis.collectone.web.ui.wizard.WizardOverviewViewModel
-import org.openforis.collectone.web.ui.wizard.WizardPurposeViewModel
 import org.openforis.collectone.web.ui.wizard.WizardSessionViewModel
 import org.openforis.collectone.web.ui.wizard.WizardSharingViewModel
 
@@ -45,9 +44,7 @@ val wizardModule: Module
         surveyRepository = get(),
         organizationRepository = get(),
         authRepository = get(),
-        libraryRepository = get(),
         draftEditing = get(),
-        resolveLibraryUseCase = get(),
       )
     }
     single {
@@ -79,14 +76,12 @@ val wizardModule: Module
       )
     }
     viewModel { WizardOverviewViewModel(wizardSession = get()) }
-    viewModel { WizardPurposeViewModel(wizardSession = get(), seeder = get()) }
     viewModel { WizardMapFeaturesViewModel(wizardSession = get(), seeder = get()) }
     viewModel { WizardSharingViewModel(wizardSession = get()) }
     viewModel {
       CreateSurveyWizardViewModel(
         session = get(),
         overview = get(),
-        purpose = get(),
         mapFeatures = get(),
         sharing = get(),
       )

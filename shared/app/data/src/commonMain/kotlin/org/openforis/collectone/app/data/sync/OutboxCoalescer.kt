@@ -22,7 +22,6 @@ import org.openforis.collectone.core.mutation.MutationKeys
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.forms.FormDef
 import org.openforis.collectone.proto.forms.TranslationCatalog
-import org.openforis.collectone.proto.library.LibraryMutation
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMutation
@@ -117,8 +116,7 @@ object OutboxCoalescer {
     fun superseded(key: String) = newKeys.any { supersedes(it, key) }
     return when (val payload = mutation.payload) {
       is MutationPayload.Survey,
-      is MutationPayload.Organization,
-      is MutationPayload.Library -> {
+      is MutationPayload.Organization -> {
         val keys = fieldKeys(payload)
         if (keys.isNotEmpty() && keys.all(::superseded)) null else mutation
       }
@@ -162,8 +160,6 @@ object OutboxCoalescer {
         if (isWholeRecord(payload)) emptySet() else surveyKeys(payload.mutation)
       is MutationPayload.Organization ->
         if (isWholeRecord(payload)) emptySet() else organizationKeys(payload.mutation)
-      is MutationPayload.Library ->
-        if (isWholeRecord(payload)) emptySet() else libraryKeys(payload.mutation)
       is MutationPayload.Data ->
         if (isWholeRecord(payload)) emptySet() else dataKeys(payload.mutation)
     }
@@ -197,15 +193,12 @@ object OutboxCoalescer {
     if (s.closed_at != null) keys += "closed_at"
     if (s.trash_time != null) keys += "trash_time"
     if (s.supported_languages.isNotEmpty()) keys += "supported_languages"
-    if (s.purpose_ids.isNotEmpty()) keys += "purpose_ids"
-    if (s.program_ids.isNotEmpty()) keys += "program_ids"
   }
 
   private fun surveyCollectionKeys(
     s: org.openforis.collectone.proto.survey.SurveyDef,
     keys: MutableSet<String>,
   ) {
-    for (o in s.form_template_origins) keys += "form_template_origins/${o.form_id}"
     for (f in s.forms) {
       val components = f.view?.components.orEmpty()
       if (components.isNotEmpty() && f.copy(view = null) == FormDef(form_id = f.form_id)) {
@@ -218,7 +211,6 @@ object OutboxCoalescer {
     }
     for (d in s.entity_datasets) keys += "entity_datasets/${d.id}"
     for (c in s.form_launch_configs) keys += "form_launch_configs/${c.form_id}"
-    for (c in s.form_concept_links) keys += "form_concept_links/${c.form_id}"
   }
 
   private fun surveyMapConfigKeys(mc: MapConfig, keys: MutableSet<String>) {
@@ -279,21 +271,6 @@ object OutboxCoalescer {
     return keys
   }
 
-  private fun libraryKeys(m: LibraryMutation): Set<String> {
-    val keys = mutableSetOf<String>()
-    for (r in listOfNotNull(m.delete, m.upsert)) {
-      if (r.settings != null) keys += "settings"
-      val b = r.bundle
-      if (b != null) {
-        for (c in b.concepts) keys += "concepts/${c.id}"
-        for (t in b.form_templates) keys += "form_templates/${t.id}"
-        for (p in b.purpose_packs) keys += "purpose_packs/${p.id}"
-        for (e in b.export_profiles) keys += "export_profiles/${e.id}"
-      }
-    }
-    return keys
-  }
-
   private fun dataKeys(m: DataMutation): Set<String> {
     val keys = mutableSetOf<String>()
     val em = m.entity_mutation
@@ -328,10 +305,6 @@ object OutboxCoalescer {
         payload.mutation.delete == null &&
           payload.mutation.upsert?.organization_id?.isNotEmpty() == true &&
           payload.mutation.upsert?.is_deleted != true
-      is MutationPayload.Library ->
-        payload.mutation.delete == null &&
-          payload.mutation.upsert?.organization_id?.isNotEmpty() == true &&
-          payload.mutation.upsert?.is_deleted != true
       is MutationPayload.Data -> isDataUpsert(payload)
     }
 
@@ -342,9 +315,6 @@ object OutboxCoalescer {
           payload.mutation.acl_upsert?.let { it.survey_id.isNotEmpty() && it.entries.isEmpty() } ==
             true
       is MutationPayload.Organization ->
-        payload.mutation.upsert?.organization_id?.isNotEmpty() == true ||
-          payload.mutation.upsert?.is_deleted == true
-      is MutationPayload.Library ->
         payload.mutation.upsert?.organization_id?.isNotEmpty() == true ||
           payload.mutation.upsert?.is_deleted == true
       is MutationPayload.Data -> isDataUpsert(payload) || isDataDelete(payload)

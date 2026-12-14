@@ -27,29 +27,14 @@
 
   <!-- Screen reader label of the error icon in a validation banner. -->
   <string name="wizard_purpose_error">ຂໍ້ຜິດພາດ</string>
-  <string name="wizard_validation_purpose_required">ເລືອກຈຸດປະສົງ (ຫຼື ເລືອກ "ອື່ນໆ" ແລະ ອະທິບາຍເປົ້າໝາຍຂອງທ່ານ) ເພື່ອດຳເນີນຕໍ່.</string>
-  <string name="wizard_validation_other_purpose_required">ກະລຸນາອະທິບາຍຈຸດປະສົງຂອງແບບສຳຫຼວດນີ້ ເພື່ອດຳເນີນຕໍ່.</string>
   <!-- Badge of a Purpose Pack defined by an organization, when its name is unknown. -->
-  <string name="wizard_purpose_source_organization">ອົງກອນ</string>
   <!-- Label of a required text field (* marks it required). -->
-  <string name="wizard_purpose_other_label">ອະທິບາຍຈຸດປະສົງຂອງແບບສຳຫຼວດນີ້ *</string>
-  <string name="wizard_purpose_other_placeholder">ຕົວຢ່າງ: ການຕິດຕາມການຟື້ນຟູເຂດຕົ້ນນ້ຳຂອງຊຸມຊົນ</string>
-  <string name="wizard_purpose_other_supporting">ຊ່ວຍປັບແບບຟອມ, ແນວຄິດໃນຄັງ ແລະ ການລາຍງານຜົນກະທົບໃຫ້ສອດຄ່ອງກັບເປົ້າໝາຍຂອງທ່ານ.</string>
   <!-- Screen reader label of the check mark on a selected card. -->
   <string name="wizard_purpose_selected">ເລືອກແລ້ວ</string>
   <!-- Title of the card for a custom survey purpose. -->
-  <string name="wizard_purpose_other">ອື່ນໆ</string>
-  <string name="wizard_purpose_other_description">ເປົ້າໝາຍການຄົ້ນຄວ້າ, ການຕິດຕາມ ຫຼື ຊຸມຊົນແບບກຳນົດເອງ ທີ່ບໍ່ມີໃນຊຸດມາດຕະຖານ.</string>
   <!-- Badge of the "Other" purpose card. -->
-  <string name="wizard_purpose_custom">ກຳນົດເອງ</string>
   <!-- What a Purpose Pack adds. %1$d: the number of form templates. -->
-  <plurals name="wizard_purpose_forms">
-    <item quantity="other">%1$d ແບບຟອມ</item>
-  </plurals>
   <!-- What a Purpose Pack adds. %1$d: the number of questions linked to standard fields (shared data definitions). -->
-  <plurals name="wizard_purpose_standard_fields">
-    <item quantity="other">%1$d ຊ່ອງຂໍ້ມູນມາດຕະຖານ</item>
-  </plurals>
 
   <!-- Create survey wizard (#create-survey): page chrome. -->
   <string name="wizard_cancel_survey_creation">ຍົກເລີກການສ້າງແບບສຳຫຼວດ</string>
@@ -73,7 +58,6 @@
 
   <!-- Wizard steps: name and short description of each of the 6 steps. -->
   <string name="wizard_step_overview">ພາບລວມ</string>
-  <string name="wizard_step_purpose">ຈຸດປະສົງ</string>
   <string name="wizard_step_survey_area">ພື້ນທີ່ສຳຫຼວດ</string>
   <string name="wizard_step_map_features">ອົງປະກອບແຜນທີ່</string>
   <string name="wizard_step_forms">ແບບຟອມ</string>
@@ -108,21 +92,7 @@
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
 
   <!-- Wizard step 2: Purpose. -->
-  <string name="wizard_purpose_subtitle">ເລືອກຜົນລັບ ຫຼື ມາດຕະຖານການລາຍງານທີ່ແບບສຳຫຼວດນີ້ຮອງຮັບ ເພື່ອຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເລີ່ມຕົ້ນລ່ວງໜ້າ.</string>
   <!-- Section title of a required choice (* marks it required). -->
-  <string name="wizard_purpose_question">ຂໍ້ມູນນີ້ຈະຖືກນຳໃຊ້ເພື່ອຫຍັງ? *</string>
-  <string name="wizard_purpose_question_supporting">ເລືອກຈຸດປະສົງຫຼັກ ເພື່ອໃຫ້ Collect One ປັບຄ່າເລີ່ມຕົ້ນຂອງຊັ້ນແຜນທີ່, ແບບຟອມເລີ່ມຕົ້ນ, ແນວຄິດມາດຕະຖານໃນຄັງ, ມາດຕະການປ້ອງກັນດ້ານການກຳກັບດູແລຂໍ້ມູນ (ເຊັ່ນ EUDR ຫຼື ອະທິປະໄຕ CARE) ແລະ ໂປຣໄຟລ໌ການສົ່ງອອກແບບຄລິກດຽວ ໃຫ້ເໝາະກັບແບບສຳຫຼວດຂອງທ່ານ. ເລືອກ "ອື່ນໆ" ຖ້າເປົ້າໝາຍຂອງທ່ານບໍ່ມີໃນລາຍການ.</string>
-  <string name="wizard_purpose_programs_title">ໂຄງການລາຍງານ ແລະ ກອບວຽກ</string>
-  <string name="wizard_purpose_programs_supporting">ໂຄງການທີ່ຂໍ້ມູນຂອງການສຳຫຼວດນີ້ປະກອບສ່ວນ. ການເລືອກແມ່ແບບຈະເລືອກໂຄງການໄວ້ລ່ວງໜ້າ; ພວກມັນໃຊ້ສຳລັບການຕິດຕາມ ແລະ ການລາຍງານຜົນກະທົບ ແລະ ບໍ່ປ່ຽນແປງແບບຟອມ.</string>
-  <string name="wizard_purpose_loading">ກຳລັງໂຫຼດຈຸດປະສົງ…</string>
-  <string name="wizard_starter_template_title">ແມ່ແບບເລີ່ມຕົ້ນ</string>
-  <string name="wizard_starter_template_supporting">ເລືອກວິທີທີ່ການສຳຫຼວດນີ້ບັນລຸຈຸດປະສົງ. ແມ່ແບບຈະຕັ້ງຄ່າແບບຟອມເລີ່ມຕົ້ນ, ການກວດສອບ ແລະ ໂປຣໄຟລ໌ການສົ່ງອອກ, ແລະ ເລືອກໂຄງການທີ່ລາຍງານໄວ້ລ່ວງໜ້າ.</string>
-  <string name="wizard_starter_template_programs">ລາຍງານໃຫ້: %1$s</string>
-  <string name="wizard_starter_template_replace_title">ປ່ຽນແທນແບບຟອມຂອງທ່ານບໍ?</string>
-  <string name="wizard_starter_template_replace_body">ທ່ານໄດ້ແກ້ໄຂແບບຟອມທີ່ສ້າງຈາກແມ່ແບບຂອງການສຳຫຼວດນີ້. ການປ່ຽນໄປໃຊ້ %1$s ສາມາດປ່ຽນແທນພວກມັນດ້ວຍແບບຟອມເລີ່ມຕົ້ນຂອງມັນ, ຫຼື ເກັບແບບຟອມຂອງທ່ານໄວ້ຄືເກົ່າ.</string>
-  <string name="wizard_starter_template_replace_forms">ປ່ຽນແທນແບບຟອມ</string>
-  <string name="wizard_starter_template_keep_forms">ເກັບແບບຟອມຂອງຂ້ອຍ</string>
-  <string name="wizard_starter_template_cancel">ຍົກເລີກ</string>
 
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">ກຳນົດຂອບເຂດທາງພູມສາດເພື່ອກຳນົດກອບແຜນທີ່ແບບສຳຫຼວດ ແລະ ກະກຽມຮູບແຜນທີ່ພື້ນຖານແບບອອບລາຍລ່ວງໜ້າສຳລັບຜູ້ເກັບຂໍ້ມູນພາກສະໜາມ.</string>
@@ -140,9 +110,6 @@
   <!-- %1$s: the description of the chosen way of creating map features (a full sentence). -->
   <string name="wizard_map_features_source_preselected">%1$s ເລືອກໄວ້ລ່ວງໜ້າຕາມຈຸດປະສົງ ແລະ ຮູບແບບການເກັບຂໍ້ມູນທີ່ທ່ານເລືອກ.</string>
   <string name="wizard_change">ປ່ຽນ</string>
-  <string name="wizard_eudr_guardrail_title">ມາດຕະການປ້ອງກັນດ້ານຕຳແໜ່ງທາງພູມສາດ EUDR ມາດຕາ 9</string>
-  <string name="wizard_eudr_guardrail_body">ລະບຽບການວ່າດ້ວຍການທຳລາຍປ່າໄມ້ຂອງ EU (EUDR) ກຳນົດໃຫ້ມີຂອບເຂດແບບຮູບຫຼາຍແຈສຳລັບທຸກແປງການຜະລິດທີ່ໃຫຍ່ກວ່າ 4 ເຮັກຕາ. ຮູບເລຂາຄະນິດແບບຮູບຫຼາຍແຈຖືກເລືອກເປັນຄ່າເລີ່ມຕົ້ນ.</string>
-  <string name="wizard_eudr_plots_under_four_ha">ທຸກແປງການຜະລິດໃນແບບສຳຫຼວດນີ້ມີຂະໜາດ ≤ 4 ha (ອະນຸຍາດໃຫ້ໃຊ້ຕຳແໜ່ງແບບຈຸດດຽວ)</string>
   <string name="wizard_primary_layer_settings">ການຕັ້ງຄ່າຊັ້ນແຜນທີ່ຫຼັກ</string>
   <string name="wizard_map_layer_name">ຊື່ຊັ້ນແຜນທີ່</string>
   <string name="wizard_geometry_type">ປະເພດຮູບເລຂາຄະນິດ</string>

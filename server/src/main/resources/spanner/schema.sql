@@ -26,9 +26,6 @@ CREATE PROTO BUNDLE (
   openforis.collectone.v1.data.EntityRecord,
   openforis.collectone.v1.data.ReviewStatus,
   openforis.collectone.v1.data.SubmissionRecord,
-  openforis.collectone.v1.forms.DataType,
-  openforis.collectone.v1.library.ConceptDef,
-  openforis.collectone.v1.library.OrganizationLibraryRecord,
   openforis.collectone.v1.survey.AclEntry,
   openforis.collectone.v1.survey.CachedProfile,
   openforis.collectone.v1.survey.MembershipStatus,
@@ -96,28 +93,6 @@ CREATE NULL_FILTERED INDEX MembersByUser ON OrganizationMembers(UserId) STORING 
 CREATE INDEX MembersByEmail ON OrganizationMembers(EmailNormalized);
 
 CREATE UNIQUE NULL_FILTERED INDEX MembersByInvite ON OrganizationMembers(InviteToken);
-
-CREATE TABLE OrganizationLibraries (
-  OrganizationId UUID NOT NULL,
-  Record openforis.collectone.v1.library.OrganizationLibraryRecord NOT NULL,
-  CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (OrganizationId),
-  INTERLEAVE IN PARENT Organizations ON DELETE CASCADE;
-
--- Concepts fanned out from each library's bundle in the same transaction, for SearchConcepts.
--- Position is the concept's index in its bundle, so resolved order matches the bundle order.
-CREATE TABLE LibraryConcepts (
-  OrganizationId UUID NOT NULL,
-  ConceptId STRING(256) NOT NULL,
-  Concept openforis.collectone.v1.library.ConceptDef NOT NULL,
-  Position INT64 NOT NULL,
-  DataType openforis.collectone.v1.forms.DataType AS (Concept.data_type) STORED,
-  SearchText STRING(MAX) NOT NULL,
-  SearchTokens TOKENLIST AS (TOKENIZE_SUBSTRING(SearchText)) HIDDEN,
-) PRIMARY KEY (OrganizationId, ConceptId),
-  INTERLEAVE IN PARENT OrganizationLibraries ON DELETE CASCADE;
-
-CREATE SEARCH INDEX LibraryConceptsSearch ON LibraryConcepts(SearchTokens) STORING (DataType);
 
 CREATE TABLE Surveys (
   SurveyId UUID NOT NULL,

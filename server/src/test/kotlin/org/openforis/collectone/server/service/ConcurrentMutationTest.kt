@@ -26,11 +26,6 @@ import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.library.GetLibraryRequest
-import org.openforis.collectone.proto.library.LibraryMutation
-import org.openforis.collectone.proto.library.MutateLibraryRequest
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.MutateOrganizationRequest
@@ -117,25 +112,6 @@ open class ConcurrentMutationTest {
   }
 
   @Test
-  fun duplicateLibraryMutations_applyOnce() = devTest {
-    val before = libraryVersion()
-    val configure =
-      LibraryMutation(
-        client_id = CLIENT,
-        client_seq = 1,
-        upsert =
-          OrganizationLibraryRecord(settings = OrganizationLibrarySettings(organization_id = ORG)),
-      )
-
-    concurrentAttempts {
-      MutateLibrary(MutateLibraryRequest(organization_id = ORG, mutations = listOf(configure)))
-    }
-
-    assertEquals(before + 1, libraryVersion())
-    assertEquals(1L, appliedSeq("libraries/$ORG"))
-  }
-
-  @Test
   fun duplicateDataMutations_applyOnce_andOneAttemptReportsADuplicate() = devTest {
     val create =
       DataMutation(
@@ -168,9 +144,6 @@ open class ConcurrentMutationTest {
 
   private suspend fun organizationVersion(): Long =
     backend.GetOrganization(GetOrganizationRequest(organization_id = ORG)).organization!!.version
-
-  private suspend fun libraryVersion(): Long =
-    backend.GetLibrary(GetLibraryRequest(organization_id = ORG)).library?.version ?: 0L
 
   private suspend fun entityRevision(): Long =
     backend.GetEntity(GetEntityRequest(survey_id = KENYA, entity_id = ENTITY)).entity!!.revision

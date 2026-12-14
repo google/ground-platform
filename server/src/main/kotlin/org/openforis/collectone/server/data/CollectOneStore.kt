@@ -20,8 +20,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.SurveyAcl
@@ -105,10 +103,6 @@ interface CollectOneStoreReader {
 
   fun organizations(): List<Organization>
 
-  fun library(organizationId: String): OrganizationLibraryRecord?
-
-  fun libraries(): List<OrganizationLibraryRecord>
-
   /*
    * Search candidates. Each returns at least every record whose searched text contains [query]
    * (case-insensitive) and may return more, so callers apply the exact match. A blank query
@@ -120,12 +114,6 @@ interface CollectOneStoreReader {
 
   /** Surveys whose sharing policy is `PUBLIC` that may match [query] on title or description. */
   fun searchPublicSurveys(query: String): List<SurveyDef>
-
-  /**
-   * Concepts of the libraries of [organizationIds] that may match [query] on ID or label, resolved
-   * by concept ID: a later organization's concept replaces an earlier one's, keeping its position.
-   */
-  fun searchConcepts(organizationIds: List<String>, query: String): List<ConceptDef>
 
   /** A survey's latest saved revision. */
   fun survey(surveyId: String): SurveyDef?
@@ -236,8 +224,6 @@ interface CollectOneStoreWriter : CollectOneStoreReader {
   val now: Instant
 
   fun putOrganization(organization: Organization)
-
-  fun putLibrary(library: OrganizationLibraryRecord)
 
   fun putSurvey(survey: SurveyDef)
 

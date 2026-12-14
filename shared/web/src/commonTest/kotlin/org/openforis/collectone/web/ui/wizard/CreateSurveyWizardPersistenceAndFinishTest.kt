@@ -136,17 +136,15 @@ class CreateSurveyWizardPersistenceAndFinishTest {
   }
 
   @Test
-  fun finishWizard_withSyncEngineAndSyncedWorkingCopy_savesPurposePackFormsAndMapLayers() =
+  fun finishWizard_withSyncEngineAndSyncedWorkingCopy_savesFormsAndMapLayers() =
     withSyncEngineDataHolder { dataHolder ->
       val state = WebAppState(dataHolder = dataHolder)
       state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
       val wizard = state.createSurveyWizard
       val surveyId = wizard.uiState.value.progress.workingSurveyId
 
-      // Step 1: Overview -> Step 2: Mode & Purpose (EUDR) -> Step 3 -> Step 4: Map features
-      wizard.updateTitle("Synced EUDR Survey")
-      wizard.nextStep()
-      wizard.togglePurposePack("eudr_due_diligence")
+      // Step 1: Overview -> Step 2: Survey area -> Step 3: Map features
+      wizard.updateTitle("Synced Survey")
       wizard.nextStep()
       wizard.nextStep()
       assertTrue(state.surveyEditor.uiState.value.survey.draft.forms.isNotEmpty())
@@ -166,17 +164,14 @@ class CreateSurveyWizardPersistenceAndFinishTest {
 
       val savedForms = runDirect { dataHolder.localStore.transaction { forms(surveyId) } }
       val savedLayers = runDirect { dataHolder.localStore.transaction { mapLayers(surveyId) } }
-      val savedConfig = runDirect { dataHolder.localStore.transaction { surveyConfig(surveyId) } }
       assertTrue(savedForms.isNotEmpty(), "Expected forms to be saved after finishing wizard")
       assertTrue(savedLayers.isNotEmpty(), "Expected map layers to be saved after finishing wizard")
-      assertEquals(listOf("eudr_due_diligence"), savedConfig?.purposeIds)
 
       val serverAfterPublish = foldSurveyOutbox(dataHolder, surveyId)
       val serverSaved = assertNotNull(serverAfterPublish?.saved)
       assertNull(serverAfterPublish.workingCopy)
       assertTrue(serverSaved.forms.isNotEmpty())
       assertTrue(serverSaved.map_config?.layers.orEmpty().isNotEmpty())
-      assertEquals(listOf("eudr_due_diligence"), serverSaved.purpose_ids)
     }
 
   /** A new app session (as after a page reload) on [holder]'s stored data. */
@@ -199,11 +194,9 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     val workingId = wizard.uiState.value.progress.workingSurveyId
     wizard.updateTitle("Resumable Survey")
     wizard.updateDescription("Kept across reloads")
-    wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.togglePurposePack("producer_registration")
     wizard.nextStep() // SURVEY_AREA
     wizard.nextStep() // MAP_FEATURES
-    // Import file isn't the purpose's default, so this is the organizer's own choice.
+    // Import file isn't the default, so this is the organizer's own choice.
     wizard.selectMapFeatureSource(WizardMapFeatureSource.IMPORT_FILE)
     assertEquals(
       WizardMapFeatureSource.IMPORT_FILE,
@@ -225,7 +218,6 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     assertEquals("Resumable Survey", ui.overview.title)
     assertEquals("Kept across reloads", ui.overview.description)
     assertEquals(SampleOrganizationsData.KENYA_FOREST_SERVICE, ui.overview.organizationId)
-    assertEquals(listOf("producer_registration"), ui.purpose.purposeIds)
     assertEquals(WizardMapFeatureSource.IMPORT_FILE, ui.mapFeatures.mapFeatureSource)
 
     // Moving on keeps the organizer's choices instead of re-applying the purpose's defaults.
@@ -276,7 +268,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
 
     wizard.updateTitle("Unsaved Wizard Draft")
     wizard.nextStep()
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
 
     // Leaving the wizard without canceling (e.g., clicking the logo) and re-opening it prompts
     // whether to continue or discard the unsaved draft.
@@ -284,7 +276,7 @@ class CreateSurveyWizardPersistenceAndFinishTest {
     assertTrue(wizard.uiState.value.progress.isPromptingUnsavedDraft)
     assertEquals(firstWorkingId, wizard.uiState.value.progress.workingSurveyId)
     assertEquals("Unsaved Wizard Draft", wizard.uiState.value.overview.title)
-    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.progress.currentStep)
+    assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)
 
     // Continuing keeps the previous draft and step.
     wizard.continueUnsavedDraft()

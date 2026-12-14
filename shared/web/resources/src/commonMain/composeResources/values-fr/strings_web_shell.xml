@@ -37,26 +37,15 @@
   <!-- %1$s is the organization name. -->
   <string name="web_organization_survey_access_hint">Vous en restez propriétaire. Les gestionnaires de %1$s peuvent aussi modifier cette enquête, gérer le partage et exporter les données.</string>
   <string name="web_create">Créer</string>
-  <string name="web_next">Suivant</string>
   <string name="web_cancel">Annuler</string>
-  <string name="web_create_survey_purposes_title">À quoi serviront ces données ?</string>
-  <string name="web_create_survey_purposes_description">Sélectionnez la finalité principale de cette enquête. Nous ajouterons les formulaires correspondants, avec des champs standard, afin que vos données puissent être comparées et déclarées. Vous pourrez modifier ce choix plus tard dans les détails de l’enquête.</string>
-  <string name="web_programs_optional">Programmes (facultatif)</string>
-  <string name="web_programs_description">Programmes auxquels vous rendez compte avec cette enquête.</string>
   <string name="web_back">Retour</string>
-  <string name="web_skip">Ignorer</string>
   <string name="web_download">Télécharger</string>
   <string name="web_download_section_selected_layer">Couche sélectionnée uniquement</string>
   <string name="web_download_csv">Télécharger le CSV</string>
   <string name="web_download_geojson">Télécharger le GeoJSON</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
-  <string name="web_export_profile_for_survey_purposes">Adapté aux finalités de votre enquête</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->
-  <string name="web_export_profile_title">Exporter %1$s ?</string>
   <!-- %1$s is a comma-separated list of included standard fields. -->
-  <string name="web_export_profile_included">Inclus : %1$s.</string>
-  <string name="web_export_profile_link_missing_hint">Associez les questions manquantes à des champs standard dans l’éditeur de formulaires pour les inclure la prochaine fois.</string>
-  <string name="web_export_anyway">Exporter quand même</string>
   <!-- Data table column header: the record's workflow status. -->
   <string name="web_column_status">Statut</string>
   <!-- Data table column header: the record's label. -->
@@ -144,10 +133,6 @@
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->
   <string name="web_file_read_failed">Impossible de lire %1$s. Réessayez.</string>
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
-  <plurals name="web_export_profile_warnings_to_review">
-    <item quantity="one">%1$d point à vérifier avant l’export</item>
-    <item quantity="other">%1$d points à vérifier avant l’export</item>
-  </plurals>
   <plurals name="web_survey_count">
     <item quantity="one">%1$d enquête</item>
     <item quantity="other">%1$d enquêtes</item>

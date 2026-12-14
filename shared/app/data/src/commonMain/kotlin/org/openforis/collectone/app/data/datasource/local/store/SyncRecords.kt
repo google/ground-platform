@@ -18,7 +18,6 @@ package org.openforis.collectone.app.data.datasource.local.store
 import com.squareup.wire.Instant
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.proto.data.DataMutation
-import org.openforis.collectone.proto.library.LibraryMutation
 import org.openforis.collectone.proto.survey.OrganizationMutation
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
@@ -53,12 +52,6 @@ sealed interface MutationTarget {
     override val scope: String
       get() = "organizations/$organizationId"
   }
-
-  /** `MutateLibrary` for the library of [organizationId]. */
-  data class Library(val organizationId: String) : MutationTarget {
-    override val scope: String
-      get() = "libraries/$organizationId"
-  }
 }
 
 /**
@@ -71,8 +64,6 @@ sealed interface MutationPayload {
   data class Data(val mutation: DataMutation) : MutationPayload
 
   data class Organization(val mutation: OrganizationMutation) : MutationPayload
-
-  data class Library(val mutation: LibraryMutation) : MutationPayload
 }
 
 /** Lifecycle of a [PendingMutation] in the outbox. */
@@ -163,8 +154,6 @@ data class SurveyBase(
 data class SyncTokens(
   /** `ListOrganizations`. */
   val organizations: String = "",
-  /** `ListLibraries` for every organization. */
-  val libraries: String = "",
   /** `ListSurveyOverviews` for every organization. */
   val surveys: String = "",
   /** `ListEntities`, keyed by survey ID. */

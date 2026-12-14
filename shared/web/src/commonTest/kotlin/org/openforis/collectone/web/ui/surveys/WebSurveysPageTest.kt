@@ -135,7 +135,7 @@ class WebSurveysPageTest {
         state.viewModels.dashboardSurveys.uiState.value.surveys,
         state.viewModels.dashboardSurveys.uiState.value.organizations,
       )
-    assertEquals(listOf(kfs, mekong, templateTesters, null), sections.map { it.organization })
+    assertEquals(listOf(kfs, mekong, null), sections.map { it.organization })
     assertEquals(
       state.viewModels.dashboardSurveys.uiState.value.surveys.size,
       sections.sumOf { it.surveys.size },

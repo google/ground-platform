@@ -15,7 +15,6 @@ package org.openforis.collectone.app.data.mapper
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import org.openforis.collectone.app.data.datasource.local.LibraryProtoMapper
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
@@ -25,9 +24,6 @@ import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.QuotaTier
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
-import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.CachedProfile as CachedProfileProto
 import org.openforis.collectone.proto.survey.MembershipStatus as MembershipStatusProto
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
@@ -234,44 +230,6 @@ object ProtoOrganizationMapper {
       maxAdhocEntitiesPerUser = proto.max_adhoc_entities_per_user,
       maxSubmissionsPerEntityPerUser = proto.max_submissions_per_entity_per_user,
       maxAreaVertices = proto.max_area_vertices,
-    )
-  }
-
-  // ---------------------------------------------------------------------------
-  // OrganizationLibrary ↔ OrganizationLibraryRecord
-  // ---------------------------------------------------------------------------
-
-  fun libraryToProto(
-    library: OrganizationLibrary,
-    version: Long = 1L,
-    isDeleted: Boolean = false,
-    commitTimestamp: Instant = ofEpochSecond(1_770_000_000L, 0L),
-  ): OrganizationLibraryRecord =
-    OrganizationLibraryRecord(
-      organization_id = library.organizationId,
-      bundle = LibraryProtoMapper.toBundle(library, includeOrganizationId = true),
-      settings = LibraryProtoMapper.toProto(library.settings, library.organizationId),
-      version = version,
-      is_deleted = isDeleted,
-      commit_timestamp = commitTimestamp,
-    )
-
-  fun libraryFromProto(proto: OrganizationLibraryRecord): OrganizationLibrary {
-    val parsed =
-      LibraryProtoMapper.fromBundle(
-        bundle = proto.bundle ?: org.openforis.collectone.proto.library.LibraryBundle(),
-        organizationId = proto.organization_id,
-        settings =
-          proto.settings?.let(LibraryProtoMapper::fromProto)
-            ?: org.openforis.collectone.app.domain.model.library.OrganizationLibrarySettings(),
-      )
-    return parsed.copy(
-      formTemplates =
-        parsed.formTemplates.map { tpl ->
-          tpl.copy(
-            form = tpl.form.copy(questions = tpl.form.questions.map { q -> q.copy(key = q.name) })
-          )
-        }
     )
   }
 }

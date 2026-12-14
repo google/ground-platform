@@ -37,26 +37,15 @@
   <!-- %1$s is the organization name. -->
   <string name="web_organization_survey_access_hint">Bạn vẫn là chủ sở hữu. Người quản lý của %1$s cũng có thể chỉnh sửa khảo sát này, quản lý chia sẻ và xuất dữ liệu.</string>
   <string name="web_create">Tạo</string>
-  <string name="web_next">Tiếp theo</string>
   <string name="web_cancel">Hủy</string>
-  <string name="web_create_survey_purposes_title">Dữ liệu này sẽ được dùng để làm gì?</string>
-  <string name="web_create_survey_purposes_description">Chọn mục đích chính của khảo sát này. Chúng tôi sẽ thêm các biểu mẫu tương ứng, với các trường chuẩn, để dữ liệu của bạn có thể được so sánh và báo cáo. Bạn có thể thay đổi sau trong phần Chi tiết khảo sát.</string>
-  <string name="web_programs_optional">Chương trình (không bắt buộc)</string>
-  <string name="web_programs_description">Các chương trình bạn báo cáo bằng khảo sát này.</string>
   <string name="web_back">Quay lại</string>
-  <string name="web_skip">Bỏ qua</string>
   <string name="web_download">Tải xuống</string>
   <string name="web_download_section_selected_layer">Chỉ lớp đã chọn</string>
   <string name="web_download_csv">Tải xuống CSV</string>
   <string name="web_download_geojson">Tải xuống GeoJSON</string>
   <!-- Subtitle of an export profile menu item that has no warnings. -->
-  <string name="web_export_profile_for_survey_purposes">Phù hợp với mục đích của khảo sát</string>
   <!-- Export warnings dialog title; %1$s is the export profile name (e.g. "EUDR GeoJSON"). -->
-  <string name="web_export_profile_title">Xuất %1$s?</string>
   <!-- %1$s is a comma-separated list of included standard fields. -->
-  <string name="web_export_profile_included">Bao gồm: %1$s.</string>
-  <string name="web_export_profile_link_missing_hint">Liên kết các câu hỏi còn thiếu với trường chuẩn trong trình chỉnh sửa biểu mẫu để đưa chúng vào lần sau.</string>
-  <string name="web_export_anyway">Vẫn xuất</string>
   <!-- Data table column header: the record's workflow status. -->
   <string name="web_column_status">Trạng thái</string>
   <!-- Data table column header: the record's label. -->
@@ -144,9 +133,6 @@
   <!-- Error shown when an uploaded file can't be read; %1$s is the file name. -->
   <string name="web_file_read_failed">Không thể đọc %1$s. Hãy thử lại.</string>
   <!-- Subtitle of an export profile menu item; %1$d is the number of warnings to review. -->
-  <plurals name="web_export_profile_warnings_to_review">
-    <item quantity="other">%1$d mục cần xem lại trước khi xuất</item>
-  </plurals>
   <plurals name="web_survey_count">
     <item quantity="other">%1$d khảo sát</item>
   </plurals>

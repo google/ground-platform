@@ -30,12 +30,9 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.app.domain.model.editor.withOrganization
-import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
@@ -56,9 +53,7 @@ internal class WizardSessionRepository(
   private val surveyRepository: SurveyRepository,
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
-  libraryRepository: LibraryRepository,
   val draftEditing: SurveyDraftEditingRepository,
-  private val resolveLibraryUseCase: ResolveLibraryUseCase,
 ) {
   private val mutableSession = MutableStateFlow(CreateSurveyWizardSession())
 
@@ -164,12 +159,8 @@ internal class WizardSessionRepository(
     }
 
   private val catalogInputs =
-    combine(
-      surveyRepository.observeSurveys(),
-      organizations,
-      libraryRepository.observeLibraries(),
-    ) { surveys, orgs, libraries ->
-      CatalogInputs(surveys, orgs, libraries)
+    combine(surveyRepository.observeSurveys(), organizations) { surveys, orgs ->
+      CatalogInputs(surveys, orgs)
     }
 
   val uiState: StateFlow<CreateSurveyWizardUiState> =
@@ -180,8 +171,6 @@ internal class WizardSessionRepository(
           signedInUserEmail = email,
           surveys = catalog.surveys,
           organizations = catalog.organizations,
-          libraries = catalog.libraries,
-          resolveLibraryUseCase = resolveLibraryUseCase,
         )
       }
       .stateIn(scope, SharingStarted.Eagerly, CreateSurveyWizardUiState())
@@ -189,6 +178,5 @@ internal class WizardSessionRepository(
   private class CatalogInputs(
     val surveys: List<SurveyPreviewItem>,
     val organizations: List<Organization>,
-    val libraries: Map<String, OrganizationLibrary>,
   )
 }

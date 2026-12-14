@@ -21,14 +21,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.DropdownMenu
@@ -46,8 +42,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -55,9 +49,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.ChoiceColors
-import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorChoiceImage
-import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.ui.common.PlatformPickResult
 import org.openforis.collectone.app.ui.common.isPlatformMediaPickerAvailable
 import org.openforis.collectone.app.ui.common.openPlatformMediaPicker
@@ -71,14 +63,10 @@ import org.openforis.collectone.web.resources.formeditor_choice_color
 import org.openforis.collectone.web.resources.formeditor_choice_color_named
 import org.openforis.collectone.web.resources.formeditor_choice_color_none
 import org.openforis.collectone.web.resources.formeditor_choice_image
-import org.openforis.collectone.web.resources.formeditor_code_value
-import org.openforis.collectone.web.resources.formeditor_link_to_standard_choice
-import org.openforis.collectone.web.resources.formeditor_not_linked
 import org.openforis.collectone.web.resources.formeditor_remove_image
 import org.openforis.collectone.web.resources.formeditor_replace_image
 import org.openforis.collectone.web.resources.formeditor_text_choice
 import org.openforis.collectone.web.ui.formeditor.ColorDot
-import org.openforis.collectone.web.ui.formeditor.text
 
 /**
  * Non-interactive marker shown beside each choice when the question's visual style is text only.
@@ -100,118 +88,6 @@ internal fun ChoiceTextStyleIndicator() {
         contentDescription = null,
         tint = colors.onSurfaceVariant,
         modifier = Modifier.size(16.dp),
-      )
-    }
-  }
-}
-
-/**
- * Compact linked-concept chip rendered directly underneath each choice's label field when the
- * parent select question is linked to a standard dictionary concept with a code list.
- */
-@Composable
-internal fun ChoiceConceptLinkChip(
-  concept: LibraryConcept,
-  choice: EditorChoice,
-  language: String,
-  onSelect: (String?) -> Unit,
-  enabled: Boolean = true,
-  modifier: Modifier = Modifier,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  val colors = MaterialTheme.colorScheme
-  val matched = concept.codeList.firstOrNull { it.code == choice.code }
-  val isLinked = choice.code != null
-  val chipText =
-    when {
-      matched != null -> "${matched.label.get(language)} (${matched.code})"
-      choice.code != null -> stringResource(Res.string.formeditor_code_value, choice.code.orEmpty())
-      else -> stringResource(Res.string.formeditor_link_to_standard_choice)
-    }
-
-  Box(modifier = modifier) {
-    Surface(
-      onClick = { expanded = true },
-      enabled = enabled,
-      shape = RoundedCornerShape(8.dp),
-      color =
-        if (isLinked) colors.secondaryContainer.copy(alpha = 0.65f) else colors.surfaceContainerLow,
-      contentColor = if (isLinked) colors.onSecondaryContainer else colors.onSurfaceVariant,
-      border =
-        BorderStroke(
-          1.dp,
-          if (isLinked) colors.secondary.copy(alpha = 0.4f) else colors.outlineVariant,
-        ),
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(
-          Icons.Outlined.Link,
-          contentDescription = null,
-          tint = if (isLinked) colors.primary else colors.onSurfaceVariant,
-          modifier = Modifier.size(14.dp),
-        )
-        Text(
-          text = chipText,
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = if (isLinked) FontWeight.Medium else FontWeight.Normal,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        if (enabled) {
-          Icon(
-            Icons.Outlined.ExpandMore,
-            contentDescription = null,
-            modifier = Modifier.size(14.dp),
-          )
-        }
-      }
-    }
-    ChoiceConceptLinkMenu(
-      concept = concept,
-      selectedCode = choice.code,
-      language = language,
-      expanded = expanded && enabled,
-      onDismiss = { expanded = false },
-      onSelect = { code ->
-        onSelect(code)
-        expanded = false
-      },
-    )
-  }
-}
-
-@Composable
-private fun ChoiceConceptLinkMenu(
-  concept: LibraryConcept,
-  selectedCode: String?,
-  language: String,
-  expanded: Boolean,
-  onDismiss: () -> Unit,
-  onSelect: (String?) -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-    DropdownMenuItem(
-      text = { Text(stringResource(Res.string.formeditor_not_linked)) },
-      onClick = { onSelect(null) },
-    )
-    concept.codeList.forEach { item ->
-      val isSelected = item.code == selectedCode
-      DropdownMenuItem(
-        text = { Text("${item.label.get(language)} (${item.code})") },
-        leadingIcon = {
-          Icon(
-            if (isSelected) Icons.Outlined.Check else Icons.Outlined.Link,
-            contentDescription = null,
-            tint = if (isSelected) colors.primary else colors.onSurfaceVariant,
-            modifier = Modifier.size(16.dp),
-          )
-        },
-        onClick = { onSelect(item.code) },
       )
     }
   }

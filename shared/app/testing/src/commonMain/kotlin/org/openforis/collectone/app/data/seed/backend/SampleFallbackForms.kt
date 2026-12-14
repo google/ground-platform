@@ -49,9 +49,6 @@ import org.openforis.collectone.ui.WorkbenchExampleForm
  */
 object SampleFallbackForms : FallbackFormProvider {
   override fun fallbackFormFor(form: FormPreviewItem): FormDefinition {
-    BackendStaticTemplateSurveysData.compiledFormFor(form.id)?.let {
-      return it
-    }
     AllQuestionTypesShowcaseData.formDefinitionFor(form.id)?.let {
       return it
     }

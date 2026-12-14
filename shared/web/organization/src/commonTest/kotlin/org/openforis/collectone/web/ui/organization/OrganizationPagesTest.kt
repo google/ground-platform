@@ -116,12 +116,9 @@ class OrganizationPagesTest {
   }
 
   @Test
-  fun tabs_detailsComesFirstAndIncludesLibraryAndCostTabs() {
+  fun tabs_detailsComesFirstAndIncludesCostTabs() {
     assertEquals(OrganizationTab.DETAILS, OrganizationTab.entries.first())
-    assertEquals(
-      listOf(OrganizationTab.PURPOSES, OrganizationTab.DICTIONARY, OrganizationTab.TEMPLATES),
-      OrganizationTab.entries.dropWhile { it != OrganizationTab.MEMBERS }.drop(1).take(3),
-    )
+    assertTrue(OrganizationTab.MEMBERS in OrganizationTab.entries)
     assertTrue(OrganizationTab.COST_CONTROLS in OrganizationTab.entries)
     assertTrue(OrganizationTab.COST_TRACKING in OrganizationTab.entries)
   }

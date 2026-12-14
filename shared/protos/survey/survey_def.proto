@@ -103,21 +103,9 @@ message SurveyDef {
   // Survey-specific launch and CTA configurations for forms in `forms`.
   repeated FormLaunchConfig form_launch_configs = 18;
 
-  // Purpose Packs selected for this survey ("What will this data be used
-  // for?"): global pack IDs (e.g., "eudr_due_diligence") or organization pack
-  // IDs ("org.<organization_id>.<name>"). Editable in Survey details; see
-  // docs/technical/model/library/02-templates-and-purpose-packs.md.
-  repeated string purpose_ids = 19;
-
-  // Programs the survey reports to (e.g., "eudr", "uk_frc"), offered from the
-  // selected Purpose Packs' `program_ids`. Preset by the starter template.
-  repeated string program_ids = 20;
-
-  // Dictionary concept linked to each form question, per form. Authoritative
-  // inside Collect One: on export each link is also written as a `collectone:concept`
-  // foreign attribute on the question's binding (see
-  // docs/technical/model/library/01-concepts.md).
-  repeated FormConceptLinks form_concept_links = 21;
+  // Purpose packs, programs, and concept links (held out of the MVP).
+  reserved 19, 20, 21;
+  reserved "purpose_ids", "program_ids", "form_concept_links";
 
   // Survey outcome answer (held out of the MVP).
   reserved 22;
@@ -167,8 +155,9 @@ message SurveyDef {
   // Precomputed or catalog entity count for summary display.
   int32 entity_count = 32;
 
-  // Free-text description when "other" is selected in `purpose_ids`.
-  string other_purpose = 33;
+  // Free-text purpose description (held out of the MVP).
+  reserved 33;
+  reserved "other_purpose";
 
   // Primary form ID used by the form runner when launching the survey's default
   // form.
@@ -200,10 +189,9 @@ message SurveyDef {
   // Overrides organization and global defaults.
   QuotaLimits quota_limits = 38;
 
-  // Library template (and version) each form was first populated from, and
-  // whether it has been modified since. Internal provenance; not shown to
-  // organizers.
-  repeated FormTemplateOrigin form_template_origins = 39;
+  // Library form template origins (held out of the MVP).
+  reserved 39;
+  reserved "form_template_origins";
 }
 
 // Lightweight survey overview listed by `SurveyService.ListSurveyOverviews`

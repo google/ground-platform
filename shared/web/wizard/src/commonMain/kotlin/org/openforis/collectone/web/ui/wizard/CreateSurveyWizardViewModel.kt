@@ -20,13 +20,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.repository.AuthRepository
-import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.WizardDraftSeeder
@@ -39,14 +37,13 @@ import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
 
 /**
- * Coordinates the 6-step Collect One Survey Creation Wizard (`CreateSurveyWizardPage`) by composing
- * its per-step ViewModels ([session], [overview], [purpose], [mapFeatures], [sharing]) over the
- * shared `WizardSessionRepository` and `SurveyDraftEditingRepository`.
+ * Coordinates the 5-step Collect One Survey Creation Wizard (`CreateSurveyWizardPage`) by composing
+ * its per-step ViewModels ([session], [overview], [mapFeatures], [sharing]) over the shared
+ * `WizardSessionRepository` and `SurveyDraftEditingRepository`.
  */
 class CreateSurveyWizardViewModel(
   val session: WizardSessionViewModel,
   val overview: WizardOverviewViewModel,
-  val purpose: WizardPurposeViewModel,
   val mapFeatures: WizardMapFeaturesViewModel,
   val sharing: WizardSharingViewModel,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
@@ -55,7 +52,6 @@ class CreateSurveyWizardViewModel(
   CreateSurveyWizardActions,
   WizardSessionActions by session,
   WizardOverviewActions by overview,
-  WizardPurposeActions by purpose,
   WizardMapFeaturesActions by mapFeatures,
   WizardSharingActions by sharing {
 
@@ -72,11 +68,9 @@ class CreateSurveyWizardViewModel(
       surveyEditorRepository: SurveyEditorRepository,
       organizationRepository: OrganizationRepository,
       authRepository: AuthRepository,
-      libraryRepository: LibraryRepository,
       createSurveyUseCase: CreateSurveyUseCase,
       draftEditing: SurveyDraftEditingRepository,
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-      resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
       configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase =
         ConfigureWizardSurveyDraftUseCase(),
       findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
@@ -92,9 +86,7 @@ class CreateSurveyWizardViewModel(
           surveyRepository = surveyRepository,
           organizationRepository = organizationRepository,
           authRepository = authRepository,
-          libraryRepository = libraryRepository,
           draftEditing = draftEditing,
-          resolveLibraryUseCase = resolveLibraryUseCase,
         )
       val seeder =
         WizardDraftSeeder(
@@ -119,7 +111,6 @@ class CreateSurveyWizardViewModel(
             dispatcher = dispatcher,
           ),
         overview = WizardOverviewViewModel(wizardSession, dispatcher),
-        purpose = WizardPurposeViewModel(wizardSession, seeder, dispatcher),
         mapFeatures = WizardMapFeaturesViewModel(wizardSession, seeder, dispatcher),
         sharing = WizardSharingViewModel(wizardSession, dispatcher),
         dispatcher = dispatcher,

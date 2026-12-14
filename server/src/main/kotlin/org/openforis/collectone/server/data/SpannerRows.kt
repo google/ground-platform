@@ -24,8 +24,6 @@ import com.squareup.wire.ProtoAdapter
 import java.util.UUID
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.Organization
@@ -70,33 +68,6 @@ internal fun memberRow(
     .set("CommitTs")
     .to(commitTimestampValue(commitTs))
     .build()
-
-internal fun libraryRow(library: OrganizationLibraryRecord, commitTs: Instant?): Mutation =
-  Mutation.newInsertOrUpdateBuilder("OrganizationLibraries")
-    .set("OrganizationId")
-    .to(uuid(library.organization_id))
-    .set("Record")
-    .to(proto(OrganizationLibraryRecord.ADAPTER, library.copy(commit_timestamp = null), LIBRARY))
-    .set("CommitTs")
-    .to(commitTimestampValue(commitTs))
-    .build()
-
-/** One `LibraryConcepts` row per concept in [library]'s bundle, with its search text. */
-internal fun conceptRows(library: OrganizationLibraryRecord): List<Mutation> =
-  library.bundle?.concepts.orEmpty().mapIndexed { position, concept ->
-    Mutation.newInsertOrUpdateBuilder("LibraryConcepts")
-      .set("OrganizationId")
-      .to(uuid(library.organization_id))
-      .set("ConceptId")
-      .to(concept.id)
-      .set("Concept")
-      .to(proto(ConceptDef.ADAPTER, concept, CONCEPT))
-      .set("Position")
-      .to(position.toLong())
-      .set("SearchText")
-      .to((listOf(concept.id) + concept.label?.values?.values.orEmpty()).joinToString(" "))
-      .build()
-  }
 
 /** Writes [survey], and [acl] if set (seed loads pass the seed's ACL commit timestamp). */
 internal fun surveyRow(survey: SurveyDef, commitTs: Instant?, acl: SurveyAcl? = null): Mutation {
@@ -290,8 +261,6 @@ internal fun Timestamp.toInstant(): Instant = Instant.ofEpochSecond(seconds, nan
 // The fully qualified types of the PROTO columns (schema.sql's proto bundle).
 private const val ORGANIZATION = "openforis.collectone.v1.survey.Organization"
 private const val ORGANIZATION_MEMBER = "openforis.collectone.v1.survey.OrganizationMember"
-private const val LIBRARY = "openforis.collectone.v1.library.OrganizationLibraryRecord"
-private const val CONCEPT = "openforis.collectone.v1.library.ConceptDef"
 private const val SURVEY_DEF = "openforis.collectone.v1.survey.SurveyDef"
 private const val SURVEY_ACL = "openforis.collectone.v1.survey.SurveyAcl"
 private const val ACL_ENTRY = "openforis.collectone.v1.survey.AclEntry"

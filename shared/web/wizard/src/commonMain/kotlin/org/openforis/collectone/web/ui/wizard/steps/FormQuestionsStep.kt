@@ -82,7 +82,6 @@ import org.openforis.collectone.web.ui.formeditor.FormEditorPage
 import org.openforis.collectone.web.ui.surveyeditor.ChoiceDatasetCreationDialogs
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
-import org.openforis.collectone.web.ui.surveyeditor.addform.AddFormDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.web.ui.surveyeditor.rememberChoiceDatasetCreationState
 import org.openforis.collectone.web.ui.wizard.WizardFormQuestionsState
@@ -121,16 +120,12 @@ internal fun FormQuestionsStepContent(
   LaunchedEffect(hasDatasetLinkedChoices) {
     if (hasDatasetLinkedChoices) showOutline = true
   }
-  var showAddForm by remember { mutableStateOf(false) }
   var showAddMapLayer by remember { mutableStateOf(false) }
   var showAddDataTable by remember { mutableStateOf(false) }
   val choiceDatasetCreation = rememberChoiceDatasetCreationState()
   ChoiceDatasetCreationDialogs(choiceDatasetCreation, editorUiState, editorActions)
   FormQuestionsAddDialogs(
-    editorUiState = editorUiState,
     editorActions = editorActions,
-    showAddForm = showAddForm,
-    onDismissAddForm = { showAddForm = false },
     showAddMapLayer = showAddMapLayer,
     onDismissAddMapLayer = { showAddMapLayer = false },
     showAddDataTable = showAddDataTable,
@@ -144,7 +139,7 @@ internal fun FormQuestionsStepContent(
         selectedFormKey = selectedForm?.key,
         selectedDatasetKey = selectedDataset?.key,
         onSelect = editorActions::select,
-        onAddForm = { showAddForm = true },
+        onAddForm = editorActions::addForm,
         onAddMapLayer = { showAddMapLayer = true },
         onAddDataTable = { showAddDataTable = true },
         onCollapse = { showOutline = false },
@@ -179,36 +174,22 @@ internal fun FormQuestionsStepContent(
 
 @Composable
 private fun FormQuestionsAddDialogs(
-  editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  showAddForm: Boolean,
-  onDismissAddForm: () -> Unit,
   showAddMapLayer: Boolean,
   onDismissAddMapLayer: () -> Unit,
   showAddDataTable: Boolean,
   onDismissAddDataTable: () -> Unit,
 ) {
-  if (showAddForm) {
-    AddFormDialog(
-      actions = editorActions,
-      onDismiss = onDismissAddForm,
-      library = editorUiState.context.library,
-    )
-  }
   if (showAddMapLayer) {
     org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog(
-      uiState = editorUiState,
-      actions = editorActions,
+      datasetActions = editorActions,
       onDismiss = onDismissAddMapLayer,
-      offerTemplates = true,
     )
   }
   if (showAddDataTable) {
     org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog(
       actions = editorActions,
       onDismiss = onDismissAddDataTable,
-      library = editorUiState.context.library,
-      onAddFromTemplate = { editorActions.addFormFromTemplate(it, openDataset = true) },
     )
   }
 }

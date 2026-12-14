@@ -69,7 +69,6 @@ object FormDatasetLinks {
           else -> PropertyType.TEXT
         },
       required = required,
-      conceptLink = q.conceptLink,
     )
 
   /** The `id` property every linked dataset starts with. */

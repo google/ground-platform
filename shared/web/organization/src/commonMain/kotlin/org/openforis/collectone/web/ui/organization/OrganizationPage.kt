@@ -65,9 +65,6 @@ import org.openforis.collectone.web.ui.organization.cost.CostControlsPane
 import org.openforis.collectone.web.ui.organization.cost.CostTrackingPane
 import org.openforis.collectone.web.ui.organization.details.DetailsPane
 import org.openforis.collectone.web.ui.organization.directory.organizationCountsText
-import org.openforis.collectone.web.ui.organization.library.DictionaryPane
-import org.openforis.collectone.web.ui.organization.library.PurposesPane
-import org.openforis.collectone.web.ui.organization.library.TemplatesPane
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 /** The organization's logo, name, and summary line in the web header. */
@@ -120,28 +117,26 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
 
 /**
  * One organization, laid out like the survey editor: a resizable left panel switches between
- * Organization details, Surveys, Members, and the library's Purposes, Dictionary, and Templates,
- * and the content pane shows the selected section. Managers can edit and delete the organization,
- * invite people, approve join requests, change roles, remove members, and edit its library. The
- * last Manager can't be demoted or removed. Surveys are created from the Surveys page, not here.
+ * Organization details, Surveys, and Members, and the content pane shows the selected section.
+ * Managers can edit and delete the organization, invite people, approve join requests, change
+ * roles, and remove members. The last Manager can't be demoted or removed. Surveys are created from
+ * the Surveys page, not here.
  *
  * The page shows the open organization of [uiState] with its navigation panel, section panes, and
- * notice banner; [library] is that organization's library, edited through [libraryActions].
+ * notice banner.
  *
  * @param sidePanelWidthDp width of the left panel, shared with the dashboard and Survey editor.
  * @param header the page header.
  * @param initialTab the section to open on, instead of the default one.
  * @param onTabChange receives each section the user switches to.
- * @param isSaving whether a write to the organization or its library is in flight; saving the
- *   details waits for it.
+ * @param isSaving whether a write to the organization is in flight; saving the details waits for
+ *   it.
  */
 @Composable
 fun OrganizationPage(
   uiState: OrganizationUiState,
-  library: OrganizationLibraryUiState,
   actions: OrganizationActions,
   membershipActions: OrganizationMembershipActions,
-  libraryActions: OrganizationLibraryActions,
   sidePanelWidthDp: Float,
   onSidePanelWidthChange: (Float) -> Unit,
   onOpenSurvey: (surveyId: String) -> Unit,
@@ -169,7 +164,6 @@ fun OrganizationPage(
       OrganizationNavigation(
         organization = organization,
         surveyCount = uiState.surveyCountInOrganization(organization.id),
-        library = library,
         isManager = isManager,
         selected = tab,
         onSelect = {
@@ -190,14 +184,9 @@ fun OrganizationPage(
         OrganizationTabContent(
           tab = tab,
           uiState = uiState,
-          library = library,
           organization = organization,
           tabActions =
-            OrganizationTabActions(
-              organization = actions,
-              membership = membershipActions,
-              library = libraryActions,
-            ),
+            OrganizationTabActions(organization = actions, membership = membershipActions),
           context =
             OrganizationTabContext(
               isManager = isManager,
@@ -241,7 +230,6 @@ private fun OrganizationEmptyOrLoading(isLoading: Boolean, onBack: () -> Unit) {
 private data class OrganizationTabActions(
   val organization: OrganizationActions,
   val membership: OrganizationMembershipActions,
-  val library: OrganizationLibraryActions,
 )
 
 private data class OrganizationTabContext(
@@ -256,7 +244,6 @@ private data class OrganizationTabContext(
 private fun OrganizationTabContent(
   tab: OrganizationTab,
   uiState: OrganizationUiState,
-  library: OrganizationLibraryUiState,
   organization: Organization,
   tabActions: OrganizationTabActions,
   context: OrganizationTabContext,
@@ -282,12 +269,6 @@ private fun OrganizationTabContent(
         SurveysPane(uiState, organization, context.onOpenSurvey, context.isLoading)
       OrganizationTab.MEMBERS ->
         MembersPane(uiState, tabActions.membership, organization, context.isManager)
-      OrganizationTab.PURPOSES ->
-        PurposesPane(library, tabActions.library, organization, context.isLoading)
-      OrganizationTab.DICTIONARY ->
-        DictionaryPane(library, tabActions.library, organization, context.isLoading)
-      OrganizationTab.TEMPLATES ->
-        TemplatesPane(library, tabActions.library, organization, context.isLoading)
       OrganizationTab.COST_CONTROLS ->
         CostControlsPane(organization, context.isManager, tabActions.organization)
       OrganizationTab.COST_TRACKING -> CostTrackingPane(uiState, context.isLoading)

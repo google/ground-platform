@@ -36,7 +36,6 @@ import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
-import org.openforis.collectone.proto.library.ListLibrariesRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
 
 /**
@@ -264,15 +263,6 @@ class DownloadedSurveySyncTest {
       DomainResult.Success(null),
       directory.lookUpSurvey("99999999-9999-4999-8999-999999999999"),
     )
-  }
-
-  @Test
-  fun librariesAreNotSynced(): Unit = runDirect {
-    seed()
-    pull()
-
-    assertTrue(service.listRequests.filterIsInstance<ListLibrariesRequest>().isEmpty())
-    assertTrue(store.transaction { libraries() }.isEmpty())
   }
 
   @Test

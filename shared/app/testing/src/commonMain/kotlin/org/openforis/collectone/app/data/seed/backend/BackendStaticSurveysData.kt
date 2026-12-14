@@ -147,7 +147,7 @@ object BackendStaticSurveysData {
           sharingPolicy = SharingPolicy.ORGANIZATION,
           peerDataVisibility = PeerDataVisibility.ALL,
         ),
-      ) + BackendStaticTemplateSurveysData.templateSurveys())
+      ))
       .map { survey ->
         val orgId = BackendStaticOrganizationsData.organizationIdForSurvey(survey.id)
         survey.copy(
@@ -191,7 +191,6 @@ object BackendStaticSurveysData {
   /** Returns the preloaded entity count for [surveyId] without allocating entity lists. */
   fun preloadedEntityCountForSurvey(surveyId: String): Int =
     when {
-      BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId) -> 0
       surveyId == "00000036-1a1c-5c51-997f-28b67d813aa3" -> 3
       surveyId == "00000034-c088-5ab9-8b98-e6bccb3dca71" -> 5
       surveyId == "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
@@ -204,7 +203,6 @@ object BackendStaticSurveysData {
   /** Returns the preloaded submission count for [surveyId] without allocating submission lists. */
   fun preloadedSubmissionCountForSurvey(surveyId: String): Int =
     when {
-      BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId) -> 0
       surveyId == "00000036-1a1c-5c51-997f-28b67d813aa3" -> 3
       surveyId == "00000034-c088-5ab9-8b98-e6bccb3dca71" -> 3
       surveyId == "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
@@ -216,9 +214,6 @@ object BackendStaticSurveysData {
 
   /** Returns the preloaded [FormPreviewItem] list for [surveyId]. */
   fun formsForSurvey(surveyId: String): List<FormPreviewItem> {
-    BackendStaticTemplateSurveysData.formsForSurvey(surveyId)?.let {
-      return it
-    }
     return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         listOf(

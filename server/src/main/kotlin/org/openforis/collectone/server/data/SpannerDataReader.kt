@@ -24,8 +24,6 @@ import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.ConceptDef
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.Organization
@@ -104,56 +102,9 @@ internal open class SpannerDataReader(
     }
   }
 
-  override fun searchConcepts(organizationIds: List<String>, query: String): List<ConceptDef> {
-    val orgs = organizationIds.distinct().filter { uuidOrNull(it) != null }
-    if (orgs.isEmpty()) return emptyList()
-    val sql = buildString {
-      append("SELECT OrganizationId, Position, Concept AS Record FROM LibraryConcepts ")
-      append("WHERE CAST(OrganizationId AS STRING) IN UNNEST(@orgs)")
-      if (query.isNotBlank()) {
-        // Every library's version of a matching concept, so an override that doesn't match
-        // still replaces the concept it overrides.
-        append(" AND ConceptId IN (SELECT ConceptId FROM LibraryConcepts ")
-        append("WHERE CAST(OrganizationId AS STRING) IN UNNEST(@orgs) ")
-        append("AND SEARCH_SUBSTRING(SearchTokens, @q))")
-      }
-    }
-    val statement = Statement.newBuilder(sql).bind("orgs").toStringArray(orgs)
-    if (query.isNotBlank()) statement.bind("q").to(query.trim())
-    val rows =
-      query(statement.build()) {
-        Triple(
-          it.getUuid("OrganizationId").toString(),
-          it.getLong("Position"),
-          decode(ConceptDef.ADAPTER, it),
-        )
-      }
-    val resolved = LinkedHashMap<String, ConceptDef>()
-    for (org in orgs) {
-      rows
-        .filter { it.first == org }
-        .sortedBy { it.second }
-        .forEach { resolved[it.third.id] = it.third }
-    }
-    return resolved.values.toList()
-  }
-
   private fun members(organizationId: String): List<OrganizationMember> =
     all("SELECT Record FROM OrganizationMembers WHERE OrganizationId = @id", organizationId) {
       decode(OrganizationMember.ADAPTER, it)
-    }
-
-  override fun library(organizationId: String) =
-    one(
-      "SELECT Record, CommitTs FROM OrganizationLibraries WHERE OrganizationId = @id",
-      organizationId,
-    ) {
-      decode(OrganizationLibraryRecord.ADAPTER, it).copy(commit_timestamp = it.commitTs())
-    }
-
-  override fun libraries() =
-    all("SELECT Record, CommitTs FROM OrganizationLibraries") {
-      decode(OrganizationLibraryRecord.ADAPTER, it).copy(commit_timestamp = it.commitTs())
     }
 
   override fun survey(surveyId: String) =

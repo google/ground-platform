@@ -54,7 +54,6 @@ import org.openforis.collectone.web.ui.common.TextFilePickResult
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.web.ui.formeditor.ChoiceFileImport
-import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.QuestionActions
 import org.openforis.collectone.web.ui.formeditor.form
@@ -72,7 +71,6 @@ internal fun ChoicesEditor(
   uiState: FormEditorUiState,
   choiceActions: ChoiceActions,
   questionActions: QuestionActions,
-  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
   onOpenDataset: ((String) -> Unit)? = null,
   onCreateFormForDataset: ((String) -> Unit)? = null,
@@ -103,40 +101,35 @@ internal fun ChoicesEditor(
       )
     }
 
-    // A template's choices are always listed: it has no Map layers or Data tables to load from.
-    if (!uiState.isTemplate) {
-      DropdownSelector(
-        label = stringResource(Res.string.formeditor_choices),
-        selectedText = stringResource(effectiveSource.labelRes),
-        options = ChoiceSource.entries,
-        optionText = { stringResource(it.labelRes) },
-        optionIcon = ::choiceSourceIcon,
-        selectedIcon = choiceSourceIcon(effectiveSource),
-        enabled = !uiState.isReadOnly,
-        onSelect = { source ->
-          choiceActions.setChoiceSource(key, source)
-          // With no map layers or data tables of that kind yet, go straight to creating one (the
-          // same "start empty or import" dialog as the survey editor).
-          if (source.isDataset && uiState.choiceDatasetsFor(source).isEmpty()) {
-            val kind =
-              if (source == ChoiceSource.MAP_LAYER) DatasetKind.MAP_LAYER
-              else DatasetKind.DATA_TABLE
-            if (onCreateChoiceDataset != null) {
-              onCreateChoiceDataset(kind, key)
-            } else if (questionIndex >= 0) {
-              choiceActions.createDatasetForChoiceQuestion(questionIndex, kind)
-            }
+    DropdownSelector(
+      label = stringResource(Res.string.formeditor_choices),
+      selectedText = stringResource(effectiveSource.labelRes),
+      options = ChoiceSource.entries,
+      optionText = { stringResource(it.labelRes) },
+      optionIcon = ::choiceSourceIcon,
+      selectedIcon = choiceSourceIcon(effectiveSource),
+      enabled = !uiState.isReadOnly,
+      onSelect = { source ->
+        choiceActions.setChoiceSource(key, source)
+        // With no map layers or data tables of that kind yet, go straight to creating one (the
+        // same "start empty or import" dialog as the survey editor).
+        if (source.isDataset && uiState.choiceDatasetsFor(source).isEmpty()) {
+          val kind =
+            if (source == ChoiceSource.MAP_LAYER) DatasetKind.MAP_LAYER else DatasetKind.DATA_TABLE
+          if (onCreateChoiceDataset != null) {
+            onCreateChoiceDataset(kind, key)
+          } else if (questionIndex >= 0) {
+            choiceActions.createDatasetForChoiceQuestion(questionIndex, kind)
           }
-        },
-      )
-    }
+        }
+      },
+    )
     when (effectiveSource) {
       ChoiceSource.MANUAL ->
         ManualChoices(
           uiState = uiState,
           choiceActions = choiceActions,
           questionActions = questionActions,
-          conceptLinkActions = conceptLinkActions,
           question = question,
           imageError = imageError,
           onImageErrorChange = { imageError = it },

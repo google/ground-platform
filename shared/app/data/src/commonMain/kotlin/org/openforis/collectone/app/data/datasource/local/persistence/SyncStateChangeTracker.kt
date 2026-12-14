@@ -20,7 +20,6 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.SubmissionRecord
-import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 
 /**
@@ -41,7 +40,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
   private val entityBaseKeys = mutableSetOf<SurveyRecordKey>()
   private val submissionBaseKeys = mutableSetOf<SurveyRecordKey>()
   private val organizationBaseIds = mutableSetOf<String>()
-  private val libraryBaseIds = mutableSetOf<String>()
 
   /** Whether the stored outbox may differ from the one before this transaction. */
   val outboxChanged: Boolean
@@ -57,7 +55,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
     entityBaseKeys.clear()
     submissionBaseKeys.clear()
     organizationBaseIds.clear()
-    libraryBaseIds.clear()
   }
 
   override fun putOutbox(mutations: List<PendingMutation>) {
@@ -94,11 +91,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
     organizationBaseIds += organizationId
   }
 
-  override fun putLibraryBase(organizationId: String, record: OrganizationLibraryRecord?) {
-    tx.putLibraryBase(organizationId, record)
-    libraryBaseIds += organizationId
-  }
-
   override fun putSyncState(state: SyncState) {
     tx.putSyncState(state)
     syncStateWritten = true
@@ -133,7 +125,6 @@ internal class SyncStateChangeTracker(private val tx: LocalStoreTransaction) :
       submissionBases =
         submissionBaseKeys.associateWith { submissionBase(it.surveyId, it.recordId) },
       organizationBases = organizationBaseIds.associateWith(::organizationBase),
-      libraryBases = libraryBaseIds.associateWith(::libraryBase),
       syncState = if (syncStateWritten) syncState() else null,
     )
   }

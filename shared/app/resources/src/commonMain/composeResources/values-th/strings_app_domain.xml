@@ -86,33 +86,9 @@
   <!-- Geometry type (point, line, polygon) of a map feature or question. -->
   <string name="domain_entity_geometry_kind_none">ไม่มีรูปทรงเรขาคณิต</string>
   <!-- Lifecycle status of a library entry. -->
-  <string name="domain_library_status_draft">ฉบับร่าง</string>
-  <string name="domain_library_status_stable">เสถียร</string>
-  <string name="domain_library_status_deprecated">เลิกใช้แล้ว</string>
   <!-- How dashboards roll up answers to a standard field. -->
-  <string name="domain_concept_aggregation_count_distinct_features">นับฟีเจอร์แผนที่</string>
-  <string name="domain_concept_aggregation_count_distinct_features_description">นับฟีเจอร์แผนที่ที่มีคำตอบ</string>
-  <string name="domain_concept_aggregation_count_by_code">นับตามค่า</string>
-  <string name="domain_concept_aggregation_count_by_code_description">นับฟีเจอร์แผนที่สำหรับแต่ละค่าในรายการ</string>
-  <string name="domain_concept_aggregation_sum">ผลรวม</string>
-  <string name="domain_concept_aggregation_sum_description">รวมคำตอบเข้าด้วยกัน</string>
-  <string name="domain_concept_aggregation_mean">ค่าเฉลี่ย</string>
-  <string name="domain_concept_aggregation_mean_description">หาค่าเฉลี่ยของคำตอบ</string>
-  <string name="domain_concept_aggregation_share_by_code">สัดส่วนตามค่า</string>
-  <string name="domain_concept_aggregation_share_by_code_description">แสดงสัดส่วนของฟีเจอร์แผนที่ที่มีแต่ละค่า</string>
-  <string name="domain_concept_aggregation_none">ไม่รวมยอด</string>
-  <string name="domain_concept_aggregation_none_description">ชื่อ ตัวระบุ และคำตอบอื่น ๆ ที่ไม่นำมารวมยอด</string>
   <!-- Privacy class of a standard field: what may leave the organization. -->
-  <string name="domain_privacy_class_aggregate_public">ยอดรวมสาธารณะ</string>
-  <string name="domain_privacy_class_aggregate_public_description">ยอดรวมแสดงในแดชบอร์ดทั้งแพลตฟอร์มและแดชบอร์ดสาธารณะได้</string>
-  <string name="domain_privacy_class_org_only">เฉพาะองค์กร</string>
-  <string name="domain_privacy_class_org_only_description">ยอดรวมจะเห็นได้เฉพาะภายในองค์กรที่เป็นเจ้าของ</string>
-  <string name="domain_privacy_class_sensitive">ละเอียดอ่อน</string>
-  <string name="domain_privacy_class_sensitive_description">ไม่นำไปรวมในยอดรวมข้ามองค์กรหรือยอดรวมสาธารณะ</string>
   <!-- Impact pillar used to group goals. -->
-  <string name="domain_impact_pillar_mitigation">การลดผลกระทบ</string>
-  <string name="domain_impact_pillar_adaptation">การปรับตัว</string>
-  <string name="domain_impact_pillar_protection">การคุ้มครอง</string>
   <!-- Data type of an answer or property. -->
   <string name="domain_data_type_text">ข้อความ</string>
   <string name="domain_data_type_integer">จำนวนเต็ม</string>
@@ -302,17 +278,10 @@
   <!-- %1$s: property name. -->
   <string name="domain_issue_status_rule_property_value_not_number">ค่าของกฎสถานะสำหรับคุณสมบัติ “%1$s” ต้องเป็นตัวเลข</string>
   <!-- %1$s: ID of a standard field, e.g. "eudr.commodity". -->
-  <string name="domain_warning_concept_not_in_dictionary">ลิงก์กับ “%1$s” ซึ่งไม่อยู่ในพจนานุกรมของแบบสำรวจนี้</string>
   <!-- %1$s: standard field name; %2$s: its answer type in lowercase (e.g. "decimal"); %3$s: the question's type in lowercase (e.g. "short text"). -->
-  <string name="domain_warning_concept_type_mismatch">“%1$s” ต้องการคำตอบประเภท %2$s แต่คำถามนี้เป็นประเภท %3$s</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_deprecated">“%1$s” เลิกใช้แล้ว กรุณาลิงก์กับฟิลด์มาตรฐานที่ใช้อยู่ปัจจุบัน</string>
   <!-- %1$s: standard field name. -->
-  <string name="domain_warning_concept_linked_twice">“%1$s” ลิงก์กับคำถามมากกว่าหนึ่งข้อในแบบฟอร์มนี้</string>
   <!-- %1$d: number of choices; %2$s: standard field name; %3$s: comma-separated choice labels. -->
-  <plurals name="domain_warning_concept_unmapped_choices">
-    <item quantity="other">จับคู่ตัวเลือก %1$d รายการกับค่าของ “%2$s” เพื่อให้รวมยอดคำตอบได้: %3$s</item>
-  </plurals>
   <!-- Survey editor: issues in a map layer or data table. -->
   <string name="domain_issue_dataset_id_invalid">รหัสต้องขึ้นต้นด้วยตัวอักษร และใช้ได้เฉพาะตัวอักษร ตัวเลข _ . -</string>
   <!-- %1$s: the map layer or data table ID. -->

@@ -21,9 +21,6 @@ import org.openforis.collectone.map.GeometryType
 object BackendStaticMapLayersData {
   /** Returns the preloaded [MapLayerItem] list for [surveyId]. */
   fun mapLayersForSurvey(surveyId: String): List<MapLayerItem> {
-    BackendStaticTemplateSurveysData.mapLayersForSurvey(surveyId)?.let {
-      return it
-    }
     return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         listOf(
