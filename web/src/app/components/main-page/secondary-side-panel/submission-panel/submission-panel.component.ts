@@ -34,7 +34,11 @@ import { Task, TaskType } from 'app/models/task/task.model';
 import { NavigationService } from 'app/services/navigation/navigation.service';
 import { SubmissionService } from 'app/services/submission/submission.service';
 
-import { isResultCompatible, resultToString } from './result-display';
+import {
+  isResultCompatible,
+  numberGeometries,
+  resultToString,
+} from './result-display';
 
 @Component({
   selector: 'submission-panel',
@@ -74,6 +78,13 @@ export class SubmissionPanelComponent {
     return currentTasks
       .filter(task => this.getTaskSubmissionResult(task) !== undefined)
       .toArray();
+  });
+
+  readonly geometryNumbers = computed(() => {
+    const submission = this.submission();
+    return submission
+      ? numberGeometries(submission)
+      : new Map<string, number>();
   });
 
   private readonly resourceParams = computed(

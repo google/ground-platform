@@ -96,7 +96,7 @@ limitations under the License.
               <submission-geometry-view
                 [task]="task"
                 [geometry]="asGeometry(result!)"
-                [displayIndex]="i + 1"
+                [displayIndex]="geometryNumbers().get(task.id)!"
                 [jobColor]="submission()?.job?.color"
                 [isSelected]="task.id === selectedTaskId"
                 (selected)="selectGeometry(task)"

@@ -37,6 +37,7 @@ import {
 } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 
+import { numberGeometries } from 'app/components/main-page/secondary-side-panel/submission-panel/result-display';
 import { Coordinate } from 'app/models/geometry/coordinate';
 import { Geometry, GeometryType } from 'app/models/geometry/geometry';
 import { MultiPolygon } from 'app/models/geometry/multi-polygon';
@@ -328,7 +329,9 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
    * Add submission geometry based task results to existing map
    */
   addSubmissionResultsOnMap() {
-    this.submission?.job?.tasks?.forEach(task => {
+    if (!this.submission) return;
+    const geometryNumbers = numberGeometries(this.submission);
+    this.submission.job?.tasks?.forEach(task => {
       if (
         task.type === TaskType.DRAW_AREA ||
         task.type === TaskType.DROP_PIN ||
@@ -343,7 +346,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
             task.id,
             taskResult!.value as Point,
             this.submission?.job?.color,
-            task.index.toString()
+            geometryNumbers.get(task.id)?.toString()
           );
           this.markers.set(task.id, marker);
         } else if (geometryType === GeometryType.POLYGON) {
@@ -723,7 +726,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     taskId: string,
     geometry: Point,
     color: string | undefined,
-    markerText: string
+    markerText: string | undefined
   ): google.maps.marker.AdvancedMarkerElement {
     const marker = this.addMarkerToMap(taskId, geometry, color, markerText);
     marker.addEventListener('gmp-click', () =>
