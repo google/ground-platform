@@ -506,19 +506,13 @@
   <string name="surveyeditor_add_form_purpose_add">Adicionar formulários</string>
   <string name="surveyeditor_add_form_no_templates">Ainda não há modelos disponíveis para esta pesquisa.</string>
   <string name="surveyeditor_add_form_templates_body">Comece com um formulário reutilizável, com campos padrão, da sua organização ou da biblioteca global.</string>
-  <string name="surveyeditor_add_form_import_file">Importar de arquivo</string>
-  <string name="surveyeditor_add_form_import_file_body">Crie um formulário a partir de um arquivo ODK XForms (.xml) ou Collect Earth (.cep).</string>
-  <string name="surveyeditor_add_form_no_questions">Não foi possível ler nenhuma pergunta deste arquivo.</string>
   <!-- Number of questions in an imported form or template. -->
   <plurals name="surveyeditor_add_form_questions_count">
     <item quantity="one">%1$d pergunta</item>
     <item quantity="other">%1$d perguntas</item>
   </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
-  <string name="surveyeditor_add_form_updates_dataset">Atualiza %1$s</string>
-  <string name="surveyeditor_add_form_updates_existing">Atualiza elementos existentes</string>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_dataset">Adiciona a %1$s</string>
   <string name="surveyeditor_add_form_adds_to_new_map_layer">Adiciona a uma nova camada do mapa</string>
   <string name="surveyeditor_add_form_adds_to_new_data_table">Adiciona a uma nova tabela de dados</string>
   <string name="surveyeditor_add_form_template_title">Adicionar formulário a partir de modelo</string>

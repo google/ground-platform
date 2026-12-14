@@ -506,19 +506,13 @@
   <string name="surveyeditor_add_form_purpose_add">Ongeza fomu</string>
   <string name="surveyeditor_add_form_no_templates">Bado hakuna violezo vinavyopatikana kwa utafiti huu.</string>
   <string name="surveyeditor_add_form_templates_body">Anza na fomu inayoweza kutumika tena, yenye sehemu sanifu, kutoka shirika lako au maktaba ya jumla.</string>
-  <string name="surveyeditor_add_form_import_file">Leta kutoka faili</string>
-  <string name="surveyeditor_add_form_import_file_body">Unda fomu kutoka faili ya ODK XForms (.xml) au Collect Earth (.cep).</string>
-  <string name="surveyeditor_add_form_no_questions">Hakuna maswali yaliyoweza kusomwa kutoka kwenye faili hii.</string>
   <!-- Number of questions in an imported form or template. -->
   <plurals name="surveyeditor_add_form_questions_count">
     <item quantity="one">swali %1$d</item>
     <item quantity="other">maswali %1$d</item>
   </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
-  <string name="surveyeditor_add_form_updates_dataset">Husasisha %1$s</string>
-  <string name="surveyeditor_add_form_updates_existing">Husasisha vipengele vilivyopo</string>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_dataset">Huongeza kwenye %1$s</string>
   <string name="surveyeditor_add_form_adds_to_new_map_layer">Huongeza kwenye tabaka jipya la ramani</string>
   <string name="surveyeditor_add_form_adds_to_new_data_table">Huongeza kwenye jedwali jipya la data</string>
   <string name="surveyeditor_add_form_template_title">Ongeza fomu kutoka kiolezo</string>

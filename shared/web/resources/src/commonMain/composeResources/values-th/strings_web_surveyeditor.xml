@@ -486,18 +486,12 @@
   <string name="surveyeditor_add_form_purpose_add">เพิ่มแบบฟอร์ม</string>
   <string name="surveyeditor_add_form_no_templates">ยังไม่มีเทมเพลตสำหรับแบบสำรวจนี้</string>
   <string name="surveyeditor_add_form_templates_body">เริ่มจากแบบฟอร์มที่ใช้ซ้ำได้พร้อมฟิลด์มาตรฐาน จากองค์กรของคุณหรือคลังส่วนกลาง</string>
-  <string name="surveyeditor_add_form_import_file">นำเข้าจากไฟล์</string>
-  <string name="surveyeditor_add_form_import_file_body">สร้างแบบฟอร์มจากไฟล์ ODK XForms (.xml) หรือ Collect Earth (.cep)</string>
-  <string name="surveyeditor_add_form_no_questions">ไม่สามารถอ่านคำถามใดจากไฟล์นี้ได้</string>
   <!-- Number of questions in an imported form or template. -->
   <plurals name="surveyeditor_add_form_questions_count">
     <item quantity="other">%1$d คำถาม</item>
   </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
-  <string name="surveyeditor_add_form_updates_dataset">อัปเดต %1$s</string>
-  <string name="surveyeditor_add_form_updates_existing">อัปเดตฟีเจอร์ที่มีอยู่</string>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_dataset">เพิ่มลงใน %1$s</string>
   <string name="surveyeditor_add_form_adds_to_new_map_layer">เพิ่มลงในชั้นข้อมูลแผนที่ใหม่</string>
   <string name="surveyeditor_add_form_adds_to_new_data_table">เพิ่มลงในตารางข้อมูลใหม่</string>
   <string name="surveyeditor_add_form_template_title">เพิ่มแบบฟอร์มจากเทมเพลต</string>

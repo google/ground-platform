@@ -486,18 +486,12 @@
   <string name="surveyeditor_add_form_purpose_add">បន្ថែមទម្រង់</string>
   <string name="surveyeditor_add_form_no_templates">មិនទាន់មានគំរូសម្រាប់ការស្ទង់មតិនេះនៅឡើយទេ។</string>
   <string name="surveyeditor_add_form_templates_body">ចាប់ផ្តើមពីសំណុំបែបបទដែលអាចប្រើឡើងវិញ ដែលមានវាលស្តង់ដារ ពីស្ថាប័នរបស់អ្នក ឬបណ្ណាល័យសកល។</string>
-  <string name="surveyeditor_add_form_import_file">នាំចូលពីឯកសារ</string>
-  <string name="surveyeditor_add_form_import_file_body">បង្កើតសំណុំបែបបទពីឯកសារ ODK XForms (.xml) ឬ Collect Earth (.cep)។</string>
-  <string name="surveyeditor_add_form_no_questions">មិនអាចអានសំណួរណាមួយពីឯកសារនេះបានទេ។</string>
   <!-- Number of questions in an imported form or template. -->
   <plurals name="surveyeditor_add_form_questions_count">
     <item quantity="other">%1$d សំណួរ</item>
   </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
-  <string name="surveyeditor_add_form_updates_dataset">ធ្វើបច្ចុប្បន្នភាព %1$s</string>
-  <string name="surveyeditor_add_form_updates_existing">ធ្វើបច្ចុប្បន្នភាពធាតុដែលមានស្រាប់</string>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_dataset">បន្ថែមទៅ %1$s</string>
   <string name="surveyeditor_add_form_adds_to_new_map_layer">បន្ថែមទៅស្រទាប់ផែនទីថ្មី</string>
   <string name="surveyeditor_add_form_adds_to_new_data_table">បន្ថែមទៅតារាងទិន្នន័យថ្មី</string>
   <string name="surveyeditor_add_form_template_title">បន្ថែមសំណុំបែបបទពីគំរូ</string>

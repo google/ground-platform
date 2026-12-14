@@ -16,7 +16,6 @@ package org.openforis.collectone.web.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -31,8 +30,6 @@ import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.importer.ImportedForm
-import org.openforis.collectone.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -216,31 +213,6 @@ class WizardStepRulesTest {
   }
 
   @Test
-  fun withCepProject_takesWhatTheProjectDefines_andKeepsTheRest() {
-    val form = ImportedForm(draft.forms.first().form)
-    val full =
-      CollectEarthProjectImport(
-        fileName = "project.cep",
-        projectTitle = "Land use",
-        description = "From Collect Earth",
-        languages = listOf("es", "en"),
-        importedForm = form,
-        surveyArea = draft.details.surveyArea?.copy(name = "Project area"),
-      )
-    val bare = full.copy(description = "", languages = emptyList(), surveyArea = null)
-
-    val taken = WizardDraftEdits.withCepProject(draft.details, full)
-    val kept = WizardDraftEdits.withCepProject(draft.details, bare)
-
-    assertEquals("Land use", taken.title)
-    assertEquals("From Collect Earth", taken.description)
-    assertEquals("es", taken.defaultLanguage)
-    assertEquals(listOf("es", "en"), taken.supportedLanguages)
-    assertEquals("Project area", taken.surveyArea?.name)
-    assertEquals(draft.details.copy(title = "Land use"), kept)
-  }
-
-  @Test
   fun layerEdits_setTheSubPlotMode_andClearALayerForImportedFeatures() {
     val (withPlots, key) = SamplePlotLayers.newLayer(draft)
     val plots = withPlots.datasets.first { it.key == key }
@@ -256,10 +228,9 @@ class WizardStepRulesTest {
   }
 
   @Test
-  fun configureDraft_clearsForImport_andCarriesPlotReviewOver() {
+  fun configureDraft_carriesPlotReviewOver() {
     val configure = ConfigureWizardSurveyDraftUseCase()
     val (withPlots, key) = SamplePlotLayers.newLayer(draft.copy(datasets = emptyList()))
-    val plots = withPlots.datasets.single()
     val options = PlotReviewWorkflow.setup(withPlots, key).options.copy(fieldValidation = true)
     val deskFormKey = withPlots.forms.first().key
     val reviewed = PlotReviewWorkflow.apply(withPlots, key, options, deskFormKey = deskFormKey)
@@ -289,47 +260,6 @@ class WizardStepRulesTest {
     assertEquals(
       PlotReviewWorkflow.remove(withPlots, key),
       configure.withoutPlotReview(withPlots, key, SurveyCollectionMode.BOTH),
-    )
-    val cleared = configure.clearedForImport(draft)
-    assertTrue(cleared.forms.isEmpty() && cleared.datasets.isEmpty())
-    assertEquals(draft.details, cleared.details)
-    assertEquals(listOf(plots), configure.withImportedPlots(draft, plots).datasets)
-    assertEquals(draft.forms, configure.withImportedPlots(draft, plots).forms)
-  }
-
-  @Test
-  fun importWizardForm_readsAnXForm_titlesItAfterTheFile_andRejectsOtherFiles() {
-    val import = ImportWizardFormUseCase()
-    val xform =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <model>
-            <instance><data id="tree_form"><species/></data></instance>
-            <bind nodeset="/data/species" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species"><label>Species</label></input>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-
-    val named = import("tree count.xml", xform, FormAvailability.WEB)
-    val unnamed = import(".xml", xform, FormAvailability.MOBILE)
-
-    val form = assertIs<ImportWizardFormUseCase.Result.Form>(named).imported.form
-    assertEquals("tree count", form.title)
-    assertEquals(FormAvailability.WEB, form.availability)
-    assertEquals(1, form.questions.size)
-    assertEquals(
-      "Imported form",
-      assertIs<ImportWizardFormUseCase.Result.Form>(unnamed).imported.form.title,
-    )
-    assertEquals(
-      ImportWizardFormUseCase.Result.Unreadable,
-      import("bad.xml", "<not-an-xform/>", FormAvailability.MOBILE),
     )
   }
 

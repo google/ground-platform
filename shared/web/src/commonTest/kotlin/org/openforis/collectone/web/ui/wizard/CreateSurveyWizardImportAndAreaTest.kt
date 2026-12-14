@@ -16,162 +16,27 @@ package org.openforis.collectone.web.ui.wizard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
-import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.web.domain.model.ImpactMessage
 import org.openforis.collectone.web.domain.model.ImpactText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
-import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.web.navigation.NavigationRecorder
 import org.openforis.collectone.web.navigation.NavigationRequest
-import org.openforis.collectone.web.navigation.SurveyDashboardRoute
-import org.openforis.collectone.web.navigation.SurveyEditorRoute
 import org.openforis.collectone.web.navigation.SurveysRoute
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
 import org.openforis.collectone.web.ui.surveyEditor
 
 class CreateSurveyWizardImportAndAreaTest {
-  @Test
-  fun startMethod_copyExisting_and_importXForms_populateDraft() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
-    val wizard = state.createSurveyWizard
-
-    wizard.updateTitle("Imported XForms Survey")
-    wizard.selectStartMethod(WizardStartMethod.IMPORT_XFORMS)
-    assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
-
-    val sampleXml =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Tree Health Form</h:title>
-          <model>
-            <instance>
-              <data id="tree_health">
-                <species/>
-              </data>
-            </instance>
-            <bind nodeset="/data/species" type="string" required="true()"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species">
-            <label>Tree species</label>
-          </input>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-
-    wizard.importXFormsXml("tree_health.xml", sampleXml)
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-
-    wizard.nextStep() // MODE_AND_PURPOSE
-    wizard.selectCollectionMode(SurveyCollectionMode.BOTH)
-    wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
-    wizard.updateOtherPurpose("Custom tree health inventory")
-    wizard.nextStep() // SURVEY_AREA
-    state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
-    wizard.nextStep() // MAP_FEATURES
-    wizard.nextStep() // FORM_QUESTIONS
-
-    val primaryForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
-    assertEquals("Tree Health Form", primaryForm.form.title)
-    assertEquals(
-      GeometryCapture.GPS_OR_MAP,
-      SurveyCollectionMode.BOTH.defaultGeometryCapture,
-    )
-
-    // Clicking "Create survey" commits the draft and lands directly on the survey dashboard.
-    wizard.finishWizard()
-    assertIs<SurveyDashboardRoute>(navigation.currentRoute)
-    assertEquals("Imported XForms Survey", state.surveyEditor.uiState.value.details.title)
-    assertEquals(
-      org.openforis.collectone.app.domain.model.SurveyLifecycleState.DRAFT,
-      state.surveyEditor.uiState.value.survey.lifecycleState,
-    )
-    assertTrue(state.surveyEditor.uiState.value.isDraft)
-    assertEquals(
-      Res.string.surveyeditor_save_changes,
-      state.surveyEditor.uiState.value.saveActionLabel,
-    )
-  }
-
-  @Test
-  fun importCollectEarthIdm_and_openInSurveyEditor_supportsCepSchemasAndEditorEscapeHatch() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
-    val wizard = state.createSurveyWizard
-
-    wizard.updateTitle("Imported Collect Earth Survey")
-    wizard.selectStartMethod(WizardStartMethod.IMPORT_XFORMS)
-
-    val cepIdmXml =
-      """
-      <survey xmlns="http://www.openforis.org/idml/3.0">
-        <project>Forest Assessment</project>
-        <codeLists>
-          <list name="land_use">
-            <items>
-              <item><code>forest</code><label>Forest</label></item>
-              <item><code>cropland</code><label>Cropland</label></item>
-            </items>
-          </list>
-        </codeLists>
-        <schema>
-          <entity name="plot">
-            <code name="land_use_category" list="land_use" required="true">
-              <label>Land use category</label>
-            </code>
-            <number name="canopy_cover_pct" type="real">
-              <label>Canopy cover (%)</label>
-            </number>
-          </entity>
-        </schema>
-      </survey>
-      """
-        .trimIndent()
-
-    wizard.importXFormsXml("forest_assessment.cep", cepIdmXml)
-    assertEquals(null, wizard.uiState.value.progress.importErrorMessage)
-    assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
-
-    // Escape hatch: "Open in advanced survey editor" commits the imported form and shows the Survey
-    // editor in place of the wizard.
-    wizard.openInSurveyEditor()
-    val request = assertIs<NavigationRequest.Replace>(navigation.requests.single())
-    assertIs<SurveyEditorRoute>(request.route)
-
-    val primaryForm = assertNotNull(wizard.uiState.value.formQuestions.primaryForm)
-    assertEquals("Forest Assessment", primaryForm.form.title)
-    assertTrue(
-      primaryForm.form.questions.any {
-        it.name == "land_use_category" && it.type == EditorQuestionType.SELECT_ONE
-      }
-    )
-    assertTrue(
-      primaryForm.form.questions.any {
-        it.name == "canopy_cover_pct" && it.type == EditorQuestionType.NUMBER
-      }
-    )
-  }
 
   @Test
   fun modeAndPurpose_requiresAtLeastOnePurpose_orNonBlankOtherPurpose() {
@@ -356,34 +221,6 @@ class CreateSurveyWizardImportAndAreaTest {
         state.viewModels.dashboardSurveys.uiState.value.surveys.firstOrNull { it.id == workingId }
       )
     assertEquals(savedLayer.rows.size, surveyCard.entityCount)
-  }
-
-  @Test
-  fun importCollectEarthCepBundle_parsesQuestionsRelevancePlotsAndAllowsProjectSwitch() {
-    val state = WebAppState(dataHolder = sampleDataHolder())
-    state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-    val wizard = state.createSurveyWizard
-
-    wizard.selectStartMethod(WizardStartMethod.IMPORT_XFORMS)
-    wizard.importXFormsXml("UMD_Brazil_Congo_surveys_and_data.cep.zip", SAMPLE_CEP_BUNDLE_XML)
-
-    val uiAfterImport = wizard.uiState.value
-    assertEquals(2, uiAfterImport.overview.importedCepProjects.size)
-    assertEquals(
-      "Collect Earth - Forest Disturbance of the Congo Basin",
-      uiAfterImport.overview.title,
-    )
-    assertEquals(2, uiAfterImport.overview.importedXForms?.form?.questions?.size)
-    val yearQuestion = uiAfterImport.overview.importedXForms?.form?.questions?.get(1)
-    val yearRelevance = assertNotNull(yearQuestion?.relevance)
-    assertEquals("yes", yearRelevance.value)
-    assertEquals(2, uiAfterImport.overview.selectedCepProject?.plotDataset?.rows?.size)
-    assertNotNull(uiAfterImport.area.surveyArea)
-
-    // Switch to the second Collect Earth project in the archive.
-    wizard.selectImportedCepProject("umd_brazil_deforestation.cep")
-    assertEquals("Forest Disturbance of the BLA", wizard.uiState.value.overview.title)
-    assertEquals(1, wizard.uiState.value.overview.selectedCepProject?.plotDataset?.rows?.size)
   }
 }
 

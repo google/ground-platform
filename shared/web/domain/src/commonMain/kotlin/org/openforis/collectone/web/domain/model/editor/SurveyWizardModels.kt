@@ -40,7 +40,6 @@ enum class CreateSurveyWizardStep(val stepNumber: Int) {
 enum class WizardStartMethod {
   FROM_SCRATCH,
   COPY_EXISTING,
-  IMPORT_XFORMS,
 }
 
 /**

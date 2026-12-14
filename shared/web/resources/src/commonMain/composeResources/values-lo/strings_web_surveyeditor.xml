@@ -486,18 +486,12 @@
   <string name="surveyeditor_add_form_purpose_add">ເພີ່ມແບບຟອມ</string>
   <string name="surveyeditor_add_form_no_templates">ຍັງບໍ່ມີແມ່ແບບໃຫ້ໃຊ້ສຳລັບແບບສຳຫຼວດນີ້.</string>
   <string name="surveyeditor_add_form_templates_body">ເລີ່ມຈາກແບບຟອມທີ່ນຳໃຊ້ຄືນໄດ້ ພ້ອມຊ່ອງຂໍ້ມູນມາດຕະຖານ ຈາກອົງກອນຂອງທ່ານ ຫຼື ຄັງສ່ວນກາງ.</string>
-  <string name="surveyeditor_add_form_import_file">ນຳເຂົ້າຈາກໄຟລ໌</string>
-  <string name="surveyeditor_add_form_import_file_body">ສ້າງແບບຟອມຈາກໄຟລ໌ ODK XForms (.xml) ຫຼື Collect Earth (.cep).</string>
-  <string name="surveyeditor_add_form_no_questions">ບໍ່ສາມາດອ່ານຄຳຖາມໃດໆຈາກໄຟລ໌ນີ້ໄດ້.</string>
   <!-- Number of questions in an imported form or template. -->
   <plurals name="surveyeditor_add_form_questions_count">
     <item quantity="other">%1$d ຄຳຖາມ</item>
   </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
-  <string name="surveyeditor_add_form_updates_dataset">ອັບເດດ %1$s</string>
-  <string name="surveyeditor_add_form_updates_existing">ອັບເດດອົງປະກອບທີ່ມີຢູ່ແລ້ວ</string>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_dataset">ເພີ່ມເຂົ້າ %1$s</string>
   <string name="surveyeditor_add_form_adds_to_new_map_layer">ເພີ່ມເຂົ້າຊັ້ນແຜນທີ່ໃໝ່</string>
   <string name="surveyeditor_add_form_adds_to_new_data_table">ເພີ່ມເຂົ້າຕາຕະລາງຂໍ້ມູນໃໝ່</string>
   <string name="surveyeditor_add_form_template_title">ເພີ່ມແບບຟອມຈາກແມ່ແບບ</string>

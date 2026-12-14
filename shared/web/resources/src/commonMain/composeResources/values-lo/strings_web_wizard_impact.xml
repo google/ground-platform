@@ -370,29 +370,14 @@
   <string name="wizard_start_from_scratch_description">ຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເທື່ອລະຂັ້ນ ຫຼື ຈາກຊຸດຈຸດປະສົງ.</string>
   <string name="wizard_start_copy_existing">ສຳເນົາແບບສຳຫຼວດທີ່ມີຢູ່</string>
   <string name="wizard_start_copy_existing_description">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່, ພື້ນທີ່ສຳຫຼວດ ແລະ ຊຸດຈຸດປະສົງ ໂດຍບໍ່ມີຂໍ້ມູນ.</string>
-  <string name="wizard_start_import">ນຳເຂົ້າຈາກໄຟລ໌</string>
-  <string name="wizard_start_import_description">ນຳເຂົ້າຄຳນິຍາມແບບຟອມຈາກ ODK XForms (.xml) ຫຼື Collect Earth (.cep).</string>
   <string name="wizard_no_surveys_to_copy">ບໍ່ມີແບບສຳຫຼວດທີ່ມີຢູ່ໃຫ້ສຳເນົາ.</string>
   <string name="wizard_copy_source_label">ແບບສຳຫຼວດຕົ້ນສະບັບທີ່ຈະສຳເນົາ</string>
   <string name="wizard_copy_source_supporting">ສຳເນົາແບບຟອມ, ໂຄງສ້າງຊັ້ນແຜນທີ່, ການອອກແບບແປງຕົວຢ່າງ ແລະ ຈຸດປະສົງ ໂດຍບໍ່ສຳເນົາລາຍການຂໍ້ມູນທີ່ເກັບໄວ້ກ່ອນໜ້າ.</string>
-  <string name="wizard_import_supported_formats">ຮູບແບບທີ່ຮອງຮັບ: ODK XForms (.xml), Collect Earth (.cep, .zip)</string>
-  <string name="wizard_import_choose_another_file">ເລືອກໄຟລ໌ອື່ນ (.xml, .cep)</string>
-  <string name="wizard_import_choose_file">ເລືອກໄຟລ໌ (.xml, .cep)</string>
   <!-- %1$d: the number of questions in the imported form. -->
-  <plurals name="wizard_import_questions">
-    <item quantity="other">%1$d ຄຳຖາມ</item>
-  </plurals>
   <!-- %1$d: the number of sample plots in the imported Collect Earth project. -->
-  <plurals name="wizard_import_sample_plots">
-    <item quantity="other">%1$d ແປງຕົວຢ່າງ</item>
-  </plurals>
   <!-- %1$s: the number of questions (e.g. "12 questions"). -->
-  <string name="wizard_import_parsed">ອ່ານ %1$s ແລ້ວ · ພ້ອມນຳເຂົ້າໃນຂັ້ນຕອນທີ 5</string>
   <!-- %1$s: the number of questions (e.g. "12 questions"); %2$s: the number of sample plots (e.g. "50 sample plots"). -->
-  <string name="wizard_import_parsed_with_plots">ອ່ານ %1$s · %2$s ແລ້ວ · ພ້ອມນຳເຂົ້າໃນຂັ້ນຕອນທີ 5</string>
-  <string name="wizard_import_clear_file">ລ້າງໄຟລ໌ທີ່ນຳເຂົ້າ</string>
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
-  <string name="wizard_import_cep_archive_label">ແບບສຳຫຼວດ Collect Earth ໃນໄຟລ໌ບີບອັດ (ພົບ %1$d)</string>
 
   <!-- Wizard step 2: Purpose. -->
   <string name="wizard_purpose_subtitle">ເລືອກຜົນລັບ ຫຼື ມາດຕະຖານການລາຍງານທີ່ແບບສຳຫຼວດນີ້ຮອງຮັບ ເພື່ອຕັ້ງຄ່າຊັ້ນແຜນທີ່ ແລະ ແບບຟອມເລີ່ມຕົ້ນລ່ວງໜ້າ.</string>
@@ -469,11 +454,9 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">ເລືອກແບບສຳຫຼວດຕົ້ນສະບັບທີ່ຈະສຳເນົາກ່ອນດຳເນີນຕໍ່.</string>
-  <string name="wizard_validation_import_file_required">ເລືອກໄຟລ໌ XForms XML ທີ່ຖືກຕ້ອງເພື່ອນຳເຂົ້າກ່ອນດຳເນີນຕໍ່.</string>
   <string name="wizard_validation_survey_area_required">ເລືອກ ຫຼື ແຕ້ມພື້ນທີ່ສຳຫຼວດເພື່ອດຳເນີນຕໍ່.</string>
   <string name="wizard_validation_form_variant_incompatible">ແກ້ໄຂຄຳຖາມໃນແບບຟອມທີ່ບໍ່ເຂົ້າກັນກັບຮູບແບບຟອມທີ່ເລືອກ (Web ຫຼື Google Earth) ກ່ອນດຳເນີນຕໍ່.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
-  <string name="wizard_import_parse_failed">ບໍ່ສາມາດອ່ານຄຳຖາມ XForms ຫຼື Collect Earth ໃດໆຈາກ "%1$s" ໄດ້.</string>
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">ການສຳຫຼວດພາກສະໜາມ</string>

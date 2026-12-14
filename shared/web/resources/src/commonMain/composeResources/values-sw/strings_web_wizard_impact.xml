@@ -384,31 +384,14 @@
   <string name="wizard_start_from_scratch_description">Weka matabaka ya ramani na fomu hatua kwa hatua au kutoka kwa vifurushi vya madhumuni.</string>
   <string name="wizard_start_copy_existing">Nakili utafiti uliopo</string>
   <string name="wizard_start_copy_existing_description">Nakili fomu, miundo ya matabaka ya ramani, eneo la utafiti, na vifurushi vya madhumuni bila data.</string>
-  <string name="wizard_start_import">Leta kutoka kwenye faili</string>
-  <string name="wizard_start_import_description">Leta ufafanuzi wa fomu kutoka ODK XForms (.xml) au Collect Earth (.cep).</string>
   <string name="wizard_no_surveys_to_copy">Hakuna tafiti zilizopo za kunakili.</string>
   <string name="wizard_copy_source_label">Utafiti chanzo wa kunakili</string>
   <string name="wizard_copy_source_supporting">Hunakili Fomu, miundo ya Matabaka ya ramani, miundo ya viwanja vya sampuli, na Madhumuni bila kunakili rekodi zilizokusanywa awali.</string>
-  <string name="wizard_import_supported_formats">Miundo inayotumika: ODK XForms (.xml), Collect Earth (.cep, .zip)</string>
-  <string name="wizard_import_choose_another_file">Chagua faili nyingine (.xml, .cep)</string>
-  <string name="wizard_import_choose_file">Chagua faili (.xml, .cep)</string>
   <!-- %1$d: the number of questions in the imported form. -->
-  <plurals name="wizard_import_questions">
-    <item quantity="one">Swali %1$d</item>
-    <item quantity="other">Maswali %1$d</item>
-  </plurals>
   <!-- %1$d: the number of sample plots in the imported Collect Earth project. -->
-  <plurals name="wizard_import_sample_plots">
-    <item quantity="one">Kiwanja %1$d cha sampuli</item>
-    <item quantity="other">Viwanja %1$d vya sampuli</item>
-  </plurals>
   <!-- %1$s: the number of questions (e.g. "12 questions"). -->
-  <string name="wizard_import_parsed">%1$s yamechanganuliwa · Tayari kuletwa kwenye Hatua ya 5</string>
   <!-- %1$s: the number of questions (e.g. "12 questions"); %2$s: the number of sample plots (e.g. "50 sample plots"). -->
-  <string name="wizard_import_parsed_with_plots">%1$s · %2$s vimechanganuliwa · Tayari kuletwa kwenye Hatua ya 5</string>
-  <string name="wizard_import_clear_file">Ondoa faili iliyoletwa</string>
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
-  <string name="wizard_import_cep_archive_label">Utafiti wa Collect Earth kwenye kumbukumbu (%1$d zimepatikana)</string>
 
   <!-- Wizard step 2: Purpose. -->
   <string name="wizard_purpose_subtitle">Chagua matokeo au viwango vya kuripoti ambavyo utafiti huu unaunga mkono ili kuweka mapema tabaka lake la ramani na fomu ya kuanzia.</string>
@@ -487,11 +470,9 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Chagua utafiti chanzo wa kunakili kabla ya kuendelea.</string>
-  <string name="wizard_validation_import_file_required">Chagua faili sahihi ya XForms XML ya kuleta kabla ya kuendelea.</string>
   <string name="wizard_validation_survey_area_required">Chagua au chora eneo la utafiti ili kuendelea.</string>
   <string name="wizard_validation_form_variant_incompatible">Tatua maswali ya fomu yasiyoendana na matoleo ya fomu yaliyochaguliwa (Wavuti au Google Earth) kabla ya kuendelea.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
-  <string name="wizard_import_parse_failed">Haikuweza kuchanganua maswali yoyote ya XForms au Collect Earth kutoka "%1$s".</string>
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Utafiti wa uwandani</string>

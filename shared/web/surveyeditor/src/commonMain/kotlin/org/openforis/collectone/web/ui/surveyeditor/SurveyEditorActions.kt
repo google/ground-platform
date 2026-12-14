@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.surveyeditor
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.app.domain.importer.ImportedForm
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
@@ -186,12 +185,6 @@ interface SharingActions {
 interface FormCatalogActions {
   /** Adds a blank Form with a linked Map layer or Data table and opens it. */
   fun addForm()
-
-  /**
-   * Adds [imported] as a new Form, linking or creating its target dataset as appropriate, and opens
-   * it. Returns the new Form's key.
-   */
-  fun importForm(imported: ImportedForm): String
 
   /**
    * Adds a copy of template [templateId] from the survey's resolved library (with a linked Map

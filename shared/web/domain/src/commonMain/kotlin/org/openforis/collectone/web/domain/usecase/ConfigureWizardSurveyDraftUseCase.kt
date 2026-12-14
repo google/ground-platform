@@ -572,14 +572,6 @@ class ConfigureWizardSurveyDraftUseCase {
       )
     }
   }
-
-  /** [draft] without Forms and datasets, as before a Form is imported into it. */
-  fun clearedForImport(draft: SurveyEditorDraft): SurveyEditorDraft =
-    draft.copy(forms = emptyList(), datasets = emptyList())
-
-  /** [draft] with [plots], the sample plots of an imported project, as its only dataset. */
-  fun withImportedPlots(draft: SurveyEditorDraft, plots: EntityDataset): SurveyEditorDraft =
-    draft.copy(datasets = listOf(plots))
 }
 
 /** Whether this layer has a sample design whose plots haven't been generated yet. */

@@ -54,8 +54,6 @@ import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleFixture
-import org.openforis.collectone.web.ui.common.TextFilePickResult
-import org.openforis.collectone.web.ui.surveyeditor.addform.AddFormDialog
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingContent
 
 /** Every item in the survey editor's left-hand navigation must select on a single click. */
@@ -131,7 +129,6 @@ class SurveyEditorClickTest {
 
     onNodeWithText("Empty form").assertIsDisplayed()
     onNodeWithText("From template…").assertIsDisplayed()
-    onNodeWithText("Import from file").assertIsDisplayed()
 
     onNodeWithText("Empty form").performClick()
     waitForIdle()
@@ -139,52 +136,6 @@ class SurveyEditorClickTest {
     assertEquals(initialCount + 1, state.ui.forms.size)
     assertEquals("New form", state.ui.selectedForm?.form?.title)
   }
-
-  @Test
-  fun addFormDialogImportsFromXmlAfterPreview() =
-    runDesktopComposeUiTest(width = 800, height = 800) {
-      val state = surveyEditorViewModel()
-      val initialCount = state.ui.forms.size
-      val xml =
-        """
-        <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-          <h:head>
-            <h:title>Imported tree survey</h:title>
-            <model>
-              <instance><data id="imported_tree_survey"><species/></data></instance>
-              <bind nodeset="/data/species" type="string"/>
-            </model>
-          </h:head>
-          <h:body>
-            <input ref="/data/species"><label>Tree species</label></input>
-          </h:body>
-        </h:html>
-        """
-          .trimIndent()
-      setContent {
-        MaterialTheme {
-          AddFormDialog(
-            actions = state,
-            onDismiss = {},
-            pickTextFile = { _, onResult ->
-              onResult(TextFilePickResult.Picked("tree_survey.xml", xml))
-            },
-          )
-        }
-      }
-
-      onNodeWithText("From template…").assertIsDisplayed()
-      onNodeWithText("Import from file").performClick()
-      waitForIdle()
-
-      onNodeWithText("Import tree_survey.xml").assertIsDisplayed()
-      onNodeWithText("Imported tree survey").assertIsDisplayed()
-      onNodeWithText("Import").performClick()
-      waitForIdle()
-
-      assertEquals(initialCount + 1, state.ui.forms.size)
-      assertEquals("Imported tree survey", state.ui.selectedForm?.form?.title)
-    }
 
   @Test
   fun generalAccessSlidersUpdateViewAndCollectPermissionsAndHideFromDirectory() =

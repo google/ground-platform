@@ -49,14 +49,13 @@ class WizardTextTest {
   @Test
   fun startMethodLabels() {
     assertEquals(
-      listOf("Build a new survey", "Copy an existing survey", "Import from file"),
+      listOf("Build a new survey", "Copy an existing survey"),
       english(WizardStartMethod.entries.map { it.labelRes }),
     )
     assertEquals(
       listOf(
         "Configure map layers and forms step by step or from purpose packs.",
         "Clone forms, map layer schemas, survey area, and purpose packs without data.",
-        "Import a form definition from ODK XForms (.xml) or Collect Earth (.cep).",
       ),
       english(WizardStartMethod.entries.map { it.descriptionRes }),
     )

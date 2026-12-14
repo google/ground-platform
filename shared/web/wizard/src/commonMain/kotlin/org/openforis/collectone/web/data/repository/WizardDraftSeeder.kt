@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.data.repository
 
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.app.domain.importer.ImportedForm
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOptions
@@ -22,17 +21,11 @@ import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWor
 import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.editor.FormEditingState
-import org.openforis.collectone.web.domain.model.editor.ImportMatchState
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
-import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.web.domain.usecase.ImportFormIntoDraftUseCase
-import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
-import org.openforis.collectone.web.domain.usecase.SuggestImportConceptMatchesUseCase
 
 /**
  * Seeds and synchronizes the working survey draft in [wizardSession.draftEditing] from the wizard's
@@ -44,9 +37,6 @@ internal class WizardDraftSeeder(
   private val surveyEditorRepository: SurveyEditorRepository,
   private val configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase,
 ) {
-  private val importFormIntoDraft = ImportFormIntoDraftUseCase()
-  private val suggestImportConceptMatches =
-    SuggestImportConceptMatchesUseCase(SearchConceptsUseCase())
 
   private val session
     get() = wizardSession.session
@@ -86,73 +76,7 @@ internal class WizardDraftSeeder(
           }
         }
       }
-      WizardStartMethod.IMPORT_XFORMS -> {
-        val imported = s.start.importedXForms
-        val selectedCep = s.start.selectedCepProject
-        if (
-          imported != null &&
-            (s.start.appliedStartMethod != WizardStartMethod.IMPORT_XFORMS ||
-              s.start.appliedImportedXFormsFileName != s.start.importedXFormsFileName)
-        ) {
-          wizardSession.replaceWorkingDraft(configureWizardSurveyDraft::clearedForImport)
-          val formKey = importFormIntoSession(imported)
-          selectedCep?.plotDataset?.let { plotDataset ->
-            wizardSession.replaceWorkingDraft({ current ->
-              configureWizardSurveyDraft.withImportedPlots(current, plotDataset)
-            })
-          }
-          wizardSession.selectSection(SurveyEditorSection.Form(formKey))
-          wizardSession.update {
-            it.copy(
-              start =
-                it.start.copy(
-                  appliedStartMethod = WizardStartMethod.IMPORT_XFORMS,
-                  appliedImportedXFormsFileName = s.start.importedXFormsFileName,
-                )
-            )
-          }
-        }
-      }
     }
-  }
-
-  private fun importFormIntoSession(imported: ImportedForm): String {
-    val library = uiState.value.purpose.library
-    var formKey = ""
-    wizardSession.editDraftWithSection { before ->
-      val (updated, key) =
-        importFormIntoDraft(before.draft, imported) { library.concept(it) != null }
-      formKey = key
-      before.copy(draft = updated, section = SurveyEditorSection.Form(key))
-    }
-    if (formKey.isNotEmpty()) {
-      val form = wizardSession.draft.forms.firstOrNull { it.key == formKey }?.form
-      val matches =
-        form
-          ?.let {
-            suggestImportConceptMatches(
-                questions = it.questions,
-                concepts = library.concepts,
-                organizationId = library.organizationId,
-                boostedConceptIds = emptySet(),
-              )
-              .map { match ->
-                ImportMatchState(
-                  questionKey = match.question.key,
-                  concept = match.concept,
-                  isStrong = match.isStrong,
-                )
-              }
-          }
-          .orEmpty()
-      if (matches.isNotEmpty()) {
-        wizardSession.draftEditing.update { editing ->
-          val current = editing.forms[formKey] ?: FormEditingState()
-          editing.copy(forms = editing.forms + (formKey to current.copy(importMatches = matches)))
-        }
-      }
-    }
-    return formKey
   }
 
   fun ensurePrimaryLayerAndForm() {

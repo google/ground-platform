@@ -190,7 +190,7 @@ class CreateSurveyWizardViewModelUnitTest {
   }
 
   @Test
-  fun startMethods_coverCopyExistingImportXFormsAndSamplePlotsValidation() {
+  fun startMethods_coverCopyExistingAndSamplePlotsValidation() {
     val f = Fixture()
     val wizard = f.wizard
     wizard.startWizard(kfs)
@@ -200,32 +200,6 @@ class CreateSurveyWizardViewModelUnitTest {
     val sourceId = wizard.uiState.value.overview.existingSurveys.first().id
     wizard.selectCopySourceSurvey(sourceId)
     assertEquals(sourceId, wizard.uiState.value.overview.copySourceSurveyId)
-
-    wizard.selectStartMethod(WizardStartMethod.IMPORT_XFORMS)
-    wizard.importXFormsXml("bad.xml", "<not-an-xform/>")
-    assertNotNull(wizard.uiState.value.progress.importErrorMessage)
-
-    val validXForm =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Tree Form</h:title>
-          <model>
-            <instance><data id="tree_form"><species/></data></instance>
-            <bind nodeset="/data/species" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species"><label>Species</label></input>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-    wizard.importXFormsXml("tree.xml", validXForm)
-    assertNull(wizard.uiState.value.progress.importErrorMessage)
-    assertEquals("tree.xml", wizard.uiState.value.overview.importedXFormsFileName)
-    wizard.clearImportedXForms()
-    assertNull(wizard.uiState.value.overview.importedXFormsFileName)
 
     wizard.selectStartMethod(WizardStartMethod.FROM_SCRATCH)
     wizard.selectCollectionMode(SurveyCollectionMode.BOTH)

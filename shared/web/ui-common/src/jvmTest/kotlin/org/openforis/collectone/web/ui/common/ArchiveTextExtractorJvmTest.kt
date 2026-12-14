@@ -19,7 +19,6 @@ import java.util.zip.ZipEntry as JvmZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 class ArchiveTextExtractorJvmTest {
@@ -45,35 +44,12 @@ class ArchiveTextExtractorJvmTest {
   }
 
   @Test
-  fun deflatedCepArchive_extractsSchemaPropertiesAndGridCsv() = runBlocking {
-    val cepBytes =
-      zipDeflated(
-        "placemark.idm.xml" to "<survey><project>Deflated</project></survey>".encodeToByteArray(),
-        "project_definition.properties" to "csv=grid/plots.csv\n".encodeToByteArray(),
-        "grid/plots.csv" to "id,YCoordinate,XCoordinate\n1,-1.2,36.8\n".encodeToByteArray(),
-      )
-
-    val extracted =
-      ArchiveTextExtractor.extractText(
-        fileName = "deflated_project.cep",
-        bytes = cepBytes,
-        inflateRaw = jvmInflateRaw,
-      )
-
-    assertTrue(extracted.contains("<!--COLLECT_EARTH_FILE_NAME:deflated_project.cep-->"))
-    assertTrue(extracted.contains("csv=grid/plots.csv"))
-    assertTrue(extracted.contains("1,-1.2,36.8"))
-    assertTrue(extracted.endsWith("<survey><project>Deflated</project></survey>"))
-  }
-
-  @Test
   fun deflatedKmzArchive_extractsKml() = runBlocking {
     val kml = "<kml><Document><name>Mau Forest</name></Document></kml>"
     val kmzBytes = zipDeflated("doc.kml" to kml.encodeToByteArray())
 
     val extracted =
       ArchiveTextExtractor.extractText(
-        fileName = "mau.kmz",
         bytes = kmzBytes,
         inflateRaw = jvmInflateRaw,
       )

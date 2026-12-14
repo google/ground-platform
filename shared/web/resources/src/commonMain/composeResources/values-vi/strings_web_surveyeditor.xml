@@ -486,18 +486,12 @@
   <string name="surveyeditor_add_form_purpose_add">Thêm biểu mẫu</string>
   <string name="surveyeditor_add_form_no_templates">Chưa có mẫu nào cho khảo sát này.</string>
   <string name="surveyeditor_add_form_templates_body">Bắt đầu từ một biểu mẫu có thể tái sử dụng, có các trường chuẩn, từ tổ chức của bạn hoặc thư viện chung.</string>
-  <string name="surveyeditor_add_form_import_file">Nhập từ tệp</string>
-  <string name="surveyeditor_add_form_import_file_body">Tạo biểu mẫu từ tệp ODK XForms (.xml) hoặc Collect Earth (.cep).</string>
-  <string name="surveyeditor_add_form_no_questions">Không đọc được câu hỏi nào từ tệp này.</string>
   <!-- Number of questions in an imported form or template. -->
   <plurals name="surveyeditor_add_form_questions_count">
     <item quantity="other">%1$d câu hỏi</item>
   </plurals>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it updates. -->
-  <string name="surveyeditor_add_form_updates_dataset">Cập nhật %1$s</string>
-  <string name="surveyeditor_add_form_updates_existing">Cập nhật các đối tượng hiện có</string>
   <!-- Where an imported form saves its data. %1$s is the ID of the dataset it adds to. -->
-  <string name="surveyeditor_add_form_adds_to_dataset">Thêm vào %1$s</string>
   <string name="surveyeditor_add_form_adds_to_new_map_layer">Thêm vào một lớp bản đồ mới</string>
   <string name="surveyeditor_add_form_adds_to_new_data_table">Thêm vào một bảng dữ liệu mới</string>
   <string name="surveyeditor_add_form_template_title">Thêm biểu mẫu từ mẫu</string>

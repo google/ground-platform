@@ -15,7 +15,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -23,19 +22,9 @@ import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.exporter.publishedFormXml
-import org.openforis.collectone.app.domain.importer.FormImport
-import org.openforis.collectone.app.domain.model.editor.EditorForeignAttribute
-import org.openforis.collectone.app.domain.model.editor.EditorForm
-import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
-import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.library.ConceptLink
 import org.openforis.collectone.app.domain.model.library.LibraryStatus
-import org.openforis.collectone.app.domain.model.message
-import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE
 
 /** The Survey editor gives its Form editors the survey's dictionary. */
 class SurveyEditorConceptLinksTest {
@@ -75,74 +64,5 @@ class SurveyEditorConceptLinksTest {
     val question = editor.ui.form.questions.first { it.key == key }
     assertEquals(ConceptLink(id, 1), question.conceptLink)
     assertTrue(editor.ui.warningsFor(key).isEmpty())
-  }
-
-  @Test
-  fun importForm_keepsKnownLinks_preservesUnknownOnes_andSuggestsMatches() {
-    val source =
-      EditorForm(
-        formId = "plot_check",
-        title = "Plot check",
-        questions =
-          listOf(
-            EditorQuestion(
-              "q1",
-              "area",
-              EditorQuestionType.NUMBER,
-              "Size",
-              decimalPlaces = EditorQuestion.DEFAULT_DECIMAL_PLACES,
-              conceptLink = ConceptLink("core.area_ha", 1),
-            ),
-            EditorQuestion(
-              "q2",
-              "acme_field",
-              EditorQuestionType.TEXT,
-              "Xylo qrv",
-              conceptLink = ConceptLink("acme.species", 3),
-            ),
-            EditorQuestion("q3", "geoid", EditorQuestionType.TEXT, "GeoID"),
-          ),
-      )
-    val entry = SurveyEditorForm("f1", source)
-    val xml = SurveyEditorSamples.draft().copy(forms = listOf(entry)).publishedFormXml(entry)
-    val imported = assertNotNull(FormImport.fromXml(xml, "plot_check"))
-
-    val formKey = viewModel.importForm(imported)
-    val form = assertNotNull(viewModel.ui.form(formKey)).form
-    val byName = form.questions.associateBy { it.name }
-    assertEquals(ConceptLink("core.area_ha", 1), byName.getValue("area").conceptLink)
-    val species = byName.getValue("acme_field")
-    assertNull(species.conceptLink)
-    assertEquals(
-      listOf(
-        EditorForeignAttribute(COLLECT_ONE_XFORMS_NAMESPACE, "collectone:concept", "acme.species@3")
-      ),
-      species.foreignAttributes,
-    )
-    val editor = viewModel.formEditor(formKey)
-    assertTrue(
-      editor.ui.warningsFor(species.key).any {
-        it.message == EditorIssueMessage.CONCEPT_NOT_IN_DICTIONARY.message("acme.species")
-      }
-    )
-    // Warnings never count as issues.
-    assertTrue(editor.ui.issuesFor(species.key).isEmpty())
-
-    val match = editor.conceptLinks.uiState.value.importMatches.single()
-    assertEquals(byName.getValue("geoid").key, match.questionKey)
-    assertEquals("core.geoid", match.concept.id)
-    assertTrue(match.isChecked)
-    editor.conceptLinks.linkImportMatches()
-    assertEquals(
-      ConceptLink("core.geoid", 1),
-      viewModel.ui.form(formKey)?.form?.questions?.first { it.name == "geoid" }?.conceptLink,
-    )
-
-    // The linked dataset's properties inherit the concepts.
-    val dataset = viewModel.ui.datasets.first { it.linkedFormKey == formKey }
-    val properties = dataset.properties.associateBy { it.name }
-    assertEquals(ConceptLink("core.area_ha", 1), properties["area"]?.conceptLink)
-    assertEquals(ConceptLink("core.geoid", 1), properties["geoid"]?.conceptLink)
-    assertFalse(properties["acme_field"]?.conceptLink != null)
   }
 }

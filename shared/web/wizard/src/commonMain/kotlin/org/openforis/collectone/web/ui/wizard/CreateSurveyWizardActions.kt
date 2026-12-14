@@ -90,17 +90,6 @@ interface WizardOverviewActions {
   fun selectStartMethod(method: WizardStartMethod)
 
   fun selectCopySourceSurvey(surveyId: String?)
-
-  /**
-   * Reads an uploaded XForms or Collect Earth (CEP `.idm`) file. Nothing reaches the draft until
-   * the organizer leaves Step 1, so they can still pick another file or start method.
-   */
-  fun importXFormsXml(fileName: String, xmlText: String)
-
-  /** Picks one of several projects found in an imported Collect Earth file. */
-  fun selectImportedCepProject(fileName: String)
-
-  fun clearImportedXForms()
 }
 
 /** Step 2: the collection mode, purpose, starter template, and programs. */

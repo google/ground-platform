@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
-import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.web.navigation.NavigationRecorder
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
@@ -81,33 +80,7 @@ class WizardFormAvailabilityTest {
     val wizard = state.createSurveyWizard
     val surveyId = wizard.uiState.value.progress.workingSurveyId
 
-    // Import an XForm with a GPS-only geopoint, which FormImport marks mobile-only until fixed.
-    val gpsOnlyXForm =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Field Polygon Survey</h:title>
-          <model>
-            <instance>
-              <data id="field_polygon">
-                <location/>
-                <notes/>
-              </data>
-            </instance>
-            <bind nodeset="/data/location" type="geoshape" required="true()"/>
-            <bind nodeset="/data/notes" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/location"><label>Boundary</label></input>
-          <input ref="/data/notes"><label>Notes</label></input>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-
-    wizard.selectStartMethod(WizardStartMethod.IMPORT_XFORMS)
-    wizard.importXFormsXml("field_polygon.xml", gpsOnlyXForm)
+    wizard.updateTitle("Field Polygon Survey")
     wizard.nextStep() // MODE_AND_PURPOSE
     wizard.togglePurposePack(SurveyWizardRules.OTHER_PURPOSE_ID)
     wizard.updateOtherPurpose("Custom")

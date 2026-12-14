@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.model.editor
 
-import org.openforis.collectone.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -32,7 +31,6 @@ import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
-import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
@@ -241,19 +239,6 @@ object WizardDraftEdits {
    */
   fun followsOrganizationArea(area: SurveyArea?, organization: Organization?): Boolean =
     area == null || area == organization?.defaultSurveyArea()
-
-  /**
-   * [details] taking what Collect Earth [project] defines: its title, and its description,
-   * languages (the first one as the default), and survey area where the project has them.
-   */
-  fun withCepProject(details: SurveyDetails, project: CollectEarthProjectImport): SurveyDetails =
-    details.copy(
-      title = project.projectTitle,
-      description = project.description.ifBlank { details.description },
-      defaultLanguage = project.languages.firstOrNull() ?: details.defaultLanguage,
-      supportedLanguages = project.languages.ifEmpty { details.supportedLanguages },
-      surveyArea = project.surveyArea ?: details.surveyArea,
-    )
 
   /**
    * [sharing] with the CARE data sovereignty defaults: restricted access, collectors seeing only

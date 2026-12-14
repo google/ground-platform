@@ -370,29 +370,14 @@
   <string name="wizard_start_from_scratch_description">Cấu hình lớp bản đồ và biểu mẫu theo từng bước hoặc từ các gói mục đích.</string>
   <string name="wizard_start_copy_existing">Sao chép khảo sát hiện có</string>
   <string name="wizard_start_copy_existing_description">Sao chép biểu mẫu, lược đồ lớp bản đồ, khu vực khảo sát và gói mục đích mà không kèm dữ liệu.</string>
-  <string name="wizard_start_import">Nhập từ tệp</string>
-  <string name="wizard_start_import_description">Nhập định nghĩa biểu mẫu từ ODK XForms (.xml) hoặc Collect Earth (.cep).</string>
   <string name="wizard_no_surveys_to_copy">Không có khảo sát hiện có nào để sao chép.</string>
   <string name="wizard_copy_source_label">Khảo sát nguồn để sao chép</string>
   <string name="wizard_copy_source_supporting">Sao chép Biểu mẫu, lược đồ Lớp bản đồ, thiết kế lô mẫu và Mục đích mà không sao chép các bản ghi đã thu thập trước đó.</string>
-  <string name="wizard_import_supported_formats">Định dạng được hỗ trợ: ODK XForms (.xml), Collect Earth (.cep, .zip)</string>
-  <string name="wizard_import_choose_another_file">Chọn tệp khác (.xml, .cep)</string>
-  <string name="wizard_import_choose_file">Chọn tệp (.xml, .cep)</string>
   <!-- %1$d: the number of questions in the imported form. -->
-  <plurals name="wizard_import_questions">
-    <item quantity="other">%1$d câu hỏi</item>
-  </plurals>
   <!-- %1$d: the number of sample plots in the imported Collect Earth project. -->
-  <plurals name="wizard_import_sample_plots">
-    <item quantity="other">%1$d lô mẫu</item>
-  </plurals>
   <!-- %1$s: the number of questions (e.g. "12 questions"). -->
-  <string name="wizard_import_parsed">Đã phân tích %1$s · Sẵn sàng nhập vào Bước 5</string>
   <!-- %1$s: the number of questions (e.g. "12 questions"); %2$s: the number of sample plots (e.g. "50 sample plots"). -->
-  <string name="wizard_import_parsed_with_plots">Đã phân tích %1$s · %2$s · Sẵn sàng nhập vào Bước 5</string>
-  <string name="wizard_import_clear_file">Xóa tệp đã nhập</string>
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
-  <string name="wizard_import_cep_archive_label">Khảo sát Collect Earth trong tệp lưu trữ (tìm thấy %1$d)</string>
 
   <!-- Wizard step 2: Purpose. -->
   <string name="wizard_purpose_subtitle">Chọn các kết quả hoặc tiêu chuẩn báo cáo mà khảo sát này hỗ trợ để cấu hình sẵn lớp bản đồ và biểu mẫu ban đầu.</string>
@@ -469,11 +454,9 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Chọn một khảo sát nguồn để sao chép trước khi tiếp tục.</string>
-  <string name="wizard_validation_import_file_required">Chọn một tệp XML XForms hợp lệ để nhập trước khi tiếp tục.</string>
   <string name="wizard_validation_survey_area_required">Chọn hoặc vẽ khu vực khảo sát để tiếp tục.</string>
   <string name="wizard_validation_form_variant_incompatible">Giải quyết các câu hỏi biểu mẫu không tương thích với các biến thể biểu mẫu đã chọn (Web hoặc Google Earth) trước khi tiếp tục.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
-  <string name="wizard_import_parse_failed">Không thể phân tích câu hỏi XForms hoặc Collect Earth nào từ "%1$s".</string>
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Khảo sát thực địa</string>

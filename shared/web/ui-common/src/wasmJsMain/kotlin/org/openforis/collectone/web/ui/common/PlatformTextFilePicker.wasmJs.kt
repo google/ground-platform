@@ -142,7 +142,7 @@ actual fun openPlatformTextFilePicker(
             return@jsPickFileBase64
           }
         filePickerScope.launch {
-          val text = ArchiveTextExtractor.extractText(fileName, bytes, ::inflateRawInBrowser)
+          val text = ArchiveTextExtractor.extractText(bytes, ::inflateRawInBrowser)
           onResult(TextFilePickResult.Picked(fileName, text))
         }
       }

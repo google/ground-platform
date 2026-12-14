@@ -370,29 +370,14 @@
   <string name="wizard_start_from_scratch_description">កំណត់ស្រទាប់ផែនទី និងសំណុំបែបបទម្តងមួយជំហាន ឬពីកញ្ចប់គោលបំណង។</string>
   <string name="wizard_start_copy_existing">ចម្លងការស្ទង់មតិដែលមានស្រាប់</string>
   <string name="wizard_start_copy_existing_description">ចម្លងសំណុំបែបបទ គ្រោងស្រទាប់ផែនទី តំបន់ស្ទង់មតិ និងកញ្ចប់គោលបំណង ដោយគ្មានទិន្នន័យ។</string>
-  <string name="wizard_start_import">នាំចូលពីឯកសារ</string>
-  <string name="wizard_start_import_description">នាំចូលនិយមន័យសំណុំបែបបទពី ODK XForms (.xml) ឬ Collect Earth (.cep)។</string>
   <string name="wizard_no_surveys_to_copy">គ្មានការស្ទង់មតិដែលមានស្រាប់សម្រាប់ចម្លងទេ។</string>
   <string name="wizard_copy_source_label">ការស្ទង់មតិប្រភពដែលត្រូវចម្លង</string>
   <string name="wizard_copy_source_supporting">ចម្លងសំណុំបែបបទ គ្រោងស្រទាប់ផែនទី ការរចនាក្បាលដីសំណាក និងគោលបំណង ដោយមិនចម្លងកំណត់ត្រាដែលបានប្រមូលពីមុន។</string>
-  <string name="wizard_import_supported_formats">ទម្រង់ដែលគាំទ្រ៖ ODK XForms (.xml), Collect Earth (.cep, .zip)</string>
-  <string name="wizard_import_choose_another_file">ជ្រើសរើសឯកសារផ្សេង (.xml, .cep)</string>
-  <string name="wizard_import_choose_file">ជ្រើសរើសឯកសារ (.xml, .cep)</string>
   <!-- %1$d: the number of questions in the imported form. -->
-  <plurals name="wizard_import_questions">
-    <item quantity="other">%1$d សំណួរ</item>
-  </plurals>
   <!-- %1$d: the number of sample plots in the imported Collect Earth project. -->
-  <plurals name="wizard_import_sample_plots">
-    <item quantity="other">%1$d ក្បាលដីសំណាក</item>
-  </plurals>
   <!-- %1$s: the number of questions (e.g. "12 questions"). -->
-  <string name="wizard_import_parsed">បានវិភាគ %1$s · រួចរាល់សម្រាប់នាំចូលទៅជំហានទី 5</string>
   <!-- %1$s: the number of questions (e.g. "12 questions"); %2$s: the number of sample plots (e.g. "50 sample plots"). -->
-  <string name="wizard_import_parsed_with_plots">បានវិភាគ %1$s · %2$s · រួចរាល់សម្រាប់នាំចូលទៅជំហានទី 5</string>
-  <string name="wizard_import_clear_file">សម្អាតឯកសារដែលបាននាំចូល</string>
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
-  <string name="wizard_import_cep_archive_label">ការស្ទង់មតិ Collect Earth ក្នុងបណ្ណសារ (រកឃើញ %1$d)</string>
 
   <!-- Wizard step 2: Purpose. -->
   <string name="wizard_purpose_subtitle">ជ្រើសរើសលទ្ធផល ឬស្តង់ដាររាយការណ៍ដែលការស្ទង់មតិនេះគាំទ្រ ដើម្បីកំណត់ជាមុននូវស្រទាប់ផែនទី និងសំណុំបែបបទចាប់ផ្តើមរបស់វា។</string>
@@ -469,11 +454,9 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">ជ្រើសរើសការស្ទង់មតិប្រភពដែលត្រូវចម្លង មុនពេលបន្ត។</string>
-  <string name="wizard_validation_import_file_required">ជ្រើសរើសឯកសារ XForms XML ដែលត្រឹមត្រូវដើម្បីនាំចូល មុនពេលបន្ត។</string>
   <string name="wizard_validation_survey_area_required">ជ្រើសរើស ឬគូរតំបន់ស្ទង់មតិ ដើម្បីបន្ត។</string>
   <string name="wizard_validation_form_variant_incompatible">ដោះស្រាយសំណួរទម្រង់ដែលមិនត្រូវគ្នាជាមួយជម្រើសទម្រង់ដែលបានជ្រើសរើស (Web ឬ Google Earth) មុនពេលបន្ត។</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
-  <string name="wizard_import_parse_failed">មិនអាចវិភាគសំណួរ XForms ឬ Collect Earth ណាមួយពី “%1$s” បានទេ។</string>
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">ការស្ទង់មតិនៅទីវាល</string>

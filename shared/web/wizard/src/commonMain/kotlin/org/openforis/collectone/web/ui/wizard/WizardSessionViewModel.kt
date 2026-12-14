@@ -132,7 +132,6 @@ internal constructor(
           currentSession.start.title.isNotBlank() ||
             currentSession.progress.step != CreateSurveyWizardStep.OVERVIEW ||
             currentSession.start.startMethod != WizardStartMethod.FROM_SCRATCH ||
-            currentSession.start.importedXForms != null ||
             editorDraft?.let(WizardDraftEdits::hasOrganizerInput) == true ||
             surveyEditorRepository
               .getWorkingCopyDraft(currentWorkingId)

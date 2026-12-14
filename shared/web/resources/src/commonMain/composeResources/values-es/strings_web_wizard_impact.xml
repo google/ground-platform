@@ -384,31 +384,14 @@
   <string name="wizard_start_from_scratch_description">Configure las capas de mapa y los formularios paso a paso o a partir de paquetes de propósitos.</string>
   <string name="wizard_start_copy_existing">Copiar una encuesta existente</string>
   <string name="wizard_start_copy_existing_description">Clone los formularios, los esquemas de las capas de mapa, el área de la encuesta y los paquetes de propósitos, sin los datos.</string>
-  <string name="wizard_start_import">Importar desde un archivo</string>
-  <string name="wizard_start_import_description">Importe la definición de un formulario desde ODK XForms (.xml) o Collect Earth (.cep).</string>
   <string name="wizard_no_surveys_to_copy">No hay encuestas existentes disponibles para copiar.</string>
   <string name="wizard_copy_source_label">Encuesta de origen que se copiará</string>
   <string name="wizard_copy_source_supporting">Copia los formularios, los esquemas de las capas de mapa, los diseños de parcelas de muestreo y los propósitos, sin copiar los registros recolectados anteriormente.</string>
-  <string name="wizard_import_supported_formats">Formatos compatibles: ODK XForms (.xml), Collect Earth (.cep, .zip)</string>
-  <string name="wizard_import_choose_another_file">Elegir otro archivo (.xml, .cep)</string>
-  <string name="wizard_import_choose_file">Elegir archivo (.xml, .cep)</string>
   <!-- %1$d: the number of questions in the imported form. -->
-  <plurals name="wizard_import_questions">
-    <item quantity="one">%1$d pregunta</item>
-    <item quantity="other">%1$d preguntas</item>
-  </plurals>
   <!-- %1$d: the number of sample plots in the imported Collect Earth project. -->
-  <plurals name="wizard_import_sample_plots">
-    <item quantity="one">%1$d parcela de muestreo</item>
-    <item quantity="other">%1$d parcelas de muestreo</item>
-  </plurals>
   <!-- %1$s: the number of questions (e.g. "12 questions"). -->
-  <string name="wizard_import_parsed">%1$s analizadas · Listo para importar en el paso 5</string>
   <!-- %1$s: the number of questions (e.g. "12 questions"); %2$s: the number of sample plots (e.g. "50 sample plots"). -->
-  <string name="wizard_import_parsed_with_plots">Analizado: %1$s · %2$s · Listo para importar en el paso 5</string>
-  <string name="wizard_import_clear_file">Quitar el archivo importado</string>
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
-  <string name="wizard_import_cep_archive_label">Encuesta de Collect Earth en el archivo (%1$d encontradas)</string>
 
   <!-- Wizard step 2: Purpose. -->
   <string name="wizard_purpose_subtitle">Elija qué resultados o estándares de reporte respalda esta encuesta para preconfigurar su capa de mapa y su formulario inicial.</string>
@@ -487,11 +470,9 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Seleccione una encuesta de origen para copiar antes de continuar.</string>
-  <string name="wizard_validation_import_file_required">Elija un archivo XML de XForms válido para importar antes de continuar.</string>
   <string name="wizard_validation_survey_area_required">Seleccione o dibuje un área de la encuesta para continuar.</string>
   <string name="wizard_validation_form_variant_incompatible">Resuelva las preguntas del formulario que no sean compatibles con las variantes seleccionadas (Web o Google Earth) antes de continuar.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
-  <string name="wizard_import_parse_failed">No se pudo analizar ninguna pregunta de XForms o Collect Earth en "%1$s".</string>
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Encuesta de campo</string>

@@ -33,8 +33,6 @@ import org.openforis.collectone.web.resources.wizard_start_copy_existing
 import org.openforis.collectone.web.resources.wizard_start_copy_existing_description
 import org.openforis.collectone.web.resources.wizard_start_from_scratch
 import org.openforis.collectone.web.resources.wizard_start_from_scratch_description
-import org.openforis.collectone.web.resources.wizard_start_import
-import org.openforis.collectone.web.resources.wizard_start_import_description
 import org.openforis.collectone.web.resources.wizard_step_forms
 import org.openforis.collectone.web.resources.wizard_step_map_features
 import org.openforis.collectone.web.resources.wizard_step_overview
@@ -59,7 +57,6 @@ val WizardStartMethod.labelRes: StringResource
     when (this) {
       WizardStartMethod.FROM_SCRATCH -> Res.string.wizard_start_from_scratch
       WizardStartMethod.COPY_EXISTING -> Res.string.wizard_start_copy_existing
-      WizardStartMethod.IMPORT_XFORMS -> Res.string.wizard_start_import
     }
 
 val WizardStartMethod.descriptionRes: StringResource
@@ -67,7 +64,6 @@ val WizardStartMethod.descriptionRes: StringResource
     when (this) {
       WizardStartMethod.FROM_SCRATCH -> Res.string.wizard_start_from_scratch_description
       WizardStartMethod.COPY_EXISTING -> Res.string.wizard_start_copy_existing_description
-      WizardStartMethod.IMPORT_XFORMS -> Res.string.wizard_start_import_description
     }
 
 val SurveyCollectionMode.labelRes: StringResource

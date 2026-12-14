@@ -19,19 +19,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -42,7 +36,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -51,27 +44,15 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.ui.controls.ElevatedCard
-import org.openforis.collectone.ui.controls.IconButton
-import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_copy_source_label
 import org.openforis.collectone.web.resources.wizard_copy_source_supporting
 import org.openforis.collectone.web.resources.wizard_description_label
 import org.openforis.collectone.web.resources.wizard_description_placeholder
-import org.openforis.collectone.web.resources.wizard_import_cep_archive_label
-import org.openforis.collectone.web.resources.wizard_import_choose_another_file
-import org.openforis.collectone.web.resources.wizard_import_choose_file
-import org.openforis.collectone.web.resources.wizard_import_clear_file
-import org.openforis.collectone.web.resources.wizard_import_parsed
-import org.openforis.collectone.web.resources.wizard_import_parsed_with_plots
-import org.openforis.collectone.web.resources.wizard_import_questions
-import org.openforis.collectone.web.resources.wizard_import_sample_plots
-import org.openforis.collectone.web.resources.wizard_import_supported_formats
 import org.openforis.collectone.web.resources.wizard_no_organization
 import org.openforis.collectone.web.resources.wizard_no_surveys_to_copy
 import org.openforis.collectone.web.resources.wizard_organization
@@ -84,8 +65,6 @@ import org.openforis.collectone.web.resources.wizard_survey_title_label
 import org.openforis.collectone.web.resources.wizard_survey_title_placeholder
 import org.openforis.collectone.web.resources.wizard_validation_title_required
 import org.openforis.collectone.web.ui.common.DropdownSelector
-import org.openforis.collectone.web.ui.common.TextFilePickResult
-import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.common.ValidationErrorBanner
 import org.openforis.collectone.web.ui.common.WizardOverviewHeroGraphic
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
@@ -96,8 +75,6 @@ import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 import org.openforis.collectone.web.ui.wizard.WizardOverviewState
-
-private const val WIZARD_IMPORT_FILE_ACCEPT = ".xml,.xhtml,.cep,.zip,.ced"
 
 /**
  * Sentinel for the "None (personal survey)" option in the Organization selector; its name is
@@ -115,7 +92,6 @@ internal fun OverviewStepContent(
   actions: CreateSurveyWizardActions,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  pickTextFile: TextFilePicker,
   scrollState: ScrollState,
 ) {
   var titleHadFocus by remember { mutableStateOf(false) }
@@ -200,7 +176,6 @@ internal fun OverviewStepContent(
     uiState = uiState,
     actions = actions,
     showStartMethodError = showStartMethodError,
-    pickTextFile = pickTextFile,
     onPositioned = { startMethodCardY = it },
   )
 }
@@ -304,7 +279,6 @@ private fun StartMethodCard(
   uiState: CreateSurveyWizardUiState,
   actions: CreateSurveyWizardActions,
   showStartMethodError: Boolean,
-  pickTextFile: TextFilePicker,
   onPositioned: (Int) -> Unit,
 ) {
   ElevatedCard(
@@ -343,7 +317,6 @@ private fun StartMethodCard(
             when (method) {
               WizardStartMethod.FROM_SCRATCH -> Icons.Outlined.AutoAwesome
               WizardStartMethod.COPY_EXISTING -> Icons.Outlined.ContentCopy
-              WizardStartMethod.IMPORT_XFORMS -> Icons.Outlined.UploadFile
             }
           SelectableChoiceCard(
             title = stringResource(method.labelRes),
@@ -359,7 +332,6 @@ private fun StartMethodCard(
       when (uiState.overview.startMethod) {
         WizardStartMethod.FROM_SCRATCH -> Unit
         WizardStartMethod.COPY_EXISTING -> CopyExistingSurveySection(uiState.overview, actions)
-        WizardStartMethod.IMPORT_XFORMS -> ImportXFormsSection(uiState, actions, pickTextFile)
       }
     }
   }
@@ -393,110 +365,4 @@ private fun CopyExistingSurveySection(
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
-}
-
-@Composable
-private fun ImportXFormsSection(
-  uiState: CreateSurveyWizardUiState,
-  actions: CreateSurveyWizardActions,
-  pickTextFile: TextFilePicker,
-) {
-  Text(
-    text = stringResource(Res.string.wizard_import_supported_formats),
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-  )
-  Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    OutlinedButton(
-      onClick = {
-        pickTextFile(WIZARD_IMPORT_FILE_ACCEPT) { result ->
-          when (result) {
-            is TextFilePickResult.Picked -> actions.importXFormsXml(result.fileName, result.text)
-            else -> Unit
-          }
-        }
-      }
-    ) {
-      Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
-      Spacer(Modifier.width(6.dp))
-      Text(
-        stringResource(
-          if (uiState.overview.importedXForms != null) Res.string.wizard_import_choose_another_file
-          else Res.string.wizard_import_choose_file
-        )
-      )
-    }
-    uiState.overview.importedXForms?.let { imported ->
-      ImportedXFormsSummary(
-        fileName = uiState.overview.importedXFormsFileName,
-        formTitle = imported.form.title,
-        questionCount = imported.form.questions.size,
-        plotCount = uiState.overview.selectedCepProject?.plotDataset?.rows?.size ?: 0,
-        onClear = actions::clearImportedXForms,
-        modifier = Modifier.weight(1f),
-      )
-    }
-  }
-  if (uiState.overview.importedCepProjects.size > 1) {
-    val selectedCep =
-      uiState.overview.selectedCepProject ?: uiState.overview.importedCepProjects.first()
-    DropdownSelector(
-      label =
-        stringResource(
-          Res.string.wizard_import_cep_archive_label,
-          uiState.overview.importedCepProjects.size,
-        ),
-      selectedText = "${selectedCep.projectTitle} (${selectedCep.fileName})",
-      options = uiState.overview.importedCepProjects,
-      optionText = { "${it.projectTitle} (${it.fileName})" },
-      onSelect = { actions.selectImportedCepProject(it.fileName) },
-    )
-  }
-  uiState.progress.importErrorMessage?.let { errorMsg ->
-    ValidationErrorBanner(message = errorMsg.resolve())
-  }
-}
-
-@Composable
-private fun ImportedXFormsSummary(
-  fileName: String?,
-  formTitle: String,
-  questionCount: Int,
-  plotCount: Int,
-  onClear: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val questions =
-    pluralStringResource(Res.plurals.wizard_import_questions, questionCount, questionCount)
-  val parsedSummary =
-    if (plotCount > 0) {
-      stringResource(
-        Res.string.wizard_import_parsed_with_plots,
-        questions,
-        pluralStringResource(Res.plurals.wizard_import_sample_plots, plotCount, plotCount),
-      )
-    } else {
-      stringResource(Res.string.wizard_import_parsed, questions)
-    }
-  Column(modifier = modifier) {
-    Text(
-      text = "$fileName: $formTitle",
-      style = MaterialTheme.typography.titleSmall,
-      fontWeight = FontWeight.SemiBold,
-    )
-    Text(
-      text = parsedSummary,
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.primary,
-    )
-  }
-  IconButton(onClick = onClear) {
-    Icon(
-      Icons.Outlined.Close,
-      contentDescription = stringResource(Res.string.wizard_import_clear_file),
-    )
-  }
 }

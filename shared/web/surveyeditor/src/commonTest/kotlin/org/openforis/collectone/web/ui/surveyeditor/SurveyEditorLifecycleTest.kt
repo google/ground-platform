@@ -27,7 +27,6 @@ import org.openforis.collectone.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
-import org.openforis.collectone.app.domain.importer.ImportedForm
 import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImpactCoverage
 import org.openforis.collectone.app.domain.model.ImpactEventType
@@ -454,7 +453,6 @@ class SurveyEditorLifecycleTest {
     f.viewModel.deleteForm(form.key)
     f.viewModel.formEditor(form.key).editor.updateTitle("Edited while closed")
     // Actions that return the key of what they add return an empty one.
-    assertEquals("", f.viewModel.importForm(ImportedForm(form.form)))
     assertEquals("", f.viewModel.addSamplePlotsLayer())
     assertEquals("", f.viewModel.addRow(draft.datasets.first().key, null, null))
 

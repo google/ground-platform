@@ -33,7 +33,6 @@ class StoredSurveyAreaSourceTest {
         SurveyAreaSource.Uploaded("lakes.geojson"),
         SurveyAreaSource.PlaceSearch,
         SurveyAreaSource.Coordinates,
-        SurveyAreaSource.CollectEarthGrid(25),
       )
       .forEach { source ->
         val proto = SurveyAreaProto(area_source = SurveyAreaSourceMapper.toProto(source))
@@ -60,10 +59,6 @@ class StoredSurveyAreaSourceTest {
     )
     assertEquals(SurveyAreaSource.PlaceSearch, legacySource("Places API"))
     assertEquals(SurveyAreaSource.Coordinates, legacySource("Coordinates"))
-    assertEquals(
-      SurveyAreaSource.CollectEarthGrid(12),
-      legacySource("Collect Earth plot grid (12 plots)"),
-    )
   }
 
   @Test

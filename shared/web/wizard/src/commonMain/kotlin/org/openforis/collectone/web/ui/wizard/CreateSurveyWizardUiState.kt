@@ -14,8 +14,6 @@
 package org.openforis.collectone.web.ui.wizard
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.app.domain.importer.ImportedForm
-import org.openforis.collectone.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -34,7 +32,6 @@ import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_validation_copy_source_required
 import org.openforis.collectone.web.resources.wizard_validation_form_variant_incompatible
-import org.openforis.collectone.web.resources.wizard_validation_import_file_required
 import org.openforis.collectone.web.resources.wizard_validation_other_purpose_required
 import org.openforis.collectone.web.resources.wizard_validation_purpose_required
 import org.openforis.collectone.web.resources.wizard_validation_survey_area_required
@@ -76,11 +73,6 @@ data class CreateSurveyWizardUiState(
               overview.copySourceSurveyId.isNullOrBlank()
           ) {
             Res.string.wizard_validation_copy_source_required
-          } else if (
-            overview.startMethod == WizardStartMethod.IMPORT_XFORMS &&
-              overview.importedXForms == null
-          ) {
-            Res.string.wizard_validation_import_file_required
           } else {
             null
           }
@@ -160,10 +152,6 @@ data class WizardOverviewState(
   val startMethod: WizardStartMethod = WizardStartMethod.FROM_SCRATCH,
   val copySourceSurveyId: String? = null,
   val existingSurveys: List<SurveyPreviewItem> = emptyList(),
-  val importedXFormsFileName: String? = null,
-  val importedXForms: ImportedForm? = null,
-  val importedCepProjects: List<CollectEarthProjectImport> = emptyList(),
-  val selectedCepProject: CollectEarthProjectImport? = null,
 ) {
   /**
    * Whether the Survey title field should display a validation error. Only becomes true after the
@@ -172,13 +160,12 @@ data class WizardOverviewState(
   val isTitleInvalid: Boolean
     get() = showOverviewValidationErrors && title.isBlank()
 
-  /** Whether the chosen start method has what it needs (a survey to copy, or an imported file). */
+  /** Whether the chosen start method has what it needs (a survey to copy). */
   val isStartMethodReady: Boolean
     get() =
       when (startMethod) {
         WizardStartMethod.FROM_SCRATCH -> true
         WizardStartMethod.COPY_EXISTING -> !copySourceSurveyId.isNullOrBlank()
-        WizardStartMethod.IMPORT_XFORMS -> importedXForms != null
       }
 }
 

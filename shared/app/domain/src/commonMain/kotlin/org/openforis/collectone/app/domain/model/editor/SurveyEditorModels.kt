@@ -65,9 +65,6 @@ sealed interface SurveyAreaSource {
 
   /** Coordinates typed into the place search. */
   data object Coordinates : SurveyAreaSource
-
-  /** The plot grid of a Collect Earth project with [plotCount] plots. */
-  data class CollectEarthGrid(val plotCount: Int) : SurveyAreaSource
 }
 
 /** Survey-level metadata (mirrors the descriptive fields of `SurveyDef`). */

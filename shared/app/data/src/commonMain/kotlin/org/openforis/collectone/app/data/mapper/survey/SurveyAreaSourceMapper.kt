@@ -36,8 +36,6 @@ internal object SurveyAreaSourceMapper {
         SurveyAreaSourceProto(kind = Kind.UPLOADED, file_name = source.fileName)
       SurveyAreaSource.PlaceSearch -> SurveyAreaSourceProto(kind = Kind.PLACE_SEARCH)
       SurveyAreaSource.Coordinates -> SurveyAreaSourceProto(kind = Kind.COORDINATES)
-      is SurveyAreaSource.CollectEarthGrid ->
-        SurveyAreaSourceProto(kind = Kind.COLLECT_EARTH_GRID, plot_count = source.plotCount)
     }
 
   /**
@@ -52,7 +50,6 @@ internal object SurveyAreaSourceMapper {
       Kind.UPLOADED -> SurveyAreaSource.Uploaded(source.file_name)
       Kind.PLACE_SEARCH -> SurveyAreaSource.PlaceSearch
       Kind.COORDINATES -> SurveyAreaSource.Coordinates
-      Kind.COLLECT_EARTH_GRID -> SurveyAreaSource.CollectEarthGrid(source.plot_count)
       Kind.KIND_UNSPECIFIED,
       null -> legacy(ReservedFields.string(area.unknownFields, LEGACY_SOURCE_TEXT))
     }
@@ -67,9 +64,6 @@ internal object SurveyAreaSourceMapper {
       ?.let {
         return SurveyAreaSource.Uploaded(text.removePrefix(it).trim())
       }
-    LEGACY_COLLECT_EARTH_GRID.matchEntire(text)?.let {
-      return SurveyAreaSource.CollectEarthGrid(it.groupValues[1].toInt())
-    }
     return when (text) {
       "Drawn on map",
       "drawn" -> SurveyAreaSource.Drawn
@@ -81,5 +75,4 @@ internal object SurveyAreaSourceMapper {
   }
 
   private val LEGACY_UPLOADED_PREFIXES = listOf("Uploaded: ", "uploaded:")
-  private val LEGACY_COLLECT_EARTH_GRID = Regex("""Collect Earth plot grid \((\d+) plots\)""")
 }

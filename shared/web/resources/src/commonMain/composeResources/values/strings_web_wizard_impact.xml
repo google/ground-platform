@@ -384,31 +384,14 @@
   <string name="wizard_start_from_scratch_description">Configure map layers and forms step by step or from purpose packs.</string>
   <string name="wizard_start_copy_existing">Copy an existing survey</string>
   <string name="wizard_start_copy_existing_description">Clone forms, map layer schemas, survey area, and purpose packs without data.</string>
-  <string name="wizard_start_import">Import from file</string>
-  <string name="wizard_start_import_description">Import a form definition from ODK XForms (.xml) or Collect Earth (.cep).</string>
   <string name="wizard_no_surveys_to_copy">No existing surveys available to copy.</string>
   <string name="wizard_copy_source_label">Source survey to copy</string>
   <string name="wizard_copy_source_supporting">Copies Forms, Map layer schemas, sample plot designs, and Purposes without copying previously collected records.</string>
-  <string name="wizard_import_supported_formats">Supported formats: ODK XForms (.xml), Collect Earth (.cep, .zip)</string>
-  <string name="wizard_import_choose_another_file">Choose another file (.xml, .cep)</string>
-  <string name="wizard_import_choose_file">Choose file (.xml, .cep)</string>
   <!-- %1$d: the number of questions in the imported form. -->
-  <plurals name="wizard_import_questions">
-    <item quantity="one">%1$d question</item>
-    <item quantity="other">%1$d questions</item>
-  </plurals>
   <!-- %1$d: the number of sample plots in the imported Collect Earth project. -->
-  <plurals name="wizard_import_sample_plots">
-    <item quantity="one">%1$d sample plot</item>
-    <item quantity="other">%1$d sample plots</item>
-  </plurals>
   <!-- %1$s: the number of questions (e.g. "12 questions"). -->
-  <string name="wizard_import_parsed">%1$s parsed · Ready to import into Step 5</string>
   <!-- %1$s: the number of questions (e.g. "12 questions"); %2$s: the number of sample plots (e.g. "50 sample plots"). -->
-  <string name="wizard_import_parsed_with_plots">%1$s · %2$s parsed · Ready to import into Step 5</string>
-  <string name="wizard_import_clear_file">Clear imported file</string>
   <!-- %1$d: the number of Collect Earth surveys found in the imported archive. -->
-  <string name="wizard_import_cep_archive_label">Collect Earth survey in archive (%1$d found)</string>
 
   <!-- Wizard step 2: Purpose. -->
   <string name="wizard_purpose_subtitle">Choose what outcomes or reporting standards this survey supports to pre-configure its map layer and starting form.</string>
@@ -491,11 +474,9 @@
 
   <!-- Wizard validation messages. -->
   <string name="wizard_validation_copy_source_required">Select a source survey to copy before continuing.</string>
-  <string name="wizard_validation_import_file_required">Choose a valid XForms XML file to import before continuing.</string>
   <string name="wizard_validation_survey_area_required">Select or draw a survey area to continue.</string>
   <string name="wizard_validation_form_variant_incompatible">Resolve form questions that aren't compatible with the selected form variants (Web or Google Earth) before continuing.</string>
   <!-- %1$s: the name of the file that couldn't be read. -->
-  <string name="wizard_import_parse_failed">Could not parse any XForms or Collect Earth questions from "%1$s".</string>
 
   <!-- Collection modes: field data collection, desk-based visual classification, or both. -->
   <string name="wizard_mode_field_survey">Field survey</string>

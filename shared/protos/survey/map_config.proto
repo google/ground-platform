@@ -122,8 +122,9 @@ message SurveyAreaSource {
     // Coordinates typed into the place search.
     COORDINATES = 5;
 
-    // The plot grid of a Collect Earth project with `plot_count` plots.
-    COLLECT_EARTH_GRID = 6;
+    // The plot grid of a Collect Earth project (`COLLECT_EARTH_GRID`), held out of the MVP.
+    reserved 6;
+    reserved "COLLECT_EARTH_GRID";
   }
 
   Kind kind = 1;
@@ -131,8 +132,9 @@ message SurveyAreaSource {
   // Name of the uploaded file, for `UPLOADED`.
   string file_name = 2;
 
-  // Number of plots in the grid, for `COLLECT_EARTH_GRID`.
-  int32 plot_count = 3;
+  // Number of plots in a Collect Earth grid (`plot_count`), held out of the MVP.
+  reserved 3;
+  reserved "plot_count";
 }
 
 // Definition of a visual map layer in the survey map view.

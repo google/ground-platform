@@ -15,7 +15,6 @@ package org.openforis.collectone.app.domain.importer
 
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.app.domain.importer.formdef.FormDefImporter
-import org.openforis.collectone.app.domain.importer.idm.CollectEarthIdmParser
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.core.forms.model.FormDefinition
@@ -33,8 +32,8 @@ import org.openforis.collectone.proto.forms.FormDef
  */
 object FormImport {
   /**
-   * Imports [xml] as an ODK XForms definition or a Collect Earth / Open Foris IDM schema. Returns
-   * `null` when the XML cannot be parsed into any questions.
+   * Imports [xml] as an ODK XForms definition. Returns `null` when the XML cannot be parsed into
+   * any questions.
    */
   fun fromXml(
     xml: String,
@@ -54,12 +53,7 @@ object FormImport {
         return imported
       }
     }
-    return CollectEarthIdmParser.fromXml(
-      xml = xml,
-      formId = formId,
-      fallbackTitle = fallbackTitle,
-      availability = availability,
-    )
+    return null
   }
 
   /** Imports [formDefinition] as a Form with ID [formId] (defaults to the form's ID). */

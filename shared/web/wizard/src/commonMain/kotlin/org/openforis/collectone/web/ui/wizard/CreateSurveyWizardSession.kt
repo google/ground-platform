@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.web.ui.wizard
 
-import org.openforis.collectone.app.domain.importer.ImportedForm
-import org.openforis.collectone.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -101,18 +99,13 @@ internal data class WizardStartChoice(
   val isOrganizationChosen: Boolean = false,
   val startMethod: WizardStartMethod = WizardStartMethod.FROM_SCRATCH,
   val copySourceSurveyId: String? = null,
-  val importedXFormsFileName: String? = null,
-  val importedXForms: ImportedForm? = null,
-  val importedCepProjects: List<CollectEarthProjectImport> = emptyList(),
-  val selectedCepProject: CollectEarthProjectImport? = null,
   /**
-   * The start method (and its copy source or imported file) last applied to the draft on leaving
-   * Step 1. Leaving it again re-applies only when the choice changed, so going back to Step 1 and
-   * forward doesn't wipe edits made in later steps.
+   * The start method (and its copy source) last applied to the draft on leaving Step 1. Leaving it
+   * again re-applies only when the choice changed, so going back to Step 1 and forward doesn't wipe
+   * edits made in later steps.
    */
   val appliedStartMethod: WizardStartMethod? = null,
   val appliedCopySourceId: String? = null,
-  val appliedImportedXFormsFileName: String? = null,
 )
 
 /** Step 2's choices, and what was seeded into the draft from them. */
@@ -334,10 +327,6 @@ private fun overviewState(
     organizationId = details.organizationId,
     startMethod = s.start.startMethod,
     copySourceSurveyId = s.start.copySourceSurveyId ?: resolved.existingSurveys.firstOrNull()?.id,
-    importedXFormsFileName = s.start.importedXFormsFileName,
-    importedXForms = s.start.importedXForms,
-    importedCepProjects = s.start.importedCepProjects,
-    selectedCepProject = s.start.selectedCepProject,
     existingSurveys = resolved.existingSurveys,
     memberOrganizations = resolved.memberOrgs,
     selectedOrganization = resolved.selectedOrg,

@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import org.openforis.collectone.app.domain.importer.ImportedForm
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -37,13 +36,9 @@ import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.web.domain.model.editor.ImportMatchState
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftForms
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
-import org.openforis.collectone.web.domain.usecase.ImportFormIntoDraftUseCase
-import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
-import org.openforis.collectone.web.domain.usecase.SuggestImportConceptMatchesUseCase
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
@@ -68,9 +63,6 @@ class SurveyFormsViewModel(
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (String) -> EditorDefaultNames = ::loadEditorDefaultNames,
   canManageLibrary: Boolean = false,
-  private val importFormIntoDraft: ImportFormIntoDraftUseCase = ImportFormIntoDraftUseCase(),
-  private val suggestImportConceptMatches: SuggestImportConceptMatchesUseCase =
-    SuggestImportConceptMatchesUseCase(SearchConceptsUseCase()),
   private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), FormCatalogActions, FormDatasetLinkActions {
 
@@ -153,43 +145,6 @@ class SurveyFormsViewModel(
       details = details.withPurpose(packId, programIds)
     }
     return firstKey
-  }
-
-  override fun importForm(imported: ImportedForm): String {
-    var formKey = ""
-    val context = uiState.value.library
-    val library = context.library
-    draftEditing.editWith(defaultNames.value) {
-      val (updated, key) = importFormIntoDraft(toDraft(), imported) { library.concept(it) != null }
-      setDraft(updated)
-      formKey = key
-      section = SurveyEditorSection.Form(key)
-    }
-    if (formKey.isNotEmpty()) {
-      val form = draftEditing.draft.forms.firstOrNull { it.key == formKey }?.form
-      val matches =
-        form
-          ?.let {
-            suggestImportConceptMatches(
-                questions = it.questions,
-                concepts = library.concepts,
-                organizationId = library.organizationId,
-                boostedConceptIds = context.purposeConceptIds,
-              )
-              .map { match ->
-                ImportMatchState(
-                  questionKey = match.question.key,
-                  concept = match.concept,
-                  isStrong = match.isStrong,
-                )
-              }
-          }
-          .orEmpty()
-      if (matches.isNotEmpty()) {
-        draftEditing.updateFormEditing(formKey) { it.copy(importMatches = matches) }
-      }
-    }
-    return formKey
   }
 
   override fun deleteForm(key: String) =

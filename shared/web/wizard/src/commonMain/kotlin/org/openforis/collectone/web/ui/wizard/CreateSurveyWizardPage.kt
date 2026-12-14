@@ -191,7 +191,6 @@ private fun WizardStepBody(
           actions = actions,
           editorUiState = editorUiState,
           editorActions = editorActions,
-          pickTextFile = pickTextFile,
           scrollState = scrollState,
         )
       }
