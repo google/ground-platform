@@ -38,8 +38,6 @@ on:
         required: false
         default: ""
   push:
-    branches:
-      - wip/baobab
     tags:
       - "android-apk-*"
     paths:
