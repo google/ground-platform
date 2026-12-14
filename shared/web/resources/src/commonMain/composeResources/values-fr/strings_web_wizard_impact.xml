@@ -129,18 +129,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Définissez la limite géographique pour cadrer la carte de l’enquête et préparer l’imagerie de la carte de base hors ligne pour les collecteurs sur le terrain.</string>
   <string name="wizard_survey_area_subtitle_visual">Définissez la zone d’intérêt (AOI) où les placettes d’échantillonnage seront générées et interprétées, et vérifiez l’imagerie satellite de la carte de base.</string>
-  <string name="wizard_imagery_title">Carte de base et imagerie de référence</string>
-  <string name="wizard_imagery_supporting_field">Choisissez les couches d’imagerie satellite et de référence activées en plus de la carte de base satellite par défaut.</string>
-  <string name="wizard_imagery_supporting_visual">Sélectionnez les couches d’imagerie haute résolution ou temporelles (comme les mosaïques NICFI Planet ou Sentinel-2) que les photo-interprètes examineront pour classer les placettes.</string>
-  <string name="wizard_imagery_default_only">La carte de base Mapbox Satellite par défaut est activée. Aucune couche d’imagerie personnalisée n’est configurée.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">Tous les utilisateurs</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">Imagerie intégrée à la plateforme</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">Ajoutée par %1$s</string>
-  <string name="wizard_imagery_offline_available">Disponible pour le téléchargement hors ligne sur le terrain et la cartographie web</string>
-  <string name="wizard_imagery_online_only">Couche d’imagerie satellite et de référence en ligne</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">Configurez la couche cartographique principale où les données seront enregistrées : collecte libre sur le terrain, grille statistique de placettes d’échantillonnage ou entités GeoJSON / KML importées.</string>

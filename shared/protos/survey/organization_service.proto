@@ -55,7 +55,7 @@ service OrganizationService {
   rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse);
 
   // Unified idempotent mutation RPC for creating, updating, or soft-deleting an
-  // organization, its shared imagery sources, and its member roster.
+  // organization and its member roster.
   rpc MutateOrganization(MutateOrganizationRequest) returns (MutateOrganizationResponse);
 
   // Requests membership in a listed organization or redeems an organization
@@ -132,14 +132,13 @@ message ListOrganizationsResponse {
 // `upsert.is_deleted = true`; restoring it sets `delete.is_deleted = true`.
 message OrganizationMutation {
   // Structural deletion mask for `Organization`: any non-default scalar clears
-  // that field to default, and any keyed item (`ImagerySource` by
-  // `imagery_source_id`, `OrganizationMember` by `id` / `user_id` / `email`)
+  // that field to default, and any keyed item (`OrganizationMember` by `id` / `user_id` / `email`)
   // with only its key set removes that item (or recurses into its child fields
   // if child fields are populated).
   Organization delete = 1;
 
-  // Sparse `Organization` fields and keyed sub-resources (`imagery_sources`,
-  // `members`, `quota_limits`) to create or update.
+  // Sparse `Organization` fields and keyed sub-resources (`members`,
+  // `quota_limits`) to create or update.
   Organization upsert = 2;
 
   // Client-generated UUID from the offline outbox, identifying the mutation in

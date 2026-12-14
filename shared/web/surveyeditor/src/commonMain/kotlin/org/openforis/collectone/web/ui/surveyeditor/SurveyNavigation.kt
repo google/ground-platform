@@ -77,7 +77,6 @@ import org.openforis.collectone.web.resources.surveyeditor_nav_add_data_table
 import org.openforis.collectone.web.resources.surveyeditor_nav_add_form
 import org.openforis.collectone.web.resources.surveyeditor_nav_add_map_layer
 import org.openforis.collectone.web.resources.surveyeditor_nav_forms
-import org.openforis.collectone.web.resources.surveyeditor_nav_imagery_sources
 import org.openforis.collectone.web.resources.surveyeditor_nav_move_down
 import org.openforis.collectone.web.resources.surveyeditor_nav_move_up
 import org.openforis.collectone.web.resources.surveyeditor_nav_no_data_tables
@@ -188,12 +187,6 @@ private fun SurveySettingsNavItems(
     icon = Icons.Outlined.Flag,
     selected = uiState.session.section == SurveyEditorSection.Purposes,
     onClick = { navigationActions.select(SurveyEditorSection.Purposes) },
-  )
-  NavItem(
-    label = stringResource(Res.string.surveyeditor_nav_imagery_sources),
-    icon = Icons.Outlined.Layers,
-    selected = uiState.session.section == SurveyEditorSection.ImagerySources,
-    onClick = { navigationActions.select(SurveyEditorSection.ImagerySources) },
   )
   NavItem(
     label = stringResource(Res.string.surveyeditor_nav_sharing),

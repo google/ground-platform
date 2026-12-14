@@ -297,7 +297,7 @@ class SurveyEditorClickTest {
     }
 
   @Test
-  fun purposesAndImagerySources_haveDedicatedTabsOutsideSurveyDetails() =
+  fun purposes_haveADedicatedTabOutsideSurveyDetails() =
     runDesktopComposeUiTest(width = 1600, height = 1000) {
       val state = seededSurveyEditorViewModel(seededStore())
       setContent {
@@ -311,16 +311,12 @@ class SurveyEditorClickTest {
       }
       waitForIdle()
 
-      // Survey details is selected by default and no longer embeds Purposes or Imagery sources.
+      // Survey details is selected by default and no longer embeds Purposes.
       assertEquals(SurveyEditorSection.Details, state.ui.session.section)
       onAllNodesWithText("Reporting programs & frameworks").assertCountEquals(0)
 
       onNodeWithText("Purposes").performClick()
       waitForIdle()
       assertEquals(SurveyEditorSection.Purposes, state.ui.session.section)
-
-      onNodeWithText("Imagery sources").performClick()
-      waitForIdle()
-      assertEquals(SurveyEditorSection.ImagerySources, state.ui.session.section)
     }
 }

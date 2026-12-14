@@ -52,7 +52,6 @@
     <item quantity="other">Tafiti %1$d</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">Taswira %1$d</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="one">Ombi %1$d</item>
@@ -77,10 +76,7 @@
   <string name="org_section_others_no_matches">Hakuna mashirika mengine yanayolingana na utafutaji wako.</string>
   <string name="org_no_description">Bado hakuna maelezo.</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="one">Watumiaji wote · Chanzo %1$d cha taswira</item>
-    <item quantity="other">Watumiaji wote · Vyanzo %1$d vya taswira</item>
-  </plurals>
+  <string name="org_card_all_users_summary">Watumiaji wote</string>
   <string name="org_request_to_join">Omba kujiunga</string>
 
   <!-- Create organization dialog -->
@@ -129,9 +125,6 @@
   <string name="org_surveys_subtitle_member">Tafiti zinazoendeshwa kwa niaba ya %1$s. Fungua mojawapo kuona unachoweza kufanya ndani yake.</string>
   <string name="org_members_subtitle_admins">Wasimamizi wakuu wa jukwaa wanaosimamia taswira, madhumuni, violezo, na dhana za kamusi za kimataifa.</string>
   <string name="org_members_subtitle">Watu wanaohusishwa na %1$s. Wasimamizi huendesha shirika na tafiti zake zote; Wanachama wanaweza kuunda tafiti ndani yake.</string>
-  <string name="org_imagery_subtitle_admins">Matabaka maalum ya taswira ya ramani ya msingi yanayopatikana kwa watumiaji wote wa Collect One katika kila utafiti, kwenye kidirisha cha matabaka ya ramani ya msingi kwenye simu na wavuti.</string>
-  <string name="org_imagery_subtitle_manager">Matabaka maalum ya taswira ya ramani ya msingi yanayopatikana kwenye kidirisha cha matabaka ya ramani ya msingi kwenye simu na wavuti kwa tafiti za %1$s.</string>
-  <string name="org_imagery_subtitle_member">Matabaka maalum ya taswira ya ramani ya msingi yaliyowekwa kwa tafiti za %1$s. Muombe Msimamizi aongeze au abadilishe vyanzo vya taswira.</string>
   <string name="org_purposes_subtitle_admins">Chaguo ambazo kila shirika huona kwa swali "Data hii itatumika kwa nini?" wakati wa kuunda utafiti. Kila madhumuni huongeza violezo vyake kwenye utafiti mpya.</string>
   <string name="org_purposes_subtitle">Chaguo zinazotolewa kwa swali "Data hii itatumika kwa nini?" wakati wa kuunda utafiti katika %1$s: madhumuni yake yenyewe kwanza, kisha ya kimataifa.</string>
   <string name="org_dictionary_subtitle_admins">Dhana za kimataifa: sehemu sanifu zinazounganisha maswali ya fomu na maana moja ya pamoja, ili majibu yaweze kulinganishwa na kujumlishwa katika tafiti na lugha mbalimbali.</string>
@@ -213,31 +206,13 @@
   <string name="org_danger_zone_body">Kufuta shirika kunaondoa uhusiano wa kila mtu. Tafiti zake zitakuwa tafiti binafsi za wamiliki wake na zitabaki na data yao yote.</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">Vyanzo vya taswira vilivyowekwa</string>
-  <string name="org_imagery_empty_manager">Bado hakuna vyanzo vya taswira vilivyowekwa. Ongeza URL ya vigae vya XYZ hapa chini ili kiweze kuwashwa kwenye kidirisha cha matabaka ya ramani ya msingi.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">Hakuna vyanzo vya taswira vilivyowekwa kwa %1$s.</string>
-  <string name="org_imagery_source_name">Jina la chanzo</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">k.m. OpenTopoMap Contours</string>
-  <string name="org_imagery_url">URL ya vigae vya XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">Lazima iwe na vishika nafasi vya vigae {z}, {x}, na {y}.</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">Kiolezo cha URL ya vigae vya raster vya Web Mercator chenye vishika nafasi {z}, {x}, na {y}.</string>
-  <string name="org_imagery_offline_title">Ruhusu kupakua nje ya mtandao kwenye simu</string>
-  <string name="org_imagery_offline_help_edit">Ruhusu wakusanyaji kupakua vigae kutoka kwenye chanzo hiki kwa matumizi ya uwandani nje ya mtandao.</string>
-  <string name="org_imagery_offline_help_add">Ruhusu wakusanyaji kwenye vifaa vya mkononi kupakua vigae kutoka kwenye chanzo hiki cha XYZ kwa matumizi ya uwandani nje ya mtandao.</string>
-  <string name="org_imagery_offline_allowed">Wakusanyaji wanaweza kupakua vigae kutoka kwenye chanzo hiki kwenye kifaa chao cha mkononi.</string>
-  <string name="org_imagery_offline_disabled">Utiririshaji mtandaoni pekee; kupakua vigae nje ya mtandao kumezimwa kwenye simu.</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">Imeruhusiwa</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">Hairuhusiwi</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">Ondoa %1$s</string>
-  <string name="org_imagery_add">Ongeza chanzo cha taswira</string>
-  <string name="org_imagery_add_body">Ongeza huduma ya vigae vya raster ambayo wakusanyaji na waratibu wanaweza kuiwasha kwenye kidirisha cha matabaka ya ramani ya msingi.</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Kiwango cha vikomo kilichowekwa awali</string>

@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
@@ -93,13 +92,6 @@ internal fun OrganizationNavigation(
         selected = selected == OrganizationTab.MEMBERS,
         onClick = { onSelect(OrganizationTab.MEMBERS) },
         trailing = "$memberCount",
-      )
-      NavItem(
-        label = stringResource(OrganizationTab.IMAGERY_SOURCES.label),
-        icon = Icons.Outlined.Layers,
-        selected = selected == OrganizationTab.IMAGERY_SOURCES,
-        onClick = { onSelect(OrganizationTab.IMAGERY_SOURCES) },
-        trailing = "${organization.imagerySources.size}",
       )
       if (organization.isSynthetic) {
         Spacer(Modifier.height(8.dp))
@@ -185,7 +177,6 @@ internal fun OrganizationTab.isShownFor(organization: Organization, isManager: B
     OrganizationTab.COST_TRACKING,
     OrganizationTab.MOBILE_APP -> organization.isSynthetic
     OrganizationTab.MEMBERS,
-    OrganizationTab.IMAGERY_SOURCES,
     OrganizationTab.PURPOSES,
     OrganizationTab.DICTIONARY,
     OrganizationTab.TEMPLATES -> true

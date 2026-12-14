@@ -486,9 +486,8 @@ sync state behind it is kept on the device
     `SurveyMapWayfindingViewModel` owns the device location and the
     straight-line distance and bearing from it to map features, via
     `ComputeWayfindingNavigationUseCase` and `LocationRepository`.
-    `SurveyMapImageryViewModel` (the map's basemap type, the organization
-    imagery switched on, and whether saved imagery shows) observes surveys and
-    organizations through `SurveyRepository` and `OrganizationRepository`.
+    `SurveyMapImageryViewModel` owns the map's basemap type and whether saved
+    imagery shows.
     `DashboardViewModel` (the web dashboard's panel layout, data tables, layer
     selection, and entity details pane, and the
     searchable list's collapsed datasets) observes surveys, map features, and
@@ -514,15 +513,12 @@ sync state behind it is kept on the device
     role changes, and invitations (`InviteOrganizationMemberUseCase`,
     `ManageOrganizationMembersUseCase`). Both coordinate the active organization
     through `OpenOrganizationRepository` (in memory) and emit typed
-    `OrganizationNotice`s. `OrganizationImageryViewModel`
-    (the page's Imagery tab) edits imagery sources with
-    `ManageImagerySourcesUseCase`. `OrganizationLibraryViewModel` (the page's
+    `OrganizationNotice`s. `OrganizationLibraryViewModel` (the page's
     Dictionary, Templates, and Purposes tabs) observes libraries through
     `LibraryRepository` and the open organization through
     `OpenOrganizationRepository`, lists them with
     `ListOrganizationLibraryUseCase`, and edits them with
-    `ManageLibraryUseCase`. Page switches and turning a removed imagery
-    source off on the map are `OrganizationEvent`s the shell applies; the
+    `ManageLibraryUseCase`. Page switches are `OrganizationEvent`s the shell applies; the
     resizable left panel's width stays with `DashboardViewModel`, shared with
     the dashboard. `SurveyEditorViewModels` (`SurveyEditorViewModel`,
     `SurveyDetailsViewModel`, `SurveySharingViewModel`,

@@ -150,11 +150,9 @@ object BackendStaticSurveysData {
       ) + BackendStaticTemplateSurveysData.templateSurveys())
       .map { survey ->
         val orgId = BackendStaticOrganizationsData.organizationIdForSurvey(survey.id)
-        val imageryIds = survey.imagerySourceIds.ifEmpty { defaultImagerySourceIds(orgId) }
         survey.copy(
           ownerEmail = BackendStaticOrganizationsData.ownerEmailForSurvey(survey.id),
           organizationId = orgId,
-          imagerySourceIds = imageryIds,
           thumbnail =
             SurveyThumbnailGenerator.fromRuntime(
               surveyArea = survey.surveyArea,
@@ -163,19 +161,6 @@ object BackendStaticSurveysData {
             ),
         )
       }
-
-  private fun defaultImagerySourceIds(organizationId: String?): List<String> {
-    val organizations = BackendStaticOrganizationsData.defaultOrganizations()
-    val allUsersIds =
-      organizations.firstOrNull { it.isAllUsers }?.imagerySources?.map { it.id }.orEmpty()
-    val orgIds =
-      organizationId
-        ?.let { id -> organizations.firstOrNull { it.id == id && !it.isAllUsers } }
-        ?.imagerySources
-        ?.map { it.id }
-        .orEmpty()
-    return allUsersIds + orgIds
-  }
 
   /** Maps a [WorkbenchExampleForm] to its canonical Example Survey ID. */
   fun surveyIdForExampleForm(example: WorkbenchExampleForm): String =

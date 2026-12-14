@@ -37,7 +37,6 @@ import org.openforis.collectone.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.web.domain.usecase.ListOrganizationLibraryUseCase
-import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
@@ -67,7 +66,6 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
         factory { UpdateOrganizationUseCase(get()) }
         factory { ManageOrganizationMembersUseCase(get()) }
         factory { InviteOrganizationMemberUseCase(get()) }
-        factory { ManageImagerySourcesUseCase(get()) }
         factory { ManageLibraryUseCase(get()) }
         factory {
           ListOrganizationLibraryUseCase(ResolveLibraryUseCase(), SearchConceptsUseCase())
@@ -80,7 +78,6 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
   val openOrganizationRepository: OpenOrganizationRepository = koin.get()
   val viewModel: OrganizationViewModel = koin.get()
   val membersViewModel: OrganizationMembersViewModel = koin.get()
-  val imageryViewModel: OrganizationImageryViewModel = koin.get()
   val libraryViewModel: OrganizationLibraryViewModel = koin.get()
 
   init {

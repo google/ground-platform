@@ -21,14 +21,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Instant
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.OfflineAreaLayer
 import org.openforis.collectone.app.domain.model.OfflineAreaLayerStatus
 import org.openforis.collectone.app.domain.model.OfflineAreaName
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OfflineMapArea
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.map.LngLatBounds
 
@@ -143,75 +141,9 @@ class SurveyMapUiStateBuilderTest {
   }
 
   @Test
-  fun organizations_splitAllUsersImagery_fromTheSurveyOrganizations() {
-    val allUsersSource = ImagerySource(id = "all", name = "All", urlTemplate = "https://a/{z}")
-    val orgSource = ImagerySource(id = "org", name = "Org", urlTemplate = "https://o/{z}")
-    val allUsers =
-      Organization(
-        id = Organization.ALL_USERS_ID,
-        name = "All users",
-        isSynthetic = true,
-        imagerySources = listOf(allUsersSource),
-      )
-    val org = Organization(id = "org-1", name = "Coffee Co-op", imagerySources = listOf(orgSource))
-    val survey = data.activeSurvey!!
-
-    fun stateFor(organizationId: String?) =
-      builder()
-        .build(
-          data.copy(
-            surveys = listOf(survey.copy(organizationId = organizationId)),
-            organizations = listOf(allUsers, org),
-          ),
-          SurveyMapSession(),
-        )
-
-    fun imageryFor(organizationId: String?, imagerySourceIds: List<String> = listOf("all", "org")) =
-      surveyMapImageryUiState(
-        SurveyMapImageryData(
-          surveys =
-            listOf(
-              survey.copy(organizationId = organizationId, imagerySourceIds = imagerySourceIds)
-            ),
-          activeSurveyId = data.activeSurveyId,
-          organizations = listOf(allUsers, org),
-        ),
-        SurveyMapImagerySession(),
-      )
-
-    val inOrg = stateFor("org-1")
-    assertEquals("Coffee Co-op", inOrg.survey.activeSurveyOrganizationName)
-    val inOrgImagery = imageryFor("org-1")
-    assertEquals(listOf(allUsersSource), inOrgImagery.allUsersImagerySources)
-    assertEquals(listOf(orgSource), inOrgImagery.activeSurveyOrganizationImagerySources)
-
-    // Only imagery sources selected for the survey appear in the map layers selector.
-    val orgOnlyImagery = imageryFor("org-1", imagerySourceIds = listOf("org"))
-    assertTrue(orgOnlyImagery.allUsersImagerySources.isEmpty())
-    assertEquals(listOf(orgSource), orgOnlyImagery.activeSurveyOrganizationImagerySources)
-
-    val noneImagery = imageryFor("org-1", imagerySourceIds = emptyList())
-    assertTrue(noneImagery.availableImagerySources.isEmpty())
-
-    // A survey shared with all users has no organization of its own to name.
-    val shared = stateFor(Organization.ALL_USERS_ID)
-    assertNull(shared.survey.activeSurveyOrganizationName)
-    val sharedImagery = imageryFor(Organization.ALL_USERS_ID)
-    assertTrue(sharedImagery.activeSurveyOrganizationImagerySources.isEmpty())
-    assertEquals(listOf(allUsersSource), sharedImagery.allUsersImagerySources)
-  }
-
-  @Test
   fun sessionFlags_reachTheUiState() {
     val state = builder(canSaveMapAreas = true).build(data, SurveyMapSession())
-    val imagery =
-      surveyMapImageryUiState(
-        seededImageryData(),
-        SurveyMapImagerySession(hiddenDownloadedImagery = setOf(OfflineImageryType.TERRAIN)),
-      )
     assertTrue(state.offline.canSaveMapAreas)
-    assertTrue(imagery.isDownloadedSatelliteVisible)
-    assertFalse(imagery.isDownloadedTerrainVisible)
     assertFalse(builder().build(data, SurveyMapSession()).offline.canSaveMapAreas)
   }
 

@@ -84,7 +84,6 @@ private fun organizationRequest(event: OrganizationEvent, current: WebRoute?): N
     OrganizationEvent.AdminPanelOpened ->
       NavigationRequest.Open(AdminRoute()).takeUnless { current is AdminRoute }
     OrganizationEvent.OrganizationsOpened -> NavigationRequest.ReturnTo(OrganizationsRoute)
-    is OrganizationEvent.ImagerySourceRemoved -> null
   }
 
 private fun surveyEditorRequest(

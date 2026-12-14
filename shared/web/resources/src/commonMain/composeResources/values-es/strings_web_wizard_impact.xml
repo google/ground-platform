@@ -129,18 +129,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Defina el límite geográfico para encuadrar el mapa de la encuesta y preparar las imágenes del mapa base sin conexión para los recolectores en campo.</string>
   <string name="wizard_survey_area_subtitle_visual">Defina el área de interés (AOI) donde se generarán e interpretarán las parcelas de muestreo, y verifique las imágenes satelitales del mapa base.</string>
-  <string name="wizard_imagery_title">Mapa base e imágenes de referencia</string>
-  <string name="wizard_imagery_supporting_field">Elija qué capas de imágenes satelitales y de referencia se habilitan junto con el mapa base satelital predeterminado.</string>
-  <string name="wizard_imagery_supporting_visual">Seleccione las capas de imágenes de alta resolución o temporales (como los mosaicos de NICFI Planet o Sentinel-2) que los fotointérpretes revisarán al clasificar las parcelas.</string>
-  <string name="wizard_imagery_default_only">El mapa base predeterminado Mapbox Satellite está habilitado. No hay capas de imágenes personalizadas configuradas.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">Todos los usuarios</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">Imágenes integradas en la plataforma</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">Agregada por %1$s</string>
-  <string name="wizard_imagery_offline_available">Disponible para descarga sin conexión en campo y para mapas web</string>
-  <string name="wizard_imagery_online_only">Capa de imágenes satelitales y de referencia en línea</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">Configure la capa de mapa principal donde se registrarán los datos: recolección libre en campo, una cuadrícula estadística de parcelas de muestreo o elementos importados de GeoJSON / KML.</string>

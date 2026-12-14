@@ -52,7 +52,6 @@
     <item quantity="other">%1$d pesquisas</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">%1$d imagens</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="one">%1$d solicitação</item>
@@ -77,10 +76,7 @@
   <string name="org_section_others_no_matches">Nenhuma outra organização corresponde à pesquisa.</string>
   <string name="org_no_description">Ainda sem descrição.</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="one">Todos os usuários · %1$d fonte de imagens</item>
-    <item quantity="other">Todos os usuários · %1$d fontes de imagens</item>
-  </plurals>
+  <string name="org_card_all_users_summary">Todos os usuários</string>
   <string name="org_request_to_join">Pedir para participar</string>
 
   <!-- Create organization dialog -->
@@ -129,9 +125,6 @@
   <string name="org_surveys_subtitle_member">Pesquisas realizadas em nome de %1$s. Abra uma para ver o que você pode fazer nela.</string>
   <string name="org_members_subtitle_admins">Administradores da plataforma que gerenciam imagens, finalidades, modelos e conceitos do dicionário globais.</string>
   <string name="org_members_subtitle">Pessoas vinculadas a %1$s. Os gerentes administram a organização e todas as pesquisas dela; os membros podem criar pesquisas nela.</string>
-  <string name="org_imagery_subtitle_admins">Camadas de imagens personalizadas do mapa base disponíveis para todos os usuários do Collect One, em todas as pesquisas, na caixa de diálogo de camadas do mapa base no celular e na Web.</string>
-  <string name="org_imagery_subtitle_manager">Camadas de imagens personalizadas do mapa base disponíveis na caixa de diálogo de camadas do mapa base no celular e na Web para pesquisas de %1$s.</string>
-  <string name="org_imagery_subtitle_member">Camadas de imagens personalizadas do mapa base configuradas para pesquisas de %1$s. Peça a um gerente para adicionar ou alterar fontes de imagens.</string>
   <string name="org_purposes_subtitle_admins">Opções que todas as organizações veem para "Para que esses dados serão usados?" ao criar uma pesquisa. Cada finalidade adiciona seus modelos à nova pesquisa.</string>
   <string name="org_purposes_subtitle">Opções oferecidas para "Para que esses dados serão usados?" ao criar uma pesquisa em %1$s: primeiro as finalidades próprias, depois as globais.</string>
   <string name="org_dictionary_subtitle_admins">Conceitos globais: campos padrão que vinculam as perguntas dos formulários a um significado compartilhado, para que as respostas possam ser comparadas e somadas entre pesquisas e idiomas.</string>
@@ -214,31 +207,13 @@
   <string name="org_danger_zone_body">Excluir a organização remove o vínculo de todos. As pesquisas dela se tornam pesquisas pessoais dos proprietários e mantêm todos os dados.</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">Fontes de imagens configuradas</string>
-  <string name="org_imagery_empty_manager">Nenhuma fonte de imagens configurada ainda. Adicione um URL de blocos XYZ abaixo para que ela possa ser ativada na caixa de diálogo de camadas do mapa base.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">Nenhuma fonte de imagens configurada para %1$s.</string>
-  <string name="org_imagery_source_name">Nome da fonte</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">ex.: Curvas de nível OpenTopoMap</string>
-  <string name="org_imagery_url">URL de blocos XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">Deve incluir os marcadores de bloco {z}, {x} e {y}.</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">Modelo de URL de blocos raster Web Mercator contendo os marcadores {z}, {x} e {y}.</string>
-  <string name="org_imagery_offline_title">Permitir download off-line no celular</string>
-  <string name="org_imagery_offline_help_edit">Permitir que os coletores baixem blocos desta fonte para uso off-line em campo.</string>
-  <string name="org_imagery_offline_help_add">Permitir que os coletores em dispositivos móveis baixem blocos desta fonte XYZ para uso off-line em campo.</string>
-  <string name="org_imagery_offline_allowed">Os coletores podem baixar blocos desta fonte para o dispositivo móvel.</string>
-  <string name="org_imagery_offline_disabled">Somente streaming on-line; o download off-line de blocos está desativado no celular.</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">Permitido</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">Não permitido</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">Remover %1$s</string>
-  <string name="org_imagery_add">Adicionar fonte de imagens</string>
-  <string name="org_imagery_add_body">Adicione um serviço de blocos raster que coletores e organizadores possam ativar na caixa de diálogo de camadas do mapa base.</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Predefinição de nível de cota</string>

@@ -59,35 +59,6 @@ data class OrganizationMember(
 }
 
 /**
- * A custom imagery layer configured on an [Organization] (including the synthetic `"All users"`
- * organization) that can be toggled in the basemap layers dialog on mobile and web.
- */
-data class ImagerySource(
-  val id: String,
-  val name: String,
-  val urlTemplate: String = "",
-  /** Whether collectors on mobile are permitted to download tiles from this source offline. */
-  val allowOfflineDownload: Boolean = false,
-) {
-  /** True when [urlTemplate] is an `http(s)://` URL with `{z}`, `{x}`, and `{y}` placeholders. */
-  val isValidXyzUrl: Boolean
-    get() = isValidXyzUrlTemplate(urlTemplate)
-
-  companion object {
-    fun isValidXyzUrlTemplate(url: String): Boolean {
-      val trimmed = url.trim()
-      val hasScheme =
-        trimmed.startsWith("https://", ignoreCase = true) ||
-          trimmed.startsWith("http://", ignoreCase = true)
-      return hasScheme &&
-        trimmed.contains("{z}", ignoreCase = true) &&
-        trimmed.contains("{x}", ignoreCase = true) &&
-        trimmed.contains("{y}", ignoreCase = true)
-    }
-  }
-}
-
-/**
  * Kind of [Organization], optionally recorded on its profile (`Organization.organization_type`).
  */
 enum class OrganizationType {
@@ -135,8 +106,6 @@ data class Organization(
   val isListed: Boolean = true,
   val members: List<OrganizationMember> = emptyList(),
   val createdOn: String = "",
-  /** Custom imagery sources configured in the organization editor's `Imagery sources` tab. */
-  val imagerySources: List<ImagerySource> = emptyList(),
   /** Kind of organization, or `null` when not specified (always `null` for `"All users"`). */
   val organizationType: OrganizationType? = null,
   /**
@@ -150,8 +119,8 @@ data class Organization(
    *
    * Everyone is implicitly a read-only member of it: people can't leave, ask to join, or be invited
    * as [OrganizationRole.MEMBER], and it's never listed in the directory. Its explicit
-   * [OrganizationRole.MANAGER]s are the deployment's platform admins: they edit the global library
-   * and imagery sources, and get no access to other organizations' surveys.
+   * [OrganizationRole.MANAGER]s are the deployment's platform admins: they edit the global library,
+   * and get no access to other organizations' surveys.
    */
   val isSynthetic: Boolean = false,
   val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),

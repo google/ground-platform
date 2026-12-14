@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.map
 
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.MapFeatureCluster
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
@@ -80,8 +79,6 @@ data class FormGeometryOverlay(
  *   vertices) the closed shape.
  * @property formGeometries the geometry answers already held by the open form, drawn in the in-flow
  *   style above the entities and below [draftGeometry], each labelled with its question title.
- * @property imagerySources enabled organization imagery sources (`"All users"` and survey-specific
- *   organization XYZ tile URLs) rendered on top of the selected basemap.
  * @property savedImagery the map areas saved for offline use to outline and draw.
  */
 data class SurveyMapScene(
@@ -98,7 +95,6 @@ data class SurveyMapScene(
   val layers: List<MapLayerItem> = emptyList(),
   val draftGeometry: DraftGeometry? = null,
   val formGeometries: List<FormGeometryOverlay> = emptyList(),
-  val imagerySources: List<ImagerySource> = emptyList(),
   val savedImagery: SavedImageryOnMap = SavedImageryOnMap(),
   val userLatLng: LatLng? = null,
   /** The entity under the mouse pointer, drawn slightly emphasized (web dashboard). */

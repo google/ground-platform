@@ -66,8 +66,8 @@ internal val OrganizationPageMaxWidth = 1240.dp
  * from [uiState], with search, the notice banner, and the "Create organization" dialog.
  *
  * @param header the page header; it receives the click handler of its "Create organization" button.
- * @param isSaving whether a write to an organization, its imagery sources, or its library is in
- *   flight; creating an organization waits for it.
+ * @param isSaving whether a write to an organization or its library is in flight; creating an
+ *   organization waits for it.
  */
 @Composable
 fun OrganizationsPage(

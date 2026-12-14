@@ -74,11 +74,7 @@ class SurveyMapViewModelTest {
         locationRepository = locationRepository,
         computeWayfindingNavigation = ComputeWayfindingNavigationUseCase(),
       )
-    val imagery =
-      SurveyMapImageryViewModel(
-        surveyRepository = surveyRepository,
-        organizationRepository = OrganizationRepositoryImpl(store),
-      )
+    val imagery = SurveyMapImageryViewModel()
 
     val uiState
       get() = viewModel.uiState.value
@@ -254,18 +250,6 @@ class SurveyMapViewModelTest {
     assertEquals(BasemapType.SATELLITE, f.imageryUiState.selectedBasemapType)
     f.imagery.toggleBasemapType()
     assertEquals(BasemapType.NORMAL, f.imageryUiState.selectedBasemapType)
-  }
-
-  @Test
-  fun imagerySources_toggleOnAndOff() {
-    val f = Fixture()
-    val source = f.imageryUiState.availableImagerySources.firstOrNull() ?: return
-    assertFalse(f.imageryUiState.isImagerySourceEnabled(source.id))
-    f.imagery.toggleImagerySource(source.id)
-    assertTrue(f.imageryUiState.isImagerySourceEnabled(source.id))
-    assertEquals(listOf(source), f.imageryUiState.enabledImagerySources)
-    f.imagery.toggleImagerySource(source.id)
-    assertFalse(f.imageryUiState.isImagerySourceEnabled(source.id))
   }
 
   @Test

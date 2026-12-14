@@ -52,7 +52,6 @@
     <item quantity="other">%1$d encuestas</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">Imágenes: %1$d</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="one">%1$d solicitud</item>
@@ -77,10 +76,7 @@
   <string name="org_section_others_no_matches">Ninguna otra organización coincide con la búsqueda.</string>
   <string name="org_no_description">Aún no hay descripción.</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="one">Todos los usuarios · %1$d fuente de imágenes</item>
-    <item quantity="other">Todos los usuarios · %1$d fuentes de imágenes</item>
-  </plurals>
+  <string name="org_card_all_users_summary">Todos los usuarios</string>
   <string name="org_request_to_join">Solicitar unirse</string>
 
   <!-- Create organization dialog -->
@@ -129,9 +125,6 @@
   <string name="org_surveys_subtitle_member">Encuestas realizadas en nombre de %1$s. Abra una para ver lo que puede hacer en ella.</string>
   <string name="org_members_subtitle_admins">Administradores de la plataforma que gestionan las imágenes, los propósitos, las plantillas y los conceptos del diccionario globales.</string>
   <string name="org_members_subtitle">Personas afiliadas a %1$s. Los administradores dirigen la organización y todas sus encuestas; los miembros pueden crear encuestas en ella.</string>
-  <string name="org_imagery_subtitle_admins">Capas de imágenes personalizadas del mapa base disponibles para todos los usuarios de Collect One en todas las encuestas, desde el cuadro de diálogo de capas del mapa base en dispositivos móviles y en la web.</string>
-  <string name="org_imagery_subtitle_manager">Capas de imágenes personalizadas del mapa base disponibles en el cuadro de diálogo de capas del mapa base, en dispositivos móviles y en la web, para las encuestas de %1$s.</string>
-  <string name="org_imagery_subtitle_member">Capas de imágenes personalizadas del mapa base configuradas para las encuestas de %1$s. Pida a un administrador que agregue o cambie fuentes de imágenes.</string>
   <string name="org_purposes_subtitle_admins">Opciones que todas las organizaciones ven para "¿Para qué se usarán estos datos?" al crear una encuesta. Cada propósito agrega sus plantillas a la nueva encuesta.</string>
   <string name="org_purposes_subtitle">Opciones que se ofrecen para "¿Para qué se usarán estos datos?" al crear una encuesta en %1$s: primero sus propios propósitos y luego los globales.</string>
   <string name="org_dictionary_subtitle_admins">Conceptos globales: campos estándar que vinculan las preguntas de los formularios a un significado compartido, para que las respuestas se puedan comparar y sumar entre encuestas e idiomas.</string>
@@ -213,31 +206,13 @@
   <string name="org_danger_zone_body">Al eliminar la organización, se quita la afiliación de todos. Sus encuestas pasan a ser encuestas personales de sus propietarios y conservan todos sus datos.</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">Fuentes de imágenes configuradas</string>
-  <string name="org_imagery_empty_manager">Aún no hay fuentes de imágenes configuradas. Agregue una URL de teselas XYZ a continuación para poder activarla en el cuadro de diálogo de capas del mapa base.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">No hay fuentes de imágenes configuradas para %1$s.</string>
-  <string name="org_imagery_source_name">Nombre de la fuente</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">p. ej., OpenTopoMap Contours</string>
-  <string name="org_imagery_url">URL de teselas XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">Debe incluir los marcadores de teselas {z}, {x} y {y}.</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">Plantilla de URL de teselas ráster Web Mercator que contenga los marcadores {z}, {x} y {y}.</string>
-  <string name="org_imagery_offline_title">Permitir descarga sin conexión en dispositivos móviles</string>
-  <string name="org_imagery_offline_help_edit">Permita que los recolectores descarguen teselas de esta fuente para usarlas en campo sin conexión.</string>
-  <string name="org_imagery_offline_help_add">Permita que los recolectores descarguen en dispositivos móviles teselas de esta fuente XYZ para usarlas en campo sin conexión.</string>
-  <string name="org_imagery_offline_allowed">Los recolectores pueden descargar teselas de esta fuente en su dispositivo móvil.</string>
-  <string name="org_imagery_offline_disabled">Solo transmisión en línea; la descarga de teselas sin conexión está desactivada en dispositivos móviles.</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">Permitida</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">No permitida</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">Quitar %1$s</string>
-  <string name="org_imagery_add">Agregar fuente de imágenes</string>
-  <string name="org_imagery_add_body">Agregue un servicio de teselas ráster que los recolectores y organizadores puedan activar en el cuadro de diálogo de capas del mapa base.</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Nivel de cuota predefinido</string>

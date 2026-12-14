@@ -25,7 +25,6 @@ import org.openforis.collectone.web.ui.organization.OrganizationTab
  */
 object RouteSegments {
   private const val PURPOSES = "purposes"
-  private const val IMAGERY_SOURCES = "imagery-sources"
   private const val SHARING = "sharing"
   private const val FORMS = "forms"
   private const val DATASETS = "datasets"
@@ -55,7 +54,6 @@ object RouteSegments {
     when (section) {
       SurveyEditorSection.Details -> null
       SurveyEditorSection.Purposes -> PURPOSES
-      SurveyEditorSection.ImagerySources -> IMAGERY_SOURCES
       SurveyEditorSection.Sharing -> SHARING
       is SurveyEditorSection.Form -> "$FORMS/${section.key}"
       is SurveyEditorSection.Dataset -> "$DATASETS/${section.key}"
@@ -65,7 +63,6 @@ object RouteSegments {
   fun editorSection(segment: String): SurveyEditorSection? =
     when (segment) {
       PURPOSES -> SurveyEditorSection.Purposes
-      IMAGERY_SOURCES -> SurveyEditorSection.ImagerySources
       SHARING -> SurveyEditorSection.Sharing
       else -> {
         val kind = segment.substringBefore('/')

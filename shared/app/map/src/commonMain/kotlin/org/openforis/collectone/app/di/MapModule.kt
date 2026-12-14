@@ -46,10 +46,5 @@ val mapModule: Module = module {
       computeWayfindingNavigation = get(),
     )
   }
-  viewModel {
-    SurveyMapImageryViewModel(
-      surveyRepository = get(),
-      organizationRepository = get(),
-    )
-  }
+  viewModel { SurveyMapImageryViewModel() }
 }

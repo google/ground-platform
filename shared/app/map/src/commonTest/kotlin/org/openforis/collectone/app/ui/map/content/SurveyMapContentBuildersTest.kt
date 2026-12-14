@@ -24,7 +24,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.EntityGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
@@ -378,20 +377,6 @@ class SurveyMapContentBuildersTest {
 
     val off = imagery.copy(drawSatellite = false, drawTerrain = false)
     assertSame(SurveyBasemaps.Streets, SurveyBasemaps.withSavedImagery(SurveyBasemaps.Streets, off))
-  }
-
-  @Test
-  fun imagerySources_drawOverTheBasemap_skippingBlankUrls() {
-    val xyz = ImagerySource(id = "x", name = "X", urlTemplate = "https://x/{z}/{x}/{y}")
-    val blank = ImagerySource(id = "blank", name = "Blank")
-    val base: Basemap.MapboxStyle = SurveyBasemaps.Streets
-    assertSame(base, SurveyBasemaps.withImagerySources(base, emptyList()))
-    assertEquals(
-      listOf("https://x/{z}/{x}/{y}"),
-      SurveyBasemaps.withImagerySources(base, listOf(xyz, blank)).overlays.map {
-        (it as RasterTileLayer).urlTemplate
-      },
-    )
   }
 
   @Test

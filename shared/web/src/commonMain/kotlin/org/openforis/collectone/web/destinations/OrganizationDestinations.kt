@@ -44,7 +44,6 @@ import org.openforis.collectone.web.ui.common.WebHeaderButton
 import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.web.ui.organization.OrganizationHeaderContext
-import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationPage
@@ -133,7 +132,6 @@ internal fun OrganizationDestination(
 ) {
   val organizationViewModel = sessionViewModel<OrganizationViewModel>()
   val membersViewModel = sessionViewModel<OrganizationMembersViewModel>()
-  val imageryViewModel = sessionViewModel<OrganizationImageryViewModel>()
   val libraryViewModel = sessionViewModel<OrganizationLibraryViewModel>()
   val uiState by organizationViewModel.uiState.collectAsState()
   val libraryUiState by libraryViewModel.uiState.collectAsState()
@@ -150,7 +148,6 @@ internal fun OrganizationDestination(
         library = libraryUiState,
         actions = organizationViewModel,
         membershipActions = membersViewModel,
-        imageryActions = imageryViewModel,
         libraryActions = libraryViewModel,
         isSaving = isSavingOrganizations(),
         sidePanelWidthDp = dashboardState.layout.sidePanelWidthDp,

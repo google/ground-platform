@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -85,8 +84,6 @@ import org.openforis.collectone.web.ui.common.WebDevToolsDialog
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl
-import org.openforis.collectone.web.ui.organization.OrganizationEvent
-import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
@@ -118,7 +115,6 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
   val organization = sessionViewModel<OrganizationViewModel>()
   val organizationMembers = sessionViewModel<OrganizationMembersViewModel>()
   // The organization pages' other ViewModels start with the session, as the pages' data does.
-  val organizationImagery = sessionViewModel<OrganizationImageryViewModel>()
   sessionViewModel<OrganizationLibraryViewModel>()
   val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
   val createSurveyWizard = sessionCreateSurveyWizardViewModel()
@@ -164,7 +160,7 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
     BrowserHistoryBinding(browserHistory, navigator)
       .bind(keepInitialUrl = initialLink is WebLink.Invite, onLinkOpened = ::openLink)
   }
-  SessionEffects(state, organizationImagery, surveyEditor, currentRoute)
+  SessionEffects(state, surveyEditor, currentRoute)
   // The Mapbox basemap renders behind the Compose canvas, so the root surface must stay transparent
   // while the dashboard shows it.
   val onboardingUiState by state.viewModels.onboarding.uiState.collectAsState()
@@ -309,16 +305,9 @@ private fun SyncErrorBanners(dataHolder: AppDataHolder, modifier: Modifier = Mod
 @Composable
 private fun SessionEffects(
   state: WebAppState,
-  organizationImagery: OrganizationImageryViewModel,
   surveyEditor: SurveyEditorViewModel,
   currentRoute: WebRoute?,
 ) {
-  // Turns off an imagery source on the survey map when its organization removes it.
-  LaunchedEffect(organizationImagery) {
-    organizationImagery.events.filterIsInstance<OrganizationEvent.ImagerySourceRemoved>().collect {
-      state.onImagerySourceRemoved(it.sourceId)
-    }
-  }
   // Poll for collaborators' changes more often while a survey's dashboard or editor is open.
   val isCollaborativePage =
     currentRoute is SurveyDashboardRoute || currentRoute is SurveyEditorRoute

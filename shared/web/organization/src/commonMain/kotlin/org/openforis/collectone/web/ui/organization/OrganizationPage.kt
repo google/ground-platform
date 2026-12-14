@@ -120,22 +120,20 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
 
 /**
  * One organization, laid out like the survey editor: a resizable left panel switches between
- * Organization details, Surveys, Members, Imagery, and the library's Purposes, Dictionary, and
- * Templates, and the content pane shows the selected section. Managers can edit and delete the
- * organization, invite people, approve join requests, change roles, remove members, and edit its
- * library. The last Manager can't be demoted or removed. Surveys are created from the Surveys page,
- * not here.
+ * Organization details, Surveys, Members, and the library's Purposes, Dictionary, and Templates,
+ * and the content pane shows the selected section. Managers can edit and delete the organization,
+ * invite people, approve join requests, change roles, remove members, and edit its library. The
+ * last Manager can't be demoted or removed. Surveys are created from the Surveys page, not here.
  *
  * The page shows the open organization of [uiState] with its navigation panel, section panes, and
- * notice banner; [library] is that organization's library, edited through [libraryActions], and
- * [imageryActions] edit its imagery sources.
+ * notice banner; [library] is that organization's library, edited through [libraryActions].
  *
  * @param sidePanelWidthDp width of the left panel, shared with the dashboard and Survey editor.
  * @param header the page header.
  * @param initialTab the section to open on, instead of the default one.
  * @param onTabChange receives each section the user switches to.
- * @param isSaving whether a write to the organization, its imagery sources, or its library is in
- *   flight; saving the details waits for it.
+ * @param isSaving whether a write to the organization or its library is in flight; saving the
+ *   details waits for it.
  */
 @Composable
 fun OrganizationPage(
@@ -143,7 +141,6 @@ fun OrganizationPage(
   library: OrganizationLibraryUiState,
   actions: OrganizationActions,
   membershipActions: OrganizationMembershipActions,
-  imageryActions: OrganizationImageryActions,
   libraryActions: OrganizationLibraryActions,
   sidePanelWidthDp: Float,
   onSidePanelWidthChange: (Float) -> Unit,
@@ -199,7 +196,6 @@ fun OrganizationPage(
             OrganizationTabActions(
               organization = actions,
               membership = membershipActions,
-              imagery = imageryActions,
               library = libraryActions,
             ),
           context =
@@ -245,7 +241,6 @@ private fun OrganizationEmptyOrLoading(isLoading: Boolean, onBack: () -> Unit) {
 private data class OrganizationTabActions(
   val organization: OrganizationActions,
   val membership: OrganizationMembershipActions,
-  val imagery: OrganizationImageryActions,
   val library: OrganizationLibraryActions,
 )
 
@@ -287,8 +282,6 @@ private fun OrganizationTabContent(
         SurveysPane(uiState, organization, context.onOpenSurvey, context.isLoading)
       OrganizationTab.MEMBERS ->
         MembersPane(uiState, tabActions.membership, organization, context.isManager)
-      OrganizationTab.IMAGERY_SOURCES ->
-        ImagerySourcesPane(tabActions.imagery, organization, context.isManager)
       OrganizationTab.PURPOSES ->
         PurposesPane(library, tabActions.library, organization, context.isLoading)
       OrganizationTab.DICTIONARY ->

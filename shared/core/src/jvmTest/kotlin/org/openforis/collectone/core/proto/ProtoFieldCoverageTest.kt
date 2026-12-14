@@ -311,7 +311,6 @@ class ProtoFieldCoverageTest {
      */
     val NESTED_DELETE_MASKS =
       setOf(
-        "Organization.imagery_sources",
         "Organization.members",
         "Organization.quota_limits",
         "OrganizationLibraryRecord.bundle",

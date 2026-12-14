@@ -127,18 +127,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">កំណត់ព្រំដែនភូមិសាស្ត្រ ដើម្បីកំណត់ក្របផែនទីការស្ទង់មតិ និងរៀបចំជាមុននូវរូបភាពផែនទីមូលដ្ឋានក្រៅបណ្ដាញសម្រាប់អ្នកប្រមូលទិន្នន័យនៅទីវាល។</string>
   <string name="wizard_survey_area_subtitle_visual">កំណត់តំបន់ចំណាប់អារម្មណ៍ (AOI) ដែលក្បាលដីសំណាកនឹងត្រូវបង្កើត និងបកស្រាយ ហើយផ្ទៀងផ្ទាត់រូបភាពផែនទីមូលដ្ឋានផ្កាយរណប។</string>
-  <string name="wizard_imagery_title">ផែនទីមូលដ្ឋាន និងរូបភាពយោង</string>
-  <string name="wizard_imagery_supporting_field">ជ្រើសរើសស្រទាប់រូបភាពផ្កាយរណប និងរូបភាពយោងណាដែលត្រូវបើក រួមជាមួយផែនទីមូលដ្ឋានផ្កាយរណបលំនាំដើម។</string>
-  <string name="wizard_imagery_supporting_visual">ជ្រើសរើសស្រទាប់រូបភាពគុណភាពបង្ហាញខ្ពស់ ឬតាមពេលវេលា (ដូចជា NICFI Planet ឬ mosaic Sentinel-2) ដែលអ្នកបកស្រាយរូបថតនឹងពិនិត្យ នៅពេលចាត់ថ្នាក់ក្បាលដី។</string>
-  <string name="wizard_imagery_default_only">ផែនទីមូលដ្ឋាន Mapbox Satellite លំនាំដើមត្រូវបានបើក។ គ្មានស្រទាប់រូបភាពផ្ទាល់ខ្លួនដែលបានកំណត់ទេ។</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">អ្នកប្រើទាំងអស់</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">រូបភាពភ្ជាប់មកជាមួយប្រព័ន្ធ</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">បន្ថែមដោយ %1$s</string>
-  <string name="wizard_imagery_offline_available">អាចទាញយកសម្រាប់ប្រើក្រៅបណ្ដាញនៅទីវាល និងសម្រាប់ផែនទីលើគេហទំព័រ</string>
-  <string name="wizard_imagery_online_only">ស្រទាប់រូបភាពផ្កាយរណប និងរូបភាពយោងតាមអ៊ីនធឺណិត</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">កំណត់ស្រទាប់ផែនទីចម្បងដែលទិន្នន័យនឹងត្រូវកត់ត្រា៖ ការប្រមូលនៅទីវាលដោយសេរី ក្រឡាក្បាលដីសំណាកស្ថិតិ ឬធាតុ GeoJSON / KML ដែលបាននាំចូល។</string>

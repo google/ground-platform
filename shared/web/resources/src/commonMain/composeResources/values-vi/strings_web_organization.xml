@@ -50,7 +50,6 @@
     <item quantity="other">%1$d khảo sát</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">%1$d nguồn hình ảnh</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="other">%1$d yêu cầu</item>
@@ -74,9 +73,7 @@
   <string name="org_section_others_no_matches">Không có tổ chức nào khác khớp với tìm kiếm.</string>
   <string name="org_no_description">Chưa có mô tả.</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="other">Tất cả người dùng · %1$d nguồn hình ảnh</item>
-  </plurals>
+  <string name="org_card_all_users_summary">Tất cả người dùng</string>
   <string name="org_request_to_join">Yêu cầu tham gia</string>
 
   <!-- Create organization dialog -->
@@ -125,9 +122,6 @@
   <string name="org_surveys_subtitle_member">Các khảo sát được thực hiện thay mặt %1$s. Mở một khảo sát để xem bạn có thể làm gì trong đó.</string>
   <string name="org_members_subtitle_admins">Quản trị viên nền tảng quản lý hình ảnh, mục đích, mẫu và khái niệm từ điển dùng chung.</string>
   <string name="org_members_subtitle">Những người liên kết với %1$s. Người quản lý điều hành tổ chức và tất cả khảo sát của tổ chức; Thành viên có thể tạo khảo sát trong tổ chức.</string>
-  <string name="org_imagery_subtitle_admins">Các lớp hình ảnh bản đồ nền tùy chỉnh dành cho tất cả người dùng Collect One trong mọi khảo sát, có trong hộp thoại lớp bản đồ nền trên di động và web.</string>
-  <string name="org_imagery_subtitle_manager">Các lớp hình ảnh bản đồ nền tùy chỉnh có trong hộp thoại lớp bản đồ nền trên di động và web cho các khảo sát thuộc %1$s.</string>
-  <string name="org_imagery_subtitle_member">Các lớp hình ảnh bản đồ nền tùy chỉnh được cấu hình cho các khảo sát thuộc %1$s. Hãy yêu cầu Người quản lý thêm hoặc thay đổi nguồn hình ảnh.</string>
   <string name="org_purposes_subtitle_admins">Các lựa chọn mà mọi tổ chức thấy cho câu hỏi "Dữ liệu này sẽ được dùng để làm gì?" khi tạo khảo sát. Mỗi mục đích sẽ thêm các mẫu của nó vào khảo sát mới.</string>
   <string name="org_purposes_subtitle">Các lựa chọn cho câu hỏi "Dữ liệu này sẽ được dùng để làm gì?" khi tạo khảo sát trong %1$s: mục đích riêng của tổ chức trước, sau đó là mục đích chung.</string>
   <string name="org_dictionary_subtitle_admins">Khái niệm chung: các trường chuẩn liên kết câu hỏi trong biểu mẫu với một ý nghĩa dùng chung, để câu trả lời có thể được so sánh và cộng dồn giữa các khảo sát và ngôn ngữ.</string>
@@ -208,31 +202,13 @@
   <string name="org_danger_zone_body">Xóa tổ chức sẽ gỡ bỏ liên kết của mọi người. Các khảo sát của tổ chức sẽ trở thành khảo sát cá nhân của chủ sở hữu và giữ nguyên toàn bộ dữ liệu.</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">Nguồn hình ảnh đã cấu hình</string>
-  <string name="org_imagery_empty_manager">Chưa cấu hình nguồn hình ảnh nào. Thêm URL ô bản đồ XYZ bên dưới để có thể bật/tắt nguồn này trong hộp thoại lớp bản đồ nền.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">Chưa cấu hình nguồn hình ảnh nào cho %1$s.</string>
-  <string name="org_imagery_source_name">Tên nguồn</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">VD: OpenTopoMap Contours</string>
-  <string name="org_imagery_url">URL ô bản đồ XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">Phải chứa các phần giữ chỗ ô bản đồ {z}, {x} và {y}.</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">Mẫu URL ô bản đồ raster Web Mercator chứa các phần giữ chỗ {z}, {x} và {y}.</string>
-  <string name="org_imagery_offline_title">Cho phép tải xuống ngoại tuyến trên di động</string>
-  <string name="org_imagery_offline_help_edit">Cho phép người thu thập dữ liệu tải ô bản đồ từ nguồn này để sử dụng ngoại tuyến tại thực địa.</string>
-  <string name="org_imagery_offline_help_add">Cho phép người thu thập dữ liệu trên thiết bị di động tải ô bản đồ từ nguồn XYZ này để sử dụng ngoại tuyến tại thực địa.</string>
-  <string name="org_imagery_offline_allowed">Người thu thập dữ liệu có thể tải ô bản đồ từ nguồn này về thiết bị di động.</string>
-  <string name="org_imagery_offline_disabled">Chỉ phát trực tuyến; tính năng tải ô bản đồ ngoại tuyến bị tắt trên di động.</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">Được phép</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">Không được phép</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">Gỡ bỏ %1$s</string>
-  <string name="org_imagery_add">Thêm nguồn hình ảnh</string>
-  <string name="org_imagery_add_body">Thêm dịch vụ ô bản đồ raster mà người thu thập dữ liệu và người tổ chức có thể bật trong hộp thoại lớp bản đồ nền.</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Cấp hạn mức đặt sẵn</string>

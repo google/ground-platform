@@ -21,15 +21,13 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
 
 /**
- * The part of a survey the Survey editor shows: its details, purposes, imagery sources, sharing, a
- * Form, or a dataset.
+ * The part of a survey the Survey editor shows: its details, purposes, sharing, a Form, or a
+ * dataset.
  */
 sealed interface SurveyEditorSection {
   data object Details : SurveyEditorSection
 
   data object Purposes : SurveyEditorSection
-
-  data object ImagerySources : SurveyEditorSection
 
   data object Sharing : SurveyEditorSection
 

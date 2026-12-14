@@ -85,9 +85,6 @@ class ConfigureWizardSurveyDraftUseCase {
           defaultLanguage = sourceDraft.details.defaultLanguage,
           supportedLanguages = sourceDraft.details.supportedLanguages,
           surveyArea = sourceDraft.details.surveyArea ?: targetDraft.details.surveyArea,
-          imagerySourceIds =
-            (targetDraft.details.imagerySourceIds + sourceDraft.details.imagerySourceIds)
-              .distinct(),
           purposeIds = (targetDraft.details.purposeIds + sourceDraft.details.purposeIds).distinct(),
           otherPurpose =
             sourceDraft.details.otherPurpose.ifBlank { targetDraft.details.otherPurpose },

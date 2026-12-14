@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_basemap
@@ -50,10 +49,6 @@ import org.openforis.collectone.app.resources.app_downloaded_imagery_none
 import org.openforis.collectone.app.resources.app_downloaded_imagery_summary
 import org.openforis.collectone.app.resources.app_downloaded_satellite
 import org.openforis.collectone.app.resources.app_downloaded_terrain
-import org.openforis.collectone.app.resources.app_imagery_heading
-import org.openforis.collectone.app.resources.app_imagery_type_xyz_tiles
-import org.openforis.collectone.app.resources.app_offline_download_permitted
-import org.openforis.collectone.app.resources.app_online_only_offline_disabled
 import org.openforis.collectone.app.resources.app_save_an_area
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.ui.AlertDialogOverlay
@@ -79,20 +74,15 @@ private fun BasemapSectionHeading(text: String, modifier: Modifier = Modifier) {
  * the web dashboard's dialog ([LayersControlDialog]). Map layer visibility is not set here: mobile
  * toggles it in the bottom sheet and the web dashboard in its left-hand panel.
  * 1. Basemap type options (`Satellite` and `Terrain`)
- * 2. Custom imagery layers (XYZ tile URLs) available for the survey; on mobile ([isMobile]) each
- *    says whether it can be used offline
- * 3. [downloadedImagery], a section only the mobile app fills ([DownloadedImageryLayersSection])
+ * 2. [downloadedImagery], a section only the mobile app fills ([DownloadedImageryLayersSection])
  */
 @Composable
 fun LayersSelectorContent(
   uiState: SurveyMapImageryUiState,
   actions: SurveyMapImageryActions,
   modifier: Modifier = Modifier,
-  isMobile: Boolean = true,
   downloadedImagery: (@Composable () -> Unit)? = null,
 ) {
-  val imagerySources = uiState.availableImagerySources
-
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
     Column(
       modifier = Modifier.fillMaxWidth().selectableGroup(),
@@ -107,24 +97,6 @@ fun LayersSelectorContent(
           type = basemap,
           isSelected = uiState.selectedBasemapType == basemap,
           onSelect = { actions.selectBasemapType(basemap) },
-        )
-      }
-    }
-
-    if (imagerySources.isNotEmpty()) {
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BasemapSectionHeading(text = stringResource(Res.string.app_imagery_heading))
-        ImageryOptionList(
-          options =
-            imagerySources.map { source ->
-              ImageryOption(
-                key = source.id,
-                title = source.name,
-                supportingText = source.layerSubtitle(isMobile),
-                isChecked = uiState.isImagerySourceEnabled(source.id),
-              )
-            },
-          onToggle = actions::toggleImagerySource,
         )
       }
     }
@@ -192,18 +164,6 @@ fun DownloadedImageryLayersSection(
   }
 }
 
-/** What the basemap selector says under an imagery layer's name. */
-@Composable
-private fun ImagerySource.layerSubtitle(isMobile: Boolean): String =
-  if (isMobile) {
-    stringResource(
-      if (allowOfflineDownload) Res.string.app_offline_download_permitted
-      else Res.string.app_online_only_offline_disabled
-    )
-  } else {
-    stringResource(Res.string.app_imagery_type_xyz_tiles)
-  }
-
 /** Width of [LayersControlDialog] on web, matching other wider web dialogs. */
 private val LayersControlDialogMaxWidth = 480.dp
 
@@ -212,8 +172,7 @@ private val LayersControlDialogContentMaxHeight = 460.dp
 
 /**
  * Modal dialog opened by the web dashboard's [BasemapPreviewCard] to select the basemap type (`Map`
- * vs `Satellite`) and toggle imagery layers. Offline maps are a mobile-only feature, so their
- * toggle is left out.
+ * vs `Satellite`). Offline maps are a mobile-only feature, so their toggle is left out.
  */
 @Composable
 fun LayersControlDialog(
@@ -236,7 +195,7 @@ fun LayersControlDialog(
           Modifier.heightIn(max = LayersControlDialogContentMaxHeight)
             .verticalScroll(rememberScrollState())
       ) {
-        LayersSelectorContent(uiState = imagery, actions = imageryActions, isMobile = false)
+        LayersSelectorContent(uiState = imagery, actions = imageryActions)
       }
     },
     confirmButton = {

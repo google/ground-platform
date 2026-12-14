@@ -56,7 +56,7 @@ import org.openforis.collectone.ui.SheetCircleIconButton
 /**
  * Maximum height of [LayersControlSheet]: 25% shorter than
  * [ModalBottomSheetOverlayDefaultMaxHeight] so more of the map stays visible while switching
- * basemaps and imagery layers.
+ * basemaps.
  */
 internal val LayersControlSheetMaxHeight = ModalBottomSheetOverlayDefaultMaxHeight * 0.75f
 
@@ -64,8 +64,8 @@ internal const val LAYERS_CONTROL_SHEET_TAG = "layers_control_sheet"
 
 /**
  * Material 3 modal bottom sheet opened by the mobile map's [BasemapPreviewCard] to select the
- * basemap (Satellite or Terrain), toggle imagery layers and the map areas saved for offline use,
- * and start saving another area ([onSaveArea]), on devices that can save areas.
+ * basemap (Satellite or Terrain), toggle the map areas saved for offline use, and start saving
+ * another area ([onSaveArea]), on devices that can save areas.
  */
 @Composable
 internal fun LayersControlSheet(

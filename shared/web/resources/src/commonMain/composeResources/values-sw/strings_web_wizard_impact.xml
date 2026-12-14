@@ -129,18 +129,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Bainisha mpaka wa kijiografia ili kuweka mipaka ya ramani ya utafiti na kuandaa mapema taswira ya ramani ya msingi ya nje ya mtandao kwa wakusanyaji wa uwandani.</string>
   <string name="wizard_survey_area_subtitle_visual">Bainisha eneo linalokuvutia (AOI) ambapo viwanja vya sampuli vitazalishwa na kufasiriwa, na uthibitishe taswira ya setilaiti ya ramani ya msingi.</string>
-  <string name="wizard_imagery_title">Ramani ya msingi na taswira ya marejeo</string>
-  <string name="wizard_imagery_supporting_field">Chagua matabaka ya taswira ya setilaiti na marejeo yatakayowashwa pamoja na ramani ya msingi chaguomsingi ya setilaiti.</string>
-  <string name="wizard_imagery_supporting_visual">Chagua matabaka ya taswira ya ubora wa juu au ya vipindi vya muda (kama NICFI Planet au mosaiki za Sentinel-2) ambayo wafasiri wa picha watakagua wakati wa kuainisha viwanja.</string>
-  <string name="wizard_imagery_default_only">Ramani ya msingi chaguomsingi ya Mapbox Satellite imewashwa. Hakuna matabaka maalum ya taswira yaliyowekwa.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">Watumiaji wote</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">Taswira iliyojengewa ndani ya jukwaa</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">Imeongezwa na %1$s</string>
-  <string name="wizard_imagery_offline_available">Inapatikana kwa kupakuliwa uwandani nje ya mtandao na kuchora ramani kwenye wavuti</string>
-  <string name="wizard_imagery_online_only">Tabaka la mtandaoni la taswira ya setilaiti na marejeo</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">Weka Tabaka kuu la ramani ambapo data itarekodiwa: ukusanyaji huru wa uwandani, gridi ya kitakwimu ya viwanja vya sampuli, au vipengele vya GeoJSON / KML vilivyoletwa.</string>

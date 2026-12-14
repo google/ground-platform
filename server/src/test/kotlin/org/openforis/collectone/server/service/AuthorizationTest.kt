@@ -32,7 +32,6 @@ import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
-import org.openforis.collectone.proto.survey.ImagerySource
 import org.openforis.collectone.proto.survey.JoinOrganizationRequest
 import org.openforis.collectone.proto.survey.ListOrganizationsRequest
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
@@ -51,7 +50,6 @@ import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
 import org.openforis.collectone.proto.survey.SurveyState
-import org.openforis.collectone.proto.survey.XyzTileSource
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 
@@ -336,18 +334,7 @@ open class AuthorizationTest {
             OrganizationMutation(
               client_id = "c-admin",
               client_seq = 1L,
-              upsert =
-                Organization(
-                  imagery_sources =
-                    listOf(
-                      ImagerySource(
-                        imagery_source_id = "imagery-admin-topo",
-                        name = "Topo",
-                        xyz_tiles =
-                          XyzTileSource(url_template = "https://example.org/{z}/{x}/{y}.png"),
-                      )
-                    )
-                ),
+              upsert = Organization(description = "Updated by admin"),
             )
           ),
       )
@@ -356,7 +343,7 @@ open class AuthorizationTest {
     val expected = OrganizationRole.MANAGER to MembershipStatus.ACTIVE
 
     val written = asCaller(ADMIN) { backend.MutateOrganization(request) }.organization!!
-    assertTrue(written.imagery_sources.any { it.imagery_source_id == "imagery-admin-topo" })
+    assertEquals("Updated by admin", written.description)
     assertEquals(expected, written.adminMembership())
 
     // A replayed (already applied) mutation returns the same view.

@@ -151,7 +151,6 @@ object SurveyMapContent {
       userGps = camera.userGpsNormalizedX to camera.userGpsNormalizedY,
       isFollowingUser = isFollowingUser,
       layers = survey.mapLayers,
-      imagerySources = imagery.enabledImagerySources,
       savedImagery = savedImageryOnMap(imagery),
       userLatLng = camera.userLatLng,
     )
@@ -184,11 +183,7 @@ object SurveyMapContent {
     val baseTiles = if (satellite) SurveyBasemaps.Satellite else SurveyBasemaps.Streets
     val content =
       MapContent(
-        basemap =
-          SurveyBasemaps.withImagerySources(
-            SurveyBasemaps.withSavedImagery(baseTiles, scene.savedImagery),
-            scene.imagerySources,
-          ),
+        basemap = SurveyBasemaps.withSavedImagery(baseTiles, scene.savedImagery),
         sources =
           listOf(
             GeoJsonSource(

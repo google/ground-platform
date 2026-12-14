@@ -60,9 +60,8 @@ data class ImageryOption(
 
 /**
  * Flat list of imagery layers: a borderless [CompactImageryList] of toggleable rows (title,
- * supporting text, and a switch). The whole row toggles its option. Shared by the basemap selector
- * of the mobile app and the web dashboard ([LayersSelectorContent]), the Survey editor's Imagery
- * sources pane, and the Create survey wizard's Survey area step.
+ * supporting text, and a switch). The whole row toggles its option. Used by the mobile layers
+ * sheet's Downloaded imagery section ([DownloadedImageryLayersSection]).
  */
 @Composable
 fun ImageryOptionList(
@@ -96,8 +95,7 @@ private val CompactImageryListSpacing = 12.dp
  * Flat container for an imagery list: a borderless column holding an [item] per entry of [items],
  * spaced apart without an outer card or dividers. An item is usually a [CompactImageryRow], but can
  * be any content that takes the row's place (e.g. an inline edit form). Exposed to accessibility
- * services as a single-column collection. Shared by [ImageryOptionList] and the Organization
- * editor's Imagery sources pane.
+ * services as a single-column collection.
  *
  * @param itemKey a stable identity for an item, so its state survives the list changing around it.
  */

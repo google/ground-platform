@@ -95,7 +95,6 @@ Hosts in `connect-src`:
 | `https://storage.googleapis.com` | Media uploads and downloads through signed URLs | `server/src/main/kotlin/org/openforis/collectone/server/media/GcsMediaStore.kt` |
 | `https://fonts.gstatic.com` | Fonts Compose downloads for scripts and symbols the bundled fonts lack | Compose Multiplatform |
 | `https://api.mapbox.com`, `https://*.tiles.mapbox.com`, `https://events.mapbox.com` | Mapbox styles, tiles, fonts, offline area names, survey thumbnails, and Mapbox GL JS's usage events | `shared/map`, `shared/app/data/.../places` |
-| `https://tile.openstreetmap.org`, `https://tile.opentopomap.org`, `https://server.arcgisonline.com` | The imagery sources of the sample organizations | `server/src/main/resources/seed/user_data_seed.json` |
 
 ### Balloon Form Policy (`/balloon/**`)
 
@@ -156,10 +155,6 @@ pages—`worker-src`, `form-action`, `'wasm-unsafe-eval'`, and
 
 ## Why `connect-src` and `frame-src` Are Report-Only
 
--   **Imagery hosts are open-ended.** Organizations add imagery sources with any
-    XYZ tile URL (`XyzTileSource.url_template`), and Mapbox GL JS loads raster
-    tiles with `fetch()`, which `connect-src` governs (not `img-src`). An
-    enforced list of hosts would break every imagery source that isn't on it.
 -   **The server's origin differs between deployments**, and a report-only
     policy can't be a `<meta>` policy, so the build can't write it in. The
     header names `https://*.run.app` instead, since the server is deployed to
@@ -176,16 +171,14 @@ pages—`worker-src`, `form-action`, `'wasm-unsafe-eval'`, and
 
 To enforce them:
 
-1.  Decide how to handle imagery hosts: fetch tiles through the server, or keep
-    a list of allowed hosts per deployment that organizations choose from.
-2.  Move `connect-src` and `frame-src` into a `<meta>` policy in the pages'
+1.  Move `connect-src` and `frame-src` into a `<meta>` policy in the pages'
     `index.html`, with the server's origin (`@BACKEND_ORIGIN@`) and the auth
     domain (from `FIREBASE_WEB_CONFIG`) written by the build, like
     `balloon-auth.html`. The integration tests point the bundles at their own
     server, so [`serve-apps.mjs`](../../../e2eTests/harness/serve-apps.mjs)
     then has to write that origin too.
-3.  Before that, use a real deployment with the browser console open (sign in
-    and out with Google, switch basemaps, turn on each imagery source,
+2.  Before that, use a real deployment with the browser console open (sign in
+    and out with Google, switch basemaps,
     attach and view media, export a PDF, open a balloon form in
     Google Earth) and add what the report-only policy logs.
 

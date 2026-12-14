@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.data.seed.backend
 
 import org.openforis.collectone.app.domain.model.CachedProfile
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
@@ -22,9 +21,8 @@ import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
 
 /**
- * Sample organizations. Includes the synthetic [ALL_USERS] organization (whose imagery sources are
- * available across all surveys), plus [KENYA_FOREST_SERVICE], [MEKONG_MANGROVE_ALLIANCE], and the
- * listed [OPEN_FORIS_COMMUNITY].
+ * Sample organizations. Includes the synthetic [ALL_USERS] organization, plus
+ * [KENYA_FOREST_SERVICE], [MEKONG_MANGROVE_ALLIANCE], and the listed [OPEN_FORIS_COMMUNITY].
  */
 object BackendStaticOrganizationsData {
   const val ALL_USERS = Organization.ALL_USERS_ID
@@ -44,13 +42,13 @@ object BackendStaticOrganizationsData {
         id = ALL_USERS,
         name = "All users",
         description =
-          "Synthetic platform-wide organization providing shared imagery sources and the global " +
-            "library to every Collect One user across all surveys.",
+          "Synthetic platform-wide organization providing the global library to every Collect One " +
+            "user across all surveys.",
         isListed = false,
         isSynthetic = true,
         createdOn = "2025-01-01",
         // Its Managers are the platform admins. The sample signed-in user is one, so they
-        // can edit the global imagery sources and library; everyone else is a read-only member.
+        // can edit the global library; everyone else is a read-only member.
         members =
           listOf(
             OrganizationMember(
@@ -58,15 +56,6 @@ object BackendStaticOrganizationsData {
               role = OrganizationRole.MANAGER,
               profile = signedInProfile,
               userId = "uid-maya-lin",
-            )
-          ),
-        imagerySources =
-          listOf(
-            ImagerySource(
-              id = "imagery-all-users-opentopomap",
-              name = "OpenTopoMap Contours",
-              urlTemplate = "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-              allowOfflineDownload = true,
             )
           ),
       ),
@@ -81,16 +70,6 @@ object BackendStaticOrganizationsData {
         createdOn = "2026-01-12",
         organizationType = OrganizationType.GOVERNMENT_AGENCY,
         countryCode = "KE",
-        imagerySources =
-          listOf(
-            ImagerySource(
-              id = "imagery-kfs-hillshade",
-              name = "Kenya Forest Hillshade",
-              urlTemplate =
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-              allowOfflineDownload = true,
-            )
-          ),
         members =
           listOf(
             OrganizationMember(
@@ -149,15 +128,6 @@ object BackendStaticOrganizationsData {
         createdOn = "2025-11-03",
         organizationType = OrganizationType.NGO,
         countryCode = "VN",
-        imagerySources =
-          listOf(
-            ImagerySource(
-              id = "imagery-mma-osm",
-              name = "Mekong Delta OpenStreetMap",
-              urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              allowOfflineDownload = false,
-            )
-          ),
         members =
           listOf(
             OrganizationMember(

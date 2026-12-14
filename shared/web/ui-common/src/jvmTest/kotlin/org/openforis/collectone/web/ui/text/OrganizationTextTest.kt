@@ -30,7 +30,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.web.domain.model.OrganizationRelation
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_concept_blank_code_label
@@ -45,8 +44,6 @@ import org.openforis.collectone.web.resources.org_error_concept_missing
 import org.openforis.collectone.web.resources.org_error_concept_removed_code_values
 import org.openforis.collectone.web.resources.org_error_concept_stable_meaning_changed
 import org.openforis.collectone.web.resources.org_error_enter_title
-import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
-import org.openforis.collectone.web.resources.org_error_imagery_name_required
 
 /** The English text of the organization pages' relation badges and refusals. */
 class OrganizationTextTest {
@@ -148,26 +145,7 @@ class OrganizationTextTest {
   }
 
   @Test
-  fun imageryAndLibraryValidationErrorsResolveToLocalizedResources() {
-    val nameRequired =
-      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED.toOrganizationMessage()
-    assertEquals(
-      OrganizationMessage.Resource(Res.string.org_error_imagery_name_required),
-      nameRequired,
-    )
-    assertEquals("Enter a name for the imagery source.", resolveMessage(nameRequired))
-
-    val invalidUrl =
-      ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL.toOrganizationMessage()
-    assertEquals(
-      OrganizationMessage.Resource(Res.string.org_error_imagery_invalid_xyz_url),
-      invalidUrl,
-    )
-    assertEquals(
-      "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.",
-      resolveMessage(invalidUrl),
-    )
-
+  fun libraryValidationErrorsResolveToLocalizedResources() {
     val titleRequired = ManageLibraryUseCase.TitleError.TITLE_REQUIRED.toOrganizationMessage()
     assertEquals(OrganizationMessage.Resource(Res.string.org_error_enter_title), titleRequired)
     assertEquals("Enter a title.", resolveMessage(titleRequired))

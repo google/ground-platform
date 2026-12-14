@@ -19,7 +19,6 @@ import org.openforis.collectone.web.resources.org_tab_cost_controls
 import org.openforis.collectone.web.resources.org_tab_cost_tracking
 import org.openforis.collectone.web.resources.org_tab_details
 import org.openforis.collectone.web.resources.org_tab_dictionary
-import org.openforis.collectone.web.resources.org_tab_imagery
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.resources.org_tab_mobile_app
 import org.openforis.collectone.web.resources.org_tab_purposes
@@ -35,7 +34,6 @@ enum class OrganizationTab(val label: StringResource) {
   DETAILS(Res.string.org_tab_details),
   SURVEYS(Res.string.org_tab_surveys),
   MEMBERS(Res.string.org_tab_members),
-  IMAGERY_SOURCES(Res.string.org_tab_imagery),
   PURPOSES(Res.string.org_tab_purposes),
   DICTIONARY(Res.string.org_tab_dictionary),
   TEMPLATES(Res.string.org_tab_templates),

@@ -161,10 +161,4 @@ sealed interface OrganizationEvent {
 
   /** The organizations directory was requested; the shell shows that page. */
   data object OrganizationsOpened : OrganizationEvent
-
-  /**
-   * The imagery source with [sourceId] was removed from its organization; the shell turns it off on
-   * the map if it was enabled.
-   */
-  data class ImagerySourceRemoved(val sourceId: String) : OrganizationEvent
 }

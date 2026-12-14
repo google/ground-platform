@@ -60,9 +60,9 @@ message Organization {
   // Creation time.
   google.protobuf.Timestamp created_at = 8;
 
-  // Custom imagery sources configured for this organization (or the synthetic
-  // "All users" organization) that may be toggled in the basemap layers dialog.
-  repeated ImagerySource imagery_sources = 9;
+  // Custom imagery sources of the organization (`imagery_sources`) (held out of the MVP).
+  reserved 9;
+  reserved "imagery_sources";
 
   // Kind of organization, shown on the organization page and in the
   // directory. Unset for the synthetic "All users" organization.
@@ -142,37 +142,6 @@ enum OrganizationType {
 
   // Any other kind of organization.
   OTHER = 7;
-}
-
-// Web Mercator XYZ raster tile URL template configuration.
-message XyzTileSource {
-  // XYZ tile URL template containing `{z}`, `{x}`, and `{y}` placeholders.
-  string url_template = 1;
-
-  // Whether collectors on mobile are permitted to download tiles from this
-  // source for offline field use.
-  bool allow_offline_download = 2;
-}
-
-// A custom imagery layer configured on an `Organization`.
-message ImagerySource {
-  // Client-generated unique identifier.
-  string imagery_source_id = 1;
-
-  // Display name shown in the organization editor and basemap layers dialog.
-  string name = 2;
-
-  oneof source {
-    // Web Mercator XYZ raster tile source.
-    XyzTileSource xyz_tiles = 3;
-  }
-
-  // Earth Engine computed raster tile source (`earth_engine`) (held out of the MVP).
-  reserved 5;
-  reserved "earth_engine";
-
-  // Display order of this imagery source in the basemap layers list (0-based).
-  int32 sort_order = 4;
 }
 
 // Role of a person in an organization.

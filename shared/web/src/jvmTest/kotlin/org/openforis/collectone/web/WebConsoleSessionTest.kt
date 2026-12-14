@@ -18,16 +18,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.organization
-import org.openforis.collectone.web.ui.organizationImagery
 import org.openforis.collectone.web.ui.sessionViewModel
 import org.openforis.collectone.web.ui.surveyEditor
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
@@ -42,43 +37,6 @@ class WebConsoleSessionTest {
     WebAppState(dataHolder = sampleDataHolder()).apply {
       viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
       viewModels.onboarding.acceptTermsOfService()
-    }
-
-  @Test
-  fun removingAnOrganizationsImagerySource_turnsItOffOnTheSurveyMap() =
-    runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = signedInState()
-      val organization =
-        state.organization.uiState.value.organizations.first {
-          !it.isSynthetic && it.isManager(state.viewModels.onboarding.uiState.value.profile.email)
-        }
-      assertNull(
-        state.organizationImagery.addImagerySource(
-          organization.id,
-          "Topo",
-          "https://tiles.example.org/{z}/{x}/{y}.png",
-          allowOfflineDownload = false,
-        )
-      )
-      val source =
-        state.organization.uiState.value.organizations
-          .first { it.id == organization.id }
-          .imagerySources
-          .last()
-      state.viewModels.surveyMapImagery.toggleImagerySource(source.id)
-      assertTrue(state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(source.id))
-      setContent {
-        WebConsoleApp(
-          state = state,
-          browserHistory = MemoryBrowserHistory("/organizations/${organization.id}"),
-        )
-      }
-      waitForIdle()
-
-      state.organizationImagery.removeImagerySource(organization.id, source.id)
-      waitForIdle()
-
-      assertFalse(state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(source.id))
     }
 
   @Test

@@ -42,7 +42,6 @@ import org.openforis.collectone.proto.library.LibraryBundle
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.AclEntry
-import org.openforis.collectone.proto.survey.ImagerySource
 import org.openforis.collectone.proto.survey.LayerDef
 import org.openforis.collectone.proto.survey.MapConfig
 import org.openforis.collectone.proto.survey.Organization
@@ -302,7 +301,6 @@ class MutationDiffsTest {
       description = "Monitors forests",
       listed = true,
       organization_type = OrganizationType.GOVERNMENT_AGENCY,
-      imagery_sources = listOf(ImagerySource(imagery_source_id = "img1", name = "Sat")),
       members =
         listOf(
           OrganizationMember(email = "ana@example.org"),
@@ -322,14 +320,13 @@ class MutationDiffsTest {
         description = "",
         listed = false,
         organization_type = OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED,
-        imagery_sources = emptyList(),
         members = listOf(OrganizationMember(email = "ana@example.org")),
       )
 
     val diff = OrganizationMutationDiffs.organization(organization, edited)
 
     assertFalse(diff.requiresUpsert)
-    assertEquals(6, diff.mutations.size)
+    assertEquals(5, diff.mutations.size)
     assertEquals(Organization(name = "Forest Watch Intl"), diff.mutations.first().upsert)
     assertEquals(
       Organization(members = listOf(OrganizationMember(email = "bo@example.org"))),
@@ -488,35 +485,6 @@ class MutationDiffsTest {
       mutations,
     )
     assertEquals(edited, survey.applying(mutations))
-  }
-
-  @Test
-  fun survey_imagerySourceIdsEdits_staySparseWithinTheMapConfig() {
-    val withImagery =
-      survey.copy(
-        map_config = survey.map_config!!.copy(imagery_source_ids = listOf("img-1", "img-2"))
-      )
-    val added = SurveyMutationDiffs.survey(survey, withImagery)
-    assertEquals(
-      listOf(
-        SurveyMutation(
-          upsert = SurveyDef(map_config = MapConfig(imagery_source_ids = listOf("img-1", "img-2")))
-        )
-      ),
-      added,
-    )
-    assertEquals(withImagery, survey.applying(added))
-
-    val cleared = SurveyMutationDiffs.survey(withImagery, survey)
-    assertEquals(
-      listOf(
-        SurveyMutation(
-          delete = SurveyDef(map_config = MapConfig(imagery_source_ids = listOf("img-1", "img-2")))
-        )
-      ),
-      cleared,
-    )
-    assertEquals(survey, withImagery.applying(cleared))
   }
 
   @Test

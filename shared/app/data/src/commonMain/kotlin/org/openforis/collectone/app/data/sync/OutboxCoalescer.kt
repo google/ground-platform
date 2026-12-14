@@ -225,14 +225,12 @@ object OutboxCoalescer {
     for (l in mc.layers) keys += "map_config/layers/${l.id}"
     for (p in mc.offline_tile_packages) keys += "map_config/offline_tile_packages/${p.id}"
     if (mc.survey_area != null) keys += "map_config/survey_area"
-    if (mc.imagery_source_ids.isNotEmpty()) keys += "map_config/imagery_source_ids"
     if (
       mc == MapConfig() ||
         mc.copy(
           layers = emptyList(),
           offline_tile_packages = emptyList(),
           survey_area = null,
-          imagery_source_ids = emptyList(),
         ) != MapConfig()
     ) {
       keys += "map_config"
@@ -278,7 +276,6 @@ object OutboxCoalescer {
       ) {
         keys += "organization_creation_policy"
       }
-      for (src in o.imagery_sources) keys += "imagery_sources/${src.imagery_source_id}"
       for (mem in o.members) keys += "members/${MutationKeys.memberKey(mem)}"
       o.quota_limits?.let { DataPatchCoalescer.quotaLimitsKeys(it, keys) }
     }

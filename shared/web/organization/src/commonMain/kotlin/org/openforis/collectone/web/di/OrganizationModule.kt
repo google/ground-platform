@@ -19,7 +19,6 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.openforis.collectone.web.data.repository.InMemoryOpenOrganizationRepository
 import org.openforis.collectone.web.domain.repository.OpenOrganizationRepository
-import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
@@ -51,12 +50,6 @@ val organizationModule: Module
         openOrganizationRepository = get(),
         manageMembersUseCase = get(),
         inviteMemberUseCase = get(),
-      )
-    }
-    viewModel {
-      OrganizationImageryViewModel(
-        organizationRepository = get(),
-        manageImagerySourcesUseCase = get(),
       )
     }
     viewModel {

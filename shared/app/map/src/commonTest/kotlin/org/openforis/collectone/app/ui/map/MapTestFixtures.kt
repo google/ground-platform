@@ -40,9 +40,6 @@ internal const val SEEDED_ENTITY_ID = "00000007-640e-5ed7-9874-4d6b6717f21d"
 
 /** A local place of the seeded sample survey. */
 
-/** The "All users" organization's imagery source in the seeded data. */
-internal const val SEEDED_IMAGERY_SOURCE_ID = "imagery-all-users-opentopomap"
-
 /** The current [SurveyMapData] snapshot of [store] (the sample data by default). */
 internal fun seededMapData(store: InMemoryLocalStore = seededStore()): SurveyMapData = runNow {
   observeSurveyMapData(
@@ -54,13 +51,6 @@ internal fun seededMapData(store: InMemoryLocalStore = seededStore()): SurveyMap
     )
     .first()
 }
-
-/** The current [SurveyMapImageryData] snapshot of [store] (the sample data by default). */
-internal fun seededImageryData(store: InMemoryLocalStore = seededStore()): SurveyMapImageryData =
-  runNow {
-    observeSurveyMapImageryData(SurveyRepositoryImpl(store), OrganizationRepositoryImpl(store))
-      .first()
-  }
 
 /**
  * A [SurveyMapViewModel], [SurveyMapWayfindingViewModel], and [SurveyMapImageryViewModel] on the

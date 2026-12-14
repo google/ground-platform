@@ -115,14 +115,6 @@ class WebAppState(
   /** Signs the user out. */
   fun signOut() = viewModels.onboarding.signOut()
 
-  /** Turns off imagery source [sourceId] on the survey map after its organization removed it. */
-  fun onImagerySourceRemoved(sourceId: String) {
-    val imagery = viewModels.surveyMapImagery
-    if (imagery.uiState.value.isImagerySourceEnabled(sourceId)) {
-      imagery.toggleImagerySource(sourceId)
-    }
-  }
-
   /**
    * Opens a survey in the web app (dashboard and Survey editor). Unlike the mobile app's
    * `openSurvey`, this doesn't download the survey for offline use.

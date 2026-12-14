@@ -127,18 +127,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">ກຳນົດຂອບເຂດທາງພູມສາດເພື່ອກຳນົດກອບແຜນທີ່ແບບສຳຫຼວດ ແລະ ກະກຽມຮູບແຜນທີ່ພື້ນຖານແບບອອບລາຍລ່ວງໜ້າສຳລັບຜູ້ເກັບຂໍ້ມູນພາກສະໜາມ.</string>
   <string name="wizard_survey_area_subtitle_visual">ກຳນົດພື້ນທີ່ທີ່ສົນໃຈ (AOI) ບ່ອນທີ່ຈະສ້າງ ແລະ ແປຄວາມໝາຍແປງຕົວຢ່າງ ແລະ ກວດສອບຮູບແຜນທີ່ພື້ນຖານຈາກດາວທຽມ.</string>
-  <string name="wizard_imagery_title">ແຜນທີ່ພື້ນຖານ ແລະ ຮູບແຜນທີ່ອ້າງອີງ</string>
-  <string name="wizard_imagery_supporting_field">ເລືອກຊັ້ນຮູບດາວທຽມ ແລະ ຮູບອ້າງອີງທີ່ຈະເປີດໃຊ້ພ້ອມກັບແຜນທີ່ພື້ນຖານດາວທຽມເລີ່ມຕົ້ນ.</string>
-  <string name="wizard_imagery_supporting_visual">ເລືອກຊັ້ນຮູບຄວາມລະອຽດສູງ ຫຼື ຮູບຕາມຊ່ວງເວລາ (ເຊັ່ນ ໂມເຊອິກ NICFI Planet ຫຼື Sentinel-2) ທີ່ຜູ້ແປພາບຈະກວດເບິ່ງເມື່ອຈັດປະເພດແປງດິນ.</string>
-  <string name="wizard_imagery_default_only">ເປີດໃຊ້ແຜນທີ່ພື້ນຖານ Mapbox Satellite ເລີ່ມຕົ້ນແລ້ວ. ບໍ່ມີຊັ້ນຮູບແຜນທີ່ແບບກຳນົດເອງທີ່ຕັ້ງຄ່າໄວ້.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">ຜູ້ໃຊ້ທັງໝົດ</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">ຮູບແຜນທີ່ໃນຕົວຂອງແພລັດຟອມ</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">ເພີ່ມໂດຍ %1$s</string>
-  <string name="wizard_imagery_offline_available">ສາມາດດາວໂຫຼດອອບລາຍໃນພາກສະໜາມ ແລະ ທຳແຜນທີ່ໃນເວັບໄດ້</string>
-  <string name="wizard_imagery_online_only">ຊັ້ນຮູບດາວທຽມ ແລະ ຮູບອ້າງອີງແບບອອນລາຍ</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">ຕັ້ງຄ່າຊັ້ນແຜນທີ່ຫຼັກທີ່ຈະບັນທຶກຂໍ້ມູນ: ການເກັບຂໍ້ມູນພາກສະໜາມແບບອິດສະຫຼະ, ຕາໜ່າງແປງຕົວຢ່າງທາງສະຖິຕິ ຫຼື ອົງປະກອບ GeoJSON / KML ທີ່ນຳເຂົ້າ.</string>

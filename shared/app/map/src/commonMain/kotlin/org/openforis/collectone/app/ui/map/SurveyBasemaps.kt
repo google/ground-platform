@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.ui.map
 
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.LineEmphasis
 import org.openforis.collectone.map.MapColors
@@ -83,21 +82,4 @@ object SurveyBasemaps {
       bounds = area.bounds,
       minZoom = SAVED_MIN_ZOOM,
     )
-
-  /**
-   * Appends any enabled organization [imagerySources] (`"All users"` and survey-specific
-   * organization XYZ tile URLs) on top of [base] as raster tile overlays.
-   */
-  fun withImagerySources(
-    base: Basemap.MapboxStyle,
-    imagerySources: List<ImagerySource>,
-  ): Basemap.MapboxStyle {
-    if (imagerySources.isEmpty()) return base
-    val extraLayers = imagerySources.mapNotNull { source ->
-      source.urlTemplate
-        .takeIf { it.isNotBlank() }
-        ?.let { RasterTileLayer(urlTemplate = it, opacity = 0.88f) }
-    }
-    return base.copy(overlays = base.overlays + extraLayers)
-  }
 }

@@ -24,7 +24,6 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.app.ui.session.searchableListUiState
 import org.openforis.collectone.app.ui.session.surveyRecordsUiStatesOf
-import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
@@ -65,10 +64,6 @@ val WebAppState.organization: OrganizationViewModel
 
 /** The session's organization membership and invitations. */
 val WebAppState.organizationMembers: OrganizationMembersViewModel
-  get() = sessionViewModelForTest()
-
-/** The session's organization imagery sources (the organization page's Imagery tab). */
-val WebAppState.organizationImagery: OrganizationImageryViewModel
   get() = sessionViewModelForTest()
 
 /** The session's organization library (the organization page's library tabs). */

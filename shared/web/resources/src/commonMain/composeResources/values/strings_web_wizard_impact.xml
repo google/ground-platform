@@ -133,18 +133,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Define the geographic boundary to frame the survey map and pre-stage offline basemap imagery for field collectors.</string>
   <string name="wizard_survey_area_subtitle_visual">Define the area of interest (AOI) where sample plots will be generated and interpreted, and verify the satellite basemap imagery.</string>
-  <string name="wizard_imagery_title">Basemap &amp; reference imagery</string>
-  <string name="wizard_imagery_supporting_field">Choose which satellite and reference imagery layers are enabled alongside the default satellite basemap.</string>
-  <string name="wizard_imagery_supporting_visual">Select the high-resolution or temporal imagery layers (such as NICFI Planet or Sentinel-2 mosaics) that photo-interpreters will inspect when classifying plots.</string>
-  <string name="wizard_imagery_default_only">Default Mapbox Satellite basemap is enabled. No custom imagery layers configured.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">All users</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">Built-in platform imagery</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">Added by %1$s</string>
-  <string name="wizard_imagery_offline_available">Available for offline field download and web mapping</string>
-  <string name="wizard_imagery_online_only">Online satellite &amp; reference imagery layer</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">Configure the primary Map layer where data will be recorded: free-form field collection, a statistical sample plot grid, or imported GeoJSON / KML features.</string>

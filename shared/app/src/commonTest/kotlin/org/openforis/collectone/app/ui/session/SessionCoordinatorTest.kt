@@ -58,14 +58,12 @@ class SessionCoordinatorTest {
       )
     viewModels.surveyMap.zoomOutMap()
     viewModels.surveyMapImagery.selectBasemapType(BasemapType.SATELLITE)
-    viewModels.surveyMapImagery.toggleImagerySource("some-source")
 
     coordinator.reset()
 
     assertEquals(0f, viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     val imagery = viewModels.surveyMapImagery.uiState.value
     assertEquals(BasemapType.NORMAL, imagery.selectedBasemapType)
-    assertTrue(imagery.enabledImagerySourceIds.isEmpty())
   }
 
   @Test

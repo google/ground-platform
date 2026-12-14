@@ -127,18 +127,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">กำหนดขอบเขตทางภูมิศาสตร์เพื่อกำหนดกรอบแผนที่แบบสำรวจ และเตรียมภาพแผนที่ฐานแบบออฟไลน์ล่วงหน้าให้ผู้เก็บข้อมูลภาคสนาม</string>
   <string name="wizard_survey_area_subtitle_visual">กำหนดพื้นที่สนใจ (AOI) ที่จะสร้างและแปลความหมายแปลงตัวอย่าง และตรวจสอบภาพแผนที่ฐานจากดาวเทียม</string>
-  <string name="wizard_imagery_title">แผนที่ฐานและภาพอ้างอิง</string>
-  <string name="wizard_imagery_supporting_field">เลือกชั้นข้อมูลภาพดาวเทียมและภาพอ้างอิงที่จะเปิดใช้ร่วมกับแผนที่ฐานดาวเทียมเริ่มต้น</string>
-  <string name="wizard_imagery_supporting_visual">เลือกชั้นข้อมูลภาพความละเอียดสูงหรือภาพตามช่วงเวลา (เช่น ภาพโมเสก NICFI Planet หรือ Sentinel-2) ที่ผู้แปลภาพจะตรวจสอบเมื่อจำแนกแปลง</string>
-  <string name="wizard_imagery_default_only">เปิดใช้แผนที่ฐาน Mapbox Satellite เริ่มต้นแล้ว ไม่มีชั้นข้อมูลภาพที่กำหนดเอง</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">ผู้ใช้ทั้งหมด</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">ภาพในตัวของแพลตฟอร์ม</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">เพิ่มโดย %1$s</string>
-  <string name="wizard_imagery_offline_available">ดาวน์โหลดเพื่อใช้งานภาคสนามแบบออฟไลน์และทำแผนที่บนเว็บได้</string>
-  <string name="wizard_imagery_online_only">ชั้นข้อมูลภาพดาวเทียมและภาพอ้างอิงแบบออนไลน์</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">กำหนดค่าชั้นข้อมูลแผนที่หลักที่จะบันทึกข้อมูล: การเก็บข้อมูลภาคสนามแบบอิสระ ตารางแปลงตัวอย่างทางสถิติ หรือฟีเจอร์ GeoJSON / KML ที่นำเข้า</string>

@@ -69,10 +69,7 @@ internal fun LocalStoreTransaction.projectSurvey(
           entities = currentEntities,
         )
       }
-      .copy(
-        isDownloaded = isDownloaded,
-        imagerySourceIds = surveyDef.map_config?.imagery_source_ids.orEmpty(),
-      )
+      .copy(isDownloaded = isDownloaded)
   upsertSurvey(preview)
   putForms(surveyId, forms)
   putMapLayers(surveyId, mapLayers)

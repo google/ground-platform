@@ -129,18 +129,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Defina o limite geográfico para enquadrar o mapa da pesquisa e preparar as imagens do mapa base off-line para os coletores em campo.</string>
   <string name="wizard_survey_area_subtitle_visual">Defina a área de interesse (AOI) onde as parcelas amostrais serão geradas e interpretadas e verifique as imagens de satélite do mapa base.</string>
-  <string name="wizard_imagery_title">Mapa base e imagens de referência</string>
-  <string name="wizard_imagery_supporting_field">Escolha quais camadas de imagens de satélite e de referência são ativadas junto com o mapa base de satélite padrão.</string>
-  <string name="wizard_imagery_supporting_visual">Selecione as camadas de imagens de alta resolução ou temporais (como mosaicos NICFI Planet ou Sentinel-2) que os fotointérpretes vão inspecionar ao classificar as parcelas.</string>
-  <string name="wizard_imagery_default_only">O mapa base padrão Mapbox Satellite está ativado. Nenhuma camada de imagens personalizada configurada.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">Todos os usuários</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">Imagens integradas da plataforma</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">Adicionada por %1$s</string>
-  <string name="wizard_imagery_offline_available">Disponível para download off-line em campo e mapeamento na Web</string>
-  <string name="wizard_imagery_online_only">Camada on-line de imagens de satélite e de referência</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">Configure a camada do mapa principal onde os dados serão registrados: coleta livre em campo, uma grade estatística de parcelas amostrais ou elementos importados de GeoJSON / KML.</string>

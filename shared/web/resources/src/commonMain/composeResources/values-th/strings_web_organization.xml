@@ -50,7 +50,6 @@
     <item quantity="other">แบบสำรวจ %1$d รายการ</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">ภาพแผนที่ %1$d แหล่ง</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="other">คำขอ %1$d รายการ</item>
@@ -74,9 +73,7 @@
   <string name="org_section_others_no_matches">ไม่มีองค์กรอื่นที่ตรงกับการค้นหา</string>
   <string name="org_no_description">ยังไม่มีคำอธิบาย</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="other">ผู้ใช้ทั้งหมด · แหล่งภาพแผนที่ %1$d แหล่ง</item>
-  </plurals>
+  <string name="org_card_all_users_summary">ผู้ใช้ทั้งหมด</string>
   <string name="org_request_to_join">ขอเข้าร่วม</string>
 
   <!-- Create organization dialog -->
@@ -125,9 +122,6 @@
   <string name="org_surveys_subtitle_member">แบบสำรวจที่ดำเนินการในนามของ %1$s เปิดแบบสำรวจเพื่อดูสิ่งที่คุณทำได้</string>
   <string name="org_members_subtitle_admins">ผู้ดูแลแพลตฟอร์มที่จัดการภาพแผนที่ วัตถุประสงค์ เทมเพลต และแนวคิดในพจนานุกรมส่วนกลาง</string>
   <string name="org_members_subtitle">บุคคลที่สังกัด %1$s ผู้จัดการดูแลองค์กรและแบบสำรวจทั้งหมดขององค์กร ส่วนสมาชิกสามารถสร้างแบบสำรวจในองค์กรได้</string>
-  <string name="org_imagery_subtitle_admins">ชั้นข้อมูลภาพแผนที่ฐานที่กำหนดเอง ซึ่งผู้ใช้ Collect One ทุกคนใช้ได้ในทุกแบบสำรวจ ผ่านกล่องโต้ตอบชั้นข้อมูลแผนที่ฐานบนมือถือและเว็บ</string>
-  <string name="org_imagery_subtitle_manager">ชั้นข้อมูลภาพแผนที่ฐานที่กำหนดเอง ซึ่งใช้ได้ในกล่องโต้ตอบชั้นข้อมูลแผนที่ฐานบนมือถือและเว็บสำหรับแบบสำรวจใน %1$s</string>
-  <string name="org_imagery_subtitle_member">ชั้นข้อมูลภาพแผนที่ฐานที่กำหนดเองซึ่งตั้งค่าไว้สำหรับแบบสำรวจใน %1$s ขอให้ผู้จัดการเพิ่มหรือเปลี่ยนแหล่งภาพแผนที่</string>
   <string name="org_purposes_subtitle_admins">ตัวเลือกที่ทุกองค์กรเห็นสำหรับคำถาม "ข้อมูลนี้จะนำไปใช้ทำอะไร" เมื่อสร้างแบบสำรวจ แต่ละวัตถุประสงค์จะเพิ่มเทมเพลตของตนลงในแบบสำรวจใหม่</string>
   <string name="org_purposes_subtitle">ตัวเลือกสำหรับคำถาม "ข้อมูลนี้จะนำไปใช้ทำอะไร" เมื่อสร้างแบบสำรวจใน %1$s โดยแสดงวัตถุประสงค์ขององค์กรก่อน แล้วตามด้วยวัตถุประสงค์ส่วนกลาง</string>
   <string name="org_dictionary_subtitle_admins">แนวคิดส่วนกลาง: ฟิลด์มาตรฐานที่เชื่อมโยงคำถามในแบบฟอร์มเข้ากับความหมายร่วมกัน เพื่อให้เปรียบเทียบและรวมคำตอบข้ามแบบสำรวจและภาษาได้</string>
@@ -208,31 +202,13 @@
   <string name="org_danger_zone_body">การลบองค์กรจะยกเลิกการสังกัดของทุกคน แบบสำรวจขององค์กรจะกลายเป็นแบบสำรวจส่วนตัวของเจ้าของและยังคงเก็บข้อมูลไว้ทั้งหมด</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">แหล่งภาพแผนที่ที่ตั้งค่าไว้</string>
-  <string name="org_imagery_empty_manager">ยังไม่ได้ตั้งค่าแหล่งภาพแผนที่ เพิ่ม URL ไทล์ XYZ ด้านล่างเพื่อให้เปิด/ปิดได้ในกล่องโต้ตอบชั้นข้อมูลแผนที่ฐาน</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">ไม่มีแหล่งภาพแผนที่ที่ตั้งค่าไว้สำหรับ %1$s</string>
-  <string name="org_imagery_source_name">ชื่อแหล่งภาพแผนที่</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">เช่น OpenTopoMap Contours</string>
-  <string name="org_imagery_url">URL ไทล์ XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">ต้องมีตัวยึดตำแหน่งไทล์ {z}, {x} และ {y}</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">เทมเพลต URL ไทล์แรสเตอร์ Web Mercator ที่มีตัวยึดตำแหน่ง {z}, {x} และ {y}</string>
-  <string name="org_imagery_offline_title">อนุญาตให้ดาวน์โหลดแบบออฟไลน์บนมือถือ</string>
-  <string name="org_imagery_offline_help_edit">อนุญาตให้ผู้เก็บข้อมูลดาวน์โหลดไทล์จากแหล่งนี้เพื่อใช้งานภาคสนามแบบออฟไลน์</string>
-  <string name="org_imagery_offline_help_add">อนุญาตให้ผู้เก็บข้อมูลบนอุปกรณ์มือถือดาวน์โหลดไทล์จากแหล่ง XYZ นี้เพื่อใช้งานภาคสนามแบบออฟไลน์</string>
-  <string name="org_imagery_offline_allowed">ผู้เก็บข้อมูลสามารถดาวน์โหลดไทล์จากแหล่งนี้ลงในอุปกรณ์มือถือได้</string>
-  <string name="org_imagery_offline_disabled">สตรีมแบบออนไลน์เท่านั้น ปิดใช้การดาวน์โหลดไทล์แบบออฟไลน์บนมือถือ</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">อนุญาต</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">ไม่อนุญาต</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">นำ %1$s ออก</string>
-  <string name="org_imagery_add">เพิ่มแหล่งภาพแผนที่</string>
-  <string name="org_imagery_add_body">เพิ่มบริการไทล์แรสเตอร์ที่ผู้เก็บข้อมูลและผู้จัดทำสามารถเปิดใช้ได้ในกล่องโต้ตอบชั้นข้อมูลแผนที่ฐาน</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">ระดับโควต้าที่ตั้งไว้ล่วงหน้า</string>

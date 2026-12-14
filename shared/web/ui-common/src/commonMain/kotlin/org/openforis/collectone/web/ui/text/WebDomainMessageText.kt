@@ -24,7 +24,6 @@ import org.openforis.collectone.web.domain.model.editor.DataTableImportCountedNo
 import org.openforis.collectone.web.domain.model.editor.DataTableImportNote
 import org.openforis.collectone.web.domain.model.editor.SamplingMessage
 import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
-import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_already_invited
@@ -43,8 +42,6 @@ import org.openforis.collectone.web.resources.org_error_concept_not_draft
 import org.openforis.collectone.web.resources.org_error_concept_removed_code_values
 import org.openforis.collectone.web.resources.org_error_concept_stable_meaning_changed
 import org.openforis.collectone.web.resources.org_error_enter_title
-import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
-import org.openforis.collectone.web.resources.org_error_imagery_name_required
 import org.openforis.collectone.web.resources.org_error_invalid_email
 import org.openforis.collectone.web.resources.org_error_invite_all_users
 import org.openforis.collectone.web.resources.org_error_not_found
@@ -71,15 +68,6 @@ fun DomainMessage.toOrganizationMessage(): OrganizationMessage =
   when (this) {
     is DomainMessage.Text -> OrganizationMessage.Resource(key.resource(), args)
     else -> throw IllegalArgumentException("Organization messages are plain text: $this")
-  }
-
-/** Resolves an imagery source validation error to an [OrganizationMessage]. */
-fun ManageImagerySourcesUseCase.ValidationError.toOrganizationMessage(): OrganizationMessage =
-  when (this) {
-    ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED ->
-      OrganizationMessage.Resource(Res.string.org_error_imagery_name_required)
-    ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL ->
-      OrganizationMessage.Resource(Res.string.org_error_imagery_invalid_xyz_url)
   }
 
 /** Resolves a library concept validation error to an [OrganizationMessage]. */

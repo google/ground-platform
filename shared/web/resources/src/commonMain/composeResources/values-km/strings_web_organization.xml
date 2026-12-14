@@ -50,7 +50,6 @@
     <item quantity="other">%1$d ការស្ទង់មតិ</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">%1$d រូបភាព</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="other">%1$d សំណើ</item>
@@ -74,9 +73,7 @@
   <string name="org_section_others_no_matches">គ្មានស្ថាប័នផ្សេងទៀតត្រូវនឹងការស្វែងរករបស់អ្នកទេ។</string>
   <string name="org_no_description">មិនទាន់មានការពិពណ៌នានៅឡើយទេ។</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="other">អ្នកប្រើទាំងអស់ · ប្រភពរូបភាព %1$d</item>
-  </plurals>
+  <string name="org_card_all_users_summary">អ្នកប្រើទាំងអស់</string>
   <string name="org_request_to_join">ស្នើសុំចូលរួម</string>
 
   <!-- Create organization dialog -->
@@ -125,9 +122,6 @@
   <string name="org_surveys_subtitle_member">ការស្ទង់មតិដែលធ្វើឡើងក្នុងនាម %1$s។ បើកការស្ទង់មតិមួយ ដើម្បីមើលអ្វីដែលអ្នកអាចធ្វើបាននៅក្នុងនោះ។</string>
   <string name="org_members_subtitle_admins">អ្នកគ្រប់គ្រងប្រព័ន្ធដែលគ្រប់គ្រងរូបភាព គោលបំណង គំរូ និងគោលគំនិតវចនានុក្រមសកល។</string>
   <string name="org_members_subtitle">មនុស្សដែលមានទំនាក់ទំនងជាមួយ %1$s។ អ្នកគ្រប់គ្រងដឹកនាំស្ថាប័ន និងការស្ទង់មតិទាំងអស់របស់វា ចំណែកសមាជិកអាចបង្កើតការស្ទង់មតិនៅក្នុងនោះបាន។</string>
-  <string name="org_imagery_subtitle_admins">ស្រទាប់រូបភាពផែនទីមូលដ្ឋានផ្ទាល់ខ្លួន ដែលមានសម្រាប់អ្នកប្រើ Collect One ទាំងអស់ ក្នុងការស្ទង់មតិទាំងអស់ នៅក្នុងប្រអប់ស្រទាប់ផែនទីមូលដ្ឋាន លើទូរស័ព្ទ និងគេហទំព័រ។</string>
-  <string name="org_imagery_subtitle_manager">ស្រទាប់រូបភាពផែនទីមូលដ្ឋានផ្ទាល់ខ្លួន ដែលមាននៅក្នុងប្រអប់ស្រទាប់ផែនទីមូលដ្ឋាន លើទូរស័ព្ទ និងគេហទំព័រ សម្រាប់ការស្ទង់មតិក្នុង %1$s។</string>
-  <string name="org_imagery_subtitle_member">ស្រទាប់រូបភាពផែនទីមូលដ្ឋានផ្ទាល់ខ្លួន ដែលបានកំណត់សម្រាប់ការស្ទង់មតិក្នុង %1$s។ សូមស្នើអ្នកគ្រប់គ្រងឱ្យបន្ថែម ឬផ្លាស់ប្តូរប្រភពរូបភាព។</string>
   <string name="org_purposes_subtitle_admins">ជម្រើសដែលស្ថាប័ននីមួយៗឃើញសម្រាប់ “តើទិន្នន័យនេះនឹងត្រូវប្រើសម្រាប់អ្វី?” នៅពេលបង្កើតការស្ទង់មតិ។ គោលបំណងនីមួយៗបន្ថែមគំរូរបស់វាទៅក្នុងការស្ទង់មតិថ្មី។</string>
   <string name="org_purposes_subtitle">ជម្រើសដែលផ្តល់ជូនសម្រាប់ “តើទិន្នន័យនេះនឹងត្រូវប្រើសម្រាប់អ្វី?” នៅពេលបង្កើតការស្ទង់មតិក្នុង %1$s៖ គោលបំណងផ្ទាល់ខ្លួនរបស់វាមុន បន្ទាប់មកគោលបំណងសកល។</string>
   <string name="org_dictionary_subtitle_admins">គោលគំនិតសកល៖ វាលស្តង់ដារដែលភ្ជាប់សំណួរក្នុងសំណុំបែបបទទៅនឹងអត្ថន័យរួម ដើម្បីឱ្យចម្លើយអាចប្រៀបធៀប និងបូកសរុបបាន ឆ្លងការស្ទង់មតិ និងភាសា។</string>
@@ -208,31 +202,13 @@
   <string name="org_danger_zone_body">ការលុបស្ថាប័ននឹងដកការពាក់ព័ន្ធរបស់អ្នកទាំងអស់។ ការស្ទង់មតិរបស់វានឹងក្លាយជាការស្ទង់មតិផ្ទាល់ខ្លួនរបស់ម្ចាស់ ហើយរក្សាទិន្នន័យទាំងអស់របស់វា។</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">ប្រភពរូបភាពដែលបានកំណត់</string>
-  <string name="org_imagery_empty_manager">មិនទាន់មានប្រភពរូបភាពដែលបានកំណត់នៅឡើយទេ។ បន្ថែម URL ក្រឡា XYZ ខាងក្រោម ដើម្បីឱ្យវាអាចបិទ/បើកបាននៅក្នុងប្រអប់ស្រទាប់ផែនទីមូលដ្ឋាន។</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">គ្មានប្រភពរូបភាពដែលបានកំណត់សម្រាប់ %1$s ទេ។</string>
-  <string name="org_imagery_source_name">ឈ្មោះប្រភព</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">ឧ. OpenTopoMap Contours</string>
-  <string name="org_imagery_url">URL ក្រឡា XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">ត្រូវតែមានកន្លែងដាក់ក្រឡា {z}, {x} និង {y}។</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">គំរូ URL ក្រឡា raster Web Mercator ដែលមានកន្លែងដាក់ {z}, {x} និង {y}។</string>
-  <string name="org_imagery_offline_title">អនុញ្ញាតការទាញយកក្រៅបណ្ដាញលើទូរស័ព្ទ</string>
-  <string name="org_imagery_offline_help_edit">អនុញ្ញាតឱ្យអ្នកប្រមូលទិន្នន័យទាញយកក្រឡាពីប្រភពនេះ សម្រាប់ប្រើក្រៅបណ្ដាញនៅទីវាល។</string>
-  <string name="org_imagery_offline_help_add">អនុញ្ញាតឱ្យអ្នកប្រមូលទិន្នន័យលើឧបករណ៍ទូរស័ព្ទ ទាញយកក្រឡាពីប្រភព XYZ នេះ សម្រាប់ប្រើក្រៅបណ្ដាញនៅទីវាល។</string>
-  <string name="org_imagery_offline_allowed">អ្នកប្រមូលទិន្នន័យអាចទាញយកក្រឡាពីប្រភពនេះទៅក្នុងឧបករណ៍ទូរស័ព្ទរបស់ពួកគេបាន។</string>
-  <string name="org_imagery_offline_disabled">ការចាក់ផ្សាយតាមអ៊ីនធឺណិតតែប៉ុណ្ណោះ ការទាញយកក្រឡាក្រៅបណ្ដាញត្រូវបានបិទលើទូរស័ព្ទ។</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">បានអនុញ្ញាត</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">មិនបានអនុញ្ញាត</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">លុប %1$s ចេញ</string>
-  <string name="org_imagery_add">បន្ថែមប្រភពរូបភាព</string>
-  <string name="org_imagery_add_body">បន្ថែមសេវាក្រឡា raster ដែលអ្នកប្រមូលទិន្នន័យ និងអ្នករៀបចំអាចបើកនៅក្នុងប្រអប់ស្រទាប់ផែនទីមូលដ្ឋាន។</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">ការកំណត់ជាមុននៃកម្រិតកូតា</string>

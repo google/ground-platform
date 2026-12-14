@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -33,7 +32,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.withDefaultLanguage
-import org.openforis.collectone.app.domain.model.editor.withImagerySourceToggled
 import org.openforis.collectone.app.domain.model.editor.withOrganization
 import org.openforis.collectone.app.domain.model.editor.withProgramToggled
 import org.openforis.collectone.app.domain.model.editor.withPurposeToggled
@@ -104,18 +102,6 @@ data class SurveyDetailsUiState(
 
   val organization: Organization?
     get() = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
-
-  /** Platform-wide imagery sources configured on the synthetic `"All users"` organization. */
-  val allUsersImagerySources: List<ImagerySource>
-    get() =
-      (organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
-          ?: organizations.firstOrNull { it.isSynthetic })
-        ?.imagerySources
-        .orEmpty()
-
-  /** Imagery sources configured on the survey's own (non-synthetic) organization. */
-  val organizationImagerySources: List<ImagerySource>
-    get() = organization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
 
   val signedInUserOrganizations: List<Organization>
     get() = organizations.filter { it.isMember(signedInUserEmail) }
@@ -215,10 +201,6 @@ class SurveyDetailsViewModel(
   override fun setDefaultLanguage(code: String) = updateDetails { it.withDefaultLanguage(code) }
 
   override fun setSurveyArea(area: SurveyArea?) = updateDetails { it.copy(surveyArea = area) }
-
-  override fun toggleImagerySource(sourceId: String) = updateDetails {
-    it.withImagerySourceToggled(sourceId)
-  }
 
   override fun setOrganization(organizationId: String?) =
     draftEditing.editWith(defaultNames.value) {

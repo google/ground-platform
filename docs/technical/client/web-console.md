@@ -34,14 +34,14 @@ Forward buttons move between pages, and reloading keeps the page:
 | --- | --- |
 | `/surveys` (or `/`) | Web Surveys page |
 | `/surveys/<id>/dashboard` (or `/surveys/<id>`) | Web Dashboard of survey `<id>` |
-| `/surveys/<id>/editor[/purposes \| /imagery-sources \| /sharing \| /forms/<key> \| /datasets/<key>]` | Survey editor, on a section |
+| `/surveys/<id>/editor[/purposes \| /sharing \| /forms/<key> \| /datasets/<key>]` | Survey editor, on a section |
 | `/surveys/new[/<step>]`, `/organizations/<id>/surveys/new[/<step>]` | Survey Creation Wizard |
 | `/organizations` | Organizations directory |
 | `/organizations/<id>[/<tab>]` | Organization page, on a tab |
 | `/admin[/<tab>]` | Admin panel |
 
 Tabs, wizard steps, and editor sections are URL segments named after them
-(`/organizations/<id>/imagery-sources`, `/surveys/new/survey-area`); a page's
+(`/organizations/<id>/members`, `/surveys/new/survey-area`); a page's
 default part has none. Switching tabs, steps, or sections updates the URL in
 place; opening another page adds a browser history entry.
 
@@ -172,7 +172,7 @@ surveys in it and find them in their list.
 -   **Organization page**: Laid out like the survey editor, with a resizable
     left panel (`OrganizationNavigation.kt`) that switches between
     **Organization details**, **Surveys** (cards like the Surveys page; surveys
-    are created from the Surveys page), **Members**, **Imagery sources**,
+    are created from the Surveys page), **Members**,
     **Purposes**, **Templates**, **Dictionary**, and—for Managers, under
     *Governance*—**Cost controls**. Each pane opens with a heading that
     explains what it is for, and the header labels the page as an *Organization*.
@@ -192,9 +192,6 @@ surveys in it and find them in their list.
         link**), change roles, and remove people. Anyone can **Leave
         organization**. The last Manager can't be demoted, removed, or leave;
         the page says why.
-    -   **Imagery sources**: Configure organization-level XYZ imagery
-        overlays (`OrganizationImageryViewModel`,
-        `ManageImagerySourcesUseCase`).
     -   **Dictionary**: A search field (accent- and case-insensitive; labels,
         keywords, and list values in every language, with typo tolerance) over
         the organization's concepts, then the global concepts. Managers **Add
@@ -221,12 +218,11 @@ Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 the `directory` subpackage for the directory's cards and its create dialog, `details` for the
 Details tab, `library` for the library tabs, `cost` for the cost tabs,
 `MobileClientVersionPane.kt` for mobile version
-policy, `OrganizationImagerySourcesPane.kt` for the imagery tab,
+policy,
 `OrganizationProfileFields.kt` for the Type and Country pickers, and
 `OrganizationTab.kt` for the page's tabs). Both pages are stateless `(uiState, actions)` screens
 driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the
-organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations); the page's Imagery tab is driven by
-`OrganizationImageryViewModel` and its library tabs by
+organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations); its library tabs are driven by
 `OrganizationLibraryViewModel`, which follows the open organization through
 `OpenOrganizationRepository`. The directory, relation,
 and member-grouping rules live in `domain/model/OrganizationDirectory.kt`.
@@ -254,8 +250,6 @@ the directory, and invites are for platform administrators only).
 
 -   **Platform admins** (`MEMBERS`, default tab): Manage platform administrator
     memberships and invitations.
--   **Imagery sources**: Manage the global imagery catalog available to all
-    surveys.
 -   **Global library** (**Purposes**, **Templates**, **Dictionary**): Edit global
     Purpose Packs, Form templates (using the shared Form editor), and standard
     concepts.
@@ -293,8 +287,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     uncovered part of the map (points stop at about 16z); records
     without geometry don't move the map. Click empty map to clear the
     selection. A `BasemapPreviewCard` sits in the upper-left corner and opens
-    the `LayersControlDialog` modal (basemap type, organization/survey imagery
-    overlays, and map layer visibility); the scale bar stays in the lower-left.
+    the `LayersControlDialog` modal (basemap type and map layer visibility); the scale bar stays in the lower-left.
 -   **Details card**: The selected feature's details float in the upper-right
     corner (`WebEntityDetailsCard`) in two tabs. **Data** shows a compact
     status chip (`marker-symbol` and status text on the `marker-color`), the
@@ -424,7 +417,7 @@ the map and its floating cards, and the `datatable` subpackage holds the data ta
 
 Open the survey editor from **Manage survey** in the web dashboard header's
 **`⋮`** overflow menu, or deep-link directly to `/surveys/<id>/editor`
-(`/surveys/<id>/editor/purposes`, `/imagery-sources`, `/sharing`,
+(`/surveys/<id>/editor/purposes`, `/sharing`,
 `/forms/<key>`, or `/datasets/<key>`). `SurveyEditorTopBar` has no back arrow in
 the header's navigation icon slot; leave the editor via **Close**, **Discard**,
 **Save changes** / **Republish**, or the Collect One logo. Reopening a survey
@@ -445,8 +438,6 @@ lists:
     with the same cards and chips as the Survey Creation Wizard. Changing them
     doesn't add or remove Forms; their templates' standard fields rank first in
     the Form editor's label suggestions (`FormLibraryContext.purposeConceptIds`).
--   **Imagery sources** (`/imagery-sources`): Selects and manages the imagery
-    overlays available to collectors on this survey's map.
 -   **Sharing** (`/sharing`, `sharing/SurveySharingPane.kt`,
     `sharing/SurveyAccessPermissions.kt`, `sharing/SurveyShareLinkCard.kt`):
     -   **CARE conformity**: `CareConformityCard` (with a sticky

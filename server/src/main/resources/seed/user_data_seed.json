@@ -3,7 +3,7 @@
     {
       "organizationId": "00000000-0000-4000-8000-000000000001",
       "name": "All users",
-      "description": "Synthetic platform-wide organization providing shared imagery sources and the global library to every Collect One user across all surveys.",
+      "description": "Synthetic platform-wide organization providing the global library to every Collect One user across all surveys.",
       "createdAt": "2025-01-01T00:00:00Z",
       "version": "1",
       "commitTimestamp": "2026-02-02T02:40:01Z",
@@ -18,16 +18,6 @@
             "displayName": "Maya Lin",
             "avatarUrl": "avatar:2",
             "cachedOn": "2026-02-10T00:00:00Z"
-          }
-        }
-      ],
-      "imagerySources": [
-        {
-          "imagerySourceId": "imagery-all-users-opentopomap",
-          "name": "OpenTopoMap Contours",
-          "xyzTiles": {
-            "urlTemplate": "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-            "allowOfflineDownload": true
           }
         }
       ]
@@ -115,16 +105,6 @@
           "status": "INVITED",
           "inviteToken": "kfs-7f3a9c"
         }
-      ],
-      "imagerySources": [
-        {
-          "imagerySourceId": "imagery-kfs-hillshade",
-          "name": "Kenya Forest Hillshade",
-          "xyzTiles": {
-            "urlTemplate": "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-            "allowOfflineDownload": true
-          }
-        }
       ]
     },
     {
@@ -171,15 +151,6 @@
             "displayName": "Minh Nguyễn",
             "avatarUrl": "avatar:6",
             "cachedOn": "2025-12-15T00:00:00Z"
-          }
-        }
-      ],
-      "imagerySources": [
-        {
-          "imagerySourceId": "imagery-mma-osm",
-          "name": "Mekong Delta OpenStreetMap",
-          "xyzTiles": {
-            "urlTemplate": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           }
         }
       ]
@@ -12379,10 +12350,6 @@
               "pluralItemLabel": "land-use observations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -13477,9 +13444,6 @@
               "pluralItemLabel": "sample plots",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -15543,9 +15507,6 @@
               "pluralItemLabel": "commodity plots",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -17163,10 +17124,6 @@
               "pluralItemLabel": "past individuals",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -19311,10 +19268,6 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -23093,10 +23046,6 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -27772,10 +27721,7 @@
           "initialCenter": {
             "longitude": 6.147,
             "latitude": 46.226
-          },
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
-          ]
+          }
         },
         "defaultLanguage": "en",
         "commitTimestamp": "2026-02-02T02:40:57Z",
@@ -30571,9 +30517,6 @@
               "pluralItemLabel": "interpretation plots",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -32695,10 +32638,6 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-mma-osm"
           ]
         },
         "defaultLanguage": "en",
@@ -36019,10 +35958,6 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-mma-osm"
           ]
         },
         "defaultLanguage": "en",
@@ -40300,9 +40235,6 @@
               "entityDatasetId": "producer_farm_registration",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -41623,9 +41555,6 @@
               "entityDatasetId": "deforestation_compliance_plot_check",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -43222,9 +43151,6 @@
               "entityDatasetId": "uk_forest_risk_commodity_legality_check",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -44441,9 +44367,6 @@
               "entityDatasetId": "ecosystem_restoration_site_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -46180,9 +46103,6 @@
               "entityDatasetId": "protected_area_patrol_threat_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -48137,9 +48057,6 @@
               "entityDatasetId": "community_land_resource_mapping",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -49970,9 +49887,6 @@
               "entityDatasetId": "land_cover_crop_reference_observation",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -51861,9 +51775,6 @@
               "entityDatasetId": "forest_change_activity_data_plot",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -54394,9 +54305,6 @@
               "entityDatasetId": "forest_carbon_biomass_inventory_plot",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -56251,9 +56159,6 @@
               "entityDatasetId": "timber_harvest_chain_of_custody_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
-          ],
-          "imagerySourceIds": [
-            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",

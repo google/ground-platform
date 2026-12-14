@@ -278,11 +278,8 @@
   <!-- Section heading in the basemap selector: basemap type (Satellite / Map). -->
   <string name="app_basemap_type_heading">Aina</string>
   <!-- Section heading in the basemap selector listing custom imagery layers. -->
-  <string name="app_imagery_heading">Ramani za msingi za moja kwa moja (mtandaoni pekee)</string>
   <!-- Imagery layer subtitle. -->
-  <string name="app_offline_download_permitted">Upakuaji wa nje ya mtandao unaruhusiwa</string>
   <!-- Imagery layer subtitle. -->
-  <string name="app_online_only_offline_disabled">Mtandaoni pekee · upakuaji wa nje ya mtandao umezimwa</string>
   <!-- Section heading in the layers sheet: the map areas saved on the device for offline use. -->
   <string name="app_downloaded_imagery_heading">Ramani za msingi zilizopakuliwa</string>
   <!-- Switch in the layers sheet that shows the satellite imagery saved for offline use. -->
@@ -299,7 +296,6 @@
   <!-- Button that starts framing a map area to save for offline use. -->
   <string name="app_save_an_area">Hifadhi eneo</string>
   <!-- Imagery layer type: a web map tile URL template. -->
-  <string name="app_imagery_type_xyz_tiles">URL ya vigae vya XYZ</string>
   <!-- Basemap type option: standard map with roads and terrain. -->
   <string name="app_basemap_type_map">Ardhi</string>
   <!-- Basemap type option: satellite imagery. -->

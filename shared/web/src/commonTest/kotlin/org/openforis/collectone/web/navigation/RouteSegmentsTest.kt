@@ -33,10 +33,6 @@ class RouteSegmentsTest {
         assertEquals(tab, RouteSegments.organizationTab(checkNotNull(segment)))
       }
     }
-    assertEquals(
-      "imagery-sources",
-      RouteSegments.of(OrganizationTab.IMAGERY_SOURCES, OrganizationTab.DETAILS),
-    )
     assertEquals("details", RouteSegments.of(OrganizationTab.DETAILS, OrganizationTab.MEMBERS))
     assertNull(RouteSegments.organizationTab("history"))
   }
@@ -57,7 +53,6 @@ class RouteSegmentsTest {
     for (section in
       listOf(
         SurveyEditorSection.Purposes,
-        SurveyEditorSection.ImagerySources,
         SurveyEditorSection.Sharing,
         SurveyEditorSection.Form("q1"),
         SurveyEditorSection.Dataset("d1"),

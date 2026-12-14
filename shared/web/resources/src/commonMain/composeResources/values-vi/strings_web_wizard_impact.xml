@@ -127,18 +127,9 @@
   <!-- Wizard step 3: Survey area. -->
   <string name="wizard_survey_area_subtitle_field">Xác định ranh giới địa lý để định khung bản đồ khảo sát và chuẩn bị trước hình ảnh bản đồ nền ngoại tuyến cho người thu thập dữ liệu tại thực địa.</string>
   <string name="wizard_survey_area_subtitle_visual">Xác định khu vực quan tâm (AOI) nơi các lô mẫu sẽ được tạo và giải đoán, đồng thời kiểm tra hình ảnh bản đồ nền vệ tinh.</string>
-  <string name="wizard_imagery_title">Bản đồ nền &amp; hình ảnh tham chiếu</string>
-  <string name="wizard_imagery_supporting_field">Chọn các lớp hình ảnh vệ tinh và tham chiếu được bật cùng với bản đồ nền vệ tinh mặc định.</string>
-  <string name="wizard_imagery_supporting_visual">Chọn các lớp hình ảnh độ phân giải cao hoặc theo thời gian (như ảnh ghép NICFI Planet hoặc Sentinel-2) mà người giải đoán ảnh sẽ xem xét khi phân loại lô.</string>
-  <string name="wizard_imagery_default_only">Bản đồ nền Mapbox Satellite mặc định đã được bật. Chưa cấu hình lớp hình ảnh tùy chỉnh nào.</string>
   <!-- Badge of imagery available to everyone ("All users" is the name of the platform-wide organization). -->
-  <string name="wizard_imagery_source_all_users">Tất cả người dùng</string>
   <!-- Imagery layer that comes with the platform. -->
-  <string name="wizard_imagery_built_in">Hình ảnh tích hợp sẵn của nền tảng</string>
   <!-- %1$s: the organization that added the imagery layer. -->
-  <string name="wizard_imagery_added_by">Được thêm bởi %1$s</string>
-  <string name="wizard_imagery_offline_available">Có thể tải xuống ngoại tuyến tại thực địa và lập bản đồ trên web</string>
-  <string name="wizard_imagery_online_only">Lớp hình ảnh vệ tinh &amp; tham chiếu trực tuyến</string>
 
   <!-- Wizard step 4: Map features. -->
   <string name="wizard_map_features_subtitle">Cấu hình Lớp bản đồ chính nơi dữ liệu sẽ được ghi lại: thu thập tự do tại thực địa, lưới lô mẫu thống kê hoặc đối tượng GeoJSON / KML được nhập.</string>

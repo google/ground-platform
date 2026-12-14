@@ -24,7 +24,6 @@ import org.openforis.collectone.proto.library.LibraryMutation
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.library.PurposePackDef
-import org.openforis.collectone.proto.survey.ImagerySource
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
 import org.openforis.collectone.proto.survey.OrganizationMember
@@ -41,7 +40,7 @@ internal object OrganizationMutationDiffs {
     val requiresUpsert: Boolean,
   )
 
-  /** One mutation per changed profile field, imagery source, or member (keyed by email or ID). */
+  /** One mutation per changed profile field or member (keyed by email or ID). */
   fun organization(old: Organization, new: Organization): OrganizationDiff {
     val mutations = mutableListOf<OrganizationMutation>()
     fun emit(delete: Organization? = null, upsert: Organization? = null) {
@@ -80,12 +79,6 @@ internal object OrganizationMutationDiffs {
         emit(upsert = Organization(organization_creation_policy = new.organization_creation_policy))
       }
     }
-    MutationDiffs.keyed(old.imagery_sources, new.imagery_sources, { it.imagery_source_id }) { id, v
-      ->
-      if (v != null) emit(upsert = Organization(imagery_sources = listOf(v)))
-      else
-        emit(delete = Organization(imagery_sources = listOf(ImagerySource(imagery_source_id = id))))
-    }
     MutationDiffs.keyed(old.members, new.members, { MutationKeys.memberKey(it) }) { email, v ->
       if (v != null) emit(upsert = Organization(members = listOf(v)))
       else emit(delete = Organization(members = listOf(OrganizationMember(email = email))))
@@ -101,7 +94,6 @@ internal object OrganizationMutationDiffs {
         listed = false,
         organization_type = Organization().organization_type,
         organization_creation_policy = Organization().organization_creation_policy,
-        imagery_sources = emptyList(),
         members = emptyList(),
         quota_limits = null,
         version = 0L,

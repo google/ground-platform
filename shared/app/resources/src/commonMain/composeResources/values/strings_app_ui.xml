@@ -306,11 +306,8 @@
   <!-- Section heading in the basemap selector: basemap type (Satellite / Map). -->
   <string name="app_basemap_type_heading">Type</string>
   <!-- Section heading in the basemap selector listing custom imagery layers. -->
-  <string name="app_imagery_heading">Live basemaps (online only)</string>
   <!-- Imagery layer subtitle. -->
-  <string name="app_offline_download_permitted">Offline download permitted</string>
   <!-- Imagery layer subtitle. -->
-  <string name="app_online_only_offline_disabled">Online only · offline download disabled</string>
   <!-- Section heading in the layers sheet: the map areas saved on the device for offline use. -->
   <string name="app_downloaded_imagery_heading">Downloaded basemaps</string>
   <!-- Switch in the layers sheet that shows the satellite imagery saved for offline use. -->
@@ -327,7 +324,6 @@
   <!-- Button that starts framing a map area to save for offline use. -->
   <string name="app_save_an_area">Save an area</string>
   <!-- Imagery layer type: a web map tile URL template. -->
-  <string name="app_imagery_type_xyz_tiles">XYZ tile URL</string>
   <!-- Basemap type option: standard map with roads and terrain. -->
   <string name="app_basemap_type_map">Terrain</string>
   <!-- Basemap type option: satellite imagery. -->

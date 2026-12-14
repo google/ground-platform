@@ -24,8 +24,6 @@ import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
-import org.openforis.collectone.web.resources.org_error_imagery_name_required
 import org.openforis.collectone.web.resources.org_error_library_managers_only
 import org.openforis.collectone.web.resources.org_error_not_found
 import org.openforis.collectone.web.resources.org_notice_create_failed
@@ -90,38 +88,6 @@ class OrganizationViewModelRefusalsTest {
 
     assertNull(f.uiState.openOrganizationId)
     assertEquals(organizationMessage(Res.string.org_notice_left, name), f.uiState.notice)
-  }
-
-  @Test
-  fun updateImagerySource_validatesTheNameAndUrl_andIgnoresSourcesThatAreNotThere() {
-    val f = OrganizationTestFixture()
-    val orgId = f.kfs.id
-    assertEquals(
-      organizationMessage(Res.string.org_error_imagery_name_required),
-      f.imageryViewModel.updateImagerySource(orgId, "missing", " ", "", true),
-    )
-
-    // A source or organization that isn't there is validated too.
-    val xyzError = organizationMessage(Res.string.org_error_imagery_invalid_xyz_url)
-    assertEquals(
-      xyzError,
-      f.imageryViewModel.updateImagerySource(orgId, "missing", "Canopy", "", true),
-    )
-    assertEquals(
-      xyzError,
-      f.imageryViewModel.updateImagerySource("org-missing", "missing", "Canopy", "", true),
-    )
-    val sources = f.kfs.imagerySources
-    assertNull(
-      f.imageryViewModel.updateImagerySource(
-        orgId,
-        "missing",
-        "Canopy",
-        "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-        true,
-      )
-    )
-    assertEquals(sources, f.kfs.imagerySources)
   }
 
   @Test

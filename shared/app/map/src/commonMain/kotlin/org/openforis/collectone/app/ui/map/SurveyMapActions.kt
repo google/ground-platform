@@ -117,8 +117,6 @@ interface SurveyMapImageryActions {
 
   fun toggleBasemapType()
 
-  fun toggleImagerySource(sourceId: String)
-
   /** Shows or hides the saved layers of imagery [type] (mobile layers sheet). */
   fun toggleDownloadedImagery(type: OfflineImageryType)
 }

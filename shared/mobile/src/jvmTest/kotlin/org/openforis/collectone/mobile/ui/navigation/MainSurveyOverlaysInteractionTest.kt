@@ -213,30 +213,23 @@ class MainSurveyOverlaysInteractionTest {
   }
 
   @Test
-  fun layersSheet_capsHeightAtReducedMaxHeight_andScrollsToAllImageryLayers() =
-    runMobileNavigationTest { test ->
-      val state = show()
-      test.runOnIdle { state.viewModels.surveyMap.updateLayersSheetOpen(true) }
-      test.waitForIdle()
+  fun layersSheet_capsHeightAtReducedMaxHeight() = runMobileNavigationTest { test ->
+    val state = show()
+    test.runOnIdle { state.viewModels.surveyMap.updateLayersSheetOpen(true) }
+    test.waitForIdle()
 
-      val screenBounds = test.onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
-      val sheetBounds = test.onNodeWithTag(LAYERS_CONTROL_SHEET_TAG).getUnclippedBoundsInRoot()
-      val sheetHeight = sheetBounds.bottom - sheetBounds.top
-      assertTrue(
-        sheetHeight <= LayersControlSheetMaxHeight + 1.dp,
-        "layers sheet height ($sheetHeight) should not exceed $LayersControlSheetMaxHeight",
-      )
-      assertTrue(
-        sheetBounds.bottom >= screenBounds.bottom - 1.dp,
-        "layers sheet ($sheetBounds) should be docked to the bottom of the screen ($screenBounds)",
-      )
-
-      val lastImagery =
-        state.viewModels.surveyMapImagery.uiState.value.availableImagerySources.lastOrNull()
-      if (lastImagery != null) {
-        test.onNodeWithText(lastImagery.name).performScrollTo().assertExists()
-      }
-    }
+    val screenBounds = test.onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
+    val sheetBounds = test.onNodeWithTag(LAYERS_CONTROL_SHEET_TAG).getUnclippedBoundsInRoot()
+    val sheetHeight = sheetBounds.bottom - sheetBounds.top
+    assertTrue(
+      sheetHeight <= LayersControlSheetMaxHeight + 1.dp,
+      "layers sheet height ($sheetHeight) should not exceed $LayersControlSheetMaxHeight",
+    )
+    assertTrue(
+      sheetBounds.bottom >= screenBounds.bottom - 1.dp,
+      "layers sheet ($sheetBounds) should be docked to the bottom of the screen ($screenBounds)",
+    )
+  }
 
   @Test
   fun simulatedLocationSource_movesTheUsersLocationOnTheMap() = runMobileNavigationTest { test ->

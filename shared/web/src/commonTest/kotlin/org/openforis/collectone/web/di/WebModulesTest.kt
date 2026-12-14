@@ -21,7 +21,6 @@ import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalSto
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.di.AppConfig
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.testing.assertEveryDefinitionResolves
 
 /** The web console's Koin graph ([webModules]) can create every definition. */
@@ -31,10 +30,8 @@ class WebModulesTest {
   fun everyDefinitionResolves() {
     val client = SeedUserDataService().client()
     val config = AppConfig(userDataClient = { client })
-    // The parameter the web session passes: its survey map's scene callback.
-    val showSceneOnMap: (ImagerySource?) -> Unit = {}
 
-    assertEveryDefinitionResolves(webModules(config), showSceneOnMap)
+    assertEveryDefinitionResolves(webModules(config))
   }
 
   @Test

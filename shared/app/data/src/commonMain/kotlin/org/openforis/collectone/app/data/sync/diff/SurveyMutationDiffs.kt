@@ -165,7 +165,6 @@ internal object SurveyMutationDiffs {
         layers = emptyList(),
         survey_area = null,
         offline_tile_packages = emptyList(),
-        imagery_source_ids = emptyList(),
       )
     }
     if (withoutSparseFields(oldMap) != withoutSparseFields(newMap)) {
@@ -177,17 +176,6 @@ internal object SurveyMutationDiffs {
         emit(SurveyDef(map_config = MapConfig(survey_area = SurveyArea())), null)
       } else {
         emit(null, SurveyDef(map_config = MapConfig(survey_area = newMap.survey_area)))
-      }
-    }
-    val oldImagery = oldMap?.imagery_source_ids.orEmpty()
-    if (oldImagery != newMap.imagery_source_ids) {
-      if (newMap.imagery_source_ids.isEmpty()) {
-        emit(SurveyDef(map_config = MapConfig(imagery_source_ids = oldImagery)), null)
-      } else {
-        emit(
-          null,
-          SurveyDef(map_config = MapConfig(imagery_source_ids = newMap.imagery_source_ids)),
-        )
       }
     }
     MutationDiffs.keyed(oldMap?.layers.orEmpty(), newMap.layers, { it.id }) { id, v ->

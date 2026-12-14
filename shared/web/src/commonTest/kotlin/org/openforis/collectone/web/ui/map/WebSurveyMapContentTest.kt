@@ -16,16 +16,13 @@ package org.openforis.collectone.web.ui.map
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.mainSurveyMap
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.organizationImagery
 import org.openforis.collectone.web.ui.surveyeditor.surveyEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 
@@ -70,89 +67,5 @@ class WebSurveyMapContentTest {
           it.properties[SurveyMapContent.PROP_KIND] != SurveyMapContent.KIND_VERTEX
       }
       .forEach { assertEquals("#AD1457", it.properties["stroke"]) }
-  }
-
-  @Test
-  fun imagerySources_fromAllUsersAndSurveyOrgCanBeToggledAndRenderedOnBasemap() {
-    val allUsersSource =
-      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.single()
-    val surveyOrgSource =
-      state.viewModels.surveyMapImagery.uiState.value.activeSurveyOrganizationImagerySources
-        .single()
-    assertTrue(allUsersSource.isValidXyzUrl)
-    assertTrue(surveyOrgSource.isValidXyzUrl)
-
-    val beforeBasemap =
-      state.viewModels.mainSurveyMap().content.basemap
-        as org.openforis.collectone.map.Basemap.MapboxStyle
-    val baseLayerCount = beforeBasemap.overlays.size
-
-    // Toggle both "All users" and survey-specific Organization imagery layers on.
-    state.viewModels.surveyMapImagery.toggleImagerySource(allUsersSource.id)
-    state.viewModels.surveyMapImagery.toggleImagerySource(surveyOrgSource.id)
-    assertTrue(
-      state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(allUsersSource.id)
-    )
-    assertTrue(
-      state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(surveyOrgSource.id)
-    )
-
-    val afterBasemap =
-      state.viewModels.mainSurveyMap().content.basemap
-        as org.openforis.collectone.map.Basemap.MapboxStyle
-    assertEquals(baseLayerCount + 2, afterBasemap.overlays.size)
-    assertEquals(
-      listOf(allUsersSource.urlTemplate, surveyOrgSource.urlTemplate),
-      afterBasemap.overlays.takeLast(2).map {
-        (it as org.openforis.collectone.map.RasterTileLayer).urlTemplate
-      },
-    )
-
-    // Add a new XYZ tile source to "All users" with offline download permitted toggled off.
-    val err =
-      state.organizationImagery.addImagerySource(
-        organizationId = Organization.ALL_USERS_ID,
-        name = "USGS Topo",
-        urlTemplate =
-          "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",
-        allowOfflineDownload = false,
-      )
-    assertEquals(null, err)
-    val added =
-      state.dataHolder.appData.value.organizations
-        .first { it.id == Organization.ALL_USERS_ID }
-        .imagerySources
-        .first { it.name == "USGS Topo" }
-    // A newly added organization source does not appear on a survey's map until enabled for it.
-    assertTrue(
-      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.none {
-        it.id == added.id
-      }
-    )
-
-    val editor = surveyEditorViewModel(state.dataHolder.appData.value.editorDraft)
-    editor.toggleImagerySource(added.id)
-    state.dataHolder.launch {
-      state.dataHolder.surveyEditorRepository.saveDraft(
-        state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-        editor.ui.survey.draft,
-      )
-    }
-
-    val enabledOnSurvey =
-      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.first {
-        it.id == added.id
-      }
-    assertFalse(enabledOnSurvey.allowOfflineDownload)
-    state.organizationImagery.setImagerySourceOfflineAllowed(
-      organizationId = Organization.ALL_USERS_ID,
-      sourceId = added.id,
-      allowOfflineDownload = true,
-    )
-    assertTrue(
-      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources
-        .first { it.id == added.id }
-        .allowOfflineDownload
-    )
   }
 }

@@ -15,7 +15,6 @@
  */
 package org.openforis.collectone.core.mutation
 
-import org.openforis.collectone.proto.survey.ImagerySource
 import org.openforis.collectone.proto.survey.MembershipStatus
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy
@@ -47,23 +46,6 @@ public object OrganizationMutations {
           o.copy(
             quota_limits = o.quota_limits?.let { QuotaLimitsMutations.applyQuotaDelete(it, q) }
           )
-    }
-    if (delete.imagery_sources.isNotEmpty()) {
-      o =
-        o.copy(
-          imagery_sources =
-            o.imagery_sources.applyKeyedDelete(
-              deleteItems = delete.imagery_sources,
-              keyOf = { it.imagery_source_id },
-              isLeaf = { it == ImagerySource(imagery_source_id = it.imagery_source_id) },
-              applyBranchDelete = { b, d ->
-                var s = b
-                if (d.name.isNotEmpty()) s = s.copy(name = "")
-                if (d.xyz_tiles != null) s = s.copy(xyz_tiles = null)
-                s
-              },
-            )
-        )
     }
     if (delete.members.isNotEmpty()) {
       o =
@@ -152,18 +134,6 @@ public object OrganizationMutations {
           quota_limits =
             o.quota_limits?.let { QuotaLimitsMutations.mergeQuotaLimits(it, upsert.quota_limits) }
               ?: upsert.quota_limits
-        )
-    }
-    if (upsert.imagery_sources.isNotEmpty()) {
-      o =
-        o.copy(
-          imagery_sources =
-            o.imagery_sources.mergeKeyedUpsert(
-              upsertItems = upsert.imagery_sources,
-              keyOf = { it.imagery_source_id },
-              mergeItem = { _, u -> u },
-              orderOf = { it.sort_order },
-            )
         )
     }
     if (upsert.members.isNotEmpty()) {

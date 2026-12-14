@@ -34,20 +34,15 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.wizard_imagery_supporting_field
-import org.openforis.collectone.web.resources.wizard_imagery_supporting_visual
-import org.openforis.collectone.web.resources.wizard_imagery_title
 import org.openforis.collectone.web.resources.wizard_step_survey_area
 import org.openforis.collectone.web.resources.wizard_survey_area_subtitle_field
 import org.openforis.collectone.web.resources.wizard_survey_area_subtitle_visual
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.area.SurveyAreaSection
-import org.openforis.collectone.web.ui.surveyeditor.details.SurveyImageryOptionList
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 
 // ---------------------------------------------------------------------------------------------
@@ -114,58 +109,6 @@ internal fun SurveyAreaStepContent(
         uiState = editorUiState,
         actions = editorActions,
         isError = uiState.area.isSurveyAreaInvalid,
-      )
-    }
-  }
-
-  SurveyImagerySourcesCard(
-    uiState = uiState,
-    editorUiState = editorUiState,
-    editorActions = editorActions,
-  )
-}
-
-@Composable
-private fun SurveyImagerySourcesCard(
-  uiState: CreateSurveyWizardUiState,
-  editorUiState: SurveyEditorUiState,
-  editorActions: SurveyEditorActions,
-) {
-  val orgImagery =
-    uiState.overview.selectedOrganization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
-  val globalImagery =
-    (editorUiState.context.organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
-        ?: editorUiState.context.organizations.firstOrNull { it.isSynthetic })
-      ?.imagerySources
-      .orEmpty()
-
-  ElevatedCard(
-    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      WizardSectionTitle(stringResource(Res.string.wizard_imagery_title))
-      Text(
-        text =
-          stringResource(
-            if (uiState.purpose.collectionMode == SurveyCollectionMode.FIELD_SURVEY) {
-              Res.string.wizard_imagery_supporting_field
-            } else {
-              Res.string.wizard_imagery_supporting_visual
-            }
-          ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      SurveyImageryOptionList(
-        allUsersImagerySources = globalImagery,
-        organizationImagerySources = orgImagery,
-        organizationName = uiState.overview.selectedOrganization?.name,
-        selectedSourceIds = editorUiState.details.imagerySourceIds,
-        onToggle = editorActions::toggleImagerySource,
-        enabled = !editorUiState.isReadOnly,
       )
     }
   }

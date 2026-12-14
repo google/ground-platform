@@ -16,7 +16,6 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.model.CachedProfile
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
@@ -65,7 +64,7 @@ class ProtoOrganizationMapperRoundTripTest {
   }
 
   @Test
-  fun organization_roundTripsWithMembersImageryAndQuotas() {
+  fun organization_roundTripsWithMembersAndQuotas() {
     val organization =
       Organization(
         id = "org-1",
@@ -90,15 +89,6 @@ class ProtoOrganizationMapperRoundTripTest {
             ),
           ),
         createdOn = "2026-03-01",
-        imagerySources =
-          listOf(
-            ImagerySource(
-              id = "imagery-osm",
-              name = "OpenStreetMap",
-              urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              allowOfflineDownload = true,
-            )
-          ),
         organizationType = OrganizationType.COOPERATIVE,
         countryCode = "KE",
         quotaLimits = quotaLimits,

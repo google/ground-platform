@@ -90,7 +90,6 @@ class OrganizationLogoUploadTest {
         library = OrganizationLibraryUiState(),
         actions = actions,
         membershipActions = NoMembershipActions,
-        imageryActions = NoImageryActions,
         libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
@@ -150,7 +149,6 @@ class OrganizationLogoUploadTest {
         library = OrganizationLibraryUiState(),
         actions = RecordingOrganizationActions(),
         membershipActions = NoMembershipActions,
-        imageryActions = NoImageryActions,
         libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
@@ -234,31 +232,6 @@ class OrganizationLogoUploadTest {
     ) = Unit
 
     override fun removeMember(organizationId: String, email: String) = Unit
-  }
-
-  private object NoImageryActions : OrganizationImageryActions {
-    override fun addImagerySource(
-      organizationId: String,
-      name: String,
-      urlTemplate: String,
-      allowOfflineDownload: Boolean,
-    ) = null
-
-    override fun updateImagerySource(
-      organizationId: String,
-      sourceId: String,
-      name: String,
-      urlTemplate: String,
-      allowOfflineDownload: Boolean,
-    ) = null
-
-    override fun setImagerySourceOfflineAllowed(
-      organizationId: String,
-      sourceId: String,
-      allowOfflineDownload: Boolean,
-    ) = Unit
-
-    override fun removeImagerySource(organizationId: String, sourceId: String) = Unit
   }
 
   /** Library intents of a page whose library tabs the test doesn't use. */

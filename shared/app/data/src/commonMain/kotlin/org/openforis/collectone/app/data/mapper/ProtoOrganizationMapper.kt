@@ -17,7 +17,6 @@ import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.app.data.datasource.local.LibraryProtoMapper
 import org.openforis.collectone.app.domain.model.CachedProfile
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
@@ -30,7 +29,6 @@ import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.CachedProfile as CachedProfileProto
-import org.openforis.collectone.proto.survey.ImagerySource as ImagerySourceProto
 import org.openforis.collectone.proto.survey.MembershipStatus as MembershipStatusProto
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
 import org.openforis.collectone.proto.survey.OrganizationCreationPolicy as OrganizationCreationPolicyProto
@@ -39,7 +37,6 @@ import org.openforis.collectone.proto.survey.OrganizationRole as OrganizationRol
 import org.openforis.collectone.proto.survey.OrganizationType as OrganizationTypeProto
 import org.openforis.collectone.proto.survey.QuotaLimits as QuotaLimitsProto
 import org.openforis.collectone.proto.survey.QuotaTier as QuotaTierProto
-import org.openforis.collectone.proto.survey.XyzTileSource
 
 /**
  * Bidirectional mapper between Wire-generated organization and library Protocol Buffer messages
@@ -66,7 +63,6 @@ object ProtoOrganizationMapper {
       listed = org.isListed,
       members = org.members.map(::memberToProto),
       created_at = parseIsoToInstant(org.createdOn),
-      imagery_sources = org.imagerySources.map(::imagerySourceToProto),
       organization_type =
         when (org.organizationType) {
           OrganizationType.GOVERNMENT_AGENCY -> OrganizationTypeProto.GOVERNMENT_AGENCY
@@ -99,7 +95,6 @@ object ProtoOrganizationMapper {
       isListed = proto.listed,
       members = proto.members.map(::memberFromProto),
       createdOn = formatInstantDateOrIso(proto.created_at),
-      imagerySources = proto.imagery_sources.map(::imagerySourceFromProto),
       organizationType =
         when (proto.organization_type) {
           OrganizationTypeProto.GOVERNMENT_AGENCY -> OrganizationType.GOVERNMENT_AGENCY
@@ -155,25 +150,6 @@ object ProtoOrganizationMapper {
       inviteToken = proto.invite_token.takeIf { it.isNotBlank() },
       userId = proto.user_id.takeIf { it.isNotBlank() },
       profile = proto.profile?.let(::cachedProfileFromProto),
-    )
-
-  fun imagerySourceToProto(source: ImagerySource): ImagerySourceProto =
-    ImagerySourceProto(
-      imagery_source_id = source.id,
-      name = source.name,
-      xyz_tiles =
-        XyzTileSource(
-          url_template = source.urlTemplate,
-          allow_offline_download = source.allowOfflineDownload,
-        ),
-    )
-
-  fun imagerySourceFromProto(proto: ImagerySourceProto): ImagerySource =
-    ImagerySource(
-      id = proto.imagery_source_id,
-      name = proto.name,
-      urlTemplate = proto.xyz_tiles?.url_template.orEmpty(),
-      allowOfflineDownload = proto.xyz_tiles?.allow_offline_download ?: false,
     )
 
   fun cachedProfileToProto(profile: CachedProfile): CachedProfileProto =

@@ -29,8 +29,6 @@ import org.openforis.collectone.web.domain.model.membersViewFor
 import org.openforis.collectone.web.domain.model.organizationsOf
 import org.openforis.collectone.web.domain.model.relationTo
 import org.openforis.collectone.web.domain.model.searchOrganizations
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_tab_imagery
 
 /** The directory and member-grouping rules live in `domain/model/OrganizationDirectory.kt`. */
 class OrganizationPagesTest {
@@ -118,14 +116,11 @@ class OrganizationPagesTest {
   }
 
   @Test
-  fun tabs_detailsComesFirstAndIncludesImagerySources() {
+  fun tabs_detailsComesFirstAndIncludesLibraryAndCostTabs() {
     assertEquals(OrganizationTab.DETAILS, OrganizationTab.entries.first())
-    assertTrue(OrganizationTab.IMAGERY_SOURCES in OrganizationTab.entries)
-    assertEquals(Res.string.org_tab_imagery, OrganizationTab.IMAGERY_SOURCES.label)
-    // The library tabs follow Imagery.
     assertEquals(
       listOf(OrganizationTab.PURPOSES, OrganizationTab.DICTIONARY, OrganizationTab.TEMPLATES),
-      OrganizationTab.entries.dropWhile { it != OrganizationTab.IMAGERY_SOURCES }.drop(1).take(3),
+      OrganizationTab.entries.dropWhile { it != OrganizationTab.MEMBERS }.drop(1).take(3),
     )
     assertTrue(OrganizationTab.COST_CONTROLS in OrganizationTab.entries)
     assertTrue(OrganizationTab.COST_TRACKING in OrganizationTab.entries)

@@ -24,7 +24,6 @@ import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.web.domain.usecase.ListOrganizationLibraryUseCase
-import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.web.domain.usecase.SearchConceptsUseCase
@@ -41,7 +40,6 @@ val webDomainModule: Module = module {
   factory { UpdateOrganizationUseCase(get()) }
   factory { ManageOrganizationMembersUseCase(get()) }
   factory { InviteOrganizationMemberUseCase(get()) }
-  factory { ManageImagerySourcesUseCase(get()) }
   factory { ManageLibraryUseCase(get()) }
   factory { SearchConceptsUseCase() }
   factory {

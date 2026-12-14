@@ -29,9 +29,6 @@ import org.openforis.collectone.web.resources.org_details_subtitle_manager
 import org.openforis.collectone.web.resources.org_details_subtitle_member
 import org.openforis.collectone.web.resources.org_dictionary_subtitle
 import org.openforis.collectone.web.resources.org_dictionary_subtitle_admins
-import org.openforis.collectone.web.resources.org_imagery_subtitle_admins
-import org.openforis.collectone.web.resources.org_imagery_subtitle_manager
-import org.openforis.collectone.web.resources.org_imagery_subtitle_member
 import org.openforis.collectone.web.resources.org_members_subtitle
 import org.openforis.collectone.web.resources.org_members_subtitle_admins
 import org.openforis.collectone.web.resources.org_mobile_version_subtitle
@@ -44,7 +41,6 @@ import org.openforis.collectone.web.resources.org_surveys_subtitle_member
 import org.openforis.collectone.web.resources.org_tab_cost_controls
 import org.openforis.collectone.web.resources.org_tab_details
 import org.openforis.collectone.web.resources.org_tab_dictionary
-import org.openforis.collectone.web.resources.org_tab_imagery
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.resources.org_tab_purposes
 import org.openforis.collectone.web.resources.org_tab_surveys
@@ -72,7 +68,6 @@ internal fun organizationTabTitle(tab: OrganizationTab, organization: Organizati
     OrganizationTab.MEMBERS ->
       if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
       else stringResource(Res.string.org_tab_members)
-    OrganizationTab.IMAGERY_SOURCES -> stringResource(Res.string.org_tab_imagery)
     OrganizationTab.PURPOSES -> stringResource(Res.string.org_tab_purposes)
     OrganizationTab.DICTIONARY -> stringResource(Res.string.org_tab_dictionary)
     OrganizationTab.TEMPLATES -> stringResource(Res.string.org_tab_templates)
@@ -99,7 +94,6 @@ internal fun organizationTabSubtitle(
 private fun syntheticOrganizationTabSubtitle(tab: OrganizationTab): String =
   when (tab) {
     OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle_admins)
-    OrganizationTab.IMAGERY_SOURCES -> stringResource(Res.string.org_imagery_subtitle_admins)
     OrganizationTab.PURPOSES -> stringResource(Res.string.org_purposes_subtitle_admins)
     OrganizationTab.DICTIONARY -> stringResource(Res.string.org_dictionary_subtitle_admins)
     OrganizationTab.TEMPLATES -> stringResource(Res.string.org_templates_subtitle_admins)
@@ -130,12 +124,6 @@ private fun regularOrganizationTabSubtitle(
         organizationName,
       )
     OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle, organizationName)
-    OrganizationTab.IMAGERY_SOURCES ->
-      stringResource(
-        if (isManager) Res.string.org_imagery_subtitle_manager
-        else Res.string.org_imagery_subtitle_member,
-        organizationName,
-      )
     OrganizationTab.PURPOSES -> stringResource(Res.string.org_purposes_subtitle, organizationName)
     OrganizationTab.DICTIONARY ->
       stringResource(Res.string.org_dictionary_subtitle, organizationName)

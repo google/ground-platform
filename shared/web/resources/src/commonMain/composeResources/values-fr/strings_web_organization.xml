@@ -52,7 +52,6 @@
     <item quantity="other">%1$d enquêtes</item>
   </plurals>
   <!-- %1$d: number of imagery sources. -->
-  <string name="org_count_imagery">Imagerie : %1$d</string>
   <!-- Pending requests to join the organization. -->
   <plurals name="org_count_requests">
     <item quantity="one">%1$d demande</item>
@@ -77,10 +76,7 @@
   <string name="org_section_others_no_matches">Aucune autre organisation ne correspond à votre recherche.</string>
   <string name="org_no_description">Pas encore de description.</string>
   <!-- Card summary of the platform-wide "All users" organization. %1$d: number of imagery sources. -->
-  <plurals name="org_card_all_users_summary">
-    <item quantity="one">Tous les utilisateurs · %1$d source d’imagerie</item>
-    <item quantity="other">Tous les utilisateurs · %1$d sources d’imagerie</item>
-  </plurals>
+  <string name="org_card_all_users_summary">Tous les utilisateurs</string>
   <string name="org_request_to_join">Demander à rejoindre</string>
 
   <!-- Create organization dialog -->
@@ -129,9 +125,6 @@
   <string name="org_surveys_subtitle_member">Enquêtes menées pour le compte de %1$s. Ouvrez-en une pour voir ce que vous pouvez y faire.</string>
   <string name="org_members_subtitle_admins">Administrateurs de la plateforme qui gèrent l’imagerie, les finalités, les modèles et les concepts du dictionnaire globaux.</string>
   <string name="org_members_subtitle">Personnes affiliées à %1$s. Les gestionnaires dirigent l’organisation et toutes ses enquêtes ; les membres peuvent y créer des enquêtes.</string>
-  <string name="org_imagery_subtitle_admins">Couches d’imagerie personnalisées pour la carte de base, disponibles pour tous les utilisateurs de Collect One dans toutes les enquêtes, depuis la boîte de dialogue des couches de la carte de base sur mobile et sur le web.</string>
-  <string name="org_imagery_subtitle_manager">Couches d’imagerie personnalisées pour la carte de base, disponibles dans la boîte de dialogue des couches de la carte de base sur mobile et sur le web pour les enquêtes de %1$s.</string>
-  <string name="org_imagery_subtitle_member">Couches d’imagerie personnalisées pour la carte de base, configurées pour les enquêtes de %1$s. Demandez à un gestionnaire d’ajouter ou de modifier des sources d’imagerie.</string>
   <string name="org_purposes_subtitle_admins">Choix proposés à toutes les organisations pour « À quoi serviront ces données ? » lors de la création d’une enquête. Chaque finalité ajoute ses modèles à la nouvelle enquête.</string>
   <string name="org_purposes_subtitle">Choix proposés pour « À quoi serviront ces données ? » lors de la création d’une enquête dans %1$s : d’abord ses propres finalités, puis les finalités globales.</string>
   <string name="org_dictionary_subtitle_admins">Concepts globaux : des champs standard qui relient les questions des formulaires à une signification commune, afin de pouvoir comparer et additionner les réponses entre enquêtes et entre langues.</string>
@@ -213,31 +206,13 @@
   <string name="org_danger_zone_body">La suppression de l’organisation retire l’affiliation de tous ses membres. Ses enquêtes deviennent des enquêtes personnelles de leurs propriétaires et conservent toutes leurs données.</string>
 
   <!-- Imagery section -->
-  <string name="org_imagery_configured_title">Sources d’imagerie configurées</string>
-  <string name="org_imagery_empty_manager">Aucune source d’imagerie configurée pour le moment. Ajoutez une URL de tuiles XYZ ci-dessous pour pouvoir l’activer dans la boîte de dialogue des couches de la carte de base.</string>
   <!-- %1$s: organization name. -->
-  <string name="org_imagery_empty_member">Aucune source d’imagerie configurée pour %1$s.</string>
-  <string name="org_imagery_source_name">Nom de la source</string>
   <!-- Example imagery source name. -->
-  <string name="org_imagery_source_name_placeholder">ex. Courbes de niveau OpenTopoMap</string>
-  <string name="org_imagery_url">URL de tuiles XYZ</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_edit">Doit inclure les espaces réservés de tuiles {z}, {x} et {y}.</string>
   <!-- {z}, {x}, and {y} are literal URL placeholders; don't translate them. -->
-  <string name="org_imagery_url_help_add">Modèle d’URL de tuiles raster Web Mercator contenant les espaces réservés {z}, {x} et {y}.</string>
-  <string name="org_imagery_offline_title">Autoriser le téléchargement hors ligne sur mobile</string>
-  <string name="org_imagery_offline_help_edit">Permettre aux collecteurs de télécharger les tuiles de cette source pour une utilisation hors ligne sur le terrain.</string>
-  <string name="org_imagery_offline_help_add">Permettre aux collecteurs sur appareils mobiles de télécharger les tuiles de cette source XYZ pour une utilisation hors ligne sur le terrain.</string>
-  <string name="org_imagery_offline_allowed">Les collecteurs peuvent télécharger les tuiles de cette source sur leur appareil mobile.</string>
-  <string name="org_imagery_offline_disabled">Diffusion en ligne uniquement ; le téléchargement hors ligne des tuiles est désactivé sur mobile.</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_permitted">Autorisé</string>
   <!-- Offline download status. -->
-  <string name="org_imagery_not_permitted">Non autorisé</string>
   <!-- Screen reader label. %1$s: name of the imagery source to remove. -->
-  <string name="org_remove_imagery_source">Retirer %1$s</string>
-  <string name="org_imagery_add">Ajouter une source d’imagerie</string>
-  <string name="org_imagery_add_body">Ajoutez un service de tuiles raster que les collecteurs et les organisateurs peuvent activer dans la boîte de dialogue des couches de la carte de base.</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Préréglage de niveau de quota</string>

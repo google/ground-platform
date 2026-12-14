@@ -49,7 +49,6 @@ import org.openforis.collectone.web.domain.model.relationTo
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_badge_synthetic
 import org.openforis.collectone.web.resources.org_card_all_users_summary
-import org.openforis.collectone.web.resources.org_count_imagery
 import org.openforis.collectone.web.resources.org_count_members
 import org.openforis.collectone.web.resources.org_count_requests
 import org.openforis.collectone.web.resources.org_count_surveys
@@ -66,22 +65,19 @@ internal val OrganizationCardWidth = 320.dp
 internal val OrganizationCardHeight = 172.dp
 
 /**
- * The summary of an organization's counts, such as `3 members · 2 surveys · 1 imagery`: its
- * members, its surveys, and, when given, its imagery sources, pending requests, and unlisted
- * status.
+ * The summary of an organization's counts, such as `3 members · 2 surveys`: its members, its
+ * surveys, and, when given, its pending requests and unlisted status.
  */
 @Composable
 internal fun organizationCountsText(
   memberCount: Int,
   surveyCount: Int,
-  imageryCount: Int? = null,
   requestCount: Int? = null,
   isUnlisted: Boolean = false,
 ): String =
   listOfNotNull(
       pluralStringResource(Res.plurals.org_count_members, memberCount, memberCount),
       pluralStringResource(Res.plurals.org_count_surveys, surveyCount, surveyCount),
-      imageryCount?.let { stringResource(Res.string.org_count_imagery, it) },
       requestCount?.let { pluralStringResource(Res.plurals.org_count_requests, it, it) },
       if (isUnlisted) stringResource(Res.string.org_unlisted) else null,
     )
@@ -203,13 +199,11 @@ private fun OrganizationCardFooter(
   ) {
     val summaryText =
       if (organization.isSynthetic) {
-        val count = organization.imagerySources.size
-        pluralStringResource(Res.plurals.org_card_all_users_summary, count, count)
+        stringResource(Res.string.org_card_all_users_summary)
       } else {
         organizationCountsText(
           memberCount = organization.activeMembers.size,
           surveyCount = surveyCount,
-          imageryCount = organization.imagerySources.size.takeIf { it > 0 },
           requestCount =
             organization.pendingRequests.size.takeIf {
               relation == OrganizationRelation.MANAGER && it > 0
