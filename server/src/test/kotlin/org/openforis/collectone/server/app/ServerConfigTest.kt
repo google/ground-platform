@@ -201,14 +201,6 @@ class ServerConfigTest {
   }
 
   @Test
-  fun earthEngineSettings_comeFromTheEnvironment() {
-    val config = config("EE_SERVICE_ACCOUNT_JSON" to "{}", "EE_PROJECT_ID" to "my-ee-project")
-
-    assertEquals("{}", config.earthEngine.serviceAccountJson)
-    assertEquals("my-ee-project", config.earthEngine.projectId)
-  }
-
-  @Test
   fun adminEmails_areNormalized_andBlankEntriesDropped() {
     val config = config("ADMIN_EMAILS" to " Ana@Example.org,,bo@example.org , ")
 

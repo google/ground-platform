@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">Amealikwa</string>
   <string name="domain_membership_status_requested">Ameomba kujiunga</string>
   <string name="domain_membership_status_active">Mwanachama</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL ya vigae vya XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">Safu ya Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">Wakala wa serikali</string>
   <string name="domain_organization_type_cooperative">Chama cha ushirika</string>

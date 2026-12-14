@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">បានអញ្ជើញ</string>
   <string name="domain_membership_status_requested">បានស្នើសុំចូលរួម</string>
   <string name="domain_membership_status_active">សមាជិក</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL ក្រឡា XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">ស្រទាប់ Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">ស្ថាប័នរដ្ឋាភិបាល</string>
   <string name="domain_organization_type_cooperative">សហករណ៍</string>

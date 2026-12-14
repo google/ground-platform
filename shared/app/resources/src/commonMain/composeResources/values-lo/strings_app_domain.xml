@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">ໄດ້ຮັບເຊີນແລ້ວ</string>
   <string name="domain_membership_status_requested">ຂໍເຂົ້າຮ່ວມແລ້ວ</string>
   <string name="domain_membership_status_active">ສະມາຊິກ</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL ແຜ່ນແຜນທີ່ XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">ຊັ້ນ Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">ໜ່ວຍງານລັດ</string>
   <string name="domain_organization_type_cooperative">ສະຫະກອນ</string>

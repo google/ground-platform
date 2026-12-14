@@ -95,7 +95,6 @@ Hosts in `connect-src`:
 | `https://storage.googleapis.com` | Media uploads and downloads through signed URLs | `server/src/main/kotlin/org/openforis/collectone/server/media/GcsMediaStore.kt` |
 | `https://fonts.gstatic.com` | Fonts Compose downloads for scripts and symbols the bundled fonts lack | Compose Multiplatform |
 | `https://api.mapbox.com`, `https://*.tiles.mapbox.com`, `https://events.mapbox.com` | Mapbox styles, tiles, fonts, offline area names, survey thumbnails, and Mapbox GL JS's usage events | `shared/map`, `shared/app/data/.../places` |
-| `https://earthengine.googleapis.com` | Earth Engine imagery tiles | `server/src/main/kotlin/org/openforis/collectone/server/geo/EarthEngineTileClient.kt` |
 | `https://tile.openstreetmap.org`, `https://tile.opentopomap.org`, `https://server.arcgisonline.com` | The imagery sources of the sample organizations | `server/src/main/resources/seed/user_data_seed.json` |
 
 ### Balloon Form Policy (`/balloon/**`)

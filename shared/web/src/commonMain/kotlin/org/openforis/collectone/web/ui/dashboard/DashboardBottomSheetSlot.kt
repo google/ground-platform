@@ -15,10 +15,8 @@
 package org.openforis.collectone.web.ui.dashboard
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.ui.dashboard.DashboardExportsUiState
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.web.ui.dashboard.datatable.DashboardDataTablesPanel
-import org.openforis.collectone.web.ui.timeseries.TimeSeriesUiState
 
 /**
  * Gap on either side of the bottom panel, to the map area's edges or the floating card: wide enough
@@ -40,16 +37,10 @@ import org.openforis.collectone.web.ui.timeseries.TimeSeriesUiState
  */
 internal val DashboardBottomPanelGutter = DashboardSidePanelTabWidth + 4.dp
 
-/**
- * Hosts the dashboard's bottom sheet slot: either the collapsible data tables panel or, once
- * triggered from the right-hand place card, the dedicated time series bottom sheet.
- */
+/** Hosts the dashboard's bottom sheet slot: the collapsible data tables panel. */
 @Composable
 internal fun DashboardBottomSheetSlot(
   hasTables: Boolean,
-  isFormOpen: Boolean,
-  isTimeSeriesOpen: Boolean,
-  isTimeSeriesExpanded: Boolean,
   dashboard: DashboardUiState,
   activeSurveyId: String,
   exports: DashboardExportsUiState,
@@ -57,11 +48,10 @@ internal fun DashboardBottomSheetSlot(
   selectedEntityId: String?,
   expandedTableHeight: Dp,
   isLoading: Boolean,
-  timeSeries: TimeSeriesUiState,
 ) {
   Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
     AnimatedVisibility(
-      visible = hasTables && !isTimeSeriesOpen,
+      visible = hasTables,
       enter = fadeIn(),
       exit = fadeOut(),
     ) {
@@ -76,21 +66,6 @@ internal fun DashboardBottomSheetSlot(
         expandedTableHeight = expandedTableHeight,
         activeSurveyId = activeSurveyId,
         isLoading = isLoading,
-        modifier = Modifier.padding(horizontal = DashboardBottomPanelGutter),
-      )
-    }
-    AnimatedVisibility(
-      visible = isTimeSeriesOpen,
-      enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-      exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-    ) {
-      DashboardTimeSeriesSheet(
-        timeSeries = timeSeries,
-        actions = actions.timeSeries,
-        isExpanded = isTimeSeriesExpanded,
-        onToggleExpanded = { actions.dashboard.toggleTimeSeriesExpanded() },
-        onClose = if (isFormOpen) null else ({ actions.dashboard.closeTimeSeries() }),
-        expandedHeight = expandedTableHeight,
         modifier = Modifier.padding(horizontal = DashboardBottomPanelGutter),
       )
     }

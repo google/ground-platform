@@ -79,7 +79,6 @@ wire {
     include("shared/protos/library/*.proto")
     include("shared/protos/userdata/*.proto")
     include("shared/protos/sync/*.proto")
-    include("shared/protos/earthengine/*.proto")
   }
   sourcePath {
     srcJar(libs.google.common.protos)

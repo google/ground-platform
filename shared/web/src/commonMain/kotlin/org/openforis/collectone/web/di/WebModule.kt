@@ -58,9 +58,8 @@ val webDomainModule: Module = module {
 }
 
 /**
- * ViewModels only the web console uses: each feature's module. Two take parameters from the
- * session: the Survey Creation Wizard edits through the session's [SurveyEditorViewModel], and the
- * Time series panel shows scenes on the session's survey map through a `(ImagerySource?) -> Unit`.
+ * ViewModels only the web console uses: each feature's module. The Survey Creation Wizard takes a
+ * parameter from the session: it edits through the session's [SurveyEditorViewModel].
  *
  * A new module each time it's read, since the Survey editor's and the organization pages' modules
  * keep per-graph instances (see [surveyEditorModule] and [organizationModule]).
@@ -71,7 +70,6 @@ val webViewModelModule: Module
       organizationModule,
       surveyEditorModule,
       wizardModule,
-      timeSeriesModule,
     )
   }
 

@@ -16,10 +16,8 @@ package org.openforis.collectone.app.ui.map
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 
 /**
@@ -32,7 +30,7 @@ class SurveyMapImageryViewModelTest {
     val f = MapViewModelFixture()
     val seeded = surveyMapImageryUiState(seededImageryData(f.store), SurveyMapImagerySession())
     assertEquals(seeded, f.imageryUiState)
-    assertTrue(f.imageryUiState.availableImagerySources.any { it.id == SEEDED_EE_SOURCE_ID })
+    assertTrue(f.imageryUiState.availableImagerySources.any { it.id == SEEDED_IMAGERY_SOURCE_ID })
     assertTrue(f.imageryUiState.enabledImagerySources.isEmpty())
   }
 
@@ -40,19 +38,15 @@ class SurveyMapImageryViewModelTest {
   fun intents_changeOnlyTheImageryState() {
     val f = MapViewModelFixture()
     val mapBefore = f.uiState
-    val scene = ImagerySource(id = "scene", name = "Scene", urlTemplate = "https://s/{z}/{x}/{y}")
 
     f.imagery.selectBasemapType(BasemapType.SATELLITE)
-    f.imagery.toggleImagerySource(SEEDED_EE_SOURCE_ID)
+    f.imagery.toggleImagerySource(SEEDED_IMAGERY_SOURCE_ID)
     f.imagery.toggleDownloadedImagery(OfflineImageryType.TERRAIN)
-    f.imagery.showPinnedScene(scene)
 
     assertEquals(BasemapType.SATELLITE, f.imageryUiState.selectedBasemapType)
-    assertTrue(f.imageryUiState.isImagerySourceEnabled(SEEDED_EE_SOURCE_ID))
+    assertTrue(f.imageryUiState.isImagerySourceEnabled(SEEDED_IMAGERY_SOURCE_ID))
     assertTrue(f.imageryUiState.isDownloadedVisible(OfflineImageryType.SATELLITE))
     assertFalse(f.imageryUiState.isDownloadedVisible(OfflineImageryType.TERRAIN))
-    assertEquals(scene, f.imageryUiState.enabledImagerySources.last())
-    assertTrue(f.imageryUiState.isEarthEngineLayerShown)
     assertEquals(mapBefore, f.uiState)
   }
 
@@ -73,15 +67,13 @@ class SurveyMapImageryViewModelTest {
   fun reset_restoresTheDefaults() {
     val f = MapViewModelFixture()
     f.imagery.toggleBasemapType()
-    f.imagery.toggleImagerySource(SEEDED_EE_SOURCE_ID)
+    f.imagery.toggleImagerySource(SEEDED_IMAGERY_SOURCE_ID)
     f.imagery.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
-    f.imagery.showPinnedScene(ImagerySource(id = "scene", name = "Scene"))
 
     f.imagery.reset()
 
     assertEquals(BasemapType.NORMAL, f.imageryUiState.selectedBasemapType)
     assertTrue(f.imageryUiState.enabledImagerySourceIds.isEmpty())
     assertTrue(f.imageryUiState.isDownloadedSatelliteVisible)
-    assertNull(f.imageryUiState.pinnedSceneOverlay)
   }
 }

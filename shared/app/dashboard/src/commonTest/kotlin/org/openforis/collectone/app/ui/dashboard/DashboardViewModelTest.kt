@@ -311,41 +311,6 @@ class DashboardViewModelTest {
   }
 
   @Test
-  fun timeSeriesSheet_collapsesDetails_followsFeatureSelection_andYieldsToTablesOrClose() {
-    val f = DashboardFixture()
-    val entity = f.uiState.survey.entities.first()
-    f.viewModel.onEntitySelected(entity.id)
-    f.viewModel.showTimeSeries()
-    assertTrue(f.uiState.layout.isTimeSeriesOpen)
-    assertTrue(f.uiState.layout.isTimeSeriesExpanded)
-    assertFalse(f.uiState.layout.isDashboardTableExpanded)
-    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
-
-    // Selecting another map feature keeps the dedicated time series sheet open.
-    val other = f.uiState.survey.entities.first { it.id != entity.id }
-    f.viewModel.onEntitySelected(other.id)
-    assertTrue(f.uiState.layout.isTimeSeriesOpen)
-
-    // "Show in table" closes the time series sheet, opens the data table, and docks details.
-    f.viewModel.showDatasetInTable(entity.datasetId)
-    assertFalse(f.uiState.layout.isTimeSeriesOpen)
-    assertTrue(f.uiState.layout.isDashboardTableExpanded)
-    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
-
-    // Closing the time series sheet explicitly hides it.
-    f.viewModel.showTimeSeries()
-    assertTrue(f.uiState.layout.isTimeSeriesOpen)
-    f.viewModel.closeTimeSeries()
-    assertFalse(f.uiState.layout.isTimeSeriesOpen)
-
-    // Clearing entity selection also closes the time series sheet.
-    f.viewModel.showTimeSeries()
-    assertTrue(f.uiState.layout.isTimeSeriesOpen)
-    f.viewModel.onEntitySelected(null)
-    assertFalse(f.uiState.layout.isTimeSeriesOpen)
-  }
-
-  @Test
   fun surveyLibraries_coverPersonalSurveysAndMemberOrganizations_andFallBackForOthers() {
     val f = DashboardFixture()
     val memberIds = f.surveysState.signedInUserOrganizations.map { it.id }

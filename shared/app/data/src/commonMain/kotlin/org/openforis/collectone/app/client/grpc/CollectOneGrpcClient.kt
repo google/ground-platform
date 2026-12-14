@@ -42,17 +42,8 @@ import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.GeoDataServiceServer
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetOrganizationResponse
-import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
-import org.openforis.collectone.proto.survey.GetOverlayTileUrlResponse
-import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
-import org.openforis.collectone.proto.survey.GetPlotStatisticsResponse
-import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
-import org.openforis.collectone.proto.survey.GetPlotTimeSeriesResponse
-import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
-import org.openforis.collectone.proto.survey.GetSceneTileUrlResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.JoinOrganizationRequest
@@ -94,7 +85,6 @@ class CollectOneGrpcClient(
   val organizationService: OrganizationServiceServer,
   val libraryService: LibraryServiceServer,
   val dataService: DataServiceServer,
-  val geoDataService: GeoDataServiceServer? = null,
   /** `SyncService`, or null to answer [syncChanges] with the `List*` RPCs. */
   val syncService: SyncServiceServer? = null,
   /** `ClientVersionService`, or null when the service doesn't expose version policies. */
@@ -217,22 +207,6 @@ class CollectOneGrpcClient(
   suspend fun getAppliedMutations(
     request: GetAppliedMutationsRequest
   ): GetAppliedMutationsResponse = dataService.GetAppliedMutations(request)
-
-  // ---------------------------------------------------------------------------
-  // GeoDataService RPCs
-  // ---------------------------------------------------------------------------
-
-  suspend fun getOverlayTileUrl(request: GetOverlayTileUrlRequest): GetOverlayTileUrlResponse =
-    checkNotNull(geoDataService) { "GeoDataService not configured" }.GetOverlayTileUrl(request)
-
-  suspend fun getPlotStatistics(request: GetPlotStatisticsRequest): GetPlotStatisticsResponse =
-    checkNotNull(geoDataService) { "GeoDataService not configured" }.GetPlotStatistics(request)
-
-  suspend fun getPlotTimeSeries(request: GetPlotTimeSeriesRequest): GetPlotTimeSeriesResponse =
-    checkNotNull(geoDataService) { "GeoDataService not configured" }.GetPlotTimeSeries(request)
-
-  suspend fun getSceneTileUrl(request: GetSceneTileUrlRequest): GetSceneTileUrlResponse =
-    checkNotNull(geoDataService) { "GeoDataService not configured" }.GetSceneTileUrl(request)
 
   // ---------------------------------------------------------------------------
   // ClientVersionService RPCs

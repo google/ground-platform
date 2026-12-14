@@ -28,7 +28,6 @@ import kotlinx.coroutines.cancel
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.library.LibraryServiceServer
-import org.openforis.collectone.proto.survey.GeoDataServiceServer
 import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyServiceServer
 import org.openforis.collectone.proto.sync.SyncServiceServer
@@ -123,7 +122,6 @@ object CollectOneServer {
         .addService(bind(OrganizationServiceServer::class.java))
         .addService(bind(LibraryServiceServer::class.java))
         .addService(bind(DataServiceServer::class.java))
-        .addService(bind(GeoDataServiceServer::class.java))
         .addService(bind(SyncServiceServer::class.java))
         .addService(bind(ClientVersionServiceServer::class.java))
         .apply { if (debugUiEnabled) intercept(rpcRecorder.interceptor()) }

@@ -29,599 +29,6 @@
             "urlTemplate": "https://tile.opentopomap.org/{z}/{x}/{y}.png",
             "allowOfflineDownload": true
           }
-        },
-        {
-          "imagerySourceId": "imagery-all-users-ee-s2-true-color",
-          "name": "Sentinel-2 True Color",
-          "earthEngine": {
-            "expression": {
-              "result": "0",
-              "values": {
-                "0": {
-                  "functionInvocationValue": {
-                    "functionName": "Image.visualize",
-                    "arguments": {
-                      "image": {
-                        "functionInvocationValue": {
-                          "functionName": "reduce.median",
-                          "arguments": {
-                            "collection": {
-                              "functionInvocationValue": {
-                                "functionName": "Collection.filter",
-                                "arguments": {
-                                  "collection": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Collection.filter",
-                                      "arguments": {
-                                        "collection": {
-                                          "functionInvocationValue": {
-                                            "functionName": "ImageCollection.load",
-                                            "arguments": {
-                                              "id": {
-                                                "constantValue": "COPERNICUS/S2_SR_HARMONIZED"
-                                              }
-                                            }
-                                          }
-                                        },
-                                        "filter": {
-                                          "functionInvocationValue": {
-                                            "functionName": "Filter.dateRangeContains",
-                                            "arguments": {
-                                              "leftValue": {
-                                                "functionInvocationValue": {
-                                                  "functionName": "DateRange",
-                                                  "arguments": {
-                                                    "start": {
-                                                      "constantValue": "2025-01-01"
-                                                    },
-                                                    "end": {
-                                                      "constantValue": "2026-01-01"
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                              "rightField": {
-                                                "constantValue": "system:time_start"
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "filter": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Filter.lessThan",
-                                      "arguments": {
-                                        "leftField": {
-                                          "constantValue": "CLOUDY_PIXEL_PERCENTAGE"
-                                        },
-                                        "rightValue": {
-                                          "constantValue": 20.0
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "bands": {
-                        "constantValue": [
-                          "B4",
-                          "B3",
-                          "B2"
-                        ]
-                      },
-                      "min": {
-                        "constantValue": 0.0
-                      },
-                      "max": {
-                        "constantValue": 3000.0
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "imagerySourceId": "imagery-all-users-ee-s2-false-color-ir",
-          "name": "Sentinel-2 False Color Infrared",
-          "earthEngine": {
-            "expression": {
-              "result": "0",
-              "values": {
-                "0": {
-                  "functionInvocationValue": {
-                    "functionName": "Image.visualize",
-                    "arguments": {
-                      "image": {
-                        "functionInvocationValue": {
-                          "functionName": "reduce.median",
-                          "arguments": {
-                            "collection": {
-                              "functionInvocationValue": {
-                                "functionName": "Collection.filter",
-                                "arguments": {
-                                  "collection": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Collection.filter",
-                                      "arguments": {
-                                        "collection": {
-                                          "functionInvocationValue": {
-                                            "functionName": "ImageCollection.load",
-                                            "arguments": {
-                                              "id": {
-                                                "constantValue": "COPERNICUS/S2_SR_HARMONIZED"
-                                              }
-                                            }
-                                          }
-                                        },
-                                        "filter": {
-                                          "functionInvocationValue": {
-                                            "functionName": "Filter.dateRangeContains",
-                                            "arguments": {
-                                              "leftValue": {
-                                                "functionInvocationValue": {
-                                                  "functionName": "DateRange",
-                                                  "arguments": {
-                                                    "start": {
-                                                      "constantValue": "2025-01-01"
-                                                    },
-                                                    "end": {
-                                                      "constantValue": "2026-01-01"
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                              "rightField": {
-                                                "constantValue": "system:time_start"
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "filter": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Filter.lessThan",
-                                      "arguments": {
-                                        "leftField": {
-                                          "constantValue": "CLOUDY_PIXEL_PERCENTAGE"
-                                        },
-                                        "rightValue": {
-                                          "constantValue": 20.0
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "bands": {
-                        "constantValue": [
-                          "B8",
-                          "B4",
-                          "B3"
-                        ]
-                      },
-                      "min": {
-                        "constantValue": 0.0
-                      },
-                      "max": {
-                        "constantValue": 4000.0
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "imagerySourceId": "imagery-all-users-ee-s2-agriculture",
-          "name": "Sentinel-2 Agriculture",
-          "earthEngine": {
-            "expression": {
-              "result": "0",
-              "values": {
-                "0": {
-                  "functionInvocationValue": {
-                    "functionName": "Image.visualize",
-                    "arguments": {
-                      "image": {
-                        "functionInvocationValue": {
-                          "functionName": "reduce.median",
-                          "arguments": {
-                            "collection": {
-                              "functionInvocationValue": {
-                                "functionName": "Collection.filter",
-                                "arguments": {
-                                  "collection": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Collection.filter",
-                                      "arguments": {
-                                        "collection": {
-                                          "functionInvocationValue": {
-                                            "functionName": "ImageCollection.load",
-                                            "arguments": {
-                                              "id": {
-                                                "constantValue": "COPERNICUS/S2_SR_HARMONIZED"
-                                              }
-                                            }
-                                          }
-                                        },
-                                        "filter": {
-                                          "functionInvocationValue": {
-                                            "functionName": "Filter.dateRangeContains",
-                                            "arguments": {
-                                              "leftValue": {
-                                                "functionInvocationValue": {
-                                                  "functionName": "DateRange",
-                                                  "arguments": {
-                                                    "start": {
-                                                      "constantValue": "2025-01-01"
-                                                    },
-                                                    "end": {
-                                                      "constantValue": "2026-01-01"
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                              "rightField": {
-                                                "constantValue": "system:time_start"
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "filter": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Filter.lessThan",
-                                      "arguments": {
-                                        "leftField": {
-                                          "constantValue": "CLOUDY_PIXEL_PERCENTAGE"
-                                        },
-                                        "rightValue": {
-                                          "constantValue": 20.0
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "bands": {
-                        "constantValue": [
-                          "B11",
-                          "B8",
-                          "B2"
-                        ]
-                      },
-                      "min": {
-                        "constantValue": 0.0
-                      },
-                      "max": {
-                        "constantValue": 4000.0
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "imagerySourceId": "imagery-all-users-ee-s2-ndvi",
-          "name": "Sentinel-2 NDVI",
-          "earthEngine": {
-            "expression": {
-              "result": "0",
-              "values": {
-                "0": {
-                  "functionInvocationValue": {
-                    "functionName": "Image.visualize",
-                    "arguments": {
-                      "image": {
-                        "functionInvocationValue": {
-                          "functionName": "Image.normalizedDifference",
-                          "arguments": {
-                            "input": {
-                              "functionInvocationValue": {
-                                "functionName": "reduce.median",
-                                "arguments": {
-                                  "collection": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Collection.filter",
-                                      "arguments": {
-                                        "collection": {
-                                          "functionInvocationValue": {
-                                            "functionName": "Collection.filter",
-                                            "arguments": {
-                                              "collection": {
-                                                "functionInvocationValue": {
-                                                  "functionName": "ImageCollection.load",
-                                                  "arguments": {
-                                                    "id": {
-                                                      "constantValue": "COPERNICUS/S2_SR_HARMONIZED"
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                              "filter": {
-                                                "functionInvocationValue": {
-                                                  "functionName": "Filter.dateRangeContains",
-                                                  "arguments": {
-                                                    "leftValue": {
-                                                      "functionInvocationValue": {
-                                                        "functionName": "DateRange",
-                                                        "arguments": {
-                                                          "start": {
-                                                            "constantValue": "2025-01-01"
-                                                          },
-                                                          "end": {
-                                                            "constantValue": "2026-01-01"
-                                                          }
-                                                        }
-                                                      }
-                                                    },
-                                                    "rightField": {
-                                                      "constantValue": "system:time_start"
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
-                                        },
-                                        "filter": {
-                                          "functionInvocationValue": {
-                                            "functionName": "Filter.lessThan",
-                                            "arguments": {
-                                              "leftField": {
-                                                "constantValue": "CLOUDY_PIXEL_PERCENTAGE"
-                                              },
-                                              "rightValue": {
-                                                "constantValue": 20.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            },
-                            "bandNames": {
-                              "constantValue": [
-                                "B8",
-                                "B4"
-                              ]
-                            }
-                          }
-                        }
-                      },
-                      "min": {
-                        "constantValue": -0.2
-                      },
-                      "max": {
-                        "constantValue": 0.8
-                      },
-                      "palette": {
-                        "constantValue": [
-                          "c9c0bf",
-                          "435ebf",
-                          "eee8aa",
-                          "006400"
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "imagerySourceId": "imagery-all-users-ee-s1-sar",
-          "name": "Sentinel-1 SAR (VV / VH)",
-          "earthEngine": {
-            "expression": {
-              "result": "0",
-              "values": {
-                "0": {
-                  "functionInvocationValue": {
-                    "functionName": "Image.visualize",
-                    "arguments": {
-                      "image": {
-                        "functionInvocationValue": {
-                          "functionName": "reduce.median",
-                          "arguments": {
-                            "collection": {
-                              "functionInvocationValue": {
-                                "functionName": "Collection.filter",
-                                "arguments": {
-                                  "collection": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Collection.filter",
-                                      "arguments": {
-                                        "collection": {
-                                          "functionInvocationValue": {
-                                            "functionName": "ImageCollection.load",
-                                            "arguments": {
-                                              "id": {
-                                                "constantValue": "COPERNICUS/S1_GRD"
-                                              }
-                                            }
-                                          }
-                                        },
-                                        "filter": {
-                                          "functionInvocationValue": {
-                                            "functionName": "Filter.dateRangeContains",
-                                            "arguments": {
-                                              "leftValue": {
-                                                "functionInvocationValue": {
-                                                  "functionName": "DateRange",
-                                                  "arguments": {
-                                                    "start": {
-                                                      "constantValue": "2025-01-01"
-                                                    },
-                                                    "end": {
-                                                      "constantValue": "2026-01-01"
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                              "rightField": {
-                                                "constantValue": "system:time_start"
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "filter": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Filter.equals",
-                                      "arguments": {
-                                        "leftField": {
-                                          "constantValue": "instrumentMode"
-                                        },
-                                        "rightValue": {
-                                          "constantValue": "IW"
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "bands": {
-                        "constantValue": [
-                          "VV",
-                          "VH",
-                          "VV"
-                        ]
-                      },
-                      "min": {
-                        "constantValue": -25.0
-                      },
-                      "max": {
-                        "constantValue": 0.0
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "imagerySourceId": "imagery-all-users-ee-dynamic-world",
-          "name": "Dynamic World Land Cover",
-          "earthEngine": {
-            "expression": {
-              "result": "0",
-              "values": {
-                "0": {
-                  "functionInvocationValue": {
-                    "functionName": "Image.visualize",
-                    "arguments": {
-                      "image": {
-                        "functionInvocationValue": {
-                          "functionName": "reduce.mode",
-                          "arguments": {
-                            "collection": {
-                              "functionInvocationValue": {
-                                "functionName": "Collection.filter",
-                                "arguments": {
-                                  "collection": {
-                                    "functionInvocationValue": {
-                                      "functionName": "ImageCollection.load",
-                                      "arguments": {
-                                        "id": {
-                                          "constantValue": "GOOGLE/DYNAMICWORLD/V1"
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "filter": {
-                                    "functionInvocationValue": {
-                                      "functionName": "Filter.dateRangeContains",
-                                      "arguments": {
-                                        "leftValue": {
-                                          "functionInvocationValue": {
-                                            "functionName": "DateRange",
-                                            "arguments": {
-                                              "start": {
-                                                "constantValue": "2025-01-01"
-                                              },
-                                              "end": {
-                                                "constantValue": "2026-01-01"
-                                              }
-                                            }
-                                          }
-                                        },
-                                        "rightField": {
-                                          "constantValue": "system:time_start"
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "bands": {
-                        "constantValue": [
-                          "label"
-                        ]
-                      },
-                      "min": {
-                        "constantValue": 0.0
-                      },
-                      "max": {
-                        "constantValue": 8.0
-                      },
-                      "palette": {
-                        "constantValue": [
-                          "419BDF",
-                          "397D49",
-                          "88B053",
-                          "7A87C6",
-                          "E49635",
-                          "DFC35A",
-                          "C4281B",
-                          "A59B8F",
-                          "B39FE1"
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
         }
       ]
     },
@@ -12975,12 +12382,6 @@
           ],
           "imagerySourceIds": [
             "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world",
             "imagery-kfs-hillshade"
           ]
         },
@@ -14078,13 +13479,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -16150,13 +15545,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -17777,12 +17166,6 @@
           ],
           "imagerySourceIds": [
             "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world",
             "imagery-kfs-hillshade"
           ]
         },
@@ -19931,12 +19314,6 @@
           ],
           "imagerySourceIds": [
             "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world",
             "imagery-kfs-hillshade"
           ]
         },
@@ -23719,12 +23096,6 @@
           ],
           "imagerySourceIds": [
             "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world",
             "imagery-kfs-hillshade"
           ]
         },
@@ -28403,13 +27774,7 @@
             "latitude": 46.226
           },
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -31208,13 +30573,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -33339,12 +32698,6 @@
           ],
           "imagerySourceIds": [
             "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world",
             "imagery-mma-osm"
           ]
         },
@@ -36669,12 +36022,6 @@
           ],
           "imagerySourceIds": [
             "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world",
             "imagery-mma-osm"
           ]
         },
@@ -40955,13 +40302,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -42284,13 +41625,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -43889,13 +43224,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -45114,13 +44443,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -46859,13 +46182,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -48822,13 +48139,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -50661,13 +49972,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -52558,13 +51863,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -55097,13 +54396,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",
@@ -56960,13 +56253,7 @@
             }
           ],
           "imagerySourceIds": [
-            "imagery-all-users-opentopomap",
-            "imagery-all-users-ee-s2-true-color",
-            "imagery-all-users-ee-s2-false-color-ir",
-            "imagery-all-users-ee-s2-agriculture",
-            "imagery-all-users-ee-s2-ndvi",
-            "imagery-all-users-ee-s1-sar",
-            "imagery-all-users-ee-dynamic-world"
+            "imagery-all-users-opentopomap"
           ]
         },
         "defaultLanguage": "en",

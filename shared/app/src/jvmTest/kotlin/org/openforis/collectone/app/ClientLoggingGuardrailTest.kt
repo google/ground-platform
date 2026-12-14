@@ -53,7 +53,6 @@ class ClientLoggingGuardrailTest {
       "shared/web/formeditor",
       "shared/web/organization",
       "shared/web/surveys",
-      "shared/web/timeseries",
       "shared/web",
       "shared/mobile",
       "mobileWebApp/workbench",

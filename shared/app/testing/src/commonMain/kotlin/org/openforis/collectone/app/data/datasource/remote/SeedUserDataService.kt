@@ -68,17 +68,8 @@ import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.AcceptSurveyInviteResponse
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
-import org.openforis.collectone.proto.survey.GeoDataServiceServer
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetOrganizationResponse
-import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
-import org.openforis.collectone.proto.survey.GetOverlayTileUrlResponse
-import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
-import org.openforis.collectone.proto.survey.GetPlotStatisticsResponse
-import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
-import org.openforis.collectone.proto.survey.GetPlotTimeSeriesResponse
-import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
-import org.openforis.collectone.proto.survey.GetSceneTileUrlResponse
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclResponse
 import org.openforis.collectone.proto.survey.GetSurveyRequest
@@ -128,7 +119,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   OrganizationServiceServer,
   LibraryServiceServer,
   DataServiceServer,
-  GeoDataServiceServer,
   SyncServiceServer {
 
   private val syncService =
@@ -187,7 +177,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
       organizationService = this,
       libraryService = this,
       dataService = this,
-      geoDataService = this,
       syncService = if (withSyncService) this else null,
     )
 
@@ -567,26 +556,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   override suspend fun GetAppliedMutations(
     request: GetAppliedMutationsRequest
   ): GetAppliedMutationsResponse = GetAppliedMutationsResponse()
-
-  override suspend fun GetOverlayTileUrl(
-    request: GetOverlayTileUrlRequest
-  ): GetOverlayTileUrlResponse =
-    GetOverlayTileUrlResponse(
-      url_template =
-        "https://mock.earthengine.googleapis.com/v1/projects/mock/maps/${request.imagery_source_id}/tiles/{z}/{x}/{y}",
-      ttl = com.squareup.wire.durationOfSeconds(7200L, 0L),
-    )
-
-  override suspend fun GetPlotStatistics(
-    request: GetPlotStatisticsRequest
-  ): GetPlotStatisticsResponse = SeedImageryAnalytics.statistics(request)
-
-  override suspend fun GetPlotTimeSeries(
-    request: GetPlotTimeSeriesRequest
-  ): GetPlotTimeSeriesResponse = SeedImageryAnalytics.timeSeries(request)
-
-  override suspend fun GetSceneTileUrl(request: GetSceneTileUrlRequest): GetSceneTileUrlResponse =
-    SeedImageryAnalytics.sceneTileUrl(request)
 
   private fun unsupported(): Nothing =
     throw UnsupportedOperationException("Not served by SeedUserDataService; test it in server/")

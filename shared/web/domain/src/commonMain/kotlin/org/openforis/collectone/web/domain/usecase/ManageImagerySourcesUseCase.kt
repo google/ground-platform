@@ -14,10 +14,8 @@
 package org.openforis.collectone.web.domain.usecase
 
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.proto.earthengine.Expression
 
 /**
  * Adds, edits, and removes the custom [ImagerySource]s configured on an organization in the
@@ -38,38 +36,13 @@ class ManageImagerySourcesUseCase(private val organizationRepository: Organizati
     INVALID_XYZ_URL,
   }
 
-  /** Why [name] / [urlTemplate] don't describe a valid source of [type], or `null` if they do. */
-  fun validationError(
-    name: String,
-    urlTemplate: String,
-    type: ImagerySourceType,
-  ): ValidationError? {
+  /** Why [name] / [urlTemplate] don't describe a valid source, or `null` if they do. */
+  fun validationError(name: String, urlTemplate: String): ValidationError? {
     if (name.isBlank()) return ValidationError.NAME_REQUIRED
-    if (
-      type == ImagerySourceType.XYZ_TILES &&
-        !ImagerySource.isValidXyzUrlTemplate(urlTemplate.trim())
-    ) {
+    if (!ImagerySource.isValidXyzUrlTemplate(urlTemplate.trim())) {
       return ValidationError.INVALID_XYZ_URL
     }
     return null
-  }
-
-  /**
-   * Why source [sourceId] of [organization] can't be renamed to [name] with [urlTemplate], or
-   * `null` if it can. The URL is checked for the source's own type: an Earth Engine source has
-   * none, so only its name is checked. A source or organization that isn't there is checked as an
-   * XYZ tile source.
-   */
-  fun updateError(
-    organization: Organization?,
-    sourceId: String,
-    name: String,
-    urlTemplate: String,
-  ): ValidationError? {
-    val type =
-      organization?.imagerySources?.firstOrNull { it.id == sourceId }?.type
-        ?: ImagerySourceType.XYZ_TILES
-    return validationError(name, urlTemplate, type)
   }
 
   /**
@@ -81,9 +54,7 @@ class ManageImagerySourcesUseCase(private val organizationRepository: Organizati
     allOrganizations: List<Organization>,
     name: String,
     urlTemplate: String = "",
-    type: ImagerySourceType = ImagerySourceType.XYZ_TILES,
     allowOfflineDownload: Boolean = false,
-    expression: Expression? = null,
   ): ImagerySource {
     val trimmedName = name.trim()
     val takenIds = allOrganizations.flatMap { it.imagerySources }.mapTo(mutableSetOf()) { it.id }
@@ -91,9 +62,7 @@ class ManageImagerySourcesUseCase(private val organizationRepository: Organizati
       id = uniqueSourceId(organization, trimmedName, takenIds),
       name = trimmedName,
       urlTemplate = urlTemplate.trim(),
-      type = type,
       allowOfflineDownload = allowOfflineDownload,
-      expression = expression,
     )
   }
 

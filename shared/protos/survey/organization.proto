@@ -19,7 +19,6 @@ syntax = "proto3";
 package openforis.collectone.v1.survey;
 
 import "google/protobuf/timestamp.proto";
-import "shared/protos/earthengine/expression.proto";
 import "shared/protos/survey/acl.proto";
 
 option java_package = "org.openforis.collectone.proto.survey";
@@ -155,17 +154,6 @@ message XyzTileSource {
   bool allow_offline_download = 2;
 }
 
-// Earth Engine computed raster layer configuration.
-// Only platform administrators may create or modify Earth Engine imagery sources.
-message EarthEngineTileSource {
-  // Formerly held the expression under a different proto package and tag layout;
-  // replaced by `expression` (2).
-  reserved 1;
-
-  // Earth Engine computation graph that evaluates to a visualized `ee.Image`.
-  openforis.collectone.v1.earthengine.Expression expression = 2;
-}
-
 // A custom imagery layer configured on an `Organization`.
 message ImagerySource {
   // Client-generated unique identifier.
@@ -177,10 +165,11 @@ message ImagerySource {
   oneof source {
     // Web Mercator XYZ raster tile source.
     XyzTileSource xyz_tiles = 3;
-
-    // Earth Engine computed raster tile source (admin-only).
-    EarthEngineTileSource earth_engine = 5;
   }
+
+  // Earth Engine computed raster tile source (`earth_engine`) (held out of the MVP).
+  reserved 5;
+  reserved "earth_engine";
 
   // Display order of this imagery source in the basemap layers list (0-based).
   int32 sort_order = 4;

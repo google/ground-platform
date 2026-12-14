@@ -16,7 +16,6 @@ package org.openforis.collectone.app.ui.text
 
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -62,8 +61,6 @@ import org.openforis.collectone.app.resources.domain_data_type_text
 import org.openforis.collectone.app.resources.domain_geometry_line
 import org.openforis.collectone.app.resources.domain_geometry_point
 import org.openforis.collectone.app.resources.domain_geometry_polygon
-import org.openforis.collectone.app.resources.domain_imagery_source_type_earth_engine
-import org.openforis.collectone.app.resources.domain_imagery_source_type_xyz_tiles
 import org.openforis.collectone.app.resources.domain_impact_pillar_adaptation
 import org.openforis.collectone.app.resources.domain_impact_pillar_mitigation
 import org.openforis.collectone.app.resources.domain_impact_pillar_protection
@@ -228,14 +225,6 @@ val MembershipStatus.labelRes: StringResource
       MembershipStatus.INVITED -> Res.string.domain_membership_status_invited
       MembershipStatus.REQUESTED -> Res.string.domain_membership_status_requested
       MembershipStatus.ACTIVE -> Res.string.domain_membership_status_active
-    }
-
-/** Display label of [ImagerySourceType]; resolve with `stringResource`. */
-val ImagerySourceType.labelRes: StringResource
-  get() =
-    when (this) {
-      ImagerySourceType.XYZ_TILES -> Res.string.domain_imagery_source_type_xyz_tiles
-      ImagerySourceType.EARTH_ENGINE -> Res.string.domain_imagery_source_type_earth_engine
     }
 
 /** Display label of [OrganizationType]; resolve with `stringResource`. */

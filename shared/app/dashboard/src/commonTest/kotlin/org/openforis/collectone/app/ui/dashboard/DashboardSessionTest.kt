@@ -54,69 +54,7 @@ class DashboardSessionTest {
   }
 
   @Test
-  fun timeSeriesSheet_collapsesDetailsAndSidePanel_docksTable_andRestoresSidePanel() {
-    val opened =
-      DashboardSession(isSidePanelExpanded = true, isDetailsPanelExpanded = true)
-        .withTimeSeriesOpen(true)
-    assertTrue(opened.isTimeSeriesOpen)
-    assertTrue(opened.isTimeSeriesExpanded)
-    assertFalse(opened.isDetailsPanelExpanded)
-    assertFalse(opened.isDashboardTableExpanded)
-    assertFalse(opened.isSidePanelExpanded)
-    assertEquals(true, opened.wasSidePanelExpandedBeforeTable)
-
-    // Opening the data table closes the time series sheet, docks details, and keeps the remembered
-    // side panel state so closing the table later restores it.
-    val tableOpen = opened.withTableExpanded(true)
-    assertFalse(tableOpen.isTimeSeriesOpen)
-    assertFalse(tableOpen.isTimeSeriesExpanded)
-    assertTrue(tableOpen.isDashboardTableExpanded)
-    assertFalse(tableOpen.isDetailsPanelExpanded)
-    assertFalse(tableOpen.isSidePanelExpanded)
-    assertEquals(true, tableOpen.wasSidePanelExpandedBeforeTable)
-
-    val closed = tableOpen.withTableExpanded(false)
-    assertFalse(closed.isDashboardTableExpanded)
-    assertTrue(closed.isSidePanelExpanded)
-    assertNull(closed.wasSidePanelExpandedBeforeTable)
-
-    // Closing the time series sheet directly restores the side panel.
-    val closedTimeSeries = opened.withTimeSeriesOpen(false)
-    assertFalse(closedTimeSeries.isTimeSeriesOpen)
-    assertFalse(closedTimeSeries.isTimeSeriesExpanded)
-    assertTrue(closedTimeSeries.isSidePanelExpanded)
-    assertNull(closedTimeSeries.wasSidePanelExpandedBeforeTable)
-  }
-
-  @Test
-  fun closingTheTable_keepsASidePanelThatWasAlreadyCollapsed() {
-    val closed =
-      DashboardSession(isSidePanelExpanded = false).withTableExpanded(true).withTableExpanded(false)
-    assertFalse(closed.isSidePanelExpanded)
-  }
-
-  @Test
-  fun changingTheSidePanelWhileTheTableIsOpen_winsOverTheRememberedState() {
-    val session =
-      DashboardSession(isSidePanelExpanded = false)
-        .withTableExpanded(true)
-        .withSidePanelExpanded(true)
-    assertNull(session.wasSidePanelExpandedBeforeTable)
-
-    val closed = session.withTableExpanded(false)
-    assertTrue(closed.isSidePanelExpanded)
-  }
-
-  @Test
-  fun settingTheTableToItsCurrentState_changesNothing() {
-    val closed = DashboardSession()
-    assertSame(closed, closed.withTableExpanded(false))
-    val open = closed.withTableExpanded(true)
-    assertSame(open, open.withTableExpanded(true))
-  }
-
-  @Test
-  fun openingASurvey_closesBottomSheets_restoresTheSidePanel_andDropsSelections() {
+  fun openingASurvey_closesTheTable_restoresTheSidePanel_andDropsSelections() {
     val fromTable =
       DashboardSession(isSidePanelExpanded = true)
         .withLayerSelected("plots")
@@ -124,18 +62,11 @@ class DashboardSessionTest {
         .withSurveyOpened()
 
     assertFalse(fromTable.isDashboardTableExpanded)
-    assertFalse(fromTable.isTimeSeriesOpen)
     assertTrue(fromTable.isSidePanelExpanded)
     assertTrue(fromTable.isDetailsPanelExpanded)
     assertNull(fromTable.wasSidePanelExpandedBeforeTable)
     assertNull(fromTable.selectedLayerDatasetId)
     assertNull(fromTable.dashboardTableDatasetId)
-
-    val fromTimeSeries =
-      DashboardSession(isSidePanelExpanded = true).withTimeSeriesOpen(true).withSurveyOpened()
-    assertFalse(fromTimeSeries.isTimeSeriesOpen)
-    assertTrue(fromTimeSeries.isSidePanelExpanded)
-    assertNull(fromTimeSeries.wasSidePanelExpandedBeforeTable)
   }
 
   @Test
@@ -160,7 +91,7 @@ class DashboardSessionTest {
   }
 
   @Test
-  fun selectingALayer_opensItsDetails_docksTableAndClosesTimeSeries() {
+  fun selectingALayer_opensItsDetails_andDocksTable() {
     val session =
       DashboardSession(
           isDetailsPanelExpanded = false,
@@ -175,10 +106,6 @@ class DashboardSessionTest {
     assertTrue(selected.isDetailsPanelExpanded)
     assertFalse(selected.isDashboardTableExpanded)
 
-    val fromTimeSeries = DashboardSession().withTimeSeriesOpen(true).withLayerSelected("plots")
-    assertFalse(fromTimeSeries.isTimeSeriesOpen)
-    assertTrue(fromTimeSeries.isDetailsPanelExpanded)
-
     val cleared = selected.copy(isDetailsPanelExpanded = false).withLayerSelected(null)
     assertNull(cleared.selectedLayerDatasetId)
     assertEquals("plots", cleared.dashboardTableDatasetId)
@@ -186,19 +113,14 @@ class DashboardSessionTest {
   }
 
   @Test
-  fun clearingTheEntitySelection_closesTimeSeries_andLeavesDetailsPanelStateAlone() {
+  fun clearingTheEntitySelection_leavesDetailsPanelStateAlone() {
     val collapsed = DashboardSession(isDetailsPanelExpanded = false)
     assertFalse(collapsed.withEntitySelected(null, null).isDetailsPanelExpanded)
     assertTrue(collapsed.withEntitySelected("e1", null).isDetailsPanelExpanded)
-
-    val withTimeSeries = DashboardSession(isSidePanelExpanded = true).withTimeSeriesOpen(true)
-    val cleared = withTimeSeries.withEntitySelected(null, null)
-    assertFalse(cleared.isTimeSeriesOpen)
-    assertTrue(cleared.isSidePanelExpanded)
   }
 
   @Test
-  fun entitySubmissionAndFormSelections_dockTable_andKeepTimeSeriesWhenSelectingEntityOrForm() {
+  fun entitySubmissionAndFormSelections_dockTable() {
     val session =
       DashboardSession(dashboardTableDatasetId = "trees", selectedLayerDatasetId = "x")
         .withTableExpanded(true)
@@ -222,17 +144,9 @@ class DashboardSessionTest {
     assertTrue(form.isDetailsPanelExpanded)
     assertFalse(form.isDashboardTableExpanded)
     assertFalse(form.isSidePanelExpanded)
-    assertTrue(form.isTimeSeriesOpen)
-    assertFalse(form.isTimeSeriesExpanded)
 
-    val expandedTs = form.withTimeSeriesExpanded(true)
-    assertTrue(expandedTs.isTimeSeriesExpanded)
-    assertTrue(expandedTs.isDetailsPanelExpanded)
-
-    val afterForm = expandedTs.withFormClosed()
+    val afterForm = form.withFormClosed()
     assertFalse(afterForm.isFormOpen)
-    assertFalse(afterForm.isTimeSeriesOpen)
-    assertFalse(afterForm.isTimeSeriesExpanded)
     assertTrue(afterForm.isSidePanelExpanded)
   }
 
@@ -241,13 +155,10 @@ class DashboardSessionTest {
     val startedFromOpen = DashboardSession(isSidePanelExpanded = true).withFormOpened()
     assertFalse(startedFromOpen.isSidePanelExpanded)
     assertEquals(true, startedFromOpen.wasSidePanelExpandedBeforeForm)
-    assertTrue(startedFromOpen.isTimeSeriesOpen)
-    assertFalse(startedFromOpen.isTimeSeriesExpanded)
 
     val finishedFromOpen = startedFromOpen.withFormClosed()
     assertTrue(finishedFromOpen.isSidePanelExpanded)
     assertNull(finishedFromOpen.wasSidePanelExpandedBeforeForm)
-    assertFalse(finishedFromOpen.isTimeSeriesOpen)
 
     val startedFromClosed = DashboardSession(isSidePanelExpanded = false).withFormOpened()
     assertFalse(startedFromClosed.isSidePanelExpanded)

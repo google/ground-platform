@@ -238,10 +238,6 @@
   <string name="org_remove_imagery_source">Retirer %1$s</string>
   <string name="org_imagery_add">Ajouter une source d’imagerie</string>
   <string name="org_imagery_add_body">Ajoutez un service de tuiles raster que les collecteurs et les organisateurs peuvent activer dans la boîte de dialogue des couches de la carte de base.</string>
-  <string name="org_imagery_source_type">Type de source</string>
-  <string name="org_imagery_ee_preset">Préréglage Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">Sélectionnez un préréglage…</string>
-  <string name="org_imagery_ee_description">Calculée par Earth Engine · les tuiles se mettent à jour automatiquement</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Préréglage de niveau de quota</string>

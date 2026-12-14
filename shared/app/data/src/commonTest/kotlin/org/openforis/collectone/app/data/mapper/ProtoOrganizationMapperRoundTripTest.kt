@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
@@ -97,7 +96,6 @@ class ProtoOrganizationMapperRoundTripTest {
               id = "imagery-osm",
               name = "OpenStreetMap",
               urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              type = ImagerySourceType.XYZ_TILES,
               allowOfflineDownload = true,
             )
           ),

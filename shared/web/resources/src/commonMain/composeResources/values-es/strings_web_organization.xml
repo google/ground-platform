@@ -238,10 +238,6 @@
   <string name="org_remove_imagery_source">Quitar %1$s</string>
   <string name="org_imagery_add">Agregar fuente de imágenes</string>
   <string name="org_imagery_add_body">Agregue un servicio de teselas ráster que los recolectores y organizadores puedan activar en el cuadro de diálogo de capas del mapa base.</string>
-  <string name="org_imagery_source_type">Tipo de fuente</string>
-  <string name="org_imagery_ee_preset">Ajuste predefinido de Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">Seleccione un ajuste predefinido…</string>
-  <string name="org_imagery_ee_description">Calculada por Earth Engine · las teselas se actualizan automáticamente</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Nivel de cuota predefinido</string>

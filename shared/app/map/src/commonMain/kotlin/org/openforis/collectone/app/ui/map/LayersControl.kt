@@ -51,10 +51,10 @@ import org.openforis.collectone.app.resources.app_downloaded_imagery_summary
 import org.openforis.collectone.app.resources.app_downloaded_satellite
 import org.openforis.collectone.app.resources.app_downloaded_terrain
 import org.openforis.collectone.app.resources.app_imagery_heading
+import org.openforis.collectone.app.resources.app_imagery_type_xyz_tiles
 import org.openforis.collectone.app.resources.app_offline_download_permitted
 import org.openforis.collectone.app.resources.app_online_only_offline_disabled
 import org.openforis.collectone.app.resources.app_save_an_area
-import org.openforis.collectone.app.ui.common.displayLabel
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.ui.AlertDialogOverlay
 import org.openforis.collectone.ui.controls.TextButton
@@ -201,7 +201,7 @@ private fun ImagerySource.layerSubtitle(isMobile: Boolean): String =
       else Res.string.app_online_only_offline_disabled
     )
   } else {
-    type.displayLabel()
+    stringResource(Res.string.app_imagery_type_xyz_tiles)
   }
 
 /** Width of [LayersControlDialog] on web, matching other wider web dialogs. */

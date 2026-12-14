@@ -15,7 +15,6 @@ package org.openforis.collectone.server.app
 
 import java.util.Properties
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
-import org.openforis.collectone.server.geo.EarthEngineSettings
 import org.openforis.collectone.server.geo.HttpWhispClient
 import org.openforis.collectone.server.messaging.InviteEmailTemplates
 import org.openforis.collectone.server.messaging.OutboundEmail
@@ -49,7 +48,6 @@ internal data class ServerConfig(
   val email: EmailConfig,
   val whisp: WhispConfig = WhispConfig(),
   val agStack: AgStackConfig = AgStackConfig(),
-  val earthEngine: EarthEngineSettings = EarthEngineSettings(),
   val mobileClientVersion: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
   val media: MediaConfig = MediaConfig(),
   /**
@@ -122,7 +120,6 @@ internal data class ServerConfig(
             apiKey = setting("AGSTACK_API_KEY"),
             authToken = setting("AGSTACK_AUTH_TOKEN"),
           ),
-        earthEngine = EarthEngineSettings.fromEnv(env),
         mobileClientVersion =
           MobileClientVersionPolicy(
             latestVersion = setting("LATEST_MOBILE_VERSION"),

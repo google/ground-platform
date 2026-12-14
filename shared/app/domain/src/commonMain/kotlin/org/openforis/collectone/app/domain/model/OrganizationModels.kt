@@ -16,7 +16,6 @@ package org.openforis.collectone.app.domain.model
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.core.access.AccessCaller
 import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
-import org.openforis.collectone.proto.earthengine.Expression
 
 /**
  * Role of a person in an [Organization] (the Collect One counterpart of a Collect Earth Online
@@ -59,14 +58,6 @@ data class OrganizationMember(
     get() = isActive && role == OrganizationRole.MANAGER
 }
 
-/** Kind of imagery source an [Organization] can configure in the organization editor. */
-enum class ImagerySourceType {
-  /** Web Mercator XYZ raster tile URL template (`https://.../{z}/{x}/{y}.png`). */
-  XYZ_TILES,
-  /** Server-computed Google Earth Engine tile layer. */
-  EARTH_ENGINE,
-}
-
 /**
  * A custom imagery layer configured on an [Organization] (including the synthetic `"All users"`
  * organization) that can be toggled in the basemap layers dialog on mobile and web.
@@ -75,11 +66,8 @@ data class ImagerySource(
   val id: String,
   val name: String,
   val urlTemplate: String = "",
-  val type: ImagerySourceType = ImagerySourceType.XYZ_TILES,
   /** Whether collectors on mobile are permitted to download tiles from this source offline. */
   val allowOfflineDownload: Boolean = false,
-  /** Serialized Earth Engine expression proto for server-side map rendering. */
-  val expression: Expression? = null,
 ) {
   /** True when [urlTemplate] is an `http(s)://` URL with `{z}`, `{x}`, and `{y}` placeholders. */
   val isValidXyzUrl: Boolean

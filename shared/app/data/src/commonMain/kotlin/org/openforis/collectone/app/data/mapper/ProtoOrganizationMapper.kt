@@ -18,7 +18,6 @@ import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.app.data.datasource.local.LibraryProtoMapper
 import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationCreationPolicy
@@ -31,7 +30,6 @@ import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
 import org.openforis.collectone.proto.library.OrganizationLibrarySettings
 import org.openforis.collectone.proto.survey.CachedProfile as CachedProfileProto
-import org.openforis.collectone.proto.survey.EarthEngineTileSource
 import org.openforis.collectone.proto.survey.ImagerySource as ImagerySourceProto
 import org.openforis.collectone.proto.survey.MembershipStatus as MembershipStatusProto
 import org.openforis.collectone.proto.survey.Organization as OrganizationProto
@@ -160,46 +158,23 @@ object ProtoOrganizationMapper {
     )
 
   fun imagerySourceToProto(source: ImagerySource): ImagerySourceProto =
-    when (source.type) {
-      ImagerySourceType.EARTH_ENGINE ->
-        ImagerySourceProto(
-          imagery_source_id = source.id,
-          name = source.name,
-          earth_engine = EarthEngineTileSource(expression = source.expression),
-        )
-      ImagerySourceType.XYZ_TILES ->
-        ImagerySourceProto(
-          imagery_source_id = source.id,
-          name = source.name,
-          xyz_tiles =
-            XyzTileSource(
-              url_template = source.urlTemplate,
-              allow_offline_download = source.allowOfflineDownload,
-            ),
-        )
-    }
+    ImagerySourceProto(
+      imagery_source_id = source.id,
+      name = source.name,
+      xyz_tiles =
+        XyzTileSource(
+          url_template = source.urlTemplate,
+          allow_offline_download = source.allowOfflineDownload,
+        ),
+    )
 
-  fun imagerySourceFromProto(proto: ImagerySourceProto): ImagerySource {
-    val ee = proto.earth_engine
-    return if (ee != null) {
-      ImagerySource(
-        id = proto.imagery_source_id,
-        name = proto.name,
-        urlTemplate = "",
-        type = ImagerySourceType.EARTH_ENGINE,
-        allowOfflineDownload = false,
-        expression = ee.expression,
-      )
-    } else {
-      ImagerySource(
-        id = proto.imagery_source_id,
-        name = proto.name,
-        urlTemplate = proto.xyz_tiles?.url_template.orEmpty(),
-        type = ImagerySourceType.XYZ_TILES,
-        allowOfflineDownload = proto.xyz_tiles?.allow_offline_download ?: false,
-      )
-    }
-  }
+  fun imagerySourceFromProto(proto: ImagerySourceProto): ImagerySource =
+    ImagerySource(
+      id = proto.imagery_source_id,
+      name = proto.name,
+      urlTemplate = proto.xyz_tiles?.url_template.orEmpty(),
+      allowOfflineDownload = proto.xyz_tiles?.allow_offline_download ?: false,
+    )
 
   fun cachedProfileToProto(profile: CachedProfile): CachedProfileProto =
     CachedProfileProto(

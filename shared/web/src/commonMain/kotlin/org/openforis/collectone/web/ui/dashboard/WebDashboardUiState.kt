@@ -29,15 +29,12 @@ import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.web.ui.datacollection.WebFormMapActions
 import org.openforis.collectone.web.ui.datacollection.WebFormMapUiState
-import org.openforis.collectone.web.ui.timeseries.TimeSeriesActions
-import org.openforis.collectone.web.ui.timeseries.TimeSeriesUiState
 
 /**
  * What the [WebDashboardPage] shows: its own layout ([dashboard]), how each dataset can be exported
  * ([exports]), the changes waiting to upload ([uploads]), the selected record and open form
- * ([dataCollection]), the record sharing dialogs ([recordSharing]), the survey map ([map]) and its
- * basemap and imagery ([mapImagery]), and the dedicated "Time series & imagery" bottom sheet
- * ([timeSeries]).
+ * ([dataCollection]), the record sharing dialogs ([recordSharing]), and the survey map ([map]) and
+ * its basemap and imagery ([mapImagery]).
  */
 internal data class WebDashboardUiState(
   val dashboard: DashboardUiState,
@@ -47,7 +44,6 @@ internal data class WebDashboardUiState(
   val recordSharing: RecordSharingUiState,
   val map: SurveyMapUiState,
   val mapImagery: SurveyMapImageryUiState,
-  val timeSeries: TimeSeriesUiState,
   /** Framing and question-focus requests between the main map and the open web form panel. */
   val formMap: WebFormMapUiState = WebFormMapUiState(),
   val hasCompletedInitialSync: Boolean = true,
@@ -72,7 +68,6 @@ internal class WebDashboardActions(
   val recordSharing: RecordShareActions,
   val map: SurveyMapActions,
   val mapImagery: SurveyMapImageryActions,
-  val timeSeries: TimeSeriesActions,
   val formMap: WebFormMapActions,
   val requestCloseForm: () -> Unit = { dataCollection.closeActiveFormRunner() },
   val onManageForms: (() -> Unit)? = null,

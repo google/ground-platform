@@ -301,7 +301,6 @@
   <string name="app_save_an_area">Salvar uma área</string>
   <!-- Imagery layer type: a web map tile URL template. -->
   <string name="app_imagery_type_xyz_tiles">URL de blocos XYZ</string>
-  <string name="app_imagery_type_earth_engine">Camada do Earth Engine</string>
   <!-- Basemap type option: standard map with roads and terrain. -->
   <string name="app_basemap_type_map">Terreno</string>
   <!-- Basemap type option: satellite imagery. -->
@@ -389,8 +388,6 @@
   <string name="app_pdf_share_failed">Não foi possível compartilhar %1$s</string>
   <!-- Notice shown when the device has no app that can open a PDF. %1$s = PDF file name. -->
   <string name="app_pdf_view_failed">Não foi possível abrir %1$s</string>
-  <!-- Attribution badge shown in the time series panel and on the map when Earth Engine layers are displayed. Keep “Google Earth Engine” untranslated. -->
-  <string name="app_powered_by_google_earth_engine">Tecnologia Google Earth Engine</string>
   <!-- Coordinates of a point. %1$s = latitude such as “0.4160°S”, %2$s = longitude such as “36.9470°E”. -->
   <string name="app_coordinates">%1$s, %2$s</string>
   <!-- Latitude north of the equator. %1$s = degrees such as “0.4160”. Use the standard abbreviation for north. -->

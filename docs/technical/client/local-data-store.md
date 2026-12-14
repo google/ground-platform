@@ -487,10 +487,8 @@ sync state behind it is kept on the device
     straight-line distance and bearing from it to map features, via
     `ComputeWayfindingNavigationUseCase` and `LocationRepository`.
     `SurveyMapImageryViewModel` (the map's basemap type, the organization
-    imagery switched on, the pinned historical scene, and whether saved
-    imagery shows) observes surveys and organizations through
-    `SurveyRepository` and `OrganizationRepository` and resolves Earth Engine
-    tile URLs through `OverlayTileUrlRepository`.
+    imagery switched on, and whether saved imagery shows) observes surveys and
+    organizations through `SurveyRepository` and `OrganizationRepository`.
     `DashboardViewModel` (the web dashboard's panel layout, data tables, layer
     selection, and entity details pane, and the
     searchable list's collapsed datasets) observes surveys, map features, and
@@ -573,7 +571,7 @@ sync state behind it is kept on the device
     and web's `CreateSurveyWizardViewModel` (with its step ViewModels
     `WizardSessionViewModel`, `WizardOverviewViewModel`,
     `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, and
-    `WizardSharingViewModel`) and `TimeSeriesViewModel`.
+    `WizardSharingViewModel`).
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
     switcher, and debug/simulation tools such as cycling sync status and

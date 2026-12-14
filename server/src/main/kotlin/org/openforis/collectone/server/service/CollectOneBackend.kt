@@ -19,7 +19,6 @@ import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.survey.CachedProfile
-import org.openforis.collectone.proto.survey.GeoDataServiceServer
 import org.openforis.collectone.proto.survey.OrganizationServiceServer
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyServiceServer
@@ -32,9 +31,6 @@ import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.SpannerDataStore
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserAccount
-import org.openforis.collectone.server.geo.EarthEngineTileClient
-import org.openforis.collectone.server.geo.EarthEngineValueClient
-import org.openforis.collectone.server.geo.ImageryAnalytics
 import org.openforis.collectone.server.media.MediaStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.NoopInviteNotifier
@@ -44,11 +40,10 @@ import org.openforis.collectone.server.web.StatusMapper
 
 /**
  * The Collect One RPC services over a [CollectOneStore]: one implementation per gRPC service
- * ([SurveyServiceImpl], [OrganizationServiceImpl], [LibraryServiceImpl], [DataServiceImpl], and
- * [GeoDataServiceImpl]) plus `SyncChanges` ([ListBackedSyncService]) over them, and the operations
- * that span services (caller registration, reset, the Trash purge, and the seed survey area
- * backfill). The services own the business rules; the store ([SpannerDataStore]) reads and writes
- * records atomically.
+ * ([SurveyServiceImpl], [OrganizationServiceImpl], [LibraryServiceImpl], and [DataServiceImpl])
+ * plus `SyncChanges` ([ListBackedSyncService]) over them, and the operations that span services
+ * (caller registration, reset, the Trash purge, and the seed survey area backfill). The services
+ * own the business rules; the store ([SpannerDataStore]) reads and writes records atomically.
  *
  * Implements the server-side contract defined in `docs/technical/sync-engine.md`:
  * - Monotonically increasing authoritative `commit_timestamp` assigned to every initial record and
@@ -86,14 +81,12 @@ private constructor(
   organizations: OrganizationServiceImpl,
   libraries: LibraryServiceImpl,
   data: DataServiceImpl,
-  geoData: GeoDataServiceImpl,
   private val clientVersions: ClientVersionServiceImpl,
 ) :
   SurveyServiceServer by surveys,
   OrganizationServiceServer by organizations,
   LibraryServiceServer by libraries,
   DataServiceServer by data,
-  GeoDataServiceServer by geoData,
   ClientVersionServiceServer by clientVersions,
   SyncServiceServer by ListBackedSyncService(
     surveyService = surveys,
@@ -115,9 +108,6 @@ private constructor(
     store: CollectOneStore,
     topicNotifier: SurveyTopicNotifier = NoopSurveyTopicNotifier,
     inviteNotifier: InviteNotifier = NoopInviteNotifier,
-    earthEngineTileClient: EarthEngineTileClient = EarthEngineTileClient.fake(),
-    imageryAnalytics: ImageryAnalytics =
-      ImageryAnalytics(EarthEngineValueClient.unavailable(), earthEngineTileClient),
     entityEnricher: EntityEnricher = NoopEntityEnricher,
     geoIdRegistrar: GeoIdRegistrar = NoopGeoIdRegistrar,
     defaultMobileClientVersionPolicy: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
@@ -126,8 +116,6 @@ private constructor(
   ) : this(
     store,
     Collaborators(topicNotifier, inviteNotifier, entityEnricher, geoIdRegistrar, mediaStore),
-    earthEngineTileClient,
-    imageryAnalytics,
     SyncLists { store.dataEpoch },
     defaultMobileClientVersionPolicy,
   )
@@ -135,8 +123,6 @@ private constructor(
   private constructor(
     store: CollectOneStore,
     collaborators: Collaborators,
-    earthEngineTileClient: EarthEngineTileClient,
-    imageryAnalytics: ImageryAnalytics,
     syncLists: SyncLists,
     defaultMobileClientVersionPolicy: MobileClientVersionPolicy,
   ) : this(
@@ -153,7 +139,6 @@ private constructor(
       collaborators.geoIdRegistrar,
       collaborators.mediaStore,
     ),
-    GeoDataServiceImpl(store, earthEngineTileClient, imageryAnalytics),
     ClientVersionServiceImpl(store, defaultMobileClientVersionPolicy),
   )
 

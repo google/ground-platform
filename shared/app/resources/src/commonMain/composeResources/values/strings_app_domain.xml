@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">Invited</string>
   <string name="domain_membership_status_requested">Requested to join</string>
   <string name="domain_membership_status_active">Member</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">XYZ tile URL</string>
-  <string name="domain_imagery_source_type_earth_engine">Earth Engine layer</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">Government agency</string>
   <string name="domain_organization_type_cooperative">Cooperative</string>

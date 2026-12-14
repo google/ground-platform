@@ -88,16 +88,6 @@ data class DashboardLayoutState(
   /** Entity dataset whose table is active in the bottom panel, or `null` for the first one. */
   val dashboardTableDatasetId: String? = null,
   /**
-   * Whether the dedicated "Time series & imagery" bottom sheet is open (triggered from the selected
-   * map feature's details card, or replacing the table bar while in data collection mode).
-   */
-  val isTimeSeriesOpen: Boolean = false,
-  /**
-   * Whether the "Time series & imagery" bottom sheet is expanded (showing the chart) vs. collapsed
-   * to its header bar.
-   */
-  val isTimeSeriesExpanded: Boolean = false,
-  /**
    * Entity dataset ID of the map layer or data table selected in the left-hand panel, or `null`.
    * Mutually exclusive with the selected map feature and submission (owned by the map and shell).
    */

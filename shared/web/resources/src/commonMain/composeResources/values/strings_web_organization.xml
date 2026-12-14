@@ -238,13 +238,6 @@
   <string name="org_remove_imagery_source">Remove %1$s</string>
   <string name="org_imagery_add">Add imagery source</string>
   <string name="org_imagery_add_body">Add a raster tile service that collectors and organizers can toggle on in the basemap layers dialog.</string>
-  <string name="org_imagery_source_type">Source type</string>
-  <!-- Label of the dropdown choosing a built-in Earth Engine layer (platform admins only). -->
-  <string name="org_imagery_ee_preset">Earth Engine preset</string>
-  <!-- Placeholder of the Earth Engine preset dropdown before a choice is made. -->
-  <string name="org_imagery_ee_preset_placeholder">Select a preset…</string>
-  <!-- Shown instead of a tile URL for Earth Engine imagery sources. -->
-  <string name="org_imagery_ee_description">Computed by Earth Engine · tiles refresh automatically</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Quota tier preset</string>

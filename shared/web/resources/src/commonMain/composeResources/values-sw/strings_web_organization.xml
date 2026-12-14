@@ -238,10 +238,6 @@
   <string name="org_remove_imagery_source">Ondoa %1$s</string>
   <string name="org_imagery_add">Ongeza chanzo cha taswira</string>
   <string name="org_imagery_add_body">Ongeza huduma ya vigae vya raster ambayo wakusanyaji na waratibu wanaweza kuiwasha kwenye kidirisha cha matabaka ya ramani ya msingi.</string>
-  <string name="org_imagery_source_type">Aina ya chanzo</string>
-  <string name="org_imagery_ee_preset">Mpangilio wa awali wa Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">Chagua mpangilio wa awali…</string>
-  <string name="org_imagery_ee_description">Inakokotolewa na Earth Engine · vigae husasishwa kiotomatiki</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Kiwango cha vikomo kilichowekwa awali</string>

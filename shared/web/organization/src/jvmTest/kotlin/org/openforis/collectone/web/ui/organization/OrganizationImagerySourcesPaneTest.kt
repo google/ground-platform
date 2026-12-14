@@ -41,9 +41,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.proto.earthengine.Expression
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 /** The Imagery tab's list of configured imagery sources. */
@@ -215,12 +213,9 @@ class OrganizationImagerySourcesPaneTest {
       organizationId: String,
       name: String,
       urlTemplate: String,
-      type: ImagerySourceType,
       allowOfflineDownload: Boolean,
-      expression: Expression?,
     ): OrganizationMessage? {
-      val source =
-        ImagerySource("imagery-$name", name, urlTemplate, type, allowOfflineDownload, expression)
+      val source = ImagerySource("imagery-$name", name, urlTemplate, allowOfflineDownload)
       organization = organization.copy(imagerySources = organization.imagerySources + source)
       return null
     }

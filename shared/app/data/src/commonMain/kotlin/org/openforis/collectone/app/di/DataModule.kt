@@ -55,7 +55,6 @@ import org.openforis.collectone.app.data.repository.ConnectivityRepositoryImpl
 import org.openforis.collectone.app.data.repository.DebugRepositoryImpl
 import org.openforis.collectone.app.data.repository.DeviceStorageRepositoryImpl
 import org.openforis.collectone.app.data.repository.GrpcEntityTableRepository
-import org.openforis.collectone.app.data.repository.GrpcOverlayTileUrlRepository
 import org.openforis.collectone.app.data.repository.InMemoryNoticeRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.InitialSyncRepositoryImpl
@@ -99,7 +98,6 @@ import org.openforis.collectone.app.domain.repository.NoticeRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
-import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.app.domain.repository.ProfileImageLoader
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
@@ -239,7 +237,6 @@ private fun Module.userDataServiceDefinitions(config: AppConfig) {
     single<SurveyDirectoryRepository> {
       SurveyDirectoryRepositoryImpl(get(), get(), thumbnailRepository = getOrNull())
     }
-    single<OverlayTileUrlRepository> { GrpcOverlayTileUrlRepository(get()) }
     single<SurveyMapThumbnailRepository> {
       SurveyMapThumbnailRepositoryImpl(
         persistentStore =

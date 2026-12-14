@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">ได้รับเชิญแล้ว</string>
   <string name="domain_membership_status_requested">ขอเข้าร่วมแล้ว</string>
   <string name="domain_membership_status_active">สมาชิก</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL ไทล์ XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">เลเยอร์ Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">หน่วยงานภาครัฐ</string>
   <string name="domain_organization_type_cooperative">สหกรณ์</string>

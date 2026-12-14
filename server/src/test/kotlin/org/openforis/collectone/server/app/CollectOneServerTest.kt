@@ -38,7 +38,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.GetSurveyResponse
 import org.openforis.collectone.proto.survey.ListSurveyOverviewsRequest
@@ -108,18 +107,6 @@ class CollectOneServerTest {
         ),
       )
     assertEquals(Status.Code.FAILED_PRECONDITION.value(), stale.status)
-  }
-
-  @Test
-  fun grpcWeb_reportsStatusRuntimeExceptionsWithTheirCode() {
-    val response =
-      grpcWeb(
-        "/openforis.collectone.v1.survey.GeoDataService/GetSceneTileUrl",
-        GetSceneTileUrlRequest.ADAPTER.encode(
-          GetSceneTileUrlRequest(survey_id = KENYA, scene_id = "bad")
-        ),
-      )
-    assertEquals(Status.Code.INVALID_ARGUMENT.value(), response.status)
   }
 
   @Test

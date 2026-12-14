@@ -14,9 +14,7 @@
 package org.openforis.collectone.app.data.seed.backend
 
 import org.openforis.collectone.app.domain.model.CachedProfile
-import org.openforis.collectone.app.domain.model.EarthEnginePresets
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
@@ -68,10 +66,9 @@ object BackendStaticOrganizationsData {
               id = "imagery-all-users-opentopomap",
               name = "OpenTopoMap Contours",
               urlTemplate = "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-              type = ImagerySourceType.XYZ_TILES,
               allowOfflineDownload = true,
             )
-          ) + EarthEnginePresets.defaultImagerySources(),
+          ),
       ),
       Organization(
         id = KENYA_FOREST_SERVICE,
@@ -91,7 +88,6 @@ object BackendStaticOrganizationsData {
               name = "Kenya Forest Hillshade",
               urlTemplate =
                 "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-              type = ImagerySourceType.XYZ_TILES,
               allowOfflineDownload = true,
             )
           ),
@@ -159,7 +155,6 @@ object BackendStaticOrganizationsData {
               id = "imagery-mma-osm",
               name = "Mekong Delta OpenStreetMap",
               urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              type = ImagerySourceType.XYZ_TILES,
               allowOfflineDownload = false,
             )
           ),

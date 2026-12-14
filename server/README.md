@@ -18,7 +18,7 @@
 
 Kotlin/JVM binary that serves the Collect One backend RPCs defined in
 [`shared/protos`](../shared/protos/): `SurveyService`, `OrganizationService`,
-`LibraryService`, `DataService`, `GeoDataService`, and `SyncService`, plus
+`LibraryService`, `DataService`, and `SyncService`, plus
 in-process transactional invitation emails and FCM topic tickles. The web
 console and the mobile apps sync from it as described in
 [`docs/technical/sync-engine.md`](../docs/technical/sync-engine.md).
@@ -35,8 +35,8 @@ console and the mobile apps sync from it as described in
     startup.
 -   **Services and store.** One class per gRPC service in
     [`service/`](src/main/kotlin/org/openforis/collectone/server/service/) (`SurveyServiceImpl`,
-    `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl`,
-    `GeoDataServiceImpl`; `DataServiceImpl` hands plot locks to `PlotLocks` and
+    `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl`;
+    `DataServiceImpl` hands plot locks to `PlotLocks` and
     the reporting RPCs to `DataReports`), composed by
     [`CollectOneBackend`](src/main/kotlin/org/openforis/collectone/server/service/CollectOneBackend.kt),
     implements the RPCs' rules on top of a
@@ -74,8 +74,7 @@ console and the mobile apps sync from it as described in
     -   `debug`: the RPC, Message Inspector, and Spanner debug web UIs.
     -   `service`: the gRPC service implementations and the access rules.
     -   `data`: the store, Spanner, the sample seed, and sync token paging.
-    -   `geo`: Earth Engine tiles, imagery analytics, and Open Foris Whisp
-    geospatial indicator fetching (`WhispClient`).
+    -   `geo`: Open Foris Whisp geospatial indicator fetching (`WhispClient`).
     -   `messaging`: invitation emails and FCM topic tickles.
     -   `auth`: callers and authentication.
     -   `web`: shared HTTP and RPC plumbing (Server-Sent Events, proto JSON,

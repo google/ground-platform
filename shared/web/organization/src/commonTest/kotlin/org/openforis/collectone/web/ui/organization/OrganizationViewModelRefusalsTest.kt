@@ -21,7 +21,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.CachedProfile
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.web.resources.Res
@@ -94,26 +93,15 @@ class OrganizationViewModelRefusalsTest {
   }
 
   @Test
-  fun updateImagerySource_validatesTheUrlByTheSourcesType() {
+  fun updateImagerySource_validatesTheNameAndUrl_andIgnoresSourcesThatAreNotThere() {
     val f = OrganizationTestFixture()
     val orgId = f.kfs.id
-    assertNull(
-      f.imageryViewModel.addImagerySource(orgId, "Canopy", type = ImagerySourceType.EARTH_ENGINE)
-    )
-    val source = f.kfs.imagerySources.last()
-    assertEquals(ImagerySourceType.EARTH_ENGINE, source.type)
-
-    // An Earth Engine source has no URL, so a blank one is accepted.
-    assertNull(f.imageryViewModel.updateImagerySource(orgId, source.id, " Canopy 2 ", "", true))
-    val edited = f.kfs.imagerySources.first { it.id == source.id }
-    assertEquals("Canopy 2", edited.name)
-    assertTrue(edited.allowOfflineDownload)
     assertEquals(
       organizationMessage(Res.string.org_error_imagery_name_required),
-      f.imageryViewModel.updateImagerySource(orgId, source.id, " ", "", true),
+      f.imageryViewModel.updateImagerySource(orgId, "missing", " ", "", true),
     )
 
-    // A source or organization that isn't there is validated as an XYZ tile source.
+    // A source or organization that isn't there is validated too.
     val xyzError = organizationMessage(Res.string.org_error_imagery_invalid_xyz_url)
     assertEquals(
       xyzError,
@@ -121,7 +109,7 @@ class OrganizationViewModelRefusalsTest {
     )
     assertEquals(
       xyzError,
-      f.imageryViewModel.updateImagerySource("org-missing", source.id, "Canopy", "", true),
+      f.imageryViewModel.updateImagerySource("org-missing", "missing", "Canopy", "", true),
     )
     val sources = f.kfs.imagerySources
     assertNull(

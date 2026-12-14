@@ -37,7 +37,7 @@ its local `README.md`:
 | [`webApp/`](webApp/README.md) | Thin Kotlin/Wasm Web Console host (`WebConsoleApp()` from `shared/web`); also bundles `balloonFormApp` under `/balloon/` |
 | [`mobileWebApp/`](mobileWebApp/README.md) | Kotlin/Wasm mobile app in the browser (`MobileApp()`), with its simulated device `workbench/` for testing and UX review |
 | [`balloonFormApp/`](balloonFormApp/README.md) | Standalone Kotlin/Wasm form runner embedded in KML placemark balloons (depends only on `:shared:core` and `:shared:ui`) |
-| [`server/`](server/README.md) | Kotlin/JVM backend (`c1-server`): gRPC / gRPC-Web services, Cloud Spanner store, invite emails, FCM tickles, Earth Engine & Whisp clients, and `/debug` inspectors |
+| [`server/`](server/README.md) | Kotlin/JVM backend (`c1-server`): gRPC / gRPC-Web services, Cloud Spanner store, invite emails, FCM tickles, Whisp client, and `/debug` inspectors |
 | [`devTools/`](devTools/README.md) | Local development tooling, including the [`launchpad/`](devTools/launchpad/README.md) orchestration dashboard |
 | [`e2eTests/`](e2eTests/README.md) | Playwright headless Chromium golden-screenshot integration tests against production Wasm bundles and a local server |
 | [`buildLogic/`](buildLogic/README.md) | Gradle convention plugins (`collectone.*`), shared `detekt` rules, and repository formatting/hygiene scripts |
@@ -136,8 +136,6 @@ FIREBASE_PROJECT_ID=your-gcp-project-id
 FIREBASE_SA_EMAIL=firebase-adminsdk@your-gcp-project-id.iam.gserviceaccount.com
 
 # Optional server integrations (also read from environment variables by server/)
-EE_SERVICE_ACCOUNT_FILE=/path/to/earth-engine-service-account.json
-EE_PROJECT_ID=your-gcp-project-id
 BREVO_API_KEY=xkeysib-...
 EMAIL_FROM=noreply@example.org
 PUBLIC_WEB_URL=https://collectone.example.org
@@ -156,7 +154,6 @@ WHISP_API_KEY=your-whisp-api-key
 | `PASSLIST` | `server` | Optional comma-separated email/domain allowlist of who can sign in besides administrators, enforced strictly on the server (never bundled into client builds). |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_SA_EMAIL` | `webApp/scripts/deploy-preview.sh`, `mobileWebApp/scripts/deploy-preview.sh`, `server` | Target GCP/Firebase project ID (also `--project`) and service account email (also `--sa-email`) for preview deploys; `FIREBASE_PROJECT_ID` also configures Firebase token verification and FCM on `server/`. |
 | `AUTH_MODE`, `ADMIN_EMAILS` | `server` | Server auth mode, required at startup with no default (`firebase` requiring Firebase ID tokens, or `dev` for local development and tests only; `./gradlew :server:run` and the launchpad set `dev`) and comma-separated admin emails. `ADMIN_EMAILS` in `local.properties` is compiled into the server build (never into clients); administrators can always sign in, whatever the passlist says. |
-| `EE_SERVICE_ACCOUNT_FILE` / `EE_SERVICE_ACCOUNT_JSON`, `EE_PROJECT_ID` | `server` | Google Earth Engine service account key (file path or raw JSON) and GCP project ID for satellite imagery tiles and time-series analytics. |
 | `BREVO_API_KEY`, `EMAIL_MODE`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `PUBLIC_WEB_URL` | `server` | Transactional invitation email delivery (`brevo` when `BREVO_API_KEY` is set, otherwise `log` to `/debug/messages`) and base URL for invite links. |
 | `WHISP_API_KEY`, `WHISP_API_URL`, `WHISP_PREFIX` | `server` | Open Foris Whisp API credentials and endpoint for asynchronous geospatial entity enrichment. |
 | `AGSTACK_REGISTRY_URL`, `AGSTACK_API_KEY`, `AGSTACK_AUTH_TOKEN` | `server` | Optional AgStack GeoID registry credentials. |

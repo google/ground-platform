@@ -72,8 +72,6 @@ internal const val DASHBOARD_RIGHT_CARD_TAG = "dashboard-right-card"
  * - **Bottom of the map**: A collapsible panel of data tables, one per entity dataset (
  *   [DashboardDataTablesPanel]). Opening the data table docks the right-hand panel into a compact
  *   pill, and expanding the right-hand panel docks the data table, so only one is open at a time.
- *   Triggering Time series from a map feature's details card opens a dedicated "Time series &
- *   imagery" bottom sheet ([DashboardTimeSeriesSheet]) alongside the right-hand panel.
  *
  * Dashboard page driven by [uiState] and [actions]. The [toolbar], the side panel's [featureList],
  * and the floating [entityDetailsCard] and [submissionDetailsCard] are slots, because those parts

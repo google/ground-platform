@@ -192,8 +192,8 @@ surveys in it and find them in their list.
         link**), change roles, and remove people. Anyone can **Leave
         organization**. The last Manager can't be demoted, removed, or leave;
         the page says why.
-    -   **Imagery sources**: Configure organization-level XYZ and Earth Engine
-        imagery overlays (`OrganizationImageryViewModel`,
+    -   **Imagery sources**: Configure organization-level XYZ imagery
+        overlays (`OrganizationImageryViewModel`,
         `ManageImagerySourcesUseCase`).
     -   **Dictionary**: A search field (accent- and case-insensitive; labels,
         keywords, and list values in every language, with typo tolerance) over
@@ -303,17 +303,14 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     references to other records shown as links and media properties rendered
     inline via `MediaFieldPreview` and `SubmissionMediaLoader`. **Show in table**
     opens the bottom table on the feature's row (and docks the right-hand card
-    into a compact top-right pill), and **Analyze imagery** (for points and
-    polygons) opens a dedicated **Time series & imagery** bottom sheet
-    (`DashboardTimeSeriesSheet`) alongside the right-hand panel. **History**
+    into a compact top-right pill). **History**
     lists its submissions grouped by form; opening one
     (`SubmissionFullDetailsCard`) shows it in the tab in a document-style view
     with photo previews (upright EXIF-oriented thumbnails with a lightbox, via
     `MediaFieldPreview`). Opening the bottom data table docks the right-hand
     panel (details card or open form) into its top-right pill, and expanding
     the right-hand panel docks the bottom data table, so only one of the two
-    is visible at a time. The docked data table bar, the time series bottom
-    sheet, the pinned-scene banner, and the other map overlays stay left of
+    is visible at a time. The docked data table bar and the other map overlays stay left of
     the card and follow its edge as it opens and closes, so the card (or an
     open form) can run the map's full height.
 -   **Data collection on web** (`ui/datacollection/WebDataCollectionCard.kt`): The mobile entry
@@ -400,9 +397,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     top-right pill so the table gets the full map width, and expanding the
     right-hand panel (or selecting a record, layer, or form) docks the table.
     Click a row to select that record. Submissions are never shown in tables,
-    since their data can be hierarchical. **Time series & imagery** lives in its
-    own dedicated bottom sheet rather than a tab of this table, and appears only
-    when triggered from a map feature's details card.
+    since their data can be hierarchical.
 -   **Export** (download button in the table header,
     `ui/dashboard/DashboardExportMenu.kt`):
     -   **Selected layer**: **Download CSV**, plus **Download GeoJSON**

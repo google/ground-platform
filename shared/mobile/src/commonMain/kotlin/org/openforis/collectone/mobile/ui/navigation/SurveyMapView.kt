@@ -55,8 +55,6 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
-import org.openforis.collectone.app.ui.common.PoweredByEarthEngineBadge
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
@@ -553,12 +551,6 @@ private fun SurveyMapTopOverlays(
               modifier = Modifier.testTag(GNSS_STATUS_CHIP_TAG),
               statusIcon = Icons.Outlined.SatelliteAlt,
               size = MapStatusChipSize.LARGE,
-            )
-          }
-          if (mapImageryUiState.isEarthEngineLayerShown) {
-            PoweredByEarthEngineBadge(
-              isMapOverlay = true,
-              modifier = Modifier.testTag(EARTH_ENGINE_MAP_BADGE_TAG),
             )
           }
         }

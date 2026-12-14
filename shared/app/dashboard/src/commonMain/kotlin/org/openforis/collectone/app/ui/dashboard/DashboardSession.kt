@@ -25,23 +25,18 @@ import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
  *   exclusive: expanding the bottom data table docks the right-hand panel, and expanding the
  *   right-hand panel (or selecting a feature, layer, submission, or form) docks the bottom data
  *   table.
- * - Opening the dedicated time series bottom sheet from the right-hand place card auto-collapses
- *   the right-hand panel and the left-hand side panel, while remaining mutually exclusive with the
- *   bottom data table.
  * - Entering data collection mode auto-collapses the left-hand side panel (remembering its prior
- *   state in [wasSidePanelExpandedBeforeForm]) and replaces the bottom table with a collapsed
- *   Analyze imagery bottom sheet that can be expanded alongside the open form. Completing or
- *   closing the form restores the normal table and restores the left-hand side panel.
- * - Expanding a bottom sheet collapses the left-hand side panel and remembers how it was
+ *   state in [wasSidePanelExpandedBeforeForm]) and docks the bottom data table. Completing or
+ *   closing the form restores the left-hand side panel.
+ * - Expanding the bottom data table collapses the left-hand side panel and remembers how it was
  *   ([wasSidePanelExpandedBeforeTable]), so closing it (or opening another survey) restores the
  *   side panel, while any explicit side panel change forgets the remembered state.
  */
 internal data class DashboardSession(
   val isSidePanelExpanded: Boolean = true,
   /**
-   * How the side panel was before an expanded bottom sheet (data table or time series) collapsed
-   * it, or `null` when no bottom sheet is holding it collapsed (both are closed, or the user
-   * changed the side panel since).
+   * How the side panel was before the expanded bottom data table collapsed it, or `null` when the
+   * table isn't holding it collapsed (it is closed, or the user changed the side panel since).
    */
   val wasSidePanelExpandedBeforeTable: Boolean? = null,
   /** Whether a data collection form is currently open in the right-hand panel. */
@@ -55,18 +50,13 @@ internal data class DashboardSession(
   val isDetailsPanelExpanded: Boolean = true,
   val isDashboardTableExpanded: Boolean = false,
   val dashboardTableDatasetId: String? = null,
-  val isTimeSeriesOpen: Boolean = false,
-  val isTimeSeriesExpanded: Boolean = false,
   val selectedLayerDatasetId: String? = null,
   val entityDetailsPane: EntityDetailsPane = EntityDetailsPane.PROPERTIES,
   val collapsedListDatasetIds: Set<String> = emptySet(),
 ) {
-  private val isAnyBottomSheetOpen: Boolean
-    get() = isDashboardTableExpanded || (isTimeSeriesOpen && isTimeSeriesExpanded)
-
   /**
-   * The user expanded or collapsed the side panel; bottom sheets and forms no longer decide how it
-   * returns.
+   * The user expanded or collapsed the side panel; the bottom data table and forms no longer decide
+   * how it returns.
    */
   fun withSidePanelExpanded(expanded: Boolean) =
     copy(
@@ -90,7 +80,7 @@ internal data class DashboardSession(
   /**
    * Expands or docks the right-hand panel (details card or open form). Expanding docks the bottom
    * data table (and restores the side panel it collapsed), so only one of the two is visible at a
-   * time. The dedicated time series bottom sheet stays open alongside the right-hand panel.
+   * time.
    */
   fun withDetailsPanelExpanded(expanded: Boolean): DashboardSession =
     if (expanded) {
@@ -100,23 +90,19 @@ internal data class DashboardSession(
     }
 
   /**
-   * Expanding the table (from closed) docks the right-hand panel, closes the dedicated time series
-   * sheet (if open), and collapses the side panel (remembering its state when no bottom sheet was
-   * open); closing it restores the side panel. Setting the state the table is already in changes
-   * nothing.
+   * Expanding the table (from closed) docks the right-hand panel and collapses the side panel
+   * (remembering its state); closing it restores the side panel. Setting the state the table is
+   * already in changes nothing.
    */
   fun withTableExpanded(expanded: Boolean): DashboardSession {
     val wasExpanded = isDashboardTableExpanded
     return when {
       expanded && !wasExpanded ->
         copy(
-          isSidePanelExpanded = if (isAnyBottomSheetOpen) isSidePanelExpanded else false,
-          wasSidePanelExpandedBeforeTable =
-            if (isAnyBottomSheetOpen) wasSidePanelExpandedBeforeTable else isSidePanelExpanded,
+          isSidePanelExpanded = false,
+          wasSidePanelExpandedBeforeTable = isSidePanelExpanded,
           isDetailsPanelExpanded = false,
           isDashboardTableExpanded = true,
-          isTimeSeriesOpen = false,
-          isTimeSeriesExpanded = false,
         )
       !expanded && wasExpanded ->
         copy(
@@ -129,60 +115,13 @@ internal data class DashboardSession(
   }
 
   /**
-   * Opens or closes the dedicated time series bottom sheet. Opening closes the bottom data table
-   * (if open), collapses the right-hand panel, and collapses the side panel (remembering its state
-   * when no bottom sheet was open). Closing restores the side panel (unless a form is holding it
-   * collapsed).
-   */
-  fun withTimeSeriesOpen(open: Boolean): DashboardSession {
-    val wasOpen = isTimeSeriesOpen
-    return when {
-      open && !wasOpen ->
-        copy(
-          isSidePanelExpanded = if (isAnyBottomSheetOpen) isSidePanelExpanded else false,
-          wasSidePanelExpandedBeforeTable =
-            if (isAnyBottomSheetOpen) wasSidePanelExpandedBeforeTable else isSidePanelExpanded,
-          isDetailsPanelExpanded = false,
-          isDashboardTableExpanded = false,
-          isTimeSeriesOpen = true,
-          isTimeSeriesExpanded = true,
-        )
-      open && wasOpen && !isTimeSeriesExpanded ->
-        copy(
-          isDetailsPanelExpanded = if (isFormOpen) isDetailsPanelExpanded else false,
-          isTimeSeriesExpanded = true,
-        )
-      !open && wasOpen ->
-        copy(
-          isSidePanelExpanded =
-            if (isFormOpen) isSidePanelExpanded
-            else (wasSidePanelExpandedBeforeTable ?: isSidePanelExpanded),
-          wasSidePanelExpandedBeforeTable = null,
-          isTimeSeriesOpen = false,
-          isTimeSeriesExpanded = false,
-        )
-      else -> this
-    }
-  }
-
-  /**
-   * Expands or collapses the Analyze imagery bottom sheet while it is open (such as during data
-   * collection mode), without closing the right-hand form panel or changing side panel memory.
-   */
-  fun withTimeSeriesExpanded(expanded: Boolean): DashboardSession {
-    if (!isTimeSeriesOpen || isTimeSeriesExpanded == expanded) return this
-    return copy(isTimeSeriesExpanded = expanded)
-  }
-
-  /**
-   * Another survey opened on the web: its tables and layers are different, so any open form or
-   * bottom sheet closes (restoring the side panel it collapsed) and table and layer selections are
-   * dropped.
+   * Another survey opened on the web: its tables and layers are different, so any open form or the
+   * bottom data table closes (restoring the side panel it collapsed) and table and layer selections
+   * are dropped.
    */
   fun withSurveyOpened() =
     withFormClosed()
       .withTableExpanded(false)
-      .withTimeSeriesOpen(false)
       .copy(
         selectedLayerDatasetId = null,
         dashboardTableDatasetId = null,
@@ -191,15 +130,14 @@ internal data class DashboardSession(
 
   /**
    * A layer selection (or `null` to clear it). Selecting a layer opens its details on the
-   * properties pane, docks the bottom data table, closes any open time series sheet, and follows
-   * the layer in the bottom table; clearing it leaves the table and panels as they are.
+   * properties pane, docks the bottom data table, and follows the layer in the bottom table;
+   * clearing it leaves the table and panels as they are.
    */
   fun withLayerSelected(datasetId: String?) =
     if (datasetId == null) {
       copy(selectedLayerDatasetId = null)
     } else {
       withTableExpanded(false)
-        .withTimeSeriesOpen(false)
         .copy(
           selectedLayerDatasetId = datasetId,
           entityDetailsPane = EntityDetailsPane.PROPERTIES,
@@ -211,9 +149,8 @@ internal data class DashboardSession(
   /**
    * A map feature selected elsewhere (map, list, or table), in dataset [datasetId] when known. A
    * selection replaces the layer selection, expands the right-hand details panel, and docks the
-   * bottom data table (while keeping an open time series sheet so it follows the new feature).
-   * Clearing it (`entityId == null`) closes any open time series sheet and leaves the table and
-   * details panel as they were.
+   * bottom data table. Clearing it (`entityId == null`) leaves the table and details panel as they
+   * were.
    */
   fun withEntitySelected(entityId: String?, datasetId: String?) =
     if (entityId != null) {
@@ -225,7 +162,7 @@ internal data class DashboardSession(
           isDetailsPanelExpanded = true,
         )
     } else {
-      (if (isFormOpen) this else withTimeSeriesOpen(false)).copy(
+      copy(
         selectedLayerDatasetId = null,
         entityDetailsPane = EntityDetailsPane.PROPERTIES,
       )
@@ -246,8 +183,8 @@ internal data class DashboardSession(
 
   /**
    * A data collection form opened in the right-hand panel: expands the right-hand panel,
-   * auto-collapses the left-hand panel (remembering its prior state), and replaces the bottom data
-   * table with a collapsed Analyze imagery bottom sheet.
+   * auto-collapses the left-hand panel (remembering its prior state), and docks the bottom data
+   * table.
    */
   fun withFormOpened(): DashboardSession {
     val priorSidePanel =
@@ -263,14 +200,12 @@ internal data class DashboardSession(
       wasSidePanelExpandedBeforeTable = null,
       isDetailsPanelExpanded = true,
       isDashboardTableExpanded = false,
-      isTimeSeriesOpen = true,
-      isTimeSeriesExpanded = false,
     )
   }
 
   /**
-   * The active data collection form finished or closed: restores the normal bottom data table and
-   * restores the left-hand panel if it was open before starting data collection.
+   * The active data collection form finished or closed: restores the left-hand panel if it was open
+   * before starting data collection.
    */
   fun withFormClosed(): DashboardSession {
     if (!isFormOpen) return this
@@ -279,8 +214,6 @@ internal data class DashboardSession(
       isSidePanelExpanded = wasSidePanelExpandedBeforeForm ?: isSidePanelExpanded,
       wasSidePanelExpandedBeforeForm = null,
       wasSidePanelExpandedBeforeTable = null,
-      isTimeSeriesOpen = false,
-      isTimeSeriesExpanded = false,
     )
   }
 

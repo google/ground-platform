@@ -17,7 +17,6 @@ package org.openforis.collectone.app.ui.common
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_basemap_type_map
 import org.openforis.collectone.app.resources.app_basemap_type_satellite
@@ -25,8 +24,6 @@ import org.openforis.collectone.app.resources.app_geometry_line
 import org.openforis.collectone.app.resources.app_geometry_none
 import org.openforis.collectone.app.resources.app_geometry_point
 import org.openforis.collectone.app.resources.app_geometry_polygon
-import org.openforis.collectone.app.resources.app_imagery_type_earth_engine
-import org.openforis.collectone.app.resources.app_imagery_type_xyz_tiles
 import org.openforis.collectone.map.GeometryType
 
 // Localized display labels of domain enums shown in the shared UI.
@@ -50,15 +47,5 @@ fun BasemapType.displayLabel(): String =
     when (this) {
       BasemapType.NORMAL -> Res.string.app_basemap_type_map
       BasemapType.SATELLITE -> Res.string.app_basemap_type_satellite
-    }
-  )
-
-/** Localized display label of this imagery source type (e.g. `XYZ tile URL`). */
-@Composable
-fun ImagerySourceType.displayLabel(): String =
-  stringResource(
-    when (this) {
-      ImagerySourceType.XYZ_TILES -> Res.string.app_imagery_type_xyz_tiles
-      ImagerySourceType.EARTH_ENGINE -> Res.string.app_imagery_type_earth_engine
     }
   )

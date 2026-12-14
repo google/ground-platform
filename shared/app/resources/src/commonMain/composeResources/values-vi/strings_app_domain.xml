@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">Đã mời</string>
   <string name="domain_membership_status_requested">Đã yêu cầu tham gia</string>
   <string name="domain_membership_status_active">Thành viên</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL ô bản đồ XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">Lớp Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">Cơ quan chính phủ</string>
   <string name="domain_organization_type_cooperative">Hợp tác xã</string>

@@ -25,7 +25,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
@@ -41,7 +40,6 @@ class SurveyImagerySectionTest {
       id = "img-global",
       name = "OpenTopoMap Contours",
       urlTemplate = "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-      type = ImagerySourceType.XYZ_TILES,
       allowOfflineDownload = true,
     )
 
@@ -50,7 +48,6 @@ class SurveyImagerySectionTest {
       id = "img-org",
       name = "Kenya Forest Hillshade",
       urlTemplate = "https://example.org/{z}/{x}/{y}.png",
-      type = ImagerySourceType.XYZ_TILES,
       allowOfflineDownload = false,
     )
 

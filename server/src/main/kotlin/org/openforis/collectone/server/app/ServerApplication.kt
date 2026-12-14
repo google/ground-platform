@@ -14,10 +14,6 @@
 package org.openforis.collectone.server.app
 
 import com.linecorp.armeria.server.Server
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.server.auth.Caller
@@ -42,7 +38,6 @@ constructor(
   private val inputs: ServerInputs,
   private val database: ServerDatabase,
   private val collaborators: ServerCollaborators,
-  private val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : AutoCloseable {
   private val config = inputs.config
 
@@ -52,8 +47,6 @@ constructor(
       database.store,
       topicNotifier = collaborators.topicNotifier,
       inviteNotifier = collaborators.inviteNotifier,
-      earthEngineTileClient = collaborators.earthEngineTiles,
-      imageryAnalytics = collaborators.imageryAnalytics,
       entityEnricher = collaborators.entityEnricher,
       geoIdRegistrar = collaborators.geoIdRegistrar,
       defaultMobileClientVersionPolicy = config.mobileClientVersion,
@@ -180,7 +173,7 @@ constructor(
   /**
    * Stops the server and releases what it holds: the trash purge and the collaborators first, then
    * the HTTP server once its calls have drained (which also cancels the handlers still running),
-   * then the imagery computations nobody waits for any more, and the database last.
+   * and the database last.
    */
   override fun close() {
     trashPurge.close()
@@ -189,22 +182,13 @@ constructor(
     collaborators.inviteNotifier.close()
     collaborators.entityEnricher.close()
     server.stop().join()
-    collaborators.imageryAnalytics.close()
-    applicationScope.cancel()
     database.close()
   }
 
   companion object {
     /** The server over [database], with the collaborators [inputs] select. */
-    fun create(inputs: ServerInputs, database: ServerDatabase): ServerApplication {
-      val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-      return ServerApplication(
-        inputs,
-        database,
-        ServerCollaborators.from(inputs, database.store, scope = applicationScope),
-        applicationScope = applicationScope,
-      )
-    }
+    fun create(inputs: ServerInputs, database: ServerDatabase): ServerApplication =
+      ServerApplication(inputs, database, ServerCollaborators.from(inputs, database.store))
 
     private fun enabledText(enabled: Boolean) = if (enabled) "enabled" else "disabled"
   }

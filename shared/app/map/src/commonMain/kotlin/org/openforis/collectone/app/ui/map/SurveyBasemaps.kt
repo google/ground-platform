@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.map
 
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.LineEmphasis
 import org.openforis.collectone.map.MapColors
@@ -87,23 +86,17 @@ object SurveyBasemaps {
 
   /**
    * Appends any enabled organization [imagerySources] (`"All users"` and survey-specific
-   * organization XYZ tile URLs, plus resolved Earth Engine tile URLs from [resolvedTileUrls]) on
-   * top of [base] as raster tile overlays. Unresolved Earth Engine layers are safely skipped.
+   * organization XYZ tile URLs) on top of [base] as raster tile overlays.
    */
   fun withImagerySources(
     base: Basemap.MapboxStyle,
     imagerySources: List<ImagerySource>,
-    resolvedTileUrls: Map<String, String> = emptyMap(),
   ): Basemap.MapboxStyle {
     if (imagerySources.isEmpty()) return base
     val extraLayers = imagerySources.mapNotNull { source ->
-      val template =
-        when (source.type) {
-          ImagerySourceType.EARTH_ENGINE ->
-            (resolvedTileUrls[source.id] ?: source.urlTemplate).takeIf { it.isNotBlank() }
-          ImagerySourceType.XYZ_TILES -> source.urlTemplate.takeIf { it.isNotBlank() }
-        }
-      template?.let { RasterTileLayer(urlTemplate = it, opacity = 0.88f) }
+      source.urlTemplate
+        .takeIf { it.isNotBlank() }
+        ?.let { RasterTileLayer(urlTemplate = it, opacity = 0.88f) }
     }
     return base.copy(overlays = base.overlays + extraLayers)
   }

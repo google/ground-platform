@@ -134,7 +134,6 @@ class ThemeScreenshotTest {
             entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
             formId = "form-shade-canopy-audit",
           )
-          state.viewModels.dashboard.updateTimeSeriesExpanded(true)
           state to
             MemoryBrowserHistory(
               initialPath =

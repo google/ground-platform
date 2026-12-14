@@ -101,7 +101,6 @@ class ModuleGraphTest {
   fun featureModulesBuildOnlyOnTheModulesBelowThem() {
     val expected =
       mapOf(
-        "timeseries" to setOf("shared.web.uiCommon", "shared.app.data", "shared.app.testing"),
         "surveys" to
           setOf(
             "shared.web.uiCommon",
@@ -137,7 +136,6 @@ class ModuleGraphTest {
         "domain",
         "resources",
         "ui-common",
-        "timeseries",
         "surveys",
         "organization",
         "formeditor",
@@ -159,7 +157,6 @@ class ModuleGraphTest {
         "domain",
         "resources",
         "ui-common",
-        "timeseries",
         "surveys",
         "organization",
         "formeditor",

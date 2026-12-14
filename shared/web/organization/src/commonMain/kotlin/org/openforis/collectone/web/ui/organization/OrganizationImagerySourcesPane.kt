@@ -15,7 +15,6 @@ package org.openforis.collectone.web.ui.organization
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,11 +42,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.EarthEnginePresets
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.ui.common.displayLabel
+import org.openforis.collectone.app.resources.Res as AppRes
+import org.openforis.collectone.app.resources.app_imagery_type_xyz_tiles
 import org.openforis.collectone.app.ui.map.CompactImageryList
 import org.openforis.collectone.app.ui.map.CompactImageryRow
 import org.openforis.collectone.ui.appMonospaceFontFamily
@@ -62,9 +60,6 @@ import org.openforis.collectone.web.resources.org_edit_item
 import org.openforis.collectone.web.resources.org_imagery_add
 import org.openforis.collectone.web.resources.org_imagery_add_body
 import org.openforis.collectone.web.resources.org_imagery_configured_title
-import org.openforis.collectone.web.resources.org_imagery_ee_description
-import org.openforis.collectone.web.resources.org_imagery_ee_preset
-import org.openforis.collectone.web.resources.org_imagery_ee_preset_placeholder
 import org.openforis.collectone.web.resources.org_imagery_empty_manager
 import org.openforis.collectone.web.resources.org_imagery_empty_member
 import org.openforis.collectone.web.resources.org_imagery_not_permitted
@@ -76,13 +71,11 @@ import org.openforis.collectone.web.resources.org_imagery_offline_title
 import org.openforis.collectone.web.resources.org_imagery_permitted
 import org.openforis.collectone.web.resources.org_imagery_source_name
 import org.openforis.collectone.web.resources.org_imagery_source_name_placeholder
-import org.openforis.collectone.web.resources.org_imagery_source_type
 import org.openforis.collectone.web.resources.org_imagery_url
 import org.openforis.collectone.web.resources.org_imagery_url_help_add
 import org.openforis.collectone.web.resources.org_imagery_url_help_edit
 import org.openforis.collectone.web.resources.org_remove_imagery_source
 import org.openforis.collectone.web.resources.org_save
-import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 // ---------------------------------------------------------------------------------------------
@@ -199,17 +192,15 @@ private fun ImagerySourceEditForm(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
       )
-      if (source.type != ImagerySourceType.EARTH_ENGINE) {
-        ImageryUrlField(
-          url = editUrl,
-          onUrlChange = {
-            editUrl = it
-            editError = null
-          },
-          error = editError,
-          helpText = stringResource(Res.string.org_imagery_url_help_edit),
-        )
-      }
+      ImageryUrlField(
+        url = editUrl,
+        onUrlChange = {
+          editUrl = it
+          editError = null
+        },
+        error = editError,
+        helpText = stringResource(Res.string.org_imagery_url_help_edit),
+      )
       ImageryOfflineToggleRow(
         checked = editOffline,
         onCheckedChange = { editOffline = it },
@@ -258,19 +249,14 @@ private fun ImagerySourceSummaryRow(
   val offlineLabel = stringResource(Res.string.org_imagery_offline_title)
   CompactImageryRow(
     title = source.name,
-    supportingText =
-      if (source.type == ImagerySourceType.EARTH_ENGINE) {
-        stringResource(Res.string.org_imagery_ee_description)
-      } else {
-        source.urlTemplate
-      },
+    supportingText = source.urlTemplate,
     secondarySupportingText =
       if (source.allowOfflineDownload) {
         stringResource(Res.string.org_imagery_offline_allowed)
       } else {
         stringResource(Res.string.org_imagery_offline_disabled)
       },
-    badge = source.type.displayLabel(),
+    badge = stringResource(AppRes.string.app_imagery_type_xyz_tiles),
   ) {
     if (isManager) {
       Row(verticalAlignment = Alignment.CenterVertically) {
@@ -359,14 +345,8 @@ private fun ImageryOfflineToggleRow(
 
 @Composable
 private fun AddImagerySourceCard(actions: OrganizationImageryActions, organization: Organization) {
-  val availableTypes =
-    if (organization.isSynthetic) ImagerySourceType.entries else listOf(ImagerySourceType.XYZ_TILES)
-  val typeLabels = ImagerySourceType.entries.associateWith { it.displayLabel() }
-
   var name by remember(organization.id) { mutableStateOf("") }
   var urlTemplate by remember(organization.id) { mutableStateOf("") }
-  var sourceType by remember(organization.id) { mutableStateOf(ImagerySourceType.XYZ_TILES) }
-  var selectedPreset by remember(organization.id) { mutableStateOf<ImagerySource?>(null) }
   var allowOfflineDownload by remember(organization.id) { mutableStateOf(true) }
   var error by remember(organization.id) { mutableStateOf<OrganizationMessage?>(null) }
 
@@ -376,25 +356,12 @@ private fun AddImagerySourceCard(actions: OrganizationImageryActions, organizati
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    AddImagerySourceTypeSelectors(
-      availableTypes = availableTypes,
-      typeLabels = typeLabels,
-      sourceType = sourceType,
-      selectedPreset = selectedPreset,
-      onSelectType = { sourceType = it },
-      onSelectPreset = {
-        selectedPreset = it
-        name = it.name
-        error = null
-      },
-    )
     AddImagerySourceFields(
       name = name,
       onNameChange = {
         name = it
         error = null
       },
-      sourceType = sourceType,
       urlTemplate = urlTemplate,
       onUrlChange = {
         urlTemplate = it
@@ -405,24 +372,18 @@ private fun AddImagerySourceCard(actions: OrganizationImageryActions, organizati
       error = error,
     )
     AddImagerySourceSubmitButton(
-      enabled =
-        name.isNotBlank() &&
-          (sourceType == ImagerySourceType.EARTH_ENGINE || urlTemplate.isNotBlank()),
+      enabled = name.isNotBlank() && urlTemplate.isNotBlank(),
       onClick = {
         val validationError =
-          submitNewImagerySource(
-            actions = actions,
+          actions.addImagerySource(
             organizationId = organization.id,
             name = name,
             urlTemplate = urlTemplate,
-            sourceType = sourceType,
             allowOfflineDownload = allowOfflineDownload,
-            selectedPreset = selectedPreset,
           )
         if (validationError == null) {
           name = ""
           urlTemplate = ""
-          selectedPreset = null
           allowOfflineDownload = true
         }
         error = validationError
@@ -431,69 +392,10 @@ private fun AddImagerySourceCard(actions: OrganizationImageryActions, organizati
   }
 }
 
-private fun submitNewImagerySource(
-  actions: OrganizationImageryActions,
-  organizationId: String,
-  name: String,
-  urlTemplate: String,
-  sourceType: ImagerySourceType,
-  allowOfflineDownload: Boolean,
-  selectedPreset: ImagerySource?,
-): OrganizationMessage? {
-  val isEarthEngine = sourceType == ImagerySourceType.EARTH_ENGINE
-  val expression =
-    if (isEarthEngine) {
-      selectedPreset?.expression ?: EarthEnginePresets.presets.first().expression
-    } else {
-      null
-    }
-  return actions.addImagerySource(
-    organizationId = organizationId,
-    name = name,
-    urlTemplate = if (isEarthEngine) "" else urlTemplate,
-    type = sourceType,
-    allowOfflineDownload = allowOfflineDownload,
-    expression = expression,
-  )
-}
-
-@Composable
-private fun AddImagerySourceTypeSelectors(
-  availableTypes: List<ImagerySourceType>,
-  typeLabels: Map<ImagerySourceType, String>,
-  sourceType: ImagerySourceType,
-  selectedPreset: ImagerySource?,
-  onSelectType: (ImagerySourceType) -> Unit,
-  onSelectPreset: (ImagerySource) -> Unit,
-) {
-  Box(modifier = Modifier.widthIn(max = 280.dp)) {
-    DropdownSelector(
-      label = stringResource(Res.string.org_imagery_source_type),
-      selectedText = typeLabels.getValue(sourceType),
-      options = availableTypes,
-      optionText = { typeLabels.getValue(it) },
-      onSelect = onSelectType,
-    )
-  }
-  if (sourceType == ImagerySourceType.EARTH_ENGINE) {
-    Box(modifier = Modifier.widthIn(max = 360.dp)) {
-      DropdownSelector(
-        label = stringResource(Res.string.org_imagery_ee_preset),
-        selectedText =
-          selectedPreset?.name ?: stringResource(Res.string.org_imagery_ee_preset_placeholder),
-        options = EarthEnginePresets.presets,
-        optionText = { it.name },
-        onSelect = onSelectPreset,
-      )
-    }
-  }
-}
-
 @Composable
 private fun AddImagerySourceFields(
   name: String,
   onNameChange: (String) -> Unit,
-  sourceType: ImagerySourceType,
   urlTemplate: String,
   onUrlChange: (String) -> Unit,
   allowOfflineDownload: Boolean,
@@ -508,14 +410,12 @@ private fun AddImagerySourceFields(
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),
   )
-  if (sourceType != ImagerySourceType.EARTH_ENGINE) {
-    ImageryUrlField(
-      url = urlTemplate,
-      onUrlChange = onUrlChange,
-      error = error,
-      helpText = stringResource(Res.string.org_imagery_url_help_add),
-    )
-  }
+  ImageryUrlField(
+    url = urlTemplate,
+    onUrlChange = onUrlChange,
+    error = error,
+    helpText = stringResource(Res.string.org_imagery_url_help_add),
+  )
   ImageryOfflineToggleRow(
     checked = allowOfflineDownload,
     onCheckedChange = onAllowOfflineChange,

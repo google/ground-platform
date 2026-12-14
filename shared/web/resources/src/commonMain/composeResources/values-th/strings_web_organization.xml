@@ -233,10 +233,6 @@
   <string name="org_remove_imagery_source">นำ %1$s ออก</string>
   <string name="org_imagery_add">เพิ่มแหล่งภาพแผนที่</string>
   <string name="org_imagery_add_body">เพิ่มบริการไทล์แรสเตอร์ที่ผู้เก็บข้อมูลและผู้จัดทำสามารถเปิดใช้ได้ในกล่องโต้ตอบชั้นข้อมูลแผนที่ฐาน</string>
-  <string name="org_imagery_source_type">ประเภทแหล่งภาพแผนที่</string>
-  <string name="org_imagery_ee_preset">ค่าที่กำหนดไว้ล่วงหน้าของ Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">เลือกค่าที่กำหนดไว้ล่วงหน้า…</string>
-  <string name="org_imagery_ee_description">คำนวณโดย Earth Engine · ไทล์จะรีเฟรชอัตโนมัติ</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">ระดับโควต้าที่ตั้งไว้ล่วงหน้า</string>

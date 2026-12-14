@@ -24,23 +24,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.DpRect
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.ImagerySourceType
-import org.openforis.collectone.app.domain.model.geometryType
-import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
-import org.openforis.collectone.app.ui.common.EARTH_ENGINE_PANEL_BADGE_TAG
-import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.destinations.WebDashboardDestination
 import org.openforis.collectone.web.navigation.RecordingPageNavigation
@@ -48,17 +41,16 @@ import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.WebFormPanelWidth
 import org.openforis.collectone.web.ui.dashboard.datatable.DASHBOARD_DATA_TABLES_PANEL_TAG
-import org.openforis.collectone.web.ui.timeSeries
 
 /**
- * Verifies the web dashboard's panel docking and dedicated time series bottom sheet:
+ * Verifies the web dashboard's panel docking:
  * - Opening the bottom data table docks the right-hand panel (details card or open form) into a
  *   compact top-right pill so the table gets full width; expanding the right-hand panel docks the
  *   bottom data table, keeping only one open at a time.
- * - The bottom data table has no "Time series" tab; triggering Time series from the right-hand
- *   place card opens a dedicated bottom sheet that stays clear of the floating card / open form.
- *   With `DASHBOARD_LAYOUT_PNG` set to a `.png` path, it also writes a screenshot of each layout
- *   next to it.
+ * - Data collection mode collapses the side panel and hides the bottom data table.
+ *
+ * With `DASHBOARD_LAYOUT_PNG` set to a `.png` path, it also writes a screenshot of each layout next
+ * to it.
  */
 @OptIn(ExperimentalTestApi::class)
 class DashboardFloatingCardLayoutTest {
@@ -82,37 +74,6 @@ class DashboardFloatingCardLayoutTest {
   private fun ComposeUiTest.bounds(tag: String): DpRect =
     onNodeWithTag(tag).getUnclippedBoundsInRoot()
 
-  /**
-   * Asserts the right-hand card floats in the upper-right corner beside a bottom panel (the docked
-   * table bar or the dedicated time series bottom sheet), which keeps equal gutters and clears the
-   * left-hand panel's collapse tab.
-   */
-  private fun ComposeUiTest.assertCardBesideBottomPanel(
-    bottomPanelTag: String,
-    expectCardBesideBottomHeight: Boolean,
-  ) {
-    val root = onRoot().getUnclippedBoundsInRoot()
-    val card = bounds(DASHBOARD_RIGHT_CARD_TAG)
-    val bottomPanel = bounds(bottomPanelTag)
-    val collapseTab = onNodeWithContentDescription("Expand side panel").getUnclippedBoundsInRoot()
-    assertEquals(root.right - DashboardOverlayMargin, card.right, "floats a margin from the edge")
-    assertTrue(card.bottom <= root.bottom - DashboardOverlayMargin, "keeps its bottom margin")
-    if (expectCardBesideBottomHeight) {
-      assertTrue(card.bottom > bottomPanel.top, "runs alongside the bottom sheet")
-    }
-    assertEquals(
-      card.left - DashboardBottomPanelGutter,
-      bottomPanel.right,
-      "the bottom panel stops short of the right-hand card",
-    )
-    assertEquals(
-      root.left + DashboardBottomPanelGutter,
-      bottomPanel.left,
-      "same gutter on the left",
-    )
-    assertTrue(collapseTab.right < bottomPanel.left, "the collapse tab stays clear of the panel")
-  }
-
   private fun ComposeUiTest.screenshot(name: String) {
     val path = screenshotPath ?: return
     val bitmap = onRoot().captureToImage().asSkiaBitmap()
@@ -131,31 +92,18 @@ class DashboardFloatingCardLayoutTest {
       )
       showDashboard(state)
 
-      // Opening the bottom data table docks the right-hand details card into a compact pill, gives
-      // the table the full map width, and never shows a "Time series" tab inside the table.
+      // Opening the bottom data table docks the right-hand details card into a compact pill and
+      // gives the table the full map width.
       assertTrue(state.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
       assertFalse(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertDoesNotExist()
-      onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
-      onNodeWithText("Time series", substring = true).assertDoesNotExist()
       onNodeWithContentDescription("Expand details").assertExists()
-      onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
 
       val root = onRoot().getUnclippedBoundsInRoot()
       val expandedTable = bounds(DASHBOARD_DATA_TABLES_PANEL_TAG)
       assertEquals(root.left + DashboardBottomPanelGutter, expandedTable.left)
       assertEquals(root.right - DashboardBottomPanelGutter, expandedTable.right)
       screenshot("table_with_docked_details")
-
-      // Enabling an Earth Engine preset layer overlays the Earth Engine badge above the table.
-      val eeSource =
-        state.viewModels.surveyMapImagery.uiState.value.availableImagerySources.first {
-          it.type == ImagerySourceType.EARTH_ENGINE
-        }
-      state.viewModels.surveyMapImagery.toggleImagerySource(eeSource.id)
-      waitForIdle()
-      val mapBadge = bounds(EARTH_ENGINE_MAP_BADGE_TAG)
-      assertTrue(mapBadge.bottom <= expandedTable.top, "sits above the data table panel")
 
       // Expanding the docked details pill opens the right-hand card and docks the bottom table.
       onNodeWithContentDescription("Expand details").performClick()
@@ -166,18 +114,12 @@ class DashboardFloatingCardLayoutTest {
       onNodeWithContentDescription("Expand table").assertExists()
       val card = bounds(DASHBOARD_RIGHT_CARD_TAG)
       val dockedTable = bounds(DASHBOARD_DATA_TABLES_PANEL_TAG)
-      val badgeWithCard = bounds(EARTH_ENGINE_MAP_BADGE_TAG)
       assertEquals(card.left - DashboardBottomPanelGutter, dockedTable.right)
-      assertTrue(badgeWithCard.right <= card.left, "stays clear of the floating details card")
       screenshot("details_with_docked_table")
-
-      state.viewModels.surveyMapImagery.toggleImagerySource(eeSource.id)
-      waitForIdle()
-      onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
     }
 
   @Test
-  fun dataCollectionMode_collapsesSidePanel_replacesTableWithCollapsedAnalyzeImagery_andRestoresOnExit() =
+  fun dataCollectionMode_collapsesSidePanel_hidesTable_andRestoresOnExit() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
@@ -187,25 +129,13 @@ class DashboardFloatingCardLayoutTest {
       )
       showDashboard(state)
 
-      // Entering data collection mode auto-collapses the left-hand side panel and replaces the
-      // normal data table with a collapsed Analyze imagery bottom sheet.
+      // Entering data collection mode auto-collapses the left-hand side panel and hides the
+      // data table.
       assertFalse(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
       onNodeWithContentDescription("Close form").assertExists()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertDoesNotExist()
-      onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertExists()
-      onNodeWithContentDescription("Expand imagery analysis").assertExists()
       val openCard = bounds(DASHBOARD_RIGHT_CARD_TAG)
       assertEquals(WebFormPanelWidth, openCard.right - openCard.left)
-
-      // Expanding the Analyze imagery bottom sheet keeps the open form panel beside it.
-      onNodeWithContentDescription("Expand imagery analysis").performClick()
-      waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
-      onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertExists()
-      onNodeWithContentDescription("Collapse imagery analysis").assertExists()
 
       // Collapsing the form card docks it into a compact pill without discarding answers.
       onNodeWithContentDescription("Collapse form").performClick()
@@ -237,9 +167,7 @@ class DashboardFloatingCardLayoutTest {
       onNodeWithText("Discard").performClick()
       waitForIdle()
       assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
       assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
-      onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
     }
 
@@ -288,101 +216,5 @@ class DashboardFloatingCardLayoutTest {
         otherEntity.id,
         state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
       )
-    }
-
-  @Test
-  fun dedicatedTimeSeriesSheet_collapsesRightCardOnOpen_andRunsBesideOpenFormWhenExpanded() =
-    // A short window, where the left-hand panel's collapse tab reaches down beside the sheet.
-    runDesktopComposeUiTest(width = 1366, height = 700) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      val parcel =
-        state.viewModels.dataCollection.uiState.value.survey.entities.first {
-          it.geometryType == GeometryType.POLYGON
-        }
-      state.viewModels.surveyMap.selectEntity(parcel.id)
-      showDashboard(state)
-
-      // Before triggering from the right-hand place card, no time series sheet or tab is shown.
-      onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
-      onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
-
-      // Triggering Analyze imagery from the right-hand place card opens its dedicated bottom sheet
-      // and auto-collapses the right-hand details panel.
-      onNodeWithText("Analyze imagery").performScrollTo().performClick()
-      waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
-      onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertExists()
-      onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertDoesNotExist()
-      onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertDoesNotExist()
-      onNodeWithContentDescription("Expand details").assertExists()
-
-      // Pin a scene while the dedicated time series sheet is open; closing the sheet clears the
-      // pinned scene from the map as well.
-      waitUntil(timeoutMillis = 10_000) { state.timeSeries.uiState.value.loadedSeries != null }
-      state.timeSeries.selectObservation(0)
-      waitForIdle()
-      waitUntil(timeoutMillis = 10_000) {
-        state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay != null
-      }
-      onNodeWithContentDescription("Remove scene from map").assertExists()
-      onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertExists()
-      onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
-
-      // Closing the dedicated time series sheet brings back the docked data table bar and removes
-      // the pinned imagery scene from the map.
-      onNodeWithContentDescription("Close time series").performClick()
-      waitForIdle()
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
-      assertNull(state.timeSeries.uiState.value.pinnedScene)
-      assertNull(state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay)
-      onNodeWithContentDescription("Remove scene from map").assertDoesNotExist()
-      onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
-      onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
-
-      // Launch a form on the parcel: the Analyze imagery sheet replaces the table (collapsed),
-      // and expanding it lets the collector pin a historical scene alongside the open form.
-      state.viewModels.dataCollection.launchFormForEntity(
-        parcel.id,
-        state.viewModels.dataCollection.uiState.value
-          .formsForEntity(parcel, onWeb = true)
-          .first()
-          .id,
-      )
-      waitForIdle()
-      onNodeWithContentDescription("Expand imagery analysis").performClick()
-      waitForIdle()
-      waitUntil(timeoutMillis = 10_000) { state.timeSeries.uiState.value.loadedSeries != null }
-      state.timeSeries.selectObservation(0)
-      waitForIdle()
-      waitUntil(timeoutMillis = 10_000) {
-        state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay != null
-      }
-
-      onNodeWithContentDescription("Close form").assertExists()
-      onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertExists()
-      onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
-      assertCardBesideBottomPanel(
-        bottomPanelTag = DASHBOARD_TIME_SERIES_SHEET_TAG,
-        expectCardBesideBottomHeight = true,
-      )
-      val card = bounds(DASHBOARD_RIGHT_CARD_TAG)
-      val removeScene =
-        onNodeWithContentDescription("Remove scene from map").getUnclippedBoundsInRoot()
-      assertTrue(removeScene.right <= card.left, "the pinned scene banner stays clear of the card")
-      screenshot("time_series_form")
-
-      // Collapsing the imagery analysis sheet during data collection keeps the pinned scene on the
-      // map and reveals the map's Earth Engine badge while the panel's own badge is hidden.
-      onNodeWithContentDescription("Collapse imagery analysis").performClick()
-      waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
-      assertTrue(state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay != null)
-      onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertDoesNotExist()
-      onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertExists()
-      val mapBadge = bounds(EARTH_ENGINE_MAP_BADGE_TAG)
-      assertTrue(mapBadge.right <= card.left, "the map Earth Engine badge stays clear of the card")
     }
 }

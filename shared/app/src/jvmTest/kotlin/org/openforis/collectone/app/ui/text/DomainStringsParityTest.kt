@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.app.client.pdf.PdfReportStrings
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnit
@@ -109,13 +108,6 @@ class DomainStringsParityTest {
         MembershipStatus.INVITED to "Invited",
         MembershipStatus.REQUESTED to "Requested to join",
         MembershipStatus.ACTIVE to "Member",
-      ),
-      { it.labelRes },
-    )
-    assertEnglish(
-      mapOf(
-        ImagerySourceType.XYZ_TILES to "XYZ tile URL",
-        ImagerySourceType.EARTH_ENGINE to "Earth Engine layer",
       ),
       { it.labelRes },
     )

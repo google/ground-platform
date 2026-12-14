@@ -15,9 +15,6 @@ package org.openforis.collectone.server.app
 
 import java.net.URI
 import java.nio.file.Path
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.EmailPasslist
@@ -27,11 +24,8 @@ import org.openforis.collectone.server.data.SpannerConnection
 import org.openforis.collectone.server.data.SpannerDataStore
 import org.openforis.collectone.server.data.SpannerSchema
 import org.openforis.collectone.server.data.StagedOverlayDataStore
-import org.openforis.collectone.server.geo.EarthEngineTileClient
-import org.openforis.collectone.server.geo.EarthEngineValueClient
 import org.openforis.collectone.server.geo.HttpAgStackRegistryClient
 import org.openforis.collectone.server.geo.HttpWhispClient
-import org.openforis.collectone.server.geo.ImageryAnalytics
 import org.openforis.collectone.server.media.GcsMediaStore
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.media.MediaStore
@@ -55,8 +49,8 @@ import org.slf4j.LoggerFactory
 
 /**
  * The collaborators the server works through, each chosen by the configuration: who it notifies,
- * what it calls for imagery, GeoIDs, and enrichment, and how it authenticates callers.
- * [ServerApplication] closes the ones that hold resources when the server stops.
+ * what it calls for GeoIDs and enrichment, and how it authenticates callers. [ServerApplication]
+ * closes the ones that hold resources when the server stops.
  */
 internal class ServerCollaborators(
   val topicNotifier: SurveyTopicNotifier,
@@ -64,23 +58,16 @@ internal class ServerCollaborators(
   val inviteNotifier: InviteNotifier,
   val geoIdRegistrar: GeoIdRegistrar,
   val entityEnricher: EntityEnricher,
-  val earthEngineTiles: EarthEngineTileClient,
-  val imageryAnalytics: ImageryAnalytics,
   val authenticator: Authenticator,
   /** Where submission media is kept, or null when the server has no media storage. */
   val mediaStore: MediaStore? = null,
 ) {
   companion object {
-    /** The collaborators [inputs] select, working on [store] under [scope]. */
-    fun from(
-      inputs: ServerInputs,
-      store: CollectOneStore,
-      scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    ): ServerCollaborators {
+    /** The collaborators [inputs] select, working on [store]. */
+    fun from(inputs: ServerInputs, store: CollectOneStore): ServerCollaborators {
       val config = inputs.config
       val topicNotifier = topicNotifier(config)
       val messageLog = MessageLogRecorder()
-      val earthEngineTiles = EarthEngineTileClient.fromSettings(config.earthEngine)
       return ServerCollaborators(
         topicNotifier = topicNotifier,
         messageLog = messageLog,
@@ -94,13 +81,6 @@ internal class ServerCollaborators(
           ),
         geoIdRegistrar = geoIdRegistrar(store, config.agStack, topicNotifier),
         entityEnricher = entityEnricher(store, config.whisp, topicNotifier),
-        earthEngineTiles = earthEngineTiles,
-        imageryAnalytics =
-          ImageryAnalytics(
-            EarthEngineValueClient.fromSettings(config.earthEngine),
-            earthEngineTiles,
-            scope = scope,
-          ),
         authenticator = authenticator(config, inputs.passlist),
         mediaStore = mediaStore(config.media, config.port),
       )

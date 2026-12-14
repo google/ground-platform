@@ -57,10 +57,6 @@ import org.openforis.collectone.proto.survey.AcceptSurveyInviteRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsRequest
 import org.openforis.collectone.proto.survey.BatchGetSurveyOverviewsResponse
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
-import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
-import org.openforis.collectone.proto.survey.GetPlotStatisticsRequest
-import org.openforis.collectone.proto.survey.GetPlotTimeSeriesRequest
-import org.openforis.collectone.proto.survey.GetSceneTileUrlRequest
 import org.openforis.collectone.proto.survey.GetSurveyAclRequest
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.JoinOrganizationRequest
@@ -72,14 +68,12 @@ import org.openforis.collectone.proto.survey.MutateOrganizationRequest
 import org.openforis.collectone.proto.survey.MutateSurveyRequest
 import org.openforis.collectone.proto.survey.Organization
 import org.openforis.collectone.proto.survey.OrganizationMutation
-import org.openforis.collectone.proto.survey.PlotRef
 import org.openforis.collectone.proto.survey.SearchOrganizationsRequest
 import org.openforis.collectone.proto.survey.SearchOrganizationsResponse
 import org.openforis.collectone.proto.survey.SearchPublicSurveysRequest
 import org.openforis.collectone.proto.survey.SearchPublicSurveysResponse
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
-import org.openforis.collectone.proto.survey.TimeSeriesSource
 import org.openforis.collectone.proto.sync.ScopeCursor
 import org.openforis.collectone.proto.sync.SyncChangesRequest
 import org.openforis.collectone.proto.sync.SyncChangesResponse
@@ -432,7 +426,7 @@ private fun buildScopedRpcProbes(): Map<String, ScopedRpcProbe> =
   surveyAndOrgScopedProbes() +
     libraryScopedProbes() +
     dataScopedProbes() +
-    geoSyncAndVersionScopedProbes()
+    syncAndVersionScopedProbes()
 
 private fun surveyAndOrgScopedProbes(): Map<String, ScopedRpcProbe> =
   mapOf(
@@ -598,39 +592,8 @@ private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
       }),
   )
 
-private fun geoSyncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
+private fun syncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
   mapOf(
-    "openforis.collectone.v1.survey.GeoDataService/GetOverlayTileUrl" to
-      ScopedRpcProbe({
-        GetOverlayTileUrlRequest.ADAPTER.encode(
-          GetOverlayTileUrlRequest(survey_id = KENYA, imagery_source_id = "any-source")
-        )
-      }),
-    "openforis.collectone.v1.survey.GeoDataService/GetPlotStatistics" to
-      ScopedRpcProbe({
-        GetPlotStatisticsRequest.ADAPTER.encode(
-          GetPlotStatisticsRequest(survey_id = KENYA, plot = PlotRef(entity_id = "any-entity"))
-        )
-      }),
-    "openforis.collectone.v1.survey.GeoDataService/GetPlotTimeSeries" to
-      ScopedRpcProbe({
-        GetPlotTimeSeriesRequest.ADAPTER.encode(
-          GetPlotTimeSeriesRequest(
-            survey_id = KENYA,
-            plot = PlotRef(entity_id = "any-entity"),
-            source = TimeSeriesSource.SENTINEL_2,
-          )
-        )
-      }),
-    "openforis.collectone.v1.survey.GeoDataService/GetSceneTileUrl" to
-      ScopedRpcProbe({
-        GetSceneTileUrlRequest.ADAPTER.encode(
-          GetSceneTileUrlRequest(
-            survey_id = KENYA,
-            scene_id = "LANDSAT/LC08/C02/T1_TOA/LC08_168060_20230814",
-          )
-        )
-      }),
     "openforis.collectone.v1.sync.SyncService/SyncChanges" to
       ScopedRpcProbe(
         encoder = {

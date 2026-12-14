@@ -33,7 +33,6 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.DataSize
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.OfflineAreaName
 import org.openforis.collectone.app.domain.model.OfflineImageryType
@@ -267,26 +266,6 @@ class SurveyMapViewModelTest {
     assertEquals(listOf(source), f.imageryUiState.enabledImagerySources)
     f.imagery.toggleImagerySource(source.id)
     assertFalse(f.imageryUiState.isImagerySourceEnabled(source.id))
-  }
-
-  @Test
-  fun pinnedScene_drawsAboveEnabledImagery_untilRemoved() {
-    val f = Fixture()
-    val source = f.imageryUiState.availableImagerySources.firstOrNull()
-    source?.let { f.imagery.toggleImagerySource(it.id) }
-    val scene =
-      ImagerySource(
-        id = "scene",
-        name = "Landsat 8 2023-08-14",
-        urlTemplate = "https://example.org/scene/{z}/{x}/{y}",
-      )
-
-    f.imagery.showPinnedScene(scene)
-    assertEquals(scene, f.imageryUiState.enabledImagerySources.last())
-    assertEquals(listOfNotNull(source, scene), f.imageryUiState.enabledImagerySources)
-
-    f.imagery.showPinnedScene(null)
-    assertEquals(listOfNotNull(source), f.imageryUiState.enabledImagerySources)
   }
 
   @Test

@@ -159,9 +159,6 @@ if (!serverOnly) {
   // mappers, and the survey outcome card).
   includeIfPresent(":shared:web:ui-common")
 
-  // The time series feature of the web console (the Time series panel).
-  includeIfPresent(":shared:web:timeseries")
-
   // The surveys list feature of the web console (the Surveys page and the survey outcome prompt).
   includeIfPresent(":shared:web:surveys")
 

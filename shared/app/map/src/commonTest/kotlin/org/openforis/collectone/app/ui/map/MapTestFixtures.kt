@@ -29,7 +29,6 @@ import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -41,8 +40,8 @@ internal const val SEEDED_ENTITY_ID = "00000007-640e-5ed7-9874-4d6b6717f21d"
 
 /** A local place of the seeded sample survey. */
 
-/** The "All users" organization's Earth Engine imagery source in the seeded data. */
-internal const val SEEDED_EE_SOURCE_ID = "imagery-all-users-ee-s2-true-color"
+/** The "All users" organization's imagery source in the seeded data. */
+internal const val SEEDED_IMAGERY_SOURCE_ID = "imagery-all-users-opentopomap"
 
 /** The current [SurveyMapData] snapshot of [store] (the sample data by default). */
 internal fun seededMapData(store: InMemoryLocalStore = seededStore()): SurveyMapData = runNow {
@@ -70,10 +69,7 @@ internal fun seededImageryData(store: InMemoryLocalStore = seededStore()): Surve
  * Built outside `runNow` on purpose: the ViewModel's immediate dispatcher runs nested coroutines
  * only after the current one yields, so a fixture built inside one would not see its own updates.
  */
-internal class MapViewModelFixture(
-  offlineMapRepository: OfflineMapRepository? = null,
-  overlayTileUrls: OverlayTileUrlRepository? = null,
-) {
+internal class MapViewModelFixture(offlineMapRepository: OfflineMapRepository? = null) {
   val store = seededStore()
   val surveyRepository = SurveyRepositoryImpl(store)
   val locationRepository = LocationRepositoryImpl()
@@ -89,9 +85,6 @@ internal class MapViewModelFixture(
         single<SelectionRepository> { selectionRepository }
         if (offlineMapRepository != null) {
           single<OfflineMapRepository> { offlineMapRepository }
-        }
-        if (overlayTileUrls != null) {
-          single<OverlayTileUrlRepository> { overlayTileUrls }
         }
         factory { ClusterMapFeaturesUseCase() }
         factory { ComputeWayfindingNavigationUseCase() }

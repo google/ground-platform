@@ -34,7 +34,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModels
 import org.openforis.collectone.web.ui.surveyeditor.SurveyFormsViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveySharingViewModel
-import org.openforis.collectone.web.ui.timeseries.TimeSeriesViewModel
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardViewModel
 
 // The ViewModels a test session's pages show, for tests that drive them or check their state. They
@@ -90,10 +89,6 @@ val WebAppState.surveyEditor: SurveyEditorViewModels
 /** The session's Survey Creation Wizard. */
 val WebAppState.createSurveyWizard: CreateSurveyWizardViewModel
   get() = sessionViewModelForTest()
-
-/** The session's Time series panel. */
-val WebAppState.timeSeries: TimeSeriesViewModel
-  get() = sessionViewModelForTest(viewModels.surveyMapImagery::showPinnedScene)
 
 /** The ID of the organization the organization page shows, or `null`. */
 val WebAppState.openOrganizationId: String?

@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">Convidado</string>
   <string name="domain_membership_status_requested">Solicitou participação</string>
   <string name="domain_membership_status_active">Membro</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL de blocos XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">Camada do Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">Órgão governamental</string>
   <string name="domain_organization_type_cooperative">Cooperativa</string>

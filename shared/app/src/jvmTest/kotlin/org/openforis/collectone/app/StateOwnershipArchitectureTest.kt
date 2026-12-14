@@ -255,7 +255,6 @@ class StateOwnershipArchitectureTest {
   private val nonViewModelDomainDependencyAllowlist: Set<String> =
     setOf(
       // Session/state helpers intentionally kept outside ViewModels:
-      "OverlayTileUrlRefresher.kt: OverlayTileUrlRefresher",
       "SessionCoordinator.kt: SessionCoordinator",
       "SurveyDirectorySearch.kt: SurveyDirectorySearch",
       "SurveyMapUiStateBuilder.kt: SurveyMapUiStateBuilder",

@@ -14,7 +14,6 @@
 package org.openforis.collectone.server.app
 
 import org.openforis.collectone.server.data.SpannerSettings
-import org.openforis.collectone.server.geo.EarthEngineSettings
 import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
@@ -74,12 +73,6 @@ import org.openforis.collectone.server.service.CollectOneBackend
  * - `AGSTACK_REGISTRY_URL`: base URL of the AgStack Asset Registry; when set, map features with a
  *   new or changed geometry are registered there for a GeoID (`AGSTACK_API_KEY` and
  *   `AGSTACK_AUTH_TOKEN` authenticate the calls).
- * - `EE_SERVICE_ACCOUNT_JSON`, or `EE_SERVICE_ACCOUNT_FILE` (the path of the file): the Google
- *   Earth Engine service account key for imagery overlays, plot statistics, and time series
- *   ([EarthEngineSettings.fromEnv]). `EE_PROJECT_ID` overrides the key's Cloud project. The file
- *   and the project fall back to the system property of the same name, then to the value in
- *   `local.properties` when the server was built. Without a key, the Earth Engine RPCs fail with
- *   `UNAVAILABLE`.
  * - `MEDIA_BUCKET`, `MEDIA_PREFIX`: the Cloud Storage bucket that keeps the media of submissions,
  *   and the prefix of its objects in it (`collect-one/media` by default). Clients upload and
  *   download through signed URLs, which the server's service account must be allowed to sign.

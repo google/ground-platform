@@ -233,10 +233,6 @@
   <string name="org_remove_imagery_source">លុប %1$s ចេញ</string>
   <string name="org_imagery_add">បន្ថែមប្រភពរូបភាព</string>
   <string name="org_imagery_add_body">បន្ថែមសេវាក្រឡា raster ដែលអ្នកប្រមូលទិន្នន័យ និងអ្នករៀបចំអាចបើកនៅក្នុងប្រអប់ស្រទាប់ផែនទីមូលដ្ឋាន។</string>
-  <string name="org_imagery_source_type">ប្រភេទប្រភព</string>
-  <string name="org_imagery_ee_preset">ការកំណត់ជាមុនរបស់ Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">ជ្រើសរើសការកំណត់ជាមុន…</string>
-  <string name="org_imagery_ee_description">គណនាដោយ Earth Engine · ក្រឡាធ្វើឱ្យស្រស់ដោយស្វ័យប្រវត្តិ</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">ការកំណត់ជាមុននៃកម្រិតកូតា</string>

@@ -107,9 +107,6 @@ package convention with a 1:1 subpackage mapping.
         batched survey mutations (`MutateSurvey`).
     -   `organization_service.proto`: `OrganizationService` gRPC definition for
         organization lifecycle, member management, and quotas.
-    -   `geo_data_service.proto`: `GeoDataService` gRPC definition for Earth
-        Engine spectral time series, elevation/population stats, and imagery
-        tile URLs.
 -   **[`data/`](data/)** (`openforis.collectone.v1.data`):
     -   `entity_record.proto`: Persistent, versioned geospatial/tabular entity
         records (`EntityRecord`).
@@ -155,14 +152,6 @@ package convention with a 1:1 subpackage mapping.
         of library imports and exports.
     -   `library_service.proto`: `LibraryService` gRPC definition for listing
         and mutating organization library concepts, templates, and settings.
--   **[`earthengine/`](earthengine/)** (`openforis.collectone.v1.earthengine`):
-    -   `expression.proto`: Schema modeling the public
-        [Google Earth Engine REST API v1 `Expression`](https://developers.google.com/earth-engine/reference/rest/v1/Expression)
-        JSON graph (`Expression`, `ValueNode`, `ArrayValue`, `DictionaryValue`,
-        `FunctionDefinition`, `FunctionInvocation`) for storage in
-        `EarthEngineTileSource` and canonical proto3 JSON serialization when
-        calling `earthengine.googleapis.com/v1`. Field numbers are local to
-        Collect One.
 -   **[`sync/`](sync/)** (`openforis.collectone.v1.sync`):
     -   `sync_service.proto`: `SyncService` gRPC definition. `SyncChanges`
         catches up several sync scopes (organizations, libraries, survey

@@ -49,8 +49,6 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
-import org.openforis.collectone.app.ui.common.PoweredByEarthEngineBadge
 import org.openforis.collectone.app.ui.datacollection.SurveyMainMap
 import org.openforis.collectone.app.ui.map.BasemapPreviewCard
 import org.openforis.collectone.app.ui.map.EntityGeometry
@@ -64,7 +62,6 @@ import org.openforis.collectone.web.ui.datacollection.WebCollectDataMenuButton
 import org.openforis.collectone.web.ui.datacollection.WebMapDrawingHost
 import org.openforis.collectone.web.ui.datacollection.snappedToFirstDraftVertex
 import org.openforis.collectone.web.ui.datacollection.webDataCollectionFormTitle
-import org.openforis.collectone.web.ui.timeseries.PinnedSceneBanner
 
 private val DashboardDetailsCardWidth = 320.dp
 
@@ -74,14 +71,13 @@ private val DashboardBasemapPreviewSize = 64.dp
 
 /**
  * Map area: live basemap, floating details or form card (upper right), cluster callout (upper
- * left), basemap toggle and scale bar (lower left), the bottom data table panel, and the dedicated
- * bottom time series sheet (shown once triggered from the right-hand place card).
+ * left), basemap toggle and scale bar (lower left), and the bottom data table panel (hidden while a
+ * data collection form is open).
  *
  * Opening the bottom data table docks the right-hand panel into a compact top-right pill, and
  * expanding the right-hand panel docks the bottom data table, so only one is open at a time. The
- * dedicated time series sheet stays in the part of the map left of the floating card (along with
- * the docked data table bar, pinned scene banner, and other overlays) and follows the card's edge
- * as it opens and closes.
+ * docked data table bar and the other overlays stay in the part of the map left of the floating
+ * card and follow the card's edge as it opens and closes.
  */
 @Composable
 internal fun DashboardMapArea(
@@ -99,19 +95,10 @@ internal fun DashboardMapArea(
   val selectedEntity = dataCollectionUiState.selectedEntity
   val selectedSubmission = dataCollectionUiState.selectedSubmission
   val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
-  val isTimeSeriesOpen = dashboard.layout.isTimeSeriesOpen
-  val isTimeSeriesExpanded = dashboard.layout.isTimeSeriesExpanded
-  val hasTables = dashboard.survey.entities.isNotEmpty()
+  // The data tables are hidden while a data collection form is open.
+  val hasTables = !isFormOpen && dashboard.survey.entities.isNotEmpty()
   var lastFramedSelectionEpoch by remember { mutableStateOf(-1L) }
   val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = actions.map)
-  TimeSeriesFollowEffect(
-    surveyId = dataCollectionUiState.survey.activeSurveyId,
-    selectedEntity = selectedEntity,
-    isTimeSeriesOpen = isTimeSeriesOpen,
-    isTimeSeriesExpanded = isTimeSeriesExpanded,
-    hasPinnedScene = uiState.timeSeries.pinnedScene != null,
-    timeSeriesActions = actions.timeSeries,
-  )
 
   val (layerSummary, summaryLayer) = rememberSelectedLayerDetails(dashboard)
   val hasDetails = selectedEntity != null || selectedSubmission != null || layerSummary != null
@@ -182,8 +169,6 @@ private fun DashboardMapStage(
       dashboardBottomPanelHeight(
         hasTables = panels.hasTables,
         isTableExpanded = layout.isDashboardTableExpanded,
-        isTimeSeriesOpen = layout.isTimeSeriesOpen,
-        isTimeSeriesExpanded = layout.isTimeSeriesExpanded,
         expandedTableHeight = expandedTableHeight,
       )
 
@@ -257,37 +242,13 @@ private fun DashboardMapStage(
 private fun dashboardBottomPanelHeight(
   hasTables: Boolean,
   isTableExpanded: Boolean,
-  isTimeSeriesOpen: Boolean,
-  isTimeSeriesExpanded: Boolean,
   expandedTableHeight: Dp,
 ): Dp =
   when {
-    isTimeSeriesOpen && isTimeSeriesExpanded -> expandedTableHeight + DashboardTableTabsHeight
-    isTimeSeriesOpen -> DashboardTableTabsHeight
     !hasTables -> 0.dp
     isTableExpanded -> expandedTableHeight + DashboardTableTabsHeight
     else -> DashboardTableTabsHeight
   }
-
-@Composable
-private fun TimeSeriesFollowEffect(
-  surveyId: String?,
-  selectedEntity: GeospatialEntityItem?,
-  isTimeSeriesOpen: Boolean,
-  isTimeSeriesExpanded: Boolean,
-  hasPinnedScene: Boolean,
-  timeSeriesActions: org.openforis.collectone.web.ui.timeseries.TimeSeriesActions,
-) {
-  // The time series sheet follows the selected map feature, loading only while it's expanded.
-  // Closing the sheet clears any pinned scene from the map, while collapsing it during data
-  // collection keeps the pinned scene visible as the collector fills out the form.
-  LaunchedEffect(surveyId, selectedEntity, isTimeSeriesOpen, isTimeSeriesExpanded) {
-    if (!isTimeSeriesOpen && hasPinnedScene) {
-      timeSeriesActions.clearPinnedScene()
-    }
-    timeSeriesActions.follow(surveyId, selectedEntity, isTimeSeriesOpen && isTimeSeriesExpanded)
-  }
-}
 
 @Composable
 private fun rememberSelectedLayerDetails(
@@ -341,8 +302,6 @@ private fun DashboardMapFramingEffects(
   val layout = uiState.dashboard.layout
   val selectedEntity = dataCollectionUiState.selectedEntity
   val isTableExpanded = layout.isDashboardTableExpanded
-  val isTimeSeriesOpen = layout.isTimeSeriesOpen
-  val isTimeSeriesExpanded = layout.isTimeSeriesExpanded
   val isDetailsExpanded = layout.isDetailsPanelExpanded
   val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
   // Fit a newly selected entity into the part of the map not covered by the floating card or the
@@ -352,8 +311,6 @@ private fun DashboardMapFramingEffects(
     selectedEntity?.id,
     mapUiState.selection.entitySelectionEpoch,
     isTableExpanded,
-    isTimeSeriesOpen,
-    isTimeSeriesExpanded,
     isDetailsExpanded,
     isFormOpen,
   ) {
@@ -415,29 +372,11 @@ private fun DashboardMapLeftOverlays(
 ) {
   val mapUiState = uiState.map
   val dataCollectionUiState = uiState.dataCollection
-  val timeSeriesState = uiState.timeSeries
   val layout = uiState.dashboard.layout
   val isDetailsExpanded = layout.isDetailsPanelExpanded
   val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
-  val isTimeSeriesOpen = layout.isTimeSeriesOpen
-  val isTimeSeriesExpanded = layout.isTimeSeriesExpanded
   // The part of the map left of the floating card.
   Box(modifier = Modifier.fillMaxSize().padding(end = rightCardInset)) {
-    // The historical scene of the observation selected in the time series sheet, centered over
-    // the map left of the card and kept clear of the basemap preview card on either side.
-    timeSeriesState.pinnedScene?.let { pinnedScene ->
-      PinnedSceneBanner(
-        pinnedScene = pinnedScene,
-        actions = actions.timeSeries,
-        modifier =
-          Modifier.align(Alignment.TopCenter)
-            .padding(
-              horizontal = DashboardOverlayMargin * 2 + DashboardBasemapPreviewSize,
-              vertical = DashboardOverlayMargin,
-            ),
-      )
-    }
-
     // Basemap preview card in the top-left corner, with the cluster callout (if any) below it.
     Column(
       modifier = Modifier.align(Alignment.TopStart).padding(DashboardOverlayMargin),
@@ -465,23 +404,17 @@ private fun DashboardMapLeftOverlays(
       modifier = Modifier.align(Alignment.TopEnd),
     )
 
-    // The scale bar, the Collect data `+` FAB (outside data collection mode), and Earth Engine
-    // attribution (when an EE layer is shown) sit on top of the bottom sheet (data tables or
-    // dedicated time series sheet) so they stay visible when open.
+    // The scale bar and the Collect data `+` FAB (outside data collection mode) sit on top of the
+    // bottom data tables so they stay visible when open.
     Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
       DashboardMapBottomOverlays(
         uiState = uiState,
         actions = actions,
         hasTables = hasTables,
         isFormOpen = isFormOpen,
-        isTimeSeriesOpen = isTimeSeriesOpen,
-        isTimeSeriesExpanded = isTimeSeriesExpanded,
       )
       DashboardBottomSheetSlot(
         hasTables = hasTables,
-        isFormOpen = isFormOpen,
-        isTimeSeriesOpen = isTimeSeriesOpen,
-        isTimeSeriesExpanded = isTimeSeriesExpanded,
         dashboard = uiState.dashboard,
         activeSurveyId = dataCollectionUiState.survey.activeSurveyId,
         exports = uiState.exports,
@@ -489,7 +422,6 @@ private fun DashboardMapLeftOverlays(
         selectedEntityId = dataCollectionUiState.selectedEntity?.id,
         expandedTableHeight = expandedTableHeight,
         isLoading = uiState.isLoading,
-        timeSeries = timeSeriesState,
       )
     }
   }
@@ -619,8 +551,7 @@ private fun DashboardRightFloatingCards(
 
 /**
  * Bottom map overlays resting above the docked/expanded bottom sheet: the scale bar on the left,
- * and on the right the Collect data `+` FAB (hidden in data collection mode) stacked above the
- * Earth Engine attribution badge when an Earth Engine layer is shown.
+ * and the Collect data `+` FAB (hidden in data collection mode).
  */
 @Composable
 private fun DashboardMapBottomOverlays(
@@ -628,8 +559,6 @@ private fun DashboardMapBottomOverlays(
   actions: WebDashboardActions,
   hasTables: Boolean,
   isFormOpen: Boolean,
-  isTimeSeriesOpen: Boolean,
-  isTimeSeriesExpanded: Boolean,
 ) {
   Box(
     modifier =
@@ -638,7 +567,7 @@ private fun DashboardMapBottomOverlays(
           start = 12.dp,
           end = DashboardOverlayMargin,
           top = 8.dp,
-          bottom = if (hasTables || isTimeSeriesOpen) 12.dp else 28.dp,
+          bottom = if (hasTables) 12.dp else 28.dp,
         )
   ) {
     GoogleMapsScaleBarWidget(
@@ -652,12 +581,6 @@ private fun DashboardMapBottomOverlays(
         actions = actions.dataCollection,
         onManageForms = actions.onManageForms,
         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
-      )
-    }
-    if (uiState.mapImagery.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)) {
-      PoweredByEarthEngineBadge(
-        isMapOverlay = true,
-        modifier = Modifier.align(Alignment.BottomEnd).testTag(EARTH_ENGINE_MAP_BADGE_TAG),
       )
     }
   }

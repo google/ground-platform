@@ -23,6 +23,5 @@ shared/web/formeditor/detekt-baseline.xml 0
 shared/web/organization/detekt-baseline.xml 0
 shared/web/surveyeditor/detekt-baseline.xml 0
 shared/web/surveys/detekt-baseline.xml 0
-shared/web/timeseries/detekt-baseline.xml 0
 shared/web/ui-common/detekt-baseline.xml 0
 shared/web/wizard/detekt-baseline.xml 0

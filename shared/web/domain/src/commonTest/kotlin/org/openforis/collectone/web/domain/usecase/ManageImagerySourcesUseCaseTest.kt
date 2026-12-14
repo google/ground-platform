@@ -24,10 +24,7 @@ import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.proto.earthengine.Expression
-import org.openforis.collectone.proto.earthengine.ValueNode
 
 class ManageImagerySourcesUseCaseTest {
   private val url = "https://tile.opentopomap.org/{z}/{x}/{y}.png"
@@ -37,14 +34,13 @@ class ManageImagerySourcesUseCaseTest {
     val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
     assertEquals(
       ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED,
-      useCase.validationError("  ", url, ImagerySourceType.XYZ_TILES),
+      useCase.validationError("  ", url),
     )
     assertEquals(
       ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL,
-      useCase.validationError("Topo", "https://example.org/{z}/{x}", ImagerySourceType.XYZ_TILES),
+      useCase.validationError("Topo", "https://example.org/{z}/{x}"),
     )
-    assertNull(useCase.validationError("Topo", " $url ", ImagerySourceType.XYZ_TILES))
-    assertNull(useCase.validationError("EE Layer", "", ImagerySourceType.EARTH_ENGINE))
+    assertNull(useCase.validationError("Topo", " $url "))
   }
 
   @Test
@@ -80,7 +76,6 @@ class ManageImagerySourcesUseCaseTest {
         listOf(kfs, other),
         " Topo ",
         " $url ",
-        ImagerySourceType.XYZ_TILES,
         true,
       )
     assertEquals("imagery-kfs-topo-2", source.id)
@@ -112,66 +107,5 @@ class ManageImagerySourcesUseCaseTest {
     val removed = assertNotNull(runNow { useCase.remove(orgId, source.id) })
     assertTrue(removed.imagerySources.none { it.id == source.id })
     assertEquals(added.imagerySources.size - 1, removed.imagerySources.size)
-  }
-
-  @Test
-  fun newSource_createsEarthEngineSourceWithExpression() {
-    val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
-    val org = Organization(id = "org-test", name = "Test Org")
-    val expr =
-      Expression(
-        values = mapOf("node" to ValueNode(constant_value = "val")),
-        result = "node",
-      )
-    val source =
-      useCase.newSource(
-        organization = org,
-        allOrganizations = listOf(org),
-        name = "EE Forest Map",
-        type = ImagerySourceType.EARTH_ENGINE,
-        allowOfflineDownload = false,
-        expression = expr,
-      )
-    assertEquals("imagery-test-ee-forest-map", source.id)
-    assertEquals("EE Forest Map", source.name)
-    assertEquals(ImagerySourceType.EARTH_ENGINE, source.type)
-    assertEquals(expr, source.expression)
-    assertEquals("", source.urlTemplate)
-    assertFalse(source.allowOfflineDownload)
-  }
-
-  @Test
-  fun updateError_checksTheUrlForTheSourcesOwnType() {
-    val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
-    val organization =
-      Organization(
-        id = "org-1",
-        name = "Mangrove Watch",
-        imagerySources =
-          listOf(
-            ImagerySource(
-              id = "xyz",
-              name = "Topo",
-              urlTemplate = "https://tiles.example.org/{z}/{x}/{y}.png",
-            ),
-            ImagerySource(id = "ee", name = "Canopy", type = ImagerySourceType.EARTH_ENGINE),
-          ),
-      )
-    val xyzError = ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL
-    val url = " https://tiles.example.org/{z}/{x}/{y}.png "
-
-    assertNull(useCase.updateError(organization, "xyz", "Topo 2", url))
-    assertEquals(xyzError, useCase.updateError(organization, "xyz", "Topo 2", ""))
-    // An Earth Engine source has no URL: only its name is checked.
-    assertNull(useCase.updateError(organization, "ee", "Canopy 2", ""))
-    assertEquals(
-      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED,
-      useCase.updateError(organization, "ee", "  ", ""),
-    )
-    // A source or organization that isn't there is checked as an XYZ tile source.
-    assertEquals(xyzError, useCase.updateError(organization, "missing", "Topo", ""))
-    assertNull(useCase.updateError(organization, "missing", "Topo", url))
-    assertEquals(xyzError, useCase.updateError(null, "ee", "Canopy", ""))
-    assertNull(useCase.updateError(null, "xyz", "Topo", url))
   }
 }

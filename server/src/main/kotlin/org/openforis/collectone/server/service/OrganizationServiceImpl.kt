@@ -153,7 +153,6 @@ internal class OrganizationServiceImpl(
               OrganizationCreationPolicy.ORGANIZATION_CREATION_POLICY_UNSPECIFIED
           )
       }
-      validateEarthEngineSources(stored, current) { Access(tx, caller).isAdmin }
       // Every write bumps the version by exactly one, however many mutations the request has.
       current = current.copy(version = (stored?.version ?: 0L) + 1L)
       val access = AccessChanges()
@@ -221,26 +220,6 @@ internal class OrganizationServiceImpl(
         }
     }
     return current
-  }
-
-  private fun validateEarthEngineSources(
-    stored: Organization?,
-    updated: Organization,
-    isAdmin: () -> Boolean,
-  ) {
-    val oldEeSources = stored?.imagery_sources.orEmpty().filter { it.earth_engine != null }
-    val newEeSources = updated.imagery_sources.filter { it.earth_engine != null }
-    if (oldEeSources != newEeSources && !isAdmin()) {
-      throw permissionDenied(
-        "Only platform administrators may configure Earth Engine imagery sources"
-      )
-    }
-    for (source in newEeSources) {
-      val expr = source.earth_engine?.expression
-      if (expr == null || expr.result.isBlank() || expr.values.isEmpty()) {
-        throw invalidArgument("Earth Engine expression must have a non-empty result and values map")
-      }
-    }
   }
 
   private fun collectNewOrganizationInvites(

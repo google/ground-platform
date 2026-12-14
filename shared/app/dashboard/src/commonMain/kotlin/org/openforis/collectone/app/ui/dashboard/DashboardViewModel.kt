@@ -57,12 +57,11 @@ interface DashboardDetailsPanelActions {
   fun updateDetailsPanelExpanded(expanded: Boolean)
 }
 
-/** The bottom data table and the time series sheet. */
+/** The bottom data table. */
 interface DashboardTableActions {
   /**
-   * Expands or collapses the bottom data table. Expanding docks the right-hand panel, closes the
-   * dedicated time series sheet (if open), and collapses the left-hand side panel; collapsing
-   * restores the left-hand side panel to its prior state.
+   * Expands or collapses the bottom data table. Expanding docks the right-hand panel and collapses
+   * the left-hand side panel; collapsing restores the left-hand side panel to its prior state.
    */
   fun updateDashboardTableExpanded(expanded: Boolean)
 
@@ -70,20 +69,6 @@ interface DashboardTableActions {
 
   /** Activates the bottom data table tab for the dataset with [datasetId]. */
   fun selectDashboardTable(datasetId: String)
-
-  /**
-   * Opens the dedicated "Time series & imagery" bottom sheet (from a map feature's details card).
-   */
-  fun showTimeSeries() {}
-
-  /** Closes the dedicated "Time series & imagery" bottom sheet. */
-  fun closeTimeSeries() {}
-
-  /** Expands or collapses the "Time series & imagery" bottom sheet while it is open. */
-  fun updateTimeSeriesExpanded(expanded: Boolean) {}
-
-  /** Toggles whether the open "Time series & imagery" bottom sheet is expanded or collapsed. */
-  fun toggleTimeSeriesExpanded() {}
 
   /** "Show in table": expands the bottom data table on the selected layer. */
   fun showSelectedLayerInTable()
@@ -130,8 +115,7 @@ interface DashboardActions :
 
 /**
  * ViewModel of what the survey dashboard shows around the map: its side and details panels, the
- * bottom data table and time series sheet, the selected layer, and the collapsed groups of the
- * searchable list.
+ * bottom data table, the selected layer, and the collapsed groups of the searchable list.
  *
  * It observes the active survey's content and keeps the layout and selection as a
  * [DashboardSession] that lasts as long as the ViewModel.
@@ -167,8 +151,6 @@ class DashboardViewModel(
           isDetailsPanelExpanded = session.isDetailsPanelExpanded,
           isDashboardTableExpanded = session.isDashboardTableExpanded,
           dashboardTableDatasetId = session.dashboardTableDatasetId,
-          isTimeSeriesOpen = session.isTimeSeriesOpen,
-          isTimeSeriesExpanded = session.isTimeSeriesExpanded,
           selectedLayerDatasetId = session.selectedLayerDatasetId,
           entityDetailsPane = session.entityDetailsPane,
           collapsedListDatasetIds = session.collapsedListDatasetIds,
@@ -250,7 +232,7 @@ class DashboardViewModel(
     session.update { it.withDetailsPanelExpanded(expanded) }
   }
 
-  // --- Bottom data table & time series sheet ---
+  // --- Bottom data table ---
 
   override fun updateDashboardTableExpanded(expanded: Boolean) {
     session.update { it.withTableExpanded(expanded) }
@@ -261,22 +243,6 @@ class DashboardViewModel(
 
   override fun selectDashboardTable(datasetId: String) {
     session.update { it.copy(dashboardTableDatasetId = datasetId) }
-  }
-
-  override fun showTimeSeries() {
-    session.update { it.withTimeSeriesOpen(true) }
-  }
-
-  override fun closeTimeSeries() {
-    session.update { it.withTimeSeriesOpen(false) }
-  }
-
-  override fun updateTimeSeriesExpanded(expanded: Boolean) {
-    session.update { it.withTimeSeriesExpanded(expanded) }
-  }
-
-  override fun toggleTimeSeriesExpanded() {
-    session.update { it.withTimeSeriesExpanded(!it.isTimeSeriesExpanded) }
   }
 
   override fun showSelectedLayerInTable() {

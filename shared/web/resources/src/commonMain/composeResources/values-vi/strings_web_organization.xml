@@ -233,10 +233,6 @@
   <string name="org_remove_imagery_source">Gỡ bỏ %1$s</string>
   <string name="org_imagery_add">Thêm nguồn hình ảnh</string>
   <string name="org_imagery_add_body">Thêm dịch vụ ô bản đồ raster mà người thu thập dữ liệu và người tổ chức có thể bật trong hộp thoại lớp bản đồ nền.</string>
-  <string name="org_imagery_source_type">Loại nguồn</string>
-  <string name="org_imagery_ee_preset">Cài đặt sẵn Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">Chọn một cài đặt sẵn…</string>
-  <string name="org_imagery_ee_description">Được tính toán bởi Earth Engine · ô bản đồ tự động làm mới</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Cấp hạn mức đặt sẵn</string>

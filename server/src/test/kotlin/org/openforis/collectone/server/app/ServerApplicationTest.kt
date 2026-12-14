@@ -19,23 +19,16 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.proto.survey.GetSurveyRequest
 import org.openforis.collectone.proto.survey.MapConfig
-import org.openforis.collectone.proto.survey.SceneStretch
 import org.openforis.collectone.proto.survey.SurveyArea
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.userdata.SurveySeed
@@ -201,8 +194,6 @@ class ServerApplicationTest {
                 closed += "entity enricher"
               }
             },
-          earthEngineTiles = selected.earthEngineTiles,
-          imageryAnalytics = selected.imageryAnalytics,
           authenticator = selected.authenticator,
         ),
       )
@@ -217,32 +208,6 @@ class ServerApplicationTest {
       closed,
     )
     assertFalse(isListening(port))
-  }
-
-  @Test
-  fun close_cancelsTheImageryComputations() {
-    val inputs = inputs()
-    val store = InMemoryDataStore(inputs.seed)
-    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    val collaborators = ServerCollaborators.from(inputs, store, scope = appScope)
-    val application =
-      ServerApplication(inputs, ServerDatabase(store, "in memory"), collaborators, appScope).also {
-        application = it
-      }
-    application.start()
-
-    application.close()
-
-    assertFalse(appScope.isActive)
-    assertFailsWith<CancellationException> {
-      runBlocking {
-        collaborators.imageryAnalytics.sceneTileUrl(
-          "caller",
-          "LANDSAT/LC08/C02/T1_TOA/LC08_227065_20170413",
-          SceneStretch.SCENE_STRETCH_UNSPECIFIED,
-        )
-      }
-    }
   }
 
   @Test

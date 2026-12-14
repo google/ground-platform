@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
@@ -75,11 +74,8 @@ class WebSurveyMapContentTest {
 
   @Test
   fun imagerySources_fromAllUsersAndSurveyOrgCanBeToggledAndRenderedOnBasemap() {
-    // "All users" also has the preloaded Earth Engine layers; this test covers the XYZ one.
     val allUsersSource =
-      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.single {
-        it.type == ImagerySourceType.XYZ_TILES
-      }
+      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.single()
     val surveyOrgSource =
       state.viewModels.surveyMapImagery.uiState.value.activeSurveyOrganizationImagerySources
         .single()

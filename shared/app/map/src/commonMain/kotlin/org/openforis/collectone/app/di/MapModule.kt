@@ -50,7 +50,6 @@ val mapModule: Module = module {
     SurveyMapImageryViewModel(
       surveyRepository = get(),
       organizationRepository = get(),
-      overlayTileUrls = getOrNull(),
     )
   }
 }

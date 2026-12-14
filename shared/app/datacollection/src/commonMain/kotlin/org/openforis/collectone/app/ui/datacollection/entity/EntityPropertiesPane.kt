@@ -62,10 +62,10 @@ import org.openforis.collectone.ui.controls.clickable
 /**
  * Entity properties pane: all data associated with the entity (its current state), arranged
  * vertically.
- * - [isWeb]: the body of the web card's `Data` tab. Shows the "Show in table" button followed by
- *   any [trailingWebActions] at the bottom, and omits the actions row (QR code and Download PDF
- *   live in the web header's overflow menu), mobile-only field actions (`Navigate` and `Uploads`
- *   links), and the submissions click-through (submissions live in the web card's `History` tab).
+ * - [isWeb]: the body of the web card's `Data` tab. Shows the "Show in table" button at the bottom,
+ *   and omits the actions row (QR code and Download PDF live in the web header's overflow menu),
+ *   mobile-only field actions (`Navigate` and `Uploads` links), and the submissions click-through
+ *   (submissions live in the web card's `History` tab).
  * - On mobile, sync status is shown inline in the header, and the pane ends with a click-through to
  *   the entity's submissions.
  */
@@ -74,7 +74,6 @@ fun EntityPropertiesPane(
   uiState: EntityDetailsUiState,
   actions: EntityDetailsActions,
   isWeb: Boolean,
-  trailingWebActions: @Composable () -> Unit = {},
 ) {
   val entity = uiState.entity
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -147,10 +146,7 @@ fun EntityPropertiesPane(
     }
 
     if (isWeb) {
-      EntityWebFooterActions(
-        onShowInTable = { actions.showDatasetInTable(entity.datasetId) },
-        trailingWebActions = trailingWebActions,
-      )
+      EntityWebFooterActions(onShowInTable = { actions.showDatasetInTable(entity.datasetId) })
     }
   }
 }

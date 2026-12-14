@@ -61,13 +61,10 @@ import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.ui.controls.FilledTonalButton
 import org.openforis.collectone.ui.controls.clickable
 
-/** Bottom action row of the web entity details card (`Show in table` plus [trailingWebActions]). */
+/** Bottom action row of the web entity details card (`Show in table`). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun EntityWebFooterActions(
-  onShowInTable: () -> Unit,
-  trailingWebActions: @Composable () -> Unit,
-) {
+internal fun EntityWebFooterActions(onShowInTable: () -> Unit) {
   FlowRow(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -78,13 +75,12 @@ internal fun EntityWebFooterActions(
       icon = Icons.Outlined.TableRows,
       onClick = onShowInTable,
     )
-    trailingWebActions()
   }
 }
 
 /** Compact tonal action button for the web entity details footer row. */
 @Composable
-fun EntityDetailsActionButton(
+private fun EntityDetailsActionButton(
   text: String,
   icon: ImageVector,
   onClick: () -> Unit,

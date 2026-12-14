@@ -55,9 +55,6 @@
   <string name="domain_membership_status_invited">Invité</string>
   <string name="domain_membership_status_requested">Demande d’adhésion envoyée</string>
   <string name="domain_membership_status_active">Membre</string>
-  <!-- Kind of custom imagery source. -->
-  <string name="domain_imagery_source_type_xyz_tiles">URL de tuiles XYZ</string>
-  <string name="domain_imagery_source_type_earth_engine">Couche Earth Engine</string>
   <!-- Kind of organization. -->
   <string name="domain_organization_type_government_agency">Organisme public</string>
   <string name="domain_organization_type_cooperative">Coopérative</string>

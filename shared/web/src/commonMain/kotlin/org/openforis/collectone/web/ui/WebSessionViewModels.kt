@@ -23,12 +23,9 @@ import androidx.lifecycle.ViewModelStoreOwner
 import org.koin.compose.KoinContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.ParametersDefinition
-import org.koin.core.parameter.parametersOf
 import org.openforis.collectone.app.di.AppDataHolder
-import org.openforis.collectone.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.web.di.webDomainModule
 import org.openforis.collectone.web.di.webViewModelModule
-import org.openforis.collectone.web.ui.timeseries.TimeSeriesViewModel
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardViewModel
 
 // The web console keeps the ViewModels that several of its pages share in the session's
@@ -43,7 +40,6 @@ import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardViewModel
 //   status, and the Survey Creation Wizard, which edits through it.
 // - CreateSurveyWizardViewModel: remembers its working survey between visits to the wizard, so
 //   opening it again doesn't leave an untouched blank survey behind.
-// - TimeSeriesViewModel: pins scenes on the session's survey map and keeps results for the session.
 
 /**
  * The [ViewModelStoreOwner] of the ViewModels that several web console pages share (see
@@ -86,13 +82,6 @@ inline fun <reified T : ViewModel> sessionViewModel(
 /** The session's Survey Creation Wizard, editing the shared draft repository. */
 @Composable
 fun sessionCreateSurveyWizardViewModel(): CreateSurveyWizardViewModel = sessionViewModel()
-
-/** The session's Time series panel, which shows its scenes through [surveyMapImagery]. */
-@Composable
-fun sessionTimeSeriesViewModel(surveyMapImagery: SurveyMapImageryViewModel): TimeSeriesViewModel =
-  sessionViewModel {
-    parametersOf(surveyMapImagery::showPinnedScene)
-  }
 
 /**
  * A new session store for a session built outside composition (tests), over [dataHolder]'s graph

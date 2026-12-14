@@ -24,12 +24,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -40,15 +38,12 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
  * shows.
  *
  * It keeps the latest [SurveyMapImageryData] read from the repositories and its own
- * [SurveyMapImagerySession] (what the user switched on), and derives [uiState] from both. When
- * [overlayTileUrls] is given, an [OverlayTileUrlRefresher] keeps the tile URLs of the enabled Earth
- * Engine sources resolved.
+ * [SurveyMapImagerySession] (what the user switched on), and derives [uiState] from both.
  */
 class SurveyMapImageryViewModel(
   surveyRepository: SurveyRepository,
   organizationRepository: OrganizationRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  overlayTileUrls: OverlayTileUrlRepository? = null,
 ) : ViewModel(viewModelScopeOn(dispatcher)), SurveyMapImageryActions {
 
   private val data: StateFlow<SurveyMapImageryData> =
@@ -60,13 +55,6 @@ class SurveyMapImageryViewModel(
   val uiState: StateFlow<SurveyMapImageryUiState> =
     combine(data, session, ::surveyMapImageryUiState)
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapImageryUiState())
-
-  init {
-    if (overlayTileUrls != null) {
-      OverlayTileUrlRefresher(viewModelScope, overlayTileUrls, session) { session.update(it) }
-        .start(data)
-    }
-  }
 
   /** Returns the basemap and imagery choices to their defaults. */
   fun reset() {
@@ -97,14 +85,6 @@ class SurveyMapImageryViewModel(
       it.copy(hiddenDownloadedImagery = if (type in hidden) hidden - type else hidden + type)
     }
   }
-
-  /**
-   * Shows [overlay] (an XYZ tile source, e.g. a historical scene from the web dashboard's time
-   * series) above every other imagery layer, replacing the previous one; `null` removes it.
-   */
-  fun showPinnedScene(overlay: ImagerySource?) {
-    session.update { it.copy(pinnedSceneOverlay = overlay) }
-  }
 }
 
 /**
@@ -114,8 +94,6 @@ class SurveyMapImageryViewModel(
 internal data class SurveyMapImagerySession(
   val selectedBasemapType: BasemapType = BasemapType.NORMAL,
   val enabledImagerySourceIds: Set<String> = emptySet(),
-  val resolvedOverlayTileUrls: Map<String, String> = emptyMap(),
-  val pinnedSceneOverlay: ImagerySource? = null,
   val hiddenDownloadedImagery: Set<OfflineImageryType> = emptySet(),
 )
 
@@ -165,8 +143,6 @@ internal fun surveyMapImageryUiState(
     activeSurveyOrganizationImagerySources =
       surveyOrganization?.imagerySources.orEmpty().filter { it.id in configuredIds },
     enabledImagerySourceIds = session.enabledImagerySourceIds,
-    resolvedOverlayTileUrls = session.resolvedOverlayTileUrls,
-    pinnedSceneOverlay = session.pinnedSceneOverlay,
     isDownloadedSatelliteVisible = OfflineImageryType.SATELLITE !in session.hiddenDownloadedImagery,
     isDownloadedTerrainVisible = OfflineImageryType.TERRAIN !in session.hiddenDownloadedImagery,
   )

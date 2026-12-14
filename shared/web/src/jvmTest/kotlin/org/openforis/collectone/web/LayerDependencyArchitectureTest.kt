@@ -45,7 +45,6 @@ class LayerDependencyArchitectureTest {
       "shared/web",
       "shared/web/domain",
       "shared/web/ui-common",
-      "shared/web/timeseries",
       "shared/web/surveys",
       "shared/web/organization",
       "shared/web/formeditor",
@@ -77,7 +76,7 @@ class LayerDependencyArchitectureTest {
 
   @Test
   fun scopeCoversEveryLayer() {
-    listOf("client", "domain", "di", "ui").forEach { layer ->
+    listOf("domain", "di", "ui").forEach { layer ->
       assertTrue(commonFiles.any { it.isIn(layer) }, "No production files found in $layer/")
     }
   }

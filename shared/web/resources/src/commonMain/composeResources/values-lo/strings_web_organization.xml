@@ -233,10 +233,6 @@
   <string name="org_remove_imagery_source">ລຶບ %1$s ອອກ</string>
   <string name="org_imagery_add">ເພີ່ມແຫຼ່ງຮູບແຜນທີ່</string>
   <string name="org_imagery_add_body">ເພີ່ມບໍລິການໄທລ໌ແຣສເຕີ ທີ່ຜູ້ເກັບຂໍ້ມູນ ແລະ ຜູ້ຈັດການສາມາດເປີດໃຊ້ໃນກ່ອງໂຕ້ຕອບຊັ້ນແຜນທີ່ພື້ນຖານ.</string>
-  <string name="org_imagery_source_type">ປະເພດແຫຼ່ງ</string>
-  <string name="org_imagery_ee_preset">ການຕັ້ງຄ່າລ່ວງໜ້າ Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">ເລືອກການຕັ້ງຄ່າລ່ວງໜ້າ…</string>
-  <string name="org_imagery_ee_description">ຄຳນວນໂດຍ Earth Engine · ໄທລ໌ຣີເຟຣຊອັດຕະໂນມັດ</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">ລະດັບໂຄຕ້າທີ່ກຳນົດໄວ້ລ່ວງໜ້າ</string>

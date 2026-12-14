@@ -19,7 +19,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.CountedMessageKey
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -223,7 +222,6 @@ private fun labelResource(value: Enum<*>): StringResource =
     is BasemapType -> value.labelRes
     is OrganizationRole -> value.labelRes
     is MembershipStatus -> value.labelRes
-    is ImagerySourceType -> value.labelRes
     is OrganizationType -> value.labelRes
     is UploadStatusFilter -> value.labelRes
     is MutationSyncState -> value.labelRes

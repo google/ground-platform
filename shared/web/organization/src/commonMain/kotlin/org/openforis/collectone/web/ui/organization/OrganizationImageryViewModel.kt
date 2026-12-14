@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -47,9 +46,7 @@ interface OrganizationImageryActions {
     organizationId: String,
     name: String,
     urlTemplate: String = "",
-    type: ImagerySourceType = ImagerySourceType.XYZ_TILES,
     allowOfflineDownload: Boolean = false,
-    expression: org.openforis.collectone.proto.earthengine.Expression? = null,
   ): OrganizationMessage?
 
   /** Edits an imagery source of [organizationId]. Returns a validation error message, or `null`. */
@@ -129,11 +126,9 @@ class OrganizationImageryViewModel(
     organizationId: String,
     name: String,
     urlTemplate: String,
-    type: ImagerySourceType,
     allowOfflineDownload: Boolean,
-    expression: org.openforis.collectone.proto.earthengine.Expression?,
   ): OrganizationMessage? {
-    manageImagerySourcesUseCase.validationError(name, urlTemplate, type)?.let {
+    manageImagerySourcesUseCase.validationError(name, urlTemplate)?.let {
       return it.toOrganizationMessage()
     }
     val organization =
@@ -144,9 +139,7 @@ class OrganizationImageryViewModel(
         allOrganizations = organizations.value,
         name = name,
         urlTemplate = urlTemplate,
-        type = type,
         allowOfflineDownload = allowOfflineDownload,
-        expression = expression,
       )
     launchSaving { manageImagerySourcesUseCase.add(organizationId, source) }
     return null
@@ -159,11 +152,9 @@ class OrganizationImageryViewModel(
     urlTemplate: String,
     allowOfflineDownload: Boolean,
   ): OrganizationMessage? {
-    manageImagerySourcesUseCase
-      .updateError(organization(organizationId), sourceId, name, urlTemplate)
-      ?.let {
-        return it.toOrganizationMessage()
-      }
+    manageImagerySourcesUseCase.validationError(name, urlTemplate)?.let {
+      return it.toOrganizationMessage()
+    }
     launchSaving {
       manageImagerySourcesUseCase.update(
         organizationId,

@@ -239,10 +239,6 @@
   <string name="org_remove_imagery_source">Remover %1$s</string>
   <string name="org_imagery_add">Adicionar fonte de imagens</string>
   <string name="org_imagery_add_body">Adicione um serviço de blocos raster que coletores e organizadores possam ativar na caixa de diálogo de camadas do mapa base.</string>
-  <string name="org_imagery_source_type">Tipo de fonte</string>
-  <string name="org_imagery_ee_preset">Predefinição do Earth Engine</string>
-  <string name="org_imagery_ee_preset_placeholder">Selecione uma predefinição…</string>
-  <string name="org_imagery_ee_description">Calculada pelo Earth Engine · os blocos são atualizados automaticamente</string>
 
   <!-- Cost controls section -->
   <string name="org_quota_tier_title">Predefinição de nível de cota</string>

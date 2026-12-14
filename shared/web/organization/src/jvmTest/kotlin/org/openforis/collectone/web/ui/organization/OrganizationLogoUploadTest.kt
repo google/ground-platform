@@ -241,9 +241,7 @@ class OrganizationLogoUploadTest {
       organizationId: String,
       name: String,
       urlTemplate: String,
-      type: org.openforis.collectone.app.domain.model.ImagerySourceType,
       allowOfflineDownload: Boolean,
-      expression: org.openforis.collectone.proto.earthengine.Expression?,
     ) = null
 
     override fun updateImagerySource(

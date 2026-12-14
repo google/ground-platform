@@ -25,7 +25,7 @@ Collect One platform applications (`androidApp`, `iosApp`, `webApp`,
 
 | Directory | Gradle project | Targets | Description |
 | :--- | :--- | :--- | :--- |
-| [`protos/`](protos/README.md) | *(Proto3 Schemas)* | All Platforms | Canonical `.proto` contracts for common primitives, forms, surveys, operational data, organizations, libraries, Earth Engine expressions, sync, feedback, and client state. |
+| [`protos/`](protos/README.md) | *(Proto3 Schemas)* | All Platforms | Canonical `.proto` contracts for common primitives, forms, surveys, operational data, organizations, libraries, sync, feedback, and client state. |
 | [`assets/`](assets/README.md) | *(Static Assets)* | All Platforms | Canonical global library `.textproto` seeds (`assets/library/`) and shared visual brand assets. |
 | [`core/`](core/README.md) | `:shared:core` | JVM, iOS, JS, WasmJS | Pure KMP runtime: XForms/TextProto/JSON serialization, XPath 1.0 + XForms evaluator, reactive `FormEngine`, sparse mutations, sampling, and GeoID/KML (no UI/Compose or Android dependencies; Android consumes the JVM target). |
 | [`ui/`](ui/README.md) | `:shared:ui` (+ `testing`) | Android/JVM, iOS, JS, WasmJS | Shared Compose Multiplatform theme (`AppTheme`), design tokens, form runners (`MobileFormRunner`, `CompactFormRunner`), and example form fixtures (`:shared:ui:testing`). |
