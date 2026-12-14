@@ -40,22 +40,20 @@ class WebConsoleHistoryRaceTest {
       viewModels.onboarding.acceptTermsOfService()
     }
 
-  /** Opens the console on the surveys list, then the Live Metrics page from it. */
-  private fun ComposeUiTest.openLiveMetricsFromSurveys(history: MemoryBrowserHistory) {
+  /** Opens the console on the surveys list, then the organizations directory from it. */
+  private fun ComposeUiTest.openOrganizationsFromSurveys(history: MemoryBrowserHistory) {
     setContent { WebConsoleApp(state = signedInState(), browserHistory = history) }
     waitForIdle()
     onNodeWithContentDescription("More options").performClick()
     waitForIdle()
-    onNodeWithText("About").performClick()
+    onNodeWithText("Manage organizations").performClick()
     waitForIdle()
-    onNodeWithText("Live metrics").performClick()
-    waitForIdle()
-    assertEquals(listOf("/surveys", "/impact"), history.paths)
+    assertEquals(listOf("/surveys", "/organizations"), history.paths)
   }
 
-  /** How many copies of the Live Metrics page and of the surveys list are composed. */
+  /** How many copies of the organizations directory and of the surveys list are composed. */
   private fun ComposeUiTest.copies(): Pair<Int, Int> =
-    onAllNodesWithText("Live Metrics").fetchSemanticsNodes().size to
+    onAllNodesWithText("Search organizations").fetchSemanticsNodes().size to
       onAllNodesWithText("Search surveys by name, location, or organization")
         .fetchSemanticsNodes()
         .size
@@ -73,7 +71,7 @@ class WebConsoleHistoryRaceTest {
       // Forward arrives 0, 1, 2, ... frames after Back, while Back is still replacing the page.
       for (framesBetween in 0..5) {
         val history = MemoryBrowserHistory("/surveys")
-        openLiveMetricsFromSurveys(history)
+        openOrganizationsFromSurveys(history)
         mainClock.autoAdvance = false
         val seen = mutableListOf<Pair<Int, Int>>()
 
@@ -88,13 +86,16 @@ class WebConsoleHistoryRaceTest {
           seen += copies()
         }
         val context = "Forward $framesBetween frames after Back, copies per frame: $seen"
-        assertTrue(seen.all { (liveMetrics, surveys) -> liveMetrics <= 1 && surveys <= 1 }, context)
+        assertTrue(
+          seen.all { (organizations, surveys) -> organizations <= 1 && surveys <= 1 },
+          context,
+        )
         // Within a few frames, not after the wait for the page change gave up.
         assertEquals(1 to 0, seen.last(), context)
         settle()
         assertEquals(1 to 0, copies(), context)
-        assertEquals("/impact", history.path)
-        assertEquals(listOf("/surveys", "/impact"), history.paths)
+        assertEquals("/organizations", history.path)
+        assertEquals(listOf("/surveys", "/organizations"), history.paths)
       }
     }
 
@@ -102,7 +103,7 @@ class WebConsoleHistoryRaceTest {
   fun backForwardBack_inOneFrame_endsOnTheEntryTheBrowserIsOn() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val history = MemoryBrowserHistory("/surveys")
-      openLiveMetricsFromSurveys(history)
+      openOrganizationsFromSurveys(history)
 
       history.back()
       history.forward()
@@ -111,16 +112,16 @@ class WebConsoleHistoryRaceTest {
 
       assertEquals(0 to 1, copies())
       assertEquals("/surveys", history.path)
-      // Each entry kept its own back stack, so Forward still leads to Live Metrics.
-      assertEquals(listOf("/surveys", "/impact"), history.paths)
+      // Each entry kept its own back stack, so Forward still leads to the organizations directory.
+      assertEquals(listOf("/surveys", "/organizations"), history.paths)
       history.forward()
       settle()
       assertEquals(1 to 0, copies())
-      assertEquals("/impact", history.path)
+      assertEquals("/organizations", history.path)
       history.back()
       settle()
       assertEquals(0 to 1, copies())
-      assertEquals(listOf("/surveys", "/impact"), history.paths)
+      assertEquals(listOf("/surveys", "/organizations"), history.paths)
     }
 
   @Test
@@ -128,7 +129,7 @@ class WebConsoleHistoryRaceTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       // Restoring an entry must not leave the next page change marked as replacing it.
       val history = MemoryBrowserHistory("/surveys")
-      openLiveMetricsFromSurveys(history)
+      openOrganizationsFromSurveys(history)
       history.back()
       history.forward()
       history.back()
@@ -136,13 +137,11 @@ class WebConsoleHistoryRaceTest {
 
       onNodeWithContentDescription("More options").performClick()
       waitForIdle()
-      onNodeWithText("About").performClick()
-      waitForIdle()
-      onNodeWithText("Live metrics").performClick()
+      onNodeWithText("Manage organizations").performClick()
       settle()
 
-      assertEquals(listOf("/surveys", "/impact"), history.paths)
-      assertEquals("/impact", history.path)
+      assertEquals(listOf("/surveys", "/organizations"), history.paths)
+      assertEquals("/organizations", history.path)
       history.back()
       settle()
       assertEquals("/surveys", history.path)

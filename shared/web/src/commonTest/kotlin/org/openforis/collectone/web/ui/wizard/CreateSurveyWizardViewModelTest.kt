@@ -29,6 +29,7 @@ import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.TemplateOrigin
+import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
@@ -113,7 +114,7 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(SaveToMode.UPDATE, primaryForm.form.saveTo.mode)
     val formEditorState = state.surveyEditor.formEditor(primaryForm.key).editor.uiState.value
     assertEquals(FormPreviewTarget.WEB, formEditorState.previewTarget)
-    assertTrue(formUi.sharing.impactReadiness.linkedConceptCount > 0)
+    assertTrue(formUi.sharing.careReadiness.linkedConceptCount > 0)
   }
 
   @Test
@@ -253,7 +254,7 @@ class CreateSurveyWizardViewModelTest {
       assertNotNull(wizard.uiState.value.formQuestions.primaryForm).form.title,
     )
     // UK FRC has its own (empty) export list rather than EUDR's.
-    assertEquals(emptyList(), wizard.uiState.value.sharing.impactReadiness.exportPlans)
+    assertEquals(emptyList(), enabledExportProfileIds(state))
 
     // Switching back to EUDR (forms unedited) replaces the form without asking and presets EUDR.
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
@@ -403,7 +404,7 @@ class CreateSurveyWizardViewModelTest {
   }
 
   @Test
-  fun eudrPurposePack_enforcesPolygonGuardrail_andComputesExportReadiness() {
+  fun eudrPurposePack_enforcesPolygonGuardrail_andEnablesTheEudrExport() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val wizard = state.createSurveyWizard
@@ -424,10 +425,7 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(GeometryType.POLYGON, layer.geometryType)
 
     wizard.nextStep() // FORM_QUESTIONS
-    val readiness = wizard.uiState.value.sharing.impactReadiness
-    val eudrPlan = readiness.exportPlans.firstOrNull { it.profile.id == "eudr_geojson" }
-    assertNotNull(eudrPlan)
-    assertTrue(eudrPlan.fields.any { it.isMapped })
+    assertTrue("eudr_geojson" in enabledExportProfileIds(state))
   }
 
   @Test
@@ -457,7 +455,7 @@ class CreateSurveyWizardViewModelTest {
       SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT,
       wizard.uiState.value.sharing.collectorConsentText,
     )
-    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
   }
 
   @Test
@@ -492,10 +490,7 @@ class CreateSurveyWizardViewModelTest {
       "Forest change & activity data plot",
       assertNotNull(activityUi.formQuestions.primaryForm).form.title,
     )
-    assertEquals(
-      listOf("art_trees_activity_data_geojson"),
-      activityUi.sharing.impactReadiness.exportPlans.map { it.profile.id },
-    )
+    assertEquals(listOf("art_trees_activity_data_geojson"), enabledExportProfileIds(state))
 
     // 2. Switching to Forest carbon & biomass inventory (Emission Factors) also offers only
     // art_trees, keeps SAMPLE_PLOTS, and seeds the ground biomass inventory plot form.
@@ -518,13 +513,22 @@ class CreateSurveyWizardViewModelTest {
       "Forest carbon & biomass inventory plot",
       assertNotNull(biomassUi.formQuestions.primaryForm).form.title,
     )
-    assertEquals(
-      listOf("art_trees_biomass_inventory_geojson"),
-      biomassUi.sharing.impactReadiness.exportPlans.map { it.profile.id },
-    )
+    assertEquals(listOf("art_trees_biomass_inventory_geojson"), enabledExportProfileIds(state))
   }
 
   /** A data holder whose organizations load only when the returned callback runs. */
+  /** The export profiles the wizard's survey enables: those of its purposes and form templates. */
+  private fun enabledExportProfileIds(state: WebAppState): List<String> {
+    val draft = state.surveyEditor.uiState.value.survey.draft
+    return ExportSurveyDataUseCase()
+      .enabledProfiles(
+        library = state.createSurveyWizard.uiState.value.purpose.library,
+        purposeIds = draft.details.purposeIds,
+        usedTemplateIds = draft.forms.mapNotNull { it.form.templateOrigin?.templateId }.toSet(),
+      )
+      .map { it.id }
+  }
+
   private fun dataHolderWithLateOrganizations() =
     sampleDataHolder().let { holder ->
       val organizations = runDirect { holder.localStore.transaction { organizations() } }

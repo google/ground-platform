@@ -91,8 +91,9 @@ message SyncTokensRecord {
   // `ListSubmissions`, keyed by `survey_id`.
   map<string, string> submissions_by_survey = 5;
 
-  // `ListImpactEvents` (all surveys).
-  string impact_events = 6;
+  // Impact events sync token (held out of the MVP).
+  reserved 6;
+  reserved "impact_events";
 }
 
 // One outbox entry: a mutation waiting to be sent or confirmed.

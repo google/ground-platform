@@ -23,7 +23,6 @@ import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.GetEntityResponse
-import org.openforis.collectone.proto.data.GetImpactAggregatesRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetSubmissionRequest
 import org.openforis.collectone.proto.data.GetSubmissionResponse
@@ -32,7 +31,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListEntityClustersResponse
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
@@ -40,7 +38,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.QueueFilterMode
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.server.auth.Caller
@@ -55,8 +52,8 @@ import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 
 /**
  * `DataService`: map features (entities) and submissions, plot locks, media URLs, and the reporting
- * records (impact events, audit records, mutation logs) of the surveys a caller can see. Plot locks
- * are in [PlotLocks], the media RPCs in [SubmissionMedia], and the reporting RPCs in [DataReports].
+ * records (audit records, mutation logs) of the surveys a caller can see. Plot locks are in
+ * [PlotLocks], the media RPCs in [SubmissionMedia], and the reporting RPCs in [DataReports].
  */
 internal class DataServiceImpl(
   private val store: CollectOneStore,
@@ -423,15 +420,6 @@ internal class DataServiceImpl(
 
   override suspend fun GetMediaDownloadUrl(request: GetMediaDownloadUrlRequest) =
     media.downloadUrl(request)
-
-  override suspend fun RecordImpactEvents(request: RecordImpactEventsRequest) =
-    reports.recordImpactEvents(request)
-
-  override suspend fun ListImpactEvents(request: ListImpactEventsRequest) =
-    reports.listImpactEvents(request)
-
-  override suspend fun GetImpactAggregates(request: GetImpactAggregatesRequest) =
-    reports.impactAggregates(request)
 
   override suspend fun ListAuditRecords(request: ListAuditRecordsRequest) =
     reports.listAuditRecords(request)

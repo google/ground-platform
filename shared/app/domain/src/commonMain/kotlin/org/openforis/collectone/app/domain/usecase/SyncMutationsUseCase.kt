@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.domain.usecase
 
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 
@@ -30,22 +29,19 @@ import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 class SyncMutationsUseCase(
   private val mutationRepository: MutationRepository,
   private val connectivityRepository: ConnectivityRepository,
-  /** Impact events recorded offline upload with the outbox. */
-  private val impactEventRepository: ImpactEventRepository? = null,
   /** The sync engine's outbox, when connected to the user data service. */
   private val outboxSyncRepository: OutboxSyncRepository? = null,
 ) {
   /**
    * Requeues all rejected mutations in the Outbox for [activeSurveyId] and triggers an immediate
-   * sync through [outboxSyncRepository]. Returns the notice message if any outbox mutations or
-   * pending impact events were found, or `null` when nothing is waiting to upload.
+   * sync through [outboxSyncRepository]. Returns the notice message if any outbox mutations were
+   * found, or `null` when nothing is waiting to upload.
    */
   suspend fun syncAllOutboxMutations(activeSurveyId: String): String? {
     val outbox = requireOutbox()
     val pending =
       mutationRepository.getMutations().count { it.surveyId == activeSurveyId && it.isOutbox }
-    val pendingEvents = impactEventRepository?.getEvents()?.count { !it.isUploaded } ?: 0
-    if (pending == 0 && pendingEvents == 0) return null
+    if (pending == 0) return null
     if (!connectivityRepository.isOnline()) return OFFLINE_UPLOAD_NOTICE
     outbox.retryRejected(activeSurveyId)
     outbox.syncNow()

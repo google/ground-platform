@@ -93,7 +93,7 @@ data class SurveyDetails(
   val otherPurpose: String = "",
   /**
    * Programs the survey reports to (`SurveyDef.program_ids`), e.g. `"eudr"`: preset by the starter
-   * template and editable; used for tracking and impact reporting.
+   * template and editable.
    */
   val programIds: List<String> = emptyList(),
   val quotaLimits: QuotaLimitsConfig = QuotaLimitsConfig(),

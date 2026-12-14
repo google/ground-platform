@@ -63,9 +63,6 @@ internal object OrganizationMutationDiffs {
     string(old.logo_url, new.logo_url) { Organization(logo_url = it) }
     string(old.country_code, new.country_code) { Organization(country_code = it) }
     bool(old.listed, new.listed) { Organization(listed = it) }
-    bool(old.exclude_from_platform_aggregates, new.exclude_from_platform_aggregates) {
-      Organization(exclude_from_platform_aggregates = it)
-    }
     if (old.organization_type != new.organization_type) {
       if (new.organization_type == OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED) {
         emit(delete = Organization(organization_type = old.organization_type))
@@ -102,7 +99,6 @@ internal object OrganizationMutationDiffs {
         logo_url = "",
         country_code = "",
         listed = false,
-        exclude_from_platform_aggregates = false,
         organization_type = Organization().organization_type,
         organization_creation_policy = Organization().organization_creation_policy,
         imagery_sources = emptyList(),

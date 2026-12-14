@@ -78,8 +78,11 @@ public enum class SurveyRole {
  */
 public object AccessControl {
 
-  public const val ALL_USERS_ORGANIZATION_ID: String =
-    org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+  /**
+   * Reserved ID of the synthetic `"All users"` organization, which owns the global library. Like
+   * every record ID it's a UUID; this one is fixed so every deployment and client agrees on it.
+   */
+  public const val ALL_USERS_ORGANIZATION_ID: String = "00000000-0000-4000-8000-000000000001"
 
   public fun Role.toSurveyRole(): SurveyRole =
     when (this) {

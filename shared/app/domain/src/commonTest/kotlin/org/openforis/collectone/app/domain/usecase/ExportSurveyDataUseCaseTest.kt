@@ -17,18 +17,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
-import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
-import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -38,8 +32,6 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.library.ConceptLink
-import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.testing.FakeClock
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
@@ -206,40 +198,5 @@ class ExportSurveyDataUseCaseTest {
     assertEquals("0.000000", ExportSurveyDataUseCase.formatDecimal(-0.0000001, 6))
     assertEquals("\"a\\nb\\u0001\"", ExportSurveyDataUseCase.jsonString("a\nb\u0001"))
     assertEquals("a_b.csv", ExportSurveyDataUseCase.fileName("a/b", "csv"))
-  }
-
-  @Test
-  fun recordExport_logsAnExportEventWithDedupedCoverage() {
-    val events = ImpactEventRepositoryImpl(store)
-    val surveys = SurveyRepositoryImpl(store)
-    val recorder =
-      RecordImpactEventUseCase(
-        impactEventRepository = events,
-        surveyRepository = surveys,
-        surveyEditorRepository = SurveyEditorRepositoryImpl(store),
-        authRepository = AuthRepositoryImpl(),
-        connectivityRepository = ConnectivityRepository(),
-        clock = FakeClock(Instant.parse("2026-10-10T00:00:00Z")),
-        newId = { "event-1" },
-      )
-    val exporting = ExportSurveyDataUseCase(recorder)
-    val shared =
-      listOf(
-        entity("p1", geoId = "G1", area = 2.0),
-        entity("p2", geoId = "G1", area = 2.0),
-        entity("p3", area = 1.0),
-      )
-    runNow {
-      exporting.recordExport("00000033-6b50-51cd-ac94-baea2ea06d65", shared, "eudr_geojson")
-    }
-    val event = runNow { events.getEvents() }.single()
-    assertEquals(ImpactEventType.EXPORT, event.type)
-    assertEquals("eudr_geojson", event.exportProfileId)
-    assertEquals(2, event.featureCount)
-    assertEquals(3.0, event.areaHa)
-    assertEquals(kfs, event.organizationId)
-    assertEquals(listOf("eudr_due_diligence"), event.purposeIds)
-    assertEquals("2026-10-10T00:00:00Z", event.occurredAt)
-    assertTrue(event.actorUserId.isNotBlank())
   }
 }

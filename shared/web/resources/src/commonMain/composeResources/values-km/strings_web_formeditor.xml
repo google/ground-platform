@@ -70,12 +70,8 @@
   <string name="formeditor_error_enter_label">សូមបញ្ចូលស្លាកជាមុនសិន។</string>
   <string name="formeditor_error_notes_cant_be_linked">មិនអាចភ្ជាប់កំណត់ចំណាំបានទេ។</string>
 
-  <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: list of impact purposes (e.g. "EUDR due diligence"). -->
-  <string name="formeditor_delete_warning_feeds_impact_report">វាលនេះផ្តល់ទិន្នន័យដល់របាយការណ៍ផលប៉ះពាល់របស់អ្នកសម្រាប់ %1$s។</string>
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
   <string name="formeditor_delete_warning_linked_standard_field">វាលនេះត្រូវបានភ្ជាប់ទៅវាលស្តង់ដារ "%1$s" ដូច្នេះចម្លើយរបស់វាត្រូវបានរាប់បញ្ចូលក្នុងរបាយការណ៍ផលប៉ះពាល់។</string>
-  <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
-  <string name="formeditor_list_and">%1$s និង %2$s</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">បន្ថែមសំណួរ</string>

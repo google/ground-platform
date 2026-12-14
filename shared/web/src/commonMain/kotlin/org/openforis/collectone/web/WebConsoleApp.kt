@@ -80,11 +80,11 @@ import org.openforis.collectone.web.resources.web_open_mobile_app
 import org.openforis.collectone.web.ui.InviteDeepLink
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
+import org.openforis.collectone.web.ui.common.NoticeSnackbar
 import org.openforis.collectone.web.ui.common.WebDevToolsDialog
 import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.web.ui.common.platformMobileWebUrl
-import org.openforis.collectone.web.ui.dashboard.ImpactMessageSnackbar
 import org.openforis.collectone.web.ui.organization.OrganizationEvent
 import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
@@ -96,8 +96,8 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
  * Root of the Collect One web console: the pages of [WebConsoleNavHost] (the surveys list,
- * organizations, Impact, a survey's dashboard and Survey editor, and the survey creation wizard),
- * each at its own URL of [browserHistory] (see [WebUrls]).
+ * organizations, a survey's dashboard and Survey editor, and the survey creation wizard), each at
+ * its own URL of [browserHistory] (see [WebUrls]).
  *
  * The first page is the one the URL names (or, after a reload, the back stack stored with the
  * history entry). A link to a page that doesn't exist opens the surveys list with a notice, and an
@@ -220,7 +220,7 @@ private fun WebConsoleScaffold(
       }
       SyncErrorBanners(state.dataHolder, Modifier.align(Alignment.TopCenter))
       val notice by navigator.notice.collectAsState()
-      ImpactMessageSnackbar(
+      NoticeSnackbar(
         message = notice?.let { stringResource(it.message) },
         onDismiss = navigator::dismissNotice,
         modifier = Modifier.align(Alignment.BottomCenter),

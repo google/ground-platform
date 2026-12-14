@@ -111,13 +111,10 @@ class WebConsoleNavigationTest {
 
       onNodeWithContentDescription("More options").performClick()
       waitForIdle()
-      onNodeWithText("About").performClick()
+      onNodeWithText("Manage organizations").performClick()
       waitForIdle()
-      onNodeWithText("Live metrics").performClick()
-      waitForIdle()
-      assertEquals(listOf("/surveys", "/impact"), history.paths)
-      onNodeWithText("Live Metrics").assertIsDisplayed()
-      onNodeWithText("Impact").assertDoesNotExist()
+      assertEquals(listOf("/surveys", "/organizations"), history.paths)
+      onNodeWithText("Search organizations").assertIsDisplayed()
 
       history.back()
       waitForIdle()
@@ -126,8 +123,8 @@ class WebConsoleNavigationTest {
 
       history.forward()
       waitForIdle()
-      assertEquals("/impact", history.path)
-      onNodeWithText("Live Metrics").assertIsDisplayed()
+      assertEquals("/organizations", history.path)
+      onNodeWithText("Search organizations").assertIsDisplayed()
       onNodeWithContentDescription("Back to surveys").assertIsDisplayed()
     }
 
@@ -138,9 +135,7 @@ class WebConsoleNavigationTest {
       showConsole(signedInState(), history)
       onNodeWithContentDescription("More options").performClick()
       waitForIdle()
-      onNodeWithText("About").performClick()
-      waitForIdle()
-      onNodeWithText("Live metrics").performClick()
+      onNodeWithText("Manage organizations").performClick()
       waitForIdle()
 
       onNodeWithContentDescription("Back to surveys").performClick()
@@ -153,13 +148,14 @@ class WebConsoleNavigationTest {
   @Test
   fun reloading_restoresTheBackStackStoredWithTheHistoryEntry() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
-      val history = MemoryBrowserHistory("/impact", initialState = "/surveys\n/impact")
+      val history =
+        MemoryBrowserHistory("/organizations", initialState = "/surveys\n/organizations")
 
       showConsole(signedInState(), history)
 
-      assertEquals("/impact", history.path)
-      assertEquals("/surveys\n/impact", history.state)
-      assertEquals(listOf("/impact"), history.paths)
+      assertEquals("/organizations", history.path)
+      assertEquals("/surveys\n/organizations", history.state)
+      assertEquals(listOf("/organizations"), history.paths)
     }
 
   @Test

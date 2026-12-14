@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.openforis.collectone.app.ui.session.collectActiveSurveyAccess
-import org.openforis.collectone.web.navigation.ImpactRoute
 import org.openforis.collectone.web.navigation.SurveysRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.ui.WebAppState
@@ -110,10 +109,6 @@ internal fun rememberWebAppHeaderActions(
 
       override fun openAdminPanel() {
         if (organization.uiState.value.isPlatformAdmin) organization.openAdminPanel()
-      }
-
-      override fun openImpact() {
-        navigation.open(ImpactRoute())
       }
     }
   }

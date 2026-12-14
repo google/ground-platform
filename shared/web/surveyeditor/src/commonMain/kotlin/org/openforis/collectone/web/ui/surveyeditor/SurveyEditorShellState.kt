@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCardState
 
 /**
  * Derives the Survey editor shell's [SurveyEditorUiState] from the editing session and its inputs.
@@ -27,7 +26,6 @@ import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCardState
 internal fun buildShellUiState(
   base: BaseShellInputs,
   libraries: Map<String, OrganizationLibrary>,
-  outcome: SurveyOutcomeCardState?,
   panelWidth: Float,
   capabilities: SurveyEditorCapabilities,
   resolveLibraryUseCase: ResolveLibraryUseCase,
@@ -65,7 +63,6 @@ internal fun buildShellUiState(
         closedAt = active.survey?.closedAt.takeIf { dataMatchesSession },
         canManageSurvey =
           canManageSurveyFor(active, editing, draft, base.signedInUserEmail, base.organizations),
-        activity = active.activity.takeIf { dataMatchesSession }.orEmpty(),
       ),
     context =
       SurveyEditorContextState(
@@ -82,7 +79,6 @@ internal fun buildShellUiState(
         section = editing.section,
         sidePanelWidthDp = panelWidth,
         organizationNotice = editing.notice?.toEditorText(),
-        outcomeCard = outcome?.takeIf { it.surveyId == activeSurveyId },
         datasetUndoRedo = editing.datasetUndoRedo,
       ),
     sampling =

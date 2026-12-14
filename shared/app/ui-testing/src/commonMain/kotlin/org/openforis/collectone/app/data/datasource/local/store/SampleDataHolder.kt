@@ -57,7 +57,6 @@ fun sampleDataHolder(
             mutationRepository = get(),
             surveyRepository = get(),
             transactionRunner = get(),
-            impactEventRepository = get(),
             clock = get(),
           )
         }

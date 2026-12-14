@@ -17,8 +17,6 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 import org.openforis.collectone.app.domain.model.EntityPresentationPropertyKeys
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactCoverage
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -32,15 +30,13 @@ import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
 /**
- * Exports a survey's map layers and data tables as GeoJSON or through an export profile (see
- * `docs/technical/model/data/04-impact-events.md`, "Export Profiles"), and records each export as
- * an [ImpactEventType.EXPORT] event.
+ * Exports a survey's map layers and data tables as GeoJSON or through an export profile.
  *
  * Profile fields are located through concept links: a profile field's concept is linked to a
  * question (survey-level links), and the question saves to a dataset property, which inherits the
  * concept. Geometry concepts map to the feature geometry.
  */
-class ExportSurveyDataUseCase(private val recordImpactEvent: RecordImpactEventUseCase? = null) {
+class ExportSurveyDataUseCase {
   /**
    * Export profiles enabled by the survey's purposes [purposeIds], given the templates its Forms
    * were copied from, [usedTemplateIds] (see `PurposePack.exportProfileIdsFor`), from its resolved
@@ -233,24 +229,6 @@ class ExportSurveyDataUseCase(private val recordImpactEvent: RecordImpactEventUs
       fileName = fileName(dataset.displayName, "geojson"),
       mimeType = GEOJSON_MIME,
       content = featureCollection(features),
-    )
-  }
-
-  /**
-   * Records an export of [entities] from [surveyId] (through [exportProfileId], if any) as an
-   * [ImpactEventType.EXPORT] event covering them, counting plots that share a GeoID once.
-   */
-  suspend fun recordExport(
-    surveyId: String,
-    entities: List<GeospatialEntityItem>,
-    exportProfileId: String? = null,
-  ) {
-    recordImpactEvent?.invoke(
-      type = ImpactEventType.EXPORT,
-      surveyId = surveyId,
-      coverage = ImpactCoverage.of(entities),
-      exportProfileId = exportProfileId,
-      ignoreOffline = true,
     )
   }
 

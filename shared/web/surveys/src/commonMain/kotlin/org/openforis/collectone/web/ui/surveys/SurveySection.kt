@@ -58,8 +58,6 @@ internal fun SurveySection(
   organizations: List<Organization>,
   activeSurveyId: String,
   onOpenSurvey: (String) -> Unit,
-  outcomePromptSurveyIds: Set<String>,
-  onOutcomePromptClick: (String) -> Unit,
   traversalIndex: Float = 0f,
   /**
    * Starts a new survey from an action card at the end of the section's surveys; `null` hides it.
@@ -86,8 +84,6 @@ internal fun SurveySection(
           isActive = survey.id == activeSurveyId,
           onClick = { onOpenSurvey(survey.id) },
           modifier = Modifier.fillMaxRowHeight(),
-          showOutcomePrompt = survey.id in outcomePromptSurveyIds,
-          onOutcomePromptClick = { onOutcomePromptClick(survey.id) },
           traversalIndex = (index + 1).toFloat(),
         )
       }

@@ -30,7 +30,6 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.model.SyncStatus
@@ -171,11 +170,6 @@ class SurveyRepositoryImpl(
     state: SurveyLifecycleState,
     closedAt: String?,
   ): SurveyPreviewItem? = updateSurvey(surveyId) { it.copy(state = state, closedAt = closedAt) }
-
-  override suspend fun setSurveyOutcome(
-    surveyId: String,
-    outcome: SurveyOutcome?,
-  ): SurveyPreviewItem? = updateSurvey(surveyId) { it.copy(outcome = outcome) }
 
   override suspend fun getSurveyConfig(surveyId: String): SurveyConfig? = store.transaction {
     surveyConfig(surveyId)

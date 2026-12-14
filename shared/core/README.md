@@ -42,8 +42,6 @@ dependencies** and compiles to **Android/JVM (`jvm`)**, **iOS (`iosArm64`,
     **`geo.s2`**, & **`geo.io`**: Offline, bit-exact computation of AgStack
     Asset Registry GeoIDs (SHA-256 of S2 cell tokens via a pure-Kotlin S2 port)
     and geospatial I/O (GeoJSON, WKT, KML generation).
--   **[`org.openforis.collectone.core.impact`](src/commonMain/kotlin/org/openforis/collectone/core/impact/README.md)**:
-    Impact attribution, deduplication, and aggregation helpers.
 -   **Supporting packages**: `access` (role and sharing-policy evaluation),
     `forms.media` & `forms.temporal` (media attachment references and ISO
     date/time parsing), `ids` (UUIDv4/UUIDv5 generation), `library`

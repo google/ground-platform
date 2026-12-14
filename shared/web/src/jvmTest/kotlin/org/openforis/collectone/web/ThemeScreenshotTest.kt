@@ -26,7 +26,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -50,7 +49,6 @@ import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.createSurveyWizard
 import org.openforis.collectone.web.ui.formeditor.saveto.StatusBadgeChip
-import org.openforis.collectone.web.ui.impact
 import org.openforis.collectone.web.ui.organization
 import org.openforis.collectone.web.ui.surveyEditor
 
@@ -251,25 +249,6 @@ class ThemeScreenshotTest {
           val orgId = state.organization.uiState.value.organizations.first().id
           state.organization.openOrganization(orgId)
           state to MemoryBrowserHistory(initialPath = "/organizations/$orgId")
-        },
-      ),
-      WebScene(
-        id = "15_web_impact_dashboard",
-        prepare = { dark ->
-          val state = makeState(dark, signedIn = true)
-          state.impact.openDashboard(null)
-          state to MemoryBrowserHistory(initialPath = "/impact")
-        },
-        // The numbers are computed in the background: capture them once the page shows them, not
-        // while it still says "Adding up the numbers…".
-        afterCompose = { state ->
-          waitUntil(timeoutMillis = 10_000) {
-            !state.impact.uiState.value.isLoading &&
-              onAllNodesWithText("Adding up the numbers", substring = true)
-                .fetchSemanticsNodes()
-                .isEmpty()
-          }
-          waitForIdle()
         },
       ),
       WebScene(

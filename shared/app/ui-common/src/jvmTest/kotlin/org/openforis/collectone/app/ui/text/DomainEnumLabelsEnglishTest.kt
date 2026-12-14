@@ -19,13 +19,11 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.AllocationMode
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
@@ -66,21 +64,6 @@ class DomainEnumLabelsEnglishTest {
   }
 
   @Test
-  fun impactEventType_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        ImpactEventType.EXPORT to "Exported",
-        ImpactEventType.PARTNER_PUSH to "Sent to a partner",
-        ImpactEventType.RECEIPT_GENERATED to "Receipt created",
-        ImpactEventType.RECEIPT_SHARED to "Receipt shared",
-        ImpactEventType.DOI_MINTED to "DOI minted",
-        ImpactEventType.SURVEY_CLOSED to "Survey closed",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
   fun surveyLifecycleState_labels_keepTheirEnglishText() {
     assertEnglish(
       mapOf(
@@ -88,22 +71,6 @@ class DomainEnumLabelsEnglishTest {
         SurveyLifecycleState.PUBLISHED to "Published",
         SurveyLifecycleState.CLOSED to "Closed",
         SurveyLifecycleState.ARCHIVED to "Archived",
-      ),
-      { it.labelRes },
-    )
-  }
-
-  @Test
-  fun surveyOutcomeKind_labels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        SurveyOutcomeKind.SUBMITTED_EUDR_DDS to "Submitted in an EUDR due diligence statement",
-        SurveyOutcomeKind.REPORTED_FERM to "Reported to FERM",
-        SurveyOutcomeKind.LAND_TITLING to "Used for land titling",
-        SurveyOutcomeKind.SHARED_WITH_BUYERS to "Shared with buyers",
-        SurveyOutcomeKind.TRAINED_OR_VALIDATED_MODEL to "Trained or checked a map or model",
-        SurveyOutcomeKind.PROTECTED_AREA_MANAGEMENT to "Used to manage a protected area",
-        SurveyOutcomeKind.NOT_YET to "Not yet",
       ),
       { it.labelRes },
     )

@@ -16,7 +16,6 @@ package org.openforis.collectone.core.sync
 import kotlin.coroutines.cancellation.CancellationException
 import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.ListEntitiesRequest
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.library.ListLibrariesRequest
@@ -87,7 +86,6 @@ public class ListBackedSyncService(
         pageSurveyOverviews(scope, params, request.include_survey_definitions)
       surveyEntities != null -> pageEntities(scope, surveyEntities, cursor, params)
       surveySubmissions != null -> pageSubmissions(scope, surveySubmissions, params)
-      scope.impact_events != null -> pageImpactEvents(scope, params)
       else ->
         ScopeChanges(
           scope = scope,
@@ -199,24 +197,6 @@ public class ListBackedSyncService(
         scopeChanges(
           scope,
           ScopeRecords(submissions = it.submissions),
-          it.next_page_token,
-          it.next_sync_token,
-        )
-      }
-
-  private suspend fun pageImpactEvents(scope: SyncScope, params: PageParams): ScopeChanges =
-    dataService
-      .ListImpactEvents(
-        ListImpactEventsRequest(
-          page_size = params.pageSize,
-          page_token = params.pageToken,
-          sync_token = params.syncToken,
-        )
-      )
-      .let {
-        scopeChanges(
-          scope,
-          ScopeRecords(impact_events = it.events),
           it.next_page_token,
           it.next_sync_token,
         )

@@ -22,7 +22,6 @@ import com.squareup.wire.Instant
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -276,11 +275,6 @@ internal open class SpannerDataReader(
       entityId,
     ) {
       decode(PlotLock.ADAPTER, it)
-    }
-
-  override fun impactEvents() =
-    all("SELECT Record, CommitTs FROM ImpactEvents") {
-      decode(ImpactEvent.ADAPTER, it).copy(commit_timestamp = it.commitTs())
     }
 
   override fun auditRecords() =

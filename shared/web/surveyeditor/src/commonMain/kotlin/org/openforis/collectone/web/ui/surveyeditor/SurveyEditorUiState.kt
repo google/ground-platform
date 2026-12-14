@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.surveyeditor
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.DatasetIssue
@@ -44,7 +43,6 @@ import org.openforis.collectone.web.resources.surveyeditor_republish
 import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCardState
 import org.openforis.collectone.web.ui.text.EditorText
 
 /**
@@ -250,8 +248,6 @@ data class SurveyEditorSurveyState(
    * [SurveyAccess.canManage].
    */
   val canManageSurvey: Boolean = false,
-  /** "Data was used" events recorded for the survey, newest first (the Activity list). */
-  val activity: List<ImpactEvent> = emptyList(),
   /** Submissions that reference each dataset's features, by dataset ID. */
   val submissionCountByDatasetId: Map<String, Int> = emptyMap(),
 )
@@ -294,8 +290,6 @@ data class SurveyEditorSessionState(
    * changed back to "Restricted"), or `null`.
    */
   val organizationNotice: EditorText? = null,
-  /** The "What happened with this data?" card shown after closing the survey, or `null`. */
-  val outcomeCard: SurveyOutcomeCardState? = null,
   /** Per-dataset undo/redo stacks for Map layer and Data table edits in this session. */
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
 )

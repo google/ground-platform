@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
@@ -41,10 +40,7 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 
 /** Exporting the survey's data. */
 interface DashboardExportActions {
-  /** Records a CSV download of dataset [datasetId] as an export event. */
-  fun recordCsvExport(datasetId: String) {}
-
-  /** Dataset [datasetId] as GeoJSON (recorded as an export event), or `null` if it has no map. */
+  /** Dataset [datasetId] as GeoJSON, or `null` if it has no map. */
   fun exportGeoJson(datasetId: String): ExportFile? = null
 
   /**
@@ -119,21 +115,15 @@ class DashboardExportsViewModel(
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardExportsUiState())
 
-  override fun recordCsvExport(datasetId: String) {
-    recordExport(source.value, datasetId, profileId = null)
-  }
-
   override fun exportGeoJson(datasetId: String): ExportFile? {
     val current = source.value
     val file = exports.geoJson(current, datasetId) ?: return null
-    recordExport(current, datasetId, profileId = null)
     return file
   }
 
   override fun exportWithProfile(datasetId: String, profileId: String): ExportFile? {
     val current = source.value
     val file = exports.withProfile(current, datasetId, profileId) ?: return null
-    recordExport(current, datasetId, profileId)
     return file
   }
 
@@ -145,19 +135,12 @@ class DashboardExportsViewModel(
   override suspend fun exportGeoJsonAsync(datasetId: String): ExportFile? {
     val hydrated = exports.hydrated(source.value, datasetId)
     val file = exports.geoJson(hydrated, datasetId) ?: return null
-    recordExport(hydrated, datasetId, profileId = null)
     return file
   }
 
   override suspend fun exportWithProfileAsync(datasetId: String, profileId: String): ExportFile? {
     val hydrated = exports.hydrated(source.value, datasetId)
     val file = exports.withProfile(hydrated, datasetId, profileId) ?: return null
-    recordExport(hydrated, datasetId, profileId)
     return file
-  }
-
-  /** Records the export in the background, with the snapshot the file was built from. */
-  private fun recordExport(current: SurveyExportSource, datasetId: String, profileId: String?) {
-    viewModelScope.launch { exports.recordDatasetExport(current, datasetId, profileId) }
   }
 }

@@ -17,20 +17,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.minutes
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
-import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
-import org.openforis.collectone.app.domain.model.EffortComparison
-import org.openforis.collectone.app.domain.model.ImpactCoverage
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -50,7 +43,7 @@ import org.openforis.collectone.web.resources.surveyeditor_save_changes
 import org.openforis.collectone.web.ui.surveyeditor.details.lifecycleActionOptions
 import org.openforis.collectone.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 
-/** Closing, archiving, and reopening a survey from the Survey editor, and the outcome card. */
+/** Closing, archiving, and reopening a survey from the Survey editor. */
 class SurveyEditorLifecycleTest {
   private class Fixture(activeSurveyId: String = "00000036-1a1c-5c51-997f-28b67d813aa3") {
     val lifecycle = SurveyLifecycleFixture()
@@ -72,7 +65,6 @@ class SurveyEditorLifecycleTest {
           InMemorySurveyDraftEditingRepository(
             lifecycle.surveyRepository,
             editorRepository,
-            lifecycle.impactEventRepository,
           ),
       )
 
@@ -87,7 +79,6 @@ class SurveyEditorLifecycleTest {
     assertTrue(f.ui.survey.canManageSurvey)
     assertFalse(f.ui.isReadOnly)
     assertNull(f.ui.readOnlyMessage)
-    assertNull(f.ui.session.outcomeCard)
   }
 
   @Test
@@ -118,7 +109,7 @@ class SurveyEditorLifecycleTest {
   }
 
   @Test
-  fun close_makesTheEditorReadOnly_recordsTheEvent_andOffersTheCard() {
+  fun close_makesTheEditorReadOnly() {
     val f = Fixture()
     f.viewModel.updateDetails { it.copy(title = "Unpublished edit") }
     assertTrue(f.ui.hasUnpublishedChanges)
@@ -132,17 +123,6 @@ class SurveyEditorLifecycleTest {
     // Unpublished edits are discarded when closing.
     assertFalse(f.ui.session.isDirty)
     assertTrue(f.ui.details.title != "Unpublished edit")
-    // The survey closed event covers the survey's map features and shows in the Activity list.
-    val event = f.lifecycle.closedEvents(f.ui.survey.surveyId).single()
-    val coverage = ImpactCoverage.of(f.lifecycle.entities(f.ui.survey.surveyId))
-    assertEquals(coverage.featureCount, event.featureCount)
-    assertEquals(coverage.areaHa, event.areaHa)
-    assertEquals(ImpactEventType.SURVEY_CLOSED, f.ui.survey.activity.first().type)
-    // The card doesn't hold up closing: the survey is closed whether or not it's answered.
-    val card = assertNotNull(f.ui.session.outcomeCard)
-    assertEquals(f.ui.survey.surveyId, card.surveyId)
-    assertTrue(card.outcomes.isEmpty())
-    assertFalse(card.canSave)
   }
 
   @Test
@@ -167,57 +147,13 @@ class SurveyEditorLifecycleTest {
   }
 
   @Test
-  fun outcomeCard_notYetIsExclusive_andSaveStoresTheAnswer() {
+  fun archiveClosed_staysReadOnly_andReopenRestoresEditing() {
     val f = Fixture()
     f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-
-    f.viewModel.toggleOutcome(SurveyOutcomeKind.SHARED_WITH_BUYERS)
-    f.viewModel.toggleOutcome(SurveyOutcomeKind.NOT_YET)
-    assertEquals(setOf(SurveyOutcomeKind.NOT_YET), f.ui.session.outcomeCard?.outcomes)
-    f.viewModel.toggleOutcome(SurveyOutcomeKind.SUBMITTED_EUDR_DDS)
-    f.viewModel.toggleOutcome(SurveyOutcomeKind.REPORTED_FERM)
-    f.viewModel.setEffortComparison(EffortComparison.SAME)
-    assertTrue(f.ui.session.outcomeCard!!.canSave)
-
-    f.lifecycle.clock.advanceBy(1.minutes)
-    f.viewModel.saveOutcome()
-
-    assertNull(f.ui.session.outcomeCard)
-    val outcome = assertNotNull(f.lifecycle.survey(f.ui.survey.surveyId).outcome)
-    assertEquals(
-      setOf(SurveyOutcomeKind.SUBMITTED_EUDR_DDS, SurveyOutcomeKind.REPORTED_FERM),
-      outcome.outcomes,
-    )
-    assertEquals(EffortComparison.SAME, outcome.effortComparison)
-    assertEquals(isoUtc(f.lifecycle.clock.now()), outcome.answeredAt)
-    assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, outcome.answeredBy)
-  }
-
-  @Test
-  fun outcomeCard_skip_keepsTheSurveyClosedWithoutAnAnswer() {
-    val f = Fixture()
-    f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-    f.viewModel.toggleOutcome(SurveyOutcomeKind.LAND_TITLING)
-
-    f.viewModel.skipOutcome()
-
-    assertNull(f.ui.session.outcomeCard)
-    val survey = f.lifecycle.survey(f.ui.survey.surveyId)
-    assertEquals(SurveyLifecycleState.CLOSED, survey.state)
-    assertNull(survey.outcome)
-  }
-
-  @Test
-  fun archiveClosed_doesNotAskAgain_andReopenRestoresEditing() {
-    val f = Fixture()
-    f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-    f.viewModel.skipOutcome()
 
     f.viewModel.setLifecycleState(SurveyLifecycleState.ARCHIVED)
     assertEquals(SurveyLifecycleState.ARCHIVED, f.ui.survey.lifecycleState)
     assertEquals(Res.string.surveyeditor_read_only_archived, f.ui.readOnlyMessage)
-    assertNull(f.ui.session.outcomeCard)
-    assertEquals(1, f.lifecycle.closedEvents(f.ui.survey.surveyId).size)
 
     f.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
     assertEquals(SurveyLifecycleState.PUBLISHED, f.ui.survey.lifecycleState)
@@ -228,21 +164,11 @@ class SurveyEditorLifecycleTest {
   }
 
   @Test
-  fun reopen_hidesAnOpenCard() {
-    val f = Fixture()
-    f.viewModel.setLifecycleState(SurveyLifecycleState.CLOSED)
-    assertNotNull(f.ui.session.outcomeCard)
-    f.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
-    assertNull(f.ui.session.outcomeCard)
-  }
-
-  @Test
   fun seededClosedSurvey_opensReadOnly() {
     val f = Fixture(activeSurveyId = SampleSurveysData.CLOSED_SURVEY_ID)
     assertEquals(SurveyLifecycleState.CLOSED, f.ui.survey.lifecycleState)
     assertEquals(SampleSurveysData.CLOSED_SURVEY_CLOSED_AT, f.ui.survey.closedAt)
     assertTrue(f.ui.isReadOnly)
-    assertNull(f.ui.session.outcomeCard)
   }
 
   @Test

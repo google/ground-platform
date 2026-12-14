@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +42,6 @@ import org.openforis.collectone.web.ui.surveyeditor.details.SurveyDetailsPane
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyImageryPane
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyPurposesPane
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingPane
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCard
 
 /** Aggregated UI state collected from the split Survey editor ViewModels. */
 data class SurveyEditorPageState(
@@ -55,11 +51,10 @@ data class SurveyEditorPageState(
   val datasets: SurveyDatasetsUiState,
 )
 
-/** Survey-level navigation, lifecycle, and outcome actions. */
+/** Survey-level navigation and lifecycle actions. */
 data class SurveyEditorShellActions(
   val navigation: SurveyNavigationActions,
   val lifecycle: SurveyLifecycleActions,
-  val outcome: SurveyOutcomeActions,
 )
 
 /** Actions for editing survey details, purpose, and sharing settings. */
@@ -109,7 +104,6 @@ fun SurveyEditorPage(
       SurveyEditorShellActions(
         navigation = viewModels.editor,
         lifecycle = viewModels.editor,
-        outcome = viewModels.editor,
       ),
     metadataActions =
       SurveyEditorMetadataActions(
@@ -161,13 +155,6 @@ fun SurveyEditorPage(
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       uiState.readOnlyMessage?.let { message ->
         ReadOnlyBanner(stringResource(message), uiState.survey, shellActions.lifecycle)
-      }
-      uiState.session.outcomeCard?.let { card ->
-        SurveyOutcomeCard(
-          card = card,
-          actions = shellActions.outcome,
-          modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 760.dp),
-        )
       }
       val choiceDatasetCreation = rememberChoiceDatasetCreationState()
       ChoiceDatasetCreationDialogs(

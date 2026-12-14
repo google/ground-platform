@@ -20,7 +20,6 @@ shared/ui/detekt-baseline.xml 1
 shared/web/detekt-baseline.xml 0
 shared/web/domain/detekt-baseline.xml 0
 shared/web/formeditor/detekt-baseline.xml 0
-shared/web/impact/detekt-baseline.xml 0
 shared/web/organization/detekt-baseline.xml 0
 shared/web/surveyeditor/detekt-baseline.xml 0
 shared/web/surveys/detekt-baseline.xml 0

@@ -171,7 +171,6 @@ class InMemorySurveyDraftEditingRepositoryTest {
       InMemorySurveyDraftEditingRepository(
         lifecycle.surveyRepository,
         SurveyEditorRepositoryImpl(lifecycle.store),
-        lifecycle.impactEventRepository,
       )
     val before = closed.session.value
 
@@ -190,7 +189,6 @@ class InMemorySurveyDraftEditingRepositoryTest {
       InMemorySurveyDraftEditingRepository(
         lifecycle.surveyRepository,
         SurveyEditorRepositoryImpl(lifecycle.store),
-        lifecycle.impactEventRepository,
       )
 
     closed.update { it.copy(surveyId = "new-survey", opened = saved, draft = saved) }

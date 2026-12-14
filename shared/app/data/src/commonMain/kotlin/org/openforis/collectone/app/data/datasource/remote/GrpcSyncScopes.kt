@@ -15,10 +15,8 @@ package org.openforis.collectone.app.data.datasource.remote
 
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
-import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.sync.EntityFieldMask
-import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
 import org.openforis.collectone.proto.survey.SurveyOverview
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.sync.ScopeRecords
@@ -144,32 +142,6 @@ internal fun GrpcSyncDataSource.submissionsScope(sid: String) =
     },
     surveyId = sid,
   )
-
-internal fun GrpcSyncDataSource.impactEventsScope():
-  GrpcSyncDataSource.ScopeSync<ImpactEventProto> {
-  // Impact events are append-only, and events recorded on this device are kept until uploaded,
-  // so both modes merge by ID.
-  val mergeImpactEvents: PageApplier<ImpactEventProto> = { events ->
-    {
-      if (events.isNotEmpty()) {
-        val existingById = impactEvents().associateBy { it.id }.toMutableMap()
-        for (evProto in events) {
-          val domainEv = ProtoRecordMapper.impactEventFromProto(evProto)
-          existingById[domainEv.id] = domainEv
-        }
-        putImpactEvents(existingById.values.toList())
-      }
-    }
-  }
-  return ScopeSync(
-    scope = SyncScope(impact_events = SyncScope.All()),
-    token = { it.impactEvents },
-    withToken = { tokens, token -> tokens.copy(impactEvents = token) },
-    records = ScopeRecords::impact_events,
-    applyDelta = mergeImpactEvents,
-    applyFull = mergeImpactEvents,
-  )
-}
 
 /** Fetches the revisions of changed surveys, then accepts them (and deletions) as new bases. */
 internal suspend fun GrpcSyncDataSource.surveyApplier(

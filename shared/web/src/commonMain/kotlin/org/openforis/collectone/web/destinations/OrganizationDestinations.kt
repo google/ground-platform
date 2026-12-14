@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.controls.IconButton
-import org.openforis.collectone.web.navigation.ImpactRoute
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.SurveysRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
@@ -41,7 +39,6 @@ import org.openforis.collectone.web.resources.org_create_organization
 import org.openforis.collectone.web.resources.org_directory_summary
 import org.openforis.collectone.web.resources.org_organization_label
 import org.openforis.collectone.web.resources.org_organizations_title
-import org.openforis.collectone.web.resources.org_view_impact
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.WebHeaderButton
 import org.openforis.collectone.web.ui.common.WebHeaderContext
@@ -156,7 +153,6 @@ internal fun OrganizationDestination(
         imageryActions = imageryViewModel,
         libraryActions = libraryViewModel,
         isSaving = isSavingOrganizations(),
-        onOpenImpact = { organizationId -> navigation.open(ImpactRoute(organizationId)) },
         sidePanelWidthDp = dashboardState.layout.sidePanelWidthDp,
         onSidePanelWidthChange = web.viewModels.dashboard::updateSidePanelWidth,
         onOpenSurvey = { surveyId -> navigation.open(SurveyDashboardRoute(surveyId)) },
@@ -207,15 +203,6 @@ private fun OrganizationPageHeader(
         )
       } else {
         WebHeaderContext(title = stringResource(Res.string.org_organization_label))
-      }
-    },
-    actions = {
-      if (organization != null && !organization.isSynthetic) {
-        WebHeaderButton(
-          text = stringResource(Res.string.org_view_impact),
-          icon = Icons.Outlined.Insights,
-          onClick = { navigation.open(ImpactRoute(organization.id)) },
-        )
       }
     },
   )

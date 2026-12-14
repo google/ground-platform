@@ -19,7 +19,6 @@ import com.google.cloud.spanner.Mutation
 import com.google.cloud.spanner.TransactionContext
 import com.squareup.wire.Instant
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.OrganizationLibraryRecord
@@ -146,8 +145,6 @@ internal class SpannerDataWriter(
       tx.buffer(plotLockRow(surveyId, entityId, lock))
     }
   }
-
-  override fun putImpactEvent(event: ImpactEvent) = tx.buffer(impactEventRow(event))
 
   override fun putUser(user: UserAccount) = tx.buffer(userRow(user))
 

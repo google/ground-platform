@@ -19,8 +19,8 @@ import org.openforis.collectone.core.geo.geoid.Sha256
 
 /**
  * IDs of the records clients create, often offline: surveys, organizations, map features
- * (entities), submissions, and impact events. They're canonical RFC 4122 UUIDs, so clients never
- * wait for the server to assign one and Spanner's `UUID`-validated key columns accept every record
+ * (entities), and submissions. They're canonical RFC 4122 UUIDs, so clients never wait for the
+ * server to assign one and Spanner's `UUID`-validated key columns accept every record
  * (`docs/technical/backend/spanner-schema.md`, "Client-Generated UUID Keys").
  */
 @OptIn(ExperimentalUuidApi::class)

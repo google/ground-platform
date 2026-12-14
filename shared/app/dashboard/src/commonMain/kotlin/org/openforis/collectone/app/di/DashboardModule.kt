@@ -53,7 +53,6 @@ val dashboardModule: Module = module {
       surveyRepository = get(),
       mutationRepository = get(),
       syncMutationsUseCase = get(),
-      impactEventRepository = get(),
     )
   }
 }

@@ -38,7 +38,6 @@ import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyArea
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
-import org.openforis.collectone.proto.survey.SurveyOutcome
 import org.openforis.collectone.proto.survey.SurveyState
 
 /** Sparse mutations for a survey definition and for its ACL. */
@@ -109,13 +108,6 @@ internal object SurveyMutationDiffs {
         emit(SurveyDef(closed_at = old.closed_at ?: ofEpochSecond(1L, 0L)), null)
       } else {
         emit(null, SurveyDef(closed_at = new.closed_at))
-      }
-    }
-    if (old.outcome != new.outcome) {
-      if (new.outcome == null || new.outcome == SurveyOutcome()) {
-        emit(SurveyDef(outcome = SurveyOutcome()), null)
-      } else {
-        emit(null, SurveyDef(outcome = new.outcome))
       }
     }
   }

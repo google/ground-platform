@@ -46,7 +46,6 @@ class OrganizationEditsTest {
         id = "org-1",
         name = "Old",
         members = members,
-        excludeFromPlatformAggregates = true,
       )
 
     val edited =

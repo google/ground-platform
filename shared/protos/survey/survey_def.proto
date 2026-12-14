@@ -110,8 +110,7 @@ message SurveyDef {
   repeated string purpose_ids = 19;
 
   // Programs the survey reports to (e.g., "eudr", "uk_frc"), offered from the
-  // selected Purpose Packs' `program_ids`. Preset by the starter template;
-  // used for tracking and impact reporting.
+  // selected Purpose Packs' `program_ids`. Preset by the starter template.
   repeated string program_ids = 20;
 
   // Dictionary concept linked to each form question, per form. Authoritative
@@ -120,10 +119,9 @@ message SurveyDef {
   // docs/technical/model/library/01-concepts.md).
   repeated FormConceptLinks form_concept_links = 21;
 
-  // What happened with the survey's data, asked once when it's closed or
-  // archived ("What happened with this data?"). Unset until answered; see
-  // docs/technical/model/data/04-impact-events.md.
-  SurveyOutcome outcome = 22;
+  // Survey outcome answer (held out of the MVP).
+  reserved 22;
+  reserved "outcome";
 
   // Authoritative server commit timestamp of the last write. For display only:
   // clients compare versions, not timestamps, to tell which copy is newer
@@ -265,8 +263,9 @@ message SurveyOverview {
   // Survey area boundary used to render the catalog card thumbnail.
   SurveyArea survey_area = 15;
 
-  // Optional organizer answer to "What happened with this data?" when closed.
-  SurveyOutcome outcome = 16;
+  // Survey outcome answer (held out of the MVP).
+  reserved 16;
+  reserved "outcome";
 
   // Timestamp when the survey was closed or archived.
   google.protobuf.Timestamp closed_at = 17;
@@ -317,62 +316,6 @@ message SurveyThumbnailFeature {
   string entity_id = 1;
   openforis.collectone.v1.common.Geometry geometry = 2;
   int64 color_hex = 3;
-}
-
-// The organizer's answer to "What happened with this data?" when a survey is
-// closed or archived. Optional and never required to close a survey.
-message SurveyOutcome {
-  // A use of the survey's data.
-  enum Outcome {
-    // Unspecified outcome.
-    OUTCOME_UNSPECIFIED = 0;
-
-    // Submitted in an EU Deforestation Regulation due diligence statement.
-    SUBMITTED_EUDR_DDS = 1;
-
-    // Reported to the Framework for Ecosystem Restoration Monitoring.
-    REPORTED_FERM = 2;
-
-    // Used for land titling or tenure recognition.
-    LAND_TITLING = 3;
-
-    // Shared with buyers.
-    SHARED_WITH_BUYERS = 4;
-
-    // Used to train or validate a model (e.g., a land cover map).
-    TRAINED_OR_VALIDATED_MODEL = 5;
-
-    // Used for protected area management.
-    PROTECTED_AREA_MANAGEMENT = 6;
-
-    // Not used yet; the organizer may be asked again later.
-    NOT_YET = 7;
-  }
-
-  // Time and cost compared with the organization's previous method.
-  enum EffortComparison {
-    // Not answered.
-    EFFORT_COMPARISON_UNSPECIFIED = 0;
-
-    LESS = 1;
-    SAME = 2;
-    MORE = 3;
-  }
-
-  repeated Outcome outcomes = 1;
-
-  // Optional answer to "Compared with your previous method, this took less,
-  // the same, or more time and cost."
-  EffortComparison effort_comparison = 2;
-
-  google.protobuf.Timestamp answered_at = 3;
-
-  // User ID or email of the person who answered.
-  string answered_by = 4;
-
-  // Was `answered_at_iso`, a text copy of `answered_at`.
-  reserved 5;
-  reserved "answered_at_iso";
 }
 
 // Lifecycle state of a Survey definition.

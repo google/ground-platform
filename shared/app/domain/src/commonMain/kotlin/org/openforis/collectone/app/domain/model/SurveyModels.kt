@@ -90,8 +90,6 @@ data class SurveyPreviewItem(
   val state: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   /** When the survey stopped collecting data (ISO 8601 UTC), or `null` while it's published. */
   val closedAt: String? = null,
-  /** Answer to "What happened with this data?" (`SurveyDef.outcome`), or `null` if not answered. */
-  val outcome: SurveyOutcome? = null,
   /** General access tier (`SurveyAcl.policy`). */
   val sharingPolicy: SharingPolicy = SharingPolicy.RESTRICTED,
   /** Peer data visibility (`SurveyAcl.peer_data_visibility`). */

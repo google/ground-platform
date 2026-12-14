@@ -46,7 +46,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.session.collectActiveSurveyAccess
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.destinations.CreateSurveyWizardDestination
-import org.openforis.collectone.web.destinations.ImpactDashboardDestination
 import org.openforis.collectone.web.destinations.OrganizationDestination
 import org.openforis.collectone.web.destinations.OrganizationsDestination
 import org.openforis.collectone.web.destinations.SurveyEditorDestination
@@ -57,7 +56,6 @@ import org.openforis.collectone.web.destinations.WebTermsOfServiceDestination
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.navigation.AdminRoute
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
-import org.openforis.collectone.web.navigation.ImpactRoute
 import org.openforis.collectone.web.navigation.OrganizationRoute
 import org.openforis.collectone.web.navigation.OrganizationsRoute
 import org.openforis.collectone.web.navigation.RouteDecision
@@ -70,7 +68,6 @@ import org.openforis.collectone.web.navigation.WebRoute
 import org.openforis.collectone.web.navigation.WebRouteAccess
 import org.openforis.collectone.web.navigation.WebRouteGuard
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationTab
 import org.openforis.collectone.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.web.ui.sessionCreateSurveyWizardViewModel
@@ -105,15 +102,6 @@ internal fun WebConsoleNavHost(
   ) {
     surveyDestinations(web, navigator, onSignOut)
     organizationDestinations(web, navigator, onSignOut)
-    composable<ImpactRoute> { entry ->
-      val route = navigator.routeOf<ImpactRoute>(entry)
-      ConsolePage(web, navigator, route) {
-        val impact = sessionViewModel<ImpactViewModel>()
-        // Opening the page on an organization adds it to the ones the user follows.
-        LaunchedEffect(Unit) { impact.openDashboard(route.organizationId) }
-        ImpactDashboardDestination(web = web, navigation = navigator, onSignOut = onSignOut)
-      }
-    }
   }
 }
 

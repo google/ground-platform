@@ -37,9 +37,8 @@ import org.openforis.collectone.web.resources.wizard_validation_purpose_required
 import org.openforis.collectone.web.resources.wizard_validation_survey_area_required
 import org.openforis.collectone.web.resources.wizard_validation_title_required
 
-/** Live impact and export readiness summary displayed in Step 5 and Step 6 of the wizard. */
-typealias WizardImpactReadiness =
-  org.openforis.collectone.web.domain.model.editor.WizardImpactReadiness
+/** Live CARE readiness of the survey being created, displayed in Step 6 of the wizard. */
+typealias WizardCareReadiness = org.openforis.collectone.web.domain.model.editor.WizardCareReadiness
 
 /**
  * Immutable UI state for the full-page 6-step Collect One Survey Creation Wizard
@@ -180,7 +179,7 @@ data class WizardPurposeState(
   val showPurposeValidationErrors: Boolean = false,
   val library: ResolvedLibrary = ResolvedLibrary(organizationId = null),
   val sortedPurposePacks: List<PurposePack> = emptyList(),
-  /** Programs the selected purpose offers, shown as chips (tracking and impact reporting). */
+  /** Programs the selected purpose offers, shown as chips (tracking). */
   val offeredProgramIds: List<String> = emptyList(),
   /** The selected purpose's pack, whose starter templates are offered; null for none or "Other". */
   val selectedPurposePack: PurposePack? = null,
@@ -257,11 +256,11 @@ data class WizardFormQuestionsState(
     get() = showFormQuestionsValidationErrors && hasFormVariantIncompatibility
 }
 
-/** Step 6 (`Sharing`): collector consent, and impact and export readiness. */
+/** Step 6 (`Sharing`): collector consent and CARE readiness. */
 data class WizardSharingState(
   val collectorConsentRequired: Boolean = false,
   val collectorConsentText: String = "",
-  val impactReadiness: WizardImpactReadiness = WizardImpactReadiness(),
+  val careReadiness: WizardCareReadiness = WizardCareReadiness(),
   /**
    * Why the wizard applied CARE defaults by itself, shown inline on Step 6 while they're still in
    * effect; `null` when the organizer applied them, or they're no longer in effect.

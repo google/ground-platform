@@ -130,16 +130,6 @@ and look the same on web and mobile.
     `RecordPdfReportExporter` (`client/pdf/`), builds them and hands them to
     `PdfExportClient` (`client/pdf/`), the only platform-specific code:
     `pdf-export-bridge.js` on web and the temp directory on the JVM.
--   **Receipt activity**: Each generated report records a **Receipt created**
-    activity record, and sharing or saving it records **Receipt shared**
-    ([impact measurement](../../docs/product/impact-measurement.md), "Data Was
-    Used" events). A record holds the survey, its organization and Purpose
-    Packs, and the map feature count and area (1 feature for a map feature
-    report or a submission on one; 0 for a standalone submission). It holds no
-    geometry or personal details. Records made offline stay on the device and
-    upload with the next **Sync all** on the `Uploads` screen, which shows
-    `N activity records waiting to sync` (and **Sync all**) while any are
-    pending, even with an empty outbox. Previewing a PDF records nothing.
 -   **Limitation**: The standard fonts only cover Windows-1252 (Western European)
     characters. Common symbols are replaced with ASCII (`≤` → `<=`, `📷` →
     `[photo]`); other scripts render as `?`. Embedding a Unicode font (for

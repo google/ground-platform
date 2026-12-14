@@ -23,7 +23,6 @@ import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -335,11 +334,6 @@ class SeedUserDataServiceContractTest {
 
     val orgBLibs = service.ListLibraries(ListLibrariesRequest(organization_id = "org-b"))
     assertEquals(listOf("org-b"), orgBLibs.libraries.map { it.organization_id })
-
-    val impact = service.ListImpactEvents(ListImpactEventsRequest(survey_id = SURVEY_A))
-    assertEquals(emptyList(), impact.events)
-    assertEquals("", impact.next_page_token)
-    assertTrue(impact.next_sync_token.isNotEmpty())
 
     val logs = service.ListMutationLogs(ListMutationLogsRequest(survey_id = "unknown"))
     assertEquals(emptyList(), logs.mutation_logs)

@@ -51,9 +51,7 @@ data class DatasetExportOptions(
 
 /**
  * A survey's dataset exports, as functions of a [SurveyExportSource] snapshot: which export
- * profiles each dataset of the active survey offers, and the files they produce. Stateless; the
- * caller records each export as an event ([recordDatasetExport], [recordSurveyExport]) once the
- * file is built.
+ * profiles each dataset of the active survey offers, and the files they produce. Stateless.
  *
  * Where records are loaded page by page ([lazyTableRepository]), a snapshot holds only the pages
  * seen so far; [hydrated] completes it before an export.
@@ -150,13 +148,6 @@ class SurveyExportsUseCase(
         ?: return null
     return exportSurveyData.profileGeoJson(plan, dataset, data.datasetEntities(datasetId))
   }
-
-  /**
-   * Records an export of dataset [datasetId]'s records in [data] (through [profileId] when made
-   * with a profile).
-   */
-  suspend fun recordDatasetExport(data: SurveyExportSource, datasetId: String, profileId: String?) =
-    exportSurveyData.recordExport(data.activeSurveyId, data.datasetEntities(datasetId), profileId)
 
   private fun activeLibrary(data: SurveyExportSource): ResolvedLibrary {
     val organizationId = data.surveys.firstOrNull { it.id == data.activeSurveyId }?.organizationId

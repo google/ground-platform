@@ -23,7 +23,6 @@ import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 import org.openforis.collectone.app.domain.repository.MutationRepository
@@ -96,11 +95,6 @@ internal class FakeSurveyRepository(
     surveyId: String,
     state: SurveyLifecycleState,
     closedAt: String?,
-  ): SurveyPreviewItem? = unused()
-
-  override suspend fun setSurveyOutcome(
-    surveyId: String,
-    outcome: SurveyOutcome?,
   ): SurveyPreviewItem? = unused()
 
   override suspend fun getSurveyConfig(surveyId: String): SurveyConfig? = configs[surveyId]

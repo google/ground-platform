@@ -37,7 +37,6 @@ import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.web.ui.surveyeditor.sampling.SampleGenerationOutcome
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
@@ -62,8 +61,7 @@ data class SurveyEditorViewModels(
   FormDatasetLinkActions by forms,
   DatasetActions by datasets,
   SamplePlotActions by datasets,
-  PlotReviewActions by datasets,
-  SurveyOutcomeActions by editor {
+  PlotReviewActions by datasets {
   val uiState: StateFlow<SurveyEditorUiState>
     get() = editor.uiState
 

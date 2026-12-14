@@ -241,7 +241,7 @@ App code (everything outside the XForms engine in `shared/core`, which keeps its
 - **One clock.** `platformModule` provides the graph's single `kotlin.time.Clock`. Use cases and ViewModels take a `Clock` in their constructor (ViewModels default to `Clock.System`), the sync engine likewise, and composables showing elapsed time read `LocalClock`. Nothing calls the system time directly, so tests set it with `FakeClock` (`shared/app/testing`).
 - **Formatting through kotlinx-datetime formats.** ISO 8601 UTC text goes through `isoUtc` / `parseIsoUtc`, date picker values through `DatePickerConversions.kt`, and PDF report dates through `formatUtcTimestamp`; don't hand-roll calendar arithmetic.
 - **Forms run on the device clock, in its time zone.** The XForms engine's `FormEnvironment.DEFAULT` clock is fixed (2026-09-17) for deterministic tests, so data collection and the Form editor preview open forms in `deviceFormEnvironment(clock)`: `today()`, the `date` and `time` preloads, and the time question's Now button give the device's local date and time of day, while timestamps (`now()`, `start`, `end`) stay UTC instants. Show Wire instants with `formatIsoInstant`, never `toString()`, which is ISO 8601 only on the JVM.
-- **Epoch milliseconds only at boundaries** that define them: the Material 3 `DatePicker`, `shared/core` models (`MediaAttachment.capturedAtEpochMillis`, `ImpactFeature.updatedAtMillis`), and the time series points. Protobuf `Timestamp`s stay Wire instants in stored models and convert with `toKotlinInstant()` / `toWireInstant()`.
+- **Epoch milliseconds only at boundaries** that define them: the Material 3 `DatePicker`, `shared/core` models (`MediaAttachment.capturedAtEpochMillis`), and the time series points. Protobuf `Timestamp`s stay Wire instants in stored models and convert with `toKotlinInstant()` / `toWireInstant()`.
 
 ## Navigation
 
@@ -287,9 +287,9 @@ The web console's navigation is bound to the browser's history. See
 1. **A page is a route.** Each page is a `@Serializable` `WebRoute` (`shared/web` `navigation/`) and a destination of the `NavHost` in `WebConsoleNavHost.kt`. Route arguments are identifiers and URL segments (a survey ID, a tab), never data; the destination reads the data from its ViewModels.
 2. **The URL is the route.** `WebUrls` maps every route to a path and back (`/surveys/<id>/dashboard`), and `BrowserHistoryBinding` stores the back stack with each browser history entry, so links, Back and Forward, and reloading all open the same page.
 3. **Pages don't see the navigation library.** Destinations (the `destinations` package) ask the `WebPageNavigation` interface for page changes, and stateless pages report intents through callbacks. ViewModels stay unaware of navigation: their outcomes are events that `webNavigationRequests` turns into page changes.
-4. **The route drives what a page shows.** A destination applies its route to its ViewModels when it opens (it makes the route's survey active, opens its organization, starts the wizard), and reports in-page changes (tab, step, editor section, Impact focus) back with `WebPageNavigation.update`, which replaces the history entry instead of adding one.
+4. **The route drives what a page shows.** A destination applies its route to its ViewModels when it opens (it makes the route's survey active, opens its organization, starts the wizard), and reports in-page changes (tab, step, editor section) back with `WebPageNavigation.update`, which replaces the history entry instead of adding one.
 5. **Access is decided per page.** `WebRouteGuard` is a pure function of the route and what the signed-in user can open; destinations wait for the initial sync before treating missing data as missing.
-6. **Destinations get their own ViewModels.** Each destination calls `koinViewModel()`. A ViewModel that several pages share (organizations, the Survey editor and the wizard that edits through it, Impact, Time series) comes from `sessionViewModel()`, which keeps it in the session's `ViewModelStoreOwner` (the browser window), so every page sees the same instance and navigation never clears it. A ViewModel only one page uses (the surveys page's outcome prompt) lives in that page's back-stack entry. `WebAppState` holds only the session's own state (recent surveys, invitation links) and the shared feature ViewModels it hands to destinations.
+6. **Destinations get their own ViewModels.** Each destination calls `koinViewModel()`. A ViewModel that several pages share (organizations, the Survey editor and the wizard that edits through it, Time series) comes from `sessionViewModel()`, which keeps it in the session's `ViewModelStoreOwner` (the browser window), so every page sees the same instance and navigation never clears it. A ViewModel only one page uses (the surveys page's outcome prompt) lives in that page's back-stack entry. `WebAppState` holds only the session's own state (recent surveys, invitation links) and the shared feature ViewModels it hands to destinations.
 
 ## ViewModel Lifecycle
 
@@ -459,7 +459,7 @@ not editor text: the default `jr:constraintMsg` exported with a form (`Validatio
 stays in English, the forms' default language.
 
 Text made at the user's request outside composition is loaded when it's made, so it's in the
-language selected at that moment: PDF reports (`RecordPdfReports`, `ImpactPdfReports`) load their
+language selected at that moment: PDF reports (`RecordPdfReports`) load their
 text (`PdfReportStrings.load()`) when they're generated, and their ViewModels generate them in a
 coroutine. Lists of names sort as they're shown. Language pickers (mobile Settings and Sign in, web
 header) show each language by its native name and list them in `LanguageOption.NATIVE_NAME_ORDER`:

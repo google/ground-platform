@@ -86,7 +86,7 @@ package convention with a 1:1 subpackage mapping.
         events.
 -   **[`survey/`](survey/)** (`openforis.collectone.v1.survey`):
     -   `survey_def.proto`: `SurveyDef` root container, `SurveyOverview`,
-        `SurveyOutcome`, and `SurveyState`.
+        and `SurveyState`.
     -   `form_launch_config.proto`: `FormLaunchConfig`, `FormAvailability`,
         and a form's template origin and concept links.
     -   `entity_dataset_def.proto`: `EntityDatasetDef`, its properties and
@@ -117,11 +117,6 @@ package convention with a 1:1 subpackage mapping.
         (`SubmissionRecord`).
     -   `audit_record.proto`: Append-only resource mutation audit logs
         (`AuditRecord`, `FieldDelta`).
-    -   `impact_event.proto`: Append-only "data was used" signals for impact
-        measurement (`ImpactEvent`, `ImpactEventType`).
-    -   `impact_aggregate.proto`: Privacy-safe rows produced by the impact
-        aggregation job (`ImpactAggregate`), per survey, organization, country,
-        global, or grid cell scope.
     -   `data_service.proto`: `DataService` gRPC definition for entity and
         submission retrieval (`GetEntity`, `ListEntities`, `GetSubmission`,
         `ListSubmissions`) and idempotent batched data mutations (`MutateData`).
@@ -138,8 +133,6 @@ package convention with a 1:1 subpackage mapping.
         responses.
     -   `media_transfer.proto`: `PrepareMediaUpload` and `GetMediaDownloadUrl`
         requests and responses.
-    -   `impact_queries.proto`: `RecordImpactEvents`, `ListImpactEvents`, and
-        `GetImpactAggregates` requests and responses.
     -   `audit_queries.proto`: `ListAuditRecords` request and response.
     -   `place_record.proto`: `PlaceRecord`, `PlaceSource`, and the `ListPlaces`
         request and response.
@@ -173,7 +166,7 @@ package convention with a 1:1 subpackage mapping.
 -   **[`sync/`](sync/)** (`openforis.collectone.v1.sync`):
     -   `sync_service.proto`: `SyncService` gRPC definition. `SyncChanges`
         catches up several sync scopes (organizations, libraries, survey
-        overviews, each survey's entities and submissions, impact events) in one
+        overviews, each survey's entities and submissions) in one
         call, with the same sync tokens as the `List*` RPCs.
 -   **[`feedback/`](feedback/)** (`openforis.collectone.v1.feedback`):
     -   `feedback_service.proto`: `FeedbackService` gRPC definition for

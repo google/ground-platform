@@ -29,7 +29,7 @@ import org.openforis.collectone.web.resources.org_tab_templates
 /**
  * Sections of the web organization page, in the order they appear in its left panel. Details,
  * Imagery, and the library tabs (Purposes, Dictionary, and Templates) are read-only for anyone who
- * isn't a Manager. The organization's impact numbers are on the Impact page (`#impact/<id>`).
+ * isn't a Manager.
  */
 enum class OrganizationTab(val label: StringResource) {
   DETAILS(Res.string.org_tab_details),

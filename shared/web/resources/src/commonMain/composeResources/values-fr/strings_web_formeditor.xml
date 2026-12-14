@@ -70,12 +70,8 @@
   <string name="formeditor_error_enter_label">Saisissez d’abord un libellé.</string>
   <string name="formeditor_error_notes_cant_be_linked">Les notes ne peuvent pas être liées.</string>
 
-  <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: list of impact purposes (e.g. "EUDR due diligence"). -->
-  <string name="formeditor_delete_warning_feeds_impact_report">Ce champ alimente votre rapport d’impact pour %1$s.</string>
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
   <string name="formeditor_delete_warning_linked_standard_field">Ce champ est lié au champ standard « %1$s » : ses réponses sont donc prises en compte dans les rapports d’impact.</string>
-  <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
-  <string name="formeditor_list_and">%1$s et %2$s</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Ajouter une question</string>

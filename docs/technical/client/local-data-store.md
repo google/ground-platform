@@ -504,9 +504,8 @@ sync state behind it is kept on the device
     exports with `SurveyExportsUseCase`. `UploadsViewModel` (the `Uploads`
     drawer sub-screen: its filters, the changes waiting to be sent or already
     sent, and sending them) observes the mutation log through
-    `MutationRepository`, the active survey and its map features through
-    `SurveyRepository`, and activity records waiting to upload through
-    `ImpactEventRepository`, and uploads with `SyncMutationsUseCase`. Showing
+    `MutationRepository`, and the active survey and its map features through
+    `SurveyRepository`, and uploads with `SyncMutationsUseCase`. Showing
     the `Uploads` sub-screen and sync notices are `UploadsEvent`s the shell
     applies. `OrganizationViewModel` (the web organizations directory and the
     organization page's details and surveys) observes organizations
@@ -565,8 +564,7 @@ sync state behind it is kept on the device
     Share PDF sheet, and the PDF export message) observes survey content
     through `SurveyRepository`, the collector through `AuthRepository`, and
     units through `SettingsRepository`; it builds reports with
-    `GenerateRecordReportUseCase` and records each as a receipt with
-    `RecordImpactEventUseCase`. One piece of UI infrastructure is allowed in
+    `GenerateRecordReportUseCase`. One piece of UI infrastructure is allowed in
     its dependencies by exception: `PdfExportClient` (`client/pdf/`), the
     platform file delivery, which it wraps in the `RecordReportExporter`.
     Additional feature ViewModels follow the same pattern: `ListSearchViewModel`
@@ -575,8 +573,7 @@ sync state behind it is kept on the device
     and web's `CreateSurveyWizardViewModel` (with its step ViewModels
     `WizardSessionViewModel`, `WizardOverviewViewModel`,
     `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, and
-    `WizardSharingViewModel`), `ImpactViewModel`, `TimeSeriesViewModel`, and
-    `SurveyOutcomePromptViewModel`.
+    `WizardSharingViewModel`) and `TimeSeriesViewModel`.
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
     switcher, and debug/simulation tools such as cycling sync status and

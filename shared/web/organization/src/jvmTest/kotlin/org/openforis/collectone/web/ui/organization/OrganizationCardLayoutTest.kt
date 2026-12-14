@@ -156,8 +156,6 @@ class OrganizationCardLayoutTest {
       logoUrl: String?,
     ) = Unit
 
-    override fun setExcludeFromPlatformAggregates(organizationId: String, exclude: Boolean) = Unit
-
     override fun updateOrganizationQuotaLimits(
       organizationId: String,
       limits: QuotaLimitsConfig,

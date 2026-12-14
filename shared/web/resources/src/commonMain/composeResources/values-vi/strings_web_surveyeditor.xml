@@ -174,14 +174,6 @@
   <string name="surveyeditor_details_map_layers">Lớp bản đồ</string>
   <string name="surveyeditor_details_data_tables">Bảng dữ liệu</string>
   <string name="surveyeditor_details_people">Mọi người</string>
-  <!-- Heading of the list of survey activity events (exports, receipts, closing). -->
-  <string name="surveyeditor_details_activity">Hoạt động</string>
-  <!-- Part of an activity event summary. %1$d is the number of map features. -->
-  <plurals name="surveyeditor_details_activity_map_features">
-    <item quantity="other">%1$d đối tượng bản đồ</item>
-  </plurals>
-  <!-- Part of an activity event summary. %1$s is the export profile ID. -->
-  <string name="surveyeditor_details_activity_profile">Hồ sơ: %1$s</string>
   <string name="surveyeditor_details_survey_status">Trạng thái khảo sát</string>
   <!-- Section title and dropdown label for the survey's organization. -->
   <string name="surveyeditor_details_organization">Tổ chức</string>

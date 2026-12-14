@@ -36,7 +36,6 @@ kotlin {
         api(projects.shared.web.formeditor)
         api(projects.shared.web.organization)
         api(projects.shared.web.surveys)
-        api(projects.shared.web.impact)
         api(projects.shared.web.timeseries)
         implementation(libs.compose.runtime)
         implementation(libs.compose.foundation)

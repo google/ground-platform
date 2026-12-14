@@ -165,8 +165,7 @@ const SERVICE_DEFINITIONS = [
     endpoints: [
       { label: 'Surveys', path: '#surveys', type: 'route' },
       { label: 'Dashboard', path: '#dashboard', type: 'route' },
-      { label: 'Organizations', path: '#organizations', type: 'route' },
-      { label: 'Impact', path: '#impact', type: 'route' }
+      { label: 'Organizations', path: '#organizations', type: 'route' }
     ]
   },
   {

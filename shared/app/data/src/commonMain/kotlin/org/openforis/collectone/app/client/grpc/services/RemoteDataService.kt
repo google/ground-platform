@@ -21,8 +21,6 @@ import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.GetEntityResponse
-import org.openforis.collectone.proto.data.GetImpactAggregatesRequest
-import org.openforis.collectone.proto.data.GetImpactAggregatesResponse
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlResponse
 import org.openforis.collectone.proto.data.GetSubmissionRequest
@@ -33,8 +31,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListEntityClustersResponse
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
-import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
@@ -43,8 +39,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsResponse
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockResponse
 
@@ -137,36 +131,6 @@ class RemoteDataService(private val transport: GrpcWebTransport) : DataServiceSe
       request,
       GetMediaDownloadUrlRequest.ADAPTER,
       GetMediaDownloadUrlResponse.ADAPTER,
-    )
-
-  override suspend fun RecordImpactEvents(
-    request: RecordImpactEventsRequest
-  ): RecordImpactEventsResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/RecordImpactEvents",
-      request,
-      RecordImpactEventsRequest.ADAPTER,
-      RecordImpactEventsResponse.ADAPTER,
-    )
-
-  override suspend fun ListImpactEvents(
-    request: ListImpactEventsRequest
-  ): ListImpactEventsResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/ListImpactEvents",
-      request,
-      ListImpactEventsRequest.ADAPTER,
-      ListImpactEventsResponse.ADAPTER,
-    )
-
-  override suspend fun GetImpactAggregates(
-    request: GetImpactAggregatesRequest
-  ): GetImpactAggregatesResponse =
-    transport.unary(
-      "/openforis.collectone.v1.data.DataService/GetImpactAggregates",
-      request,
-      GetImpactAggregatesRequest.ADAPTER,
-      GetImpactAggregatesResponse.ADAPTER,
     )
 
   override suspend fun ListAuditRecords(

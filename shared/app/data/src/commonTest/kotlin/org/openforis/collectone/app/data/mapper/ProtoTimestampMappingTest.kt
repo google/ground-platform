@@ -19,16 +19,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import org.openforis.collectone.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.app.data.mapper.survey.SurveyOverviewMapper
-import org.openforis.collectone.app.domain.model.ImpactEvent
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcome
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
-import org.openforis.collectone.proto.data.ImpactEventType as ImpactEventTypeProto
 import org.openforis.collectone.proto.survey.SurveyDef
-import org.openforis.collectone.proto.survey.SurveyOutcome as SurveyOutcomeProto
 import org.openforis.collectone.proto.survey.SurveyState
 
 /**
@@ -40,15 +33,7 @@ class ProtoTimestampMappingTest {
   private val closedAtSeconds = 1_777_890_030L
   private val closedAtIso = "2026-05-04T10:20:30Z"
 
-  /** 2026-05-05T08:00:00Z. */
-  private val answeredAtSeconds = 1_777_968_000L
-  private val answeredAtIso = "2026-05-05T08:00:00Z"
-
-  /** 2026-04-02T09:15:00Z. */
-  private val occurredAtSeconds = 1_775_121_300L
-  private val occurredAtIso = "2026-04-02T09:15:00Z"
-
-  private fun survey(closedAt: String?, outcome: SurveyOutcome? = null) =
+  private fun survey(closedAt: String?) =
     SurveyPreviewItem(
       id = "survey-1",
       title = "Shade tree monitoring",
@@ -58,7 +43,6 @@ class ProtoTimestampMappingTest {
       entityCount = 0,
       state = if (closedAt == null) SurveyLifecycleState.PUBLISHED else SurveyLifecycleState.CLOSED,
       closedAt = closedAt,
-      outcome = outcome,
     )
 
   private fun surveyDefOf(survey: SurveyPreviewItem): SurveyDef =
@@ -70,17 +54,6 @@ class ProtoTimestampMappingTest {
         editorDraft = null,
       )
       .first
-
-  private fun impactEvent() =
-    ImpactEvent(
-      id = "impact-1",
-      type = ImpactEventType.EXPORT,
-      surveyId = "survey-1",
-      organizationId = null,
-      occurredAt = occurredAtIso,
-      actorUserId = "user-1",
-      isUploaded = true,
-    )
 
   @Test
   fun closedAt_isWrittenAsTheClosedAtTimestamp() {
@@ -110,60 +83,6 @@ class ProtoTimestampMappingTest {
     val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
 
     assertNull(survey.closedAt)
-  }
-
-  @Test
-  fun outcomeAnsweredAt_isWrittenAsTheAnsweredAtTimestamp() {
-    val outcome =
-      SurveyOutcome(
-        outcomes = setOf(SurveyOutcomeKind.LAND_TITLING),
-        answeredAt = answeredAtIso,
-        answeredBy = "owner@example.org",
-      )
-
-    val surveyDef = surveyDefOf(survey(closedAt = closedAtIso, outcome = outcome))
-
-    assertEquals(ofEpochSecond(answeredAtSeconds, 0L), surveyDef.outcome?.answered_at)
-  }
-
-  @Test
-  fun outcomeAnsweredAt_isReadFromTheAnsweredAtTimestamp() {
-    val surveyDef =
-      SurveyDef(
-        survey_id = "survey-1",
-        state = SurveyState.CLOSED,
-        outcome =
-          SurveyOutcomeProto(
-            outcomes = listOf(SurveyOutcomeProto.Outcome.LAND_TITLING),
-            answered_at = ofEpochSecond(answeredAtSeconds, 0L),
-            answered_by = "owner@example.org",
-          ),
-      )
-
-    val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
-
-    assertEquals(answeredAtIso, survey.outcome?.answeredAt)
-  }
-
-  @Test
-  fun impactEventOccurredAt_isWrittenAsTheOccurredAtTimestamp() {
-    val proto = ProtoRecordMapper.impactEventToProto(impactEvent())
-
-    assertEquals(ofEpochSecond(occurredAtSeconds, 0L), proto.occurred_at)
-  }
-
-  @Test
-  fun impactEventOccurredAt_isReadFromTheOccurredAtTimestamp() {
-    val proto =
-      ImpactEventProto(
-        event_id = "impact-1",
-        type = ImpactEventTypeProto.EXPORT,
-        survey_id = "survey-1",
-        occurred_at = ofEpochSecond(occurredAtSeconds, 0L),
-        actor_user_id = "user-1",
-      )
-
-    assertEquals(occurredAtIso, ProtoRecordMapper.impactEventFromProto(proto).occurredAt)
   }
 
   @Test

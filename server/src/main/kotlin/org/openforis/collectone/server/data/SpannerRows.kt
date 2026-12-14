@@ -23,7 +23,6 @@ import com.squareup.wire.Message
 import com.squareup.wire.ProtoAdapter
 import java.util.UUID
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.library.ConceptDef
@@ -232,20 +231,6 @@ internal fun plotLockRow(surveyId: String, entityId: String, lock: PlotLock): Mu
     .to(proto(PlotLock.ADAPTER, lock, PLOT_LOCK))
     .build()
 
-internal fun impactEventRow(event: ImpactEvent): Mutation =
-  Mutation.newInsertOrUpdateBuilder("ImpactEvents")
-    .set("EventId")
-    .to(uuid(event.event_id))
-    .set("Record")
-    .to(proto(ImpactEvent.ADAPTER, event.copy(commit_timestamp = null), IMPACT_EVENT))
-    .set("CommitTs")
-    .to(Value.COMMIT_TIMESTAMP)
-    .build()
-
-/**
- * A user's row. Its key is the auth provider's user ID (not a UUID); an account without an email
- * stores a null `EmailNormalized`, and one without a [UserAccount.createTime] is stamped now.
- */
 internal fun userRow(user: UserAccount): Mutation =
   Mutation.newInsertOrUpdateBuilder("Users")
     .set("UserId")
@@ -325,4 +310,3 @@ private const val CACHED_PROFILE = "openforis.collectone.v1.survey.CachedProfile
 private const val ENTITY = "openforis.collectone.v1.data.EntityRecord"
 private const val SUBMISSION = "openforis.collectone.v1.data.SubmissionRecord"
 private const val PLOT_LOCK = "openforis.collectone.v1.data.PlotLock"
-private const val IMPACT_EVENT = "openforis.collectone.v1.data.ImpactEvent"

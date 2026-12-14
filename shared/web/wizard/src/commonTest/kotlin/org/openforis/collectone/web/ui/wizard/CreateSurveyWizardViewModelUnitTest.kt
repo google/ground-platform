@@ -169,7 +169,7 @@ class CreateSurveyWizardViewModelUnitTest {
     assertEquals(CreateSurveyWizardStep.SHARING, wizard.uiState.value.progress.currentStep)
 
     wizard.applyCareSovereigntyDefaults()
-    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
     assertEquals(SharingPolicy.RESTRICTED, f.surveyEditor.uiState.value.survey.draft.sharing.policy)
     assertEquals(
       PeerDataVisibility.OWN_ONLY,
@@ -352,7 +352,7 @@ class CreateSurveyWizardViewModelUnitTest {
     assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
 
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
-    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
     assertEquals(
       CareDefaultsReason.IplcOrganization,
       wizard.uiState.value.sharing.careDefaultsAutoReason,
@@ -362,12 +362,12 @@ class CreateSurveyWizardViewModelUnitTest {
 
     // Relaxing a default means CARE is no longer in effect, so there's nothing left to explain.
     f.surveyEditor.updateSharing { it.copy(policy = SharingPolicy.ORGANIZATION) }
-    assertFalse(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertFalse(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
     assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
 
     // Applied by the organizer: no automatic reason.
     wizard.applyCareSovereigntyDefaults()
-    assertTrue(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertTrue(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
     assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
   }
 
@@ -398,7 +398,7 @@ class CreateSurveyWizardViewModelUnitTest {
 
     wizard.selectStep(CreateSurveyWizardStep.SHARING)
 
-    assertFalse(wizard.uiState.value.sharing.impactReadiness.careSovereigntyApplied)
+    assertFalse(wizard.uiState.value.sharing.careReadiness.careSovereigntyApplied)
     assertNull(wizard.uiState.value.sharing.careDefaultsAutoReason)
     assertFalse(wizard.uiState.value.sharing.isCareCardExpanded)
   }

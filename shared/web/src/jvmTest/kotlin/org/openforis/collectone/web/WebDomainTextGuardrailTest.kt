@@ -48,9 +48,6 @@ class WebDomainTextGuardrailTest {
   private val displayTextAllowlist: Set<String> =
     setOf(
       "ColumnPrefixGroup.wildcardLabel",
-      "ImpactBreakdownItem.label",
-      "ImpactIndicator.label",
-      "LinkedColumn.label",
       "Single.groupLabel",
     )
 

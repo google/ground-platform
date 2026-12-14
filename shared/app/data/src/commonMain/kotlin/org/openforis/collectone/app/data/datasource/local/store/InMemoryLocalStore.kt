@@ -25,7 +25,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.Organization
@@ -114,9 +113,6 @@ class InMemoryLocalStore : LocalStore {
   override fun observeOutbox(): Flow<List<PendingMutation>> =
     state.map { it.outbox }.distinctUntilChanged { a, b -> a === b }
 
-  override fun observeImpactEvents(): Flow<List<ImpactEvent>> =
-    state.map { it.impactEvents }.distinctUntilChanged { a, b -> a === b }
-
   override fun observePreferences(): Flow<StoredPreferences> =
     state.map { it.preferences }.distinctUntilChanged()
 
@@ -159,7 +155,6 @@ class InMemoryLocalStore : LocalStore {
     val organizations: List<Organization> = emptyList(),
     val libraries: Map<String, OrganizationLibrary> = emptyMap(),
     val mutations: List<MutationLogItem> = emptyList(),
-    val impactEvents: List<ImpactEvent> = emptyList(),
     val preferences: StoredPreferences = StoredPreferences(),
     val outbox: List<PendingMutation> = emptyList(),
     val organizationBases: Map<String, OrganizationProto> = emptyMap(),
@@ -374,12 +369,6 @@ class InMemoryLocalStore : LocalStore {
     ) = editSurvey(surveyId) { it.copy(submissionGeometries = geometries.toList()) }
 
     override fun mutations(): List<MutationLogItem> = working.mutations
-
-    override fun impactEvents(): List<ImpactEvent> = working.impactEvents
-
-    override fun putImpactEvents(events: List<ImpactEvent>) {
-      working = working.copy(impactEvents = events.toList())
-    }
 
     override fun putMutations(mutations: List<MutationLogItem>) {
       working = working.copy(mutations = mutations.toList())

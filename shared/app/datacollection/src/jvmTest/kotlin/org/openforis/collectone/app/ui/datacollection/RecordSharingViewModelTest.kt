@@ -30,8 +30,6 @@ import kotlinx.coroutines.withTimeout
 import org.openforis.collectone.app.client.pdf.PdfExportResult
 import org.openforis.collectone.app.client.pdf.RecordPdfReports
 import org.openforis.collectone.app.client.pdf.pdfLiteral
-import org.openforis.collectone.app.data.datasource.local.store.runNow
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_pdf_saved
@@ -137,7 +135,7 @@ class RecordSharingViewModelTest {
   }
 
   @Test
-  fun shareSheet_handlesPreviewFailedCancelledSavedSharedAndReceipts() = runTest {
+  fun shareSheet_handlesPreviewFailedCancelledSavedAndShared() = runTest {
     val f = DataCollectionFixture()
     val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
     val submission = entity.submissions.first()
@@ -165,7 +163,7 @@ class RecordSharingViewModelTest {
     assertNotNull(f.sharingUiState.activeSharedPdfSheet)
     assertNull(f.sharingUiState.pdfExportMessage)
 
-    // SAVED records RECEIPT_SHARED, closes the sheet, and shows a saved notice.
+    // SAVED closes the sheet and shows a saved notice.
     f.pdfExportClient.nextShareResult = PdfExportResult.SAVED
     f.sharing.shareActivePdf("Parcel report")
     assertNull(f.sharingUiState.activeSharedPdfSheet)
@@ -174,7 +172,7 @@ class RecordSharingViewModelTest {
       f.sharingUiState.pdfExportMessage,
     )
 
-    // Submission sheet: saveActivePdf saves bytes, closes sheet, and records receipt events.
+    // Submission sheet: saveActivePdf saves bytes and closes sheet.
     f.sharing.shareSubmissionPdf(submission.id)
     val subSheet = f.sharing.awaitSharedPdfSheet()
     assertEquals(submission.id, subSheet.targetId)
@@ -193,10 +191,6 @@ class RecordSharingViewModelTest {
     f.sharing.shareActivePdf("Parcel report")
     assertNull(f.sharingUiState.activeSharedPdfSheet)
     assertNull(f.sharingUiState.pdfExportMessage)
-
-    val events = runNow { f.impactEventRepository.getEvents() }
-    assertEquals(3, events.count { it.type == ImpactEventType.RECEIPT_GENERATED })
-    assertEquals(3, events.count { it.type == ImpactEventType.RECEIPT_SHARED })
   }
 
   @Test

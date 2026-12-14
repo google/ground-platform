@@ -15,19 +15,13 @@ package org.openforis.collectone.web.ui.wizard.steps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,22 +34,11 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.ui.BadgeTone
 import org.openforis.collectone.ui.TonalBadge
-import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_draft_badge
 import org.openforis.collectone.web.resources.wizard_draft_mode_body
 import org.openforis.collectone.web.resources.wizard_draft_mode_title
-import org.openforis.collectone.web.resources.wizard_readiness_export_profiles
-import org.openforis.collectone.web.resources.wizard_readiness_fields_linked
-import org.openforis.collectone.web.resources.wizard_readiness_goals
-import org.openforis.collectone.web.resources.wizard_readiness_mapped
-import org.openforis.collectone.web.resources.wizard_readiness_mapped_ready
-import org.openforis.collectone.web.resources.wizard_readiness_mode
-import org.openforis.collectone.web.resources.wizard_readiness_programs
-import org.openforis.collectone.web.resources.wizard_readiness_purposes
-import org.openforis.collectone.web.resources.wizard_readiness_supporting
-import org.openforis.collectone.web.resources.wizard_readiness_title
 import org.openforis.collectone.web.resources.wizard_sharing_subtitle
 import org.openforis.collectone.web.resources.wizard_step_sharing
 import org.openforis.collectone.web.ui.common.ValidationErrorBanner
@@ -63,14 +46,12 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.care.CareCardPosition
 import org.openforis.collectone.web.ui.surveyeditor.sharing.SharingContent
-import org.openforis.collectone.web.ui.text.labelRes
 import org.openforis.collectone.web.ui.text.resolve
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
-import org.openforis.collectone.web.ui.wizard.WizardSharingState
 
 // ---------------------------------------------------------------------------------------------
-// Step 6: Sharing & Impact Readiness
+// Step 6: Sharing
 // ---------------------------------------------------------------------------------------------
 
 @Composable
@@ -99,8 +80,6 @@ internal fun SharingStepContent(
   }
 
   DraftModeNoticeBanner()
-
-  ImpactReadinessSummaryCard(uiState = uiState)
 
   // CARE Principles & FAO Indigenous / Community Data Sovereignty Card
   WizardCareCard(
@@ -151,153 +130,6 @@ private fun DraftModeNoticeBanner() {
         Text(
           text = stringResource(Res.string.wizard_draft_mode_body),
           style = MaterialTheme.typography.bodySmall,
-        )
-      }
-    }
-  }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ImpactReadinessSummaryCard(uiState: CreateSurveyWizardUiState) {
-  val readiness = uiState.sharing.impactReadiness
-  ElevatedCard(
-    colors =
-      CardDefaults.elevatedCardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-      )
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Icon(
-          Icons.Outlined.Verified,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(22.dp),
-        )
-        Text(
-          text = stringResource(Res.string.wizard_readiness_title),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-        )
-      }
-      Text(
-        text = stringResource(Res.string.wizard_readiness_supporting),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      ImpactReadinessBadgesRow(uiState = uiState)
-      if (readiness.exportPlans.isNotEmpty()) {
-        ImpactReadinessExportPlansSection(uiState = uiState.sharing)
-      }
-    }
-  }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ImpactReadinessBadgesRow(uiState: CreateSurveyWizardUiState) {
-  val readiness = uiState.sharing.impactReadiness
-  FlowRow(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    TonalBadge(
-      text =
-        stringResource(
-          Res.string.wizard_readiness_mode,
-          stringResource(uiState.purpose.collectionMode.labelRes),
-        ),
-      tone = BadgeTone.PRIMARY,
-    )
-    TonalBadge(
-      text =
-        stringResource(
-          Res.string.wizard_readiness_fields_linked,
-          readiness.linkedConceptCount,
-          readiness.totalQuestionCount,
-        ),
-      tone = if (readiness.linkedConceptCount > 0) BadgeTone.PRIMARY else BadgeTone.NEUTRAL,
-    )
-    if (readiness.selectedPackTitles.isNotEmpty()) {
-      TonalBadge(
-        text =
-          stringResource(
-            Res.string.wizard_readiness_purposes,
-            readiness.selectedPackTitles.map { it.resolve() }.joinToString(", "),
-          ),
-        tone = BadgeTone.TERTIARY,
-      )
-    }
-    if (readiness.selectedProgramLabels.isNotEmpty()) {
-      TonalBadge(
-        text =
-          stringResource(
-            Res.string.wizard_readiness_programs,
-            readiness.selectedProgramLabels.joinToString(", "),
-          ),
-        tone = BadgeTone.NEUTRAL,
-      )
-    }
-    if (readiness.goalTitles.isNotEmpty()) {
-      TonalBadge(
-        text =
-          stringResource(
-            Res.string.wizard_readiness_goals,
-            readiness.goalTitles.map { it.resolve() }.joinToString(", "),
-          ),
-        tone = BadgeTone.PRIMARY,
-      )
-    }
-  }
-}
-
-@Composable
-private fun ImpactReadinessExportPlansSection(uiState: WizardSharingState) {
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Text(
-      text = stringResource(Res.string.wizard_readiness_export_profiles),
-      style = MaterialTheme.typography.labelMedium,
-      fontWeight = FontWeight.SemiBold,
-    )
-    uiState.impactReadiness.exportPlans.forEach { plan ->
-      val mapped = plan.fields.count { it.isMapped }
-      val total = plan.fields.size
-      val fraction = if (total > 0) mapped.toFloat() / total.toFloat() else 1f
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            text = plan.profile.title.get("en"),
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-          )
-          Text(
-            text =
-              stringResource(
-                if (plan.unmappedFields.isEmpty()) Res.string.wizard_readiness_mapped_ready
-                else Res.string.wizard_readiness_mapped,
-                mapped,
-                total,
-              ),
-            style = MaterialTheme.typography.labelSmall,
-            color =
-              if (plan.unmappedFields.isEmpty()) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.error,
-          )
-        }
-        LinearProgressIndicator(
-          progress = { fraction },
-          modifier = Modifier.fillMaxWidth().height(6.dp),
         )
       }
     }

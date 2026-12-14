@@ -24,7 +24,6 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.app.ui.session.searchableListUiState
 import org.openforis.collectone.app.ui.session.surveyRecordsUiStatesOf
-import org.openforis.collectone.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.web.ui.organization.OrganizationMembersViewModel
@@ -90,10 +89,6 @@ val WebAppState.surveyEditor: SurveyEditorViewModels
 
 /** The session's Survey Creation Wizard. */
 val WebAppState.createSurveyWizard: CreateSurveyWizardViewModel
-  get() = sessionViewModelForTest()
-
-/** The session's Impact views. */
-val WebAppState.impact: ImpactViewModel
   get() = sessionViewModelForTest()
 
 /** The session's Time series panel. */

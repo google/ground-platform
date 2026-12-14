@@ -64,8 +64,6 @@
   <!-- Header summary. %1$d: organizations the user belongs to; %2$d: all organizations. -->
   <string name="org_directory_summary">ของคุณ %1$d · ทั้งหมด %2$d</string>
   <string name="org_admin_panel">แผงผู้ดูแลระบบ</string>
-  <!-- Header button that opens the Impact page. -->
-  <string name="org_impact">ผลกระทบ</string>
   <string name="org_create_organization">สร้างองค์กร</string>
   <string name="org_search_placeholder">ค้นหาองค์กร</string>
   <string name="org_section_yours">องค์กรของคุณ</string>
@@ -118,7 +116,6 @@
   <string name="org_back_to_organizations">กลับไปที่องค์กร</string>
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">องค์กร</string>
-  <string name="org_view_impact">ดูผลกระทบ</string>
   <string name="org_admin_panel_subtitle">การดูแลแพลตฟอร์มและคลังส่วนกลาง</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -181,19 +178,6 @@
   <string name="org_invite_label">เชิญบุคคลทางอีเมล</string>
   <string name="org_invite">เชิญ</string>
 
-  <!-- Details section -->
-  <string name="org_published_title">ตัวเลขผลกระทบที่เผยแพร่</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_manager">ในฐานะผู้จัดการของ %1$s คุณเผยแพร่ยอดรวมแบบไม่ระบุตัวตนจากแบบสำรวจขององค์กร</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_member">%1$s เผยแพร่ยอดรวมแบบไม่ระบุตัวตนจากแบบสำรวจขององค์กร</string>
-  <!-- %1$s: a sentence stating what is never published. -->
-  <string name="org_published_body">ทุกคนที่ลงชื่อเข้าใช้ Collect One สามารถติดตามผลรวมจากแบบสำรวจของคุณ เช่น จำนวนเฮกตาร์ที่ทำแผนที่และวิธีการนำข้อมูลไปใช้ ได้ในหน้าผลกระทบ %1$s</string>
-  <string name="org_published_see">ดูสิ่งที่เผยแพร่</string>
-  <string name="org_platform_numbers_title">ตัวเลขทั่วทั้งแพลตฟอร์ม</string>
-  <string name="org_platform_numbers_exclude">ไม่นับข้อมูลของเราในยอดรวมของแพลตฟอร์ม</string>
-  <string name="org_platform_numbers_help">แบบสำรวจของคุณยังคงนับรวมในตัวเลขผลกระทบของคุณเอง มีเพียงยอดรวมของ Collect One ทั้งหมดเท่านั้นที่จะไม่นับรวม</string>
-  <string name="org_ask_manager_change">ขอให้ผู้จัดการเปลี่ยนแปลงการตั้งค่านี้</string>
   <string name="org_profile_title">โปรไฟล์</string>
   <string name="org_field_logo">โลโก้องค์กร</string>
   <string name="org_details_logo_help">PNG, JPG, WebP หรือ SVG แสดงบนการ์ดและส่วนหัวขององค์กร</string>

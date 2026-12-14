@@ -83,8 +83,6 @@ interface OrganizationLifecycleActions {
     logoUrl: String? = null,
   )
 
-  fun setExcludeFromPlatformAggregates(organizationId: String, exclude: Boolean)
-
   fun updateOrganizationQuotaLimits(organizationId: String, limits: QuotaLimitsConfig)
 
   fun updateOrganizationCostControls(
@@ -325,16 +323,6 @@ class OrganizationViewModel(
         countryCode = countryCode,
         logoUrl = logoUrl,
       )
-    }
-  }
-
-  override fun setExcludeFromPlatformAggregates(organizationId: String, exclude: Boolean) {
-    val organization = organization(organizationId) ?: return
-    if (!updateOrganizationUseCase.canExcludeFromPlatformAggregates(organization, signedInEmail)) {
-      return
-    }
-    launchSaving {
-      updateOrganizationUseCase.setExcludeFromPlatformAggregates(organizationId, exclude)
     }
   }
 

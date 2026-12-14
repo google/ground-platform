@@ -70,12 +70,8 @@
   <string name="formeditor_error_enter_label">Enter a label first.</string>
   <string name="formeditor_error_notes_cant_be_linked">Notes can't be linked.</string>
 
-  <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: list of impact purposes (e.g. "EUDR due diligence"). -->
-  <string name="formeditor_delete_warning_feeds_impact_report">This field feeds your impact report for %1$s.</string>
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
   <string name="formeditor_delete_warning_linked_standard_field">This field is linked to the standard field "%1$s", so its answers count toward impact reports.</string>
-  <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
-  <string name="formeditor_list_and">%1$s and %2$s</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Add question</string>

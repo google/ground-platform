@@ -16,7 +16,7 @@ package org.openforis.collectone.core.ids
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 
 class RecordIdsTest {
   private val uuidV4 =

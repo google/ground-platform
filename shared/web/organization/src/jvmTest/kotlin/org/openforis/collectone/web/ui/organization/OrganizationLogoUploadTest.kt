@@ -205,8 +205,6 @@ class OrganizationLogoUploadTest {
       onUpdateDetails(logoUrl)
     }
 
-    override fun setExcludeFromPlatformAggregates(organizationId: String, exclude: Boolean) = Unit
-
     override fun updateOrganizationQuotaLimits(
       organizationId: String,
       limits: org.openforis.collectone.app.domain.model.QuotaLimitsConfig,

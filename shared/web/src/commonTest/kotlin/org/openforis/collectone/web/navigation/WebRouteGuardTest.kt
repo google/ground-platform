@@ -110,7 +110,7 @@ class WebRouteGuardTest {
 
   @Test
   fun pagesWithoutAccessRules_alwaysShow() {
-    for (route in listOf(SurveysRoute, OrganizationsRoute, CreateSurveyRoute(), ImpactRoute("x"))) {
+    for (route in listOf(SurveysRoute, OrganizationsRoute, CreateSurveyRoute())) {
       assertEquals(RouteDecision.Show, decide(route, synced.copy(hasCompletedInitialSync = false)))
     }
   }

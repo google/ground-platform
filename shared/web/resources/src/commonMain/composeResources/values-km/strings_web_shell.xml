@@ -101,7 +101,6 @@
   <string name="web_surveys">ការស្ទង់មតិ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
   <string name="web_surveys_header_summary">%1$s · %2$s</string>
-  <string name="web_impact">ផលប៉ះពាល់</string>
   <string name="web_search_surveys_placeholder">ស្វែងរកការស្ទង់មតិតាមឈ្មោះ ទីតាំង ឬស្ថាប័ន</string>
   <string name="web_clear_search">សម្អាតការស្វែងរក</string>
   <string name="web_search_surveys">ស្វែងរកការស្ទង់មតិ</string>
@@ -114,8 +113,6 @@
   <string name="web_no_description_yet">មិនទាន់មានការពិពណ៌នាទេ។</string>
   <string name="web_public_data">ទិន្នន័យសាធារណៈ</string>
   <string name="web_private_submissions">ការដាក់ស្នើឯកជន</string>
-  <!-- Badge on closed surveys asking whether their data was used. -->
-  <string name="web_outcome_prompt_label">តើទិន្នន័យនេះត្រូវបានប្រើទេ?</string>
   <string name="web_collect_data">ប្រមូលទិន្នន័យ</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
   <string name="web_new_record_at_location">កំណត់ត្រាថ្មី • %1$s</string>

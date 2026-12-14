@@ -53,7 +53,6 @@ import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_care_criterion_met
 import org.openforis.collectone.web.resources.wizard_care_criterion_not_met
-import org.openforis.collectone.web.resources.wizard_care_excluded_from_aggregates
 import org.openforis.collectone.web.resources.wizard_care_learn_more
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -77,17 +76,6 @@ internal fun CareDetailsSection(
         modifier = Modifier.padding(start = 34.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
-        conformity.excludedOrganizationName?.let { organizationName ->
-          Text(
-            text =
-              stringResource(
-                Res.string.wizard_care_excluded_from_aggregates,
-                organizationName,
-              ),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-          )
-        }
         TextButton(
           onClick = onShowExplainer,
           contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),

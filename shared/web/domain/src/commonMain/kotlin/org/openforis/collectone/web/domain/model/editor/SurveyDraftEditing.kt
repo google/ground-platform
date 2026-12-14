@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
@@ -50,8 +49,6 @@ data class ActiveSurveyDraft(
   val submissionCounts: Map<String, Int> = emptyMap(),
   /** The survey's list entry (lifecycle state and outcome), or `null` if it isn't stored. */
   val survey: SurveyPreviewItem? = null,
-  /** "Data was used" events of the survey, newest first. */
-  val activity: List<ImpactEvent> = emptyList(),
 )
 
 /** A question of a just-imported Form that matches a dictionary concept. */

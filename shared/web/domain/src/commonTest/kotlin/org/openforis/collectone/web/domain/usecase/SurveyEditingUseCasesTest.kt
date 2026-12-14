@@ -20,15 +20,12 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
-import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 
 /** The use cases behind saving, restoring, deleting, and closing a survey from its editor. */
 class SurveyEditingUseCasesTest {
@@ -102,33 +99,5 @@ class SurveyEditingUseCasesTest {
       delete(other, discardWorkingCopyOf = null)
     }
     assertEquals(remaining, runNow { surveys.getActiveSurveyId() })
-  }
-
-  @Test
-  fun setStateAndFindStopped_returnsTheSurvey_onlyWhenItJustStoppedCollecting() {
-    val lifecycle = SurveyLifecycleUseCase(surveys, AuthRepositoryImpl(), null, Clock.System)
-    val published = runNow {
-      surveys.getSurveys()
-    }
-      .first { it.state == SurveyLifecycleState.PUBLISHED }
-
-    val closed = runNow {
-      lifecycle.setStateAndFindStopped(published.id, SurveyLifecycleState.CLOSED)
-    }
-    val archived = runNow {
-      lifecycle.setStateAndFindStopped(published.id, SurveyLifecycleState.ARCHIVED)
-    }
-    val reopened = runNow {
-      lifecycle.setStateAndFindStopped(published.id, SurveyLifecycleState.PUBLISHED)
-    }
-
-    assertEquals(published.id, closed?.id)
-    assertEquals(SurveyLifecycleState.CLOSED, closed?.state)
-    assertNull(archived)
-    assertNull(reopened)
-    assertEquals(
-      SurveyLifecycleState.PUBLISHED,
-      runNow { surveys.getSurveys() }.first { it.id == published.id }.state,
-    )
   }
 }

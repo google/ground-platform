@@ -79,7 +79,6 @@ public object SurveyMutations {
     if (delete.purpose_ids.isNotEmpty()) s = s.copy(purpose_ids = emptyList())
     if (delete.program_ids.isNotEmpty()) s = s.copy(program_ids = emptyList())
     if (delete.closed_at != null) s = s.copy(closed_at = null)
-    if (delete.outcome != null) s = s.copy(outcome = null)
     if (delete.location_label.isNotEmpty()) s = s.copy(location_label = "")
     if (delete.is_downloaded) s = s.copy(is_downloaded = false)
     if (delete.thumbnail_theme.isNotEmpty()) s = s.copy(thumbnail_theme = "")
@@ -204,7 +203,6 @@ public object SurveyMutations {
     }
     if (upsert.purpose_ids.isNotEmpty()) s = s.copy(purpose_ids = upsert.purpose_ids)
     if (upsert.program_ids.isNotEmpty()) s = s.copy(program_ids = upsert.program_ids)
-    if (upsert.outcome != null) s = s.copy(outcome = upsert.outcome)
     if (upsert.closed_at != null) s = s.copy(closed_at = upsert.closed_at)
     if (upsert.saved_revision_number != 0L) {
       s = s.copy(saved_revision_number = upsert.saved_revision_number)

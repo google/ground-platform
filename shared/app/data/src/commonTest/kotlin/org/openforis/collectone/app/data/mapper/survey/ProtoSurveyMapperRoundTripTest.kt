@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.client.places.staticimages.MapboxStaticImages
-import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -26,8 +25,6 @@ import org.openforis.collectone.app.domain.model.MapThumbnailTheme
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcome
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
@@ -128,13 +125,6 @@ class ProtoSurveyMapperRoundTripTest {
       organizationId = "org-1",
       state = SurveyLifecycleState.CLOSED,
       closedAt = "2026-05-04T10:20:30Z",
-      outcome =
-        SurveyOutcome(
-          outcomes = setOf(SurveyOutcomeKind.SHARED_WITH_BUYERS, SurveyOutcomeKind.LAND_TITLING),
-          effortComparison = EffortComparison.LESS,
-          answeredAt = "2026-05-05T08:00:00Z",
-          answeredBy = "owner@example.org",
-        ),
       sharingPolicy = SharingPolicy.ORGANIZATION,
       peerDataVisibility = PeerDataVisibility.OWN_ONLY,
       collectorConsentRequired = true,

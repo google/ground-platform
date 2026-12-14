@@ -110,7 +110,6 @@ object ProtoSurveyMapper {
         program_ids = programIds,
         form_template_origins = templateOrigins,
         form_concept_links = conceptLinks,
-        outcome = survey.outcome?.let(SurveyLifecycleMapper::surveyOutcomeToProto),
         commit_timestamp = commitTimestamp,
         closed_at = survey.closedAt?.let(::parseIsoToInstant),
         saved_revision_number = 1L,

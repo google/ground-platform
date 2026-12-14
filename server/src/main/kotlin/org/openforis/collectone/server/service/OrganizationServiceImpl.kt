@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.server.service
 
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.proto.survey.GetOrganizationRequest
 import org.openforis.collectone.proto.survey.GetOrganizationResponse

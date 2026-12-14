@@ -11,10 +11,16 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.web.ui.text
+package org.openforis.collectone.app.domain.model
 
-import androidx.compose.runtime.Composable
-import org.openforis.collectone.web.domain.model.ImpactText
-
-/** [this] resolved in the current locale. */
-@Composable fun ImpactText.resolve(): String = toUiText().resolve()
+/** Lifecycle state of a survey (`openforis.collectone.v1.survey.SurveyState`). */
+enum class SurveyLifecycleState {
+  /** Under construction; editable by organizers and not yet live for field collection. */
+  DRAFT,
+  /** Collecting data. */
+  PUBLISHED,
+  /** Collection ended; the survey and its data are read-only. */
+  CLOSED,
+  /** Retired and kept for reference. */
+  ARCHIVED,
+}

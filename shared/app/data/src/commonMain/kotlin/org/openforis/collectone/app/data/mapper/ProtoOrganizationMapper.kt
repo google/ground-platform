@@ -81,7 +81,6 @@ object ProtoOrganizationMapper {
           null -> OrganizationTypeProto.ORGANIZATION_TYPE_UNSPECIFIED
         },
       country_code = org.countryCode.orEmpty(),
-      exclude_from_platform_aggregates = org.excludeFromPlatformAggregates,
       quota_limits = quotaLimitsToProto(org.quotaLimits),
       organization_creation_policy =
         if (org.isSynthetic) organizationCreationPolicyToProto(org.organizationCreationPolicy)
@@ -115,7 +114,6 @@ object ProtoOrganizationMapper {
           OrganizationTypeProto.ORGANIZATION_TYPE_UNSPECIFIED -> null
         },
       countryCode = proto.country_code.takeIf { it.isNotBlank() },
-      excludeFromPlatformAggregates = proto.exclude_from_platform_aggregates,
       isSynthetic = isSynthetic,
       quotaLimits = quotaLimitsFromProto(proto.quota_limits),
       organizationCreationPolicy =

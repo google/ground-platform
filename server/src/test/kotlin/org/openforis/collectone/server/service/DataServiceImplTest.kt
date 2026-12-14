@@ -26,14 +26,10 @@ import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
-import org.openforis.collectone.proto.data.ImpactEventType
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -48,7 +44,6 @@ import org.openforis.collectone.server.service.ServiceTestSeed.ENTITY_A
 import org.openforis.collectone.server.service.ServiceTestSeed.ENTITY_B
 import org.openforis.collectone.server.service.ServiceTestSeed.ENTITY_C
 import org.openforis.collectone.server.service.ServiceTestSeed.FORM
-import org.openforis.collectone.server.service.ServiceTestSeed.ORGANIZATION
 import org.openforis.collectone.server.service.ServiceTestSeed.OTHER_SURVEY
 import org.openforis.collectone.server.service.ServiceTestSeed.SUBMISSION_1
 import org.openforis.collectone.server.service.ServiceTestSeed.SUBMISSION_2
@@ -551,30 +546,6 @@ open class DataServiceImplTest {
   }
 
   @Test
-  fun recordImpactEvents_commitsAfterTheCurrentWatermark() = devTest {
-    val watermark = backend.currentWatermark()
-
-    val response =
-      backend.RecordImpactEvents(
-        RecordImpactEventsRequest(events = listOf(exportEvent(testId("event-export"))))
-      )
-
-    assertTrue(response.commit_timestamp!! > watermark)
-  }
-
-  @Test
-  fun listImpactEvents_delta_returnsEventsRecordedSinceTheToken() = devTest {
-    val token = backend.ListImpactEvents(ListImpactEventsRequest()).next_sync_token
-    backend.RecordImpactEvents(
-      RecordImpactEventsRequest(events = listOf(exportEvent(testId("event-export"))))
-    )
-
-    val delta = backend.ListImpactEvents(ListImpactEventsRequest(sync_token = token))
-
-    assertEquals(listOf(testId("event-export")), delta.events.map { it.event_id })
-  }
-
-  @Test
   fun listEntities_withFieldMask_entityIds_offset_andPropertyKeys() = devTest {
     val enriched = seedWhispEntities(listOf("A", "B", "C"))
 
@@ -671,12 +642,4 @@ open class DataServiceImplTest {
       )
       id
     }
-
-  private fun exportEvent(id: String) =
-    ImpactEvent(
-      event_id = id,
-      type = ImpactEventType.EXPORT,
-      survey_id = SURVEY,
-      organization_id = ORGANIZATION,
-    )
 }

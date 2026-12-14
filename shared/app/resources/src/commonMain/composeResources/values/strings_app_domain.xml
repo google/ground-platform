@@ -15,30 +15,11 @@
   limitations under the License.
 -->
 <resources>
-  <!-- Kind of "data was used" event, shown in impact history. -->
-  <string name="domain_impact_event_type_export">Exported</string>
-  <string name="domain_impact_event_type_partner_push">Sent to a partner</string>
-  <string name="domain_impact_event_type_receipt_generated">Receipt created</string>
-  <string name="domain_impact_event_type_receipt_shared">Receipt shared</string>
-  <string name="domain_impact_event_type_doi_minted">DOI minted</string>
-  <string name="domain_impact_event_type_survey_closed">Survey closed</string>
   <!-- Lifecycle state of a survey. -->
   <string name="domain_survey_lifecycle_state_draft">Draft</string>
   <string name="domain_survey_lifecycle_state_published">Published</string>
   <string name="domain_survey_lifecycle_state_closed">Closed</string>
   <string name="domain_survey_lifecycle_state_archived">Archived</string>
-  <!-- Answer option to "What happened with this data?" for a closed survey. -->
-  <string name="domain_survey_outcome_kind_submitted_eudr_dds">Submitted in an EUDR due diligence statement</string>
-  <string name="domain_survey_outcome_kind_reported_ferm">Reported to FERM</string>
-  <string name="domain_survey_outcome_kind_land_titling">Used for land titling</string>
-  <string name="domain_survey_outcome_kind_shared_with_buyers">Shared with buyers</string>
-  <string name="domain_survey_outcome_kind_trained_or_validated_model">Trained or checked a map or model</string>
-  <string name="domain_survey_outcome_kind_protected_area_management">Used to manage a protected area</string>
-  <string name="domain_survey_outcome_kind_not_yet">Not yet</string>
-  <!-- Answer option: time and cost compared with the previous method. -->
-  <string name="domain_effort_comparison_less">Less</string>
-  <string name="domain_effort_comparison_same">About the same</string>
-  <string name="domain_effort_comparison_more">More</string>
   <!-- Upload status of a submission. -->
   <string name="domain_sync_status_uploading">Uploading</string>
   <string name="domain_sync_status_uploading_description">Uploading local changes to server</string>

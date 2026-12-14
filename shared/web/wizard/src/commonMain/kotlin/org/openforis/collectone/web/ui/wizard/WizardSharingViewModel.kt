@@ -26,14 +26,14 @@ import org.openforis.collectone.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
+import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 
 /** Step 6 (Sharing) ViewModel: collector consent and CARE data sovereignty defaults. */
 class WizardSharingViewModel
 internal constructor(
   private val wizardSession: WizardSessionRepository,
-  private val evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase =
-    EvaluateWizardImpactReadinessUseCase(),
+  private val evaluateCareReadiness: EvaluateWizardCareReadinessUseCase =
+    EvaluateWizardCareReadinessUseCase(),
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
 ) : ViewModel(viewModelScopeOn(dispatcher)), WizardSharingActions {
   private val session
@@ -56,7 +56,7 @@ internal constructor(
     if (session.value.sharing.isCareSovereigntyApplied) return
     val draft = wizardSession.draft
     val org = uiState.value.overview.selectedOrganization
-    val conceptIds = evaluateImpactReadiness.extractLinkedConceptIds(draft)
+    val conceptIds = evaluateCareReadiness.extractLinkedConceptIds(draft)
     val reason = SurveyWizardRules.careDefaultsReason(org?.organizationType, conceptIds) ?: return
     applyCareSovereigntyDefaults()
     wizardSession.update {

@@ -81,8 +81,7 @@ message StarterTemplateDef {
   repeated string program_ids = 6;
 }
 
-// A named export with a fixed output schema. Using a profile records an impact
-// event for the survey.
+// A named export with a fixed output schema.
 message ExportProfileDef {
   string id = 1;
 

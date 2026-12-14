@@ -18,8 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Instant
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactEvent
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
@@ -252,50 +250,5 @@ class ProtoRecordMapperRoundTripTest {
     val proto = ProtoRecordMapper.mutationLogToProto(log)
 
     assertEquals(log, ProtoRecordMapper.mutationLogFromProto(proto))
-  }
-
-  @Test
-  fun impactEvent_roundTrips() {
-    // Events read back from a record are uploaded by definition.
-    val event =
-      ImpactEvent(
-        id = "impact-1",
-        type = ImpactEventType.PARTNER_PUSH,
-        surveyId = "survey-1",
-        organizationId = "org-1",
-        purposeIds = listOf("eudr", "carbon"),
-        exportProfileId = "profile-geojson",
-        featureCount = 42,
-        areaHa = 12.5,
-        occurredAt = "2026-04-02T09:15:00Z",
-        actorUserId = "user-1",
-        isUploaded = true,
-      )
-
-    val proto = ProtoRecordMapper.impactEventToProto(event)
-
-    assertEquals(event, ProtoRecordMapper.impactEventFromProto(proto))
-  }
-
-  @Test
-  fun pendingImpactEvent_readsBackAsUploaded() {
-    // `isUploaded` is client-only: whatever the service returns has been uploaded.
-    val pending =
-      ImpactEvent(
-        id = "impact-2",
-        type = ImpactEventType.RECEIPT_GENERATED,
-        surveyId = "survey-1",
-        organizationId = null,
-        occurredAt = "2026-04-02T09:15:00Z",
-        actorUserId = "user-1",
-        isUploaded = false,
-      )
-
-    val proto = ProtoRecordMapper.impactEventToProto(pending)
-
-    assertEquals(
-      pending.copy(isUploaded = true),
-      ProtoRecordMapper.impactEventFromProto(proto),
-    )
   }
 }

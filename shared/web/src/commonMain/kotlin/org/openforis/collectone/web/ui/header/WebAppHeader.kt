@@ -296,10 +296,7 @@ private fun WebHeaderOverflowMenu(
     }
   }
   if (isAboutOpen) {
-    WebAboutDialog(
-      onDismiss = { isAboutOpen = false },
-      onOpenLiveMetrics = headerActions::openImpact,
-    )
+    WebAboutDialog(onDismiss = { isAboutOpen = false })
   }
 }
 

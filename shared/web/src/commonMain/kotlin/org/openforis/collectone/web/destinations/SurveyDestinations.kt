@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.SurveyEditorRoute
@@ -46,7 +45,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModels
 import org.openforis.collectone.web.ui.surveyeditor.SurveyFormsViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveySharingViewModel
-import org.openforis.collectone.web.ui.surveys.SurveyOutcomePromptViewModel
 import org.openforis.collectone.web.ui.surveys.WebSurveysPage
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardPage
 
@@ -63,10 +61,7 @@ internal fun WebSurveysDestination(
   navigation: WebPageNavigation,
   onSignOut: () -> Unit,
 ) {
-  // Only this page shows the outcome prompt, so it lives in the page's back-stack entry.
-  val outcomePromptViewModel = koinViewModel<SurveyOutcomePromptViewModel>()
   val uiState by web.viewModels.dashboardSurveys.uiState.collectAsState()
-  val outcomePrompt by outcomePromptViewModel.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   WebSurveysPage(
     uiState = uiState,
@@ -75,8 +70,6 @@ internal fun WebSurveysDestination(
     onOpenCreateSurveyWizard = { organizationId, personal ->
       navigation.open(CreateSurveyRoute(organizationId = organizationId, personal = personal))
     },
-    outcomePrompt = outcomePrompt,
-    outcomeActions = outcomePromptViewModel,
     isLoading = !hasCompletedInitialSync && uiState.surveys.isEmpty(),
     header = {
       WebConsoleHeader(

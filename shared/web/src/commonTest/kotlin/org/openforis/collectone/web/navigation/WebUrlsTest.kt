@@ -41,8 +41,6 @@ class WebUrlsTest {
         OrganizationsRoute,
         OrganizationRoute("org-kfs"),
         OrganizationRoute("org-kfs", tab = "cost-controls"),
-        ImpactRoute(),
-        ImpactRoute("org-kfs"),
         AdminRoute(),
         AdminRoute(tab = "purposes"),
       )
@@ -69,7 +67,6 @@ class WebUrlsTest {
       "/organizations/org-kfs/members",
       WebUrls.pathOf(OrganizationRoute("org-kfs", "members")),
     )
-    assertEquals("/impact/org-kfs", WebUrls.pathOf(ImpactRoute("org-kfs")))
     assertEquals("/admin", WebUrls.pathOf(AdminRoute()))
   }
 
@@ -111,7 +108,6 @@ class WebUrlsTest {
         "/surveys/new/step-7",
         "/organizations/org-kfs/history",
         "/organizations/org-kfs/members/extra",
-        "/impact/org-kfs/extra",
         "/admin/history",
       )) {
       assertEquals(WebLink.Unknown, WebUrls.parse(path), path)
@@ -141,14 +137,12 @@ class WebUrlsTest {
     assertEquals(OrganizationsRoute, page("/", "#organization"))
     assertEquals(AdminRoute(), page("/", "#organization/${Organization.ALL_USERS_ID}"))
     assertEquals(AdminRoute(), page("/", "#admin"))
-    assertEquals(ImpactRoute(), page("/", "#impact"))
-    assertEquals(ImpactRoute("org-kfs"), page("/", "#impact/org-kfs"))
     // Their survey pages named no survey.
     for (hash in listOf("#dashboard", "#web", "#survey-editor", "#form-editor")) {
       assertEquals(SurveysRoute, page("/", hash), hash)
     }
     // Unknown hashes are ignored, and hashes are only read on the root path.
     assertEquals(SurveysRoute, page("/", "#prototype"))
-    assertEquals(OrganizationsRoute, page("/organizations", "#impact"))
+    assertEquals(OrganizationsRoute, page("/organizations", "#admin"))
   }
 }

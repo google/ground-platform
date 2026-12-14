@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.web.ui.dashboard
+package org.openforis.collectone.web.ui.common
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Snackbar
@@ -29,11 +29,11 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_dismiss
 
 /**
- * Snackbar confirming an impact summary download, shared by the Impact views: shows [message], if
- * any, until [onDismiss] is clicked or a few seconds have passed.
+ * Snackbar of a short notice: shows [message], if any, until [onDismiss] is clicked or a few
+ * seconds have passed.
  */
 @Composable
-internal fun ImpactMessageSnackbar(
+internal fun NoticeSnackbar(
   message: String?,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,

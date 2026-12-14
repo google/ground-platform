@@ -195,7 +195,6 @@ object OutboxCoalescer {
     if (s.default_language.isNotEmpty()) keys += "default_language"
     if (s.state != SurveyState.SURVEY_STATE_UNSPECIFIED) keys += "state"
     if (s.closed_at != null) keys += "closed_at"
-    if (s.outcome != null) keys += "outcome"
     if (s.trash_time != null) keys += "trash_time"
     if (s.supported_languages.isNotEmpty()) keys += "supported_languages"
     if (s.purpose_ids.isNotEmpty()) keys += "purpose_ids"
@@ -270,7 +269,6 @@ object OutboxCoalescer {
       if (o.logo_url.isNotEmpty()) keys += "logo_url"
       if (o.country_code.isNotEmpty()) keys += "country_code"
       if (o.listed) keys += "listed"
-      if (o.exclude_from_platform_aggregates) keys += "exclude_from_platform_aggregates"
       if (o.organization_type != OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED) {
         keys += "organization_type"
       }

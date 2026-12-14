@@ -22,7 +22,6 @@ import org.jetbrains.compose.resources.getString
 import org.openforis.collectone.app.client.pdf.PdfReportStrings
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
@@ -55,14 +54,6 @@ class DomainStringsParityTest {
   /** Map and settings labels. */
   @Test
   fun movedMapAndSettingsLabels_keepTheirEnglishText() {
-    assertEnglish(
-      mapOf(
-        EffortComparison.LESS to "Less",
-        EffortComparison.SAME to "About the same",
-        EffortComparison.MORE to "More",
-      ),
-      { it.labelRes },
-    )
     assertEnglish(
       mapOf(
         LocationLockState.LOCKED to "GPS Auto-Center",

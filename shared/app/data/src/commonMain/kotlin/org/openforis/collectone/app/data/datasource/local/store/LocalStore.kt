@@ -16,7 +16,6 @@ package org.openforis.collectone.app.data.datasource.local.store
 import kotlinx.coroutines.flow.Flow
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.Organization
@@ -97,9 +96,6 @@ interface LocalStore {
 
   /** Pending mutations waiting to be sent or confirmed, in [PendingMutation.clientSeq] order. */
   fun observeOutbox(): Flow<List<PendingMutation>>
-
-  /** Impact events recorded on this device, oldest first. */
-  fun observeImpactEvents(): Flow<List<ImpactEvent>>
 
   /** Device-level preferences (active survey, user settings, media cache stats). */
   fun observePreferences(): Flow<StoredPreferences>
@@ -319,13 +315,6 @@ interface LocalStoreTransaction {
     putSyncState(updated)
     return updated
   }
-
-  // Impact events -------------------------------------------------------------------------------
-
-  /** Impact events recorded on this device, oldest first (append-only). */
-  fun impactEvents(): List<ImpactEvent>
-
-  fun putImpactEvents(events: List<ImpactEvent>)
 
   // Preferences ---------------------------------------------------------------------------------
 

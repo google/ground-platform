@@ -121,11 +121,10 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
 /**
  * One organization, laid out like the survey editor: a resizable left panel switches between
  * Organization details, Surveys, Members, Imagery, and the library's Purposes, Dictionary, and
- * Templates, and the content pane shows the selected section. Its impact numbers, which every
- * organization publishes, are on the Impact page (stringResource(Res.string.org_view_impact)).
- * Managers can edit and delete the organization, invite people, approve join requests, change
- * roles, remove members, and edit its library. The last Manager can't be demoted or removed.
- * Surveys are created from the Surveys page, not here.
+ * Templates, and the content pane shows the selected section. Managers can edit and delete the
+ * organization, invite people, approve join requests, change roles, remove members, and edit its
+ * library. The last Manager can't be demoted or removed. Surveys are created from the Surveys page,
+ * not here.
  *
  * The page shows the open organization of [uiState] with its navigation panel, section panes, and
  * notice banner; [library] is that organization's library, edited through [libraryActions], and
@@ -133,7 +132,6 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
  *
  * @param sidePanelWidthDp width of the left panel, shared with the dashboard and Survey editor.
  * @param header the page header.
- * @param onOpenImpact opens the Impact page on an organization's published numbers.
  * @param initialTab the section to open on, instead of the default one.
  * @param onTabChange receives each section the user switches to.
  * @param isSaving whether a write to the organization, its imagery sources, or its library is in
@@ -151,7 +149,6 @@ fun OrganizationPage(
   onSidePanelWidthChange: (Float) -> Unit,
   onOpenSurvey: (surveyId: String) -> Unit,
   header: @Composable () -> Unit,
-  onOpenImpact: (organizationId: String) -> Unit = {},
   isLoading: Boolean = false,
   initialTab: OrganizationTab? = null,
   onTabChange: (OrganizationTab) -> Unit = {},
@@ -211,7 +208,6 @@ fun OrganizationPage(
               isSaving = isSaving,
               isLoading = isLoading,
               onOpenSurvey = onOpenSurvey,
-              onOpenImpact = onOpenImpact,
               imageFilePicker = imageFilePicker,
             ),
         )
@@ -258,7 +254,6 @@ private data class OrganizationTabContext(
   val isSaving: Boolean,
   val isLoading: Boolean,
   val onOpenSurvey: (surveyId: String) -> Unit,
-  val onOpenImpact: (organizationId: String) -> Unit,
   val imageFilePicker: ImageFilePicker,
 )
 
@@ -285,7 +280,6 @@ private fun OrganizationTabContent(
           actions = tabActions.organization,
           organization = organization,
           isManager = context.isManager,
-          onOpenImpact = context.onOpenImpact,
           imageFilePicker = context.imageFilePicker,
           isSaving = context.isSaving,
         )

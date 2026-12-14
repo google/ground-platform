@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.surveyeditor.care
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationType
@@ -38,7 +37,6 @@ class CareConformityTest {
     assertEquals(listOf("E"), care.criteria.filter { it.isSatisfied }.map { it.code })
     assertEquals(1, care.metCount)
     assertFalse(care.isCareApplied)
-    assertNull(care.excludedOrganizationName)
   }
 
   @Test
@@ -71,13 +69,12 @@ class CareConformityTest {
   }
 
   @Test
-  fun iplcOrganizationExcludedFromTotals_isNamed_andRestrictedOwnOnlyCountsAsApplied() {
+  fun iplcOrganization_restrictedOwnOnlyCountsAsApplied() {
     val organization =
       Organization(
         id = "org",
         name = "Community Forest Council",
         organizationType = OrganizationType.IPLC_ORGANIZATION,
-        excludeFromPlatformAggregates = true,
       )
     val draft =
       openDraft.copy(
@@ -90,6 +87,5 @@ class CareConformityTest {
 
     val care = careConformity(draft, organization)
     assertTrue(care.isCareApplied)
-    assertEquals("Community Forest Council", care.excludedOrganizationName)
   }
 }

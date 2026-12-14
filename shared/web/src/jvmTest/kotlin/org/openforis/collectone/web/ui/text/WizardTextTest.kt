@@ -19,24 +19,17 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
-import org.openforis.collectone.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
-import org.openforis.collectone.web.domain.model.ImpactText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
-import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.domain.model.editor.WizardStartMethod
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
 
-/** The English labels of the Survey Creation Wizard's choices and readiness summary. */
+/** The English labels of the Survey Creation Wizard's choices. */
 class WizardTextTest {
 
   private fun english(resources: List<StringResource>) = runBlocking {
     resources.map { getString(it) }
   }
-
-  private fun english(text: ImpactText) = runBlocking { text.load() }
 
   @Test
   fun stepLabels() {
@@ -87,30 +80,5 @@ class WizardTextTest {
       ),
       english(WizardMapFeatureSource.entries.map { it.descriptionRes }),
     )
-  }
-
-  @Test
-  fun readinessOtherPurposeTitles() {
-    val draft = SurveyEditorSamples.draft()
-    fun packTitles(otherPurpose: String) =
-      EvaluateWizardImpactReadinessUseCase()(
-          draft.copy(
-            details =
-              draft.details.copy(
-                purposeIds = listOf(SurveyWizardRules.OTHER_PURPOSE_ID),
-                otherPurpose = otherPurpose,
-              )
-          ),
-          ResolvedLibrary(organizationId = null),
-          selectedOrganization = null,
-          language = "en",
-          isCareSovereigntyApplied = false,
-          isCollectorConsentRequired = false,
-        )
-        .selectedPackTitles
-        .map(::english)
-
-    assertEquals(listOf("Other: Amphibian habitats"), packTitles(" Amphibian habitats "))
-    assertEquals(listOf("Other"), packTitles(""))
   }
 }

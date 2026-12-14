@@ -174,14 +174,6 @@
   <string name="surveyeditor_details_map_layers">ຊັ້ນແຜນທີ່</string>
   <string name="surveyeditor_details_data_tables">ຕາຕະລາງຂໍ້ມູນ</string>
   <string name="surveyeditor_details_people">ບຸກຄົນ</string>
-  <!-- Heading of the list of survey activity events (exports, receipts, closing). -->
-  <string name="surveyeditor_details_activity">ກິດຈະກຳ</string>
-  <!-- Part of an activity event summary. %1$d is the number of map features. -->
-  <plurals name="surveyeditor_details_activity_map_features">
-    <item quantity="other">%1$d ອົງປະກອບແຜນທີ່</item>
-  </plurals>
-  <!-- Part of an activity event summary. %1$s is the export profile ID. -->
-  <string name="surveyeditor_details_activity_profile">ໂປຣໄຟລ໌: %1$s</string>
   <string name="surveyeditor_details_survey_status">ສະຖານະແບບສຳຫຼວດ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
   <string name="surveyeditor_details_organization">ອົງກອນ</string>

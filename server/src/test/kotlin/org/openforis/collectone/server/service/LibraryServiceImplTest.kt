@@ -16,7 +16,7 @@ package org.openforis.collectone.server.service
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.forms.DataType
 import org.openforis.collectone.proto.library.ConceptDef
 import org.openforis.collectone.proto.library.FormTemplateDef

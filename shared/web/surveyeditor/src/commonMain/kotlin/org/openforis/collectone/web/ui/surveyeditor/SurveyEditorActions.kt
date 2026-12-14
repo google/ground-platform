@@ -39,7 +39,6 @@ import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
 
 /**
  * Map feature edits made by drawing on an interactive map: the subset of [SurveyEditorActions] that
@@ -390,5 +389,4 @@ interface SurveyEditorActions :
   FormDatasetLinkActions,
   DatasetActions,
   SamplePlotActions,
-  PlotReviewActions,
-  SurveyOutcomeActions
+  PlotReviewActions

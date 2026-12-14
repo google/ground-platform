@@ -23,10 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -40,15 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToLong
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.ImpactEvent
-import org.openforis.collectone.app.domain.model.Measurement
-import org.openforis.collectone.app.domain.model.MeasurementUnit
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.ui.controls.OutlinedCard
@@ -62,9 +53,6 @@ import org.openforis.collectone.web.resources.surveyeditor_delete_survey
 import org.openforis.collectone.web.resources.surveyeditor_delete_survey_message
 import org.openforis.collectone.web.resources.surveyeditor_delete_survey_title
 import org.openforis.collectone.web.resources.surveyeditor_description
-import org.openforis.collectone.web.resources.surveyeditor_details_activity
-import org.openforis.collectone.web.resources.surveyeditor_details_activity_map_features
-import org.openforis.collectone.web.resources.surveyeditor_details_activity_profile
 import org.openforis.collectone.web.resources.surveyeditor_details_contents
 import org.openforis.collectone.web.resources.surveyeditor_details_data_tables
 import org.openforis.collectone.web.resources.surveyeditor_details_map_layers
@@ -84,7 +72,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyLifecycleActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyNavigationActions
 import org.openforis.collectone.web.ui.surveyeditor.area.SurveyAreaSection
-import org.openforis.collectone.web.ui.text.resolve
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -133,7 +120,6 @@ internal fun SurveyDetailsPane(
 
     SurveyContentsSummarySection(uiState = uiState, navigationActions = navigationActions)
 
-    if (uiState.activity.isNotEmpty()) ActivitySection(uiState.activity)
     if (uiState.canManageSurvey) {
       DangerZoneSection(
         surveyTitle = details.title,
@@ -251,62 +237,6 @@ private fun DangerZoneSection(surveyTitle: String, isSaving: Boolean, onDelete: 
       }
     }
   }
-}
-
-/**
- * Read-only list of the survey's "data was used" events (exports, receipts, closing): what
- * happened, when, how many map features and how much area it covered, and the export profile.
- */
-@Composable
-private fun ActivitySection(events: List<ImpactEvent>) {
-  SectionLabel(stringResource(Res.string.surveyeditor_details_activity))
-  OutlinedCard(modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth()) {
-    Column {
-      events.forEachIndexed { index, event ->
-        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(event.type.labelRes), style = MaterialTheme.typography.bodyMedium)
-            Text(
-              activitySummary(event),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Text(
-            event.occurredAt.take(10),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-    }
-  }
-}
-
-/** "12 map features · 3.4 ha · Profile: eudr", leaving out what the event didn't record. */
-@Composable
-internal fun activitySummary(event: ImpactEvent): String {
-  val n = event.featureCount
-  val features = pluralStringResource(Res.plurals.surveyeditor_details_activity_map_features, n, n)
-  val profile =
-    event.exportProfileId?.let {
-      stringResource(Res.string.surveyeditor_details_activity_profile, it)
-    }
-  val area =
-    Measurement((event.areaHa * 10).roundToLong() / 10.0, MeasurementUnit.HECTARE, decimals = 1)
-      .toUiText()
-      .resolve()
-  return buildList {
-      add(features)
-      if (event.areaHa > 0.0) add(area)
-      profile?.let { add(it) }
-    }
-    .joinToString(" · ")
 }
 
 @Composable

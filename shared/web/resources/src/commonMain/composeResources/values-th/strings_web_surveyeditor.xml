@@ -174,14 +174,6 @@
   <string name="surveyeditor_details_map_layers">ชั้นข้อมูลแผนที่</string>
   <string name="surveyeditor_details_data_tables">ตารางข้อมูล</string>
   <string name="surveyeditor_details_people">บุคคล</string>
-  <!-- Heading of the list of survey activity events (exports, receipts, closing). -->
-  <string name="surveyeditor_details_activity">กิจกรรม</string>
-  <!-- Part of an activity event summary. %1$d is the number of map features. -->
-  <plurals name="surveyeditor_details_activity_map_features">
-    <item quantity="other">%1$d ฟีเจอร์แผนที่</item>
-  </plurals>
-  <!-- Part of an activity event summary. %1$s is the export profile ID. -->
-  <string name="surveyeditor_details_activity_profile">โปรไฟล์: %1$s</string>
   <string name="surveyeditor_details_survey_status">สถานะแบบสำรวจ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
   <string name="surveyeditor_details_organization">องค์กร</string>

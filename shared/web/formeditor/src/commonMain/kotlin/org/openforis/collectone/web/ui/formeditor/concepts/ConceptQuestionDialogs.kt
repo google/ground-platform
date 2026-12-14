@@ -71,7 +71,7 @@ import org.openforis.collectone.web.ui.formeditor.text
 /**
  * Confirmation before soft-deleting a question: explains that the question will be flagged as
  * deleted, hidden from collectors once devices sync, and that collected data is preserved, plus
- * [warning] when the question is linked to a standard field or impact report.
+ * [warning] when the question is linked to a standard field.
  */
 @Composable
 internal fun DeleteQuestionDialog(

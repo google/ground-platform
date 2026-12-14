@@ -25,9 +25,7 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
-import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.sync.Rebaser
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.sync.ScopeChanges
 import org.openforis.collectone.proto.sync.ScopeCursor
@@ -186,10 +184,9 @@ class GrpcSyncDataSource(
   /**
    * Catches up every scope from its stored sync token (or with a full sync when it has none):
    * organizations, libraries, survey overviews (with the saved revisions of changed surveys
-   * inlined), the entities and submissions of every local survey (only [surveyId]'s when set), and
-   * impact events. Accepted records become the new server bases and pending mutations are rebased
-   * on top of them. With [downloadedSurveysOnly], surveys and their data are synced as described on
-   * the class.
+   * inlined), and the entities and submissions of every local survey (only [surveyId]'s when set).
+   * Accepted records become the new server bases and pending mutations are rebased on top of them.
+   * With [downloadedSurveysOnly], surveys and their data are synced as described on the class.
    *
    * All scopes are caught up together with `SyncChanges` (one call, plus one per extra page), and
    * surveys that the overviews just added get their data in one more call.
@@ -209,7 +206,6 @@ class GrpcSyncDataSource(
         surveyId?.let(::listOf) ?: store.transaction { surveys().map { it.id } }
       }
     for (sid in dataSurveyIds) scopes += dataScopes(sid)
-    scopes += impactEventsScope()
     syncScopes(store, scopes)
     if (!downloadedSurveysOnly && surveyId == null) {
       // Surveys the overviews just added catch up their data too.
@@ -409,16 +405,6 @@ class GrpcSyncDataSource(
       apply()
       updateSyncState { it.copy(syncTokens = withToken(it.syncTokens, token)) }.syncTokens
     }
-  }
-
-  /** Uploads offline impact events via `RecordImpactEvents`. */
-  suspend fun pushImpactEvents(
-    events: List<org.openforis.collectone.app.domain.model.ImpactEvent>
-  ) {
-    if (events.isEmpty()) return
-    grpcClient.recordImpactEvents(
-      RecordImpactEventsRequest(events = events.map { ProtoRecordMapper.impactEventToProto(it) })
-    )
   }
 
   private companion object {

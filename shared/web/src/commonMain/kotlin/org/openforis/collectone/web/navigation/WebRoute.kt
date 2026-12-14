@@ -57,11 +57,5 @@ data class CreateSurveyRoute(
 @Serializable
 data class OrganizationRoute(val organizationId: String, val tab: String? = null) : WebRoute
 
-/**
- * The Impact page: published numbers of the organizations the signed-in user follows, focused on
- * [organizationId] (`null` for the overview).
- */
-@Serializable data class ImpactRoute(val organizationId: String? = null) : WebRoute
-
 /** Platform administration and the global library, on [tab] (`null` for its default tab). */
 @Serializable data class AdminRoute(val tab: String? = null) : WebRoute

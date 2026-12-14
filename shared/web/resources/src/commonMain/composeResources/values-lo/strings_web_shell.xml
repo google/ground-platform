@@ -101,7 +101,6 @@
   <string name="web_surveys">ແບບສຳຫຼວດ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
   <string name="web_surveys_header_summary">%1$s · %2$s</string>
-  <string name="web_impact">ຜົນກະທົບ</string>
   <string name="web_search_surveys_placeholder">ຊອກຫາແບບສຳຫຼວດຕາມຊື່, ສະຖານທີ່ ຫຼື ອົງກອນ</string>
   <string name="web_clear_search">ລ້າງການຊອກຫາ</string>
   <string name="web_search_surveys">ຊອກຫາແບບສຳຫຼວດ</string>
@@ -114,8 +113,6 @@
   <string name="web_no_description_yet">ຍັງບໍ່ມີຄຳອະທິບາຍ.</string>
   <string name="web_public_data">ຂໍ້ມູນສາທາລະນະ</string>
   <string name="web_private_submissions">ການສົ່ງຂໍ້ມູນແບບສ່ວນຕົວ</string>
-  <!-- Badge on closed surveys asking whether their data was used. -->
-  <string name="web_outcome_prompt_label">ຂໍ້ມູນນີ້ຖືກນຳໃຊ້ບໍ?</string>
   <string name="web_collect_data">ເກັບຂໍ້ມູນ</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
   <string name="web_new_record_at_location">ລາຍການຂໍ້ມູນໃໝ່ • %1$s</string>

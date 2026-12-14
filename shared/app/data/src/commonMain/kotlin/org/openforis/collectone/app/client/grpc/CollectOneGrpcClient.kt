@@ -33,8 +33,6 @@ import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsResponse
 import org.openforis.collectone.proto.library.LibraryServiceServer
 import org.openforis.collectone.proto.library.ListLibrariesRequest
 import org.openforis.collectone.proto.library.ListLibrariesResponse
@@ -212,9 +210,6 @@ class CollectOneGrpcClient(
   suspend fun getMediaDownloadUrl(
     request: GetMediaDownloadUrlRequest
   ): GetMediaDownloadUrlResponse = dataService.GetMediaDownloadUrl(request)
-
-  suspend fun recordImpactEvents(request: RecordImpactEventsRequest): RecordImpactEventsResponse =
-    dataService.RecordImpactEvents(request)
 
   suspend fun listMutationLogs(request: ListMutationLogsRequest): ListMutationLogsResponse =
     dataService.ListMutationLogs(request)

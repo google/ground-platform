@@ -59,15 +59,13 @@ import org.openforis.collectone.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeCardHolder
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames
 
 /**
  * Shell ViewModel of the Survey editor: navigation, lifecycle (save/publish/discard/close/delete),
- * working-copy prompt, validation summary, outcome card, and per-Form [FormEditorViewModels] over
- * the shared [draftEditing] working copy.
+ * working-copy prompt, validation summary, and per-Form [FormEditorViewModels] over the shared
+ * [draftEditing] working copy.
  */
 class SurveyEditorViewModel(
   surveyRepository: SurveyRepository,
@@ -92,13 +90,7 @@ class SurveyEditorViewModel(
       organizationRepository,
       viewModelScopeOn(dispatcher, parent = scope.coroutineContext.job),
     ),
-  private val outcomeCard: SurveyOutcomeCardHolder =
-    SurveyOutcomeCardHolder(surveyLifecycle = surveyLifecycle, scope = scope),
-) :
-  ViewModel(scope),
-  SurveyNavigationActions,
-  SurveyLifecycleActions,
-  SurveyOutcomeActions by outcomeCard {
+) : ViewModel(scope), SurveyNavigationActions, SurveyLifecycleActions {
 
   private val saveSurveyDraft = SaveSurveyDraftUseCase(surveyEditorRepository)
   private val draftSession =
@@ -138,20 +130,19 @@ class SurveyEditorViewModel(
       emptyMap(),
     )
 
-  /** The editor's screen state (navigation, validation summary, lifecycle, outcome card). */
+  /** The editor's screen state (navigation, validation summary, lifecycle). */
   val uiState: StateFlow<SurveyEditorUiState> =
     combine(
         baseInputs,
         librariesState,
-        outcomeCard.card,
         sidePanelWidthDp,
-      ) { base, libraries, outcome, panelWidth ->
+      ) { base, libraries, panelWidth ->
         val capabilities =
           SurveyEditorCapabilities(
             canManageLibrary = manageLibraryUseCase != null,
             hasLazyLoadedProperties = entityTableRepository != null,
           )
-        buildShellUiState(base, libraries, outcome, panelWidth, capabilities, resolveLibraryUseCase)
+        buildShellUiState(base, libraries, panelWidth, capabilities, resolveLibraryUseCase)
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())
 
@@ -209,7 +200,6 @@ class SurveyEditorViewModel(
             } else {
               draftSession.start(surveyId = surveyId)
             }
-            outcomeCard.dismiss()
             formEditors.clear()
           }
         }
@@ -254,7 +244,6 @@ class SurveyEditorViewModel(
   fun reset() {
     draftSession.reset()
     sidePanelWidthDp.value = SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP
-    outcomeCard.dismiss()
     formEditors.clear()
   }
 
@@ -266,7 +255,6 @@ class SurveyEditorViewModel(
   ) {
     draftSession.open(surveyId, initialDraft, opened)
     sidePanelWidthDp.value = SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP
-    outcomeCard.dismiss()
     formEditors.clear()
   }
 
@@ -364,7 +352,6 @@ class SurveyEditorViewModel(
     )
       return
     val discardedSurveyId = draftSession.dropEdits()
-    outcomeCard.dismiss()
     scope.launch {
       deleteSurveyUseCase(surveyId, discardWorkingCopyOf = discardedSurveyId)
       _events.tryEmit(SurveyEditorEvent.Deleted)
@@ -418,7 +405,6 @@ class SurveyEditorViewModel(
       if (state == SurveyLifecycleState.CLOSED || state == SurveyLifecycleState.ARCHIVED) {
         draftSession.dropEdits()
       } else {
-        outcomeCard.dismiss()
         null
       }
     val shouldSave =
@@ -431,7 +417,7 @@ class SurveyEditorViewModel(
       if (shouldSave) {
         saveWorkingDraftNow()
       }
-      lifecycle.setStateAndFindStopped(surveyId, state)?.let(outcomeCard::open)
+      lifecycle.setState(surveyId, state)
     }
   }
 

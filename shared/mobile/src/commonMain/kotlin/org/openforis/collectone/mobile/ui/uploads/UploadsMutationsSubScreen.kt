@@ -52,7 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -83,7 +82,6 @@ import org.openforis.collectone.mobile.resources.mobile_uploads_empty_for_featur
 import org.openforis.collectone.mobile.resources.mobile_uploads_empty_in_progress
 import org.openforis.collectone.mobile.resources.mobile_uploads_empty_pending
 import org.openforis.collectone.mobile.resources.mobile_uploads_empty_uploaded
-import org.openforis.collectone.mobile.resources.mobile_uploads_pending_activity_records
 import org.openforis.collectone.mobile.resources.mobile_uploads_show_all_features
 import org.openforis.collectone.mobile.resources.mobile_uploads_sync_all
 import org.openforis.collectone.mobile.resources.mobile_uploads_sync_all_count
@@ -141,25 +139,10 @@ internal fun UploadsMutationsSubScreen(
   ) {
     UploadsHeader(
       outboxMutationCount = uiState.outboxMutationCount,
-      pendingActivityRecordCount = uiState.pendingActivityRecordCount,
       onBack = onBack,
       onSyncAll = actions::syncAllOutboxMutations,
       onInspectLocalDatabase = onInspectLocalDatabase,
     )
-
-    val pendingActivityRecords = uiState.pendingActivityRecordCount
-    if (pendingActivityRecords > 0) {
-      Text(
-        text =
-          pluralStringResource(
-            Res.plurals.mobile_uploads_pending_activity_records,
-            pendingActivityRecords,
-            pendingActivityRecords,
-          ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
 
     UploadsStatusFilterRow(uiState = uiState, activeFilter = activeFilter, actions = actions)
 
@@ -191,7 +174,6 @@ internal fun UploadsMutationsSubScreen(
 @Composable
 private fun UploadsHeader(
   outboxMutationCount: Int,
-  pendingActivityRecordCount: Int,
   onBack: () -> Unit,
   onSyncAll: () -> Unit,
   onInspectLocalDatabase: (() -> Unit)?,
@@ -235,7 +217,7 @@ private fun UploadsHeader(
       }
     }
 
-    if (outboxMutationCount > 0 || pendingActivityRecordCount > 0) {
+    if (outboxMutationCount > 0) {
       FilledTonalButton(
         onClick = onSyncAll,
         shape = MaterialTheme.shapes.small,

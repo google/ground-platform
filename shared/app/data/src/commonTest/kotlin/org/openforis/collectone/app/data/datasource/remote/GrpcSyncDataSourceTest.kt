@@ -231,13 +231,10 @@ class GrpcSyncDataSourceTest {
     assertEquals(1, scopes.count { it.organizations != null })
     assertEquals(1, scopes.count { it.libraries != null })
     assertEquals(1, scopes.count { it.survey_overviews != null })
-    assertEquals(1, scopes.count { it.impact_events != null })
     assertEquals(surveyIds.toSet(), scopes.mapNotNull { it.survey_entities }.toSet())
     assertEquals(surveyIds.toSet(), scopes.mapNotNull { it.survey_submissions }.toSet())
-    // Every seeded scope continues from its token (the seed doesn't fetch impact events).
-    assertTrue(
-      request.cursors.filter { it.scope!!.impact_events == null }.all { it.sync_token.isNotEmpty() }
-    )
+    // Every seeded scope continues from its token.
+    assertTrue(request.cursors.all { it.sync_token.isNotEmpty() })
     assertTrue(request.include_survey_definitions)
   }
 

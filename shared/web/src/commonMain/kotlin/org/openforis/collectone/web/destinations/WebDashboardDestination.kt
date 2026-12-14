@@ -52,7 +52,6 @@ import org.openforis.collectone.web.ui.datacollection.WebEntityDetailsCard
 import org.openforis.collectone.web.ui.datacollection.WebSubmissionDetailsCard
 import org.openforis.collectone.web.ui.header.WebSurveyToolbarUiState
 import org.openforis.collectone.web.ui.header.WebTopToolbar
-import org.openforis.collectone.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.web.ui.sessionTimeSeriesViewModel
 import org.openforis.collectone.web.ui.sessionViewModel
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
@@ -73,7 +72,6 @@ internal fun WebDashboardDestination(
 ) {
   val viewModels = web.viewModels
   val timeSeries = sessionTimeSeriesViewModel(viewModels.surveyMapImagery)
-  val impact = sessionViewModel<ImpactViewModel>()
   val records =
     collectSurveyRecordsUiStates(
       viewModels = viewModels,
@@ -87,7 +85,6 @@ internal fun WebDashboardDestination(
       web = web,
       records = records,
       timeSeries = timeSeries,
-      impact = impact,
       canCollectData = surveyToolbar.canCollectData,
     )
   val guarded =
@@ -95,7 +92,6 @@ internal fun WebDashboardDestination(
       web = web,
       navigation = navigation,
       timeSeries = timeSeries,
-      impact = impact,
       canManageSurvey = surveyToolbar.canManageSurvey,
       surveyEditor = sessionViewModel<SurveyEditorViewModel>(),
     )
@@ -151,12 +147,10 @@ private fun collectWebDashboardUiState(
   web: WebAppState,
   records: SurveyRecordsUiStates,
   timeSeries: org.openforis.collectone.web.ui.timeseries.TimeSeriesViewModel,
-  impact: ImpactViewModel,
   canCollectData: Boolean,
 ): WebDashboardUiState {
   val viewModels = web.viewModels
   val timeSeriesUiState by timeSeries.uiState.collectAsState()
-  val impactUiState by impact.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
   val recordSharingUiState by viewModels.recordSharing.uiState.collectAsState()
@@ -171,7 +165,6 @@ private fun collectWebDashboardUiState(
     mapImagery = viewModels.surveyMapImagery.uiState.collectAsState().value,
     timeSeries = timeSeriesUiState,
     formMap = formMapUiState,
-    impactMessage = impactUiState.message,
     hasCompletedInitialSync = hasCompletedInitialSync,
     canCollectData = canCollectData,
   )
@@ -235,7 +228,6 @@ private fun rememberGuardedDashboardControllers(
   web: WebAppState,
   navigation: WebPageNavigation,
   timeSeries: TimeSeriesActions,
-  impact: ImpactViewModel,
   canManageSurvey: Boolean,
   surveyEditor: SurveyEditorViewModel,
 ): GuardedDashboardControllers {
@@ -272,7 +264,7 @@ private fun rememberGuardedDashboardControllers(
       null
     }
   val actions =
-    remember(web, timeSeries, impact, exitGuard, canManageSurvey, surveyEditor) {
+    remember(web, timeSeries, exitGuard, canManageSurvey, surveyEditor) {
       WebDashboardActions(
         dashboard = viewModels.dashboard,
         exports = viewModels.dashboardExports,
@@ -282,7 +274,6 @@ private fun rememberGuardedDashboardControllers(
         mapImagery = viewModels.surveyMapImagery,
         timeSeries = timeSeries,
         formMap = web.formMap,
-        dismissImpactMessage = impact::dismissMessage,
         requestCloseForm = exitGuard::requestCloseForm,
         onManageForms = onManageForms,
       )

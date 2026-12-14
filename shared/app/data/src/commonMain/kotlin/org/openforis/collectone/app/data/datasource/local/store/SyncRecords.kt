@@ -171,8 +171,6 @@ data class SyncTokens(
   val entitiesBySurvey: Map<String, String> = emptyMap(),
   /** `ListSubmissions`, keyed by survey ID. */
   val submissionsBySurvey: Map<String, String> = emptyMap(),
-  /** `ListImpactEvents` for every survey. */
-  val impactEvents: String = "",
 )
 
 /** Sync state stored with the data, so it's updated atomically with what it describes. */

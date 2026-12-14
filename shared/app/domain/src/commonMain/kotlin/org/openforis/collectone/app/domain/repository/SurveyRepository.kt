@@ -22,7 +22,6 @@ import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcome
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyStats
 
@@ -110,9 +109,6 @@ interface SurveyRepository {
     state: SurveyLifecycleState,
     closedAt: String?,
   ): SurveyPreviewItem?
-
-  /** Stores the answer to "What happened with this data?" for survey [surveyId]. */
-  suspend fun setSurveyOutcome(surveyId: String, outcome: SurveyOutcome?): SurveyPreviewItem?
 
   suspend fun getSurveyConfig(surveyId: String): SurveyConfig?
 

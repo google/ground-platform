@@ -14,8 +14,8 @@
 package org.openforis.collectone.core.geo
 
 /**
- * A WGS 84 coordinate in decimal degrees, as `shared/core` computes with it: the geo file readers,
- * the sample design engine, and the impact calculations.
+ * A WGS 84 coordinate in decimal degrees, as `shared/core` computes with it: the geo file readers
+ * and the sample design engine.
  *
  * It is not the map's `LatLng` (`:shared:map:geometry`), which only holds valid coordinates: a
  * [GeoCoord] holds whatever a file or a computation produced, including out-of-range or NaN values,

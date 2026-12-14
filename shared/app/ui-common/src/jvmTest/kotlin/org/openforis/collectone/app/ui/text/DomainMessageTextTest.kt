@@ -23,9 +23,7 @@ import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.CountedMessageKey
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImagerySourceType
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -40,7 +38,6 @@ import org.openforis.collectone.app.domain.model.QuotaMessage
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.app.domain.model.editor.AllocationMode
@@ -86,10 +83,7 @@ class DomainMessageTextTest {
   /** Every domain enum a [DomainMessage.Label] may carry. */
   private val labeledValues: List<Enum<*>> =
     listOf(
-        ImpactEventType.entries,
         SurveyLifecycleState.entries,
-        SurveyOutcomeKind.entries,
-        EffortComparison.entries,
         SyncStatus.entries,
         QuotaTier.entries,
         MeasurementUnitSystem.entries,

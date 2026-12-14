@@ -93,7 +93,7 @@ private val WizardMapPreviewMaxHeight = 900.dp
 /**
  * Full-page 6-step Survey Creation Wizard (`#create-survey`) combining Ground 1.0's field survey
  * wizard and Collect Earth Online's visual classification & sample design wizard, aligned with
- * Collect One's `SurveyEditorPage` and the MAP Impact Measurement framework.
+ * Collect One's `SurveyEditorPage`.
  */
 @Composable
 fun CreateSurveyWizardPage(

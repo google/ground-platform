@@ -15,30 +15,11 @@
   limitations under the License.
 -->
 <resources>
-  <!-- Kind of "data was used" event, shown in impact history. -->
-  <string name="domain_impact_event_type_export">ส่งออกแล้ว</string>
-  <string name="domain_impact_event_type_partner_push">ส่งให้พาร์ทเนอร์แล้ว</string>
-  <string name="domain_impact_event_type_receipt_generated">สร้างใบรับแล้ว</string>
-  <string name="domain_impact_event_type_receipt_shared">แชร์ใบรับแล้ว</string>
-  <string name="domain_impact_event_type_doi_minted">ออก DOI แล้ว</string>
-  <string name="domain_impact_event_type_survey_closed">ปิดแบบสำรวจแล้ว</string>
   <!-- Lifecycle state of a survey. -->
   <string name="domain_survey_lifecycle_state_draft">ฉบับร่าง</string>
   <string name="domain_survey_lifecycle_state_published">เผยแพร่แล้ว</string>
   <string name="domain_survey_lifecycle_state_closed">ปิดแล้ว</string>
   <string name="domain_survey_lifecycle_state_archived">เก็บถาวรแล้ว</string>
-  <!-- Answer option to "What happened with this data?" for a closed survey. -->
-  <string name="domain_survey_outcome_kind_submitted_eudr_dds">ส่งในแถลงการณ์การตรวจสอบสถานะ (DDS) ตาม EUDR</string>
-  <string name="domain_survey_outcome_kind_reported_ferm">รายงานต่อ FERM</string>
-  <string name="domain_survey_outcome_kind_land_titling">ใช้ในการออกเอกสารสิทธิ์ที่ดิน</string>
-  <string name="domain_survey_outcome_kind_shared_with_buyers">แชร์กับผู้ซื้อ</string>
-  <string name="domain_survey_outcome_kind_trained_or_validated_model">ใช้ฝึกหรือตรวจสอบแผนที่หรือโมเดล</string>
-  <string name="domain_survey_outcome_kind_protected_area_management">ใช้จัดการพื้นที่คุ้มครอง</string>
-  <string name="domain_survey_outcome_kind_not_yet">ยังไม่มี</string>
-  <!-- Answer option: time and cost compared with the previous method. -->
-  <string name="domain_effort_comparison_less">น้อยกว่า</string>
-  <string name="domain_effort_comparison_same">ใกล้เคียงกัน</string>
-  <string name="domain_effort_comparison_more">มากกว่า</string>
   <!-- Upload status of a submission. -->
   <string name="domain_sync_status_uploading">กำลังอัปโหลด</string>
   <string name="domain_sync_status_uploading_description">กำลังอัปโหลดการเปลี่ยนแปลงในเครื่องไปยังเซิร์ฟเวอร์</string>

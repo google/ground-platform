@@ -67,8 +67,6 @@
   <!-- Header summary. %1$d: organizations the user belongs to; %2$d: all organizations. -->
   <string name="org_directory_summary">%1$d à vous · %2$d au total</string>
   <string name="org_admin_panel">Panneau d’administration</string>
-  <!-- Header button that opens the Impact page. -->
-  <string name="org_impact">Impact</string>
   <string name="org_create_organization">Créer une organisation</string>
   <string name="org_search_placeholder">Rechercher des organisations</string>
   <string name="org_section_yours">Vos organisations</string>
@@ -122,7 +120,6 @@
   <string name="org_back_to_organizations">Retour aux organisations</string>
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">Organisation</string>
-  <string name="org_view_impact">Voir l’impact</string>
   <string name="org_admin_panel_subtitle">Administration de la plateforme et bibliothèque globale</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -185,19 +182,6 @@
   <string name="org_invite_label">Inviter des personnes par e-mail</string>
   <string name="org_invite">Inviter</string>
 
-  <!-- Details section -->
-  <string name="org_published_title">Chiffres d’impact publiés</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_manager">En tant que gestionnaire de %1$s, vous publiez des totaux anonymes issus de ses enquêtes</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_member">%1$s publie des totaux anonymes issus de ses enquêtes</string>
-  <!-- %1$s: a sentence stating what is never published. -->
-  <string name="org_published_body">Toute personne connectée à Collect One peut suivre ce que représentent vos enquêtes, comme les hectares cartographiés et l’utilisation des données, sur la page Impact. %1$s</string>
-  <string name="org_published_see">Voir ce qui est publié</string>
-  <string name="org_platform_numbers_title">Chiffres de la plateforme</string>
-  <string name="org_platform_numbers_exclude">Exclure nos données des totaux de la plateforme</string>
-  <string name="org_platform_numbers_help">Vos enquêtes restent comptabilisées dans vos propres chiffres d’impact ; seuls les totaux de l’ensemble de Collect One les excluent.</string>
-  <string name="org_ask_manager_change">Demandez à un gestionnaire de modifier ce paramètre.</string>
   <string name="org_profile_title">Profil</string>
   <string name="org_field_logo">Logo de l'organisation</string>
   <string name="org_details_logo_help">PNG, JPG, WebP ou SVG. Affiché sur les cartes et les en-têtes de l'organisation.</string>

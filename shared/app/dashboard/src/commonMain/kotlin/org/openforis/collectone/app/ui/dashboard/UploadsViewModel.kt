@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -39,7 +38,6 @@ import org.openforis.collectone.app.domain.model.matchesUploadsFilters
 import org.openforis.collectone.app.domain.model.newestFirst
 import org.openforis.collectone.app.domain.model.outboxNewestFirst
 import org.openforis.collectone.app.domain.model.uploadedNewestFirst
-import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
@@ -78,8 +76,6 @@ class UploadsViewModel(
   mutationRepository: MutationRepository,
   private val syncMutationsUseCase: SyncMutationsUseCase,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  /** Activity records (e.g. receipts) waiting to upload, shown on the `Uploads` screen. */
-  impactEventRepository: ImpactEventRepository? = null,
 ) : ViewModel(viewModelScopeOn(dispatcher)), UploadsActions {
   /** Everything the screen reads from the local data store, as one snapshot. */
   private data class Data(
@@ -87,7 +83,6 @@ class UploadsViewModel(
     val entities: List<GeospatialEntityItem> = emptyList(),
     val mapLayers: List<MapLayerItem> = emptyList(),
     val mutations: List<MutationLogItem> = emptyList(),
-    val pendingActivityRecordCount: Int = 0,
   )
 
   private val data: StateFlow<Data> =
@@ -96,15 +91,12 @@ class UploadsViewModel(
           surveyRepository.observeSurveyContent(id).map { id to it }
         },
         mutationRepository.observeMutations(),
-        impactEventRepository?.observeEvents()?.map { events -> events.count { !it.isUploaded } }
-          ?: flowOf(0),
-      ) { (activeId, content), mutations, pendingActivityRecords ->
+      ) { (activeId, content), mutations ->
         Data(
           activeSurveyId = activeId,
           entities = content.entities,
           mapLayers = content.mapLayers,
           mutations = mutations,
-          pendingActivityRecordCount = pendingActivityRecords,
         )
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, Data())
@@ -151,7 +143,6 @@ class UploadsViewModel(
         mutations.filter { it.isOutbox }.mapTo(mutableSetOf()) { it.entityId },
       entitiesById = data.entities.associateBy { it.id },
       mapLayersById = data.mapLayers.associateBy { it.id },
-      pendingActivityRecordCount = data.pendingActivityRecordCount,
     )
   }
 

@@ -15,7 +15,6 @@ package org.openforis.collectone.app.ui.datacollection
 
 import org.openforis.collectone.app.domain.exporter.RecordReport
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactCoverage
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.domain_pdf_summary
 import org.openforis.collectone.app.ui.text.UiText
@@ -57,9 +56,6 @@ internal val RecordReport.sizeLabel: String
 internal val RecordReport.summaryText: UiText
   get() = Res.plurals.domain_pdf_summary.toUiText(pageCount, pageCount, sizeLabel)
 
-/** The survey and map feature coverage a generated PDF report is a receipt for. */
-internal data class PdfReceipt(val surveyId: String, val coverage: ImpactCoverage)
-
 /**
  * What [RecordSharingViewModel] holds between intents: the open GeoID QR code dialog, the Share PDF
  * sheet with its generated report, and the export message. None of it outlives the process.
@@ -70,8 +66,6 @@ internal data class RecordSharingSession(
   val activeSharedPdfSheet: SharedPdfSheetState? = null,
   /** The PDF generated for [activeSharedPdfSheet] (`null` when the sheet is closed). */
   val activePdf: RecordReport? = null,
-  /** What [activePdf] is a receipt for, to record when it's shared or saved. */
-  val activeReceipt: PdfReceipt? = null,
   val pdfExportMessage: UiText? = null,
 )
 

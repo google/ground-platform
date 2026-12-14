@@ -21,27 +21,21 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactEventType
-import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.EntityTableSchema
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
-import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.app.testing.FakeClock
 
 /** Exports from the web dashboard's data tables, and their export events. */
 class DashboardExportTest {
@@ -49,18 +43,6 @@ class DashboardExportTest {
   private val surveys = SurveyRepositoryImpl(store)
   private val editor = SurveyEditorRepositoryImpl(store)
   private val runner = LocalStoreTransactionRunner(store)
-  private val events = ImpactEventRepositoryImpl(store)
-  private var nextId = 0
-  private val recorder =
-    RecordImpactEventUseCase(
-      impactEventRepository = events,
-      surveyRepository = surveys,
-      surveyEditorRepository = editor,
-      authRepository = AuthRepositoryImpl(),
-      connectivityRepository = ConnectivityRepository(),
-      clock = FakeClock(Instant.parse("2026-10-10T00:00:00Z")),
-      newId = { "event-${++nextId}" },
-    )
   private val viewModel = viewModel(entityTable = null)
 
   private fun viewModel(entityTable: EntityTableRepository?) =
@@ -69,7 +51,7 @@ class DashboardExportTest {
       libraryRepository = LibraryRepositoryImpl(store),
       resolveLibraryUseCase = ResolveLibraryUseCase(),
       surveyEditorRepository = editor,
-      exportSurveyData = ExportSurveyDataUseCase(recorder),
+      exportSurveyData = ExportSurveyDataUseCase(),
       entityTableRepository = entityTable,
     )
 
@@ -88,8 +70,6 @@ class DashboardExportTest {
 
   private val ui
     get() = viewModel.uiState.value
-
-  private fun recorded() = runNow { events.getEvents() }
 
   @Test
   fun eudrPurpose_offersTheEudrProfile_forMapLayersOnly() {
@@ -113,25 +93,16 @@ class DashboardExportTest {
   }
 
   @Test
-  fun exportWithProfile_returnsGeoJson_andRecordsAnExportWithTheProfile() {
+  fun exportWithProfile_returnsGeoJson() {
     val file = assertNotNull(viewModel.exportWithProfile("coffee_parcels", "eudr_geojson"))
     assertTrue("\"producer_name\":\"Josephat Kamau\"" in file.content, file.content)
-    val event = recorded().single()
-    assertEquals(ImpactEventType.EXPORT, event.type)
-    assertEquals("eudr_geojson", event.exportProfileId)
-    assertEquals(3, event.featureCount)
-    assertEquals(1.84 + 2.45 + 1.56, event.areaHa, 1e-9)
     assertNull(viewModel.exportWithProfile("coffee_parcels", "missing_profile"))
   }
 
   @Test
-  fun plainExports_recordExportEventsWithoutAProfile() {
-    viewModel.recordCsvExport("coffee_parcels")
+  fun exportGeoJson_isOnlyForMapLayers() {
     assertNotNull(viewModel.exportGeoJson("washing_stations"))
     assertNull(viewModel.exportGeoJson("farmers"))
-    val logged = recorded()
-    assertEquals(listOf(3, 1), logged.map { it.featureCount })
-    assertTrue(logged.all { it.type == ImpactEventType.EXPORT && it.exportProfileId == null })
   }
 
   @Test
@@ -151,7 +122,7 @@ class DashboardExportTest {
   }
 
   @Test
-  fun withLazyLoading_asyncExportsAreBuiltFromAndRecordTheServerRows() {
+  fun withLazyLoading_asyncExportsAreBuiltFromTheServerRows() {
     val local = dashboard.uiState.value.survey.entities.filter { it.datasetId == "coffee_parcels" }
     val lazy = viewModel(FakeEntityTable(isLazyLoadingEnabled = true, rows = local.take(1)))
 
@@ -159,7 +130,6 @@ class DashboardExportTest {
 
     assertTrue(local.first().id in file.content, file.content)
     assertFalse(local.last().id in file.content, file.content)
-    assertEquals(1, recorded().single().featureCount)
   }
 
   @Test
@@ -170,7 +140,6 @@ class DashboardExportTest {
 
     assertEquals(local, runNow { eager.loadEntitiesForExport("coffee_parcels") })
     assertNotNull(runNow { eager.exportGeoJsonAsync("coffee_parcels") })
-    assertEquals(local.size, recorded().single().featureCount)
     assertTrue(table.requests.isEmpty())
     assertNull(eager.tableRepository())
     assertEquals(local, runNow { viewModel.loadEntitiesForExport("coffee_parcels") })

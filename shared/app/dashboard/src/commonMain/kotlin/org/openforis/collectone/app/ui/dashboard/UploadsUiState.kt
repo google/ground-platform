@@ -50,8 +50,6 @@ data class UploadsUiState(
   val entitiesById: Map<String, GeospatialEntityItem> = emptyMap(),
   /** Active survey's map layers keyed by ID, for layer marker icons and colors on upload cards. */
   val mapLayersById: Map<String, MapLayerItem> = emptyMap(),
-  /** Activity records (e.g. PDF receipts) recorded offline and waiting to upload on sync. */
-  val pendingActivityRecordCount: Int = 0,
 ) {
   val outboxMutationCount: Int
     get() = outboxMutations.size

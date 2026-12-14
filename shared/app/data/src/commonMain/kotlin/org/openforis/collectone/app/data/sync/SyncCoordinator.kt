@@ -348,7 +348,6 @@ class SyncCoordinator(
         var drained = drainer.drain(onSend = markSending)
         // A stale base is resent after the pull below, so the save isn't over until then.
         if (!drained.needsPull) mutableActivity.update { it.copy(isSending = false) }
-        uploadImpactEvents()
         startMediaUploads(syncEpoch)
         pullRemoteChanges(drainedPending, drained)
         if (drained.needsPull) {
@@ -594,30 +593,6 @@ class SyncCoordinator(
     if (running?.isActive == true || scheduleState.value.lifecycleEpoch != syncEpoch) return
     val job = scope.launch(start = CoroutineStart.LAZY) { uploader.uploadPending() }
     if (mediaUploads.compareAndSet(running, job)) job.start() else job.cancel()
-  }
-
-  /**
-   * Sends impact events recorded on this device, then marks them uploaded. Best effort: when the
-   * upload fails, the events stay as they are and the next sync sends them again, so a failure here
-   * never keeps the sync from pulling remote changes. An outage or a sign-in problem fails the pull
-   * that follows too, which reports it and backs off as usual.
-   */
-  private suspend fun uploadImpactEvents() {
-    val pending = store.transaction { impactEvents().filter { !it.isUploaded } }
-    if (pending.isEmpty()) return
-    try {
-      syncDataSource.pushImpactEvents(pending)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-      // Best-effort telemetry upload; any KMP transport failure retries on the next sync.
-      log.w(e) { "Couldn't upload ${pending.size} impact event(s); retrying on the next sync" }
-      return
-    }
-    val ids = pending.map { it.id }.toSet()
-    store.transaction {
-      putImpactEvents(impactEvents().map { if (it.id in ids) it.copy(isUploaded = true) else it })
-    }
   }
 
   companion object {

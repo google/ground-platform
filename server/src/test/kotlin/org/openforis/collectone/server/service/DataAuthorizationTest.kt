@@ -25,11 +25,9 @@ import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -44,15 +42,14 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.ADMIN
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.COLLECTOR
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.FIELD_LEAD
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
-import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.LINK
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.caller
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.entityCreationMutation
 
 /**
- * Per-caller data, entity, submission, plot-lock, impact, and mutation-log authorization, on the
- * bundled sample seed.
+ * Per-caller data, entity, submission, plot-lock, and mutation-log authorization, on the bundled
+ * sample seed.
  */
 open class DataAuthorizationTest {
   /** A backend loaded with the bundled sample seed; overridden to test other stores. */
@@ -465,38 +462,6 @@ open class DataAuthorizationTest {
         backend.ReleasePlotLock(ReleasePlotLockRequest(survey_id = KENYA, entity_id = entityId))
       }
     assertTrue(released.released)
-  }
-
-  @Test
-  fun recordImpactEvents_requiresViewerAndOrgMembership() = runTest {
-    val eventForKenya =
-      ImpactEvent(
-        event_id = testId("impact-1"),
-        survey_id = KENYA,
-        feature_count = 10L,
-        area_ha = 5.0,
-      )
-    assertDenied(OUTSIDER) {
-      backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(eventForKenya)))
-    }
-
-    // Collector has survey access, so can record impact event for KENYA.
-    asCaller(COLLECTOR) {
-      val resp =
-        backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(eventForKenya)))
-      assertEquals(1, resp.events.size)
-    }
-
-    val eventForOrg =
-      ImpactEvent(
-        event_id = testId("impact-2"),
-        organization_id = KENYA_FOREST_SERVICE,
-        feature_count = 10L,
-        area_ha = 5.0,
-      )
-    assertDenied(OUTSIDER) {
-      backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(eventForOrg)))
-    }
   }
 
   @Test

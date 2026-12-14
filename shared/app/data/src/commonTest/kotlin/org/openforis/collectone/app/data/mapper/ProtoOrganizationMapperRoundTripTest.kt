@@ -103,7 +103,6 @@ class ProtoOrganizationMapperRoundTripTest {
           ),
         organizationType = OrganizationType.COOPERATIVE,
         countryCode = "KE",
-        excludeFromPlatformAggregates = true,
         quotaLimits = quotaLimits,
       )
 

@@ -23,7 +23,6 @@ import org.openforis.collectone.app.domain.usecase.EstimateDeviceStorageUseCase
 import org.openforis.collectone.app.domain.usecase.EstimateOfflineAreaUseCase
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
-import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.SaveOfflineAreaUseCase
@@ -36,17 +35,7 @@ import org.openforis.collectone.app.ui.datacollection.WizardAnswerDisplay
  * console use. Use cases hold no state, so each consumer gets its own instance.
  */
 val domainModule: Module = module {
-  factory {
-    RecordImpactEventUseCase(
-      impactEventRepository = get(),
-      surveyRepository = get(),
-      surveyEditorRepository = get(),
-      authRepository = get(),
-      connectivityRepository = get(),
-      clock = get(),
-    )
-  }
-  factory { ExportSurveyDataUseCase(get()) }
+  factory { ExportSurveyDataUseCase() }
   factory { ResolveFormDefForLaunchUseCase() }
   factory { LaunchFormUseCase(get()) }
   factory {
@@ -65,7 +54,6 @@ val domainModule: Module = module {
     SyncMutationsUseCase(
       mutationRepository = get(),
       connectivityRepository = get(),
-      impactEventRepository = get(),
       outboxSyncRepository = getOrNull(),
     )
   }

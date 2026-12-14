@@ -259,7 +259,6 @@ class StateOwnershipArchitectureTest {
       "SessionCoordinator.kt: SessionCoordinator",
       "SurveyDirectorySearch.kt: SurveyDirectorySearch",
       "SurveyMapUiStateBuilder.kt: SurveyMapUiStateBuilder",
-      "SurveyOutcomeActions.kt: SurveyOutcomeCardHolder",
     )
 
   private companion object {

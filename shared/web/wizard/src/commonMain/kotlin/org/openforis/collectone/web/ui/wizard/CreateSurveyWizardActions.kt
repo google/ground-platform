@@ -108,7 +108,7 @@ interface WizardPurposeActions {
 
   fun updateOtherPurpose(text: String)
 
-  /** Selects or clears program [programId] (tracking and impact reporting only). */
+  /** Selects or clears program [programId] (tracking only). */
   fun toggleProgram(programId: String)
 
   /**

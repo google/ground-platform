@@ -19,12 +19,11 @@ import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
 
 /**
- * Changes a stored organization's own fields: its profile, whether its data counts toward
- * platform-wide numbers, and its cost and quota limits.
+ * Changes a stored organization's own fields: its profile and its cost and quota limits.
  *
- * The rules ([detailsError], [canExcludeFromPlatformAggregates]) are pure so the page can check
- * them before it starts a write; the writes go through [OrganizationRepository.updateOrganization]
- * and return the stored organization, or `null` if it doesn't exist.
+ * The rule ([detailsError]) is pure so the page can check it before it starts a write; the writes
+ * go through [OrganizationRepository.updateOrganization] and return the stored organization, or
+ * `null` if it doesn't exist.
  */
 class UpdateOrganizationUseCase(private val organizationRepository: OrganizationRepository) {
   /** Replaces the stored organization [organizationId] with [transform] of it. */
@@ -40,25 +39,6 @@ class UpdateOrganizationUseCase(private val organizationRepository: Organization
    */
   fun detailsError(countryCode: String?): CreateOrganizationUseCase.CountryCodeError? =
     CreateOrganizationUseCase.countryCodeError(countryCode)
-
-  /**
-   * Whether [email] may change if [organization]'s data counts toward platform-wide numbers: its
-   * Managers only, and never for the synthetic `"All users"` organization.
-   */
-  fun canExcludeFromPlatformAggregates(organization: Organization, email: String): Boolean =
-    !organization.isSynthetic && organization.isManager(email)
-
-  /**
-   * Keeps [organizationId]'s data out of platform-wide numbers when [exclude] is true (after
-   * [canExcludeFromPlatformAggregates]).
-   */
-  suspend fun setExcludeFromPlatformAggregates(
-    organizationId: String,
-    exclude: Boolean,
-  ): Organization? =
-    organizationRepository.updateOrganization(organizationId) {
-      it.copy(excludeFromPlatformAggregates = exclude)
-    }
 
   /** Replaces [organizationId]'s cost and quota limits with [limits]. */
   suspend fun setQuotaLimits(organizationId: String, limits: QuotaLimitsConfig): Organization? =

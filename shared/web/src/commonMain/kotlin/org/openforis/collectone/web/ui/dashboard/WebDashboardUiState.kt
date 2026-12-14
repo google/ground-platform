@@ -50,8 +50,6 @@ internal data class WebDashboardUiState(
   val timeSeries: TimeSeriesUiState,
   /** Framing and question-focus requests between the main map and the open web form panel. */
   val formMap: WebFormMapUiState = WebFormMapUiState(),
-  /** Confirmation of an impact summary download, shown in a snackbar until dismissed. */
-  val impactMessage: String? = null,
   val hasCompletedInitialSync: Boolean = true,
   /**
    * Whether the signed-in user can collect data on the active survey (controls the map `+` FAB).
@@ -76,7 +74,6 @@ internal class WebDashboardActions(
   val mapImagery: SurveyMapImageryActions,
   val timeSeries: TimeSeriesActions,
   val formMap: WebFormMapActions,
-  val dismissImpactMessage: () -> Unit,
   val requestCloseForm: () -> Unit = { dataCollection.closeActiveFormRunner() },
   val onManageForms: (() -> Unit)? = null,
 )

@@ -16,9 +16,7 @@ package org.openforis.collectone.app.ui.text
 
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImagerySourceType
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -30,7 +28,6 @@ import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.app.domain.model.library.ConceptAggregation
@@ -62,20 +59,11 @@ import org.openforis.collectone.app.resources.domain_data_type_integer
 import org.openforis.collectone.app.resources.domain_data_type_select_multiple
 import org.openforis.collectone.app.resources.domain_data_type_select_one
 import org.openforis.collectone.app.resources.domain_data_type_text
-import org.openforis.collectone.app.resources.domain_effort_comparison_less
-import org.openforis.collectone.app.resources.domain_effort_comparison_more
-import org.openforis.collectone.app.resources.domain_effort_comparison_same
 import org.openforis.collectone.app.resources.domain_geometry_line
 import org.openforis.collectone.app.resources.domain_geometry_point
 import org.openforis.collectone.app.resources.domain_geometry_polygon
 import org.openforis.collectone.app.resources.domain_imagery_source_type_earth_engine
 import org.openforis.collectone.app.resources.domain_imagery_source_type_xyz_tiles
-import org.openforis.collectone.app.resources.domain_impact_event_type_doi_minted
-import org.openforis.collectone.app.resources.domain_impact_event_type_export
-import org.openforis.collectone.app.resources.domain_impact_event_type_partner_push
-import org.openforis.collectone.app.resources.domain_impact_event_type_receipt_generated
-import org.openforis.collectone.app.resources.domain_impact_event_type_receipt_shared
-import org.openforis.collectone.app.resources.domain_impact_event_type_survey_closed
 import org.openforis.collectone.app.resources.domain_impact_pillar_adaptation
 import org.openforis.collectone.app.resources.domain_impact_pillar_mitigation
 import org.openforis.collectone.app.resources.domain_impact_pillar_protection
@@ -125,13 +113,6 @@ import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_arch
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_closed
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_draft
 import org.openforis.collectone.app.resources.domain_survey_lifecycle_state_published
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_land_titling
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_not_yet
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_protected_area_management
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_reported_ferm
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_shared_with_buyers
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_submitted_eudr_dds
-import org.openforis.collectone.app.resources.domain_survey_outcome_kind_trained_or_validated_model
 import org.openforis.collectone.app.resources.domain_sync_status_failed
 import org.openforis.collectone.app.resources.domain_sync_status_failed_description
 import org.openforis.collectone.app.resources.domain_sync_status_synced
@@ -146,18 +127,6 @@ import org.openforis.collectone.app.resources.domain_upload_status_filter_upload
 // Display labels of domain enums. The domain holds no display text: every user-visible enum label
 // is a string resource mapped here (or next to the feature that shows it).
 
-/** Display label of [ImpactEventType]; resolve with `stringResource`. */
-val ImpactEventType.labelRes: StringResource
-  get() =
-    when (this) {
-      ImpactEventType.EXPORT -> Res.string.domain_impact_event_type_export
-      ImpactEventType.PARTNER_PUSH -> Res.string.domain_impact_event_type_partner_push
-      ImpactEventType.RECEIPT_GENERATED -> Res.string.domain_impact_event_type_receipt_generated
-      ImpactEventType.RECEIPT_SHARED -> Res.string.domain_impact_event_type_receipt_shared
-      ImpactEventType.DOI_MINTED -> Res.string.domain_impact_event_type_doi_minted
-      ImpactEventType.SURVEY_CLOSED -> Res.string.domain_impact_event_type_survey_closed
-    }
-
 /** Display label of [SurveyLifecycleState]; resolve with `stringResource`. */
 val SurveyLifecycleState.labelRes: StringResource
   get() =
@@ -166,32 +135,6 @@ val SurveyLifecycleState.labelRes: StringResource
       SurveyLifecycleState.PUBLISHED -> Res.string.domain_survey_lifecycle_state_published
       SurveyLifecycleState.CLOSED -> Res.string.domain_survey_lifecycle_state_closed
       SurveyLifecycleState.ARCHIVED -> Res.string.domain_survey_lifecycle_state_archived
-    }
-
-/** Display label of [SurveyOutcomeKind]; resolve with `stringResource`. */
-val SurveyOutcomeKind.labelRes: StringResource
-  get() =
-    when (this) {
-      SurveyOutcomeKind.SUBMITTED_EUDR_DDS ->
-        Res.string.domain_survey_outcome_kind_submitted_eudr_dds
-      SurveyOutcomeKind.REPORTED_FERM -> Res.string.domain_survey_outcome_kind_reported_ferm
-      SurveyOutcomeKind.LAND_TITLING -> Res.string.domain_survey_outcome_kind_land_titling
-      SurveyOutcomeKind.SHARED_WITH_BUYERS ->
-        Res.string.domain_survey_outcome_kind_shared_with_buyers
-      SurveyOutcomeKind.TRAINED_OR_VALIDATED_MODEL ->
-        Res.string.domain_survey_outcome_kind_trained_or_validated_model
-      SurveyOutcomeKind.PROTECTED_AREA_MANAGEMENT ->
-        Res.string.domain_survey_outcome_kind_protected_area_management
-      SurveyOutcomeKind.NOT_YET -> Res.string.domain_survey_outcome_kind_not_yet
-    }
-
-/** Display label of [EffortComparison]; resolve with `stringResource`. */
-val EffortComparison.labelRes: StringResource
-  get() =
-    when (this) {
-      EffortComparison.LESS -> Res.string.domain_effort_comparison_less
-      EffortComparison.SAME -> Res.string.domain_effort_comparison_same
-      EffortComparison.MORE -> Res.string.domain_effort_comparison_more
     }
 
 /** Display label of [SyncStatus]; resolve with `stringResource`. */

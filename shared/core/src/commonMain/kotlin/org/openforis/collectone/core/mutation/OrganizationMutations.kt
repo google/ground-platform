@@ -110,9 +110,6 @@ public object OrganizationMutations {
       o = o.copy(organization_type = OrganizationType.ORGANIZATION_TYPE_UNSPECIFIED)
     }
     if (delete.country_code.isNotEmpty()) o = o.copy(country_code = "")
-    if (delete.exclude_from_platform_aggregates) {
-      o = o.copy(exclude_from_platform_aggregates = false)
-    }
     if (delete.is_deleted) o = o.copy(is_deleted = false)
     if (
       delete.organization_creation_policy !=
@@ -142,9 +139,6 @@ public object OrganizationMutations {
       o = o.copy(organization_type = upsert.organization_type)
     }
     if (upsert.country_code.isNotEmpty()) o = o.copy(country_code = upsert.country_code)
-    if (upsert.exclude_from_platform_aggregates) {
-      o = o.copy(exclude_from_platform_aggregates = true)
-    }
     if (upsert.is_deleted) o = o.copy(is_deleted = true)
     if (
       upsert.organization_creation_policy !=

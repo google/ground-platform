@@ -38,7 +38,6 @@ Forward buttons move between pages, and reloading keeps the page:
 | `/surveys/new[/<step>]`, `/organizations/<id>/surveys/new[/<step>]` | Survey Creation Wizard |
 | `/organizations` | Organizations directory |
 | `/organizations/<id>[/<tab>]` | Organization page, on a tab |
-| `/impact[/<organizationId>]` | Impact page, focused on an organization |
 | `/admin[/<tab>]` | Admin panel |
 
 Tabs, wizard steps, and editor sections are URL segments named after them
@@ -70,7 +69,7 @@ place; opening another page adds a browser history entry.
     `/#join/<surveyId>/<token>` and `/#org-join/<organizationId>/<token>`; the URL
     keeps the invitation until the user signs in and it's accepted, then the survey
     dashboard or organization page opens. Hashes of earlier console versions
-    (`/#organizations`, `/#impact/<id>`, ...) still open their pages; their survey
+    (`/#organizations`, `/#organization/<id>`, ...) still open their pages; their survey
     pages named no survey, so they open the surveys list.
 -   **Hosting**: Firebase Hosting (`webApp/firebase.json`) and the dev server serve
     `index.html` for every page path, and its `<base href="/">` resolves the
@@ -79,8 +78,7 @@ place; opening another page adds a browser history entry.
     places global navigation and tools inside its top-right **`⋮` overflow menu**
     (`WebHeaderOverflowMenu`): page-specific actions (such as **Manage survey**
     on the Web Dashboard), **Manage organizations**, **Admin panel** (platform
-    administrators only), and **About** (whose dialog links to
-    Live Metrics at `/impact`). The user avatar card holds only account info and
+    administrators only), and **About**. The user avatar card holds only account info and
     **Sign out**.
 
 ## Web Surveys Page (`/surveys`)
@@ -110,18 +108,7 @@ accepts them; the page's URL stays, so it opens once they sign in and accept.
     surveys**, and one chip per organization the user belongs to.
 -   **Closed surveys**: Closed and archived surveys carry a *Closed* /
     *Archived* label; closed surveys sort last in each section, directly before
-    the **Create survey** card. When one's outcome question is due again, people who
-    manage it (its owner and its organization's Managers) see a gentle
-    **Was this data used?** badge on its card, which opens the **What happened
-    with this data?** card as a dialog (Save or Skip). The rule is
-    `SurveyOutcomePrompt.isDue` (`domain/model/SurveyOutcomePrompt.kt`): the
-    survey is closed or archived, its outcome is missing or *Not yet*, and 90
-    days have passed since it was closed or since the last *Not yet* answer,
-    whichever is later (so answering *Not yet* again restarts the wait;
-    Skip changes nothing). Any other answer hides the badge for good. The
-    badge is driven by `SurveyOutcomePromptViewModel` (`ui/surveys/`) with an
-    injectable clock. The seeded **Household Panel Survey (Past Individuals)**
-    was closed on 2026-05-29 without an answer, so its card shows the badge.
+    the **Create survey** card.
 -   **Create survey**: Clicking any **Create survey** card (at the end of each
     member organization section and Personal surveys) or the empty-state
     **Create survey** button navigates to `CreateSurveyRoute` (`/surveys/new` or
@@ -162,11 +149,9 @@ discard it (`isPromptingUnsavedDraft`).
     layer, or probabilistic sample plot generation—including the EUDR > 4 ha
     polygon guardrail and optional plot field-validation review setup.
 5.  **Form questions** (`/form-questions`): Embedded Form editor with variant
-    compatibility checks (mobile and web) and live impact
-    & export readiness feedback.
+    compatibility checks (mobile and web).
 6.  **Sharing** (`/sharing`): General access permissions, collector consent,
-    CARE conformity analysis and automatic defaults, and live impact & export
-    readiness summary. Finishing opens either the Web Dashboard or the full
+    and CARE conformity analysis and automatic defaults. Finishing opens either the Web Dashboard or the full
     **Survey editor**.
 
 ## Organizations Pages (`/organizations`, `/organizations/<id>`)
@@ -189,8 +174,7 @@ surveys in it and find them in their list.
     **Organization details**, **Surveys** (cards like the Surveys page; surveys
     are created from the Surveys page), **Members**, **Imagery sources**,
     **Purposes**, **Templates**, **Dictionary**, and—for Managers, under
-    *Governance*—**Cost controls**. Impact numbers live on the standalone
-    `/impact` page rather than a tab here. Each pane opens with a heading that
+    *Governance*—**Cost controls**. Each pane opens with a heading that
     explains what it is for, and the header labels the page as an *Organization*.
     -   **Organization details**: Logo upload, name, description, website, type,
         country, and directory listing. **Type** is an exposed dropdown
@@ -201,14 +185,7 @@ surveys in it and find them in their list.
         and shows plain text like *Kenya (KE)*. Managers edit them in place with
         **Save** / **Discard** and can **Delete organization** (its surveys
         become personal surveys of their owners; no data is deleted); everyone
-        else sees them read-only. Two impact cards appear here:
-        `PublishedNumbersCard` explains the anonymous totals published for the
-        organization and links straight to `/impact/<id>`, and
-        `PlatformNumbersCard` has the **Keep our data out of platform totals**
-        switch (`Organization.exclude_from_platform_aggregates`, off by default):
-        Managers flip it, everyone else sees it disabled, and the organization's
-        own Impact numbers are unaffected (the sample Open Foris Community has it
-        on).
+        else sees them read-only.
     -   **Members**: Managers see *Requests to join* (**Approve** / **Decline**),
         can invite people by email as Member or Manager (each invite gets an
         invite link row via `PendingInviteLinkRow` with **Copy link** and **New
@@ -290,72 +267,6 @@ the directory, and invites are for platform administrators only).
 -   **Mobile app** (`MobileClientVersionPane.kt`): View and update the server's
     `MobileClientVersionPolicy` (`latestVersion`, `minRequiredVersion`, and
     `updateUrl`) via `ClientVersionRepository`.
-
-## Impact Views
-
-Standalone console page at **`/impact[/<organizationId>]`**
-(`ImpactDashboardPage`, in `:shared:web:impact`), open to all signed-in users
-(reached via **About** → Live Metrics in the header **`⋮`** menu, from
-`PublishedNumbersCard` on an Organization's Details tab, or directly by URL).
-Neither the Web Dashboard nor the Organization page has an inline Impact tab.
-
-What survey data adds up to is computed in the browser by the shared impact
-aggregation job (`shared/core` `org.openforis.collectone.core.impact`, see
-`docs/technical/backend/impact-aggregation.md`), so the web console and the
-backend agree. `ComputeImpactUseCase` (`domain/usecase/`) maps every survey's
-map features, editor draft (layer columns and form questions linked to
-concepts), purposes, outcome, impact events, libraries, and organizations onto
-the job's inputs, and describes the rows in plain language (`ImpactSummary`,
-`domain/model/ImpactSummaryModels.kt`). `ImpactViewModel` recomputes 300 ms
-after the data stops changing, so exporting, creating a receipt, closing a
-survey, linking a column, or opting out updates the numbers right away.
-
--   **Resizable left panel & views**:
-    -   **Overview** (`ImpactOverviewPane`): Summary across the organizations
-        the user follows.
-    -   **All of Collect One**: Platform-wide published anonymous totals for
-        every signed-in user (platform administrators see the full view).
-    -   **Organizations you follow** (plus **More organizations**, opening
-        `ChooseOrganizationsDialog` to pick which organizations appear in the
-        sidebar): Organization members see full numbers with a toggle to preview
-        the published view and a link back to the organization page; non-members
-        see published anonymous totals. Organization views support **Survey**
-        and **Country** filters and **Download PDF summary**.
--   **Cards**: Unique hectares mapped and plots (plots that share a GeoID count
-    once, with the duplicates called out), producers registered (distinct
-    producer IDs or names), then one section per goal in plain language (e.g.
-    *Deforestation-free supply chains*) with a card per linked global concept:
-    counts by code with bars (e.g. commodity), shares (e.g. 67% deforestation
-    free), sums, and averages. **Your indicators** lists the organization's own
-    concepts; the platform view shows them only under
-    **Organization-suggested indicators** (by suggested goal and organization),
-    never in the main totals, and leaves out sensitive concepts and opted-out
-    organizations.
--   **How the data was used**: Downloads, receipts created and shared (plus
-    partner pushes and DOIs when there are any), answers to *What happened with
-    this data?* ("Not yet" apart from closed surveys nobody answered), and how
-    directly the data contributed (1–5, with a one-line explanation; a
-    distribution for organizations and the platform, where only surveys with a
-    global purpose count).
--   **Platform view extras**: Countries (fewer than 10 map features shows as
-    *Fewer than 10*), how many map areas are kept private (S2 cells below 10 map
-    features from 2 organizations), and how many organizations opted out.
--   **Diagnostics and empty states**: A discreet *N linked fields couldn't be
-    counted · Why?* line explains skipped links and values that aren't numbers
-    or use an unsupported unit; empty states say how to get numbers (collect
-    data, pick a purpose, link fields to standard fields).
--   **PDF summary**: **Download PDF summary** saves the same numbers as a PDF
-    (`client/pdf/ImpactPdfReports.kt`, using the PDF writer of
-    [PDF Reports](../../../shared/app/README.md#pdf-reports)), including the organization filter.
--   **Sample data**: The Kenya coffee parcels link *Commodity*,
-    *Deforestation-free*, and the owner to global concepts and *Shade trees*
-    (suggests *Ecosystem restoration*) and *Cherry delivered (kg)* to Kenya
-    Forest Service concepts (one parcel's *Not weighed* shows a diagnostic). The
-    Mekong survey maps the same five plots, so the platform view counts them
-    once, and the Open Foris Community is opted out.
-
-The sample map shapes are illustrative, so features pass their recorded
-area and a representative point instead of their drawn outline.
 
 ## Web Dashboard Page (`/surveys/<id>/dashboard`)
 
@@ -509,10 +420,7 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     point plots over 4 ha) before **Export anyway**; an unlinked area falls
     back to each plot's mapped area. The seeded Kenya coffee survey links its
     parcels' owner to **Producer name**, so its EUDR export shows the warning
-    for **Commodity** and **Country**. Every download records an `EXPORT`
-    impact event (profile ID when used, feature count, and area, counting
-    plots that share a GeoID once; see
-    `docs/technical/model/data/04-impact-events.md`).
+    for **Commodity** and **Country**.
 
 Code lives in `ui/dashboard`: `WebDashboardPage.kt` is the entry point, `DashboardMapArea.kt` lays out
 the map and its floating cards, and the `datatable` subpackage holds the data tables panel.
@@ -530,7 +438,7 @@ with a saved working copy prompts **Continue editing** or **Discard**
 lists:
 
 -   **Survey details**: Title, description, survey ID, organization, languages,
-    survey area, read-only **Activity** list of impact events, **Delete survey**
+    survey area, **Delete survey**
     (moves the survey to Trash and emits `SurveyEditorEvent.Deleted`), and
     summary cards that link to each section.
     -   **Organization** moves the survey into one of the organizations the
@@ -640,18 +548,8 @@ surveys. Closed and archived surveys are read-only: a banner explains why with a
 stays disabled, and the dashboard's **Collect data** button and the mobile `+`
 FAB are hidden. **Delete survey** in **Survey details** moves the survey to
 Trash and emits `SurveyEditorEvent.Deleted`. Leaving the published state stamps
-the survey's closed time, records a `SURVEY_CLOSED` impact event covering its
-map features (counting plots that share a GeoID once), and then shows the inline
-**What happened with this data?** card (`ui/surveyoutcome/SurveyOutcomeCard.kt`):
-multi-select chips for the outcomes (*Not yet* can't be combined with the
-others), an optional "Compared with your previous method, this took…" choice
-(less, about the same, or more time and cost), **Save**, and **Skip**. The
-survey is closed before the card appears, so closing never waits on it. Saving
-stores a `SurveyOutcome` (answer time and the signed-in user) on the survey.
-Archiving a closed survey keeps its closed time and doesn't ask again; reopening
-clears the closed time but keeps the answer. Survey details ends with a
-read-only **Activity** list of the survey's impact events (what happened, date,
-map features, area, and export profile).
+the survey's closed time. Archiving a closed survey keeps its closed time;
+reopening clears it.
 
 The editor edits the same survey the rest of the app runs on. The Forms, Map
 layers, and map features it shows are **derived** from the survey's runtime data
@@ -886,7 +784,7 @@ opens a portable library template for an organization's **Templates** tab:
     validator's concept warnings (`ConceptLinkValidator`: type mismatch,
     unmatched choices, one concept on several questions, deprecated or
     unknown concepts) show in amber and never block publishing. Deleting a
-    linked question asks for confirmation, naming the impact reports it feeds.
+    linked question asks for confirmation.
     After **Import Form**, `collectone:concept` links to concepts in the
     dictionary stay linked (others are kept as foreign attributes and
     reported), and a "We found N fields that match standard definitions" card

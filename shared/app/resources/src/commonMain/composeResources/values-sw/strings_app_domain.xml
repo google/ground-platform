@@ -15,30 +15,11 @@
   limitations under the License.
 -->
 <resources>
-  <!-- Kind of "data was used" event, shown in impact history. -->
-  <string name="domain_impact_event_type_export">Imehamishwa</string>
-  <string name="domain_impact_event_type_partner_push">Imetumwa kwa mshirika</string>
-  <string name="domain_impact_event_type_receipt_generated">Risiti imeundwa</string>
-  <string name="domain_impact_event_type_receipt_shared">Risiti imeshirikiwa</string>
-  <string name="domain_impact_event_type_doi_minted">DOI imetolewa</string>
-  <string name="domain_impact_event_type_survey_closed">Utafiti umefungwa</string>
   <!-- Lifecycle state of a survey. -->
   <string name="domain_survey_lifecycle_state_draft">Rasimu</string>
   <string name="domain_survey_lifecycle_state_published">Umechapishwa</string>
   <string name="domain_survey_lifecycle_state_closed">Umefungwa</string>
   <string name="domain_survey_lifecycle_state_archived">Umehifadhiwa kwenye kumbukumbu</string>
-  <!-- Answer option to "What happened with this data?" for a closed survey. -->
-  <string name="domain_survey_outcome_kind_submitted_eudr_dds">Iliwasilishwa katika taarifa ya uangalifu unaostahili ya EUDR</string>
-  <string name="domain_survey_outcome_kind_reported_ferm">Iliripotiwa kwa FERM</string>
-  <string name="domain_survey_outcome_kind_land_titling">Ilitumika kwa utoaji wa hatimiliki za ardhi</string>
-  <string name="domain_survey_outcome_kind_shared_with_buyers">Ilishirikiwa na wanunuzi</string>
-  <string name="domain_survey_outcome_kind_trained_or_validated_model">Ilifunza au kukagua ramani au modeli</string>
-  <string name="domain_survey_outcome_kind_protected_area_management">Ilitumika kusimamia eneo lililohifadhiwa</string>
-  <string name="domain_survey_outcome_kind_not_yet">Bado</string>
-  <!-- Answer option: time and cost compared with the previous method. -->
-  <string name="domain_effort_comparison_less">Kidogo zaidi</string>
-  <string name="domain_effort_comparison_same">Karibu sawa</string>
-  <string name="domain_effort_comparison_more">Zaidi</string>
   <!-- Upload status of a submission. -->
   <string name="domain_sync_status_uploading">Inapakia</string>
   <string name="domain_sync_status_uploading_description">Inapakia mabadiliko ya kifaa kwenye seva</string>

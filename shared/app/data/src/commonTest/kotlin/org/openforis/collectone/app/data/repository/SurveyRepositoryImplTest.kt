@@ -27,8 +27,6 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcome
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.map.Geometry
@@ -134,14 +132,8 @@ class SurveyRepositoryImplTest {
   }
 
   @Test
-  fun setSurveyStateAndOutcome_updateTheListEntry() {
+  fun setSurveyState_updatesTheListEntry() {
     givenActiveSurvey()
-    val outcome =
-      SurveyOutcome(
-        outcomes = setOf(SurveyOutcomeKind.NOT_YET),
-        answeredAt = "2026-01-03T00:00:00Z",
-        answeredBy = "ana@example.org",
-      )
 
     runNow {
       repository.setSurveyState(
@@ -149,13 +141,11 @@ class SurveyRepositoryImplTest {
         SurveyLifecycleState.CLOSED,
         closedAt = "2026-01-02T00:00:00Z",
       )
-      repository.setSurveyOutcome("other", outcome)
     }
 
     val other = runDirect { repository.getSurveys() }.first { it.id == "other" }
     assertEquals(SurveyLifecycleState.CLOSED, other.state)
     assertEquals("2026-01-02T00:00:00Z", other.closedAt)
-    assertEquals(outcome, other.outcome)
   }
 
   @Test

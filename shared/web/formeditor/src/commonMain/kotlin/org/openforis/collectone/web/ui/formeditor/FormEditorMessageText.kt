@@ -19,9 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_delete_warning_feeds_impact_report
 import org.openforis.collectone.web.resources.formeditor_delete_warning_linked_standard_field
-import org.openforis.collectone.web.resources.formeditor_list_and
 
 /** Display text of a Form editor message. */
 @Suppress("SpreadOperator") // stringResource takes its format arguments only as varargs.
@@ -36,13 +34,6 @@ internal fun FormEditorMessage.text(): String =
 @Composable
 internal fun LinkedQuestionDeleteWarning.text(): String =
   when (this) {
-    is LinkedQuestionDeleteWarning.FeedsImpactReport -> {
-      var purposeList = purposes.first()
-      for (purpose in purposes.drop(1)) {
-        purposeList = stringResource(Res.string.formeditor_list_and, purposeList, purpose)
-      }
-      stringResource(Res.string.formeditor_delete_warning_feeds_impact_report, purposeList)
-    }
     is LinkedQuestionDeleteWarning.LinkedToStandardField ->
       stringResource(Res.string.formeditor_delete_warning_linked_standard_field, name)
   }

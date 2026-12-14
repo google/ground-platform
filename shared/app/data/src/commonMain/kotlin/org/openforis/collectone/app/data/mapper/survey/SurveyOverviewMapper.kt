@@ -84,7 +84,6 @@ object SurveyOverviewMapper {
       thumbnail_theme = surveyDef.thumbnail_theme,
       entity_count = resolvedEntityCount,
       survey_area = surveyDef.map_config?.survey_area,
-      outcome = surveyDef.outcome,
       closed_at = surveyDef.closed_at,
       commit_timestamp = latestOf(surveyDef.commit_timestamp, acl?.commit_timestamp),
       record_version = maxOf(surveyDef.record_version, acl?.record_version ?: 0L),
@@ -265,7 +264,6 @@ object SurveyOverviewMapper {
       organizationId = overview.organization_id.takeIf { it.isNotBlank() },
       state = SurveyLifecycleMapper.surveyStateFromProto(overview.state),
       closedAt = overview.closed_at?.let { isoUtc(it.toKotlinInstant()) },
-      outcome = overview.outcome?.let(SurveyLifecycleMapper::surveyOutcomeFromProto),
       sharingPolicy = SurveyAclMapper.sharingPolicyFromProto(overview.sharing_policy),
       peerDataVisibility =
         SurveyAclMapper.peerDataVisibilityFromProto(overview.peer_data_visibility),

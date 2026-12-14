@@ -59,10 +59,9 @@ object BackendStaticSurveyEditorData {
 
   /**
    * Coffee parcels' columns linked to standard fields, so the EUDR GeoJSON export finds them (the
-   * country isn't collected, which the export warns about) and the Impact views add them up: the
-   * owner (global producer name), commodity and deforestation-free status (global EUDR concepts),
-   * and shade trees and cherry delivered (Kenya Forest Service concepts; shade trees suggests the
-   * ecosystem restoration goal).
+   * country isn't collected, which the export warns about): the owner (global producer name),
+   * commodity and deforestation-free status (global EUDR concepts), and shade trees and cherry
+   * delivered (Kenya Forest Service concepts; shade trees suggests the ecosystem restoration goal).
    */
   private fun withKenyaConceptLinks(dataset: EntityDataset): EntityDataset =
     if (dataset.id != "coffee_parcels") {

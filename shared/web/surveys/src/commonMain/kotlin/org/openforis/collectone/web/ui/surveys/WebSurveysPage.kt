@@ -72,7 +72,6 @@ import org.openforis.collectone.web.resources.web_search_surveys
 import org.openforis.collectone.web.resources.web_search_surveys_placeholder
 import org.openforis.collectone.web.ui.common.WizardOverviewHeroGraphic
 import org.openforis.collectone.web.ui.common.people.OrganizationAvatar
-import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeDialog
 
 private const val SURVEY_CARDS_PER_ROW = 3
 
@@ -96,9 +95,6 @@ private val PageContentWidth =
  * (or personal) in the wizard; when no survey is listed, a "Create survey" button sits under the
  * empty-list message.
  *
- * Closed surveys whose outcome question is due again ([SurveyOutcomePromptUiState.dueSurveyIds])
- * show a "Was this data used?" badge that opens the "What happened with this data?" card.
- *
  * @param header the page header.
  */
 @Composable
@@ -108,8 +104,6 @@ fun WebSurveysPage(
   onCreateSurvey: (CreateSurveyRequest) -> Unit,
   header: @Composable () -> Unit,
   onOpenCreateSurveyWizard: ((organizationId: String?, personal: Boolean) -> Unit)? = null,
-  outcomePrompt: SurveyOutcomePromptUiState = SurveyOutcomePromptUiState(),
-  outcomeActions: SurveyOutcomePromptActions? = null,
   isLoading: Boolean = false,
 ) {
   var filter by remember { mutableStateOf<SurveyListFilter>(SurveyListFilter.All) }
@@ -165,8 +159,6 @@ fun WebSurveysPage(
             hasQuery = query.isNotBlank(),
             uiState = uiState,
             onOpenSurvey = onOpenSurvey,
-            outcomePrompt = outcomePrompt,
-            outcomeActions = outcomeActions,
             onCreateSurvey = openCreateSurvey,
           )
         }
@@ -190,9 +182,6 @@ fun WebSurveysPage(
       organization = creatingOrganization,
     )
   }
-
-  val card = outcomePrompt.card
-  if (card != null && outcomeActions != null) SurveyOutcomeDialog(card, outcomeActions)
 }
 
 @Composable
@@ -203,8 +192,6 @@ private fun SurveysSectionsContent(
   hasQuery: Boolean,
   uiState: DashboardSurveysUiState,
   onOpenSurvey: (surveyId: String) -> Unit,
-  outcomePrompt: SurveyOutcomePromptUiState,
-  outcomeActions: SurveyOutcomePromptActions?,
   onCreateSurvey: (organization: Organization?, personal: Boolean) -> Unit,
 ) {
   if (sections.isEmpty()) {
@@ -234,9 +221,6 @@ private fun SurveysSectionsContent(
       organizations = uiState.organizations,
       activeSurveyId = uiState.activeSurveyId,
       onOpenSurvey = onOpenSurvey,
-      outcomePromptSurveyIds =
-        if (outcomeActions != null) outcomePrompt.dueSurveyIds else emptySet(),
-      onOutcomePromptClick = { surveyId -> outcomeActions?.openOutcomeCard(surveyId) },
       traversalIndex = (index + 1).toFloat(),
       onCreateSurvey =
         if (canCreateInSection) {

@@ -21,7 +21,7 @@ import org.openforis.collectone.proto.survey.SurveyDef
 
 /**
  * Computes the lightweight entity sync field mask for [surveyDef]: metadata, geometry, core
- * workflow/sample-plot keys, plus key/label and concept-linked properties needed by Impact.
+ * workflow/sample-plot keys, plus key/label and concept-linked properties.
  */
 internal fun GrpcSyncDataSource.entityFieldMaskFor(surveyDef: SurveyDef): List<String> {
   val extras = buildList {

@@ -218,26 +218,14 @@ data class FormEditorUiState(
     library.concept(question.conceptLink?.conceptId)
 
   /**
-   * Why deleting linked [question] matters, for the soft confirmation (e.g. "This field feeds your
-   * impact report for EUDR due diligence."), or `null` when it isn't linked.
+   * Why deleting linked [question] matters, for the soft confirmation, or `null` when it isn't
+   * linked.
    */
   fun deleteWarningFor(question: EditorQuestion): LinkedQuestionDeleteWarning? {
     val link = question.conceptLink ?: return null
     val concept = library.concept(link.conceptId)
-    val purposes =
-      library.library.pickablePurposePacks
-        .filter { pack ->
-          pack.formTemplateIds.any { id ->
-            library.library.formTemplate(id)?.conceptIds?.contains(link.conceptId) == true
-          }
-        }
-        .map { it.title.get(library.language) }
     val name = concept?.label?.get(library.language) ?: link.conceptId
-    return if (purposes.isNotEmpty()) {
-      LinkedQuestionDeleteWarning.FeedsImpactReport(purposes)
-    } else {
-      LinkedQuestionDeleteWarning.LinkedToStandardField(name)
-    }
+    return LinkedQuestionDeleteWarning.LinkedToStandardField(name)
   }
 
   /** Issues that aren't about a single question or section, shown in Form properties. */
@@ -349,9 +337,6 @@ data class FormEditorUiState(
  * Why deleting a linked question matters ([FormEditorUiState.deleteWarningFor]); the UI words it.
  */
 sealed interface LinkedQuestionDeleteWarning {
-  /** The question feeds the impact report of the survey's purposes, titled [purposes]. */
-  data class FeedsImpactReport(val purposes: List<String>) : LinkedQuestionDeleteWarning
-
   /** The question is linked to the standard field named [name]. */
   data class LinkedToStandardField(val name: String) : LinkedQuestionDeleteWarning
 }

@@ -114,10 +114,10 @@ internal fun DashboardExportButton(
         val csvTable =
           if (fullEntities.isNotEmpty()) buildCsvTableFromEntities(fullEntities)
           else buildLocalCsvTable()
-        downloadCsvTable(csvTable, datasetId, actions, download)
+        downloadCsvTable(csvTable, download)
       }
     } else {
-      downloadCsvTable(buildLocalCsvTable(), datasetId, actions, download)
+      downloadCsvTable(buildLocalCsvTable(), download)
     }
   }
 
@@ -172,8 +172,6 @@ internal fun DashboardExportButton(
 
 private fun downloadCsvTable(
   csvTable: DashboardDataTable,
-  datasetId: String,
-  actions: DashboardExportActions,
   download: (ExportFile) -> Unit,
 ) {
   download(
@@ -183,7 +181,6 @@ private fun downloadCsvTable(
       content = buildDashboardTableCsv(csvTable),
     )
   )
-  actions.recordCsvExport(datasetId)
 }
 
 @Composable

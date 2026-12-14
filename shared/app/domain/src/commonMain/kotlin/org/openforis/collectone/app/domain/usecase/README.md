@@ -35,8 +35,7 @@ While ViewModels may call single repository methods directly for simple CRUD or 
   - `ComputeWayfindingNavigationUseCase`: Calculates bearing and distance from user GNSS coordinates to a map feature or submission geometry.
   - `SearchPlacesUseCase`: Normalizes and executes geocoding queries against `PlaceRepository`.
   - `SyncMutationsUseCase`: Transitions pending offline mutations through upload synchronization states.
-  - `RecordImpactEventUseCase`: Records a "data was used" event with the survey's organization, purposes, and actor; offline events upload with `SyncMutationsUseCase`.
-  - `SurveyLifecycleUseCase`: Closes, archives, and reopens surveys (recording `SURVEY_CLOSED` with GeoID-deduplicated coverage when a survey stops collecting data) and stores the "What happened with this data?" answer as its `SurveyOutcome`.
+  - `SurveyLifecycleUseCase`: Closes, archives, and reopens surveys.
   - `ExportSurveyDataUseCase`: GeoJSON and export profile (EUDR GeoJSON) exports mapped through concept links, recorded as export events.
 - **Diagnostics**:
   - `EstimateDeviceStorageUseCase`: Breaks down the measured device storage into saved map areas, field data, and other apps.

@@ -37,12 +37,11 @@ sealed interface WebLink {
  * - `/surveys/<id>/editor[/sharing | /forms/<key> | /datasets/<key>]`: [SurveyEditorRoute]
  * - `/organizations`: [OrganizationsRoute]
  * - `/organizations/<id>[/<tab>]`: [OrganizationRoute]
- * - `/impact[/<organizationId>]`: [ImpactRoute]
  * - `/admin[/<tab>]`: [AdminRoute]
  *
  * Invitation emails link to `/#join/<surveyId>/<token>` and `/#org-join/<organizationId>/<token>`.
- * The hashes of earlier versions of the console (`/#organizations`, `/#impact/<id>`, ...) still
- * open their pages; their survey pages named no survey, so they open the surveys list.
+ * The hashes of earlier versions of the console (`/#organizations`, `/#organization/<id>`, ...)
+ * still open their pages; their survey pages named no survey, so they open the surveys list.
  */
 object WebUrls {
   private const val SURVEYS = "surveys"
@@ -50,7 +49,6 @@ object WebUrls {
   private const val DASHBOARD = "dashboard"
   private const val EDITOR = "editor"
   private const val ORGANIZATIONS = "organizations"
-  private const val IMPACT = "impact"
   private const val ADMIN = "admin"
 
   /** The path of [route]'s URL, e.g. `/surveys/abc/dashboard`. */
@@ -65,7 +63,6 @@ object WebUrls {
           path(listOfNotNull(SURVEYS, NEW, route.step))
       OrganizationsRoute -> path(ORGANIZATIONS)
       is OrganizationRoute -> path(listOfNotNull(ORGANIZATIONS, route.organizationId, route.tab))
-      is ImpactRoute -> path(listOfNotNull(IMPACT, route.organizationId))
       is AdminRoute -> path(listOfNotNull(ADMIN, route.tab))
     }
 
@@ -90,7 +87,6 @@ object WebUrls {
     return when (segments.first()) {
       SURVEYS -> surveyRoute(rest)
       ORGANIZATIONS -> organizationRoute(rest)
-      IMPACT -> if (rest.size > 1) null else ImpactRoute(rest.firstOrNull())
       ADMIN -> if (rest.size > 1) null else adminRoute(rest.firstOrNull())
       else -> null
     }
@@ -159,7 +155,6 @@ object WebUrls {
           Organization.ALL_USERS_ID -> AdminRoute()
           else -> OrganizationRoute(id)
         }
-      IMPACT -> ImpactRoute(id)
       ADMIN -> AdminRoute()
       else -> null
     }

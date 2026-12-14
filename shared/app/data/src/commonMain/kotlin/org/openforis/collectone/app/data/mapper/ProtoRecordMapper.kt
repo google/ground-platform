@@ -16,8 +16,6 @@ package org.openforis.collectone.app.data.mapper
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactEvent
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationOperationKind
 import org.openforis.collectone.app.domain.model.MutationSyncState
@@ -26,12 +24,9 @@ import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionMediaEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
-import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent as ImpactEventProto
-import org.openforis.collectone.proto.data.ImpactEventType as ImpactEventTypeProto
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.SubmissionFieldEntryDef
 import org.openforis.collectone.proto.data.SubmissionGeometryPolygonDef
@@ -42,8 +37,8 @@ import org.openforis.collectone.proto.forms.TypedValue
 
 /**
  * Bidirectional mapper between Wire-generated data record Protocol Buffer messages
- * (`openforis.collectone.v1.data.*`: entities, submissions, places, mutation logs and impact
- * events) and `shared/app` domain models stored in `LocalStore`.
+ * (`openforis.collectone.v1.data.*`: entities, submissions, places and mutation logs) and
+ * `shared/app` domain models stored in `LocalStore`.
  */
 object ProtoRecordMapper {
   // ---------------------------------------------------------------------------
@@ -278,7 +273,7 @@ object ProtoRecordMapper {
   }
 
   // ---------------------------------------------------------------------------
-  // Mutation Logs & Impact Events
+  // Mutation Logs
   // ---------------------------------------------------------------------------
 
   fun mutationLogToProto(
@@ -323,60 +318,5 @@ object ProtoRecordMapper {
       startedTimestamp = proto.started_timestamp,
       completedTimestamp = proto.completed_timestamp,
       payloadSummary = proto.payload_summary,
-    )
-
-  fun impactEventToProto(
-    event: ImpactEvent,
-    commitTimestamp: Instant = ofEpochSecond(1_770_000_000L, 0L),
-  ): ImpactEventProto =
-    ImpactEventProto(
-      event_id = event.id,
-      type =
-        when (event.type) {
-          ImpactEventType.EXPORT -> ImpactEventTypeProto.EXPORT
-          ImpactEventType.PARTNER_PUSH -> ImpactEventTypeProto.PARTNER_PUSH
-          ImpactEventType.RECEIPT_GENERATED -> ImpactEventTypeProto.RECEIPT_GENERATED
-          ImpactEventType.RECEIPT_SHARED -> ImpactEventTypeProto.RECEIPT_SHARED
-          ImpactEventType.DOI_MINTED -> ImpactEventTypeProto.DOI_MINTED
-          ImpactEventType.SURVEY_CLOSED -> ImpactEventTypeProto.SURVEY_CLOSED
-        },
-      survey_id = event.surveyId,
-      organization_id = event.organizationId.orEmpty(),
-      purpose_ids = event.purposeIds,
-      export_profile_id = event.exportProfileId,
-      feature_count = event.featureCount.toLong(),
-      area_ha = event.areaHa,
-      occurred_at = parseIsoToInstant(event.occurredAt),
-      actor_user_id = event.actorUserId,
-      commit_timestamp = commitTimestamp,
-    )
-
-  /**
-   * Maps an event read from the user data service. `ImpactEvent` has no upload flag because
-   * [ImpactEvent.isUploaded] is client-only bookkeeping: an event the service returns has been
-   * uploaded by definition, while events waiting to upload live only in the local store and never
-   * go through this mapper.
-   */
-  fun impactEventFromProto(proto: ImpactEventProto): ImpactEvent =
-    ImpactEvent(
-      id = proto.event_id,
-      type =
-        when (proto.type) {
-          ImpactEventTypeProto.PARTNER_PUSH -> ImpactEventType.PARTNER_PUSH
-          ImpactEventTypeProto.RECEIPT_GENERATED -> ImpactEventType.RECEIPT_GENERATED
-          ImpactEventTypeProto.RECEIPT_SHARED -> ImpactEventType.RECEIPT_SHARED
-          ImpactEventTypeProto.DOI_MINTED -> ImpactEventType.DOI_MINTED
-          ImpactEventTypeProto.SURVEY_CLOSED -> ImpactEventType.SURVEY_CLOSED
-          else -> ImpactEventType.EXPORT
-        },
-      surveyId = proto.survey_id,
-      organizationId = proto.organization_id.takeIf { it.isNotBlank() },
-      purposeIds = proto.purpose_ids,
-      exportProfileId = proto.export_profile_id,
-      featureCount = proto.feature_count.toInt(),
-      areaHa = proto.area_ha,
-      occurredAt = proto.occurred_at?.let { isoUtc(it.toKotlinInstant()) }.orEmpty(),
-      actorUserId = proto.actor_user_id,
-      isUploaded = true,
     )
 }

@@ -37,8 +37,6 @@ import org.openforis.collectone.app.domain.exporter.RecordReport
 import org.openforis.collectone.app.domain.exporter.RecordReportExporter
 import org.openforis.collectone.app.domain.exporter.ReportShareOutcome
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.ImpactCoverage
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.updatedAtLabel
 import org.openforis.collectone.app.domain.repository.AuthRepository
@@ -46,7 +44,6 @@ import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.GenerateRecordReportUseCase
-import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_participant_identity_hidden
 import org.openforis.collectone.app.resources.app_pdf_saved
@@ -67,8 +64,7 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
  *
  * It observes what reports are built from: the surveys, the active survey's records, the
  * measurement units, and the signed-in collector. Reports are generated one at a time, in the order
- * they were asked for, from the snapshot of the moment each one starts. Every generated report is
- * recorded as a receipt through [recordImpactEvent], and again when it is shared or saved.
+ * they were asked for, from the snapshot of the moment each one starts.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordSharingViewModel(
@@ -79,8 +75,6 @@ class RecordSharingViewModel(
   pdfExportClient: PdfExportClient = PlatformPdfExportClient(),
   clock: Clock = Clock.System,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  /** Records receipt activity (PDF reports generated and shared); `null` records nothing. */
-  private val recordImpactEvent: RecordImpactEventUseCase? = null,
 ) : ViewModel(viewModelScopeOn(dispatcher)), RecordShareActions {
   /** Builds and delivers the reports of records. */
   private val exporter: RecordReportExporter = RecordPdfReportExporter(pdfExportClient, clock)
@@ -191,10 +185,8 @@ class RecordSharingViewModel(
     val entity = entities.firstOrNull { it.id == entityId } ?: return
     exportPdf {
       val pdf = generateEntityPdf(entityId, ignoreOffline = false) ?: return@exportPdf
-      val receipt = recordReceiptGenerated(entity)
       openPdfSheet(
         pdf,
-        receipt,
         SharedPdfSheetState(
           targetId = entity.id,
           shareTitle =
@@ -215,10 +207,8 @@ class RecordSharingViewModel(
     val sub = submissions.firstOrNull { it.id == submissionId } ?: return
     exportPdf {
       val pdf = generateSubmissionPdf(submissionId) ?: return@exportPdf
-      val receipt = recordReceiptGenerated(entities.firstOrNull { it.id == sub.entityId })
       openPdfSheet(
         pdf,
-        receipt,
         SharedPdfSheetState(
           targetId = sub.id,
           shareTitle =
@@ -240,19 +230,17 @@ class RecordSharingViewModel(
     submission.collectorName.ifBlank { getString(Res.string.app_participant_identity_hidden) }
 
   override fun viewEntityPdf(entityId: String) {
-    val entity = entities.firstOrNull { it.id == entityId } ?: return
+    if (entities.none { it.id == entityId }) return
     exportPdf {
       val pdf = generateEntityPdf(entityId, ignoreOffline = false) ?: return@exportPdf
-      recordReceiptGenerated(entity)
       viewPdf(pdf)
     }
   }
 
   override fun viewSubmissionPdf(submissionId: String) {
-    val sub = submissions.firstOrNull { it.id == submissionId } ?: return
+    if (submissions.none { it.id == submissionId }) return
     exportPdf {
       val pdf = generateSubmissionPdf(submissionId) ?: return@exportPdf
-      recordReceiptGenerated(entities.firstOrNull { it.id == sub.entityId })
       viewPdf(pdf)
     }
   }
@@ -273,60 +261,37 @@ class RecordSharingViewModel(
 
   /**
    * Like [downloadEntityPdf], but with [ignoreOffline] (the web console) the report lists every
-   * submission and the receipt is recorded as if online.
+   * submission.
    */
   fun downloadEntityPdf(entityId: String, ignoreOffline: Boolean) {
     if (entities.none { it.id == entityId }) return
     exportPdf {
       val pdf = generateEntityPdf(entityId, ignoreOffline = ignoreOffline) ?: return@exportPdf
-      savePdf(
-        pdf = pdf,
-        receipt =
-          recordReceiptGenerated(
-            entity = entities.firstOrNull { it.id == entityId },
-            ignoreOffline = ignoreOffline,
-          ),
-        ignoreOffline = ignoreOffline,
-      )
+      savePdf(pdf)
     }
   }
 
-  override fun downloadSubmissionPdf(submissionId: String) =
-    downloadSubmissionPdf(submissionId, ignoreOffline = false)
-
-  /** Like [downloadSubmissionPdf], recording the receipt as if online with [ignoreOffline]. */
-  fun downloadSubmissionPdf(submissionId: String, ignoreOffline: Boolean) {
-    val entityId = (submissions.firstOrNull { it.id == submissionId } ?: return).entityId
+  override fun downloadSubmissionPdf(submissionId: String) {
+    if (submissions.none { it.id == submissionId }) return
     exportPdf {
       val pdf = generateSubmissionPdf(submissionId) ?: return@exportPdf
-      savePdf(
-        pdf = pdf,
-        receipt =
-          recordReceiptGenerated(
-            entity = entities.firstOrNull { it.id == entityId },
-            ignoreOffline = ignoreOffline,
-          ),
-        ignoreOffline = ignoreOffline,
-      )
+      savePdf(pdf)
     }
   }
 
   /**
    * Shares the PDF in the Share PDF sheet. Platforms without a share target may save the file
-   * instead ([ReportShareOutcome.SAVED]); both count as the receipt being shared and close the
-   * sheet. A cancelled share keeps the sheet open so the collector can pick another target.
+   * instead ([ReportShareOutcome.SAVED]); both close the sheet. A cancelled share keeps the sheet
+   * open so the collector can pick another target.
    */
   override fun shareActivePdf(title: String) {
     val pdf = session.value.activePdf ?: return
-    val receipt = session.value.activeReceipt
     exporter.share(pdf, title) { outcome ->
       when (outcome) {
         ReportShareOutcome.SHARED -> {
-          recordReceiptShared(receipt)
           closeSharePdfSheet()
         }
         ReportShareOutcome.SAVED -> {
-          recordReceiptShared(receipt)
           closeSharePdfSheet()
           session.update {
             it.copy(
@@ -348,7 +313,7 @@ class RecordSharingViewModel(
 
   override fun saveActivePdf() {
     val pdf = session.value.activePdf ?: return
-    savePdf(pdf, session.value.activeReceipt)
+    savePdf(pdf)
     closeSharePdfSheet()
   }
 
@@ -358,23 +323,20 @@ class RecordSharingViewModel(
   }
 
   override fun closeSharePdfSheet() {
-    session.update { it.copy(activeSharedPdfSheet = null, activePdf = null, activeReceipt = null) }
+    session.update { it.copy(activeSharedPdfSheet = null, activePdf = null) }
   }
 
   override fun dismissPdfExportMessage() {
     session.update { it.copy(pdfExportMessage = null) }
   }
 
-  private fun openPdfSheet(pdf: RecordReport, receipt: PdfReceipt, sheet: SharedPdfSheetState) {
-    session.update {
-      it.copy(activePdf = pdf, activeReceipt = receipt, activeSharedPdfSheet = sheet)
-    }
+  private fun openPdfSheet(pdf: RecordReport, sheet: SharedPdfSheetState) {
+    session.update { it.copy(activePdf = pdf, activeSharedPdfSheet = sheet) }
   }
 
-  /** Saves [pdf] to the device, recording it as a shared [receipt]. */
-  private fun savePdf(pdf: RecordReport, receipt: PdfReceipt?, ignoreOffline: Boolean = false) {
+  /** Saves [pdf] to the device. */
+  private fun savePdf(pdf: RecordReport) {
     exporter.save(pdf)
-    recordReceiptShared(receipt, ignoreOffline = ignoreOffline)
     session.update {
       it.copy(
         pdfExportMessage =
@@ -383,43 +345,6 @@ class RecordSharingViewModel(
             listOf(pdf.fileName, pdf.summaryText),
           )
       )
-    }
-  }
-
-  // --- Receipt activity ---
-
-  /**
-   * Records that a PDF report was generated for [entity] (a map feature's report, or the feature of
-   * a submission's report; `null` for a standalone submission) in the active survey, and returns
-   * the receipt to record again when it's shared. Only counts and area are recorded, no geometry or
-   * personal details. Recorded offline, it uploads on the next sync.
-   */
-  private fun recordReceiptGenerated(
-    entity: GeospatialEntityItem?,
-    ignoreOffline: Boolean = false,
-  ): PdfReceipt {
-    val receipt = PdfReceipt(data.value.activeSurveyId, ImpactCoverage.of(listOfNotNull(entity)))
-    recordReceiptEvent(ImpactEventType.RECEIPT_GENERATED, receipt, ignoreOffline = ignoreOffline)
-    return receipt
-  }
-
-  /** Records that the PDF report [receipt] was shared or saved to the device. */
-  private fun recordReceiptShared(receipt: PdfReceipt?, ignoreOffline: Boolean = false) {
-    receipt?.let {
-      recordReceiptEvent(ImpactEventType.RECEIPT_SHARED, it, ignoreOffline = ignoreOffline)
-    }
-  }
-
-  /** Records [type] for [receipt], skipping receipts outside any survey (no active survey yet). */
-  private fun recordReceiptEvent(
-    type: ImpactEventType,
-    receipt: PdfReceipt,
-    ignoreOffline: Boolean = false,
-  ) {
-    val record = recordImpactEvent ?: return
-    if (receipt.surveyId.isBlank()) return
-    viewModelScope.launch {
-      record(type, receipt.surveyId, receipt.coverage, ignoreOffline = ignoreOffline)
     }
   }
 }

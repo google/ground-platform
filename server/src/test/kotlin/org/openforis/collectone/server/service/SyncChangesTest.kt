@@ -21,7 +21,6 @@ import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityMutation
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.library.ListLibrariesRequest
@@ -53,7 +52,6 @@ class SyncChangesTest {
               cursor(SyncScope(survey_overviews = all)),
               cursor(SyncScope(survey_entities = KENYA)),
               cursor(SyncScope(survey_submissions = KENYA)),
-              cursor(SyncScope(impact_events = all)),
             )
         )
       )
@@ -63,7 +61,6 @@ class SyncChangesTest {
     val overviews = response.scopes[2]
     val entities = response.scopes[3]
     val submissions = response.scopes[4]
-    val events = response.scopes[5]
     assertEquals(
       backend.ListOrganizations(ListOrganizationsRequest()).organizations,
       orgs.records!!.organizations,
@@ -80,10 +77,6 @@ class SyncChangesTest {
     assertEquals(
       backend.ListSubmissions(ListSubmissionsRequest(survey_id = KENYA)).submissions,
       submissions.records!!.submissions,
-    )
-    assertEquals(
-      backend.ListImpactEvents(ListImpactEventsRequest()).events,
-      events.records!!.impact_events,
     )
     response.scopes.forEach {
       assertEquals(0, it.error_code)

@@ -101,7 +101,6 @@
   <string name="web_surveys">Encuestas</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
   <string name="web_surveys_header_summary">%1$s · %2$s</string>
-  <string name="web_impact">Impacto</string>
   <string name="web_search_surveys_placeholder">Buscar encuestas por nombre, ubicación u organización</string>
   <string name="web_clear_search">Borrar búsqueda</string>
   <string name="web_search_surveys">Buscar encuestas</string>
@@ -114,8 +113,6 @@
   <string name="web_no_description_yet">Aún no hay descripción.</string>
   <string name="web_public_data">Datos públicos</string>
   <string name="web_private_submissions">Envíos privados</string>
-  <!-- Badge on closed surveys asking whether their data was used. -->
-  <string name="web_outcome_prompt_label">¿Se usaron estos datos?</string>
   <string name="web_collect_data">Recolectar datos</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
   <string name="web_new_record_at_location">Nuevo registro • %1$s</string>

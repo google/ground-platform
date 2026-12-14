@@ -15,7 +15,7 @@ package org.openforis.collectone.app.domain.model
 
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.core.access.AccessCaller
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.earthengine.Expression
 
 /**
@@ -156,13 +156,6 @@ data class Organization(
    * [Countries]), or `null` when not specified (always `null` for `"All users"`).
    */
   val countryCode: String? = null,
-  /**
-   * Whether the organization's data is kept out of platform-wide impact numbers
-   * (`Organization.exclude_from_platform_aggregates`): global, country, and grid cell totals and
-   * organization-suggested indicators. Its own dashboards are unaffected. Always false for `"All
-   * users"`.
-   */
-  val excludeFromPlatformAggregates: Boolean = false,
   /**
    * True for the synthetic `"All users"` organization, which holds the platform-wide imagery
    * sources and the global library rather than survey memberships.

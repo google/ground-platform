@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import org.openforis.collectone.app.domain.model.ImagerySource
-import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
@@ -70,7 +69,6 @@ data class SurveyDetailsUiState(
   val library: FormLibraryContext = FormLibraryContext(),
   val lifecycleState: SurveyLifecycleState = SurveyLifecycleState.PUBLISHED,
   val canManageSurvey: Boolean = false,
-  val activity: List<ImpactEvent> = emptyList(),
   val isDirty: Boolean = false,
   val hasUnpublishedChanges: Boolean = false,
   val isSaving: Boolean = false,
@@ -184,7 +182,6 @@ class SurveyDetailsViewModel(
           library = libraryContext,
           lifecycleState = lifecycleState,
           canManageSurvey = canManageSurveyFor(active, editing, draft, email, orgs),
-          activity = active.activity,
           isDirty = editing.draft != null && draft != opened,
           hasUnpublishedChanges = draft.copy(nextKeyId = 0) != opened.copy(nextKeyId = 0),
           isSaving = editing.isSaving,

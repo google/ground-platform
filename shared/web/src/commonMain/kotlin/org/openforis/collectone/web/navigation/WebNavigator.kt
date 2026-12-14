@@ -46,7 +46,7 @@ class WebNavigator(private val navController: NavHostController) : WebPageNaviga
 
   private var replacesHistoryEntry = false
 
-  // In-place updates (tabs, wizard steps, editor sections, Impact focus) keyed by back-stack entry
+  // In-place updates (tabs, wizard steps, editor sections) keyed by back-stack entry
   // ID. `launchSingleTop` replaces the NavBackStackEntry when route arguments change, which would
   // tear down the page composition and re-run its entry effects (such as `startWizard` or
   // `onEditorOpened`).
@@ -222,7 +222,6 @@ private fun WebRoute.isSamePageAs(other: WebRoute): Boolean =
         other.personal == personal
     OrganizationsRoute -> other is OrganizationsRoute
     is OrganizationRoute -> other is OrganizationRoute && other.organizationId == organizationId
-    is ImpactRoute -> other is ImpactRoute
     is AdminRoute -> other is AdminRoute
   }
 
@@ -236,7 +235,6 @@ internal fun NavBackStackEntry.toWebRoute(): WebRoute? =
       hasRoute<CreateSurveyRoute>() -> toRoute<CreateSurveyRoute>()
       hasRoute<OrganizationsRoute>() -> OrganizationsRoute
       hasRoute<OrganizationRoute>() -> toRoute<OrganizationRoute>()
-      hasRoute<ImpactRoute>() -> toRoute<ImpactRoute>()
       hasRoute<AdminRoute>() -> toRoute<AdminRoute>()
       else -> null
     }

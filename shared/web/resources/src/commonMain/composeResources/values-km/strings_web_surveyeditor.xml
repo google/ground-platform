@@ -174,14 +174,6 @@
   <string name="surveyeditor_details_map_layers">ស្រទាប់ផែនទី</string>
   <string name="surveyeditor_details_data_tables">តារាងទិន្នន័យ</string>
   <string name="surveyeditor_details_people">មនុស្ស</string>
-  <!-- Heading of the list of survey activity events (exports, receipts, closing). -->
-  <string name="surveyeditor_details_activity">សកម្មភាព</string>
-  <!-- Part of an activity event summary. %1$d is the number of map features. -->
-  <plurals name="surveyeditor_details_activity_map_features">
-    <item quantity="other">%1$d ធាតុផែនទី</item>
-  </plurals>
-  <!-- Part of an activity event summary. %1$s is the export profile ID. -->
-  <string name="surveyeditor_details_activity_profile">ប្រវត្តិរូប៖ %1$s</string>
   <string name="surveyeditor_details_survey_status">ស្ថានភាពការស្ទង់មតិ</string>
   <!-- Section title and dropdown label for the survey's organization. -->
   <string name="surveyeditor_details_organization">ស្ថាប័ន</string>

@@ -22,7 +22,7 @@ survey dashboard. It's a thin host: `Main.wasmJs.kt` mounts `WebConsoleApp()`
 from [`../shared/web/`](../shared/web/) on the browser window's URL and history
 (`WindowBrowserHistory`). Every page has its own path (`/surveys`,
 `/surveys/<id>/dashboard`, `/surveys/<id>/editor`, `/surveys/new`,
-`/organizations`, `/organizations/<id>`, `/impact`, `/admin`), so links can be
+`/organizations`, `/organizations/<id>`, `/admin`), so links can be
 shared and the browser's Back and Forward buttons and reloading work. Firebase
 Hosting (`firebase.json`) and the dev server (`webpack.config.d/devServer.js`)
 serve `index.html` for these paths, and its `<base href="/">` resolves the

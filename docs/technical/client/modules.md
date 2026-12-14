@@ -212,7 +212,6 @@ flowchart TD
   webApp --> shell[":shared:web"]
   shell --> wizard[":shared:web:wizard"]
   shell --> organization[":shared:web:organization"]
-  shell --> impact[":shared:web:impact"]
   shell --> timeseries[":shared:web:timeseries"]
   shell --> app[":shared:app"]
   wizard --> surveyeditor[":shared:web:surveyeditor"]
@@ -222,12 +221,9 @@ flowchart TD
   organization --> formeditor
   surveys --> dashboard[":shared:app:dashboard"]
   surveys --> appmap
-  impact --> datacollection[":shared:app:datacollection"]
-  impact --> appdata[":shared:app:data"]
   timeseries --> appdata
   formeditor --> webuicommon[":shared:web:ui-common"]
   surveys --> webuicommon
-  impact --> webuicommon
   timeseries --> webuicommon
   webuicommon --> webresources[":shared:web:resources"]
   webuicommon --> webdomain[":shared:web:domain"]
@@ -250,7 +246,6 @@ for the detailed per-module package and class breakdown:
 | `:shared:web:wizard` | `:shared:web:surveyeditor` |
 | `:shared:web:surveys` | `:shared:web:ui-common`, `:shared:app:dashboard`, `:shared:app:map` |
 | `:shared:web:organization` | `:shared:web:surveys`, `:shared:web:formeditor` |
-| `:shared:web:impact` | `:shared:web:ui-common`, `:shared:app:data`, `:shared:app:datacollection` |
 | `:shared:web:timeseries` | `:shared:web:ui-common`, `:shared:app:data` |
 | `:shared:web` | all of the above, `:shared:app` |
 | `:shared:web:testing` | `:shared:web:surveyeditor`, `:shared:app:testing` |

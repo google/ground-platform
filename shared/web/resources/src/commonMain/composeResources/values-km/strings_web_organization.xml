@@ -64,8 +64,6 @@
   <!-- Header summary. %1$d: organizations the user belongs to; %2$d: all organizations. -->
   <string name="org_directory_summary">%1$d របស់អ្នក · សរុប %2$d</string>
   <string name="org_admin_panel">ផ្ទាំងអ្នកគ្រប់គ្រងប្រព័ន្ធ</string>
-  <!-- Header button that opens the Impact page. -->
-  <string name="org_impact">ផលប៉ះពាល់</string>
   <string name="org_create_organization">បង្កើតស្ថាប័ន</string>
   <string name="org_search_placeholder">ស្វែងរកស្ថាប័ន</string>
   <string name="org_section_yours">ស្ថាប័នរបស់អ្នក</string>
@@ -118,7 +116,6 @@
   <string name="org_back_to_organizations">ត្រឡប់ទៅស្ថាប័ន</string>
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">ស្ថាប័ន</string>
-  <string name="org_view_impact">មើលផលប៉ះពាល់</string>
   <string name="org_admin_panel_subtitle">ការគ្រប់គ្រងប្រព័ន្ធ និងបណ្ណាល័យសកល</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -181,19 +178,6 @@
   <string name="org_invite_label">អញ្ជើញមនុស្សតាមអ៊ីមែល</string>
   <string name="org_invite">អញ្ជើញ</string>
 
-  <!-- Details section -->
-  <string name="org_published_title">លេខផលប៉ះពាល់ដែលបានបោះពុម្ពផ្សាយ</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_manager">ក្នុងនាមជាអ្នកគ្រប់គ្រង %1$s អ្នកបោះពុម្ពផ្សាយចំនួនសរុបអនាមិកពីការស្ទង់មតិរបស់វា</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_member">%1$s បោះពុម្ពផ្សាយចំនួនសរុបអនាមិកពីការស្ទង់មតិរបស់ខ្លួន</string>
-  <!-- %1$s: a sentence stating what is never published. -->
-  <string name="org_published_body">អ្នកណាដែលបានចូលគណនី Collect One អាចតាមដានលទ្ធផលសរុបនៃការស្ទង់មតិរបស់អ្នក ដូចជាចំនួនហិកតាដែលបានគូសផែនទី និងរបៀបដែលទិន្នន័យត្រូវបានប្រើ នៅលើទំព័រផលប៉ះពាល់។ %1$s</string>
-  <string name="org_published_see">មើលអ្វីដែលបានបោះពុម្ពផ្សាយ</string>
-  <string name="org_platform_numbers_title">លេខទូទាំងប្រព័ន្ធ</string>
-  <string name="org_platform_numbers_exclude">កុំបញ្ចូលទិន្នន័យរបស់យើងក្នុងចំនួនសរុបនៃប្រព័ន្ធ</string>
-  <string name="org_platform_numbers_help">ការស្ទង់មតិរបស់អ្នកនៅតែរាប់បញ្ចូលក្នុងលេខផលប៉ះពាល់ផ្ទាល់ខ្លួនរបស់អ្នក មានតែចំនួនសរុបទូទាំង Collect One ទេដែលមិនរាប់បញ្ចូលវា។</string>
-  <string name="org_ask_manager_change">សូមស្នើអ្នកគ្រប់គ្រងឱ្យផ្លាស់ប្តូរវា។</string>
   <string name="org_profile_title">ប្រវត្តិរូប</string>
   <string name="org_field_logo">និមិត្តសញ្ញាអង្គការ</string>
   <string name="org_details_logo_help">PNG, JPG, WebP ឬ SVG។ បង្ហាញនៅលើកាត និងក្បាលទំព័រអង្គការ។</string>

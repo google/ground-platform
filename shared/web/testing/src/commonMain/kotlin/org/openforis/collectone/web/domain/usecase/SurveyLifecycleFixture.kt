@@ -19,44 +19,19 @@ import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.ConnectivityRepositoryImpl
-import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
-import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.app.domain.model.ImpactEventType
-import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.testing.FakeClock
 
-/** A [SurveyLifecycleUseCase] over [store] with a settable clock, recording impact events. */
+/** A [SurveyLifecycleUseCase] over [store] with a settable clock. */
 class SurveyLifecycleFixture(val store: LocalStore = seededStore()) {
   val clock = FakeClock(Instant.parse("2026-10-07T00:00:00Z"))
   val surveyRepository = SurveyRepositoryImpl(store)
-  val impactEventRepository = ImpactEventRepositoryImpl(store)
   val authRepository = AuthRepositoryImpl()
   val lifecycle =
     SurveyLifecycleUseCase(
       surveyRepository = surveyRepository,
-      authRepository = authRepository,
-      recordImpactEvent =
-        RecordImpactEventUseCase(
-          impactEventRepository = impactEventRepository,
-          surveyRepository = surveyRepository,
-          surveyEditorRepository = SurveyEditorRepositoryImpl(store),
-          authRepository = authRepository,
-          connectivityRepository = ConnectivityRepositoryImpl(),
-          clock = clock,
-        ),
       clock = clock,
     )
 
   fun survey(id: String) = runNow { surveyRepository.getSurveys().first { it.id == id } }
-
-  /** Survey closed events recorded for survey [id] (the seed may hold other events). */
-  fun closedEvents(id: String) = runNow {
-    impactEventRepository.getEvents().filter {
-      it.surveyId == id && it.type == ImpactEventType.SURVEY_CLOSED
-    }
-  }
-
-  fun entities(id: String) = runNow { surveyRepository.observeSurveyContent(id).first().entities }
 }

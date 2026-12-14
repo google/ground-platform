@@ -28,14 +28,12 @@ import org.openforis.collectone.app.data.datasource.device.AuthDataSource
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SettingsRepositoryImpl
-import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.backend.SampleFallbackForms
 import org.openforis.collectone.app.di.dataCollectionModule
@@ -48,7 +46,6 @@ import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
-import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.app.testing.FakeClock
@@ -93,9 +90,8 @@ class RecordingPdfExportClient(override val canShareFiles: Boolean = true) : Pdf
 
 /**
  * A [DataCollectionViewModel] and a [RecordSharingViewModel] over the seeded sample data, with a
- * [RecordingPdfExportClient], a [RecordImpactEventUseCase] writing to the same store, and a fixed
- * [FakeClock]. Tests collect the events with Turbine. Build it outside `runNow`, like other
- * ViewModel fixtures.
+ * [RecordingPdfExportClient] and a fixed [FakeClock]. Tests collect the events with Turbine. Build
+ * it outside `runNow`, like other ViewModel fixtures.
  */
 class DataCollectionFixture(
   val store: InMemoryLocalStore = seededStore(),
@@ -108,18 +104,6 @@ class DataCollectionFixture(
   val locationRepository = LocationRepositoryImpl()
   val connectivity = ConnectivityRepository()
   val authRepository = AuthRepositoryImpl(AuthDataSource(client = authClient))
-  val impactEventRepository = ImpactEventRepositoryImpl(store)
-  private var nextImpactEventId = 0
-  val recordImpactEvent =
-    RecordImpactEventUseCase(
-      impactEventRepository = impactEventRepository,
-      surveyRepository = surveyRepository,
-      surveyEditorRepository = SurveyEditorRepositoryImpl(store),
-      authRepository = authRepository,
-      connectivityRepository = connectivity,
-      clock = FakeClock(Instant.parse("2026-10-01T09:00:00Z")),
-      newId = { "impact-${++nextImpactEventId}" },
-    )
   private val resolveFormDef = ResolveFormDefForLaunchUseCase(SampleFallbackForms)
 
   val selectionRepository = InMemorySelectionRepository()
@@ -138,7 +122,6 @@ class DataCollectionFixture(
         single<SelectionRepository> { selectionRepository }
         single<PdfExportClient> { pdfExportClient }
         single<Clock> { FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)) }
-        factory { recordImpactEvent }
         factory { resolveFormDef }
         factory { LaunchFormUseCase(get()) }
         factory {
@@ -161,7 +144,7 @@ class DataCollectionFixture(
   val uiState
     get() = viewModel.uiState.value
 
-  /** Record sharing over the same store, with [pdfExportClient] and [recordImpactEvent]. */
+  /** Record sharing over the same store, with [pdfExportClient]. */
   val sharing: RecordSharingViewModel = koin.get()
   val sharingUiState
     get() = sharing.uiState.value

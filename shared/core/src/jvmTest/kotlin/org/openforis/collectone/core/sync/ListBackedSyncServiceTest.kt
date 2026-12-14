@@ -24,7 +24,6 @@ import org.openforis.collectone.proto.data.DataServiceServer
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
-import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsResponse
 import org.openforis.collectone.proto.library.LibraryServiceServer
@@ -165,21 +164,6 @@ class ListBackedSyncServiceTest {
     // Cursors are answered in request order.
     assertEquals(listOf(entity), response.scopes[0].records?.entities)
     assertEquals(SyncScope(survey_submissions = "s-2"), response.scopes[1].scope)
-  }
-
-  @Test
-  fun impactEvents_areListed() = runBlocking {
-    val service =
-      service(
-        data = mapOf("ListImpactEvents" to { _ -> ListImpactEventsResponse(next_sync_token = "t") })
-      )
-
-    val response =
-      service.SyncChanges(
-        SyncChangesRequest(cursors = listOf(cursor(SyncScope(impact_events = SyncScope.All()))))
-      )
-
-    assertEquals("t", response.scopes.single().next_sync_token)
   }
 
   @Test

@@ -358,12 +358,9 @@ class OrganizationLibraryViewModelTest {
   }
 
   @Test
-  fun saveTemplate_saveTemplateForm_andExcludeFromAggregates_validateAndPersist() {
+  fun saveTemplate_andSaveTemplateForm_validateAndPersist() {
     val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-
-    f.viewModel.setExcludeFromPlatformAggregates(f.kfs.id, true)
-    assertTrue(f.kfs.excludeFromPlatformAggregates)
 
     assertNull(
       f.libraryViewModel.createTemplate(

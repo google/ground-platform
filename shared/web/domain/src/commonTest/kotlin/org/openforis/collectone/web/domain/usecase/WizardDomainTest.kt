@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -26,19 +25,16 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -65,8 +61,6 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
-import org.openforis.collectone.web.domain.model.ImpactMessage
-import org.openforis.collectone.web.domain.model.ImpactText
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardDraftEdits
@@ -612,12 +606,12 @@ class WizardDomainTest {
   }
 
   @Test
-  fun evaluateWizardImpactReadiness_summarizesPacksConceptsAndCareStatus() = runNow {
+  fun evaluateWizardCareReadiness_summarizesPacksConceptsAndCareStatus() = runNow {
     val store = seededStore()
     val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
     val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
     val kenyaOrg = OrganizationRepositoryImpl(store).getOrganizations().first { it.id == kfs }
-    val evaluate = EvaluateWizardImpactReadinessUseCase()
+    val evaluate = EvaluateWizardCareReadinessUseCase()
 
     val blank = SurveyEditorDraft.blank(surveyId = "s-eval")
     val questions =
@@ -662,64 +656,39 @@ class WizardDomainTest {
       evaluate(
         draft = draft,
         library = library,
-        selectedOrganization = kenyaOrg.copy(excludeFromPlatformAggregates = true),
-        language = "en",
+        selectedOrganization = kenyaOrg,
         isCareSovereigntyApplied = true,
         isCollectorConsentRequired = true,
       )
     assertEquals(1, readiness.linkedConceptCount)
-    assertEquals(1, readiness.totalQuestionCount)
     assertTrue(readiness.careSovereigntyApplied)
-    assertTrue(readiness.excludeFromPlatformAggregates)
-    assertContains(
-      readiness.selectedPackTitles,
-      ImpactText.of(ImpactMessage.OTHER_PURPOSE_NAMED, "Community watershed"),
-    )
-    assertTrue(readiness.readyExportProfileCount >= 0)
+    assertTrue(readiness.hasSelectedPurposes)
   }
 
   @Test
-  fun surveyLifecycleUseCase_transitionsStatesAndSavesOutcomes() = runNow {
+  fun surveyLifecycleUseCase_transitionsStates() = runNow {
     val store = seededStore()
     val surveysRepo = SurveyRepositoryImpl(store)
-    val authRepo = AuthRepositoryImpl()
     val clock = fixedClock("2026-10-05T12:00:00Z")
-    val lifecycle = SurveyLifecycleUseCase(surveysRepo, authRepo, recordImpactEvent = null, clock)
+    val lifecycle = SurveyLifecycleUseCase(surveysRepo, clock)
 
     val publishedId =
       surveysRepo.getSurveys().first { it.state == SurveyLifecycleState.PUBLISHED }.id
-    assertFalse(lifecycle.setState("missing-id", SurveyLifecycleState.CLOSED))
-    assertFalse(lifecycle.setState(publishedId, SurveyLifecycleState.PUBLISHED))
+    lifecycle.setState("missing-id", SurveyLifecycleState.CLOSED)
+    lifecycle.setState(publishedId, SurveyLifecycleState.PUBLISHED)
 
-    assertTrue(lifecycle.setState(publishedId, SurveyLifecycleState.CLOSED))
+    lifecycle.setState(publishedId, SurveyLifecycleState.CLOSED)
     val closedSurvey = surveysRepo.getSurveys().first { it.id == publishedId }
     assertEquals(SurveyLifecycleState.CLOSED, closedSurvey.state)
     assertEquals("2026-10-05T12:00:00Z", closedSurvey.closedAt)
 
-    assertFalse(lifecycle.setState(publishedId, SurveyLifecycleState.ARCHIVED))
+    lifecycle.setState(publishedId, SurveyLifecycleState.ARCHIVED)
     assertEquals(
       "2026-10-05T12:00:00Z",
       surveysRepo.getSurveys().first { it.id == publishedId }.closedAt,
     )
 
-    assertFalse(lifecycle.setState(publishedId, SurveyLifecycleState.PUBLISHED))
+    lifecycle.setState(publishedId, SurveyLifecycleState.PUBLISHED)
     assertNull(surveysRepo.getSurveys().first { it.id == publishedId }.closedAt)
-
-    val combined =
-      lifecycle.saveOutcome(
-        surveyId = publishedId,
-        outcomes = setOf(SurveyOutcomeKind.NOT_YET, SurveyOutcomeKind.SHARED_WITH_BUYERS),
-        effortComparison = EffortComparison.LESS,
-      )
-    assertEquals(setOf(SurveyOutcomeKind.SHARED_WITH_BUYERS), combined.outcomes)
-    assertEquals(EffortComparison.LESS, combined.effortComparison)
-
-    val notYetOnly =
-      lifecycle.saveOutcome(
-        surveyId = publishedId,
-        outcomes = setOf(SurveyOutcomeKind.NOT_YET),
-        effortComparison = null,
-      )
-    assertEquals(setOf(SurveyOutcomeKind.NOT_YET), notYetOnly.outcomes)
   }
 }

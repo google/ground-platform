@@ -250,8 +250,7 @@ and fail with `PERMISSION_DENIED` otherwise:
 -   **Organizations and libraries:** members see their organizations (managers
     and active members see all members); managers change them and their
     library. The global library is readable by everyone.
--   **Reports:** impact events, aggregates, and audit records are limited to
-    survey organizers and organization managers.
+-   **Reports:** audit records are limited to survey organizers.
 -   **Administrators** (active managers of the all-users organization,
     `ADMIN_EMAILS`, and every caller in `dev` mode) may do anything, so the
     development setup shows all sample data.

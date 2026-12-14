@@ -88,8 +88,7 @@ object WebRouteGuard {
         }
       SurveysRoute,
       OrganizationsRoute,
-      is CreateSurveyRoute,
-      is ImpactRoute -> RouteDecision.Show
+      is CreateSurveyRoute -> RouteDecision.Show
     }
   }
 

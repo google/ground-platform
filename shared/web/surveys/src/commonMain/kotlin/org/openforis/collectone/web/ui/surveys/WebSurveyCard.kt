@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -63,7 +62,6 @@ import org.openforis.collectone.ui.controls.Card
 import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_no_description_yet
-import org.openforis.collectone.web.resources.web_outcome_prompt_label
 import org.openforis.collectone.web.resources.web_private_submissions
 import org.openforis.collectone.web.resources.web_public_data
 import org.openforis.collectone.web.resources.web_survey_location_count
@@ -79,8 +77,7 @@ private const val CLOSED_SURVEY_THUMBNAIL_ALPHA = 0.5f
 
 /**
  * One survey on the web surveys page (and, later, on an organization's Surveys tab). Closed and
- * archived surveys are labeled; [showOutcomePrompt] adds the "Was this data used?" badge, which
- * runs [onOutcomePromptClick].
+ * archived surveys are labeled.
  */
 @Composable
 fun WebSurveyCard(
@@ -89,8 +86,6 @@ fun WebSurveyCard(
   isActive: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-  showOutcomePrompt: Boolean = false,
-  onOutcomePromptClick: () -> Unit = {},
   outlined: Boolean = false,
   traversalIndex: Float = 0f,
 ) {
@@ -112,11 +107,7 @@ fun WebSurveyCard(
       },
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-      WebSurveyCardHero(
-        survey = survey,
-        showOutcomePrompt = showOutcomePrompt,
-        onOutcomePromptClick = onOutcomePromptClick,
-      )
+      WebSurveyCardHero(survey = survey)
       HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
       WebSurveyCardBody(
         survey = survey,
@@ -128,11 +119,7 @@ fun WebSurveyCard(
 }
 
 @Composable
-private fun WebSurveyCardHero(
-  survey: SurveyPreviewItem,
-  showOutcomePrompt: Boolean,
-  onOutcomePromptClick: () -> Unit,
-) {
+private fun WebSurveyCardHero(survey: SurveyPreviewItem) {
   Box(modifier = Modifier.fillMaxWidth().height(SurveyCardHeroHeight)) {
     SurveyMapThumbnail(
       thumbnail = survey.thumbnail,
@@ -166,12 +153,6 @@ private fun WebSurveyCardHero(
           )
         }
       }
-    }
-    if (showOutcomePrompt) {
-      OutcomePromptBadge(
-        onClick = onOutcomePromptClick,
-        modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-      )
     }
   }
 }
@@ -286,40 +267,5 @@ private fun WebSurveyCardFooter(
       maxLines = 1,
       softWrap = false,
     )
-  }
-}
-
-/** Gentle tonal badge asking whether a closed survey's data was used; opens the outcome card. */
-@Composable
-private fun OutcomePromptBadge(onClick: () -> Unit, modifier: Modifier = Modifier) {
-  val outcomePromptLabel = stringResource(Res.string.web_outcome_prompt_label)
-  Surface(
-    onClick = onClick,
-    modifier =
-      modifier.semantics(mergeDescendants = true) {
-        role = Role.Button
-        contentDescription = outcomePromptLabel
-      },
-    shape = MaterialTheme.shapes.small,
-    color = MaterialTheme.colorScheme.tertiaryContainer,
-    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(
-        imageVector = Icons.Outlined.Lightbulb,
-        contentDescription = null,
-        modifier = Modifier.size(16.dp),
-      )
-      Text(
-        text = outcomePromptLabel,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Medium,
-      )
-    }
   }
 }

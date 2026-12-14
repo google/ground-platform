@@ -18,7 +18,6 @@ import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -164,8 +163,6 @@ private constructor(
 
     override fun searchConcepts(organizationIds: List<String>, query: String): List<ConceptDef> =
       p.searchConcepts(organizationIds, query)
-
-    override fun impactEvents(): List<ImpactEvent> = p.impactEvents() + o.impactEvents()
 
     override fun auditRecords(): List<AuditRecord> = p.auditRecords() + o.auditRecords()
 
@@ -342,9 +339,6 @@ private constructor(
 
     override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) =
       route(surveyId in overlaySurveyIds) { putPlotLock(surveyId, entityId, lock) }
-
-    override fun putImpactEvent(event: ImpactEvent) =
-      route(event.survey_id in overlaySurveyIds) { putImpactEvent(event) }
 
     override fun putUser(user: UserAccount) = strategy.user { putUser(user) }
 

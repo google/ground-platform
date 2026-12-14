@@ -30,7 +30,7 @@ interface WebPageNavigation {
 
   /**
    * Shows the current page with new arguments ([route] is the same page, on another tab, wizard
-   * step, editor section, or Impact focus) without adding a page to the back stack.
+   * step, or editor section) without adding a page to the back stack.
    */
   fun update(route: WebRoute)
 }

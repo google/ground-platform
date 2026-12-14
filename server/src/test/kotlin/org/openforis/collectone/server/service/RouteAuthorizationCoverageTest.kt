@@ -36,22 +36,16 @@ import org.openforis.collectone.proto.data.AcquirePlotLockRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
 import org.openforis.collectone.proto.data.GetEntityRequest
-import org.openforis.collectone.proto.data.GetImpactAggregatesRequest
-import org.openforis.collectone.proto.data.GetImpactAggregatesResponse
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetSubmissionRequest
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.ListAuditRecordsRequest
 import org.openforis.collectone.proto.data.ListAuditRecordsResponse
 import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntityClustersRequest
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
-import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.library.GetLibraryRequest
 import org.openforis.collectone.proto.library.GetResolvedLibraryRequest
@@ -598,14 +592,6 @@ private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
           )
         )
       }),
-    "openforis.collectone.v1.data.DataService/RecordImpactEvents" to
-      ScopedRpcProbe({
-        RecordImpactEventsRequest.ADAPTER.encode(
-          RecordImpactEventsRequest(
-            events = listOf(ImpactEvent(event_id = "ev-out", survey_id = KENYA))
-          )
-        )
-      }),
     "openforis.collectone.v1.data.DataService/ListMutationLogs" to
       ScopedRpcProbe({
         ListMutationLogsRequest.ADAPTER.encode(ListMutationLogsRequest(survey_id = KENYA))
@@ -742,30 +728,6 @@ private fun catalogAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcPr
 
 private fun reportingAndClientAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcProbe> =
   mapOf(
-    "openforis.collectone.v1.data.DataService/ListImpactEvents" to
-      AuthenticatedUserRpcProbe(
-        encoder = {
-          ListImpactEventsRequest.ADAPTER.encode(ListImpactEventsRequest(survey_id = KENYA))
-        },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = ListImpactEventsResponse.ADAPTER.decode(result.messages.single())
-          assertTrue(decoded.events.isEmpty(), "$method leaked impact events to outsider")
-        },
-      ),
-    "openforis.collectone.v1.data.DataService/GetImpactAggregates" to
-      AuthenticatedUserRpcProbe(
-        encoder = {
-          GetImpactAggregatesRequest.ADAPTER.encode(GetImpactAggregatesRequest(survey_id = KENYA))
-        },
-        verifyOutsiderResponse = { method, result ->
-          val decoded = GetImpactAggregatesResponse.ADAPTER.decode(result.messages.single())
-          assertEquals(
-            0L,
-            decoded.aggregates.single().feature_count,
-            "$method leaked survey feature count to outsider",
-          )
-        },
-      ),
     "openforis.collectone.v1.data.DataService/ListAuditRecords" to
       AuthenticatedUserRpcProbe(
         encoder = {

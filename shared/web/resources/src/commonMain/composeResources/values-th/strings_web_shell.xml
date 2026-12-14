@@ -101,7 +101,6 @@
   <string name="web_surveys">แบบสำรวจ</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
   <string name="web_surveys_header_summary">%1$s · %2$s</string>
-  <string name="web_impact">ผลกระทบ</string>
   <string name="web_search_surveys_placeholder">ค้นหาแบบสำรวจตามชื่อ ตำแหน่ง หรือองค์กร</string>
   <string name="web_clear_search">ล้างการค้นหา</string>
   <string name="web_search_surveys">ค้นหาแบบสำรวจ</string>
@@ -114,8 +113,6 @@
   <string name="web_no_description_yet">ยังไม่มีคำอธิบาย</string>
   <string name="web_public_data">ข้อมูลสาธารณะ</string>
   <string name="web_private_submissions">การส่งข้อมูลแบบส่วนตัว</string>
-  <!-- Badge on closed surveys asking whether their data was used. -->
-  <string name="web_outcome_prompt_label">ข้อมูลนี้ได้นำไปใช้หรือไม่</string>
   <string name="web_collect_data">เก็บข้อมูล</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
   <string name="web_new_record_at_location">ระเบียนใหม่ • %1$s</string>

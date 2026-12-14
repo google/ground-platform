@@ -30,8 +30,6 @@ import org.openforis.collectone.proto.data.GetAppliedMutationsRequest
 import org.openforis.collectone.proto.data.GetAppliedMutationsResponse
 import org.openforis.collectone.proto.data.GetEntityRequest
 import org.openforis.collectone.proto.data.GetEntityResponse
-import org.openforis.collectone.proto.data.GetImpactAggregatesRequest
-import org.openforis.collectone.proto.data.GetImpactAggregatesResponse
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlResponse
 import org.openforis.collectone.proto.data.GetSubmissionRequest
@@ -42,8 +40,6 @@ import org.openforis.collectone.proto.data.ListEntitiesRequest
 import org.openforis.collectone.proto.data.ListEntitiesResponse
 import org.openforis.collectone.proto.data.ListEntityClustersRequest
 import org.openforis.collectone.proto.data.ListEntityClustersResponse
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
-import org.openforis.collectone.proto.data.ListImpactEventsResponse
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsResponse
 import org.openforis.collectone.proto.data.ListSubmissionsRequest
@@ -53,8 +49,6 @@ import org.openforis.collectone.proto.data.MutateDataResponse
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
 import org.openforis.collectone.proto.data.PrepareMediaUploadResponse
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsResponse
 import org.openforis.collectone.proto.data.ReleasePlotLockRequest
 import org.openforis.collectone.proto.data.ReleasePlotLockResponse
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -543,31 +537,6 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   override suspend fun GetMediaDownloadUrl(
     request: GetMediaDownloadUrlRequest
   ): GetMediaDownloadUrlResponse = unsupported()
-
-  override suspend fun RecordImpactEvents(
-    request: RecordImpactEventsRequest
-  ): RecordImpactEventsResponse = unsupported()
-
-  override suspend fun ListImpactEvents(
-    request: ListImpactEventsRequest
-  ): ListImpactEventsResponse {
-    listRequests += request
-    val page =
-      list(
-        scope = "impact_events/${request.survey_id}/${request.organization_id}",
-        records = emptyList<org.openforis.collectone.proto.data.ImpactEvent>(),
-        timestamp = { it.commit_timestamp },
-        id = { it.event_id },
-        pageSize = request.page_size,
-        pageToken = request.page_token,
-        syncToken = request.sync_token,
-      )
-    return ListImpactEventsResponse(page.records, page.nextPageToken, page.nextSyncToken)
-  }
-
-  override suspend fun GetImpactAggregates(
-    request: GetImpactAggregatesRequest
-  ): GetImpactAggregatesResponse = unsupported()
 
   override suspend fun ListAuditRecords(
     request: ListAuditRecordsRequest

@@ -15,10 +15,8 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
@@ -30,7 +28,6 @@ class UpdateOrganizationUseCaseTest {
   private val repository = OrganizationRepositoryImpl(seededStore())
   private val useCase = UpdateOrganizationUseCase(repository)
   private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE
-  private val me = SampleOrganizationsData.SIGNED_IN_EMAIL
 
   private fun stored(organizationId: String) =
     assertNotNull(runNow { repository.getOrganization(organizationId) })
@@ -58,28 +55,6 @@ class UpdateOrganizationUseCaseTest {
       CreateOrganizationUseCase.CountryCodeError.INVALID,
       useCase.detailsError("XX"),
     )
-  }
-
-  @Test
-  fun canExcludeFromPlatformAggregates_isForManagers_andNeverForTheSyntheticOrganization() {
-    assertTrue(useCase.canExcludeFromPlatformAggregates(stored(kfs), me))
-    assertFalse(useCase.canExcludeFromPlatformAggregates(stored(kfs), "stranger@example.org"))
-    val mekong = stored(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
-    assertTrue(mekong.isMember(me))
-    assertFalse(useCase.canExcludeFromPlatformAggregates(mekong, me))
-    val allUsers = stored(SampleOrganizationsData.ALL_USERS)
-    assertTrue(allUsers.isManager(me))
-    assertFalse(useCase.canExcludeFromPlatformAggregates(allUsers, me))
-  }
-
-  @Test
-  fun setExcludeFromPlatformAggregates_storesTheFlag() {
-    assertFalse(stored(kfs).excludeFromPlatformAggregates)
-    assertNotNull(runNow { useCase.setExcludeFromPlatformAggregates(kfs, true) })
-    assertTrue(stored(kfs).excludeFromPlatformAggregates)
-    assertNotNull(runNow { useCase.setExcludeFromPlatformAggregates(kfs, false) })
-    assertFalse(stored(kfs).excludeFromPlatformAggregates)
-    assertNull(runNow { useCase.setExcludeFromPlatformAggregates("org-missing", true) })
   }
 
   @Test

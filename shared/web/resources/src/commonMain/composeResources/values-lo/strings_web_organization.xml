@@ -64,8 +64,6 @@
   <!-- Header summary. %1$d: organizations the user belongs to; %2$d: all organizations. -->
   <string name="org_directory_summary">ຂອງທ່ານ %1$d · ທັງໝົດ %2$d</string>
   <string name="org_admin_panel">ແຜງຜູ້ດູແລລະບົບ</string>
-  <!-- Header button that opens the Impact page. -->
-  <string name="org_impact">ຜົນກະທົບ</string>
   <string name="org_create_organization">ສ້າງອົງກອນ</string>
   <string name="org_search_placeholder">ຊອກຫາອົງກອນ</string>
   <string name="org_section_yours">ອົງກອນຂອງທ່ານ</string>
@@ -118,7 +116,6 @@
   <string name="org_back_to_organizations">ກັບໄປທີ່ອົງກອນ</string>
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">ອົງກອນ</string>
-  <string name="org_view_impact">ເບິ່ງຜົນກະທົບ</string>
   <string name="org_admin_panel_subtitle">ການບໍລິຫານແພລັດຟອມ ແລະ ຄັງສ່ວນກາງ</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -181,19 +178,6 @@
   <string name="org_invite_label">ເຊີນບຸກຄົນທາງອີເມວ</string>
   <string name="org_invite">ເຊີນ</string>
 
-  <!-- Details section -->
-  <string name="org_published_title">ຕົວເລກຜົນກະທົບທີ່ເຜີຍແຜ່</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_manager">ໃນຖານະຜູ້ຈັດການຂອງ %1$s ທ່ານເຜີຍແຜ່ຍອດລວມແບບບໍ່ລະບຸຕົວຕົນຈາກແບບສຳຫຼວດຂອງອົງກອນ</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_member">%1$s ເຜີຍແຜ່ຍອດລວມແບບບໍ່ລະບຸຕົວຕົນຈາກແບບສຳຫຼວດຂອງຕົນ</string>
-  <!-- %1$s: a sentence stating what is never published. -->
-  <string name="org_published_body">ທຸກຄົນທີ່ເຂົ້າລະບົບ Collect One ສາມາດຕິດຕາມຜົນລວມຂອງແບບສຳຫຼວດຂອງທ່ານ ເຊັ່ນ ຈຳນວນເຮັກຕາທີ່ໄດ້ທຳແຜນທີ່ ແລະ ວິທີນຳໃຊ້ຂໍ້ມູນ ໃນໜ້າຜົນກະທົບ. %1$s</string>
-  <string name="org_published_see">ເບິ່ງສິ່ງທີ່ເຜີຍແຜ່</string>
-  <string name="org_platform_numbers_title">ຕົວເລກທົ່ວແພລັດຟອມ</string>
-  <string name="org_platform_numbers_exclude">ບໍ່ລວມຂໍ້ມູນຂອງພວກເຮົາໃນຍອດລວມຂອງແພລັດຟອມ</string>
-  <string name="org_platform_numbers_help">ແບບສຳຫຼວດຂອງທ່ານຍັງຖືກນັບໃນຕົວເລກຜົນກະທົບຂອງທ່ານເອງ; ມີແຕ່ຍອດລວມທົ່ວ Collect One ເທົ່ານັ້ນທີ່ບໍ່ລວມ.</string>
-  <string name="org_ask_manager_change">ຂໍໃຫ້ຜູ້ຈັດການປ່ຽນແປງສິ່ງນີ້.</string>
   <string name="org_profile_title">ໂປຣໄຟລ໌</string>
   <string name="org_field_logo">ໂລໂກ້ອົງການ</string>
   <string name="org_details_logo_help">PNG, JPG, WebP ຫຼື SVG. ສະແດງໃນບັດ ແລະ ສ່ວນຫົວຂອງອົງການ.</string>

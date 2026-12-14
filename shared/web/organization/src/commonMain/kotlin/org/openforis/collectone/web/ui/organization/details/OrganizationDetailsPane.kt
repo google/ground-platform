@@ -73,7 +73,6 @@ internal fun DetailsPane(
   actions: OrganizationLifecycleActions,
   organization: Organization,
   isManager: Boolean,
-  onOpenImpact: (organizationId: String) -> Unit,
   imageFilePicker: ImageFilePicker = ::openPlatformImageFilePicker,
   isSaving: Boolean = uiState.isSaving,
 ) {
@@ -97,18 +96,6 @@ internal fun DetailsPane(
       }
     } else {
       ReadOnlyDetailsCard(organization)
-    }
-    if (!organization.isSynthetic) {
-      PublishedNumbersCard(
-        organization = organization,
-        isManager = isManager,
-        onOpenImpact = { onOpenImpact(organization.id) },
-      )
-      PlatformNumbersCard(
-        organization = organization,
-        isManager = isManager,
-        onExcludeChange = { actions.setExcludeFromPlatformAggregates(organization.id, it) },
-      )
     }
   }
 }

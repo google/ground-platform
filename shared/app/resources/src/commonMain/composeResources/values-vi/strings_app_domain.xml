@@ -15,30 +15,11 @@
   limitations under the License.
 -->
 <resources>
-  <!-- Kind of "data was used" event, shown in impact history. -->
-  <string name="domain_impact_event_type_export">Đã xuất</string>
-  <string name="domain_impact_event_type_partner_push">Đã gửi cho đối tác</string>
-  <string name="domain_impact_event_type_receipt_generated">Đã tạo biên nhận</string>
-  <string name="domain_impact_event_type_receipt_shared">Đã chia sẻ biên nhận</string>
-  <string name="domain_impact_event_type_doi_minted">Đã cấp DOI</string>
-  <string name="domain_impact_event_type_survey_closed">Đã đóng khảo sát</string>
   <!-- Lifecycle state of a survey. -->
   <string name="domain_survey_lifecycle_state_draft">Bản nháp</string>
   <string name="domain_survey_lifecycle_state_published">Đã xuất bản</string>
   <string name="domain_survey_lifecycle_state_closed">Đã đóng</string>
   <string name="domain_survey_lifecycle_state_archived">Đã lưu trữ</string>
-  <!-- Answer option to "What happened with this data?" for a closed survey. -->
-  <string name="domain_survey_outcome_kind_submitted_eudr_dds">Đã nộp trong một bản tuyên bố thẩm định EUDR</string>
-  <string name="domain_survey_outcome_kind_reported_ferm">Đã báo cáo cho FERM</string>
-  <string name="domain_survey_outcome_kind_land_titling">Được dùng để cấp quyền sở hữu đất</string>
-  <string name="domain_survey_outcome_kind_shared_with_buyers">Đã chia sẻ với người mua</string>
-  <string name="domain_survey_outcome_kind_trained_or_validated_model">Đã huấn luyện hoặc kiểm tra bản đồ hay mô hình</string>
-  <string name="domain_survey_outcome_kind_protected_area_management">Được dùng để quản lý khu bảo tồn</string>
-  <string name="domain_survey_outcome_kind_not_yet">Chưa</string>
-  <!-- Answer option: time and cost compared with the previous method. -->
-  <string name="domain_effort_comparison_less">Ít hơn</string>
-  <string name="domain_effort_comparison_same">Gần như nhau</string>
-  <string name="domain_effort_comparison_more">Nhiều hơn</string>
   <!-- Upload status of a submission. -->
   <string name="domain_sync_status_uploading">Đang tải lên</string>
   <string name="domain_sync_status_uploading_description">Đang tải các thay đổi cục bộ lên máy chủ</string>

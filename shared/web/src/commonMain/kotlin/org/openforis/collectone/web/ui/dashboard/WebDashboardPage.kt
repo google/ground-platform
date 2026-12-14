@@ -151,7 +151,7 @@ internal fun WebDashboardPage(
 
 /**
  * The dashboard's modal dialogs (layers, GeoID QR code, PDF sharing, collector consent) and its PDF
- * export and impact download snackbars, over the whole page.
+ * export snackbar, over the whole page.
  */
 @Composable
 private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: WebDashboardActions) {
@@ -189,11 +189,6 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
   PdfExportMessageSnackbar(
     uiState = uiState.recordSharing,
     actions = actions.recordSharing,
-    modifier = Modifier.align(Alignment.BottomCenter),
-  )
-  ImpactMessageSnackbar(
-    message = uiState.impactMessage,
-    onDismiss = actions.dismissImpactMessage,
     modifier = Modifier.align(Alignment.BottomCenter),
   )
 }

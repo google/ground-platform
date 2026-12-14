@@ -67,8 +67,6 @@
   <!-- Header summary. %1$d: organizations the user belongs to; %2$d: all organizations. -->
   <string name="org_directory_summary">%1$d yours · %2$d total</string>
   <string name="org_admin_panel">Admin panel</string>
-  <!-- Header button that opens the Impact page. -->
-  <string name="org_impact">Live metrics</string>
   <string name="org_create_organization">Create organization</string>
   <string name="org_search_placeholder">Search organizations</string>
   <string name="org_section_yours">Your organizations</string>
@@ -122,7 +120,6 @@
   <string name="org_back_to_organizations">Back to organizations</string>
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">Organization</string>
-  <string name="org_view_impact">View impact</string>
   <string name="org_admin_panel_subtitle">Platform administration and global library</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -185,19 +182,6 @@
   <string name="org_invite_label">Invite people by email</string>
   <string name="org_invite">Invite</string>
 
-  <!-- Details section -->
-  <string name="org_published_title">Published impact numbers</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_manager">As a Manager of %1$s, you publish anonymous totals from its surveys</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_member">%1$s publishes anonymous totals from its surveys</string>
-  <!-- %1$s: a sentence stating what is never published. -->
-  <string name="org_published_body">Anyone signed in to Collect One can follow what your surveys add up to, like hectares mapped and how the data was used, on the Impact page. %1$s</string>
-  <string name="org_published_see">See what's published</string>
-  <string name="org_platform_numbers_title">Platform-wide numbers</string>
-  <string name="org_platform_numbers_exclude">Keep our data out of platform totals</string>
-  <string name="org_platform_numbers_help">Your surveys still count in your own Impact numbers; only totals across all of Collect One leave them out.</string>
-  <string name="org_ask_manager_change">Ask a Manager to change this.</string>
   <string name="org_profile_title">Profile</string>
   <string name="org_field_logo">Organization logo</string>
   <string name="org_details_logo_help">PNG, JPG, WebP, or SVG. Shown on organization cards and headers.</string>

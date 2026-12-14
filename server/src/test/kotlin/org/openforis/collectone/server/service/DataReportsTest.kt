@@ -26,17 +26,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.openforis.collectone.proto.data.DataMutation
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.GetImpactAggregatesRequest
 import org.openforis.collectone.proto.data.GetMediaDownloadUrlRequest
-import org.openforis.collectone.proto.data.ImpactAggregate
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.ListEntityClustersRequest
-import org.openforis.collectone.proto.data.ListImpactEventsRequest
 import org.openforis.collectone.proto.data.ListMutationLogsRequest
 import org.openforis.collectone.proto.data.MutateDataRequest
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PrepareMediaUploadRequest
-import org.openforis.collectone.proto.data.RecordImpactEventsRequest
 import org.openforis.collectone.proto.data.SubmissionMutation
 import org.openforis.collectone.proto.data.SubmissionRecord
 import org.openforis.collectone.proto.survey.AclEntry
@@ -54,9 +49,8 @@ import org.openforis.collectone.server.web.StatusMapper
 
 /**
  * The reporting RPCs of `DataService` ([DataReports]) and the RPCs it doesn't implement yet (media
- * transfer and entity clusters): who sees impact events and mutation logs, and how impact
- * aggregates add up. Calls without a caller run as the development caller, which has administrator
- * access.
+ * transfer and entity clusters): who sees mutation logs. Calls without a caller run as the
+ * development caller, which has administrator access.
  */
 class DataReportsTest {
   private val backend = CollectOneBackend(InMemoryDataStore(seed))
@@ -79,36 +73,6 @@ class DataReportsTest {
   }
 
   @Test
-  fun impactAggregates_addUpLiveFeatures_ofActiveSurveys_inTheRequestedScope() = devTest {
-    suspend fun aggregate(request: GetImpactAggregatesRequest) =
-      backend.GetImpactAggregates(request).aggregates.single()
-
-    val global = aggregate(GetImpactAggregatesRequest())
-    val survey = aggregate(GetImpactAggregatesRequest(survey_id = SURVEY))
-    val organization = aggregate(GetImpactAggregatesRequest(organization_id = OTHER_ORGANIZATION))
-
-    // Deleted features and the features of trashed or deleted surveys don't count.
-    assertEquals(ImpactAggregate.ScopeType.GLOBAL, global.scope_type)
-    assertEquals(3L to 6.5, global.feature_count to global.area_ha)
-    assertEquals(ImpactAggregate.ScopeType.SURVEY, survey.scope_type)
-    assertEquals(SURVEY, survey.scope_id)
-    assertEquals(2L to 3.5, survey.feature_count to survey.area_ha)
-    assertEquals(ImpactAggregate.ScopeType.ORGANIZATION, organization.scope_type)
-    assertEquals(OTHER_ORGANIZATION, organization.scope_id)
-    assertEquals(1L to 3.0, organization.feature_count to organization.area_ha)
-  }
-
-  @Test
-  fun impactAggregates_onlyCountSurveysTheCallerMayReportOn() = runTest {
-    val asViewer = asCaller(VIEWER) { backend.GetImpactAggregates(GetImpactAggregatesRequest()) }
-    val asOrganizer =
-      asCaller(ORGANIZER) { backend.GetImpactAggregates(GetImpactAggregatesRequest()) }
-
-    assertEquals(0L, asViewer.aggregates.single().feature_count)
-    assertEquals(2L, asOrganizer.aggregates.single().feature_count)
-  }
-
-  @Test
   fun mutationLogs_listOnlyTheSurveysTheCallerCanView() = devTest {
     suspend fun logIds(request: ListMutationLogsRequest = ListMutationLogsRequest()) =
       backend.ListMutationLogs(request).mutation_logs.map { it.id }
@@ -120,44 +84,6 @@ class DataReportsTest {
       asCaller(VIEWER) { logIds(ListMutationLogsRequest(survey_id = SURVEY)) },
     )
     assertDenied { asCaller(VIEWER) { logIds(ListMutationLogsRequest(survey_id = OTHER_SURVEY)) } }
-  }
-
-  @Test
-  fun impactEvents_needAScopeTheCallerCanSee_unlessTheCallerIsAnAdministrator() = devTest {
-    val scoped = ImpactEvent(event_id = testId("event-scoped"), survey_id = SURVEY)
-    val unscoped = ImpactEvent(event_id = testId("event-unscoped"))
-
-    assertDenied {
-      asCaller(VIEWER) {
-        backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(unscoped)))
-      }
-    }
-    assertDenied {
-      asCaller(VIEWER) {
-        backend.RecordImpactEvents(
-          RecordImpactEventsRequest(events = listOf(scoped.copy(survey_id = OTHER_SURVEY)))
-        )
-      }
-    }
-    asCaller(VIEWER) {
-      backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(scoped)))
-    }
-    backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(unscoped)))
-
-    // Viewers record events but don't see reports; organizers see their survey's.
-    suspend fun eventIds() =
-      backend.ListImpactEvents(ListImpactEventsRequest()).events.map { it.event_id }
-    assertEquals(emptyList(), asCaller(VIEWER) { eventIds() })
-    assertEquals(listOf(scoped.event_id), asCaller(ORGANIZER) { eventIds() })
-    assertEquals(listOf(scoped.event_id, unscoped.event_id), eventIds())
-  }
-
-  @Test
-  fun recordingNoImpactEvents_writesNothing() = devTest {
-    val response = backend.RecordImpactEvents(RecordImpactEventsRequest())
-
-    assertEquals(emptyList(), response.events)
-    assertEquals(emptyList(), backend.ListImpactEvents(ListImpactEventsRequest()).events)
   }
 
   @Test

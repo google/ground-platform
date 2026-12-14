@@ -15,30 +15,11 @@
   limitations under the License.
 -->
 <resources>
-  <!-- Kind of "data was used" event, shown in impact history. -->
-  <string name="domain_impact_event_type_export">Export</string>
-  <string name="domain_impact_event_type_partner_push">Envoi à un partenaire</string>
-  <string name="domain_impact_event_type_receipt_generated">Reçu créé</string>
-  <string name="domain_impact_event_type_receipt_shared">Reçu partagé</string>
-  <string name="domain_impact_event_type_doi_minted">DOI attribué</string>
-  <string name="domain_impact_event_type_survey_closed">Enquête clôturée</string>
   <!-- Lifecycle state of a survey. -->
   <string name="domain_survey_lifecycle_state_draft">Brouillon</string>
   <string name="domain_survey_lifecycle_state_published">Publiée</string>
   <string name="domain_survey_lifecycle_state_closed">Clôturée</string>
   <string name="domain_survey_lifecycle_state_archived">Archivée</string>
-  <!-- Answer option to "What happened with this data?" for a closed survey. -->
-  <string name="domain_survey_outcome_kind_submitted_eudr_dds">Soumises dans une déclaration de diligence raisonnée RDUE</string>
-  <string name="domain_survey_outcome_kind_reported_ferm">Déclarées au FERM</string>
-  <string name="domain_survey_outcome_kind_land_titling">Utilisées pour l’attribution de titres fonciers</string>
-  <string name="domain_survey_outcome_kind_shared_with_buyers">Partagées avec des acheteurs</string>
-  <string name="domain_survey_outcome_kind_trained_or_validated_model">Ont servi à entraîner ou vérifier une carte ou un modèle</string>
-  <string name="domain_survey_outcome_kind_protected_area_management">Utilisées pour gérer une aire protégée</string>
-  <string name="domain_survey_outcome_kind_not_yet">Pas encore</string>
-  <!-- Answer option: time and cost compared with the previous method. -->
-  <string name="domain_effort_comparison_less">Moins</string>
-  <string name="domain_effort_comparison_same">À peu près pareil</string>
-  <string name="domain_effort_comparison_more">Plus</string>
   <!-- Upload status of a submission. -->
   <string name="domain_sync_status_uploading">Téléversement</string>
   <string name="domain_sync_status_uploading_description">Téléversement des modifications locales vers le serveur</string>

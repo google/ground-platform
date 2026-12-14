@@ -15,8 +15,8 @@ package org.openforis.collectone.server.service
 
 import org.openforis.collectone.core.access.AccessCaller
 import org.openforis.collectone.core.access.AccessControl
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.access.SurveyRole
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.survey.AclEntry
 import org.openforis.collectone.proto.survey.CachedProfile
 import org.openforis.collectone.proto.survey.MembershipStatus

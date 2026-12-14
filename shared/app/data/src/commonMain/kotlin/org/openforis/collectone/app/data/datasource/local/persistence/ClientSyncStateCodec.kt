@@ -115,7 +115,6 @@ object ClientSyncStateCodec {
       surveys = tokens.surveys,
       entities_by_survey = tokens.entitiesBySurvey,
       submissions_by_survey = tokens.submissionsBySurvey,
-      impact_events = tokens.impactEvents,
     )
 
   /**
@@ -128,7 +127,6 @@ object ClientSyncStateCodec {
       surveys = t?.surveys.orEmpty(),
       entitiesBySurvey = t?.entities_by_survey.orEmpty(),
       submissionsBySurvey = t?.submissions_by_survey.orEmpty(),
-      impactEvents = t?.impact_events.orEmpty(),
     )
 
   internal fun toRecord(surveyId: String, base: SurveyBase): SurveyBaseRecord =

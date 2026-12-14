@@ -15,30 +15,11 @@
   limitations under the License.
 -->
 <resources>
-  <!-- Kind of "data was used" event, shown in impact history. -->
-  <string name="domain_impact_event_type_export">Exportado</string>
-  <string name="domain_impact_event_type_partner_push">Enviado a um parceiro</string>
-  <string name="domain_impact_event_type_receipt_generated">Comprovante criado</string>
-  <string name="domain_impact_event_type_receipt_shared">Comprovante compartilhado</string>
-  <string name="domain_impact_event_type_doi_minted">DOI registrado</string>
-  <string name="domain_impact_event_type_survey_closed">Pesquisa encerrada</string>
   <!-- Lifecycle state of a survey. -->
   <string name="domain_survey_lifecycle_state_draft">Rascunho</string>
   <string name="domain_survey_lifecycle_state_published">Publicada</string>
   <string name="domain_survey_lifecycle_state_closed">Encerrada</string>
   <string name="domain_survey_lifecycle_state_archived">Arquivada</string>
-  <!-- Answer option to "What happened with this data?" for a closed survey. -->
-  <string name="domain_survey_outcome_kind_submitted_eudr_dds">Enviados em uma declaração de diligência devida do EUDR</string>
-  <string name="domain_survey_outcome_kind_reported_ferm">Informados ao FERM</string>
-  <string name="domain_survey_outcome_kind_land_titling">Usados para regularização fundiária</string>
-  <string name="domain_survey_outcome_kind_shared_with_buyers">Compartilhados com compradores</string>
-  <string name="domain_survey_outcome_kind_trained_or_validated_model">Usados para treinar ou validar um mapa ou modelo</string>
-  <string name="domain_survey_outcome_kind_protected_area_management">Usados para gerenciar uma área protegida</string>
-  <string name="domain_survey_outcome_kind_not_yet">Ainda não</string>
-  <!-- Answer option: time and cost compared with the previous method. -->
-  <string name="domain_effort_comparison_less">Menos</string>
-  <string name="domain_effort_comparison_same">Mais ou menos o mesmo</string>
-  <string name="domain_effort_comparison_more">Mais</string>
   <!-- Upload status of a submission. -->
   <string name="domain_sync_status_uploading">Enviando</string>
   <string name="domain_sync_status_uploading_description">Enviando alterações locais para o servidor</string>

@@ -102,14 +102,6 @@ class ModuleGraphTest {
     val expected =
       mapOf(
         "timeseries" to setOf("shared.web.uiCommon", "shared.app.data", "shared.app.testing"),
-        "impact" to
-          setOf(
-            "shared.web.uiCommon",
-            "shared.app.data",
-            "shared.app.datacollection",
-            "shared.app.testing",
-            "shared.app.uiTesting",
-          ),
         "surveys" to
           setOf(
             "shared.web.uiCommon",
@@ -146,7 +138,6 @@ class ModuleGraphTest {
         "resources",
         "ui-common",
         "timeseries",
-        "impact",
         "surveys",
         "organization",
         "formeditor",
@@ -169,7 +160,6 @@ class ModuleGraphTest {
         "resources",
         "ui-common",
         "timeseries",
-        "impact",
         "surveys",
         "organization",
         "formeditor",

@@ -19,7 +19,6 @@ import org.koin.dsl.module
 import org.openforis.collectone.app.di.AppConfig
 import org.openforis.collectone.app.di.appModules
 import org.openforis.collectone.app.di.platformModule
-import org.openforis.collectone.web.domain.usecase.ComputeImpactUseCase
 import org.openforis.collectone.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
@@ -34,8 +33,8 @@ import org.openforis.collectone.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
- * Domain Use Cases only the web console uses (organizations, library, sampling, survey lifecycle,
- * and impact). The use cases both clients use are in the shared `domainModule`.
+ * Domain Use Cases only the web console uses (organizations, library, sampling, and survey
+ * lifecycle). The use cases both clients use are in the shared `domainModule`.
  */
 val webDomainModule: Module = module {
   factory { CreateOrganizationUseCase(get()) }
@@ -44,7 +43,6 @@ val webDomainModule: Module = module {
   factory { InviteOrganizationMemberUseCase(get()) }
   factory { ManageImagerySourcesUseCase(get()) }
   factory { ManageLibraryUseCase(get()) }
-  factory { ComputeImpactUseCase(resolveLibrary = get()) }
   factory { SearchConceptsUseCase() }
   factory {
     ListOrganizationLibraryUseCase(resolveLibraryUseCase = get(), searchConceptsUseCase = get())
@@ -54,8 +52,6 @@ val webDomainModule: Module = module {
   factory {
     SurveyLifecycleUseCase(
       surveyRepository = get(),
-      authRepository = get(),
-      recordImpactEvent = get(),
       clock = get(),
     )
   }
@@ -75,8 +71,6 @@ val webViewModelModule: Module
       organizationModule,
       surveyEditorModule,
       wizardModule,
-      surveysModule,
-      impactModule,
       timeSeriesModule,
     )
   }

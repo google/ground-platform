@@ -34,7 +34,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -62,9 +61,9 @@ class WebSurveyCardLayoutTest {
   fun webSurveyCard_alignsHeightsWithinEachGridRowAndShrinksCompactRows() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val minimalCard = surveyFixture("card-minimal", "Testing", "Arusha, Tanzania", "")
-      val closedOutcomeCard =
+      val closedCard =
         surveyFixture(
-          id = "card-closed-outcome",
+          id = "card-closed",
           title =
             "Multi-line regional agroforestry shade canopy and watershed restoration baseline 2026",
           location = "Kakamega, Western Province",
@@ -87,16 +86,10 @@ class WebSurveyCardLayoutTest {
         surveyFixture("card-a", "Mangrove Plot Check", "Mekong Delta", "Quick sapling check.")
       val compactCardB = surveyFixture("card-b", "Canopy Spot Check", "Pará, Brazil", "")
 
-      var outcomePromptClicked = false
       setContent {
         SurveyCardTestGrid {
           GridCard(minimalCard, SurveyAccessLabel.OWNER, isActive = true)
-          GridCard(
-            closedOutcomeCard,
-            SurveyAccessLabel.ORGANIZATION_MANAGER,
-            showOutcomePrompt = true,
-            onOutcomePromptClick = { outcomePromptClicked = true },
-          )
+          GridCard(closedCard, SurveyAccessLabel.ORGANIZATION_MANAGER)
           GridCard(draftPrivateCard, SurveyAccessLabel.ORGANIZATION_MEMBER)
           GridCard(compactCardA, SurveyAccessLabel.OWNER)
           GridCard(compactCardB, SurveyAccessLabel.SHARED)
@@ -104,9 +97,9 @@ class WebSurveyCardLayoutTest {
       }
       waitForIdle()
 
-      val row1Height = cardHeight(closedOutcomeCard)
+      val row1Height = cardHeight(closedCard)
       assertTrue(row1Height < 308.dp, "Expected tallest row ($row1Height) < legacy 308.dp")
-      for (card in listOf(minimalCard, closedOutcomeCard, draftPrivateCard)) {
+      for (card in listOf(minimalCard, closedCard, draftPrivateCard)) {
         assertCardDimensions(card, expectedHeight = row1Height, expectedTop = 0.dp)
       }
 
@@ -115,10 +108,6 @@ class WebSurveyCardLayoutTest {
         assertCardDimensions(card, expectedHeight = row2Height)
       }
       assertTrue(row2Height < row1Height, "Expected compact row ($row2Height) < ($row1Height)")
-
-      onNodeWithContentDescription("Was this data used?").performClick()
-      waitForIdle()
-      assertTrue(outcomePromptClicked, "Expected OutcomePromptBadge click handler to fire")
 
       // Active cards no longer replace the location count with an "Open now" label.
       onNodeWithText("Open now", useUnmergedTree = true).assertDoesNotExist()
@@ -429,8 +418,6 @@ private fun FlowRowScope.GridCard(
   survey: SurveyPreviewItem,
   access: SurveyAccessLabel,
   isActive: Boolean = false,
-  showOutcomePrompt: Boolean = false,
-  onOutcomePromptClick: () -> Unit = {},
 ) {
   WebSurveyCard(
     survey = survey,
@@ -438,7 +425,5 @@ private fun FlowRowScope.GridCard(
     isActive = isActive,
     onClick = {},
     modifier = Modifier.fillMaxRowHeight(),
-    showOutcomePrompt = showOutcomePrompt,
-    onOutcomePromptClick = onOutcomePromptClick,
   )
 }

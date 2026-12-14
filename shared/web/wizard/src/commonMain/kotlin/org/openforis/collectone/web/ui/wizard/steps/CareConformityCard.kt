@@ -42,14 +42,13 @@ private fun rememberWizardCareConformity(
   uiState: CreateSurveyWizardUiState,
   editorUiState: SurveyEditorUiState,
 ): CareConformity {
-  val readiness = uiState.sharing.impactReadiness
+  val readiness = uiState.sharing.careReadiness
   return remember(
     editorUiState.sharing.policy,
     editorUiState.sharing.peerDataVisibility,
     uiState.sharing.collectorConsentRequired,
     uiState.sharing.collectorConsentText,
     readiness,
-    uiState.overview.selectedOrganization,
   ) {
     CareConformity(
       criteria =
@@ -58,14 +57,9 @@ private fun rememberWizardCareConformity(
           peerDataVisibility = editorUiState.sharing.peerDataVisibility,
           consentRequired = uiState.sharing.collectorConsentRequired,
           consentText = uiState.sharing.collectorConsentText,
-          hasCollectiveBenefit =
-            readiness.linkedConceptCount > 0 || readiness.selectedPackTitles.isNotEmpty(),
+          hasCollectiveBenefit = readiness.linkedConceptCount > 0 || readiness.hasSelectedPurposes,
         ),
       isCareApplied = readiness.careSovereigntyApplied,
-      excludedOrganizationName =
-        uiState.overview.selectedOrganization?.name?.takeIf {
-          readiness.excludeFromPlatformAggregates
-        },
     )
   }
 }

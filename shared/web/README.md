@@ -17,7 +17,7 @@
 # Collect One Web Console Module
 
 `:shared:web` contains the Collect One web console: its pages
-(surveys, organizations, the Impact page with organizations' published numbers,
+(surveys, organizations,
 dashboard, survey editor, form editor, and survey creation wizard), its session
 state (`WebAppState`), and its root composable
 (`WebConsoleApp()`). It's built on the domain, data, and shared UI in
@@ -40,13 +40,12 @@ names across modules:
 | :--- | :--- | :--- |
 | `:shared:web:domain` | [`domain/`](domain/) | `domain.*`: web-only editor models (including `DataTableImporter.kt` and `MapLayerImporter.kt` in `domain.model.editor`), use cases, and `SurveyDraftEditingRepository` / `OpenOrganizationRepository` contracts. Pure Kotlin (no Compose). |
 | `:shared:web:resources` | [`resources/`](resources/) | Web console strings in all 9 locales and their generated `Res` accessors (`resources`); no Kotlin code. |
-| `:shared:web:ui-common` | [`ui-common/`](ui-common/) | `ui.common` (shared composables and browser bridges), `ui.text` (web domain text mappers, including `ImpactText.resolve`), `ui.surveyoutcome` (survey outcome card). |
+| `:shared:web:ui-common` | [`ui-common/`](ui-common/) | `ui.common` (shared composables and browser bridges), `ui.text` (web domain text mappers). |
 | `:shared:web:formeditor` | [`formeditor/`](formeditor/) | `ui.formeditor`: `FormEditorViewModels` (`FormEditorViewModel`, `FormQuestionsViewModel`, `FormChoicesViewModel`, `FormConceptLinkViewModel`, `FormSaveToViewModel`, `FormPreviewViewModel`), `FormEditorUiState`, and Form editor views (instantiated by Survey editor and Organization Templates tab; no Koin module). |
 | `:shared:web:surveyeditor` | [`surveyeditor/`](surveyeditor/) | `ui.surveyeditor`: `SurveyEditorViewModels` (`SurveyEditorViewModel`, `SurveyDetailsViewModel`, `SurveyFormsViewModel`, `SurveyDatasetsViewModel`, `SurveySharingViewModel`), `SurveyAreaEditorViewModel`, `SurveyEditorUiState`, and Survey editor views; `data.repository`: `InMemorySurveyDraftEditingRepository`; `di.surveyEditorModule`. |
 | `:shared:web:wizard` | [`wizard/`](wizard/) | `ui.wizard`: `CreateSurveyWizardViewModel`, `WizardSessionViewModel`, `WizardOverviewViewModel`, `WizardPurposeViewModel`, `WizardMapFeaturesViewModel`, `WizardSharingViewModel`, `CreateSurveyWizardUiState`, and wizard steps; `data.repository`: `WizardSessionRepository`, `WizardDraftSeeder`; `di.wizardModule`. |
-| `:shared:web:surveys` | [`surveys/`](surveys/) | `ui.surveys`: Surveys page, survey cards, create-survey dialog, `SurveyOutcomePromptViewModel`; `di.surveysModule`. |
+| `:shared:web:surveys` | [`surveys/`](surveys/) | `ui.surveys`: Surveys page, survey cards, create-survey dialog. |
 | `:shared:web:organization` | [`organization/`](organization/) | `ui.organization`: `OrganizationViewModel`, `OrganizationMembersViewModel`, `OrganizationImageryViewModel`, `OrganizationLibraryViewModel`, `OrganizationNoticeText.kt`, and Organizations, Organization, and Admin panel pages (Admin tabs: `MobileClientVersionPane`, `cost` with `CostControlsPane`/`CostTrackingPane`, `feedback` with `FeedbackReviewPane`/`FeedbackReportCard`/`GitHubFeedbackIssueUrl.kt`); `data.repository`: `InMemoryOpenOrganizationRepository`; `di.organizationModule`. |
-| `:shared:web:impact` | [`impact/`](impact/) | `ui.impact`: `ImpactViewModel`, `ImpactUiState`, Impact page; `client.pdf`: `ImpactPdfReports`; `di.impactModule`. |
 | `:shared:web:timeseries` | [`timeseries/`](timeseries/) | `ui.timeseries`: `TimeSeriesViewModel`, `TimeSeriesUiState`, Time series panel; `client.timeseries`: `PlotImageryRepository`; `di.timeSeriesModule`. |
 | `:shared:web` | this directory | Console shell: `WebConsoleApp`, `destinations`, `navigation`, `ui.shell` (`WebAppState`, `WebShellViewModel`, session ViewModels), `ui.common` (`WebFeedbackHost`, `WebFeedbackDialog`), `ui.dashboard`, `ui.header`, `ui.onboarding`, `ui.datacollection`, and `di` (`webModules`, `webViewModelModule`). |
 | `:shared:web:testing` | [`testing/`](testing/) | Test fixtures: Survey and Form editor ViewModel builders/fakes (`SurveyEditorTestSupport`, `SurveyLifecycleFixture`). |

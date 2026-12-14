@@ -26,8 +26,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.data.EntityRecord
 import org.openforis.collectone.proto.earthengine.Expression
 import org.openforis.collectone.proto.earthengine.ValueNode

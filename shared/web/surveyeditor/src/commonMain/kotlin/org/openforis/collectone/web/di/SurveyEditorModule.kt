@@ -42,7 +42,6 @@ val surveyEditorModule: Module
         InMemorySurveyDraftEditingRepository(
           surveyRepository = get(),
           surveyEditorRepository = get(),
-          impactEventRepository = get(),
         )
       }
       .withOptions { onClose { (it as? AutoCloseable)?.close() } }

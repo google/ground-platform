@@ -222,11 +222,6 @@
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
   <string name="mobile_uploads_sync_all_count">Sincronizar todo (%1$d)</string>
   <string name="mobile_uploads_sync_all">Sincronizar todo</string>
-  <!-- %1$d: number of activity records (e.g. PDF receipts) waiting to sync. -->
-  <plurals name="mobile_uploads_pending_activity_records">
-    <item quantity="one">%1$d registro de actividad pendiente de sincronización</item>
-    <item quantity="other">%1$d registros de actividad pendientes de sincronización</item>
-  </plurals>
   <!-- Upload status filter chip. %1$s: status name (e.g. "Pending"); %2$d: number of uploads with that status. -->
   <string name="mobile_upload_filter_chip">%1$s (%2$d)</string>
   <!-- Upload status: waiting to be uploaded. -->

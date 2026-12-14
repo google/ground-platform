@@ -221,7 +221,6 @@ class SurveyEditorClickTest {
             InMemorySurveyDraftEditingRepository(
               lifecycle.surveyRepository,
               editorRepository,
-              lifecycle.impactEventRepository,
             ),
         )
       setContent {

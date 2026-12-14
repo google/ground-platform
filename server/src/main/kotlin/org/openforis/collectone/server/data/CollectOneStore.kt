@@ -18,7 +18,6 @@ import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -194,8 +193,6 @@ interface CollectOneStoreReader {
 
   fun plotLock(surveyId: String, entityId: String): PlotLock?
 
-  fun impactEvents(): List<ImpactEvent>
-
   fun auditRecords(): List<AuditRecord>
 
   fun mutationLogs(): List<MutationLogRecord>
@@ -267,8 +264,6 @@ interface CollectOneStoreWriter : CollectOneStoreReader {
 
   /** Stores the plot lock of an entity, or removes it when [lock] is null. */
   fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?)
-
-  fun putImpactEvent(event: ImpactEvent)
 
   fun putUser(user: UserAccount)
 

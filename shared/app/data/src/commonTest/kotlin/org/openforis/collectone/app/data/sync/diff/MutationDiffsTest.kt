@@ -56,7 +56,6 @@ import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyArea
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
-import org.openforis.collectone.proto.survey.SurveyOutcome
 import org.openforis.collectone.proto.survey.SurveyState
 
 /**
@@ -429,7 +428,6 @@ class MutationDiffsTest {
       title = "Baseline",
       state = SurveyState.PUBLISHED,
       closed_at = ofEpochSecond(100L, 0L),
-      outcome = SurveyOutcome(outcomes = listOf(SurveyOutcome.Outcome.NOT_YET)),
       purpose_ids = listOf("p1"),
       forms = listOf(FormDef(form_id = "f1"), FormDef(form_id = "f2")),
       map_config =
@@ -450,7 +448,6 @@ class MutationDiffsTest {
         title = "Baseline 2026",
         state = SurveyState.SURVEY_STATE_UNSPECIFIED,
         closed_at = null,
-        outcome = null,
         purpose_ids = emptyList(),
         forms = listOf(FormDef(form_id = "f2"), FormDef(form_id = "f3")),
       )
@@ -460,7 +457,6 @@ class MutationDiffsTest {
     assertEquals(SurveyDef(title = "Baseline 2026"), mutations.first().upsert)
     assertTrue(SurveyMutation(delete = SurveyDef(state = SurveyState.PUBLISHED)) in mutations)
     assertTrue(SurveyMutation(delete = SurveyDef(closed_at = survey.closed_at)) in mutations)
-    assertTrue(SurveyMutation(delete = SurveyDef(outcome = SurveyOutcome())) in mutations)
     assertTrue(
       SurveyMutation(delete = SurveyDef(forms = listOf(FormDef(form_id = "f1")))) in mutations
     )

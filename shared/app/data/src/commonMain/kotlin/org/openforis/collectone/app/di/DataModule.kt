@@ -56,7 +56,6 @@ import org.openforis.collectone.app.data.repository.DebugRepositoryImpl
 import org.openforis.collectone.app.data.repository.DeviceStorageRepositoryImpl
 import org.openforis.collectone.app.data.repository.GrpcEntityTableRepository
 import org.openforis.collectone.app.data.repository.GrpcOverlayTileUrlRepository
-import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.app.data.repository.InMemoryNoticeRepository
 import org.openforis.collectone.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.app.data.repository.InitialSyncRepositoryImpl
@@ -91,7 +90,6 @@ import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.DebugRepository
 import org.openforis.collectone.app.domain.repository.DeviceStorageRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.InitialSyncRepository
 import org.openforis.collectone.app.domain.repository.InviteRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
@@ -324,7 +322,6 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
     )
   }
   single<TransactionRunner> { LocalStoreTransactionRunner(get(EditStore)) }
-  single<ImpactEventRepository> { ImpactEventRepositoryImpl(get()) }
   single<InviteRepository> { InviteRepositoryImpl(get(), getOrNull(), getOrNull()) }
   single<OfflineMapRepository> {
     OfflineMapRepositoryImpl(

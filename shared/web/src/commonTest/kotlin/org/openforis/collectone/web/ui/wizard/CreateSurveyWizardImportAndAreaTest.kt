@@ -22,8 +22,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.data.seed.SampleSurveyEditorData
-import org.openforis.collectone.web.domain.model.ImpactMessage
-import org.openforis.collectone.web.domain.model.ImpactText
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
@@ -70,11 +68,7 @@ class CreateSurveyWizardImportAndAreaTest {
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
     assertFalse(wizard.uiState.value.purpose.isPurposeInvalid)
     assertEquals(null, wizard.uiState.value.currentStepValidationMessage)
-    assertTrue(
-      wizard.uiState.value.sharing.impactReadiness.selectedPackTitles.contains(
-        ImpactText.of(ImpactMessage.OTHER_PURPOSE_NAMED, "Amphibian habitat monitoring")
-      )
-    )
+    assertTrue(wizard.uiState.value.sharing.careReadiness.hasSelectedPurposes)
 
     wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.SURVEY_AREA, wizard.uiState.value.progress.currentStep)

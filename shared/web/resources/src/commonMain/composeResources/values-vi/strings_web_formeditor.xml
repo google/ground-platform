@@ -70,12 +70,8 @@
   <string name="formeditor_error_enter_label">Hãy nhập nhãn trước.</string>
   <string name="formeditor_error_notes_cant_be_linked">Không thể liên kết ghi chú.</string>
 
-  <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: list of impact purposes (e.g. "EUDR due diligence"). -->
-  <string name="formeditor_delete_warning_feeds_impact_report">Trường này cung cấp dữ liệu cho báo cáo tác động của bạn về %1$s.</string>
   <!-- Confirmation shown before deleting a question linked to a standard field. %1$s: standard field name. -->
   <string name="formeditor_delete_warning_linked_standard_field">Trường này được liên kết với trường chuẩn "%1$s", nên các câu trả lời của nó được tính vào báo cáo tác động.</string>
-  <!-- Joins two items of a list: "A and B" (applied repeatedly for longer lists: "A and B and C"). -->
-  <string name="formeditor_list_and">%1$s và %2$s</string>
 
   <!-- Floating button that opens the menu of question types to add. -->
   <string name="formeditor_add_question">Thêm câu hỏi</string>

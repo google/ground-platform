@@ -26,7 +26,6 @@ import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -36,7 +35,7 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 import org.openforis.collectone.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
 import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
-import org.openforis.collectone.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
+import org.openforis.collectone.web.domain.usecase.EvaluateWizardCareReadinessUseCase
 import org.openforis.collectone.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.web.domain.usecase.SaveSurveyDraftUseCase
@@ -81,9 +80,8 @@ class CreateSurveyWizardViewModel(
       draftEditing: SurveyDraftEditingRepository,
       dispatcher: CoroutineDispatcher = ViewModelDispatcher,
       resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
-      exportSurveyDataUseCase: ExportSurveyDataUseCase = ExportSurveyDataUseCase(),
-      evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase =
-        EvaluateWizardImpactReadinessUseCase(exportSurveyDataUseCase),
+      evaluateCareReadiness: EvaluateWizardCareReadinessUseCase =
+        EvaluateWizardCareReadinessUseCase(),
       configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase =
         ConfigureWizardSurveyDraftUseCase(),
       findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
@@ -113,7 +111,7 @@ class CreateSurveyWizardViewModel(
           libraryRepository = libraryRepository,
           draftEditing = draftEditing,
           resolveLibraryUseCase = resolveLibraryUseCase,
-          evaluateImpactReadiness = evaluateImpactReadiness,
+          evaluateCareReadiness = evaluateCareReadiness,
         )
       val seeder =
         WizardDraftSeeder(
@@ -140,7 +138,7 @@ class CreateSurveyWizardViewModel(
         overview = WizardOverviewViewModel(wizardSession, dispatcher),
         purpose = WizardPurposeViewModel(wizardSession, seeder, dispatcher),
         mapFeatures = WizardMapFeaturesViewModel(wizardSession, seeder, dispatcher),
-        sharing = WizardSharingViewModel(wizardSession, evaluateImpactReadiness, dispatcher),
+        sharing = WizardSharingViewModel(wizardSession, evaluateCareReadiness, dispatcher),
         dispatcher = dispatcher,
       )
     }

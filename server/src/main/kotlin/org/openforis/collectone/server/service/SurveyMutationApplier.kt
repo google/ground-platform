@@ -227,7 +227,7 @@ internal class SurveyMutationApplier(
   }
 
   /**
-   * Whether the saved revision changed beyond its lifecycle fields (state, outcome, Trash) and the
+   * Whether the saved revision changed beyond its lifecycle fields (state, Trash) and the
    * server-owned fields.
    */
   private fun savedContentChanged(existing: SurveyDef): Boolean =
@@ -235,7 +235,6 @@ internal class SurveyMutationApplier(
       .copy(
         state = existing.state,
         closed_at = existing.closed_at,
-        outcome = existing.outcome,
         trash_time = existing.trash_time,
       )
       .withoutServerOwnedFields() != existing.withoutServerOwnedFields()

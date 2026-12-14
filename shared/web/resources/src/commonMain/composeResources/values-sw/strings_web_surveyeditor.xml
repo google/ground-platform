@@ -178,15 +178,6 @@
   <string name="surveyeditor_details_map_layers">Matabaka ya ramani</string>
   <string name="surveyeditor_details_data_tables">Majedwali ya data</string>
   <string name="surveyeditor_details_people">Watu</string>
-  <!-- Heading of the list of survey activity events (exports, receipts, closing). -->
-  <string name="surveyeditor_details_activity">Shughuli</string>
-  <!-- Part of an activity event summary. %1$d is the number of map features. -->
-  <plurals name="surveyeditor_details_activity_map_features">
-    <item quantity="one">kipengele %1$d cha ramani</item>
-    <item quantity="other">vipengele %1$d vya ramani</item>
-  </plurals>
-  <!-- Part of an activity event summary. %1$s is the export profile ID. -->
-  <string name="surveyeditor_details_activity_profile">Wasifu: %1$s</string>
   <string name="surveyeditor_details_survey_status">Hali ya utafiti</string>
   <!-- Section title and dropdown label for the survey's organization. -->
   <string name="surveyeditor_details_organization">Shirika</string>

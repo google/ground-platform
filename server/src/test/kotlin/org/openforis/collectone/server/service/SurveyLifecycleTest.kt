@@ -38,7 +38,6 @@ import org.openforis.collectone.proto.survey.Role
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
-import org.openforis.collectone.proto.survey.SurveyOutcome
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.userdata.UserDataSeed
 import org.openforis.collectone.server.service.ServiceTestSeed.DATASET
@@ -48,8 +47,8 @@ import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
 
 /**
  * Survey lifecycle preconditions on [ServiceTestSeed]: a `CLOSED` or `ARCHIVED` survey refuses
- * design, ACL, invite, and data edits, but still accepts lifecycle changes, outcomes, trash, and
- * discarding its working copy; and a survey over its design quota can still change state.
+ * design, ACL, invite, and data edits, but still accepts lifecycle changes, trash, and discarding
+ * its working copy; and a survey over its design quota can still change state.
  */
 open class SurveyLifecycleTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
@@ -110,9 +109,6 @@ open class SurveyLifecycleTest {
 
   private suspend fun savedSurvey(surveyId: String = SURVEY): SurveyDef? =
     backend.GetSurvey(GetSurveyRequest(survey_id = surveyId)).survey
-
-  private fun outcome(vararg outcomes: SurveyOutcome.Outcome) =
-    SurveyMutation(upsert = SurveyDef(outcome = SurveyOutcome(outcomes = outcomes.toList())))
 
   @Test
   fun closedSurvey_refusesTitleEdits() = devTest {
@@ -238,18 +234,6 @@ open class SurveyLifecycleTest {
   }
 
   @Test
-  fun closedSurvey_allowsSavingAnOutcome() = devTest {
-    closeSurvey()
-
-    mutateSurvey(outcome(SurveyOutcome.Outcome.LAND_TITLING))
-
-    assertEquals(
-      listOf(SurveyOutcome.Outcome.LAND_TITLING),
-      savedSurvey()?.outcome?.outcomes,
-    )
-  }
-
-  @Test
   fun closedSurvey_canBeArchived() = devTest {
     closeSurvey()
 
@@ -324,16 +308,6 @@ open class SurveyLifecycleTest {
     closeSurvey(surveyId)
 
     assertEquals(SurveyState.CLOSED, savedSurvey(surveyId)?.state)
-  }
-
-  @Test
-  fun overQuotaClosedSurvey_canSaveAnOutcome() = devTest {
-    val surveyId = createSurveyOverItsFormQuota()
-    closeSurvey(surveyId)
-
-    mutateSurvey(outcome(SurveyOutcome.Outcome.NOT_YET), surveyId = surveyId)
-
-    assertEquals(listOf(SurveyOutcome.Outcome.NOT_YET), savedSurvey(surveyId)?.outcome?.outcomes)
   }
 
   @Test

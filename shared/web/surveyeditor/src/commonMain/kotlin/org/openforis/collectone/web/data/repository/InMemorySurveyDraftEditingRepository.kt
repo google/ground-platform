@@ -23,14 +23,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
@@ -46,10 +44,9 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 /**
  * The [SurveyDraftEditingRepository] of one web session, kept in memory.
  *
- * It reads the active survey from [surveyRepository], [surveyEditorRepository], and
- * [impactEventRepository] (without which the survey has no activity), and autosaves the edited
- * draft through [surveyEditorRepository], which queues the changes per field and sends them once
- * the organizer pauses. Both run in [scope] for as long as it lives.
+ * It reads the active survey from [surveyRepository] and [surveyEditorRepository], and autosaves
+ * the edited draft through [surveyEditorRepository], which queues the changes per field and sends
+ * them once the organizer pauses. Both run in [scope] for as long as it lives.
  *
  * Not thread-safe: use it from one thread (the ViewModels' dispatcher) only.
  */
@@ -57,7 +54,6 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 class InMemorySurveyDraftEditingRepository(
   surveyRepository: SurveyRepository,
   private val surveyEditorRepository: SurveyEditorRepository,
-  impactEventRepository: ImpactEventRepository? = null,
   private val scope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : SurveyDraftEditingRepository, AutoCloseable {
   override val activeSurvey: StateFlow<ActiveSurveyDraft> =
@@ -73,11 +69,8 @@ class InMemorySurveyDraftEditingRepository(
               .mapValues { (_, entities) -> entities.sumOf { it.submissions.size } }
           },
           surveyRepository.observeSurveys().map { surveys -> surveys.firstOrNull { it.id == id } },
-          impactEventRepository?.observeEvents()?.map { events ->
-            events.filter { it.surveyId == id }.sortedByDescending { it.occurredAt }
-          } ?: flowOf(emptyList()),
-        ) { draft, workingCopy, counts, survey, activity ->
-          ActiveSurveyDraft(id, draft, workingCopy, counts, survey, activity)
+        ) { draft, workingCopy, counts, survey ->
+          ActiveSurveyDraft(id, draft, workingCopy, counts, survey)
         }
       }
       .stateIn(scope, SharingStarted.Eagerly, ActiveSurveyDraft())

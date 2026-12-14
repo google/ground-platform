@@ -30,7 +30,6 @@ import org.openforis.collectone.web.domain.model.organizationsOf
 import org.openforis.collectone.web.domain.model.relationTo
 import org.openforis.collectone.web.domain.model.searchOrganizations
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_impact
 import org.openforis.collectone.web.resources.org_tab_imagery
 
 /** The directory and member-grouping rules live in `domain/model/OrganizationDirectory.kt`. */
@@ -130,12 +129,6 @@ class OrganizationPagesTest {
     )
     assertTrue(OrganizationTab.COST_CONTROLS in OrganizationTab.entries)
     assertTrue(OrganizationTab.COST_TRACKING in OrganizationTab.entries)
-  }
-
-  @Test
-  fun impact_isNoLongerAnOrganizationTab() {
-    // Every organization's numbers are published on the Impact page (`#impact/<id>`) instead.
-    assertFalse(OrganizationTab.entries.any { it.label == Res.string.org_impact })
   }
 
   @Test

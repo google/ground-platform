@@ -101,7 +101,6 @@
   <string name="web_surveys">Tafiti</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
   <string name="web_surveys_header_summary">%1$s · %2$s</string>
-  <string name="web_impact">Athari</string>
   <string name="web_search_surveys_placeholder">Tafuta tafiti kwa jina, mahali au shirika</string>
   <string name="web_clear_search">Futa utafutaji</string>
   <string name="web_search_surveys">Tafuta tafiti</string>
@@ -114,8 +113,6 @@
   <string name="web_no_description_yet">Bado hakuna maelezo.</string>
   <string name="web_public_data">Data ya umma</string>
   <string name="web_private_submissions">Mawasilisho ya faragha</string>
-  <!-- Badge on closed surveys asking whether their data was used. -->
-  <string name="web_outcome_prompt_label">Je, data hii ilitumika?</string>
   <string name="web_collect_data">Kusanya data</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
   <string name="web_new_record_at_location">Rekodi mpya • %1$s</string>

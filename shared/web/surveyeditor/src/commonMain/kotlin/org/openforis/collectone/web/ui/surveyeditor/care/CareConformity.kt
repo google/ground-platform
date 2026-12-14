@@ -41,13 +41,11 @@ import org.openforis.collectone.web.resources.wizard_care_standard_fao_fpic_guid
 
 /**
  * How a survey's settings measure up against the CARE Principles and FAO FPIC: each criterion (with
- * what it means for the survey in its current state), whether CARE defaults are in effect, and the
- * organization whose data is left out of platform-wide totals, if any.
+ * what it means for the survey in its current state) and whether CARE defaults are in effect.
  */
 data class CareConformity(
   val criteria: List<CareGovernanceCriterion>,
   val isCareApplied: Boolean,
-  val excludedOrganizationName: String? = null,
 ) {
   val metCount: Int
     get() = criteria.count { it.isSatisfied }
@@ -143,7 +141,6 @@ fun careConformity(draft: SurveyEditorDraft, organization: Organization?): CareC
         hasCollectiveBenefit = hasLinkedQuestions || draft.details.purposeIds.isNotEmpty(),
       ),
     isCareApplied = isCareApplied,
-    excludedOrganizationName = organization?.takeIf { it.excludeFromPlatformAggregates }?.name,
   )
 }
 

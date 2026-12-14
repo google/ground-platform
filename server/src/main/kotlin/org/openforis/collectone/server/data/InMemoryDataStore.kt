@@ -18,7 +18,6 @@ import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.proto.data.AppliedMutationWatermark
 import org.openforis.collectone.proto.data.AuditRecord
 import org.openforis.collectone.proto.data.EntityRecord
-import org.openforis.collectone.proto.data.ImpactEvent
 import org.openforis.collectone.proto.data.MutationLogRecord
 import org.openforis.collectone.proto.data.PlotLock
 import org.openforis.collectone.proto.data.SubmissionRecord
@@ -54,7 +53,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
   private val entities = linkedMapOf<String, LinkedHashMap<String, EntityRecord>>()
   private val submissions = linkedMapOf<String, LinkedHashMap<String, SubmissionRecord>>()
   private val plotLocks = linkedMapOf<Pair<String, String>, PlotLock>()
-  private val impactEvents = linkedMapOf<String, ImpactEvent>()
   private val auditRecords = linkedMapOf<String, AuditRecord>()
   private val mutationLogs = mutableListOf<MutationLogRecord>()
   private val users = linkedMapOf<String, UserAccount>()
@@ -116,7 +114,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
     entities.clear()
     submissions.clear()
     plotLocks.clear()
-    impactEvents.clear()
     auditRecords.clear()
     mutationLogs.clear()
     watermarks.clear()
@@ -179,8 +176,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
       }
       return resolved.values.toList()
     }
-
-    override fun impactEvents() = impactEvents.values.toList()
 
     override fun auditRecords() = auditRecords.values.toList()
 
@@ -355,10 +350,6 @@ class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : Colle
         if (lock == null) plotLocks.remove(surveyId to entityId)
         else plotLocks[surveyId to entityId] = lock
       }
-    }
-
-    override fun putImpactEvent(event: ImpactEvent) {
-      writes += { ts -> impactEvents[event.event_id] = event.copy(commit_timestamp = ts) }
     }
 
     override fun putUser(user: UserAccount) {

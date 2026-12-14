@@ -21,7 +21,6 @@ package openforis.collectone.v1.data;
 import "shared/protos/data/audit_queries.proto";
 import "shared/protos/data/data_mutation.proto";
 import "shared/protos/data/entity_queries.proto";
-import "shared/protos/data/impact_queries.proto";
 import "shared/protos/data/media_transfer.proto";
 import "shared/protos/data/mutation_log.proto";
 import "shared/protos/data/plot_lock.proto";
@@ -30,14 +29,14 @@ import "shared/protos/data/submission_queries.proto";
 option java_package = "org.openforis.collectone.proto.data";
 
 // Core gRPC service for reading, syncing, and atomically mutating
-// `EntityRecord`, `SubmissionRecord`, plot locks, media attachments, impact
-// events, and audit logs.
+// `EntityRecord`, `SubmissionRecord`, plot locks, media attachments, and audit
+// logs.
 //
 // Follows `docs/technical/sync-engine.md`:
-//   - Outbox drain via `MutateData` and `RecordImpactEvents`, which assign
-//     authoritative monotonic server `commit_timestamp` values.
+//   - Outbox drain via `MutateData`, which assigns authoritative monotonic
+//     server `commit_timestamp` values.
 //   - One unary `List*` RPC per synced resource (`ListEntities`,
-//     `ListSubmissions`, `ListImpactEvents`, `ListAuditRecords`) with two
+//     `ListSubmissions`, `ListAuditRecords`) with two
 //     modes selected by `sync_token` ("List RPCs: Query and Delta Modes"):
 //       - Query mode (`sync_token` unset): scope fields plus optional
 //         query-only fields (filters, sort order), paged with `page_size` /
@@ -61,8 +60,8 @@ option java_package = "org.openforis.collectone.proto.data";
 //         `sync_token` (for example after a data reset). The client discards
 //         the token and runs a full sync (a query with no filter) for the
 //         scope.
-//   - Query RPCs (`ListEntityClusters`, `GetImpactAggregates`) for
-//     aggregation that clients can't do from a local copy.
+//   - Query RPCs (`ListEntityClusters`) for aggregation that clients can't do
+//     from a local copy.
 service DataService {
   // Retrieves a single entity record by ID.
   rpc GetEntity(GetEntityRequest) returns (GetEntityResponse);
@@ -109,17 +108,6 @@ service DataService {
   // Resolves a signed download URL for a media attachment, for a caller who
   // may read the submission it belongs to.
   rpc GetMediaDownloadUrl(GetMediaDownloadUrlRequest) returns (GetMediaDownloadUrlResponse);
-
-  // Records a batch of idempotent client-generated `ImpactEvent` signals.
-  rpc RecordImpactEvents(RecordImpactEventsRequest) returns (RecordImpactEventsResponse);
-
-  // Lists `ImpactEvent` records in query or delta mode (see the service
-  // comment). Scope fields: `survey_id`, `organization_id`. There are no
-  // query-only fields.
-  rpc ListImpactEvents(ListImpactEventsRequest) returns (ListImpactEventsResponse);
-
-  // Retrieves pre-aggregated impact metrics (`ImpactAggregate`).
-  rpc GetImpactAggregates(GetImpactAggregatesRequest) returns (GetImpactAggregatesResponse);
 
   // Lists `AuditRecord` entries in query or delta mode (see the service
   // comment). Scope fields: `survey_id`, `target_id`. There are no query-only

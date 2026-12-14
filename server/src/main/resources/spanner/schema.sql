@@ -24,8 +24,6 @@ CREATE PROTO BUNDLE (
   openforis.collectone.v1.common.AuditInfo,
   openforis.collectone.v1.data.AuditRecord,
   openforis.collectone.v1.data.EntityRecord,
-  openforis.collectone.v1.data.ImpactEvent,
-  openforis.collectone.v1.data.ImpactEventType,
   openforis.collectone.v1.data.PlotLock,
   openforis.collectone.v1.data.ReviewStatus,
   openforis.collectone.v1.data.SubmissionRecord,
@@ -229,17 +227,6 @@ CREATE TABLE AuditRecords (
   TargetId STRING(64) AS (Record.target_id) STORED,
 ) PRIMARY KEY (SurveyId, CommitTs, AuditId),
   INTERLEAVE IN PARENT Surveys ON DELETE CASCADE;
-
-CREATE TABLE ImpactEvents (
-  EventId UUID NOT NULL,
-  Record openforis.collectone.v1.data.ImpactEvent NOT NULL,
-  SurveyId STRING(36) AS (NULLIF(Record.survey_id, '')) STORED,
-  OrganizationId STRING(36) AS (NULLIF(Record.organization_id, '')) STORED,
-  Type openforis.collectone.v1.data.ImpactEventType AS (Record.type) STORED,
-  CommitTs TIMESTAMP NOT NULL OPTIONS (allow_commit_timestamp = true),
-) PRIMARY KEY (EventId);
-
-CREATE NULL_FILTERED INDEX ImpactBySurvey ON ImpactEvents(SurveyId, CommitTs, EventId);
 
 -- Replay detection: the highest applied client_seq per client and scope.
 CREATE TABLE ClientMutationWatermarks (

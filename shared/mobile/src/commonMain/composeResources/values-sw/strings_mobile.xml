@@ -222,11 +222,6 @@
   <!-- Button that syncs all pending uploads. %1$d: number of pending uploads. -->
   <string name="mobile_uploads_sync_all_count">Sawazisha vyote (%1$d)</string>
   <string name="mobile_uploads_sync_all">Sawazisha vyote</string>
-  <!-- %1$d: number of activity records (e.g. PDF receipts) waiting to sync. -->
-  <plurals name="mobile_uploads_pending_activity_records">
-    <item quantity="one">Rekodi %1$d ya shughuli inasubiri kusawazishwa</item>
-    <item quantity="other">Rekodi %1$d za shughuli zinasubiri kusawazishwa</item>
-  </plurals>
   <!-- Upload status filter chip. %1$s: status name (e.g. "Pending"); %2$d: number of uploads with that status. -->
   <string name="mobile_upload_filter_chip">%1$s (%2$d)</string>
   <!-- Upload status: waiting to be uploaded. -->

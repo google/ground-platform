@@ -136,7 +136,7 @@ if (!serverOnly) {
   // The onboarding feature (sign-in, survey directory, first sync).
   includeIfPresent(":shared:app:onboarding")
 
-  // The dashboard feature (surveys, organizations, sync, impact).
+  // The dashboard feature (surveys, organizations, sync).
   includeIfPresent(":shared:app:dashboard")
 
   // Test fixtures for the tests of shared/app and the modules built on it: data-level ones (sample
@@ -161,9 +161,6 @@ if (!serverOnly) {
 
   // The time series feature of the web console (the Time series panel).
   includeIfPresent(":shared:web:timeseries")
-
-  // The impact feature of the web console (the Impact dashboard and its PDF reports).
-  includeIfPresent(":shared:web:impact")
 
   // The surveys list feature of the web console (the Surveys page and the survey outcome prompt).
   includeIfPresent(":shared:web:surveys")

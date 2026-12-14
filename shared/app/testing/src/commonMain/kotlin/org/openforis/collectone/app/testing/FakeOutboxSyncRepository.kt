@@ -19,7 +19,6 @@ import org.openforis.collectone.app.domain.model.MutationLogItem
 import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.formatMutationTime
-import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
@@ -28,15 +27,13 @@ import org.openforis.collectone.app.domain.repository.TransactionRunner
 /**
  * In-memory [OutboxSyncRepository] fake for tests that run without the real sync engine.
  *
- * Marks matching outbox [MutationLogItem]s as [MutationSyncState.UPLOADED], updates linked entity
- * and submission [SyncStatus] to [SyncStatus.SYNCED], and marks queued impact events uploaded when
- * [syncNow] runs.
+ * Marks matching outbox [MutationLogItem]s as [MutationSyncState.UPLOADED], and updates linked
+ * entity and submission [SyncStatus] to [SyncStatus.SYNCED] when [syncNow] runs.
  */
 class FakeOutboxSyncRepository(
   private val mutationRepository: MutationRepository,
   private val surveyRepository: SurveyRepository,
   private val transactionRunner: TransactionRunner,
-  private val impactEventRepository: ImpactEventRepository? = null,
   private val clock: Clock = Clock.System,
 ) : OutboxSyncRepository {
   private var pendingSurveyId: String? = null
@@ -61,7 +58,6 @@ class FakeOutboxSyncRepository(
   }
 
   private suspend fun syncSurvey(surveyId: String?, completed: String) {
-    impactEventRepository?.markAllUploaded()
     val allMutations = mutationRepository.getMutations()
     val matches = allMutations.any { it.isOutbox && (surveyId == null || it.surveyId == surveyId) }
     if (!matches) return

@@ -18,7 +18,6 @@ import org.koin.dsl.module
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
@@ -28,7 +27,6 @@ import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.di.dashboardModule
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.LibraryRepository
 import org.openforis.collectone.app.domain.repository.MutationRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
@@ -63,7 +61,6 @@ internal class DashboardFixture {
         single<OrganizationRepository> { OrganizationRepositoryImpl(store) }
         single<AuthRepository> { AuthRepositoryImpl() }
         single<LibraryRepository> { LibraryRepositoryImpl(store) }
-        single<ImpactEventRepository> { ImpactEventRepositoryImpl(store) }
         factory {
           CreateSurveyUseCase(surveyRepository, surveyEditorRepository, transactionRunner)
         }

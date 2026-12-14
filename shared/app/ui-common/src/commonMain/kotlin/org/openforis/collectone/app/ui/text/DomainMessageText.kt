@@ -19,9 +19,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.CountedMessageKey
 import org.openforis.collectone.app.domain.model.DomainMessage
-import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.ImagerySourceType
-import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.LocationLockState
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -36,7 +34,6 @@ import org.openforis.collectone.app.domain.model.QuotaMessage
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.app.domain.model.editor.AllocationMode
@@ -218,10 +215,7 @@ private fun CountedMessageKey.resource(): PluralStringResource =
 /** The display label of a domain enum value carried by a [DomainMessage.Label]. */
 private fun labelResource(value: Enum<*>): StringResource =
   when (value) {
-    is ImpactEventType -> value.labelRes
     is SurveyLifecycleState -> value.labelRes
-    is SurveyOutcomeKind -> value.labelRes
-    is EffortComparison -> value.labelRes
     is SyncStatus -> value.labelRes
     is QuotaTier -> value.labelRes
     is MeasurementUnitSystem -> value.labelRes

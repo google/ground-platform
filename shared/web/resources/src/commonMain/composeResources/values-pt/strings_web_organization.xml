@@ -67,8 +67,6 @@
   <!-- Header summary. %1$d: organizations the user belongs to; %2$d: all organizations. -->
   <string name="org_directory_summary">%1$d suas · %2$d no total</string>
   <string name="org_admin_panel">Painel de administração</string>
-  <!-- Header button that opens the Impact page. -->
-  <string name="org_impact">Impacto</string>
   <string name="org_create_organization">Criar organização</string>
   <string name="org_search_placeholder">Pesquisar organizações</string>
   <string name="org_section_yours">Suas organizações</string>
@@ -122,7 +120,6 @@
   <string name="org_back_to_organizations">Voltar às organizações</string>
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">Organização</string>
-  <string name="org_view_impact">Ver impacto</string>
   <string name="org_admin_panel_subtitle">Administração da plataforma e biblioteca global</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -185,19 +182,6 @@
   <string name="org_invite_label">Convidar pessoas por e-mail</string>
   <string name="org_invite">Convidar</string>
 
-  <!-- Details section -->
-  <string name="org_published_title">Números de impacto publicados</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_manager">Como gerente de %1$s, você publica totais anônimos das pesquisas dela</string>
-  <!-- %1$s: organization name. -->
-  <string name="org_published_member">%1$s publica totais anônimos das suas pesquisas</string>
-  <!-- %1$s: a sentence stating what is never published. -->
-  <string name="org_published_body">Qualquer pessoa conectada ao Collect One pode acompanhar os resultados das suas pesquisas, como hectares mapeados e como os dados foram usados, na página Impacto. %1$s</string>
-  <string name="org_published_see">Ver o que é publicado</string>
-  <string name="org_platform_numbers_title">Números de toda a plataforma</string>
-  <string name="org_platform_numbers_exclude">Manter nossos dados fora dos totais da plataforma</string>
-  <string name="org_platform_numbers_help">Suas pesquisas continuam contando nos seus próprios números de impacto; apenas os totais de todo o Collect One as deixam de fora.</string>
-  <string name="org_ask_manager_change">Peça a um gerente para alterar isso.</string>
   <string name="org_profile_title">Perfil</string>
   <string name="org_field_logo">Logotipo da organização</string>
   <string name="org_details_logo_help">PNG, JPG, WebP ou SVG. Exibido nos cartões e cabeçalhos da organização.</string>

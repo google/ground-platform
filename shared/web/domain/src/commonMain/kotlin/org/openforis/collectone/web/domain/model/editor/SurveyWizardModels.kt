@@ -21,10 +21,8 @@ import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.library.PurposePack
-import org.openforis.collectone.app.domain.usecase.ProfileExportPlan
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.map.GeometryType
-import org.openforis.collectone.web.domain.model.ImpactText
 
 /** The 6 guided steps of the Open Foris Collect One Survey Creation Wizard. */
 enum class CreateSurveyWizardStep(val stepNumber: Int) {
@@ -408,18 +406,11 @@ sealed interface CareDefaultsReason {
   data class IplcConcepts(val conceptIds: List<String>) : CareDefaultsReason
 }
 
-/** Live impact and export readiness summary displayed in Step 5 and Step 6 of the wizard. */
-data class WizardImpactReadiness(
-  val selectedPackTitles: List<ImpactText> = emptyList(),
-  val selectedProgramLabels: List<String> = emptyList(),
+/** Live CARE readiness of the survey being created, displayed in Step 6 of the wizard. */
+data class WizardCareReadiness(
+  /** Whether the survey selects a purpose (a Purpose Pack or "Other"). */
+  val hasSelectedPurposes: Boolean = false,
+  /** Number of questions linked to a dictionary concept. */
   val linkedConceptCount: Int = 0,
-  val totalQuestionCount: Int = 0,
-  val goalTitles: List<ImpactText> = emptyList(),
-  val exportPlans: List<ProfileExportPlan> = emptyList(),
   val careSovereigntyApplied: Boolean = false,
-  val excludeFromPlatformAggregates: Boolean = false,
-) {
-  /** Number of enabled export profiles whose required fields are 100% mapped. */
-  val readyExportProfileCount: Int
-    get() = exportPlans.count { it.unmappedFields.isEmpty() }
-}
+)

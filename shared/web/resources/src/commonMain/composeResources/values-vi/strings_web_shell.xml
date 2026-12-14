@@ -101,7 +101,6 @@
   <string name="web_surveys">Khảo sát</string>
   <!-- Surveys page header summary; %1$s is the survey count phrase (e.g. "3 surveys"), %2$s the organization count phrase (e.g. "2 organizations"). -->
   <string name="web_surveys_header_summary">%1$s · %2$s</string>
-  <string name="web_impact">Tác động</string>
   <string name="web_search_surveys_placeholder">Tìm khảo sát theo tên, vị trí hoặc tổ chức</string>
   <string name="web_clear_search">Xóa nội dung tìm kiếm</string>
   <string name="web_search_surveys">Tìm kiếm khảo sát</string>
@@ -114,8 +113,6 @@
   <string name="web_no_description_yet">Chưa có mô tả.</string>
   <string name="web_public_data">Dữ liệu công khai</string>
   <string name="web_private_submissions">Bài gửi riêng tư</string>
-  <!-- Badge on closed surveys asking whether their data was used. -->
-  <string name="web_outcome_prompt_label">Dữ liệu này đã được sử dụng chưa?</string>
   <string name="web_collect_data">Thu thập dữ liệu</string>
   <!-- Data collection panel subtitle for a new standalone record; %1$s is the user's GPS coordinates. -->
   <string name="web_new_record_at_location">Bản ghi mới • %1$s</string>

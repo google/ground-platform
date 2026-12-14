@@ -51,7 +51,6 @@ val dataCollectionModule: Module = module {
       connectivityRepository = get(),
       pdfExportClient = get(),
       clock = get(),
-      recordImpactEvent = get(),
     )
   }
 }

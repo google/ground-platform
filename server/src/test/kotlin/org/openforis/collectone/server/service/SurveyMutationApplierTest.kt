@@ -44,7 +44,6 @@ import org.openforis.collectone.proto.survey.SharingPolicy
 import org.openforis.collectone.proto.survey.SurveyAcl
 import org.openforis.collectone.proto.survey.SurveyDef
 import org.openforis.collectone.proto.survey.SurveyMutation
-import org.openforis.collectone.proto.survey.SurveyOutcome
 import org.openforis.collectone.proto.survey.SurveyState
 import org.openforis.collectone.proto.userdata.SurveySeed
 import org.openforis.collectone.proto.userdata.UserDataSeed
@@ -451,15 +450,7 @@ class SurveyMutationApplierTest {
         .workingCopy
     )
     val archived =
-      store.applyMutations(
-        SurveyMutation(
-          upsert =
-            SurveyDef(
-              state = SurveyState.ARCHIVED,
-              outcome = SurveyOutcome(outcomes = listOf(SurveyOutcome.Outcome.NOT_YET)),
-            )
-        )
-      )
+      store.applyMutations(SurveyMutation(upsert = SurveyDef(state = SurveyState.ARCHIVED)))
     assertEquals(SurveyState.ARCHIVED, archived.saved.state)
 
     assertFailsWith<StatusException> {

@@ -15,8 +15,8 @@ package org.openforis.collectone.server.service
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.openforis.collectone.core.access.AccessControl.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.access.SurveyRole
-import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.proto.survey.GeoDataServiceServer
 import org.openforis.collectone.proto.survey.GetOverlayTileUrlRequest
 import org.openforis.collectone.proto.survey.GetOverlayTileUrlResponse
