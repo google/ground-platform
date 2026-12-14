@@ -24,7 +24,8 @@
   border-radius: 8px;
   border: 1px solid var(--ground-sys-light-surface-variant, #DDE5D9);
   background: var(--ground-sys-light-surface-container-lowest, #FFF);
-  padding: 0px 24px 24px 24px;
+  position: relative;
+  padding: 24px;
 
   &.selected {
     border-left: 8px solid #6DDD81;
@@ -37,10 +38,11 @@
   }
 
   .drag-icon {
-    display: block;
-    margin: 0px auto;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
     cursor: move;
-    padding: 5px;
     color: var(--ground-sys-light-surface-variant, #DDE5D9);
   }
 
